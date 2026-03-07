@@ -1,0 +1,91 @@
+---
+import Layout from '../layouts/BaseLayout.astro';
+
+const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
+
+---
+
+<Layout>
+	<main class="mx-auto max-w-5xl p-6">
+		<h1 class="text-3xl font-semibold tracking-tight">Gallery</h1>
+		<p class="mt-4 text-sm text-gray-600">Browse published pieces.</p>
+
+		<div id="grid" class="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3"></div>
+		<p id="empty" class="mt-8 text-sm text-gray-600" style="display:none;">No published photos yet.</p>
+	</main>
+
+	<script type="module" define:vars={{ API_BASE_URL }}>
+		import { getImages } from '/src/lib/data-api';
+
+		const grid = document.getElementById('grid');
+		const empty = document.getElementById('empty');
+
+		function el(tag, attrs = {}, children = []) {
+			const node = document.createElement(tag);
+			for (const [k, v] of Object.entries(attrs)) {
+				if (k === 'class') node.className = v;
+				else node.setAttribute(k, v);
+			}
+			for (const child of children) node.append(child);
+			return node;
+		}
+
+		function isPublished(item) {
+			if (item && typeof item.isPublished === 'boolean') return item.isPublished;
+			return true;
+		}
+
+		async function load() {
+			grid.innerHTML = '';
+			empty.style.display = 'none';
+
+			let items;
+			try {
+				items = await getImages({ apiBaseUrl: API_BASE_URL });
+			} catch (e) {
+				empty.textContent = 'Failed to load gallery.';
+				empty.style.display = 'block';
+				return;
+			}
+			if (!Array.isArray(items)) items = [];
+
+			items = items.filter((it) => {
+				const cat = String(it?.category || '').toLowerCase();
+				if (cat === 'portrait') return false;
+				return isPublished(it);
+			});
+
+			if (items.length === 0) {
+				empty.style.display = 'block';
+				return;
+			}
+
+			for (const item of items) {
+				const a = el('a', { href: item.webp || '#', class: 'block rounded border overflow-hidden bg-white hover:border-gray-400' });
+				const img = el('img', {
+					src: item.thumb || '',
+					alt: item.title || item.file || '',
+					loading: 'lazy',
+					class: 'w-full aspect-square object-cover bg-gray-100',
+				});
+				const body = el('div', { class: 'p-3' });
+				const titleText = item.title || item.file || '';
+				const descText = item.description || '';
+				const priceText = item.price || '';
+				const categoryText = item.category || '';
+				const tagsText = Array.isArray(item.tags) ? item.tags.filter(Boolean).join(', ') : '';
+
+				const title = el('div', { class: 'text-sm font-medium truncate', title: titleText }, [titleText]);
+				const price = el('div', { class: 'mt-1 text-sm font-medium truncate', title: priceText }, [priceText]);
+				const category = el('div', { class: 'mt-1 text-xs text-gray-600 truncate', title: categoryText }, [categoryText]);
+				const tags = el('div', { class: 'mt-1 text-xs text-gray-600 truncate', title: tagsText }, [tagsText]);
+				const description = el('div', { class: 'mt-1 text-xs text-gray-700 truncate', title: descText }, [descText]);
+				body.append(title, price, category, tags, description);
+				a.append(img, body);
+				grid.append(a);
+			}
+		}
+
+		load();
+	</script>
+</Layout>

@@ -1,0 +1,25 @@
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - .env.dev
+    environment:
+      DATA_DIR: /app/data
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./backend/data:/app/data
+
+  frontend:
+    build: ./frontend
+    env_file:
+      - .env.dev
+    environment:
+      API_PROXY_TARGET: http://backend:4000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend

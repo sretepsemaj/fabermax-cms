@@ -1,0 +1,344 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+
+const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
+---
+
+<Layout>
+	<main class="mx-auto max-w-3xl p-6">
+		<div class="flex items-baseline justify-between gap-6">
+			<h1 class="text-3xl font-semibold tracking-tight">Admin: Edit Photo</h1>
+			<a class="text-sm underline" href="/admin/photos">Back to Photos</a>
+		</div>
+
+		<p class="mt-2 text-sm text-gray-600">Update the saved metadata for this photo. (This does not re-upload the image.)</p>
+
+		<div id="status" class="mt-4 text-sm text-gray-600"></div>
+
+		<section id="editor" class="mt-4 hidden rounded border bg-white p-4">
+			<div class="flex items-start gap-4">
+				<img id="thumb" class="h-24 w-24 rounded object-cover bg-gray-100" alt="" />
+				<div class="min-w-0">
+					<div id="fileLabel" class="text-xs text-gray-600"></div>
+					<div id="titleLabel" class="mt-1 text-sm font-medium"></div>
+					<div id="warn" class="mt-2 hidden text-xs text-amber-700"></div>
+				</div>
+			</div>
+
+			<form id="editForm" class="mt-6 grid gap-4">
+				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+					<div>
+						<label class="block text-sm font-medium" for="title">Title</label>
+						<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="title" name="title" />
+					</div>
+					<div>
+						<label class="block text-sm font-medium" for="category">Category</label>
+						<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="category" name="category" />
+					</div>
+				</div>
+
+				<div>
+					<label class="block text-sm font-medium" for="description">Description</label>
+					<textarea class="mt-1 block w-full rounded border p-2 text-sm" id="description" name="description" rows={3}></textarea>
+				</div>
+
+				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+					<div>
+						<label class="block text-sm font-medium" for="price">Price</label>
+						<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="price" name="price" />
+					</div>
+					<div class="grid gap-2">
+						<div class="flex items-center justify-between gap-3">
+							<label class="flex items-center gap-2 text-sm">
+								<input id="isPublished" type="checkbox" name="isPublished" />
+								Published
+							</label>
+							<span class="text-xs text-gray-600">Controls public gallery visibility.</span>
+						</div>
+						<div class="flex items-center justify-between gap-3">
+							<label class="flex items-center gap-2 text-sm">
+								<input id="isFeatured" type="checkbox" name="isFeatured" />
+								Featured
+							</label>
+							<span id="featuredCount" class="text-xs text-gray-600"></span>
+						</div>
+					</div>
+				</div>
+
+				<div>
+					<label class="block text-sm font-medium" for="tags">Tags (comma separated)</label>
+					<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="tags" name="tags" />
+				</div>
+
+				<div>
+					<label class="block text-sm font-medium" for="materials1">Materials (up to 3)</label>
+					<div class="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3">
+						<input class="block w-full rounded border p-2 text-sm" type="text" id="materials1" name="materials1" placeholder="material 1" list="materialsEditList" />
+						<input class="block w-full rounded border p-2 text-sm" type="text" id="materials2" name="materials2" placeholder="material 2" list="materialsEditList" />
+						<input class="block w-full rounded border p-2 text-sm" type="text" id="materials3" name="materials3" placeholder="material 3" list="materialsEditList" />
+					</div>
+					<datalist id="materialsEditList"></datalist>
+				</div>
+
+				<div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+					<div class="flex items-center gap-3">
+						<button id="saveBtn" class="rounded bg-black px-4 py-2 text-sm text-white" type="submit">Save</button>
+						<span id="saveStatus" class="text-sm text-gray-600"></span>
+					</div>
+					<button id="deleteBtn" class="text-sm underline text-gray-700" type="button">Delete</button>
+				</div>
+			</form>
+		</section>
+	</main>
+
+	<script type="module" define:vars={{ API_BASE_URL }}>
+		import { deleteImage, getImage, getImages, patchImage } from '/src/lib/data-api';
+
+		const TOKEN_KEY = 'adminToken';
+
+		const status = document.getElementById('status');
+		const editor = document.getElementById('editor');
+		const thumb = document.getElementById('thumb');
+		const fileLabel = document.getElementById('fileLabel');
+		const titleLabel = document.getElementById('titleLabel');
+		const warn = document.getElementById('warn');
+
+		const editForm = document.getElementById('editForm');
+		const saveStatus = document.getElementById('saveStatus');
+		const deleteBtn = document.getElementById('deleteBtn');
+
+		const titleInput = document.getElementById('title');
+		const categoryInput = document.getElementById('category');
+		const descriptionInput = document.getElementById('description');
+		const priceInput = document.getElementById('price');
+		const tagsInput = document.getElementById('tags');
+		const materials1Input = document.getElementById('materials1');
+		const materials2Input = document.getElementById('materials2');
+		const materials3Input = document.getElementById('materials3');
+		const materialsEditList = document.getElementById('materialsEditList');
+		const isPublishedInput = document.getElementById('isPublished');
+		const isFeaturedInput = document.getElementById('isFeatured');
+		const featuredCountEl = document.getElementById('featuredCount');
+
+		function getToken() {
+			return localStorage.getItem(TOKEN_KEY) || '';
+		}
+
+		function authHeaders() {
+			const token = getToken();
+			return token ? { 'X-Admin-Token': token } : {};
+		}
+
+		function requireTokenOrRedirect() {
+			const token = getToken();
+			if (!token) {
+				window.location.href = '/admin/auth';
+				return false;
+			}
+			return true;
+		}
+
+		function getFileParam() {
+			const url = new URL(window.location.href);
+			return (url.searchParams.get('file') || '').trim();
+		}
+
+		function csvToList(value) {
+			return String(value || '')
+				.split(',')
+				.map((s) => s.trim())
+				.filter(Boolean);
+		}
+
+		function listToCsv(arr) {
+			if (!Array.isArray(arr)) return '';
+			return arr.filter(Boolean).join(', ');
+		}
+
+		function setWarnForCategory(category) {
+			const cat = String(category || '').trim().toLowerCase();
+			if (cat === 'portrait') {
+				warn.textContent = 'Warning: category "portrait" is usually used for About page portraits and is hidden from the public gallery.';
+				warn.classList.remove('hidden');
+			} else {
+				warn.classList.add('hidden');
+				warn.textContent = '';
+			}
+		}
+
+		let currentFile = '';
+		let featuredUsed = 0;
+		const FEATURED_LIMIT = 8;
+
+		function syncFeaturedState() {
+			if (!isPublishedInput || !isFeaturedInput) return;
+			if (!isPublishedInput.checked) {
+				isFeaturedInput.checked = false;
+				isFeaturedInput.disabled = true;
+			} else {
+				isFeaturedInput.disabled = false;
+			}
+		}
+
+		async function loadFeaturedCount() {
+			try {
+				const items = await getImages({ apiBaseUrl: API_BASE_URL });
+				if (!Array.isArray(items)) return;
+				if (materialsEditList) {
+					const mats = new Set();
+					for (const it of items) {
+						const arr = Array.isArray(it?.materials) ? it.materials : [];
+						for (const m of arr) {
+							const s = String(m || '').trim();
+							if (s) mats.add(s);
+						}
+					}
+					const sorted = Array.from(mats).sort((a, b) => a.localeCompare(b));
+					materialsEditList.innerHTML = '';
+					for (const m of sorted) {
+						const opt = document.createElement('option');
+						opt.value = m;
+						materialsEditList.append(opt);
+					}
+				}
+				featuredUsed = items.filter((it) => {
+					const cat = String(it?.category || '').trim().toLowerCase();
+					if (cat === 'portrait') return false;
+					if (it && typeof it.isPublished === 'boolean' && it.isPublished === false) return false;
+					if (it && typeof it.isFeatured === 'boolean') return it.isFeatured === true;
+					return false;
+				}).length;
+				if (featuredCountEl) featuredCountEl.textContent = `Featured slots: ${featuredUsed}/${FEATURED_LIMIT}`;
+			} catch (e) {
+				// ignore
+			}
+		}
+
+		async function load() {
+			if (!requireTokenOrRedirect()) return;
+
+			currentFile = getFileParam();
+			if (!currentFile) {
+				status.textContent = 'Missing "file" query parameter.';
+				return;
+			}
+
+			status.textContent = 'Loading...';
+			let item;
+			try {
+				item = await getImage(currentFile, { apiBaseUrl: API_BASE_URL, headers: authHeaders() });
+			} catch (e) {
+				if (e && typeof e === 'object' && 'status' in e && e.status === 401) {
+					localStorage.removeItem(TOKEN_KEY);
+					window.location.href = '/admin/auth';
+					return;
+				}
+				status.textContent = 'Failed to load image metadata.';
+				return;
+			}
+			status.textContent = '';
+			editor.classList.remove('hidden');
+
+			thumb.src = item.thumb || '';
+			thumb.alt = item.title || item.file || '';
+			fileLabel.textContent = item.file ? `File: ${item.file}` : '';
+			titleLabel.textContent = item.title || item.file || '';
+
+			titleInput.value = item.title || '';
+			categoryInput.value = item.category || '';
+			descriptionInput.value = item.description || '';
+			priceInput.value = item.price || '';
+			tagsInput.value = listToCsv(item.tags);
+			const mats = Array.isArray(item?.materials) ? item.materials : [];
+			if (materials1Input) materials1Input.value = mats[0] || '';
+			if (materials2Input) materials2Input.value = mats[1] || '';
+			if (materials3Input) materials3Input.value = mats[2] || '';
+			isPublishedInput.checked = item.isPublished !== false;
+			isFeaturedInput.checked = item.isFeatured === true;
+			syncFeaturedState();
+			loadFeaturedCount();
+
+			setWarnForCategory(categoryInput.value);
+		}
+
+		categoryInput.addEventListener('input', () => setWarnForCategory(categoryInput.value));
+		isPublishedInput.addEventListener('change', () => syncFeaturedState());
+
+		editForm.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			if (!requireTokenOrRedirect()) return;
+			if (!currentFile) return;
+
+			saveStatus.textContent = 'Saving...';
+
+			const payload = {
+				title: titleInput.value.trim(),
+				description: descriptionInput.value.trim(),
+				price: priceInput.value.trim(),
+				category: categoryInput.value.trim(),
+				tags: csvToList(tagsInput.value),
+				materials: [materials1Input?.value, materials2Input?.value, materials3Input?.value]
+					.map((v) => String(v || '').trim())
+					.filter(Boolean),
+				isPublished: Boolean(isPublishedInput.checked),
+				isFeatured: Boolean(isFeaturedInput.checked),
+			};
+
+			let updated;
+			try {
+				updated = await patchImage({
+					apiBaseUrl: API_BASE_URL,
+					fileBase: currentFile,
+					payload,
+					headers: authHeaders(),
+				});
+			} catch (e) {
+				if (e && typeof e === 'object' && 'status' in e && e.status === 401) {
+					localStorage.removeItem(TOKEN_KEY);
+					window.location.href = '/admin/auth';
+					return;
+				}
+				let msg = 'Save failed.';
+				try {
+					if (e && typeof e === 'object' && 'detail' in e) {
+						const d = e.detail;
+						if (d && typeof d === 'object' && 'detail' in d && typeof d.detail === 'string') msg = d.detail;
+						else if (typeof d === 'string') msg = d;
+					}
+				} catch {
+					// ignore
+				}
+				saveStatus.textContent = msg;
+				return;
+			}
+			titleLabel.textContent = updated.title || updated.file || '';
+			isFeaturedInput.checked = updated.isFeatured === true;
+			isPublishedInput.checked = updated.isPublished !== false;
+			syncFeaturedState();
+			loadFeaturedCount();
+			saveStatus.textContent = 'Saved.';
+			setTimeout(() => (saveStatus.textContent = ''), 1500);
+		});
+
+		deleteBtn.addEventListener('click', async () => {
+			if (!requireTokenOrRedirect()) return;
+			if (!currentFile) return;
+			if (!confirm('Delete this image? This removes the image + metadata from disk.')) return;
+
+			try {
+				await deleteImage(currentFile, { apiBaseUrl: API_BASE_URL, headers: authHeaders() });
+			} catch (e) {
+				if (e && typeof e === 'object' && 'status' in e && e.status === 401) {
+					localStorage.removeItem(TOKEN_KEY);
+					window.location.href = '/admin/auth';
+				} else {
+					alert('Delete failed');
+				}
+				return;
+			}
+			window.location.href = '/admin/photos';
+		});
+
+		load();
+	</script>
+</Layout>

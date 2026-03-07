@@ -1,0 +1,24 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+---
+
+<Layout>
+	<main class="mx-auto max-w-5xl p-6">
+		<h1 class="text-3xl font-semibold tracking-tight">Admin</h1>
+		<p class="mt-2 text-sm text-gray-600">Manage uploads and site content.</p>
+
+		<div class="mt-6 flex gap-4 text-sm">
+			<a class="underline" href="/admin/site">Site Settings</a>
+			<a class="underline" href="/admin/story">Story</a>
+			<a class="underline" href="/admin/photos">Photos</a>
+			<a class="underline" href="/admin/contact">Contact</a>
+			<a class="underline" href="/admin/about">About</a>
+			<a class="underline" href="/admin/auth">Auth</a>
+		</div>
+	</main>
+
+	<script>
+		const token = localStorage.getItem('adminToken');
+		if (!token) window.location.href = '/admin/auth';
+	</script>
+</Layout>

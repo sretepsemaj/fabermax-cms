@@ -1,0 +1,27 @@
+---
+import type { SiteConfig } from '../lib/types';
+
+const props = Astro.props as Partial<SiteConfig>;
+const siteName = typeof props.siteName === 'string' ? props.siteName : '';
+const logoPath = typeof props.logoPath === 'string' ? props.logoPath : '';
+const navItems = Array.isArray(props.navItems) ? props.navItems : [];
+
+const enabledNav = (Array.isArray(navItems) ? navItems : []).filter((it) => it && it.enabled !== false && typeof it.href === 'string');
+---
+
+<nav class="border-b bg-white">
+	<div class="mx-auto flex max-w-5xl items-center justify-between p-6">
+		<a href="/" class="flex items-center gap-3 text-xl font-semibold tracking-wide">
+			{logoPath ? <img src={logoPath} alt={siteName} class="h-8 w-auto" /> : null}
+			<span>{siteName}</span>
+		</a>
+
+		<div class="flex gap-6 text-sm">
+			{enabledNav.map((it) => (
+				<a href={it.href} class="hover:underline">
+					{it.label || it.key || it.href}
+				</a>
+			))}
+		</div>
+	</div>
+</nav>

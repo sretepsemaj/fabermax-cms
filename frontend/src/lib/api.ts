@@ -1,0 +1,62 @@
+export type ApiError = Error & {
+	status?: number;
+	detail?: unknown;
+};
+
+type ApiFetchOptions = RequestInit & {
+	apiBaseUrl?: string;
+	parseAs?: "json" | "text" | "none";
+};
+
+function resolveApiBaseUrl(explicit: string | undefined): string {
+	if (explicit) return explicit;
+
+	const fromEnv = import.meta.env.PUBLIC_API_BASE_URL;
+	if (!fromEnv) {
+		throw new Error("Missing PUBLIC_API_BASE_URL");
+	}
+
+	return fromEnv;
+}
+
+function joinUrl(base: string, path: string): string {
+	const b = base.endsWith("/") ? base : `${base}/`;
+	const p = path.startsWith("/") ? path.slice(1) : path;
+	return `${b}${p}`;
+}
+
+async function parseErrorDetail(res: Response): Promise<unknown> {
+	const contentType = res.headers.get("content-type") || "";
+
+	try {
+		if (contentType.includes("application/json")) return await res.json();
+		return await res.text();
+	} catch {
+		return undefined;
+	}
+}
+
+export async function apiFetch<T = unknown>(
+	path: string,
+	options: ApiFetchOptions = {},
+): Promise<T> {
+	const apiBaseUrl = resolveApiBaseUrl(options.apiBaseUrl);
+	const url = joinUrl(apiBaseUrl, path);
+
+	const res = await fetch(url, {
+		...options,
+		body: options.body ?? undefined,
+	});
+
+	if (!res.ok) {
+		const err: ApiError = new Error(`Request failed (${res.status})`);
+		err.status = res.status;
+		err.detail = await parseErrorDetail(res);
+		throw err;
+	}
+
+	const parseAs = options.parseAs ?? "json";
+	if (parseAs === "none") return undefined as T;
+	if (parseAs === "text") return (await res.text()) as T;
+	return (await res.json()) as T;
+}

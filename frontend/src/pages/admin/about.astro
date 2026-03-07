@@ -1,0 +1,661 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+
+const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
+---
+
+<Layout>
+	<main class="mx-auto max-w-5xl p-6">
+		<div class="flex items-baseline justify-between gap-6">
+			<h1 class="text-3xl font-semibold tracking-tight">Admin: About</h1>
+			<a class="text-sm underline" href="/admin">Back</a>
+		</div>
+		<p class="mt-2 text-sm text-gray-600">Edit the About page. Supports multiple people and a portrait image per person.</p>
+
+		<section class="mt-6 grid gap-4 rounded border p-4">
+			<div class="flex flex-wrap items-end justify-between gap-3">
+				<div class="grid gap-1">
+					<label class="block text-sm font-medium" for="personSelect">Select person</label>
+					<select class="mt-1 block rounded border p-2 text-sm" id="personSelect"></select>
+				</div>
+				<div class="flex items-center gap-3">
+					<button id="addPersonBtn" class="rounded border px-3 py-2 text-sm" type="button">Add new</button>
+					<button id="deletePersonBtn" class="text-sm underline" type="button">Delete</button>
+				</div>
+			</div>
+
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+				<div>
+					<label class="block text-sm font-medium" for="personName">Name</label>
+					<input id="personName" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="e.g. Joyce Robins" />
+				</div>
+				<div>
+					<label class="block text-sm font-medium" for="personRole">Role (optional)</label>
+					<input id="personRole" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="e.g. Artist / Designer" />
+				</div>
+			</div>
+
+			<div>
+				<label class="block text-sm font-medium" for="personBio">Bio</label>
+				<textarea id="personBio" class="mt-1 block w-full rounded border p-2 text-sm" rows="8" placeholder="Write a short bio..."></textarea>
+			</div>
+
+			<div class="image-row">
+				<div class="image-preview">
+					<div id="portraitPreviewEmpty" class="image-empty">No portrait</div>
+					<img id="portraitPreview" src="" alt="" loading="lazy" style="display:none;" />
+				</div>
+				<div class="grid gap-2">
+					<div class="flex flex-wrap gap-2">
+						<button id="pickPortraitBtn" class="rounded border px-3 py-2 text-sm" type="button">Choose portrait</button>
+						<label class="rounded border px-3 py-2 text-sm cursor-pointer">
+							<input id="portraitFile" type="file" accept="image/jpeg,image/png" class="sr-only" />
+							Upload portrait
+						</label>
+					</div>
+					<button id="clearPortraitBtn" class="text-sm underline" type="button">Clear portrait</button>
+					<span id="portraitFileName" class="text-xs text-gray-600"></span>
+				</div>
+			</div>
+
+			<div class="grid gap-3 rounded border p-3">
+				<div class="flex items-center justify-between gap-3">
+					<strong class="text-sm">Sections</strong>
+					<button id="addSectionBtn" class="rounded border px-3 py-2 text-sm" type="button">Add section</button>
+				</div>
+				<div id="sectionsList" class="grid gap-3"></div>
+			</div>
+
+			<div class="grid gap-3 rounded border p-3">
+				<div class="flex items-center justify-between gap-3">
+					<strong class="text-sm">Links</strong>
+					<button id="addLinkBtn" class="rounded border px-3 py-2 text-sm" type="button">Add link</button>
+				</div>
+				<div id="linksList" class="grid gap-3"></div>
+			</div>
+
+			<div class="flex items-center gap-3">
+				<button id="saveBtn" class="rounded bg-black px-4 py-2 text-sm text-white" type="button">Save</button>
+				<span id="status" class="text-sm text-gray-600"></span>
+			</div>
+		</section>
+	</main>
+
+	<dialog id="picker" class="picker">
+		<form method="dialog" class="picker-inner">
+			<div class="picker-head">
+				<div class="grid gap-1">
+					<strong>Choose a portrait</strong>
+					<span class="text-sm text-gray-600">Click a thumbnail to attach it to the selected person.</span>
+				</div>
+				<button class="text-sm underline" value="cancel">Close</button>
+			</div>
+			<input id="pickerSearch" class="mt-3 block w-full rounded border p-2 text-sm" type="search" placeholder="Search title..." />
+			<div id="pickerGrid" class="picker-grid"></div>
+		</form>
+	</dialog>
+
+	<script type="module" define:vars={{ API_BASE_URL }}>
+		import { getAbout, getImages, saveAbout as saveAboutApi } from '/src/lib/data-api';
+
+		const TOKEN_KEY = 'adminToken';
+		const token = localStorage.getItem(TOKEN_KEY);
+		if (!token) window.location.href = '/admin/auth';
+
+		function getToken() {
+			return localStorage.getItem(TOKEN_KEY) || '';
+		}
+		function authHeaders() {
+			const t = getToken();
+			return t ? { 'X-Admin-Token': t } : {};
+		}
+		function handleUnauthorized() {
+			localStorage.removeItem(TOKEN_KEY);
+			window.location.href = '/admin/auth';
+		}
+		function escapeHtml(value) {
+			return String(value || '')
+				.replaceAll('&', '&amp;')
+				.replaceAll('<', '&lt;')
+				.replaceAll('>', '&gt;')
+				.replaceAll('"', '&quot;')
+				.replaceAll("'", '&#039;');
+		}
+		function newId() {
+			return `person-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+		}
+
+		const personSelect = document.getElementById('personSelect');
+		const addPersonBtn = document.getElementById('addPersonBtn');
+		const deletePersonBtn = document.getElementById('deletePersonBtn');
+
+		const personName = document.getElementById('personName');
+		const personRole = document.getElementById('personRole');
+		const personBio = document.getElementById('personBio');
+
+		const pickPortraitBtn = document.getElementById('pickPortraitBtn');
+		const clearPortraitBtn = document.getElementById('clearPortraitBtn');
+		const portraitFile = document.getElementById('portraitFile');
+		const portraitFileName = document.getElementById('portraitFileName');
+		const portraitPreview = document.getElementById('portraitPreview');
+		const portraitPreviewEmpty = document.getElementById('portraitPreviewEmpty');
+
+		const sectionsList = document.getElementById('sectionsList');
+		const linksList = document.getElementById('linksList');
+		const addSectionBtn = document.getElementById('addSectionBtn');
+		const addLinkBtn = document.getElementById('addLinkBtn');
+
+		const saveBtn = document.getElementById('saveBtn');
+		const status = document.getElementById('status');
+
+		const picker = document.getElementById('picker');
+		const pickerGrid = document.getElementById('pickerGrid');
+		const pickerSearch = document.getElementById('pickerSearch');
+
+		let model = null;
+		let selectedId = '';
+		let imageLibrary = [];
+
+		function getSelected() {
+			return model?.people?.find((p) => p.id === selectedId) || null;
+		}
+
+		function ensureSelected() {
+			if (!model || !Array.isArray(model.people)) return;
+			if (selectedId && model.people.some((p) => p.id === selectedId)) return;
+			selectedId = model.people[0]?.id || '';
+		}
+
+		function renderSelect() {
+			if (!personSelect) return;
+			const people = Array.isArray(model?.people) ? model.people : [];
+			personSelect.innerHTML = people
+				.map((p) => {
+					const title = (p.name || '').trim() || 'Untitled';
+					return `<option value="${escapeHtml(p.id)}">${escapeHtml(title)}</option>`;
+				})
+				.join('');
+			personSelect.value = selectedId;
+		}
+
+		function renderPortrait(person) {
+			portraitFileName.textContent = person?.portraitImageFile || '';
+			if (person?.portraitImageFile) {
+				portraitPreview.src = `/media/thumb/${person.portraitImageFile}.webp`;
+				portraitPreview.style.display = 'block';
+				portraitPreviewEmpty.style.display = 'none';
+			} else {
+				portraitPreview.src = '';
+				portraitPreview.style.display = 'none';
+				portraitPreviewEmpty.style.display = 'block';
+			}
+		}
+
+		function renderSections(person) {
+			if (!sectionsList) return;
+			sectionsList.innerHTML = '';
+			const sections = Array.isArray(person?.sections) ? person.sections : [];
+			if (sections.length === 0) {
+				sectionsList.append(document.createTextNode(''));
+				return;
+			}
+			sections.forEach((s, idx) => {
+				const wrap = document.createElement('div');
+				wrap.className = 'rounded border p-3 grid gap-2';
+
+				const head = document.createElement('div');
+				head.className = 'flex items-center justify-between gap-3';
+				const left = document.createElement('label');
+				left.className = 'flex items-center gap-2 text-sm';
+				const cb = document.createElement('input');
+				cb.type = 'checkbox';
+				cb.checked = Boolean(s.enabled);
+				cb.addEventListener('change', (e) => (s.enabled = e.target.checked));
+				left.append(cb, document.createTextNode('Enabled'));
+
+				const remove = document.createElement('button');
+				remove.type = 'button';
+				remove.className = 'text-sm underline';
+				remove.textContent = 'Remove';
+				remove.addEventListener('click', () => {
+					sections.splice(idx, 1);
+					renderSections(person);
+				});
+
+				head.append(left, remove);
+
+				const title = document.createElement('input');
+				title.className = 'mt-1 block w-full rounded border p-2 text-sm';
+				title.type = 'text';
+				title.placeholder = 'Section title';
+				title.value = s.title || '';
+				title.addEventListener('input', (e) => (s.title = e.target.value));
+
+				const body = document.createElement('textarea');
+				body.className = 'mt-1 block w-full rounded border p-2 text-sm';
+				body.rows = 4;
+				body.placeholder = 'Section body...';
+				body.value = s.body || '';
+				body.addEventListener('input', (e) => (s.body = e.target.value));
+
+				wrap.append(head, title, body);
+				sectionsList.append(wrap);
+			});
+		}
+
+		function renderLinks(person) {
+			if (!linksList) return;
+			linksList.innerHTML = '';
+			const links = Array.isArray(person?.links) ? person.links : [];
+			if (links.length === 0) {
+				linksList.append(document.createTextNode(''));
+				return;
+			}
+			links.forEach((l, idx) => {
+				const wrap = document.createElement('div');
+				wrap.className = 'rounded border p-3 grid gap-2';
+
+				const head = document.createElement('div');
+				head.className = 'flex items-center justify-between gap-3';
+				const left = document.createElement('label');
+				left.className = 'flex items-center gap-2 text-sm';
+				const cb = document.createElement('input');
+				cb.type = 'checkbox';
+				cb.checked = Boolean(l.enabled);
+				cb.addEventListener('change', (e) => (l.enabled = e.target.checked));
+				left.append(cb, document.createTextNode('Enabled'));
+
+				const remove = document.createElement('button');
+				remove.type = 'button';
+				remove.className = 'text-sm underline';
+				remove.textContent = 'Remove';
+				remove.addEventListener('click', () => {
+					links.splice(idx, 1);
+					renderLinks(person);
+				});
+
+				head.append(left, remove);
+
+				const label = document.createElement('input');
+				label.className = 'mt-1 block w-full rounded border p-2 text-sm';
+				label.type = 'text';
+				label.placeholder = 'Label';
+				label.value = l.label || '';
+				label.addEventListener('input', (e) => (l.label = e.target.value));
+
+				const url = document.createElement('input');
+				url.className = 'mt-1 block w-full rounded border p-2 text-sm';
+				url.type = 'url';
+				url.placeholder = 'https://...';
+				url.value = l.url || '';
+				url.addEventListener('input', (e) => (l.url = e.target.value));
+
+				wrap.append(head, label, url);
+				linksList.append(wrap);
+			});
+		}
+
+		function render() {
+			const people = Array.isArray(model?.people) ? model.people : [];
+			const hasPeople = people.length > 0;
+			if (personSelect) personSelect.disabled = !hasPeople;
+			if (deletePersonBtn) deletePersonBtn.disabled = !hasPeople;
+
+			if (!hasPeople) {
+				selectedId = '';
+				personName.value = '';
+				personRole.value = '';
+				personBio.value = '';
+				renderPortrait(null);
+				if (sectionsList) sectionsList.innerHTML = '';
+				if (linksList) linksList.innerHTML = '';
+				renderSelect();
+				return;
+			}
+
+			ensureSelected();
+			renderSelect();
+			const person = getSelected();
+			if (!person) return;
+
+			personName.value = person.name || '';
+			personRole.value = person.role || '';
+			personBio.value = person.bio || '';
+			renderPortrait(person);
+			renderSections(person);
+			renderLinks(person);
+		}
+
+		function syncSelectedFromForm() {
+			const person = getSelected();
+			if (!person) return;
+			person.name = personName.value;
+			person.role = personRole.value;
+			person.bio = personBio.value;
+		}
+
+		async function loadAbout() {
+			try {
+				model = await getAbout({ apiBaseUrl: API_BASE_URL, headers: authHeaders() });
+			} catch (e) {
+				if (e && typeof e === 'object' && 'status' in e && e.status === 401) return handleUnauthorized();
+				throw new Error('Failed to load about');
+			}
+			if (!Array.isArray(model.people)) model.people = [];
+			selectedId = model.people[0]?.id || '';
+			render();
+		}
+
+		async function saveAbout() {
+			syncSelectedFromForm();
+			status.textContent = 'Saving...';
+			try {
+				await saveAboutApi({ apiBaseUrl: API_BASE_URL, headers: authHeaders(), model });
+			} catch (e) {
+				if (e && typeof e === 'object' && 'status' in e && e.status === 401) return handleUnauthorized();
+				status.textContent = 'Save failed.';
+				return;
+			}
+			status.textContent = 'Saved.';
+			setTimeout(() => (status.textContent = ''), 1500);
+		}
+
+		async function loadImages() {
+			let items;
+			try {
+				items = await getImages({ apiBaseUrl: API_BASE_URL });
+			} catch (e) {
+				throw new Error('Failed to load images');
+			}
+			imageLibrary = items;
+			if (!Array.isArray(imageLibrary)) imageLibrary = [];
+		}
+
+		function filteredImages() {
+			const q = ((pickerSearch && pickerSearch.value) || '').trim().toLowerCase();
+			let items = imageLibrary;
+			if (q) {
+				items = items.filter((img) => {
+					const title = (img.title || '').toLowerCase();
+					const category = (img.category || '').toLowerCase();
+					const file = (img.file || '').toLowerCase();
+					return title.includes(q) || category.includes(q) || file.includes(q);
+				});
+			}
+			return items;
+		}
+
+		function renderPicker() {
+			if (!pickerGrid) return;
+			const items = filteredImages();
+			pickerGrid.innerHTML = items
+				.map((img) => {
+					const thumb = img.thumb ? `${img.thumb}` : '';
+					const title = escapeHtml(img.title || img.file || '');
+					const file = escapeHtml(img.file || '');
+					return `
+						<button type="button" class="picker-item" data-file="${file}" title="${title}">
+							<div class="picker-thumb">
+								${thumb ? `<img src="${thumb}" alt="" loading="lazy" />` : ``}
+							</div>
+							<div class="picker-meta">
+								<div class="picker-title">${title}</div>
+							</div>
+						</button>
+					`;
+				})
+				.join('');
+		}
+
+		function openPicker() {
+			if (!picker) return;
+			if (pickerSearch) pickerSearch.value = '';
+			renderPicker();
+			try {
+				if (typeof picker.showModal === 'function') {
+					picker.showModal();
+					return;
+				}
+			} catch (e) {}
+			picker.setAttribute('open', '');
+		}
+
+		async function uploadPortrait(fileObj) {
+			if (!fileObj) return;
+			if (!model) return;
+			const person = getSelected();
+			if (!person) return;
+
+			status.textContent = 'Uploading...';
+			const formData = new FormData();
+			formData.append('file', fileObj);
+			formData.append('title', person.name || 'Portrait');
+			formData.append('category', 'portrait');
+
+			const res = await fetch(`${API_BASE_URL}/upload`, { method: 'POST', body: formData, headers: authHeaders() });
+			if (res.status === 401) return handleUnauthorized();
+			if (!res.ok) {
+				status.textContent = `Upload failed (${res.status})`;
+				return;
+			}
+			const uploaded = await res.json();
+			person.portraitImageFile = uploaded.file || '';
+			await loadImages();
+			render();
+			status.textContent = 'Uploaded.';
+			setTimeout(() => (status.textContent = ''), 1500);
+		}
+
+		if (personSelect)
+			personSelect.addEventListener('change', () => {
+				syncSelectedFromForm();
+				selectedId = personSelect.value;
+				render();
+			});
+
+		if (addPersonBtn)
+			addPersonBtn.addEventListener('click', () => {
+				if (!model) return;
+				syncSelectedFromForm();
+				if (!Array.isArray(model.people)) model.people = [];
+				const id = newId();
+				model.people.push({
+					id,
+					enabled: true,
+					name: '',
+					role: '',
+					portraitImageFile: '',
+					bio: '',
+					sections: [{ enabled: false, title: 'My Process', body: '' }],
+					links: [{ enabled: false, label: 'Press Kit', url: '' }],
+				});
+				selectedId = id;
+				render();
+			});
+
+		if (deletePersonBtn)
+			deletePersonBtn.addEventListener('click', () => {
+				if (!model || !Array.isArray(model.people) || model.people.length === 0) return;
+				const idx = model.people.findIndex((p) => p.id === selectedId);
+				if (idx < 0) return;
+				model.people.splice(idx, 1);
+				selectedId = model.people[Math.max(0, idx - 1)]?.id || '';
+				render();
+				saveAbout();
+			});
+
+		;[personName, personRole, personBio].filter(Boolean).forEach((el) => {
+			el.addEventListener('input', () => syncSelectedFromForm());
+		});
+
+		if (addSectionBtn)
+			addSectionBtn.addEventListener('click', () => {
+				const person = getSelected();
+				if (!person) return;
+				if (!Array.isArray(person.sections)) person.sections = [];
+				person.sections.push({ enabled: false, title: '', body: '' });
+				renderSections(person);
+			});
+
+		if (addLinkBtn)
+			addLinkBtn.addEventListener('click', () => {
+				const person = getSelected();
+				if (!person) return;
+				if (!Array.isArray(person.links)) person.links = [];
+				person.links.push({ enabled: false, label: '', url: '' });
+				renderLinks(person);
+			});
+
+		if (pickPortraitBtn)
+			pickPortraitBtn.addEventListener('click', () => {
+				if (!model || !Array.isArray(model.people) || model.people.length === 0) {
+					if (!model) model = { hero: { enabled: true, title: 'About', subtitle: '' }, people: [] };
+					const id = newId();
+					model.people.push({
+						id,
+						enabled: true,
+						name: personName?.value || '',
+						role: personRole?.value || '',
+						portraitImageFile: '',
+						bio: personBio?.value || '',
+						sections: [{ enabled: false, title: 'My Process', body: '' }],
+						links: [{ enabled: false, label: 'Press Kit', url: '' }],
+					});
+					selectedId = id;
+					render();
+				}
+				openPicker();
+			});
+
+		if (portraitFile)
+			portraitFile.addEventListener('change', async (e) => {
+				const fileObj = e.target.files && e.target.files[0];
+				if (!fileObj) return;
+				await uploadPortrait(fileObj);
+				e.target.value = '';
+			});
+
+		if (clearPortraitBtn)
+			clearPortraitBtn.addEventListener('click', () => {
+				const person = getSelected();
+				if (!person) return;
+				person.portraitImageFile = '';
+				render();
+			});
+
+		if (pickerSearch) pickerSearch.addEventListener('input', () => renderPicker());
+
+		if (pickerGrid)
+			pickerGrid.addEventListener('click', (e) => {
+				const target = e.target instanceof Element ? e.target : null;
+				const btn = target ? target.closest('[data-file]') : null;
+				if (!btn) return;
+				const file = btn.dataset.file;
+				const person = getSelected();
+				if (!person) return;
+				person.portraitImageFile = file;
+				if (picker) picker.close();
+				render();
+			});
+
+		if (picker) picker.addEventListener('close', () => {});
+		if (saveBtn) saveBtn.addEventListener('click', () => saveAbout());
+
+		async function init() {
+			await loadImages();
+			await loadAbout();
+		}
+		init();
+	</script>
+
+	<style>
+		.image-row {
+			display: grid;
+			grid-template-columns: 96px 1fr;
+			gap: 12px;
+			align-items: start;
+		}
+		.image-preview {
+			width: 96px;
+			height: 96px;
+			border-radius: 8px;
+			overflow: hidden;
+			border: 1px solid #e5e7eb;
+			background: #f9fafb;
+			display: grid;
+			place-items: center;
+		}
+		.image-preview img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+		}
+		.image-empty {
+			font-size: 0.75rem;
+			color: #6b7280;
+		}
+
+		.picker {
+			border: none;
+			padding: 0;
+			border-radius: 12px;
+			width: min(980px, calc(100vw - 32px));
+			max-height: min(80vh, 760px);
+			overflow: hidden;
+		}
+		.picker::backdrop {
+			background: rgba(0, 0, 0, 0.35);
+		}
+		.picker-inner {
+			padding: 16px;
+		}
+		.picker-head {
+			display: flex;
+			align-items: start;
+			justify-content: space-between;
+			gap: 16px;
+		}
+		.picker-grid {
+			margin-top: 12px;
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+			gap: 12px;
+			max-height: 55vh;
+			overflow: auto;
+			padding-right: 4px;
+		}
+		.picker-item {
+			text-align: left;
+			background: white;
+			border: 1px solid #e5e7eb;
+			border-radius: 10px;
+			padding: 10px;
+			cursor: pointer;
+		}
+		.picker-item:hover {
+			border-color: #9ca3af;
+		}
+		.picker-thumb {
+			width: 100%;
+			aspect-ratio: 1 / 1;
+			border-radius: 8px;
+			overflow: hidden;
+			background: #f3f4f6;
+		}
+		.picker-thumb img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+		}
+		.picker-meta {
+			margin-top: 8px;
+		}
+		.picker-title {
+			font-size: 0.8rem;
+			line-height: 1.15;
+			color: #111827;
+		}
+	</style>
+</Layout>

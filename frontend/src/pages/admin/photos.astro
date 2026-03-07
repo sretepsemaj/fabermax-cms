@@ -1,0 +1,652 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+
+const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
+---
+
+<Layout>
+	<main class="mx-auto max-w-5xl p-6">
+		<div class="flex items-baseline justify-between gap-6">
+			<h1 class="text-3xl font-semibold tracking-tight">Admin: Photos</h1>
+			<a class="text-sm underline" href="/admin">Back</a>
+		</div>
+
+		<p class="mt-2 text-sm text-gray-600">
+			Upload images, review thumbnails, and delete items.
+		</p>
+
+		<form id="uploadForm" class="mt-6 grid gap-4 rounded border p-4">
+			<div>
+				<label class="block text-sm font-medium" for="file">Image</label>
+				<input class="mt-1 block w-full text-sm" type="file" id="file" name="file" accept="image/jpeg,image/png" required />
+			</div>
+
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+				<div>
+					<label class="block text-sm font-medium" for="title">Title</label>
+					<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="title" name="title" />
+				</div>
+				<div>
+					<label class="block text-sm font-medium" for="category">Category</label>
+					<input
+						class="mt-1 block w-full rounded border p-2 text-sm"
+						type="text"
+						id="category"
+						name="category"
+						list="categoryUploadList"
+					/>
+					<datalist id="categoryUploadList"></datalist>
+				</div>
+			</div>
+
+			<div>
+				<label class="block text-sm font-medium" for="description">Description</label>
+				<textarea class="mt-1 block w-full rounded border p-2 text-sm" id="description" name="description" rows={3}></textarea>
+			</div>
+
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+				<div>
+					<label class="block text-sm font-medium" for="price">Price</label>
+					<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="price" name="price" />
+				</div>
+				<div class="sm:col-span-2">
+					<label class="block text-sm font-medium" for="tags">Tags (comma separated)</label>
+					<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="tags" name="tags" placeholder="earrings, tagua, blue" />
+				</div>
+			</div>
+
+			<div>
+				<label class="block text-sm font-medium" for="materials1">Materials (up to 3)</label>
+				<input type="hidden" id="materials" name="materials" />
+				<div class="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3">
+					<input
+						class="block w-full rounded border p-2 text-sm"
+						type="text"
+						id="materials1"
+						name="materials1"
+						placeholder="material 1"
+						list="materialsUploadList"
+					/>
+					<input
+						class="block w-full rounded border p-2 text-sm"
+						type="text"
+						id="materials2"
+						name="materials2"
+						placeholder="material 2"
+						list="materialsUploadList"
+					/>
+					<input
+						class="block w-full rounded border p-2 text-sm"
+						type="text"
+						id="materials3"
+						name="materials3"
+						placeholder="material 3"
+						list="materialsUploadList"
+					/>
+				</div>
+				<datalist id="materialsUploadList"></datalist>
+			</div>
+
+			<div class="flex items-center justify-between gap-3">
+				<label class="flex items-center gap-2 text-sm">
+					<input type="hidden" name="isPublished" value="false" />
+					<input id="isPublished" type="checkbox" name="isPublished" value="true" checked />
+					Published
+				</label>
+				<span class="text-xs text-gray-600">Uncheck to hide this image from the public gallery.</span>
+			</div>
+
+			<div class="flex items-center justify-between gap-3">
+				<label class="flex items-center gap-2 text-sm">
+					<input type="hidden" name="isFeatured" value="false" />
+					<input id="isFeatured" type="checkbox" name="isFeatured" value="true" />
+					Featured
+				</label>
+				<span class="text-xs text-gray-600">Show this on the home page (max 8).</span>
+			</div>
+
+			<div class="flex items-center gap-3">
+				<button class="rounded bg-black px-4 py-2 text-sm text-white" type="submit">Upload</button>
+				<span id="uploadStatus" class="text-sm text-gray-600"></span>
+			</div>
+		</form>
+
+		<section class="mt-10">
+			<div class="flex items-baseline justify-between gap-6">
+				<h2 class="text-xl font-semibold">Library</h2>
+			</div>
+
+			<div class="library-controls mt-4 rounded border bg-white p-3">
+				<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+					<div class="lg:col-span-2">
+						<label class="block text-xs font-medium text-gray-700" for="searchInput">Search</label>
+						<div class="mt-1 flex gap-2">
+							<input
+								id="searchInput"
+								type="text"
+								class="w-full rounded border p-2 text-sm"
+								placeholder="title, description, category, tags, materials, filename"
+							/>
+							<button id="searchBtn" class="rounded bg-black px-3 py-2 text-sm text-white" type="button">Search</button>
+							<button id="clearBtn" class="rounded border px-3 py-2 text-sm" type="button">Clear</button>
+						</div>
+					</div>
+
+					<div>
+						<label class="block text-xs font-medium text-gray-700" for="publishedFilter">Published</label>
+						<select id="publishedFilter" class="mt-1 w-full rounded border p-2 text-sm">
+							<option value="all" selected>All</option>
+							<option value="published">Published</option>
+							<option value="unpublished">Unpublished</option>
+						</select>
+					</div>
+
+					<div>
+						<label class="block text-xs font-medium text-gray-700" for="categoryFilter">Category</label>
+						<select id="categoryFilter" class="mt-1 w-full rounded border p-2 text-sm">
+							<option value="all" selected>All</option>
+						</select>
+					</div>
+
+					<div>
+						<label class="block text-xs font-medium text-gray-700" for="sortSelect">Sort</label>
+						<select id="sortSelect" class="mt-1 w-full rounded border p-2 text-sm">
+							<option value="newest" selected>Newest</option>
+							<option value="title">Title A–Z</option>
+							<option value="price_asc">Price low → high</option>
+							<option value="category">Category</option>
+							<option value="published_first">Published first</option>
+							<option value="unpublished_first">Unpublished first</option>
+						</select>
+					</div>
+				</div>
+
+				<div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+					<div id="statusLine" class="text-xs text-gray-600"></div>
+					<div id="pager" class="flex items-center gap-2 text-sm"></div>
+				</div>
+			</div>
+
+			<div id="list" class="mt-4"></div>
+		</section>
+	</main>
+
+	<script type="module" define:vars={{ API_BASE_URL }}>
+		import { getImages } from '/src/lib/data-api';
+
+		const TOKEN_KEY = 'adminToken';
+
+		const list = document.getElementById('list');
+		const uploadForm = document.getElementById('uploadForm');
+		const uploadStatus = document.getElementById('uploadStatus');
+		const uploadIsPublished = document.getElementById('isPublished');
+		const uploadIsFeatured = document.getElementById('isFeatured');
+		const uploadCategory = document.getElementById('category');
+		const uploadMaterials = document.getElementById('materials');
+		const uploadMaterials1 = document.getElementById('materials1');
+		const uploadMaterials2 = document.getElementById('materials2');
+		const uploadMaterials3 = document.getElementById('materials3');
+		const categoryUploadList = document.getElementById('categoryUploadList');
+		const materialsUploadList = document.getElementById('materialsUploadList');
+		const searchInput = document.getElementById('searchInput');
+		const searchBtn = document.getElementById('searchBtn');
+		const clearBtn = document.getElementById('clearBtn');
+		const publishedFilter = document.getElementById('publishedFilter');
+		const categoryFilter = document.getElementById('categoryFilter');
+		const sortSelect = document.getElementById('sortSelect');
+		const statusLine = document.getElementById('statusLine');
+		const pager = document.getElementById('pager');
+
+		let allItems = [];
+		let searchTerm = '';
+		let currentPage = 1;
+		const PAGE_SIZE = 30;
+
+		function getToken() {
+			return localStorage.getItem(TOKEN_KEY) || '';
+		}
+
+		function authHeaders() {
+			const token = getToken();
+			return token ? { 'X-Admin-Token': token } : {};
+		}
+
+		function requireTokenOrRedirect() {
+			const token = getToken();
+			if (!token) {
+				window.location.href = '/admin/auth';
+				return false;
+			}
+			return true;
+		}
+
+		function el(tag, attrs = {}, children = []) {
+			const node = document.createElement(tag);
+			for (const [k, v] of Object.entries(attrs)) {
+				if (k === 'class') node.className = v;
+				else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+				else if (v === null || v === undefined || v === false) continue;
+				else node.setAttribute(k, v);
+			}
+			for (const child of children) node.append(child);
+			return node;
+		}
+
+		function isPublished(item) {
+			if (item && typeof item.isPublished === 'boolean') return item.isPublished;
+			return true;
+		}
+
+		function normalizeText(value) {
+			return String(value || '').toLowerCase();
+		}
+
+		function itemMatchesSearch(item, term) {
+			if (!term) return true;
+			const t = normalizeText(term);
+			const parts = [
+				item?.title,
+				item?.description,
+				item?.category,
+				item?.file,
+				Array.isArray(item?.tags) ? item.tags.join(' ') : '',
+				Array.isArray(item?.materials) ? item.materials.join(' ') : '',
+			].map(normalizeText);
+			return parts.some((p) => p.includes(t));
+		}
+
+		function parsePrice(value) {
+			const s = String(value || '')
+				.replace(/\$/g, '')
+				.replace(/[^0-9.]+/g, '')
+				.trim();
+			if (!s) return null;
+			const n = Number(s);
+			return Number.isFinite(n) ? n : null;
+		}
+
+		function setCategoryOptions(items) {
+			const current = categoryFilter.value || 'all';
+			const cats = new Set();
+			for (const it of items) {
+				const c = String(it?.category || '').trim();
+				if (!c) continue;
+				if (c.toLowerCase() === 'portrait') continue;
+				cats.add(c);
+			}
+			const sorted = Array.from(cats).sort((a, b) => a.localeCompare(b));
+			categoryFilter.innerHTML = '';
+			categoryFilter.append(el('option', { value: 'all' }, ['All']));
+			for (const c of sorted) {
+				categoryFilter.append(el('option', { value: c }, [c]));
+			}
+			categoryFilter.value = sorted.includes(current) ? current : 'all';
+		}
+
+		function setUploadSuggestions(items) {
+			if (!categoryUploadList || !materialsUploadList) return;
+			const cats = new Set();
+			const mats = new Set();
+			for (const it of items || []) {
+				const c = String(it?.category || '').trim();
+				if (c && c.toLowerCase() !== 'portrait') cats.add(c);
+				const arr = Array.isArray(it?.materials) ? it.materials : [];
+				for (const m of arr) {
+					const s = String(m || '').trim();
+					if (s) mats.add(s);
+				}
+			}
+			const sortedCats = Array.from(cats).sort((a, b) => a.localeCompare(b));
+			const sortedMats = Array.from(mats).sort((a, b) => a.localeCompare(b));
+			categoryUploadList.innerHTML = '';
+			materialsUploadList.innerHTML = '';
+			for (const c of sortedCats) categoryUploadList.append(el('option', { value: c }));
+			for (const m of sortedMats) materialsUploadList.append(el('option', { value: m }));
+
+			if (uploadCategory && uploadCategory.getAttribute('list') !== 'categoryUploadList') {
+				uploadCategory.setAttribute('list', 'categoryUploadList');
+			}
+			if (uploadMaterials && uploadMaterials.getAttribute('list') !== 'materialsUploadList') {
+				uploadMaterials.setAttribute('list', 'materialsUploadList');
+			}
+			if (uploadMaterials1 && uploadMaterials1.getAttribute('list') !== 'materialsUploadList') {
+				uploadMaterials1.setAttribute('list', 'materialsUploadList');
+			}
+			if (uploadMaterials2 && uploadMaterials2.getAttribute('list') !== 'materialsUploadList') {
+				uploadMaterials2.setAttribute('list', 'materialsUploadList');
+			}
+			if (uploadMaterials3 && uploadMaterials3.getAttribute('list') !== 'materialsUploadList') {
+				uploadMaterials3.setAttribute('list', 'materialsUploadList');
+			}
+		}
+
+		function applyFilters(items) {
+			let out = Array.isArray(items) ? items.slice() : [];
+			out = out.filter((it) => normalizeText(it?.category) !== 'portrait');
+
+			const pub = publishedFilter.value || 'all';
+			if (pub === 'published') out = out.filter((it) => isPublished(it));
+			if (pub === 'unpublished') out = out.filter((it) => !isPublished(it));
+
+			const cat = categoryFilter.value || 'all';
+			if (cat !== 'all') out = out.filter((it) => String(it?.category || '') === cat);
+
+			out = out.filter((it) => itemMatchesSearch(it, searchTerm));
+
+			const sort = sortSelect.value || 'newest';
+			if (sort === 'title') {
+				out.sort((a, b) => normalizeText(a?.title || a?.file).localeCompare(normalizeText(b?.title || b?.file)));
+			} else if (sort === 'price_asc') {
+				out.sort((a, b) => {
+					const pa = parsePrice(a?.price);
+					const pb = parsePrice(b?.price);
+					if (pa === null && pb === null) return 0;
+					if (pa === null) return 1;
+					if (pb === null) return -1;
+					return pa - pb;
+				});
+			} else if (sort === 'category') {
+				out.sort((a, b) => normalizeText(a?.category).localeCompare(normalizeText(b?.category)));
+			} else if (sort === 'published_first') {
+				out.sort((a, b) => Number(isPublished(b)) - Number(isPublished(a)));
+			} else if (sort === 'unpublished_first') {
+				out.sort((a, b) => Number(!isPublished(b)) - Number(!isPublished(a)));
+			} else {
+				out.sort((a, b) => {
+					const ia = Number(a?.id || 0);
+					const ib = Number(b?.id || 0);
+					return ib - ia;
+				});
+			}
+
+			return out;
+		}
+
+		function renderPager(totalItems) {
+			pager.innerHTML = '';
+			const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+			if (currentPage > totalPages) currentPage = totalPages;
+			const prevBtn = el('button', { type: 'button', class: 'rounded border px-2 py-1 text-sm', disabled: currentPage <= 1 ? 'true' : null }, ['Prev']);
+			const nextBtn = el('button', { type: 'button', class: 'rounded border px-2 py-1 text-sm', disabled: currentPage >= totalPages ? 'true' : null }, ['Next']);
+			const label = el('span', { class: 'text-xs text-gray-600' }, [`Page ${currentPage} of ${totalPages}`]);
+
+			prevBtn.addEventListener('click', () => {
+				currentPage = Math.max(1, currentPage - 1);
+				render();
+			});
+			nextBtn.addEventListener('click', () => {
+				currentPage = Math.min(totalPages, currentPage + 1);
+				render();
+			});
+
+			pager.append(prevBtn, nextBtn, label);
+		}
+
+		function renderStatus(visibleCount, totalCount) {
+			const parts = [];
+			const pub = publishedFilter.value || 'all';
+			if (pub !== 'all') parts.push(`Published: ${pub}`);
+			const cat = categoryFilter.value || 'all';
+			if (cat !== 'all') parts.push(`Category: ${cat}`);
+			if (searchTerm) parts.push(`Search: "${searchTerm}"`);
+			const details = parts.length ? ` • ${parts.join(' • ')}` : '';
+			statusLine.textContent = `Showing ${visibleCount} of ${totalCount}${details}`;
+		}
+
+		function renderListItem(item) {
+			const file = item?.file || '';
+			const titleText = item?.title || file;
+			const descText = item?.description || file;
+			const priceText = item?.price || file;
+			const isPub = isPublished(item);
+
+			const thumbBase = item.thumb;
+			const thumbSrc = `${thumbBase}?v=${encodeURIComponent(item.id || file || '')}`;
+
+			const row = el('div', { class: `admin-row ${isPub ? '' : 'admin-row--muted'}`.trim() });
+			const left = el('div', { class: 'admin-row-left' });
+			const main = el('div', { class: 'admin-row-main' });
+			const right = el('div', { class: 'admin-row-actions' });
+
+			const img = el('img', {
+				src: thumbSrc,
+				alt: titleText,
+				class: `admin-row-thumb ${isPub ? '' : 'admin-row-thumb--muted'}`.trim(),
+				width: '80',
+				height: '80',
+			});
+			let retries = 0;
+			img.addEventListener('error', () => {
+				if (retries >= 6) return;
+				retries += 1;
+				setTimeout(() => {
+					img.src = `${thumbBase}?v=${Date.now()}-${retries}`;
+				}, 300 * retries);
+			});
+
+			const titleEl = el('div', { class: 'text-sm font-medium truncate text-black', title: titleText }, [titleText]);
+			const descriptionEl = el('div', { class: 'text-sm font-medium truncate text-black', title: descText }, [descText]);
+			const metaRow = el('div', { class: 'mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-600' });
+			const categoryEl = el('span', { class: 'truncate' }, [item.category || '']);
+			const dotEl = el('span', { class: 'text-gray-400' }, ['•']);
+			const pubEl = isPub
+				? el('span', { class: 'admin-state admin-state--published' }, ['Published'])
+				: el('span', { class: 'admin-state admin-state--unpublished' }, ['Unpublished']);
+
+			const priceEl = el('div', { class: 'text-sm font-medium truncate', title: priceText }, [priceText]);
+			const editBtn = el('a', { class: 'text-xs underline text-gray-700', href: `/admin/photos-edit?file=${encodeURIComponent(file)}` }, ['Edit']);
+
+			metaRow.append(categoryEl, dotEl, pubEl);
+			main.append(titleEl, metaRow, descriptionEl);
+			left.append(img, main);
+			right.append(priceEl, editBtn);
+			row.append(left, right);
+			return row;
+		}
+
+		function render() {
+			list.innerHTML = '';
+			const filtered = applyFilters(allItems);
+			renderStatus(filtered.length, allItems.length);
+			renderPager(filtered.length);
+
+			if (allItems.length === 0) {
+				list.append(el('div', { class: 'text-sm text-gray-600' }, ['No uploads yet.']));
+				return;
+			}
+			if (filtered.length === 0) {
+				list.append(el('div', { class: 'text-sm text-gray-600' }, ['No matches.']));
+				return;
+			}
+
+			const start = (currentPage - 1) * PAGE_SIZE;
+			const pageItems = filtered.slice(start, start + PAGE_SIZE);
+			for (const item of pageItems) {
+				list.append(renderListItem(item));
+			}
+		}
+
+		async function loadImages() {
+			let items;
+			try {
+				items = await getImages({ apiBaseUrl: API_BASE_URL });
+			} catch (e) {
+				allItems = [];
+				currentPage = 1;
+				render();
+				return;
+			}
+			if (!Array.isArray(items)) items = [];
+			allItems = items;
+			setCategoryOptions(allItems);
+			setUploadSuggestions(allItems);
+			currentPage = 1;
+			render();
+		}
+
+		uploadForm.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			if (!requireTokenOrRedirect()) return;
+			uploadStatus.textContent = 'Uploading...';
+			if (uploadMaterials) {
+				const parts = [uploadMaterials1?.value, uploadMaterials2?.value, uploadMaterials3?.value]
+					.map((v) => String(v || '').trim())
+					.filter(Boolean);
+				uploadMaterials.value = parts.join(', ');
+			}
+			const formData = new FormData(uploadForm);
+			const res = await fetch(`${API_BASE_URL}/upload`, { method: 'POST', body: formData, headers: authHeaders() });
+			if (!res.ok) {
+				if (res.status === 401) {
+					localStorage.removeItem(TOKEN_KEY);
+					window.location.href = '/admin/auth';
+				} else {
+					let msg = 'Upload failed.';
+					try {
+						const data = await res.json();
+						if (data && typeof data.detail === 'string') msg = data.detail;
+					} catch (e) {
+						// ignore
+					}
+					uploadStatus.textContent = msg;
+				}
+				return;
+			}
+			uploadStatus.textContent = 'Uploaded.';
+			uploadForm.reset();
+			syncFeaturedState();
+			setTimeout(() => loadImages(), 400);
+			setTimeout(() => (uploadStatus.textContent = ''), 2000);
+		});
+
+		function syncFeaturedState() {
+			if (!uploadIsPublished || !uploadIsFeatured) return;
+			if (!uploadIsPublished.checked) {
+				uploadIsFeatured.checked = false;
+				uploadIsFeatured.disabled = true;
+			} else {
+				uploadIsFeatured.disabled = false;
+			}
+		}
+
+		if (uploadIsPublished) {
+			uploadIsPublished.addEventListener('change', () => syncFeaturedState());
+			syncFeaturedState();
+		}
+
+		function runSearch() {
+			searchTerm = String(searchInput.value || '').trim();
+			currentPage = 1;
+			render();
+		}
+
+		searchBtn.addEventListener('click', () => runSearch());
+		searchInput.addEventListener('keydown', (e) => {
+			if (e.key === 'Enter') {
+				e.preventDefault();
+				runSearch();
+			}
+		});
+
+		clearBtn.addEventListener('click', () => {
+			searchTerm = '';
+			searchInput.value = '';
+			publishedFilter.value = 'all';
+			categoryFilter.value = 'all';
+			sortSelect.value = 'newest';
+			currentPage = 1;
+			render();
+		});
+
+		publishedFilter.addEventListener('change', () => {
+			currentPage = 1;
+			render();
+		});
+		categoryFilter.addEventListener('change', () => {
+			currentPage = 1;
+			render();
+		});
+		sortSelect.addEventListener('change', () => {
+			currentPage = 1;
+			render();
+		});
+
+		if (!requireTokenOrRedirect()) {
+			throw new Error('Missing admin token');
+		}
+		loadImages();
+	</script>
+
+	<style is:global>
+		.library-controls {
+			position: sticky;
+			top: 12px;
+			z-index: 10;
+		}
+
+		.admin-row {
+			display: grid;
+			grid-template-columns: auto 1fr auto;
+			align-items: center;
+			gap: 12px;
+			padding: 10px;
+			border: 1px solid #e5e7eb;
+			border-radius: 10px;
+			background: #ffffff;
+			box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+		}
+		.admin-row:hover {
+			border-color: #d1d5db;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+		}
+		.admin-row + .admin-row {
+			margin-top: 10px;
+		}
+		.admin-row--muted {
+			opacity: 0.75;
+		}
+		.admin-row-left {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			gap: 12px;
+			min-width: 0;
+		}
+		.admin-row-main {
+			display: flex;
+			flex-direction: column;
+			min-width: 0;
+		}
+		.admin-row-thumb {
+			display: block;
+			width: 80px;
+			height: 80px;
+			border-radius: 10px;
+			object-fit: cover;
+			background: #f3f4f6;
+			flex: 0 0 auto;
+		}
+		.admin-row-thumb--muted {
+			filter: grayscale(0.8);
+		}
+		.admin-row-actions {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			flex: 0 0 auto;
+			justify-self: end;
+		}
+
+		.admin-state {
+			font-size: 11px;
+			line-height: 1.2;
+			font-weight: 500;
+		}
+		.admin-state--published {
+			color: #065f46;
+		}
+		.admin-state--unpublished {
+			color: #92400e;
+		}
+	</style>
+</Layout>
