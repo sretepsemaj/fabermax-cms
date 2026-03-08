@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends, UploadFile, File, Form
+from sqlalchemy.orm import Session
 
+from api.db import get_db
 from api.deps import require_admin
-from api.services.photos_media import process_upload
+from api.services.photos_uploads import process_upload_db
 
 router = APIRouter()
 
@@ -9,6 +11,7 @@ router = APIRouter()
 @router.post("/upload")
 async def upload_image(
     _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
     file: UploadFile = File(...),
     title: str | None = Form(None),
     description: str | None = Form(None),
@@ -22,7 +25,8 @@ async def upload_image(
     raw = await file.read()
     is_published = (isPublished or "true").strip().lower() not in {"false", "0", "no", "off"}
     is_featured = (isFeatured or "false").strip().lower() in {"true", "1", "yes", "on"}
-    return process_upload(
+    return process_upload_db(
+        db,
         content_type=file.content_type,
         raw=raw,
         title=title,

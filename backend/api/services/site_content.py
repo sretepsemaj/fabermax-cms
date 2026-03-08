@@ -1,15 +1,9 @@
 from __future__ import annotations
 
-from pathlib import Path
-import os
 import json
+from sqlalchemy.orm import Session
 
-from fastapi import HTTPException
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = Path(os.getenv("DATA_DIR", PROJECT_ROOT / "data")).resolve()
-CONTENT_DIR = DATA_DIR / "content"
-SITE_PATH = CONTENT_DIR / "site.json"
+from api.models import SiteSettings
 
 
 def default_site() -> dict:
@@ -72,20 +66,49 @@ def clean_site(data: object) -> dict:
     return base
 
 
-def load_site() -> dict:
-    CONTENT_DIR.mkdir(parents=True, exist_ok=True)
-    if not SITE_PATH.exists():
-        return default_site()
+def _create_default_site_settings_row(db: Session) -> SiteSettings:
+    cleaned = clean_site(default_site())
+    row = SiteSettings(
+        id=1,
+        site_name=str(cleaned["siteName"]),
+        logo_media_id=str(cleaned.get("logoPath") or "") or None,
+        nav_items_json=json.dumps(cleaned["navItems"], ensure_ascii=False),
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
 
+
+def load_site_db(db: Session) -> dict:
+    row = db.get(SiteSettings, 1)
+    if row is None:
+        row = _create_default_site_settings_row(db)
+
+    nav_items: object = []
     try:
-        data = json.loads(SITE_PATH.read_text(encoding="utf-8"))
+        nav_items = json.loads(row.nav_items_json or "[]")
     except Exception:
-        raise HTTPException(500, "Failed to read site.json")
+        nav_items = []
 
-    return clean_site(data)
+    payload = {
+        "siteName": row.site_name or "My Site",
+        "logoPath": row.logo_media_id or "",
+        "navItems": nav_items if isinstance(nav_items, list) else [],
+    }
+    return clean_site(payload)
 
 
-def save_site(data: object) -> None:
-    CONTENT_DIR.mkdir(parents=True, exist_ok=True)
+def save_site_db(db: Session, data: object) -> None:
     cleaned = clean_site(data)
-    SITE_PATH.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    row = db.get(SiteSettings, 1)
+    if row is None:
+        row = SiteSettings(id=1)
+        db.add(row)
+
+    row.site_name = str(cleaned["siteName"])
+    row.logo_media_id = str(cleaned.get("logoPath") or "") or None
+    row.nav_items_json = json.dumps(cleaned["navItems"], ensure_ascii=False)
+
+    db.commit()

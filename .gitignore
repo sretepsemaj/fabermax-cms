@@ -41,3 +41,9 @@ backend/data/content/*.json
 backend/data/media/meta/*.json
 backend/data/media/thumb/*
 backend/data/media/webp/*
+backend/data/*.db
+
+# admin build plan
+*.txt
+!backend/requirements.txt
+

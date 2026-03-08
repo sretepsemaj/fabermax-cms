@@ -12,6 +12,7 @@ from api.routes.photos_images import router as images_router
 from api.routes.photos_upload import router as upload_router
 from api.routes.site_content import router as site_router
 from api.routes.story_content import router as content_router
+from api.db.init_db import init_db
 
 app = FastAPI()
 
@@ -21,6 +22,10 @@ MEDIA_DIR = DATA_DIR / "media"
 MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 
 app.mount("/media", StaticFiles(directory=str(MEDIA_DIR)), name="media")
+
+@app.on_event("startup")
+def startup():
+    init_db()
 
 cors_origins_raw = os.getenv("CORS_ORIGINS", "")
 cors_origins = [o.strip() for o in cors_origins_raw.split(",") if o.strip()]

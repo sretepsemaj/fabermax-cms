@@ -1,5 +1,13 @@
 import { apiFetch } from './api';
-import type { AboutConfig, ContactConfig, ImageItem, ImagesResponse, SiteConfig, StoryResponse } from './types';
+import type {
+	AboutConfig,
+	ContactConfig,
+	ImageItem,
+	ImagesResponse,
+	SiteConfig,
+	StoryResponse,
+	UploadImageOptions,
+} from './types';
 
 type BaseOptions = {
 	apiBaseUrl?: string;
@@ -42,6 +50,32 @@ export async function deleteImage(fileBase: string, options: BaseOptions = {}): 
 		method: 'DELETE',
 		headers: options.headers,
 		parseAs: 'json',
+	});
+}
+
+export async function uploadImage(options: BaseOptions & UploadImageOptions): Promise<{
+	id: string;
+	file: string;
+	webp: string;
+	thumb: string;
+	meta: string | null;
+}> {
+	const form = new FormData();
+	form.append('file', options.file);
+	if (options.title != null) form.append('title', options.title);
+	if (options.description != null) form.append('description', options.description);
+	if (options.price != null) form.append('price', options.price);
+	if (options.category != null) form.append('category', options.category);
+	if (options.tags != null) form.append('tags', options.tags);
+	if (options.materials != null) form.append('materials', options.materials);
+	form.append('isPublished', options.isPublished === false ? 'false' : 'true');
+	form.append('isFeatured', options.isFeatured ? 'true' : 'false');
+
+	return apiFetch('/upload', {
+		apiBaseUrl: options.apiBaseUrl,
+		method: 'POST',
+		headers: options.headers,
+		body: form,
 	});
 }
 

@@ -5,6 +5,9 @@ import os
 import json
 
 from fastapi import HTTPException
+from sqlalchemy.orm import Session
+
+from api.models import AboutPage
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = Path(os.getenv("DATA_DIR", PROJECT_ROOT / "data")).resolve()
@@ -144,3 +147,51 @@ def save_about(data: object) -> None:
     CONTENT_DIR.mkdir(parents=True, exist_ok=True)
     cleaned = clean_about(data)
     ABOUT_PATH.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def load_about_db(db: Session) -> dict:
+    row = db.get(AboutPage, 1)
+    if row is None:
+        base = default_about()
+        row = AboutPage(
+            id=1,
+            hero_enabled=bool(base["hero"]["enabled"]),
+            hero_title=str(base["hero"]["title"]),
+            hero_subtitle=str(base["hero"]["subtitle"]),
+            people_json=json.dumps(base["people"], ensure_ascii=False),
+        )
+        db.add(row)
+        db.commit()
+        db.refresh(row)
+
+    people: object = []
+    try:
+        people = json.loads(row.people_json or "[]")
+    except Exception:
+        people = []
+
+    payload = {
+        "hero": {
+            "enabled": bool(row.hero_enabled),
+            "title": row.hero_title or "About",
+            "subtitle": row.hero_subtitle or "",
+        },
+        "people": people if isinstance(people, list) else [],
+    }
+    return clean_about(payload)
+
+
+def save_about_db(db: Session, data: object) -> None:
+    cleaned = clean_about(data)
+
+    row = db.get(AboutPage, 1)
+    if row is None:
+        row = AboutPage(id=1)
+        db.add(row)
+
+    row.hero_enabled = bool(cleaned["hero"]["enabled"])
+    row.hero_title = str(cleaned["hero"]["title"])
+    row.hero_subtitle = str(cleaned["hero"]["subtitle"])
+    row.people_json = json.dumps(cleaned["people"], ensure_ascii=False)
+
+    db.commit()

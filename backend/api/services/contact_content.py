@@ -1,15 +1,9 @@
 from __future__ import annotations
 
-from pathlib import Path
-import os
 import json
+from sqlalchemy.orm import Session
 
-from fastapi import HTTPException
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = Path(os.getenv("DATA_DIR", PROJECT_ROOT / "data")).resolve()
-CONTENT_DIR = DATA_DIR / "content"
-CONTACT_PATH = CONTENT_DIR / "contact.json"
+from api.models import ContactPage
 
 
 def default_contact() -> dict:
@@ -153,23 +147,156 @@ def clean_contact(data: object) -> dict:
     return base
 
 
-def load_contact() -> dict:
-    CONTENT_DIR.mkdir(parents=True, exist_ok=True)
-    if not CONTACT_PATH.exists():
-        return default_contact()
+def _create_default_contact_page_row(db: Session) -> ContactPage:
+    cleaned = clean_contact(default_contact())
 
+    row = ContactPage(
+        id=1,
+        intro_enabled=bool(cleaned["intro"]["enabled"]),
+        intro_value=str(cleaned["intro"]["value"]),
+        name_enabled=bool(cleaned["name"]["enabled"]),
+        name_label=str(cleaned["name"]["label"]),
+        name_value=str(cleaned["name"]["value"]),
+        email_enabled=bool(cleaned["email"]["enabled"]),
+        email_label=str(cleaned["email"]["label"]),
+        email_value=str(cleaned["email"]["value"]),
+        phone_enabled=bool(cleaned["phone"]["enabled"]),
+        phone_label=str(cleaned["phone"]["label"]),
+        phone_display=str(cleaned["phone"]["display"]),
+        phone_tel=str(cleaned["phone"]["tel"]),
+        address_enabled=bool(cleaned["address"]["enabled"]),
+        address_label=str(cleaned["address"]["label"]),
+        address_line1=str(cleaned["address"]["line1"]),
+        address_line2=str(cleaned["address"]["line2"]),
+        address_city=str(cleaned["address"]["city"]),
+        address_state=str(cleaned["address"]["state"]),
+        address_zip=str(cleaned["address"]["zip"]),
+        address_country=str(cleaned["address"]["country"]),
+        hours_enabled=bool(cleaned["hours"]["enabled"]),
+        hours_label=str(cleaned["hours"]["label"]),
+        hours_mon=str(cleaned["hours"]["weekly"]["mon"]),
+        hours_tue=str(cleaned["hours"]["weekly"]["tue"]),
+        hours_wed=str(cleaned["hours"]["weekly"]["wed"]),
+        hours_thu=str(cleaned["hours"]["weekly"]["thu"]),
+        hours_fri=str(cleaned["hours"]["weekly"]["fri"]),
+        hours_sat=str(cleaned["hours"]["weekly"]["sat"]),
+        hours_sun=str(cleaned["hours"]["weekly"]["sun"]),
+        social_links_json=json.dumps(cleaned["socialLinks"], ensure_ascii=False),
+        show_map_link=bool(cleaned["options"]["showMapLink"]),
+        show_contact_form=bool(cleaned["options"]["showContactForm"]),
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
+
+
+def load_contact_db(db: Session) -> dict:
+    row = db.get(ContactPage, 1)
+    if row is None:
+        row = _create_default_contact_page_row(db)
+
+    social_links: object = []
     try:
-        data = json.loads(CONTACT_PATH.read_text(encoding="utf-8"))
+        social_links = json.loads(row.social_links_json or "[]")
     except Exception:
-        raise HTTPException(500, "Failed to read contact.json")
+        social_links = []
 
-    return clean_contact(data)
+    payload = {
+        "intro": {"enabled": bool(row.intro_enabled), "value": row.intro_value or ""},
+        "name": {
+            "enabled": bool(row.name_enabled),
+            "label": row.name_label or "Business",
+            "value": row.name_value or "",
+        },
+        "email": {
+            "enabled": bool(row.email_enabled),
+            "label": row.email_label or "Email",
+            "value": row.email_value or "",
+        },
+        "phone": {
+            "enabled": bool(row.phone_enabled),
+            "label": row.phone_label or "Phone",
+            "display": row.phone_display or "",
+            "tel": row.phone_tel or "",
+        },
+        "address": {
+            "enabled": bool(row.address_enabled),
+            "label": row.address_label or "Address",
+            "line1": row.address_line1 or "",
+            "line2": row.address_line2 or "",
+            "city": row.address_city or "",
+            "state": row.address_state or "",
+            "zip": row.address_zip or "",
+            "country": row.address_country or "",
+        },
+        "hours": {
+            "enabled": bool(row.hours_enabled),
+            "label": row.hours_label or "Hours",
+            "weekly": {
+                "mon": row.hours_mon or "",
+                "tue": row.hours_tue or "",
+                "wed": row.hours_wed or "",
+                "thu": row.hours_thu or "",
+                "fri": row.hours_fri or "",
+                "sat": row.hours_sat or "",
+                "sun": row.hours_sun or "",
+            },
+        },
+        "socialLinks": social_links if isinstance(social_links, list) else [],
+        "options": {
+            "showMapLink": bool(row.show_map_link),
+            "showContactForm": bool(row.show_contact_form),
+        },
+    }
+    return clean_contact(payload)
 
 
-def save_contact(data: object) -> None:
-    CONTENT_DIR.mkdir(parents=True, exist_ok=True)
+def save_contact_db(db: Session, data: object) -> None:
     cleaned = clean_contact(data)
 
-    CONTACT_PATH.write_text(
-        json.dumps(cleaned, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    row = db.get(ContactPage, 1)
+    if row is None:
+        row = ContactPage(id=1)
+        db.add(row)
+
+    row.intro_enabled = bool(cleaned["intro"]["enabled"])
+    row.intro_value = str(cleaned["intro"]["value"])
+
+    row.name_enabled = bool(cleaned["name"]["enabled"])
+    row.name_label = str(cleaned["name"]["label"])
+    row.name_value = str(cleaned["name"]["value"])
+
+    row.email_enabled = bool(cleaned["email"]["enabled"])
+    row.email_label = str(cleaned["email"]["label"])
+    row.email_value = str(cleaned["email"]["value"])
+
+    row.phone_enabled = bool(cleaned["phone"]["enabled"])
+    row.phone_label = str(cleaned["phone"]["label"])
+    row.phone_display = str(cleaned["phone"]["display"])
+    row.phone_tel = str(cleaned["phone"]["tel"])
+
+    row.address_enabled = bool(cleaned["address"]["enabled"])
+    row.address_label = str(cleaned["address"]["label"])
+    row.address_line1 = str(cleaned["address"]["line1"])
+    row.address_line2 = str(cleaned["address"]["line2"])
+    row.address_city = str(cleaned["address"]["city"])
+    row.address_state = str(cleaned["address"]["state"])
+    row.address_zip = str(cleaned["address"]["zip"])
+    row.address_country = str(cleaned["address"]["country"])
+
+    row.hours_enabled = bool(cleaned["hours"]["enabled"])
+    row.hours_label = str(cleaned["hours"]["label"])
+    row.hours_mon = str(cleaned["hours"]["weekly"]["mon"])
+    row.hours_tue = str(cleaned["hours"]["weekly"]["tue"])
+    row.hours_wed = str(cleaned["hours"]["weekly"]["wed"])
+    row.hours_thu = str(cleaned["hours"]["weekly"]["thu"])
+    row.hours_fri = str(cleaned["hours"]["weekly"]["fri"])
+    row.hours_sat = str(cleaned["hours"]["weekly"]["sat"])
+    row.hours_sun = str(cleaned["hours"]["weekly"]["sun"])
+
+    row.social_links_json = json.dumps(cleaned["socialLinks"], ensure_ascii=False)
+    row.show_map_link = bool(cleaned["options"]["showMapLink"])
+    row.show_contact_form = bool(cleaned["options"]["showContactForm"])
+
+    db.commit()

@@ -1,15 +1,10 @@
 from __future__ import annotations
 
-from pathlib import Path
-import os
-import json
-
 from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = Path(os.getenv("DATA_DIR", PROJECT_ROOT / "data")).resolve()
-CONTENT_DIR = DATA_DIR / "content"
-STORY_PATH = CONTENT_DIR / "story.json"
+from api.models import StoryPage
 
 
 def default_story_item() -> dict:
@@ -37,46 +32,25 @@ def clean_story_item(data: dict) -> dict:
     }
 
 
-def load_story_items() -> list[dict]:
-    CONTENT_DIR.mkdir(parents=True, exist_ok=True)
-    if not STORY_PATH.exists():
-        return []
-
-    try:
-        data = json.loads(STORY_PATH.read_text(encoding="utf-8"))
-    except Exception:
-        raise HTTPException(500, "Failed to read story.json")
-
-    if isinstance(data, list):
-        items: list[dict] = []
-        for item in data:
-            if isinstance(item, dict):
-                items.append(clean_story_item(item))
-        return items
-
-    if isinstance(data, dict):
-        if "sections" in data and "body" not in data:
-            return [
-                clean_story_item(
-                    {
-                        "id": "story-1",
-                        "title": data.get("title") or "",
-                        "body": data.get("intro") or "",
-                        "materialNote": "",
-                        "imageFile": "",
-                    }
-                )
-            ]
-
-        if "title" in data or "body" in data or "imageFile" in data:
-            return [clean_story_item({"id": data.get("id") or "story-1", **data})]
-
-    return []
+def load_story_items_db(db: Session) -> list[dict]:
+    rows = db.execute(select(StoryPage).order_by(StoryPage.sort_order.asc(), StoryPage.id.asc())).scalars().all()
+    items: list[dict] = []
+    for row in rows:
+        items.append(
+            clean_story_item(
+                {
+                    "id": row.legacy_key or f"story-{row.id}",
+                    "title": row.title or "",
+                    "body": row.body or "",
+                    "materialNote": row.material_note or "",
+                    "imageFile": row.image_file_key or "",
+                }
+            )
+        )
+    return items
 
 
-def save_story_items(data: object) -> None:
-    CONTENT_DIR.mkdir(parents=True, exist_ok=True)
-
+def save_story_items_db(db: Session, data: object) -> None:
     if not isinstance(data, list):
         raise HTTPException(400, "Invalid story")
 
@@ -93,6 +67,19 @@ def save_story_items(data: object) -> None:
         seen_ids.add(story_id)
         cleaned.append(cleaned_item)
 
-    STORY_PATH.write_text(
-        json.dumps(cleaned, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    db.query(StoryPage).delete()
+    db.flush()
+
+    for idx, item in enumerate(cleaned):
+        row = StoryPage(
+            legacy_key=str(item.get("id") or "") or None,
+            title=str(item.get("title") or ""),
+            body=str(item.get("body") or ""),
+            material_note=str(item.get("materialNote") or ""),
+            image_file_key=str(item.get("imageFile") or "") or None,
+            sort_order=idx,
+            is_published=True,
+        )
+        db.add(row)
+
+    db.commit()

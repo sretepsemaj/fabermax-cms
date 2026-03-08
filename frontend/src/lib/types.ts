@@ -28,6 +28,18 @@ export type ImageItem = {
 
 export type ImagesResponse = ImageItem[];
 
+export type UploadImageOptions = {
+	file: File;
+	title?: string;
+	description?: string;
+	price?: string;
+	category?: string;
+	tags?: string;
+	materials?: string;
+	isPublished?: boolean;
+	isFeatured?: boolean;
+};
+
 export type ContactToggleValue = {
 	enabled: boolean;
 	value: string;

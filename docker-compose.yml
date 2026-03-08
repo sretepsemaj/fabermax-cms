@@ -1,17 +1,24 @@
 services:
+
   backend:
     build: ./backend
+    container_name: joycerobins-backend
+    restart: unless-stopped
     env_file:
       - .env.dev
     environment:
       DATA_DIR: /app/data
+    command: uvicorn api.main:app --host 0.0.0.0 --port 4000 --reload
     ports:
       - "4000:4000"
     volumes:
+      - ./backend/api:/app/api
       - ./backend/data:/app/data
 
   frontend:
     build: ./frontend
+    container_name: joycerobins-frontend
+    restart: unless-stopped
     env_file:
       - .env.dev
     environment:

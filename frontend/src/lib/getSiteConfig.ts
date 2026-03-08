@@ -6,13 +6,22 @@ let inFlight: Promise<SiteConfig> | null = null;
 
 const CACHE_TTL_MS = 60_000;
 
-function toSiteEndpoint(origin: string, apiBase: string | undefined): URL {
-  if (!apiBase) return new URL('/api/content/site', origin);
-  const base = apiBase.endsWith('/') ? apiBase : `${apiBase}/`;
-  return new URL('content/site', base);
+function normalizeApiBase(apiBase: string): string {
+  const trimmed = String(apiBase || '').trim();
+  if (!trimmed) return '';
+
+  const base = trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+  if (base.endsWith('/api/') || base.endsWith('/api')) return base;
+  return new URL('api/', base).toString();
 }
 
-export async function getSiteConfig(origin: string): Promise<SiteConfig> {
+function toSiteEndpoint(origin: string, apiBase: string | undefined): URL {
+  if (!apiBase) return new URL('/api/content/site', origin);
+  const normalized = normalizeApiBase(apiBase);
+  return new URL('content/site', normalized);
+}
+
+export async function getSiteConfig(origin: string, apiBaseOverride?: string): Promise<SiteConfig> {
   const now = Date.now();
 
   // return fresh cached value
@@ -27,25 +36,46 @@ export async function getSiteConfig(origin: string): Promise<SiteConfig> {
 
   inFlight = (async () => {
     try {
-      const apiBase = (import.meta as any).env?.PUBLIC_API_BASE_URL as string | undefined;
+      const apiBase =
+        typeof apiBaseOverride === 'string' && apiBaseOverride.trim()
+          ? apiBaseOverride
+          : ((import.meta as any).env?.PUBLIC_API_BASE_URL as string | undefined);
       const endpoint = toSiteEndpoint(origin, apiBase);
 
       let res: Response;
       try {
         res = await fetch(endpoint, { headers: { Accept: 'application/json' } });
       } catch (e) {
-        // Node SSR sometimes fails to resolve mDNS hostnames like *.local.
-        // If that happens, try the same URL but with localhost.
-        if (endpoint.hostname.endsWith('.local')) {
-          const fallback = new URL(endpoint.toString());
-          fallback.hostname = 'localhost';
-          res = await fetch(fallback, { headers: { Accept: 'application/json' } });
-        } else {
-          throw e;
+        const fallbackHosts: string[] = [];
+        if (endpoint.hostname.endsWith('.local')) fallbackHosts.push('localhost');
+        if (endpoint.hostname === 'localhost') fallbackHosts.push('127.0.0.1');
+
+        let fallbackRes: Response | null = null;
+        for (const host of fallbackHosts) {
+          try {
+            const fallback = new URL(endpoint.toString());
+            fallback.hostname = host;
+            fallbackRes = await fetch(fallback, { headers: { Accept: 'application/json' } });
+            break;
+          } catch {
+            fallbackRes = null;
+          }
         }
+
+        if (!fallbackRes) {
+          cachedSiteConfig = { siteName: 'My Site', logoPath: '', navItems: [] };
+          cachedAt = Date.now();
+          return cachedSiteConfig;
+        }
+
+        res = fallbackRes;
       }
 
-      if (!res.ok) throw new Error(`Failed to load site config: ${res.status}`);
+      if (!res.ok) {
+        cachedSiteConfig = { siteName: 'My Site', logoPath: '', navItems: [] };
+        cachedAt = Date.now();
+        return cachedSiteConfig;
+      }
 
       const data = await res.json();
 
@@ -59,6 +89,10 @@ export async function getSiteConfig(origin: string): Promise<SiteConfig> {
       cachedAt = Date.now();
 
       return siteConfig;
+    } catch {
+      cachedSiteConfig = { siteName: 'My Site', logoPath: '', navItems: [] };
+      cachedAt = Date.now();
+      return cachedSiteConfig;
     } finally {
       inFlight = null;
     }

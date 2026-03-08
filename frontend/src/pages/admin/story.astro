@@ -6,377 +6,537 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 
 <Layout>
 	<main class="mx-auto max-w-5xl p-6">
-		<div class="flex items-baseline justify-between gap-6">
-			<h1 class="text-3xl font-semibold tracking-tight">Admin: Story</h1>
-			<a class="text-sm underline" href="/admin">Back</a>
+	<div class="flex items-baseline justify-between gap-6">
+		<h1 class="text-3xl font-semibold tracking-tight">Admin: Story</h1>
+		<a class="text-sm underline" href="/admin">Back</a>
+	</div>
+
+	<p class="mt-2 text-sm text-gray-600">
+		Edit your story sections and attach one image to each section.
+	</p>
+
+	<section class="mt-6 grid gap-4 rounded border p-4">
+		<div class="flex flex-wrap items-end justify-between gap-3">
+			<div class="grid gap-1">
+				<label class="block text-sm font-medium" for="storySelect">Select story</label>
+				<select class="mt-1 block rounded border p-2 text-sm" id="storySelect"></select>
+			</div>
+
+			<div class="flex items-center gap-3">
+				<button id="addStoryBtn" class="rounded border px-3 py-2 text-sm" type="button">
+					Add new
+				</button>
+				<button id="deleteStoryBtn" class="text-sm underline" type="button">
+					Delete
+				</button>
+			</div>
 		</div>
-		<p class="mt-2 text-sm text-gray-600">Edit your story sections and optionally attach a library image to each section.</p>
 
-		<section class="mt-6 grid gap-4 rounded border p-4">
-			<div class="flex flex-wrap items-end justify-between gap-3">
-				<div class="grid gap-1">
-					<label class="block text-sm font-medium" for="storySelect">Select story</label>
-					<select class="mt-1 block rounded border p-2 text-sm" id="storySelect"></select>
-				</div>
-				<div class="flex items-center gap-3">
-					<button id="addStoryBtn" class="rounded border px-3 py-2 text-sm" type="button">Add new</button>
-					<button id="deleteStoryBtn" class="text-sm underline" type="button">Delete</button>
-				</div>
+		<div>
+			<label class="block text-sm font-medium" for="storyTitle">Story title</label>
+			<input
+				class="mt-1 block w-full rounded border p-2 text-sm"
+				id="storyTitle"
+				type="text"
+				placeholder="e.g. My Jewelry Story"
+			/>
+		</div>
+
+		<div>
+			<label class="block text-sm font-medium" for="storyBody">Story text</label>
+			<textarea
+				class="mt-1 block w-full rounded border p-2 text-sm"
+				id="storyBody"
+				rows="8"
+				placeholder="Write your story..."
+				spellcheck="true"
+			></textarea>
+		</div>
+
+		<div>
+			<label class="block text-sm font-medium" for="materialNote">Materials / notes (optional)</label>
+			<textarea
+				class="mt-1 block w-full rounded border p-2 text-sm"
+				id="materialNote"
+				rows="3"
+				placeholder="Materials used, techniques, notes..."
+				spellcheck="true"
+			></textarea>
+		</div>
+
+		<div class="image-row">
+			<div class="image-preview">
+				<div id="imagePreviewEmpty" class="image-empty">No image</div>
+				<img id="imagePreview" src="" alt="" loading="lazy" style="display:none;" />
 			</div>
 
-			<div>
-				<label class="block text-sm font-medium" for="storyTitle">Story title</label>
-				<input class="mt-1 block w-full rounded border p-2 text-sm" id="storyTitle" type="text" placeholder="e.g. My Jewelry Story" />
+			<div class="grid gap-2">
+				<button id="uploadImageBtn" class="rounded border px-3 py-2 text-sm" type="button">Upload image</button>
+				<button id="clearImageBtn" class="text-sm underline" type="button">Clear image</button>
+				<span id="imageFile" class="text-xs text-gray-600"></span>
 			</div>
-			<div>
-				<label class="block text-sm font-medium" for="storyBody">Story text</label>
-				<textarea class="mt-1 block w-full rounded border p-2 text-sm" id="storyBody" rows="8" placeholder="Write your story..." spellcheck="true"></textarea>
-			</div>
-			<div>
-				<label class="block text-sm font-medium" for="materialNote">Materials / notes (optional)</label>
-				<textarea class="mt-1 block w-full rounded border p-2 text-sm" id="materialNote" rows="3" placeholder="Materials used, techniques, notes..." spellcheck="true"></textarea>
-			</div>
-			<div class="image-row">
-				<div class="image-preview">
-					<div id="imagePreviewEmpty" class="image-empty">No image</div>
-					<img id="imagePreview" src="" alt="" loading="lazy" style="display:none;" />
-				</div>
-				<div class="grid gap-2">
-					<button id="pickImageBtn" class="rounded border px-3 py-2 text-sm" type="button">Choose image</button>
-					<button id="clearImageBtn" class="text-sm underline" type="button">Clear image</button>
-					<span id="imageFile" class="text-xs text-gray-600"></span>
-				</div>
-			</div>
+		</div>
 
-			<div class="flex items-center justify-between gap-3">
-				<div class="flex items-center gap-3">
-					<button id="saveBtn" class="rounded bg-black px-4 py-2 text-sm text-white" type="button">Save</button>
-					<span id="status" class="text-sm text-gray-600"></span>
-				</div>
-			</div>
-		</section>
-	</main>
+		<input
+			id="uploadFileInput"
+			type="file"
+			accept="image/jpeg,image/png,image/webp"
+			style="display:none;"
+		/>
 
-	<dialog id="picker" class="picker">
-		<form method="dialog" class="picker-inner">
-			<div class="picker-head">
-				<div class="grid gap-1">
-					<strong>Choose an image</strong>
-					<span class="text-sm text-gray-600">Click a thumbnail to attach it to the section.</span>
-				</div>
-				<button class="text-sm underline" value="cancel">Close</button>
+		<div class="flex items-center justify-between gap-3">
+			<div class="flex items-center gap-3">
+				<button id="saveBtn" class="rounded bg-black px-4 py-2 text-sm text-white" type="button">
+					Save
+				</button>
+				<span id="status" class="text-sm text-gray-600"></span>
 			</div>
-			<input id="pickerSearch" class="mt-3 block w-full rounded border p-2 text-sm" type="search" placeholder="Search title..." />
-			<div id="pickerGrid" class="picker-grid"></div>
-		</form>
-	</dialog>
+		</div>
+	</section>
+</main>
 
 	<script type="module" define:vars={{ API_BASE_URL }}>
-		import { getImages, getStory, saveStory as saveStoryApi } from '/src/lib/data-api';
+	import { deleteImage, getStory, saveStory as saveStoryApi, uploadImage } from '/src/lib/data-api';
 
-		const TOKEN_KEY = 'adminToken';
-		const token = localStorage.getItem(TOKEN_KEY);
-		if (!token) window.location.href = '/admin/auth';
+	const TOKEN_KEY = 'adminToken';
+	const token = localStorage.getItem(TOKEN_KEY);
+	if (!token) window.location.href = '/admin/auth';
 
-		const storyTitle = document.getElementById('storyTitle');
-		const storyBody = document.getElementById('storyBody');
-		const materialNote = document.getElementById('materialNote');
-		const storySelect = document.getElementById('storySelect');
-		const addStoryBtn = document.getElementById('addStoryBtn');
-		const deleteStoryBtn = document.getElementById('deleteStoryBtn');
-		const saveBtn = document.getElementById('saveBtn');
-		const status = document.getElementById('status');
-		const pickImageBtn = document.getElementById('pickImageBtn');
-		const clearImageBtn = document.getElementById('clearImageBtn');
-		const imageFileEl = document.getElementById('imageFile');
-		const imagePreview = document.getElementById('imagePreview');
-		const imagePreviewEmpty = document.getElementById('imagePreviewEmpty');
+	const storyTitle = document.getElementById('storyTitle');
+	const storyBody = document.getElementById('storyBody');
+	const materialNote = document.getElementById('materialNote');
+	const storySelect = document.getElementById('storySelect');
 
-		const picker = document.getElementById('picker');
-		const pickerGrid = document.getElementById('pickerGrid');
-		const pickerSearch = document.getElementById('pickerSearch');
+	const addStoryBtn = document.getElementById('addStoryBtn');
+	const deleteStoryBtn = document.getElementById('deleteStoryBtn');
+	const saveBtn = document.getElementById('saveBtn');
+	const status = document.getElementById('status');
+	const uploadImageBtn = document.getElementById('uploadImageBtn');
 
-		let stories = [];
-		let selectedId = '';
-		let imageLibrary = [];
-		let isPickerOpen = false;
+	const uploadFileInput = document.getElementById('uploadFileInput');
 
-		function getToken() {
-			return localStorage.getItem(TOKEN_KEY) || '';
-		}
+	const imageFileEl = document.getElementById('imageFile');
+	const imagePreview = document.getElementById('imagePreview');
+	const imagePreviewEmpty = document.getElementById('imagePreviewEmpty');
 
-		function authHeaders() {
-			const t = getToken();
-			return t ? { 'X-Admin-Token': t } : {};
-		}
+	let stories = [];
+	let selectedId = '';
 
-		function handleUnauthorized() {
-			localStorage.removeItem(TOKEN_KEY);
-			window.location.href = '/admin/auth';
-		}
+	function getToken() {
+		return localStorage.getItem(TOKEN_KEY) || '';
+	}
 
-		function escapeHtml(value) {
-			return String(value || '')
-				.replaceAll('&', '&amp;')
-				.replaceAll('<', '&lt;')
-				.replaceAll('>', '&gt;')
-				.replaceAll('"', '&quot;')
-				.replaceAll("'", '&#039;');
-		}
+	function authHeaders() {
+		const t = getToken();
+		return t ? { 'X-Admin-Token': t } : {};
+	}
 
-		function newId() {
-			return `story-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-		}
+	function handleUnauthorized() {
+		localStorage.removeItem(TOKEN_KEY);
+		window.location.href = '/admin/auth';
+	}
 
-		function getSelected() {
-			return stories.find((s) => s.id === selectedId) || null;
-		}
+	function newId() {
+		return `story-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+	}
 
-		function syncSelectedFromForm() {
-			const current = getSelected();
-			if (!current) return;
-			current.title = storyTitle.value;
-			current.body = storyBody.value;
-			current.materialNote = materialNote.value;
-		}
+	function escapeHtml(value) {
+		return String(value || '')
+			.replaceAll('&', '&amp;')
+			.replaceAll('<', '&lt;')
+			.replaceAll('>', '&gt;')
+			.replaceAll('"', '&quot;')
+			.replaceAll("'", '&#039;');
+	}
 
-		function ensureSelected() {
-			if (selectedId && stories.some((s) => s.id === selectedId)) return;
-			selectedId = stories[0]?.id || '';
-		}
+	function normalizeStory(s = {}) {
+		return {
+			id: String(s.id || newId()),
+			title: String(s.title || ''),
+			body: String(s.body || ''),
+			materialNote: String(s.materialNote || ''),
+			imageFile: String(s.imageFile || ''),
+			pendingUpload: null,
+			pendingPreviewUrl: '',
+			pendingUploadName: '',
+		};
+	}
 
-		function renderSelect() {
-			if (!storySelect) return;
-			storySelect.innerHTML = stories
-				.map((s) => {
-					const title = (s.title || '').trim() || 'Untitled';
-					const safeTitle = escapeHtml(title);
-					return `<option value="${escapeHtml(s.id)}">${safeTitle}</option>`;
-				})
-				.join('');
+	function toBackendStory(story) {
+		return {
+			id: String(story.id || ''),
+			title: String(story.title || ''),
+			body: String(story.body || ''),
+			materialNote: String(story.materialNote || ''),
+			imageFile: String(story.imageFile || ''),
+		};
+	}
+
+	function getSelected() {
+		return stories.find((s) => s.id === selectedId) || null;
+	}
+
+	function ensureSelected() {
+		if (selectedId && stories.some((s) => s.id === selectedId)) return;
+		selectedId = stories[0]?.id || '';
+	}
+
+	function syncSelectedFromForm() {
+		const current = getSelected();
+		if (!current) return;
+
+		current.title = storyTitle?.value || '';
+		current.body = storyBody?.value || '';
+		current.materialNote = materialNote?.value || '';
+	}
+
+	function clearPending(current) {
+		if (!current) return;
+
+		try {
+			if (current.pendingPreviewUrl) {
+				URL.revokeObjectURL(current.pendingPreviewUrl);
+			}
+		} catch {}
+
+		current.pendingUpload = null;
+		current.pendingPreviewUrl = '';
+		current.pendingUploadName = '';
+	}
+
+	function renderSelect() {
+		if (!storySelect) return;
+
+		storySelect.innerHTML = stories
+			.map((story) => {
+				const label = (story.title || '').trim() || 'Untitled';
+				return `<option value="${escapeHtml(story.id)}">${escapeHtml(label)}</option>`;
+			})
+			.join('');
+
+		if (selectedId) {
 			storySelect.value = selectedId;
 		}
+	}
 
-		function render() {
-			renderSelect();
-			const hasStories = stories.length > 0;
-			if (storySelect) storySelect.disabled = !hasStories;
-			if (deleteStoryBtn) deleteStoryBtn.disabled = !hasStories;
-			if (addStoryBtn) addStoryBtn.disabled = false;
-			if (pickImageBtn) pickImageBtn.disabled = false;
-			if (clearImageBtn) clearImageBtn.disabled = !hasStories;
+	function renderPreview(current) {
+		if (!imagePreview || !imagePreviewEmpty || !imageFileEl) return;
 
-			if (!hasStories) {
-				selectedId = '';
-				storyTitle.value = '';
-				storyBody.value = '';
-				materialNote.value = '';
-				imageFileEl.textContent = '';
-				imagePreview.src = '';
-				imagePreview.style.display = 'none';
-				imagePreviewEmpty.style.display = 'block';
-				return;
-			}
+		imageFileEl.textContent = current?.imageFile
+			? `Saved image: ${current.imageFile}`
+			: '';
 
-			ensureSelected();
-			renderSelect();
-			const current = getSelected();
-			if (!current) return;
-			storyTitle.value = current.title || '';
-			storyBody.value = current.body || '';
-			materialNote.value = current.materialNote || '';
-			imageFileEl.textContent = current.imageFile || '';
-			if (current.imageFile) {
-				imagePreview.src = `/media/thumb/${current.imageFile}.webp`;
-				imagePreview.style.display = 'block';
-				imagePreviewEmpty.style.display = 'none';
-			} else {
-				imagePreview.src = '';
-				imagePreview.style.display = 'none';
-				imagePreviewEmpty.style.display = 'block';
-			}
+		if (current?.pendingPreviewUrl) {
+			imagePreview.src = current.pendingPreviewUrl;
+			imagePreview.style.display = 'block';
+			imagePreviewEmpty.style.display = 'none';
+			return;
 		}
 
-		async function loadStory() {
-			let data;
-			try {
-				data = await getStory({ apiBaseUrl: API_BASE_URL, headers: authHeaders() });
-			} catch (e) {
-				if (e && typeof e === 'object' && 'status' in e && e.status === 401) return handleUnauthorized();
-				throw new Error('Failed to load story');
-			}
-			stories = Array.isArray(data) ? data : [];
-			stories = stories
-				.filter((s) => s && typeof s === 'object')
-				.map((s) => ({
-					id: String(s.id || newId()),
-					title: s.title || '',
-					body: s.body || '',
-					materialNote: s.materialNote || '',
-					imageFile: s.imageFile || '',
-				}));
-			selectedId = stories[0]?.id || '';
-			render();
+		if (current?.imageFile) {
+			const src = new URL(`/media/webp/${current.imageFile}.webp`, API_BASE_URL).toString();
+			imagePreview.src = src;
+			imagePreview.style.display = 'block';
+			imagePreviewEmpty.style.display = 'none';
+			return;
 		}
 
-		async function loadImages() {
-			let items;
-			try {
-				items = await getImages({ apiBaseUrl: API_BASE_URL });
-			} catch (e) {
-				throw new Error('Failed to load images');
-			}
-			imageLibrary = items;
-			if (!Array.isArray(imageLibrary)) imageLibrary = [];
+		imagePreview.src = '';
+		imagePreview.style.display = 'none';
+		imagePreviewEmpty.style.display = 'block';
+	}
+
+	function render() {
+		ensureSelected();
+		renderSelect();
+
+		const hasStories = stories.length > 0;
+
+		if (storySelect) storySelect.disabled = !hasStories;
+		if (deleteStoryBtn) deleteStoryBtn.disabled = !hasStories;
+		if (clearImageBtn) clearImageBtn.disabled = !hasStories;
+
+		if (!hasStories) {
+			if (storyTitle) storyTitle.value = '';
+			if (storyBody) storyBody.value = '';
+			if (materialNote) materialNote.value = '';
+			renderPreview(null);
+			return;
 		}
 
-		function filteredImages() {
-			const q = ((pickerSearch && pickerSearch.value) || '').trim().toLowerCase();
-			if (!q) return imageLibrary;
-			return imageLibrary.filter((img) => {
-				const title = (img.title || '').toLowerCase();
-				const category = (img.category || '').toLowerCase();
-				return title.includes(q) || category.includes(q);
+		const current = getSelected();
+		if (!current) return;
+
+		if (storyTitle) storyTitle.value = current.title || '';
+		if (storyBody) storyBody.value = current.body || '';
+		if (materialNote) materialNote.value = current.materialNote || '';
+
+		renderPreview(current);
+	}
+
+	function extractStoryItems(data) {
+		if (Array.isArray(data)) return data;
+		if (data && typeof data === 'object') {
+			if (Array.isArray(data.items)) return data.items;
+			if (Array.isArray(data.stories)) return data.stories;
+		}
+		return [];
+	}
+
+	async function loadStory() {
+		let data;
+
+		try {
+			data = await getStory({
+				apiBaseUrl: API_BASE_URL,
+				headers: authHeaders(),
 			});
-		}
-
-		function renderPicker() {
-			if (!pickerGrid) return;
-			const items = filteredImages();
-			pickerGrid.innerHTML = items
-				.map((img) => {
-					const thumb = img.thumb ? `${img.thumb}` : '';
-					const title = escapeHtml(img.title || img.file || '');
-					const file = escapeHtml(img.file || '');
-					return `
-						<button type="button" class="picker-item" data-file="${file}" title="${title}">
-							<div class="picker-thumb">
-								${thumb ? `<img src="${thumb}" alt="" loading="lazy" />` : ``}
-							</div>
-							<div class="picker-meta">
-								<div class="picker-title">${title}</div>
-							</div>
-						</button>
-					`;
-				})
-				.join('');
-		}
-
-		function openPicker() {
-			if (!picker) return;
-			if (pickerSearch) pickerSearch.value = '';
-			renderPicker();
-			isPickerOpen = true;
-			try {
-				if (picker && typeof picker.showModal === 'function') {
-					picker.showModal();
-					return;
-				}
-			} catch (e) {
-				// fall through to non-modal open
+		} catch (e) {
+			if (e && typeof e === 'object' && 'status' in e && e.status === 401) {
+				return handleUnauthorized();
 			}
-			if (picker) picker.setAttribute('open', '');
+			console.error('loadStory failed', e);
+			status.textContent = 'Failed to load stories.';
+			return;
 		}
 
-		async function saveStory() {
+		const rawStories = extractStoryItems(data);
+
+		stories = rawStories
+			.filter((item) => item && typeof item === 'object')
+			.map(normalizeStory);
+
+		selectedId = stories[0]?.id || '';
+		render();
+	}
+
+	function handleSelectedFile(file) {
+		if (!file) return;
+
+		let current = getSelected();
+		if (!current) {
+			const id = newId();
+			const seeded = normalizeStory({
+				id,
+				title: storyTitle?.value || '',
+				body: storyBody?.value || '',
+				materialNote: materialNote?.value || '',
+				imageFile: '',
+			});
+			stories.push(seeded);
+			selectedId = id;
+			current = seeded;
+		} else {
+			syncSelectedFromForm();
+		}
+
+		if (!current) return;
+
+		clearPending(current);
+		current.pendingUpload = file;
+		current.pendingPreviewUrl = URL.createObjectURL(file);
+		current.pendingUploadName = file.name || '';
+		renderPreview(current);
+		renderSelect();
+
+		status.textContent = 'Image selected. It will upload when you save.';
+		setTimeout(() => {
+			if (status.textContent === 'Image selected. It will upload when you save.') {
+				status.textContent = '';
+			}
+		}, 1800);
+	}
+
+	async function uploadPendingImages() {
+		for (const story of stories) {
+			if (!story.pendingUpload) continue;
+
+			let resp;
+			try {
+				resp = await uploadImage({
+					apiBaseUrl: API_BASE_URL,
+					headers: authHeaders(),
+					file: story.pendingUpload,
+				});
+			} catch (e) {
+				if (e && typeof e === 'object' && 'status' in e && e.status === 401) {
+					return handleUnauthorized();
+				}
+				console.error('upload failed', e);
+				throw new Error('Upload failed');
+			}
+
+			if (resp && typeof resp === 'object' && 'file' in resp) {
+				story.imageFile = String(resp.file || '');
+			}
+
+			clearPending(story);
+		}
+	}
+
+	async function saveStory() {
+		syncSelectedFromForm();
+		status.textContent = 'Saving...';
+
+		try {
+			await uploadPendingImages();
+
+			await saveStoryApi({
+				apiBaseUrl: API_BASE_URL,
+				headers: authHeaders(),
+				items: stories.map(toBackendStory),
+			});
+		} catch (e) {
+			if (e && typeof e === 'object' && 'status' in e && e.status === 401) {
+				return handleUnauthorized();
+			}
+			console.error('saveStory failed', e);
+			status.textContent = 'Save failed.';
+			return;
+		}
+
+		status.textContent = 'Saved.';
+		await loadStory();
+
+		setTimeout(() => {
+			if (status.textContent === 'Saved.') {
+				status.textContent = '';
+			}
+		}, 1500);
+	}
+
+	if (storySelect) {
+		storySelect.addEventListener('change', () => {
+			syncSelectedFromForm();
+			selectedId = storySelect.value;
+			render();
+		});
+	}
+
+	if (addStoryBtn) {
+		addStoryBtn.addEventListener('click', (e) => {
+			e.preventDefault();
 			syncSelectedFromForm();
 
-			status.textContent = 'Saving...';
-			try {
-				await saveStoryApi({ apiBaseUrl: API_BASE_URL, headers: authHeaders(), items: stories });
-			} catch (e) {
-				if (e && typeof e === 'object' && 'status' in e && e.status === 401) return handleUnauthorized();
-				status.textContent = 'Save failed.';
-				return;
+			const id = newId();
+			stories.push(normalizeStory({ id }));
+			selectedId = id;
+			render();
+		});
+	}
+
+	if (deleteStoryBtn) {
+		deleteStoryBtn.addEventListener('click', async (e) => {
+			e.preventDefault();
+
+			if (!stories.length) return;
+
+			const idx = stories.findIndex((story) => story.id === selectedId);
+			if (idx < 0) return;
+
+			const story = stories[idx];
+			const label = (story?.title || '').trim() || 'Untitled';
+			const ok = window.confirm(`Delete story "${label}"? This cannot be undone.`);
+			if (!ok) return;
+
+			status.textContent = 'Deleting...';
+
+			const imageFileToDelete = String(story?.imageFile || '').trim();
+			if (imageFileToDelete) {
+				try {
+					await deleteImage(imageFileToDelete, {
+						apiBaseUrl: API_BASE_URL,
+						headers: authHeaders(),
+					});
+				} catch (err) {
+					if (err && typeof err === 'object' && 'status' in err && err.status === 401) {
+						return handleUnauthorized();
+					}
+					if (err && typeof err === 'object' && 'status' in err && err.status === 404) {
+						// ignore missing asset
+					} else {
+						console.error('deleteImage failed', err);
+						status.textContent = 'Delete failed.';
+						return;
+					}
+				}
 			}
-			status.textContent = 'Saved.';
-			setTimeout(() => (status.textContent = ''), 1500);
-		}
 
-		if (storySelect)
-			storySelect.addEventListener('change', () => {
+			clearPending(story);
+			stories.splice(idx, 1);
+
+			selectedId = stories[Math.max(0, idx - 1)]?.id || stories[0]?.id || '';
+			render();
+			await saveStory();
+		});
+	}
+
+	[storyTitle, storyBody, materialNote]
+		.filter(Boolean)
+		.forEach((el) => {
+			el.addEventListener('input', () => {
 				syncSelectedFromForm();
-				selectedId = storySelect.value;
-				render();
+				renderSelect();
 			});
-
-		if (addStoryBtn)
-			addStoryBtn.addEventListener('click', () => {
-				syncSelectedFromForm();
-				const id = newId();
-				stories.push({ id, title: '', body: '', materialNote: '', imageFile: '' });
-				selectedId = id;
-				render();
-			});
-
-		if (deleteStoryBtn)
-			deleteStoryBtn.addEventListener('click', () => {
-				if (stories.length === 0) return;
-				const idx = stories.findIndex((s) => s.id === selectedId);
-				if (idx < 0) return;
-				stories.splice(idx, 1);
-				selectedId = stories[Math.max(0, idx - 1)]?.id || '';
-				render();
-				saveStory();
-			});
-
-		;[storyTitle, storyBody, materialNote].filter(Boolean).forEach((el) => {
-			el.addEventListener('input', () => syncSelectedFromForm());
 		});
 
-		if (saveBtn) saveBtn.addEventListener('click', () => saveStory());
-
-		if (pickImageBtn)
-			pickImageBtn.addEventListener('click', () => {
-				if (stories.length === 0) {
-					const id = newId();
-					stories.push({
+	if (uploadImageBtn) {
+		uploadImageBtn.addEventListener('click', (e) => {
+			e?.preventDefault?.();
+			if (!getSelected()) {
+				const id = newId();
+				stories.push(
+					normalizeStory({
 						id,
 						title: storyTitle?.value || '',
 						body: storyBody?.value || '',
 						materialNote: materialNote?.value || '',
 						imageFile: '',
-					});
-					selectedId = id;
-					render();
-				}
-				openPicker();
-			});
-		if (clearImageBtn)
-			clearImageBtn.addEventListener('click', () => {
-				const current = getSelected();
-				if (!current) return;
-				current.imageFile = '';
-				render();
-			});
+					})
+				);
+				selectedId = id;
+				renderSelect();
+			} else {
+				syncSelectedFromForm();
+			}
+			if (uploadFileInput && typeof uploadFileInput.click === 'function') {
+				uploadFileInput.click();
+			}
+		});
+	}
 
-		if (pickerSearch) pickerSearch.addEventListener('input', () => renderPicker());
+	if (uploadFileInput) {
+		uploadFileInput.addEventListener('change', () => {
+			const files = uploadFileInput.files;
+			const file = files && files[0] ? files[0] : null;
+			handleSelectedFile(file);
+			uploadFileInput.value = '';
+		});
+	}
 
-		if (pickerGrid)
-			pickerGrid.addEventListener('click', (e) => {
-				const target = e.target instanceof Element ? e.target : null;
-				const btn = target ? target.closest('[data-file]') : null;
-				if (!btn) return;
-				const file = btn.dataset.file;
-				const current = getSelected();
-				if (!current) return;
-				current.imageFile = file;
-				if (picker) picker.close();
-				isPickerOpen = false;
-				render();
-			});
+	if (clearImageBtn) {
+		clearImageBtn.addEventListener('click', (e) => {
+			e.preventDefault();
 
-		if (picker)
-			picker.addEventListener('close', () => {
-				isPickerOpen = false;
-			});
+			const current = getSelected();
+			if (!current) return;
 
-		async function init() {
-			await loadImages();
-			await loadStory();
-		}
-		init();
-	</script>
+			clearPending(current);
+			current.imageFile = '';
+			renderPreview(current);
+			renderSelect();
+		});
+	}
+
+	if (saveBtn) {
+		saveBtn.addEventListener('click', (e) => {
+			e.preventDefault();
+			saveStory();
+		});
+	}
+
+	loadStory();
+</script>
 
 	<style>
 		.image-row {
@@ -406,66 +566,5 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 			color: #6b7280;
 		}
 
-		.picker {
-			border: none;
-			padding: 0;
-			border-radius: 12px;
-			width: min(980px, calc(100vw - 32px));
-			max-height: min(80vh, 760px);
-			overflow: hidden;
-		}
-		.picker::backdrop {
-			background: rgba(0, 0, 0, 0.35);
-		}
-		.picker-inner {
-			padding: 16px;
-		}
-		.picker-head {
-			display: flex;
-			align-items: start;
-			justify-content: space-between;
-			gap: 16px;
-		}
-		.picker-grid {
-			margin-top: 12px;
-			display: grid;
-			grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-			gap: 12px;
-			max-height: 55vh;
-			overflow: auto;
-			padding-right: 4px;
-		}
-		.picker-item {
-			text-align: left;
-			background: white;
-			border: 1px solid #e5e7eb;
-			border-radius: 10px;
-			padding: 10px;
-			cursor: pointer;
-		}
-		.picker-item:hover {
-			border-color: #9ca3af;
-		}
-		.picker-thumb {
-			width: 100%;
-			aspect-ratio: 1 / 1;
-			border-radius: 8px;
-			overflow: hidden;
-			background: #f3f4f6;
-		}
-		.picker-thumb img {
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			display: block;
-		}
-		.picker-meta {
-			margin-top: 8px;
-		}
-		.picker-title {
-			font-size: 0.8rem;
-			line-height: 1.15;
-			color: #111827;
-		}
 	</style>
 </Layout>

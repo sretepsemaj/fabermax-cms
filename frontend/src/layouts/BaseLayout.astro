@@ -4,7 +4,8 @@ import Nav from '../components/nav.astro';
 
 import { getSiteConfig } from '../lib/getSiteConfig';
 
-const siteConfig = await getSiteConfig(Astro.url.origin);
+const apiBase = import.meta.env.PUBLIC_API_BASE_URL as string | undefined;
+const siteConfig = await getSiteConfig(Astro.url.origin, apiBase);
 ---
 
 <!doctype html>
