@@ -10,6 +10,8 @@ function normalizeApiBase(apiBase: string): string {
   const trimmed = String(apiBase || '').trim();
   if (!trimmed) return '';
 
+  if (trimmed.startsWith('/')) return trimmed;
+
   const base = trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
   if (base.endsWith('/api/') || base.endsWith('/api')) return base;
   return new URL('api/', base).toString();
@@ -18,6 +20,7 @@ function normalizeApiBase(apiBase: string): string {
 function toSiteEndpoint(origin: string, apiBase: string | undefined): URL {
   if (!apiBase) return new URL('/api/content/site', origin);
   const normalized = normalizeApiBase(apiBase);
+  if (normalized.startsWith('/')) return new URL(`${normalized.replace(/\/$/, '')}/content/site`, origin);
   return new URL('content/site', normalized);
 }
 

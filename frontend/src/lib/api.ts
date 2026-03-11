@@ -12,10 +12,7 @@ function resolveApiBaseUrl(explicit: string | undefined): string {
 	if (explicit) return explicit;
 
 	const fromEnv = import.meta.env.PUBLIC_API_BASE_URL;
-	if (!fromEnv) {
-		throw new Error("Missing PUBLIC_API_BASE_URL");
-	}
-
+	if (!fromEnv) return "/api";
 	return fromEnv;
 }
 

@@ -1,3 +1,5 @@
+# docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build backend
+# docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

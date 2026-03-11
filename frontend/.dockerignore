@@ -10,7 +10,7 @@ dist
 .astro
 
 .env
-.env.production
+.env.*
 
 .vscode
 .idea

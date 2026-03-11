@@ -24,6 +24,10 @@ MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 
 app.mount("/media", StaticFiles(directory=str(MEDIA_DIR)), name="media")
 
+@app.get("/health")
+def health():
+    return {"ok": True}
+
 @app.on_event("startup")
 def startup():
     init_db()
@@ -49,4 +53,3 @@ app.include_router(content_router, prefix="/api")
 app.include_router(contact_router, prefix="/api")
 app.include_router(about_router, prefix="/api")
 app.include_router(site_router, prefix="/api")
-

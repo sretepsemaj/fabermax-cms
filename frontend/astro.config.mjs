@@ -15,6 +15,10 @@ export default defineConfig({
       allowedHosts: ["aaronmac.local", "jrserver.local"],
       strictPort: true,
       proxy: {
+        '/api': {
+          target: process.env.API_PROXY_TARGET || 'http://localhost:4000',
+          changeOrigin: true,
+        },
         '/media': {
           target: process.env.API_PROXY_TARGET || 'http://localhost:4000',
           changeOrigin: true,
