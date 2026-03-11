@@ -13,8 +13,8 @@ const enabledNav = (Array.isArray(navItems) ? navItems : []).filter((it) => it &
 <nav class="border-b bg-white">
 	<div class="mx-auto flex max-w-5xl items-center justify-between p-6">
 		<a href="/" class="flex items-center gap-3 text-xl font-semibold tracking-wide">
-			{logoPath ? <img src={logoPath} alt={siteName} class="h-8 w-auto" /> : null}
-			<span>{siteName}</span>
+			{logoPath ? <img id="siteNavLogo" src={logoPath} alt={siteName} class="h-8 w-auto" /> : null}
+			<span id="siteNavName">{siteName}</span>
 		</a>
 
 		<div id="siteNavLinks" class="flex gap-6 text-sm">

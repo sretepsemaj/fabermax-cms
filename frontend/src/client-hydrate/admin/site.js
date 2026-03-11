@@ -159,6 +159,12 @@ function init() {
 			return;
 		}
 
+		try {
+			window.dispatchEvent(new CustomEvent('siteconfig:updated', { detail: payload }));
+		} catch {
+			// ignore
+		}
+
 		status.textContent = 'Saved.';
 		setTimeout(() => (status.textContent = ''), 1500);
 	});
