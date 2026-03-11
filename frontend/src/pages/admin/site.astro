@@ -79,28 +79,15 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 
 	<script type="module" define:vars={{ API_BASE_URL }}>
 		import { getSite, saveSite } from '/src/lib/data-api';
-
-		const TOKEN_KEY = 'adminToken';
+		import { requireAdminSession } from '/src/lib/admin-auth';
 
 		const form = document.getElementById('siteForm');
 		const status = document.getElementById('status');
 		const siteName = document.getElementById('siteName');
 		const logoPath = document.getElementById('logoPath');
 
-		function getToken() {
-			return localStorage.getItem(TOKEN_KEY) || '';
-		}
-		function authHeaders() {
-			const token = getToken();
-			return token ? { 'X-Admin-Token': token } : {};
-		}
-		function requireTokenOrRedirect() {
-			const token = getToken();
-			if (!token) {
-				window.location.href = '/admin/auth';
-				return false;
-			}
-			return true;
+		async function requireSession() {
+			return await requireAdminSession({ apiBaseUrl: API_BASE_URL });
 		}
 
 		const NAV = [
@@ -134,7 +121,7 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 		async function load() {
 			status.textContent = 'Loading...';
 			try {
-				const data = await getSite({ apiBaseUrl: API_BASE_URL, headers: authHeaders() });
+				const data = await getSite({ apiBaseUrl: API_BASE_URL });
 				siteName.value = data.siteName || '';
 				logoPath.value = data.logoPath || '';
 
@@ -165,7 +152,7 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 
 		form.addEventListener('submit', async (e) => {
 			e.preventDefault();
-			if (!requireTokenOrRedirect()) return;
+			if (!(await requireSession())) return;
 			status.textContent = 'Saving...';
 
 			const navItems = [];
@@ -186,10 +173,9 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 			};
 
 			try {
-				await saveSite({ apiBaseUrl: API_BASE_URL, headers: authHeaders(), model: payload });
+				await saveSite({ apiBaseUrl: API_BASE_URL, model: payload });
 			} catch (e) {
 				if (e && typeof e === 'object' && 'status' in e && e.status === 401) {
-					localStorage.removeItem(TOKEN_KEY);
 					window.location.href = '/admin/auth';
 					return;
 				}
@@ -201,6 +187,8 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 			setTimeout(() => (status.textContent = ''), 1500);
 		});
 
-		load();
+		if (await requireSession()) {
+			load();
+		}
 	</script>
 </Layout>

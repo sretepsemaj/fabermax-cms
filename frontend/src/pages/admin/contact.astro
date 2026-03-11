@@ -197,23 +197,14 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 	</main>
 
 	<script type="module" define:vars={{ API_BASE_URL }}>
+		import { requireAdminSession } from '/src/lib/admin-auth';
 		import { getContact, saveContact } from '/src/lib/data-api';
 
-		const TOKEN_KEY = 'adminToken';
-		const token = localStorage.getItem(TOKEN_KEY);
-		if (!token) window.location.href = '/admin/auth';
-
-		function getToken() {
-			return localStorage.getItem(TOKEN_KEY) || '';
-		}
-
-		function authHeaders() {
-			const t = getToken();
-			return t ? { 'X-Admin-Token': t } : {};
+		async function requireSession() {
+			return await requireAdminSession({ apiBaseUrl: API_BASE_URL });
 		}
 
 		function handleUnauthorized() {
-			localStorage.removeItem(TOKEN_KEY);
 			window.location.href = '/admin/auth';
 		}
 
@@ -428,8 +419,9 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 		}
 
 		async function loadContact() {
+			if (!(await requireSession())) return;
 			try {
-				model = await getContact({ apiBaseUrl: API_BASE_URL, headers: authHeaders() });
+				model = await getContact({ apiBaseUrl: API_BASE_URL });
 			} catch (e) {
 				status.textContent = 'Failed to load.';
 				return;
@@ -439,10 +431,11 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 
 		async function saveContactClick() {
 			if (!model) return;
+			if (!(await requireSession())) return;
 			syncModelFromForm();
 			status.textContent = 'Saving...';
 			try {
-				await saveContact({ apiBaseUrl: API_BASE_URL, headers: authHeaders(), model });
+				await saveContact({ apiBaseUrl: API_BASE_URL, model });
 			} catch (e) {
 				if (e && typeof e === 'object' && 'status' in e && e.status === 401) return handleUnauthorized();
 				status.textContent = 'Save failed.';

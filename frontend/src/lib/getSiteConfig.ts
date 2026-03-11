@@ -24,8 +24,10 @@ function toSiteEndpoint(origin: string, apiBase: string | undefined): URL {
 export async function getSiteConfig(origin: string, apiBaseOverride?: string): Promise<SiteConfig> {
   const now = Date.now();
 
+  const isServer = typeof window === 'undefined';
+
   // return fresh cached value
-  if (cachedSiteConfig && now - cachedAt < CACHE_TTL_MS) {
+  if (!isServer && cachedSiteConfig && now - cachedAt < CACHE_TTL_MS) {
     return cachedSiteConfig;
   }
 
@@ -85,14 +87,19 @@ export async function getSiteConfig(origin: string, apiBaseOverride?: string): P
         navItems: Array.isArray(data?.navItems) ? data.navItems : [],
       };
 
-      cachedSiteConfig = siteConfig;
-      cachedAt = Date.now();
+      if (!isServer) {
+        cachedSiteConfig = siteConfig;
+        cachedAt = Date.now();
+      }
 
       return siteConfig;
     } catch {
-      cachedSiteConfig = { siteName: 'My Site', logoPath: '', navItems: [] };
-      cachedAt = Date.now();
-      return cachedSiteConfig;
+      const fallback = { siteName: 'My Site', logoPath: '', navItems: [] };
+      if (!isServer) {
+        cachedSiteConfig = fallback;
+        cachedAt = Date.now();
+      }
+      return fallback;
     } finally {
       inFlight = null;
     }

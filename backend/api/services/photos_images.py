@@ -1,13 +1,21 @@
 from __future__ import annotations
 
 import json
+import io
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from api.models import MediaAsset
-from api.services.photos_uploads import META_DIR, THUMB_DIR, WEBP_DIR, split_csv
+from api.services.photos_uploads import (
+    ALLOWED_CONTENT_TYPES,
+    THUMB_DIR,
+    WEBP_DIR,
+    save_webp,
+    save_webp_square,
+    split_csv,
+)
 
 
 def _row_to_image_item(row: MediaAsset) -> dict:
@@ -38,58 +46,7 @@ def _row_to_image_item(row: MediaAsset) -> dict:
     }
 
 
-def _seed_media_assets_from_meta_dir(db: Session) -> None:
-    existing = db.execute(select(func.count(MediaAsset.id))).scalar_one()
-    if existing:
-        return
-
-    META_DIR.mkdir(parents=True, exist_ok=True)
-    for path in META_DIR.glob("*.json"):
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except Exception:
-            continue
-        if not isinstance(data, dict):
-            continue
-
-        file_key = str(data.get("file") or "").strip()
-        if not file_key:
-            continue
-
-        tags = data.get("tags")
-        materials = data.get("materials")
-
-        row = MediaAsset(
-            legacy_id=None if data.get("id") is None else str(data.get("id")),
-            file_key=file_key,
-            asset_type=None,
-            original_path=None,
-            webp_path=str(data.get("webp") or f"/media/webp/{file_key}.webp"),
-            thumb_path=str(data.get("thumb") or f"/media/thumb/{file_key}.webp"),
-            title=str(data.get("title") or ""),
-            description=str(data.get("description") or ""),
-            price=None if data.get("price") is None else str(data.get("price")),
-            category=None if data.get("category") is None else str(data.get("category")),
-            tags_json=json.dumps(
-                tags if isinstance(tags, list) else split_csv(str(tags) if tags is not None else ""),
-                ensure_ascii=False,
-            ),
-            materials_json=json.dumps(
-                materials
-                if isinstance(materials, list)
-                else split_csv(str(materials) if materials is not None else ""),
-                ensure_ascii=False,
-            ),
-            is_published=bool(data.get("isPublished", True)),
-            is_featured=bool(data.get("isFeatured", False)),
-        )
-        db.add(row)
-
-    db.commit()
-
-
 def list_images_db(db: Session) -> list[dict]:
-    _seed_media_assets_from_meta_dir(db)
     rows = db.execute(select(MediaAsset).order_by(MediaAsset.id.desc())).scalars().all()
     return [_row_to_image_item(r) for r in rows]
 
@@ -102,7 +59,6 @@ def get_image_db(db: Session, file_base: str) -> dict:
     if base.endswith(".json") or base.endswith(".webp"):
         base = base.rsplit(".", 1)[0]
 
-    _seed_media_assets_from_meta_dir(db)
     row = db.execute(select(MediaAsset).where(MediaAsset.file_key == base)).scalar_one_or_none()
     if row is None:
         raise HTTPException(404, "Image not found")
@@ -221,3 +177,63 @@ def delete_image_db(db: Session, file_base: str) -> dict:
     db.commit()
 
     return {"file": base, "deleted": deleted}
+
+
+def replace_image_bytes_db(db: Session, file_base: str, *, content_type: str | None, raw: bytes) -> dict:
+    if "/" in file_base or "\\" in file_base:
+        raise HTTPException(400, "Invalid file name")
+
+    base = file_base
+    if base.endswith(".json") or base.endswith(".webp"):
+        base = base.rsplit(".", 1)[0]
+
+    if content_type not in ALLOWED_CONTENT_TYPES:
+        raise HTTPException(400, "Only JPEG/PNG supported")
+
+    if raw is None or len(raw) == 0:
+        raise HTTPException(400, "Missing image")
+
+    max_bytes = 10 * 1024 * 1024
+    if len(raw) > max_bytes:
+        raise HTTPException(413, "Max upload size is 10MB")
+
+    row = db.execute(select(MediaAsset).where(MediaAsset.file_key == base)).scalar_one_or_none()
+    if row is None:
+        raise HTTPException(404, "Image not found")
+
+    try:
+        from PIL import Image
+
+        img = Image.open(io.BytesIO(raw))
+        img.load()
+    except Exception:
+        raise HTTPException(400, "Invalid image")
+
+    webp_final = WEBP_DIR / f"{base}.webp"
+    thumb_final = THUMB_DIR / f"{base}.webp"
+    webp_tmp = WEBP_DIR / f"{base}.tmp.webp"
+    thumb_tmp = THUMB_DIR / f"{base}.tmp.webp"
+
+    try:
+        save_webp(img, webp_tmp, max_w=2400, quality=84)
+        save_webp_square(img, thumb_tmp, size=500, quality=80)
+        webp_tmp.replace(webp_final)
+        thumb_tmp.replace(thumb_final)
+    except HTTPException:
+        raise
+    except Exception:
+        try:
+            if webp_tmp.exists():
+                webp_tmp.unlink()
+        except Exception:
+            pass
+        try:
+            if thumb_tmp.exists():
+                thumb_tmp.unlink()
+        except Exception:
+            pass
+        raise HTTPException(500, "Failed to replace image")
+
+    db.commit()
+    db.refresh(row)
+    return _row_to_image_item(row)

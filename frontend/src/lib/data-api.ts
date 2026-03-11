@@ -79,6 +79,22 @@ export async function uploadImage(options: BaseOptions & UploadImageOptions): Pr
 	});
 }
 
+export async function replaceImage(
+	fileBase: string,
+	file: File,
+	options: BaseOptions = {},
+): Promise<ImageItem> {
+	const form = new FormData();
+	form.append('file', file);
+
+	return apiFetch<ImageItem>(`/images/${encodeURIComponent(fileBase)}/replace`, {
+		apiBaseUrl: options.apiBaseUrl,
+		method: 'POST',
+		headers: options.headers,
+		body: form,
+	});
+}
+
 export async function getContact(options: BaseOptions = {}): Promise<ContactConfig> {
 	return apiFetch<ContactConfig>('/content/contact', {
 		apiBaseUrl: options.apiBaseUrl,

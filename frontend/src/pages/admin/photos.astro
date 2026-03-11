@@ -172,9 +172,8 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 	</main>
 
 	<script type="module" define:vars={{ API_BASE_URL }}>
+		import { requireAdminSession } from '/src/lib/admin-auth';
 		import { getImages } from '/src/lib/data-api';
-
-		const TOKEN_KEY = 'adminToken';
 
 		const list = document.getElementById('list');
 		const uploadForm = document.getElementById('uploadForm');
@@ -202,22 +201,8 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 		let currentPage = 1;
 		const PAGE_SIZE = 30;
 
-		function getToken() {
-			return localStorage.getItem(TOKEN_KEY) || '';
-		}
-
-		function authHeaders() {
-			const token = getToken();
-			return token ? { 'X-Admin-Token': token } : {};
-		}
-
-		function requireTokenOrRedirect() {
-			const token = getToken();
-			if (!token) {
-				window.location.href = '/admin/auth';
-				return false;
-			}
-			return true;
+		async function requireSession() {
+			return await requireAdminSession({ apiBaseUrl: API_BASE_URL });
 		}
 
 		function el(tag, attrs = {}, children = []) {
@@ -271,7 +256,8 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 			for (const it of items) {
 				const c = String(it?.category || '').trim();
 				if (!c) continue;
-				if (c.toLowerCase() === 'portrait') continue;
+				const cl = c.toLowerCase();
+				if (cl === 'portrait' || cl === 'story') continue;
 				cats.add(c);
 			}
 			const sorted = Array.from(cats).sort((a, b) => a.localeCompare(b));
@@ -289,7 +275,10 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 			const mats = new Set();
 			for (const it of items || []) {
 				const c = String(it?.category || '').trim();
-				if (c && c.toLowerCase() !== 'portrait') cats.add(c);
+				if (c) {
+					const cl = c.toLowerCase();
+					if (cl !== 'portrait' && cl !== 'story') cats.add(c);
+				}
 				const arr = Array.isArray(it?.materials) ? it.materials : [];
 				for (const m of arr) {
 					const s = String(m || '').trim();
@@ -322,7 +311,10 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 
 		function applyFilters(items) {
 			let out = Array.isArray(items) ? items.slice() : [];
-			out = out.filter((it) => normalizeText(it?.category) !== 'portrait');
+			out = out.filter((it) => {
+				const cat = normalizeText(it?.category);
+				return cat !== 'portrait' && cat !== 'story';
+			});
 
 			const pub = publishedFilter.value || 'all';
 			if (pub === 'published') out = out.filter((it) => isPublished(it));
@@ -486,7 +478,7 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 
 		uploadForm.addEventListener('submit', async (e) => {
 			e.preventDefault();
-			if (!requireTokenOrRedirect()) return;
+			if (!(await requireSession())) return;
 			uploadStatus.textContent = 'Uploading...';
 			if (uploadMaterials) {
 				const parts = [uploadMaterials1?.value, uploadMaterials2?.value, uploadMaterials3?.value]
@@ -495,10 +487,13 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 				uploadMaterials.value = parts.join(', ');
 			}
 			const formData = new FormData(uploadForm);
-			const res = await fetch(`${API_BASE_URL}/upload`, { method: 'POST', body: formData, headers: authHeaders() });
+			const res = await fetch(`${API_BASE_URL}/upload`, {
+				method: 'POST',
+				body: formData,
+				credentials: 'include',
+			});
 			if (!res.ok) {
 				if (res.status === 401) {
-					localStorage.removeItem(TOKEN_KEY);
 					window.location.href = '/admin/auth';
 				} else {
 					let msg = 'Upload failed.';
@@ -571,10 +566,9 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 			render();
 		});
 
-		if (!requireTokenOrRedirect()) {
-			throw new Error('Missing admin token');
+		if (await requireSession()) {
+			loadImages();
 		}
-		loadImages();
 	</script>
 
 	<style is:global>

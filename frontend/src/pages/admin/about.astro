@@ -47,16 +47,14 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 				</div>
 				<div class="grid gap-2">
 					<div class="flex flex-wrap gap-2">
-						<button id="pickPortraitBtn" class="rounded border px-3 py-2 text-sm" type="button">Choose portrait</button>
-						<label class="rounded border px-3 py-2 text-sm cursor-pointer">
-							<input id="portraitFile" type="file" accept="image/jpeg,image/png" class="sr-only" />
-							Upload portrait
-						</label>
+						<button id="uploadPortraitBtn" class="rounded border px-3 py-2 text-sm" type="button">Upload portrait</button>
 					</div>
 					<button id="clearPortraitBtn" class="text-sm underline" type="button">Clear portrait</button>
 					<span id="portraitFileName" class="text-xs text-gray-600"></span>
 				</div>
 			</div>
+
+			<input id="portraitFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:none;" />
 
 			<div class="grid gap-3 rounded border p-3">
 				<div class="flex items-center justify-between gap-3">
@@ -81,36 +79,14 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 		</section>
 	</main>
 
-	<dialog id="picker" class="picker">
-		<form method="dialog" class="picker-inner">
-			<div class="picker-head">
-				<div class="grid gap-1">
-					<strong>Choose a portrait</strong>
-					<span class="text-sm text-gray-600">Click a thumbnail to attach it to the selected person.</span>
-				</div>
-				<button class="text-sm underline" value="cancel">Close</button>
-			</div>
-			<input id="pickerSearch" class="mt-3 block w-full rounded border p-2 text-sm" type="search" placeholder="Search title..." />
-			<div id="pickerGrid" class="picker-grid"></div>
-		</form>
-	</dialog>
-
 	<script type="module" define:vars={{ API_BASE_URL }}>
-		import { getAbout, getImages, saveAbout as saveAboutApi } from '/src/lib/data-api';
+		import { requireAdminSession } from '/src/lib/admin-auth';
+		import { deleteImage, getAbout, replaceImage, saveAbout as saveAboutApi, uploadImage } from '/src/lib/data-api';
 
-		const TOKEN_KEY = 'adminToken';
-		const token = localStorage.getItem(TOKEN_KEY);
-		if (!token) window.location.href = '/admin/auth';
-
-		function getToken() {
-			return localStorage.getItem(TOKEN_KEY) || '';
-		}
-		function authHeaders() {
-			const t = getToken();
-			return t ? { 'X-Admin-Token': t } : {};
+		async function requireSession() {
+			return await requireAdminSession({ apiBaseUrl: API_BASE_URL });
 		}
 		function handleUnauthorized() {
-			localStorage.removeItem(TOKEN_KEY);
 			window.location.href = '/admin/auth';
 		}
 		function escapeHtml(value) {
@@ -133,7 +109,7 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 		const personRole = document.getElementById('personRole');
 		const personBio = document.getElementById('personBio');
 
-		const pickPortraitBtn = document.getElementById('pickPortraitBtn');
+		const uploadPortraitBtn = document.getElementById('uploadPortraitBtn');
 		const clearPortraitBtn = document.getElementById('clearPortraitBtn');
 		const portraitFile = document.getElementById('portraitFile');
 		const portraitFileName = document.getElementById('portraitFileName');
@@ -148,13 +124,36 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 		const saveBtn = document.getElementById('saveBtn');
 		const status = document.getElementById('status');
 
-		const picker = document.getElementById('picker');
-		const pickerGrid = document.getElementById('pickerGrid');
-		const pickerSearch = document.getElementById('pickerSearch');
-
 		let model = null;
 		let selectedId = '';
-		let imageLibrary = [];
+		let portraitsToDelete = new Set();
+
+		function normalizePerson(p) {
+			const base = p && typeof p === 'object' ? p : {};
+			return {
+				id: String(base.id || newId()),
+				enabled: base.enabled !== false,
+				name: String(base.name || ''),
+				role: String(base.role || ''),
+				portraitImageFile: String(base.portraitImageFile || ''),
+				bio: String(base.bio || ''),
+				sections: Array.isArray(base.sections) ? base.sections : [],
+				links: Array.isArray(base.links) ? base.links : [],
+				pendingUpload: null,
+				pendingPreviewUrl: '',
+				pendingUploadName: '',
+			};
+		}
+
+		function clearPending(person) {
+			if (!person) return;
+			try {
+				if (person.pendingPreviewUrl) URL.revokeObjectURL(person.pendingPreviewUrl);
+			} catch {}
+			person.pendingUpload = null;
+			person.pendingPreviewUrl = '';
+			person.pendingUploadName = '';
+		}
 
 		function getSelected() {
 			return model?.people?.find((p) => p.id === selectedId) || null;
@@ -179,9 +178,20 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 		}
 
 		function renderPortrait(person) {
-			portraitFileName.textContent = person?.portraitImageFile || '';
+			portraitFileName.textContent = person?.pendingUploadName
+				? `Selected: ${person.pendingUploadName}`
+				: person?.portraitImageFile
+					? `Saved: ${person.portraitImageFile}`
+					: '';
+
+			if (person?.pendingPreviewUrl) {
+				portraitPreview.src = person.pendingPreviewUrl;
+				portraitPreview.style.display = 'block';
+				portraitPreviewEmpty.style.display = 'none';
+				return;
+			}
 			if (person?.portraitImageFile) {
-				portraitPreview.src = `/media/thumb/${person.portraitImageFile}.webp`;
+				portraitPreview.src = new URL(`/media/thumb/${person.portraitImageFile}.webp?v=${Date.now()}`, API_BASE_URL).toString();
 				portraitPreview.style.display = 'block';
 				portraitPreviewEmpty.style.display = 'none';
 			} else {
@@ -336,21 +346,102 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 
 		async function loadAbout() {
 			try {
-				model = await getAbout({ apiBaseUrl: API_BASE_URL, headers: authHeaders() });
+				if (!(await requireSession())) return;
+				model = await getAbout({ apiBaseUrl: API_BASE_URL });
 			} catch (e) {
 				if (e && typeof e === 'object' && 'status' in e && e.status === 401) return handleUnauthorized();
 				throw new Error('Failed to load about');
 			}
 			if (!Array.isArray(model.people)) model.people = [];
+			model.people = model.people.map(normalizePerson);
+			portraitsToDelete = new Set();
 			selectedId = model.people[0]?.id || '';
 			render();
+		}
+
+		async function uploadPendingPortraits() {
+			if (!model || !Array.isArray(model.people)) return;
+			for (const person of model.people) {
+				if (!person?.pendingUpload) continue;
+				const existingKey = String(person.portraitImageFile || '').trim();
+				if (existingKey) {
+					try {
+						await replaceImage(existingKey, person.pendingUpload, {
+							apiBaseUrl: API_BASE_URL,
+						});
+					} catch (e) {
+						if (e && typeof e === 'object' && 'status' in e && e.status === 401) {
+							return handleUnauthorized();
+						}
+						console.error('portrait replace failed', e);
+						throw new Error('Replace failed');
+					}
+				} else {
+					let resp;
+					try {
+						resp = await uploadImage({
+							apiBaseUrl: API_BASE_URL,
+							file: person.pendingUpload,
+							title: person.name || 'Portrait',
+							category: 'portrait',
+							isPublished: true,
+							isFeatured: false,
+						});
+					} catch (e) {
+						if (e && typeof e === 'object' && 'status' in e && e.status === 401) {
+							return handleUnauthorized();
+						}
+						console.error('portrait upload failed', e);
+						throw new Error('Upload failed');
+					}
+
+					if (resp && typeof resp === 'object' && 'file' in resp) {
+						person.portraitImageFile = String(resp.file || '');
+					}
+				}
+				clearPending(person);
+			}
+		}
+
+		async function deleteUnreferencedPortraits() {
+			if (!portraitsToDelete || portraitsToDelete.size === 0) return;
+			const referenced = new Set();
+			if (model && Array.isArray(model.people)) {
+				for (const p of model.people) {
+					const key = String(p?.portraitImageFile || '').trim();
+					if (key) referenced.add(key);
+				}
+			}
+
+			for (const key of Array.from(portraitsToDelete)) {
+				if (!key || referenced.has(key)) continue;
+				try {
+					await deleteImage(key, {
+						apiBaseUrl: API_BASE_URL,
+					});
+					portraitsToDelete.delete(key);
+				} catch (err) {
+					if (err && typeof err === 'object' && 'status' in err && err.status === 401) {
+						return handleUnauthorized();
+					}
+					if (err && typeof err === 'object' && 'status' in err && err.status === 404) {
+						portraitsToDelete.delete(key);
+						continue;
+					}
+					console.error('deleteImage failed', err);
+					// Keep going; we don't want one failure to block saving content.
+				}
+			}
 		}
 
 		async function saveAbout() {
 			syncSelectedFromForm();
 			status.textContent = 'Saving...';
 			try {
-				await saveAboutApi({ apiBaseUrl: API_BASE_URL, headers: authHeaders(), model });
+				if (!(await requireSession())) return;
+				await uploadPendingPortraits();
+				await saveAboutApi({ apiBaseUrl: API_BASE_URL, model });
+				await deleteUnreferencedPortraits();
 			} catch (e) {
 				if (e && typeof e === 'object' && 'status' in e && e.status === 401) return handleUnauthorized();
 				status.textContent = 'Save failed.';
@@ -360,90 +451,42 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 			setTimeout(() => (status.textContent = ''), 1500);
 		}
 
-		async function loadImages() {
-			let items;
-			try {
-				items = await getImages({ apiBaseUrl: API_BASE_URL });
-			} catch (e) {
-				throw new Error('Failed to load images');
-			}
-			imageLibrary = items;
-			if (!Array.isArray(imageLibrary)) imageLibrary = [];
-		}
-
-		function filteredImages() {
-			const q = ((pickerSearch && pickerSearch.value) || '').trim().toLowerCase();
-			let items = imageLibrary;
-			if (q) {
-				items = items.filter((img) => {
-					const title = (img.title || '').toLowerCase();
-					const category = (img.category || '').toLowerCase();
-					const file = (img.file || '').toLowerCase();
-					return title.includes(q) || category.includes(q) || file.includes(q);
-				});
-			}
-			return items;
-		}
-
-		function renderPicker() {
-			if (!pickerGrid) return;
-			const items = filteredImages();
-			pickerGrid.innerHTML = items
-				.map((img) => {
-					const thumb = img.thumb ? `${img.thumb}` : '';
-					const title = escapeHtml(img.title || img.file || '');
-					const file = escapeHtml(img.file || '');
-					return `
-						<button type="button" class="picker-item" data-file="${file}" title="${title}">
-							<div class="picker-thumb">
-								${thumb ? `<img src="${thumb}" alt="" loading="lazy" />` : ``}
-							</div>
-							<div class="picker-meta">
-								<div class="picker-title">${title}</div>
-							</div>
-						</button>
-					`;
-				})
-				.join('');
-		}
-
-		function openPicker() {
-			if (!picker) return;
-			if (pickerSearch) pickerSearch.value = '';
-			renderPicker();
-			try {
-				if (typeof picker.showModal === 'function') {
-					picker.showModal();
-					return;
-				}
-			} catch (e) {}
-			picker.setAttribute('open', '');
-		}
-
-		async function uploadPortrait(fileObj) {
+		function handleSelectedPortraitFile(fileObj) {
 			if (!fileObj) return;
-			if (!model) return;
-			const person = getSelected();
-			if (!person) return;
+			if (!model) model = { hero: { enabled: true, title: 'About', subtitle: '' }, people: [] };
+			if (!Array.isArray(model.people)) model.people = [];
 
-			status.textContent = 'Uploading...';
-			const formData = new FormData();
-			formData.append('file', fileObj);
-			formData.append('title', person.name || 'Portrait');
-			formData.append('category', 'portrait');
-
-			const res = await fetch(`${API_BASE_URL}/upload`, { method: 'POST', body: formData, headers: authHeaders() });
-			if (res.status === 401) return handleUnauthorized();
-			if (!res.ok) {
-				status.textContent = `Upload failed (${res.status})`;
-				return;
+			let person = getSelected();
+			if (!person) {
+				const id = newId();
+				const seeded = normalizePerson({
+					id,
+					name: personName?.value || '',
+					role: personRole?.value || '',
+					bio: personBio?.value || '',
+					portraitImageFile: '',
+					sections: [{ enabled: false, title: 'My Process', body: '' }],
+					links: [{ enabled: false, label: 'Press Kit', url: '' }],
+				});
+				model.people.push(seeded);
+				selectedId = id;
+				person = seeded;
+				renderSelect();
+			} else {
+				syncSelectedFromForm();
 			}
-			const uploaded = await res.json();
-			person.portraitImageFile = uploaded.file || '';
-			await loadImages();
-			render();
-			status.textContent = 'Uploaded.';
-			setTimeout(() => (status.textContent = ''), 1500);
+
+			if (!person) return;
+			clearPending(person);
+			person.pendingUpload = fileObj;
+			person.pendingPreviewUrl = URL.createObjectURL(fileObj);
+			person.pendingUploadName = fileObj.name || '';
+			renderPortrait(person);
+			renderSelect();
+			status.textContent = 'Portrait selected. It will upload when you save.';
+			setTimeout(() => {
+				if (status.textContent === 'Portrait selected. It will upload when you save.') status.textContent = '';
+			}, 1800);
 		}
 
 		if (personSelect)
@@ -459,29 +502,61 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 				syncSelectedFromForm();
 				if (!Array.isArray(model.people)) model.people = [];
 				const id = newId();
-				model.people.push({
-					id,
-					enabled: true,
-					name: '',
-					role: '',
-					portraitImageFile: '',
-					bio: '',
-					sections: [{ enabled: false, title: 'My Process', body: '' }],
-					links: [{ enabled: false, label: 'Press Kit', url: '' }],
-				});
+				model.people.push(
+					normalizePerson({
+						id,
+						enabled: true,
+						name: '',
+						role: '',
+						portraitImageFile: '',
+						bio: '',
+						sections: [{ enabled: false, title: 'My Process', body: '' }],
+						links: [{ enabled: false, label: 'Press Kit', url: '' }],
+					})
+				);
 				selectedId = id;
 				render();
 			});
 
 		if (deletePersonBtn)
-			deletePersonBtn.addEventListener('click', () => {
+			deletePersonBtn.addEventListener('click', async () => {
 				if (!model || !Array.isArray(model.people) || model.people.length === 0) return;
 				const idx = model.people.findIndex((p) => p.id === selectedId);
 				if (idx < 0) return;
+
+				const person = model.people[idx];
+				const label = (person?.name || '').trim() || 'Untitled';
+				const ok = window.confirm(`Delete "${label}"? This cannot be undone.`);
+				if (!ok) return;
+
+				status.textContent = 'Deleting...';
+
+				const portraitToDelete = String(person?.portraitImageFile || '').trim();
+				if (portraitToDelete) {
+					try {
+						await deleteImage(portraitToDelete, {
+							apiBaseUrl: API_BASE_URL,
+							headers: authHeaders(),
+						});
+					} catch (err) {
+						if (err && typeof err === 'object' && 'status' in err && err.status === 401) {
+							return handleUnauthorized();
+						}
+						if (err && typeof err === 'object' && 'status' in err && err.status === 404) {
+							// ignore missing asset
+						} else {
+							console.error('deleteImage failed', err);
+							status.textContent = 'Delete failed.';
+							return;
+						}
+					}
+				}
+
+				clearPending(person);
 				model.people.splice(idx, 1);
 				selectedId = model.people[Math.max(0, idx - 1)]?.id || '';
 				render();
-				saveAbout();
+				await saveAbout();
 			});
 
 		;[personName, personRole, personBio].filter(Boolean).forEach((el) => {
@@ -506,32 +581,18 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 				renderLinks(person);
 			});
 
-		if (pickPortraitBtn)
-			pickPortraitBtn.addEventListener('click', () => {
-				if (!model || !Array.isArray(model.people) || model.people.length === 0) {
-					if (!model) model = { hero: { enabled: true, title: 'About', subtitle: '' }, people: [] };
-					const id = newId();
-					model.people.push({
-						id,
-						enabled: true,
-						name: personName?.value || '',
-						role: personRole?.value || '',
-						portraitImageFile: '',
-						bio: personBio?.value || '',
-						sections: [{ enabled: false, title: 'My Process', body: '' }],
-						links: [{ enabled: false, label: 'Press Kit', url: '' }],
-					});
-					selectedId = id;
-					render();
-				}
-				openPicker();
+		if (uploadPortraitBtn) {
+			uploadPortraitBtn.addEventListener('click', (e) => {
+				e?.preventDefault?.();
+				if (portraitFile && typeof portraitFile.click === 'function') portraitFile.click();
 			});
+		}
 
 		if (portraitFile)
 			portraitFile.addEventListener('change', async (e) => {
 				const fileObj = e.target.files && e.target.files[0];
 				if (!fileObj) return;
-				await uploadPortrait(fileObj);
+				handleSelectedPortraitFile(fileObj);
 				e.target.value = '';
 			});
 
@@ -539,30 +600,16 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 			clearPortraitBtn.addEventListener('click', () => {
 				const person = getSelected();
 				if (!person) return;
+				const existing = String(person.portraitImageFile || '').trim();
+				if (existing) portraitsToDelete.add(existing);
+				clearPending(person);
 				person.portraitImageFile = '';
-				render();
+				renderPortrait(person);
+				renderSelect();
 			});
-
-		if (pickerSearch) pickerSearch.addEventListener('input', () => renderPicker());
-
-		if (pickerGrid)
-			pickerGrid.addEventListener('click', (e) => {
-				const target = e.target instanceof Element ? e.target : null;
-				const btn = target ? target.closest('[data-file]') : null;
-				if (!btn) return;
-				const file = btn.dataset.file;
-				const person = getSelected();
-				if (!person) return;
-				person.portraitImageFile = file;
-				if (picker) picker.close();
-				render();
-			});
-
-		if (picker) picker.addEventListener('close', () => {});
 		if (saveBtn) saveBtn.addEventListener('click', () => saveAbout());
 
 		async function init() {
-			await loadImages();
 			await loadAbout();
 		}
 		init();
@@ -596,66 +643,5 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 			color: #6b7280;
 		}
 
-		.picker {
-			border: none;
-			padding: 0;
-			border-radius: 12px;
-			width: min(980px, calc(100vw - 32px));
-			max-height: min(80vh, 760px);
-			overflow: hidden;
-		}
-		.picker::backdrop {
-			background: rgba(0, 0, 0, 0.35);
-		}
-		.picker-inner {
-			padding: 16px;
-		}
-		.picker-head {
-			display: flex;
-			align-items: start;
-			justify-content: space-between;
-			gap: 16px;
-		}
-		.picker-grid {
-			margin-top: 12px;
-			display: grid;
-			grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-			gap: 12px;
-			max-height: 55vh;
-			overflow: auto;
-			padding-right: 4px;
-		}
-		.picker-item {
-			text-align: left;
-			background: white;
-			border: 1px solid #e5e7eb;
-			border-radius: 10px;
-			padding: 10px;
-			cursor: pointer;
-		}
-		.picker-item:hover {
-			border-color: #9ca3af;
-		}
-		.picker-thumb {
-			width: 100%;
-			aspect-ratio: 1 / 1;
-			border-radius: 8px;
-			overflow: hidden;
-			background: #f3f4f6;
-		}
-		.picker-thumb img {
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			display: block;
-		}
-		.picker-meta {
-			margin-top: 8px;
-		}
-		.picker-title {
-			font-size: 0.8rem;
-			line-height: 1.15;
-			color: #111827;
-		}
 	</style>
 </Layout>

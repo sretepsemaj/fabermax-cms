@@ -12,6 +12,7 @@ from api.routes.photos_images import router as images_router
 from api.routes.photos_upload import router as upload_router
 from api.routes.site_content import router as site_router
 from api.routes.story_content import router as content_router
+from api.routes.admin_auth import router as admin_auth_router
 from api.db.init_db import init_db
 
 app = FastAPI()
@@ -43,6 +44,7 @@ app.add_middleware(
 
 app.include_router(upload_router, prefix="/api")
 app.include_router(images_router, prefix="/api")
+app.include_router(admin_auth_router, prefix="/api")
 app.include_router(content_router, prefix="/api")
 app.include_router(contact_router, prefix="/api")
 app.include_router(about_router, prefix="/api")

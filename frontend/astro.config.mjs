@@ -12,7 +12,7 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     server: {
-      allowedHosts: ["aaronmac.local"],
+      allowedHosts: ["aaronmac.local", "jrserver.local"],
       strictPort: true,
       proxy: {
         '/media': {

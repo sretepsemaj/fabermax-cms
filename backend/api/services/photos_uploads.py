@@ -20,9 +20,7 @@ DATA_DIR = Path(os.getenv("DATA_DIR", PROJECT_ROOT / "data")).resolve()
 MEDIA_DIR = DATA_DIR / "media"
 WEBP_DIR = MEDIA_DIR / "webp"
 THUMB_DIR = MEDIA_DIR / "thumb"
-META_DIR = MEDIA_DIR / "meta"
-
-for d in (WEBP_DIR, THUMB_DIR, META_DIR):
+for d in (WEBP_DIR, THUMB_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}

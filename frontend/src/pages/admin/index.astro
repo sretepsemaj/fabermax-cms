@@ -1,5 +1,7 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
+
+const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 ---
 
 <Layout>
@@ -13,12 +15,26 @@ import Layout from '../../layouts/BaseLayout.astro';
 			<a class="underline" href="/admin/photos">Photos</a>
 			<a class="underline" href="/admin/contact">Contact</a>
 			<a class="underline" href="/admin/about">About</a>
-			<a class="underline" href="/admin/auth">Auth</a>
+			<button id="logoutBtn" class="underline" type="button">Log out</button>
 		</div>
 	</main>
 
-	<script>
-		const token = localStorage.getItem('adminToken');
-		if (!token) window.location.href = '/admin/auth';
+	<script type="module" define:vars={{ API_BASE_URL }}>
+		import { adminLogout, requireAdminSession } from '/src/lib/admin-auth';
+
+		const logoutBtn = document.getElementById('logoutBtn');
+		if (logoutBtn) {
+			logoutBtn.addEventListener('click', async () => {
+				logoutBtn.disabled = true;
+				try {
+					await adminLogout({ apiBaseUrl: API_BASE_URL });
+				} catch {
+					// ignore
+				}
+				window.location.href = '/admin/auth';
+			});
+		}
+
+		requireAdminSession({ apiBaseUrl: API_BASE_URL });
 	</script>
 </Layout>
