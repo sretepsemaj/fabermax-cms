@@ -1,5 +1,6 @@
 ---
 import type { SiteConfig } from '../lib/types';
+import navHydrateUrl from '../client-hydrate/nav.js?url';
 
 const props = Astro.props as Partial<SiteConfig>;
 const siteName = typeof props.siteName === 'string' ? props.siteName : '';
@@ -16,7 +17,7 @@ const enabledNav = (Array.isArray(navItems) ? navItems : []).filter((it) => it &
 			<span>{siteName}</span>
 		</a>
 
-		<div class="flex gap-6 text-sm">
+		<div id="siteNavLinks" class="flex gap-6 text-sm">
 			{enabledNav.map((it) => (
 				<a href={it.href} class="hover:underline">
 					{it.label || it.key || it.href}
@@ -25,3 +26,5 @@ const enabledNav = (Array.isArray(navItems) ? navItems : []).filter((it) => it &
 		</div>
 	</div>
 </nav>
+
+<script type="module" src={navHydrateUrl}></script>

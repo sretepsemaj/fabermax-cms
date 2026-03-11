@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
-const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
+import adminIndexUrl from '../../client-hydrate/admin/index.js?url';
 ---
 
 <Layout>
@@ -19,22 +19,5 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 		</div>
 	</main>
 
-	<script type="module" define:vars={{ API_BASE_URL }}>
-		import { adminLogout, requireAdminSession } from '/src/lib/admin-auth';
-
-		const logoutBtn = document.getElementById('logoutBtn');
-		if (logoutBtn) {
-			logoutBtn.addEventListener('click', async () => {
-				logoutBtn.disabled = true;
-				try {
-					await adminLogout({ apiBaseUrl: API_BASE_URL });
-				} catch {
-					// ignore
-				}
-				window.location.href = '/admin/auth';
-			});
-		}
-
-		requireAdminSession({ apiBaseUrl: API_BASE_URL });
-	</script>
+	<script type="module" src={adminIndexUrl}></script>
 </Layout>

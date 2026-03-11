@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
-const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
+import adminAuthUrl from '../../client-hydrate/admin/auth.js?url';
 ---
 
 <Layout>
@@ -26,74 +26,12 @@ const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 
 			<div class="flex items-center gap-3">
 				<button id="loginBtn" class="rounded bg-black px-4 py-2 text-sm text-white" type="submit">Sign in</button>
+				<button id="logoutBtn" class="rounded border px-4 py-2 text-sm" type="button" hidden>Log out</button>
 				<a id="goAdmin" class="text-sm underline" href="/admin">Go to Admin</a>
 				<span id="status" class="text-sm text-gray-600"></span>
 			</div>
 		</form>
 	</main>
 
-	<script type="module" define:vars={{ API_BASE_URL }}>
-		import { adminLogin, getAdminMe } from '/src/lib/admin-auth';
-		const form = document.getElementById('loginForm');
-		const usernameInput = document.getElementById('username');
-		const passwordInput = document.getElementById('password');
-		const status = document.getElementById('status');
-		const goAdmin = document.getElementById('goAdmin');
-		const loginBtn = document.getElementById('loginBtn');
-
-		function setUiLoggedIn(username) {
-			goAdmin.style.visibility = 'visible';
-			loginBtn.disabled = true;
-			status.textContent = username ? `Signed in as ${username}.` : 'Signed in.';
-		}
-
-		function setUiLoggedOut() {
-			goAdmin.style.visibility = 'hidden';
-			loginBtn.disabled = false;
-			status.textContent = 'Not signed in.';
-		}
-
-		async function loadMe() {
-			try {
-				const data = await getAdminMe({ apiBaseUrl: API_BASE_URL });
-				setUiLoggedIn(data?.username || '');
-			} catch (e) {
-				if (e && typeof e === 'object' && 'status' in e && e.status === 401) return setUiLoggedOut();
-				console.error('me failed', e);
-				status.textContent = 'Failed to check session.';
-			}
-		}
-
-		form.addEventListener('submit', async (e) => {
-			e.preventDefault();
-			const username = (usernameInput.value || '').trim();
-			const password = String(passwordInput.value || '');
-			if (!username || !password) return;
-
-			loginBtn.disabled = true;
-			status.textContent = 'Signing in...';
-
-			try {
-				await adminLogin({ username, password }, { apiBaseUrl: API_BASE_URL });
-			} catch (err) {
-				console.error('login failed', err);
-				loginBtn.disabled = false;
-				status.textContent = err && typeof err === 'object' && 'status' in err && err.status === 401
-					? 'Invalid credentials.'
-					: 'Login failed.';
-				return;
-			}
-
-			usernameInput.value = '';
-			passwordInput.value = '';
-			status.textContent = 'Signed in. Redirecting...';
-			goAdmin.style.visibility = 'visible';
-			setTimeout(() => {
-				window.location.href = '/admin';
-			}, 300);
-		});
-
-		setUiLoggedOut();
-		loadMe();
-	</script>
+	<script type="module" src={adminAuthUrl}></script>
 </Layout>
