@@ -39,8 +39,11 @@ async function load() {
 	if (!Array.isArray(items)) items = [];
 
 	items = items.filter((it) => {
-		const cat = String(it?.category || '').toLowerCase();
+		const cat = String(it?.category || '')
+			.trim()
+			.toLowerCase();
 		if (cat === 'portrait') return false;
+		if (cat === 'story') return false;
 		return isPublished(it);
 	});
 
@@ -51,7 +54,7 @@ async function load() {
 
 	for (const item of items) {
 		const a = el('a', {
-			href: item.webp || '#',
+			href: item?.file ? `/photos-detail?file=${encodeURIComponent(String(item.file))}` : '#',
 			class: 'block rounded border overflow-hidden bg-white hover:border-gray-400',
 		});
 		const img = el('img', {

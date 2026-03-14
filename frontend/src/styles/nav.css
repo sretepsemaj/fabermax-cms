@@ -1,0 +1,72 @@
+/*outline: 1px solid red; use to check container*/
+.topbar {
+  width: 100%;
+  border-bottom: 5px solid var(--txt2);
+  background: var(--navbg);
+  color: var(--navtxt);
+}
+
+.container {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 72rem;
+	margin-left: auto;
+	margin-right: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 1rem;
+}
+
+@media (min-width: 768px) {
+	.container {
+		flex-direction: column;
+		align-items: flex-start;
+		padding: 1.5rem;
+		font-size: 1.5rem;
+		line-height: 2rem;
+	}
+}
+
+.brand-row {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+@media (min-width: 768px) {
+	.brand-row {
+		justify-content: flex-start;
+	}
+}
+
+.brand-spaceing {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	gap: 1rem;
+}
+
+.logo-box {
+	height: 2rem;
+	width: auto;
+}
+
+.brand-font {
+	font-size: 2rem;
+	line-height: 1.25em;
+	font-weight: 600;
+	letter-spacing: 0.025em;
+    font-family: var(--font-brand);
+}
+
+@media (min-width: 768px) {
+	.brand-font {
+		font-size: 3rem;
+		line-height: 1.15;
+	}
+}
+
+

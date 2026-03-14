@@ -1,6 +1,11 @@
 ---
 import type { SiteConfig } from '../lib/types';
 import navHydrateUrl from '../client-hydrate/nav.js?url';
+import '../styles/nav.css';
+
+// Server-rendered nav markup (Astro)
+// - The IDs in this file are used by client-hydrate/nav.js to update the nav after page load.
+// - Responsive rule of thumb: base classes = mobile, `md:` classes override at 768px+.
 
 const props = Astro.props as Partial<SiteConfig>;
 const siteName = typeof props.siteName === 'string' ? props.siteName : '';
@@ -10,21 +15,53 @@ const navItems = Array.isArray(props.navItems) ? props.navItems : [];
 const enabledNav = (Array.isArray(navItems) ? navItems : []).filter((it) => it && it.enabled !== false && typeof it.href === 'string');
 ---
 
-<nav class="border-b bg-white">
-	<div class="mx-auto flex max-w-5xl items-center justify-between p-6">
-		<a href="/" class="flex items-center gap-3 text-xl font-semibold tracking-wide">
-			{logoPath ? <img id="siteNavLogo" src={logoPath} alt={siteName} class="h-8 w-auto" /> : null}
-			<span id="siteNavName">{siteName}</span>
-		</a>
 
-		<div id="siteNavLinks" class="flex gap-6 text-sm">
-			{enabledNav.map((it) => (
-				<a href={it.href} class="hover:underline">
-					{it.label || it.key || it.href}
-				</a>
-			))}
+
+<!-- Full-width top bar (background + bottom border go edge-to-edge) -->
+<nav class="topbar">
+	<!-- Centered inner container (content width is capped with max-w-6xl) -->
+	<div class="container">
+		<!-- Left side: brand row (logo + site name + hamburger button on mobile) -->
+		<div class="brand-row">
+			<a href="/" class="brand-spaceing">
+				<!-- Updated by nav.js: logo path can change at runtime -->
+				{logoPath ? <img id="siteNavLogo" src={logoPath} alt={siteName} class="logo-box" /> : null}
+				<!-- Updated by nav.js: site name can change at runtime -->
+				<span id="siteNavName" class="brand-font">{siteName}</span>
+			</a>
+
+			<!-- Mobile-only hamburger (hidden at md+). Toggled by nav.js -->
+			<button
+				id="siteNavMenuBtn"
+				type="button"
+				class="border border-[var(--navtxt)] rounded-md md:hidden inline-flex h-10 w-10 items-center justify-center bg-transparent"
+				aria-label="Toggle navigation"
+				aria-controls="siteNavMenuPanel"
+				aria-expanded="false"
+			>
+				<span class="sr-only">Toggle navigation</span>
+				<span aria-hidden="true" class="flex flex-col gap-1.5">
+					<span class="block h-0.25 w-6 bg-[var(--navtxt)]"></span>
+					<span class="block h-0.25 w-6 bg-[var(--navtxt)]"></span>
+					<span class="block h-0.25 w-6 bg-[var(--navtxt)]"></span>
+				</span>
+			</button>
+		</div>
+
+		<!-- Menu panel: hidden on mobile until hamburger is clicked; always visible at md+ -->
+		<div id="siteNavMenuPanel" class="flex flex-col mt-4 md:block">
+			<!-- Updated by nav.js: nav links can change at runtime -->
+			<div id="siteNavLinks" class="flex items-left font-semibold min-w-0 flex-col gap-4 text-sm uppercase tracking-widest
+									md:flex-row md:flex-wrap md:justify-left md:gap-x-6 md:gap-y-4 md:text-sm">
+				{enabledNav.map((it) => (
+					<a href={it.href} class="hover:underline">
+						{it.label || it.key || it.href}
+					</a>
+				))}
+			</div>
 		</div>
 	</div>
 </nav>
 
+<!-- Client-side hydration: updates name/logo/links + handles hamburger menu toggle -->
 <script type="module" src={navHydrateUrl}></script>

@@ -334,6 +334,11 @@ function init() {
 		if (pendingReplaceFile) {
 			try {
 				await replaceImage(currentFile, pendingReplaceFile);
+				try {
+					sessionStorage.setItem('adminPhotosBuster', String(Date.now()));
+				} catch {
+					// ignore
+				}
 				pendingReplaceFile = null;
 				if (replaceFileInput) replaceFileInput.value = '';
 				clearPendingPreview();
@@ -371,6 +376,11 @@ function init() {
 			}
 			saveStatus.textContent = parseErrorMessage(e3, 'Save failed.');
 			return;
+		}
+		try {
+			sessionStorage.setItem('adminPhotosBuster', String(Date.now()));
+		} catch {
+			// ignore
 		}
 
 		titleLabel.textContent = updated?.title || updated?.file || '';

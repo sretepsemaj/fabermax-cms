@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/BaseLayout.astro';
+
+import photosDetailHydrateUrl from '../client-hydrate/photos-detail.js?url';
+---
+
+<Layout>
+	<main class="mx-auto max-w-5xl p-6">
+		<a href="/photos" class="text-sm underline">Back to Gallery</a>
+
+		<div id="status" class="mt-4 text-sm text-gray-600"></div>
+
+		<div id="content" class="mt-6 grid gap-6 md:grid-cols-2" style="display:none;">
+			<div>
+				<img id="image" class="w-full rounded border bg-gray-100" alt="" />
+			</div>
+			<div>
+				<h1 id="title" class="text-3xl font-semibold tracking-tight"></h1>
+				<p id="description" class="mt-4 text-sm text-gray-700"></p>
+
+				<div class="mt-6 grid gap-2 text-sm">
+					<div>
+						<span class="font-medium">Price:</span>
+						<span id="price" class="ml-2"></span>
+					</div>
+					<div>
+						<span class="font-medium">Materials:</span>
+						<span id="materials" class="ml-2"></span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<script type="module" src={photosDetailHydrateUrl}></script>
+</Layout>

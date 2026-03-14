@@ -305,7 +305,14 @@ function init() {
 		const isPub = isPublished(item);
 
 		const thumbBase = item.thumb;
-		const thumbSrc = `${thumbBase}?v=${encodeURIComponent(item.id || file || '')}`;
+		let globalBuster = '';
+		try {
+			globalBuster = sessionStorage.getItem('adminPhotosBuster') || '';
+		} catch {
+			globalBuster = '';
+		}
+		const versionKey = String(item?.updatedAt || globalBuster || item?.id || file || '');
+		const thumbSrc = `${thumbBase}?v=${encodeURIComponent(versionKey)}`;
 
 		const row = el('div', { class: `admin-row ${isPub ? '' : 'admin-row--muted'}`.trim() });
 		const left = el('div', { class: 'admin-row-left' });

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import io
+from datetime import datetime
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
@@ -35,6 +36,7 @@ def _row_to_image_item(row: MediaAsset) -> dict:
         "file": row.file_key,
         "webp": row.webp_path,
         "thumb": row.thumb_path,
+        "updatedAt": row.updated_at.isoformat() if getattr(row, "updated_at", None) else None,
         "title": row.title or None,
         "description": row.description or None,
         "price": row.price,
@@ -233,6 +235,13 @@ def replace_image_bytes_db(db: Session, file_base: str, *, content_type: str | N
         except Exception:
             pass
         raise HTTPException(500, "Failed to replace image")
+
+    # We replaced the bytes on disk but did not change any DB columns.
+    # Touch updated_at so clients can cache-bust thumb/webp URLs via updatedAt.
+    try:
+        row.updated_at = datetime.utcnow()
+    except Exception:
+        pass
 
     db.commit()
     db.refresh(row)
