@@ -56,12 +56,13 @@ async function load() {
 	const max = 12;
 	for (const item of featured.slice(0, max)) {
 		const file = item?.file ? String(item.file) : '';
+		const slug = item?.slug ? String(item.slug) : '';
 		const buster = typeof item?.updatedAt === 'string' ? item.updatedAt.trim() : '';
 		const src = item?.thumb || item?.webp || '';
 		if (!src) continue;
 
 		const a = document.createElement('a');
-		a.href = file ? `/photos-detail?file=${encodeURIComponent(file)}` : '/photos';
+		a.href = slug ? `/photos/${encodeURIComponent(slug)}` : file ? `/photos-detail?file=${encodeURIComponent(file)}` : '/photos';
 		a.className = 'block shrink-0';
 
 		const img = document.createElement('img');

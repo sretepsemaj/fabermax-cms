@@ -77,10 +77,19 @@ async function load() {
 		return;
 	}
 
-	const { res, data } = await apiJson(`/api/images/${encodeURIComponent(file)}`);
+	const { res, data } = await apiJson(`/api/images/public/file/${encodeURIComponent(file)}`);
 	if (!res.ok || !data) {
 		status.textContent = 'Photo not found.';
 		return;
+	}
+
+	try {
+		const slug = data?.slug ? String(data.slug) : '';
+		if (slug) {
+			window.history.replaceState({}, '', `/photos/${encodeURIComponent(slug)}`);
+		}
+	} catch {
+		// ignore
 	}
 
 	const cat = String(data?.category || '').trim().toLowerCase();
