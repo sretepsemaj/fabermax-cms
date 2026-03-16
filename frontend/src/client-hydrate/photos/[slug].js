@@ -20,14 +20,19 @@ function normalizeApiBase(apiBase) {
 
 function toApiUrl(path) {
 	const apiBase = import.meta.env.PUBLIC_API_BASE_URL;
-	if (typeof apiBase !== 'string' || !apiBase.trim()) return path;
+	if (typeof apiBase !== 'string' || !apiBase.trim()) {
+		if (String(path || '').startsWith('/api/')) return path;
+		const p = String(path || '');
+		return `/api${p.startsWith('/') ? p : `/${p}`}`;
+	}
 
 	const normalized = normalizeApiBase(apiBase);
 	if (!normalized) return path;
 
 	try {
 		if (normalized.startsWith('/')) {
-			return `${normalized.replace(/\/$/, '')}${path}`;
+			const p = String(path || '');
+			return `${normalized.replace(/\/$/, '')}${p.startsWith('/') ? p : `/${p}`}`;
 		}
 		return new URL(path.replace(/^\//, ''), normalized).toString();
 	} catch {
@@ -110,7 +115,7 @@ async function load() {
 		return;
 	}
 
-	const { res, data } = await apiJson(`/api/images/public/slug/${encodeURIComponent(slug)}`);
+	const { res, data } = await apiJson(`/images/public/slug/${encodeURIComponent(slug)}`);
 	if (!res.ok || !data) {
 		status.textContent = 'Photo not found.';
 		return;
