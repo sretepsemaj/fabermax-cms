@@ -9,14 +9,14 @@ services:
     env_file:
       - .env.prod
     environment:
+      ENV: production
       DATA_DIR: /app/data
-    ports:
-      - "4000:4000"
     volumes:
-      - ./backend/data:/app/data
+      - backend_data:/app/data
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
     container_name: joycerobins-frontend
     restart: unless-stopped
     env_file:
@@ -25,3 +25,6 @@ services:
       - "3000:3000"
     depends_on:
       - backend
+
+volumes:
+  backend_data:
