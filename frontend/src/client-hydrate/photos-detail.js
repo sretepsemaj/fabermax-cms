@@ -3,7 +3,9 @@ function qs(id) {
 }
 
 function normalizeApiBase(apiBase) {
-	const trimmed = String(apiBase || '').trim();
+	const trimmed = String(apiBase || '')
+		.trim()
+		.replace(/=+$/, '');
 	if (!trimmed) return '';
 	if (trimmed.startsWith('/')) return trimmed;
 	const base = trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
