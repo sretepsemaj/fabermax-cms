@@ -2,26 +2,6 @@
 import Layout from '../layouts/BaseLayout.astro';
 
 import photosDetailHydrateUrl from '../client-hydrate/photos-detail.js?url';
-
-const file = (Astro.url.searchParams.get('file') || '').trim();
-
-async function apiJson(path: string) {
-	const res = await fetch(path, { headers: { Accept: 'application/json' } });
-	if (!res.ok) return null;
-	try {
-		return await res.json();
-	} catch {
-		return null;
-	}
-}
-
-if (file) {
-	const item = await apiJson(`/api/images/public/file/${encodeURIComponent(file)}`);
-	const slug = item?.slug ? String(item.slug) : '';
-	if (slug) {
-		return Astro.redirect(`/photos/${encodeURIComponent(slug)}`, 301);
-	}
-}
 ---
 
 <Layout>

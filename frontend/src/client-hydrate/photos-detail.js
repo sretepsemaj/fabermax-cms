@@ -2,13 +2,44 @@ function qs(id) {
 	return document.getElementById(id);
 }
 
+function normalizeApiBase(apiBase) {
+	const trimmed = String(apiBase || '').trim();
+	if (!trimmed) return '';
+	if (trimmed.startsWith('/')) return trimmed;
+	const base = trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+	if (base.endsWith('/api/') || base.endsWith('/api')) return base;
+	try {
+		return new URL('api/', base).toString();
+	} catch {
+		return '';
+	}
+}
+
+function toApiUrl(path) {
+	const apiBase = import.meta.env.PUBLIC_API_BASE_URL;
+	if (typeof apiBase !== 'string' || !apiBase.trim()) return path;
+
+	const normalized = normalizeApiBase(apiBase);
+	if (!normalized) return path;
+
+	try {
+		if (normalized.startsWith('/')) {
+			return `${normalized.replace(/\/$/, '')}${path}`;
+		}
+		return new URL(path.replace(/^\//, ''), normalized).toString();
+	} catch {
+		return path;
+	}
+}
+
 function isPublished(item) {
 	if (item && typeof item.isPublished === 'boolean') return item.isPublished;
 	return true;
 }
 
 async function apiJson(path) {
-	const res = await fetch(path, { headers: { Accept: 'application/json' } });
+	const url = path.startsWith('http') ? path : toApiUrl(path);
+	const res = await fetch(url, { headers: { Accept: 'application/json' } });
 	let data = null;
 	try {
 		data = await res.json();
@@ -77,8 +108,16 @@ async function load() {
 		return;
 	}
 
-	const { res, data } = await apiJson(`/api/images/public/file/${encodeURIComponent(file)}`);
-	if (!res.ok || !data) {
+	let res;
+	let data;
+	try {
+		({ res, data } = await apiJson(`/api/images/public/file/${encodeURIComponent(file)}`));
+	} catch {
+		status.textContent = 'Failed to load photo.';
+		return;
+	}
+
+	if (!res || !res.ok || !data) {
 		status.textContent = 'Photo not found.';
 		return;
 	}
