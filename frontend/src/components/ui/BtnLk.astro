@@ -1,6 +1,6 @@
 ---
 const { href, class: className } = Astro.props;
-const resolvedClass = ['inline-block border px-3 py-1 rounded-md bg-[var(--panel)] uppercase text-[var(--txt)] hover:bg-[var(--btn-h)] hover:text-[var(--btn-txt-h)]', className].filter(Boolean).join(' ');
+const resolvedClass = ['inline-block text-xl uppercase font-semibold text-[var(--txt)] hover:underline', className].filter(Boolean).join(' ');
 ---
 
 <a href={href} class={resolvedClass}>

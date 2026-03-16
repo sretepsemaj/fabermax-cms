@@ -62,7 +62,7 @@ async function load() {
 		if (!src) continue;
 
 		const a = document.createElement('a');
-		a.href = slug ? `/photos/${encodeURIComponent(slug)}` : file ? `/photos-detail?file=${encodeURIComponent(file)}` : '/photos';
+		a.href = slug ? `/photos/${encodeURIComponent(slug)}` : '/photos';
 		a.className = 'block shrink-0';
 
 		const img = document.createElement('img');

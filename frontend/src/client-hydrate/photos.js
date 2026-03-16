@@ -56,7 +56,7 @@ async function load() {
 		const slug = item?.slug ? String(item.slug) : '';
 		const file = item?.file ? String(item.file) : '';
 		const a = el('a', {
-			href: slug ? `/photos/${encodeURIComponent(slug)}` : file ? `/photos-detail?file=${encodeURIComponent(file)}` : '#',
+			href: slug ? `/photos/${encodeURIComponent(slug)}` : '#',
 			class: 'block rounded border overflow-hidden bg-white hover:border-gray-400',
 		});
 		const img = el('img', {
