@@ -34,7 +34,7 @@ if not cors_origins:
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
-    allow_origin_regex=r"^http://(\d{1,3}(?:\.\d{1,3}){3}):3000$",
+    allow_origin_regex=r"^http://(\d{1,3}(?:\.\d{1,3}){3})(?::\d+)?$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

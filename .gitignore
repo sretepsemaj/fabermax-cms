@@ -19,8 +19,6 @@ pnpm-debug.log*
 !frontend/.env.example
 
 # root env files (local secrets)
-/env.*
-!env.example
 
 # python
 .venv/

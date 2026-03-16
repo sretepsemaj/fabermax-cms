@@ -1,5 +1,19 @@
 services:
 
+  caddy:
+    image: caddy:2-alpine
+    container_name: joycerobins-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+
   backend:
     build:
       context: ./backend
@@ -13,6 +27,8 @@ services:
       DATA_DIR: /app/data
     volumes:
       - backend_data:/app/data
+    expose:
+      - "4000"
 
   frontend:
     build:
@@ -20,11 +36,13 @@ services:
     container_name: joycerobins-frontend
     restart: unless-stopped
     env_file:
-      - .env.prod
-    ports:
-      - "3000:3000"
+      - frontend/.env.prod
     depends_on:
       - backend
+    expose:
+      - "3000"
 
 volumes:
   backend_data:
+  caddy_data:
+  caddy_config:
