@@ -45,3 +45,8 @@ backend/data/*.db
 *.txt
 !backend/requirements.txt
 
+# .md files (documentation)
+*.md
+
+# docker compose files (local only)
+docker-compose.dev.yml
