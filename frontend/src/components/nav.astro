@@ -25,7 +25,7 @@ const enabledNav = (Array.isArray(navItems) ? navItems : []).filter((it) => it &
 		<div class="nav-brand-row">
 			<a href="/" class="nav-brand-space">
 				<!-- Updated by nav.js: logo path can change at runtime -->
-				{logoPath ? <img id="siteNavLogo" src={logoPath} alt={siteName} class="logo-box" /> : null}
+				{logoPath ? <img id="siteNavLogo" src={logoPath} alt={siteName} class="nav-logo-box" /> : null}
 				<!-- Updated by nav.js: site name can change at runtime -->
 				<span id="siteNavName" class="nav-brand-font">{siteName}</span>
 			</a>

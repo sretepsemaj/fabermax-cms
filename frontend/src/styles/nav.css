@@ -81,6 +81,10 @@
 	}
 }
 
+.nav-menu-panel.hidden {
+	display: none;
+}
+
 .nav-link-font-space {
 	display: flex;
 	min-width: 0;
