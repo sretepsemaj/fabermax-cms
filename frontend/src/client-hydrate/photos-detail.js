@@ -18,7 +18,7 @@ function normalizeApiBase(apiBase) {
 }
 
 function toApiUrl(path) {
-	const apiBase = import.meta.env.PUBLIC_API_BASE_URL;
+	const apiBase = (import.meta.env && import.meta.env.PUBLIC_API_BASE_URL) || '';
 	if (typeof apiBase !== 'string' || !apiBase.trim()) {
 		if (String(path || '').startsWith('/api/')) return path;
 		const p = String(path || '');
