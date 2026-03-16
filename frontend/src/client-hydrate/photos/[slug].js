@@ -1,0 +1,134 @@
+
+function qs(id) {
+	return document.getElementById(id);
+}
+
+function normalizeApiBase(apiBase) {
+	const trimmed = String(apiBase || '').trim();
+	if (!trimmed) return '';
+	if (trimmed.startsWith('/')) return trimmed;
+	const base = trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+	if (base.endsWith('/api/') || base.endsWith('/api')) return base;
+	try {
+		return new URL('api/', base).toString();
+	} catch {
+		return '';
+	}
+}
+
+function toApiUrl(path) {
+	const apiBase = import.meta.env.PUBLIC_API_BASE_URL;
+	if (typeof apiBase !== 'string' || !apiBase.trim()) return path;
+
+	const normalized = normalizeApiBase(apiBase);
+	if (!normalized) return path;
+
+	try {
+		if (normalized.startsWith('/')) {
+			return `${normalized.replace(/\/$/, '')}${path}`;
+		}
+		return new URL(path.replace(/^\//, ''), normalized).toString();
+	} catch {
+		return path;
+	}
+}
+
+async function apiJson(path) {
+	const url = path.startsWith('http') ? path : toApiUrl(path);
+	const res = await fetch(url, { headers: { Accept: 'application/json' } });
+	let data = null;
+	try {
+		data = await res.json();
+	} catch {
+		data = null;
+	}
+	return { res, data };
+}
+
+function getSlugFromPath() {
+	try {
+		const url = new URL(window.location.href);
+		const parts = url.pathname.split('/').filter(Boolean);
+		const idx = parts.indexOf('photos');
+		if (idx === -1) return '';
+		const s = parts[idx + 1] || '';
+		return decodeURIComponent(String(s)).trim();
+	} catch {
+		return '';
+	}
+}
+
+function setText(el, value) {
+	if (!el) return;
+	el.textContent = String(value || '');
+}
+
+function formatMaterials(item) {
+	if (Array.isArray(item?.materials)) {
+		return item.materials.filter(Boolean).join(', ');
+	}
+	return '';
+}
+
+function getCacheBuster(item) {
+	if (item && typeof item.updatedAt === 'string' && item.updatedAt.trim()) return item.updatedAt.trim();
+	try {
+		const b = sessionStorage.getItem('adminPhotosBuster');
+		return b ? String(b) : '';
+	} catch {
+		return '';
+	}
+}
+
+function withBuster(url, buster) {
+	const u = String(url || '');
+	if (!u) return '';
+	if (!buster) return u;
+	const sep = u.includes('?') ? '&' : '?';
+	return `${u}${sep}v=${encodeURIComponent(String(buster))}`;
+}
+
+async function load() {
+	const status = qs('status');
+	const content = qs('content');
+	const img = qs('image');
+	const title = qs('title');
+	const desc = qs('description');
+	const price = qs('price');
+	const materials = qs('materials');
+
+	if (!status || !content || !img || !title || !desc || !price || !materials) return;
+
+	content.style.display = 'none';
+	status.textContent = 'Loading...';
+
+	const slug = getSlugFromPath();
+	if (!slug) {
+		status.textContent = 'Missing photo id.';
+		return;
+	}
+
+	const { res, data } = await apiJson(`/api/images/public/slug/${encodeURIComponent(slug)}`);
+	if (!res.ok || !data) {
+		status.textContent = 'Photo not found.';
+		return;
+	}
+
+	const buster = getCacheBuster(data);
+	img.src = withBuster(data.webp || '', buster);
+	img.alt = data.title || data.file || '';
+
+	setText(title, data.title || data.file || '');
+	setText(desc, data.description || '');
+	setText(price, data.price || '');
+	setText(materials, formatMaterials(data));
+
+	status.textContent = '';
+	content.style.display = '';
+}
+
+if (document.readyState === 'loading') {
+	document.addEventListener('DOMContentLoaded', load);
+} else {
+	load();
+}

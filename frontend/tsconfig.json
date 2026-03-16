@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
-    "types": ["node"],
+	"types": ["astro/client", "node"],
     "moduleResolution": "Bundler"
   },
   "include": [".astro/types.d.ts", "**/*"],

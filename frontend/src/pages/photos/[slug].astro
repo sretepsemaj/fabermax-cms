@@ -1,59 +1,44 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
+import photoSlugHydrateUrl from '../../client-hydrate/photos/[slug].js?url';
+
 export const prerender = false;
 
-const { slug } = Astro.params;
-
-async function apiJson(path: string): Promise<any | null> {
-	const url = path.startsWith('http') ? path : new URL(path, Astro.url).toString();
-	const res = await fetch(url, { headers: { Accept: 'application/json' } });
-	if (!res.ok) return null;
-	try {
-		return await res.json();
-	} catch {
-		return null;
-	}
-}
-
-const item = slug ? await apiJson(`/api/images/public/slug/${encodeURIComponent(slug)}`) : null;
-
-if (!item) {
-	return new Response('Not found', { status: 404 });
-}
-
-const pageTitle = item?.title ? String(item.title) : 'Photo';
-const pageDescription = item?.description ? String(item.description) : '';
+const pageTitle = 'Photo';
 ---
 
 <Layout>
 	<head>
 		<title>{pageTitle}</title>
-		{pageDescription ? <meta name="description" content={pageDescription} /> : null}
 		<link rel="canonical" href={Astro.url.toString()} />
 	</head>
 	<main class="mx-auto max-w-5xl p-6">
 		<a href="/photos" class="text-sm underline">Back to Gallery</a>
 
-		<div class="mt-6 grid gap-6 md:grid-cols-2">
+		<div id="status" class="mt-4 text-sm text-gray-600"></div>
+
+		<div id="content" class="mt-6 grid gap-6 md:grid-cols-2" style="display:none;">
 			<div>
-				<img class="w-full rounded border bg-gray-100" src={item?.webp || ''} alt={pageTitle} loading="lazy" />
+				<img id="image" class="w-full rounded border bg-gray-100" alt="" />
 			</div>
 			<div>
-				<h1 class="text-3xl font-semibold tracking-tight">{pageTitle}</h1>
-				{pageDescription ? <p class="mt-4 text-sm text-gray-700">{pageDescription}</p> : null}
+				<h1 id="title" class="text-3xl font-semibold tracking-tight"></h1>
+				<p id="description" class="mt-4 text-sm text-gray-700"></p>
 
 				<div class="mt-6 grid gap-2 text-sm">
 					<div>
 						<span class="font-medium">Price:</span>
-						<span class="ml-2">{item?.price || ''}</span>
+						<span id="price" class="ml-2"></span>
 					</div>
 					<div>
 						<span class="font-medium">Materials:</span>
-						<span class="ml-2">{Array.isArray(item?.materials) ? item.materials.filter(Boolean).join(', ') : ''}</span>
+						<span id="materials" class="ml-2"></span>
 					</div>
 				</div>
 			</div>
 		</div>
 	</main>
+
+	<script type="module" src={photoSlugHydrateUrl}></script>
 </Layout>
