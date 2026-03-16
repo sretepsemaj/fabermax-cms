@@ -18,16 +18,16 @@ const enabledNav = (Array.isArray(navItems) ? navItems : []).filter((it) => it &
 
 
 <!-- Full-width top bar (background + bottom border go edge-to-edge) -->
-<nav class="topbar">
+<nav class="nav-topbar">
 	<!-- Centered inner container (content width is capped with max-w-6xl) -->
-	<div class="container">
+	<div class="nav-container">
 		<!-- Left side: brand row (logo + site name + hamburger button on mobile) -->
-		<div class="brand-row">
-			<a href="/" class="brand-spaceing">
+		<div class="nav-brand-row">
+			<a href="/" class="nav-brand-space">
 				<!-- Updated by nav.js: logo path can change at runtime -->
 				{logoPath ? <img id="siteNavLogo" src={logoPath} alt={siteName} class="logo-box" /> : null}
 				<!-- Updated by nav.js: site name can change at runtime -->
-				<span id="siteNavName" class="brand-font">{siteName}</span>
+				<span id="siteNavName" class="nav-brand-font">{siteName}</span>
 			</a>
 
 			<!-- Mobile-only hamburger (hidden at md+). Toggled by nav.js -->
@@ -49,10 +49,9 @@ const enabledNav = (Array.isArray(navItems) ? navItems : []).filter((it) => it &
 		</div>
 
 		<!-- Menu panel: hidden on mobile until hamburger is clicked; always visible at md+ -->
-		<div id="siteNavMenuPanel" class="flex flex-col mt-4 md:block">
+		<div id="siteNavMenuPanel" class="nav-menu-panel">
 			<!-- Updated by nav.js: nav links can change at runtime -->
-			<div id="siteNavLinks" class="flex items-left font-semibold min-w-0 flex-col gap-4 text-sm uppercase tracking-widest
-									md:flex-row md:flex-wrap md:justify-left md:gap-x-6 md:gap-y-4 md:text-sm">
+			<div id="siteNavLinks" class="nav-link-font-space">
 				{enabledNav.map((it) => (
 					<a href={it.href} class="hover:underline">
 						{it.label || it.key || it.href}
