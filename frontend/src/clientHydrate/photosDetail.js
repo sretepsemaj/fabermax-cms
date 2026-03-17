@@ -1,4 +1,3 @@
-
 function qs(id) {
 	return document.getElementById(id);
 }
@@ -52,16 +51,17 @@ async function apiJson(path) {
 	return { res, data };
 }
 
-function getSlugFromPath() {
+function getRoutePartsFromPath() {
 	try {
 		const url = new URL(window.location.href);
 		const parts = url.pathname.split('/').filter(Boolean);
-		const idx = parts.indexOf('photos');
-		if (idx === -1) return '';
-		const s = parts[idx + 1] || '';
-		return decodeURIComponent(String(s)).trim();
+		if (parts.length < 3) return { section: '', category: '', slug: '' };
+		const section = decodeURIComponent(String(parts[parts.length - 3] || '')).trim();
+		const category = decodeURIComponent(String(parts[parts.length - 2] || '')).trim();
+		const slug = decodeURIComponent(String(parts[parts.length - 1] || '')).trim();
+		return { section, category, slug };
 	} catch {
-		return '';
+		return { section: '', category: '', slug: '' };
 	}
 }
 
@@ -95,6 +95,18 @@ function withBuster(url, buster) {
 	return `${u}${sep}v=${encodeURIComponent(String(buster))}`;
 }
 
+function maybeRedirectToCanonical(data) {
+	try {
+		const canonicalPath = data && typeof data.canonicalPath === 'string' ? data.canonicalPath : '';
+		if (!canonicalPath || !canonicalPath.startsWith('/')) return;
+		if (window.location.pathname !== canonicalPath) {
+			window.location.replace(canonicalPath);
+		}
+	} catch {
+		// ignore
+	}
+}
+
 async function load() {
 	const status = qs('status');
 	const content = qs('content');
@@ -109,17 +121,20 @@ async function load() {
 	content.style.display = 'none';
 	status.textContent = 'Loading...';
 
-	const slug = getSlugFromPath();
-	if (!slug) {
-		status.textContent = 'Missing photo id.';
+	const { section, category, slug } = getRoutePartsFromPath();
+	if (!section || !category || !slug) {
+		status.textContent = 'Missing item path.';
 		return;
 	}
 
-	const { res, data } = await apiJson(`/images/public/slug/${encodeURIComponent(slug)}`);
+	const path = `/images/public/path/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`;
+	const { res, data } = await apiJson(path);
 	if (!res.ok || !data) {
-		status.textContent = 'Photo not found.';
+		status.textContent = 'Item not found.';
 		return;
 	}
+
+	maybeRedirectToCanonical(data);
 
 	const buster = getCacheBuster(data);
 	img.src = withBuster(data.webp || '', buster);

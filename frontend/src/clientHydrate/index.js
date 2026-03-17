@@ -57,12 +57,19 @@ async function load() {
 	for (const item of featured.slice(0, max)) {
 		const file = item?.file ? String(item.file) : '';
 		const slug = item?.slug ? String(item.slug) : '';
+		const canonicalPath = item?.canonicalPath ? String(item.canonicalPath) : '';
+		const section = item?.section ? String(item.section) : '';
+		const category = item?.category ? String(item.category) : '';
 		const buster = typeof item?.updatedAt === 'string' ? item.updatedAt.trim() : '';
 		const src = item?.thumb || item?.webp || '';
 		if (!src) continue;
 
 		const a = document.createElement('a');
-		a.href = slug ? `/photos/${encodeURIComponent(slug)}` : '/photos';
+		a.href = canonicalPath
+			? canonicalPath
+			: slug && section && category
+				? `/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`
+				: '/';
 		a.className = 'block shrink-0';
 
 		const img = document.createElement('img');

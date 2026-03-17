@@ -1,7 +1,7 @@
 ---
-import Layout from '../../layouts/BaseLayout.astro';
+import Layout from '../../../layouts/BaseLayout.astro';
 
-import photoSlugHydrateUrl from '../../client-hydrate/photos/[slug].js?url';
+import photosDetailHydrateUrl from '../../../clientHydrate/photosDetail.js?url';
 
 export const prerender = false;
 
@@ -14,7 +14,7 @@ const pageTitle = 'Photo';
 		<link rel="canonical" href={Astro.url.toString()} />
 	</head>
 	<main class="mx-auto max-w-5xl p-6">
-		<a href="/photos" class="hover:underline text-lg font-semibold tracking-wide">Back to Gallery</a>
+		<a href="/photos" class="hover:underline text-lg font-semibold tracking-wide">Back</a>
 
 		<div id="status" class="mt-4 text-sm text-gray-600"></div>
 
@@ -40,5 +40,5 @@ const pageTitle = 'Photo';
 		</div>
 	</main>
 
-	<script type="module" src={photoSlugHydrateUrl}></script>
+	<script type="module" src={photosDetailHydrateUrl}></script>
 </Layout>

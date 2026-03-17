@@ -90,6 +90,7 @@ async function getImages() {
 async function uploadImage(payload) {
 	const form = new FormData();
 	form.append('file', payload.file);
+	if (payload.section != null) form.append('section', payload.section);
 	if (payload.title != null) form.append('title', payload.title);
 	if (payload.description != null) form.append('description', payload.description);
 	if (payload.price != null) form.append('price', payload.price);
@@ -129,11 +130,14 @@ function init() {
 	const uploadStatus = document.getElementById('uploadStatus');
 	const uploadIsPublished = document.getElementById('isPublished');
 	const uploadIsFeatured = document.getElementById('isFeatured');
+	const uploadSection = document.getElementById('section');
 	const uploadCategory = document.getElementById('category');
+	const uploadTitle = document.getElementById('title');
 	const uploadMaterials = document.getElementById('materials');
 	const uploadMaterials1 = document.getElementById('materials1');
 	const uploadMaterials2 = document.getElementById('materials2');
 	const uploadMaterials3 = document.getElementById('materials3');
+	const urlPreview = document.getElementById('urlPreview');
 	const categoryUploadList = document.getElementById('categoryUploadList');
 	const materialsUploadList = document.getElementById('materialsUploadList');
 	const searchInput = document.getElementById('searchInput');
@@ -147,6 +151,24 @@ function init() {
 
 	if (!list || !uploadForm || !uploadStatus || !searchInput || !searchBtn || !clearBtn || !publishedFilter || !categoryFilter || !sortSelect || !statusLine || !pager) {
 		return;
+	}
+
+	function slugify(value) {
+		let s = String(value || '').trim().toLowerCase();
+		s = s.replace(/[^a-z0-9]+/g, '-');
+		s = s.replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+		return s || 'image';
+	}
+
+	function updateUrlPreview() {
+		if (!urlPreview) return;
+		const secRaw = uploadSection ? uploadSection.value : '';
+		const catRaw = uploadCategory ? uploadCategory.value : '';
+		const titleRaw = uploadTitle ? uploadTitle.value : '';
+		const sec = slugify(secRaw) || 'photos';
+		const cat = slugify(catRaw) || 'general';
+		const t = slugify(titleRaw) || 'image';
+		urlPreview.textContent = `/${sec}/${cat}/${t}`;
 	}
 
 	let allItems = [];
@@ -418,6 +440,7 @@ function init() {
 		try {
 			await uploadImage({
 				file,
+				section: String(fd.get('section') || '').trim() || undefined,
 				title: String(fd.get('title') || '').trim() || undefined,
 				description: String(fd.get('description') || '').trim() || undefined,
 				price: String(fd.get('price') || '').trim() || undefined,
@@ -446,6 +469,7 @@ function init() {
 
 		uploadStatus.textContent = 'Uploaded.';
 		uploadForm.reset();
+		updateUrlPreview();
 		syncFeaturedState();
 		setTimeout(() => loadImages(), 400);
 		setTimeout(() => (uploadStatus.textContent = ''), 2000);
@@ -465,6 +489,11 @@ function init() {
 		uploadIsPublished.addEventListener('change', () => syncFeaturedState());
 		syncFeaturedState();
 	}
+
+	if (uploadSection) uploadSection.addEventListener('input', () => updateUrlPreview());
+	if (uploadCategory) uploadCategory.addEventListener('input', () => updateUrlPreview());
+	if (uploadTitle) uploadTitle.addEventListener('input', () => updateUrlPreview());
+	updateUrlPreview();
 
 	function runSearch() {
 		searchTerm = String(searchInput.value || '').trim();

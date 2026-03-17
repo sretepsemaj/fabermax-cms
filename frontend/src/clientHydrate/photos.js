@@ -55,8 +55,16 @@ async function load() {
 	for (const item of items) {
 		const slug = item?.slug ? String(item.slug) : '';
 		const file = item?.file ? String(item.file) : '';
+		const canonicalPath = item?.canonicalPath ? String(item.canonicalPath) : '';
+		const section = item?.section ? String(item.section) : '';
+		const categorySlug = item?.category ? String(item.category) : '';
+		const href = canonicalPath
+			? canonicalPath
+			: slug && section && categorySlug
+				? `/${encodeURIComponent(section)}/${encodeURIComponent(categorySlug)}/${encodeURIComponent(slug)}`
+				: '#';
 		const a = el('a', {
-			href: slug ? `/photos/${encodeURIComponent(slug)}` : '#',
+			href,
 			class: 'block rounded border overflow-hidden bg-white hover:border-gray-400',
 		});
 		const img = el('img', {
@@ -74,11 +82,10 @@ async function load() {
 
 		const title = el('div', { class: 'text-sm font-medium truncate', title: titleText }, [titleText]);
 		const price = el('div', { class: 'mt-1 text-sm font-medium truncate', title: priceText }, [priceText]);
-		const category = el('div', { class: 'mt-1 text-xs text-gray-600 truncate', title: categoryText }, [categoryText]);
+		const categoryEl = el('div', { class: 'mt-1 text-xs text-gray-600 truncate', title: categoryText }, [categoryText]);
 		const tags = el('div', { class: 'mt-1 text-xs text-gray-600 truncate', title: tagsText }, [tagsText]);
-		const description = el('div', { class: 'mt-1 text-xs text-gray-700 truncate', title: descText }, [descText]);
 
-		body.append(title, price, category, tags, description);
+		body.append(title, price, categoryEl, tags);
 		a.append(img, body);
 		grid.append(a);
 	}

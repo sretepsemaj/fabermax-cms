@@ -170,6 +170,7 @@ function init() {
 	const saveStatus = document.getElementById('saveStatus');
 	const deleteBtn = document.getElementById('deleteBtn');
 
+	const sectionInput = document.getElementById('section');
 	const titleInput = document.getElementById('title');
 	const categoryInput = document.getElementById('category');
 	const descriptionInput = document.getElementById('description');
@@ -182,6 +183,9 @@ function init() {
 	const isPublishedInput = document.getElementById('isPublished');
 	const isFeaturedInput = document.getElementById('isFeatured');
 	const featuredCountEl = document.getElementById('featuredCount');
+	const urlPreview = document.getElementById('urlPreview');
+	const slugPreview = document.getElementById('slugPreview');
+	const urlLockNote = document.getElementById('urlLockNote');
 
 	if (
 		!status ||
@@ -193,6 +197,7 @@ function init() {
 		!editForm ||
 		!saveStatus ||
 		!deleteBtn ||
+		!sectionInput ||
 		!titleInput ||
 		!categoryInput ||
 		!descriptionInput ||
@@ -213,6 +218,7 @@ function init() {
 	const FEATURED_LIMIT = 8;
 	let pendingReplaceFile = null;
 	let pendingPreviewUrl = '';
+	let lastLoadedItem = null;
 
 	function clearPendingPreview() {
 		if (pendingPreviewUrl) {
@@ -223,6 +229,40 @@ function init() {
 			}
 			pendingPreviewUrl = '';
 		}
+	}
+
+	function slugify(value) {
+		let s = String(value || '').trim().toLowerCase();
+		s = s.replace(/[^a-z0-9]+/g, '-');
+		s = s.replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+		return s || 'image';
+	}
+
+	function setUrlLockState(locked) {
+		const isLocked = locked === true;
+		sectionInput.readOnly = isLocked;
+		categoryInput.readOnly = isLocked;
+		titleInput.readOnly = isLocked;
+		if (urlLockNote) {
+			urlLockNote.textContent = isLocked
+				? 'URL fields are locked after creation to protect links and SEO.'
+				: 'Section, category, and title create the public URL and may be locked after creation.';
+		}
+	}
+
+	function updateUrlPreview(item) {
+		if (!urlPreview && !slugPreview) return;
+		const locked = item && item.urlLocked === true;
+		const canonical = item && typeof item.canonicalPath === 'string' ? item.canonicalPath : '';
+		const itemSlug = item && typeof item.slug === 'string' ? item.slug : '';
+
+		const sec = slugify(sectionInput.value) || 'photos';
+		const cat = slugify(categoryInput.value) || 'general';
+		const t = slugify(titleInput.value) || 'image';
+		const computedPath = `/${sec}/${cat}/${t}`;
+
+		if (urlPreview) urlPreview.textContent = locked && canonical ? canonical : computedPath;
+		if (slugPreview) slugPreview.textContent = `Slug: ${locked && itemSlug ? itemSlug : t}`;
 	}
 
 	async function loadFeaturedCount() {
@@ -284,12 +324,14 @@ function init() {
 		status.textContent = '';
 		editor.classList.remove('hidden');
 
+		lastLoadedItem = item || null;
 		currentWebpUrl = item?.webp || '';
 		preview.src = currentWebpUrl;
 		preview.alt = item?.title || item?.file || '';
 		fileLabel.textContent = item?.file ? `File: ${item.file}` : '';
 		titleLabel.textContent = item?.title || item?.file || '';
 
+		sectionInput.value = item?.section || '';
 		titleInput.value = item?.title || '';
 		categoryInput.value = item?.category || '';
 		descriptionInput.value = item?.description || '';
@@ -306,6 +348,8 @@ function init() {
 		loadFeaturedCount();
 
 		setWarnForCategory(warn, categoryInput.value);
+		setUrlLockState(item?.urlLocked === true);
+		updateUrlPreview(item);
 	}
 
 	if (replaceFileInput) {
@@ -321,7 +365,12 @@ function init() {
 		});
 	}
 
-	categoryInput.addEventListener('input', () => setWarnForCategory(warn, categoryInput.value));
+	sectionInput.addEventListener('input', () => updateUrlPreview(lastLoadedItem));
+	categoryInput.addEventListener('input', () => {
+		setWarnForCategory(warn, categoryInput.value);
+		updateUrlPreview(lastLoadedItem);
+	});
+	titleInput.addEventListener('input', () => updateUrlPreview(lastLoadedItem));
 	isPublishedInput.addEventListener('change', () => syncFeaturedState(isPublishedInput, isFeaturedInput));
 
 	editForm.addEventListener('submit', async (e) => {
@@ -355,6 +404,7 @@ function init() {
 
 		const payload = {
 			title: titleInput.value.trim(),
+			section: sectionInput.value.trim(),
 			description: descriptionInput.value.trim(),
 			price: priceInput.value.trim(),
 			category: categoryInput.value.trim(),
@@ -365,6 +415,12 @@ function init() {
 			isPublished: Boolean(isPublishedInput.checked),
 			isFeatured: Boolean(isFeaturedInput.checked),
 		};
+
+		if (lastLoadedItem && lastLoadedItem.urlLocked === true) {
+			delete payload.title;
+			delete payload.category;
+			delete payload.section;
+		}
 
 		let updated;
 		try {
@@ -385,6 +441,9 @@ function init() {
 
 		titleLabel.textContent = updated?.title || updated?.file || '';
 		preview.alt = updated?.title || updated?.file || '';
+		lastLoadedItem = updated || lastLoadedItem;
+		setUrlLockState(updated?.urlLocked === true);
+		updateUrlPreview(updated || lastLoadedItem);
 		isFeaturedInput.checked = updated?.isFeatured === true;
 		isPublishedInput.checked = updated?.isPublished !== false;
 		syncFeaturedState(isPublishedInput, isFeaturedInput);
