@@ -20,6 +20,7 @@ from app.services.photos_uploads import (
     slugify,
     split_csv,
 )
+from app.utils.time import utc_now
 
 
 def _is_public_visible(row: MediaAsset) -> bool:
@@ -198,30 +199,23 @@ def update_image_db(db: Session, file_base: str, patch: dict) -> dict:
     current_title = str(getattr(row, "title", "") or "")
     title_changed = incoming_title.strip() and incoming_title.strip() != current_title.strip()
 
-    incoming_category = None if category is None else str(category)
-    current_category = None if getattr(row, "category", None) is None else str(getattr(row, "category", None))
-    category_changed = (incoming_category or "") != (current_category or "")
-
-    incoming_section = None if section is None else str(section)
-    current_section = str(getattr(row, "section", "") or "")
-    section_changed = (incoming_section or "") and (incoming_section.strip() != current_section.strip())
-
     if hasattr(row, "url_locked"):
         row.url_locked = url_locked
+    effective_url_locked = bool(getattr(row, "url_locked", True))
 
-    if not bool(getattr(row, "url_locked", True)) and (title_changed or category_changed or section_changed):
-        sec = incoming_section if (incoming_section and incoming_section.strip()) else current_section
-        cat = incoming_category
-        if cat is None or not str(cat).strip():
-            cat = current_category
-        row.section = slugify(sec or "photos")
-        row.category = slugify(cat or "general")
+    if not effective_url_locked:
+        row.category = slugify(category or "general")
+        if section is not None and str(section).strip():
+            row.section = slugify(section)
+
         if title_changed:
             row.slug = ensure_unique_slug_db(db, row.section, row.category, incoming_title)
         elif not str(getattr(row, "slug", "") or "").strip():
             seed = incoming_title if incoming_title.strip() else current_title
             row.slug = ensure_unique_slug_db(db, row.section, row.category, seed)
-        row.canonical_path = build_canonical_path(row.section, row.category, row.slug)
+
+        if str(getattr(row, "slug", "") or "").strip():
+            row.canonical_path = build_canonical_path(row.section, row.category, row.slug)
     elif not str(getattr(row, "canonical_path", "") or "").strip() and str(getattr(row, "slug", "") or "").strip():
         row.canonical_path = build_canonical_path(
             str(getattr(row, "section", "") or "photos"),
@@ -232,12 +226,6 @@ def update_image_db(db: Session, file_base: str, patch: dict) -> dict:
     row.title = "" if title is None else title
     row.description = "" if description is None else description
     row.price = price
-    if not bool(getattr(row, "url_locked", True)):
-        row.category = slugify(category or "general")
-        if section is not None and str(section).strip():
-            row.section = slugify(section)
-        if str(getattr(row, "slug", "") or "").strip():
-            row.canonical_path = build_canonical_path(row.section, row.category, row.slug)
     row.tags_json = json.dumps(tags, ensure_ascii=False)
     row.materials_json = json.dumps(materials, ensure_ascii=False)
     row.is_published = is_published
@@ -271,10 +259,21 @@ def delete_image_db(db: Session, file_base: str) -> dict:
         except Exception:
             raise HTTPException(500, f"Failed to delete {p.name}")
 
-    db.delete(row)
+    row.webp_path = ""
+    row.thumb_path = ""
+    row.is_published = False
+    row.is_featured = False
+    row.is_deleted = True
+    row.deleted_at = utc_now()
     db.commit()
+    db.refresh(row)
 
-    return {"file": base, "deleted": deleted}
+    return {
+        "file": base,
+        "deleted": deleted,
+        "softDeleted": True,
+        "canonicalPath": getattr(row, "canonical_path", None) or None,
+    }
 
 
 def replace_image_bytes_db(db: Session, file_base: str, *, content_type: str | None, raw: bytes) -> dict:
