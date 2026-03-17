@@ -130,7 +130,7 @@ async function load() {
 	const path = `/images/public/path/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`;
 	const { res, data } = await apiJson(path);
 	if (!res.ok || !data) {
-		status.textContent = 'Item not found.';
+		status.textContent = 'Item no longer available, please visit our gallery to select something new.';
 		return;
 	}
 

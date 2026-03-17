@@ -52,6 +52,17 @@ function normalizeText(value) {
 	return String(value || '').toLowerCase();
 }
 
+function humanizeCategory(value) {
+	const raw = String(value || '').trim();
+	if (!raw) return '';
+	const words = raw
+		.replace(/[-_]+/g, ' ')
+		.split(/\s+/g)
+		.filter(Boolean)
+		.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+	return words.join(' ');
+}
+
 function itemMatchesSearch(item, term) {
 	if (!term) return true;
 	const t = normalizeText(term);
@@ -190,7 +201,7 @@ function init() {
 		categoryFilter.innerHTML = '';
 		categoryFilter.append(el('option', { value: 'all' }, ['All']));
 		for (const c of sorted) {
-			categoryFilter.append(el('option', { value: c }, [c]));
+			categoryFilter.append(el('option', { value: c }, [humanizeCategory(c) || c]));
 		}
 		categoryFilter.value = sorted.includes(current) ? current : 'all';
 	}
@@ -215,7 +226,7 @@ function init() {
 		const sortedMats = Array.from(mats).sort((a, b) => a.localeCompare(b));
 		categoryUploadList.innerHTML = '';
 		materialsUploadList.innerHTML = '';
-		for (const c of sortedCats) categoryUploadList.append(el('option', { value: c }));
+		for (const c of sortedCats) categoryUploadList.append(el('option', { value: humanizeCategory(c) || c }));
 		for (const m of sortedMats) materialsUploadList.append(el('option', { value: m }));
 
 		if (uploadCategory && uploadCategory.getAttribute('list') !== 'categoryUploadList') {
@@ -360,7 +371,7 @@ function init() {
 		const titleEl = el('div', { class: 'text-sm font-medium truncate text-black', title: titleText }, [titleText]);
 		const descriptionEl = el('div', { class: 'text-sm font-medium truncate text-black', title: descText }, [descText]);
 		const metaRow = el('div', { class: 'mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-600' });
-		const categoryEl = el('span', { class: 'truncate' }, [item.category || '']);
+		const categoryEl = el('span', { class: 'truncate' }, [humanizeCategory(item.category) || item.category || '']);
 		const dotEl = el('span', { class: 'text-gray-400' }, ['•']);
 		const pubEl = isPub
 			? el('span', { class: 'admin-state admin-state--published' }, ['Published'])

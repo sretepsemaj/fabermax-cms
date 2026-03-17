@@ -48,6 +48,17 @@ function listToCsv(arr) {
 	return arr.filter(Boolean).join(', ');
 }
 
+function humanizeCategory(value) {
+	const raw = String(value || '').trim();
+	if (!raw) return '';
+	const words = raw
+		.replace(/[-_]+/g, ' ')
+		.split(/\s+/g)
+		.filter(Boolean)
+		.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+	return words.join(' ');
+}
+
 function setWarnForCategory(warnEl, category) {
 	if (!warnEl) return;
 	const cat = String(category || '').trim().toLowerCase();
@@ -333,7 +344,7 @@ function init() {
 
 		sectionInput.value = item?.section || '';
 		titleInput.value = item?.title || '';
-		categoryInput.value = item?.category || '';
+		categoryInput.value = humanizeCategory(item?.category) || item?.category || '';
 		descriptionInput.value = item?.description || '';
 		priceInput.value = item?.price || '';
 		tagsInput.value = listToCsv(item?.tags);

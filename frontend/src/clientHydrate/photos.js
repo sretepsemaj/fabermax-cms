@@ -13,6 +13,17 @@ function isPublished(item) {
 	return true;
 }
 
+function humanizeCategory(value) {
+	const raw = String(value || '').trim();
+	if (!raw) return '';
+	const words = raw
+		.replace(/[-_]+/g, ' ')
+		.split(/\s+/g)
+		.filter(Boolean)
+		.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+	return words.join(' ');
+}
+
 async function apiJson(path) {
 	const res = await fetch(path, { headers: { Accept: 'application/json' } });
 	if (!res.ok) throw new Error(`Request failed: ${res.status}`);
@@ -82,7 +93,7 @@ async function load() {
 
 		const title = el('div', { class: 'text-sm font-medium truncate', title: titleText }, [titleText]);
 		const price = el('div', { class: 'mt-1 text-sm font-medium truncate', title: priceText }, [priceText]);
-		const categoryEl = el('div', { class: 'mt-1 text-xs text-gray-600 truncate', title: categoryText }, [categoryText]);
+		const categoryEl = el('div', { class: 'mt-1 text-xs text-gray-600 truncate', title: categoryText }, [humanizeCategory(categoryText) || categoryText]);
 		const tags = el('div', { class: 'mt-1 text-xs text-gray-600 truncate', title: tagsText }, [tagsText]);
 
 		body.append(title, price, categoryEl, tags);
