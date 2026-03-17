@@ -7,7 +7,7 @@ from app.services.photos_images import (
     delete_image_db,
     get_image_db,
     get_public_image_by_file_db,
-    get_public_image_by_slug_db,
+    get_public_image_by_path_db,
     list_images_db,
     replace_image_bytes_db,
     update_image_db,
@@ -21,9 +21,9 @@ def list_images(db: Session = Depends(get_db)):
     return list_images_db(db)
 
 
-@router.get("/public/slug/{slug}")
-def get_public_image_by_slug(slug: str, db: Session = Depends(get_db)):
-    return get_public_image_by_slug_db(db, slug)
+@router.get("/public/path/{section}/{category}/{slug}")
+def get_public_image_by_path(section: str, category: str, slug: str, db: Session = Depends(get_db)):
+    return get_public_image_by_path_db(db, section, category, slug)
 
 
 @router.get("/public/file/{file_base}")

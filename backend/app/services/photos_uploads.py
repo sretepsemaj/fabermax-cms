@@ -10,6 +10,7 @@ import uuid
 
 from fastapi import HTTPException
 from PIL import Image, ImageOps
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models import MediaAsset
@@ -44,14 +45,33 @@ def new_file_base(title: str | None) -> str:
     return f"{safe_title}-{uuid.uuid4().hex}"
 
 
-def ensure_unique_slug_db(db: Session, desired: str) -> str:
+def build_canonical_path(section: str, category: str | None, slug: str) -> str:
+    s = slugify(section or "photos")
+    c = slugify(category or "general")
+    return f"/{s}/{c}/{slug}"
+
+
+def ensure_unique_slug_db(db: Session, section: str, category: str | None, desired: str) -> str:
     base = slugify(desired)
     candidate = base
     n = 2
+    sec = slugify(section or "photos")
+    cat = slugify(category or "general")
     while True:
         from sqlalchemy import select
 
-        existing = db.execute(select(MediaAsset.id).where(MediaAsset.slug == candidate).limit(1)).scalar_one_or_none()
+        existing = (
+            db.execute(
+                select(MediaAsset.id)
+                .where(
+                    MediaAsset.section == sec,
+                    func.lower(func.coalesce(MediaAsset.category, "")) == cat,
+                    MediaAsset.slug == candidate,
+                )
+                .limit(1)
+            )
+            .scalar_one_or_none()
+        )
         if existing is None:
             return candidate
         candidate = f"{base}-{n}"
@@ -98,6 +118,7 @@ def process_upload_db(
     *,
     content_type: str | None,
     raw: bytes,
+    section: str | None,
     title: str | None,
     description: str | None,
     price: str | None,
@@ -118,7 +139,10 @@ def process_upload_db(
 
     image_id = str(int(time.time() * 1000))
     file_base = new_file_base(title)
-    slug = ensure_unique_slug_db(db, title or "")
+    section = slugify(section or "photos")
+    category = slugify(category or "general")
+    slug = ensure_unique_slug_db(db, section, category, title or "")
+    canonical_path = build_canonical_path(section, category, slug)
 
     webp_path = WEBP_DIR / f"{file_base}.webp"
     thumb_path = THUMB_DIR / f"{file_base}.webp"
@@ -142,11 +166,14 @@ def process_upload_db(
         original_path=None,
         webp_path=f"/media/webp/{webp_path.name}",
         thumb_path=f"/media/thumb/{thumb_path.name}",
+        section=section,
         slug=slug,
+        canonical_path=canonical_path,
+        url_locked=True,
         title=str(title or ""),
         description=str(description or ""),
         price=None if price is None else str(price) if str(price).strip() else None,
-        category=None if category is None else str(category) if str(category).strip() else None,
+        category=category,
         tags_json=json.dumps(split_csv(tags), ensure_ascii=False),
         materials_json=json.dumps(split_csv(materials), ensure_ascii=False),
         is_published=is_published,
