@@ -8,7 +8,9 @@ const siteName = typeof props.siteName === 'string' ? props.siteName : '';
 const logoPath = typeof props.logoPath === 'string' ? props.logoPath : '';
 const navItems = Array.isArray(props.navItems) ? props.navItems : [];
 
-const enabledNav = (Array.isArray(navItems) ? navItems : []).filter((it) => it && it.enabled !== false && typeof it.href === 'string');
+const enabledNav = navItems.filter(
+  (it) => it && it.enabled !== false && typeof it.href === 'string'
+);
 ---
 
 
