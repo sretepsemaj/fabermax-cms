@@ -37,6 +37,8 @@ services:
     restart: unless-stopped
     env_file:
       - frontend/.env.prod
+    environment:
+      API_BASE_URL: http://backend:4000/api/
     depends_on:
       - backend
     expose:
