@@ -458,8 +458,8 @@ function init() {
 				category: String(fd.get('category') || '').trim() || undefined,
 				tags: String(fd.get('tags') || '').trim() || undefined,
 				materials: String(fd.get('materials') || '').trim() || undefined,
-				isPublished: String(fd.get('isPublished') || '').trim().toLowerCase() !== 'false',
-				isFeatured: String(fd.get('isFeatured') || '').trim().toLowerCase() === 'true',
+				isPublished: uploadIsPublished ? uploadIsPublished.checked : true,
+				isFeatured: uploadIsFeatured ? uploadIsFeatured.checked : false,
 			});
 		} catch (e2) {
 			const maybeStatus = e2 && typeof e2 === 'object' && 'status' in e2 ? e2.status : undefined;

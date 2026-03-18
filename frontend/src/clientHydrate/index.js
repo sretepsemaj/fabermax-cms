@@ -12,6 +12,7 @@ function isPublished(item) {
 function pickFeatured(items) {
 	if (!Array.isArray(items)) return [];
 	return items.filter((it) => {
+		if (!(it && typeof it.isFeatured === 'boolean' ? it.isFeatured : false)) return false;
 		const cat = String(it?.category || '')
 			.trim()
 			.toLowerCase();

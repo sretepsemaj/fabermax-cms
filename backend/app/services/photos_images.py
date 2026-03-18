@@ -64,7 +64,15 @@ def _row_to_image_item(row: MediaAsset) -> dict:
 
 
 def list_images_db(db: Session) -> list[dict]:
-    rows = db.execute(select(MediaAsset).order_by(MediaAsset.id.desc())).scalars().all()
+    rows = (
+        db.execute(
+            select(MediaAsset)
+            .where(getattr(MediaAsset, "is_deleted").is_(False))
+            .order_by(MediaAsset.id.desc())
+        )
+        .scalars()
+        .all()
+    )
     return [_row_to_image_item(r) for r in rows]
 
 
