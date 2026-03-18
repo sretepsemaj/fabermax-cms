@@ -1,4 +1,4 @@
-import type { SiteConfig } from '../lib/types';
+import type { SiteConfig } from './types';
 
 function normalizeApiBase(apiBase: string): string {
   const trimmed = String(apiBase || '').trim();
@@ -22,12 +22,26 @@ function defaultSiteConfig(): SiteConfig {
   return { siteName: 'My Site', logoPath: '', navItems: [] };
 }
 
+function resolveApiBaseUrl(apiBaseOverride?: string): string | undefined {
+  const fromOverride = typeof apiBaseOverride === 'string' ? apiBaseOverride.trim() : '';
+  if (fromOverride) return fromOverride;
+
+  if (import.meta.env.SSR) {
+    const fromRuntime =
+      (typeof process !== 'undefined' && process.env && (process.env.API_BASE_URL || process.env.API_PROXY_TARGET))
+        ? (process.env.API_BASE_URL || process.env.API_PROXY_TARGET)
+        : undefined;
+    if (typeof fromRuntime === 'string' && fromRuntime.trim()) return fromRuntime.trim();
+  }
+
+  const fromPublic = import.meta.env.PUBLIC_API_BASE_URL as string | undefined;
+  if (typeof fromPublic === 'string' && fromPublic.trim()) return fromPublic.trim();
+  return undefined;
+}
+
 export async function getSiteConfig(origin: string, apiBaseOverride?: string): Promise<SiteConfig> {
   try {
-    const apiBase =
-      typeof apiBaseOverride === 'string' && apiBaseOverride.trim()
-        ? apiBaseOverride
-        : (import.meta.env.PUBLIC_API_BASE_URL as string | undefined);
+    const apiBase = resolveApiBaseUrl(apiBaseOverride);
 
     const endpoint = toSiteEndpoint(origin, apiBase);
     const res = await fetch(endpoint, { headers: { Accept: 'application/json' } });

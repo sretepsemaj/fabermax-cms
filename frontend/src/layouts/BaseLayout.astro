@@ -11,8 +11,7 @@ interface Props {
 
 const { title, description, canonical } = Astro.props;
 
-const apiBase = import.meta.env.PUBLIC_API_BASE_URL as string | undefined;
-const siteConfig = await getSiteConfig(Astro.url.origin, apiBase);
+const siteConfig = await getSiteConfig(Astro.url.origin);
 
 const pageTitle = title
   ? `${title} | ${siteConfig.siteName}`
