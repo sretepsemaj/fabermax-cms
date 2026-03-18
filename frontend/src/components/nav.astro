@@ -3,10 +3,6 @@ import type { SiteConfig } from '../lib/types';
 import navHydrateUrl from '../clientHydrate/nav.js?url';
 import '../styles/nav.css';
 
-// Server-rendered nav markup (Astro)
-// - The IDs in this file are used by client-hydrate/nav.js to update the nav after page load.
-// - Responsive rule of thumb: base classes = mobile, `md:` classes override at 768px+.
-
 const props = Astro.props as Partial<SiteConfig>;
 const siteName = typeof props.siteName === 'string' ? props.siteName : '';
 const logoPath = typeof props.logoPath === 'string' ? props.logoPath : '';
@@ -24,13 +20,10 @@ const enabledNav = (Array.isArray(navItems) ? navItems : []).filter((it) => it &
 		<!-- Left side: brand row (logo + site name + hamburger button on mobile) -->
 		<div class="nav-brand-row">
 			<a href="/" class="nav-brand-space">
-				<!-- Updated by nav.js: logo path can change at runtime -->
 				{logoPath ? <img id="siteNavLogo" src={logoPath} alt={siteName} class="nav-logo-box" /> : null}
-				<!-- Updated by nav.js: site name can change at runtime -->
 				<span id="siteNavName" class="nav-brand-font">{siteName}</span>
 			</a>
 
-			<!-- Mobile-only hamburger (hidden at md+). Toggled by nav.js -->
 			<button
 				id="siteNavMenuBtn"
 				type="button"
@@ -50,7 +43,6 @@ const enabledNav = (Array.isArray(navItems) ? navItems : []).filter((it) => it &
 
 		<!-- Menu panel: hidden on mobile until hamburger is clicked; always visible at md+ -->
 		<div id="siteNavMenuPanel" class="nav-menu-panel">
-			<!-- Updated by nav.js: nav links can change at runtime -->
 			<div id="siteNavLinks" class="nav-link-font-space">
 				{enabledNav.map((it) => (
 					<a href={it.href} class="hover:underline">
@@ -62,5 +54,5 @@ const enabledNav = (Array.isArray(navItems) ? navItems : []).filter((it) => it &
 	</div>
 </nav>
 
-<!-- Client-side hydration: updates name/logo/links + handles hamburger menu toggle -->
+<!-- Client-side enhancement: mobile menu interactions only -->
 <script type="module" src={navHydrateUrl}></script>

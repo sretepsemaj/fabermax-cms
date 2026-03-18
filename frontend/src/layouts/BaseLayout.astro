@@ -1,27 +1,50 @@
 ---
 import '../styles/global.css';
 import Nav from '../components/nav.astro';
-
 import { getSiteConfig } from '../lib/getSiteConfig';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+}
+
+const { title, description, canonical } = Astro.props;
 
 const apiBase = import.meta.env.PUBLIC_API_BASE_URL as string | undefined;
 const siteConfig = await getSiteConfig(Astro.url.origin, apiBase);
+
+const pageTitle = title
+  ? `${title} | ${siteConfig.siteName}`
+  : siteConfig.siteName;
+
+const pageDescription = description ?? `${siteConfig.siteName}`;
+const canonicalUrl = canonical ?? Astro.url.href;
 ---
 
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>{siteConfig.siteName}</title>
-	</head>
-	<body>
-		<Nav siteName={siteConfig.siteName} logoPath={siteConfig.logoPath} navItems={siteConfig.navItems} />
-		<main>
-			<slot />
-		</main>
-	</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <slot name="head" />
+  </head>
+  <body>
+    <Nav
+      siteName={siteConfig.siteName}
+      logoPath={siteConfig.logoPath}
+      navItems={siteConfig.navItems}
+    />
+    <main>
+      <slot />
+    </main>
+  </body>
 </html>
