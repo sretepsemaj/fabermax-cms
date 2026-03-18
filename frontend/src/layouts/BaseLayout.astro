@@ -38,11 +38,11 @@ const canonicalUrl = canonical ?? Astro.url.href;
     <slot name="head" />
   </head>
   <body>
-    <Nav
+    <Nav>
       siteName={siteConfig.siteName}
       logoPath={siteConfig.logoPath}
       navItems={siteConfig.navItems}
-    />
+    </Nav>
     <main>
       <slot />
     </main>
