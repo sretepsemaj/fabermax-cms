@@ -1,23 +1,24 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
+import BtnLk from '../../components/ui/BtnLk.astro';
+import Container from '../../components/ui/Container.astro';
+
 import adminIndexUrl from '../../clientHydrate/admin/index.js?url';
 ---
-
 <Layout>
-	<main class="mx-auto max-w-5xl p-6">
-		<h1 class="text-3xl font-semibold tracking-tight">Admin</h1>
+	<Container>
+		<h1 class="pb-6 text-3xl font-semibold tracking-tight">Admin</h1>
 		<p class="mt-2 text-sm text-gray-600">Manage uploads and site content.</p>
 
-		<div class="mt-6 flex gap-4 text-sm">
-			<a class="underline" href="/admin/site">Site Settings</a>
-			<a class="underline" href="/admin/story">Story</a>
-			<a class="underline" href="/admin/photos">Photos</a>
-			<a class="underline" href="/admin/contact">Contact</a>
-			<a class="underline" href="/admin/about">About</a>
-			<button id="logoutBtn" class="underline" type="button">Log out</button>
+		<div class="pt-6 flex flex-col justify-between gap-2 md:flex-row">
+			<BtnLk href="/admin/story">Story</BtnLk>
+			<BtnLk href="/admin/photos">Photos</BtnLk>
+			<BtnLk href="/admin/contact">Contact</BtnLk>
+			<BtnLk href="/admin/about">About</BtnLk>
+			<BtnLk as="button" id="logoutBtn">Log out</BtnLk>
 		</div>
-	</main>
+	</Container>
 
 	<script type="module" src={adminIndexUrl}></script>
 </Layout>

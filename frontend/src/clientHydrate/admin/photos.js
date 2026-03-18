@@ -378,7 +378,7 @@ function init() {
 			: el('span', { class: 'admin-state admin-state--unpublished' }, ['Unpublished']);
 
 		const priceEl = el('div', { class: 'text-sm font-medium truncate', title: priceText }, [priceText]);
-		const editBtn = el('a', { class: 'text-xs underline text-gray-700', href: `/admin/photos-edit?file=${encodeURIComponent(file)}` }, [
+		const editBtn = el('a', { class: 'text-xs underline text-gray-700', href: `/admin/photosEdit?file=${encodeURIComponent(file)}` }, [
 			'Edit',
 		]);
 
