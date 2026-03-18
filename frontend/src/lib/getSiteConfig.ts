@@ -1,4 +1,4 @@
-import type { SiteConfig } from './types';
+import type { SiteConfig } from '../lib/types';
 
 function normalizeApiBase(apiBase: string): string {
   const trimmed = String(apiBase || '').trim();
