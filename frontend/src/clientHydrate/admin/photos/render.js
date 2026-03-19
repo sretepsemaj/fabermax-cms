@@ -73,21 +73,21 @@ export function renderListItem(item) {
 	const descriptionText = item?.description || file;
 	const priceText = item?.price || file;
 	const published = isPublished(item);
-
+	
 	const row = createEl('div', {
-		class: `admin-row ${published ? '' : 'admin-row--muted'}`.trim(),
+		class: `border border-gray-700 rounded flex items-center ${published ? '' : 'admin-row--muted'}`.trim(),
 	});
-
-	const left = createEl('div', { class: 'admin-row-left' });
-	const main = createEl('div', { class: 'admin-row-main' });
-	const right = createEl('div', { class: 'admin-row-actions' });
-
+	const center = createEl('div', { class: 'flex flex-col flex-1 min-w-0' });
+	const left = createEl('div', { class: 'admin-row-left pr-3' });
+	const main = createEl('div', { class: 'admin-row-main flex flex-col md:flex-row items-start md:items-center' });
+	const main2 = createEl('div', { class: 'admin-row-main2 flex-1 min-w-0' });
+	const right = createEl('div', { class: 'admin-row-actions p-4 ml-auto text-center flex flex-col items-end justify-center' });
 	const image = createEl('img', {
 		src: buildThumbSrc(item),
 		alt: titleText,
-		class: `admin-row-thumb ${published ? '' : 'admin-row-thumb--muted'}`.trim(),
-		width: '80',
-		height: '80',
+		class: `shrink-0 w-[100px] h-[100px] object-cover ${published ? '' : 'admin-row-thumb--muted'}`.trim(),
+		width: '100',
+		height: '100',
 	});
 
 	let retries = 0;
@@ -101,10 +101,14 @@ export function renderListItem(item) {
 		}, 300 * retries);
 	});
 
-	const titleEl = createEl('div', { class: 'text-sm font-medium truncate text-black', title: titleText }, [titleText]);
+	const titleEl = createEl(
+		'div',
+		{ class: 'text-sm line-clamp-1 md:text-lg font-medium text-black', title: titleText },
+		[titleText],
+	);
 
 	const metaRow = createEl('div', {
-		class: 'mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-600',
+		class: 'mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-600 md:mt-0 md:ml-6',
 	});
 
 	const categoryEl = createEl('span', { class: 'truncate' }, [humanizeCategory(item.category) || item.category || '']);
@@ -113,26 +117,28 @@ export function renderListItem(item) {
 		? createEl('span', { class: 'admin-state admin-state--published' }, ['Published'])
 		: createEl('span', { class: 'admin-state admin-state--unpublished' }, ['Unpublished']);
 
-	const descriptionEl = createEl('div', { class: 'text-sm font-medium truncate text-black', title: descriptionText }, [
+	const descriptionEl = createEl('div', { class: 'text-xs md:text-sm line-clamp-2 text-black', title: descriptionText }, [
 		descriptionText,
 	]);
 
-	const priceEl = createEl('div', { class: 'text-sm font-medium truncate', title: priceText }, [priceText]);
+	const priceEl = createEl('div', { class: 'p-1 text-sm font-medium truncate', title: priceText }, [priceText]);
 
 	const editBtn = createEl(
 		'a',
 		{
-			class: 'text-xs underline text-gray-700',
+			class: 'py-1 px-1 rounded border border-gray-300 text-xs text-gray-700',
 			href: `/admin/photosEdit?file=${encodeURIComponent(file)}`,
 		},
 		['Edit'],
 	);
 
 	metaRow.append(categoryEl, dotEl, publishedEl);
-	main.append(titleEl, metaRow, descriptionEl);
-	left.append(image, main);
+	center.append(main, main2);
+	main.append(titleEl, metaRow);
+	main2.append(descriptionEl)
+	left.append(image);
 	right.append(priceEl, editBtn);
-	row.append(left, right);
+	row.append(left, center, right);
 
 	return row;
 }
