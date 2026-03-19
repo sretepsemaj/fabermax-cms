@@ -1,6 +1,6 @@
-function qs(id) {
-	return document.getElementById(id);
-}
+import { byId } from './lib/dom.js';
+import { setStatus } from './lib/status.js';
+import { fetchJson } from './lib/http.js';
 
 function normalizeApiBase(apiBase) {
 	const trimmed = String(apiBase || '')
@@ -37,18 +37,6 @@ function toApiUrl(path) {
 	} catch {
 		return path;
 	}
-}
-
-async function apiJson(path) {
-	const url = path.startsWith('http') ? path : toApiUrl(path);
-	const res = await fetch(url, { headers: { Accept: 'application/json' } });
-	let data = null;
-	try {
-		data = await res.json();
-	} catch {
-		data = null;
-	}
-	return { res, data };
 }
 
 function getRoutePartsFromPath() {
@@ -108,29 +96,30 @@ function maybeRedirectToCanonical(data) {
 }
 
 async function load() {
-	const status = qs('status');
-	const content = qs('content');
-	const img = qs('image');
-	const title = qs('title');
-	const desc = qs('description');
-	const price = qs('price');
-	const materials = qs('materials');
+	const status = byId('status');
+	const content = byId('content');
+	const img = byId('image');
+	const title = byId('title');
+	const desc = byId('description');
+	const price = byId('price');
+	const materials = byId('materials');
 
 	if (!status || !content || !img || !title || !desc || !price || !materials) return;
 
 	content.style.display = 'none';
-	status.textContent = 'Loading...';
+	setStatus(status, 'Loading...');
 
 	const { section, category, slug } = getRoutePartsFromPath();
 	if (!section || !category || !slug) {
-		status.textContent = 'Missing item path.';
+		setStatus(status, 'Missing item path.');
 		return;
 	}
 
 	const path = `/images/public/path/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`;
-	const { res, data } = await apiJson(path);
+	const url = path.startsWith('http') ? path : toApiUrl(path);
+	const { res, data } = await fetchJson(url, { method: 'GET' });
 	if (!res.ok || !data) {
-		status.textContent = 'Item no longer available, please visit our gallery to select something new.';
+		setStatus(status, 'Item no longer available, please visit our gallery to select something new.');
 		return;
 	}
 
@@ -145,7 +134,7 @@ async function load() {
 	setText(price, data.price || '');
 	setText(materials, formatMaterials(data));
 
-	status.textContent = '';
+	setStatus(status, '');
 	content.style.display = '';
 }
 

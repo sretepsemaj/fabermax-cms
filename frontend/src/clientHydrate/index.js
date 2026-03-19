@@ -1,8 +1,6 @@
-async function apiJson(path) {
-	const res = await fetch(path, { headers: { Accept: 'application/json' } });
-	if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-	return res.json();
-}
+import { byId } from './lib/dom.js';
+import { setStatus } from './lib/status.js';
+import { fetchJson } from './lib/http.js';
 
 function isPublished(item) {
 	if (item && typeof item.isPublished === 'boolean') return item.isPublished;
@@ -32,25 +30,27 @@ function withBuster(url, buster) {
 }
 
 async function load() {
-	const row = document.getElementById('featuredRow');
-	const status = document.getElementById('featuredStatus');
+	const row = byId('featuredRow');
+	const status = byId('featuredStatus');
 	if (!row) return;
 
 	row.innerHTML = '';
 
-	if (status) status.textContent = 'Loading...';
+	setStatus(status, 'Loading...');
 
 	let items;
 	try {
-		items = await apiJson('/api/images');
+		const { res, data } = await fetchJson('/api/images', { method: 'GET' });
+		if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+		items = data;
 	} catch {
-		if (status) status.textContent = '';
+		setStatus(status, '');
 		return;
 	}
 
 	const featured = pickFeatured(items);
 	if (!featured.length) {
-		if (status) status.textContent = '';
+		setStatus(status, '');
 		return;
 	}
 
@@ -83,7 +83,7 @@ async function load() {
 		row.appendChild(a);
 	}
 
-	if (status) status.textContent = '';
+	setStatus(status, '');
 }
 
 if (document.readyState === 'loading') {

@@ -1,44 +1,16 @@
-function qs(id) {
-	return document.getElementById(id);
-}
-
-async function apiJson(path, options = {}) {
-	const res = await fetch(path, {
-		...options,
-		credentials: 'include',
-		headers: {
-			Accept: 'application/json',
-			...(options.headers || {}),
-		},
-	});
-	let data = null;
-	try {
-		data = await res.json();
-	} catch {
-		data = null;
-	}
-	return { res, data };
-}
-
-async function requireSession() {
-	const { res } = await apiJson('/api/admin/auth/me', { method: 'GET' });
-	if (res.ok) return true;
-	if (res.status === 401 || res.status === 403) {
-		window.location.href = '/admin/auth';
-		return false;
-	}
-	return true;
-}
+import { byId } from '../lib/dom.js';
+import { fetchJson } from '../lib/http.js';
+import { requireSession } from '../lib/auth.js';
 
 async function logout() {
-	return await apiJson('/api/admin/auth/logout', {
+	return await fetchJson('/api/admin/auth/logout', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 	});
 }
 
 function init() {
-	const logoutBtn = qs('logoutBtn');
+	const logoutBtn = byId('logoutBtn');
 	if (!logoutBtn) return;
 
 	requireSession().catch(() => {});

@@ -1,0 +1,31 @@
+---
+interface Props {
+	label?: string;
+	forId?: string;
+	help?: string;
+	class?: string;
+}
+
+const {
+	label,
+	forId,
+	help,
+	class: className = '',
+} = Astro.props;
+---
+
+<div class:list={['grid gap-1', className]}>
+	{label && (
+		<label class="block text-sm font-medium" for={forId}>
+			{label}
+		</label>
+	)}
+
+	<slot />
+
+	{help && (
+		<p class="text-xs text-gray-600">
+			{help}
+		</p>
+	)}
+</div>

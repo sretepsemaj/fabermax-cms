@@ -2,14 +2,16 @@
 // This file runs in the browser and enhances the server-rendered nav markup by
 // adding mobile menu interactions only.
 
+import { byId } from './lib/dom.js';
+
 function initMobileMenu() {
 	// Mobile menu is controlled with:
 	// - #siteNavMenuBtn (hamburger button)
 	// - #siteNavMenuPanel (container that becomes hidden/visible)
 	// - #siteNavLinks (links inside; clicking a link closes the menu)
-	const btn = document.getElementById('siteNavMenuBtn');
-	const panel = document.getElementById('siteNavMenuPanel');
-	const links = document.getElementById('siteNavLinks');
+	const btn = byId('siteNavMenuBtn');
+	const panel = byId('siteNavMenuPanel');
+	const links = byId('siteNavLinks');
 	if (!btn || !panel) return;
 
 	function isOpen() {
@@ -71,7 +73,7 @@ function initMobileMenu() {
 
 function init() {
 	// If the nav isn't on the page, do nothing.
-	if (!document.getElementById('siteNavLinks')) return;
+	if (!byId('siteNavLinks')) return;
 
 	// Enable hamburger toggle.
 	initMobileMenu();

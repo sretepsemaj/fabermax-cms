@@ -1,0 +1,33 @@
+---
+interface Props {
+	id: string;
+	name?: string;
+	label: string;
+	help?: string;
+	checked?: boolean;
+	value?: string;
+	hiddenFalse?: boolean;
+	class?: string;
+}
+
+const {
+	id,
+	name = id,
+	label,
+	help,
+	checked = false,
+	value = 'true',
+	hiddenFalse = true,
+	class: className = '',
+} = Astro.props;
+---
+
+<div class:list={['flex items-center justify-between gap-3', className]}>
+	<label class="flex items-center gap-2 text-sm">
+		{hiddenFalse && <input type="hidden" name={name} value="false" />}
+		<input id={id} type="checkbox" name={name} value={value} checked={checked} />
+		{label}
+	</label>
+
+	{help && <span class="text-xs text-gray-600">{help}</span>}
+</div>

@@ -1,540 +1,251 @@
-function qs(id) {
-	return document.getElementById(id);
+import { byId } from '../lib/dom.js';
+import { setStatus } from '../lib/status.js';
+import { requireSession, redirectIfUnauthorized } from '../lib/auth.js';
+
+import { deleteImage, getStory, saveStoryApi } from './story/api.js';
+import {
+	clearPending,
+	extractStoryItems,
+	getSelected,
+	normalizeStory,
+	newId,
+	syncSelectedFromForm,
+	toBackendStory,
+	ensureSelected,
+} from './story/model.js';
+import { renderAll, renderPreview, renderSelect } from './story/render.js';
+import { deleteUnreferencedImages, handleSelectedFile, uploadPendingImages } from './story/images.js';
+
+function collectNodes() {
+	return {
+		storyTitle: byId('storyTitle'),
+		storyBody: byId('storyBody'),
+		materialNote: byId('materialNote'),
+		storySelect: byId('storySelect'),
+
+		addStoryBtn: byId('addStoryBtn'),
+		deleteStoryBtn: byId('deleteStoryBtn'),
+		saveBtn: byId('saveBtn'),
+		status: byId('status'),
+		uploadImageBtn: byId('uploadImageBtn'),
+		clearImageBtn: byId('clearImageBtn'),
+
+		uploadFileInput: byId('uploadFileInput'),
+
+		imageFileEl: byId('imageFile'),
+		imagePreview: byId('imagePreview'),
+		imagePreviewEmpty: byId('imagePreviewEmpty'),
+	};
 }
 
-async function apiJson(path, options = {}) {
-	const res = await fetch(path, {
-		...options,
-		credentials: 'include',
-		headers: {
-			Accept: 'application/json',
-			...(options.headers || {}),
+function hasRequiredNodes(nodes) {
+	return Boolean(
+		nodes.storyTitle &&
+			nodes.storyBody &&
+			nodes.materialNote &&
+			nodes.storySelect &&
+			nodes.status &&
+			nodes.uploadImageBtn &&
+			nodes.uploadFileInput &&
+			nodes.imageFileEl &&
+			nodes.imagePreview &&
+			nodes.imagePreviewEmpty
+	);
+}
+
+function createState(nodes) {
+	const state = {
+		stories: [],
+		selectedId: '',
+		imagesToDelete: new Set(),
+		redirectIfUnauthorized,
+
+		newId,
+		normalizeStory,
+
+		getSelected: () => getSelected(state.stories, state.selectedId),
+		syncSelectedFromForm: () => {
+			const current = getSelected(state.stories, state.selectedId);
+			syncSelectedFromForm(current, nodes);
 		},
-	});
-	let data = null;
-	try {
-		data = await res.json();
-	} catch {
-		data = null;
-	}
-	return { res, data };
-}
 
-async function requireSession() {
-	try {
-		const { res } = await apiJson('/api/admin/auth/me', { method: 'GET' });
-		if (res.ok) return true;
-		if (res.status === 401 || res.status === 403) {
-			window.location.href = '/admin/auth';
-			return false;
-		}
-		return true;
-	} catch {
-		window.location.href = '/admin/auth';
-		return false;
-	}
-}
-
-function handleUnauthorized() {
-	window.location.href = '/admin/auth';
-}
-
-function newId() {
-	return `story-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
-
-function escapeHtml(value) {
-	return String(value || '')
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;')
-		.replaceAll("'", '&#039;');
-}
-
-async function getStory() {
-	const { res, data } = await apiJson('/api/content/story', { method: 'GET' });
-	if (!res.ok) {
-		const err = new Error('Failed to load story');
-		err.status = res.status;
-		err.detail = data;
-		throw err;
-	}
-	return data;
-}
-
-async function saveStoryApi(items) {
-	const { res, data } = await apiJson('/api/content/story', {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify(items),
-	});
-	if (!res.ok) {
-		const err = new Error('Failed to save story');
-		err.status = res.status;
-		err.detail = data;
-		throw err;
-	}
-	return data;
-}
-
-async function uploadImage(fileObj) {
-	const form = new FormData();
-	form.append('file', fileObj);
-	form.append('title', 'story');
-	form.append('category', 'story');
-	form.append('isPublished', 'true');
-	form.append('isFeatured', 'false');
-
-	const res = await fetch('/api/upload', {
-		method: 'POST',
-		body: form,
-		credentials: 'include',
-		headers: { Accept: 'application/json' },
-	});
-
-	let data = null;
-	try {
-		data = await res.json();
-	} catch {
-		data = null;
-	}
-
-	if (!res.ok) {
-		const err = new Error('Upload failed');
-		err.status = res.status;
-		err.detail = data;
-		throw err;
-	}
-	return data;
-}
-
-async function replaceImage(existingKey, fileObj) {
-	const form = new FormData();
-	form.append('file', fileObj);
-
-	const res = await fetch(`/api/images/${encodeURIComponent(existingKey)}/replace`, {
-		method: 'POST',
-		body: form,
-		credentials: 'include',
-		headers: { Accept: 'application/json' },
-	});
-
-	let data = null;
-	try {
-		data = await res.json();
-	} catch {
-		data = null;
-	}
-
-	if (!res.ok) {
-		const err = new Error('Replace failed');
-		err.status = res.status;
-		err.detail = data;
-		throw err;
-	}
-	return data;
-}
-
-async function deleteImage(key) {
-	const { res, data } = await apiJson(`/api/images/${encodeURIComponent(key)}`, { method: 'DELETE' });
-	if (!res.ok && res.status !== 404) {
-		const err = new Error('Delete failed');
-		err.status = res.status;
-		err.detail = data;
-		throw err;
-	}
-	return true;
-}
-
-function normalizeStory(s = {}) {
-	return {
-		id: String(s.id || newId()),
-		title: String(s.title || ''),
-		body: String(s.body || ''),
-		materialNote: String(s.materialNote || ''),
-		imageFile: String(s.imageFile || ''),
-		pendingUpload: null,
-		pendingPreviewUrl: '',
-		pendingUploadName: '',
+		renderSelect: () => renderSelect(nodes, state.stories, state.selectedId),
+		renderPreview: (current) => renderPreview(nodes, current),
 	};
+
+	return state;
 }
 
-function toBackendStory(story) {
-	return {
-		id: String(story.id || ''),
-		title: String(story.title || ''),
-		body: String(story.body || ''),
-		materialNote: String(story.materialNote || ''),
-		imageFile: String(story.imageFile || ''),
-	};
+function render(nodes, state) {
+	state.selectedId = ensureSelected(state.stories, state.selectedId);
+	const current = getSelected(state.stories, state.selectedId);
+	renderAll(nodes, state, current);
 }
 
-function extractStoryItems(data) {
-	if (Array.isArray(data)) return data;
-	if (data && typeof data === 'object') {
-		if (Array.isArray(data.items)) return data.items;
-		if (Array.isArray(data.stories)) return data.stories;
-	}
-	return [];
-}
-
-function init() {
-	const storyTitle = qs('storyTitle');
-	const storyBody = qs('storyBody');
-	const materialNote = qs('materialNote');
-	const storySelect = qs('storySelect');
-
-	const addStoryBtn = qs('addStoryBtn');
-	const deleteStoryBtn = qs('deleteStoryBtn');
-	const saveBtn = qs('saveBtn');
-	const status = qs('status');
-	const uploadImageBtn = qs('uploadImageBtn');
-	const clearImageBtn = qs('clearImageBtn');
-
-	const uploadFileInput = qs('uploadFileInput');
-
-	const imageFileEl = qs('imageFile');
-	const imagePreview = qs('imagePreview');
-	const imagePreviewEmpty = qs('imagePreviewEmpty');
-
-	if (
-		!storyTitle ||
-		!storyBody ||
-		!materialNote ||
-		!storySelect ||
-		!status ||
-		!uploadImageBtn ||
-		!uploadFileInput ||
-		!imageFileEl ||
-		!imagePreview ||
-		!imagePreviewEmpty
-	) {
+async function loadStory(nodes, state) {
+	let data;
+	try {
+		data = await getStory();
+	} catch (e) {
+		if (redirectIfUnauthorized(e)) return;
+		setStatus(nodes.status, 'Failed to load stories.');
 		return;
 	}
 
-	let stories = [];
-	let selectedId = '';
-	let imagesToDelete = new Set();
+	const rawStories = extractStoryItems(data);
+	state.stories = rawStories
+		.filter((item) => item && typeof item === 'object')
+		.map(normalizeStory);
 
-	function getSelected() {
-		return stories.find((s) => s.id === selectedId) || null;
+	state.imagesToDelete = new Set();
+	state.selectedId = state.stories[0]?.id || '';
+	render(nodes, state);
+}
+
+async function saveStory(nodes, state) {
+	state.syncSelectedFromForm();
+	setStatus(nodes.status, 'Saving...');
+
+	try {
+		await uploadPendingImages(state);
+		await saveStoryApi(state.stories.map(toBackendStory));
+		await deleteUnreferencedImages(state);
+	} catch (e) {
+		if (redirectIfUnauthorized(e)) return;
+		setStatus(nodes.status, 'Save failed.');
+		return;
 	}
 
-	function ensureSelected() {
-		if (selectedId && stories.some((s) => s.id === selectedId)) return;
-		selectedId = stories[0]?.id || '';
-	}
+	setStatus(nodes.status, 'Saved.');
+	await loadStory(nodes, state);
 
-	function syncSelectedFromForm() {
-		const current = getSelected();
-		if (!current) return;
-		current.title = storyTitle.value || '';
-		current.body = storyBody.value || '';
-		current.materialNote = materialNote.value || '';
-	}
+	setTimeout(() => {
+		if (nodes.status.textContent === 'Saved.') setStatus(nodes.status, '');
+	}, 1500);
+}
 
-	function clearPending(current) {
-		if (!current) return;
-		try {
-			if (current.pendingPreviewUrl) URL.revokeObjectURL(current.pendingPreviewUrl);
-		} catch {}
-		current.pendingUpload = null;
-		current.pendingPreviewUrl = '';
-		current.pendingUploadName = '';
-	}
+function init() {
+	const nodes = collectNodes();
+	if (!hasRequiredNodes(nodes)) return;
 
-	function renderSelect() {
-		storySelect.innerHTML = stories
-			.map((story) => {
-				const label = (story.title || '').trim() || 'Untitled';
-				return `<option value="${escapeHtml(story.id)}">${escapeHtml(label)}</option>`;
-			})
-			.join('');
-		if (selectedId) storySelect.value = selectedId;
-	}
+	const state = createState(nodes);
 
-	async function deleteUnreferencedImages() {
-		if (!imagesToDelete || imagesToDelete.size === 0) return;
-
-		const referenced = new Set();
-		for (const s of stories) {
-			const key = String(s?.imageFile || '').trim();
-			if (key) referenced.add(key);
-		}
-
-		for (const key of Array.from(imagesToDelete)) {
-			if (!key || referenced.has(key)) continue;
-			try {
-				await deleteImage(key);
-				imagesToDelete.delete(key);
-			} catch (err) {
-				if (err && typeof err === 'object' && 'status' in err && err.status === 401) {
-					return handleUnauthorized();
-				}
-				if (err && typeof err === 'object' && 'status' in err && err.status === 404) {
-					imagesToDelete.delete(key);
-					continue;
-				}
-				// Keep going
-			}
-		}
-	}
-
-	function renderPreview(current) {
-		imageFileEl.textContent = current?.imageFile ? `Saved image: ${current.imageFile}` : '';
-
-		if (current?.pendingPreviewUrl) {
-			imagePreview.src = current.pendingPreviewUrl;
-			imagePreview.style.display = 'block';
-			imagePreviewEmpty.style.display = 'none';
-			return;
-		}
-
-		if (current?.imageFile) {
-			imagePreview.src = `/media/webp/${current.imageFile}.webp?v=${Date.now()}`;
-			imagePreview.style.display = 'block';
-			imagePreviewEmpty.style.display = 'none';
-			return;
-		}
-
-		imagePreview.src = '';
-		imagePreview.style.display = 'none';
-		imagePreviewEmpty.style.display = 'block';
-	}
-
-	function render() {
-		ensureSelected();
-		renderSelect();
-
-		const hasStories = stories.length > 0;
-		storySelect.disabled = !hasStories;
-		if (deleteStoryBtn) deleteStoryBtn.disabled = !hasStories;
-		if (clearImageBtn) clearImageBtn.disabled = !hasStories;
-
-		if (!hasStories) {
-			storyTitle.value = '';
-			storyBody.value = '';
-			materialNote.value = '';
-			renderPreview(null);
-			return;
-		}
-
-		const current = getSelected();
-		if (!current) return;
-
-		storyTitle.value = current.title || '';
-		storyBody.value = current.body || '';
-		materialNote.value = current.materialNote || '';
-
-		renderPreview(current);
-	}
-
-	async function loadStory() {
-		let data;
-		try {
-			data = await getStory();
-		} catch (e) {
-			if (e && typeof e === 'object' && 'status' in e && e.status === 401) return handleUnauthorized();
-			status.textContent = 'Failed to load stories.';
-			return;
-		}
-
-		const rawStories = extractStoryItems(data);
-		stories = rawStories
-			.filter((item) => item && typeof item === 'object')
-			.map(normalizeStory);
-
-		imagesToDelete = new Set();
-		selectedId = stories[0]?.id || '';
-		render();
-	}
-
-	function handleSelectedFile(file) {
-		if (!file) return;
-
-		let current = getSelected();
-		if (!current) {
-			const id = newId();
-			const seeded = normalizeStory({
-				id,
-				title: storyTitle.value || '',
-				body: storyBody.value || '',
-				materialNote: materialNote.value || '',
-				imageFile: '',
-			});
-			stories.push(seeded);
-			selectedId = id;
-			current = seeded;
-		} else {
-			syncSelectedFromForm();
-		}
-
-		clearPending(current);
-		current.pendingUpload = file;
-		current.pendingPreviewUrl = URL.createObjectURL(file);
-		current.pendingUploadName = file.name || '';
-		renderPreview(current);
-		renderSelect();
-
-		status.textContent = 'Image selected. It will upload when you save.';
-		setTimeout(() => {
-			if (status.textContent === 'Image selected. It will upload when you save.') status.textContent = '';
-		}, 1800);
-	}
-
-	async function uploadPendingImages() {
-		for (const story of stories) {
-			if (!story.pendingUpload) continue;
-
-			const existingKey = String(story.imageFile || '').trim();
-			if (existingKey) {
-				await replaceImage(existingKey, story.pendingUpload);
-			} else {
-				const resp = await uploadImage(story.pendingUpload);
-				if (resp && typeof resp === 'object' && 'file' in resp) {
-					story.imageFile = String(resp.file || '');
-				}
-			}
-
-			clearPending(story);
-		}
-	}
-
-	async function saveStory() {
-		syncSelectedFromForm();
-		status.textContent = 'Saving...';
-
-		try {
-			await uploadPendingImages();
-			await saveStoryApi(stories.map(toBackendStory));
-			await deleteUnreferencedImages();
-		} catch (e) {
-			if (e && typeof e === 'object' && 'status' in e && e.status === 401) return handleUnauthorized();
-			status.textContent = 'Save failed.';
-			return;
-		}
-
-		status.textContent = 'Saved.';
-		await loadStory();
-
-		setTimeout(() => {
-			if (status.textContent === 'Saved.') status.textContent = '';
-		}, 1500);
-	}
-
-	storySelect.addEventListener('change', () => {
-		syncSelectedFromForm();
-		selectedId = storySelect.value;
-		render();
+	nodes.storySelect.addEventListener('change', () => {
+		state.syncSelectedFromForm();
+		state.selectedId = nodes.storySelect.value;
+		render(nodes, state);
 	});
 
-	if (addStoryBtn) {
-		addStoryBtn.addEventListener('click', (e) => {
+	if (nodes.addStoryBtn) {
+		nodes.addStoryBtn.addEventListener('click', (e) => {
 			e.preventDefault();
-			syncSelectedFromForm();
+			state.syncSelectedFromForm();
 
 			const id = newId();
-			stories.push(normalizeStory({ id }));
-			selectedId = id;
-			render();
+			state.stories.push(normalizeStory({ id }));
+			state.selectedId = id;
+			render(nodes, state);
 		});
 	}
 
-	if (deleteStoryBtn) {
-		deleteStoryBtn.addEventListener('click', async (e) => {
+	if (nodes.deleteStoryBtn) {
+		nodes.deleteStoryBtn.addEventListener('click', async (e) => {
 			e.preventDefault();
-			if (!stories.length) return;
+			if (!state.stories.length) return;
 
-			const idx = stories.findIndex((story) => story.id === selectedId);
+			const idx = state.stories.findIndex((story) => story.id === state.selectedId);
 			if (idx < 0) return;
 
-			const story = stories[idx];
+			const story = state.stories[idx];
 			const label = (story?.title || '').trim() || 'Untitled';
 			const ok = window.confirm(`Delete story "${label}"? This cannot be undone.`);
 			if (!ok) return;
 
-			status.textContent = 'Deleting...';
+			nodes.status.textContent = 'Deleting...';
 
 			const imageFileToDelete = String(story?.imageFile || '').trim();
 			if (imageFileToDelete) {
 				try {
 					await deleteImage(imageFileToDelete);
 				} catch (err) {
-					if (err && typeof err === 'object' && 'status' in err && err.status === 401) {
-						return handleUnauthorized();
-					}
+					if (redirectIfUnauthorized(err)) return;
 				}
 			}
 
 			clearPending(story);
-			stories.splice(idx, 1);
-			selectedId = stories[Math.max(0, idx - 1)]?.id || stories[0]?.id || '';
-			render();
-			await saveStory();
+			state.stories.splice(idx, 1);
+			state.selectedId = state.stories[Math.max(0, idx - 1)]?.id || state.stories[0]?.id || '';
+			render(nodes, state);
+			await saveStory(nodes, state);
 		});
 	}
 
-	;[storyTitle, storyBody, materialNote]
+	;[nodes.storyTitle, nodes.storyBody, nodes.materialNote]
 		.filter(Boolean)
 		.forEach((el) => {
 			el.addEventListener('input', () => {
-				syncSelectedFromForm();
-				renderSelect();
+				state.syncSelectedFromForm();
+				renderSelect(nodes, state.stories, state.selectedId);
 			});
 		});
 
-	uploadImageBtn.addEventListener('click', (e) => {
+	nodes.uploadImageBtn.addEventListener('click', (e) => {
 		e?.preventDefault?.();
-		if (!getSelected()) {
+		if (!getSelected(state.stories, state.selectedId)) {
 			const id = newId();
-			stories.push(
+			state.stories.push(
 				normalizeStory({
 					id,
-					title: storyTitle.value || '',
-					body: storyBody.value || '',
-					materialNote: materialNote.value || '',
+					title: nodes.storyTitle.value || '',
+					body: nodes.storyBody.value || '',
+					materialNote: nodes.materialNote.value || '',
 					imageFile: '',
 				})
 			);
-			selectedId = id;
-			renderSelect();
+			state.selectedId = id;
+			renderSelect(nodes, state.stories, state.selectedId);
 		} else {
-			syncSelectedFromForm();
+			state.syncSelectedFromForm();
 		}
-		if (typeof uploadFileInput.click === 'function') uploadFileInput.click();
+		if (typeof nodes.uploadFileInput.click === 'function') nodes.uploadFileInput.click();
 	});
 
-	uploadFileInput.addEventListener('change', () => {
-		const files = uploadFileInput.files;
+	nodes.uploadFileInput.addEventListener('change', () => {
+		const files = nodes.uploadFileInput.files;
 		const file = files && files[0] ? files[0] : null;
-		handleSelectedFile(file);
-		uploadFileInput.value = '';
+
+		handleSelectedFile(file, state, nodes);
+		setStatus(nodes.status, 'Image selected. It will upload when you save.');
+		setTimeout(() => {
+			if (nodes.status.textContent === 'Image selected. It will upload when you save.') setStatus(nodes.status, '');
+		}, 1800);
+
+		nodes.uploadFileInput.value = '';
 	});
 
-	if (clearImageBtn) {
-		clearImageBtn.addEventListener('click', (e) => {
+	if (nodes.clearImageBtn) {
+		nodes.clearImageBtn.addEventListener('click', (e) => {
 			e.preventDefault();
-			const current = getSelected();
+			const current = getSelected(state.stories, state.selectedId);
 			if (!current) return;
 			const existing = String(current.imageFile || '').trim();
-			if (existing) imagesToDelete.add(existing);
+			if (existing) state.imagesToDelete.add(existing);
 			clearPending(current);
 			current.imageFile = '';
-			renderPreview(current);
-			renderSelect();
+			renderPreview(nodes, current);
+			renderSelect(nodes, state.stories, state.selectedId);
 		});
 	}
 
-	if (saveBtn) {
-		saveBtn.addEventListener('click', (e) => {
+	if (nodes.saveBtn) {
+		nodes.saveBtn.addEventListener('click', (e) => {
 			e.preventDefault();
-			saveStory();
+			saveStory(nodes, state);
 		});
 	}
 
 	requireSession().then((ok) => {
-		if (ok) loadStory();
+		if (ok) loadStory(nodes, state);
 	});
 }
 

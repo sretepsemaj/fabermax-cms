@@ -1,30 +1,12 @@
-function qs(id) {
-	return document.getElementById(id);
-}
-
-async function apiJson(path, options = {}) {
-	const res = await fetch(path, {
-		...options,
-		credentials: 'include',
-		headers: {
-			Accept: 'application/json',
-			...(options.headers || {}),
-		},
-	});
-	let data = null;
-	try {
-		data = await res.json();
-	} catch {
-		data = null;
-	}
-	return { res, data };
-}
+import { byId } from '../lib/dom.js';
+import { setStatus } from '../lib/status.js';
+import { fetchJson } from '../lib/http.js';
 
 function setUiLoggedIn({ username }) {
-	const goAdmin = qs('goAdmin');
-	const loginBtn = qs('loginBtn');
-	const logoutBtn = qs('logoutBtn');
-	const status = qs('status');
+	const goAdmin = byId('goAdmin');
+	const loginBtn = byId('loginBtn');
+	const logoutBtn = byId('logoutBtn');
+	const status = byId('status');
 
 	if (goAdmin) goAdmin.style.visibility = 'visible';
 	if (loginBtn) loginBtn.disabled = true;
@@ -36,10 +18,10 @@ function setUiLoggedIn({ username }) {
 }
 
 function setUiLoggedOut() {
-	const goAdmin = qs('goAdmin');
-	const loginBtn = qs('loginBtn');
-	const logoutBtn = qs('logoutBtn');
-	const status = qs('status');
+	const goAdmin = byId('goAdmin');
+	const loginBtn = byId('loginBtn');
+	const logoutBtn = byId('logoutBtn');
+	const status = byId('status');
 
 	if (goAdmin) goAdmin.style.visibility = 'hidden';
 	if (loginBtn) loginBtn.disabled = false;
@@ -51,9 +33,9 @@ function setUiLoggedOut() {
 }
 
 async function loadMe() {
-	const status = qs('status');
+	const status = byId('status');
 	try {
-		const { res, data } = await apiJson('/api/admin/auth/me', { method: 'GET' });
+		const { res, data } = await fetchJson('/api/admin/auth/me', { method: 'GET' });
 		if (res.ok) {
 			setUiLoggedIn({ username: data && typeof data.username === 'string' ? data.username : '' });
 			return;
@@ -71,7 +53,7 @@ async function loadMe() {
 }
 
 async function login(username, password) {
-	return await apiJson('/api/admin/auth/login', {
+	return await fetchJson('/api/admin/auth/login', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ username, password }),
@@ -79,19 +61,19 @@ async function login(username, password) {
 }
 
 async function logout() {
-	return await apiJson('/api/admin/auth/logout', {
+	return await fetchJson('/api/admin/auth/logout', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 	});
 }
 
 function init() {
-	const form = qs('loginForm');
-	const usernameInput = qs('username');
-	const passwordInput = qs('password');
-	const status = qs('status');
-	const loginBtn = qs('loginBtn');
-	const logoutBtn = qs('logoutBtn');
+	const form = byId('loginForm');
+	const usernameInput = byId('username');
+	const passwordInput = byId('password');
+	const status = byId('status');
+	const loginBtn = byId('loginBtn');
+	const logoutBtn = byId('logoutBtn');
 
 	setUiLoggedOut();
 	loadMe();
@@ -104,7 +86,7 @@ function init() {
 			if (!username || !password) return;
 
 			if (loginBtn) loginBtn.disabled = true;
-			if (status) status.textContent = 'Signing in...';
+			setStatus(status, 'Signing in...');
 
 			let res;
 			try {
@@ -115,13 +97,13 @@ function init() {
 
 			if (!res || !res.ok) {
 				if (loginBtn) loginBtn.disabled = false;
-				if (status) status.textContent = res && res.status === 401 ? 'Invalid credentials.' : 'Login failed.';
+				setStatus(status, res && res.status === 401 ? 'Invalid credentials.' : 'Login failed.');
 				return;
 			}
 
 			if (usernameInput) usernameInput.value = '';
 			if (passwordInput) passwordInput.value = '';
-			if (status) status.textContent = 'Signed in. Redirecting...';
+			setStatus(status, 'Signed in. Redirecting...');
 
 			setTimeout(() => {
 				window.location.href = '/admin';
@@ -132,7 +114,7 @@ function init() {
 	if (logoutBtn) {
 		logoutBtn.addEventListener('click', async () => {
 			logoutBtn.disabled = true;
-			if (status) status.textContent = 'Signing out...';
+			setStatus(status, 'Signing out...');
 			try {
 				await logout();
 			} catch {
@@ -140,7 +122,7 @@ function init() {
 			}
 			logoutBtn.disabled = false;
 			setUiLoggedOut();
-			if (status) status.textContent = 'Signed out.';
+			setStatus(status, 'Signed out.');
 		});
 	}
 }
