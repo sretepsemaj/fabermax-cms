@@ -1,25 +1,17 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
+
+import { loadAdminSiteConfig } from '../../lib/ssr';
+
 import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
 import AdminCard from '../../components/ui/admin/AdminCard.astro';
 import AdminSection from '../../components/ui/admin/AdminSection.astro';
 import AdminField from '../../components/ui/admin/AdminField.astro';
 import AdminActions from '../../components/ui/admin/AdminActions.astro';
-import type { SiteConfig } from '../../lib/types';
-import { getSite } from '../../lib/data-api';
+
 import adminSiteUrl from '../../clientHydrate/admin/site.js?url';
 
-let site: SiteConfig = { siteName: '', logoPath: '', navItems: [] };
-
-try {
-	site = await getSite({
-		headers: {
-			cookie: Astro.request.headers.get('cookie') ?? '',
-		},
-	});
-} catch {
-	site = { siteName: '', logoPath: '', navItems: [] };
-}
+const site = await loadAdminSiteConfig(Astro);
 ---
 
 <Layout title="Admin Site Settings">

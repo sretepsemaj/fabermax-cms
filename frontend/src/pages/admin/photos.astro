@@ -1,5 +1,8 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
+
+import { loadAdminSiteConfig } from '../../lib/ssr';
+
 import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
 import AdminCard from '../../components/ui/admin/AdminCard.astro';
 import AdminSection from '../../components/ui/admin/AdminSection.astro';
@@ -8,6 +11,8 @@ import AdminToggleRow from '../../components/ui/admin/AdminToggleRow.astro';
 import AdminActions from '../../components/ui/admin/AdminActions.astro';
 import AdminToolbar from '../../components/ui/admin/AdminToolbar.astro';
 import adminPhotosUrl from '../../clientHydrate/admin/photos.js?url';
+
+const site = await loadAdminSiteConfig(Astro);
 ---
 
 <Layout title="Admin Photos">
