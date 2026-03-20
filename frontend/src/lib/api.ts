@@ -8,12 +8,38 @@ type ApiFetchOptions = RequestInit & {
 	parseAs?: "json" | "text" | "none";
 };
 
+function normalizeApiBase(apiBase: string): string {
+	const trimmed = String(apiBase || '').trim();
+	if (!trimmed) return '';
+	if (trimmed.startsWith('/')) return trimmed;
+
+	const base = trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+	if (base.endsWith('/api/') || base.endsWith('/api')) return base;
+	try {
+		return new URL('api/', base).toString();
+	} catch {
+		return '';
+	}
+}
+
 function resolveApiBaseUrl(explicit: string | undefined): string {
 	if (explicit) return explicit;
 
-	const fromEnv = import.meta.env.PUBLIC_API_BASE_URL;
-	if (!fromEnv) return "/api";
-	return fromEnv;
+	if (import.meta.env.SSR) {
+		const fromRuntime =
+			(typeof process !== 'undefined' && process.env && (process.env.API_BASE_URL || process.env.API_PROXY_TARGET))
+				? (process.env.API_BASE_URL || process.env.API_PROXY_TARGET)
+				: undefined;
+
+		if (typeof fromRuntime === 'string' && fromRuntime.trim()) {
+			const normalized = normalizeApiBase(fromRuntime);
+			if (normalized) return normalized;
+		}
+	}
+
+	const fromPublic = import.meta.env.PUBLIC_API_BASE_URL;
+	if (!fromPublic) return "/api";
+	return fromPublic;
 }
 
 function joinUrl(base: string, path: string): string {
