@@ -17,6 +17,7 @@ type BaseOptions = {
 export async function getImages(options: BaseOptions = {}): Promise<ImagesResponse> {
 	return apiFetch<ImagesResponse>('/images', {
 		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
 	});
 }
 

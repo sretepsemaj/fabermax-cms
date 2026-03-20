@@ -67,6 +67,17 @@ function init() {
 		pageSize: 30,
 	};
 
+	try {
+		const initial = window && window.__ADMIN_PHOTOS_INITIAL_ITEMS__;
+		if (Array.isArray(initial) && initial.length) {
+			state.allItems = initial;
+			state.currentPage = 1;
+			render();
+		}
+	} catch {
+		// ignore
+	}
+
 	function render() {
 		const filtered = applyFilters(state.allItems, state, nodes);
 		renderList(nodes, state, filtered, render);
@@ -184,7 +195,9 @@ function init() {
 	});
 
 	requireSession().then((ok) => {
-		if (ok) loadImages();
+		if (ok) {
+			if (!state.allItems.length) loadImages();
+		}
 	});
 }
 
