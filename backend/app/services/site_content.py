@@ -3,7 +3,12 @@ from __future__ import annotations
 import json
 from sqlalchemy.orm import Session
 
+from app.core import cache
+from app.core import config
 from app.models import SiteSettings
+
+
+SITE_CONTENT_CACHE_KEY = "content:site"
 
 
 def default_site() -> dict:
@@ -80,7 +85,12 @@ def _create_default_site_settings_row(db: Session) -> SiteSettings:
     return row
 
 
-def load_site_db(db: Session) -> dict:
+def load_site(db: Session, use_cache: bool = True) -> dict:
+    if use_cache and config.CONTENT_CACHE_ENABLED:
+        cached = cache.get(SITE_CONTENT_CACHE_KEY)
+        if isinstance(cached, dict):
+            return cached
+
     row = db.get(SiteSettings, 1)
     if row is None:
         row = _create_default_site_settings_row(db)
@@ -96,10 +106,14 @@ def load_site_db(db: Session) -> dict:
         "logoPath": row.logo_media_id or "",
         "navItems": nav_items if isinstance(nav_items, list) else [],
     }
-    return clean_site(payload)
+
+    cleaned = clean_site(payload)
+    if use_cache and config.CONTENT_CACHE_ENABLED:
+        cache.set(SITE_CONTENT_CACHE_KEY, cleaned, ttl_seconds=config.CONTENT_CACHE_TTL_SECONDS)
+    return cleaned
 
 
-def save_site_db(db: Session, data: object) -> None:
+def save_site(db: Session, data: object) -> None:
     cleaned = clean_site(data)
 
     row = db.get(SiteSettings, 1)
@@ -112,3 +126,9 @@ def save_site_db(db: Session, data: object) -> None:
     row.nav_items_json = json.dumps(cleaned["navItems"], ensure_ascii=False)
 
     db.commit()
+
+    cache.delete(SITE_CONTENT_CACHE_KEY)
+
+
+load_site_db = load_site
+save_site_db = save_site

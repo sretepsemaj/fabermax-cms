@@ -7,6 +7,7 @@ from pathlib import Path
 import os
 
 from app.api.router import api_router
+from app.api.router_admin import api_router_admin
 from app.db import init_db
 
 app = FastAPI()
@@ -41,3 +42,4 @@ app.add_middleware(
 )
 
 app.include_router(api_router, prefix="/api")
+app.include_router(api_router_admin, prefix="/api")

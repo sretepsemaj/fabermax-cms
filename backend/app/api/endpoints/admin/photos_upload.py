@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, UploadFile, File, Form
 from sqlalchemy.orm import Session
 
-from app.db.session import get_db
 from app.api.deps import require_admin
+from app.db import get_db
 from app.services.photos_uploads import process_upload_db
 
 router = APIRouter()

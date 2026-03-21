@@ -63,8 +63,8 @@ def _row_to_image_item(row: MediaAsset) -> dict:
     }
 
 
-def list_images_db(db: Session) -> list[dict]:
-    rows = (
+def _list_image_rows_db(db: Session) -> list[MediaAsset]:
+    return (
         db.execute(
             select(MediaAsset)
             .where(getattr(MediaAsset, "is_deleted").is_(False))
@@ -73,7 +73,16 @@ def list_images_db(db: Session) -> list[dict]:
         .scalars()
         .all()
     )
+
+
+def list_images_db(db: Session) -> list[dict]:
+    rows = _list_image_rows_db(db)
     return [_row_to_image_item(r) for r in rows]
+
+
+def list_public_images_db(db: Session) -> list[dict]:
+    rows = _list_image_rows_db(db)
+    return [_row_to_image_item(r) for r in rows if _is_public_visible(r)]
 
 
 def get_image_db(db: Session, file_base: str) -> dict:
@@ -86,20 +95,6 @@ def get_image_db(db: Session, file_base: str) -> dict:
 
     row = db.execute(select(MediaAsset).where(MediaAsset.file_key == base)).scalar_one_or_none()
     if row is None:
-        raise HTTPException(404, "Image not found")
-    return _row_to_image_item(row)
-
-
-def get_public_image_by_file_db(db: Session, file_base: str) -> dict:
-    if "/" in file_base or "\\" in file_base:
-        raise HTTPException(400, "Invalid file name")
-
-    base = file_base
-    if base.endswith(".json") or base.endswith(".webp"):
-        base = base.rsplit(".", 1)[0]
-
-    row = db.execute(select(MediaAsset).where(MediaAsset.file_key == base)).scalar_one_or_none()
-    if row is None or not _is_public_visible(row):
         raise HTTPException(404, "Image not found")
     return _row_to_image_item(row)
 

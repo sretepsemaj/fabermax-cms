@@ -1,18 +1,9 @@
 from __future__ import annotations
 
-from pathlib import Path
-import os
 import json
-
-from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.models import AboutPage
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = Path(os.getenv("DATA_DIR", PROJECT_ROOT / "data")).resolve()
-CONTENT_DIR = DATA_DIR / "content"
-ABOUT_PATH = CONTENT_DIR / "about.json"
 
 
 def default_person() -> dict:
@@ -128,25 +119,6 @@ def clean_about(data: object) -> dict:
         base["people"] = people_out
 
     return base
-
-
-def load_about() -> dict:
-    CONTENT_DIR.mkdir(parents=True, exist_ok=True)
-    if not ABOUT_PATH.exists():
-        return default_about()
-
-    try:
-        data = json.loads(ABOUT_PATH.read_text(encoding="utf-8"))
-    except Exception:
-        raise HTTPException(500, "Failed to read about.json")
-
-    return clean_about(data)
-
-
-def save_about(data: object) -> None:
-    CONTENT_DIR.mkdir(parents=True, exist_ok=True)
-    cleaned = clean_about(data)
-    ABOUT_PATH.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def load_about_db(db: Session) -> dict:

@@ -6,17 +6,6 @@ from sqlalchemy.orm import Session
 
 from app.models import StoryPage
 
-
-def default_story_item() -> dict:
-    return {
-        "id": "story-1",
-        "title": "",
-        "body": "",
-        "materialNote": "",
-        "imageFile": "",
-    }
-
-
 def clean_story_item(data: dict) -> dict:
     story_id = data.get("id") or ""
     story_id = str(story_id).strip()

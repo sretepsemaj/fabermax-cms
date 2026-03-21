@@ -54,23 +54,6 @@ def _as_str(value: object) -> str:
     return str(value)
 
 
-def _clean_toggle_value(data: object, default_enabled: bool, default_value: str, default_label: str | None = None) -> dict:
-    enabled = default_enabled
-    value = default_value
-    label = default_label
-
-    if isinstance(data, dict):
-        enabled = _as_bool(data.get("enabled"), default_enabled)
-        value = _as_str(data.get("value"))
-        if default_label is not None:
-            label = _as_str(data.get("label") or default_label)
-
-    out = {"enabled": enabled, "value": value}
-    if default_label is not None:
-        out["label"] = label or default_label
-    return out
-
-
 def clean_contact(data: object) -> dict:
     base = default_contact()
 
