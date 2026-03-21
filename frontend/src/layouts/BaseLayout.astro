@@ -14,9 +14,14 @@ const { title, description, canonical } = Astro.props;
 
 const defaultSiteConfig = { siteName: 'My Site', logoPath: '', navItems: [] } satisfies SiteConfig;
 
+const ssrApiBaseUrl =
+	import.meta.env.SSR
+		? (process.env.API_BASE_URL || process.env.API_PROXY_TARGET || import.meta.env.PUBLIC_API_BASE_URL || `${Astro.url.origin}/api`)
+		: undefined;
+
 let siteConfig: SiteConfig = defaultSiteConfig;
 try {
-	siteConfig = await getSite({ apiBaseUrl: `${Astro.url.origin}/api` });
+	siteConfig = await getSite({ apiBaseUrl: ssrApiBaseUrl });
 } catch {
 	siteConfig = defaultSiteConfig;
 }
