@@ -2,21 +2,11 @@ import { byId } from './lib/dom.js';
 import { setStatus } from './lib/status.js';
 import { fetchJson } from './lib/http.js';
 
-function isPublished(item) {
-	if (item && typeof item.isPublished === 'boolean') return item.isPublished;
-	return true;
-}
-
 function pickFeatured(items) {
 	if (!Array.isArray(items)) return [];
 	return items.filter((it) => {
 		if (!(it && typeof it.isFeatured === 'boolean' ? it.isFeatured : false)) return false;
-		const cat = String(it?.category || '')
-			.trim()
-			.toLowerCase();
-		if (cat === 'portrait') return false;
-		if (cat === 'story') return false;
-		return isPublished(it);
+		return true;
 	});
 }
 

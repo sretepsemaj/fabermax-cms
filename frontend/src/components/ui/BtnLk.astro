@@ -1,8 +1,14 @@
 ---
-const { href, class: className } = Astro.props;
-const resolvedClass = ['inline-block text-xl uppercase font-semibold text-[var(--txt)] hover:underline', className].filter(Boolean).join(' ');
+const { href, class: className, as, ...rest } = Astro.props;
+const resolvedClass = ['inline-block cursor-pointer text-xl uppercase font-semibold text-[var(--txt)] hover:underline', className].filter(Boolean).join(' ');
 ---
 
-<a href={href} class={resolvedClass}>
-	<slot />
-</a>
+{as === 'button' ? (
+	<button type="button" class={resolvedClass} {...rest}>
+		<slot />
+	</button>
+) : (
+	<a href={href} class={resolvedClass} {...rest}>
+		<slot />
+	</a>
+)}

@@ -1,7 +1,7 @@
 import { fetchJson } from '../../lib/http.js';
 
 export async function getImages() {
-	const { res, data } = await fetchJson('/api/images', { method: 'GET' });
+	const { res, data } = await fetchJson('/api/admin/images', { method: 'GET' });
 
 	if (res.ok) return data;
 
@@ -12,7 +12,7 @@ export async function getImages() {
 }
 
 export async function getImage(fileBase) {
-	const { res, data } = await fetchJson(`/api/images/${encodeURIComponent(fileBase)}`, {
+	const { res, data } = await fetchJson(`/api/admin/images/${encodeURIComponent(fileBase)}`, {
 		method: 'GET',
 	});
 
@@ -25,7 +25,7 @@ export async function getImage(fileBase) {
 }
 
 export async function patchImage(fileBase, payload) {
-	const { res, data } = await fetchJson(`/api/images/${encodeURIComponent(fileBase)}`, {
+	const { res, data } = await fetchJson(`/api/admin/images/${encodeURIComponent(fileBase)}`, {
 		method: 'PATCH',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(payload),
@@ -43,7 +43,7 @@ export async function replaceImage(fileBase, fileObj) {
 	const form = new FormData();
 	form.append('file', fileObj);
 
-	const { res, data } = await fetchJson(`/api/images/${encodeURIComponent(fileBase)}/replace`, {
+	const { res, data } = await fetchJson(`/api/admin/images/${encodeURIComponent(fileBase)}/replace`, {
 		method: 'POST',
 		body: form,
 	});
@@ -57,7 +57,7 @@ export async function replaceImage(fileBase, fileObj) {
 }
 
 export async function deleteImage(fileBase) {
-	const { res, data } = await fetchJson(`/api/images/${encodeURIComponent(fileBase)}`, {
+	const { res, data } = await fetchJson(`/api/admin/images/${encodeURIComponent(fileBase)}`, {
 		method: 'DELETE',
 	});
 

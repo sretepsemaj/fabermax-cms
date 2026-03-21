@@ -6,7 +6,6 @@ import type {
 	ImagesResponse,
 	SiteConfig,
 	StoryResponse,
-	UploadImageOptions,
 } from './types';
 
 type BaseOptions = {
@@ -51,32 +50,6 @@ export async function deleteImage(fileBase: string, options: BaseOptions = {}): 
 		method: 'DELETE',
 		headers: options.headers,
 		parseAs: 'json',
-	});
-}
-
-export async function uploadImage(options: BaseOptions & UploadImageOptions): Promise<{
-	id: string;
-	file: string;
-	webp: string;
-	thumb: string;
-	meta: string | null;
-}> {
-	const form = new FormData();
-	form.append('file', options.file);
-	if (options.title != null) form.append('title', options.title);
-	if (options.description != null) form.append('description', options.description);
-	if (options.price != null) form.append('price', options.price);
-	if (options.category != null) form.append('category', options.category);
-	if (options.tags != null) form.append('tags', options.tags);
-	if (options.materials != null) form.append('materials', options.materials);
-	form.append('isPublished', options.isPublished === false ? 'false' : 'true');
-	form.append('isFeatured', options.isFeatured ? 'true' : 'false');
-
-	return apiFetch('/upload', {
-		apiBaseUrl: options.apiBaseUrl,
-		method: 'POST',
-		headers: options.headers,
-		body: form,
 	});
 }
 
@@ -169,21 +142,5 @@ export async function getSite(options: BaseOptions = {}): Promise<SiteConfig> {
 	return apiFetch<SiteConfig>('/content/site', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
-	});
-}
-
-type SaveSiteOptions = BaseOptions & {
-	model: SiteConfig;
-};
-
-export async function saveSite(options: SaveSiteOptions): Promise<{ ok: true }> {
-	return apiFetch<{ ok: true }>('/content/site', {
-		apiBaseUrl: options.apiBaseUrl,
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-			...(options.headers || {}),
-		},
-		body: JSON.stringify(options.model),
 	});
 }

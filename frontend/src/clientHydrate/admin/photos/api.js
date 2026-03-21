@@ -26,7 +26,7 @@ export async function uploadImage(payload) {
 	form.append('isPublished', payload.isPublished === false ? 'false' : 'true');
 	form.append('isFeatured', payload.isFeatured ? 'true' : 'false');
 
-	const { res, data } = await fetchJson('/api/upload', {
+	const { res, data } = await fetchJson('/api/admin/upload', {
 		method: 'POST',
 		body: form,
 	});

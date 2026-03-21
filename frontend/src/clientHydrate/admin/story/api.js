@@ -1,7 +1,7 @@
 import { fetchJson } from '../../lib/http.js';
 
 export async function getStory() {
-	const { res, data } = await fetchJson('/api/content/story', { method: 'GET' });
+	const { res, data } = await fetchJson('/api/admin/content/story', { method: 'GET' });
 	if (!res.ok) {
 		const err = new Error('Failed to load story');
 		err.status = res.status;
@@ -12,7 +12,7 @@ export async function getStory() {
 }
 
 export async function saveStoryApi(items) {
-	const { res, data } = await fetchJson('/api/content/story', {
+	const { res, data } = await fetchJson('/api/admin/content/story', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(items),
@@ -34,7 +34,7 @@ export async function uploadImage(fileObj) {
 	form.append('isPublished', 'true');
 	form.append('isFeatured', 'false');
 
-	const { res, data } = await fetchJson('/api/upload', {
+	const { res, data } = await fetchJson('/api/admin/upload', {
 		method: 'POST',
 		body: form,
 	});
@@ -51,7 +51,7 @@ export async function replaceImage(existingKey, fileObj) {
 	const form = new FormData();
 	form.append('file', fileObj);
 
-	const { res, data } = await fetchJson(`/api/images/${encodeURIComponent(existingKey)}/replace`, {
+	const { res, data } = await fetchJson(`/api/admin/images/${encodeURIComponent(existingKey)}/replace`, {
 		method: 'POST',
 		body: form,
 	});
@@ -65,7 +65,7 @@ export async function replaceImage(existingKey, fileObj) {
 }
 
 export async function deleteImage(key) {
-	const { res, data } = await fetchJson(`/api/images/${encodeURIComponent(key)}`, { method: 'DELETE' });
+	const { res, data } = await fetchJson(`/api/admin/images/${encodeURIComponent(key)}`, { method: 'DELETE' });
 	if (!res.ok && res.status !== 404) {
 		const err = new Error('Delete failed');
 		err.status = res.status;

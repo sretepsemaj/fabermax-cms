@@ -115,7 +115,7 @@ async function load() {
 		return;
 	}
 
-	const path = `/images/public/path/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`;
+	const path = `/images/path/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`;
 	const url = path.startsWith('http') ? path : toApiUrl(path);
 	const { res, data } = await fetchJson(url, { method: 'GET' });
 	if (!res.ok || !data) {

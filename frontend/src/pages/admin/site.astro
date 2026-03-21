@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
-import { loadAdminSiteConfig } from '../../lib/ssr';
+import { loadAdminSiteConfig, requireAdminOrRedirect } from '../../lib/admin/ssr';
 
 import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
 import AdminCard from '../../components/ui/admin/AdminCard.astro';
@@ -10,6 +10,9 @@ import AdminField from '../../components/ui/admin/AdminField.astro';
 import AdminActions from '../../components/ui/admin/AdminActions.astro';
 
 import adminSiteUrl from '../../clientHydrate/admin/site.js?url';
+
+const redirect = await requireAdminOrRedirect(Astro);
+if (redirect) return redirect;
 
 const site = await loadAdminSiteConfig(Astro);
 ---

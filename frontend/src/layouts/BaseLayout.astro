@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
 import Nav from '../components/nav.astro';
-import { getSiteConfig } from '../lib/getSiteConfig';
+import { getSite } from '../lib/data-api';
+import type { SiteConfig } from '../lib/types';
 
 interface Props {
   title?: string;
@@ -11,7 +12,14 @@ interface Props {
 
 const { title, description, canonical } = Astro.props;
 
-const siteConfig = await getSiteConfig(Astro.url.origin);
+const defaultSiteConfig = { siteName: 'My Site', logoPath: '', navItems: [] } satisfies SiteConfig;
+
+let siteConfig: SiteConfig = defaultSiteConfig;
+try {
+	siteConfig = await getSite({ apiBaseUrl: `${Astro.url.origin}/api` });
+} catch {
+	siteConfig = defaultSiteConfig;
+}
 
 const pageTitle = title
   ? `${title} | ${siteConfig.siteName}`

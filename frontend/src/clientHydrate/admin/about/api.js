@@ -15,7 +15,7 @@ export async function apiUpload(path, formData) {
 }
 
 export async function loadAboutApi() {
-	const { res, data } = await fetchJson('/api/content/about', { method: 'GET' });
+	const { res, data } = await fetchJson('/api/admin/content/about', { method: 'GET' });
 	if (res.ok) return data;
 
 	const err = new Error('Request failed');
@@ -25,7 +25,7 @@ export async function loadAboutApi() {
 }
 
 export async function saveAboutApi(model) {
-	const { res, data } = await fetchJson('/api/content/about', {
+	const { res, data } = await fetchJson('/api/admin/content/about', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(model),
@@ -42,7 +42,7 @@ export async function saveAboutApi(model) {
 export async function replacePortrait(existingKey, fileObj) {
 	const form = new FormData();
 	form.append('file', fileObj);
-	return await apiUpload(`/api/images/${encodeURIComponent(existingKey)}/replace`, form);
+	return await apiUpload(`/api/admin/images/${encodeURIComponent(existingKey)}/replace`, form);
 }
 
 export async function uploadPortrait(fileObj, title) {
@@ -52,11 +52,11 @@ export async function uploadPortrait(fileObj, title) {
 	form.append('category', 'portrait');
 	form.append('isPublished', 'true');
 	form.append('isFeatured', 'false');
-	return await apiUpload('/api/upload', form);
+	return await apiUpload('/api/admin/upload', form);
 }
 
 export async function deleteImage(fileBase) {
-	const { res, data } = await fetchJson(`/api/images/${encodeURIComponent(fileBase)}`, {
+	const { res, data } = await fetchJson(`/api/admin/images/${encodeURIComponent(fileBase)}`, {
 		method: 'DELETE',
 	});
 	if (!res.ok && res.status !== 404) {

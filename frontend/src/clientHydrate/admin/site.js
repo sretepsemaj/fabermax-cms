@@ -12,7 +12,7 @@ const NAV = [
 ];
 
 async function getSite() {
-  const { res, data } = await fetchJson('/api/content/site', { method: 'GET' });
+  const { res, data } = await fetchJson('/api/admin/content/site', { method: 'GET' });
   if (res.ok) return data;
   const err = new Error('Failed to load site config');
   err.status = res.status;
@@ -21,7 +21,7 @@ async function getSite() {
 }
 
 async function saveSite(payload) {
-  const { res, data } = await fetchJson('/api/content/site', {
+  const { res, data } = await fetchJson('/api/admin/content/site', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

@@ -2,11 +2,6 @@ import { byId, createEl } from './lib/dom.js';
 import { fetchJson } from './lib/http.js';
 import { humanizeCategory } from './lib/strings.js';
 
-function isPublished(item) {
-	if (item && typeof item.isPublished === 'boolean') return item.isPublished;
-	return true;
-}
-
 async function load() {
 	const grid = byId('grid');
 	const empty = byId('empty');
@@ -27,15 +22,6 @@ async function load() {
 	}
 
 	if (!Array.isArray(items)) items = [];
-
-	items = items.filter((it) => {
-		const cat = String(it?.category || '')
-			.trim()
-			.toLowerCase();
-		if (cat === 'portrait') return false;
-		if (cat === 'story') return false;
-		return isPublished(it);
-	});
 
 	if (items.length === 0) {
 		empty.style.display = 'block';
