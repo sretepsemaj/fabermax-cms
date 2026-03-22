@@ -85,6 +85,36 @@ def list_public_images_db(db: Session) -> list[dict]:
     return [_row_to_image_item(r) for r in rows if _is_public_visible(r)]
 
 
+def list_public_featured_images_db(db: Session, *, limit: int = 12) -> list[dict]:
+    try:
+        limit_i = int(limit)
+    except Exception:
+        limit_i = 12
+
+    if limit_i <= 0:
+        limit_i = 12
+    if limit_i > 50:
+        limit_i = 50
+
+    rows = (
+        db.execute(
+            select(MediaAsset)
+            .where(
+                getattr(MediaAsset, "is_deleted").is_(False),
+                MediaAsset.is_published.is_(True),
+                MediaAsset.is_featured.is_(True),
+                func.lower(func.coalesce(MediaAsset.category, "")) != "portrait",
+                func.lower(func.coalesce(MediaAsset.category, "")) != "story",
+            )
+            .order_by(MediaAsset.id.desc())
+            .limit(limit_i)
+        )
+        .scalars()
+        .all()
+    )
+    return [_row_to_image_item(r) for r in rows]
+
+
 def get_image_db(db: Session, file_base: str) -> dict:
     if "/" in file_base or "\\" in file_base:
         raise HTTPException(400, "Invalid file name")
