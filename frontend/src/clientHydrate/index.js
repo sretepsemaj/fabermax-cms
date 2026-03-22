@@ -2,14 +2,6 @@ import { byId } from './lib/dom.js';
 import { setStatus } from './lib/status.js';
 import { fetchJson } from './lib/http.js';
 
-function pickFeatured(items) {
-	if (!Array.isArray(items)) return [];
-	return items.filter((it) => {
-		if (!(it && typeof it.isFeatured === 'boolean' ? it.isFeatured : false)) return false;
-		return true;
-	});
-}
-
 function withBuster(url, buster) {
 	const u = String(url || '');
 	if (!u) return '';
@@ -20,32 +12,29 @@ function withBuster(url, buster) {
 }
 
 async function load() {
-	const row = byId('featuredRow');
-	const status = byId('featuredStatus');
-	if (!row) return;
+	const rows = Array.from(document.querySelectorAll('.featuredRow'));
+	const statuses = Array.from(document.querySelectorAll('.featuredStatus'));
+	if (!rows.length) return;
 
-	row.innerHTML = '';
-
-	setStatus(status, 'Loading...');
+	for (const r of rows) r.innerHTML = '';
+	for (const s of statuses) setStatus(s, 'Loading...');
 
 	let items;
 	try {
-		const { res, data } = await fetchJson('/api/images', { method: 'GET' });
+		const { res, data } = await fetchJson('/api/images/featured?limit=12', { method: 'GET' });
 		if (!res.ok) throw new Error(`Request failed: ${res.status}`);
 		items = data;
 	} catch {
-		setStatus(status, '');
+		for (const s of statuses) setStatus(s, '');
 		return;
 	}
 
-	const featured = pickFeatured(items);
-	if (!featured.length) {
-		setStatus(status, '');
+	if (!Array.isArray(items) || !items.length) {
+		for (const s of statuses) setStatus(s, '');
 		return;
 	}
 
-	const max = 12;
-	for (const item of featured.slice(0, max)) {
+	for (const item of items) {
 		const file = item?.file ? String(item.file) : '';
 		const slug = item?.slug ? String(item.slug) : '';
 		const canonicalPath = item?.canonicalPath ? String(item.canonicalPath) : '';
@@ -70,10 +59,10 @@ async function load() {
 		img.className = 'h-64 w-64 rounded border bg-gray-100 object-cover';
 
 		a.appendChild(img);
-		row.appendChild(a);
+		for (const r of rows) r.appendChild(a.cloneNode(true));
 	}
 
-	setStatus(status, '');
+	for (const s of statuses) setStatus(s, '');
 }
 
 if (document.readyState === 'loading') {

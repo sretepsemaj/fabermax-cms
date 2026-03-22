@@ -15,12 +15,10 @@ import featuredHydrateUrl from '../clientHydrate/index.js?url';
       </div>
 
       <div>
-        <div id="featuredRow" class="flex gap-4 overflow-x-auto pb-6 pt-6"></div>
-        <div id="featuredStatus" class="mt-3 text-sm text-gray-600"></div>
+        <div class="featuredRow flex gap-4 overflow-x-auto pb-6 pt-6"></div>
+        <div class="featuredStatus mt-3 text-sm text-gray-600"></div>
       </div>
     </div>
-
-    <script type="module" src={featuredHydrateUrl}></script>
   </Container>
   <Container class="pt-0">
     <div class="flex flex-col items-left gap-6">
@@ -29,11 +27,11 @@ import featuredHydrateUrl from '../clientHydrate/index.js?url';
       </div>
 
       <div>
-        <div id="featuredRow" class="flex gap-4 overflow-x-auto pb-2"></div>
-        <div id="featuredStatus" class="mt-3 text-sm text-gray-600"></div>
+        <div class="featuredRow flex gap-4 overflow-x-auto pb-2"></div>
+        <div class="featuredStatus mt-3 text-sm text-gray-600"></div>
       </div>
     </div>
-
-    <script type="module" src={featuredHydrateUrl}></script>
   </Container>
+
+  <script type="module" src={featuredHydrateUrl}></script>
 </Layout>
