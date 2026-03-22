@@ -8,7 +8,7 @@ type ApiFetchOptions = RequestInit & {
 	parseAs?: "json" | "text" | "none";
 };
 
-function normalizeApiBase(apiBase: string): string {
+export function normalizeApiBase(apiBase: string): string {
 	const trimmed = String(apiBase || '').trim();
 	if (!trimmed) return '';
 	if (trimmed.startsWith('/')) return trimmed;
@@ -22,7 +22,7 @@ function normalizeApiBase(apiBase: string): string {
 	}
 }
 
-function resolveApiBaseUrl(explicit: string | undefined): string {
+export function resolveApiBaseUrl(explicit: string | undefined): string {
 	if (explicit) return explicit;
 
 	if (import.meta.env.SSR) {
