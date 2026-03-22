@@ -2,7 +2,9 @@
 // This file runs in the browser and enhances the server-rendered nav markup by
 // adding mobile menu interactions only.
 
-import { byId } from './lib/dom.js';
+function byId(id) {
+	return document.getElementById(id);
+}
 
 function initMobileMenu() {
 	// Mobile menu is controlled with:
