@@ -1,8 +1,7 @@
 import type { AstroGlobal } from 'astro';
 import type { ImagesResponse, SiteConfig } from '../types';
-import { getImages } from '../data-api';
 import { getAdminMe } from './auth';
-import { getAdminSite } from './data-api';
+import { getAdminImages, getAdminSite } from './data-api';
 
 function getSsrApiBaseUrl(Astro: AstroGlobal): string {
 	return `${Astro.url.origin}/api`;
@@ -32,6 +31,6 @@ export async function loadAdminSiteConfig(Astro: AstroGlobal): Promise<SiteConfi
 }
 
 export async function loadAdminImages(Astro: AstroGlobal): Promise<ImagesResponse> {
-	const data = await getImages({ apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
+	const data = await getAdminImages({ apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
 	return Array.isArray(data) ? data : [];
 }

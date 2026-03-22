@@ -3,8 +3,6 @@ import Layout from '../../layouts/BaseLayout.astro';
 
 import BtnLk from '../../components/ui/BtnLk.astro';
 import Container from '../../components/ui/Container.astro';
-
-import adminIndexUrl from '../../clientHydrate/admin/index.js?url';
 ---
 <Layout>
 	<Container>
@@ -17,9 +15,9 @@ import adminIndexUrl from '../../clientHydrate/admin/index.js?url';
 			<BtnLk href="/admin/photos">Photos</BtnLk>
 			<BtnLk href="/admin/contact">Contact</BtnLk>
 			<BtnLk href="/admin/about">About</BtnLk>
-			<BtnLk as="button" id="logoutBtn">Log out</BtnLk>
+			<form method="POST" action="/admin/action/logout">
+				<button type="submit" class="inline-block cursor-pointer text-xl uppercase font-semibold text-[var(--txt)] hover:underline">Log out</button>
+			</form>
 		</div>
 	</Container>
-
-	<script type="module" src={adminIndexUrl}></script>
 </Layout>

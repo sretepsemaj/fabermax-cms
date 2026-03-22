@@ -10,12 +10,28 @@ import AdminField from '../../components/ui/admin/AdminField.astro';
 import AdminToggleRow from '../../components/ui/admin/AdminToggleRow.astro';
 import AdminActions from '../../components/ui/admin/AdminActions.astro';
 import AdminToolbar from '../../components/ui/admin/AdminToolbar.astro';
-import adminPhotosUrl from '../../clientHydrate/admin/photos.js?url';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const initialItems = await loadAdminImages(Astro);
+
+const q = Astro.url.searchParams.get('q')?.trim().toLowerCase() ?? '';
+const items = q
+	? initialItems.filter((it) => {
+		const haystack = [
+			it.title,
+			it.description,
+			it.file,
+			it.category,
+			it.price,
+			Array.isArray(it.tags) ? it.tags.join(', ') : '',
+			Array.isArray(it.materials) ? it.materials.join(', ') : '',
+			it.canonicalPath,
+		].filter(Boolean).join(' ').toLowerCase();
+		return haystack.includes(q);
+	})
+	: initialItems;
 ---
 
 <Layout title="Admin Photos">
@@ -27,7 +43,13 @@ const initialItems = await loadAdminImages(Astro);
 		/>
 
 		<AdminCard class="mt-6">
-			<form id="uploadForm" class="grid gap-6">
+			<form
+				id="uploadForm"
+				class="grid gap-6"
+				method="POST"
+				enctype="multipart/form-data"
+				action="/admin/action/photos/upload"
+			>
 				<AdminSection title="Image upload">
 					<AdminField label="Image" forId="file">
 						<input
@@ -83,20 +105,14 @@ const initialItems = await loadAdminImages(Astro);
 				</AdminSection>
 				<AdminSection>
 					<div class="grid gap-4 md:grid-cols-3">
-						<input id="materials" name="materials" type="hidden" />
-						<datalist id="categoryUploadList"></datalist>
-						<datalist id="materialsUploadList"></datalist>
-
 						<AdminField label="Materials 1" forId="materials1">
-							<input class="rounded border px-3 py-2 text-sm" id="materials1" name="materials1" type="text" />
+							<input class="rounded border px-3 py-2 text-sm" id="materials" name="materials" type="text" />
 						</AdminField>
-
 						<AdminField label="Materials 2" forId="materials2">
-							<input class="rounded border px-3 py-2 text-sm" id="materials2" name="materials2" type="text" />
+							<input class="rounded border px-3 py-2 text-sm" id="materials" name="materials" type="text" />
 						</AdminField>
-
 						<AdminField label="Materials 3" forId="materials3">
-							<input class="rounded border px-3 py-2 text-sm" id="materials3" name="materials3" type="text" />
+							<input class="rounded border px-3 py-2 text-sm" id="materials" name="materials" type="text" />
 						</AdminField>
 					</div>
 				</AdminSection>
@@ -126,54 +142,26 @@ const initialItems = await loadAdminImages(Astro);
 			<AdminPageHeader title="Library" compact />
 
 			<AdminToolbar class="mt-4" sticky={true}>
-				<div class="grid gap-3">
+				<form method="GET" class="grid gap-3">
 					<div class="flex flex-wrap items-center gap-2">
 						<input
-							id="searchInput"
+							name="q"
 							type="text"
+							value={Astro.url.searchParams.get('q') ?? ''}
 							class="w-full max-w-md rounded border px-3 py-2 text-sm"
 							placeholder="Search..."
 						/>
-
-						<button id="searchBtn" type="button" class="rounded border px-3 py-2 text-sm">
-							Search
-						</button>
-
-						<button id="clearBtn" type="button" class="rounded border px-3 py-2 text-sm">
-							Clear
-						</button>
+						<button type="submit" class="rounded border px-3 py-2 text-sm">Search</button>
+						<a href="/admin/photos" class="rounded border px-3 py-2 text-sm">Clear</a>
 					</div>
-
-					<div class="flex flex-wrap items-center gap-2">
-						<select id="publishedFilter" class="rounded border px-3 py-2 text-sm">
-							<option value="all">All</option>
-							<option value="published">Published</option>
-							<option value="unpublished">Unpublished</option>
-						</select>
-
-						<select id="categoryFilter" class="rounded border px-3 py-2 text-sm">
-							<option value="all">All</option>
-						</select>
-
-						<select id="sortSelect" class="rounded border px-3 py-2 text-sm">
-							<option value="newest">Newest</option>
-							<option value="title">Title</option>
-							<option value="category">Category</option>
-							<option value="price_asc">Price (low to high)</option>
-							<option value="published_first">Published first</option>
-							<option value="unpublished_first">Unpublished first</option>
-						</select>
+					<div class="text-xs text-gray-600">
+						Showing {items.length} of {initialItems.length}
 					</div>
-
-					<div class="flex flex-wrap items-center justify-between gap-2">
-						<div id="statusLine" class="text-xs text-gray-600"></div>
-						<div id="pager" class="flex items-center gap-2"></div>
-					</div>
-				</div>
+				</form>
 			</AdminToolbar>
 
-			<div id="list" class="mt-4 flex flex-col gap-3">
-				{initialItems.map((item) => (
+			<div class="mt-4 flex flex-col gap-3">
+				{items.map((item) => (
 					<div class="border border-gray-700 rounded flex items-center">
 						<div class="pr-3">
 							<img class="shrink-0 w-[100px] h-[100px] object-cover" src={item.thumb} alt={item.title ?? item.file} width="100" height="100" loading="lazy" />
@@ -188,17 +176,11 @@ const initialItems = await loadAdminImages(Astro);
 						</div>
 						<div class="p-4 ml-auto text-center flex flex-col items-end justify-center">
 							<div class="p-1 text-sm font-medium truncate" title={item.price ?? ''}>{item.price ?? ''}</div>
-							<a class="py-1 px-1 rounded border border-gray-300 text-xs text-gray-700" href={`/admin/photosEdit?file=${encodeURIComponent(item.file)}`}>Edit</a>
+							<a class="py-1 px-1 rounded border border-gray-300 text-xs text-gray-700" href={`/admin/photosEdit?file_base=${encodeURIComponent(String(item.file || '').replace(/\.[^.]+$/, ''))}`}>Edit</a>
 						</div>
 					</div>
 				))}
 			</div>
 		</section>
 	</main>
-
-	<script is:inline define:vars={{ initialItems }}>
-		window.__ADMIN_PHOTOS_INITIAL_ITEMS__ = initialItems;
-	</script>
-
-	<script type="module" src={adminPhotosUrl}></script>
 </Layout>

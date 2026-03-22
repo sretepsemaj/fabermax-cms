@@ -1,5 +1,5 @@
 import { apiFetch } from '../api';
-import type { SiteConfig, UploadImageOptions } from '../types';
+import type { ImagesResponse, SiteConfig, UploadImageOptions } from '../types';
 
 type BaseOptions = {
 	apiBaseUrl?: string;
@@ -29,6 +29,13 @@ export async function uploadImage(options: BaseOptions & UploadImageOptions): Pr
 		method: 'POST',
 		headers: options.headers,
 		body: form,
+	});
+}
+
+export async function getAdminImages(options: BaseOptions = {}): Promise<ImagesResponse> {
+	return apiFetch<ImagesResponse>('/admin/images', {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
 	});
 }
 
