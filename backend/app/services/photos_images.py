@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import io
+import uuid
 from datetime import datetime
 
 from fastapi import HTTPException
@@ -171,101 +172,245 @@ def _enforce_featured_limit_db(db: Session, *, making_featured: bool, exclude_fi
         raise HTTPException(400, "Max 8 featured items reached. Unfeature another item first.")
 
 
-def update_image_db(db: Session, file_base: str, patch: dict) -> dict:
-    if not isinstance(patch, dict):
-        raise HTTPException(400, "Invalid payload")
+def _parse_bool_form(value: object) -> bool:
+    if value is None:
+        return False
+    if isinstance(value, bool):
+        return value
+    s = str(value).strip().lower()
+    return s in {"1", "true", "yes", "on"}
 
-    current = get_image_db(db, file_base)
 
-    def _csv_or_list(value) -> list[str]:
-        if value is None:
-            return []
-        if isinstance(value, list):
-            out: list[str] = []
-            for v in value:
-                s = str(v).strip()
-                if s:
-                    out.append(s)
-            return out
-        return split_csv(str(value))
+def _normalize_file_base(file_base: str) -> str:
+    base = str(file_base or "")
+    if base.endswith(".json") or base.endswith(".webp"):
+        base = base.rsplit(".", 1)[0]
+    return base
 
-    editable = {
-        "title": patch.get("title", current.get("title")),
-        "description": patch.get("description", current.get("description")),
-        "price": patch.get("price", current.get("price")),
-        "category": patch.get("category", current.get("category")),
-        "section": patch.get("section", current.get("section")),
-        "urlLocked": patch.get("urlLocked", current.get("urlLocked", True)),
-        "tags": patch.get("tags", current.get("tags")),
-        "materials": patch.get("materials", current.get("materials")),
-        "isPublished": patch.get("isPublished", current.get("isPublished", True)),
-        "isFeatured": patch.get("isFeatured", current.get("isFeatured", False)),
-    }
 
-    title = None if editable["title"] is None else str(editable["title"]) if str(editable["title"]).strip() else None
-    description = None if editable["description"] is None else str(editable["description"]) if str(editable["description"]).strip() else None
-    price = None if editable["price"] is None else str(editable["price"]) if str(editable["price"]).strip() else None
-    category = None if editable["category"] is None else str(editable["category"]) if str(editable["category"]).strip() else None
-    section = None if editable["section"] is None else str(editable["section"]) if str(editable["section"]).strip() else None
-    url_locked = bool(editable["urlLocked"])
-    tags = _csv_or_list(editable["tags"])
-    materials = _csv_or_list(editable["materials"])
-    is_published = bool(editable["isPublished"])
-    is_featured = bool(editable["isFeatured"])
-
-    if is_published is not True:
-        is_featured = False
-    if str(category or "").strip().lower() == "portrait":
-        is_featured = False
-
-    base = str(current.get("file") or file_base)
-    if "/" in base or "\\" in base:
+def save_image_multipart_db(
+    db: Session,
+    file_base: str,
+    *,
+    payload: dict,
+    raw: bytes | None,
+    content_type: str | None,
+) -> dict:
+    if "/" in file_base or "\\" in file_base:
         raise HTTPException(400, "Invalid file name")
 
-    _enforce_featured_limit_db(db, making_featured=is_featured, exclude_file=base)
+    base = _normalize_file_base(file_base)
 
     row = db.execute(select(MediaAsset).where(MediaAsset.file_key == base)).scalar_one_or_none()
     if row is None:
         raise HTTPException(404, "Image not found")
 
-    incoming_title = "" if title is None else str(title)
-    current_title = str(getattr(row, "title", "") or "")
-    title_changed = incoming_title.strip() and incoming_title.strip() != current_title.strip()
+    patch = dict(payload or {})
+    patch["isPublished"] = _parse_bool_form(patch.get("isPublished"))
+    patch["isFeatured"] = _parse_bool_form(patch.get("isFeatured"))
 
-    if hasattr(row, "url_locked"):
-        row.url_locked = url_locked
-    effective_url_locked = bool(getattr(row, "url_locked", True))
+    webp_final = WEBP_DIR / f"{base}.webp"
+    thumb_final = THUMB_DIR / f"{base}.webp"
 
-    if not effective_url_locked:
-        row.category = slugify(category or "general")
-        if section is not None and str(section).strip():
-            row.section = slugify(section)
+    webp_tmp = None
+    thumb_tmp = None
+    webp_bak = None
+    thumb_bak = None
 
-        if title_changed:
-            row.slug = ensure_unique_slug_db(db, row.section, row.category, incoming_title)
-        elif not str(getattr(row, "slug", "") or "").strip():
-            seed = incoming_title if incoming_title.strip() else current_title
-            row.slug = ensure_unique_slug_db(db, row.section, row.category, seed)
+    if raw is not None or content_type is not None:
+        if content_type not in ALLOWED_CONTENT_TYPES:
+            raise HTTPException(400, "Only JPEG/PNG supported")
+        if raw is None or len(raw) == 0:
+            raise HTTPException(400, "Missing image")
+        max_bytes = 10 * 1024 * 1024
+        if len(raw) > max_bytes:
+            raise HTTPException(413, "Max upload size is 10MB")
 
-        if str(getattr(row, "slug", "") or "").strip():
-            row.canonical_path = build_canonical_path(row.section, row.category, row.slug)
-    elif not str(getattr(row, "canonical_path", "") or "").strip() and str(getattr(row, "slug", "") or "").strip():
-        row.canonical_path = build_canonical_path(
-            str(getattr(row, "section", "") or "photos"),
-            getattr(row, "category", None),
-            str(getattr(row, "slug", "") or ""),
+        try:
+            from PIL import Image
+
+            img = Image.open(io.BytesIO(raw))
+            img.load()
+        except Exception:
+            raise HTTPException(400, "Invalid image")
+
+        suffix = uuid.uuid4().hex
+        webp_tmp = WEBP_DIR / f"{base}.{suffix}.tmp.webp"
+        thumb_tmp = THUMB_DIR / f"{base}.{suffix}.tmp.webp"
+
+        try:
+            save_webp(img, webp_tmp, max_w=2400, quality=84)
+            save_webp_square(img, thumb_tmp, size=500, quality=80)
+        except HTTPException:
+            raise
+        except Exception:
+            try:
+                if webp_tmp.exists():
+                    webp_tmp.unlink()
+            except Exception:
+                pass
+            try:
+                if thumb_tmp.exists():
+                    thumb_tmp.unlink()
+            except Exception:
+                pass
+            raise HTTPException(500, "Failed to replace image")
+
+    try:
+        current = _row_to_image_item(row)
+
+        editable = {
+            "title": patch.get("title", current.get("title")),
+            "description": patch.get("description", current.get("description")),
+            "price": patch.get("price", current.get("price")),
+            "category": patch.get("category", current.get("category")),
+            "section": patch.get("section", current.get("section")),
+            "urlLocked": patch.get("urlLocked", current.get("urlLocked", True)),
+            "tags": patch.get("tags", current.get("tags")),
+            "materials": patch.get("materials", current.get("materials")),
+            "isPublished": patch.get("isPublished", current.get("isPublished", True)),
+            "isFeatured": patch.get("isFeatured", current.get("isFeatured", False)),
+        }
+
+        title = None if editable["title"] is None else str(editable["title"]) if str(editable["title"]).strip() else None
+        description = (
+            None
+            if editable["description"] is None
+            else str(editable["description"]) if str(editable["description"]).strip() else None
         )
+        price = None if editable["price"] is None else str(editable["price"]) if str(editable["price"]).strip() else None
+        category = None if editable["category"] is None else str(editable["category"]) if str(editable["category"]).strip() else None
+        section = None if editable["section"] is None else str(editable["section"]) if str(editable["section"]).strip() else None
+        url_locked = bool(editable["urlLocked"])
 
-    row.title = "" if title is None else title
-    row.description = "" if description is None else description
-    row.price = price
-    row.tags_json = json.dumps(tags, ensure_ascii=False)
-    row.materials_json = json.dumps(materials, ensure_ascii=False)
-    row.is_published = is_published
-    row.is_featured = is_featured
-    db.commit()
-    db.refresh(row)
-    return _row_to_image_item(row)
+        def _csv_or_list(value) -> list[str]:
+            if value is None:
+                return []
+            if isinstance(value, list):
+                out: list[str] = []
+                for v in value:
+                    s = str(v).strip()
+                    if s:
+                        out.append(s)
+                return out
+            return split_csv(str(value))
+
+        tags = _csv_or_list(editable["tags"])
+        materials = _csv_or_list(editable["materials"])
+        is_published = bool(editable["isPublished"])
+        is_featured = bool(editable["isFeatured"])
+
+        if is_published is not True:
+            is_featured = False
+        if str(category or "").strip().lower() == "portrait":
+            is_featured = False
+
+        _enforce_featured_limit_db(db, making_featured=is_featured, exclude_file=base)
+
+        incoming_title = "" if title is None else str(title)
+        current_title = str(getattr(row, "title", "") or "")
+        title_changed = incoming_title.strip() and incoming_title.strip() != current_title.strip()
+
+        row.url_locked = url_locked
+        effective_url_locked = bool(getattr(row, "url_locked", True))
+
+        if not effective_url_locked:
+            row.category = slugify(category or "general")
+            if section is not None and str(section).strip():
+                row.section = slugify(section)
+
+            if title_changed:
+                row.slug = ensure_unique_slug_db(db, row.section, row.category, incoming_title)
+            elif not str(getattr(row, "slug", "") or "").strip():
+                seed = incoming_title if incoming_title.strip() else current_title
+                row.slug = ensure_unique_slug_db(db, row.section, row.category, seed)
+
+            if str(getattr(row, "slug", "") or "").strip():
+                row.canonical_path = build_canonical_path(row.section, row.category, row.slug)
+        elif not str(getattr(row, "canonical_path", "") or "").strip() and str(getattr(row, "slug", "") or "").strip():
+            row.canonical_path = build_canonical_path(
+                str(getattr(row, "section", "") or "photos"),
+                getattr(row, "category", None),
+                str(getattr(row, "slug", "") or ""),
+            )
+
+        row.title = "" if title is None else title
+        row.description = "" if description is None else description
+        row.price = price
+        row.tags_json = json.dumps(tags, ensure_ascii=False)
+        row.materials_json = json.dumps(materials, ensure_ascii=False)
+        row.is_published = is_published
+        row.is_featured = is_featured
+        try:
+            row.updated_at = utc_now()
+        except Exception:
+            pass
+
+        if webp_tmp is not None and thumb_tmp is not None:
+            bak_suffix = uuid.uuid4().hex
+            webp_bak = WEBP_DIR / f"{base}.{bak_suffix}.bak.webp"
+            thumb_bak = THUMB_DIR / f"{base}.{bak_suffix}.bak.webp"
+
+            webp_had_final = webp_final.exists()
+            thumb_had_final = thumb_final.exists()
+
+            if webp_had_final:
+                webp_final.replace(webp_bak)
+            if thumb_had_final:
+                thumb_final.replace(thumb_bak)
+
+            try:
+                webp_tmp.replace(webp_final)
+                thumb_tmp.replace(thumb_final)
+            except Exception:
+                try:
+                    if webp_final.exists() and webp_bak is not None and webp_bak.exists():
+                        webp_final.unlink()
+                        webp_bak.replace(webp_final)
+                except Exception:
+                    pass
+                try:
+                    if thumb_final.exists() and thumb_bak is not None and thumb_bak.exists():
+                        thumb_final.unlink()
+                        thumb_bak.replace(thumb_final)
+                except Exception:
+                    pass
+                raise HTTPException(500, "Failed to replace image")
+
+        db.commit()
+        db.refresh(row)
+
+        if webp_bak is not None:
+            try:
+                if webp_bak.exists():
+                    webp_bak.unlink()
+            except Exception:
+                pass
+        if thumb_bak is not None:
+            try:
+                if thumb_bak.exists():
+                    thumb_bak.unlink()
+            except Exception:
+                pass
+
+        return _row_to_image_item(row)
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        try:
+            if webp_tmp is not None and webp_tmp.exists():
+                webp_tmp.unlink()
+        except Exception:
+            pass
+        try:
+            if thumb_tmp is not None and thumb_tmp.exists():
+                thumb_tmp.unlink()
+        except Exception:
+            pass
 
 
 def delete_image_db(db: Session, file_base: str) -> dict:
@@ -309,68 +454,3 @@ def delete_image_db(db: Session, file_base: str) -> dict:
     }
 
 
-def replace_image_bytes_db(db: Session, file_base: str, *, content_type: str | None, raw: bytes) -> dict:
-    if "/" in file_base or "\\" in file_base:
-        raise HTTPException(400, "Invalid file name")
-
-    base = file_base
-    if base.endswith(".json") or base.endswith(".webp"):
-        base = base.rsplit(".", 1)[0]
-
-    if content_type not in ALLOWED_CONTENT_TYPES:
-        raise HTTPException(400, "Only JPEG/PNG supported")
-
-    if raw is None or len(raw) == 0:
-        raise HTTPException(400, "Missing image")
-
-    max_bytes = 10 * 1024 * 1024
-    if len(raw) > max_bytes:
-        raise HTTPException(413, "Max upload size is 10MB")
-
-    row = db.execute(select(MediaAsset).where(MediaAsset.file_key == base)).scalar_one_or_none()
-    if row is None:
-        raise HTTPException(404, "Image not found")
-
-    try:
-        from PIL import Image
-
-        img = Image.open(io.BytesIO(raw))
-        img.load()
-    except Exception:
-        raise HTTPException(400, "Invalid image")
-
-    webp_final = WEBP_DIR / f"{base}.webp"
-    thumb_final = THUMB_DIR / f"{base}.webp"
-    webp_tmp = WEBP_DIR / f"{base}.tmp.webp"
-    thumb_tmp = THUMB_DIR / f"{base}.tmp.webp"
-
-    try:
-        save_webp(img, webp_tmp, max_w=2400, quality=84)
-        save_webp_square(img, thumb_tmp, size=500, quality=80)
-        webp_tmp.replace(webp_final)
-        thumb_tmp.replace(thumb_final)
-    except HTTPException:
-        raise
-    except Exception:
-        try:
-            if webp_tmp.exists():
-                webp_tmp.unlink()
-        except Exception:
-            pass
-        try:
-            if thumb_tmp.exists():
-                thumb_tmp.unlink()
-        except Exception:
-            pass
-        raise HTTPException(500, "Failed to replace image")
-
-    # We replaced the bytes on disk but did not change any DB columns.
-    # Touch updated_at so clients can cache-bust thumb/webp URLs via updatedAt.
-    try:
-        row.updated_at = datetime.utcnow()
-    except Exception:
-        pass
-
-    db.commit()
-    db.refresh(row)
-    return _row_to_image_item(row)

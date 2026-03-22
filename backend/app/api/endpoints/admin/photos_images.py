@@ -1,9 +1,14 @@
-from fastapi import APIRouter, Body, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
 from app.db import get_db
-from app.services.photos_images import delete_image_db, get_image_db, list_images_db, replace_image_bytes_db, update_image_db
+from app.services.photos_images import (
+    delete_image_db,
+    get_image_db,
+    list_images_db,
+    save_image_multipart_db,
+)
 
 router = APIRouter()
 
@@ -34,22 +39,44 @@ def delete_image_admin(
     return delete_image_db(db, file_base)
 
 
-@router.patch("/{file_base}")
-def patch_image_admin(
+@router.post("/{file_base}/save")
+async def save_image_admin(
     file_base: str,
-    payload: dict = Body(...),
+    file: UploadFile | None = File(None),
+    title: str | None = Form(None),
+    description: str | None = Form(None),
+    price: str | None = Form(None),
+    category: str | None = Form(None),
+    section: str | None = Form(None),
+    tags: str | None = Form(None),
+    materials: str | None = Form(None),
+    isPublished: str | None = Form(None),
+    isFeatured: str | None = Form(None),
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    return update_image_db(db, file_base, payload)
+    raw: bytes | None = None
+    content_type: str | None = None
+    if file is not None:
+        content_type = file.content_type
+        raw = await file.read()
 
+    payload: dict = {
+        "title": title,
+        "description": description,
+        "price": price,
+        "category": category,
+        "section": section,
+        "tags": tags,
+        "materials": materials,
+        "isPublished": isPublished,
+        "isFeatured": isFeatured,
+    }
 
-@router.post("/{file_base}/replace")
-async def replace_image_admin(
-    file_base: str,
-    file: UploadFile = File(...),
-    _: None = Depends(require_admin),
-    db: Session = Depends(get_db),
-):
-    raw = await file.read()
-    return replace_image_bytes_db(db, file_base, content_type=file.content_type, raw=raw)
+    return save_image_multipart_db(
+        db,
+        file_base,
+        payload=payload,
+        raw=raw,
+        content_type=content_type,
+    )
