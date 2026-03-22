@@ -19,11 +19,11 @@ export type ImageItem = {
 	slug?: string | null;
 	canonicalPath?: string | null;
 	section?: string | null;
+	category?: string | null;
 	updatedAt?: string | null;
 	title?: string | null;
 	description?: string | null;
 	price?: string | null;
-	category?: string | null;
 	tags?: string[];
 	materials?: string[];
 	isPublished?: boolean;

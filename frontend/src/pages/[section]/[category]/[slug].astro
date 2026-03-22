@@ -1,11 +1,30 @@
 ---
 import Layout from '../../../layouts/BaseLayout.astro';
 
-import photosDetailHydrateUrl from '../../../clientHydrate/photosDetail.js?url';
+import { getImageByPath } from '../../../lib/data-api';
+import type { ImageItem } from '../../../lib/types';
 
 export const prerender = false;
 
-const pageTitle = 'Photo';
+const ssrApiBaseUrl =
+	import.meta.env.SSR
+		? (process.env.API_BASE_URL || process.env.API_PROXY_TARGET || import.meta.env.PUBLIC_API_BASE_URL || `${Astro.url.origin}/api`)
+		: undefined;
+
+const section = Astro.params.section ? String(Astro.params.section) : '';
+const category = Astro.params.category ? String(Astro.params.category) : '';
+const slug = Astro.params.slug ? String(Astro.params.slug) : '';
+
+let item: ImageItem | null = null;
+try {
+	if (section && category && slug) {
+		item = await getImageByPath({ section, category, slug, apiBaseUrl: ssrApiBaseUrl });
+	}
+} catch {
+	item = null;
+}
+
+const pageTitle = item?.title ? String(item.title) : 'Photo';
 ---
 
 <Layout>
@@ -16,29 +35,45 @@ const pageTitle = 'Photo';
 	<main class="mx-auto max-w-5xl p-6">
 		<a href="/photos" class="hover:underline text-lg font-semibold tracking-wide">Back</a>
 
-		<div id="status" class="mt-4 text-sm text-gray-600"></div>
+		{item ? (
+			<div class="mt-6 grid gap-6 md:grid-cols-2">
+				<div>
+					<img
+						src={item?.webp || item?.thumb || ''}
+						class="w-full rounded border bg-gray-100"
+						alt={item?.title || item?.file || ''}
+					/>
+				</div>
+				<div>
+					<h1 class="text-3xl font-semibold tracking-tight">{item?.title || item?.file || ''}</h1>
+					{item?.description ? (
+						<p class="mt-4 text-sm text-gray-700">{item.description}</p>
+					) : null}
 
-		<div id="content" class="mt-6 grid gap-6 md:grid-cols-2" style="display:none;">
-			<div>
-				<img id="image" class="w-full rounded border bg-gray-100" alt="" />
-			</div>
-			<div>
-				<h1 id="title" class="text-3xl font-semibold tracking-tight"></h1>
-				<p id="description" class="mt-4 text-sm text-gray-700"></p>
-
-				<div class="mt-6 grid gap-2 text-sm">
-					<div>
-						<span class="font-medium">Price:</span>
-						<span id="price" class="ml-2"></span>
-					</div>
-					<div>
-						<span class="font-medium">Materials:</span>
-						<span id="materials" class="ml-2"></span>
+					<div class="mt-6 grid gap-2 text-sm">
+						{item?.price ? (
+							<div>
+								<span class="font-medium">Price:</span>
+								<span class="ml-2">{item.price}</span>
+							</div>
+						) : null}
+						{Array.isArray(item?.materials) && item.materials.filter(Boolean).length ? (
+							<div>
+								<span class="font-medium">Materials:</span>
+								<span class="ml-2">{item.materials.filter(Boolean).join(', ')}</span>
+							</div>
+						) : null}
+						{Array.isArray(item?.tags) && item.tags.filter(Boolean).length ? (
+							<div>
+								<span class="font-medium">Tags:</span>
+								<span class="ml-2">{item.tags.filter(Boolean).join(', ')}</span>
+							</div>
+						) : null}
 					</div>
 				</div>
 			</div>
-		</div>
+		) : (
+			<p class="mt-4 text-sm text-gray-600">Not found.</p>
+		)}
 	</main>
-
-	<script type="module" src={photosDetailHydrateUrl}></script>
 </Layout>

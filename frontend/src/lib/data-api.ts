@@ -43,6 +43,22 @@ export async function getImage(fileBase: string, options: BaseOptions = {}): Pro
 	});
 }
 
+type GetImageByPathOptions = BaseOptions & {
+	section: string;
+	category: string;
+	slug: string;
+};
+
+export async function getImageByPath(options: GetImageByPathOptions): Promise<ImageItem> {
+	return apiFetch<ImageItem>(
+		`/images/path/${encodeURIComponent(options.section)}/${encodeURIComponent(options.category)}/${encodeURIComponent(options.slug)}`,
+		{
+			apiBaseUrl: options.apiBaseUrl,
+			headers: options.headers,
+		},
+	);
+}
+
 type PatchImageOptions = BaseOptions & {
 	fileBase: string;
 	payload: Record<string, unknown>;

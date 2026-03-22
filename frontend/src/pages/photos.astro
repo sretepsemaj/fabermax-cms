@@ -1,8 +1,34 @@
 ---
 import Layout from '../layouts/BaseLayout.astro';
 
-import photosHydrateUrl from '../clientHydrate/photos.js?url';
+import { getImages } from '../lib/data-api';
+import type { ImageItem } from '../lib/types';
 
+const ssrApiBaseUrl =
+	import.meta.env.SSR
+		? (process.env.API_BASE_URL || process.env.API_PROXY_TARGET || import.meta.env.PUBLIC_API_BASE_URL || `${Astro.url.origin}/api`)
+		: undefined;
+
+let items: ImageItem[] = [];
+try {
+	items = await getImages({ apiBaseUrl: ssrApiBaseUrl });
+} catch {
+	items = [];
+}
+
+function itemHref(item: ImageItem): string {
+	const canonicalPath = item?.canonicalPath ? String(item.canonicalPath) : '';
+	if (canonicalPath) return canonicalPath;
+
+	const slug = item?.slug ? String(item.slug) : '';
+	const section = item?.section ? String(item.section) : '';
+	const category = item?.category ? String(item.category) : '';
+	if (slug && section && category) {
+		return `/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`;
+	}
+
+	return '#';
+}
 ---
 
 <Layout>
@@ -10,9 +36,40 @@ import photosHydrateUrl from '../clientHydrate/photos.js?url';
 		<h1 class="text-2xl font-semibold tracking-wide">Gallery</h1>
 		<p class="mt-4 text-sm text-gray-600">Browse published pieces.</p>
 
-		<div id="grid" class="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3"></div>
-		<p id="empty" class="mt-8 text-sm text-gray-600" style="display:none;">No published photos yet.</p>
+		{items.length ? (
+			<div class="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+				{items.filter((it) => it?.thumb || it?.webp).map((it) => (
+					<a
+						href={itemHref(it)}
+						class="block rounded border overflow-hidden bg-white hover:border-gray-400"
+					>
+						<img
+							src={it?.thumb || it?.webp || ''}
+							alt={it?.title || it?.file || ''}
+							loading="lazy"
+							class="w-full aspect-square object-cover bg-gray-100"
+						/>
+						<div class="p-3">
+							<div class="text-sm font-medium truncate" title={it?.title || it?.file || ''}>
+								{it?.title || it?.file || ''}
+							</div>
+							{it?.price ? (
+								<div class="mt-1 text-sm font-medium truncate" title={it.price}>{it.price}</div>
+							) : null}
+							{it?.category ? (
+								<div class="mt-1 text-xs text-gray-600 truncate" title={it.category}>{it.category}</div>
+							) : null}
+							{Array.isArray(it?.tags) && it.tags.filter(Boolean).length ? (
+								<div class="mt-1 text-xs text-gray-600 truncate" title={it.tags.filter(Boolean).join(', ')}>
+									{it.tags.filter(Boolean).join(', ')}
+								</div>
+							) : null}
+						</div>
+					</a>
+				))}
+			</div>
+		) : (
+			<p class="mt-8 text-sm text-gray-600">No published photos yet.</p>
+		)}
 	</main>
-
-	<script type="module" src={photosHydrateUrl}></script>
 </Layout>
