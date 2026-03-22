@@ -44,7 +44,7 @@ const enabledNav = navItems.filter(
 		</div>
 
 		<!-- Menu panel: hidden on mobile until hamburger is clicked; always visible at md+ -->
-		<div id="siteNavMenuPanel" class="nav-menu-panel">
+		<div id="siteNavMenuPanel" class="nav-menu-panel hidden">
 			<div id="siteNavLinks" class="nav-link-font-space">
 				{enabledNav.map((it) => (
 					<a href={it.href} class="hover:underline">
