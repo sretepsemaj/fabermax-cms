@@ -9,8 +9,6 @@ import AdminSection from '../../components/ui/admin/AdminSection.astro';
 import AdminField from '../../components/ui/admin/AdminField.astro';
 import AdminActions from '../../components/ui/admin/AdminActions.astro';
 
-import adminSiteUrl from '../../clientHydrate/admin/site.js?url';
-
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
@@ -26,10 +24,10 @@ const site = await loadAdminSiteConfig(Astro);
 		/>
 
 		<AdminCard class="mt-6">
-			<form id="siteForm" class="grid gap-6">
+			<form id="siteForm" class="grid gap-6" method="POST" action="/admin/action/site/save">
 				<AdminSection title="Basic site settings">
 					<AdminField label="Site name" forId="siteName">
-						<input class="block w-full rounded border p-2 text-sm" type="text" id="siteName" value={site.siteName} />
+						<input class="block w-full rounded border p-2 text-sm" type="text" id="siteName" name="siteName" value={site.siteName} />
 					</AdminField>
 
 					<AdminField
@@ -41,6 +39,7 @@ const site = await loadAdminSiteConfig(Astro);
 							class="block w-full rounded border p-2 text-sm"
 							type="text"
 							id="logoPath"
+							name="logoPath"
 							placeholder="/logo.svg"
 							value={site.logoPath}
 						/>
@@ -48,13 +47,49 @@ const site = await loadAdminSiteConfig(Astro);
 				</AdminSection>
 
 				<AdminSection title="Navigation">
-					<!-- your nav rows here -->
+					<div class="grid gap-4">
+						{site.navItems.map((item, idx) => (
+							<div class="grid gap-2 rounded border p-3">
+								<div class="flex items-center justify-between gap-3">
+									<div class="text-sm font-medium">{item.key}</div>
+									<label class="flex items-center gap-2 text-sm">
+										<input
+											type="checkbox"
+											name={`navItems.${idx}.enabled`}
+											value="true"
+											checked={item.enabled}
+										/>
+										Enabled
+									</label>
+								</div>
+								<input type="hidden" name={`navItems.${idx}.key`} value={item.key} />
+								<div class="grid gap-3 sm:grid-cols-2">
+									<AdminField label="Label" forId={`navLabel_${idx}`}>
+										<input
+											class="block w-full rounded border p-2 text-sm"
+											type="text"
+											id={`navLabel_${idx}`}
+											name={`navItems.${idx}.label`}
+											value={item.label}
+										/>
+									</AdminField>
+									<AdminField label="Href" forId={`navHref_${idx}`}>
+										<input
+											class="block w-full rounded border p-2 text-sm"
+											type="text"
+											id={`navHref_${idx}`}
+											name={`navItems.${idx}.href`}
+											value={item.href}
+										/>
+									</AdminField>
+								</div>
+							</div>
+						))}
+					</div>
 				</AdminSection>
 
 				<AdminActions buttonText="Save" statusId="status" />
 			</form>
 		</AdminCard>
 	</main>
-
-	<script type="module" src={adminSiteUrl}></script>
 </Layout>

@@ -1,33 +1,19 @@
 ---
 import Layout from '../layouts/BaseLayout.astro';
 
-import { getImages } from '../lib/data-api';
+import { loadImages } from '../lib/ssr';
+import { imageItemHref } from '../lib/imagePath';
 import type { ImageItem } from '../lib/types';
-
-const ssrApiBaseUrl =
-	import.meta.env.SSR
-		? (process.env.API_BASE_URL || process.env.API_PROXY_TARGET || import.meta.env.PUBLIC_API_BASE_URL || `${Astro.url.origin}/api`)
-		: undefined;
 
 let items: ImageItem[] = [];
 try {
-	items = await getImages({ apiBaseUrl: ssrApiBaseUrl });
+	items = await loadImages(Astro);
 } catch {
 	items = [];
 }
 
 function itemHref(item: ImageItem): string {
-	const canonicalPath = item?.canonicalPath ? String(item.canonicalPath) : '';
-	if (canonicalPath) return canonicalPath;
-
-	const slug = item?.slug ? String(item.slug) : '';
-	const section = item?.section ? String(item.section) : '';
-	const category = item?.category ? String(item.category) : '';
-	if (slug && section && category) {
-		return `/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`;
-	}
-
-	return '#';
+	return imageItemHref(item, { fallback: '#' });
 }
 ---
 

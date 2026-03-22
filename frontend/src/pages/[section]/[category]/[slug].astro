@@ -1,15 +1,10 @@
 ---
 import Layout from '../../../layouts/BaseLayout.astro';
 
-import { getImageByPath } from '../../../lib/data-api';
+import { loadImageByPath } from '../../../lib/ssr';
 import type { ImageItem } from '../../../lib/types';
 
 export const prerender = false;
-
-const ssrApiBaseUrl =
-	import.meta.env.SSR
-		? (process.env.API_BASE_URL || process.env.API_PROXY_TARGET || import.meta.env.PUBLIC_API_BASE_URL || `${Astro.url.origin}/api`)
-		: undefined;
 
 const section = Astro.params.section ? String(Astro.params.section) : '';
 const category = Astro.params.category ? String(Astro.params.category) : '';
@@ -18,7 +13,7 @@ const slug = Astro.params.slug ? String(Astro.params.slug) : '';
 let item: ImageItem | null = null;
 try {
 	if (section && category && slug) {
-		item = await getImageByPath({ section, category, slug, apiBaseUrl: ssrApiBaseUrl });
+		item = await loadImageByPath(Astro, { section, category, slug });
 	}
 } catch {
 	item = null;

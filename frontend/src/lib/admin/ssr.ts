@@ -2,12 +2,15 @@ import type { AstroGlobal } from 'astro';
 import type { ImagesResponse, SiteConfig } from '../types';
 import { normalizeApiBase, resolveApiBaseUrl } from '../api';
 import { getAdminMe } from './auth';
-import { getAdminImages, getAdminSite } from './data-api';
+import { getAdminImages, getAdminSite } from './dataAPI';
 
 function getSsrApiBaseUrl(Astro: AstroGlobal): string {
 	const base = resolveApiBaseUrl(undefined);
 	const normalized = normalizeApiBase(base);
-	if (normalized) return normalized;
+	if (normalized) {
+		if (normalized.startsWith('/')) return `${Astro.url.origin}${normalized}`;
+		return normalized;
+	}
 	return `${Astro.url.origin}/api`;
 }
 

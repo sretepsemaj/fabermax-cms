@@ -8,13 +8,22 @@ function joinUrl(base: string, path: string): string {
 	return `${b}${p}`;
 }
 
+function resolveSsrApiBaseUrl(origin: string): string {
+	const base = resolveApiBaseUrl(undefined);
+	const normalized = normalizeApiBase(base);
+	if (normalized) {
+		if (normalized.startsWith('/')) return `${origin}${normalized}`;
+		return normalized;
+	}
+	return `${origin.replace(/\/$/, '')}/api`;
+}
+
 export const POST: APIRoute = async ({ request, url }) => {
 	const form = await request.formData();
 	const username = String(form.get('username') || '').trim();
 	const password = String(form.get('password') || '').trim();
 
-	const base = resolveApiBaseUrl(undefined);
-	const apiBaseUrl = normalizeApiBase(base) || `${url.origin}/api`;
+	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
 	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/auth/login');
 
 	const res = await fetch(upstreamUrl, {
