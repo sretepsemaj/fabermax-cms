@@ -13,6 +13,22 @@ type BaseOptions = {
 	headers?: HeadersInit;
 };
 
+type GetFeaturedImagesOptions = BaseOptions & {
+	limit?: number;
+};
+
+export async function getFeaturedImages(
+	options: GetFeaturedImagesOptions = {},
+): Promise<ImagesResponse> {
+	const limit = typeof options.limit === 'number' ? options.limit : undefined;
+	const qs = typeof limit === 'number' ? `?limit=${encodeURIComponent(String(limit))}` : '';
+
+	return apiFetch<ImagesResponse>(`/images/featured${qs}`, {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+}
+
 export async function getImages(options: BaseOptions = {}): Promise<ImagesResponse> {
 	return apiFetch<ImagesResponse>('/images', {
 		apiBaseUrl: options.apiBaseUrl,

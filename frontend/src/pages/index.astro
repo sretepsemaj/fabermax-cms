@@ -4,7 +4,34 @@ import Layout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
 import BtnLk from '../components/ui/BtnLk.astro';
 
-import featuredHydrateUrl from '../clientHydrate/index.js?url';
+import { getFeaturedImages } from '../lib/data-api';
+import type { ImageItem } from '../lib/types';
+
+const ssrApiBaseUrl =
+	import.meta.env.SSR
+		? (process.env.API_BASE_URL || process.env.API_PROXY_TARGET || import.meta.env.PUBLIC_API_BASE_URL || `${Astro.url.origin}/api`)
+		: undefined;
+
+let featured: ImageItem[] = [];
+try {
+	featured = await getFeaturedImages({ apiBaseUrl: ssrApiBaseUrl, limit: 12 });
+} catch {
+	featured = [];
+}
+
+function featuredHref(item: ImageItem): string {
+	const canonicalPath = item?.canonicalPath ? String(item.canonicalPath) : '';
+	if (canonicalPath) return canonicalPath;
+
+	const slug = item?.slug ? String(item.slug) : '';
+	const section = item?.section ? String(item.section) : '';
+	const category = item?.category ? String(item.category) : '';
+	if (slug && section && category) {
+		return `/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`;
+	}
+
+	return '/';
+}
 ---
 
 <Layout>
@@ -15,8 +42,21 @@ import featuredHydrateUrl from '../clientHydrate/index.js?url';
       </div>
 
       <div>
-        <div class="featuredRow flex gap-4 overflow-x-auto pb-6 pt-6"></div>
-        <div class="featuredStatus mt-3 text-sm text-gray-600"></div>
+		<div class="flex gap-4 overflow-x-auto pb-6 pt-6">
+			{featured.filter((item) => item?.thumb || item?.webp).map((item) => (
+				<a
+					href={featuredHref(item)}
+					class="block shrink-0"
+				>
+					<img
+						src={item?.thumb || item?.webp || ''}
+						alt={item?.title || item?.file || 'Featured item'}
+						loading="lazy"
+						class="h-64 w-64 rounded border bg-gray-100 object-cover"
+					/>
+				</a>
+			))}
+		</div>
       </div>
     </div>
   </Container>
@@ -27,11 +67,22 @@ import featuredHydrateUrl from '../clientHydrate/index.js?url';
       </div>
 
       <div>
-        <div class="featuredRow flex gap-4 overflow-x-auto pb-2"></div>
-        <div class="featuredStatus mt-3 text-sm text-gray-600"></div>
+        <div class="flex gap-4 overflow-x-auto pb-2">
+          {featured.filter((item) => item?.thumb || item?.webp).map((item) => (
+            <a
+              href={featuredHref(item)}
+              class="block shrink-0"
+            >
+              <img
+                src={item?.thumb || item?.webp || ''}
+                alt={item?.title || item?.file || 'Featured item'}
+                loading="lazy"
+                class="h-64 w-64 rounded border bg-gray-100 object-cover"
+              />
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   </Container>
-
-  <script type="module" src={featuredHydrateUrl}></script>
 </Layout>

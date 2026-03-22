@@ -16,6 +16,10 @@ export type ImageItem = {
 	file: string;
 	webp: string;
 	thumb: string;
+	slug?: string | null;
+	canonicalPath?: string | null;
+	section?: string | null;
+	updatedAt?: string | null;
 	title?: string | null;
 	description?: string | null;
 	price?: string | null;
