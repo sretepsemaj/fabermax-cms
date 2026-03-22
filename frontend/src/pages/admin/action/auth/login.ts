@@ -1,0 +1,49 @@
+import type { APIRoute } from 'astro';
+
+import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
+
+function joinUrl(base: string, path: string): string {
+	const b = base.endsWith('/') ? base : `${base}/`;
+	const p = path.startsWith('/') ? path.slice(1) : path;
+	return `${b}${p}`;
+}
+
+export const POST: APIRoute = async ({ request, url }) => {
+	const form = await request.formData();
+	const username = String(form.get('username') || '').trim();
+	const password = String(form.get('password') || '').trim();
+
+	const base = resolveApiBaseUrl(undefined);
+	const apiBaseUrl = normalizeApiBase(base) || `${url.origin}/api`;
+	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/auth/login');
+
+	const res = await fetch(upstreamUrl, {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+			cookie: request.headers.get('cookie') ?? '',
+		},
+		body: JSON.stringify({ username, password }),
+		credentials: 'include',
+	});
+
+	if (!res.ok) {
+		return new Response(null, {
+			status: 303,
+			headers: {
+				Location: '/admin/auth?error=1',
+			},
+		});
+	}
+
+	const setCookie = res.headers.get('set-cookie');
+	const headers: HeadersInit = {
+		Location: '/admin',
+	};
+	if (setCookie) headers['Set-Cookie'] = setCookie;
+
+	return new Response(null, {
+		status: 303,
+		headers,
+	});
+};
