@@ -11,6 +11,10 @@ export default defineConfig({
   }),
   security: {
     checkOrigin: true,
+    allowedDomains: [
+      { hostname: 'jrserver.local' },
+      { hostname: 'aaronmac.local' },
+    ],
   },
   server: {
     host: true,
