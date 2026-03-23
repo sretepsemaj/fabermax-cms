@@ -3,8 +3,8 @@ import type { AstroGlobal } from 'astro';
 import { normalizeApiBase, resolveApiBaseUrl } from '../api';
 import { getAdminMe } from './auth';
 
-import { getAdminAbout, getAdminImage, getAdminImages, getAdminSite } from './dataAPI';
-import type { AboutConfig, ImagesResponse, SiteConfig } from '../types';
+import { getAdminAbout, getAdminContact, getAdminImage, getAdminImages, getAdminSite, getAdminStory } from './dataAPI';
+import type { AboutConfig, ContactConfig, ImagesResponse, SiteConfig, StoryResponse } from '../types';
 
 function getSsrApiBaseUrl(Astro: AstroGlobal): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -50,4 +50,13 @@ export async function loadAdminImages(Astro: AstroGlobal): Promise<ImagesRespons
 
 export async function loadAdminImage(Astro: AstroGlobal, fileBase: string): Promise<unknown> {
 	return await getAdminImage(fileBase, { apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
+}
+
+export async function loadAdminStory(Astro: AstroGlobal): Promise<StoryResponse> {
+	const data = await getAdminStory({ apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
+	return Array.isArray(data) ? data : [];
+}
+
+export async function loadAdminContactConfig(Astro: AstroGlobal): Promise<ContactConfig> {
+	return await getAdminContact({ apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
 }

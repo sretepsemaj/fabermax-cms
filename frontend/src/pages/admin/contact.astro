@@ -1,200 +1,326 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
-import adminContactUrl from '../../clientHydrate/admin/contact.js?url';
+import { loadAdminContactConfig, requireAdminOrRedirect } from '../../lib/admin/ssr';
+
+import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
+import AdminCard from '../../components/ui/admin/AdminCard.astro';
+import AdminSection from '../../components/ui/admin/AdminSection.astro';
+import AdminField from '../../components/ui/admin/AdminField.astro';
+import AdminToggleRow from '../../components/ui/admin/AdminToggleRow.astro';
+import AdminActions from '../../components/ui/admin/AdminActions.astro';
+
+const redirect = await requireAdminOrRedirect(Astro);
+if (redirect) return redirect;
+
+const contact = await loadAdminContactConfig(Astro);
+const socialLinks = Array.isArray(contact?.socialLinks) ? contact.socialLinks : [];
 ---
 
 <Layout>
 	<main class="mx-auto max-w-5xl p-6">
-		<div class="flex items-baseline justify-between gap-6">
-			<h1 class="text-3xl font-semibold tracking-tight">Admin: Contact</h1>
-			<a class="text-sm underline" href="/admin">Back</a>
-		</div>
-		<p class="mt-2 text-sm text-gray-600">Edit contact details shown on your Contact page.</p>
+		<AdminPageHeader
+			title="Admin: Contact"
+			backHref="/admin"
+			description="Edit contact details shown on your Contact page."
+		/>
 
-		<section class="mt-6 grid gap-4 rounded border p-4">
-			<div class="flex items-center justify-between gap-3">
-				<strong class="text-sm">Intro</strong>
-				<label class="flex items-center gap-2 text-sm">
-					<input id="introEnabled" type="checkbox" />
-					Show intro
-				</label>
-			</div>
-			<textarea id="introValue" class="mt-1 block w-full rounded border p-2 text-sm" rows="3" placeholder="Optional intro text..."></textarea>
-		</section>
+		<AdminCard class="mt-6">
+			<form class="grid gap-6" method="POST" action="/admin/action/contact/save">
+				<AdminSection title="Intro">
+					<AdminToggleRow
+						id="introEnabled"
+						name="intro.enabled"
+						label="Show intro"
+						checked={contact.intro?.enabled}
+					/>
+					<AdminField label="Intro text" forId="introValue">
+						<textarea
+							id="introValue"
+							name="intro.value"
+							class="block w-full rounded border p-2 text-sm"
+							rows="3"
+							placeholder="Optional intro text..."
+						>{contact.intro?.value}</textarea>
+					</AdminField>
+				</AdminSection>
 
-		<section class="mt-6 grid gap-4 rounded border p-4">
-			<div class="flex items-center justify-between gap-3">
-				<strong class="text-sm">Business / Name</strong>
-				<label class="flex items-center gap-2 text-sm">
-					<input id="nameEnabled" type="checkbox" />
-					Show
-				</label>
-			</div>
-			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-				<div>
-					<label class="block text-sm font-medium" for="nameLabel">Label</label>
-					<input id="nameLabel" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="e.g. Studio, Gallery, Business" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="nameValue">Value</label>
-					<input id="nameValue" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="e.g. Joyce Robins Jewelry" />
-				</div>
-			</div>
-		</section>
+				<AdminSection title="Business / Name">
+					<AdminToggleRow
+						id="nameEnabled"
+						name="name.enabled"
+						label="Show"
+						checked={contact.name?.enabled}
+					/>
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<AdminField label="Label" forId="nameLabel">
+							<input
+								id="nameLabel"
+								name="name.label"
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								value={contact.name?.label}
+								placeholder="e.g. Studio, Gallery, Business"
+							/>
+						</AdminField>
+						<AdminField label="Value" forId="nameValue">
+							<input
+								id="nameValue"
+								name="name.value"
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								value={contact.name?.value}
+								placeholder="e.g. Joyce Robins Jewelry"
+							/>
+						</AdminField>
+					</div>
+				</AdminSection>
 
-		<section class="mt-6 grid gap-4 rounded border p-4">
-			<div class="flex items-center justify-between gap-3">
-				<strong class="text-sm">Email</strong>
-				<label class="flex items-center gap-2 text-sm">
-					<input id="emailEnabled" type="checkbox" />
-					Show
-				</label>
-			</div>
-			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-				<div>
-					<label class="block text-sm font-medium" for="emailLabel">Label</label>
-					<input id="emailLabel" class="mt-1 block w-full rounded border p-2 text-sm" type="text" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="emailValue">Email</label>
-					<input id="emailValue" class="mt-1 block w-full rounded border p-2 text-sm" type="email" placeholder="hello@example.com" />
-				</div>
-			</div>
-		</section>
+				<AdminSection title="Email">
+					<AdminToggleRow
+						id="emailEnabled"
+						name="email.enabled"
+						label="Show"
+						checked={contact.email?.enabled}
+					/>
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<AdminField label="Label" forId="emailLabel">
+							<input
+								id="emailLabel"
+								name="email.label"
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								value={contact.email?.label}
+							/>
+						</AdminField>
+						<AdminField label="Email" forId="emailValue">
+							<input
+								id="emailValue"
+								name="email.value"
+								class="block w-full rounded border p-2 text-sm"
+								type="email"
+								value={contact.email?.value}
+								placeholder="hello@example.com"
+							/>
+						</AdminField>
+					</div>
+				</AdminSection>
 
-		<section class="mt-6 grid gap-4 rounded border p-4">
-			<div class="flex items-center justify-between gap-3">
-				<strong class="text-sm">Phone</strong>
-				<label class="flex items-center gap-2 text-sm">
-					<input id="phoneEnabled" type="checkbox" />
-					Show
-				</label>
-			</div>
-			<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-				<div>
-					<label class="block text-sm font-medium" for="phoneLabel">Label</label>
-					<input id="phoneLabel" class="mt-1 block w-full rounded border p-2 text-sm" type="text" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="phoneDisplay">Display</label>
-					<input id="phoneDisplay" class="mt-1 block w-full rounded border p-2 text-sm" type="tel" placeholder="+1 (555) 123-4567" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="phoneTel">Tel (link)</label>
-					<input id="phoneTel" class="mt-1 block w-full rounded border p-2 text-sm" type="tel" placeholder="+15551234567" />
-				</div>
-			</div>
-			<p class="text-xs text-gray-600">Tip: Use international format for Tel, like +15551234567.</p>
-		</section>
+				<AdminSection title="Phone">
+					<AdminToggleRow
+						id="phoneEnabled"
+						name="phone.enabled"
+						label="Show"
+						checked={contact.phone?.enabled}
+					/>
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+						<AdminField label="Label" forId="phoneLabel">
+							<input
+								id="phoneLabel"
+								name="phone.label"
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								value={contact.phone?.label}
+							/>
+						</AdminField>
+						<AdminField label="Display" forId="phoneDisplay">
+							<input
+								id="phoneDisplay"
+								name="phone.display"
+								class="block w-full rounded border p-2 text-sm"
+								type="tel"
+								value={contact.phone?.display}
+								placeholder="+1 (555) 123-4567"
+							/>
+						</AdminField>
+						<AdminField label="Tel (link)" forId="phoneTel">
+							<input
+								id="phoneTel"
+								name="phone.tel"
+								class="block w-full rounded border p-2 text-sm"
+								type="tel"
+								value={contact.phone?.tel}
+								placeholder="+15551234567"
+							/>
+						</AdminField>
+					</div>
+					<p class="text-xs text-gray-600">Tip: Use international format for Tel, like +15551234567.</p>
+				</AdminSection>
 
-		<section class="mt-6 grid gap-4 rounded border p-4">
-			<div class="flex items-center justify-between gap-3">
-				<strong class="text-sm">Address</strong>
-				<label class="flex items-center gap-2 text-sm">
-					<input id="addressEnabled" type="checkbox" />
-					Show
-				</label>
-			</div>
-			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-				<div>
-					<label class="block text-sm font-medium" for="addressLine1">Line 1</label>
-					<input id="addressLine1" class="mt-1 block w-full rounded border p-2 text-sm" type="text" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="addressLine2">Line 2</label>
-					<input id="addressLine2" class="mt-1 block w-full rounded border p-2 text-sm" type="text" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="addressCity">City</label>
-					<input id="addressCity" class="mt-1 block w-full rounded border p-2 text-sm" type="text" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="addressState">State</label>
-					<input id="addressState" class="mt-1 block w-full rounded border p-2 text-sm" type="text" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="addressZip">Zip</label>
-					<input id="addressZip" class="mt-1 block w-full rounded border p-2 text-sm" type="text" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="addressCountry">Country</label>
-					<input id="addressCountry" class="mt-1 block w-full rounded border p-2 text-sm" type="text" />
-				</div>
-			</div>
-		</section>
+				<AdminSection title="Address">
+					<AdminToggleRow
+						id="addressEnabled"
+						name="address.enabled"
+						label="Show"
+						checked={contact.address?.enabled}
+					/>
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<AdminField label="Label" forId="addressLabel">
+							<input
+								id="addressLabel"
+								name="address.label"
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								value={contact.address?.label}
+							/>
+						</AdminField>
+						<div class="hidden"></div>
+						<AdminField label="Line 1" forId="addressLine1">
+							<input
+								id="addressLine1"
+								name="address.line1"
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								value={contact.address?.line1}
+							/>
+						</AdminField>
+						<AdminField label="Line 2" forId="addressLine2">
+							<input
+								id="addressLine2"
+								name="address.line2"
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								value={contact.address?.line2}
+							/>
+						</AdminField>
+						<AdminField label="City" forId="addressCity">
+							<input
+								id="addressCity"
+								name="address.city"
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								value={contact.address?.city}
+							/>
+						</AdminField>
+						<AdminField label="State" forId="addressState">
+							<input
+								id="addressState"
+								name="address.state"
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								value={contact.address?.state}
+							/>
+						</AdminField>
+						<AdminField label="Zip" forId="addressZip">
+							<input
+								id="addressZip"
+								name="address.zip"
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								value={contact.address?.zip}
+							/>
+						</AdminField>
+						<AdminField label="Country" forId="addressCountry">
+							<input
+								id="addressCountry"
+								name="address.country"
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								value={contact.address?.country}
+							/>
+						</AdminField>
+					</div>
+				</AdminSection>
 
-		<section class="mt-6 grid gap-4 rounded border p-4">
-			<div class="flex items-center justify-between gap-3">
-				<strong class="text-sm">Hours</strong>
-				<label class="flex items-center gap-2 text-sm">
-					<input id="hoursEnabled" type="checkbox" />
-					Show
-				</label>
-			</div>
-			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-				<div>
-					<label class="block text-sm font-medium" for="hoursLabel">Label</label>
-					<input id="hoursLabel" class="mt-1 block w-full rounded border p-2 text-sm" type="text" />
-				</div>
-			</div>
-			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-				<div>
-					<label class="block text-sm font-medium" for="hoursMon">Mon</label>
-					<input id="hoursMon" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="10–5" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="hoursTue">Tue</label>
-					<input id="hoursTue" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="10–5" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="hoursWed">Wed</label>
-					<input id="hoursWed" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="10–5" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="hoursThu">Thu</label>
-					<input id="hoursThu" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="10–5" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="hoursFri">Fri</label>
-					<input id="hoursFri" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="10–5" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="hoursSat">Sat</label>
-					<input id="hoursSat" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="Closed" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="hoursSun">Sun</label>
-					<input id="hoursSun" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="Closed" />
-				</div>
-			</div>
-		</section>
+				<AdminSection title="Hours">
+					<AdminToggleRow
+						id="hoursEnabled"
+						name="hours.enabled"
+						label="Show"
+						checked={contact.hours?.enabled}
+					/>
+					<AdminField label="Label" forId="hoursLabel">
+						<input
+							id="hoursLabel"
+							name="hours.label"
+							class="block w-full rounded border p-2 text-sm"
+							type="text"
+							value={contact.hours?.label}
+						/>
+					</AdminField>
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<AdminField label="Mon" forId="hoursMon">
+							<input id="hoursMon" name="hours.weekly.mon" class="block w-full rounded border p-2 text-sm" type="text" value={contact.hours?.weekly?.mon} />
+						</AdminField>
+						<AdminField label="Tue" forId="hoursTue">
+							<input id="hoursTue" name="hours.weekly.tue" class="block w-full rounded border p-2 text-sm" type="text" value={contact.hours?.weekly?.tue} />
+						</AdminField>
+						<AdminField label="Wed" forId="hoursWed">
+							<input id="hoursWed" name="hours.weekly.wed" class="block w-full rounded border p-2 text-sm" type="text" value={contact.hours?.weekly?.wed} />
+						</AdminField>
+						<AdminField label="Thu" forId="hoursThu">
+							<input id="hoursThu" name="hours.weekly.thu" class="block w-full rounded border p-2 text-sm" type="text" value={contact.hours?.weekly?.thu} />
+						</AdminField>
+						<AdminField label="Fri" forId="hoursFri">
+							<input id="hoursFri" name="hours.weekly.fri" class="block w-full rounded border p-2 text-sm" type="text" value={contact.hours?.weekly?.fri} />
+						</AdminField>
+						<AdminField label="Sat" forId="hoursSat">
+							<input id="hoursSat" name="hours.weekly.sat" class="block w-full rounded border p-2 text-sm" type="text" value={contact.hours?.weekly?.sat} />
+						</AdminField>
+						<AdminField label="Sun" forId="hoursSun">
+							<input id="hoursSun" name="hours.weekly.sun" class="block w-full rounded border p-2 text-sm" type="text" value={contact.hours?.weekly?.sun} />
+						</AdminField>
+					</div>
+				</AdminSection>
 
-		<section class="mt-6 grid gap-4 rounded border p-4">
-			<div class="flex items-center justify-between gap-3">
-				<strong class="text-sm">Social links</strong>
-				<button id="addSocialBtn" class="rounded border px-3 py-2 text-sm" type="button">Add link</button>
-			</div>
-			<div id="socialList" class="grid gap-3"></div>
-		</section>
+				<AdminSection title="Social links">
+					{socialLinks.length ? (
+						<div class="grid gap-4">
+							{socialLinks.map((link, idx) => (
+								<div class="grid gap-3 rounded border p-3">
+									<AdminToggleRow
+										id={`socialEnabled-${idx}`}
+										name={`socialLinks.${idx}.enabled`}
+										label="Enabled"
+										checked={link.enabled}
+									/>
+									<input type="hidden" name={`socialLinks.${idx}.platform`} value={link.platform} />
+									<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+										<AdminField label="Label" forId={`socialLabel-${idx}`}>
+											<input
+												id={`socialLabel-${idx}`}
+												name={`socialLinks.${idx}.label`}
+												class="block w-full rounded border p-2 text-sm"
+												type="text"
+												value={link.label}
+											/>
+										</AdminField>
+										<AdminField label="URL" forId={`socialUrl-${idx}`}>
+											<input
+												id={`socialUrl-${idx}`}
+												name={`socialLinks.${idx}.url`}
+												class="block w-full rounded border p-2 text-sm"
+												type="url"
+												value={link.url}
+											/>
+										</AdminField>
+									</div>
+								</div>
+							))}
+						</div>
+					) : (
+						<div class="text-sm text-gray-600">No social links configured yet.</div>
+					)}
+					<div class="text-xs text-gray-600">To add/remove links, edit defaults in the backend for now.</div>
+				</AdminSection>
 
-		<section class="mt-6 grid gap-3 rounded border p-4">
-			<strong class="text-sm">Options</strong>
-			<label class="flex items-center gap-2 text-sm">
-				<input id="showMapLink" type="checkbox" />
-				Show map link (uses address)
-			</label>
-			<label class="flex items-center gap-2 text-sm">
-				<input id="showContactForm" type="checkbox" />
-				Show contact form (no sending yet)
-			</label>
-		</section>
+				<AdminSection title="Options">
+					<AdminToggleRow
+						id="showMapLink"
+						name="options.showMapLink"
+						label="Show map link (uses address)"
+						checked={contact.options?.showMapLink}
+					/>
+					<AdminToggleRow
+						id="showContactForm"
+						name="options.showContactForm"
+						label="Show contact form (no sending yet)"
+						checked={contact.options?.showContactForm}
+					/>
+				</AdminSection>
 
-		<div class="mt-6 flex items-center gap-3">
-			<button id="saveBtn" class="rounded bg-black px-4 py-2 text-sm text-white" type="button">Save</button>
-			<span id="status" class="text-sm text-gray-600"></span>
-		</div>
+				<AdminActions buttonText="Save" statusId="contactStatus" />
+			</form>
+		</AdminCard>
 	</main>
-
-	<script type="module" src={adminContactUrl}></script>
 </Layout>

@@ -1,6 +1,5 @@
 ---
 import type { SiteConfig } from '../lib/types';
-import navHydrateUrl from '../clientHydrate/nav.js?url';
 import '../styles/nav.css';
 
 const props = Astro.props as Partial<SiteConfig>;
@@ -57,4 +56,4 @@ const enabledNav = navItems.filter(
 </nav>
 
 <!-- Client-side enhancement: mobile menu interactions only -->
-<script type="module" src={navHydrateUrl}></script>
+<script type="module" src="/nav-hydrate.js"></script>

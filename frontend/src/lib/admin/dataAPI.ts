@@ -1,5 +1,5 @@
 import { apiFetch } from '../api';
-import type { AboutConfig, ImagesResponse, SiteConfig } from '../types';
+import type { AboutConfig, ContactConfig, ImagesResponse, SiteConfig, StoryResponse } from '../types';
 
 type BaseOptions = {
 	apiBaseUrl?: string;
@@ -30,6 +30,20 @@ export async function getAdminImage(fileBase: string, options: BaseOptions = {})
 
 export async function getAdminAbout(options: BaseOptions = {}): Promise<AboutConfig> {
 	return apiFetch<AboutConfig>('/admin/content/about', {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+}
+
+export async function getAdminStory(options: BaseOptions = {}): Promise<StoryResponse> {
+	return apiFetch<StoryResponse>('/admin/content/story', {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+}
+
+export async function getAdminContact(options: BaseOptions = {}): Promise<ContactConfig> {
+	return apiFetch<ContactConfig>('/admin/content/contact', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});

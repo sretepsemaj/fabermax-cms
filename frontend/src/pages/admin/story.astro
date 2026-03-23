@@ -1,101 +1,193 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
-import adminStoryUrl from '../../clientHydrate/admin/story.js?url';
+import { loadAdminImages, loadAdminStory, requireAdminOrRedirect } from '../../lib/admin/ssr';
+
+import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
+import AdminCard from '../../components/ui/admin/AdminCard.astro';
+import AdminSection from '../../components/ui/admin/AdminSection.astro';
+import AdminField from '../../components/ui/admin/AdminField.astro';
+import AdminActions from '../../components/ui/admin/AdminActions.astro';
+
+import type { ImageItem, StoryItem } from '../../lib/types';
+
+const redirect = await requireAdminOrRedirect(Astro);
+if (redirect) return redirect;
+
+const storyItems = await loadAdminStory(Astro);
+const selectedId = String(Astro.url.searchParams.get('id') || storyItems[0]?.id || '').trim();
+const selected = storyItems.find((it) => String(it?.id || '').trim() === selectedId) ?? storyItems[0] ?? null;
+
+const images = await loadAdminImages(Astro);
+
+function fileBaseFromItem(item: ImageItem): string {
+	const file = String(item?.file || '');
+	return file.replace(/\.[^.]+$/, '');
+}
+
+function imageOptionLabel(item: ImageItem): string {
+	return String(item?.title || '').trim() || String(item?.file || '').trim() || '(untitled)';
+}
+
+function findImageByBase(base: string): ImageItem | null {
+	if (!base) return null;
+	for (const it of images) {
+		if (fileBaseFromItem(it) === base) return it;
+	}
+	return null;
+}
+
+function safeSelectedImageBase(story: StoryItem | null): string {
+	return String(story?.imageFile || '').trim();
+}
+
+const selectedImageBase = safeSelectedImageBase(selected);
+const selectedImage = findImageByBase(selectedImageBase);
 ---
 
 <Layout>
 	<main class="mx-auto max-w-5xl p-6">
-	<div class="flex items-baseline justify-between gap-6">
-		<h1 class="text-3xl font-semibold tracking-tight">Admin: Story</h1>
-		<a class="text-sm underline" href="/admin">Back</a>
-	</div>
-
-	<p class="mt-2 text-sm text-gray-600">
-		Edit your story sections and attach one image to each section.
-	</p>
-
-	<section class="mt-6 grid gap-4 rounded border p-4">
-		<div class="flex flex-wrap items-end justify-between gap-3">
-			<div class="grid gap-1">
-				<label class="block text-sm font-medium" for="storySelect">Select story</label>
-				<select class="mt-1 block rounded border p-2 text-sm" id="storySelect"></select>
-			</div>
-
-			<div class="flex items-center gap-3">
-				<button id="addStoryBtn" class="rounded border px-3 py-2 text-sm" type="button">
-					Add new
-				</button>
-				<button id="deleteStoryBtn" class="text-sm underline" type="button">
-					Delete
-				</button>
-			</div>
-		</div>
-
-		<div>
-			<label class="block text-sm font-medium" for="storyTitle">Story title</label>
-			<input
-				class="mt-1 block w-full rounded border p-2 text-sm"
-				id="storyTitle"
-				type="text"
-				placeholder="e.g. My Jewelry Story"
-			/>
-		</div>
-
-		<div>
-			<label class="block text-sm font-medium" for="storyBody">Story text</label>
-			<textarea
-				class="mt-1 block w-full rounded border p-2 text-sm"
-				id="storyBody"
-				rows="8"
-				placeholder="Write your story..."
-				spellcheck="true"
-			></textarea>
-		</div>
-
-		<div>
-			<label class="block text-sm font-medium" for="materialNote">Materials / notes (optional)</label>
-			<textarea
-				class="mt-1 block w-full rounded border p-2 text-sm"
-				id="materialNote"
-				rows="3"
-				placeholder="Materials used, techniques, notes..."
-				spellcheck="true"
-			></textarea>
-		</div>
-
-		<div class="image-row">
-			<div class="image-preview">
-				<div id="imagePreviewEmpty" class="image-empty">No image</div>
-				<img id="imagePreview" src="" alt="" loading="lazy" style="display:none;" />
-			</div>
-
-			<div class="grid gap-2">
-				<button id="uploadImageBtn" class="rounded border px-3 py-2 text-sm" type="button">Upload image</button>
-				<button id="clearImageBtn" class="text-sm underline" type="button">Clear image</button>
-				<span id="imageFile" class="text-xs text-gray-600"></span>
-			</div>
-		</div>
-
-		<input
-			id="uploadFileInput"
-			type="file"
-			accept="image/jpeg,image/png,image/webp"
-			style="display:none;"
+		<AdminPageHeader
+			title="Admin: Story"
+			backHref="/admin"
+			description="Edit your story sections and attach a photo from the library to each section."
 		/>
 
-		<div class="flex items-center justify-between gap-3">
-			<div class="flex items-center gap-3">
-				<button id="saveBtn" class="rounded bg-black px-4 py-2 text-sm text-white" type="button">
-					Save
-				</button>
-				<span id="status" class="text-sm text-gray-600"></span>
-			</div>
-		</div>
-	</section>
-</main>
+		<AdminCard class="mt-6">
+			{selected ? (
+				<form class="grid gap-6" method="POST" action="/admin/action/story/save">
+					<AdminSection title="Story">
+						<div class="grid gap-1">
+							<label class="block text-sm font-medium" for="storySelect">Select story</label>
+							<select
+								class="mt-1 block rounded border p-2 text-sm"
+								id="storySelect"
+								onchange="window.location.search='?id='+encodeURIComponent(this.value)"
+							>
+								{storyItems.map((it) => (
+									<option value={it.id} selected={it.id === selectedId}>
+										{(it.title || '').trim() || it.id}
+									</option>
+								))}
+							</select>
+						</div>
 
-	<script type="module" src={adminStoryUrl}></script>
+						<div class="flex flex-wrap items-center gap-3">
+							<button
+								class="rounded border px-3 py-2 text-sm"
+								type="submit"
+								formaction="/admin/action/story/add"
+								formmethod="POST"
+							>
+								Add new
+							</button>
+							<button
+								class="text-sm underline"
+								type="submit"
+								formaction="/admin/action/story/delete"
+								formmethod="POST"
+							>
+								Delete
+							</button>
+						</div>
+					</AdminSection>
+
+					<input type="hidden" name="storyId" value={selected.id} />
+
+					<AdminSection title="Content">
+						<AdminField label="Story title" forId="storyTitle">
+							<input
+								class="block w-full rounded border p-2 text-sm"
+								id="storyTitle"
+								name="title"
+								type="text"
+								value={selected.title}
+								placeholder="e.g. My Jewelry Story"
+							/>
+						</AdminField>
+
+						<AdminField label="Story text" forId="storyBody">
+							<textarea
+								class="block w-full rounded border p-2 text-sm"
+								id="storyBody"
+								name="body"
+								rows="8"
+								placeholder="Write your story..."
+								spellcheck="true"
+							>{selected.body}</textarea>
+						</AdminField>
+
+						<AdminField label="Materials / notes (optional)" forId="materialNote">
+							<textarea
+								class="block w-full rounded border p-2 text-sm"
+								id="materialNote"
+								name="materialNote"
+								rows="3"
+								placeholder="Materials used, techniques, notes..."
+								spellcheck="true"
+							>{selected.materialNote}</textarea>
+						</AdminField>
+					</AdminSection>
+
+					<AdminSection title="Image">
+						<div class="image-row">
+							<div class="image-preview">
+								{selectedImage?.thumb || selectedImage?.webp ? (
+									<img
+										src={selectedImage.thumb || selectedImage.webp}
+										alt={selectedImage.title || selectedImage.file || ''}
+										loading="lazy"
+									/>
+								) : (
+									<div class="image-empty">No image</div>
+								)}
+							</div>
+
+							<div class="grid gap-3">
+								<div class="grid gap-1">
+									<label class="block text-sm font-medium" for="imageFile">Photo from library</label>
+									<select class="mt-1 block rounded border p-2 text-sm" id="imageFile" name="imageFile">
+										<option value="" selected={!selectedImageBase}>(none)</option>
+										{images.map((it) => {
+											const base = fileBaseFromItem(it);
+											return (
+												<option value={base} selected={base === selectedImageBase}>
+													{imageOptionLabel(it)}
+												</option>
+											);
+										})}
+									</select>
+								</div>
+
+								<div class="flex flex-wrap items-center gap-3">
+									<button
+										class="text-sm underline"
+										type="submit"
+										formaction="/admin/action/story/clearImage"
+										formmethod="POST"
+									>
+										Clear image
+									</button>
+									{selectedImageBase ? (
+										<span class="text-xs text-gray-600">{selectedImageBase}</span>
+									) : null}
+								</div>
+							</div>
+						</div>
+					</AdminSection>
+
+					<AdminActions buttonText="Save" statusId="storyStatus" />
+				</form>
+			) : (
+				<div class="grid gap-2 text-sm text-gray-600">
+					<div>No stories yet.</div>
+					<form method="POST" action="/admin/action/story/add">
+						<button class="rounded border px-3 py-2 text-sm" type="submit">Add first story</button>
+					</form>
+				</div>
+			)}
+		</AdminCard>
+	</main>
 
 	<style>
 		.image-row {
