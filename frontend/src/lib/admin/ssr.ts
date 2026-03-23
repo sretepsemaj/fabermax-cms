@@ -1,8 +1,10 @@
 import type { AstroGlobal } from 'astro';
-import type { ImagesResponse, SiteConfig } from '../types';
+
 import { normalizeApiBase, resolveApiBaseUrl } from '../api';
 import { getAdminMe } from './auth';
-import { getAdminImages, getAdminSite } from './dataAPI';
+
+import { getAdminAbout, getAdminImage, getAdminImages, getAdminSite } from './dataAPI';
+import type { AboutConfig, ImagesResponse, SiteConfig } from '../types';
 
 function getSsrApiBaseUrl(Astro: AstroGlobal): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -37,7 +39,15 @@ export async function loadAdminSiteConfig(Astro: AstroGlobal): Promise<SiteConfi
 	return await getAdminSite({ apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
 }
 
+export async function loadAdminAboutConfig(Astro: AstroGlobal): Promise<AboutConfig> {
+	return await getAdminAbout({ apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
+}
+
 export async function loadAdminImages(Astro: AstroGlobal): Promise<ImagesResponse> {
 	const data = await getAdminImages({ apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
 	return Array.isArray(data) ? data : [];
+}
+
+export async function loadAdminImage(Astro: AstroGlobal, fileBase: string): Promise<unknown> {
+	return await getAdminImage(fileBase, { apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
 }

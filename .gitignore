@@ -40,6 +40,7 @@ backend/data/media/meta/*.json
 backend/data/media/thumb/*
 backend/data/media/webp/*
 backend/data/*.db
+backend/data/media/portraits/*
 
 # admin build plan
 *.txt

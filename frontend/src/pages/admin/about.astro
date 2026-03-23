@@ -1,85 +1,238 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
-import adminAboutUrl from '../../clientHydrate/admin/about.js?url';
+import { loadAdminAboutConfig, requireAdminOrRedirect } from '../../lib/admin/ssr';
+
+import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
+import AdminCard from '../../components/ui/admin/AdminCard.astro';
+import AdminSection from '../../components/ui/admin/AdminSection.astro';
+import AdminField from '../../components/ui/admin/AdminField.astro';
+import AdminActions from '../../components/ui/admin/AdminActions.astro';
+
+const redirect = await requireAdminOrRedirect(Astro);
+if (redirect) return redirect;
+
+const about = await loadAdminAboutConfig(Astro);
+const people = Array.isArray(about?.people) ? about.people : [];
+const selectedId = String(Astro.url.searchParams.get('personId') || people[0]?.id || '').trim();
+const selected = people.find((p) => String(p?.id || '').trim() === selectedId) ?? people[0] ?? null;
 ---
 
-<Layout>
+<Layout title="Admin About">
 	<main class="mx-auto max-w-5xl p-6">
-		<div class="flex items-baseline justify-between gap-6">
-			<h1 class="text-3xl font-semibold tracking-tight">Admin: About</h1>
-			<a class="text-sm underline" href="/admin">Back</a>
-		</div>
-		<p class="mt-2 text-sm text-gray-600">Edit the About page. Supports multiple people and a portrait image per person.</p>
+		<AdminPageHeader
+			title="Admin: About"
+			backHref="/admin"
+			description="Edit the About page. Use Save to update everything (including an optional portrait upload)."
+		/>
 
-		<section class="mt-6 grid gap-4 rounded border p-4">
-			<div class="flex flex-wrap items-end justify-between gap-3">
-				<div class="grid gap-1">
-					<label class="block text-sm font-medium" for="personSelect">Select person</label>
-					<select class="mt-1 block rounded border p-2 text-sm" id="personSelect"></select>
-				</div>
-				<div class="flex items-center gap-3">
-					<button id="addPersonBtn" class="rounded border px-3 py-2 text-sm" type="button">Add new</button>
-					<button id="deletePersonBtn" class="text-sm underline" type="button">Delete</button>
-				</div>
-			</div>
-
-			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-				<div>
-					<label class="block text-sm font-medium" for="personName">Name</label>
-					<input id="personName" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="e.g. Joyce Robins" />
-				</div>
-				<div>
-					<label class="block text-sm font-medium" for="personRole">Role (optional)</label>
-					<input id="personRole" class="mt-1 block w-full rounded border p-2 text-sm" type="text" placeholder="e.g. Artist / Designer" />
-				</div>
-			</div>
-
-			<div>
-				<label class="block text-sm font-medium" for="personBio">Bio</label>
-				<textarea id="personBio" class="mt-1 block w-full rounded border p-2 text-sm" rows="8" placeholder="Write a short bio..."></textarea>
-			</div>
-
-			<div class="image-row">
-				<div class="image-preview">
-					<div id="portraitPreviewEmpty" class="image-empty">No portrait</div>
-					<img id="portraitPreview" src="" alt="" loading="lazy" style="display:none;" />
-				</div>
-				<div class="grid gap-2">
-					<div class="flex flex-wrap gap-2">
-						<button id="uploadPortraitBtn" class="rounded border px-3 py-2 text-sm" type="button">Upload portrait</button>
+		<AdminCard class="mt-6">
+			<form class="grid gap-6" method="POST" action="/admin/action/about/save" enctype="multipart/form-data">
+				<AdminSection title="Hero">
+					<div class="flex items-center justify-between gap-3">
+						<div class="text-sm font-medium">Hero enabled</div>
+						<label class="flex items-center gap-2 text-sm">
+							<input type="checkbox" name="hero.enabled" value="true" checked={about.hero?.enabled} />
+							Enabled
+						</label>
 					</div>
-					<button id="clearPortraitBtn" class="text-sm underline" type="button">Clear portrait</button>
-					<span id="portraitFileName" class="text-xs text-gray-600"></span>
-				</div>
-			</div>
+					<div class="grid gap-3 sm:grid-cols-2">
+						<AdminField label="Title" forId="heroTitle">
+							<input
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								id="heroTitle"
+								name="hero.title"
+								value={about.hero?.title}
+							/>
+						</AdminField>
+						<AdminField label="Subtitle" forId="heroSubtitle">
+							<input
+								class="block w-full rounded border p-2 text-sm"
+								type="text"
+								id="heroSubtitle"
+								name="hero.subtitle"
+								value={about.hero?.subtitle}
+							/>
+						</AdminField>
+					</div>
+				</AdminSection>
 
-			<input id="portraitFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:none;" />
+				<AdminSection title="Person">
+					<div class="grid gap-1">
+						<label class="block text-sm font-medium" for="personSelect">Select person</label>
+						<select
+							class="mt-1 block rounded border p-2 text-sm"
+							id="personSelect"
+							onchange="window.location.search='?personId='+encodeURIComponent(this.value)"
+						>
+							{people.map((p) => (
+								<option value={p.id} selected={p.id === selectedId}>
+									{(p.name || '').trim() || p.id}
+								</option>
+							))}
+						</select>
+					</div>
 
-			<div class="grid gap-3 rounded border p-3">
-				<div class="flex items-center justify-between gap-3">
-					<strong class="text-sm">Sections</strong>
-					<button id="addSectionBtn" class="rounded border px-3 py-2 text-sm" type="button">Add section</button>
-				</div>
-				<div id="sectionsList" class="grid gap-3"></div>
-			</div>
+					<div class="flex flex-wrap items-center gap-3">
+						<button
+							class="rounded border px-3 py-2 text-sm"
+							type="submit"
+							formaction="/admin/action/about/personAdd"
+							formmethod="POST"
+						>
+							Add person
+						</button>
+						<button
+							class="text-sm underline"
+							type="submit"
+							formaction="/admin/action/about/personDelete"
+							formmethod="POST"
+						>
+							Delete person
+						</button>
+					</div>
 
-			<div class="grid gap-3 rounded border p-3">
-				<div class="flex items-center justify-between gap-3">
-					<strong class="text-sm">Links</strong>
-					<button id="addLinkBtn" class="rounded border px-3 py-2 text-sm" type="button">Add link</button>
-				</div>
-				<div id="linksList" class="grid gap-3"></div>
-			</div>
+					{selected ? (
+						<>
+							<input type="hidden" name="personId" value={selected.id} />
+							<div class="flex items-center justify-between gap-3">
+								<div class="text-sm font-medium">Person enabled</div>
+								<label class="flex items-center gap-2 text-sm">
+									<input type="checkbox" name="person.enabled" value="true" checked={selected.enabled} />
+									Enabled
+								</label>
+							</div>
 
-			<div class="flex items-center gap-3">
-				<button id="saveBtn" class="rounded bg-black px-4 py-2 text-sm text-white" type="button">Save</button>
-				<span id="status" class="text-sm text-gray-600"></span>
-			</div>
-		</section>
+							<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+								<AdminField label="Name" forId="personName">
+									<input
+										id="personName"
+										name="person.name"
+										class="block w-full rounded border p-2 text-sm"
+										type="text"
+										value={selected.name}
+									/>
+								</AdminField>
+								<AdminField label="Role (optional)" forId="personRole">
+									<input
+										id="personRole"
+										name="person.role"
+										class="block w-full rounded border p-2 text-sm"
+										type="text"
+										value={selected.role}
+									/>
+								</AdminField>
+							</div>
+
+							<AdminField label="Bio" forId="personBio">
+								<textarea
+									id="personBio"
+									name="person.bio"
+									class="block w-full rounded border p-2 text-sm"
+									rows="8"
+								>{selected.bio}</textarea>
+							</AdminField>
+
+							<div class="image-row">
+								<div class="image-preview">
+									{selected.portraitImageFile ? (
+										<img src={selected.portraitImageFile} alt="" loading="lazy" />
+									) : (
+										<div class="image-empty">No portrait</div>
+									)}
+								</div>
+								<div class="grid gap-2">
+									<label class="block text-sm font-medium" for="portraitFile">Portrait (optional)</label>
+									<input
+										id="portraitFile"
+										name="portraitFile"
+										type="file"
+										accept="image/jpeg,image/png,image/webp"
+									/>
+									<button
+										class="text-sm underline"
+										type="submit"
+										formaction="/admin/action/about/portraitClear"
+										formmethod="POST"
+									>
+										Clear portrait
+									</button>
+								</div>
+							</div>
+
+							<AdminSection title="Sections">
+								<div class="flex items-center justify-between gap-3">
+									<div class="text-sm font-medium">Sections</div>
+									<button
+										class="rounded border px-3 py-2 text-sm"
+										type="submit"
+										formaction="/admin/action/about/sectionAdd"
+										formmethod="POST"
+									>
+										Add section
+									</button>
+								</div>
+								<div class="grid gap-4">
+									{(selected.sections || []).map((s, idx) => (
+										<div class="grid gap-2 rounded border p-3">
+											<div class="flex items-center justify-between gap-3">
+												<div class="text-sm font-medium">Section {idx + 1}</div>
+												<label class="flex items-center gap-2 text-sm">
+													<input
+														type="checkbox"
+														name={`sections.${idx}.enabled`}
+														value="true"
+														checked={s.enabled}
+													/>
+													Enabled
+												</label>
+											</div>
+											<input type="text" class="block w-full rounded border p-2 text-sm" name={`sections.${idx}.title`} value={s.title} />
+											<textarea class="block w-full rounded border p-2 text-sm" rows="4" name={`sections.${idx}.body`}>{s.body}</textarea>
+									</div>
+									))}
+								</div>
+							</AdminSection>
+
+							<AdminSection title="Links">
+								<div class="flex items-center justify-between gap-3">
+									<div class="text-sm font-medium">Links</div>
+									<button
+										class="rounded border px-3 py-2 text-sm"
+										type="submit"
+										formaction="/admin/action/about/linkAdd"
+										formmethod="POST"
+									>
+										Add link
+									</button>
+								</div>
+								<div class="grid gap-4">
+									{(selected.links || []).map((l, idx) => (
+										<div class="grid gap-2 rounded border p-3">
+											<div class="flex items-center justify-between gap-3">
+												<div class="text-sm font-medium">Link {idx + 1}</div>
+												<label class="flex items-center gap-2 text-sm">
+													<input type="checkbox" name={`links.${idx}.enabled`} value="true" checked={l.enabled} />
+													Enabled
+												</label>
+											</div>
+											<input type="text" class="block w-full rounded border p-2 text-sm" name={`links.${idx}.label`} value={l.label} />
+											<input type="text" class="block w-full rounded border p-2 text-sm" name={`links.${idx}.url`} value={l.url} />
+									</div>
+									))}
+								</div>
+							</AdminSection>
+
+							<AdminActions buttonText="Save" statusId="status" />
+						</>
+					) : (
+						<p class="text-sm text-gray-600">No people found.</p>
+					)}
+				</AdminSection>
+			</form>
+		</AdminCard>
 	</main>
-
-	<script type="module" src={adminAboutUrl}></script>
 
 	<style>
 		.image-row {

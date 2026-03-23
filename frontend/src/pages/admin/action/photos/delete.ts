@@ -1,18 +1,6 @@
 import type { APIRoute } from 'astro';
 
-function normalizeApiBase(apiBase: string): string {
-	const trimmed = String(apiBase || '').trim();
-	if (!trimmed) return '';
-	if (trimmed.startsWith('/')) return trimmed;
-
-	const base = trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
-	if (base.endsWith('/api/') || base.endsWith('/api')) return base;
-	try {
-		return new URL('api/', base).toString();
-	} catch {
-		return '';
-	}
-}
+import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
 
 function joinUrl(base: string, path: string): string {
 	const b = base.endsWith('/') ? base : `${base}/`;
@@ -21,22 +9,12 @@ function joinUrl(base: string, path: string): string {
 }
 
 function resolveSsrApiBaseUrl(origin: string): string {
-	const fromRuntime =
-		typeof process !== 'undefined' && process.env && (process.env.API_BASE_URL || process.env.API_PROXY_TARGET)
-			? process.env.API_BASE_URL || process.env.API_PROXY_TARGET
-			: undefined;
-
-	if (typeof fromRuntime === 'string' && fromRuntime.trim()) {
-		const normalized = normalizeApiBase(fromRuntime);
-		if (normalized) return normalized;
+	const base = resolveApiBaseUrl(undefined);
+	const normalized = normalizeApiBase(base);
+	if (normalized) {
+		if (normalized.startsWith('/')) return `${origin}${normalized}`;
+		return normalized;
 	}
-
-	const fromPublic = import.meta.env.PUBLIC_API_BASE_URL;
-	if (typeof fromPublic === 'string' && fromPublic.trim()) {
-		const normalized = normalizeApiBase(fromPublic);
-		if (normalized) return normalized;
-	}
-
 	return `${origin.replace(/\/$/, '')}/api`;
 }
 

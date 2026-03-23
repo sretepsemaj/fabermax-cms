@@ -1,19 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
-
-type NavItemPayload = {
-	key: string;
-	enabled: boolean;
-	label: string;
-	href: string;
-};
-
-type SitePayload = {
-	siteName: string;
-	logoPath: string;
-	navItems: NavItemPayload[];
-};
+import type { NavItem, SiteConfig } from '../../../../lib/types';
 
 function joinUrl(base: string, path: string): string {
 	const b = base.endsWith('/') ? base : `${base}/`;
@@ -31,7 +19,7 @@ function resolveSsrApiBaseUrl(origin: string): string {
 	return `${origin.replace(/\/$/, '')}/api`;
 }
 
-function parseNavItems(form: FormData): NavItemPayload[] {
+function parseNavItems(form: FormData): NavItem[] {
 	const indices = new Set<number>();
 	for (const [key] of form.entries()) {
 		const m = /^navItems\.(\d+)\./.exec(key);
@@ -51,7 +39,7 @@ function parseNavItems(form: FormData): NavItemPayload[] {
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
 
-	const payload: SitePayload = {
+	const payload: SiteConfig = {
 		siteName: String(form.get('siteName') || '').trim(),
 		logoPath: String(form.get('logoPath') || '').trim(),
 		navItems: parseNavItems(form),
