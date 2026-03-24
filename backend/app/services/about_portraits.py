@@ -56,10 +56,13 @@ def store_about_portrait(*, person_id: str, content_type: str | None, raw: bytes
 
 def delete_about_portrait_file(*, person_id: str) -> None:
     safe_id = _safe_person_id(person_id)
-    out_path = PORTRAIT_DIR / f"{safe_id}.webp"
-    try:
-        out_path.unlink(missing_ok=True)
-    except TypeError:
-        # Python < 3.8 compatibility
-        if out_path.exists():
-            out_path.unlink()
+
+    # Current behavior stores as WEBP, but historically there may be older files
+    # with different extensions. Delete all variants for this person.
+    for path in PORTRAIT_DIR.glob(f"{safe_id}.*"):
+        try:
+            path.unlink(missing_ok=True)
+        except TypeError:
+            # Python < 3.8 compatibility
+            if path.exists():
+                path.unlink()

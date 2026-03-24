@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models import StoryPage
 
+
 def clean_story_item(data: dict) -> dict:
     story_id = data.get("id") or ""
     story_id = str(story_id).strip()
