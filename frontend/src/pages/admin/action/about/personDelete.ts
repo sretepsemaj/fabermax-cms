@@ -27,6 +27,18 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
 	const cookie = request.headers.get('cookie') ?? '';
 
+	// Clear portrait first so the backend deletes the portrait file before the person is removed.
+	// (The backend clear endpoint requires the person to still exist in the About model.)
+	const clearUrl = joinUrl(apiBaseUrl, '/admin/content/about/portrait/clear');
+	const clearForm = new FormData();
+	clearForm.append('personId', personId);
+	await fetch(clearUrl, {
+		method: 'POST',
+		headers: { cookie },
+		body: clearForm,
+		credentials: 'include',
+	});
+
 	const getUrl = joinUrl(apiBaseUrl, '/admin/content/about');
 	const resp = await fetch(getUrl, {
 		method: 'GET',

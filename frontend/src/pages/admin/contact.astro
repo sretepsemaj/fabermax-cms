@@ -264,10 +264,39 @@ const socialLinks = Array.isArray(contact?.socialLinks) ? contact.socialLinks : 
 				</AdminSection>
 
 				<AdminSection title="Social links">
+					<div class="flex flex-wrap items-center justify-between gap-3">
+						<div class="text-xs text-gray-600">Add/remove links without client-side JavaScript.</div>
+						<button
+							class="rounded border px-3 py-2 text-sm"
+							type="submit"
+							formnovalidate
+							formaction="/admin/action/contact/socialAdd"
+							formmethod="POST"
+						>
+							Add link
+						</button>
+					</div>
+
 					{socialLinks.length ? (
 						<div class="grid gap-4">
 							{socialLinks.map((link, idx) => (
 								<div class="grid gap-3 rounded border p-3">
+									<div class="flex flex-wrap items-center justify-between gap-3">
+										<div class="text-sm font-medium">Link {idx + 1}</div>
+										<div class="flex items-center gap-2">
+											<button
+												class="rounded border px-3 py-2 text-sm"
+												type="submit"
+												name="idx"
+												value={idx}
+												formnovalidate
+												formaction="/admin/action/contact/socialDelete"
+												formmethod="POST"
+											>
+												Remove
+											</button>
+										</div>
+									</div>
 									<AdminToggleRow
 										id={`socialEnabled-${idx}`}
 										name={`socialLinks.${idx}.enabled`}
@@ -301,7 +330,6 @@ const socialLinks = Array.isArray(contact?.socialLinks) ? contact.socialLinks : 
 					) : (
 						<div class="text-sm text-gray-600">No social links configured yet.</div>
 					)}
-					<div class="text-xs text-gray-600">To add/remove links, edit defaults in the backend for now.</div>
 				</AdminSection>
 
 				<AdminSection title="Options">
