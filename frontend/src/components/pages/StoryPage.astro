@@ -1,0 +1,81 @@
+---
+import { loadImage, loadStory } from '../../lib/ssr';
+
+interface Props {
+	title?: string;
+}
+
+const { title } = Astro.props;
+
+let storyItems: any[] = [];
+try {
+	const data = await loadStory(Astro);
+	storyItems = Array.isArray(data) ? data : [];
+} catch {
+	storyItems = [];
+}
+
+const imageBases = storyItems
+	.map((it) => String(it?.imageFile || '').trim())
+	.filter((v) => Boolean(v));
+
+const imageByBase = new Map<string, any>();
+
+await Promise.all(
+	imageBases.map(async (base) => {
+		if (imageByBase.has(base)) return;
+		try {
+			const img = await loadImage(Astro, base);
+			imageByBase.set(base, img);
+		} catch {
+			imageByBase.set(base, null);
+		}
+	}),
+);
+
+function imageForItem(it: any): any | null {
+	const base = String(it?.imageFile || '').trim();
+	if (!base) return null;
+	return imageByBase.get(base) ?? null;
+}
+---
+
+<main class="mx-auto max-w-5xl p-6">
+	<h1 class="text-2xl font-semibold tracking-wide">{title || 'Story'}</h1>
+
+	{storyItems.length ? (
+		<div class="mt-6 grid gap-10">
+			{storyItems.map((it) => {
+				const img = imageForItem(it);
+				const imgSrc = img?.webp || img?.thumb || '';
+				const imgAlt = String(img?.title || img?.file || it?.title || '').trim();
+
+				return (
+					<section class="grid gap-4">
+						<div class="grid gap-2">
+							{String(it?.title || '').trim() ? (
+								<h2 class="text-lg font-semibold">{it.title}</h2>
+							) : null}
+							{imgSrc ? (
+								<img class="w-full rounded object-cover" src={imgSrc} alt={imgAlt} loading="lazy" />
+							) : null}
+						</div>
+
+						{String(it?.body || '').trim() ? (
+							<div class="whitespace-pre-wrap text-sm text-gray-800">{it.body}</div>
+						) : null}
+
+						{String(it?.materialNote || '').trim() ? (
+							<div class="rounded border bg-gray-50 p-4 text-sm text-gray-800">
+								<div class="text-xs font-medium text-gray-600">Materials / notes</div>
+								<div class="mt-1 whitespace-pre-wrap">{it.materialNote}</div>
+							</div>
+						) : null}
+					</section>
+				);
+			})}
+		</div>
+	) : (
+		<p class="mt-4 text-sm text-gray-600">This page is coming soon.</p>
+	)}
+</main>

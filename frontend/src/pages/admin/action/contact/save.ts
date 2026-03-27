@@ -3,6 +3,14 @@ import type { APIRoute } from 'astro';
 import type { ContactConfig } from '../../../../lib/types';
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
 
+function readBoolField(form: FormData, name: string): boolean {
+	const values = form.getAll(name);
+	for (const v of values) {
+		if (String(v) === 'true') return true;
+	}
+	return false;
+}
+
 function joinUrl(base: string, path: string): string {
 	const b = base.endsWith('/') ? base : `${base}/`;
 	const p = path.startsWith('/') ? path.slice(1) : path;
@@ -31,7 +39,7 @@ function parseSocialLinks(form: FormData): Array<{ enabled: boolean; platform: s
 		.sort((a, b) => a - b)
 		.map((idx) => {
 			return {
-				enabled: form.get(`socialLinks.${idx}.enabled`) === 'true',
+				enabled: readBoolField(form, `socialLinks.${idx}.enabled`),
 				platform: String(form.get(`socialLinks.${idx}.platform`) || '').trim(),
 				label: String(form.get(`socialLinks.${idx}.label`) || '').trim(),
 				url: String(form.get(`socialLinks.${idx}.url`) || '').trim(),
@@ -44,27 +52,27 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 	const payload: ContactConfig = {
 		intro: {
-			enabled: form.get('intro.enabled') === 'true',
+			enabled: readBoolField(form, 'intro.enabled'),
 			value: String(form.get('intro.value') || '').trim(),
 		},
 		name: {
-			enabled: form.get('name.enabled') === 'true',
+			enabled: readBoolField(form, 'name.enabled'),
 			label: String(form.get('name.label') || '').trim(),
 			value: String(form.get('name.value') || '').trim(),
 		},
 		email: {
-			enabled: form.get('email.enabled') === 'true',
+			enabled: readBoolField(form, 'email.enabled'),
 			label: String(form.get('email.label') || '').trim(),
 			value: String(form.get('email.value') || '').trim(),
 		},
 		phone: {
-			enabled: form.get('phone.enabled') === 'true',
+			enabled: readBoolField(form, 'phone.enabled'),
 			label: String(form.get('phone.label') || '').trim(),
 			display: String(form.get('phone.display') || '').trim(),
 			tel: String(form.get('phone.tel') || '').trim(),
 		},
 		address: {
-			enabled: form.get('address.enabled') === 'true',
+			enabled: readBoolField(form, 'address.enabled'),
 			label: String(form.get('address.label') || '').trim(),
 			line1: String(form.get('address.line1') || '').trim(),
 			line2: String(form.get('address.line2') || '').trim(),
@@ -74,7 +82,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			country: String(form.get('address.country') || '').trim(),
 		},
 		hours: {
-			enabled: form.get('hours.enabled') === 'true',
+			enabled: readBoolField(form, 'hours.enabled'),
 			label: String(form.get('hours.label') || '').trim(),
 			weekly: {
 				mon: String(form.get('hours.weekly.mon') || '').trim(),
@@ -88,8 +96,8 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		},
 		socialLinks: parseSocialLinks(form),
 		options: {
-			showMapLink: form.get('options.showMapLink') === 'true',
-			showContactForm: form.get('options.showContactForm') === 'true',
+			showMapLink: readBoolField(form, 'options.showMapLink'),
+			showContactForm: readBoolField(form, 'options.showContactForm'),
 		},
 	};
 

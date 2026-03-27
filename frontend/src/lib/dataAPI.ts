@@ -4,6 +4,7 @@ import type {
 	ContactConfig,
 	ImageItem,
 	ImagesResponse,
+	SitePage,
 	SiteConfig,
 	StoryResponse,
 } from './types';
@@ -82,6 +83,14 @@ export async function getAbout(options: BaseOptions = {}): Promise<AboutConfig> 
 
 export async function getSite(options: BaseOptions = {}): Promise<SiteConfig> {
 	return apiFetch<SiteConfig>('/content/site', {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+}
+
+export async function getPageByPath(path: string, options: BaseOptions = {}): Promise<SitePage> {
+	const qs = `?path=${encodeURIComponent(path)}`;
+	return apiFetch<SitePage>(`/content/page${qs}`, {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});

@@ -1,8 +1,18 @@
 import type { AstroGlobal } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from './api';
-import type { ImageItem, ImagesResponse, SiteConfig } from './types';
-import { getFeaturedImages, getImageByPath, getImages, getSite } from './dataAPI';
+import type { AboutConfig, ContactConfig, ImageItem, ImagesResponse, SiteConfig, SitePage, StoryResponse } from './types';
+import {
+	getAbout,
+	getContact,
+	getFeaturedImages,
+	getImage,
+	getImageByPath,
+	getImages,
+	getPageByPath,
+	getSite,
+	getStory,
+} from './dataAPI';
 
 function getSsrApiBaseUrl(Astro: AstroGlobal): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -32,6 +42,26 @@ export async function loadFeaturedImages(Astro: AstroGlobal, options: { limit?: 
 
 export async function loadSiteConfig(Astro: AstroGlobal): Promise<SiteConfig> {
 	return await getSite({ apiBaseUrl: getSsrApiBaseUrl(Astro) });
+}
+
+export async function loadPage(Astro: AstroGlobal, path: string): Promise<SitePage> {
+	return await getPageByPath(path, { apiBaseUrl: getSsrApiBaseUrl(Astro) });
+}
+
+export async function loadContact(Astro: AstroGlobal): Promise<ContactConfig> {
+	return await getContact({ apiBaseUrl: getSsrApiBaseUrl(Astro) });
+}
+
+export async function loadAbout(Astro: AstroGlobal): Promise<AboutConfig> {
+	return await getAbout({ apiBaseUrl: getSsrApiBaseUrl(Astro) });
+}
+
+export async function loadStory(Astro: AstroGlobal): Promise<StoryResponse> {
+	return await getStory({ apiBaseUrl: getSsrApiBaseUrl(Astro) });
+}
+
+export async function loadImage(Astro: AstroGlobal, fileBase: string): Promise<ImageItem> {
+	return await getImage(fileBase, { apiBaseUrl: getSsrApiBaseUrl(Astro) });
 }
 
 export async function loadImageByPath(

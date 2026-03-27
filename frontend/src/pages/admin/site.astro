@@ -48,43 +48,58 @@ const site = await loadAdminSiteConfig(Astro);
 
 				<AdminSection title="Navigation">
 					<div class="grid gap-4">
-						{site.navItems.map((item, idx) => (
-							<div class="grid gap-2 rounded border p-3">
-								<div class="flex items-center justify-between gap-3">
-									<div class="text-sm font-medium">{item.key}</div>
-									<label class="flex items-center gap-2 text-sm">
-										<input
-											type="checkbox"
-											name={`navItems.${idx}.enabled`}
-											value="true"
-											checked={item.enabled}
-										/>
-										Enabled
-									</label>
+						<div class="flex items-center justify-between gap-3">
+							<div class="text-sm text-neutral-600">Add, remove, and edit the links shown in your site navigation.</div>
+							<button
+								id="addNavItemBtn"
+								type="button"
+								class="rounded border px-3 py-2 text-sm"
+							>
+								Add link
+							</button>
+						</div>
+						<div id="navItemsContainer" class="grid gap-4">
+							{site.navItems.map((item, idx) => (
+								<div class="nav-item-row grid gap-2 rounded border p-3" data-idx={idx}>
+									<div class="flex items-center justify-between gap-3">
+										<div class="text-sm font-medium">{item.label || item.key || `Link ${idx + 1}`}</div>
+										<div class="flex items-center gap-3">
+											<label class="flex items-center gap-2 text-sm">
+												<input
+													type="checkbox"
+													name={`navItems.${idx}.enabled`}
+													value="true"
+													checked={item.enabled}
+												/>
+												Enabled
+											</label>
+											<button type="button" class="remove-nav-item-btn rounded border px-2 py-1 text-sm">Remove</button>
+										</div>
+									</div>
+									<input type="hidden" name={`navItems.${idx}.key`} value={item.key} />
+									<div class="grid gap-3 sm:grid-cols-2">
+										<AdminField label="Label" forId={`navLabel_${idx}`}>
+											<input
+												class="block w-full rounded border p-2 text-sm"
+												type="text"
+												id={`navLabel_${idx}`}
+												name={`navItems.${idx}.label`}
+												value={item.label}
+											/>
+										</AdminField>
+										<AdminField label="Href" forId={`navHref_${idx}`}>
+											<input
+												class="block w-full rounded border p-2 text-sm"
+												type="text"
+												id={`navHref_${idx}`}
+												name={`navItems.${idx}.href`}
+												value={item.href}
+											/>
+										</AdminField>
+									</div>
 								</div>
-								<input type="hidden" name={`navItems.${idx}.key`} value={item.key} />
-								<div class="grid gap-3 sm:grid-cols-2">
-									<AdminField label="Label" forId={`navLabel_${idx}`}>
-										<input
-											class="block w-full rounded border p-2 text-sm"
-											type="text"
-											id={`navLabel_${idx}`}
-											name={`navItems.${idx}.label`}
-											value={item.label}
-										/>
-									</AdminField>
-									<AdminField label="Href" forId={`navHref_${idx}`}>
-										<input
-											class="block w-full rounded border p-2 text-sm"
-											type="text"
-											id={`navHref_${idx}`}
-											name={`navItems.${idx}.href`}
-											value={item.href}
-										/>
-									</AdminField>
-								</div>
-							</div>
-						))}
+							))}
+						</div>
 					</div>
 				</AdminSection>
 
@@ -92,4 +107,84 @@ const site = await loadAdminSiteConfig(Astro);
 			</form>
 		</AdminCard>
 	</main>
+	<template id="navItemTemplate">
+		<div class="nav-item-row grid gap-2 rounded border p-3" data-idx="__IDX__">
+			<div class="flex items-center justify-between gap-3">
+				<div class="text-sm font-medium">New link</div>
+				<div class="flex items-center gap-3">
+					<label class="flex items-center gap-2 text-sm">
+						<input type="checkbox" name="navItems.__IDX__.enabled" value="true" checked />
+						Enabled
+					</label>
+					<button type="button" class="remove-nav-item-btn rounded border px-2 py-1 text-sm">Remove</button>
+				</div>
+			</div>
+			<input type="hidden" name="navItems.__IDX__.key" value="" />
+			<div class="grid gap-3 sm:grid-cols-2">
+				<div class="grid gap-1">
+					<label class="text-sm font-medium" for="navLabel___IDX__">Label</label>
+					<input
+						class="block w-full rounded border p-2 text-sm"
+						type="text"
+						id="navLabel___IDX__"
+						name="navItems.__IDX__.label"
+						value=""
+					/>
+				</div>
+				<div class="grid gap-1">
+					<label class="text-sm font-medium" for="navHref___IDX__">Href</label>
+					<input
+						class="block w-full rounded border p-2 text-sm"
+						type="text"
+						id="navHref___IDX__"
+						name="navItems.__IDX__.href"
+						value=""
+					/>
+				</div>
+			</div>
+		</div>
+	</template>
+	<script>
+		const container = document.getElementById('navItemsContainer');
+		const addBtn = document.getElementById('addNavItemBtn');
+		const template = document.getElementById('navItemTemplate');
+
+		function getNextIndex() {
+			if (!container) return 0;
+			const rows = Array.from(container.querySelectorAll('[data-idx]'));
+			const maxIdx = rows
+				.map((el) => Number(el.getAttribute('data-idx')))
+				.filter((n) => Number.isFinite(n))
+				.reduce((acc, n) => Math.max(acc, n), -1);
+			return maxIdx + 1;
+		}
+
+		if (container) {
+			container.addEventListener('click', (e) => {
+				const target = e.target;
+				if (!(target instanceof Element)) return;
+				const btn = target.closest('.remove-nav-item-btn');
+				if (!btn) return;
+				e.preventDefault();
+				const row = btn.closest('.nav-item-row');
+				if (row) row.remove();
+			});
+		}
+
+		if (addBtn && container && template) {
+			addBtn.addEventListener('click', () => {
+				const idx = getNextIndex();
+				const raw = template.innerHTML.replaceAll('__IDX__', String(idx));
+				const wrapper = document.createElement('div');
+				wrapper.innerHTML = raw.trim();
+				const row = wrapper.firstElementChild;
+				if (row) {
+					row.setAttribute('data-idx', String(idx));
+					container.appendChild(row);
+					const firstInput = row.querySelector('input[name^="navItems."][name$=".label"]');
+					if (firstInput && firstInput instanceof HTMLElement) firstInput.focus();
+				}
+			});
+		}
+	</script>
 </Layout>

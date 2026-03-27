@@ -3,8 +3,8 @@ import type { AstroGlobal } from 'astro';
 import { normalizeApiBase, resolveApiBaseUrl } from '../api';
 import { getAdminMe } from './auth';
 
-import { getAdminAbout, getAdminContact, getAdminImage, getAdminImages, getAdminSite, getAdminStory } from './dataAPI';
-import type { AboutConfig, ContactConfig, ImagesResponse, SiteConfig, StoryResponse } from '../types';
+import { getAdminAbout, getAdminContact, getAdminImage, getAdminImages, getAdminPages, getAdminSite, getAdminStory } from './dataAPI';
+import type { AboutConfig, ContactConfig, ImagesResponse, SiteConfig, SitePage, StoryResponse } from '../types';
 
 function getSsrApiBaseUrl(Astro: AstroGlobal): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -59,4 +59,9 @@ export async function loadAdminStory(Astro: AstroGlobal): Promise<StoryResponse>
 
 export async function loadAdminContactConfig(Astro: AstroGlobal): Promise<ContactConfig> {
 	return await getAdminContact({ apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
+}
+
+export async function loadAdminPages(Astro: AstroGlobal): Promise<SitePage[]> {
+	const data = await getAdminPages({ apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
+	return Array.isArray(data) ? data : [];
 }

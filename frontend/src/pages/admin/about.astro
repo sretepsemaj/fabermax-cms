@@ -8,6 +8,7 @@ import AdminCard from '../../components/ui/admin/AdminCard.astro';
 import AdminSection from '../../components/ui/admin/AdminSection.astro';
 import AdminField from '../../components/ui/admin/AdminField.astro';
 import AdminActions from '../../components/ui/admin/AdminActions.astro';
+import AdminToggleRow from '../../components/ui/admin/AdminToggleRow.astro';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
@@ -28,15 +29,15 @@ const selected = people.find((p) => String(p?.id || '').trim() === selectedId) ?
 
 		<AdminCard class="mt-6">
 			<form class="grid gap-6" method="POST" action="/admin/action/about/save" enctype="multipart/form-data">
-				<AdminSection title="Hero">
-					<div class="flex items-center justify-between gap-3">
-						<div class="text-sm font-medium">Hero enabled</div>
-						<label class="flex items-center gap-2 text-sm">
-							<input type="checkbox" name="hero.enabled" value="true" checked={about.hero?.enabled} />
-							Enabled
-						</label>
-					</div>
-					<div class="grid gap-3 sm:grid-cols-2">
+				
+				<AdminSection class="" title="Hero">
+						<AdminToggleRow
+							id="heroEnabled"
+							name="hero.enabled"
+							label="Show Hero"
+							checked={about.hero?.enabled}
+						/>
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<AdminField label="Title" forId="heroTitle">
 							<input
 								class="block w-full rounded border p-2 text-sm"
@@ -59,10 +60,10 @@ const selected = people.find((p) => String(p?.id || '').trim() === selectedId) ?
 				</AdminSection>
 
 				<AdminSection title="Person">
-					<div class="grid gap-1">
-						<label class="block text-sm font-medium" for="personSelect">Select person</label>
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<label class="block w-full rounded border p-2 text-sm" for="personSelect">Select person</label>
 						<select
-							class="mt-1 block rounded border p-2 text-sm"
+							class="mt-1 block w-full rounded border p-2 text-sm"
 							id="personSelect"
 							onchange="window.location.search='?personId='+encodeURIComponent(this.value)"
 						>
@@ -147,6 +148,7 @@ const selected = people.find((p) => String(p?.id || '').trim() === selectedId) ?
 									<input
 										id="portraitFile"
 										name="portraitFile"
+										class="block w-full text-sm"
 										type="file"
 										accept="image/jpeg,image/png,image/webp"
 									/>
@@ -237,9 +239,13 @@ const selected = people.find((p) => String(p?.id || '').trim() === selectedId) ?
 	<style>
 		.image-row {
 			display: grid;
-			grid-template-columns: 96px 1fr;
+			grid-template-columns: 96px minmax(0, 1fr);
 			gap: 12px;
 			align-items: start;
+			min-width: 0;
+		}
+		.image-row > * {
+			min-width: 0;
 		}
 		.image-preview {
 			width: 96px;

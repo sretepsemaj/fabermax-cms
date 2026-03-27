@@ -1,0 +1,61 @@
+---
+import { loadImages } from '../../lib/ssr';
+import { imageItemHref } from '../../lib/imagePath';
+import type { ImageItem } from '../../lib/types';
+
+interface Props {
+	title?: string;
+	intro?: string;
+}
+
+const { title, intro } = Astro.props;
+
+let items: ImageItem[] = [];
+try {
+	items = await loadImages(Astro);
+} catch {
+	items = [];
+}
+
+function itemHref(item: ImageItem): string {
+	return imageItemHref(item, { fallback: '#' });
+}
+---
+
+<main class="mx-auto max-w-5xl p-6">
+	<h1 class="text-2xl font-semibold tracking-wide">{title || 'Gallery'}</h1>
+	<p class="mt-4 text-sm text-gray-600">{intro || 'Browse published pieces.'}</p>
+
+	{items.length ? (
+		<div class="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+			{items.filter((it) => it?.thumb || it?.webp).map((it) => (
+				<a href={itemHref(it)} class="block rounded border overflow-hidden bg-white hover:border-gray-400">
+					<img
+						src={it?.thumb || it?.webp || ''}
+						alt={it?.title || it?.file || ''}
+						loading="lazy"
+						class="w-full aspect-square object-cover bg-gray-100"
+					/>
+					<div class="p-3">
+						<div class="text-sm font-medium truncate" title={it?.title || it?.file || ''}>
+							{it?.title || it?.file || ''}
+						</div>
+						{it?.price ? (
+							<div class="mt-1 text-sm font-medium truncate" title={it.price}>{it.price}</div>
+						) : null}
+						{it?.category ? (
+							<div class="mt-1 text-xs text-gray-600 truncate" title={it.category}>{it.category}</div>
+						) : null}
+						{Array.isArray(it?.tags) && it.tags.filter(Boolean).length ? (
+							<div class="mt-1 text-xs text-gray-600 truncate" title={it.tags.filter(Boolean).join(', ')}>
+								{it.tags.filter(Boolean).join(', ')}
+							</div>
+						) : null}
+					</div>
+				</a>
+			))}
+		</div>
+	) : (
+		<p class="mt-8 text-sm text-gray-600">No published photos yet.</p>
+	)}
+</main>

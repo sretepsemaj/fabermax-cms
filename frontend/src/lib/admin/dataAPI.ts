@@ -1,5 +1,5 @@
 import { apiFetch } from '../api';
-import type { AboutConfig, ContactConfig, ImagesResponse, SiteConfig, StoryResponse } from '../types';
+import type { AboutConfig, ContactConfig, ImagesResponse, SiteConfig, SitePage, StoryResponse } from '../types';
 
 type BaseOptions = {
 	apiBaseUrl?: string;
@@ -44,6 +44,34 @@ export async function getAdminStory(options: BaseOptions = {}): Promise<StoryRes
 
 export async function getAdminContact(options: BaseOptions = {}): Promise<ContactConfig> {
 	return apiFetch<ContactConfig>('/admin/content/contact', {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+}
+
+export async function getAdminPages(options: BaseOptions = {}): Promise<SitePage[]> {
+	return apiFetch<SitePage[]>('/admin/content/pages', {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+}
+
+export async function saveAdminPage(page: Partial<SitePage> & { path: string }, options: BaseOptions = {}): Promise<SitePage> {
+	return apiFetch<SitePage>('/admin/content/pages', {
+		method: 'POST',
+		apiBaseUrl: options.apiBaseUrl,
+		headers: {
+			'Content-Type': 'application/json',
+			...(options.headers || {}),
+		},
+		body: JSON.stringify(page),
+	});
+}
+
+export async function deleteAdminPage(path: string, options: BaseOptions = {}): Promise<{ ok: boolean }> {
+	const qs = `?path=${encodeURIComponent(path)}`;
+	return apiFetch<{ ok: boolean }>(`/admin/content/pages${qs}`, {
+		method: 'DELETE',
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});

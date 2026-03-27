@@ -1,0 +1,54 @@
+---
+import Layout from '../layouts/BaseLayout.astro';
+import PhotosPage from '../components/pages/PhotosPage.astro';
+import ContactPage from '../components/pages/ContactPage.astro';
+import AboutPage from '../components/pages/AboutPage.astro';
+import StoryPage from '../components/pages/StoryPage.astro';
+
+import { loadPage } from '../lib/ssr';
+
+const requestedPath = `/${Astro.params.path ? String(Astro.params.path) : ''}`.replace(/\/+/g, '/');
+
+let page: any = null;
+try {
+	page = await loadPage(Astro, requestedPath);
+} catch {
+	page = null;
+}
+
+const template = typeof page?.template === 'string' ? page.template : '';
+
+
+function renderCustomBody(body: string): string {
+	const text = String(body || '');
+	return text;
+}
+---
+
+{page ? (
+	<Layout title={page.title || undefined}>
+		{template === 'photos' ? (
+			<PhotosPage title={page.title || 'Gallery'} />
+		) : template === 'contact' ? (
+			<ContactPage title={page.title || 'Contact'} />
+		) : template === 'about' ? (
+			<AboutPage title={page.title || 'About'} />
+		) : template === 'story' ? (
+			<StoryPage title={page.title || 'Story'} />
+		) : (
+			<main class="mx-auto max-w-5xl p-6">
+				<div>
+					<h1 class="text-2xl font-semibold tracking-wide">{page.title || requestedPath}</h1>
+					<div class="mt-4 whitespace-pre-wrap text-sm text-gray-800">{renderCustomBody(page.body)}</div>
+				</div>
+			</main>
+		)}
+	</Layout>
+) : (
+	<Layout title="Not found">
+		<main class="mx-auto max-w-5xl p-6">
+			<h1 class="text-2xl font-semibold tracking-wide">Not found</h1>
+			<p class="mt-4 text-sm text-gray-600">No page exists for {requestedPath}.</p>
+		</main>
+	</Layout>
+)}

@@ -1,0 +1,100 @@
+---
+import { loadAbout } from '../../lib/ssr';
+import type { AboutConfig, AboutPerson } from '../../lib/types';
+
+interface Props {
+	title?: string;
+}
+
+const { title } = Astro.props;
+
+let about: AboutConfig | null = null;
+try {
+	about = await loadAbout(Astro);
+} catch {
+	about = null;
+}
+
+const people: AboutPerson[] = Array.isArray(about?.people) ? about.people : [];
+const enabledPeople: AboutPerson[] = people.filter((p) => Boolean(p?.enabled));
+const heroEnabled = Boolean(about?.hero?.enabled);
+---
+
+<main class="mx-auto max-w-5xl p-6">
+	<h1 class="text-2xl font-semibold tracking-wide">{title || 'About'}</h1>
+
+	{about ? (
+		<div class="mt-6 grid gap-10">
+			{heroEnabled ? (
+				<section class="rounded border bg-gray-50 p-6">
+					<div class="text-xl font-semibold tracking-wide">{String(about.hero?.title || '').trim()}</div>
+					{String(about.hero?.subtitle || '').trim() ? (
+						<div class="mt-2 text-sm text-gray-700">{about.hero.subtitle}</div>
+					) : null}
+				</section>
+			) : null}
+
+			{enabledPeople.length ? (
+				<div class="grid gap-10">
+					{enabledPeople.map((p) => (
+						<section class="grid gap-4">
+							<div class="flex flex-wrap items-start gap-4">
+								{String(p?.portraitImageFile || '').trim() ? (
+									<img
+										class="h-24 w-24 rounded object-cover"
+										src={p.portraitImageFile}
+										alt={String(p?.name || '')}
+										loading="lazy"
+									/>
+								) : null}
+								<div class="min-w-0">
+									<div class="text-lg font-semibold">{String(p?.name || '').trim() || 'Person'}</div>
+									{String(p?.role || '').trim() ? (
+										<div class="text-sm text-gray-700">{p.role}</div>
+									) : null}
+								</div>
+							</div>
+
+							{String(p?.bio || '').trim() ? (
+								<div class="whitespace-pre-wrap text-sm text-gray-800">{p.bio}</div>
+							) : null}
+
+							{Array.isArray(p?.sections) && p.sections.some((s) => Boolean(s?.enabled)) ? (
+								<div class="grid gap-6">
+									{p.sections
+										.filter((s) => Boolean(s?.enabled))
+										.map((s) => (
+											<div>
+												{String(s?.title || '').trim() ? (
+													<div class="text-sm font-semibold">{s.title}</div>
+												) : null}
+												{String(s?.body || '').trim() ? (
+													<div class="mt-1 whitespace-pre-wrap text-sm text-gray-800">{s.body}</div>
+												) : null}
+											</div>
+										))}
+								</div>
+							) : null}
+
+							{Array.isArray(p?.links) && p.links.some((l) => Boolean(l?.enabled) && String(l?.url || '').trim()) ? (
+								<div class="flex flex-wrap gap-3">
+									{p.links
+										.filter((l) => Boolean(l?.enabled) && String(l?.url || '').trim())
+										.map((l) => (
+											<a class="text-sm underline" href={l.url} target="_blank" rel="noreferrer">
+												{String(l?.label || '').trim() || 'Link'}
+											</a>
+										))}
+								</div>
+							) : null}
+						</section>
+					))}
+				</div>
+			) : (
+				<div class="text-sm text-gray-600">No about content yet.</div>
+			)}
+		</div>
+	) : (
+		<p class="mt-4 text-sm text-gray-600">This page is coming soon.</p>
+	)}
+</main>

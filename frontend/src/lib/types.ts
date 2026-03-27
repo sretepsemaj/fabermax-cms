@@ -11,6 +11,16 @@ export type SiteConfig = {
 	navItems: NavItem[];
 };
 
+export type SitePage = {
+	id: number;
+	path: string;
+	title: string;
+	template: string;
+	body: string;
+	sortOrder: number;
+	isPublished: boolean;
+};
+
 export type ImageItem = {
 	id: string;
 	file: string;
