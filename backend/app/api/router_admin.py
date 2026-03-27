@@ -6,6 +6,7 @@ from app.api.endpoints.admin import (
     contact_content,
     photos_images, 
     photos_upload, 
+    site_pages,
     site_content,
     story_content
 )
@@ -14,6 +15,7 @@ api_router_admin = APIRouter()
 
 api_router_admin.include_router(about_content.router, prefix="/admin/content", tags=["admin_content"])
 api_router_admin.include_router(contact_content.router, prefix="/admin/content", tags=["admin_content"])
+api_router_admin.include_router(site_pages.router, prefix="/admin/content", tags=["admin_content"])
 api_router_admin.include_router(site_content.router, prefix="/admin/content", tags=["admin_content"])
 api_router_admin.include_router(story_content.router, prefix="/admin/content", tags=["admin_content"])
 api_router_admin.include_router(admin_auth.router, prefix="/admin/auth", tags=["admin_auth"])

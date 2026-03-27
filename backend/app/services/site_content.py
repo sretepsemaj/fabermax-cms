@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from sqlalchemy.orm import Session
 
 from app.core import cache
@@ -37,6 +38,12 @@ def _as_str(value: object) -> str:
     return str(value)
 
 
+def _slugify(value: str) -> str:
+    text = (value or "").strip().lower()
+    text = re.sub(r"[^a-z0-9]+", "-", text)
+    return re.sub(r"(^-|-$)", "", text)
+
+
 def clean_site(data: object) -> dict:
     base = default_site()
     if not isinstance(data, dict):
@@ -49,18 +56,44 @@ def clean_site(data: object) -> dict:
     items = data.get("navItems")
     if isinstance(items, list):
         cleaned: list[dict] = []
+        used_keys: set[str] = set()
         for it in items:
             if not isinstance(it, dict):
                 continue
-            key = _as_str(it.get("key")).strip().lower()
             href = _as_str(it.get("href")).strip()
-            if not key or not href:
+            if not href:
                 continue
+
+            href_lower = href.lower()
+            if not (
+                href.startswith("/")
+                or href.startswith("#")
+                or href_lower.startswith("http://")
+                or href_lower.startswith("https://")
+                or href_lower.startswith("mailto:")
+                or href_lower.startswith("tel:")
+            ):
+                href = f"/{href}"
+
+            raw_key = _as_str(it.get("key")).strip().lower()
+            raw_label = _as_str(it.get("label") or "").strip()
+            key_source = raw_key or raw_label or href
+            key = _slugify(key_source)
+            if not key:
+                continue
+
+            base_key = key
+            suffix = 2
+            while key in used_keys:
+                key = f"{base_key}-{suffix}"
+                suffix += 1
+            used_keys.add(key)
+
             cleaned.append(
                 {
                     "key": key,
                     "enabled": _as_bool(it.get("enabled"), True),
-                    "label": _as_str(it.get("label") or key).strip() or key,
+                    "label": (raw_label or key).strip() or key,
                     "href": href,
                 }
             )

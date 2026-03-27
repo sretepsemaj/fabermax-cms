@@ -9,6 +9,7 @@ def init_db() -> None:
         AdminUser,
         AdminSession,
         SiteSettings,
+        SitePage,
         AboutPage,
         ContactPage,
         StoryPage,
