@@ -1,12 +1,9 @@
 import { apiFetch } from './api';
+import { normalizeSiteSettings } from './cms';
 import type {
-	AboutConfig,
-	ContactConfig,
 	ImageItem,
 	ImagesResponse,
-	SitePage,
 	SiteConfig,
-	StoryResponse,
 } from './types';
 
 type BaseOptions = {
@@ -60,38 +57,13 @@ export async function getImageByPath(options: GetImageByPathOptions): Promise<Im
 	);
 }
 
-export async function getContact(options: BaseOptions = {}): Promise<ContactConfig> {
-	return apiFetch<ContactConfig>('/content/contact', {
-		apiBaseUrl: options.apiBaseUrl,
-		headers: options.headers,
-	});
-}
-
-export async function getStory(options: BaseOptions = {}): Promise<StoryResponse> {
-	return apiFetch<StoryResponse>('/content/story', {
-		apiBaseUrl: options.apiBaseUrl,
-		headers: options.headers,
-	});
-}
-
-export async function getAbout(options: BaseOptions = {}): Promise<AboutConfig> {
-	return apiFetch<AboutConfig>('/content/about', {
-		apiBaseUrl: options.apiBaseUrl,
-		headers: options.headers,
-	});
-}
-
 export async function getSite(options: BaseOptions = {}): Promise<SiteConfig> {
-	return apiFetch<SiteConfig>('/content/site', {
+	const data = await apiFetch<unknown>('/content/site', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
-}
-
-export async function getPageByPath(path: string, options: BaseOptions = {}): Promise<SitePage> {
-	const qs = `?path=${encodeURIComponent(path)}`;
-	return apiFetch<SitePage>(`/content/page${qs}`, {
-		apiBaseUrl: options.apiBaseUrl,
-		headers: options.headers,
-	});
+	return {
+		...normalizeSiteSettings(data),
+		navItems: [],
+	};
 }

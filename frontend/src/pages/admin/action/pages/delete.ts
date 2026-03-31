@@ -18,21 +18,30 @@ function resolveSsrApiBaseUrl(origin: string): string {
 	return `${origin.replace(/\/$/, '')}/api`;
 }
 
+function redirectWithMessage(message: string): string {
+	return `/admin/pages?message=${encodeURIComponent(message)}`;
+}
+
+function redirectWithError(error: string): string {
+	return `/admin/pages?error=${encodeURIComponent(error)}`;
+}
+
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
-	const path = String(form.get('existingPath') || form.get('path') || '').trim();
-	if (!path) return redirect('/admin/pages', 303);
+	const id = Number(String(form.get('existingId') || form.get('id') || '').trim());
+	if (!Number.isFinite(id) || id <= 0) return redirect(redirectWithError('Select a page before deleting.'), 303);
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
-	const deleteUrl = joinUrl(apiBaseUrl, `/admin/content/pages?path=${encodeURIComponent(path)}`);
+	const deleteUrl = joinUrl(apiBaseUrl, `/admin/pages/${encodeURIComponent(String(id))}`);
 
-	await fetch(deleteUrl, {
+	const deleted = await fetch(deleteUrl, {
 		method: 'DELETE',
 		headers: {
 			cookie: request.headers.get('cookie') ?? '',
 		},
 		credentials: 'include',
 	});
+	if (!deleted.ok) return redirect(redirectWithError('Could not delete that page right now.'), 303);
 
-	return redirect('/admin/pages', 303);
+	return redirect(redirectWithMessage('Page deleted.'), 303);
 };

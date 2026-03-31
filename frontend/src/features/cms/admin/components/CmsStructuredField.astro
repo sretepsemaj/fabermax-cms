@@ -1,0 +1,57 @@
+---
+import LayoutCardSelect from './LayoutCardSelect.astro';
+import ImagePathPicker from './ImagePathPicker.astro';
+
+import type { AdminImage, CmsTemplateField } from '../../core/types';
+
+type Props = {
+	field: CmsTemplateField;
+	fieldValue: string;
+	inputId: string;
+	fieldName: string;
+	images: AdminImage[];
+};
+
+const { field, fieldValue, inputId, fieldName, images } = Astro.props;
+
+const shouldUseLayoutCards =
+	field.input === 'select' &&
+	(field.ui === 'layout-card' ||
+		field.name === 'layout_variant' ||
+		(field.options ?? []).some((option) => option.ui === 'layout-card'));
+---
+
+<div class="grid gap-2">
+	{field.name === 'image_path' ? (
+		<ImagePathPicker fieldName={fieldName} fieldValue={fieldValue} images={images} />
+	) : field.input === 'textarea' ? (
+		<textarea
+			class="block w-full rounded border p-2 text-sm"
+			id={inputId}
+			name={fieldName}
+			rows={field.rows ?? 4}
+			placeholder={field.placeholder ?? ''}
+		>{fieldValue}</textarea>
+	) : shouldUseLayoutCards ? (
+		<LayoutCardSelect fieldName={fieldName} fieldValue={fieldValue} options={field.options ?? []} />
+	) : field.input === 'select' ? (
+		<select class="block w-full rounded border p-2 text-sm" id={inputId} name={fieldName}>
+			{(field.options ?? []).map((option) => (
+				<option value={option.value} selected={option.value === fieldValue}>
+					{option.label}
+				</option>
+			))}
+		</select>
+	) : (
+		<input
+			class="block w-full rounded border p-2 text-sm"
+			id={inputId}
+			name={fieldName}
+			type={field.input === 'email' ? 'email' : 'text'}
+			value={fieldValue}
+			placeholder={field.placeholder ?? ''}
+		/>
+	)}
+
+	{field.description ? <p class="text-xs text-gray-600">{field.description}</p> : null}
+</div>

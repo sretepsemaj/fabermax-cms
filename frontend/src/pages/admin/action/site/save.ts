@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
-import type { NavItem, SiteConfig } from '../../../../lib/types';
+import type { SiteSettings } from '../../../../lib/types';
 
 function joinUrl(base: string, path: string): string {
 	const b = base.endsWith('/') ? base : `${base}/`;
@@ -19,34 +19,32 @@ function resolveSsrApiBaseUrl(origin: string): string {
 	return `${origin.replace(/\/$/, '')}/api`;
 }
 
-function parseNavItems(form: FormData): NavItem[] {
-	const indices = new Set<number>();
-	for (const [key] of form.entries()) {
-		const m = /^navItems\.(\d+)\./.exec(key);
-		if (m) indices.add(Number(m[1]));
+function parseTheme(raw: string): SiteSettings['theme'] {
+	const value = raw.trim();
+	if (!value) return null;
+	try {
+		return JSON.parse(value) as SiteSettings['theme'];
+	} catch {
+		return null;
 	}
-
-	const sorted = Array.from(indices).filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
-	return sorted.map((idx) => {
-		const key = String(form.get(`navItems.${idx}.key`) || '').trim();
-		const label = String(form.get(`navItems.${idx}.label`) || '').trim();
-		const href = String(form.get(`navItems.${idx}.href`) || '').trim();
-		const enabled = form.get(`navItems.${idx}.enabled`) === 'true';
-		return { key, label, href, enabled };
-	});
 }
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
 
-	const payload: SiteConfig = {
-		siteName: String(form.get('siteName') || '').trim(),
-		logoPath: String(form.get('logoPath') || '').trim(),
-		navItems: parseNavItems(form),
+	const payload = {
+		site_name: String(form.get('siteName') || '').trim(),
+		logo_path: String(form.get('logoPath') || '').trim() || null,
+		primary_font: String(form.get('primaryFont') || '').trim() || null,
+		heading_font: String(form.get('headingFont') || '').trim() || null,
+		theme: parseTheme(String(form.get('theme') || '')),
+		default_seo_title: String(form.get('defaultSeoTitle') || '').trim() || null,
+		default_seo_description: String(form.get('defaultSeoDescription') || '').trim() || null,
+		footer_text: String(form.get('footerText') || '').trim() || null,
 	};
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
-	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/content/site');
+	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/site');
 
 	await fetch(upstreamUrl, {
 		method: 'POST',

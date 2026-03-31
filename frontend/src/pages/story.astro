@@ -1,8 +1,5 @@
 ---
-import Layout from '../layouts/BaseLayout.astro';
-import StoryPage from '../components/pages/StoryPage.astro';
+import CmsPageRenderer from '../features/cms/public/components/CmsPageRenderer.astro';
 ---
 
-<Layout>
-	<StoryPage title="Tagua Nut Story" />
-</Layout>
+<CmsPageRenderer path="/story" canonical={Astro.url.href} apiBaseUrl={`${Astro.url.origin}/api`} />

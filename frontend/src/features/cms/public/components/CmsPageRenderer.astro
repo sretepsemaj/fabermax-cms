@@ -1,0 +1,67 @@
+---
+import Layout from '../../../../layouts/BaseLayout.astro';
+import CmsPageNotFound from './CmsPageNotFound.astro';
+
+import { cmsTemplateRegistry } from '../registry';
+import { getCmsPageByPath } from '../api';
+import { getSite } from '../../../../lib/dataAPI';
+import type { CmsPage } from '../../core/types';
+import type { SiteSettings } from '../../../../lib/types';
+
+interface Props {
+	path: string;
+	apiBaseUrl?: string;
+	canonical?: string;
+}
+
+const { path, apiBaseUrl, canonical } = Astro.props as Props;
+
+let site: SiteSettings | null = null;
+let page: CmsPage | null = null;
+
+try {
+	site = await getSite({ apiBaseUrl });
+} catch {
+	site = null;
+}
+
+try {
+	page = await getCmsPageByPath(path, { apiBaseUrl });
+} catch {
+	page = null;
+}
+
+if (!page) {
+	Astro.response.status = 404;
+}
+
+const templateKey = typeof page?.template === 'string' ? page.template.trim().toLowerCase() : '';
+const TemplateComponent = templateKey ? cmsTemplateRegistry[templateKey as keyof typeof cmsTemplateRegistry] : undefined;
+
+if (page && !TemplateComponent) {
+	throw new Error(`Unknown CMS template: ${page.template}`);
+}
+
+const resolvedSite: SiteSettings = site ?? {
+	id: 1,
+	siteName: 'My Site',
+	logoPath: '',
+	primaryFont: null,
+	headingFont: null,
+	theme: null,
+	defaultSeoTitle: null,
+	defaultSeoDescription: null,
+	footerText: null,
+};
+
+const title = page?.seoTitle || resolvedSite.defaultSeoTitle || page?.title || resolvedSite.siteName;
+const description = page?.seoDescription || resolvedSite.defaultSeoDescription || '';
+---
+
+<Layout title={title} description={description} canonical={canonical}>
+	{page && TemplateComponent ? (
+		<TemplateComponent page={page} site={resolvedSite} />
+	) : (
+		<CmsPageNotFound path={path} />
+	)}
+</Layout>

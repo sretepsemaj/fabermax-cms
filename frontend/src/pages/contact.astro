@@ -1,8 +1,5 @@
 ---
-import Layout from '../layouts/BaseLayout.astro';
-import ContactPage from '../components/pages/ContactPage.astro';
+import CmsPageRenderer from '../features/cms/public/components/CmsPageRenderer.astro';
 ---
 
-<Layout>
-	<ContactPage title="Contact" />
-</Layout>
+<CmsPageRenderer path="/contact" canonical={Astro.url.href} apiBaseUrl={`${Astro.url.origin}/api`} />

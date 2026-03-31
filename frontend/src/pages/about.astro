@@ -1,8 +1,5 @@
 ---
-import Layout from '../layouts/BaseLayout.astro';
-import AboutPage from '../components/pages/AboutPage.astro';
+import CmsPageRenderer from '../features/cms/public/components/CmsPageRenderer.astro';
 ---
 
-<Layout>
-	<AboutPage title="About" />
-</Layout>
+<CmsPageRenderer path="/about" canonical={Astro.url.href} apiBaseUrl={`${Astro.url.origin}/api`} />

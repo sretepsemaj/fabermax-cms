@@ -1,58 +1,9 @@
-export type NavItem = {
-	key: string;
-	enabled: boolean;
-	label: string;
-	href: string;
-};
+export * from '../features/cms/core/types';
+export * from '../features/site/core/types';
+export * from '../features/photos/core/types';
 
-export type SiteConfig = {
-	siteName: string;
-	logoPath: string;
-	navItems: NavItem[];
-};
-
-export type SitePage = {
-	id: number;
-	path: string;
-	title: string;
-	template: string;
-	body: string;
-	sortOrder: number;
-	isPublished: boolean;
-};
-
-export type ImageItem = {
-	id: string;
-	file: string;
-	webp: string;
-	thumb: string;
-	slug?: string | null;
-	canonicalPath?: string | null;
-	section?: string | null;
-	category?: string | null;
-	updatedAt?: string | null;
-	title?: string | null;
-	description?: string | null;
-	price?: string | null;
-	tags?: string[];
-	materials?: string[];
-	isPublished?: boolean;
-	isFeatured?: boolean;
-};
-
-export type ImagesResponse = ImageItem[];
-
-export type UploadImageOptions = {
-	file: File;
-	title?: string;
-	description?: string;
-	price?: string;
-	category?: string;
-	tags?: string;
-	materials?: string;
-	isPublished?: boolean;
-	isFeatured?: boolean;
-};
+export type CmsPageTemplateField = import('../features/cms/core/types').CmsTemplateField;
+export type SitePage = import('../features/cms/core/types').CmsPage;
 
 export type ContactToggleValue = {
 	enabled: boolean;

@@ -1,0 +1,105 @@
+import { apiFetch } from '../../../lib/api';
+import { normalizeSiteSettings } from '../../../lib/cms';
+import { normalizeCmsPage } from './normalize';
+import type { CmsPage, CmsPageTemplateMetadata } from './types';
+import type { ImagesResponse, SiteSettings } from '../../../lib/types';
+
+type BaseOptions = {
+	apiBaseUrl?: string;
+	headers?: HeadersInit;
+};
+
+export async function getAdminSite(options: BaseOptions = {}): Promise<SiteSettings> {
+	const data = await apiFetch<unknown>('/content/site', {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+	return normalizeSiteSettings(data);
+}
+
+export async function getAdminImages(options: BaseOptions = {}): Promise<ImagesResponse> {
+	return apiFetch<ImagesResponse>('/admin/images', {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+}
+
+export async function getAdminImage(fileBase: string, options: BaseOptions = {}): Promise<unknown> {
+	return apiFetch(`/admin/images/${encodeURIComponent(fileBase)}`, {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+		parseAs: 'json',
+	});
+}
+
+export async function getAdminPages(options: BaseOptions = {}): Promise<CmsPage[]> {
+	const data = await apiFetch<unknown[]>('/admin/pages', {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+	return Array.isArray(data) ? data.map((item) => normalizeCmsPage(item)) : [];
+}
+
+export async function getAdminPage(id: number, options: BaseOptions = {}): Promise<CmsPage> {
+	const data = await apiFetch<unknown>(`/admin/pages/${encodeURIComponent(String(id))}`, {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+	return normalizeCmsPage(data);
+}
+
+export async function getAdminPageTemplates(options: BaseOptions = {}): Promise<CmsPageTemplateMetadata[]> {
+	const data = await apiFetch<CmsPageTemplateMetadata[]>('/admin/page-templates', {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+	return Array.isArray(data) ? data : [];
+}
+
+export async function getAdminPageTemplate(template: string, options: BaseOptions = {}): Promise<CmsPageTemplateMetadata> {
+	return await apiFetch<CmsPageTemplateMetadata>(`/admin/page-templates/${encodeURIComponent(template)}`, {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+}
+
+export async function createAdminPage(
+	page: Omit<CmsPage, 'id' | 'createdAt' | 'updatedAt'>,
+	options: BaseOptions = {},
+): Promise<CmsPage> {
+	const data = await apiFetch<unknown>('/admin/pages', {
+		method: 'POST',
+		apiBaseUrl: options.apiBaseUrl,
+		headers: {
+			'Content-Type': 'application/json',
+			...(options.headers || {}),
+		},
+		body: JSON.stringify(page),
+	});
+	return normalizeCmsPage(data);
+}
+
+export async function updateAdminPage(
+	id: number,
+	page: Record<string, unknown>,
+	options: BaseOptions = {},
+): Promise<CmsPage> {
+	const data = await apiFetch<unknown>(`/admin/pages/${encodeURIComponent(String(id))}`, {
+		method: 'PATCH',
+		apiBaseUrl: options.apiBaseUrl,
+		headers: {
+			'Content-Type': 'application/json',
+			...(options.headers || {}),
+		},
+		body: JSON.stringify(page),
+	});
+	return normalizeCmsPage(data);
+}
+
+export async function deleteAdminPage(id: number, options: BaseOptions = {}): Promise<void> {
+	await apiFetch(`/admin/pages/${encodeURIComponent(String(id))}`, {
+		method: 'DELETE',
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+}

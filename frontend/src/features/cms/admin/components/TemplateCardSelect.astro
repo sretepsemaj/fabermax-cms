@@ -1,0 +1,111 @@
+---
+export type TemplateCard = {
+	value: string;
+	label: string;
+	description?: string;
+};
+
+type Props = {
+	fieldName: string;
+	inputIdPrefix?: string;
+	templates: TemplateCard[];
+	selectedValue?: string;
+	required?: boolean;
+};
+
+const {
+	fieldName,
+	inputIdPrefix = 'template',
+	templates,
+	selectedValue = '',
+	required = false,
+} = Astro.props;
+
+function previewKind(value: string): 'content' | 'contact' | 'about' | 'story' | 'photos' | 'custom' {
+	const normalized = String(value || '').trim().toLowerCase();
+	if (normalized === 'content') return 'content';
+	if (normalized === 'contact') return 'contact';
+	if (normalized === 'about') return 'about';
+	if (normalized === 'story') return 'story';
+	if (normalized === 'photos') return 'photos';
+	return 'custom';
+}
+---
+
+<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+	{templates.map((template, index) => {
+		const id = `${inputIdPrefix}-${template.value}`;
+		const kind = previewKind(template.value);
+		const checked = template.value === selectedValue;
+		return (
+			<label class="block cursor-pointer" for={id}>
+				<input
+					class="peer sr-only"
+					type="radio"
+					id={id}
+					name={fieldName}
+					value={template.value}
+					required={required && index === 0}
+					checked={checked}
+				/>
+
+				<div class="flex h-full flex-col gap-3 rounded-lg border border-gray-300 bg-white p-4 transition peer-checked:border-black peer-checked:ring-2 peer-checked:ring-black">
+					<div class="overflow-hidden rounded-md border border-gray-200 bg-gray-50 p-3">
+						{kind === 'content' ? (
+							<div class="grid gap-2">
+								<div class="mx-auto h-3 w-24 rounded bg-gray-300"></div>
+								<div class="mx-auto h-2 w-full max-w-[12rem] rounded bg-gray-200"></div>
+								<div class="mx-auto h-2 w-full max-w-[11rem] rounded bg-gray-200"></div>
+							</div>
+						) : kind === 'contact' ? (
+							<div class="grid gap-2">
+								<div class="h-3 w-20 rounded bg-gray-300"></div>
+								<div class="h-2 w-full rounded bg-gray-200"></div>
+								<div class="h-2 w-4/5 rounded bg-gray-200"></div>
+								<div class="mt-2 grid grid-cols-2 gap-2">
+									<div class="h-6 rounded bg-gray-200"></div>
+									<div class="h-6 rounded bg-gray-200"></div>
+								</div>
+							</div>
+						) : kind === 'about' ? (
+							<div class="grid gap-2">
+								<div class="h-3 w-16 rounded bg-gray-300"></div>
+								<div class="h-2 w-full rounded bg-gray-200"></div>
+								<div class="h-2 w-11/12 rounded bg-gray-200"></div>
+								<div class="h-2 w-10/12 rounded bg-gray-200"></div>
+							</div>
+						) : kind === 'story' ? (
+							<div class="grid grid-cols-[40%_1fr] gap-2">
+								<div class="min-h-[56px] rounded bg-gray-300"></div>
+								<div class="grid gap-2">
+									<div class="h-3 w-16 rounded bg-gray-300"></div>
+									<div class="h-2 w-full rounded bg-gray-200"></div>
+									<div class="h-2 w-4/5 rounded bg-gray-200"></div>
+								</div>
+							</div>
+						) : kind === 'photos' ? (
+							<div class="grid grid-cols-3 gap-2">
+								<div class="h-10 rounded bg-gray-300"></div>
+								<div class="h-10 rounded bg-gray-300"></div>
+								<div class="h-10 rounded bg-gray-300"></div>
+							</div>
+						) : (
+							<div class="grid gap-2">
+								<div class="h-3 w-20 rounded bg-gray-300"></div>
+								<div class="h-2 w-full rounded bg-gray-200"></div>
+								<div class="h-2 w-4/5 rounded bg-gray-200"></div>
+							</div>
+						)}
+					</div>
+
+					<div>
+						<div class="text-sm font-medium text-black">{template.label}</div>
+						{template.description ? (
+							<p class="mt-1 text-xs text-gray-600">{template.description}</p>
+						) : null}
+					</div>
+				</div>
+			</label>
+		);
+	})}
+</div>

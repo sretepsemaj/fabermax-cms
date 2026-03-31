@@ -1,0 +1,228 @@
+---
+import Layout from '../../../layouts/BaseLayout.astro';
+
+import {
+	loadAdminImages,
+	loadAdminPage,
+	loadAdminPageTemplate,
+	requireAdminOrRedirect,
+} from '../../../features/cms/admin/ssr';
+
+import type { AdminImage, CmsTemplateField } from '../../../lib/types';
+
+import { getAdminPageEditView } from '../../../features/cms/admin/pageEditView';
+
+import AdminPageHeader from '../../../components/ui/admin/AdminPageHeader.astro';
+import AdminCard from '../../../components/ui/admin/AdminCard.astro';
+import AdminSection from '../../../components/ui/admin/AdminSection.astro';
+import AdminField from '../../../components/ui/admin/AdminField.astro';
+import AdminActions from '../../../components/ui/admin/AdminActions.astro';
+import CmsStructuredField from '../../../features/cms/admin/components/CmsStructuredField.astro';
+
+const redirect = await requireAdminOrRedirect(Astro);
+if (redirect) return redirect;
+
+const id = Number(String(Astro.params.id || '').trim());
+if (!Number.isFinite(id) || id <= 0) {
+	return Astro.redirect('/admin/pages?error=' + encodeURIComponent('Select a valid page to edit.'));
+}
+
+const statusMessage = String(Astro.url.searchParams.get('message') || '').trim();
+const errorMessage = String(Astro.url.searchParams.get('error') || '').trim();
+
+const images = (await loadAdminImages(Astro)) as AdminImage[];
+const page = await loadAdminPage(Astro, id);
+const templateMeta = await loadAdminPageTemplate(Astro, page.template);
+
+const { templateLabel, selectedContent, normalizedPath, reservedPathReason } = getAdminPageEditView({
+	page,
+	templateMeta,
+});
+---
+
+<Layout title={`Admin Page: ${page.title || page.path || page.id}`}>
+	<main class="mx-auto max-w-4xl p-6">
+		<AdminPageHeader
+			title={page.title || 'Untitled Page'}
+			backHref="/admin/pages"
+			backLabel="Back to pages"
+			description="Edit page settings, choose a template, and manage structured page content through the unified CMS pages system."
+		/>
+
+		{errorMessage && (
+			<div class="mt-6 rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+				{errorMessage}
+			</div>
+		)}
+
+		{!errorMessage && statusMessage && (
+			<div class="mt-6 rounded border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800">
+				{statusMessage}
+			</div>
+		)}
+
+		<div class="mt-6 grid gap-3 rounded border bg-white p-4 text-sm sm:grid-cols-2">
+			<div class="grid gap-1">
+				<div class="text-xs font-medium text-gray-600">Template</div>
+				<div class="font-medium text-black">{templateLabel}</div>
+			</div>
+			<div class="grid gap-1">
+				<div class="text-xs font-medium text-gray-600">Path</div>
+				<div class="font-medium text-black">{page.path}</div>
+			</div>
+			<div class="grid gap-1">
+				<div class="text-xs font-medium text-gray-600">Published</div>
+				<div class="font-medium text-black">{page.published ? 'Published' : 'Draft'}</div>
+			</div>
+			<div class="grid gap-1">
+				<div class="text-xs font-medium text-gray-600">Navigation</div>
+				<div class="font-medium text-black">{page.showInNav ? 'Shown in navigation' : 'Hidden from navigation'}</div>
+			</div>
+		</div>
+
+		<AdminCard class="mt-6">
+			<form class="grid gap-6" method="POST" action="/admin/action/pages/update">
+				<input type="hidden" name="id" value={page.id} />
+
+				<AdminSection title="Page settings">
+					<AdminField label="Title" forId="title">
+						<input
+							class="block w-full rounded border p-2 text-sm"
+							id="title"
+							name="title"
+							type="text"
+							value={page.title}
+							placeholder="About"
+						/>
+					</AdminField>
+
+					<AdminField label="Path" forId="path">
+						<input
+							class="block w-full rounded border p-2 text-sm"
+							id="path"
+							name="path"
+							type="text"
+							value={page.path}
+							placeholder="/about"
+						/>
+					</AdminField>
+
+					<div class="grid gap-1 rounded border border-dashed p-3 text-xs text-gray-600">
+						<div>
+							<span class="font-medium text-black">Normalized path:</span>
+							<span data-path-preview>{normalizedPath}</span>
+						</div>
+						<div data-path-help>
+							{reservedPathReason || 'Paths are normalized before save.'}
+						</div>
+					</div>
+
+					<AdminField label="Nav label (optional)" forId="navLabel">
+						<input
+							class="block w-full rounded border p-2 text-sm"
+							id="navLabel"
+							name="navLabel"
+							type="text"
+							value={page.navLabel ?? ''}
+						/>
+					</AdminField>
+
+					<div class="grid gap-3 sm:grid-cols-2">
+						<AdminField label="Nav order (optional)" forId="navOrder">
+							<input
+								class="block w-full rounded border p-2 text-sm"
+								id="navOrder"
+								name="navOrder"
+								type="number"
+								value={page.navOrder ?? ''}
+							/>
+						</AdminField>
+
+						<div class="grid gap-3 pt-6">
+							<label class="text-sm">
+								<input type="checkbox" name="published" value="true" checked={page.published} />
+								Published
+							</label>
+
+							<label class="text-sm">
+								<input type="checkbox" name="showInNav" value="true" checked={page.showInNav} />
+								Show in navigation
+							</label>
+						</div>
+					</div>
+				</AdminSection>
+
+				<AdminSection title="SEO">
+					<AdminField label="SEO title" forId="seoTitle">
+						<input
+							class="block w-full rounded border p-2 text-sm"
+							id="seoTitle"
+							name="seoTitle"
+							type="text"
+							value={page.seoTitle ?? ''}
+						/>
+					</AdminField>
+
+					<AdminField label="SEO description" forId="seoDescription">
+						<textarea
+							class="block w-full rounded border p-2 text-sm"
+							id="seoDescription"
+							name="seoDescription"
+							rows="4"
+						>{page.seoDescription ?? ''}</textarea>
+					</AdminField>
+				</AdminSection>
+
+				<AdminSection title="Content" description={templateMeta.description}>
+					{templateMeta.structured_fields.length > 0 ? (
+						<div class="grid gap-4">
+							{templateMeta.structured_fields.map((field: CmsTemplateField) => {
+								const fieldValue =
+									typeof selectedContent[field.name] === 'string'
+										? String(selectedContent[field.name])
+										: '';
+
+								return (
+									<AdminField
+										label={field.label}
+										forId={`content-${page.template}-${field.name}`}
+									>
+										<CmsStructuredField
+											field={field}
+											fieldValue={fieldValue}
+											inputId={`content-${page.template}-${field.name}`}
+											fieldName={`content.${field.name}`}
+											images={images}
+										/>
+									</AdminField>
+								);
+							})}
+						</div>
+					) : (
+						<div class="rounded border border-dashed p-4 text-sm text-gray-600">
+							This template has no structured fields.
+						</div>
+					)}
+				</AdminSection>
+
+				<div class="flex justify-between">
+					<AdminActions buttonText="Save" statusId="pagesStatus" />
+
+					<button
+						class="text-sm underline"
+						type="submit"
+						formaction="/admin/action/pages/delete"
+						formmethod="POST"
+					>
+						Delete
+					</button>
+				</div>
+			</form>
+		</AdminCard>
+	</main>
+
+	<script>
+		import { initAdminPagesEditor } from '../../../features/cms/admin/pagesEditor';
+		initAdminPagesEditor();
+	</script>
+</Layout>

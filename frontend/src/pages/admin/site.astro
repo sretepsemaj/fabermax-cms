@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
-import { loadAdminSiteConfig, requireAdminOrRedirect } from '../../lib/admin/ssr';
+import { loadAdminSiteConfig, requireAdminOrRedirect } from '../../features/cms/admin/ssr';
 
 import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
 import AdminCard from '../../components/ui/admin/AdminCard.astro';
@@ -13,6 +13,7 @@ const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const site = await loadAdminSiteConfig(Astro);
+const themeValue = site.theme ? JSON.stringify(site.theme, null, 2) : '';
 ---
 
 <Layout title="Admin Site Settings">
@@ -20,7 +21,7 @@ const site = await loadAdminSiteConfig(Astro);
 		<AdminPageHeader
 			title="Admin: Site Settings"
 			backHref="/admin"
-			description="Set your site name, logo, and which pages appear in the navigation."
+			description="Edit global site settings like branding, fonts, theme defaults, and footer text."
 		/>
 
 		<AdminCard class="mt-6">
@@ -44,147 +45,85 @@ const site = await loadAdminSiteConfig(Astro);
 							value={site.logoPath}
 						/>
 					</AdminField>
+
+					<AdminField
+						label="Primary font (optional)"
+						forId="primaryFont"
+						help="Used for body text if your theme supports it."
+					>
+						<input
+							class="block w-full rounded border p-2 text-sm"
+							type="text"
+							id="primaryFont"
+							name="primaryFont"
+							value={site.primaryFont ?? ''}
+						/>
+					</AdminField>
+
+					<AdminField
+						label="Heading font (optional)"
+						forId="headingFont"
+						help="Used for headings if your theme supports it."
+					>
+						<input
+							class="block w-full rounded border p-2 text-sm"
+							type="text"
+							id="headingFont"
+							name="headingFont"
+							value={site.headingFont ?? ''}
+						/>
+					</AdminField>
 				</AdminSection>
 
-				<AdminSection title="Navigation">
-					<div class="grid gap-4">
-						<div class="flex items-center justify-between gap-3">
-							<div class="text-sm text-neutral-600">Add, remove, and edit the links shown in your site navigation.</div>
-							<button
-								id="addNavItemBtn"
-								type="button"
-								class="rounded border px-3 py-2 text-sm"
-							>
-								Add link
-							</button>
-						</div>
-						<div id="navItemsContainer" class="grid gap-4">
-							{site.navItems.map((item, idx) => (
-								<div class="nav-item-row grid gap-2 rounded border p-3" data-idx={idx}>
-									<div class="flex items-center justify-between gap-3">
-										<div class="text-sm font-medium">{item.label || item.key || `Link ${idx + 1}`}</div>
-										<div class="flex items-center gap-3">
-											<label class="flex items-center gap-2 text-sm">
-												<input
-													type="checkbox"
-													name={`navItems.${idx}.enabled`}
-													value="true"
-													checked={item.enabled}
-												/>
-												Enabled
-											</label>
-											<button type="button" class="remove-nav-item-btn rounded border px-2 py-1 text-sm">Remove</button>
-										</div>
-									</div>
-									<input type="hidden" name={`navItems.${idx}.key`} value={item.key} />
-									<div class="grid gap-3 sm:grid-cols-2">
-										<AdminField label="Label" forId={`navLabel_${idx}`}>
-											<input
-												class="block w-full rounded border p-2 text-sm"
-												type="text"
-												id={`navLabel_${idx}`}
-												name={`navItems.${idx}.label`}
-												value={item.label}
-											/>
-										</AdminField>
-										<AdminField label="Href" forId={`navHref_${idx}`}>
-											<input
-												class="block w-full rounded border p-2 text-sm"
-												type="text"
-												id={`navHref_${idx}`}
-												name={`navItems.${idx}.href`}
-												value={item.href}
-											/>
-										</AdminField>
-									</div>
-								</div>
-							))}
-						</div>
-					</div>
+				<AdminSection title="Default SEO and theme">
+					<AdminField
+						label="Default SEO title (optional)"
+						forId="defaultSeoTitle"
+						help="Used when a page does not define its own SEO title."
+					>
+						<input
+							class="block w-full rounded border p-2 text-sm"
+							type="text"
+							id="defaultSeoTitle"
+							name="defaultSeoTitle"
+							value={site.defaultSeoTitle ?? ''}
+						/>
+					</AdminField>
+
+					<AdminField
+						label="Default SEO description (optional)"
+						forId="defaultSeoDescription"
+						help="Used when a page does not define its own SEO description."
+					>
+						<textarea
+							class="block w-full rounded border p-2 text-sm"
+							id="defaultSeoDescription"
+							name="defaultSeoDescription"
+							rows="4"
+						>{site.defaultSeoDescription ?? ''}</textarea>
+					</AdminField>
+
+					<AdminField
+						label="Theme JSON (optional)"
+						forId="theme"
+						help="Paste a JSON object or array. Leave blank to clear theme data."
+					>
+						<textarea class="block w-full rounded border p-2 font-mono text-sm" id="theme" name="theme" rows="10">{themeValue}</textarea>
+					</AdminField>
+				</AdminSection>
+
+				<AdminSection title="Footer">
+					<AdminField
+						label="Footer text (optional)"
+						forId="footerText"
+						help="Shown in the global site footer."
+					>
+						<textarea class="block w-full rounded border p-2 text-sm" id="footerText" name="footerText" rows="4">{site.footerText ?? ''}</textarea>
+					</AdminField>
 				</AdminSection>
 
 				<AdminActions buttonText="Save" statusId="status" />
 			</form>
 		</AdminCard>
 	</main>
-	<template id="navItemTemplate">
-		<div class="nav-item-row grid gap-2 rounded border p-3" data-idx="__IDX__">
-			<div class="flex items-center justify-between gap-3">
-				<div class="text-sm font-medium">New link</div>
-				<div class="flex items-center gap-3">
-					<label class="flex items-center gap-2 text-sm">
-						<input type="checkbox" name="navItems.__IDX__.enabled" value="true" checked />
-						Enabled
-					</label>
-					<button type="button" class="remove-nav-item-btn rounded border px-2 py-1 text-sm">Remove</button>
-				</div>
-			</div>
-			<input type="hidden" name="navItems.__IDX__.key" value="" />
-			<div class="grid gap-3 sm:grid-cols-2">
-				<div class="grid gap-1">
-					<label class="text-sm font-medium" for="navLabel___IDX__">Label</label>
-					<input
-						class="block w-full rounded border p-2 text-sm"
-						type="text"
-						id="navLabel___IDX__"
-						name="navItems.__IDX__.label"
-						value=""
-					/>
-				</div>
-				<div class="grid gap-1">
-					<label class="text-sm font-medium" for="navHref___IDX__">Href</label>
-					<input
-						class="block w-full rounded border p-2 text-sm"
-						type="text"
-						id="navHref___IDX__"
-						name="navItems.__IDX__.href"
-						value=""
-					/>
-				</div>
-			</div>
-		</div>
-	</template>
-	<script>
-		const container = document.getElementById('navItemsContainer');
-		const addBtn = document.getElementById('addNavItemBtn');
-		const template = document.getElementById('navItemTemplate');
-
-		function getNextIndex() {
-			if (!container) return 0;
-			const rows = Array.from(container.querySelectorAll('[data-idx]'));
-			const maxIdx = rows
-				.map((el) => Number(el.getAttribute('data-idx')))
-				.filter((n) => Number.isFinite(n))
-				.reduce((acc, n) => Math.max(acc, n), -1);
-			return maxIdx + 1;
-		}
-
-		if (container) {
-			container.addEventListener('click', (e) => {
-				const target = e.target;
-				if (!(target instanceof Element)) return;
-				const btn = target.closest('.remove-nav-item-btn');
-				if (!btn) return;
-				e.preventDefault();
-				const row = btn.closest('.nav-item-row');
-				if (row) row.remove();
-			});
-		}
-
-		if (addBtn && container && template) {
-			addBtn.addEventListener('click', () => {
-				const idx = getNextIndex();
-				const raw = template.innerHTML.replaceAll('__IDX__', String(idx));
-				const wrapper = document.createElement('div');
-				wrapper.innerHTML = raw.trim();
-				const row = wrapper.firstElementChild;
-				if (row) {
-					row.setAttribute('data-idx', String(idx));
-					container.appendChild(row);
-					const firstInput = row.querySelector('input[name^="navItems."][name$=".label"]');
-					if (firstInput && firstInput instanceof HTMLElement) firstInput.focus();
-				}
-			});
-		}
-	</script>
 </Layout>

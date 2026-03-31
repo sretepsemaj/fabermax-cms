@@ -12,7 +12,18 @@ interface Props {
 
 const { title, description, canonical } = Astro.props;
 
-const defaultSiteConfig = { siteName: 'My Site', logoPath: '', navItems: [] } satisfies SiteConfig;
+const defaultSiteConfig = {
+	id: 1,
+	siteName: 'My Site',
+	logoPath: '',
+	primaryFont: null,
+	headingFont: null,
+	theme: null,
+	defaultSeoTitle: null,
+	defaultSeoDescription: null,
+	footerText: null,
+	navItems: [],
+} satisfies SiteConfig;
 
 let siteConfig: SiteConfig = defaultSiteConfig;
 try {
@@ -21,11 +32,16 @@ try {
 	siteConfig = defaultSiteConfig;
 }
 
-const pageTitle = title
-  ? `${title} | ${siteConfig.siteName}`
-  : siteConfig.siteName;
+const pageTitle =
+  title ||
+  siteConfig.defaultSeoTitle ||
+  siteConfig.siteName;
 
-const pageDescription = description ?? `${siteConfig.siteName}`;
+const pageDescription =
+  description ||
+  siteConfig.defaultSeoDescription ||
+  siteConfig.siteName;
+
 const canonicalUrl = canonical ?? Astro.url.href;
 ---
 
@@ -42,6 +58,28 @@ const canonicalUrl = canonical ?? Astro.url.href;
     <meta name="description" content={pageDescription} />
     <link rel="canonical" href={canonicalUrl} />
 
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:type" content="website" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <script type="application/ld+json">
+      {JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": siteConfig.siteName,
+        "url": Astro.url.origin,
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "US"
+        }
+      })}
+    </script>
     <slot name="head" />
   </head>
   <body>
