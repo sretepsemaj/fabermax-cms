@@ -4,11 +4,12 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.services.site_content import load_site
+from app.schemas.site_settings import SiteSettingsRead
+from app.services.site_settings import read_site_settings
 
 router = APIRouter()
 
 
-@router.get("/site")
+@router.get("/site", response_model=SiteSettingsRead)
 def get_site(db: Session = Depends(get_db)):
-    return load_site(db, use_cache=True)
+    return read_site_settings(db)
