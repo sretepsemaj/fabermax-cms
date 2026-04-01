@@ -1,16 +1,13 @@
 ---
-export type TemplateCard = {
-	value: string;
-	label: string;
-	description?: string;
-};
+import type { CmsTemplateCardDefinition } from '../../core/templates';
 
 type Props = {
 	fieldName: string;
 	inputIdPrefix?: string;
-	templates: TemplateCard[];
+	templates: CmsTemplateCardDefinition[];
 	selectedValue?: string;
 	required?: boolean;
+	
 };
 
 const {
@@ -20,22 +17,12 @@ const {
 	selectedValue = '',
 	required = false,
 } = Astro.props;
-
-function previewKind(value: string): 'content' | 'contact' | 'about' | 'story' | 'photos' | 'custom' {
-	const normalized = String(value || '').trim().toLowerCase();
-	if (normalized === 'content') return 'content';
-	if (normalized === 'contact') return 'contact';
-	if (normalized === 'about') return 'about';
-	if (normalized === 'story') return 'story';
-	if (normalized === 'photos') return 'photos';
-	return 'custom';
-}
 ---
 
 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 	{templates.map((template, index) => {
 		const id = `${inputIdPrefix}-${template.value}`;
-		const kind = previewKind(template.value);
+		const kind = template.preview;
 		const checked = template.value === selectedValue;
 		return (
 			<label class="block cursor-pointer" for={id}>

@@ -145,11 +145,15 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const title = rawTitle || defaultTitle(template);
 	const path = normalizeCmsPagePath(rawPath || defaultPath(template, title));
 	let content: Record<string, unknown> | null = null;
-	try {
-		const templateMeta = await loadTemplateMetadata(apiBaseUrl, cookie, template);
-		content = seedInitialContentFromTemplate(templateMeta);
-	} catch {
-		content = null;
+	if (template === 'content') {
+		content = {};
+	} else {
+		try {
+			const templateMeta = await loadTemplateMetadata(apiBaseUrl, cookie, template);
+			content = seedInitialContentFromTemplate(templateMeta);
+		} catch {
+			content = null;
+		}
 	}
 
 	const payload = {

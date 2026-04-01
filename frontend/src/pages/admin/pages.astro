@@ -6,6 +6,11 @@ import {
 	loadAdminPageTemplates,
 	requireAdminOrRedirect,
 } from '../../features/cms/admin/ssr';
+import {
+	getCmsTemplatePreview,
+	type CmsTemplateCardDefinition,
+} from '../../features/cms/core/templates';
+import type { CmsPageTemplateMetadata } from '../../features/cms/core/types';
 
 import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
 import AdminCard from '../../components/ui/admin/AdminCard.astro';
@@ -19,7 +24,18 @@ const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const pages = await loadAdminPages(Astro);
-const templates = await loadAdminPageTemplates(Astro);
+const templatesFromDb: CmsPageTemplateMetadata[] = await loadAdminPageTemplates(Astro);
+
+const templates: CmsTemplateCardDefinition[] = templatesFromDb.map((templateMeta) => {
+	const value = String(templateMeta.value || '').trim().toLowerCase();
+
+	return {
+		value,
+		label: String(templateMeta.label || '').trim() || value,
+		description: String(templateMeta.description || '').trim() || undefined,
+		preview: getCmsTemplatePreview(value),
+	};
+});
 
 const { statusMessage, errorMessage, openCreate } = getAdminPagesIndexView(Astro.url);
 ---

@@ -101,7 +101,15 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			seo_description: String(form.get('seoDescription') || '').trim() || null,
 		};
 
-		if (templateMeta.structured_fields.length > 0) {
+		if (template === 'content') {
+			const rawJson = String(form.get('content_json') ?? '').trim();
+			const candidate = rawJson ? rawJson : '{}';
+			try {
+				payload.content = JSON.parse(candidate);
+			} catch {
+				return redirect(redirectWithError(target, 'Content JSON must be valid JSON.'), 303);
+			}
+		} else if (templateMeta.structured_fields.length > 0) {
 			payload.content = readStructuredContent(form, templateMeta.structured_fields);
 		}
 
