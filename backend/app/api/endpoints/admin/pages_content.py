@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
+from app.cms.templates import registry as template_registry
 from app.core.page_templates import get_template
 from app.db import get_db
 from app.schemas.cms_pages import CmsPageCreate, CmsPageRead, CmsPageUpdate
@@ -21,6 +22,10 @@ def _payload_to_dict(payload: CmsPageCreate | CmsPageUpdate, *, exclude_unset: b
 
 
 def _normalize_template_content(template: str, content: Any) -> Any:
+    definition = template_registry.get_template_definition(template)
+    if template == "content" and definition:
+        return definition["normalize_content"](content)
+
     metadata = get_template(template)
     if metadata is None:
         raise HTTPException(status_code=400, detail=f"Unknown page template: {str(template or '').strip() or 'empty'}")
