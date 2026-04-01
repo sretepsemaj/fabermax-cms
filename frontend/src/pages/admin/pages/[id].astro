@@ -18,6 +18,7 @@ import AdminSection from '../../../components/ui/admin/AdminSection.astro';
 import AdminField from '../../../components/ui/admin/AdminField.astro';
 import AdminActions from '../../../components/ui/admin/AdminActions.astro';
 import CmsStructuredField from '../../../features/cms/admin/components/CmsStructuredField.astro';
+import ContentTemplateEditor from '../../../features/cms/admin/components/editors/ContentTemplateEditor.astro';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
@@ -33,40 +34,6 @@ const errorMessage = String(Astro.url.searchParams.get('error') || '').trim();
 const images = (await loadAdminImages(Astro)) as AdminImage[];
 const page = await loadAdminPage(Astro, id);
 const templateMeta = await loadAdminPageTemplate(Astro, page.template);
-
-type ContentSection = { layout_variant: string; heading: string; body: string; image_path: string };
-
-let contentSectionsInitial: ContentSection[] = [
-	{ layout_variant: 'centered', heading: '', body: '', image_path: '' },
-];
-if (page.template === 'content') {
-	const rawSections = (page as any)?.content?.sections;
-	if (Array.isArray(rawSections)) {
-		const mapped = rawSections
-			.map((section: any) => {
-				const layoutVariant = typeof section?.layout_variant === 'string' ? section.layout_variant : 'centered';
-				return {
-					layout_variant: layoutVariant || 'centered',
-					heading: typeof section?.heading === 'string' ? section.heading : '',
-					body: typeof section?.body === 'string' ? section.body : '',
-					image_path: typeof section?.image_path === 'string' ? section.image_path : '',
-				};
-			})
-			.filter(
-				(section: ContentSection) =>
-					typeof section.layout_variant === 'string' &&
-					typeof section.heading === 'string' &&
-					typeof section.body === 'string' &&
-					typeof section.image_path === 'string',
-			);
-		contentSectionsInitial =
-			mapped.length > 0
-				? mapped
-				: [{ layout_variant: 'centered', heading: '', body: '', image_path: '' }];
-	}
-}
-
-const contentJsonInitialValue = JSON.stringify({ sections: contentSectionsInitial }, null, 2);
 
 const { templateLabel, selectedContent, normalizedPath, reservedPathReason } = getAdminPageEditView({
 	page,
@@ -209,110 +176,7 @@ const { templateLabel, selectedContent, normalizedPath, reservedPathReason } = g
 
 				<AdminSection title="Content" description={templateMeta.description}>
 					{page.template === 'content' ? (
-						<div class="grid gap-4" data-content-sections-editor>
-							<textarea class="hidden" id="contentJson" name="content_json">{contentJsonInitialValue}</textarea>
-							<div class="grid gap-3" data-section-list>
-								{contentSectionsInitial.map((section, index) => (
-									<div class="rounded border bg-white p-4" data-section>
-										<div class="flex items-center justify-between gap-3">
-											<div class="text-sm font-medium text-black" data-section-title>
-												Section {index + 1}
-											</div>
-											<button class="text-sm underline" type="button" data-remove-section>
-												Remove
-											</button>
-										</div>
-										<div class="mt-3 grid gap-4">
-											<AdminField label="Layout" forId={`content-section-${index}-layout`}>
-												<select
-													class="block w-full rounded border p-2 text-sm"
-													id={`content-section-${index}-layout`}
-													data-section-layout
-												>
-													<option value="centered" selected={section.layout_variant === 'centered'}>
-														Centered
-													</option>
-													<option value="image-left" selected={section.layout_variant === 'image-left'}>
-														Image Left
-													</option>
-													<option value="image-right" selected={section.layout_variant === 'image-right'}>
-														Image Right
-													</option>
-												</select>
-											</AdminField>
-											<AdminField label="Image path" forId={`content-section-${index}-image`}>
-												<input
-													class="block w-full rounded border p-2 text-sm"
-													id={`content-section-${index}-image`}
-													type="text"
-													value={section.image_path}
-													placeholder="Optional image id for later image lookup"
-													data-section-image
-												/>
-											</AdminField>
-											<AdminField label="Heading" forId={`content-section-${index}-heading`}>
-												<input
-													class="block w-full rounded border p-2 text-sm"
-													id={`content-section-${index}-heading`}
-													type="text"
-													value={section.heading}
-													data-section-heading
-												/>
-											</AdminField>
-											<AdminField label="Body" forId={`content-section-${index}-body`}>
-												<textarea
-													class="block w-full rounded border p-2 text-sm"
-													id={`content-section-${index}-body`}
-													rows="6"
-													data-section-body
-												>{section.body}</textarea>
-											</AdminField>
-										</div>
-									</div>
-								))}
-							</div>
-							<button class="rounded border bg-white px-3 py-2 text-sm" type="button" data-add-section>
-								Add section
-							</button>
-							<template data-section-template>
-								<div class="rounded border bg-white p-4" data-section>
-									<div class="flex items-center justify-between gap-3">
-										<div class="text-sm font-medium text-black" data-section-title>Section</div>
-										<button class="text-sm underline" type="button" data-remove-section>
-											Remove
-										</button>
-									</div>
-									<div class="mt-3 grid gap-4">
-										<div class="grid gap-1">
-											<label class="block text-sm font-medium" data-section-layout-label>Layout</label>
-											<select class="block w-full rounded border p-2 text-sm" data-section-layout>
-												<option value="centered" selected>Centered</option>
-												<option value="image-left">Image Left</option>
-												<option value="image-right">Image Right</option>
-											</select>
-										</div>
-										<div class="grid gap-1">
-											<label class="block text-sm font-medium" data-section-image-label>Image path</label>
-											<input
-												class="block w-full rounded border p-2 text-sm"
-												type="text"
-												value=""
-												placeholder="Optional image id for later image lookup"
-												data-section-image
-											/>
-										</div>
-										<div class="grid gap-1">
-											<label class="block text-sm font-medium" data-section-heading-label>Heading</label>
-											<input class="block w-full rounded border p-2 text-sm" type="text" value="" data-section-heading />
-										</div>
-										<div class="grid gap-1">
-											<label class="block text-sm font-medium" data-section-body-label>Body</label>
-											<textarea class="block w-full rounded border p-2 text-sm" rows="6" data-section-body></textarea>
-										</div>
-									</div>
-								</div>
-							</template>
-						</div>
+						<ContentTemplateEditor page={page} images={images} />
 					) : templateMeta.structured_fields.length > 0 ? (
 						<div class="grid gap-4">
 							{templateMeta.structured_fields.map((field: CmsTemplateField) => {
@@ -363,64 +227,5 @@ const { templateLabel, selectedContent, normalizedPath, reservedPathReason } = g
 	<script>
 		import { initAdminPagesEditor } from '../../../features/cms/admin/pagesEditor';
 		initAdminPagesEditor();
-
-		const sectionsEditor = document.querySelector('[data-content-sections-editor]');
-		if (sectionsEditor) {
-			const list = sectionsEditor.querySelector('[data-section-list]');
-			const hidden = sectionsEditor.querySelector('#contentJson');
-			const addButton = sectionsEditor.querySelector('[data-add-section]');
-			const template = sectionsEditor.querySelector('template[data-section-template]');
-
-			const sync = () => {
-				if (!list || !hidden) return;
-				const sections = Array.from(list.querySelectorAll('[data-section]')).map((sectionEl) => {
-					const layout = sectionEl.querySelector('[data-section-layout]');
-					const heading = sectionEl.querySelector('[data-section-heading]');
-					const body = sectionEl.querySelector('[data-section-body]');
-					const image = sectionEl.querySelector('[data-section-image]');
-					return {
-						layout_variant: layout && 'value' in layout ? String(layout.value || 'centered') : 'centered',
-						heading: heading && 'value' in heading ? String(heading.value || '') : '',
-						body: body && 'value' in body ? String(body.value || '') : '',
-						image_path: image && 'value' in image ? String(image.value || '') : '',
-					};
-				});
-				hidden.value = JSON.stringify({ sections }, null, 2);
-			};
-
-			const renumber = () => {
-				if (!list) return;
-				Array.from(list.querySelectorAll('[data-section]')).forEach((sectionEl, index) => {
-					const title = sectionEl.querySelector('[data-section-title]');
-					if (title) title.textContent = `Section ${index + 1}`;
-				});
-			};
-
-			list?.addEventListener('input', () => sync());
-			list?.addEventListener('click', (event) => {
-				const target = event.target;
-				if (!(target instanceof HTMLElement)) return;
-				if (target.hasAttribute('data-remove-section')) {
-					const section = target.closest('[data-section]');
-					if (section) {
-						section.remove();
-						renumber();
-						sync();
-					}
-				}
-			});
-
-			addButton?.addEventListener('click', () => {
-				if (!list || !template) return;
-				const fragment = template.content.cloneNode(true);
-				list.appendChild(fragment);
-				renumber();
-				sync();
-			});
-
-			sectionsEditor.closest('form')?.addEventListener('submit', () => sync());
-			renumber();
-			sync();
-		}
 	</script>
 </Layout>

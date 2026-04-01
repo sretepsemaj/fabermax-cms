@@ -1,0 +1,119 @@
+---
+import AdminField from '../../../../../components/ui/admin/AdminField.astro';
+
+import LayoutCardSelect from './layoutCardSelect/contentCards.astro';
+
+import { normalizeContentSections } from '../../lib/contentSections';
+
+type Props = {
+	page: any;
+	images?: any;
+};
+
+const { page, images } = Astro.props;
+
+const contentSectionsInitial = normalizeContentSections(page?.content?.sections);
+const contentJsonInitialValue = JSON.stringify({ sections: contentSectionsInitial }, null, 2);
+
+const layoutCardOptions = [
+	{ value: 'centered', label: 'Centered' },
+	{ value: 'image-left', label: 'Image Left' },
+	{ value: 'image-right', label: 'Image Right' },
+];
+---
+
+<div class="grid gap-4" data-content-sections-editor>
+	<textarea class="hidden" id="contentJson" name="content_json">{contentJsonInitialValue}</textarea>
+	<div class="grid gap-3" data-section-list>
+		{contentSectionsInitial.map((section, index) => (
+			<div class="rounded border bg-white p-4" data-section>
+				<div class="flex items-center justify-between gap-3">
+					<div class="text-sm font-medium text-black" data-section-title>
+						Section {index + 1}
+					</div>
+					<button class="text-sm underline" type="button" data-remove-section>
+						Remove
+					</button>
+				</div>
+				<div class="mt-3 grid gap-4">
+					<AdminField label="Layout" forId={`content-section-${index}-layout`}>
+						<LayoutCardSelect
+							fieldName={`content-section-${index}-layout_variant`}
+							fieldValue={section.layout_variant}
+							options={layoutCardOptions}
+						/>
+					</AdminField>
+					<AdminField label="Image path" forId={`content-section-${index}-image`}>
+						<input
+							class="block w-full rounded border p-2 text-sm"
+							id={`content-section-${index}-image`}
+							type="text"
+							value={section.image_path}
+							placeholder="Optional image id for later image lookup"
+							data-section-image
+						/>
+					</AdminField>
+					<AdminField label="Heading" forId={`content-section-${index}-heading`}>
+						<input
+							class="block w-full rounded border p-2 text-sm"
+							id={`content-section-${index}-heading`}
+							type="text"
+							value={section.heading}
+							data-section-heading
+						/>
+					</AdminField>
+					<AdminField label="Body" forId={`content-section-${index}-body`}>
+						<textarea
+							class="block w-full rounded border p-2 text-sm"
+							id={`content-section-${index}-body`}
+							rows="6"
+							data-section-body
+						>{section.body}</textarea>
+					</AdminField>
+				</div>
+			</div>
+		))}
+	</div>
+	<button class="rounded border bg-white px-3 py-2 text-sm" type="button" data-add-section>
+		Add section
+	</button>
+	<template data-section-template>
+		<div class="rounded border bg-white p-4" data-section>
+			<div class="flex items-center justify-between gap-3">
+				<div class="text-sm font-medium text-black" data-section-title>Section</div>
+				<button class="text-sm underline" type="button" data-remove-section>
+					Remove
+				</button>
+			</div>
+			<div class="mt-3 grid gap-4">
+				<div class="grid gap-1">
+					<label class="block text-sm font-medium" data-section-layout-label>Layout</label>
+					<LayoutCardSelect fieldName="content-section-__new__-layout_variant" fieldValue="" options={layoutCardOptions} />
+				</div>
+				<div class="grid gap-1">
+					<label class="block text-sm font-medium" data-section-image-label>Image path</label>
+					<input
+						class="block w-full rounded border p-2 text-sm"
+						type="text"
+						value=""
+						placeholder="Optional image id for later image lookup"
+						data-section-image
+					/>
+				</div>
+				<div class="grid gap-1">
+					<label class="block text-sm font-medium" data-section-heading-label>Heading</label>
+					<input class="block w-full rounded border p-2 text-sm" type="text" value="" data-section-heading />
+				</div>
+				<div class="grid gap-1">
+					<label class="block text-sm font-medium" data-section-body-label>Body</label>
+					<textarea class="block w-full rounded border p-2 text-sm" rows="6" data-section-body></textarea>
+				</div>
+			</div>
+		</div>
+	</template>
+</div>
+
+<script>
+	import { initContentSectionsEditor } from '../../sectionsEditor/contentSectionsEditor';
+	initContentSectionsEditor();
+</script>
