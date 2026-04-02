@@ -18,7 +18,7 @@ import AdminSection from '../../../components/ui/admin/AdminSection.astro';
 import AdminField from '../../../components/ui/admin/AdminField.astro';
 import AdminActions from '../../../components/ui/admin/AdminActions.astro';
 import CmsStructuredField from '../../../features/cms/admin/components/CmsStructuredField.astro';
-import ContentTemplateEditor from '../../../features/cms/admin/components/editors/ContentTemplateEditor.astro';
+import ContentTemplateEditor from '../../../features/cms/templates/content/admin/templateEditor.astro';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;

@@ -1,4 +1,4 @@
-import { DEFAULT_CONTENT_SECTION } from '../lib/contentSections';
+import { DEFAULT_CONTENT_SECTION } from './sections';
 
 function asInputValue(el: Element | null): string {
 	if (!el) return '';

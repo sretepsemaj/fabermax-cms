@@ -1,9 +1,5 @@
-export type ContentSection = {
-	layout_variant: string;
-	heading: string;
-	body: string;
-	image_path: string;
-};
+import type { ContentSection } from '../types';
+import { CONTENT_LAYOUT_VALUES } from '../layouts';
 
 export const DEFAULT_CONTENT_SECTION: ContentSection = {
 	layout_variant: 'centered',
@@ -17,9 +13,15 @@ export function normalizeContentSections(raw: unknown): ContentSection[] {
 
 	const mapped = raw
 		.map((section: any) => {
-			const layoutVariant = typeof section?.layout_variant === 'string' ? section.layout_variant : 'centered';
+			const rawLayout = section?.layout_variant;
+
+			const layoutVariant =
+				typeof rawLayout === 'string' && CONTENT_LAYOUT_VALUES.includes(rawLayout as any)
+					? rawLayout
+					: 'centered';
+
 			return {
-				layout_variant: layoutVariant || 'centered',
+				layout_variant: layoutVariant,
 				heading: typeof section?.heading === 'string' ? section.heading : '',
 				body: typeof section?.body === 'string' ? section.body : '',
 				image_path: typeof section?.image_path === 'string' ? section.image_path : '',

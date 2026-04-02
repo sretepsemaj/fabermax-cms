@@ -1,0 +1,78 @@
+---
+import type { sectionLayout } from '../layouts';
+
+import { resolveSectionLayout } from '../layouts';
+
+type Props = {
+	layout: sectionLayout;
+	heading: string;
+	body: string;
+	imageSrc: string;
+	imageAlt: string;
+	placeholderClass: string;
+	wrapperClass: string;
+};
+
+const { layout, heading, body, imageSrc, imageAlt, placeholderClass, wrapperClass } = Astro.props as Props;
+
+const trimmedHeading = heading.trim();
+const trimmedBody = body.trim();
+
+const showHeading = Boolean(trimmedHeading);
+const hasBody = Boolean(trimmedBody);
+
+const resolvedLayout: sectionLayout = resolveSectionLayout(layout);
+---
+
+
+<>
+	{showHeading ? <h2 class="text-xl font-semibold tracking-wide">{heading}</h2> : null}
+
+	{resolvedLayout === 'centered' && (
+		<div class={wrapperClass}>
+			{hasBody ? (
+				<div class="whitespace-pre-wrap text-sm text-gray-800">{body}</div>
+			) : (
+				<p class={`text-sm text-gray-600 ${placeholderClass}`.trim()}>This page is coming soon.</p>
+			)}
+		</div>
+	)}
+
+	{resolvedLayout === 'image-left' && (
+		<div class={`grid items-start gap-6 md:grid-cols-2 ${wrapperClass}`.trim()}>
+			<div class="overflow-hidden rounded bg-gray-200">
+				{imageSrc ? (
+					<img src={imageSrc} alt={imageAlt} class="h-48 w-full object-cover" />
+				) : (
+					<div class="flex h-48 w-full items-center justify-center text-xs text-gray-600">No image selected</div>
+				)}
+			</div>
+			<div>
+				{hasBody ? (
+					<div class="whitespace-pre-wrap text-sm text-gray-800">{body}</div>
+				) : (
+					<p class={`text-sm text-gray-600 ${placeholderClass}`.trim()}>This page is coming soon.</p>
+				)}
+			</div>
+		</div>
+	)}
+
+	{resolvedLayout === 'image-right' && (
+		<div class={`grid items-start gap-6 md:grid-cols-2 ${wrapperClass}`.trim()}>
+			<div class="order-2 md:order-1">
+				{hasBody ? (
+					<div class="whitespace-pre-wrap text-sm text-gray-800">{body}</div>
+				) : (
+					<p class={`text-sm text-gray-600 ${placeholderClass}`.trim()}>This page is coming soon.</p>
+				)}
+			</div>
+			<div class="order-1 overflow-hidden rounded bg-gray-200 md:order-2">
+				{imageSrc ? (
+					<img src={imageSrc} alt={imageAlt} class="h-48 w-full object-cover" />
+				) : (
+					<div class="flex h-48 w-full items-center justify-center text-xs text-gray-600">No image selected</div>
+				)}
+			</div>
+		</div>
+	)}
+</>
