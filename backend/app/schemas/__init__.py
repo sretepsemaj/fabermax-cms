@@ -1,10 +1,12 @@
 from app.schemas.cms_pages import CmsPageCreate, CmsPageRead, CmsPageUpdate
+from app.schemas.photos_uploads import PhotoUploadResult
 from app.schemas.site_settings import SiteSettingsCreate, SiteSettingsRead, SiteSettingsUpdate
 
 __all__ = [
     "CmsPageCreate",
     "CmsPageRead",
     "CmsPageUpdate",
+    "PhotoUploadResult",
     "SiteSettingsCreate",
     "SiteSettingsRead",
     "SiteSettingsUpdate",

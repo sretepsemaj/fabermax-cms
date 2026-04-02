@@ -14,6 +14,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models import MediaAsset
+from app.schemas.photos_uploads import PhotoUploadResult
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -127,7 +128,7 @@ def process_upload_db(
     materials: str | None,
     is_published: bool,
     is_featured: bool,
-) -> dict:
+) -> PhotoUploadResult:
     if content_type not in ALLOWED_CONTENT_TYPES:
         raise HTTPException(400, "Only JPEG/PNG supported")
 
@@ -183,10 +184,10 @@ def process_upload_db(
     db.commit()
     db.refresh(row)
 
-    return {
-        "id": image_id,
-        "file": file_base,
-        "webp": row.webp_path,
-        "thumb": row.thumb_path,
-        "meta": None,
-    }
+    return PhotoUploadResult.from_upload(
+        image_id=image_id,
+        file_base=file_base,
+        webp_path=row.webp_path,
+        thumb_path=row.thumb_path,
+        meta=None,
+    )

@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
 from app.db import get_db
+from app.schemas.photos_uploads import PhotoUploadResult
 from app.services.photos_uploads import process_upload_db
 
 router = APIRouter()
@@ -22,7 +23,7 @@ async def upload_image(
     materials: str | None = Form(None),
     isPublished: str | None = Form(None),
     isFeatured: str | None = Form(None),
-):
+) -> PhotoUploadResult:
     raw = await file.read()
     is_published = (isPublished or "true").strip().lower() not in {"false", "0", "no", "off"}
     is_featured = (isFeatured or "false").strip().lower() in {"true", "1", "yes", "on"}
