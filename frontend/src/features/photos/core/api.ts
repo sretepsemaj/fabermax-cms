@@ -1,10 +1,5 @@
-import { apiFetch } from './api';
-import { normalizeSiteSettings } from './cms';
-import type {
-	ImageItem,
-	ImagesResponse,
-	SiteConfig,
-} from './types';
+import { apiFetch } from '../../../lib/api';
+import type { ImageItem, ImagesResponse } from './types';
 
 type BaseOptions = {
 	apiBaseUrl?: string;
@@ -15,9 +10,7 @@ type GetFeaturedImagesOptions = BaseOptions & {
 	limit?: number;
 };
 
-export async function getFeaturedImages(
-	options: GetFeaturedImagesOptions = {},
-): Promise<ImagesResponse> {
+export async function getFeaturedImages(options: GetFeaturedImagesOptions = {}): Promise<ImagesResponse> {
 	const limit = typeof options.limit === 'number' ? options.limit : undefined;
 	const qs = typeof limit === 'number' ? `?limit=${encodeURIComponent(String(limit))}` : '';
 
@@ -55,15 +48,4 @@ export async function getImageByPath(options: GetImageByPathOptions): Promise<Im
 			headers: options.headers,
 		},
 	);
-}
-
-export async function getSite(options: BaseOptions = {}): Promise<SiteConfig> {
-	const data = await apiFetch<unknown>('/content/site', {
-		apiBaseUrl: options.apiBaseUrl,
-		headers: options.headers,
-	});
-	return {
-		...normalizeSiteSettings(data),
-		navItems: [],
-	};
 }

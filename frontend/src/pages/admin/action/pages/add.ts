@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
-import { normalizeCmsPagePath } from '../../../../features/cms/core/pagePaths';
+import { normalizeCmsPagePath } from '../../../../features/pages/core/pagePaths';
 
 type TemplateField = {
 	name: string;

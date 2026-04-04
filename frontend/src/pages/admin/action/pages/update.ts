@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
-import { getAdminPage, getAdminPageTemplate, updateAdminPage } from '../../../../features/cms/core/api';
-import { getReservedCmsPathReason, normalizeCmsPagePath } from '../../../../features/cms/core/pagePaths';
+import { getAdminPage, getAdminPageTemplate, updateAdminPage } from '../../../../features/pages/core/api';
+import { getReservedCmsPathReason, normalizeCmsPagePath } from '../../../../features/pages/core/pagePaths';
 
 function resolveSsrApiBaseUrl(origin: string): string {
 	const base = resolveApiBaseUrl(undefined);

@@ -1,6 +1,6 @@
 ---
 import { loadImages } from '../../../../../lib/ssr';
-import { imageItemHref } from '../../../../../lib/imagePath';
+import { imageItemHref } from '../../../../photos/core/imagePath';
 import type { ImageItem } from '../../../../../lib/types';
 
 interface Props {
@@ -29,7 +29,7 @@ function itemHref(item: ImageItem): string {
 	{items.length ? (
 		<div class="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
 			{items.filter((it) => it?.thumb || it?.webp).map((it) => (
-				<a href={itemHref(it)} class="block rounded border overflow-hidden bg-white hover:border-gray-400">
+				<a href={itemHref(it)} class="block rounded-[var(--site-radius-card)] border overflow-hidden bg-white hover:border-gray-400">
 					<img
 						src={it?.thumb || it?.webp || ''}
 						alt={it?.title || it?.file || ''}

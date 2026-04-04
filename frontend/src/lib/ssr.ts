@@ -1,6 +1,6 @@
 import type { AstroGlobal } from 'astro';
 
-export { loadCmsPages, loadPage } from '../features/cms/public/ssr';
+export { loadCmsPages, loadPage } from '../features/pages/public/ssr';
 export { loadSiteConfig, loadSiteSettings } from '../features/site/public/ssr';
 export { loadFeaturedImages, loadImage, loadImageByPath, loadImages } from '../features/photos/public/ssr';
 

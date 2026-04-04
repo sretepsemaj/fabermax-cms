@@ -19,25 +19,39 @@ function resolveSsrApiBaseUrl(origin: string): string {
 	return `${origin.replace(/\/$/, '')}/api`;
 }
 
-function parseTheme(raw: string): SiteSettings['theme'] {
+type ParseThemeResult =
+	| { ok: true; value: Record<string, unknown> | null }
+	| { ok: false; error: 'invalid-theme-json' | 'theme-must-be-object' };
+
+function parseTheme(raw: string): ParseThemeResult {
 	const value = raw.trim();
-	if (!value) return null;
+	if (!value) return { ok: true, value: null };
 	try {
-		return JSON.parse(value) as SiteSettings['theme'];
+		const parsed = JSON.parse(value) as unknown;
+		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+			return { ok: false, error: 'theme-must-be-object' };
+		}
+		return { ok: true, value: parsed as Record<string, unknown> };
 	} catch {
-		return null;
+		return { ok: false, error: 'invalid-theme-json' };
 	}
 }
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
 
+	const themeResult = parseTheme(String(form.get('theme') || ''));
+	if (!themeResult.ok) {
+		const qs = new URLSearchParams({ error: themeResult.error });
+		return redirect(`/admin/site?${qs.toString()}`, 303);
+	}
+
 	const payload = {
 		site_name: String(form.get('siteName') || '').trim(),
 		logo_path: String(form.get('logoPath') || '').trim() || null,
 		primary_font: String(form.get('primaryFont') || '').trim() || null,
 		heading_font: String(form.get('headingFont') || '').trim() || null,
-		theme: parseTheme(String(form.get('theme') || '')),
+		theme: themeResult.value as SiteSettings['theme'],
 		default_seo_title: String(form.get('defaultSeoTitle') || '').trim() || null,
 		default_seo_description: String(form.get('defaultSeoDescription') || '').trim() || null,
 		footer_text: String(form.get('footerText') || '').trim() || null,

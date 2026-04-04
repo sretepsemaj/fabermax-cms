@@ -5,20 +5,20 @@ import {
 	loadAdminPages,
 	loadAdminPageTemplates,
 	requireAdminOrRedirect,
-} from '../../features/cms/admin/ssr';
+} from '../../features/pages/admin/ssr';
 import {
 	getCmsTemplatePreview,
 	type CmsTemplateCardDefinition,
-} from '../../features/cms/core/templates';
-import type { CmsPageTemplateMetadata } from '../../features/cms/core/types';
+} from '../../features/pages/core/templates';
+import type { CmsPageTemplateMetadata } from '../../features/pages/core/types';
 
 import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
 import AdminCard from '../../components/ui/admin/AdminCard.astro';
 import AdminSection from '../../components/ui/admin/AdminSection.astro';
 import AdminField from '../../components/ui/admin/AdminField.astro';
-import TemplateCardSelect from '../../features/cms/admin/components/TemplateCardSelect.astro';
+import TemplateCardSelect from '../../features/pages/admin/components/TemplateCardSelect.astro';
 
-import { getAdminPagesIndexView } from '../../features/cms/admin/pageIndexView';
+import { getAdminPagesIndexView } from '../../features/pages/admin/pageIndexView';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;

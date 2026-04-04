@@ -1,5 +1,5 @@
 import { apiFetch } from '../../../lib/api';
-import { normalizeSiteSettings } from '../../../lib/cms';
+import { normalizeSiteSettings } from '../../site/core/normalize';
 import { normalizeCmsPage } from './normalize';
 import type { CmsPage, CmsPageTemplateMetadata } from './types';
 import type { ImagesResponse, SiteSettings, AdminContentMediaListItem, AdminContentMediaUploadResponse } from '../../../lib/types';
@@ -11,7 +11,7 @@ type BaseOptions = {
 
 
 export async function getAdminSite(options: BaseOptions = {}): Promise<SiteSettings> {
-	const data = await apiFetch<unknown>('/content/site', {
+	const data = await apiFetch<unknown>('/admin/site', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});

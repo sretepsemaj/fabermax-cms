@@ -1,7 +1,7 @@
 import type { AstroGlobal } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../lib/api';
-import { getFeaturedImages, getImage, getImageByPath, getImages } from '../../../lib/dataAPI';
+import { getFeaturedImages, getImage, getImageByPath, getImages } from '../core/api';
 import type { ImageItem, ImagesResponse } from '../core/types';
 
 function getSsrApiBaseUrl(Astro: AstroGlobal): string {

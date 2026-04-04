@@ -1,6 +1,7 @@
 ---
 import AdminField from '../../../../../components/ui/admin/AdminField.astro';
 import ImagePathPicker from '../../../admin/components/ImagePathPicker.astro';
+import type { AdminImage } from '../../../../../lib/types';
 
 import LayoutCardSelect from './layoutCards.astro';
 
@@ -10,6 +11,7 @@ import { CONTENT_SECTION_LAYOUT_OPTIONS } from '../layouts';
 
 type Props = {
 	page: any;
+	images?: AdminImage[];
 };
 
 const { page } = Astro.props;

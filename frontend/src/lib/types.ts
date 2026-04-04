@@ -1,9 +1,9 @@
-export * from '../features/cms/core/types';
+export * from '../features/pages/core/types';
 export * from '../features/site/core/types';
 export * from '../features/photos/core/types';
 
-export type CmsPageTemplateField = import('../features/cms/core/types').CmsTemplateField;
-export type SitePage = import('../features/cms/core/types').CmsPage;
+export type CmsPageTemplateField = import('../features/pages/core/types').CmsTemplateField;
+export type SitePage = import('../features/pages/core/types').CmsPage;
 
 export type ContactToggleValue = {
 	enabled: boolean;

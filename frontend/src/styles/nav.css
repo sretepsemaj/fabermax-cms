@@ -1,9 +1,9 @@
 /*outline: 1px solid red; use to check container*/
 .nav-topbar {
   width: 100%;
-  border-bottom: 5px solid var(--txt2);
-  background: var(--navbg);
-  color: var(--navtxt);
+  border-bottom: 5px solid var(--site-color-border);
+  background: var(--site-color-panel);
+  color: var(--site-color-text);
 }
 
 .nav-container {

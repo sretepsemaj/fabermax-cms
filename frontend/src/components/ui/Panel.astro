@@ -1,6 +1,6 @@
 ---
 const { class: className } = Astro.props;
-const resolvedClass = ['rounded-md border bg-[var(--panel)] text-[var(--txt)] border-[var(--bd)]', className].filter(Boolean).join(' ');
+const resolvedClass = ['rounded-[var(--site-radius-card)] border bg-[var(--panel)] text-[var(--txt)] border-[var(--bd)]', className].filter(Boolean).join(' ');
 ---
 
 <div class={resolvedClass}>

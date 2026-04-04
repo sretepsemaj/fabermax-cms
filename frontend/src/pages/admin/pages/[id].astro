@@ -6,19 +6,19 @@ import {
 	loadAdminPage,
 	loadAdminPageTemplate,
 	requireAdminOrRedirect,
-} from '../../../features/cms/admin/ssr';
+} from '../../../features/pages/admin/ssr';
 
 import type { AdminImage, CmsTemplateField } from '../../../lib/types';
 
-import { getAdminPageEditView } from '../../../features/cms/admin/pageEditView';
+import { getAdminPageEditView } from '../../../features/pages/admin/pageEditView';
 
 import AdminPageHeader from '../../../components/ui/admin/AdminPageHeader.astro';
 import AdminCard from '../../../components/ui/admin/AdminCard.astro';
 import AdminSection from '../../../components/ui/admin/AdminSection.astro';
 import AdminField from '../../../components/ui/admin/AdminField.astro';
 import AdminActions from '../../../components/ui/admin/AdminActions.astro';
-import CmsStructuredField from '../../../features/cms/admin/components/CmsStructuredField.astro';
-import ContentTemplateEditor from '../../../features/cms/templates/content/admin/templateEditor.astro';
+import CmsStructuredField from '../../../features/pages/admin/components/CmsStructuredField.astro';
+import ContentTemplateEditor from '../../../features/pages/templates/content/admin/templateEditor.astro';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
@@ -225,7 +225,7 @@ const { templateLabel, selectedContent, normalizedPath, reservedPathReason } = g
 	</main>
 
 	<script>
-		import { initAdminPagesEditor } from '../../../features/cms/admin/pagesEditor';
+		import { initAdminPagesEditor } from '../../../features/pages/admin/pagesEditor';
 		initAdminPagesEditor();
 	</script>
 </Layout>

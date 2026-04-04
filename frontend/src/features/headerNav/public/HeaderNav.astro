@@ -1,6 +1,6 @@
 ---
-import type { SiteConfig } from '../lib/types';
-import '../styles/nav.css';
+import type { SiteConfig } from '../../../lib/types';
+import '../../../styles/nav.css';
 
 const props = Astro.props as Partial<SiteConfig>;
 const siteName = typeof props.siteName === 'string' ? props.siteName : '';
@@ -28,16 +28,16 @@ const enabledNav = navItems.filter(
 			<button
 				id="siteNavMenuBtn"
 				type="button"
-				class="border border-[var(--navtxt)] rounded-md md:hidden inline-flex h-10 w-10 items-center justify-center bg-transparent"
+				class="border border-[var(--site-color-border)] rounded-[var(--site-radius-button)] md:hidden inline-flex h-10 w-10 items-center justify-center bg-transparent"
 				aria-label="Toggle navigation"
 				aria-controls="siteNavMenuPanel"
 				aria-expanded="false"
 			>
 				<span class="sr-only">Toggle navigation</span>
 				<span aria-hidden="true" class="flex flex-col gap-1.5">
-					<span class="block h-0.25 w-6 bg-[var(--navtxt)]"></span>
-					<span class="block h-0.25 w-6 bg-[var(--navtxt)]"></span>
-					<span class="block h-0.25 w-6 bg-[var(--navtxt)]"></span>
+					<span class="block h-0.25 w-6 bg-[var(--site-color-text)]"></span>
+					<span class="block h-0.25 w-6 bg-[var(--site-color-text)]"></span>
+					<span class="block h-0.25 w-6 bg-[var(--site-color-text)]"></span>
 				</span>
 			</button>
 		</div>

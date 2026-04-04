@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
-import Nav from '../pages/nav.astro';
+import HeaderNav from '../features/headerNav/public/HeaderNav.astro';
 import { loadSiteConfig } from '../lib/ssr';
+import { resolveSiteTheme, siteThemeStyleVars } from '../features/site/core/theme';
 import type { SiteConfig } from '../lib/types';
 
 interface Props {
@@ -13,23 +14,23 @@ interface Props {
 const { title, description, canonical } = Astro.props;
 
 const defaultSiteConfig = {
-	id: 1,
-	siteName: 'My Site',
-	logoPath: '',
-	primaryFont: null,
-	headingFont: null,
-	theme: null,
-	defaultSeoTitle: null,
-	defaultSeoDescription: null,
-	footerText: null,
-	navItems: [],
+  id: 1,
+  siteName: 'My Site',
+  logoPath: '',
+  primaryFont: null,
+  headingFont: null,
+  theme: null,
+  defaultSeoTitle: null,
+  defaultSeoDescription: null,
+  footerText: null,
+  navItems: [],
 } satisfies SiteConfig;
 
 let siteConfig: SiteConfig = defaultSiteConfig;
 try {
-	siteConfig = await loadSiteConfig(Astro);
+  siteConfig = await loadSiteConfig(Astro);
 } catch {
-	siteConfig = defaultSiteConfig;
+  siteConfig = defaultSiteConfig;
 }
 
 const pageTitle =
@@ -43,10 +44,13 @@ const pageDescription =
   siteConfig.siteName;
 
 const canonicalUrl = canonical ?? Astro.url.href;
+
+const resolvedTheme = resolveSiteTheme(siteConfig.theme, siteConfig.primaryFont, siteConfig.headingFont);
+const themeVars = siteThemeStyleVars(resolvedTheme);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" style={themeVars}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -83,7 +87,7 @@ const canonicalUrl = canonical ?? Astro.url.href;
     <slot name="head" />
   </head>
   <body>
-    <Nav
+    <HeaderNav
       siteName={siteConfig.siteName}
       logoPath={siteConfig.logoPath}
       navItems={siteConfig.navItems}
@@ -91,5 +95,10 @@ const canonicalUrl = canonical ?? Astro.url.href;
     <main>
       <slot />
     </main>
+    {siteConfig.footerText && (
+      <footer class="mx-auto w-full max-w-[var(--site-container-width)] px-6 py-10 text-sm text-[var(--site-color-text-muted)]">
+        {siteConfig.footerText}
+      </footer>
+    )}
   </body>
 </html>

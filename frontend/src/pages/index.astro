@@ -5,7 +5,7 @@ import Container from '../components/ui/Container.astro';
 import BtnLk from '../components/ui/BtnLk.astro';
 
 import { loadFeaturedImages } from '../lib/ssr';
-import { imageItemHref } from '../lib/imagePath';
+import { imageItemHref } from '../features/photos/core/imagePath';
 import type { ImageItem } from '../lib/types';
 
 let featured: ImageItem[] = [];
@@ -38,7 +38,7 @@ function featuredHref(item: ImageItem): string {
 						src={item?.thumb || item?.webp || ''}
 						alt={item?.title || item?.file || 'Featured item'}
 						loading="lazy"
-						class="h-64 w-64 rounded border bg-gray-100 object-cover"
+						class="h-64 w-64 rounded-[var(--site-radius-card)] border bg-gray-100 object-cover"
 					/>
 				</a>
 			))}
@@ -63,7 +63,7 @@ function featuredHref(item: ImageItem): string {
                 src={item?.thumb || item?.webp || ''}
                 alt={item?.title || item?.file || 'Featured item'}
                 loading="lazy"
-                class="h-64 w-64 rounded border bg-gray-100 object-cover"
+                class="h-64 w-64 rounded-[var(--site-radius-card)] border bg-gray-100 object-cover"
               />
             </a>
           ))}
