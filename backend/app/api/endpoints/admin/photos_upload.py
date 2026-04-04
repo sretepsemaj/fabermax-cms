@@ -9,7 +9,7 @@ from app.services.photos_uploads import process_upload_db
 router = APIRouter()
 
 
-@router.post("")
+@router.post("/upload")
 async def upload_image(
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
