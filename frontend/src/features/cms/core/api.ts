@@ -2,12 +2,13 @@ import { apiFetch } from '../../../lib/api';
 import { normalizeSiteSettings } from '../../../lib/cms';
 import { normalizeCmsPage } from './normalize';
 import type { CmsPage, CmsPageTemplateMetadata } from './types';
-import type { ImagesResponse, SiteSettings } from '../../../lib/types';
+import type { ImagesResponse, SiteSettings, AdminContentMediaListItem, AdminContentMediaUploadResponse } from '../../../lib/types';
 
 type BaseOptions = {
 	apiBaseUrl?: string;
 	headers?: HeadersInit;
 };
+
 
 export async function getAdminSite(options: BaseOptions = {}): Promise<SiteSettings> {
 	const data = await apiFetch<unknown>('/content/site', {
@@ -101,5 +102,43 @@ export async function deleteAdminPage(id: number, options: BaseOptions = {}): Pr
 		method: 'DELETE',
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
+	});
+}
+
+export async function listAdminContentMedia(
+	input: { limit?: number; offset?: number; q?: string } = {},
+	options: BaseOptions = {},
+): Promise<AdminContentMediaListItem[]> {
+	const limit = Number.isFinite(input.limit as number) ? Number(input.limit) : 24;
+	const offset = Number.isFinite(input.offset as number) ? Number(input.offset) : 0;
+	const params = new URLSearchParams();
+	params.set('limit', String(limit));
+	params.set('offset', String(offset));
+	if (typeof input.q === 'string' && input.q.trim()) params.set('q', input.q.trim());
+
+	const data = await apiFetch<unknown>(`/admin/content-media?${params.toString()}`, {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+
+	return Array.isArray(data) ? (data as AdminContentMediaListItem[]) : [];
+}
+
+export async function uploadAdminContentMedia(
+	file: File,
+	input: { title?: string } = {},
+	options: BaseOptions = {},
+): Promise<AdminContentMediaUploadResponse> {
+	const form = new FormData();
+	form.append('file', file);
+	const title = typeof input.title === 'string' && input.title.trim() ? input.title.trim() : file.name.replace(/\.[^.]+$/, '');
+	form.append('title', title);
+
+	return apiFetch<AdminContentMediaUploadResponse>('/admin/content-media/upload', {
+		method: 'POST',
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+		body: form,
+		parseAs: 'json',
 	});
 }

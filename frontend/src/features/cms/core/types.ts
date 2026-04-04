@@ -45,3 +45,22 @@ export type AdminImage = {
 	webp?: string;
 	thumb?: string;
 };
+
+export type AdminContentMediaListItem = {
+	id: number;
+	file_key: string;
+	title: string;
+	description: string;
+	webp_path: string;
+	thumb_path: string;
+	created_at?: string;
+};
+
+export type AdminContentMediaUploadResponse = {
+	id: number;
+	file_key: string;
+	title: string;
+	description: string;
+	webp_path: string;
+	thumb_path: string;
+};

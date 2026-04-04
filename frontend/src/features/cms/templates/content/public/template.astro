@@ -2,148 +2,103 @@
 import type { CmsPage } from '../../../core/types';
 import type { SiteSettings } from '../../../../../lib/types';
 
-import ContentSection from './sectionLayout.astro';
+import ContentSectionLayout from './sectionLayout.astro';
 
-import type { sectionLayout } from '../layouts';
-import type { contentSection as sectionType } from '../types';
+import type { SectionLayout } from '../layouts';
+import type { ContentSection } from '../types';
+import { resolveSectionLayout } from '../layouts';
+
+import { resolveCmsImageSrc } from '../../../core/imagePaths';
 
 interface Props {
-	page: CmsPage;
-	site: SiteSettings;
+  page: CmsPage;
+  site: SiteSettings;
 }
 
 const { page } = Astro.props as Props;
 
 const content =
-	page?.content && typeof page.content === 'object' && !Array.isArray(page.content)
-		? (page.content as Record<string, unknown>)
-		: {};
+  page?.content && typeof page.content === 'object' && !Array.isArray(page.content)
+    ? (page.content as Record<string, unknown>)
+    : {};
 
-const sections: sectionType[] = Array.isArray((content as any).sections)
-	? ((content as any).sections as unknown[])
-		.map((section: any) => {
-			const layoutVariant = typeof section?.layout_variant === 'string' ? section.layout_variant.trim() : '';
-			return {
-				layout_variant: layoutVariant || 'centered',
-				heading: typeof section?.heading === 'string' ? section.heading : '',
-				body: typeof section?.body === 'string' ? section.body : '',
-				image_path: typeof section?.image_path === 'string' ? section.image_path : '',
-			};
-		})
-		.filter(
-			(section: sectionType) =>
-				typeof section.layout_variant === 'string' &&
-				typeof section.heading === 'string' &&
-				typeof section.body === 'string' &&
-				typeof section.image_path === 'string',
-		)
-	: [];
+const sections: ContentSection[] = Array.isArray((content as any).sections)
+  ? ((content as any).sections as unknown[])
+      .map((section: any) => {
+        const layoutVariant = typeof section?.layout_variant === 'string' ? section.layout_variant.trim() : '';
+        return {
+          layout_variant: resolveSectionLayout(layoutVariant),
+          heading: typeof section?.heading === 'string' ? section.heading : '',
+          body: typeof section?.body === 'string' ? section.body : '',
+          image_path: typeof section?.image_path === 'string' ? section.image_path : '',
+        };
+      })
+      .filter(
+        (section: ContentSection) =>
+          typeof section.layout_variant === 'string' &&
+          typeof section.heading === 'string' &&
+          typeof section.body === 'string' &&
+          typeof section.image_path === 'string',
+      )
+  : [];
 
 const heading =
-	typeof content.heading === 'string' && content.heading.trim()
-		? content.heading
-		: page.title || 'Page';
+  typeof content.heading === 'string' && content.heading.trim()
+    ? content.heading
+    : page.title || 'Page';
 
 const body = typeof content.body === 'string' ? content.body : '';
-const layout: sectionLayout =
-	typeof content.layout_variant === 'string' && content.layout_variant.trim()
-		? (content.layout_variant as sectionLayout)
-		: 'centered';
+const layout: SectionLayout = resolveSectionLayout(
+  typeof content.layout_variant === 'string' ? content.layout_variant.trim() : '',
+);
 
 const imagePath =
-	typeof content.image_path === 'string' && content.image_path.trim()
-		? content.image_path.trim()
-		: '';
+  typeof content.image_path === 'string' && content.image_path.trim()
+    ? content.image_path.trim()
+    : '';
 
-function resolveImageSrc(path: string): string {
-	if (!path) return '';
-
-	// already absolute
-	if (path.startsWith('http://') || path.startsWith('https://')) return path;
-
-	// already root-relative and likely correct
-	if (path.startsWith('/')) return path;
-
-	// common stored values that need a leading slash
-	if (path.startsWith('media/')) return `/${path}`;
-	if (path.startsWith('webp/')) return `/media/${path}`;
-	if (path.startsWith('thumb/')) return `/media/${path}`;
-
-	// fallback: assume it belongs under /media/
-	return `/media/${path}`;
-}
-
-const imageSrc = resolveImageSrc(imagePath);
+const imageSrc = resolveCmsImageSrc(imagePath);
 
 const hasSections = sections.length > 0;
+const normalizedSections: ContentSection[] = hasSections
+  ? sections
+  : [
+      {
+        layout_variant: layout,
+        heading: '',
+        body,
+        image_path: imagePath,
+      },
+    ];
 ---
 
-<main class="mx-auto max-w-5xl p-6">
-	<h1 class="text-2xl font-semibold tracking-wide">{heading}</h1>
+<main class="mx-auto w-full max-w-[var(--site-container-width)] p-6">
+  <div class="mx-auto w-full max-w-[var(--site-content-width)]">
+    <h1 class="text-2xl font-semibold tracking-wide text-[var(--site-color-text)]">{heading}</h1>
+  </div>
 
-	{hasSections ? (
-		<div class="mt-6 grid gap-10">
-			{sections.map((section) => {
-				const sectionHeading = section.heading.trim();
-				const sectionBody = section.body;
-				const sectionLayout = section.layout_variant as any;
-				const sectionImageSrc = resolveImageSrc(section.image_path.trim());
+  <div class="mt-6 grid gap-10">
+    {normalizedSections.map((section) => {
+      const sectionHeading = section.heading.trim();
+      const sectionBody = section.body;
+      const sectionLayout = resolveSectionLayout(section.layout_variant);
+      const sectionImageSrc = resolveCmsImageSrc(section.image_path.trim());
 
-				return (
-					<section class="grid gap-4">
-						<contentSection
-							layout={sectionLayout}
-							heading={sectionHeading}
-							body={sectionBody}
-							imageSrc={sectionImageSrc}
-							imageAlt={sectionHeading || heading}
-							wrapperClass=""
-							placeholderClass=""
-						/>
-					</section>
-				);
-			})}
-		</div>
-	) : null}
-
-	<!-- CENTERED -->
-	{!hasSections && layout === 'centered' && (
-		<div class="mt-6">
-			<ContentSection
-				layout={layout as any}
-				heading=""
-				body={body}
-				imageSrc={imageSrc}
-				imageAlt={heading}
-				wrapperClass=""
-				placeholderClass="mt-4"
-			/>
-		</div>
-	)}
-
-	<!-- IMAGE LEFT -->
-	{!hasSections && layout === 'image-left' && (
-		<ContentSection
-			layout={layout as any}
-			heading=""
-			body={body}
-			imageSrc={imageSrc}
-			imageAlt={heading}
-			wrapperClass="mt-6"
-			placeholderClass=""
-		/>
-	)}
-
-	<!-- IMAGE RIGHT -->
-	{!hasSections && layout === 'image-right' && (
-		<ContentSection
-			layout={layout as any}
-			heading=""
-			body={body}
-			imageSrc={imageSrc}
-			imageAlt={heading}
-			wrapperClass="mt-6"
-			placeholderClass=""
-		/>
-	)}
+      return (
+        <section class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4 md:p-6">
+          <div class="mx-auto w-full max-w-[var(--site-content-width)]">
+            <ContentSectionLayout
+              layout={sectionLayout}
+              heading={sectionHeading}
+              body={sectionBody}
+              imageSrc={sectionImageSrc}
+              imageAlt={sectionHeading || heading}
+              wrapperClass=""
+              placeholderClass={!sectionBody.trim() ? 'mt-4' : ''}
+            />
+          </div>
+        </section>
+      );
+    })}
+  </div>
 </main>

@@ -1,10 +1,10 @@
 ---
-import type { sectionLayout } from '../layouts';
+import type { SectionLayout } from '../layouts';
 
 import { resolveSectionLayout } from '../layouts';
 
 type Props = {
-	layout: sectionLayout;
+	layout: SectionLayout;
 	heading: string;
 	body: string;
 	imageSrc: string;
@@ -21,37 +21,43 @@ const trimmedBody = body.trim();
 const showHeading = Boolean(trimmedHeading);
 const hasBody = Boolean(trimmedBody);
 
-const resolvedLayout: sectionLayout = resolveSectionLayout(layout);
+const resolvedLayout: SectionLayout = resolveSectionLayout(layout);
 ---
 
 
 <>
-	{showHeading ? <h2 class="text-xl font-semibold tracking-wide">{heading}</h2> : null}
+	{showHeading ? <h2 class="text-xl font-semibold tracking-wide text-[var(--site-color-text)]">{heading}</h2> : null}
 
 	{resolvedLayout === 'centered' && (
 		<div class={wrapperClass}>
 			{hasBody ? (
-				<div class="whitespace-pre-wrap text-sm text-gray-800">{body}</div>
+				<div class="whitespace-pre-wrap text-sm text-[var(--site-color-text)]">{body}</div>
 			) : (
-				<p class={`text-sm text-gray-600 ${placeholderClass}`.trim()}>This page is coming soon.</p>
+				<p class={`text-sm text-[var(--site-color-text-muted)] ${placeholderClass}`.trim()}>
+					This page is coming soon.
+				</p>
 			)}
 		</div>
 	)}
 
 	{resolvedLayout === 'image-left' && (
 		<div class={`grid items-start gap-6 md:grid-cols-2 ${wrapperClass}`.trim()}>
-			<div class="overflow-hidden rounded bg-gray-200">
+			<div class="overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)]">
 				{imageSrc ? (
 					<img src={imageSrc} alt={imageAlt} class="h-48 w-full object-cover" />
 				) : (
-					<div class="flex h-48 w-full items-center justify-center text-xs text-gray-600">No image selected</div>
+					<div class="flex h-48 w-full items-center justify-center text-xs text-[var(--site-color-text-muted)]">
+						No image selected
+					</div>
 				)}
 			</div>
 			<div>
 				{hasBody ? (
-					<div class="whitespace-pre-wrap text-sm text-gray-800">{body}</div>
+					<div class="whitespace-pre-wrap text-sm text-[var(--site-color-text)]">{body}</div>
 				) : (
-					<p class={`text-sm text-gray-600 ${placeholderClass}`.trim()}>This page is coming soon.</p>
+					<p class={`text-sm text-[var(--site-color-text-muted)] ${placeholderClass}`.trim()}>
+						This page is coming soon.
+					</p>
 				)}
 			</div>
 		</div>
@@ -61,16 +67,20 @@ const resolvedLayout: sectionLayout = resolveSectionLayout(layout);
 		<div class={`grid items-start gap-6 md:grid-cols-2 ${wrapperClass}`.trim()}>
 			<div class="order-2 md:order-1">
 				{hasBody ? (
-					<div class="whitespace-pre-wrap text-sm text-gray-800">{body}</div>
+					<div class="whitespace-pre-wrap text-sm text-[var(--site-color-text)]">{body}</div>
 				) : (
-					<p class={`text-sm text-gray-600 ${placeholderClass}`.trim()}>This page is coming soon.</p>
+					<p class={`text-sm text-[var(--site-color-text-muted)] ${placeholderClass}`.trim()}>
+						This page is coming soon.
+					</p>
 				)}
 			</div>
-			<div class="order-1 overflow-hidden rounded bg-gray-200 md:order-2">
+			<div class="order-1 overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] md:order-2">
 				{imageSrc ? (
 					<img src={imageSrc} alt={imageAlt} class="h-48 w-full object-cover" />
 				) : (
-					<div class="flex h-48 w-full items-center justify-center text-xs text-gray-600">No image selected</div>
+					<div class="flex h-48 w-full items-center justify-center text-xs text-[var(--site-color-text-muted)]">
+						No image selected
+					</div>
 				)}
 			</div>
 		</div>

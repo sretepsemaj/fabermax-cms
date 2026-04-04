@@ -1,4 +1,4 @@
-export type contentSection = {
+export type ContentSection = {
 	layout_variant: string;
 	heading: string;
 	body: string;

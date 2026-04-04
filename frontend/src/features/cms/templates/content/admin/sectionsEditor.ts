@@ -44,6 +44,11 @@ export function initContentSectionsEditor(root: ParentNode | null = document): v
 			const title = sectionEl.querySelector('[data-section-title]');
 			if (title) title.textContent = `Section ${index + 1}`;
 
+			const imagePathInput = sectionEl.querySelector('[data-section-image]');
+			if (imagePathInput instanceof HTMLInputElement) {
+				imagePathInput.name = `content-section-${index}-image_path`;
+			}
+
 			Array.from(sectionEl.querySelectorAll('input[type="radio"][name$="-layout_variant"]')).forEach(
 				(inputEl) => {
 					if (!(inputEl instanceof HTMLInputElement)) return;
@@ -68,8 +73,14 @@ export function initContentSectionsEditor(root: ParentNode | null = document): v
 	});
 
 	addButton.addEventListener('click', () => {
-		const fragment = template.content.cloneNode(true);
+		const fragment = template.content.cloneNode(true) as DocumentFragment;
 		list.appendChild(fragment);
+
+		const lastSection = list.querySelector('[data-section]:last-child');
+		const initPickers = (window as any).initImagePathPickers as ((root?: ParentNode | null) => void) | undefined;
+		if (typeof initPickers === 'function') {
+			initPickers(lastSection ?? list);
+		}
 		renumber();
 		sync();
 	});

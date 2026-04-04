@@ -1,17 +1,17 @@
 export const CONTENT_LAYOUT_VALUES = ['centered', 'image-left', 'image-right'] as const;
 
-export type sectionLayout = (typeof CONTENT_LAYOUT_VALUES)[number];
+export type SectionLayout = (typeof CONTENT_LAYOUT_VALUES)[number];
 
-export const CONTENT_SECTION_LAYOUT_OPTIONS: { value: sectionLayout; label: string }[] = [
+export const CONTENT_SECTION_LAYOUT_OPTIONS: { value: SectionLayout; label: string }[] = [
 	{ value: 'centered', label: 'Centered' },
 	{ value: 'image-left', label: 'Image Left' },
 	{ value: 'image-right', label: 'Image Right' },
 ];
 
-export function issectionLayout(value: unknown): value is sectionLayout {
-	return typeof value === 'string' && CONTENT_LAYOUT_VALUES.includes(value as sectionLayout);
+export function issectionLayout(value: unknown): value is SectionLayout {
+	return typeof value === 'string' && CONTENT_LAYOUT_VALUES.includes(value as SectionLayout);
 }
 
-export function resolveSectionLayout(value: unknown): sectionLayout {
+export function resolveSectionLayout(value: unknown): SectionLayout {
 	return issectionLayout(value) ? value : 'centered';
 }
