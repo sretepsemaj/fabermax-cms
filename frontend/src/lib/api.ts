@@ -1,12 +1,4 @@
-export type ApiError = Error & {
-	status?: number;
-	detail?: unknown;
-};
-
-type ApiFetchOptions = RequestInit & {
-	apiBaseUrl?: string;
-	parseAs?: "json" | "text" | "none";
-};
+import type { ApiError, ApiFetchOptions } from './types';
 
 export function normalizeApiBase(apiBase: string): string {
 	const trimmed = String(apiBase || '').trim();

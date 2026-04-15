@@ -1,9 +1,11 @@
 ---
 import '../styles/global.css';
-import HeaderNav from '../features/headerNav/public/HeaderNav.astro';
+import HeaderNav from '../features/pages/public/components/CmsHeaderNav.astro';
 import { loadSiteConfig } from '../lib/ssr';
 import { resolveSiteTheme, siteThemeStyleVars } from '../features/site/core/theme';
-import type { SiteConfig } from '../lib/types';
+import type { SiteSettings } from '../features/site/core/types';
+import type { NavItem } from '../features/headerNav/core/types';
+import type { HeaderNavSettings } from '../features/headerNav/core/types';
 
 interface Props {
   title?: string;
@@ -23,14 +25,20 @@ const defaultSiteConfig = {
   defaultSeoTitle: null,
   defaultSeoDescription: null,
   footerText: null,
-  navItems: [],
-} satisfies SiteConfig;
+} satisfies SiteSettings;
 
-let siteConfig: SiteConfig = defaultSiteConfig;
+let siteConfig: SiteSettings = defaultSiteConfig;
+let navItems: NavItem[] = [];
+let headerNav: HeaderNavSettings | null = null;
 try {
-  siteConfig = await loadSiteConfig(Astro);
+  const composed = await loadSiteConfig(Astro);
+  siteConfig = composed.site;
+  headerNav = composed.headerNav;
+  navItems = composed.navItems;
 } catch {
   siteConfig = defaultSiteConfig;
+  headerNav = null;
+  navItems = [];
 }
 
 const pageTitle =
@@ -90,7 +98,8 @@ const themeVars = siteThemeStyleVars(resolvedTheme);
     <HeaderNav
       siteName={siteConfig.siteName}
       logoPath={siteConfig.logoPath}
-      navItems={siteConfig.navItems}
+      navItems={navItems}
+      headerNav={headerNav}
     />
     <main>
       <slot />

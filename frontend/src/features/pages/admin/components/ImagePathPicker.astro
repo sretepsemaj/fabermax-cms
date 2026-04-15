@@ -1,7 +1,10 @@
 ---
+import type { AdminImage } from '../../core/types';
+
 type Props = {
 	fieldName: string;
 	fieldValue: string;
+	images?: AdminImage[];
 };
 
 const { fieldName, fieldValue } = Astro.props;

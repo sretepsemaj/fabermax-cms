@@ -1,18 +1,6 @@
 import { apiFetch } from '../api';
+import type { AdminMe, AdminLoginResponse } from './type'
 
-export type AdminMe = {
-	id: number;
-	username: string;
-	is_active: boolean;
-};
-
-export type AdminLoginResponse = {
-	ok: true;
-	user: {
-		id: number;
-		username: string;
-	};
-};
 
 export function redirectToAdminAuth(): void {
 	window.location.href = '/admin/auth';

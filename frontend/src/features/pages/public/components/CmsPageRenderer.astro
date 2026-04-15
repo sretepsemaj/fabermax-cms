@@ -4,9 +4,9 @@ import CmsPageNotFound from './CmsPageNotFound.astro';
 
 import { cmsTemplateRegistry } from '../registry';
 import { getCmsPageByPath } from '../api';
-import { getSite } from '../../../site/core/api';
+import { getSiteSettings } from '../../../pages/public/api';
 import type { CmsPage } from '../../core/types';
-import type { SiteSettings } from '../../../../lib/types';
+import type { SiteSettings } from '../../../site/core/types';
 
 interface Props {
 	path: string;
@@ -20,7 +20,7 @@ let site: SiteSettings | null = null;
 let page: CmsPage | null = null;
 
 try {
-	site = await getSite({ apiBaseUrl });
+	site = await getSiteSettings({ apiBaseUrl });
 } catch {
 	site = null;
 }
@@ -56,6 +56,7 @@ const resolvedSite: SiteSettings = site ?? {
 
 const title = page?.seoTitle || resolvedSite.defaultSeoTitle || page?.title || resolvedSite.siteName;
 const description = page?.seoDescription || resolvedSite.defaultSeoDescription || '';
+
 ---
 
 <Layout title={title} description={description} canonical={canonical}>

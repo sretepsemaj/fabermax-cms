@@ -1,0 +1,125 @@
+---
+import type { HeaderNavSettings, NavItem } from '../../../headerNav/core/types';
+import {
+	headerNavFontSizeToCssValue,
+	headerNavFontWeightToCssValue,
+	headerNavHeaderHeightToCssValue,
+	headerNavLinkSpacingToCssGap,
+} from '../../../headerNav/core/presets';
+
+interface Props {
+	siteName: string;
+	logoPath: string;
+	navItems: NavItem[];
+	headerNav?: HeaderNavSettings | null;
+}
+
+const { siteName, logoPath, navItems, headerNav } = Astro.props as Props;
+
+function asNonEmptyString(v: unknown): string | undefined {
+	if (typeof v !== 'string') return undefined;
+	const s = v.trim();
+	return s.length ? s : undefined;
+}
+
+function styleString(style: Record<string, string | undefined | null>): string {
+	return Object.entries(style)
+		.filter(([, v]) => typeof v === 'string' && v.trim().length > 0)
+		.map(([k, v]) => `${k}: ${v};`)
+		.join(' ');
+}
+
+const settings = headerNav ?? null;
+
+const resolvedSiteName = asNonEmptyString(siteName) ?? 'My Site';
+const resolvedLogoPath = asNonEmptyString(logoPath);
+
+const headerStyle = styleString({
+	'background-color': asNonEmptyString(settings?.backgroundColor),
+	color: asNonEmptyString(settings?.textColor),
+	'border-bottom': asNonEmptyString(settings?.borderColor) ? `1px solid ${settings?.borderColor}` : undefined,
+	height: headerNavHeaderHeightToCssValue(settings?.headerHeight),
+	'font-family': asNonEmptyString(settings?.navFontFamily),
+	'font-size': headerNavFontSizeToCssValue(settings?.navFontSize),
+	'font-weight': headerNavFontWeightToCssValue(settings?.navFontWeight),
+});
+
+const linkListStyle = styleString({
+	gap: headerNavLinkSpacingToCssGap(settings?.linkSpacing),
+});
+
+const ctaEnabled = Boolean(
+	settings?.ctaEnabled === true && asNonEmptyString(settings?.ctaLabel) && asNonEmptyString(settings?.ctaHref),
+);
+
+const ctaStyle = styleString({
+	'background-color': asNonEmptyString(settings?.ctaBackgroundColor) ?? '#111827',
+	color: asNonEmptyString(settings?.ctaTextColor) ?? '#ffffff',
+});
+
+const showIdentityText = Boolean(settings?.useSiteNameFallback === true);
+const layoutPreset = asNonEmptyString(settings?.layoutPreset) ?? 'logo-left-links-right';
+const sticky = Boolean(settings?.sticky === true);
+
+const identityFallbackLabel = showIdentityText ? resolvedSiteName : 'Home';
+---
+
+<header style={headerStyle} class:list={['w-full', sticky ? 'sticky top-0 z-40' : '']}>
+	<div class="mx-auto flex w-full max-w-5xl items-center px-6">
+		{layoutPreset === 'logo-centered-links' ? (
+			<div class="grid w-full grid-cols-3 items-center">
+				<div />
+				<a href="/" class="flex items-center justify-center gap-3">
+					{resolvedLogoPath ? (
+						<img src={resolvedLogoPath} alt={resolvedSiteName} class="h-8 w-auto" loading="eager" />
+					) : (
+						<div class="text-base font-semibold">{identityFallbackLabel}</div>
+					)}
+				</a>
+				<nav class="flex items-center justify-end" aria-label="Primary">
+					<ul style={linkListStyle} class="flex items-center">
+						{navItems.filter((i) => i.enabled).map((i) => (
+							<li>
+								<a href={i.href} class="text-sm font-medium hover:underline">
+									{i.label}
+								</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+			</div>
+		) : (
+			<div class="flex w-full items-center justify-between gap-4">
+				<a href="/" class="flex items-center gap-3">
+					{resolvedLogoPath ? (
+						<img src={resolvedLogoPath} alt={resolvedSiteName} class="h-8 w-auto" loading="eager" />
+					) : (
+						<div class="text-base font-semibold">{identityFallbackLabel}</div>
+					)}
+				</a>
+
+				{layoutPreset === 'logo-left-cta-right' ? (
+					<div class="flex items-center gap-3">
+						{ctaEnabled ? (
+							<a href={settings?.ctaHref} style={ctaStyle} class="rounded px-3 py-2 text-sm font-semibold">
+								{settings?.ctaLabel}
+							</a>
+						) : null}
+					</div>
+				) : (
+					<nav class="flex items-center" aria-label="Primary">
+						<ul style={linkListStyle} class="flex items-center">
+							{navItems.filter((i) => i.enabled).map((i) => (
+								<li>
+									<a href={i.href} class="text-sm font-medium hover:underline">
+										{i.label}
+									</a>
+								</li>
+							))}
+						</ul>
+					</nav>
+				)}
+			</div>
+		)}
+	</div>
+</header>

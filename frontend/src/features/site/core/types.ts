@@ -1,10 +1,3 @@
-export type NavItem = {
-	key: string;
-	enabled: boolean;
-	label: string;
-	href: string;
-};
-
 export type SiteSettings = {
 	id: number;
 	siteName: string;
@@ -15,10 +8,6 @@ export type SiteSettings = {
 	defaultSeoTitle?: string | null;
 	defaultSeoDescription?: string | null;
 	footerText?: string | null;
-};
-
-export type SiteConfig = SiteSettings & {
-	navItems: NavItem[];
 };
 
 export type ResolvedSiteTheme = {

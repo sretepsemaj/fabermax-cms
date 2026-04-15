@@ -1,5 +1,5 @@
-import type { CmsPage } from '../../pages/core/types';
-import type { NavItem } from '../../site/core/types';
+import type { CmsPage } from '../core/types';
+import type { NavItem } from '../../headerNav/core/types';
 
 export function deriveNavItemsFromCmsPages(pages: CmsPage[]): NavItem[] {
 	return [...pages]

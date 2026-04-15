@@ -13,7 +13,8 @@ import {
 	getAdminSite,
 } from '../../core/api';
 import type { CmsPage, CmsPageTemplateMetadata } from '../../core/types';
-import type { ImagesResponse, SiteSettings } from '../../../../lib/types';
+import type { SiteSettings } from '../../../site/core/types';
+import type { ImagesResponse } from '../../../photos/core/types';
 
 function getSsrApiBaseUrl(Astro: AstroGlobal): string {
 	const base = resolveApiBaseUrl(undefined);
