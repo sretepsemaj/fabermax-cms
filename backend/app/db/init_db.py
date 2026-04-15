@@ -9,6 +9,7 @@ def init_db() -> None:
         AdminUser,
         AdminSession,
         SiteSettings,
+        HeaderNavSettings,
         CmsPage,
         MediaAsset,
     )

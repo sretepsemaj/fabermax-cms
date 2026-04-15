@@ -6,7 +6,8 @@ from app.models import SiteSettings
 from app.schemas.site_settings import SiteSettingsRead, SiteSettingsUpdate
 
 
-def _serialize_site_settings(site_settings: SiteSettings) -> SiteSettingsRead:
+
+def _serialize_site_settings(db: Session, site_settings: SiteSettings) -> SiteSettingsRead:
     theme = site_settings.theme_json if isinstance(site_settings.theme_json, dict) else None
     return SiteSettingsRead(
         id=site_settings.id,
@@ -18,6 +19,7 @@ def _serialize_site_settings(site_settings: SiteSettings) -> SiteSettingsRead:
         default_seo_title=site_settings.default_seo_title,
         default_seo_description=site_settings.default_seo_description,
         footer_text=site_settings.footer_text,
+
         updated_at=site_settings.updated_at,
     )
 
@@ -46,8 +48,8 @@ def update_site_settings(db: Session, payload: SiteSettingsUpdate) -> SiteSettin
     site_settings.footer_text = payload.footer_text
     db.commit()
     db.refresh(site_settings)
-    return _serialize_site_settings(site_settings)
+    return _serialize_site_settings(db, site_settings)
 
 
 def read_site_settings(db: Session) -> SiteSettingsRead:
-    return _serialize_site_settings(get_or_create_site_settings(db))
+    return _serialize_site_settings(db, get_or_create_site_settings(db))
