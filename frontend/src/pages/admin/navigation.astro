@@ -10,54 +10,21 @@ import {
 import { loadAdminHeaderNavSettings } from '../../features/headerNav/admin/ssr';
 
 import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
-import AdminCard from '../../components/ui/admin/AdminCard.astro';
-import AdminSection from '../../components/ui/admin/AdminSection.astro';
-import AdminField from '../../components/ui/admin/AdminField.astro';
-import AdminActions from '../../components/ui/admin/AdminActions.astro';
 
-import type { CmsPage } from '../../features/pages/core/types';
+import { buildAdminNavigationView } from '../../features/pages/admin/navigationView';
+import HeaderNavSettingsSection from '../../features/headerNav/admin/components/HeaderNavSettingsSection.astro';
+import NavigationPagesSection from '../../features/pages/admin/components/NavigationPagesSection.astro';
+import NavigationAvailablePagesSection from '../../features/pages/admin/components/NavigationAvailablePagesSection.astro';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
-const errorMessage = asNonEmptyString(Astro.url.searchParams.get('error'));
-const successMessage = asNonEmptyString(Astro.url.searchParams.get('message'));
-const createdPageIdRaw = asNonEmptyString(Astro.url.searchParams.get('created'));
-const createdPageId = createdPageIdRaw ? Number(createdPageIdRaw) : null;
-const createdPageIdValid = Boolean(createdPageId && Number.isFinite(createdPageId) && createdPageId > 0);
-
 const site = await loadAdminSiteConfig(Astro);
-const navTheme = await loadAdminHeaderNavSettings(Astro);
+const headerNav = await loadAdminHeaderNavSettings(Astro);
 const pages = await loadAdminPages(Astro);
 const pageTemplates = await loadAdminPageTemplates(Astro);
 
-function asNonEmptyString(v: unknown): string | undefined {
-	if (typeof v !== 'string') return undefined;
-	const s = v.trim();
-	return s.length ? s : undefined;
-}
-
-function isNavPage(page: CmsPage): boolean {
-	return Boolean(page && page.showInNav === true);
-}
-
-function navSort(a: CmsPage, b: CmsPage): number {
-	const aOrder = typeof a.navOrder === 'number' ? a.navOrder : Number.MAX_SAFE_INTEGER;
-	const bOrder = typeof b.navOrder === 'number' ? b.navOrder : Number.MAX_SAFE_INTEGER;
-	if (aOrder !== bOrder) return aOrder - bOrder;
-	return String(a.path || '').localeCompare(String(b.path || ''));
-}
-
-const navPages = [...pages].filter(isNavPage).sort(navSort);
-const availablePages = [...pages].filter((p) => !isNavPage(p)).sort(navSort);
-
-const nextNavOrder = (() => {
-	const used = navPages
-		.map((p) => (typeof p.navOrder === 'number' && Number.isFinite(p.navOrder) ? p.navOrder : null))
-		.filter((n): n is number => typeof n === 'number');
-	if (!used.length) return 1;
-	return Math.max(...used) + 1;
-})();
+const view = buildAdminNavigationView({ url: Astro.url, pages });
 ---
 
 <Layout title="Admin Navigation">
@@ -68,18 +35,21 @@ const nextNavOrder = (() => {
 			description="Manage the header's visual settings and which CMS pages appear in navigation. Pages remain the source of truth for navigation structure; this screen only edits nav-related page fields."
 		/>
 
-		{errorMessage && (
+		{view.flash.errorMessage && (
 			<div class="mt-6 rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
-				{errorMessage}
+				{view.flash.errorMessage}
 			</div>
 		)}
 
-		{successMessage && (
+		{view.flash.successMessage && (
 			<div class="mt-6 rounded border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800">
-				<div>{successMessage}</div>
-				{createdPageIdValid && (
+				<div>{view.flash.successMessage}</div>
+				{view.flash.createdPageIdValid && (
 					<div class="mt-1">
-						<a class="font-medium underline" href={`/admin/pages/${encodeURIComponent(String(createdPageId))}`}>
+						<a
+							class="font-medium underline"
+							href={`/admin/pages/${encodeURIComponent(String(view.flash.createdPageId))}`}
+						>
 							Edit the new page
 						</a>
 					</div>
@@ -94,372 +64,27 @@ const nextNavOrder = (() => {
 			</div>
 			<div class="grid gap-1">
 				<div class="text-xs font-medium text-gray-600">Pages</div>
-				<div class="font-medium text-black">{pages.length}</div>
+				<div class="font-medium text-black">{view.summary.pageCount}</div>
 			</div>
 			<div class="grid gap-1">
 				<div class="text-xs font-medium text-gray-600">Nav pages</div>
-				<div class="font-medium text-black">{navPages.length}</div>
+				<div class="font-medium text-black">{view.summary.navPageCount}</div>
 			</div>
 			<div class="grid gap-1">
 				<div class="text-xs font-medium text-gray-600">Nav theme preset</div>
-				<div class="font-medium text-black">{navTheme.layoutPreset}</div>
+				<div class="font-medium text-black">{headerNav.layoutPreset}</div>
 			</div>
 		</div>
 
-		<AdminCard class="mt-6">
-			<AdminSection
-				title="Nav theme (visual only)"
-				description="Controls header layout, colors, typography, and CTA styling. It does not change which pages appear in navigation."
-			>
-				<form id="navThemeForm" class="grid gap-6" method="POST" action="/admin/action/nav-theme/save">
-					<AdminSection title="Header Style" description="Layout and basic header styling.">
-						<AdminField label="Layout preset" forId="layoutPreset">
-							<select
-								class="block w-full rounded border p-2 text-sm"
-								id="layoutPreset"
-								name="layoutPreset"
-							>
-								<option value="logo-left-links-right" selected={navTheme.layoutPreset === 'logo-left-links-right'}>
-									Logo left / Links right
-								</option>
-								<option value="logo-left-cta-right" selected={navTheme.layoutPreset === 'logo-left-cta-right'}>
-									Logo left / CTA right
-								</option>
-								<option value="logo-centered-links" selected={navTheme.layoutPreset === 'logo-centered-links'}>
-									Logo centered / Links right
-								</option>
-							</select>
-						</AdminField>
+		<HeaderNavSettingsSection headerNav={headerNav} />
 
-						<AdminField label="Sticky" forId="sticky" help="If enabled, the public header may render as sticky depending on the consuming layout.">
-							<select class="block w-full rounded border p-2 text-sm" id="sticky" name="sticky">
-								<option value="false" selected={!navTheme.sticky}>No</option>
-								<option value="true" selected={navTheme.sticky}>Yes</option>
-							</select>
-						</AdminField>
+		<NavigationPagesSection navPages={view.navPages} />
 
-						<div class="grid gap-4 sm:grid-cols-3">
-							<AdminField label="Background color" forId="backgroundColor" help="CSS color, e.g. #ffffff or rgb(...).">
-								<input
-									class="block w-full rounded border p-2 text-sm"
-									type="text"
-									id="backgroundColor"
-									name="backgroundColor"
-									value={navTheme.backgroundColor ?? ''}
-								/>
-							</AdminField>
-							<AdminField label="Text color" forId="textColor">
-								<input
-									class="block w-full rounded border p-2 text-sm"
-									type="text"
-									id="textColor"
-									name="textColor"
-									value={navTheme.textColor ?? ''}
-								/>
-							</AdminField>
-							<AdminField label="Border color" forId="borderColor">
-								<input
-									class="block w-full rounded border p-2 text-sm"
-									type="text"
-									id="borderColor"
-									name="borderColor"
-									value={navTheme.borderColor ?? ''}
-								/>
-							</AdminField>
-						</div>
-					</AdminSection>
-
-					<AdminSection title="Typography" description="Optional navigation font overrides and spacing presets.">
-						<AdminField label="Use site name fallback" forId="useSiteNameFallback" help="When no logo is set, render the site name in the header.">
-							<select
-								class="block w-full rounded border p-2 text-sm"
-								id="useSiteNameFallback"
-								name="useSiteNameFallback"
-							>
-								<option value="false" selected={!navTheme.useSiteNameFallback}>No</option>
-								<option value="true" selected={navTheme.useSiteNameFallback}>Yes</option>
-							</select>
-						</AdminField>
-
-						<AdminField label="Nav font family (optional)" forId="navFontFamily" help="Example: Montserrat, system-ui, sans-serif">
-							<input
-								class="block w-full rounded border p-2 text-sm"
-								type="text"
-								id="navFontFamily"
-								name="navFontFamily"
-								value={navTheme.navFontFamily ?? ''}
-							/>
-						</AdminField>
-
-						<div class="grid gap-4 sm:grid-cols-2">
-							<AdminField label="Nav font size" forId="navFontSize">
-								<select class="block w-full rounded border p-2 text-sm" id="navFontSize" name="navFontSize">
-									<option value="sm" selected={navTheme.navFontSize === 'sm'}>Small</option>
-									<option value="md" selected={navTheme.navFontSize === 'md'}>Medium</option>
-									<option value="lg" selected={navTheme.navFontSize === 'lg'}>Large</option>
-								</select>
-							</AdminField>
-							<AdminField label="Nav font weight" forId="navFontWeight">
-								<select class="block w-full rounded border p-2 text-sm" id="navFontWeight" name="navFontWeight">
-									<option value="normal" selected={navTheme.navFontWeight === 'normal'}>Normal</option>
-									<option value="medium" selected={navTheme.navFontWeight === 'medium'}>Medium</option>
-									<option value="semibold" selected={navTheme.navFontWeight === 'semibold'}>Semibold</option>
-								</select>
-							</AdminField>
-						</div>
-
-						<div class="grid gap-4 sm:grid-cols-2">
-							<AdminField label="Header height" forId="headerHeight">
-								<select class="block w-full rounded border p-2 text-sm" id="headerHeight" name="headerHeight">
-									<option value="compact" selected={navTheme.headerHeight === 'compact'}>Compact</option>
-									<option value="standard" selected={navTheme.headerHeight === 'standard'}>Standard</option>
-									<option value="tall" selected={navTheme.headerHeight === 'tall'}>Tall</option>
-								</select>
-							</AdminField>
-							<AdminField label="Link spacing" forId="linkSpacing">
-								<select class="block w-full rounded border p-2 text-sm" id="linkSpacing" name="linkSpacing">
-									<option value="tight" selected={navTheme.linkSpacing === 'tight'}>Tight</option>
-									<option value="normal" selected={navTheme.linkSpacing === 'normal'}>Normal</option>
-									<option value="wide" selected={navTheme.linkSpacing === 'wide'}>Wide</option>
-								</select>
-							</AdminField>
-						</div>
-					</AdminSection>
-
-					<AdminSection title="CTA" description="Optional call-to-action button configuration.">
-						<AdminField label="Enabled" forId="ctaEnabled" help="Requires label and href when enabled.">
-							<select class="block w-full rounded border p-2 text-sm" id="ctaEnabled" name="ctaEnabled">
-								<option value="false" selected={!navTheme.ctaEnabled}>No</option>
-								<option value="true" selected={navTheme.ctaEnabled}>Yes</option>
-							</select>
-						</AdminField>
-
-						<div class="grid gap-4 sm:grid-cols-2">
-							<AdminField label="Label" forId="ctaLabel">
-								<input
-									class="block w-full rounded border p-2 text-sm"
-									type="text"
-									id="ctaLabel"
-									name="ctaLabel"
-									value={navTheme.ctaLabel ?? ''}
-								/>
-							</AdminField>
-							<AdminField label="Href" forId="ctaHref" help="Example: /contact">
-								<input
-									class="block w-full rounded border p-2 text-sm"
-									type="text"
-									id="ctaHref"
-									name="ctaHref"
-									value={navTheme.ctaHref ?? ''}
-								/>
-							</AdminField>
-						</div>
-
-						<div class="grid gap-4 sm:grid-cols-2">
-							<AdminField label="Background color" forId="ctaBackgroundColor">
-								<input
-									class="block w-full rounded border p-2 text-sm"
-									type="text"
-									id="ctaBackgroundColor"
-									name="ctaBackgroundColor"
-									value={navTheme.ctaBackgroundColor ?? ''}
-								/>
-							</AdminField>
-							<AdminField label="Text color" forId="ctaTextColor">
-								<input
-									class="block w-full rounded border p-2 text-sm"
-									type="text"
-									id="ctaTextColor"
-									name="ctaTextColor"
-									value={navTheme.ctaTextColor ?? ''}
-								/>
-							</AdminField>
-						</div>
-					</AdminSection>
-
-					<AdminActions buttonText="Save nav theme" statusId="status" />
-				</form>
-			</AdminSection>
-		</AdminCard>
-
-		<AdminCard class="mt-6">
-			<AdminSection
-				title="Pages in navigation"
-				description="CMS pages currently shown in the public navigation. Ordering is derived from each page's navOrder."
-			>
-				<div class="rounded border bg-gray-50 p-3 text-sm text-gray-700">
-					<div class="font-medium text-gray-800">Note</div>
-					<div class="mt-1">
-						Pages remain the source of truth for navigation structure.
-						Removing a page from navigation does not delete it.
-						Full page content, SEO, templates, and publishing settings live in
-						<a class="font-medium underline" href="/admin/pages">/admin/pages</a>.
-					</div>
-				</div>
-
-				<div class="mt-4 grid gap-3">
-					{navPages.length ? (
-						navPages.map((page) => (
-							<div class="rounded border bg-white p-4">
-								<div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-									<div class="min-w-0">
-										<div class="font-medium text-black">
-											{page.navLabel || page.title || 'Untitled'}
-										</div>
-										<div class="mt-1 text-xs text-gray-600">{page.path}</div>
-										<div class="mt-2 text-xs text-gray-600">
-											<a class="underline" href={`/admin/pages/${encodeURIComponent(String(page.id))}`}>
-												Edit page details
-											</a>
-										</div>
-									</div>
-
-									<form
-										class="grid w-full gap-3 sm:max-w-md"
-										method="POST"
-										action="/admin/action/navigation/update"
-									>
-										<input type="hidden" name="id" value={String(page.id)} />
-										<input type="hidden" name="clearNavOrder" value="true" />
-
-										<div class="grid gap-3 sm:grid-cols-2">
-											<AdminField label="Nav label" forId={`navLabel-${page.id}`}>
-												<input
-													class="block w-full rounded border p-2 text-sm"
-													type="text"
-													id={`navLabel-${page.id}`}
-													name="navLabel"
-													value={page.navLabel ?? ''}
-												/>
-											</AdminField>
-											<AdminField label="Nav order" forId={`navOrder-${page.id}`} help="Lower numbers appear first.">
-												<input
-													class="block w-full rounded border p-2 text-sm"
-													type="number"
-													id={`navOrder-${page.id}`}
-													name="navOrder"
-													value={typeof page.navOrder === 'number' ? String(page.navOrder) : ''}
-													placeholder="(none)"
-												/>
-											</AdminField>
-										</div>
-
-										<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-											<button
-												class="rounded bg-black px-3 py-2 text-sm font-medium text-white"
-												type="submit"
-												name="intent"
-												value="save"
-											>
-												Save
-											</button>
-
-											<button
-												class="rounded border border-red-300 bg-white px-3 py-2 text-sm font-medium text-red-700"
-												type="submit"
-												name="intent"
-												value="remove"
-											>
-												Remove
-											</button>
-										</div>
-									</form>
-								</div>
-							</div>
-						))
-					) : (
-						<div class="rounded border border-dashed p-3 text-sm text-gray-600">No pages currently shown in nav.</div>
-					)}
-				</div>
-
-				<div class="mt-6 rounded border border-dashed bg-gray-50 p-4 text-sm text-gray-700">
-					Ordering conflicts: if multiple pages share the same nav order, pages are shown sorted by
-					navOrder then path. Saving updates a single page; refresh to see the derived ordering.
-				</div>
-			</AdminSection>
-		</AdminCard>
-
-		<AdminCard class="mt-6">
-			<AdminSection
-				title="Pages not in navigation"
-				description="CMS pages not currently shown in the public navigation. You can attach an existing page, or create a new draft page stub and add it."
-			>
-				<div class="mt-4 rounded border bg-white p-4">
-					<div class="text-sm font-medium text-black">Attach existing page</div>
-					<div class="mt-1 text-xs text-gray-600">Choose a page not currently in navigation to add it.</div>
-
-					<form class="mt-4 grid gap-4" method="POST" action="/admin/action/navigation/update">
-						<input type="hidden" name="intent" value="attach" />
-						<input type="hidden" name="nextNavOrder" value={String(nextNavOrder)} />
-
-						<AdminField label="Page" forId="attachPageId">
-							<select class="block w-full rounded border p-2 text-sm" id="attachPageId" name="pageId">
-								<option value="">Select a page…</option>
-								{availablePages.map((p) => (
-									<option value={String(p.id)}>
-										{p.title || p.path || `Page ${p.id}`}
-									</option>
-								))}
-							</select>
-						</AdminField>
-
-						<AdminField label="Nav label override (optional)" forId="attachNavLabel" help="Leave blank to use the page title.">
-							<input
-								class="block w-full rounded border p-2 text-sm"
-								type="text"
-								id="attachNavLabel"
-								name="navLabel"
-								value=""
-							/>
-						</AdminField>
-
-						<div class="flex items-center justify-between">
-							<div class="text-xs text-gray-600">Next nav order will default to {nextNavOrder}.</div>
-							<button class="rounded bg-black px-3 py-2 text-sm font-medium text-white" type="submit">
-								Add to navigation
-							</button>
-						</div>
-					</form>
-				</div>
-
-				<div class="mt-4 rounded border bg-white p-4">
-					<div class="text-sm font-medium text-black">Add page</div>
-					<div class="mt-1 text-xs text-gray-600">Create a new draft page stub and add it to navigation.</div>
-
-					<form class="mt-4 grid gap-4" method="POST" action="/admin/action/navigation/add">
-						<input type="hidden" name="navOrder" value={String(nextNavOrder)} />
-
-						<AdminField label="Template" forId="createTemplate">
-							<select class="block w-full rounded border p-2 text-sm" id="createTemplate" name="template">
-								<option value="">Select a template…</option>
-								{pageTemplates.map((t) => (
-									<option value={t.value}>{t.label}</option>
-								))}
-							</select>
-						</AdminField>
-
-						<div class="grid gap-4 sm:grid-cols-2">
-							<AdminField label="Title" forId="createTitle" help="If blank, a template-based default will be used.">
-								<input class="block w-full rounded border p-2 text-sm" type="text" id="createTitle" name="title" value="" />
-							</AdminField>
-							<AdminField label="Path (optional)" forId="createPath" help="If blank, a path will be generated from the title/template.">
-								<input class="block w-full rounded border p-2 text-sm" type="text" id="createPath" name="path" value="" placeholder="/about" />
-							</AdminField>
-						</div>
-
-						<AdminField label="Nav label (optional)" forId="createNavLabel" help="If blank, it will default to the title.">
-							<input class="block w-full rounded border p-2 text-sm" type="text" id="createNavLabel" name="navLabel" value="" />
-						</AdminField>
-
-						<div class="flex items-center justify-between">
-							<div class="text-xs text-gray-600">Nav order will default to {nextNavOrder}.</div>
-							<button class="rounded bg-black px-3 py-2 text-sm font-medium text-white" type="submit">
-								Create and add
-							</button>
-						</div>
-					</form>
-				</div>
-			</AdminSection>
-		</AdminCard>
+		<NavigationAvailablePagesSection
+			availablePages={view.availablePages}
+			pageTemplates={pageTemplates}
+			nextNavOrder={view.nextNavOrder}
+		/>
 	</main>
 </Layout>
+

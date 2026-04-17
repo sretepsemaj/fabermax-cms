@@ -1,5 +1,5 @@
 export type HeaderNavLayoutPreset = 'logo-left-links-right' | 'logo-left-cta-right' | 'logo-centered-links';
-export type HeaderNavFontSize = 'sm' | 'md' | 'lg';
+export type HeaderNavFontSize = 'sm' | 'md' | 'lg' | 'xlg';
 export type HeaderNavFontWeight = 'normal' | 'medium' | 'semibold';
 export type HeaderNavHeaderHeight = 'compact' | 'standard' | 'tall';
 export type HeaderNavLinkSpacing = 'tight' | 'normal' | 'wide';

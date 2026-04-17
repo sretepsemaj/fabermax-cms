@@ -1,11 +1,6 @@
 ---
 import type { HeaderNavSettings, NavItem } from '../../../headerNav/core/types';
-import {
-	headerNavFontSizeToCssValue,
-	headerNavFontWeightToCssValue,
-	headerNavHeaderHeightToCssValue,
-	headerNavLinkSpacingToCssGap,
-} from '../../../headerNav/core/presets';
+import { deriveHeaderNavStyles } from '../../../headerNav/public/styles';
 
 interface Props {
 	siteName: string;
@@ -30,32 +25,23 @@ function styleString(style: Record<string, string | undefined | null>): string {
 }
 
 const settings = headerNav ?? null;
+const styles = deriveHeaderNavStyles(settings);
 
 const resolvedSiteName = asNonEmptyString(siteName) ?? 'My Site';
 const resolvedLogoPath = asNonEmptyString(logoPath);
 
-const headerStyle = styleString({
-	'background-color': asNonEmptyString(settings?.backgroundColor),
-	color: asNonEmptyString(settings?.textColor),
-	'border-bottom': asNonEmptyString(settings?.borderColor) ? `1px solid ${settings?.borderColor}` : undefined,
-	height: headerNavHeaderHeightToCssValue(settings?.headerHeight),
-	'font-family': asNonEmptyString(settings?.navFontFamily),
-	'font-size': headerNavFontSizeToCssValue(settings?.navFontSize),
-	'font-weight': headerNavFontWeightToCssValue(settings?.navFontWeight),
-});
+const headerStyle = styleString(styles.headerStyle);
 
-const linkListStyle = styleString({
-	gap: headerNavLinkSpacingToCssGap(settings?.linkSpacing),
-});
+const brandStyle = styleString(styles.brandStyle);
+const linkStyle = styleString(styles.linkStyle);
+
+const linkListStyle = styleString(styles.linkListStyle);
 
 const ctaEnabled = Boolean(
 	settings?.ctaEnabled === true && asNonEmptyString(settings?.ctaLabel) && asNonEmptyString(settings?.ctaHref),
 );
 
-const ctaStyle = styleString({
-	'background-color': asNonEmptyString(settings?.ctaBackgroundColor) ?? '#111827',
-	color: asNonEmptyString(settings?.ctaTextColor) ?? '#ffffff',
-});
+const ctaStyle = styleString(styles.ctaStyle);
 
 const showIdentityText = Boolean(settings?.useSiteNameFallback === true);
 const layoutPreset = asNonEmptyString(settings?.layoutPreset) ?? 'logo-left-links-right';
@@ -64,8 +50,8 @@ const sticky = Boolean(settings?.sticky === true);
 const identityFallbackLabel = showIdentityText ? resolvedSiteName : 'Home';
 ---
 
-<header style={headerStyle} class:list={['w-full', sticky ? 'sticky top-0 z-40' : '']}>
-	<div class="mx-auto flex w-full max-w-5xl items-center px-6">
+<header style={headerStyle} class:list={['w-full flex items-center', sticky ? 'sticky top-0 z-40' : '']}>
+	<div class="mx-auto flex w-full max-w-6xl items-center">
 		{layoutPreset === 'logo-centered-links' ? (
 			<div class="grid w-full grid-cols-3 items-center">
 				<div />
@@ -73,19 +59,24 @@ const identityFallbackLabel = showIdentityText ? resolvedSiteName : 'Home';
 					{resolvedLogoPath ? (
 						<img src={resolvedLogoPath} alt={resolvedSiteName} class="h-8 w-auto" loading="eager" />
 					) : (
-						<div class="text-base font-semibold">{identityFallbackLabel}</div>
+						<div style={brandStyle}>{identityFallbackLabel}</div>
 					)}
 				</a>
-				<nav class="flex items-center justify-end" aria-label="Primary">
+				<nav class="flex items-center justify-end gap-3" aria-label="Primary">
 					<ul style={linkListStyle} class="flex items-center">
 						{navItems.filter((i) => i.enabled).map((i) => (
 							<li>
-								<a href={i.href} class="text-sm font-medium hover:underline">
+								<a href={i.href} style={linkStyle} class="hover:underline">
 									{i.label}
 								</a>
 							</li>
 						))}
 					</ul>
+					{ctaEnabled ? (
+						<a href={settings?.ctaHref} style={ctaStyle} class="rounded px-3 py-2">
+							{settings?.ctaLabel}
+						</a>
+					) : null}
 				</nav>
 			</div>
 		) : (
@@ -94,29 +85,34 @@ const identityFallbackLabel = showIdentityText ? resolvedSiteName : 'Home';
 					{resolvedLogoPath ? (
 						<img src={resolvedLogoPath} alt={resolvedSiteName} class="h-8 w-auto" loading="eager" />
 					) : (
-						<div class="text-base font-semibold">{identityFallbackLabel}</div>
+						<div style={brandStyle}>{identityFallbackLabel}</div>
 					)}
 				</a>
 
 				{layoutPreset === 'logo-left-cta-right' ? (
 					<div class="flex items-center gap-3">
 						{ctaEnabled ? (
-							<a href={settings?.ctaHref} style={ctaStyle} class="rounded px-3 py-2 text-sm font-semibold">
+							<a href={settings?.ctaHref} style={ctaStyle} class="rounded px-3 py-2">
 								{settings?.ctaLabel}
 							</a>
 						) : null}
 					</div>
 				) : (
-					<nav class="flex items-center" aria-label="Primary">
+					<nav class="flex items-center gap-3" aria-label="Primary">
 						<ul style={linkListStyle} class="flex items-center">
 							{navItems.filter((i) => i.enabled).map((i) => (
 								<li>
-									<a href={i.href} class="text-sm font-medium hover:underline">
+									<a href={i.href} style={linkStyle} class="hover:underline">
 										{i.label}
 									</a>
 								</li>
 							))}
 						</ul>
+						{ctaEnabled ? (
+							<a href={settings?.ctaHref} style={ctaStyle} class="rounded px-3 py-2">
+								{settings?.ctaLabel}
+							</a>
+						) : null}
 					</nav>
 				)}
 			</div>

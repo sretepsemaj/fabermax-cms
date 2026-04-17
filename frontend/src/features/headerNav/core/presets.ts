@@ -13,6 +13,7 @@ export function headerNavLinkSpacingToCssGap(preset: unknown): string {
 export function headerNavFontSizeToCssValue(preset: unknown): string {
 	if (preset === 'sm') return '0.875rem';
 	if (preset === 'lg') return '1.125rem';
+	if (preset === 'xlg') return '1.725rem';
 	return '1rem';
 }
 

@@ -17,7 +17,7 @@ function asLayoutPreset(value: unknown): HeaderNavLayoutPreset {
 
 function asFontSize(value: unknown): HeaderNavFontSize {
 	const v = asString(value ?? '').trim();
-	if (v === 'sm' || v === 'md' || v === 'lg') return v;
+	if (v === 'sm' || v === 'md' || v === 'lg' || v === 'xlg') return v;
 	return 'md';
 }
 

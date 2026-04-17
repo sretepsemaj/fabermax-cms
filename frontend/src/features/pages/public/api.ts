@@ -47,7 +47,21 @@ export async function getSiteConfig(
 			headers: options.headers,
 		});
 		headerNav = normalizeHeaderNavSettings(data);
-  } catch {
+  } catch (e) {
+		const apiBaseUrl = options.apiBaseUrl;
+		const endpoint = '/content/header-nav';
+		const requestedUrl = `${String(apiBaseUrl || '').replace(/\/+$/, '')}${endpoint}`;
+		const maybeStatus = e && typeof e === 'object' && 'status' in e ? (e as any).status : undefined;
+		const maybeDetail = e && typeof e === 'object' && 'detail' in e ? (e as any).detail : undefined;
+		console.error('[public header-nav] fetch failed', {
+			apiBaseUrl,
+			endpoint,
+			requestedUrl,
+			status: maybeStatus,
+			detail: maybeDetail,
+			error: e,
+		});
+
     headerNav = {
       id: 1,
       layoutPreset: 'logo-left-links-right',
