@@ -25,6 +25,8 @@ class HeaderNavSettings(Base, TimestampMixin):
     nav_font_size: Mapped[str] = mapped_column(String(8), nullable=False, default="md")
     nav_font_weight: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
 
+    brand_font_size: Mapped[str | None] = mapped_column(String(8), nullable=True)
+
     header_height: Mapped[str] = mapped_column(String(16), nullable=False, default="standard")
     link_spacing: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
 

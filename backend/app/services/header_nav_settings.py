@@ -26,6 +26,7 @@ def _serialize_header_nav(header_nav: HeaderNavSettings) -> HeaderNavRead:
         nav_font_family=header_nav.nav_font_family,
         nav_font_size=header_nav.nav_font_size,
         nav_font_weight=header_nav.nav_font_weight,
+        brand_font_size=header_nav.brand_font_size,
         header_height=header_nav.header_height,
         link_spacing=header_nav.link_spacing,
         cta_enabled=header_nav.cta_enabled,
@@ -62,6 +63,8 @@ def update_header_nav(db: Session, payload: HeaderNavUpdate) -> HeaderNavRead:
     header_nav.nav_font_family = _blank_to_none(payload.nav_font_family)
     header_nav.nav_font_size = payload.nav_font_size
     header_nav.nav_font_weight = payload.nav_font_weight
+
+    header_nav.brand_font_size = payload.brand_font_size
 
     header_nav.header_height = payload.header_height
     header_nav.link_spacing = payload.link_spacing

@@ -12,7 +12,7 @@ LayoutPreset = Literal[
     "logo-centered-links",
 ]
 
-NavFontSize = Literal["sm", "md", "lg"]
+NavFontSize = Literal["sm", "md", "lg", "xlg"]
 NavFontWeight = Literal["normal", "medium", "semibold"]
 HeaderHeight = Literal["compact", "standard", "tall"]
 LinkSpacing = Literal["tight", "normal", "wide"]
@@ -31,6 +31,8 @@ class HeaderNavBase(BaseModel):
     nav_font_family: str | None = None
     nav_font_size: NavFontSize = "md"
     nav_font_weight: NavFontWeight = "normal"
+
+    brand_font_size: NavFontSize | None = None
 
     header_height: HeaderHeight = "standard"
     link_spacing: LinkSpacing = "normal"
