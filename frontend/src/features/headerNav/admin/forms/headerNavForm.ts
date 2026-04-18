@@ -8,6 +8,7 @@ export type HeaderNavUpdatePayload = {
 	nav_font_family: string | null;
 	nav_font_size: 'sm' | 'md' | 'lg' | 'xlg';
 	nav_font_weight: 'normal' | 'medium' | 'semibold';
+	brand_font_size: 'sm' | 'md' | 'lg' | 'xlg' | null;
 	header_height: 'compact' | 'standard' | 'tall';
 	link_spacing: 'tight' | 'normal' | 'wide';
 	cta_enabled: boolean;
@@ -35,6 +36,12 @@ function assertOneOf<T extends string>(value: string, allowed: readonly T[], lab
 	throw new Error(`${label} must be one of: ${allowed.join(', ')}`);
 }
 
+function readOptionalEnum<T extends string>(form: FormData, name: string, allowed: readonly T[]): T | null {
+	const value = readTrimmed(form, name);
+	if (!value) return null;
+	return assertOneOf(value, allowed, name);
+}
+
 export function parseHeaderNavSettingsForm(form: FormData): HeaderNavUpdatePayload {
 	const layoutPreset = assertOneOf(readTrimmed(form, 'layoutPreset'), [
 		'logo-left-links-right',
@@ -43,6 +50,7 @@ export function parseHeaderNavSettingsForm(form: FormData): HeaderNavUpdatePaylo
 	] as const, 'Layout preset');
 
 	const navFontSize = assertOneOf(readTrimmed(form, 'navFontSize'), ['sm', 'md', 'lg', 'xlg'] as const, 'Nav font size');
+	const brandFontSize = readOptionalEnum(form, 'brandFontSize', ['sm', 'md', 'lg', 'xlg'] as const);
 	const navFontWeight = assertOneOf(
 		readTrimmed(form, 'navFontWeight'),
 		['normal', 'medium', 'semibold'] as const,
@@ -80,6 +88,7 @@ export function parseHeaderNavSettingsForm(form: FormData): HeaderNavUpdatePaylo
 		nav_font_family: readOptionalString(form, 'navFontFamily'),
 		nav_font_size: navFontSize,
 		nav_font_weight: navFontWeight,
+		brand_font_size: brandFontSize,
 		header_height: headerHeight,
 		link_spacing: linkSpacing,
 		cta_enabled: ctaEnabled,

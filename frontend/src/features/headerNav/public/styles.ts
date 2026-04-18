@@ -24,6 +24,7 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 	const textColor = asNonEmptyString(settings?.textColor);
 	const fontFamily = asNonEmptyString(settings?.navFontFamily);
 	const fontSize = headerNavFontSizeToCssValue(settings?.navFontSize);
+	const brandFontSize = headerNavFontSizeToCssValue(settings?.brandFontSize ?? settings?.navFontSize);
 	const fontWeight = headerNavFontWeightToCssValue(settings?.navFontWeight);
 
 	const sharedTextStyle = {
@@ -42,6 +43,7 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 		},
 		brandStyle: {
 			...sharedTextStyle,
+			'font-size': brandFontSize,
 		},
 		linkListStyle: {
 			gap: headerNavLinkSpacingToCssGap(settings?.linkSpacing),

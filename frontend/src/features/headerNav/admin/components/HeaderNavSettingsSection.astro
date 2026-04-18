@@ -112,6 +112,16 @@ const { headerNav } = Astro.props;
 					</AdminField>
 				</div>
 
+				<AdminField label="Brand font size (optional)" forId="brandFontSize" help="Controls the site name text size when no logo is set. Leave blank to use nav font size.">
+					<select class="block w-full rounded border p-2 text-sm" id="brandFontSize" name="brandFontSize">
+						<option value="" selected={!headerNav.brandFontSize}>Same as nav</option>
+						<option value="sm" selected={headerNav.brandFontSize === 'sm'}>Small</option>
+						<option value="md" selected={headerNav.brandFontSize === 'md'}>Medium</option>
+						<option value="lg" selected={headerNav.brandFontSize === 'lg'}>Large</option>
+						<option value="xlg" selected={headerNav.brandFontSize === 'xlg'}>Extra Large</option>
+					</select>
+				</AdminField>
+
 				<div class="grid gap-4 sm:grid-cols-2">
 					<AdminField label="Header height" forId="headerHeight">
 						<select class="block w-full rounded border p-2 text-sm" id="headerHeight" name="headerHeight">

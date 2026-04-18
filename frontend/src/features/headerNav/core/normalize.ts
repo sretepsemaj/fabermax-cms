@@ -58,6 +58,11 @@ export function normalizeHeaderNavSettings(input: unknown): HeaderNavSettings {
 		navFontFamily: nullableString(data.navFontFamily ?? data.nav_font_family),
 		navFontSize: asFontSize(data.navFontSize ?? data.nav_font_size),
 		navFontWeight: asFontWeight(data.navFontWeight ?? data.nav_font_weight),
+		brandFontSize: ((): HeaderNavFontSize | null => {
+			const raw = data.brandFontSize ?? data.brand_font_size;
+			if (raw === null || raw === undefined) return null;
+			return asFontSize(raw);
+		})(),
 		headerHeight: asHeaderHeight(data.headerHeight ?? data.header_height),
 		linkSpacing: asLinkSpacing(data.linkSpacing ?? data.link_spacing),
 		ctaEnabled: asBoolean(data.ctaEnabled ?? data.cta_enabled, false),

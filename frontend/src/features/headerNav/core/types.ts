@@ -15,6 +15,7 @@ export type HeaderNavSettings = {
 	navFontFamily?: string | null;
 	navFontSize: HeaderNavFontSize;
 	navFontWeight: HeaderNavFontWeight;
+	brandFontSize?: HeaderNavFontSize | null;
 	headerHeight: HeaderNavHeaderHeight;
 	linkSpacing: HeaderNavLinkSpacing;
 	ctaEnabled: boolean;
