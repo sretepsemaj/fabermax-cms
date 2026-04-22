@@ -11,5 +11,7 @@ router = APIRouter()
 
 
 @router.get("/header-nav", response_model=HeaderNavRead)
-def get_header_nav(db: Session = Depends(get_db)):
+def get_header_nav(
+    db: Session = Depends(get_db),
+):
     return read_header_nav(db)

@@ -51,3 +51,7 @@ backend/data/media/about/portraits/*
 
 # docker compose files (local only)
 docker-compose.dev.yml
+
+# logo
+
+frontend/public/spotbot.jpg

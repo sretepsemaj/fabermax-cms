@@ -13,8 +13,8 @@ router = APIRouter()
 
 @router.get("/header-nav", response_model=HeaderNavRead)
 def get_header_nav(
-    _: None = Depends(require_admin),
     db: Session = Depends(get_db),
+    _: None = Depends(require_admin),
 ):
     return read_header_nav(db)
 
@@ -22,7 +22,7 @@ def get_header_nav(
 @router.put("/header-nav", response_model=HeaderNavRead)
 def put_header_nav(
     payload: HeaderNavUpdate,
-    _: None = Depends(require_admin),
     db: Session = Depends(get_db),
+    _: None = Depends(require_admin),
 ):
     return update_header_nav(db, payload)

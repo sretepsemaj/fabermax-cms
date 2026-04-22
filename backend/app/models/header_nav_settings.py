@@ -12,26 +12,36 @@ class HeaderNavSettings(Base, TimestampMixin):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
-    layout_preset: Mapped[str] = mapped_column(String(64), nullable=False, default="logo-left-links-right")
+    # layout / shell
+    layout_preset: Mapped[str] = mapped_column(String(64), nullable=False, default="logo-site-inline-split")
     sticky: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-
-    background_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    text_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    border_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
-
-    use_site_name_fallback: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-
-    nav_font_family: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    nav_font_size: Mapped[str] = mapped_column(String(8), nullable=False, default="md")
-    nav_font_weight: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
-
-    brand_font_size: Mapped[str | None] = mapped_column(String(8), nullable=True)
-
     header_height: Mapped[str] = mapped_column(String(16), nullable=False, default="standard")
-    link_spacing: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
+    background_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    content_width: Mapped[str] = mapped_column(String(16), nullable=False, default="site")
+    text_direction: Mapped[str] = mapped_column(String(8), nullable=False, default="ltr")
 
-    cta_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    cta_label: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    cta_href: Mapped[str | None] = mapped_column(Text, nullable=True)
-    cta_background_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    cta_text_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # brand display
+    show_site_name_with_logo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    brand_font_size: Mapped[str] = mapped_column(String(16), nullable=False, default="md")
+    brand_font_weight: Mapped[str] = mapped_column(String(16), nullable=False, default="semibold")
+    brand_letter_spacing: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
+    brand_font_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    brand_gap: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
+
+    # logo
+    brand_max_logo_height: Mapped[str] = mapped_column(String(16), nullable=False, default="md")
+
+    # navigation
+    nav_font_family: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    nav_font_size: Mapped[str] = mapped_column(String(16), nullable=False, default="md")
+    nav_font_weight: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
+    nav_text_transform: Mapped[str] = mapped_column(String(16), nullable=False, default="none")
+    nav_letter_spacing: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
+    link_spacing: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
+    nav_font_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    nav_hover_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+    # border
+    show_bottom_border: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    border_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    border_thickness: Mapped[str] = mapped_column(String(16), nullable=False, default="thin")

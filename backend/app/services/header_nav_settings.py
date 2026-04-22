@@ -2,83 +2,99 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from app.models import HeaderNavSettings
+from app.models.header_nav_settings import HeaderNavSettings
 from app.schemas.header_nav_settings import HeaderNavRead, HeaderNavUpdate
+
+
+def get_or_create_header_nav(db: Session) -> HeaderNavSettings:
+    settings = db.query(HeaderNavSettings).filter(HeaderNavSettings.id == 1).first()
+    if settings:
+        return settings
+
+    settings = HeaderNavSettings(id=1)
+    db.add(settings)
+    db.commit()
+    db.refresh(settings)
+    return settings
 
 
 def _blank_to_none(value: str | None) -> str | None:
     if value is None:
         return None
-    if value.strip() == "":
-        return None
-    return value
+    stripped = value.strip()
+    return stripped or None
 
 
-def _serialize_header_nav(header_nav: HeaderNavSettings) -> HeaderNavRead:
+def _serialize_header_nav(settings: HeaderNavSettings) -> HeaderNavRead:
     return HeaderNavRead(
-        id=header_nav.id,
-        layout_preset=header_nav.layout_preset,
-        sticky=header_nav.sticky,
-        background_color=header_nav.background_color,
-        text_color=header_nav.text_color,
-        border_color=header_nav.border_color,
-        use_site_name_fallback=header_nav.use_site_name_fallback,
-        nav_font_family=header_nav.nav_font_family,
-        nav_font_size=header_nav.nav_font_size,
-        nav_font_weight=header_nav.nav_font_weight,
-        brand_font_size=header_nav.brand_font_size,
-        header_height=header_nav.header_height,
-        link_spacing=header_nav.link_spacing,
-        cta_enabled=header_nav.cta_enabled,
-        cta_label=header_nav.cta_label,
-        cta_href=header_nav.cta_href,
-        cta_background_color=header_nav.cta_background_color,
-        cta_text_color=header_nav.cta_text_color,
-        updated_at=header_nav.updated_at,
+        id=settings.id,
+        layout_preset=settings.layout_preset,
+        sticky=settings.sticky,
+        header_height=settings.header_height,
+        background_color=settings.background_color,
+        content_width=settings.content_width,
+        text_direction=settings.text_direction,
+        show_site_name_with_logo=settings.show_site_name_with_logo,
+        brand_font_size=settings.brand_font_size,
+        brand_font_weight=settings.brand_font_weight,
+        brand_letter_spacing=settings.brand_letter_spacing,
+        brand_font_color=settings.brand_font_color,
+        brand_gap=settings.brand_gap,
+        brand_max_logo_height=settings.brand_max_logo_height,
+        nav_font_family=settings.nav_font_family,
+        nav_font_size=settings.nav_font_size,
+        nav_font_weight=settings.nav_font_weight,
+        nav_text_transform=settings.nav_text_transform,
+        nav_letter_spacing=settings.nav_letter_spacing,
+        link_spacing=settings.link_spacing,
+        nav_font_color=settings.nav_font_color,
+        nav_hover_color=settings.nav_hover_color,
+        show_bottom_border=settings.show_bottom_border,
+        border_color=settings.border_color,
+        border_thickness=settings.border_thickness,
+        updated_at=settings.updated_at,
     )
 
 
-def get_or_create_header_nav(db: Session) -> HeaderNavSettings:
-    header_nav = db.get(HeaderNavSettings, 1)
-    if header_nav is None:
-        header_nav = HeaderNavSettings(id=1)
-        db.add(header_nav)
-        db.commit()
-        db.refresh(header_nav)
-    return header_nav
+def read_header_nav(db: Session) -> HeaderNavRead:
+    settings = get_or_create_header_nav(db)
+    return _serialize_header_nav(settings)
 
 
 def update_header_nav(db: Session, payload: HeaderNavUpdate) -> HeaderNavRead:
-    header_nav = get_or_create_header_nav(db)
+    settings = get_or_create_header_nav(db)
 
-    header_nav.layout_preset = payload.layout_preset
-    header_nav.sticky = payload.sticky
+    settings.layout_preset = payload.layout_preset
+    settings.sticky = payload.sticky
+    settings.header_height = payload.header_height
+    settings.background_color = _blank_to_none(payload.background_color)
+    settings.content_width = payload.content_width
+    settings.text_direction = payload.text_direction
 
-    header_nav.background_color = _blank_to_none(payload.background_color)
-    header_nav.text_color = _blank_to_none(payload.text_color)
-    header_nav.border_color = _blank_to_none(payload.border_color)
+    settings.show_site_name_with_logo = payload.show_site_name_with_logo
+    settings.brand_font_size = payload.brand_font_size
+    settings.brand_font_weight = payload.brand_font_weight
+    settings.brand_letter_spacing = payload.brand_letter_spacing
+    settings.brand_font_color = _blank_to_none(payload.brand_font_color)
+    settings.brand_gap = payload.brand_gap
 
-    header_nav.use_site_name_fallback = payload.use_site_name_fallback
+    settings.brand_max_logo_height = payload.brand_max_logo_height
 
-    header_nav.nav_font_family = _blank_to_none(payload.nav_font_family)
-    header_nav.nav_font_size = payload.nav_font_size
-    header_nav.nav_font_weight = payload.nav_font_weight
+    settings.nav_font_family = _blank_to_none(payload.nav_font_family)
+    settings.nav_font_size = payload.nav_font_size
+    settings.nav_font_weight = payload.nav_font_weight
+    settings.nav_text_transform = payload.nav_text_transform
+    settings.nav_letter_spacing = payload.nav_letter_spacing
+    settings.link_spacing = payload.link_spacing
+    settings.nav_font_color = _blank_to_none(payload.nav_font_color)
+    settings.nav_hover_color = _blank_to_none(payload.nav_hover_color)
 
-    header_nav.brand_font_size = payload.brand_font_size
+    settings.show_bottom_border = payload.show_bottom_border
+    settings.border_color = _blank_to_none(payload.border_color)
+    settings.border_thickness = payload.border_thickness
 
-    header_nav.header_height = payload.header_height
-    header_nav.link_spacing = payload.link_spacing
-
-    header_nav.cta_enabled = payload.cta_enabled
-    header_nav.cta_label = _blank_to_none(payload.cta_label)
-    header_nav.cta_href = _blank_to_none(payload.cta_href)
-    header_nav.cta_background_color = _blank_to_none(payload.cta_background_color)
-    header_nav.cta_text_color = _blank_to_none(payload.cta_text_color)
-
+    db.add(settings)
     db.commit()
-    db.refresh(header_nav)
-    return _serialize_header_nav(header_nav)
+    db.refresh(settings)
 
-
-def read_header_nav(db: Session) -> HeaderNavRead:
-    return _serialize_header_nav(get_or_create_header_nav(db))
+    return _serialize_header_nav(settings)
