@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
-import type { SiteSettings } from '../../../../lib/types';
+import type { SiteSettings } from '../../../../features/site/core/types';
 
 function joinUrl(base: string, path: string): string {
 	const b = base.endsWith('/') ? base : `${base}/`;
@@ -48,13 +48,12 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 	const payload = {
 		site_name: String(form.get('siteName') || '').trim(),
+		site_name_font: String(form.get('') || '').trim() || null,
 		logo_path: String(form.get('logoPath') || '').trim() || null,
 		primary_font: String(form.get('primaryFont') || '').trim() || null,
-		heading_font: String(form.get('headingFont') || '').trim() || null,
 		theme: themeResult.value as SiteSettings['theme'],
 		default_seo_title: String(form.get('defaultSeoTitle') || '').trim() || null,
 		default_seo_description: String(form.get('defaultSeoDescription') || '').trim() || null,
-		footer_text: String(form.get('footerText') || '').trim() || null,
 	};
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);

@@ -1,19 +1,18 @@
 export type SiteSettings = {
 	id: number;
 	siteName: string;
+	siteNameFont?: string | null;
 	logoPath: string;
 	primaryFont?: string | null;
-	headingFont?: string | null;
 	theme?: Record<string, unknown> | null;
 	defaultSeoTitle?: string | null;
 	defaultSeoDescription?: string | null;
-	footerText?: string | null;
 };
 
 export type ResolvedSiteTheme = {
 	fonts: {
 		body: string;
-		heading: string;
+		header: string;
 	};
 	colors: {
 		bg: string;

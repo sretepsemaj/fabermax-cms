@@ -1,15 +1,22 @@
 ---
 import type { HeaderNavSettings, NavItem } from '../../../headerNav/core/types';
 import { deriveHeaderNavStyles } from '../../../headerNav/public/styles';
+import { getHeaderNavLayoutPreset } from '../../../headerNav/core/layoutPresets';
+import MobileHeaderNav from '../../../headerNav/public/components/MobileHeaderNav.astro';
+import LogoLeftLinksBelowSiteLeft from '../../../headerNav/public/layouts/desktop/LogoLeftLinksBelowSiteLeft.astro';
+import LogoSiteCenterLinksBelowCenter from '../../../headerNav/public/layouts/desktop/LogoSiteCenterLinksBelowCenter.astro';
+import LogoSiteInlineSplitLayout from '../../../headerNav/public/layouts/desktop/LogoSiteInlineSplitLayout.astro';
+import StackedCenteredLayout from '../../../headerNav/public/layouts/desktop/StackedCenteredLayout.astro';
 
 interface Props {
 	siteName: string;
+	siteNameFont?: string | null;
 	logoPath: string;
 	navItems: NavItem[];
 	headerNav?: HeaderNavSettings | null;
 }
 
-const { siteName, logoPath, navItems, headerNav } = Astro.props as Props;
+const { siteName, siteNameFont, logoPath, navItems, headerNav } = Astro.props as Props;
 
 function asNonEmptyString(v: unknown): string | undefined {
 	if (typeof v !== 'string') return undefined;
@@ -31,91 +38,116 @@ const resolvedSiteName = asNonEmptyString(siteName) ?? 'My Site';
 const resolvedLogoPath = asNonEmptyString(logoPath);
 
 const headerStyle = styleString(styles.headerStyle);
+const containerStyle = styleString(styles.containerStyle);
+const brandStyle = styleString({
+	...styles.brandStyle,
+	'font-family': asNonEmptyString(siteNameFont) ?? styles.brandStyle['font-family'],
+});
 
-const brandStyle = styleString(styles.brandStyle);
+const logoStyle = styleString(styles.logoStyle);
+const navStyle = styleString(styles.navStyle);
+const linkListStyle = styleString(styles.linkListStyle);
 const linkStyle = styleString(styles.linkStyle);
 
-const linkListStyle = styleString(styles.linkListStyle);
-
-const ctaEnabled = Boolean(
-	settings?.ctaEnabled === true && asNonEmptyString(settings?.ctaLabel) && asNonEmptyString(settings?.ctaHref),
-);
-
-const ctaStyle = styleString(styles.ctaStyle);
-
-const showIdentityText = Boolean(settings?.useSiteNameFallback === true);
-const layoutPreset = asNonEmptyString(settings?.layoutPreset) ?? 'logo-left-links-right';
+const layoutPreset = asNonEmptyString(settings?.layoutPreset) ?? 'logo-site-inline-split';
 const sticky = Boolean(settings?.sticky === true);
+const textDirection = settings?.textDirection === 'rtl' ? 'rtl' : 'ltr';
 
-const identityFallbackLabel = showIdentityText ? resolvedSiteName : 'Home';
+const showLogo = Boolean(resolvedLogoPath);
+const hasSiteName = Boolean(asNonEmptyString(siteName));
+const showSiteNameText = hasSiteName && (settings?.showSiteNameWithLogo === true || !showLogo);
+
+const enabledNavItems = navItems.filter((i) => i.enabled);
+
+const preset = getHeaderNavLayoutPreset(layoutPreset);
+const useDesktopLogoLeftLinksBelowSiteLeftLayout =
+	preset.value === 'logo-left-links-below-site-left';
+const useDesktopLogoSiteCenterLinksBelowCenterLayout =
+	preset.value === 'logo-site-center-links-below-center';
+const useDesktopStackedCenteredLayout =
+	preset.value === 'stacked-centered';
+
+const headerClasses = [
+	'w-full',
+	sticky ? 'sticky top-0 z-40' : '',
+];
+
+const containerClasses = [
+	'mx-auto',
+	'w-full',
+	'flex',
+	'flex-col',
+];
+
 ---
 
-<header style={headerStyle} class:list={['w-full flex items-center', sticky ? 'sticky top-0 z-40' : '']}>
-	<div class="mx-auto flex w-full max-w-5xl items-center">
-		{layoutPreset === 'logo-centered-links' ? (
-			<div class="grid w-full grid-cols-3 items-center">
-				<div />
-				<a href="/" class="flex items-center justify-center gap-3">
-					{resolvedLogoPath ? (
-						<img src={resolvedLogoPath} alt={resolvedSiteName} class="h-8 w-auto" loading="eager" />
-					) : (
-						<div style={brandStyle}>{identityFallbackLabel}</div>
-					)}
-				</a>
-				<nav class="flex items-center justify-end gap-3" aria-label="Primary">
-					<ul style={linkListStyle} class="flex items-center">
-						{navItems.filter((i) => i.enabled).map((i) => (
-							<li>
-								<a href={i.href} style={linkStyle} class="hover:underline">
-									{i.label}
-								</a>
-							</li>
-						))}
-					</ul>
-					{ctaEnabled ? (
-						<a href={settings?.ctaHref} style={ctaStyle} class="rounded px-3 py-2">
-							{settings?.ctaLabel}
-						</a>
-					) : null}
-				</nav>
-			</div>
-		) : (
-			<div class="flex w-full items-center justify-between gap-4">
-				<a href="/" class="flex items-center gap-3">
-					{resolvedLogoPath ? (
-						<img src={resolvedLogoPath} alt={resolvedSiteName} class="h-8 w-auto" loading="eager" />
-					) : (
-						<div style={brandStyle}>{identityFallbackLabel}</div>
-					)}
-				</a>
+<header dir={textDirection} style={headerStyle} class:list={headerClasses}>
+	<div style={containerStyle} class:list={containerClasses}>
+		<!-- Mobile layout -->
+		<MobileHeaderNav
+			resolvedSiteName={resolvedSiteName}
+			resolvedLogoPath={resolvedLogoPath}
+			showLogo={showLogo}
+			showSiteNameText={showSiteNameText}
+			enabledNavItems={enabledNavItems}
+			brandStyle={brandStyle}
+			logoStyle={logoStyle}
+			linkStyle={linkStyle}
+		/>
 
-				{layoutPreset === 'logo-left-cta-right' ? (
-					<div class="flex items-center gap-3">
-						{ctaEnabled ? (
-							<a href={settings?.ctaHref} style={ctaStyle} class="rounded px-3 py-2">
-								{settings?.ctaLabel}
-							</a>
-						) : null}
-					</div>
-				) : (
-					<nav class="flex items-center gap-3" aria-label="Primary">
-						<ul style={linkListStyle} class="flex items-center">
-							{navItems.filter((i) => i.enabled).map((i) => (
-								<li>
-									<a href={i.href} style={linkStyle} class="hover:underline">
-										{i.label}
-									</a>
-								</li>
-							))}
-						</ul>
-						{ctaEnabled ? (
-							<a href={settings?.ctaHref} style={ctaStyle} class="rounded px-3 py-2">
-								{settings?.ctaLabel}
-							</a>
-						) : null}
-					</nav>
-				)}
-			</div>
+		<!-- Desktop layout -->
+		{useDesktopLogoLeftLinksBelowSiteLeftLayout ? (
+			<LogoLeftLinksBelowSiteLeft
+				resolvedSiteName={resolvedSiteName}
+				resolvedLogoPath={resolvedLogoPath}
+				showLogo={showLogo}
+				showSiteNameText={showSiteNameText}
+				enabledNavItems={enabledNavItems}
+				brandStyle={brandStyle}
+				logoStyle={logoStyle}
+				navStyle={navStyle}
+				linkListStyle={linkListStyle}
+				linkStyle={linkStyle}
+			/>
+		) : useDesktopLogoSiteCenterLinksBelowCenterLayout ? (
+			<LogoSiteCenterLinksBelowCenter
+				resolvedSiteName={resolvedSiteName}
+				resolvedLogoPath={resolvedLogoPath}
+				showLogo={showLogo}
+				showSiteNameText={showSiteNameText}
+				enabledNavItems={enabledNavItems}
+				brandStyle={brandStyle}
+				logoStyle={logoStyle}
+				navStyle={navStyle}
+				linkListStyle={linkListStyle}
+				linkStyle={linkStyle}
+			/>
+		) : useDesktopStackedCenteredLayout ? (
+			<StackedCenteredLayout
+				resolvedSiteName={resolvedSiteName}
+				resolvedLogoPath={resolvedLogoPath}
+				showLogo={showLogo}
+				showSiteNameText={showSiteNameText}
+				enabledNavItems={enabledNavItems}
+				brandStyle={brandStyle}
+				logoStyle={logoStyle}
+				navStyle={navStyle}
+				linkListStyle={linkListStyle}
+				linkStyle={linkStyle}
+			/>
+		) : (
+			<LogoSiteInlineSplitLayout
+				resolvedSiteName={resolvedSiteName}
+				resolvedLogoPath={resolvedLogoPath}
+				showLogo={showLogo}
+				showSiteNameText={showSiteNameText}
+				enabledNavItems={enabledNavItems}
+				brandStyle={brandStyle}
+				logoStyle={logoStyle}
+				navStyle={navStyle}
+				linkListStyle={linkListStyle}
+				linkStyle={linkStyle}
+			/>
 		)}
 	</div>
 </header>

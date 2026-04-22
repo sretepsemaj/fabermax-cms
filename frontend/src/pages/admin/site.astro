@@ -24,11 +24,10 @@ const site = await loadAdminSiteConfig(Astro);
 const themeValue = site.theme ? JSON.stringify(site.theme, null, 2) : '';
 const summary = {
   siteName: site.siteName || 'Untitled',
+  siteNameFontLabel: site.siteNameFont?.trim() ? site.siteNameFont.trim() : 'Default',
   logoConfigured: Boolean(site.logoPath && site.logoPath.trim()),
   primaryFontLabel: site.primaryFont?.trim() ? site.primaryFont.trim() : 'Default',
-  headingFontLabel: site.headingFont?.trim() ? site.headingFont.trim() : 'Default',
   themeConfigured: Boolean(site.theme),
-  footerConfigured: Boolean(site.footerText && site.footerText.trim()),
 };
 
 ---
@@ -38,7 +37,7 @@ const summary = {
     <AdminPageHeader
       title="Admin: Site Settings"
       backHref="/admin"
-      description="Edit global site settings like branding, fonts, theme defaults, and footer text."
+      description="Edit global site settings like branding, fonts, theme defaults, and SEO defaults."
     />
 
     {errorMessage && (
@@ -61,16 +60,12 @@ const summary = {
         <div class="font-medium text-black">{summary.primaryFontLabel}</div>
       </div>
       <div class="grid gap-1">
-        <div class="text-xs font-medium text-gray-600">Heading font</div>
-        <div class="font-medium text-black">{summary.headingFontLabel}</div>
+        <div class="text-xs font-medium text-gray-600">Site name font</div>
+        <div class="font-medium text-black">{summary.siteNameFontLabel}</div>
       </div>
       <div class="grid gap-1">
         <div class="text-xs font-medium text-gray-600">Theme configured</div>
         <div class="font-medium text-black">{summary.themeConfigured ? 'Yes' : 'No'}</div>
-      </div>
-      <div class="grid gap-1">
-        <div class="text-xs font-medium text-gray-600">Footer text</div>
-        <div class="font-medium text-black">{summary.footerConfigured ? 'Yes' : 'No'}</div>
       </div>
     </div>
 
@@ -79,6 +74,20 @@ const summary = {
         <AdminSection title="Branding" description="Basic identity and brand assets.">
           <AdminField label="Site name" forId="siteName">
             <input class="block w-full rounded border p-2 text-sm" type="text" id="siteName" name="siteName" value={site.siteName} />
+          </AdminField>
+
+          <AdminField
+            label="Site name font (optional)"
+            forId="siteNameFont"
+            help="Used when rendering the site name as text (for example, when no logo is set)."
+          >
+            <input
+              class="block w-full rounded border p-2 text-sm"
+              type="text"
+              id="siteNameFont"
+              name="siteNameFont"
+              value={site.siteNameFont ?? ''}
+            />
           </AdminField>
 
           <AdminField
@@ -109,20 +118,6 @@ const summary = {
               id="primaryFont"
               name="primaryFont"
               value={site.primaryFont ?? ''}
-            />
-          </AdminField>
-
-          <AdminField
-            label="Heading font (optional)"
-            forId="headingFont"
-            help="Used for headings. If blank, it falls back to the primary font."
-          >
-            <input
-              class="block w-full rounded border p-2 text-sm"
-              type="text"
-              id="headingFont"
-              name="headingFont"
-              value={site.headingFont ?? ''}
             />
           </AdminField>
         </AdminSection>
@@ -187,12 +182,6 @@ const summary = {
                 }
               }, null, 2)}</pre>
             </details>
-          </AdminField>
-        </AdminSection>
-
-        <AdminSection title="Footer" description="Optional text shown in the global site footer.">
-          <AdminField label="Footer text (optional)" forId="footerText" help="Shown in the global site footer.">
-            <textarea class="block w-full rounded border p-2 text-sm" id="footerText" name="footerText" rows="4">{site.footerText ?? ''}</textarea>
           </AdminField>
         </AdminSection>
 

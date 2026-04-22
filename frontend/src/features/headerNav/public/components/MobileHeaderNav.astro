@@ -1,0 +1,71 @@
+---
+import type { NavItem } from '../../core/types';
+
+interface Props {
+	resolvedSiteName: string;
+	resolvedLogoPath?: string;
+	showLogo: boolean;
+	showSiteNameText: boolean;
+	enabledNavItems: NavItem[];
+	brandStyle: string;
+	logoStyle: string;
+	linkStyle: string;
+}
+
+const {
+	resolvedSiteName,
+	resolvedLogoPath,
+	showLogo,
+	showSiteNameText,
+	enabledNavItems,
+	brandStyle,
+	logoStyle,
+	linkStyle,
+} = Astro.props as Props;
+---
+
+<details class="md:hidden">
+	<summary class="list-none cursor-pointer select-none p-2">
+		<div class="flex items-center justify-between gap-4">
+			<a
+				href="/"
+				class="min-w-0 grid grid-cols-[6rem_minmax(0,1fr)] items-stretch no-underline"
+				style="column-gap: var(--header-nav-brand-gap);"
+			>
+				{showLogo ? (
+					<span class="brand-logo-box flex w-full shrink-0 items-center justify-center self-stretch py-1.5">
+						<img
+							src={resolvedLogoPath}
+							alt={resolvedSiteName}
+							style={logoStyle}
+							class="block h-full w-auto object-contain"
+							loading="eager"
+						/>
+					</span>
+				) : null}
+
+				{showSiteNameText ? (
+					<span class="brand-text-box min-w-0">
+						<span style={brandStyle}>
+							{resolvedSiteName}
+						</span>
+					</span>
+				) : null}
+			</a>
+
+			<span aria-hidden="true" class="shrink-0">☰</span>
+		</div>
+	</summary>
+
+	<nav class="w-full pt-2" aria-label="Primary">
+		<ul class="flex flex-col gap-2">
+			{enabledNavItems.map((item) => (
+				<li>
+					<a href={item.href} style={linkStyle} class="block w-full py-2">
+						{item.label}
+					</a>
+				</li>
+			))}
+		</ul>
+	</nav>
+</details>

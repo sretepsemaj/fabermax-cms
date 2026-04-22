@@ -32,7 +32,7 @@ const view = buildAdminNavigationView({ url: Astro.url, pages });
 		<AdminPageHeader
 			title="Admin: Header & Navigation"
 			backHref="/admin"
-			description="Manage the header's visual settings and which CMS pages appear in navigation. Pages remain the source of truth for navigation structure; this screen only edits nav-related page fields."
+			description="Manage header presentation and which CMS pages appear in navigation. Pages remain the source of truth for navigation structure; this screen only edits header settings and nav-related page fields."
 		/>
 
 		{view.flash.errorMessage && (
@@ -71,7 +71,7 @@ const view = buildAdminNavigationView({ url: Astro.url, pages });
 				<div class="font-medium text-black">{view.summary.navPageCount}</div>
 			</div>
 			<div class="grid gap-1">
-				<div class="text-xs font-medium text-gray-600">Nav theme preset</div>
+				<div class="text-xs font-medium text-gray-600">Header layout</div>
 				<div class="font-medium text-black">{headerNav.layoutPreset}</div>
 			</div>
 		</div>
@@ -87,4 +87,3 @@ const view = buildAdminNavigationView({ url: Astro.url, pages });
 		/>
 	</main>
 </Layout>
-

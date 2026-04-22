@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import HeaderNav from '../features/pages/public/components/CmsHeaderNav.astro';
-import { loadSiteConfig } from '../lib/ssr';
+import { loadSiteConfig } from '../features/pages/public/ssr';
 import { resolveSiteTheme, siteThemeStyleVars } from '../features/site/core/theme';
 import type { SiteSettings } from '../features/site/core/types';
 import type { NavItem } from '../features/headerNav/core/types';
@@ -18,13 +18,12 @@ const { title, description, canonical } = Astro.props;
 const defaultSiteConfig = {
   id: 1,
   siteName: 'My Site',
+  siteNameFont: null,
   logoPath: '',
   primaryFont: null,
-  headingFont: null,
   theme: null,
   defaultSeoTitle: null,
   defaultSeoDescription: null,
-  footerText: null,
 } satisfies SiteSettings;
 
 let siteConfig: SiteSettings = defaultSiteConfig;
@@ -53,7 +52,7 @@ const pageDescription =
 
 const canonicalUrl = canonical ?? Astro.url.href;
 
-const resolvedTheme = resolveSiteTheme(siteConfig.theme, siteConfig.primaryFont, siteConfig.headingFont);
+const resolvedTheme = resolveSiteTheme(siteConfig.theme, siteConfig.primaryFont);
 const themeVars = siteThemeStyleVars(resolvedTheme);
 ---
 
@@ -94,20 +93,18 @@ const themeVars = siteThemeStyleVars(resolvedTheme);
     </script>
     <slot name="head" />
   </head>
-  <body>
-    <HeaderNav
-      siteName={siteConfig.siteName}
-      logoPath={siteConfig.logoPath}
-      navItems={navItems}
-      headerNav={headerNav}
-    />
+    <body>
+    {(
+      <HeaderNav
+        siteName={siteConfig.siteName}
+        siteNameFont={siteConfig.siteNameFont}
+        logoPath={siteConfig.logoPath}
+        navItems={navItems}
+        headerNav={headerNav}
+      />
+    )}
     <main>
       <slot />
     </main>
-    {siteConfig.footerText && (
-      <footer class="mx-auto w-full max-w-[var(--site-container-width)] px-6 py-10 text-sm text-[var(--site-color-text-muted)]">
-        {siteConfig.footerText}
-      </footer>
-    )}
   </body>
 </html>

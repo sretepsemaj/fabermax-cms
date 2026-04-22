@@ -1,21 +1,36 @@
 export type HeaderNavUpdatePayload = {
-	layout_preset: 'logo-left-links-right' | 'logo-left-cta-right' | 'logo-centered-links';
+	layout_preset:
+		| 'logo-site-inline-split'
+		| 'logo-left-links-below-site-left'
+		| 'logo-site-center-links-below-center'
+		| 'stacked-centered'
 	sticky: boolean;
+	header_height: 'compact' | 'standard' | 'tall' | 'xtall';
 	background_color: string | null;
-	text_color: string | null;
-	border_color: string | null;
-	use_site_name_fallback: boolean;
+	content_width: 'site' | 'wide' | 'full';
+	text_direction: 'ltr' | 'rtl';
+
+	show_site_name_with_logo: boolean;
+	brand_font_size: 'sm' | 'md' | 'lg' | 'xl';
+	brand_font_weight: 'normal' | 'medium' | 'semibold' | 'bold';
+	brand_letter_spacing: 'narrow' | 'normal' | 'wide';
+	brand_font_color: string | null;
+	brand_gap: 'tight' | 'normal' | 'wide';
+
+	brand_max_logo_height: 'sm' | 'md' | 'lg';
+
 	nav_font_family: string | null;
-	nav_font_size: 'sm' | 'md' | 'lg' | 'xlg';
-	nav_font_weight: 'normal' | 'medium' | 'semibold';
-	brand_font_size: 'sm' | 'md' | 'lg' | 'xlg' | null;
-	header_height: 'compact' | 'standard' | 'tall';
+	nav_font_size: 'sm' | 'md' | 'lg';
+	nav_font_weight: 'normal' | 'medium' | 'semibold' | 'bold';
+	nav_text_transform: 'none' | 'uppercase';
+	nav_letter_spacing: 'narrow' | 'normal' | 'wide';
 	link_spacing: 'tight' | 'normal' | 'wide';
-	cta_enabled: boolean;
-	cta_label: string | null;
-	cta_href: string | null;
-	cta_background_color: string | null;
-	cta_text_color: string | null;
+	nav_font_color: string | null;
+	nav_hover_color: string | null;
+
+	show_bottom_border: boolean;
+	border_color: string | null;
+	border_thickness: 'none' | 'thin' | 'medium' | 'thick';
 };
 
 function parseBool(form: FormData, name: string): boolean {
@@ -36,65 +51,130 @@ function assertOneOf<T extends string>(value: string, allowed: readonly T[], lab
 	throw new Error(`${label} must be one of: ${allowed.join(', ')}`);
 }
 
-function readOptionalEnum<T extends string>(form: FormData, name: string, allowed: readonly T[]): T | null {
-	const value = readTrimmed(form, name);
-	if (!value) return null;
-	return assertOneOf(value, allowed, name);
-}
-
 export function parseHeaderNavSettingsForm(form: FormData): HeaderNavUpdatePayload {
-	const layoutPreset = assertOneOf(readTrimmed(form, 'layoutPreset'), [
-		'logo-left-links-right',
-		'logo-left-cta-right',
-		'logo-centered-links',
-	] as const, 'Layout preset');
-
-	const navFontSize = assertOneOf(readTrimmed(form, 'navFontSize'), ['sm', 'md', 'lg', 'xlg'] as const, 'Nav font size');
-	const brandFontSize = readOptionalEnum(form, 'brandFontSize', ['sm', 'md', 'lg', 'xlg'] as const);
-	const navFontWeight = assertOneOf(
-		readTrimmed(form, 'navFontWeight'),
-		['normal', 'medium', 'semibold'] as const,
-		'Nav font weight',
+	const layoutPreset = assertOneOf(
+		readTrimmed(form, 'layoutPreset'),
+		[
+			'logo-site-inline-split',
+			'logo-left-links-below-site-left',
+			'logo-site-center-links-below-center',
+			'stacked-centered'
+		] as const,
+		'Layout preset',
 	);
+
 	const headerHeight = assertOneOf(
 		readTrimmed(form, 'headerHeight'),
-		['compact', 'standard', 'tall'] as const,
+		['compact', 'standard', 'tall', 'xtall'] as const,
 		'Header height',
 	);
+
+	const contentWidth = assertOneOf(
+		readTrimmed(form, 'contentWidth'),
+		['site', 'wide', 'full'] as const,
+		'Content width',
+	);
+
+	const textDirection = assertOneOf(
+		readTrimmed(form, 'textDirection'),
+		['ltr', 'rtl'] as const,
+		'Text direction',
+	);
+
+	const brandFontSize = assertOneOf(
+		readTrimmed(form, 'brandFontSize'),
+		['sm', 'md', 'lg', 'xl'] as const,
+		'Brand font size',
+	);
+
+	const brandFontWeight = assertOneOf(
+		readTrimmed(form, 'brandFontWeight'),
+		['normal', 'medium', 'semibold', 'bold'] as const,
+		'Brand font weight',
+	);
+
+	const brandLetterSpacing = assertOneOf(
+		readTrimmed(form, 'brandLetterSpacing'),
+		['narrow', 'normal', 'wide'] as const,
+		'Brand letter spacing',
+	);
+
+	const brandGap = assertOneOf(
+		readTrimmed(form, 'brandGap'),
+		['tight', 'normal', 'wide'] as const,
+		'Brand gap',
+	);
+
+	const brandMaxLogoHeight = assertOneOf(
+		readTrimmed(form, 'brandMaxLogoHeight'),
+		['sm', 'md', 'lg'] as const,
+		'Brand max logo height',
+	);
+
+	const navFontSize = assertOneOf(
+		readTrimmed(form, 'navFontSize'),
+		['sm', 'md', 'lg'] as const,
+		'Nav font size',
+	);
+
+	const navFontWeight = assertOneOf(
+		readTrimmed(form, 'navFontWeight'),
+		['normal', 'medium', 'semibold', 'bold'] as const,
+		'Nav font weight',
+	);
+
+	const navTextTransform = assertOneOf(
+		readTrimmed(form, 'navTextTransform'),
+		['none', 'uppercase'] as const,
+		'Nav text transform',
+	);
+
+	const navLetterSpacing = assertOneOf(
+		readTrimmed(form, 'navLetterSpacing'),
+		['narrow', 'normal', 'wide'] as const,
+		'Nav letter spacing',
+	);
+
 	const linkSpacing = assertOneOf(
 		readTrimmed(form, 'linkSpacing'),
 		['tight', 'normal', 'wide'] as const,
 		'Link spacing',
 	);
 
-	const sticky = parseBool(form, 'sticky');
-	const useSiteNameFallback = parseBool(form, 'useSiteNameFallback');
-
-	const ctaEnabled = parseBool(form, 'ctaEnabled');
-	const ctaLabel = readOptionalString(form, 'ctaLabel');
-	const ctaHref = readOptionalString(form, 'ctaHref');
-
-	if (ctaEnabled && (!ctaLabel || !ctaHref)) {
-		throw new Error('CTA label and href are required when CTA is enabled.');
-	}
+	const borderThickness = assertOneOf(
+		readTrimmed(form, 'borderThickness'),
+		['none', 'thin', 'medium', 'thick'] as const,
+		'Border thickness',
+	);
 
 	return {
 		layout_preset: layoutPreset,
-		sticky,
+		sticky: parseBool(form, 'sticky'),
+		header_height: headerHeight,
 		background_color: readOptionalString(form, 'backgroundColor'),
-		text_color: readOptionalString(form, 'textColor'),
-		border_color: readOptionalString(form, 'borderColor'),
-		use_site_name_fallback: useSiteNameFallback,
+		content_width: contentWidth,
+		text_direction: textDirection,
+
+		show_site_name_with_logo: parseBool(form, 'showSiteNameWithLogo'),
+		brand_font_size: brandFontSize,
+		brand_font_weight: brandFontWeight,
+		brand_letter_spacing: brandLetterSpacing,
+		brand_font_color: readOptionalString(form, 'brandFontColor'),
+		brand_gap: brandGap,
+
+		brand_max_logo_height: brandMaxLogoHeight,
+
 		nav_font_family: readOptionalString(form, 'navFontFamily'),
 		nav_font_size: navFontSize,
 		nav_font_weight: navFontWeight,
-		brand_font_size: brandFontSize,
-		header_height: headerHeight,
+		nav_text_transform: navTextTransform,
+		nav_letter_spacing: navLetterSpacing,
 		link_spacing: linkSpacing,
-		cta_enabled: ctaEnabled,
-		cta_label: ctaLabel,
-		cta_href: ctaHref,
-		cta_background_color: readOptionalString(form, 'ctaBackgroundColor'),
-		cta_text_color: readOptionalString(form, 'ctaTextColor'),
+		nav_font_color: readOptionalString(form, 'navFontColor'),
+		nav_hover_color: readOptionalString(form, 'navHoverColor'),
+
+		show_bottom_border: parseBool(form, 'showBottomBorder'),
+		border_color: readOptionalString(form, 'borderColor'),
+		border_thickness: borderThickness,
 	};
 }

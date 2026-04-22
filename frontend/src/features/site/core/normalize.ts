@@ -14,13 +14,12 @@ export function normalizeSiteSettings(input: unknown): SiteSettings {
 	return {
 		id: asNumber(data.id) ?? 1,
 		siteName,
+		siteNameFont: asString(data.siteNameFont ?? data.site_name_font) || null,
 		logoPath: asString(data.logoPath ?? data.logo_path),
 		primaryFont: asString(data.primaryFont ?? data.primary_font) || null,
-		headingFont: asString(data.headingFont ?? data.heading_font) || null,
 		theme,
 		defaultSeoTitle: asString(data.defaultSeoTitle ?? data.default_seo_title) || null,
 		defaultSeoDescription:
 			asString(data.defaultSeoDescription ?? data.default_seo_description) || null,
-		footerText: asString(data.footerText ?? data.footer_text) || null,
 	};
 }

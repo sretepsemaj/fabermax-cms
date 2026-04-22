@@ -4,9 +4,9 @@ import Layout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
 import BtnLk from '../components/ui/BtnLk.astro';
 
-import { loadFeaturedImages } from '../lib/ssr';
+import { loadFeaturedImages } from '../features/photos/public/ssr';
 import { imageItemHref } from '../features/photos/core/imagePath';
-import type { ImageItem } from '../lib/types';
+import type { ImageItem } from '../features/photos/core/types';
 
 let featured: ImageItem[] = [];
 try {

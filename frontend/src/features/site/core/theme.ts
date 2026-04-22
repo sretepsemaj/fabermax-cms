@@ -9,7 +9,7 @@ function isObject(value: unknown): value is ThemeObject {
 export const DEFAULT_SITE_THEME: ResolvedSiteTheme = {
 	fonts: {
 		body: 'Montserrat, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-		heading: 'Montserrat, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+		header: 'Montserrat, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
 	},
 	colors: {
 		bg: '#ffffff',
@@ -36,7 +36,6 @@ export const DEFAULT_SITE_THEME: ResolvedSiteTheme = {
 export function resolveSiteTheme(
 	input: unknown,
 	primaryFont?: string | null,
-	headingFont?: string | null,
 ): ResolvedSiteTheme {
 	const theme = isObject(input) ? input : {};
 	const colors = isObject(theme.colors) ? theme.colors : {};
@@ -46,7 +45,7 @@ export function resolveSiteTheme(
 	return {
 		fonts: {
 			body: primaryFont?.trim() || DEFAULT_SITE_THEME.fonts.body,
-			heading: headingFont?.trim() || primaryFont?.trim() || DEFAULT_SITE_THEME.fonts.heading,
+			header: primaryFont?.trim() || DEFAULT_SITE_THEME.fonts.header,
 		},
 		colors: {
 			bg: typeof colors.bg === 'string' ? colors.bg : DEFAULT_SITE_THEME.colors.bg,
@@ -88,7 +87,7 @@ export function resolveSiteTheme(
 export function siteThemeStyleVars(theme: ResolvedSiteTheme): string {
 	return [
 		`--site-font-body: ${theme.fonts.body}`,
-		`--site-font-heading: ${theme.fonts.heading}`,
+		`--site-font-siteName: ${theme.fonts.header}`,
 		`--site-color-bg: ${theme.colors.bg}`,
 		`--site-color-panel: ${theme.colors.panel}`,
 		`--site-color-text: ${theme.colors.text}`,

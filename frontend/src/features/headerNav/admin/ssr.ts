@@ -1,6 +1,7 @@
 import type { AstroGlobal } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../lib/api';
+import { forwardCookieHeaders } from '../../../lib/ssr';
 
 import { getAdminHeaderNavSettings } from './api';
 import type { HeaderNavSettings } from '../core/types';
@@ -17,12 +18,11 @@ function getSsrApiBaseUrl(Astro: AstroGlobal): string {
 	return `${Astro.url.origin}/api`;
 }
 
-function forwardCookieHeaders(Astro: AstroGlobal): { cookie: string } {
-	return {
-		cookie: Astro.request.headers.get('cookie') ?? '',
-	};
-}
-
-export async function loadAdminHeaderNavSettings(Astro: AstroGlobal): Promise<HeaderNavSettings> {
-	return await getAdminHeaderNavSettings({ apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
+export async function loadAdminHeaderNavSettings(
+	Astro: AstroGlobal,
+): Promise<HeaderNavSettings> {
+	return getAdminHeaderNavSettings({
+		apiBaseUrl: getSsrApiBaseUrl(Astro),
+		headers: forwardCookieHeaders(Astro),
+	});
 }

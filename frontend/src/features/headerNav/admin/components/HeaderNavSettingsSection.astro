@@ -5,6 +5,7 @@ import AdminField from '../../../../components/ui/admin/AdminField.astro';
 import AdminActions from '../../../../components/ui/admin/AdminActions.astro';
 
 import type { HeaderNavSettings } from '../../core/types';
+import { HEADER_NAV_LAYOUT_PRESETS } from '../../core/layoutPresets';
 
 type Props = {
 	headerNav: HeaderNavSettings;
@@ -15,183 +16,195 @@ const { headerNav } = Astro.props;
 
 <AdminCard class="mt-6">
 	<AdminSection
-		title="Nav theme (visual only)"
-		description="Controls header layout, colors, typography, and CTA styling. It does not change which pages appear in navigation."
+		title="Header settings"
+		description="Controls header layout, brand display, navigation styling, and border. Pages remain the source of navigation structure."
 	>
-		<form id="navThemeForm" class="grid gap-6" method="POST" action="/admin/action/nav-theme/save">
-			<AdminSection title="Header Style" description="Layout and basic header styling.">
+		<form id="headerNavForm" class="grid gap-6" method="POST" action="/admin/action/header-nav/save">
+
+			<!-- Layout -->
+			<AdminSection title="Layout">
 				<AdminField label="Layout preset" forId="layoutPreset">
-					<select class="w-full justify-center rounded border p-2 text-sm" id="layoutPreset" name="layoutPreset">
-						<option value="logo-left-links-right" selected={headerNav.layoutPreset === 'logo-left-links-right'}>
-							Logo left / Links right
-						</option>
-						<option value="logo-left-cta-right" selected={headerNav.layoutPreset === 'logo-left-cta-right'}>
-							Logo left / CTA right
-						</option>
-						<option value="logo-centered-links" selected={headerNav.layoutPreset === 'logo-centered-links'}>
-							Logo centered / Links right
-						</option>
+					<select id="layoutPreset" name="layoutPreset" class="w-full rounded border p-2 text-sm">
+						{HEADER_NAV_LAYOUT_PRESETS.map((preset) => (
+							<option value={preset.value} selected={headerNav.layoutPreset === preset.value}>
+								{preset.label}
+							</option>
+						))}
 					</select>
 				</AdminField>
 
-				<AdminField label="Sticky" forId="sticky" help="If enabled, the public header may render as sticky depending on the consuming layout.">
-					<select class="block w-full rounded border p-2 text-sm" id="sticky" name="sticky">
+				<AdminField label="Sticky" forId="sticky">
+					<select id="sticky" name="sticky" class="w-full rounded border p-2 text-sm">
 						<option value="false" selected={!headerNav.sticky}>No</option>
 						<option value="true" selected={headerNav.sticky}>Yes</option>
 					</select>
 				</AdminField>
 
-				<div class="grid gap-4 sm:grid-cols-3">
-					<AdminField label="Background color" forId="backgroundColor" help="CSS color, e.g. #ffffff or rgb(...).">
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							type="text"
-							id="backgroundColor"
-							name="backgroundColor"
-							value={headerNav.backgroundColor ?? ''}
-						/>
-					</AdminField>
-					<AdminField label="Text color" forId="textColor">
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							type="text"
-							id="textColor"
-							name="textColor"
-							value={headerNav.textColor ?? ''}
-						/>
-					</AdminField>
-					<AdminField label="Border color" forId="borderColor">
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							type="text"
-							id="borderColor"
-							name="borderColor"
-							value={headerNav.borderColor ?? ''}
-						/>
-					</AdminField>
-				</div>
-			</AdminSection>
-
-			<AdminSection title="Typography" description="Optional navigation font overrides and spacing presets.">
-				<AdminField
-					label="Use site name fallback"
-					forId="useSiteNameFallback"
-					help="When no logo is set, render the site name in the header."
-				>
-					<select class="block w-full rounded border p-2 text-sm" id="useSiteNameFallback" name="useSiteNameFallback">
-						<option value="false" selected={!headerNav.useSiteNameFallback}>No</option>
-						<option value="true" selected={headerNav.useSiteNameFallback}>Yes</option>
+				<AdminField label="Content width" forId="contentWidth">
+					<select id="contentWidth" name="contentWidth" class="w-full rounded border p-2 text-sm">
+						<option value="site" selected={headerNav.contentWidth === 'site'}>Site</option>
+						<option value="wide" selected={headerNav.contentWidth === 'wide'}>Wide</option>
+						<option value="full" selected={headerNav.contentWidth === 'full'}>Full</option>
 					</select>
 				</AdminField>
 
-				<AdminField label="Nav font family (optional)" forId="navFontFamily" help="Example: Montserrat, system-ui, sans-serif">
-					<input
-						class="block w-full rounded border p-2 text-sm"
-						type="text"
-						id="navFontFamily"
-						name="navFontFamily"
-						value={headerNav.navFontFamily ?? ''}
-					/>
+				<AdminField label="Text direction" forId="textDirection">
+					<select id="textDirection" name="textDirection" class="w-full rounded border p-2 text-sm">
+						<option value="ltr" selected={headerNav.textDirection === 'ltr'}>Left to right</option>
+						<option value="rtl" selected={headerNav.textDirection === 'rtl'}>Right to left</option>
+					</select>
 				</AdminField>
 
-				<div class="grid gap-4 sm:grid-cols-2">
-					<AdminField label="Nav font size" forId="navFontSize">
-						<select class="block w-full rounded border p-2 text-sm" id="navFontSize" name="navFontSize">
-							<option value="sm" selected={headerNav.navFontSize === 'sm'}>Small</option>
-							<option value="md" selected={headerNav.navFontSize === 'md'}>Medium</option>
-							<option value="lg" selected={headerNav.navFontSize === 'lg'}>Large</option>
-							<option value="xlg" selected={headerNav.navFontSize === 'xlg'}>Extra Large</option>
-						</select>
-					</AdminField>
-					<AdminField label="Nav font weight" forId="navFontWeight">
-						<select class="block w-full rounded border p-2 text-sm" id="navFontWeight" name="navFontWeight">
-							<option value="normal" selected={headerNav.navFontWeight === 'normal'}>Normal</option>
-							<option value="medium" selected={headerNav.navFontWeight === 'medium'}>Medium</option>
-							<option value="semibold" selected={headerNav.navFontWeight === 'semibold'}>Semibold</option>
-						</select>
-					</AdminField>
-				</div>
+				<AdminField label="Header height" forId="headerHeight">
+					<select id="headerHeight" name="headerHeight" class="w-full rounded border p-2 text-sm">
+						<option value="compact" selected={headerNav.headerHeight === 'compact'}>Compact</option>
+						<option value="standard" selected={headerNav.headerHeight === 'standard'}>Standard</option>
+						<option value="tall" selected={headerNav.headerHeight === 'tall'}>Tall</option>
+						<option value="xtall" selected={headerNav.headerHeight === 'xtall'}>Extra Tall</option>
+					</select>
+				</AdminField>
 
-				<AdminField label="Brand font size (optional)" forId="brandFontSize" help="Controls the site name text size when no logo is set. Leave blank to use nav font size.">
-					<select class="block w-full rounded border p-2 text-sm" id="brandFontSize" name="brandFontSize">
-						<option value="" selected={!headerNav.brandFontSize}>Same as nav</option>
+				<AdminField label="Background color" forId="backgroundColor">
+					<input type="text" id="backgroundColor" name="backgroundColor" value={headerNav.backgroundColor ?? ''} class="w-full rounded border p-2 text-sm" />
+				</AdminField>
+			</AdminSection>
+
+			<!-- Brand -->
+			<AdminSection title="Brand">
+				<AdminField label="Show site name with logo" forId="showSiteNameWithLogo">
+					<select id="showSiteNameWithLogo" name="showSiteNameWithLogo" class="w-full rounded border p-2 text-sm">
+						<option value="false" selected={!headerNav.showSiteNameWithLogo}>No</option>
+						<option value="true" selected={headerNav.showSiteNameWithLogo}>Yes</option>
+					</select>
+				</AdminField>
+
+				<AdminField label="Brand font size" forId="brandFontSize">
+					<select id="brandFontSize" name="brandFontSize" class="w-full rounded border p-2 text-sm">
 						<option value="sm" selected={headerNav.brandFontSize === 'sm'}>Small</option>
 						<option value="md" selected={headerNav.brandFontSize === 'md'}>Medium</option>
 						<option value="lg" selected={headerNav.brandFontSize === 'lg'}>Large</option>
-						<option value="xlg" selected={headerNav.brandFontSize === 'xlg'}>Extra Large</option>
+						<option value="xl" selected={headerNav.brandFontSize === 'xl'}>Extra large</option>
 					</select>
 				</AdminField>
 
-				<div class="grid gap-4 sm:grid-cols-2">
-					<AdminField label="Header height" forId="headerHeight">
-						<select class="block w-full rounded border p-2 text-sm" id="headerHeight" name="headerHeight">
-							<option value="compact" selected={headerNav.headerHeight === 'compact'}>Compact</option>
-							<option value="standard" selected={headerNav.headerHeight === 'standard'}>Standard</option>
-							<option value="tall" selected={headerNav.headerHeight === 'tall'}>Tall</option>
-						</select>
-					</AdminField>
-					<AdminField label="Link spacing" forId="linkSpacing">
-						<select class="block w-full rounded border p-2 text-sm" id="linkSpacing" name="linkSpacing">
-							<option value="tight" selected={headerNav.linkSpacing === 'tight'}>Tight</option>
-							<option value="normal" selected={headerNav.linkSpacing === 'normal'}>Normal</option>
-							<option value="wide" selected={headerNav.linkSpacing === 'wide'}>Wide</option>
-						</select>
-					</AdminField>
-				</div>
-			</AdminSection>
-
-			<AdminSection title="CTA" description="Optional call-to-action button configuration.">
-				<AdminField label="Enabled" forId="ctaEnabled" help="Requires label and href when enabled.">
-					<select class="block w-full rounded border p-2 text-sm" id="ctaEnabled" name="ctaEnabled">
-						<option value="false" selected={!headerNav.ctaEnabled}>No</option>
-						<option value="true" selected={headerNav.ctaEnabled}>Yes</option>
+				<AdminField label="Brand font weight" forId="brandFontWeight">
+					<select id="brandFontWeight" name="brandFontWeight" class="w-full rounded border p-2 text-sm">
+						<option value="normal" selected={headerNav.brandFontWeight === 'normal'}>Normal</option>
+						<option value="medium" selected={headerNav.brandFontWeight === 'medium'}>Medium</option>
+						<option value="semibold" selected={headerNav.brandFontWeight === 'semibold'}>Semibold</option>
+						<option value="bold" selected={headerNav.brandFontWeight === 'bold'}>Bold</option>
 					</select>
 				</AdminField>
 
-				<div class="grid gap-4 sm:grid-cols-2">
-					<AdminField label="Label" forId="ctaLabel">
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							type="text"
-							id="ctaLabel"
-							name="ctaLabel"
-							value={headerNav.ctaLabel ?? ''}
-						/>
-					</AdminField>
-					<AdminField label="Href" forId="ctaHref" help="Example: /contact">
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							type="text"
-							id="ctaHref"
-							name="ctaHref"
-							value={headerNav.ctaHref ?? ''}
-						/>
-					</AdminField>
-				</div>
+				<AdminField label="Brand letter spacing" forId="brandLetterSpacing">
+					<select id="brandLetterSpacing" name="brandLetterSpacing" class="w-full rounded border p-2 text-sm">
+						<option value="narrow" selected={headerNav.brandLetterSpacing === 'narrow'}>Narrow</option>
+						<option value="normal" selected={headerNav.brandLetterSpacing === 'normal'}>Normal</option>
+						<option value="wide" selected={headerNav.brandLetterSpacing === 'wide'}>Wide</option>
+					</select>
+				</AdminField>
 
-				<div class="grid gap-4 sm:grid-cols-2">
-					<AdminField label="Background color" forId="ctaBackgroundColor">
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							type="text"
-							id="ctaBackgroundColor"
-							name="ctaBackgroundColor"
-							value={headerNav.ctaBackgroundColor ?? ''}
-						/>
-					</AdminField>
-					<AdminField label="Text color" forId="ctaTextColor">
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							type="text"
-							id="ctaTextColor"
-							name="ctaTextColor"
-							value={headerNav.ctaTextColor ?? ''}
-						/>
-					</AdminField>
-				</div>
+				<AdminField label="Brand color" forId="brandFontColor">
+					<input type="text" id="brandFontColor" name="brandFontColor" value={headerNav.brandFontColor ?? ''} class="w-full rounded border p-2 text-sm" />
+				</AdminField>
+
+				<AdminField label="Brand gap" forId="brandGap">
+					<select id="brandGap" name="brandGap" class="w-full rounded border p-2 text-sm">
+						<option value="tight" selected={headerNav.brandGap === 'tight'}>Tight</option>
+						<option value="normal" selected={headerNav.brandGap === 'normal'}>Normal</option>
+						<option value="wide" selected={headerNav.brandGap === 'wide'}>Wide</option>
+					</select>
+				</AdminField>
+
+				<AdminField label="Logo size" forId="brandMaxLogoHeight">
+					<select id="brandMaxLogoHeight" name="brandMaxLogoHeight" class="w-full rounded border p-2 text-sm">
+						<option value="sm" selected={headerNav.brandMaxLogoHeight === 'sm'}>Small</option>
+						<option value="md" selected={headerNav.brandMaxLogoHeight === 'md'}>Medium</option>
+						<option value="lg" selected={headerNav.brandMaxLogoHeight === 'lg'}>Large</option>
+					</select>
+				</AdminField>
 			</AdminSection>
 
-			<AdminActions buttonText="Save nav theme" statusId="status" />
+			<!-- Navigation -->
+			<AdminSection title="Navigation">
+				<AdminField label="Font family" forId="navFontFamily">
+					<input type="text" id="navFontFamily" name="navFontFamily" value={headerNav.navFontFamily ?? ''} class="w-full rounded border p-2 text-sm" />
+				</AdminField>
+
+				<AdminField label="Font size" forId="navFontSize">
+					<select id="navFontSize" name="navFontSize" class="w-full rounded border p-2 text-sm">
+						<option value="sm" selected={headerNav.navFontSize === 'sm'}>Small</option>
+						<option value="md" selected={headerNav.navFontSize === 'md'}>Medium</option>
+						<option value="lg" selected={headerNav.navFontSize === 'lg'}>Large</option>
+					</select>
+				</AdminField>
+
+				<AdminField label="Font weight" forId="navFontWeight">
+					<select id="navFontWeight" name="navFontWeight" class="w-full rounded border p-2 text-sm">
+						<option value="normal" selected={headerNav.navFontWeight === 'normal'}>Normal</option>
+						<option value="medium" selected={headerNav.navFontWeight === 'medium'}>Medium</option>
+						<option value="semibold" selected={headerNav.navFontWeight === 'semibold'}>Semibold</option>
+						<option value="bold" selected={headerNav.navFontWeight === 'bold'}>Bold</option>
+					</select>
+				</AdminField>
+
+				<AdminField label="Text transform" forId="navTextTransform">
+					<select id="navTextTransform" name="navTextTransform" class="w-full rounded border p-2 text-sm">
+						<option value="none" selected={headerNav.navTextTransform === 'none'}>None</option>
+						<option value="uppercase" selected={headerNav.navTextTransform === 'uppercase'}>Uppercase</option>
+					</select>
+				</AdminField>
+
+				<AdminField label="nav letter spacing" forId="navLetterSpacing">
+					<select id="navLetterSpacing" name="navLetterSpacing" class="w-full rounded border p-2 text-sm">
+						<option value="narrow" selected={headerNav.navLetterSpacing === 'narrow'}>Narrow</option>
+						<option value="normal" selected={headerNav.navLetterSpacing === 'normal'}>Normal</option>
+						<option value="wide" selected={headerNav.navLetterSpacing === 'wide'}>Wide</option>
+					</select>
+				</AdminField>
+
+
+				<AdminField label="Link spacing" forId="linkSpacing">
+					<select id="linkSpacing" name="linkSpacing" class="w-full rounded border p-2 text-sm">
+						<option value="tight" selected={headerNav.linkSpacing === 'tight'}>Tight</option>
+						<option value="normal" selected={headerNav.linkSpacing === 'normal'}>Normal</option>
+						<option value="wide" selected={headerNav.linkSpacing === 'wide'}>Wide</option>
+					</select>
+				</AdminField>
+
+				<AdminField label="Nav color" forId="navFontColor">
+					<input type="text" id="navFontColor" name="navFontColor" value={headerNav.navFontColor ?? ''} class="w-full rounded border p-2 text-sm" />
+				</AdminField>
+
+				<AdminField label="Nav hover color" forId="navHoverColor">
+					<input type="text" id="navHoverColor" name="navHoverColor" value={headerNav.navHoverColor ?? ''} class="w-full rounded border p-2 text-sm" />
+				</AdminField>
+			</AdminSection>
+
+			<!-- Border -->
+			<AdminSection title="Border">
+				<AdminField label="Show border" forId="showBottomBorder">
+					<select id="showBottomBorder" name="showBottomBorder" class="w-full rounded border p-2 text-sm">
+						<option value="false" selected={!headerNav.showBottomBorder}>No</option>
+						<option value="true" selected={headerNav.showBottomBorder}>Yes</option>
+					</select>
+				</AdminField>
+
+				<AdminField label="Border color" forId="borderColor">
+					<input type="text" id="borderColor" name="borderColor" value={headerNav.borderColor ?? ''} class="w-full rounded border p-2 text-sm" />
+				</AdminField>
+
+				<AdminField label="Border thickness" forId="borderThickness">
+					<select id="borderThickness" name="borderThickness" class="w-full rounded border p-2 text-sm">
+						<option value="none" selected={headerNav.borderThickness === 'none'}>None</option>
+						<option value="thin" selected={headerNav.borderThickness === 'thin'}>Thin</option>
+						<option value="medium" selected={headerNav.borderThickness === 'medium'}>Medium</option>
+						<option value="thick" selected={headerNav.borderThickness === 'thick'}>Thick</option>
+					</select>
+				</AdminField>
+			</AdminSection>
+
+			<AdminActions buttonText="Save header settings" statusId="status" />
 		</form>
 	</AdminSection>
 </AdminCard>

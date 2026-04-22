@@ -45,13 +45,12 @@ if (page && !TemplateComponent) {
 const resolvedSite: SiteSettings = site ?? {
 	id: 1,
 	siteName: 'My Site',
+	siteNameFont: null,
 	logoPath: '',
 	primaryFont: null,
-	headingFont: null,
 	theme: null,
 	defaultSeoTitle: null,
 	defaultSeoDescription: null,
-	footerText: null,
 };
 
 const title = page?.seoTitle || resolvedSite.defaultSeoTitle || page?.title || resolvedSite.siteName;
