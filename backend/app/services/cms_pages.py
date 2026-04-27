@@ -43,18 +43,33 @@ def _serialize_page(page: CmsPage) -> CmsPageRead:
     )
 
 
-def _validate_page_path(db: Session, path: str, *, exclude_page_id: int | None = None) -> str:
+def _validate_page_path(
+    db: Session, path: str, *, exclude_page_id: int | None = None
+) -> str:
     normalized_path = normalize_page_path(path)
     if normalized_path in RESERVED_PATHS:
         if normalized_path == "/":
-            raise HTTPException(status_code=400, detail="The root path / is reserved for the home page route")
+            raise HTTPException(
+                status_code=400,
+                detail="The root path / is reserved for the home page route",
+            )
         if normalized_path == "/photos":
-            raise HTTPException(status_code=400, detail="The /photos route is reserved for the photos landing page")
+            raise HTTPException(
+                status_code=400,
+                detail="The /photos route is reserved for the photos landing page",
+            )
         raise HTTPException(status_code=400, detail="Reserved path")
-    if any(normalized_path == prefix or normalized_path.startswith(f"{prefix}/") for prefix in RESERVED_PATH_PREFIXES):
-        raise HTTPException(status_code=400, detail="The admin and API namespaces are reserved")
+    if any(
+        normalized_path == prefix or normalized_path.startswith(f"{prefix}/")
+        for prefix in RESERVED_PATH_PREFIXES
+    ):
+        raise HTTPException(
+            status_code=400, detail="The admin and API namespaces are reserved"
+        )
 
-    existing_page = db.execute(select(CmsPage).where(CmsPage.path == normalized_path)).scalar_one_or_none()
+    existing_page = db.execute(
+        select(CmsPage).where(CmsPage.path == normalized_path)
+    ).scalar_one_or_none()
     if existing_page is not None and existing_page.id != exclude_page_id:
         raise HTTPException(status_code=400, detail="Path already exists")
 
@@ -62,23 +77,35 @@ def _validate_page_path(db: Session, path: str, *, exclude_page_id: int | None =
 
 
 def list_published_pages(db: Session) -> list[CmsPageRead]:
-    pages = db.execute(
-        select(CmsPage)
-        .where(CmsPage.published.is_(True))
-        .order_by(CmsPage.nav_order.asc(), CmsPage.path.asc())
-    ).scalars().all()
+    pages = (
+        db.execute(
+            select(CmsPage)
+            .where(CmsPage.published.is_(True))
+            .order_by(CmsPage.nav_order.asc(), CmsPage.path.asc())
+        )
+        .scalars()
+        .all()
+    )
     return [_serialize_page(page) for page in pages]
 
 
 def list_admin_pages(db: Session) -> list[CmsPageRead]:
-    pages = db.execute(select(CmsPage).order_by(CmsPage.nav_order.asc(), CmsPage.path.asc())).scalars().all()
+    pages = (
+        db.execute(
+            select(CmsPage).order_by(CmsPage.nav_order.asc(), CmsPage.path.asc())
+        )
+        .scalars()
+        .all()
+    )
     return [_serialize_page(page) for page in pages]
 
 
 def get_published_page_by_path(db: Session, path: str) -> CmsPageRead:
     normalized_path = normalize_page_path(path)
     page = db.execute(
-        select(CmsPage).where(CmsPage.path == normalized_path, CmsPage.published.is_(True))
+        select(CmsPage).where(
+            CmsPage.path == normalized_path, CmsPage.published.is_(True)
+        )
     ).scalar_one_or_none()
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found or not published")

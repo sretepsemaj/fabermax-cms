@@ -30,13 +30,19 @@ def make_password_hash(password: str, iterations: int = 390000) -> str:
 
 
 def main() -> int:
-    username = (os.getenv("ADMIN_USERNAME") or "").strip() or (sys.argv[1].strip() if len(sys.argv) > 1 else "admin")
-    password = (os.getenv("ADMIN_PASSWORD") or "").strip() or (sys.argv[2] if len(sys.argv) > 2 else "password")
+    username = (os.getenv("ADMIN_USERNAME") or "").strip() or (
+        sys.argv[1].strip() if len(sys.argv) > 1 else "admin"
+    )
+    password = (os.getenv("ADMIN_PASSWORD") or "").strip() or (
+        sys.argv[2] if len(sys.argv) > 2 else "password"
+    )
 
     init_db()
 
     with SessionLocal() as db:
-        existing = db.execute(select(AdminUser).where(AdminUser.username == username)).scalar_one_or_none()
+        existing = db.execute(
+            select(AdminUser).where(AdminUser.username == username)
+        ).scalar_one_or_none()
         if existing:
             existing.password_hash = make_password_hash(password)
             existing.is_active = True
@@ -44,7 +50,11 @@ def main() -> int:
             print(f"Updated admin user: {username}")
             return 0
 
-        user = AdminUser(username=username, password_hash=make_password_hash(password), is_active=True)
+        user = AdminUser(
+            username=username,
+            password_hash=make_password_hash(password),
+            is_active=True,
+        )
         db.add(user)
         db.commit()
         print(f"Created admin user: {username}")

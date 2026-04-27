@@ -55,3 +55,8 @@ docker-compose.dev.yml
 # logo
 
 frontend/public/spotbot.jpg
+
+# Rules folder
+
+backend/_rules/*
+backend/_formting/*

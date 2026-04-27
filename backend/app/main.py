@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -19,13 +18,16 @@ MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 
 app.mount("/media", StaticFiles(directory=str(MEDIA_DIR)), name="media")
 
+
 @app.get("/health")
 def health():
     return {"ok": True}
 
+
 @app.on_event("startup")
 def startup():
     init_db()
+
 
 cors_origins_raw = os.getenv("CORS_ORIGINS", "")
 cors_origins = [o.strip() for o in cors_origins_raw.split(",") if o.strip()]

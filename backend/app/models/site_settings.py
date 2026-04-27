@@ -18,4 +18,3 @@ class SiteSettings(Base, TimestampMixin):
     theme_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     default_seo_title: Mapped[str | None] = mapped_column(String(255), nullable=True)
     default_seo_description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    

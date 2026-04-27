@@ -40,7 +40,9 @@ def get_optional_admin_user(
     return admin_auth.get_user_for_session_cookie(db, raw_token=raw_token)
 
 
-def require_admin_user(user: AdminUser | None = Depends(get_optional_admin_user)) -> AdminUser:
+def require_admin_user(
+    user: AdminUser | None = Depends(get_optional_admin_user),
+) -> AdminUser:
     if not user:
         raise HTTPException(401, "Unauthorized")
     return user

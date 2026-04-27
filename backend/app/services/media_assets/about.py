@@ -1,21 +1,14 @@
 from __future__ import annotations
 
-from pathlib import Path
-import io
-import os
 import re
 
 from fastapi import HTTPException
-from PIL import Image, ImageOps
+from PIL import Image
 
+from app.services.media_assets.images import ALLOWED_CONTENT_TYPES, open_uploaded_image
+from app.services.media_assets.storage import get_about_portraits_dir
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = Path(os.getenv("DATA_DIR", PROJECT_ROOT / "data")).resolve()
-MEDIA_DIR = DATA_DIR / "media"
-PORTRAIT_DIR = MEDIA_DIR / "about" / "portraits"
-PORTRAIT_DIR.mkdir(parents=True, exist_ok=True)
-
-ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
+PORTRAIT_DIR = get_about_portraits_dir()
 
 
 def _safe_person_id(person_id: str) -> str:
@@ -26,7 +19,9 @@ def _safe_person_id(person_id: str) -> str:
     return safe
 
 
-def store_about_portrait(*, person_id: str, content_type: str | None, raw: bytes) -> str:
+def store_about_portrait(
+    *, person_id: str, content_type: str | None, raw: bytes
+) -> str:
     if content_type not in ALLOWED_CONTENT_TYPES:
         raise HTTPException(400, "Only JPEG/PNG/WEBP supported")
 
@@ -34,12 +29,9 @@ def store_about_portrait(*, person_id: str, content_type: str | None, raw: bytes
     out_path = PORTRAIT_DIR / f"{safe_id}.webp"
 
     try:
-        img = Image.open(io.BytesIO(raw))
+        img = open_uploaded_image(raw, exif_transpose=True)
     except Exception:
         raise HTTPException(400, "Invalid image")
-
-    img = ImageOps.exif_transpose(img)
-    img = img.convert("RGB")
 
     max_w = 960
     w, h = img.size

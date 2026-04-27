@@ -19,6 +19,7 @@ def _resolve_database_url() -> str:
         return url
     return f"sqlite:///{DB_PATH}"
 
+
 engine = create_engine(
     _resolve_database_url(),
     future=True,

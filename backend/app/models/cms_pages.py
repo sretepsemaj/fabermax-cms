@@ -12,7 +12,9 @@ class CmsPage(Base, TimestampMixin):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False, default="")
-    path: Mapped[str] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    path: Mapped[str] = mapped_column(
+        String(255), nullable=False, unique=True, index=True
+    )
     template: Mapped[str] = mapped_column(String(100), nullable=False, default="")
     published: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     show_in_nav: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)

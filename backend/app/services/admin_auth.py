@@ -31,7 +31,10 @@ def _session_ttl_days() -> int:
 
 
 def _session_cookie_name() -> str:
-    return os.getenv("ADMIN_SESSION_COOKIE_NAME", "admin_session").strip() or "admin_session"
+    return (
+        os.getenv("ADMIN_SESSION_COOKIE_NAME", "admin_session").strip()
+        or "admin_session"
+    )
 
 
 def _session_token_pepper() -> bytes:
@@ -84,7 +87,9 @@ def verify_password(password: str, stored_hash: str) -> bool:
         calc = hashlib.sha256(password.encode("utf-8")).hexdigest()
         return _constant_time_equals(calc, expected)
 
-    if len(stored_hash) == 64 and all(c in "0123456789abcdef" for c in stored_hash.lower()):
+    if len(stored_hash) == 64 and all(
+        c in "0123456789abcdef" for c in stored_hash.lower()
+    ):
         calc = hashlib.sha256(password.encode("utf-8")).hexdigest()
         return _constant_time_equals(calc, stored_hash)
 
@@ -96,7 +101,9 @@ def create_session(db: Session, user: AdminUser) -> tuple[str, AdminSession]:
     token_hash = hash_session_token(raw_token)
     expires_at = _now_utc() + timedelta(days=_session_ttl_days())
 
-    session = AdminSession(user_id=user.id, session_token_hash=token_hash, expires_at=expires_at)
+    session = AdminSession(
+        user_id=user.id, session_token_hash=token_hash, expires_at=expires_at
+    )
     db.add(session)
     user.last_login_at = _now_utc()
     db.commit()
@@ -105,7 +112,9 @@ def create_session(db: Session, user: AdminUser) -> tuple[str, AdminSession]:
     return raw_token, session
 
 
-def authenticate_and_create_session(db: Session, username: str, password: str) -> tuple[AdminUser, str]:
+def authenticate_and_create_session(
+    db: Session, username: str, password: str
+) -> tuple[AdminUser, str]:
     stmt = select(AdminUser).where(AdminUser.username == username)
     user = db.execute(stmt).scalar_one_or_none()
     if not user or not user.is_active:
@@ -151,7 +160,11 @@ def revoke_session_for_cookie(db: Session, raw_token: str) -> bool:
         return False
 
     token_hash = hash_session_token(raw_token)
-    stmt = select(AdminSession).where(AdminSession.session_token_hash == token_hash).limit(1)
+    stmt = (
+        select(AdminSession)
+        .where(AdminSession.session_token_hash == token_hash)
+        .limit(1)
+    )
     session = db.execute(stmt).scalar_one_or_none()
     if not session:
         return False

@@ -1,12 +1,18 @@
 from __future__ import annotations
 
 import os
+from typing import Any
 
 from fastapi import APIRouter, Depends, Response
 
-from app.api.deps import AdminLoginRequest, perform_admin_login, perform_admin_logout, require_admin_user
+from app.api.deps import (
+    perform_admin_login,
+    perform_admin_logout,
+    require_admin_user,
+)
+from app.models.admin_user import AdminUser
+from app.schemas.admin_auth import AdminLoginResponse, AdminMeResponse
 from app.services import admin_auth
-
 
 router = APIRouter()
 
@@ -25,11 +31,22 @@ def _cookie_samesite() -> str:
     return raw
 
 
-@router.post("/login")
+def _admin_user_response(user: AdminUser) -> dict[str, Any]:
+    return {
+        "id": user.id,
+        "username": user.username,
+        "is_active": bool(user.is_active),
+        "last_login_at": user.last_login_at.isoformat()
+        if user.last_login_at
+        else None,
+    }
+
+
+@router.post("/login", response_model=AdminLoginResponse)
 def login(
     response: Response,
-    result: tuple = Depends(perform_admin_login),
-):
+    result: tuple[AdminUser, str] = Depends(perform_admin_login),
+) -> dict[str, Any]:
     user, raw_token = result
 
     response.set_cookie(
@@ -42,14 +59,14 @@ def login(
         path="/",
     )
 
-    return {"ok": True, "user": {"id": user.id, "username": user.username}}
+    return {"user": _admin_user_response(user)}
 
 
 @router.post("/logout")
 def logout(
     response: Response,
     _: None = Depends(perform_admin_logout),
-):
+) -> dict[str, bool]:
     response.delete_cookie(
         key=admin_auth.cookie_name(),
         path="/",
@@ -59,6 +76,6 @@ def logout(
     return {"ok": True}
 
 
-@router.get("/me")
-def me(user=Depends(require_admin_user)):
-    return {"id": user.id, "username": user.username, "is_active": user.is_active}
+@router.get("/me", response_model=AdminMeResponse)
+def me(user: AdminUser = Depends(require_admin_user)) -> dict[str, Any]:
+    return {"user": _admin_user_response(user)}

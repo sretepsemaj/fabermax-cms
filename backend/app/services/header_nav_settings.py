@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+from typing import Any
+
 from sqlalchemy.orm import Session
 
 from app.models.header_nav_settings import HeaderNavSettings
-from app.schemas.header_nav_settings import HeaderNavRead, HeaderNavUpdate
 
 
 def get_or_create_header_nav(db: Session) -> HeaderNavSettings:
@@ -25,43 +26,43 @@ def _blank_to_none(value: str | None) -> str | None:
     return stripped or None
 
 
-def _serialize_header_nav(settings: HeaderNavSettings) -> HeaderNavRead:
-    return HeaderNavRead(
-        id=settings.id,
-        layout_preset=settings.layout_preset,
-        sticky=settings.sticky,
-        header_height=settings.header_height,
-        background_color=settings.background_color,
-        content_width=settings.content_width,
-        text_direction=settings.text_direction,
-        show_site_name_with_logo=settings.show_site_name_with_logo,
-        brand_font_size=settings.brand_font_size,
-        brand_font_weight=settings.brand_font_weight,
-        brand_letter_spacing=settings.brand_letter_spacing,
-        brand_font_color=settings.brand_font_color,
-        brand_gap=settings.brand_gap,
-        brand_max_logo_height=settings.brand_max_logo_height,
-        nav_font_family=settings.nav_font_family,
-        nav_font_size=settings.nav_font_size,
-        nav_font_weight=settings.nav_font_weight,
-        nav_text_transform=settings.nav_text_transform,
-        nav_letter_spacing=settings.nav_letter_spacing,
-        link_spacing=settings.link_spacing,
-        nav_font_color=settings.nav_font_color,
-        nav_hover_color=settings.nav_hover_color,
-        show_bottom_border=settings.show_bottom_border,
-        border_color=settings.border_color,
-        border_thickness=settings.border_thickness,
-        updated_at=settings.updated_at,
-    )
+def _serialize_header_nav(settings: HeaderNavSettings) -> dict[str, Any]:
+    return {
+        "id": settings.id,
+        "layout_preset": settings.layout_preset,
+        "sticky": settings.sticky,
+        "header_height": settings.header_height,
+        "background_color": settings.background_color,
+        "content_width": settings.content_width,
+        "text_direction": settings.text_direction,
+        "show_site_name_with_logo": settings.show_site_name_with_logo,
+        "brand_font_size": settings.brand_font_size,
+        "brand_font_weight": settings.brand_font_weight,
+        "brand_letter_spacing": settings.brand_letter_spacing,
+        "brand_font_color": settings.brand_font_color,
+        "brand_gap": settings.brand_gap,
+        "brand_max_logo_height": settings.brand_max_logo_height,
+        "nav_font_family": settings.nav_font_family,
+        "nav_font_size": settings.nav_font_size,
+        "nav_font_weight": settings.nav_font_weight,
+        "nav_text_transform": settings.nav_text_transform,
+        "nav_letter_spacing": settings.nav_letter_spacing,
+        "link_spacing": settings.link_spacing,
+        "nav_font_color": settings.nav_font_color,
+        "nav_hover_color": settings.nav_hover_color,
+        "show_bottom_border": settings.show_bottom_border,
+        "border_color": settings.border_color,
+        "border_thickness": settings.border_thickness,
+        "updated_at": settings.updated_at,
+    }
 
 
-def read_header_nav(db: Session) -> HeaderNavRead:
+def read_header_nav(db: Session) -> dict[str, Any]:
     settings = get_or_create_header_nav(db)
     return _serialize_header_nav(settings)
 
 
-def update_header_nav(db: Session, payload: HeaderNavUpdate) -> HeaderNavRead:
+def update_header_nav(db: Session, payload: Any) -> dict[str, Any]:
     settings = get_or_create_header_nav(db)
 
     settings.layout_preset = payload.layout_preset
@@ -77,7 +78,6 @@ def update_header_nav(db: Session, payload: HeaderNavUpdate) -> HeaderNavRead:
     settings.brand_letter_spacing = payload.brand_letter_spacing
     settings.brand_font_color = _blank_to_none(payload.brand_font_color)
     settings.brand_gap = payload.brand_gap
-
     settings.brand_max_logo_height = payload.brand_max_logo_height
 
     settings.nav_font_family = _blank_to_none(payload.nav_font_family)
