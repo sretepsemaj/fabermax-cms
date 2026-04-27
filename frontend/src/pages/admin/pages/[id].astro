@@ -35,10 +35,11 @@ const images = (await loadAdminImages(Astro)) as AdminImage[];
 const page = await loadAdminPage(Astro, id);
 const templateMeta = await loadAdminPageTemplate(Astro, page.template);
 
-const { templateLabel, selectedContent, normalizedPath, reservedPathReason } = getAdminPageEditView({
-	page,
-	templateMeta,
-});
+const { templateLabel, selectedContent, normalizedPath, reservedPathReason } =
+	getAdminPageEditView({
+		page,
+		templateMeta,
+	});
 ---
 
 <Layout title={`Admin Page: ${page.title || page.path || page.id}`}>
@@ -77,7 +78,9 @@ const { templateLabel, selectedContent, normalizedPath, reservedPathReason } = g
 			</div>
 			<div class="grid gap-1">
 				<div class="text-xs font-medium text-gray-600">Navigation</div>
-				<div class="font-medium text-black">{page.showInNav ? 'Shown in navigation' : 'Hidden from navigation'}</div>
+				<div class="font-medium text-black">
+					{page.show_in_nav ? 'Shown in navigation' : 'Hidden from navigation'}
+				</div>
 			</div>
 		</div>
 
@@ -87,25 +90,11 @@ const { templateLabel, selectedContent, normalizedPath, reservedPathReason } = g
 
 				<AdminSection title="Page settings">
 					<AdminField label="Title" forId="title">
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							id="title"
-							name="title"
-							type="text"
-							value={page.title}
-							placeholder="About"
-						/>
+						<input class="block w-full rounded border p-2 text-sm" id="title" name="title" type="text" value={page.title} />
 					</AdminField>
 
 					<AdminField label="Path" forId="path">
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							id="path"
-							name="path"
-							type="text"
-							value={page.path}
-							placeholder="/about"
-						/>
+						<input class="block w-full rounded border p-2 text-sm" id="path" name="path" type="text" value={page.path} />
 					</AdminField>
 
 					<div class="grid gap-1 rounded border border-dashed p-3 text-xs text-gray-600">
@@ -118,24 +107,24 @@ const { templateLabel, selectedContent, normalizedPath, reservedPathReason } = g
 						</div>
 					</div>
 
-					<AdminField label="Nav label (optional)" forId="navLabel">
+					<AdminField label="Nav label (optional)" forId="nav_label">
 						<input
 							class="block w-full rounded border p-2 text-sm"
-							id="navLabel"
-							name="navLabel"
+							id="nav_label"
+							name="nav_label"
 							type="text"
-							value={page.navLabel ?? ''}
+							value={page.nav_label ?? ''}
 						/>
 					</AdminField>
 
 					<div class="grid gap-3 sm:grid-cols-2">
-						<AdminField label="Nav order (optional)" forId="navOrder">
+						<AdminField label="Nav order (optional)" forId="nav_order">
 							<input
 								class="block w-full rounded border p-2 text-sm"
-								id="navOrder"
-								name="navOrder"
+								id="nav_order"
+								name="nav_order"
 								type="number"
-								value={page.navOrder ?? ''}
+								value={page.nav_order ?? ''}
 							/>
 						</AdminField>
 
@@ -146,7 +135,7 @@ const { templateLabel, selectedContent, normalizedPath, reservedPathReason } = g
 							</label>
 
 							<label class="text-sm">
-								<input type="checkbox" name="showInNav" value="true" checked={page.showInNav} />
+								<input type="checkbox" name="show_in_nav" value="true" checked={page.show_in_nav} />
 								Show in navigation
 							</label>
 						</div>
@@ -154,23 +143,23 @@ const { templateLabel, selectedContent, normalizedPath, reservedPathReason } = g
 				</AdminSection>
 
 				<AdminSection title="SEO">
-					<AdminField label="SEO title" forId="seoTitle">
+					<AdminField label="SEO title" forId="seo_title">
 						<input
 							class="block w-full rounded border p-2 text-sm"
-							id="seoTitle"
-							name="seoTitle"
+							id="seo_title"
+							name="seo_title"
 							type="text"
-							value={page.seoTitle ?? ''}
+							value={page.seo_title ?? ''}
 						/>
 					</AdminField>
 
-					<AdminField label="SEO description" forId="seoDescription">
+					<AdminField label="SEO description" forId="seo_description">
 						<textarea
 							class="block w-full rounded border p-2 text-sm"
-							id="seoDescription"
-							name="seoDescription"
+							id="seo_description"
+							name="seo_description"
 							rows="4"
-						>{page.seoDescription ?? ''}</textarea>
+						>{page.seo_description ?? ''}</textarea>
 					</AdminField>
 				</AdminSection>
 
@@ -186,10 +175,7 @@ const { templateLabel, selectedContent, normalizedPath, reservedPathReason } = g
 										: '';
 
 								return (
-									<AdminField
-										label={field.label}
-										forId={`content-${page.template}-${field.name}`}
-									>
+									<AdminField label={field.label} forId={`content-${page.template}-${field.name}`}>
 										<CmsStructuredField
 											field={field}
 											fieldValue={fieldValue}

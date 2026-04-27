@@ -2,13 +2,14 @@ import { apiFetch } from '../../../lib/api';
 import { normalizeSiteSettings } from '../../site/core/normalize';
 import { normalizeCmsPage } from './normalize';
 import type { CmsPage, CmsPageTemplateMetadata } from './types';
-import type { ImagesResponse, SiteSettings, AdminContentMediaListItem, AdminContentMediaUploadResponse } from '../../../lib/types';
+import type { AdminContentMediaListItem, AdminContentMediaUploadResponse } from './types';
+import type { ImagesResponse } from '../../../features/photos/core/types';
+import type { SiteSettings } from '../../../features/site/core/types';
 
 type BaseOptions = {
 	apiBaseUrl?: string;
 	headers?: HeadersInit;
 };
-
 
 export async function getAdminSite(options: BaseOptions = {}): Promise<SiteSettings> {
 	const data = await apiFetch<unknown>('/admin/site', {
@@ -19,14 +20,14 @@ export async function getAdminSite(options: BaseOptions = {}): Promise<SiteSetti
 }
 
 export async function getAdminImages(options: BaseOptions = {}): Promise<ImagesResponse> {
-	return apiFetch<ImagesResponse>('/admin/images', {
+	return apiFetch<ImagesResponse>('/admin/photos/', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
 }
 
 export async function getAdminImage(fileBase: string, options: BaseOptions = {}): Promise<unknown> {
-	return apiFetch(`/admin/images/${encodeURIComponent(fileBase)}`, {
+	return apiFetch(`/admin/photos/${encodeURIComponent(fileBase)}`, {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 		parseAs: 'json',
@@ -49,7 +50,9 @@ export async function getAdminPage(id: number, options: BaseOptions = {}): Promi
 	return normalizeCmsPage(data);
 }
 
-export async function getAdminPageTemplates(options: BaseOptions = {}): Promise<CmsPageTemplateMetadata[]> {
+export async function getAdminPageTemplates(
+	options: BaseOptions = {},
+): Promise<CmsPageTemplateMetadata[]> {
 	const data = await apiFetch<CmsPageTemplateMetadata[]>('/admin/page-templates', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
@@ -57,15 +60,18 @@ export async function getAdminPageTemplates(options: BaseOptions = {}): Promise<
 	return Array.isArray(data) ? data : [];
 }
 
-export async function getAdminPageTemplate(template: string, options: BaseOptions = {}): Promise<CmsPageTemplateMetadata> {
-	return await apiFetch<CmsPageTemplateMetadata>(`/admin/page-templates/${encodeURIComponent(template)}`, {
+export async function getAdminPageTemplate(
+	template: string,
+	options: BaseOptions = {},
+): Promise<CmsPageTemplateMetadata> {
+	return apiFetch<CmsPageTemplateMetadata>(`/admin/page-templates/${encodeURIComponent(template)}`, {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
 }
 
 export async function createAdminPage(
-	page: Omit<CmsPage, 'id' | 'createdAt' | 'updatedAt'>,
+	page: Omit<CmsPage, 'id' | 'created_at' | 'updated_at'>,
 	options: BaseOptions = {},
 ): Promise<CmsPage> {
 	const data = await apiFetch<unknown>('/admin/pages', {
@@ -112,9 +118,13 @@ export async function listAdminContentMedia(
 	const limit = Number.isFinite(input.limit as number) ? Number(input.limit) : 24;
 	const offset = Number.isFinite(input.offset as number) ? Number(input.offset) : 0;
 	const params = new URLSearchParams();
+
 	params.set('limit', String(limit));
 	params.set('offset', String(offset));
-	if (typeof input.q === 'string' && input.q.trim()) params.set('q', input.q.trim());
+
+	if (typeof input.q === 'string' && input.q.trim()) {
+		params.set('q', input.q.trim());
+	}
 
 	const data = await apiFetch<unknown>(`/admin/content-media?${params.toString()}`, {
 		apiBaseUrl: options.apiBaseUrl,
@@ -130,8 +140,12 @@ export async function uploadAdminContentMedia(
 	options: BaseOptions = {},
 ): Promise<AdminContentMediaUploadResponse> {
 	const form = new FormData();
+	const title =
+		typeof input.title === 'string' && input.title.trim()
+			? input.title.trim()
+			: file.name.replace(/\.[^.]+$/, '');
+
 	form.append('file', file);
-	const title = typeof input.title === 'string' && input.title.trim() ? input.title.trim() : file.name.replace(/\.[^.]+$/, '');
 	form.append('title', title);
 
 	return apiFetch<AdminContentMediaUploadResponse>('/admin/content-media/upload', {

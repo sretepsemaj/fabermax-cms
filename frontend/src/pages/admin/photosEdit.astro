@@ -23,7 +23,9 @@ try {
 
 const pageTitle = item?.title ? String(item.title) : 'Admin: Edit Photo';
 
-const cacheBust = item?.updatedAt ? `?v=${encodeURIComponent(String(item.updatedAt))}` : '';
+const cacheBust = item?.updated_at
+	? `?v=${encodeURIComponent(String(item.updated_at))}`
+	: '';
 ---
 
 <Layout title={pageTitle}>
@@ -33,22 +35,37 @@ const cacheBust = item?.updatedAt ? `?v=${encodeURIComponent(String(item.updated
 			<a class="text-sm underline" href="/admin/photos">Back to Photos</a>
 		</div>
 
-		<p class="mt-2 text-sm text-gray-600">Update the saved metadata for this photo. You can also replace the image (re-encoded to WebP) on Save.</p>
+		<p class="mt-2 text-sm text-gray-600">
+			Update the saved metadata for this photo. You can also replace the image (re-encoded to WebP) on Save.
+		</p>
 
 		{item ? (
 			<section class="mt-4 rounded border bg-white p-4">
 				<form method="POST" enctype="multipart/form-data" action="/admin/action/photos/save" class="grid gap-6 md:grid-cols-[1fr_1fr]">
 					<input type="hidden" name="file_base" value={fileBase} />
+
 					<div class="grid gap-4">
 						<div class="rounded border bg-gray-50 p-2">
-							<img class="h-[52vh] w-full rounded object-contain bg-gray-100" alt={item?.title || item?.file || ''} src={(item?.webp || item?.thumb || '') + cacheBust} />
+							<img
+								class="h-[52vh] w-full rounded object-contain bg-gray-100"
+								alt={item?.title || item?.file || ''}
+								src={(item?.webp || item?.thumb || '') + cacheBust}
+							/>
 						</div>
+
 						<div class="grid gap-2">
 							<div class="text-xs text-gray-600">{item?.file || ''}</div>
 							<div class="text-sm font-medium">{item?.title || ''}</div>
+
 							<div>
-								<label class="block text-sm font-medium" for="replaceFile">Replace image</label>
-								<input class="mt-1 block w-full text-sm" id="replaceFile" name="file" type="file" accept="image/jpeg,image/png,image/webp" />
+								<label class="block text-sm font-medium" for="replace_file">Replace image</label>
+								<input
+									class="mt-1 block w-full text-sm"
+									id="replace_file"
+									name="file"
+									type="file"
+									accept="image/jpeg,image/png,image/webp"
+								/>
 								<div class="mt-1 text-xs text-gray-600">Max upload size: 10MB</div>
 							</div>
 						</div>
@@ -60,10 +77,12 @@ const cacheBust = item?.updatedAt ? `?v=${encodeURIComponent(String(item.updated
 								<label class="block text-sm font-medium" for="section">Section</label>
 								<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="section" name="section" value={item?.section ?? ''} />
 							</div>
+
 							<div>
 								<label class="block text-sm font-medium" for="category">Category</label>
 								<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="category" name="category" value={item?.category ?? ''} />
 							</div>
+
 							<div>
 								<label class="block text-sm font-medium" for="title">Title</label>
 								<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="title" name="title" value={item?.title ?? ''} />
@@ -72,7 +91,9 @@ const cacheBust = item?.updatedAt ? `?v=${encodeURIComponent(String(item.updated
 
 						<div>
 							<label class="block text-sm font-medium" for="description">Description</label>
-							<textarea class="mt-1 block w-full rounded border p-2 text-sm" id="description" name="description" rows={3}>{item?.description ?? ''}</textarea>
+							<textarea class="mt-1 block w-full rounded border p-2 text-sm" id="description" name="description" rows={3}>
+								{item?.description ?? ''}
+							</textarea>
 						</div>
 
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -80,17 +101,29 @@ const cacheBust = item?.updatedAt ? `?v=${encodeURIComponent(String(item.updated
 								<label class="block text-sm font-medium" for="price">Price</label>
 								<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="price" name="price" value={item?.price ?? ''} />
 							</div>
+
 							<div class="grid gap-2">
 								<div class="flex items-center justify-between gap-3">
 									<label class="flex items-center gap-2 text-sm">
-										<input id="isPublished" type="checkbox" name="isPublished" checked={Boolean(item?.isPublished)} />
+										<input
+											id="is_published"
+											type="checkbox"
+											name="is_published"
+											checked={Boolean(item?.is_published)}
+										/>
 										Published
 									</label>
 									<span class="text-xs text-gray-600">Controls public gallery visibility.</span>
 								</div>
+
 								<div class="flex items-center justify-between gap-3">
 									<label class="flex items-center gap-2 text-sm">
-										<input id="isFeatured" type="checkbox" name="isFeatured" checked={Boolean(item?.isFeatured)} />
+										<input
+											id="is_featured"
+											type="checkbox"
+											name="is_featured"
+											checked={Boolean(item?.is_featured)}
+										/>
 										Featured
 									</label>
 									<span class="text-xs text-gray-600"></span>
@@ -100,16 +133,30 @@ const cacheBust = item?.updatedAt ? `?v=${encodeURIComponent(String(item.updated
 
 						<div>
 							<label class="block text-sm font-medium" for="tags">Tags (comma separated)</label>
-							<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="tags" name="tags" value={Array.isArray(item?.tags) ? item.tags.join(', ') : ''} />
+							<input
+								class="mt-1 block w-full rounded border p-2 text-sm"
+								type="text"
+								id="tags"
+								name="tags"
+								value={Array.isArray(item?.tags) ? item.tags.join(', ') : ''}
+							/>
 						</div>
 
 						<div>
 							<label class="block text-sm font-medium" for="materials">Materials (comma separated)</label>
-							<input class="mt-1 block w-full rounded border p-2 text-sm" type="text" id="materials" name="materials" value={Array.isArray(item?.materials) ? item.materials.join(', ') : ''} />
+							<input
+								class="mt-1 block w-full rounded border p-2 text-sm"
+								type="text"
+								id="materials"
+								name="materials"
+								value={Array.isArray(item?.materials) ? item.materials.join(', ') : ''}
+							/>
 						</div>
 
 						<div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-							<button class="rounded bg-black px-4 py-2 text-sm text-white" type="submit">Save</button>
+							<button class="rounded bg-black px-4 py-2 text-sm text-white" type="submit">
+								Save
+							</button>
 						</div>
 					</div>
 				</form>

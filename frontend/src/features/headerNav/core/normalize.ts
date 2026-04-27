@@ -126,42 +126,34 @@ export function normalizeHeaderNavSettings(input: unknown): HeaderNavSettings {
 
 	return {
 		id: asNumber(data.id) ?? 1,
-		layoutPreset: asLayoutPreset(data.layoutPreset ?? data.layout_preset),
+		layout_preset: asLayoutPreset(data.layout_preset),
 		sticky: asBoolean(data.sticky, false),
-		headerHeight: asHeaderHeight(data.headerHeight ?? data.header_height),
-		backgroundColor: nullableString(data.backgroundColor ?? data.background_color),
-		contentWidth: asContentWidth(data.contentWidth ?? data.content_width),
-		textDirection: asTextDirection(data.textDirection ?? data.text_direction),
+		header_height: asHeaderHeight(data.header_height),
+		background_color: nullableString(data.background_color),
+		content_width: asContentWidth(data.content_width),
+		text_direction: asTextDirection(data.text_direction),
 
-		showSiteNameWithLogo: asBoolean(
-			data.showSiteNameWithLogo ?? data.show_site_name_with_logo,
-			false,
-		),
-		brandFontSize: asBrandFontSize(data.brandFontSize ?? data.brand_font_size),
-		brandFontWeight: asBrandFontWeight(data.brandFontWeight ?? data.brand_font_weight),
-		brandLetterSpacing: asBrandLetterSpacing(
-			data.brandLetterSpacing ?? data.brand_letter_spacing,
-		),
-		brandFontColor: nullableString(data.brandFontColor ?? data.brand_font_color),
-		brandGap: asBrandGap(data.brandGap ?? data.brand_gap),
+		show_site_name_with_logo: asBoolean(data.show_site_name_with_logo, false),
+		brand_font_size: asBrandFontSize(data.brand_font_size),
+		brand_font_weight: asBrandFontWeight(data.brand_font_weight),
+		brand_letter_spacing: asBrandLetterSpacing(data.brand_letter_spacing),
+		brand_font_color: nullableString(data.brand_font_color),
+		brand_gap: asBrandGap(data.brand_gap),
+		brand_max_logo_height: asBrandLogoHeight(data.brand_max_logo_height),
 
-		brandMaxLogoHeight: asBrandLogoHeight(
-			data.brandMaxLogoHeight ?? data.brand_max_logo_height,
-		),
+		nav_font_family: nullableString(data.nav_font_family),
+		nav_font_size: asFontSize(data.nav_font_size),
+		nav_font_weight: asFontWeight(data.nav_font_weight),
+		nav_text_transform: asTextTransform(data.nav_text_transform),
+		nav_letter_spacing: asLetterSpacing(data.nav_letter_spacing),
+		link_spacing: asLinkSpacing(data.link_spacing),
+		nav_font_color: nullableString(data.nav_font_color),
+		nav_hover_color: nullableString(data.nav_hover_color),
 
-		navFontFamily: nullableString(data.navFontFamily ?? data.nav_font_family),
-		navFontSize: asFontSize(data.navFontSize ?? data.nav_font_size),
-		navFontWeight: asFontWeight(data.navFontWeight ?? data.nav_font_weight),
-		navTextTransform: asTextTransform(data.navTextTransform ?? data.nav_text_transform),
-		navLetterSpacing: asLetterSpacing(data.navLetterSpacing ?? data.nav_letter_spacing),
-		linkSpacing: asLinkSpacing(data.linkSpacing ?? data.link_spacing),
-		navFontColor: nullableString(data.navFontColor ?? data.nav_font_color),
-		navHoverColor: nullableString(data.navHoverColor ?? data.nav_hover_color),
+		show_bottom_border: asBoolean(data.show_bottom_border, true),
+		border_color: nullableString(data.border_color),
+		border_thickness: asBorderThickness(data.border_thickness),
 
-		showBottomBorder: asBoolean(data.showBottomBorder ?? data.show_bottom_border, true),
-		borderColor: nullableString(data.borderColor ?? data.border_color),
-		borderThickness: asBorderThickness(data.borderThickness ?? data.border_thickness),
-
-		updatedAt: nullableString(data.updatedAt ?? data.updated_at) ?? undefined,
+		updated_at: nullableString(data.updated_at) ?? undefined,
 	};
 }

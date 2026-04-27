@@ -27,7 +27,7 @@ const items = q
 			it.price,
 			Array.isArray(it.tags) ? it.tags.join(', ') : '',
 			Array.isArray(it.materials) ? it.materials.join(', ') : '',
-			it.canonicalPath,
+			it.canonical_path,
 		].filter(Boolean).join(' ').toLowerCase();
 		return haystack.includes(q);
 	})

@@ -35,8 +35,12 @@ if (!page) {
 	Astro.response.status = 404;
 }
 
-const templateKey = typeof page?.template === 'string' ? page.template.trim().toLowerCase() : '';
-const TemplateComponent = templateKey ? cmsTemplateRegistry[templateKey as keyof typeof cmsTemplateRegistry] : undefined;
+const templateKey =
+	typeof page?.template === 'string' ? page.template.trim().toLowerCase() : '';
+
+const TemplateComponent = templateKey
+	? cmsTemplateRegistry[templateKey as keyof typeof cmsTemplateRegistry]
+	: undefined;
 
 if (page && !TemplateComponent) {
 	throw new Error(`Unknown CMS template: ${page.template}`);
@@ -44,18 +48,24 @@ if (page && !TemplateComponent) {
 
 const resolvedSite: SiteSettings = site ?? {
 	id: 1,
-	siteName: 'My Site',
-	siteNameFont: null,
-	logoPath: '',
-	primaryFont: null,
-	theme: null,
-	defaultSeoTitle: null,
-	defaultSeoDescription: null,
+	site_name: 'My Site',
+	site_name_font: null,
+	logo_path: '',
+	primary_font: null,
+	default_seo_title: null,
+	default_seo_description: null
 };
 
-const title = page?.seoTitle || resolvedSite.defaultSeoTitle || page?.title || resolvedSite.siteName;
-const description = page?.seoDescription || resolvedSite.defaultSeoDescription || '';
+const title =
+	page?.seo_title ||
+	resolvedSite.default_seo_title ||
+	page?.title ||
+	resolvedSite.site_name;
 
+const description =
+	page?.seo_description ||
+	resolvedSite.default_seo_description ||
+	'';
 ---
 
 <Layout title={title} description={description} canonical={canonical}>

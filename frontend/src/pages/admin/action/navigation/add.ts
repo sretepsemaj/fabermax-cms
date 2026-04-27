@@ -76,6 +76,7 @@ function defaultPath(template: string, title: string): string {
 
 function seedInitialContentFromTemplate(templateMeta: TemplateMetadata): Record<string, unknown> | null {
 	if (!templateMeta.structured_fields?.length) return null;
+
 	const content: Record<string, unknown> = {};
 
 	for (const field of templateMeta.structured_fields) {
@@ -83,6 +84,7 @@ function seedInitialContentFromTemplate(templateMeta: TemplateMetadata): Record<
 		if (!fieldName) continue;
 
 		const explicitDefault = typeof field.default === 'string' ? field.default : undefined;
+
 		if (typeof explicitDefault === 'string') {
 			content[fieldName] = explicitDefault;
 			continue;
@@ -109,15 +111,16 @@ async function loadTemplateMetadata(
 	template: string,
 ): Promise<TemplateMetadata> {
 	const url = joinUrl(apiBaseUrl, `/admin/page-templates/${encodeURIComponent(template)}`);
+
 	const response = await fetch(url, {
-		headers: {
-			cookie,
-		},
+		headers: { cookie },
 		credentials: 'include',
 	});
+
 	if (!response.ok) {
 		throw new Error('Could not load template metadata.');
 	}
+
 	return (await response.json()) as TemplateMetadata;
 }
 
@@ -133,6 +136,7 @@ function redirectWithSuccess(message: string, createdId: number): string {
 function parseOptionalNumber(value: FormDataEntryValue | null): number | null {
 	const raw = String(value || '').trim();
 	if (!raw) return null;
+
 	const parsed = Number(raw);
 	return Number.isFinite(parsed) ? parsed : null;
 }
@@ -153,15 +157,16 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 	const rawTitle = String(formData.get('title') || '').trim();
 	const rawPath = String(formData.get('path') || '').trim();
-	const rawNavLabel = String(formData.get('navLabel') || '').trim();
+	const rawNavLabel = String(formData.get('nav_label') || '').trim();
 
 	const title = rawTitle || defaultTitle(template);
 	const path = normalizeCmsPagePath(rawPath || defaultPath(template, title));
 
-	const navOrder = parseOptionalNumber(formData.get('navOrder'));
-	const navLabel = rawNavLabel ? rawNavLabel : title;
+	const nav_order = parseOptionalNumber(formData.get('nav_order'));
+	const nav_label = rawNavLabel ? rawNavLabel : title;
 
 	let content: Record<string, unknown> | null = null;
+
 	if (template === 'content') {
 		content = {};
 	} else {
@@ -179,14 +184,15 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		template,
 		published: false,
 		show_in_nav: true,
-		nav_label: navLabel,
-		nav_order: navOrder,
+		nav_label,
+		nav_order,
 		seo_title: null,
 		seo_description: null,
 		content,
 	};
 
 	const saveUrl = joinUrl(apiBaseUrl, '/admin/pages');
+
 	const created = await fetch(saveUrl, {
 		method: 'POST',
 		headers: {
@@ -199,19 +205,19 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 	if (!created.ok) {
 		let detail = 'Could not create a new page right now. Please try again.';
+
 		try {
 			const data = await created.json();
-			if (typeof (data as any)?.detail === 'string' && String((data as any).detail).trim()) {
-				detail = String((data as any).detail).trim();
+			if (typeof data?.detail === 'string' && data.detail.trim()) {
+				detail = data.detail.trim();
 			}
-		} catch {
-			// keep fallback message
-		}
+		} catch {}
+
 		return redirect(redirectWithError(detail), 303);
 	}
 
 	const page = await created.json();
-	const id = Number((page as any)?.id);
+	const id = Number(page?.id);
 
 	if (!Number.isFinite(id) || id <= 0) {
 		return redirect(redirectWithError('Page was created but no valid page id was returned.'), 303);

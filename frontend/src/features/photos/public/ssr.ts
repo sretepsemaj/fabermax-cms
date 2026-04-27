@@ -28,7 +28,7 @@ export async function loadFeaturedImages(
 }
 
 export async function loadImage(Astro: AstroGlobal, fileBase: string): Promise<ImageItem> {
-	return await getImage(fileBase, { apiBaseUrl: getSsrApiBaseUrl(Astro) });
+	return getImage(fileBase, { apiBaseUrl: getSsrApiBaseUrl(Astro) });
 }
 
 export async function loadImageByPath(

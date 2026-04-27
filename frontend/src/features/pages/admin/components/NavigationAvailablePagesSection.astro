@@ -8,10 +8,10 @@ import type { CmsPage, CmsPageTemplateMetadata } from '../../core/types';
 type Props = {
 	availablePages: CmsPage[];
 	pageTemplates: CmsPageTemplateMetadata[];
-	nextNavOrder: number;
+	next_nav_order: number;
 };
 
-const { availablePages, pageTemplates, nextNavOrder } = Astro.props;
+const { availablePages, pageTemplates, next_nav_order } = Astro.props;
 ---
 
 <AdminCard class="mt-6">
@@ -25,10 +25,10 @@ const { availablePages, pageTemplates, nextNavOrder } = Astro.props;
 
 			<form class="mt-4 grid gap-4" method="POST" action="/admin/action/navigation/update">
 				<input type="hidden" name="intent" value="attach" />
-				<input type="hidden" name="nextNavOrder" value={String(nextNavOrder)} />
+				<input type="hidden" name="next_nav_order" value={String(next_nav_order)} />
 
-				<AdminField label="Page" forId="attachPageId">
-					<select class="block w-full rounded border p-2 text-sm" id="attachPageId" name="pageId">
+				<AdminField label="Page" forId="attach_page_id">
+					<select class="block w-full rounded border p-2 text-sm" id="attach_page_id" name="page_id">
 						<option value="">Select a page…</option>
 						{availablePages.map((p) => (
 							<option value={String(p.id)}>
@@ -38,18 +38,18 @@ const { availablePages, pageTemplates, nextNavOrder } = Astro.props;
 					</select>
 				</AdminField>
 
-				<AdminField label="Nav label override (optional)" forId="attachNavLabel" help="Leave blank to use the page title.">
+				<AdminField label="Nav label override (optional)" forId="attach_nav_label" help="Leave blank to use the page title.">
 					<input
 						class="block w-full rounded border p-2 text-sm"
 						type="text"
-						id="attachNavLabel"
-						name="navLabel"
+						id="attach_nav_label"
+						name="nav_label"
 						value=""
 					/>
 				</AdminField>
 
 				<div class="flex items-center justify-between">
-					<div class="text-xs text-gray-600">Next nav order will default to {nextNavOrder}.</div>
+					<div class="text-xs text-gray-600">Next nav order will default to {next_nav_order}.</div>
 					<button class="rounded bg-black px-3 py-2 text-sm font-medium text-white" type="submit">
 						Add to navigation
 					</button>
@@ -62,10 +62,10 @@ const { availablePages, pageTemplates, nextNavOrder } = Astro.props;
 			<div class="mt-1 text-xs text-gray-600">Create a new draft page stub and add it to navigation.</div>
 
 			<form class="mt-4 grid gap-4" method="POST" action="/admin/action/navigation/add">
-				<input type="hidden" name="navOrder" value={String(nextNavOrder)} />
+				<input type="hidden" name="nav_order" value={String(next_nav_order)} />
 
-				<AdminField label="Template" forId="createTemplate">
-					<select class="block w-full rounded border p-2 text-sm" id="createTemplate" name="template">
+				<AdminField label="Template" forId="create_template">
+					<select class="block w-full rounded border p-2 text-sm" id="create_template" name="template">
 						<option value="">Select a template…</option>
 						{pageTemplates.map((t) => (
 							<option value={t.value}>{t.label}</option>
@@ -74,20 +74,20 @@ const { availablePages, pageTemplates, nextNavOrder } = Astro.props;
 				</AdminField>
 
 				<div class="grid gap-4 sm:grid-cols-2">
-					<AdminField label="Title" forId="createTitle" help="If blank, a template-based default will be used.">
-						<input class="block w-full rounded border p-2 text-sm" type="text" id="createTitle" name="title" value="" />
+					<AdminField label="Title" forId="create_title" help="If blank, a template-based default will be used.">
+						<input class="block w-full rounded border p-2 text-sm" type="text" id="create_title" name="title" value="" />
 					</AdminField>
-					<AdminField label="Path (optional)" forId="createPath" help="If blank, a path will be generated from the title/template.">
-						<input class="block w-full rounded border p-2 text-sm" type="text" id="createPath" name="path" value="" placeholder="/about" />
+					<AdminField label="Path (optional)" forId="create_path" help="If blank, a path will be generated from the title/template.">
+						<input class="block w-full rounded border p-2 text-sm" type="text" id="create_path" name="path" value="" placeholder="/about" />
 					</AdminField>
 				</div>
 
-				<AdminField label="Nav label (optional)" forId="createNavLabel" help="If blank, it will default to the title.">
-					<input class="block w-full rounded border p-2 text-sm" type="text" id="createNavLabel" name="navLabel" value="" />
+				<AdminField label="Nav label (optional)" forId="create_nav_label" help="If blank, it will default to the title.">
+					<input class="block w-full rounded border p-2 text-sm" type="text" id="create_nav_label" name="nav_label" value="" />
 				</AdminField>
 
 				<div class="flex items-center justify-between">
-					<div class="text-xs text-gray-600">Nav order will default to {nextNavOrder}.</div>
+					<div class="text-xs text-gray-600">Nav order will default to {next_nav_order}.</div>
 					<button class="rounded bg-black px-3 py-2 text-sm font-medium text-white" type="submit">
 						Create and add
 					</button>

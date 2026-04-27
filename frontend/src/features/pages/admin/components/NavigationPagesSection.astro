@@ -15,7 +15,7 @@ const { navPages } = Astro.props;
 <AdminCard class="mt-6">
 	<AdminSection
 		title="Pages in navigation"
-		description="CMS pages currently shown in the public navigation. Ordering is derived from each page's navOrder."
+		description="CMS pages currently shown in the public navigation. Ordering is derived from each page's nav_order."
 	>
 		<div class="rounded border bg-gray-50 p-3 text-sm text-gray-700">
 			<div class="font-medium text-gray-800">Note</div>
@@ -33,7 +33,7 @@ const { navPages } = Astro.props;
 					<div class="rounded border bg-white p-4">
 						<div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 							<div class="min-w-0">
-								<div class="font-medium text-black">{page.navLabel || page.title || 'Untitled'}</div>
+								<div class="font-medium text-black">{page.nav_label || page.title || 'Untitled'}</div>
 								<div class="mt-1 text-xs text-gray-600">{page.path}</div>
 								<div class="mt-2 text-xs text-gray-600">
 									<a class="underline" href={`/admin/pages/${encodeURIComponent(String(page.id))}`}>
@@ -44,25 +44,26 @@ const { navPages } = Astro.props;
 
 							<form class="grid w-full gap-3 sm:max-w-md" method="POST" action="/admin/action/navigation/update">
 								<input type="hidden" name="id" value={String(page.id)} />
-								<input type="hidden" name="clearNavOrder" value="true" />
+								<input type="hidden" name="clear_nav_order" value="true" />
 
 								<div class="grid gap-3 sm:grid-cols-2">
-									<AdminField label="Nav label" forId={`navLabel-${page.id}`}>
+									<AdminField label="Nav label" forId={`nav_label-${page.id}`}>
 										<input
 											class="block w-full rounded border p-2 text-sm"
 											type="text"
-											id={`navLabel-${page.id}`}
-											name="navLabel"
-											value={page.navLabel ?? ''}
+											id={`nav_label-${page.id}`}
+											name="nav_label"
+											value={page.nav_label ?? ''}
 										/>
 									</AdminField>
-									<AdminField label="Nav order" forId={`navOrder-${page.id}`} help="Lower numbers appear first.">
+
+									<AdminField label="Nav order" forId={`nav_order-${page.id}`} help="Lower numbers appear first.">
 										<input
 											class="block w-full rounded border p-2 text-sm"
 											type="number"
-											id={`navOrder-${page.id}`}
-											name="navOrder"
-											value={typeof page.navOrder === 'number' ? String(page.navOrder) : ''}
+											id={`nav_order-${page.id}`}
+											name="nav_order"
+											value={typeof page.nav_order === 'number' ? String(page.nav_order) : ''}
 											placeholder="(none)"
 										/>
 									</AdminField>
@@ -97,7 +98,7 @@ const { navPages } = Astro.props;
 		</div>
 
 		<div class="mt-6 rounded border border-dashed bg-gray-50 p-4 text-sm text-gray-700">
-			Ordering conflicts: if multiple pages share the same nav order, pages are shown sorted by navOrder then path. Saving updates a single page; refresh to see the derived ordering.
+			Ordering conflicts: if multiple pages share the same nav_order, pages are shown sorted by nav_order then path. Saving updates a single page; refresh to see the derived ordering.
 		</div>
 	</AdminSection>
 </AdminCard>

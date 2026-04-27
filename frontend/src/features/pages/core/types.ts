@@ -4,14 +4,14 @@ export type CmsPage = {
 	path: string;
 	template: string;
 	published: boolean;
-	showInNav: boolean;
-	navLabel?: string | null;
-	navOrder?: number | null;
-	seoTitle?: string | null;
-	seoDescription?: string | null;
+	show_in_nav: boolean;
+	nav_label?: string | null;
+	nav_order?: number | null;
+	seo_title?: string | null;
+	seo_description?: string | null;
 	content?: Record<string, unknown> | unknown[] | null;
-	createdAt: string;
-	updatedAt: string;
+	created_at: string;
+	updated_at: string;
 };
 
 export type CmsTemplateFieldOption = {
@@ -63,4 +63,6 @@ export type AdminContentMediaUploadResponse = {
 	description: string;
 	webp_path: string;
 	thumb_path: string;
+	created_at?: string;
+	updated_at?: string;
 };

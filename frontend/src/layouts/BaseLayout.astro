@@ -8,103 +8,106 @@ import type { NavItem } from '../features/headerNav/core/types';
 import type { HeaderNavSettings } from '../features/headerNav/core/types';
 
 interface Props {
-  title?: string;
-  description?: string;
-  canonical?: string;
+	title?: string;
+	description?: string;
+	canonical?: string;
 }
 
 const { title, description, canonical } = Astro.props;
 
 const defaultSiteConfig = {
-  id: 1,
-  siteName: 'My Site',
-  siteNameFont: null,
-  logoPath: '',
-  primaryFont: null,
-  theme: null,
-  defaultSeoTitle: null,
-  defaultSeoDescription: null,
+	id: 1,
+	site_name: 'My Site',
+	site_name_font: null,
+	logo_path: '',
+	primary_font: null,
+	theme: null,
+	default_seo_title: null,
+	default_seo_description: null,
 } satisfies SiteSettings;
 
 let siteConfig: SiteSettings = defaultSiteConfig;
 let navItems: NavItem[] = [];
 let headerNav: HeaderNavSettings | null = null;
+
 try {
-  const composed = await loadSiteConfig(Astro);
-  siteConfig = composed.site;
-  headerNav = composed.headerNav;
-  navItems = composed.navItems;
+	const composed = await loadSiteConfig(Astro);
+	siteConfig = composed.site;
+	headerNav = composed.headerNav;
+	navItems = composed.navItems;
 } catch {
-  siteConfig = defaultSiteConfig;
-  headerNav = null;
-  navItems = [];
+	siteConfig = defaultSiteConfig;
+	headerNav = null;
+	navItems = [];
 }
 
 const pageTitle =
-  title ||
-  siteConfig.defaultSeoTitle ||
-  siteConfig.siteName;
+	title ||
+	siteConfig.default_seo_title ||
+	siteConfig.site_name;
 
 const pageDescription =
-  description ||
-  siteConfig.defaultSeoDescription ||
-  siteConfig.siteName;
+	description ||
+	siteConfig.default_seo_description ||
+	siteConfig.site_name;
 
 const canonicalUrl = canonical ?? Astro.url.href;
 
-const resolvedTheme = resolveSiteTheme(siteConfig.theme, siteConfig.primaryFont);
+const resolvedTheme = resolveSiteTheme(siteConfig.theme, siteConfig.primary_font);
 const themeVars = siteThemeStyleVars(resolvedTheme);
 ---
 
 <!doctype html>
 <html lang="en" style={themeVars}>
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="generator" content={Astro.generator} />
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="generator" content={Astro.generator} />
 
-    <title>{pageTitle}</title>
-    <meta name="description" content={pageDescription} />
-    <link rel="canonical" href={canonicalUrl} />
+		<title>{pageTitle}</title>
+		<meta name="description" content={pageDescription} />
+		<link rel="canonical" href={canonicalUrl} />
 
-    <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={pageDescription} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:type" content="website" />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={pageDescription} />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:type" content="website" />
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={pageDescription} />
-    <script type="application/ld+json">
-      {JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "LocalBusiness",
-        "name": siteConfig.siteName,
-        "url": Astro.url.origin,
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Austin",
-          "addressRegion": "TX",
-          "addressCountry": "US"
-        }
-      })}
-    </script>
-    <slot name="head" />
-  </head>
-    <body>
-    {(
-      <HeaderNav
-        siteName={siteConfig.siteName}
-        siteNameFont={siteConfig.siteNameFont}
-        logoPath={siteConfig.logoPath}
-        navItems={navItems}
-        headerNav={headerNav}
-      />
-    )}
-    <main>
-      <slot />
-    </main>
-  </body>
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={pageDescription} />
+
+		<script type="application/ld+json">
+			{JSON.stringify({
+				'@context': 'https://schema.org',
+				'@type': 'LocalBusiness',
+				name: siteConfig.site_name,
+				url: Astro.url.origin,
+				address: {
+					'@type': 'PostalAddress',
+					addressLocality: 'Austin',
+					addressRegion: 'TX',
+					addressCountry: 'US',
+				},
+			})}
+		</script>
+
+		<slot name="head" />
+	</head>
+
+	<body>
+		<HeaderNav
+			siteName={siteConfig.site_name}
+			siteNameFont={siteConfig.site_name_font}
+			logoPath={siteConfig.logo_path}
+			navItems={navItems}
+			headerNav={headerNav}
+		/>
+
+		<main>
+			<slot />
+		</main>
+	</body>
 </html>

@@ -1,12 +1,12 @@
 export type SiteSettings = {
 	id: number;
-	siteName: string;
-	siteNameFont?: string | null;
-	logoPath: string;
-	primaryFont?: string | null;
+	site_name: string;
+	site_name_font?: string | null;
+	logo_path: string;
+	primary_font?: string | null;
 	theme?: Record<string, unknown> | null;
-	defaultSeoTitle?: string | null;
-	defaultSeoDescription?: string | null;
+	default_seo_title?: string | null;
+	default_seo_description?: string | null;
 };
 
 export type ResolvedSiteTheme = {
@@ -18,17 +18,17 @@ export type ResolvedSiteTheme = {
 		bg: string;
 		panel: string;
 		text: string;
-		textMuted: string;
+		text_muted: string;
 		border: string;
-		borderSoft: string;
-		buttonBg: string;
-		buttonBgHover: string;
-		buttonText: string;
-		buttonTextHover: string;
+		border_soft: string;
+		button_bg: string;
+		button_bg_hover: string;
+		button_text: string;
+		button_text_hover: string;
 	};
 	layout: {
-		containerWidth: string;
-		contentWidth: string;
+		container_width: string;
+		content_width: string;
 	};
 	radius: {
 		card: string;

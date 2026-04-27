@@ -25,35 +25,35 @@ export type HeaderNavBorderThickness = 'none' | 'thin' | 'medium' | 'thick';
 
 export type HeaderNavSettings = {
 	id: number;
-	layoutPreset: HeaderNavLayoutPreset;
+	layout_preset: HeaderNavLayoutPreset;
 	sticky: boolean;
-	headerHeight: HeaderNavHeaderHeight;
-	backgroundColor?: string | null;
-	contentWidth: HeaderNavContentWidth;
-	textDirection: HeaderNavTextDirection;
+	header_height: HeaderNavHeaderHeight;
+	background_color?: string | null;
+	content_width: HeaderNavContentWidth;
+	text_direction: HeaderNavTextDirection;
 
-	showSiteNameWithLogo: boolean;
-	brandFontSize: HeaderNavBrandFontSize;
-	brandFontWeight: HeaderNavBrandFontWeight;
-	brandLetterSpacing: HeaderNavBrandLetterSpacing;
-	brandFontColor?: string | null;
-	brandGap: HeaderNavBrandGap;
-	brandMaxLogoHeight: HeaderNavBrandLogoHeight;
+	show_site_name_with_logo: boolean;
+	brand_font_size: HeaderNavBrandFontSize;
+	brand_font_weight: HeaderNavBrandFontWeight;
+	brand_letter_spacing: HeaderNavBrandLetterSpacing;
+	brand_font_color?: string | null;
+	brand_gap: HeaderNavBrandGap;
+	brand_max_logo_height: HeaderNavBrandLogoHeight;
 
-	navFontFamily?: string | null;
-	navFontSize: HeaderNavFontSize;
-	navFontWeight: HeaderNavFontWeight;
-	navTextTransform: HeaderNavTextTransform;
-	navLetterSpacing: HeaderNavLetterSpacing;
-	linkSpacing: HeaderNavLinkSpacing;
-	navFontColor?: string | null;
-	navHoverColor?: string | null;
+	nav_font_family?: string | null;
+	nav_font_size: HeaderNavFontSize;
+	nav_font_weight: HeaderNavFontWeight;
+	nav_text_transform: HeaderNavTextTransform;
+	nav_letter_spacing: HeaderNavLetterSpacing;
+	link_spacing: HeaderNavLinkSpacing;
+	nav_font_color?: string | null;
+	nav_hover_color?: string | null;
 
-	showBottomBorder: boolean;
-	borderColor?: string | null;
-	borderThickness: HeaderNavBorderThickness;
+	show_bottom_border: boolean;
+	border_color?: string | null;
+	border_thickness: HeaderNavBorderThickness;
 
-	updatedAt?: string;
+	updated_at?: string;
 };
 
 export interface NavItem {

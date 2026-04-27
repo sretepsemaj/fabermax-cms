@@ -24,7 +24,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	if (!fileBase) return redirect('/admin/photos', 303);
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
-	const upstreamUrl = joinUrl(apiBaseUrl, `/admin/images/${encodeURIComponent(fileBase)}`);
+	const upstreamUrl = joinUrl(apiBaseUrl, `/admin/photos/${encodeURIComponent(fileBase)}`);
 
 	await fetch(upstreamUrl, {
 		method: 'DELETE',

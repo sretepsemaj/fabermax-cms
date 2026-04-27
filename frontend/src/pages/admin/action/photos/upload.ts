@@ -20,7 +20,7 @@ function resolveSsrApiBaseUrl(origin: string): string {
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
-	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/upload');
+	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/photos/upload');
 
 	const form = await request.formData();
 

@@ -3,7 +3,7 @@ export type HeaderNavUpdatePayload = {
 		| 'logo-site-inline-split'
 		| 'logo-left-links-below-site-left'
 		| 'logo-site-center-links-below-center'
-		| 'stacked-centered'
+		| 'stacked-centered';
 	sticky: boolean;
 	header_height: 'compact' | 'standard' | 'tall' | 'xtall';
 	background_color: string | null;
@@ -16,7 +16,6 @@ export type HeaderNavUpdatePayload = {
 	brand_letter_spacing: 'narrow' | 'normal' | 'wide';
 	brand_font_color: string | null;
 	brand_gap: 'tight' | 'normal' | 'wide';
-
 	brand_max_logo_height: 'sm' | 'md' | 'lg';
 
 	nav_font_family: string | null;
@@ -52,129 +51,128 @@ function assertOneOf<T extends string>(value: string, allowed: readonly T[], lab
 }
 
 export function parseHeaderNavSettingsForm(form: FormData): HeaderNavUpdatePayload {
-	const layoutPreset = assertOneOf(
-		readTrimmed(form, 'layoutPreset'),
+	const layout_preset = assertOneOf(
+		readTrimmed(form, 'layout_preset'),
 		[
 			'logo-site-inline-split',
 			'logo-left-links-below-site-left',
 			'logo-site-center-links-below-center',
-			'stacked-centered'
+			'stacked-centered',
 		] as const,
 		'Layout preset',
 	);
 
-	const headerHeight = assertOneOf(
-		readTrimmed(form, 'headerHeight'),
+	const header_height = assertOneOf(
+		readTrimmed(form, 'header_height'),
 		['compact', 'standard', 'tall', 'xtall'] as const,
 		'Header height',
 	);
 
-	const contentWidth = assertOneOf(
-		readTrimmed(form, 'contentWidth'),
+	const content_width = assertOneOf(
+		readTrimmed(form, 'content_width'),
 		['site', 'wide', 'full'] as const,
 		'Content width',
 	);
 
-	const textDirection = assertOneOf(
-		readTrimmed(form, 'textDirection'),
+	const text_direction = assertOneOf(
+		readTrimmed(form, 'text_direction'),
 		['ltr', 'rtl'] as const,
 		'Text direction',
 	);
 
-	const brandFontSize = assertOneOf(
-		readTrimmed(form, 'brandFontSize'),
+	const brand_font_size = assertOneOf(
+		readTrimmed(form, 'brand_font_size'),
 		['sm', 'md', 'lg', 'xl'] as const,
 		'Brand font size',
 	);
 
-	const brandFontWeight = assertOneOf(
-		readTrimmed(form, 'brandFontWeight'),
+	const brand_font_weight = assertOneOf(
+		readTrimmed(form, 'brand_font_weight'),
 		['normal', 'medium', 'semibold', 'bold'] as const,
 		'Brand font weight',
 	);
 
-	const brandLetterSpacing = assertOneOf(
-		readTrimmed(form, 'brandLetterSpacing'),
+	const brand_letter_spacing = assertOneOf(
+		readTrimmed(form, 'brand_letter_spacing'),
 		['narrow', 'normal', 'wide'] as const,
 		'Brand letter spacing',
 	);
 
-	const brandGap = assertOneOf(
-		readTrimmed(form, 'brandGap'),
+	const brand_gap = assertOneOf(
+		readTrimmed(form, 'brand_gap'),
 		['tight', 'normal', 'wide'] as const,
 		'Brand gap',
 	);
 
-	const brandMaxLogoHeight = assertOneOf(
-		readTrimmed(form, 'brandMaxLogoHeight'),
+	const brand_max_logo_height = assertOneOf(
+		readTrimmed(form, 'brand_max_logo_height'),
 		['sm', 'md', 'lg'] as const,
 		'Brand max logo height',
 	);
 
-	const navFontSize = assertOneOf(
-		readTrimmed(form, 'navFontSize'),
+	const nav_font_size = assertOneOf(
+		readTrimmed(form, 'nav_font_size'),
 		['sm', 'md', 'lg'] as const,
 		'Nav font size',
 	);
 
-	const navFontWeight = assertOneOf(
-		readTrimmed(form, 'navFontWeight'),
+	const nav_font_weight = assertOneOf(
+		readTrimmed(form, 'nav_font_weight'),
 		['normal', 'medium', 'semibold', 'bold'] as const,
 		'Nav font weight',
 	);
 
-	const navTextTransform = assertOneOf(
-		readTrimmed(form, 'navTextTransform'),
+	const nav_text_transform = assertOneOf(
+		readTrimmed(form, 'nav_text_transform'),
 		['none', 'uppercase'] as const,
 		'Nav text transform',
 	);
 
-	const navLetterSpacing = assertOneOf(
-		readTrimmed(form, 'navLetterSpacing'),
+	const nav_letter_spacing = assertOneOf(
+		readTrimmed(form, 'nav_letter_spacing'),
 		['narrow', 'normal', 'wide'] as const,
 		'Nav letter spacing',
 	);
 
-	const linkSpacing = assertOneOf(
-		readTrimmed(form, 'linkSpacing'),
+	const link_spacing = assertOneOf(
+		readTrimmed(form, 'link_spacing'),
 		['tight', 'normal', 'wide'] as const,
 		'Link spacing',
 	);
 
-	const borderThickness = assertOneOf(
-		readTrimmed(form, 'borderThickness'),
+	const border_thickness = assertOneOf(
+		readTrimmed(form, 'border_thickness'),
 		['none', 'thin', 'medium', 'thick'] as const,
 		'Border thickness',
 	);
 
 	return {
-		layout_preset: layoutPreset,
+		layout_preset,
 		sticky: parseBool(form, 'sticky'),
-		header_height: headerHeight,
-		background_color: readOptionalString(form, 'backgroundColor'),
-		content_width: contentWidth,
-		text_direction: textDirection,
+		header_height,
+		background_color: readOptionalString(form, 'background_color'),
+		content_width,
+		text_direction,
 
-		show_site_name_with_logo: parseBool(form, 'showSiteNameWithLogo'),
-		brand_font_size: brandFontSize,
-		brand_font_weight: brandFontWeight,
-		brand_letter_spacing: brandLetterSpacing,
-		brand_font_color: readOptionalString(form, 'brandFontColor'),
-		brand_gap: brandGap,
+		show_site_name_with_logo: parseBool(form, 'show_site_name_with_logo'),
+		brand_font_size,
+		brand_font_weight,
+		brand_letter_spacing,
+		brand_font_color: readOptionalString(form, 'brand_font_color'),
+		brand_gap,
+		brand_max_logo_height,
 
-		brand_max_logo_height: brandMaxLogoHeight,
+		nav_font_family: readOptionalString(form, 'nav_font_family'),
+		nav_font_size,
+		nav_font_weight,
+		nav_text_transform,
+		nav_letter_spacing,
+		link_spacing,
+		nav_font_color: readOptionalString(form, 'nav_font_color'),
+		nav_hover_color: readOptionalString(form, 'nav_hover_color'),
 
-		nav_font_family: readOptionalString(form, 'navFontFamily'),
-		nav_font_size: navFontSize,
-		nav_font_weight: navFontWeight,
-		nav_text_transform: navTextTransform,
-		nav_letter_spacing: navLetterSpacing,
-		link_spacing: linkSpacing,
-		nav_font_color: readOptionalString(form, 'navFontColor'),
-		nav_hover_color: readOptionalString(form, 'navHoverColor'),
-
-		show_bottom_border: parseBool(form, 'showBottomBorder'),
-		border_color: readOptionalString(form, 'borderColor'),
-		border_thickness: borderThickness,
+		show_bottom_border: parseBool(form, 'show_bottom_border'),
+		border_color: readOptionalString(form, 'border_color'),
+		border_thickness,
 	};
 }

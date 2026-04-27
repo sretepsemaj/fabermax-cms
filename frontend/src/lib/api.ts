@@ -65,6 +65,11 @@ export async function apiFetch<T = unknown>(
 	});
 
 	if (!res.ok) {
+		console.error('[apiFetch failed]', {
+			url,
+			status: res.status,
+			statusText: res.statusText,
+		});
 		const err: ApiError = new Error(`Request failed (${res.status})`);
 		err.status = res.status;
 		err.detail = await parseErrorDetail(res);

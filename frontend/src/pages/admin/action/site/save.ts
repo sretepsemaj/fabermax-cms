@@ -26,6 +26,7 @@ type ParseThemeResult =
 function parseTheme(raw: string): ParseThemeResult {
 	const value = raw.trim();
 	if (!value) return { ok: true, value: null };
+
 	try {
 		const parsed = JSON.parse(value) as unknown;
 		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
@@ -35,6 +36,11 @@ function parseTheme(raw: string): ParseThemeResult {
 	} catch {
 		return { ok: false, error: 'invalid-theme-json' };
 	}
+}
+
+function readOptionalString(form: FormData, name: string): string | null {
+	const value = String(form.get(name) || '').trim();
+	return value ? value : null;
 }
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
@@ -47,13 +53,13 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	}
 
 	const payload = {
-		site_name: String(form.get('siteName') || '').trim(),
-		site_name_font: String(form.get('') || '').trim() || null,
-		logo_path: String(form.get('logoPath') || '').trim() || null,
-		primary_font: String(form.get('primaryFont') || '').trim() || null,
+		site_name: String(form.get('site_name') || '').trim() || 'My Site',
+		site_name_font: readOptionalString(form, 'site_name_font'),
+		logo_path: readOptionalString(form, 'logo_path'),
+		primary_font: readOptionalString(form, 'primary_font'),
 		theme: themeResult.value as SiteSettings['theme'],
-		default_seo_title: String(form.get('defaultSeoTitle') || '').trim() || null,
-		default_seo_description: String(form.get('defaultSeoDescription') || '').trim() || null,
+		default_seo_title: readOptionalString(form, 'default_seo_title'),
+		default_seo_description: readOptionalString(form, 'default_seo_description'),
 	};
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);

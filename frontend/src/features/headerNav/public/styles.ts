@@ -27,50 +27,49 @@ export type HeaderNavStyleSet = {
 	linkStyle: Record<string, string | undefined | null>;
 };
 
-function resolveContainerMaxWidth(contentWidth: HeaderNavSettings['contentWidth'] | undefined): string {
-	if (contentWidth === 'full') return '100%';
-	if (contentWidth === 'wide') return '90rem';
+function resolveContainerMaxWidth(content_width: HeaderNavSettings['content_width'] | undefined): string {
+	if (content_width === 'full') return '100%';
+	if (content_width === 'wide') return '90rem';
 	return '72rem';
 }
 
-function resolveContainerPadding(contentWidth: HeaderNavSettings['contentWidth'] | undefined): string {
-	if (contentWidth === 'full') return '0 1.5rem';
+function resolveContainerPadding(content_width: HeaderNavSettings['content_width'] | undefined): string {
+	if (content_width === 'full') return '0 1.5rem';
 	return '0 1rem';
 }
 
 export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): HeaderNavStyleSet {
-	const headerHeight = headerNavHeaderHeightToCssValue(settings?.headerHeight);
+	const headerHeight = headerNavHeaderHeightToCssValue(settings?.header_height);
 
-	const navFontFamily = asNonEmptyString(settings?.navFontFamily);
-	const navFontSize = headerNavFontSizeToCssValue(settings?.navFontSize);
-	const navFontWeight = headerNavFontWeightToCssValue(settings?.navFontWeight);
-	const navLetterSpacing = headerNavLetterSpacingToCssValue(settings?.navLetterSpacing);
+	const navFontFamily = asNonEmptyString(settings?.nav_font_family);
+	const navFontSize = headerNavFontSizeToCssValue(settings?.nav_font_size);
+	const navFontWeight = headerNavFontWeightToCssValue(settings?.nav_font_weight);
+	const navLetterSpacing = headerNavLetterSpacingToCssValue(settings?.nav_letter_spacing);
 
-	const brandFontSize = headerNavBrandFontSizeToCssValue(settings?.brandFontSize);
-	const brandFontWeight = headerNavFontWeightToCssValue(settings?.brandFontWeight);
-	const brandLetterSpacing = headerNavLetterSpacingToCssValue(settings?.brandLetterSpacing);
-	const brandGap = headerNavBrandGapToCssValue(settings?.brandGap);
-	const logoHeight = headerNavLogoHeightToCssValue(settings?.brandMaxLogoHeight);
+	const brandFontSize = headerNavBrandFontSizeToCssValue(settings?.brand_font_size);
+	const brandFontWeight = headerNavFontWeightToCssValue(settings?.brand_font_weight);
+	const brandLetterSpacing = headerNavLetterSpacingToCssValue(settings?.brand_letter_spacing);
+	const brandGap = headerNavBrandGapToCssValue(settings?.brand_gap);
+	const logoHeight = headerNavLogoHeightToCssValue(settings?.brand_max_logo_height);
 
-	const navFontColor = asNonEmptyString(settings?.navFontColor);
-	const brandFontColor = asNonEmptyString(settings?.brandFontColor);
-	const borderColor = asNonEmptyString(settings?.borderColor);
-	const borderThickness = headerNavBorderThicknessToCssValue(settings?.borderThickness);
+	const navFontColor = asNonEmptyString(settings?.nav_font_color);
+	const brandFontColor = asNonEmptyString(settings?.brand_font_color);
+	const borderColor = asNonEmptyString(settings?.border_color);
+	const borderThickness = headerNavBorderThicknessToCssValue(settings?.border_thickness);
 
 	const navTextTransform =
-		settings?.navTextTransform === 'uppercase' ? 'uppercase' : undefined;
+		settings?.nav_text_transform === 'uppercase' ? 'uppercase' : undefined;
 
 	const borderBottom =
-		settings?.showBottomBorder && borderColor && borderThickness !== '0px'
+		settings?.show_bottom_border && borderColor && borderThickness !== '0px'
 			? `${borderThickness} solid ${borderColor}`
 			: undefined;
 
 	return {
-
 		headerStyle: {
 			'--header-nav-height': headerHeight,
 			'--header-nav-brand-gap': brandGap,
-			'background-color': asNonEmptyString(settings?.backgroundColor) ?? '#ffffff',
+			'background-color': asNonEmptyString(settings?.background_color) ?? '#ffffff',
 			'border-bottom': borderBottom,
 			'min-height': 'var(--header-nav-height)',
 			width: '100%',
@@ -79,8 +78,8 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 		},
 
 		containerStyle: {
-			'max-width': resolveContainerMaxWidth(settings?.contentWidth),
-			padding: resolveContainerPadding(settings?.contentWidth),
+			'max-width': resolveContainerMaxWidth(settings?.content_width),
+			padding: resolveContainerPadding(settings?.content_width),
 			width: '100%',
 			height: '100%',
 			margin: '0 auto',
@@ -98,7 +97,7 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 		},
 
 		logoStyle: {
-			'max-height': `calc(var(--header-nav-height) - 0.75rem)`,
+			'max-height': logoHeight,
 			height: 'auto',
 			width: 'auto',
 		},
@@ -110,7 +109,7 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 
 		linkListStyle: {
 			display: 'flex',
-			gap: headerNavLinkSpacingToCssGap(settings?.linkSpacing),
+			gap: headerNavLinkSpacingToCssGap(settings?.link_spacing),
 			margin: '0',
 			padding: '0',
 			'list-style': 'none',

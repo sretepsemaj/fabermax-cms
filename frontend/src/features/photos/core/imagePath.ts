@@ -1,10 +1,9 @@
-import type { ImageItem } from '../../../lib/types';
+import type { ImageItem } from './types';
 
 export function imageItemHref(item: ImageItem, options: { fallback?: string } = {}): string {
 	const fallback = typeof options.fallback === 'string' ? options.fallback : '#';
 
-	const canonicalPath = item?.canonicalPath ? String(item.canonicalPath) : '';
-	if (canonicalPath) return canonicalPath;
+	if (item?.canonical_path) return String(item.canonical_path);
 
 	const slug = item?.slug ? String(item.slug) : '';
 	const section = item?.section ? String(item.section) : '';

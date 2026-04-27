@@ -2,7 +2,7 @@
 import type { HeaderNavSettings, NavItem } from '../../../headerNav/core/types';
 import { deriveHeaderNavStyles } from '../../../headerNav/public/styles';
 import { getHeaderNavLayoutPreset } from '../../../headerNav/core/layoutPresets';
-import MobileHeaderNav from '../../../headerNav/public/components/MobileHeaderNav.astro';
+import MobileHeaderNav from '../../../headerNav/public/layouts/mobile/MobileHeaderNav.astro';
 import LogoLeftLinksBelowSiteLeft from '../../../headerNav/public/layouts/desktop/LogoLeftLinksBelowSiteLeft.astro';
 import LogoSiteCenterLinksBelowCenter from '../../../headerNav/public/layouts/desktop/LogoSiteCenterLinksBelowCenter.astro';
 import LogoSiteInlineSplitLayout from '../../../headerNav/public/layouts/desktop/LogoSiteInlineSplitLayout.astro';
@@ -49,13 +49,13 @@ const navStyle = styleString(styles.navStyle);
 const linkListStyle = styleString(styles.linkListStyle);
 const linkStyle = styleString(styles.linkStyle);
 
-const layoutPreset = asNonEmptyString(settings?.layoutPreset) ?? 'logo-site-inline-split';
+const layoutPreset = asNonEmptyString(settings?.layout_preset) ?? 'logo-site-inline-split';
 const sticky = Boolean(settings?.sticky === true);
-const textDirection = settings?.textDirection === 'rtl' ? 'rtl' : 'ltr';
+const textDirection = settings?.text_direction === 'rtl' ? 'rtl' : 'ltr';
 
 const showLogo = Boolean(resolvedLogoPath);
 const hasSiteName = Boolean(asNonEmptyString(siteName));
-const showSiteNameText = hasSiteName && (settings?.showSiteNameWithLogo === true || !showLogo);
+const showSiteNameText = hasSiteName && (settings?.show_site_name_with_logo === true || !showLogo);
 
 const enabledNavItems = navItems.filter((i) => i.enabled);
 

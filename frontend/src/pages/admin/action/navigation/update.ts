@@ -26,6 +26,7 @@ function redirectWithError(path: string, error: string): string {
 function parseOptionalNumber(value: FormDataEntryValue | null): number | null {
 	const raw = String(value || '').trim();
 	if (!raw) return null;
+
 	const parsed = Number(raw);
 	return Number.isFinite(parsed) ? parsed : null;
 }
@@ -33,11 +34,17 @@ function parseOptionalNumber(value: FormDataEntryValue | null): number | null {
 function readErrorMessage(error: unknown): string {
 	if (error && typeof error === 'object') {
 		const detail = 'detail' in error ? (error as any).detail : undefined;
+
 		if (typeof detail === 'string' && detail.trim()) return detail.trim();
-		if (detail && typeof detail === 'object' && 'detail' in detail && typeof (detail as any).detail === 'string') {
-			return String((detail as any).detail).trim();
+
+		if (detail && typeof detail === 'object' && 'detail' in detail) {
+			const nestedDetail = (detail as any).detail;
+			if (typeof nestedDetail === 'string' && nestedDetail.trim()) {
+				return nestedDetail.trim();
+			}
 		}
 	}
+
 	return 'Navigation item could not be saved right now. Please try again.';
 }
 
@@ -50,39 +57,45 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 	try {
 		if (intent === 'attach') {
-			const pageId = Number(String(form.get('pageId') || '').trim());
+			const pageId = Number(String(form.get('page_id') || '').trim());
+
 			if (!Number.isFinite(pageId) || pageId <= 0) {
 				return redirect(redirectWithError(target, 'Select a valid page to add to navigation.'), 303);
 			}
 
-			const nextNavOrder = parseOptionalNumber(form.get('nextNavOrder'));
+			const next_nav_order = parseOptionalNumber(form.get('next_nav_order'));
+
 			await updateAdminPage(
 				pageId,
 				{
 					show_in_nav: true,
-					nav_label: String(form.get('navLabel') || '').trim() || null,
-					nav_order: nextNavOrder,
+					nav_label: String(form.get('nav_label') || '').trim() || null,
+					nav_order: next_nav_order,
 				},
-				{ apiBaseUrl, headers }
+				{ apiBaseUrl, headers },
 			);
+
 			return redirect(redirectWithMessage(target, 'Page added to navigation.'), 303);
 		}
 
 		const id = Number(String(form.get('id') || '').trim());
+
 		if (!Number.isFinite(id) || id <= 0) {
 			return redirect(redirectWithError(target, 'Select a valid page before saving.'), 303);
 		}
 
 		if (intent === 'remove') {
-			const clearNavOrder = String(form.get('clearNavOrder') || 'true') === 'true';
+			const clear_nav_order = String(form.get('clear_nav_order') || 'true') === 'true';
+
 			await updateAdminPage(
 				id,
 				{
 					show_in_nav: false,
-					nav_order: clearNavOrder ? null : undefined,
+					nav_order: clear_nav_order ? null : undefined,
 				},
-				{ apiBaseUrl, headers }
+				{ apiBaseUrl, headers },
 			);
+
 			return redirect(redirectWithMessage(target, 'Removed from navigation.'), 303);
 		}
 
@@ -90,10 +103,10 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			id,
 			{
 				show_in_nav: true,
-				nav_label: String(form.get('navLabel') || '').trim() || null,
-				nav_order: parseOptionalNumber(form.get('navOrder')),
+				nav_label: String(form.get('nav_label') || '').trim() || null,
+				nav_order: parseOptionalNumber(form.get('nav_order')),
 			},
-			{ apiBaseUrl, headers }
+			{ apiBaseUrl, headers },
 		);
 
 		return redirect(redirectWithMessage(target, 'Navigation item saved.'), 303);

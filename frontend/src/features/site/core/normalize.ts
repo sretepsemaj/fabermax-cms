@@ -1,11 +1,12 @@
 import type { SiteSettings } from './types';
 import { asString, asNumber, asObject } from '../../../lib/normalize';
 
-
 export function normalizeSiteSettings(input: unknown): SiteSettings {
 	const data = asObject(input);
-	const siteName = asString(data.siteName ?? data.site_name).trim() || 'My Site';
-	const rawTheme = data.theme ?? data.theme_json ?? null;
+
+	const site_name = asString(data.site_name).trim() || 'My Site';
+
+	const rawTheme = data.theme ?? null;
 	const theme =
 		rawTheme && typeof rawTheme === 'object' && !Array.isArray(rawTheme)
 			? (rawTheme as Record<string, unknown>)
@@ -13,13 +14,12 @@ export function normalizeSiteSettings(input: unknown): SiteSettings {
 
 	return {
 		id: asNumber(data.id) ?? 1,
-		siteName,
-		siteNameFont: asString(data.siteNameFont ?? data.site_name_font) || null,
-		logoPath: asString(data.logoPath ?? data.logo_path),
-		primaryFont: asString(data.primaryFont ?? data.primary_font) || null,
+		site_name,
+		site_name_font: asString(data.site_name_font) || null,
+		logo_path: asString(data.logo_path),
+		primary_font: asString(data.primary_font) || null,
 		theme,
-		defaultSeoTitle: asString(data.defaultSeoTitle ?? data.default_seo_title) || null,
-		defaultSeoDescription:
-			asString(data.defaultSeoDescription ?? data.default_seo_description) || null,
+		default_seo_title: asString(data.default_seo_title) || null,
+		default_seo_description: asString(data.default_seo_description) || null,
 	};
 }

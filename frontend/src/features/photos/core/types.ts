@@ -4,17 +4,17 @@ export type ImageItem = {
 	webp: string;
 	thumb: string;
 	slug?: string | null;
-	canonicalPath?: string | null;
+	canonical_path?: string | null;
 	section?: string | null;
 	category?: string | null;
-	updatedAt?: string | null;
+	updated_at?: string | null;
 	title?: string | null;
 	description?: string | null;
 	price?: string | null;
 	tags?: string[];
 	materials?: string[];
-	isPublished?: boolean;
-	isFeatured?: boolean;
+	is_published?: boolean;
+	is_featured?: boolean;
 };
 
 export type ImagesResponse = ImageItem[];
@@ -27,6 +27,6 @@ export type UploadImageOptions = {
 	category?: string;
 	tags?: string;
 	materials?: string;
-	isPublished?: boolean;
-	isFeatured?: boolean;
+	is_published?: boolean;
+	is_featured?: boolean;
 };

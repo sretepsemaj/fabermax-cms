@@ -63,6 +63,7 @@ function readErrorMessage(error: unknown): string {
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
 	const id = Number(String(form.get('id') || '').trim());
+
 	if (!Number.isFinite(id) || id <= 0) {
 		return redirect('/admin/pages?error=' + encodeURIComponent('Select a valid page before saving.'), 303);
 	}
@@ -84,26 +85,29 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 	try {
 		const currentPage = await getAdminPage(id, { apiBaseUrl, headers });
-		const template = String((currentPage as any).template || '').trim().toLowerCase();
+		const template = String(currentPage.template || '').trim().toLowerCase();
+
 		if (!template) {
 			return redirect(redirectWithError(target, 'This page is missing a template and cannot be saved.'), 303);
 		}
 
 		const templateMeta = await getAdminPageTemplate(template, { apiBaseUrl, headers });
+
 		const payload: Record<string, unknown> = {
 			title,
 			path,
 			published: parseBool(form, 'published'),
-			show_in_nav: parseBool(form, 'showInNav'),
-			nav_label: String(form.get('navLabel') || '').trim() || null,
-			nav_order: parseOptionalNumber(form.get('navOrder')),
-			seo_title: String(form.get('seoTitle') || '').trim() || null,
-			seo_description: String(form.get('seoDescription') || '').trim() || null,
+			show_in_nav: parseBool(form, 'show_in_nav'),
+			nav_label: String(form.get('nav_label') || '').trim() || null,
+			nav_order: parseOptionalNumber(form.get('nav_order')),
+			seo_title: String(form.get('seo_title') || '').trim() || null,
+			seo_description: String(form.get('seo_description') || '').trim() || null,
 		};
 
 		if (template === 'content') {
 			const rawJson = String(form.get('content_json') ?? '').trim();
 			const candidate = rawJson ? rawJson : '{}';
+
 			try {
 				payload.content = JSON.parse(candidate);
 			} catch {

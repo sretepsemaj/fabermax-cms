@@ -1,4 +1,4 @@
-import type { ResolvedSiteTheme } from './types'
+import type { ResolvedSiteTheme } from './types';
 
 type ThemeObject = Record<string, unknown>;
 
@@ -15,17 +15,17 @@ export const DEFAULT_SITE_THEME: ResolvedSiteTheme = {
 		bg: '#ffffff',
 		panel: 'rgb(251, 249, 249)',
 		text: '#0f172a',
-		textMuted: '#334155',
+		text_muted: '#334155',
 		border: '#838271',
-		borderSoft: '#f0f1e3',
-		buttonBg: '#e1ea875e',
-		buttonBgHover: '#d4dfec35',
-		buttonText: '#757646',
-		buttonTextHover: '#5c5e62d3',
+		border_soft: '#f0f1e3',
+		button_bg: '#e1ea875e',
+		button_bg_hover: '#d4dfec35',
+		button_text: '#757646',
+		button_text_hover: '#5c5e62d3',
 	},
 	layout: {
-		containerWidth: '72rem',
-		contentWidth: '48rem',
+		container_width: '72rem',
+		content_width: '48rem',
 	},
 	radius: {
 		card: '1rem',
@@ -51,31 +51,41 @@ export function resolveSiteTheme(
 			bg: typeof colors.bg === 'string' ? colors.bg : DEFAULT_SITE_THEME.colors.bg,
 			panel: typeof colors.panel === 'string' ? colors.panel : DEFAULT_SITE_THEME.colors.panel,
 			text: typeof colors.text === 'string' ? colors.text : DEFAULT_SITE_THEME.colors.text,
-			textMuted:
-				typeof colors.textMuted === 'string' ? colors.textMuted : DEFAULT_SITE_THEME.colors.textMuted,
+			text_muted:
+				typeof colors.text_muted === 'string'
+					? colors.text_muted
+					: DEFAULT_SITE_THEME.colors.text_muted,
 			border: typeof colors.border === 'string' ? colors.border : DEFAULT_SITE_THEME.colors.border,
-			borderSoft:
-				typeof colors.borderSoft === 'string' ? colors.borderSoft : DEFAULT_SITE_THEME.colors.borderSoft,
-			buttonBg:
-				typeof colors.buttonBg === 'string' ? colors.buttonBg : DEFAULT_SITE_THEME.colors.buttonBg,
-			buttonBgHover:
-				typeof colors.buttonBgHover === 'string'
-					? colors.buttonBgHover
-					: DEFAULT_SITE_THEME.colors.buttonBgHover,
-			buttonText:
-				typeof colors.buttonText === 'string' ? colors.buttonText : DEFAULT_SITE_THEME.colors.buttonText,
-			buttonTextHover:
-				typeof colors.buttonTextHover === 'string'
-					? colors.buttonTextHover
-					: DEFAULT_SITE_THEME.colors.buttonTextHover,
+			border_soft:
+				typeof colors.border_soft === 'string'
+					? colors.border_soft
+					: DEFAULT_SITE_THEME.colors.border_soft,
+			button_bg:
+				typeof colors.button_bg === 'string'
+					? colors.button_bg
+					: DEFAULT_SITE_THEME.colors.button_bg,
+			button_bg_hover:
+				typeof colors.button_bg_hover === 'string'
+					? colors.button_bg_hover
+					: DEFAULT_SITE_THEME.colors.button_bg_hover,
+			button_text:
+				typeof colors.button_text === 'string'
+					? colors.button_text
+					: DEFAULT_SITE_THEME.colors.button_text,
+			button_text_hover:
+				typeof colors.button_text_hover === 'string'
+					? colors.button_text_hover
+					: DEFAULT_SITE_THEME.colors.button_text_hover,
 		},
 		layout: {
-			containerWidth:
-				typeof layout.containerWidth === 'string'
-					? layout.containerWidth
-					: DEFAULT_SITE_THEME.layout.containerWidth,
-			contentWidth:
-				typeof layout.contentWidth === 'string' ? layout.contentWidth : DEFAULT_SITE_THEME.layout.contentWidth,
+			container_width:
+				typeof layout.container_width === 'string'
+					? layout.container_width
+					: DEFAULT_SITE_THEME.layout.container_width,
+			content_width:
+				typeof layout.content_width === 'string'
+					? layout.content_width
+					: DEFAULT_SITE_THEME.layout.content_width,
 		},
 		radius: {
 			card: typeof radius.card === 'string' ? radius.card : DEFAULT_SITE_THEME.radius.card,
@@ -91,15 +101,15 @@ export function siteThemeStyleVars(theme: ResolvedSiteTheme): string {
 		`--site-color-bg: ${theme.colors.bg}`,
 		`--site-color-panel: ${theme.colors.panel}`,
 		`--site-color-text: ${theme.colors.text}`,
-		`--site-color-text-muted: ${theme.colors.textMuted}`,
+		`--site-color-text-muted: ${theme.colors.text_muted}`,
 		`--site-color-border: ${theme.colors.border}`,
-		`--site-color-border-soft: ${theme.colors.borderSoft}`,
-		`--site-color-button-bg: ${theme.colors.buttonBg}`,
-		`--site-color-button-bg-hover: ${theme.colors.buttonBgHover}`,
-		`--site-color-button-text: ${theme.colors.buttonText}`,
-		`--site-color-button-text-hover: ${theme.colors.buttonTextHover}`,
-		`--site-container-width: ${theme.layout.containerWidth}`,
-		`--site-content-width: ${theme.layout.contentWidth}`,
+		`--site-color-border-soft: ${theme.colors.border_soft}`,
+		`--site-color-button-bg: ${theme.colors.button_bg}`,
+		`--site-color-button-bg-hover: ${theme.colors.button_bg_hover}`,
+		`--site-color-button-text: ${theme.colors.button_text}`,
+		`--site-color-button-text-hover: ${theme.colors.button_text_hover}`,
+		`--site-container-width: ${theme.layout.container_width}`,
+		`--site-content-width: ${theme.layout.content_width}`,
 		`--site-radius-card: ${theme.radius.card}`,
 		`--site-radius-button: ${theme.radius.button}`,
 	].join('; ');
