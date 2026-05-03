@@ -6,8 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
-from app.cms.templates import registry as template_registry
-from app.cms.templates.service import get_template
+from app.cms.templates import _registry as template_registry
+from app.cms.templates._service import get_template
 from app.db import get_db
 from app.schemas.cms_pages import CmsPageCreate, CmsPageRead, CmsPageUpdate
 from app.services.cms_pages import (

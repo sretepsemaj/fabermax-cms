@@ -15,18 +15,22 @@ class Asset(Base, TimestampMixin):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
     # Stable storage/file identity
-    file_key: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
+    file_key: Mapped[str] = mapped_column(
+        String(255), unique=True, index=True, nullable=False
+    )
 
     # Controlled vocabulary
     asset_type: Mapped[str] = mapped_column(String(64), nullable=False, default="image")
-    asset_role: Mapped[str] = mapped_column(String(100), nullable=False, default="photo")
+    asset_role: Mapped[str] = mapped_column(
+        String(100), nullable=False, default="gallery_image"
+    )
     status: Mapped[str] = mapped_column(String(64), nullable=False, default="draft")
+    is_featured: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     # File paths
-    original_path: Mapped[str | None] = mapped_column(Text, nullable=True)
-    public_path: Mapped[str] = mapped_column(Text, nullable=False, default="")
-    preview_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    file_path: Mapped[str] = mapped_column(Text, nullable=False, default="")
     thumb_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    preview_path: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # File metadata
     mime_type: Mapped[str | None] = mapped_column(String(255), nullable=True)
@@ -36,9 +40,9 @@ class Asset(Base, TimestampMixin):
     duration_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     # Public URL identity
-    slug: Mapped[str] = mapped_column(String(255), index=True, nullable=False, default="")
-    canonical_path: Mapped[str] = mapped_column(Text, nullable=False, default="")
-    url_locked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    slug: Mapped[str] = mapped_column(
+        String(255), index=True, nullable=False, default=""
+    )
 
     # Human-facing content
     title: Mapped[str] = mapped_column(String(255), nullable=False, default="")

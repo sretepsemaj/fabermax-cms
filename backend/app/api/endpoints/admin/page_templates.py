@@ -5,7 +5,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.api.deps import require_admin
-from app.cms.templates.service import get_template, list_templates
+from app.cms.templates._service import get_template, list_templates
 from app.schemas.page_templates import PageTemplateDetail
 
 router = APIRouter()

@@ -7,7 +7,7 @@ from app.models.admin_session import AdminSession
 from app.models.site_settings import SiteSettings
 from app.models.header_nav_settings import HeaderNavSettings
 from app.models.cms_pages import CmsPage
-from app.models.media_asset import MediaAsset
+from app.models.asset import Asset
 
 __all__ = [
     "TimestampMixin",
@@ -16,5 +16,5 @@ __all__ = [
     "SiteSettings",
     "HeaderNavSettings",
     "CmsPage",
-    "MediaAsset",
+    "Asset",
 ]

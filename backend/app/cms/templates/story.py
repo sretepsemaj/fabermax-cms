@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .types import PageTemplateDefinition, PageTemplateMetadata
+from ._types import PageTemplateDefinition, PageTemplateMetadata
 
 TEMPLATE_VALUE = "story"
 

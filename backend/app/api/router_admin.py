@@ -7,10 +7,7 @@ from app.api.endpoints.admin import (
     site_settings,
     pages_content,
 )
-from app.api.endpoints.admin.media_assets import (
-    photos,
-    content,
-)
+from app.api.endpoints.admin import assets
 
 api_router_admin = APIRouter()
 
@@ -29,5 +26,6 @@ api_router_admin.include_router(
 api_router_admin.include_router(
     admin_auth.router, prefix="/admin/auth", tags=["admin_auth"]
 )
-api_router_admin.include_router(photos.router, prefix="/admin/photos", tags=["admin_photos"])
-api_router_admin.include_router(content.router, prefix="/admin", tags=["admin_content"])
+api_router_admin.include_router(
+    assets.router, prefix="/admin/assets", tags=["admin_assets"]
+)

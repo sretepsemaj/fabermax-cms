@@ -36,9 +36,7 @@ def _admin_user_response(user: AdminUser) -> dict[str, Any]:
         "id": user.id,
         "username": user.username,
         "is_active": bool(user.is_active),
-        "last_login_at": user.last_login_at.isoformat()
-        if user.last_login_at
-        else None,
+        "last_login_at": user.last_login_at.isoformat() if user.last_login_at else None,
     }
 
 

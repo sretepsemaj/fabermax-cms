@@ -19,5 +19,3 @@ class AdminLoginResponse(BaseModel):
 
 class AdminMeResponse(BaseModel):
     user: AdminUserResponse
-
-

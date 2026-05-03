@@ -11,7 +11,7 @@ def init_db() -> None:
         SiteSettings,
         HeaderNavSettings,
         CmsPage,
-        MediaAsset,
+        Asset,
     )
 
     Base.metadata.create_all(bind=engine)
