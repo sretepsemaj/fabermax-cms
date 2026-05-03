@@ -5,7 +5,7 @@ export type ImageItem = {
 	thumb: string;
 	slug?: string | null;
 	canonical_path?: string | null;
-	section?: string | null;
+	collection?: string | null;
 	category?: string | null;
 	updated_at?: string | null;
 	title?: string | null;

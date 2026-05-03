@@ -3,7 +3,7 @@ export type CmsTemplatePreview =
 	| 'contact'
 	| 'about'
 	| 'story'
-	| 'photos'
+	| 'images'
 	| 'custom';
 
 export type CmsTemplatePreviewDefinition = {
@@ -23,7 +23,7 @@ export const CMS_TEMPLATE_PREVIEWS: CmsTemplatePreviewDefinition[] = [
 	{ value: 'contact', preview: 'contact' },
 	{ value: 'about', preview: 'about' },
 	{ value: 'story', preview: 'story' },
-	{ value: 'photos', preview: 'photos' },
+	{ value: 'images', preview: 'images' },
 ];
 
 export function getCmsTemplatePreview(

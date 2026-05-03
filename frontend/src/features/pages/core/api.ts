@@ -20,14 +20,14 @@ export async function getAdminSite(options: BaseOptions = {}): Promise<SiteSetti
 }
 
 export async function getAdminImages(options: BaseOptions = {}): Promise<ImagesResponse> {
-	return apiFetch<ImagesResponse>('/admin/photos/', {
+	return apiFetch<ImagesResponse>('/admin/assets/', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
 }
 
-export async function getAdminImage(fileBase: string, options: BaseOptions = {}): Promise<unknown> {
-	return apiFetch(`/admin/photos/${encodeURIComponent(fileBase)}`, {
+export async function getAdminImage(file_key: string, options: BaseOptions = {}): Promise<unknown> {
+	return apiFetch(`/admin/assets/${encodeURIComponent(file_key)}`, {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 		parseAs: 'json',

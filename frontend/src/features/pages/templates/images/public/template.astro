@@ -1,0 +1,28 @@
+---
+import type { CmsPage } from '../../../core/types';
+import type { SiteSettings } from '../../../../site/core/types';
+
+import { getAssets } from '../../../../assets/public/api';
+import { toImageAssetViewItems } from '../../../../assets/images/core/normalize';
+
+import Image from '../../../../assets/images/public/components/Image.astro';
+
+interface Props {
+	page: CmsPage;
+	site: SiteSettings;
+}
+
+const { page } = Astro.props as Props;
+
+// fetch assets
+const assets = await getAssets();
+
+// convert to image-only view items
+const items = toImageAssetViewItems(assets);
+---
+
+<section class="container mx-auto py-8">
+	<h1 class="text-2xl font-bold mb-6">{page.title}</h1>
+
+	<Image items={items} />
+</section>

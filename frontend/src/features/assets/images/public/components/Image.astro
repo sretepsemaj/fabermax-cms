@@ -1,0 +1,21 @@
+---
+import type { ImageAssetViewItem } from '../../core/types';
+
+interface Props {
+	items: ImageAssetViewItem[];
+}
+
+const { items } = Astro.props as Props;
+---
+
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+	{items.map((item) => (
+		<a href={item.public_href ?? '#'} class="block">
+			<img
+				src={item.thumb_path ?? item.file_path}
+				alt={item.title ?? ''}
+				class="w-full h-auto object-cover rounded"
+			/>
+		</a>
+	))}
+</div>

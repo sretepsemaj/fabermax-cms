@@ -1,18 +1,9 @@
 import type { AstroGlobal } from 'astro';
 
-import { normalizeApiBase, resolveApiBaseUrl } from '../../../lib/api';
+import { getSsrApiBaseUrl } from '../../../lib/ssr';
 import { getFeaturedImages, getImage, getImageByPath, getImages } from '../core/api';
 import type { ImageItem, ImagesResponse } from '../core/types';
 
-function getSsrApiBaseUrl(Astro: AstroGlobal): string {
-	const base = resolveApiBaseUrl(undefined);
-	const normalized = normalizeApiBase(base);
-	if (normalized) {
-		if (normalized.startsWith('/')) return `${Astro.url.origin}${normalized}`;
-		return normalized;
-	}
-	return `${Astro.url.origin}/api`;
-}
 
 export async function loadImages(Astro: AstroGlobal): Promise<ImagesResponse> {
 	const data = await getImages({ apiBaseUrl: getSsrApiBaseUrl(Astro) });

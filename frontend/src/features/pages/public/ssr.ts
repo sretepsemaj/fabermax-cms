@@ -1,21 +1,12 @@
 import type { AstroGlobal } from 'astro';
 
-import { normalizeApiBase, resolveApiBaseUrl } from '../../../lib/api';
+import { getSsrApiBaseUrl } from '../../../lib/ssr';
 import { getCmsPageByPath, getCmsPages, getSiteConfig, getSiteSettings } from './api';
 import type { CmsPage } from '../core/types';
 import type { NavItem } from '../../headerNav/core/types';
 import type { HeaderNavSettings } from '../../headerNav/core/types';
 import type { SiteSettings } from '../../site/core/types';
 
-function getSsrApiBaseUrl(Astro: AstroGlobal): string {
-	const base = resolveApiBaseUrl(undefined);
-	const normalized = normalizeApiBase(base);
-	if (normalized) {
-		if (normalized.startsWith('/')) return `${Astro.url.origin}${normalized}`;
-		return normalized;
-	}
-	return `${Astro.url.origin}/api`;
-}
 
 export async function loadCmsPages(Astro: AstroGlobal): Promise<CmsPage[]> {
 	return await getCmsPages({ apiBaseUrl: getSsrApiBaseUrl(Astro) });

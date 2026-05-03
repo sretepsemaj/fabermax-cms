@@ -1,6 +1,6 @@
 import type { AstroGlobal } from 'astro';
 
-import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
+import { getSsrApiBaseUrl, forwardCookieHeaders } from '../../../../lib/ssr';
 import { getAdminMe } from '../../../../lib/admin/auth';
 
 import {
@@ -16,21 +16,7 @@ import type { CmsPage, CmsPageTemplateMetadata } from '../../core/types';
 import type { SiteSettings } from '../../../site/core/types';
 import type { ImagesResponse } from '../../../photos/core/types';
 
-function getSsrApiBaseUrl(Astro: AstroGlobal): string {
-	const base = resolveApiBaseUrl(undefined);
-	const normalized = normalizeApiBase(base);
-	if (normalized) {
-		if (normalized.startsWith('/')) return `${Astro.url.origin}${normalized}`;
-		return normalized;
-	}
-	return `${Astro.url.origin}/api`;
-}
 
-export function forwardCookieHeaders(Astro: AstroGlobal): { cookie: string } {
-	return {
-		cookie: Astro.request.headers.get('cookie') ?? '',
-	};
-}
 
 export async function requireAdminOrRedirect(Astro: AstroGlobal): Promise<Response | null> {
 	try {
