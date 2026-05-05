@@ -5,11 +5,16 @@ from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 import os
 
-from app.api.router import api_router
-from app.api.router_admin import api_router_admin
+from app.api.routers.public import api_router_public
+from app.api.routers.admin import api_router_admin
+from app.api.errors import ApiException
+from app.api.exception_handlers import api_exception_handler
+
 from app.db import init_db
 
 app = FastAPI()
+app.add_exception_handler(ApiException, api_exception_handler)
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = Path(os.getenv("DATA_DIR", PROJECT_ROOT / "data")).resolve()
@@ -43,5 +48,5 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(api_router, prefix="/api")
+app.include_router(api_router_public, prefix="/api")
 app.include_router(api_router_admin, prefix="/api")

@@ -1,0 +1,60 @@
+from __future__ import annotations
+
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import CmsPage
+from app.services.cms_pages._serializers import serialize_page_row
+from app.utils.paths import normalize_page_path
+
+
+def list_published_pages_db(db: Session) -> list[dict[str, Any]]:
+    pages = (
+        db.execute(
+            select(CmsPage)
+            .where(CmsPage.published.is_(True))
+            .order_by(CmsPage.nav_order.asc(), CmsPage.path.asc())
+        )
+        .scalars()
+        .all()
+    )
+
+    return [serialize_page_row(page) for page in pages]
+
+
+def list_admin_pages_db(db: Session) -> list[dict[str, Any]]:
+    pages = (
+        db.execute(
+            select(CmsPage).order_by(CmsPage.nav_order.asc(), CmsPage.path.asc())
+        )
+        .scalars()
+        .all()
+    )
+
+    return [serialize_page_row(page) for page in pages]
+
+
+def get_published_page_by_path_db(db: Session, path: str) -> dict[str, Any] | None:
+    normalized_path = normalize_page_path(path)
+
+    page = (
+        db.execute(
+            select(CmsPage).where(
+                CmsPage.path == normalized_path,
+                CmsPage.published.is_(True),
+            )
+        )
+        .scalars()
+        .first()
+    )
+
+    if page is None:
+        return None
+
+    return serialize_page_row(page)
+
+
+def get_page_by_id_db(db: Session, page_id: int) -> CmsPage | None:
+    return db.get(CmsPage, page_id)

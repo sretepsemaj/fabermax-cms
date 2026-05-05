@@ -4,14 +4,14 @@ from typing import Any
 
 from ._types import PageTemplateDefinition, PageTemplateMetadata
 
-TEMPLATE_VALUE = "photos"
+TEMPLATE_VALUE = "images"
 
 
 def get_template_metadata() -> PageTemplateMetadata:
     return {
-        "value": "photos",
-        "label": "Photos",
-        "description": "Template for the photos page without structured content fields.",
+        "value": "images",
+        "label": "images",
+        "description": "Template for the images page without structured content fields.",
         "structured_fields": [],
     }
 

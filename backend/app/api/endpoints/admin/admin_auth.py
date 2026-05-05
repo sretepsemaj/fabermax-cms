@@ -11,7 +11,12 @@ from app.api.deps import (
     require_admin_user,
 )
 from app.models.admin_user import AdminUser
-from app.schemas.admin_auth import AdminLoginResponse, AdminMeResponse
+from app.schemas.admin_auth import (
+    AdminLoginResponse,
+    AdminLogoutResponse,
+    AdminMeResponse,
+)
+from app.schemas.api_response import ApiMeta, ApiResponse
 from app.services import admin_auth
 
 router = APIRouter()
@@ -40,11 +45,20 @@ def _admin_user_response(user: AdminUser) -> dict[str, Any]:
     }
 
 
-@router.post("/login", response_model=AdminLoginResponse)
+@router.post(
+    "/login",
+    response_model=ApiResponse[AdminLoginResponse],
+    summary="Log in to the admin API",
+    description=(
+        "Authenticates an admin user and sets the admin session cookie. "
+        "Returns the authenticated user in data.user using the standard API envelope."
+    ),
+    response_description="The authenticated admin user wrapped in the standard API envelope.",
+)
 def login(
     response: Response,
     result: tuple[AdminUser, str] = Depends(perform_admin_login),
-) -> dict[str, Any]:
+) -> ApiResponse[dict[str, Any]]:
     user, raw_token = result
 
     response.set_cookie(
@@ -57,23 +71,55 @@ def login(
         path="/",
     )
 
-    return {"user": _admin_user_response(user)}
+    return ApiResponse(
+        ok=True,
+        data={"user": _admin_user_response(user)},
+        meta=ApiMeta(resource="admin.auth", action="login"),
+        error=None,
+    )
 
 
-@router.post("/logout")
+@router.post(
+    "/logout",
+    response_model=ApiResponse[AdminLogoutResponse],
+    summary="Log out of the admin API",
+    description=(
+        "Revokes the current admin session cookie when one is present and clears it from the response."
+    ),
+    response_description="A logout confirmation wrapped in the standard API envelope.",
+)
 def logout(
     response: Response,
     _: None = Depends(perform_admin_logout),
-) -> dict[str, bool]:
+) -> ApiResponse[AdminLogoutResponse]:
     response.delete_cookie(
         key=admin_auth.cookie_name(),
         path="/",
         samesite=_cookie_samesite(),
         secure=_cookie_secure(),
     )
-    return {"ok": True}
+    return ApiResponse(
+        ok=True,
+        data=AdminLogoutResponse(logged_out=True),
+        meta=ApiMeta(resource="admin.auth", action="logout"),
+        error=None,
+    )
 
 
-@router.get("/me", response_model=AdminMeResponse)
-def me(user: AdminUser = Depends(require_admin_user)) -> dict[str, Any]:
-    return {"user": _admin_user_response(user)}
+@router.get(
+    "/me",
+    response_model=ApiResponse[AdminMeResponse],
+    summary="Get the current admin user",
+    description=(
+        "Returns the admin user for the current valid session cookie. "
+        "If no valid session exists, returns ADMIN_AUTH_UNAUTHORIZED using the standard error envelope."
+    ),
+    response_description="The current admin user wrapped in the standard API envelope.",
+)
+def me(user: AdminUser = Depends(require_admin_user)) -> ApiResponse[dict[str, Any]]:
+    return ApiResponse(
+        ok=True,
+        data={"user": _admin_user_response(user)},
+        meta=ApiMeta(resource="admin.auth", action="get"),
+        error=None,
+    )

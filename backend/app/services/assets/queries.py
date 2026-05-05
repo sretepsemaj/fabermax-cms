@@ -90,7 +90,7 @@ def get_asset_db(db: Session, file_key: str) -> dict[str, Any]:
         select(Asset).where(Asset.file_key == key)
     ).scalar_one_or_none()
 
-    if row is None:
+    if row is None or row.is_deleted:
         raise HTTPException(404, "Asset not found")
 
     return row_to_asset_item(row)

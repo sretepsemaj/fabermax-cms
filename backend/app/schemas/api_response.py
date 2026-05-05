@@ -1,0 +1,82 @@
+# backend/app/schemas/api_response.py
+
+from __future__ import annotations
+
+from typing import Generic, Literal, TypeVar
+
+from pydantic import BaseModel, Field
+
+T = TypeVar("T")
+
+ApiResource = Literal[
+    "public.pages",
+    "public.assets",
+    "public.site",
+    "public.header_nav",
+    "admin.pages",
+    "admin.assets",
+    "admin.site",
+    "admin.header_nav",
+    "admin.page_templates",
+    "admin.auth",
+]
+
+ApiAction = Literal[
+    "list",
+    "get",
+    "create",
+    "update",
+    "delete",
+    "login",
+    "logout",
+]
+
+
+class ApiError(BaseModel):
+    code: str
+    message: str
+
+
+class ApiMeta(BaseModel):
+    resource: ApiResource
+    action: ApiAction
+    count: int | None = None
+
+
+class ApiResponse(BaseModel, Generic[T]):
+    ok: bool
+    data: T | None
+    meta: ApiMeta
+    error: ApiError | None = None
+
+
+class ApiListData(BaseModel, Generic[T]):
+    items: list[T] = Field(default_factory=list)
+
+
+class AdminPageData(BaseModel, Generic[T]):
+    page: T
+
+
+class DeleteData(BaseModel):
+    deleted: bool = True
+    id: int
+
+
+class PageData(BaseModel, Generic[T]):
+    page: T
+
+
+class TemplateData(BaseModel, Generic[T]):
+    template: T
+
+
+class AssetData(BaseModel, Generic[T]):
+    asset: T
+
+
+class AssetDeleteData(BaseModel, Generic[T]):
+    deleted: bool = True
+    soft_deleted: bool = True
+    file_key: str
+    asset: T | None = None

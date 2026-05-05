@@ -2,31 +2,74 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, status
 
 from app.api.deps import require_admin
+from app.api.errors import ApiException
 from app.cms.templates._service import get_template, list_templates
+from app.schemas.api_response import (
+    ApiAction,
+    ApiListData,
+    ApiMeta,
+    ApiResponse,
+    TemplateData,
+)
 from app.schemas.page_templates import PageTemplateDetail
 
 router = APIRouter()
 
-
-@router.get("/page-templates", response_model=list[PageTemplateDetail])
-def get_page_templates(_: None = Depends(require_admin)) -> list[dict[str, Any]]:
-    return list_templates()
+RESOURCE = "admin.page_templates"
 
 
-@router.get("/page-templates/{template}", response_model=PageTemplateDetail)
+def template_meta(action: ApiAction, count: int | None = None) -> ApiMeta:
+    return ApiMeta(resource=RESOURCE, action=action, count=count)
+
+
+def template_not_found(template: str) -> ApiException:
+    normalized = str(template or "").strip() or "empty"
+
+    return ApiException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        resource=RESOURCE,
+        action="get",
+        code="ADMIN_PAGE_TEMPLATE_NOT_FOUND",
+        message=f"Page template not found: {normalized}",
+    )
+
+
+@router.get(
+    "",
+    response_model=ApiResponse[ApiListData[PageTemplateDetail]],
+)
+def get_page_templates(
+    _: None = Depends(require_admin),
+) -> ApiResponse[ApiListData[dict[str, Any]]]:
+    templates = list_templates()
+
+    return ApiResponse(
+        ok=True,
+        data=ApiListData(items=templates),
+        meta=template_meta("list", count=len(templates)),
+        error=None,
+    )
+
+
+@router.get(
+    "/{template}",
+    response_model=ApiResponse[TemplateData[PageTemplateDetail]],
+)
 def get_page_template(
     template: str,
     _: None = Depends(require_admin),
-) -> dict[str, Any]:
+) -> ApiResponse[TemplateData[dict[str, Any]]]:
     metadata = get_template(template)
 
     if metadata is None:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Page template not found: {str(template or '').strip() or 'empty'}",
-        )
+        raise template_not_found(template)
 
-    return metadata
+    return ApiResponse(
+        ok=True,
+        data=TemplateData(template=metadata),
+        meta=template_meta("get"),
+        error=None,
+    )

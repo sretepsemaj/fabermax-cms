@@ -19,3 +19,7 @@ class AdminLoginResponse(BaseModel):
 
 class AdminMeResponse(BaseModel):
     user: AdminUserResponse
+
+
+class AdminLogoutResponse(BaseModel):
+    logged_out: bool = True

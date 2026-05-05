@@ -2,40 +2,104 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
+from app.api.errors import ApiException
 from app.db import get_db
-from app.schemas.assets.assets import AssetDeleteResponse, AssetItem
+from app.schemas.api_response import (
+    ApiAction,
+    ApiListData,
+    ApiMeta,
+    ApiResponse,
+    AssetData,
+    AssetDeleteData,
+)
+from app.schemas.assets.assets import AssetItem
 from app.services.assets.commands import (
     delete_asset_db,
     save_asset_db,
 )
-from app.services.assets.queries import get_asset_db, list_admin_assets_db
 from app.services.assets.images.uploads import process_upload_db
+from app.services.assets.queries import get_asset_db, list_admin_assets_db
 
 router = APIRouter()
 
+RESOURCE = "admin.assets"
 
-@router.get("/", response_model=list[AssetItem], summary="List admin image assets")
+
+def asset_meta(action: ApiAction, count: int | None = None) -> ApiMeta:
+    return ApiMeta(resource=RESOURCE, action=action, count=count)
+
+
+def asset_api_exception(exc: HTTPException, action: ApiAction) -> ApiException:
+    status_code = int(exc.status_code)
+    message = str(exc.detail or "Asset request failed")
+
+    if status_code == status.HTTP_404_NOT_FOUND:
+        code = "ADMIN_ASSET_NOT_FOUND"
+    elif status_code == status.HTTP_413_REQUEST_ENTITY_TOO_LARGE:
+        code = "ADMIN_ASSET_UPLOAD_TOO_LARGE"
+    else:
+        code = "ADMIN_ASSET_INVALID_REQUEST"
+
+    return ApiException(
+        status_code=status_code,
+        resource=RESOURCE,
+        action=action,
+        code=code,
+        message=message,
+    )
+
+
+@router.get(
+    "",
+    response_model=ApiResponse[ApiListData[AssetItem]],
+    summary="List admin image assets",
+)
 def list_image_assets_admin(
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
-) -> list[dict[str, Any]]:
-    return list_admin_assets_db(db)
+) -> ApiResponse[ApiListData[dict[str, Any]]]:
+    assets = list_admin_assets_db(db)
+
+    return ApiResponse(
+        ok=True,
+        data=ApiListData(items=assets),
+        meta=asset_meta("list", count=len(assets)),
+        error=None,
+    )
 
 
-@router.get("/{file_key}", response_model=AssetItem, summary="Get admin image asset")
+@router.get(
+    "/{file_key}",
+    response_model=ApiResponse[AssetData[AssetItem]],
+    summary="Get admin image asset",
+)
 def get_image_asset_admin(
     file_key: str,
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
-) -> dict[str, Any]:
-    return get_asset_db(db, file_key)
+) -> ApiResponse[AssetData[dict[str, Any]]]:
+    try:
+        asset = get_asset_db(db, file_key)
+    except HTTPException as exc:
+        raise asset_api_exception(exc, "get")
+
+    return ApiResponse(
+        ok=True,
+        data=AssetData(asset=asset),
+        meta=asset_meta("get"),
+        error=None,
+    )
 
 
-@router.post("/upload", response_model=AssetItem, summary="Upload image asset")
+@router.post(
+    "/upload",
+    response_model=ApiResponse[AssetData[AssetItem]],
+    summary="Upload image asset",
+)
 async def upload_image_asset_admin(
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
@@ -50,7 +114,7 @@ async def upload_image_asset_admin(
     status: str | None = Form("draft"),
     is_featured: str | None = Form(None),
     asset_role: str | None = Form("gallery_image"),
-) -> dict[str, Any]:
+) -> ApiResponse[AssetData[dict[str, Any]]]:
     raw = await file.read()
 
     parsed_is_featured = (is_featured or "false").strip().lower() in {
@@ -60,24 +124,38 @@ async def upload_image_asset_admin(
         "on",
     }
 
-    return process_upload_db(
-        db,
-        content_type=file.content_type,
-        raw=raw,
-        collection=collection,
-        title=title,
-        description=description,
-        price=price,
-        category=category,
-        tags=tags,
-        materials=materials,
-        status=status or "draft",
-        is_featured=parsed_is_featured,
-        asset_role=asset_role or "gallery_image",
+    try:
+        asset = process_upload_db(
+            db,
+            content_type=file.content_type,
+            raw=raw,
+            collection=collection,
+            title=title,
+            description=description,
+            price=price,
+            category=category,
+            tags=tags,
+            materials=materials,
+            status=status or "draft",
+            is_featured=parsed_is_featured,
+            asset_role=asset_role or "gallery_image",
+        )
+    except HTTPException as exc:
+        raise asset_api_exception(exc, "create")
+
+    return ApiResponse(
+        ok=True,
+        data=AssetData(asset=asset),
+        meta=asset_meta("create"),
+        error=None,
     )
 
 
-@router.post("/{file_key}/save", response_model=AssetItem, summary="Save image asset")
+@router.post(
+    "/{file_key}/save",
+    response_model=ApiResponse[AssetData[AssetItem]],
+    summary="Save image asset",
+)
 async def save_image_asset_admin(
     file_key: str,
     file: UploadFile | None = File(None),
@@ -93,7 +171,7 @@ async def save_image_asset_admin(
     asset_role: str | None = Form(None),
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
-) -> dict[str, Any]:
+) -> ApiResponse[AssetData[dict[str, Any]]]:
     raw: bytes | None = None
     content_type: str | None = None
 
@@ -133,19 +211,49 @@ async def save_image_asset_admin(
     if asset_role is not None:
         payload["asset_role"] = asset_role
 
-    return save_asset_db(
-        db,
-        file_key,
-        payload=payload,
-        raw=raw,
-        content_type=content_type,
+    try:
+        asset = save_asset_db(
+            db,
+            file_key,
+            payload=payload,
+            raw=raw,
+            content_type=content_type,
+        )
+    except HTTPException as exc:
+        raise asset_api_exception(exc, "update")
+
+    return ApiResponse(
+        ok=True,
+        data=AssetData(asset=asset),
+        meta=asset_meta("update"),
+        error=None,
     )
 
 
-@router.delete("/{file_key}", response_model=AssetDeleteResponse, summary="Delete image asset")
+@router.delete(
+    "/{file_key}",
+    response_model=ApiResponse[AssetDeleteData[AssetItem]],
+    summary="Delete image asset",
+)
 def delete_image_asset_admin(
     file_key: str,
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
-) -> dict[str, Any]:
-    return delete_asset_db(db, file_key)
+) -> ApiResponse[AssetDeleteData[dict[str, Any]]]:
+    try:
+        result = delete_asset_db(db, file_key)
+    except HTTPException as exc:
+        raise asset_api_exception(exc, "delete")
+
+    return ApiResponse(
+        ok=True,
+        data=AssetDeleteData(
+            deleted=bool(result.get("deleted", True)),
+            soft_deleted=bool(result.get("soft_deleted", True)),
+            file_key=str(result["file_key"]),
+            asset=result.get("asset"),
+        ),
+        meta=asset_meta("delete"),
+        error=None,
+    )
+

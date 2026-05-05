@@ -5,24 +5,39 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
 from app.db import get_db
+from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.site_settings import SiteSettingsRead, SiteSettingsUpdate
 from app.services.site_settings import read_site_settings, update_site_settings
 
 router = APIRouter()
 
 
-@router.get("/site", response_model=SiteSettingsRead)
+@router.get("", response_model=ApiResponse[SiteSettingsRead])
 def get_site(
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
-):
-    return read_site_settings(db)
+) -> ApiResponse[SiteSettingsRead]:
+    site = read_site_settings(db)
+
+    return ApiResponse(
+        ok=True,
+        data=site,
+        meta=ApiMeta(resource="admin.site", action="get"),
+        error=None,
+    )
 
 
-@router.post("/site", response_model=SiteSettingsRead)
+@router.post("", response_model=ApiResponse[SiteSettingsRead])
 def post_site(
     payload: SiteSettingsUpdate,
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
-):
-    return update_site_settings(db, payload)
+) -> ApiResponse[SiteSettingsRead]:
+    site = update_site_settings(db, payload)
+
+    return ApiResponse(
+        ok=True,
+        data=site,
+        meta=ApiMeta(resource="admin.site", action="update"),
+        error=None,
+    )
