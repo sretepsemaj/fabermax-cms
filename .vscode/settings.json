@@ -1,3 +1,24 @@
 {
-  "tailwindCSS.validate": false
+  "tailwindCSS.validate": false,
+
+  "python.languageServer": "Pylance",
+  "python.analysis.languageServerMode": "full",
+  "python.analysis.diagnosticsSource": "Pylance",
+  "python.analysis.typeCheckingMode": "basic",
+  "python.analysis.diagnosticMode": "workspace",
+  "python.analysis.extraPaths": ["./backend"],
+  "python.analysis.autoSearchPaths": true,
+  "python.analysis.useLibraryCodeForTypes": true,
+  "python.analysis.indexing": true,
+  "python.analysis.disableTaggedHints": false,
+
+  "python.analysis.diagnosticSeverityOverrides": {
+    "reportMissingImports": "error",
+    "reportUndefinedVariable": "error",
+    "reportUnusedImport": "warning",
+    "reportUnusedVariable": "warning"
+  },
+
+  "editor.semanticHighlighting.enabled": true,
+  "editor.showUnused": true
 }
