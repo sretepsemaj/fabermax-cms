@@ -8,17 +8,17 @@ from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.site import SiteSettingsRead, SiteSettingsUpdate
 from app.services.site.commands import update_site_settings
-from app.services.site.queries import read_site_settings
+from app.services.site.queries import get_site_settings
 
 router = APIRouter()
 
 
 @router.get("", response_model=ApiResponse[SiteSettingsRead])
-def get_site(
+def get_admin_site(
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> ApiResponse[SiteSettingsRead]:
-    site = read_site_settings(db)
+    site = get_site_settings(db)
 
     return ApiResponse(
         ok=True,
@@ -29,7 +29,7 @@ def get_site(
 
 
 @router.post("", response_model=ApiResponse[SiteSettingsRead])
-def post_site(
+def post_admin_site(
     payload: SiteSettingsUpdate,
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),

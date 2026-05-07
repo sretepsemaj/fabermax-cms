@@ -18,11 +18,11 @@ from app.schemas.api_response import (
 )
 from app.schemas.assets import AssetItem
 from app.services.assets.commands import (
-    delete_asset_db,
-    save_asset_db,
+    delete_admin_asset_db,
+    save_admin_asset_db,
 )
 from app.services.assets.images.uploads import process_upload_db
-from app.services.assets.queries import get_asset_db, list_admin_assets_db
+from app.services.assets.queries import get_admin_asset_db, list_admin_assets_db
 
 router = APIRouter()
 
@@ -83,7 +83,7 @@ def get_image_asset_admin(
     db: Session = Depends(get_db),
 ) -> ApiResponse[AssetData[dict[str, Any]]]:
     try:
-        asset = get_asset_db(db, file_key)
+        asset = get_admin_asset_db(db, file_key)
     except HTTPException as exc:
         raise asset_api_exception(exc, "get")
 
@@ -212,7 +212,7 @@ async def save_image_asset_admin(
         payload["asset_role"] = asset_role
 
     try:
-        asset = save_asset_db(
+        asset = save_admin_asset_db(
             db,
             file_key,
             payload=payload,
@@ -241,7 +241,7 @@ def delete_image_asset_admin(
     db: Session = Depends(get_db),
 ) -> ApiResponse[AssetDeleteData[dict[str, Any]]]:
     try:
-        result = delete_asset_db(db, file_key)
+        result = delete_admin_asset_db(db, file_key)
     except HTTPException as exc:
         raise asset_api_exception(exc, "delete")
 
@@ -256,4 +256,3 @@ def delete_image_asset_admin(
         meta=asset_meta("delete"),
         error=None,
     )
-

@@ -10,7 +10,23 @@ from app.services.cms_pages._serializers import serialize_page_row
 from app.utils.paths import normalize_page_path
 
 
-def list_published_pages_db(db: Session) -> list[dict[str, Any]]:
+def list_admin_pages_db(db: Session) -> list[dict[str, Any]]:
+    pages = (
+        db.execute(
+            select(CmsPage).order_by(CmsPage.nav_order.asc(), CmsPage.path.asc())
+        )
+        .scalars()
+        .all()
+    )
+
+    return [serialize_page_row(page) for page in pages]
+
+
+def get_admin_page_by_id_db(db: Session, page_id: int) -> CmsPage | None:
+    return db.get(CmsPage, page_id)
+
+
+def list_public_pages_db(db: Session) -> list[dict[str, Any]]:
     pages = (
         db.execute(
             select(CmsPage)
@@ -24,19 +40,7 @@ def list_published_pages_db(db: Session) -> list[dict[str, Any]]:
     return [serialize_page_row(page) for page in pages]
 
 
-def list_admin_pages_db(db: Session) -> list[dict[str, Any]]:
-    pages = (
-        db.execute(
-            select(CmsPage).order_by(CmsPage.nav_order.asc(), CmsPage.path.asc())
-        )
-        .scalars()
-        .all()
-    )
-
-    return [serialize_page_row(page) for page in pages]
-
-
-def get_published_page_by_path_db(db: Session, path: str) -> dict[str, Any] | None:
+def get_public_page_by_path_db(db: Session, path: str) -> dict[str, Any] | None:
     normalized_path = normalize_page_path(path)
 
     page = (
@@ -56,5 +60,3 @@ def get_published_page_by_path_db(db: Session, path: str) -> dict[str, Any] | No
     return serialize_page_row(page)
 
 
-def get_page_by_id_db(db: Session, page_id: int) -> CmsPage | None:
-    return db.get(CmsPage, page_id)

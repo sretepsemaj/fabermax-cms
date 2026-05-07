@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import IMAGE_THUMB_WIDTH, MAX_UPLOAD_SIZE_MB, MEDIA_URL_PREFIX, ALLOWED_IMAGE_FILE_TYPES
 from app.models import Asset
+from app.services.assets._normalizers import normalize_status
 from app.services.assets._paths import ensure_unique_slug_db
 from app.services.assets._policies import enforce_featured_limit_db
 from app.services.assets._serializers import row_to_asset_item
@@ -23,13 +24,6 @@ FILE_DIR, THUMB_DIR = get_asset_media_dirs("images")
 def new_file_base(title: str | None) -> str:
     safe_title = slugify(title or "asset")
     return f"{safe_title}-{uuid.uuid4().hex}"
-
-
-def normalize_status(value: object) -> str:
-    status = str(value or "draft").strip().lower()
-    if status not in {"draft", "published", "archived"}:
-        raise HTTPException(400, "Invalid asset status")
-    return status
 
 
 def process_upload_db(

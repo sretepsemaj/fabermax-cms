@@ -5,7 +5,12 @@ from sqlalchemy.orm import Session
 from app.api.errors import ApiException
 from app.db import get_db
 from app.models import AdminUser
-from app.services import admin_auth
+from app.services.auth._config import admin_session_cookie_name
+from app.services.auth.admin.commands import (
+    authenticate_admin_and_create_session,
+    revoke_admin_session_for_cookie,
+)
+from app.services.auth.admin.queries import get_admin_user_for_session_cookie
 
 
 class AdminLoginRequest(BaseModel):
@@ -14,7 +19,7 @@ class AdminLoginRequest(BaseModel):
 
 
 def get_admin_session_cookie(request: Request) -> str:
-    return request.cookies.get(admin_auth.cookie_name()) or ""
+    return request.cookies.get(admin_session_cookie_name()) or ""
 
 
 def perform_admin_login(
@@ -22,7 +27,7 @@ def perform_admin_login(
     db: Session = Depends(get_db),
 ) -> tuple[AdminUser, str]:
     try:
-        return admin_auth.authenticate_and_create_session(
+        return authenticate_admin_and_create_session(
             db, username=payload.username, password=payload.password
         )
     except HTTPException as exc:
@@ -42,14 +47,14 @@ def perform_admin_logout(
     db: Session = Depends(get_db),
 ) -> None:
     if raw_token:
-        admin_auth.revoke_session_for_cookie(db, raw_token=raw_token)
+        revoke_admin_session_for_cookie(db, raw_token=raw_token)
 
 
 def get_optional_admin_user(
     raw_token: str = Depends(get_admin_session_cookie),
     db: Session = Depends(get_db),
 ) -> AdminUser | None:
-    return admin_auth.get_user_for_session_cookie(db, raw_token=raw_token)
+    return get_admin_user_for_session_cookie(db, raw_token=raw_token)
 
 
 def require_admin_user(

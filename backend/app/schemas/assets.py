@@ -30,29 +30,3 @@ class AssetItem(BaseModel):
     is_deleted: bool = False
     deleted_at: str | None = None
     updated_at: str | None = None
-
-
-class AssetUpdatePayload(BaseModel):
-    title: str | None = None
-    description: str | None = None
-    price: str | None = None
-
-    collection: str | None = None
-    category: str | None = None
-    asset_role: str | None = None
-
-    tags: list[str] | str | None = None
-    materials: list[str] | str | None = None
-
-    status: str | None = None
-    is_featured: bool | str | int | None = None
-
-
-class AssetDeleteResponse(BaseModel):
-
-    ok: bool = True
-    file_key: str
-    soft_deleted: bool = True
-    asset: AssetItem | None = None
-
-

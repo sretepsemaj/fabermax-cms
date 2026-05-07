@@ -8,11 +8,11 @@ from app.services.header_nav._normalizers import blank_to_none
 from app.services.header_nav._serializers import serialize_header_nav
 
 
-def get_or_create_header_nav(db: Session) -> HeaderNavSettings:
-    settings = db.get(HeaderNavSettings, 1)
-    if settings is not None:
-        return settings
+def get_header_nav_row(db: Session) -> HeaderNavSettings | None:
+    return db.get(HeaderNavSettings, 1)
 
+
+def create_default_header_nav_row(db: Session) -> HeaderNavSettings:
     settings = HeaderNavSettings(id=1)
     db.add(settings)
     db.commit()
@@ -20,11 +20,19 @@ def get_or_create_header_nav(db: Session) -> HeaderNavSettings:
     return settings
 
 
+def ensure_header_nav_row(db: Session) -> HeaderNavSettings:
+    settings = db.get(HeaderNavSettings, 1)
+    if settings is not None:
+        return settings
+
+    return create_default_header_nav_row(db)
+
+
 def update_header_nav(
     db: Session,
     payload: HeaderNavUpdate,
 ) -> dict:
-    settings = get_or_create_header_nav(db)
+    settings = ensure_header_nav_row(db)
 
     settings.layout_preset = payload.layout_preset
     settings.sticky = payload.sticky

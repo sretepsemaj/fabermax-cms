@@ -1,5 +1,1 @@
-from app.services import admin_auth
-
-__all__ = [
-    "admin_auth",
-]
+from __future__ import annotations

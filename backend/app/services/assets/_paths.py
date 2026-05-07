@@ -1,10 +1,23 @@
 from __future__ import annotations
 
+from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Asset
 from app.services.assets._strings import slugify
+
+
+def normalize_file_key(file_key: str) -> str:
+    key = str(file_key or "").strip()
+
+    if key.endswith(".json") or key.endswith(".webp"):
+        key = key.rsplit(".", 1)[0]
+
+    if "/" in key or "\\" in key:
+        raise HTTPException(400, "Invalid file key")
+
+    return key
 
 
 def ensure_unique_slug_db(

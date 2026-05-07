@@ -18,8 +18,8 @@ from app.schemas.api_response import (
 )
 from app.schemas.cms_pages import CmsPageRead
 from app.services.cms_pages.queries import (
-    get_published_page_by_path_db,
-    list_published_pages_db,
+    get_public_page_by_path_db,
+    list_public_pages_db,
 )
 
 router = APIRouter()
@@ -48,7 +48,7 @@ def page_not_found(action: ApiAction = "get") -> ApiException:
 def list_pages(
     db: Session = Depends(get_db),
 ) -> ApiResponse[ApiListData[dict[str, Any]]]:
-    pages = list_published_pages_db(db)
+    pages = list_public_pages_db(db)
 
     return ApiResponse(
         ok=True,
@@ -66,7 +66,7 @@ def get_page_by_path(
     path: str = Query(..., description="Canonical page path, for example /about"),
     db: Session = Depends(get_db),
 ) -> ApiResponse[PageData[dict[str, Any]]]:
-    page = get_published_page_by_path_db(db, path)
+    page = get_public_page_by_path_db(db, path)
 
     if page is None:
         raise page_not_found("get")

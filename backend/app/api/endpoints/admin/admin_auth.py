@@ -17,7 +17,10 @@ from app.schemas.admin_auth import (
     AdminMeResponse,
 )
 from app.schemas.api_response import ApiMeta, ApiResponse
-from app.services import admin_auth
+from app.services.auth._config import (
+    admin_cookie_max_age_seconds,
+    admin_session_cookie_name,
+)
 
 router = APIRouter()
 
@@ -64,12 +67,12 @@ def login(
     user, raw_token = result
 
     response.set_cookie(
-        key=admin_auth.cookie_name(),
+        key=admin_session_cookie_name(),
         value=raw_token,
         httponly=True,
         samesite=_cookie_samesite(),
         secure=_cookie_secure(),
-        max_age=admin_auth.cookie_max_age_seconds(),
+        max_age=admin_cookie_max_age_seconds(),
         path="/",
     )
 
@@ -95,7 +98,7 @@ def logout(
     _: None = Depends(perform_admin_logout),
 ) -> ApiResponse[AdminLogoutResponse]:
     response.delete_cookie(
-        key=admin_auth.cookie_name(),
+        key=admin_session_cookie_name(),
         path="/",
         samesite=_cookie_samesite(),
         secure=_cookie_secure(),

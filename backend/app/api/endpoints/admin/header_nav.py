@@ -8,17 +8,17 @@ from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.header_nav import HeaderNavRead, HeaderNavUpdate
 from app.services.header_nav.commands import update_header_nav
-from app.services.header_nav.queries import read_header_nav
+from app.services.header_nav.queries import get_header_nav
 
 router = APIRouter()
 
 
 @router.get("", response_model=ApiResponse[HeaderNavRead])
-def get_header_nav(
+def get_admin_header_nav(
     db: Session = Depends(get_db),
     _: None = Depends(require_admin),
 ) -> ApiResponse[dict]:
-    header_nav = read_header_nav(db)
+    header_nav = get_header_nav(db)
 
     return ApiResponse(
         ok=True,
@@ -29,7 +29,7 @@ def get_header_nav(
 
 
 @router.put("", response_model=ApiResponse[HeaderNavRead])
-def put_header_nav(
+def put_admin_header_nav(
     payload: HeaderNavUpdate,
     db: Session = Depends(get_db),
     _: None = Depends(require_admin),

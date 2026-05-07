@@ -6,16 +6,16 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.header_nav import HeaderNavRead
-from app.services.header_nav.queries import read_header_nav
+from app.services.header_nav.queries import get_header_nav
 
 router = APIRouter()
 
 
 @router.get("", response_model=ApiResponse[HeaderNavRead])
-def get_header_nav(
+def get_public_header_nav(
     db: Session = Depends(get_db),
 ) -> ApiResponse[dict]:
-    header_nav = read_header_nav(db)
+    header_nav = get_header_nav(db)
 
     return ApiResponse(
         ok=True,

@@ -15,7 +15,7 @@ from app.services.cms_pages._templates import (
 )
 
 
-def create_page_db(db: Session, payload: CmsPageCreate) -> dict[str, Any]:
+def create_admin_page_db(db: Session, payload: CmsPageCreate) -> dict[str, Any]:
     normalized_payload = normalize_create_page_payload(payload)
     normalized_path = validate_page_path_db(db, normalized_payload.path)
 
@@ -39,7 +39,7 @@ def create_page_db(db: Session, payload: CmsPageCreate) -> dict[str, Any]:
     return serialize_page_row(page)
 
 
-def update_page_db(
+def update_admin_page_db(
     db: Session,
     page: CmsPage,
     payload: CmsPageUpdate,
@@ -91,6 +91,6 @@ def update_page_db(
     return serialize_page_row(page)
 
 
-def delete_page_db(db: Session, page: CmsPage) -> None:
+def delete_admin_page_db(db: Session, page: CmsPage) -> None:
     db.delete(page)
     db.commit()

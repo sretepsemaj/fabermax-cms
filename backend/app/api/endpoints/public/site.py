@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.site import SiteSettingsRead
-from app.services.site.queries import read_site_settings
+from app.services.site.queries import get_site_settings
 
 router = APIRouter()
 
@@ -20,7 +20,7 @@ router = APIRouter()
     response_description="The public site settings wrapped in the standard API envelope.",
 )
 def get_site(db: Session = Depends(get_db)) -> ApiResponse[SiteSettingsRead]:
-    site = read_site_settings(db)
+    site = get_site_settings(db)
 
     return ApiResponse(
         ok=True,

@@ -20,12 +20,12 @@ from app.schemas.api_response import (
 )
 from app.schemas.cms_pages import CmsPageCreate, CmsPageRead, CmsPageUpdate
 from app.services.cms_pages.commands import (
-    create_page_db,
-    delete_page_db,
-    update_page_db,
+    create_admin_page_db,
+    delete_admin_page_db,
+    update_admin_page_db,
 )
 from app.services.cms_pages.queries import (
-    get_page_by_id_db,
+    get_admin_page_by_id_db,
     list_admin_pages_db,
 )
 from app.services.cms_pages._serializers import serialize_page_row
@@ -76,7 +76,7 @@ def get_page(
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> ApiResponse[PageData[dict[str, Any]]]:
-    page = get_page_by_id_db(db, id)
+    page = get_admin_page_by_id_db(db, id)
 
     if page is None:
         raise page_not_found("get")
@@ -99,7 +99,7 @@ def post_page(
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> ApiResponse[PageData[dict[str, Any]]]:
-    page = create_page_db(db, payload)
+    page = create_admin_page_db(db, payload)
 
     return ApiResponse(
         ok=True,
@@ -119,12 +119,12 @@ def patch_page(
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> ApiResponse[PageData[dict[str, Any]]]:
-    page = get_page_by_id_db(db, id)
+    page = get_admin_page_by_id_db(db, id)
 
     if page is None:
         raise page_not_found("update")
 
-    updated_page = update_page_db(db, page, payload)
+    updated_page = update_admin_page_db(db, page, payload)
 
     return ApiResponse(
         ok=True,
@@ -143,12 +143,12 @@ def remove_page(
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> ApiResponse[DeleteData]:
-    page = get_page_by_id_db(db, id)
+    page = get_admin_page_by_id_db(db, id)
 
     if page is None:
         raise page_not_found("delete")
 
-    delete_page_db(db, page)
+    delete_admin_page_db(db, page)
 
     return ApiResponse(
         ok=True,

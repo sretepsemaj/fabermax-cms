@@ -4,14 +4,14 @@ from sqlalchemy.orm import Session
 
 from app.models import SiteSettings
 from app.schemas.site import SiteSettingsRead, SiteSettingsUpdate
-from app.services.site._serializers import serialize_site_settings
+from app.services.site._serializers import serialize_site
 
 
-def get_or_create_site_settings(db: Session) -> SiteSettings:
-    site_settings = db.get(SiteSettings, 1)
-    if site_settings is not None:
-        return site_settings
+def get_site_row(db: Session) -> SiteSettings | None:
+    return db.get(SiteSettings, 1)
 
+
+def create_default_site_row(db: Session) -> SiteSettings:
     site_settings = SiteSettings(id=1, site_name="")
     db.add(site_settings)
     db.commit()
@@ -19,11 +19,19 @@ def get_or_create_site_settings(db: Session) -> SiteSettings:
     return site_settings
 
 
+def ensure_site_row(db: Session) -> SiteSettings:
+    site_settings = db.get(SiteSettings, 1)
+    if site_settings is not None:
+        return site_settings
+
+    return create_default_site_row(db)
+
+
 def update_site_settings(
     db: Session,
     payload: SiteSettingsUpdate,
 ) -> SiteSettingsRead:
-    site_settings = get_or_create_site_settings(db)
+    site_settings = ensure_site_row(db)
 
     site_settings.site_name = payload.site_name
     site_settings.site_name_font = payload.site_name_font
@@ -40,5 +48,4 @@ def update_site_settings(
     db.commit()
     db.refresh(site_settings)
 
-    return serialize_site_settings(site_settings)
-
+    return serialize_site(site_settings)
