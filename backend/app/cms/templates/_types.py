@@ -1,31 +1,30 @@
 from __future__ import annotations
 
-from typing import Any, Callable, Literal, TypedDict
+from typing import Any, Callable, Literal, NotRequired, Required, TypedDict
 
 
-class PageTemplateFieldOption(TypedDict, total=False):
+class PageTemplateFieldOption(TypedDict):
     value: str
     label: str
-    ui: str
 
 
-class PageTemplateField(TypedDict, total=False):
+class PageTemplateField(TypedDict):
     name: str
     label: str
     input: Literal["text", "textarea", "email", "select"]
-    description: str
-    default: str
-    placeholder: str
-    rows: int
-    options: list[PageTemplateFieldOption]
-    ui: str
+    description: NotRequired[str]
+    default: NotRequired[str]
+    placeholder: NotRequired[str]
+    rows: NotRequired[int]
+    options: NotRequired[list[PageTemplateFieldOption]]
+    ui: NotRequired[str]
 
 
 class PageTemplateMetadata(TypedDict):
-    value: str
-    label: str
-    description: str
-    structured_fields: list[PageTemplateField]
+    value: Required[str]
+    label: Required[str]
+    description: Required[str]
+    structured_fields: Required[list[PageTemplateField]]
 
 
 class PageTemplateDefinition(TypedDict):

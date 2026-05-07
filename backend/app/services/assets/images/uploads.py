@@ -89,7 +89,7 @@ def process_upload_db(
         asset_role=asset_role or "gallery_image",
         status=normalized_status,
         is_featured=normalized_is_featured,
-        file_path=f"{MEDIA_URL_PREFIX}/assets/images/{file_path.name}",
+        file_path=f"{MEDIA_URL_PREFIX}/assets/images/webp/{file_path.name}",
         thumb_path=f"{MEDIA_URL_PREFIX}/assets/images/thumbs/{thumb_path.name}",
         collection=normalized_collection,
         category=normalized_category,

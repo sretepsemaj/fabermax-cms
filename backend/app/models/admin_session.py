@@ -7,6 +7,8 @@ from app.utils.time import utc_now
 from sqlalchemy import DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.models.admin_user import AdminUser
+
 
 class AdminSession(Base):
     __tablename__ = "admin_sessions"

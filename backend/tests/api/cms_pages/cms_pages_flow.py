@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from tests.api.cms_pages.admin import test_cms_pages_cru, test_cms_pages_d
 from tests.api.cms_pages.public import test_cms_pages
-from tests.api.cms_pages._helpers import log
+from tests.api._helpers import log
 
 
 # From backend, run:

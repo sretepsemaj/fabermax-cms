@@ -4,9 +4,9 @@ from app.api.endpoints.admin import (
     admin_auth,
     assets,
     cms_pages,
-    header_nav_settings,
+    header_nav,
     page_templates,
-    site_settings,
+    site,
 )
 
 api_router_admin = APIRouter(prefix="/admin/v1")
@@ -18,13 +18,13 @@ api_router_admin.include_router(
 )
 
 api_router_admin.include_router(
-    site_settings.router,
+    site.router,
     prefix="/site",
     tags=["admin:site"],
 )
 
 api_router_admin.include_router(
-    header_nav_settings.router,
+    header_nav.router,
     prefix="/header-nav",
     tags=["admin:header_nav"],
 )

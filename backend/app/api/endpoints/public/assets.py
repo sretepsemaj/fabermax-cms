@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.schemas.api_response import ApiAction, ApiListData, ApiMeta, ApiResponse
-from app.schemas.assets.assets import AssetItem
+from app.schemas.assets import AssetItem
 from app.services.assets.queries import (
     list_public_assets_db,
     list_public_featured_assets_db,

@@ -135,7 +135,7 @@ def save_asset_db(
         save_webp(img, file_path)
         save_webp(img, thumb_path, max_w=IMAGE_THUMB_WIDTH)
 
-        row.file_path = f"{MEDIA_URL_PREFIX}/assets/images/{key}.webp"
+        row.file_path = f"{MEDIA_URL_PREFIX}/assets/images/webp/{key}.webp"
         row.thumb_path = f"{MEDIA_URL_PREFIX}/assets/images/thumbs/{key}.webp"
 
     # --- PATCH VALUES ---

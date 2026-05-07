@@ -8,6 +8,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db import Base
 from app.models.mixins import TimestampMixin
 
+from app.models.admin_session import AdminSession
+
 
 class AdminUser(Base, TimestampMixin):
     __tablename__ = "admin_users"

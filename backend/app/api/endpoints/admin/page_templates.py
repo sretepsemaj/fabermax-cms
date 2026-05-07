@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Any
-
 from fastapi import APIRouter, Depends, status
 
 from app.api.deps import require_admin
@@ -11,6 +9,7 @@ from app.schemas.api_response import (
     ApiAction,
     ApiListData,
     ApiMeta,
+    ApiResource,
     ApiResponse,
     TemplateData,
 )
@@ -18,7 +17,7 @@ from app.schemas.page_templates import PageTemplateDetail
 
 router = APIRouter()
 
-RESOURCE = "admin.page_templates"
+RESOURCE: ApiResource = "admin.page_templates"
 
 
 def template_meta(action: ApiAction, count: int | None = None) -> ApiMeta:
@@ -43,8 +42,11 @@ def template_not_found(template: str) -> ApiException:
 )
 def get_page_templates(
     _: None = Depends(require_admin),
-) -> ApiResponse[ApiListData[dict[str, Any]]]:
-    templates = list_templates()
+) -> ApiResponse[ApiListData[PageTemplateDetail]]:
+    templates = [
+        PageTemplateDetail.model_validate(template)
+        for template in list_templates()
+    ]
 
     return ApiResponse(
         ok=True,
@@ -61,7 +63,7 @@ def get_page_templates(
 def get_page_template(
     template: str,
     _: None = Depends(require_admin),
-) -> ApiResponse[TemplateData[dict[str, Any]]]:
+) -> ApiResponse[TemplateData[PageTemplateDetail]]:
     metadata = get_template(template)
 
     if metadata is None:
@@ -69,7 +71,7 @@ def get_page_template(
 
     return ApiResponse(
         ok=True,
-        data=TemplateData(template=metadata),
+        data=TemplateData(template=PageTemplateDetail.model_validate(metadata)),
         meta=template_meta("get"),
         error=None,
     )

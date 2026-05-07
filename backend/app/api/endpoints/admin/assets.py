@@ -16,7 +16,7 @@ from app.schemas.api_response import (
     AssetData,
     AssetDeleteData,
 )
-from app.schemas.assets.assets import AssetItem
+from app.schemas.assets import AssetItem
 from app.services.assets.commands import (
     delete_asset_db,
     save_asset_db,

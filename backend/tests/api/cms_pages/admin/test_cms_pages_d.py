@@ -4,7 +4,7 @@ from typing import Any
 
 import requests
 
-from tests.api.cms_pages._helpers import (
+from tests.api._helpers import (
     assert_api_error,
     assert_api_success,
     log,

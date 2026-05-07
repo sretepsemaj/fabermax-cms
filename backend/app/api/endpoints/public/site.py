@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
-from app.schemas.site_settings import SiteSettingsRead
-from app.services.site_settings import read_site_settings
+from app.schemas.site import SiteSettingsRead
+from app.services.site.queries import read_site_settings
 
 router = APIRouter()
 

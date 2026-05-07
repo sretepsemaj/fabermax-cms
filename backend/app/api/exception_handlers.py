@@ -10,8 +10,11 @@ from app.api.errors import ApiException
 
 async def api_exception_handler(
     request: Request,
-    exc: ApiException,
+    exc: Exception,
 ) -> JSONResponse:
+    if not isinstance(exc, ApiException):
+        raise exc
+
     return JSONResponse(
         status_code=exc.status_code,
         content=exc.response.model_dump(mode="json"),

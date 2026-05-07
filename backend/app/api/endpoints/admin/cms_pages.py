@@ -50,7 +50,7 @@ def page_not_found(action: ApiAction) -> ApiException:
 
 
 @router.get(
-    "/pages",
+    "",
     response_model=ApiResponse[ApiListData[CmsPageRead]],
 )
 def get_pages(
@@ -68,7 +68,7 @@ def get_pages(
 
 
 @router.get(
-    "/pages/{id}",
+    "/{id}",
     response_model=ApiResponse[PageData[CmsPageRead]],
 )
 def get_page(
@@ -90,7 +90,7 @@ def get_page(
 
 
 @router.post(
-    "/pages",
+    "",
     response_model=ApiResponse[PageData[CmsPageRead]],
     status_code=status.HTTP_201_CREATED,
 )
@@ -110,7 +110,7 @@ def post_page(
 
 
 @router.patch(
-    "/pages/{id}",
+    "/{id}",
     response_model=ApiResponse[PageData[CmsPageRead]],
 )
 def patch_page(
@@ -135,7 +135,7 @@ def patch_page(
 
 
 @router.delete(
-    "/pages/{id}",
+    "/{id}",
     response_model=ApiResponse[DeleteData],
 )
 def remove_page(

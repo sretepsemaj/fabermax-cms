@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Generic, Literal, TypeVar
+from typing import Any, Generic, Literal, TypeVar
 
 from pydantic import BaseModel, Field
 
 T = TypeVar("T")
+
+
+def empty_items() -> list[Any]:
+    return []
 
 ApiResource = Literal[
     "public.pages",
@@ -51,7 +55,7 @@ class ApiResponse(BaseModel, Generic[T]):
 
 
 class ApiListData(BaseModel, Generic[T]):
-    items: list[T] = Field(default_factory=list)
+    items: list[T] = Field(default_factory=empty_items)
 
 
 class AdminPageData(BaseModel, Generic[T]):

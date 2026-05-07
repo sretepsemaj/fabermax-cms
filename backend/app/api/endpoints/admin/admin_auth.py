@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Response
 
@@ -29,11 +29,13 @@ def _cookie_secure() -> bool:
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
-def _cookie_samesite() -> str:
+def _cookie_samesite() -> Literal["lax", "strict", "none"]:
     raw = os.getenv("ADMIN_SESSION_COOKIE_SAMESITE", "lax").strip().lower()
-    if raw not in {"lax", "strict", "none"}:
-        return "lax"
-    return raw
+    if raw == "strict":
+        return "strict"
+    if raw == "none":
+        return "none"
+    return "lax"
 
 
 def _admin_user_response(user: AdminUser) -> dict[str, Any]:

@@ -40,11 +40,7 @@ def row_to_asset_item(row: Asset) -> dict:
 
         "is_deleted": bool(row.is_deleted),
 
-        "deleted_at": row.deleted_at.isoformat()
-        if getattr(row, "deleted_at", None)
-        else None,
+        "deleted_at": row.deleted_at.isoformat() if row.deleted_at else None,
 
-        "updated_at": row.updated_at.isoformat()
-        if getattr(row, "updated_at", None)
-        else None,
+        "updated_at": row.updated_at.isoformat(),
     }

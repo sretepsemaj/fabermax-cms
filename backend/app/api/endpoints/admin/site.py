@@ -6,8 +6,9 @@ from sqlalchemy.orm import Session
 from app.api.deps import require_admin
 from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
-from app.schemas.site_settings import SiteSettingsRead, SiteSettingsUpdate
-from app.services.site_settings import read_site_settings, update_site_settings
+from app.schemas.site import SiteSettingsRead, SiteSettingsUpdate
+from app.services.site.commands import update_site_settings
+from app.services.site.queries import read_site_settings
 
 router = APIRouter()
 

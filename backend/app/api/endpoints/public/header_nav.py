@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
-from app.schemas.header_nav_settings import HeaderNavRead
-from app.services.header_nav_settings import read_header_nav
+from app.schemas.header_nav import HeaderNavRead
+from app.services.header_nav.queries import read_header_nav
 
 router = APIRouter()
 
