@@ -4,19 +4,19 @@ import Layout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
 import BtnLk from '../components/ui/BtnLk.astro';
 
-import { loadFeaturedImages } from '../features/photos/public/ssr';
-import { imageItemHref } from '../features/photos/core/imagePath';
-import type { ImageItem } from '../features/photos/core/types';
+import { loadFeaturedImages } from '../features/assets/images/public/ssr';
+import { assetPublicHref } from '../features/assets/core/assetPaths';
+import type { ImageAssetItem } from '../features/assets/images/core/types';
 
-let featured: ImageItem[] = [];
+let featured: ImageAssetItem[] = [];
 try {
 	featured = await loadFeaturedImages(Astro, { limit: 12 });
 } catch {
 	featured = [];
 }
 
-function featuredHref(item: ImageItem): string {
-	return imageItemHref(item, { fallback: '/' });
+function featuredHref(item: ImageAssetItem): string {
+	return assetPublicHref(item, { fallback: '/' });
 }
 ---
 

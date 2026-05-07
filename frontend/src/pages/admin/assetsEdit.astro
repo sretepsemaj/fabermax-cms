@@ -1,7 +1,8 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
-import { loadAdminImage, requireAdminOrRedirect } from '../../features/pages/admin/ssr';
+import { loadAdminImage } from '../../features/assets/admin/ssr';
+import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 
 export const prerender = false;
 
@@ -10,18 +11,18 @@ type AdminImage = any;
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
-const fileBase = Astro.url.searchParams.get('file_base')?.trim() ?? '';
+const fileKey = Astro.url.searchParams.get('file_key')?.trim() ?? Astro.url.searchParams.get('file_base')?.trim() ?? '';
 
 let item: AdminImage | null = null;
 try {
-	if (fileBase) {
-		item = (await loadAdminImage(Astro, fileBase)) as AdminImage;
+	if (fileKey) {
+		item = (await loadAdminImage(Astro, fileKey)) as AdminImage;
 	}
 } catch {
 	item = null;
 }
 
-const pageTitle = item?.title ? String(item.title) : 'Admin: Edit Photo';
+const pageTitle = item?.title ? String(item.title) : 'Admin: Edit Asset';
 
 const cacheBust = item?.updated_at
 	? `?v=${encodeURIComponent(String(item.updated_at))}`
@@ -31,18 +32,18 @@ const cacheBust = item?.updated_at
 <Layout title={pageTitle}>
 	<main class="mx-auto max-w-3xl p-6">
 		<div class="flex items-baseline justify-between gap-6">
-			<h1 class="text-3xl font-semibold tracking-tight">Admin: Edit Photo</h1>
-			<a class="text-sm underline" href="/admin/photos">Back to Photos</a>
+			<h1 class="text-3xl font-semibold tracking-tight">Admin: Edit Asset</h1>
+			<a class="text-sm underline" href="/admin/assets">Back to Assets</a>
 		</div>
 
 		<p class="mt-2 text-sm text-gray-600">
-			Update the saved metadata for this photo. You can also replace the image (re-encoded to WebP) on Save.
+			Update the saved metadata for this asset. You can also replace the image on save.
 		</p>
 
 		{item ? (
 			<section class="mt-4 rounded border bg-white p-4">
-				<form method="POST" enctype="multipart/form-data" action="/admin/action/photos/save" class="grid gap-6 md:grid-cols-[1fr_1fr]">
-					<input type="hidden" name="file_base" value={fileBase} />
+				<form method="POST" enctype="multipart/form-data" action="/admin/action/assets/save" class="grid gap-6 md:grid-cols-[1fr_1fr]">
+					<input type="hidden" name="file_key" value={fileKey} />
 
 					<div class="grid gap-4">
 						<div class="rounded border bg-gray-50 p-2">
@@ -161,9 +162,9 @@ const cacheBust = item?.updated_at
 					</div>
 				</form>
 
-				<form method="POST" action="/admin/action/photos/delete" onsubmit="return confirm('Delete this image?');">
-					<input type="hidden" name="file_base" value={fileBase} />
-					<button class="text-sm underline text-gray-700" type="submit">Delete</button>
+				<form method="POST" action="/admin/action/assets/delete" onsubmit="return confirm('Delete this asset?');">
+					<input type="hidden" name="file_key" value={fileKey} />
+					<button class="text-sm underline text-gray-700" type="submit">Delete asset</button>
 				</form>
 			</section>
 		) : (

@@ -20,7 +20,7 @@ function resolveSsrApiBaseUrl(origin: string): string {
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
-	const logoutUrl = joinUrl(apiBaseUrl, '/admin/auth/logout');
+	const logoutUrl = joinUrl(apiBaseUrl, '/admin/v1/auth/logout');
 
 	await fetch(logoutUrl, {
 		method: 'POST',

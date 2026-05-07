@@ -4,17 +4,14 @@ import { getSsrApiBaseUrl, forwardCookieHeaders } from '../../../../lib/ssr';
 import { getAdminMe } from '../../../../lib/admin/auth';
 
 import {
-	getAdminImage,
-	getAdminImages,
 	getAdminPage,
 	getAdminPages,
+} from '../api';
+import {
 	getAdminPageTemplate,
 	getAdminPageTemplates,
-	getAdminSite,
-} from '../../core/api';
+} from '../../templates/admin/api';
 import type { CmsPage, CmsPageTemplateMetadata } from '../../core/types';
-import type { SiteSettings } from '../../../site/core/types';
-import type { ImagesResponse } from '../../../photos/core/types';
 
 
 
@@ -29,19 +26,6 @@ export async function requireAdminOrRedirect(Astro: AstroGlobal): Promise<Respon
 		}
 		throw e;
 	}
-}
-
-export async function loadAdminSiteConfig(Astro: AstroGlobal): Promise<SiteSettings> {
-	return await getAdminSite({ apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
-}
-
-export async function loadAdminImages(Astro: AstroGlobal): Promise<ImagesResponse> {
-	const data = await getAdminImages({ apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
-	return Array.isArray(data) ? data : [];
-}
-
-export async function loadAdminImage(Astro: AstroGlobal, fileBase: string): Promise<unknown> {
-	return await getAdminImage(fileBase, { apiBaseUrl: getSsrApiBaseUrl(Astro), headers: forwardCookieHeaders(Astro) });
 }
 
 export async function loadAdminPages(Astro: AstroGlobal): Promise<CmsPage[]> {

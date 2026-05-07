@@ -8,12 +8,12 @@ type BaseOptions = {
 };
 
 export async function getAssets(options: BaseOptions = {}): Promise<AssetsResponse> {
-	const data = await apiFetch<unknown>('/assets', {
+	const data = await apiFetch<{ items?: unknown[] }>('/public/v1/assets', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
 
-	return Array.isArray(data) ? data.map((item) => normalizeAssetItem(item)) : [];
+	return Array.isArray(data.items) ? data.items.map((item) => normalizeAssetItem(item)) : [];
 }
 
 type GetFeaturedAssetsOptions = BaseOptions & {
@@ -24,10 +24,10 @@ export async function getFeaturedAssets(options: GetFeaturedAssetsOptions = {}):
 	const limit = typeof options.limit === 'number' ? options.limit : undefined;
 	const qs = typeof limit === 'number' ? `?limit=${encodeURIComponent(String(limit))}` : '';
 
-	const data = await apiFetch<unknown>(`/assets/featured${qs}`, {
+	const data = await apiFetch<{ items?: unknown[] }>(`/public/v1/assets/featured${qs}`, {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
 
-	return Array.isArray(data) ? data.map((item) => normalizeAssetItem(item)) : [];
+	return Array.isArray(data.items) ? data.items.map((item) => normalizeAssetItem(item)) : [];
 }

@@ -2,13 +2,14 @@
 import Layout from '../../../layouts/BaseLayout.astro';
 
 import {
-	loadAdminImages,
 	loadAdminPage,
 	loadAdminPageTemplate,
 	requireAdminOrRedirect,
 } from '../../../features/pages/admin/ssr';
+import { loadAdminImages } from '../../../features/assets/admin/ssr';
 
-import type { AdminImage, CmsTemplateField } from '../../../features/pages/core/types.ts';
+import type { AdminAssetImageItem } from '../../../features/assets/core/types';
+import type { CmsTemplateField } from '../../../features/pages/core/types.ts';
 
 import { getAdminPageEditView } from '../../../features/pages/admin/pageEditView';
 
@@ -17,7 +18,7 @@ import AdminCard from '../../../components/ui/admin/AdminCard.astro';
 import AdminSection from '../../../components/ui/admin/AdminSection.astro';
 import AdminField from '../../../components/ui/admin/AdminField.astro';
 import AdminActions from '../../../components/ui/admin/AdminActions.astro';
-import CmsStructuredField from '../../../features/pages/admin/components/CmsStructuredField.astro';
+import CmsStructuredField from '../../../features/pages/templates/admin/components/CmsStructuredField.astro';
 import ContentTemplateEditor from '../../../features/pages/templates/content/admin/templateEditor.astro';
 
 const redirect = await requireAdminOrRedirect(Astro);
@@ -31,7 +32,7 @@ if (!Number.isFinite(id) || id <= 0) {
 const statusMessage = String(Astro.url.searchParams.get('message') || '').trim();
 const errorMessage = String(Astro.url.searchParams.get('error') || '').trim();
 
-const images = (await loadAdminImages(Astro)) as AdminImage[];
+const images = (await loadAdminImages(Astro)) as AdminAssetImageItem[];
 const page = await loadAdminPage(Astro, id);
 const templateMeta = await loadAdminPageTemplate(Astro, page.template);
 

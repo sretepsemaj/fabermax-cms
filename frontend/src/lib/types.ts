@@ -1,6 +1,7 @@
 export type ApiError = Error & {
 	status?: number;
 	detail?: unknown;
+	code?: string;
 };
 
 export type ApiFetchOptions = RequestInit & {
@@ -11,4 +12,41 @@ export type ApiFetchOptions = RequestInit & {
 export type BaseOptions = {
 	apiBaseUrl?: string;
 	headers?: HeadersInit;
+};
+
+export type ApiResponse<T> = {
+	ok: boolean;
+	data: T | null;
+	meta?: {
+		resource?: string;
+		action?: string;
+		count?: number | null;
+	} | null;
+	error?: {
+		code?: string;
+		message?: string;
+	} | null;
+};
+
+export type ApiListData<T> = {
+	items: T[];
+};
+
+export type PageData<T> = {
+	page: T;
+};
+
+export type AssetData<T> = {
+	asset: T;
+};
+
+export type AssetDeleteData<T> = {
+	deleted: boolean;
+	soft_deleted?: boolean;
+	file_key: string;
+	asset?: T | null;
+};
+
+export type TemplateData<T> = {
+	template: T;
 };

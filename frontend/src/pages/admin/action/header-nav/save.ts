@@ -1,13 +1,8 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
+import { updateAdminHeaderNavSettings } from '../../../../features/headerNav/admin/api';
 import { parseHeaderNavSettingsForm } from '../../../../features/headerNav/admin/forms/headerNavForm';
-
-function joinUrl(base: string, path: string): string {
-	const b = base.endsWith('/') ? base : `${base}/`;
-	const p = path.startsWith('/') ? path.slice(1) : path;
-	return `${b}${p}`;
-}
 
 function resolveSsrApiBaseUrl(origin: string): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -30,28 +25,19 @@ function redirectWithError(path: string, error: string): string {
 }
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
-	const target = '/admin/navigation';
+	const target = '/admin/headerNav';
 	const form = await request.formData();
 
 	try {
 		const payload = parseHeaderNavSettingsForm(form);
 
 		const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
-		const upstreamUrl = joinUrl(apiBaseUrl, '/admin/header-nav');
-
-		const response = await fetch(upstreamUrl, {
-			method: 'PUT',
+		await updateAdminHeaderNavSettings(payload, {
+			apiBaseUrl,
 			headers: {
-				'Content-Type': 'application/json',
 				cookie: request.headers.get('cookie') ?? '',
 			},
-			body: JSON.stringify(payload),
-			credentials: 'include',
 		});
-
-		if (!response.ok) {
-			return redirect(redirectWithError(target, 'Nav theme could not be saved right now. Please try again.'), 303);
-		}
 
 		return redirect(redirectWithMessage(target, 'Nav theme saved.'), 303);
 	} catch (error) {

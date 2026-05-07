@@ -1,12 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
-
-function joinUrl(base: string, path: string): string {
-	const b = base.endsWith('/') ? base : `${base}/`;
-	const p = path.startsWith('/') ? path.slice(1) : path;
-	return `${b}${p}`;
-}
+import { deleteAdminAsset } from '../../../../features/assets/admin/api';
 
 function resolveSsrApiBaseUrl(origin: string): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -19,19 +14,14 @@ function resolveSsrApiBaseUrl(origin: string): string {
 }
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
-	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
-	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/photos/upload');
-
 	const form = await request.formData();
+	const fileKey = String(form.get('file_key') || form.get('file_base') || '').trim();
+	if (!fileKey) return redirect('/admin/assets', 303);
 
-	await fetch(upstreamUrl, {
-		method: 'POST',
-		headers: {
-			cookie: request.headers.get('cookie') ?? '',
-		},
-		body: form,
-		credentials: 'include',
+	await deleteAdminAsset(fileKey, {
+		apiBaseUrl: resolveSsrApiBaseUrl(url.origin),
+		headers: { cookie: request.headers.get('cookie') ?? '' },
 	});
 
-	return redirect('/admin/photos', 303);
+	return redirect('/admin/assets', 303);
 };

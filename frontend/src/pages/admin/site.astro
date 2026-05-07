@@ -1,7 +1,8 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
-import { loadAdminSiteConfig, requireAdminOrRedirect } from '../../features/pages/admin/ssr';
+import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
+import { loadAdminSiteSettings } from '../../features/site/admin/ssr';
 
 import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
 import AdminCard from '../../components/ui/admin/AdminCard.astro';
@@ -20,7 +21,7 @@ const errorMessage =
 			? 'Theme JSON must be a JSON object, not an array or primitive value.'
 			: null;
 
-const site = await loadAdminSiteConfig(Astro);
+const site = await loadAdminSiteSettings(Astro);
 const themeValue = site.theme ? JSON.stringify(site.theme, null, 2) : '';
 
 const summary = {

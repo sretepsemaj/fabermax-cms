@@ -8,7 +8,7 @@ import type { HeaderNavUpdatePayload } from './forms/headerNavForm';
 export async function getAdminHeaderNavSettings(
 	options: BaseOptions = {},
 ): Promise<HeaderNavSettings> {
-	const data = await apiFetch<unknown>('/admin/header-nav', {
+	const data = await apiFetch<unknown>('/admin/v1/header-nav', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
@@ -20,7 +20,7 @@ export async function updateAdminHeaderNavSettings(
 	payload: HeaderNavUpdatePayload,
 	options: BaseOptions = {},
 ): Promise<HeaderNavSettings> {
-	const data = await apiFetch<unknown>('/admin/header-nav', {
+	const data = await apiFetch<unknown>('/admin/v1/header-nav', {
 		method: 'PUT',
 		body: JSON.stringify(payload),
 		headers: {

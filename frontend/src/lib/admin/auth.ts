@@ -1,5 +1,5 @@
 import { apiFetch } from '../api';
-import type { AdminMe, AdminLoginResponse } from './type'
+import type { AdminMe, AdminLoginResponse, AdminLogoutResponse } from './type'
 
 
 export function redirectToAdminAuth(): void {
@@ -9,19 +9,20 @@ export function redirectToAdminAuth(): void {
 export async function getAdminMe(
 	options: { apiBaseUrl?: string; headers?: HeadersInit } = {},
 ): Promise<AdminMe> {
-	return await apiFetch<AdminMe>('/admin/auth/me', {
+	const data = await apiFetch<{ user: AdminMe }>('/admin/v1/auth/me', {
 		apiBaseUrl: options.apiBaseUrl,
 		method: 'GET',
 		headers: options.headers,
 		parseAs: 'json',
 	});
+	return data.user;
 }
 
 export async function adminLogin(
 	payload: { username: string; password: string },
 	options: { apiBaseUrl?: string } = {},
 ): Promise<AdminLoginResponse> {
-	return await apiFetch<AdminLoginResponse>('/admin/auth/login', {
+	return await apiFetch<AdminLoginResponse>('/admin/v1/auth/login', {
 		apiBaseUrl: options.apiBaseUrl,
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
@@ -31,11 +32,12 @@ export async function adminLogin(
 }
 
 export async function adminLogout(options: { apiBaseUrl?: string } = {}): Promise<void> {
-	await apiFetch('/admin/auth/logout', {
+	const data = await apiFetch<AdminLogoutResponse>('/admin/v1/auth/logout', {
 		apiBaseUrl: options.apiBaseUrl,
 		method: 'POST',
 		parseAs: 'json',
 	});
+	if (!data.logged_out) throw new Error('Logout did not complete.');
 }
 
 export async function requireAdminSession(options: { apiBaseUrl?: string } = {}): Promise<boolean> {

@@ -24,7 +24,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 	const password = String(form.get('password') || '').trim();
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
-	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/auth/login');
+	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/v1/auth/login');
 
 	const res = await fetch(upstreamUrl, {
 		method: 'POST',

@@ -2,6 +2,8 @@ import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
 import { normalizeCmsPagePath } from '../../../../features/pages/core/pagePaths';
+import { createAdminPage } from '../../../../features/pages/admin/api';
+import { getAdminPageTemplate } from '../../../../features/pages/templates/admin/api';
 
 type TemplateField = {
 	name: string;
@@ -16,12 +18,6 @@ type TemplateMetadata = {
 	description: string;
 	structured_fields: TemplateField[];
 };
-
-function joinUrl(base: string, path: string): string {
-	const b = base.endsWith('/') ? base : `${base}/`;
-	const p = path.startsWith('/') ? path.slice(1) : path;
-	return `${b}${p}`;
-}
 
 function resolveSsrApiBaseUrl(origin: string): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -108,17 +104,10 @@ async function loadTemplateMetadata(
 	cookie: string,
 	template: string,
 ): Promise<TemplateMetadata> {
-	const url = joinUrl(apiBaseUrl, `/admin/page-templates/${encodeURIComponent(template)}`);
-	const response = await fetch(url, {
-		headers: {
-			cookie,
-		},
-		credentials: 'include',
-	});
-	if (!response.ok) {
-		throw new Error('Could not load template metadata.');
-	}
-	return (await response.json()) as TemplateMetadata;
+	return await getAdminPageTemplate(template, {
+		apiBaseUrl,
+		headers: { cookie },
+	}) as TemplateMetadata;
 }
 
 function redirectWithError(error: string): string {
@@ -169,31 +158,19 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		content,
 	};
 
-	const saveUrl = joinUrl(apiBaseUrl, '/admin/pages');
-	const created = await fetch(saveUrl, {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-			cookie,
-		},
-		body: JSON.stringify(payload),
-		credentials: 'include',
-	});
-
-	if (!created.ok) {
-		let detail = 'Could not create a new page right now. Please try again.';
-		try {
-			const data = await created.json();
-			if (typeof data?.detail === 'string' && data.detail.trim()) {
-				detail = data.detail.trim();
-			}
-		} catch {
-			// keep fallback message
-		}
+	let page;
+	try {
+		page = await createAdminPage(payload as any, {
+			apiBaseUrl,
+			headers: { cookie },
+		});
+	} catch (error) {
+		const detail = error instanceof Error && error.message.trim()
+			? error.message.trim()
+			: 'Could not create a new page right now. Please try again.';
 		return redirect(redirectWithError(detail), 303);
 	}
 
-	const page = await created.json();
 	const id = Number(page?.id);
 
 	if (!Number.isFinite(id) || id <= 0) {

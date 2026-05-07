@@ -5,9 +5,12 @@ export type AdminMe = {
 };
 
 export type AdminLoginResponse = {
-    ok: true;
     user: {
         id: number;
         username: string;
     };
+};
+
+export type AdminLogoutResponse = {
+    logged_out: boolean;
 };

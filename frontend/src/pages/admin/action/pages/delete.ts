@@ -1,12 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
-
-function joinUrl(base: string, path: string): string {
-	const b = base.endsWith('/') ? base : `${base}/`;
-	const p = path.startsWith('/') ? path.slice(1) : path;
-	return `${b}${p}`;
-}
+import { deleteAdminPage } from '../../../../features/pages/admin/api';
 
 function resolveSsrApiBaseUrl(origin: string): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -32,16 +27,15 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	if (!Number.isFinite(id) || id <= 0) return redirect(redirectWithError('Select a page before deleting.'), 303);
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
-	const deleteUrl = joinUrl(apiBaseUrl, `/admin/pages/${encodeURIComponent(String(id))}`);
 
-	const deleted = await fetch(deleteUrl, {
-		method: 'DELETE',
-		headers: {
-			cookie: request.headers.get('cookie') ?? '',
-		},
-		credentials: 'include',
-	});
-	if (!deleted.ok) return redirect(redirectWithError('Could not delete that page right now.'), 303);
+	try {
+		await deleteAdminPage(id, {
+			apiBaseUrl,
+			headers: { cookie: request.headers.get('cookie') ?? '' },
+		});
+	} catch {
+		return redirect(redirectWithError('Could not delete that page right now.'), 303);
+	}
 
 	return redirect(redirectWithMessage('Page deleted.'), 303);
 };

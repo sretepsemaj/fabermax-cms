@@ -1,4 +1,4 @@
-import type { ApiError, ApiFetchOptions } from './types';
+import type { ApiError, ApiFetchOptions, ApiResponse } from './types';
 
 export function normalizeApiBase(apiBase: string): string {
 	const trimmed = String(apiBase || '').trim();
@@ -51,6 +51,25 @@ async function parseErrorDetail(res: Response): Promise<unknown> {
 	}
 }
 
+function isApiResponse(value: unknown): value is ApiResponse<unknown> {
+	return Boolean(value && typeof value === 'object' && 'ok' in value && typeof (value as { ok?: unknown }).ok === 'boolean');
+}
+
+function apiErrorFromEnvelope(body: ApiResponse<unknown>, status?: number): ApiError {
+	const message = body.error?.message || body.error?.code || `Request failed${status ? ` (${status})` : ''}`;
+	const err: ApiError = new Error(message);
+	err.status = status;
+	err.detail = body;
+	err.code = body.error?.code;
+	return err;
+}
+
+export function unwrapApiResponse<T = unknown>(body: unknown, status?: number): T {
+	if (!isApiResponse(body)) return body as T;
+	if (body.ok) return body.data as T;
+	throw apiErrorFromEnvelope(body, status);
+}
+
 export async function apiFetch<T = unknown>(
 	path: string,
 	options: ApiFetchOptions = {},
@@ -65,19 +84,23 @@ export async function apiFetch<T = unknown>(
 	});
 
 	if (!res.ok) {
+		const detail = await parseErrorDetail(res);
+		if (isApiResponse(detail)) throw apiErrorFromEnvelope(detail, res.status);
+
 		console.error('[apiFetch failed]', {
 			url,
 			status: res.status,
 			statusText: res.statusText,
+			detail,
 		});
 		const err: ApiError = new Error(`Request failed (${res.status})`);
 		err.status = res.status;
-		err.detail = await parseErrorDetail(res);
+		err.detail = detail;
 		throw err;
 	}
 
 	const parseAs = options.parseAs ?? "json";
 	if (parseAs === "none") return undefined as T;
 	if (parseAs === "text") return (await res.text()) as T;
-	return (await res.json()) as T;
+	return unwrapApiResponse<T>(await res.json(), res.status);
 }
