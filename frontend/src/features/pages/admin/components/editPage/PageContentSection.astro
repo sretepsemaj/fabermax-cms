@@ -3,6 +3,7 @@ import AdminSection from '../../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../../components/admin/fields/Field.astro';
 import CmsStructuredField from '../../../templates/admin/components/CmsStructuredField.astro';
 import ContentTemplateEditor from '../../../templates/content/admin/templateEditor.astro';
+import ImageTemplateEditor from '../../../templates/images/admin/templateEditor.astro';
 
 import type { AdminAssetImageItem } from '../../../../assets/core/types';
 import type { CmsPage, CmsPageTemplateMetadata, CmsTemplateField } from '../../../core/types';
@@ -20,6 +21,8 @@ const { page, templateMeta, selectedContent, images } = Astro.props;
 <AdminSection title="Content" description={templateMeta.description}>
 	{page.template === 'content' ? (
 		<ContentTemplateEditor page={page} images={images} />
+	) : page.template === 'images' ? (
+		<ImageTemplateEditor page={page} />
 	) : templateMeta.structured_fields.length > 0 ? (
 		<div class="grid gap-4">
 			{templateMeta.structured_fields.map((field: CmsTemplateField) => {

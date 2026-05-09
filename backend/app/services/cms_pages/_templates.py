@@ -23,7 +23,7 @@ def _payload_to_dict(
 def normalize_template_content(template: str, content: Any) -> dict[str, Any]:
     definition = template_registry.get_template_definition(template)
 
-    if template == "content" and definition:
+    if definition:
         normalized = definition["normalize_content"](content)
         if not isinstance(normalized, dict):
             raise HTTPException(

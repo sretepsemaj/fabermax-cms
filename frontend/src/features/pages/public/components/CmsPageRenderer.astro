@@ -70,7 +70,7 @@ const description =
 
 <Layout title={title} description={description} canonical={canonical}>
 	{page && TemplateComponent ? (
-		<TemplateComponent page={page} site={resolvedSite} />
+		<TemplateComponent page={page} site={resolvedSite} apiBaseUrl={apiBaseUrl} />
 	) : (
 		<CmsPageNotFound path={path} />
 	)}

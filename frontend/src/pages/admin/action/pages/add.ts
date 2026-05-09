@@ -37,6 +37,8 @@ function defaultTitle(template: string): string {
 			return 'Contact';
 		case 'story':
 			return 'Story';
+		case 'images':
+			return 'Images';
 		case 'photos':
 			return 'Photos';
 		default:
@@ -63,6 +65,8 @@ function defaultPath(template: string, title: string): string {
 			return '/contact';
 		case 'story':
 			return '/story';
+		case 'images':
+			return '/images';
 		case 'photos':
 			return '/photos-page';
 		default:
@@ -71,7 +75,7 @@ function defaultPath(template: string, title: string): string {
 }
 
 function seedInitialContentFromTemplate(templateMeta: TemplateMetadata): Record<string, unknown> | null {
-	if (!templateMeta.structured_fields?.length) return null;
+	if (!templateMeta.structured_fields?.length) return {};
 	const content: Record<string, unknown> = {};
 
 	for (const field of templateMeta.structured_fields) {
@@ -112,6 +116,26 @@ async function loadTemplateMetadata(
 
 function redirectWithError(error: string): string {
 	return `/admin/pages?error=${encodeURIComponent(error)}&create=1`;
+}
+
+function readErrorMessage(error: unknown): string {
+	if (error && typeof error === 'object') {
+		const detail = 'detail' in error ? (error as any).detail : undefined;
+		if (detail && typeof detail === 'object' && 'detail' in detail) {
+			const nested = (detail as any).detail;
+			if (Array.isArray(nested) && nested.length > 0) {
+				const first = nested[0];
+				const location = Array.isArray(first?.loc) ? first.loc.join('.') : '';
+				const message = typeof first?.msg === 'string' ? first.msg : '';
+				if (message) return location ? `${location}: ${message}` : message;
+			}
+			if (typeof nested === 'string' && nested.trim()) return nested.trim();
+		}
+	}
+
+	return error instanceof Error && error.message.trim()
+		? error.message.trim()
+		: 'Could not create a new page right now. Please try again.';
 }
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
@@ -165,10 +189,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			headers: { cookie },
 		});
 	} catch (error) {
-		const detail = error instanceof Error && error.message.trim()
-			? error.message.trim()
-			: 'Could not create a new page right now. Please try again.';
-		return redirect(redirectWithError(detail), 303);
+		return redirect(redirectWithError(readErrorMessage(error)), 303);
 	}
 
 	const id = Number(page?.id);

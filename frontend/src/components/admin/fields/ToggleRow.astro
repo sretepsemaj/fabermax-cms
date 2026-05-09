@@ -19,10 +19,11 @@ const {
 	value = 'true',
 	hiddenFalse = true,
 	class: className = '',
+	...rest
 } = Astro.props;
 ---
 
-<div class:list={['flex items-center justify-between gap-3', className]}>
+<div class:list={['flex items-center justify-between gap-3', className]} {...rest}>
 	<label class="flex items-center gap-2 text-sm text-[var(--site-color-text)]">
 		{hiddenFalse && <input type="hidden" name={name} value="false" />}
 		<input id={id} type="checkbox" name={name} value={value} checked={checked} />

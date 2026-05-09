@@ -6,23 +6,61 @@ import { getAssets } from '../../../../assets/public/api';
 import { toImageAssetViewItems } from '../../../../assets/images/core/normalize';
 
 import Image from '../../../../assets/images/public/components/Image.astro';
+import { normalizeImageTemplateContent } from '../content';
 
 interface Props {
 	page: CmsPage;
 	site: SiteSettings;
+	apiBaseUrl?: string;
 }
 
-const { page } = Astro.props as Props;
+const { page, apiBaseUrl } = Astro.props as Props;
+const content = normalizeImageTemplateContent(page.content);
+const source = content.source;
+const display = content.display;
 
-// fetch assets
-const assets = await getAssets();
+const collection =
+	(source.mode === 'collection' || source.mode === 'category') && source.collection
+		? source.collection
+		: undefined;
 
-// convert to image-only view items
+const category =
+	source.mode === 'category' && source.category
+		? source.category
+		: undefined;
+
+const featured = source.mode === 'featured' ? true : undefined;
+
+const assets = await getAssets({
+	apiBaseUrl,
+	asset_role: source.asset_role,
+	collection,
+	category,
+	featured,
+	limit: content.limit,
+	sort: content.sort,
+});
+
 const items = toImageAssetViewItems(assets);
+const heading = content.heading || page.title;
 ---
 
-<section class="container mx-auto py-8">
-	<h1 class="text-2xl font-bold mb-6">{page.title}</h1>
+<section class="mx-auto w-full max-w-[var(--site-container-width)] p-6">
+	<div class="mx-auto w-full max-w-[var(--site-content-width)]">
+		<h1 class="text-2xl font-semibold tracking-wide text-[var(--site-color-text)]">{heading}</h1>
+		{content.intro ? (
+			<p class="mt-3 text-sm leading-6 text-[var(--site-color-text-muted)]">{content.intro}</p>
+		) : null}
+	</div>
 
-	<Image items={items} />
+	<div class="mt-6">
+		<Image
+			items={items}
+			layout={display.layout}
+			columns={display.columns}
+			showTitle={display.show_title}
+			showDescription={display.show_description}
+			showPrice={display.show_price}
+		/>
+	</div>
 </section>

@@ -6,6 +6,7 @@ import type {
 	AdminContentMediaListItem,
 	AdminContentMediaUploadResponse,
 	AssetItem,
+	AssetLabels,
 	AssetsResponse,
 } from '../core/types';
 
@@ -74,6 +75,27 @@ export async function getAdminImages(options: BaseOptions = {}): Promise<AdminAs
 	});
 
 	return Array.isArray(data.items) ? data.items.map(assetToAdminImageItem) : [];
+}
+
+export async function getAdminAssetLabels(
+	options: BaseOptions & { asset_role?: string } = {},
+): Promise<AssetLabels> {
+	const params = new URLSearchParams();
+	if (typeof options.asset_role === 'string' && options.asset_role.trim()) {
+		params.set('asset_role', options.asset_role.trim());
+	}
+
+	const qs = params.toString();
+	const data = await apiFetch<Partial<AssetLabels>>(`/admin/v1/assets/labels${qs ? `?${qs}` : ''}`, {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+
+	return {
+		roles: Array.isArray(data.roles) ? data.roles : [],
+		collections: Array.isArray(data.collections) ? data.collections : [],
+		categories: Array.isArray(data.categories) ? data.categories : [],
+	};
 }
 
 export async function getAdminAsset(file_key: string, options: BaseOptions = {}): Promise<AssetItem> {

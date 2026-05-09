@@ -30,6 +30,19 @@ export type AssetItem = {
 
 export type AssetsResponse = AssetItem[];
 
+export type AssetLabelItem = {
+	value: string;
+	label: string;
+	count: number;
+	collection: string | null;
+};
+
+export type AssetLabels = {
+	roles: AssetLabelItem[];
+	collections: AssetLabelItem[];
+	categories: AssetLabelItem[];
+};
+
 export type AdminAssetImageItem = {
 	id: number | string;
 	file: string;

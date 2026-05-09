@@ -30,3 +30,16 @@ class AssetItem(BaseModel):
     is_deleted: bool = False
     deleted_at: str | None = None
     updated_at: str | None = None
+
+
+class AssetLabelItem(BaseModel):
+    value: str
+    label: str
+    count: int
+    collection: str | None = None
+
+
+class AssetLabels(BaseModel):
+    roles: list[AssetLabelItem] = Field(default_factory=list)
+    collections: list[AssetLabelItem] = Field(default_factory=list)
+    categories: list[AssetLabelItem] = Field(default_factory=list)

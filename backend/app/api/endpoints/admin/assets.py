@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
@@ -16,13 +16,17 @@ from app.schemas.api_response import (
     AssetData,
     AssetDeleteData,
 )
-from app.schemas.assets import AssetItem
+from app.schemas.assets import AssetItem, AssetLabels
 from app.services.assets.commands import (
     delete_admin_asset_db,
     save_admin_asset_db,
 )
 from app.services.assets.images.uploads import process_upload_db
-from app.services.assets.queries import get_admin_asset_db, list_admin_assets_db
+from app.services.assets.queries import (
+    get_admin_asset_db,
+    get_admin_asset_labels_db,
+    list_admin_assets_db,
+)
 
 router = APIRouter()
 
@@ -68,6 +72,26 @@ def list_image_assets_admin(
         ok=True,
         data=ApiListData(items=assets),
         meta=asset_meta("list", count=len(assets)),
+        error=None,
+    )
+
+
+@router.get(
+    "/labels",
+    response_model=ApiResponse[AssetLabels],
+    summary="List admin asset labels",
+)
+def get_asset_labels_admin(
+    asset_role: str | None = Query(None),
+    _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> ApiResponse[dict[str, Any]]:
+    labels = get_admin_asset_labels_db(db, asset_role=asset_role)
+
+    return ApiResponse(
+        ok=True,
+        data=labels,
+        meta=asset_meta("get"),
         error=None,
     )
 

@@ -1,0 +1,169 @@
+---
+import AdminField from '../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import AdminSelect from '../../../../../components/admin/fields/Select.astro';
+import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
+import AdminToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
+
+import { normalizeImageTemplateContent } from '../content';
+
+type Props = {
+	page: any;
+};
+
+const { page } = Astro.props;
+const content = normalizeImageTemplateContent(page?.content);
+const contentJsonInitialValue = JSON.stringify(content, null, 2);
+---
+
+<div class="grid gap-6" data-image-template-editor>
+	<textarea class="hidden" id="contentJson" name="content_json">{contentJsonInitialValue}</textarea>
+
+	<div class="grid gap-4">
+		<AdminField label="Heading" forId="images-heading">
+			<AdminInput
+				id="images-heading"
+				type="text"
+				value={content.heading}
+				data-image-template-field="heading"
+			/>
+		</AdminField>
+
+		<AdminField label="Intro" forId="images-intro">
+			<AdminTextarea
+				id="images-intro"
+				rows={3}
+				value={content.intro}
+				data-image-template-field="intro"
+			/>
+		</AdminField>
+	</div>
+
+	<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
+		<div>
+			<div class="text-sm font-medium text-[var(--site-color-text)]">Gallery Source</div>
+			<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Choose which asset labels feed this page.</p>
+		</div>
+
+		<div class="grid gap-4 md:grid-cols-2">
+			<AdminField label="Mode" forId="images-source-mode">
+				<AdminSelect id="images-source-mode" data-image-template-field="source.mode">
+					<option value="all" selected={content.source.mode === 'all'}>All gallery images</option>
+					<option value="collection" selected={content.source.mode === 'collection'}>Collection</option>
+					<option value="category" selected={content.source.mode === 'category'}>Category</option>
+					<option value="featured" selected={content.source.mode === 'featured'}>Featured</option>
+				</AdminSelect>
+			</AdminField>
+
+			<AdminField label="Asset role" forId="images-source-asset-role">
+				<AdminInput
+					id="images-source-asset-role"
+					type="text"
+					value={content.source.asset_role}
+					data-image-template-field="source.asset_role"
+				/>
+			</AdminField>
+
+			<AdminField label="Collection" forId="images-source-collection">
+				<AdminInput
+					id="images-source-collection"
+					type="text"
+					value={content.source.collection}
+					placeholder="paintings"
+					data-image-template-field="source.collection"
+				/>
+			</AdminField>
+
+			<AdminField label="Category" forId="images-source-category">
+				<AdminInput
+					id="images-source-category"
+					type="text"
+					value={content.source.category}
+					placeholder="portraits"
+					data-image-template-field="source.category"
+				/>
+			</AdminField>
+		</div>
+	</div>
+
+	<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
+		<div>
+			<div class="text-sm font-medium text-[var(--site-color-text)]">Gallery Display</div>
+			<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Control the public gallery layout and visible asset details.</p>
+		</div>
+
+		<div class="grid gap-4 md:grid-cols-3">
+			<AdminField label="Layout" forId="images-display-layout">
+				<AdminSelect id="images-display-layout" data-image-template-field="display.layout">
+					<option value="grid" selected={content.display.layout === 'grid'}>Grid</option>
+					<option value="masonry" selected={content.display.layout === 'masonry'}>Masonry</option>
+					<option value="list" selected={content.display.layout === 'list'}>List</option>
+					<option value="featured-grid" selected={content.display.layout === 'featured-grid'}>Featured grid</option>
+				</AdminSelect>
+			</AdminField>
+
+			<AdminField label="Columns" forId="images-display-columns">
+				<AdminSelect id="images-display-columns" data-image-template-field="display.columns">
+					<option value="2" selected={content.display.columns === 2}>2</option>
+					<option value="3" selected={content.display.columns === 3}>3</option>
+					<option value="4" selected={content.display.columns === 4}>4</option>
+				</AdminSelect>
+			</AdminField>
+
+			<AdminField label="Sort" forId="images-sort">
+				<AdminSelect id="images-sort" data-image-template-field="sort">
+					<option value="sort_order" selected={content.sort === 'sort_order'}>Sort order</option>
+					<option value="newest" selected={content.sort === 'newest'}>Newest</option>
+					<option value="title" selected={content.sort === 'title'}>Title</option>
+				</AdminSelect>
+			</AdminField>
+
+			<AdminField label="Limit" forId="images-limit">
+				<AdminInput
+					id="images-limit"
+					type="number"
+					value={content.limit}
+					min="1"
+					max="100"
+					data-image-template-field="limit"
+				/>
+			</AdminField>
+		</div>
+
+		<div class="grid gap-3 md:grid-cols-2">
+			<AdminToggleRow
+				id="images-show-filters"
+				label="Show filters"
+				checked={content.display.show_filters}
+				hiddenFalse={false}
+				data-image-template-field="display.show_filters"
+			/>
+			<AdminToggleRow
+				id="images-show-title"
+				label="Show titles"
+				checked={content.display.show_title}
+				hiddenFalse={false}
+				data-image-template-field="display.show_title"
+			/>
+			<AdminToggleRow
+				id="images-show-description"
+				label="Show descriptions"
+				checked={content.display.show_description}
+				hiddenFalse={false}
+				data-image-template-field="display.show_description"
+			/>
+			<AdminToggleRow
+				id="images-show-price"
+				label="Show prices"
+				checked={content.display.show_price}
+				hiddenFalse={false}
+				data-image-template-field="display.show_price"
+			/>
+		</div>
+	</div>
+</div>
+
+<script>
+	import { initImageTemplateEditor } from './imageTemplateEditor';
+	initImageTemplateEditor();
+</script>
