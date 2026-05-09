@@ -26,6 +26,7 @@ class SiteThemeLayout(BaseModel):
 class SiteThemeRadius(BaseModel):
     card: str | None = None
     button: str | None = None
+    input: str | None = None
 
 
 class SiteTheme(BaseModel):

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -8,7 +9,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db import Base
 from app.models.mixins import TimestampMixin
 
-from app.models.admin_session import AdminSession
+if TYPE_CHECKING:
+    from app.models.admin_session import AdminSession
 
 
 class AdminUser(Base, TimestampMixin):
