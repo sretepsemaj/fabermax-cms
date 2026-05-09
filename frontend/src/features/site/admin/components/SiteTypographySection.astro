@@ -1,0 +1,23 @@
+---
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../components/admin/fields/Input.astro';
+
+import type { SiteSettings } from '../../core/types';
+
+type Props = {
+	site: SiteSettings;
+};
+
+const { site } = Astro.props;
+---
+
+<AdminSection title="Typography" description="Optional font overrides. Leave blank to use defaults.">
+	<AdminField
+		label="Primary font (optional)"
+		forId="primary_font"
+		help="Used for body text. Example: Montserrat, system-ui, sans-serif"
+	>
+		<AdminInput id="primary_font" name="primary_font" value={site.primary_font ?? ''} />
+	</AdminField>
+</AdminSection>

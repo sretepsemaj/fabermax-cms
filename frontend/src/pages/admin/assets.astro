@@ -3,21 +3,15 @@ import Layout from '../../layouts/BaseLayout.astro';
 
 import { loadAdminImages } from '../../features/assets/admin/ssr';
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
-
-import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
-import AdminCard from '../../components/ui/admin/AdminCard.astro';
-import AdminSection from '../../components/ui/admin/AdminSection.astro';
-import AdminField from '../../components/ui/admin/AdminField.astro';
-import AdminToggleRow from '../../components/ui/admin/AdminToggleRow.astro';
-import AdminActions from '../../components/ui/admin/AdminActions.astro';
-import AdminToolbar from '../../components/ui/admin/AdminToolbar.astro';
+import AssetsPage from '../../features/assets/admin/components/AssetsPage.astro';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const initialItems = await loadAdminImages(Astro);
 
-const q = Astro.url.searchParams.get('q')?.trim().toLowerCase() ?? '';
+const searchQuery = Astro.url.searchParams.get('q')?.trim() ?? '';
+const q = searchQuery.toLowerCase();
 const items = q
 	? initialItems.filter((it) => {
 		const haystack = [
@@ -36,152 +30,5 @@ const items = q
 ---
 
 <Layout title="Admin Assets">
-	<main class="mx-auto max-w-5xl p-6">
-		<AdminPageHeader
-			title="Admin: Assets"
-			backHref="/admin"
-			description="Upload images, review thumbnails, and delete items."
-		/>
-
-		<AdminCard class="mt-6">
-			<form
-				id="uploadForm"
-				class="grid gap-6"
-				method="POST"
-				enctype="multipart/form-data"
-				action="/admin/action/assets/upload"
-			>
-				<AdminSection title="Image upload">
-					<AdminField label="Image" forId="file">
-						<input
-							class="border border-gray-500 block w-full text-sm"
-							type="file"
-							id="file"
-							name="file"
-							accept="image/jpeg,image/png"
-							required
-						/>
-					</AdminField>
-				</AdminSection>
-
-				<AdminSection title="Details">
-	  					<div class="grid gap-4 md:grid-cols-2 md:items-start">
-						<div class="grid gap-4 md:grid-cols-2">
-							<AdminField label="Section" forId="section">
-								<input class="border border-gray-500 rounded border px-3 py-2 text-sm" id="section" name="section" type="text" />
-							</AdminField>
-
-							<AdminField label="Category" forId="category">
-								<input class="border border-gray-500 rounded px-3 py-2 text-sm" id="category" name="category" type="text" />
-							</AdminField>
-						</div>
-						<div>
-							<AdminField label="Title" forId="title">
-								<input class="border border-gray-500 rounded border px-3 py-2 text-sm" id="title" name="title" type="text" />
-							</AdminField>
-						</div>
-					</div>
-					<div class="text-xs text-gray-600">
-						URL preview: <span id="urlPreview"></span>
-					</div>
-				</AdminSection>
-				<AdminSection>
-					<div>
-						<AdminField label="Description" forId="description">
-							<input class="rounded border px-3 py-6 text-sm" id="description" name="description" type="text" />
-						</AdminField>
-					</div>
-				</AdminSection>
-				<AdminSection>
-					<div class="grid gap-4 md:grid-cols-3">
-						<AdminField label="Price" forId="price">
-							<input class="rounded border px-3 py-2 text-sm" id="price" name="price" type="text" />
-						</AdminField>
-					
-
-						<AdminField label="Tags (comma-separated)" forId="tags">
-							<input class="rounded border px-3 py-2 text-sm" id="tags" name="tags" type="text" />
-						</AdminField>
-					</div>
-				</AdminSection>
-				<AdminSection>
-					<div class="grid gap-4 md:grid-cols-3">
-						<AdminField label="Materials 1" forId="materials1">
-							<input class="rounded border px-3 py-2 text-sm" id="materials" name="materials" type="text" />
-						</AdminField>
-						<AdminField label="Materials 2" forId="materials2">
-							<input class="rounded border px-3 py-2 text-sm" id="materials" name="materials" type="text" />
-						</AdminField>
-						<AdminField label="Materials 3" forId="materials3">
-							<input class="rounded border px-3 py-2 text-sm" id="materials" name="materials" type="text" />
-						</AdminField>
-					</div>
-				</AdminSection>
-
-				<AdminSection title="Visibility">
-					<AdminToggleRow
-						id="isPublished"
-						name="isPublished"
-						label="Published"
-						help="Uncheck to hide this image from the public gallery."
-						checked={true}
-					/>
-
-					<AdminToggleRow
-						id="isFeatured"
-						name="isFeatured"
-						label="Featured"
-						help="Show this on the home page (max 8)."
-					/>
-				</AdminSection>
-
-				<AdminActions buttonText="Upload" statusId="uploadStatus" />
-			</form>
-		</AdminCard>
-
-		<section class="mt-10">
-			<AdminPageHeader title="Library" compact />
-
-			<AdminToolbar class="mt-4" sticky={true}>
-				<form method="GET" class="grid gap-3">
-					<div class="flex flex-wrap items-center gap-2">
-						<input
-							name="q"
-							type="text"
-							value={Astro.url.searchParams.get('q') ?? ''}
-							class="w-full max-w-md rounded border px-3 py-2 text-sm"
-							placeholder="Search..."
-						/>
-						<button type="submit" class="rounded border px-3 py-2 text-sm">Search</button>
-						<a href="/admin/assets" class="rounded border px-3 py-2 text-sm">Clear</a>
-					</div>
-					<div class="text-xs text-gray-600">
-						Showing {items.length} of {initialItems.length}
-					</div>
-				</form>
-			</AdminToolbar>
-
-			<div class="mt-4 flex flex-col gap-3">
-				{items.map((item) => (
-					<div class="border border-gray-700 rounded flex items-center">
-						<div class="pr-3">
-							<img class="shrink-0 w-[100px] h-[100px] object-cover" src={item.thumb} alt={item.title ?? item.file} width="100" height="100" loading="lazy" />
-						</div>
-						<div class="flex flex-col flex-1 min-w-0">
-							<div class="text-sm md:text-lg font-medium truncate text-black" title={item.title ?? item.file}>
-								{item.title ?? item.file}
-							</div>
-							<div class="text-xs md:text-sm line-clamp-2 text-black" title={item.description ?? ''}>
-								{item.description ?? ''}
-							</div>
-						</div>
-						<div class="p-4 ml-auto text-center flex flex-col items-end justify-center">
-							<div class="p-1 text-sm font-medium truncate" title={item.price ?? ''}>{item.price ?? ''}</div>
-							<a class="py-1 px-1 rounded border border-gray-300 text-xs text-gray-700" href={`/admin/assetsEdit?file_key=${encodeURIComponent(String(item.file || '').replace(/\.[^.]+$/, ''))}`}>Edit</a>
-						</div>
-					</div>
-				))}
-			</div>
-		</section>
-	</main>
+	<AssetsPage items={items} initialItems={initialItems} searchQuery={searchQuery} />
 </Layout>

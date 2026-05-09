@@ -1,5 +1,5 @@
 ---
-import AdminField from '../../../../../components/ui/admin/AdminField.astro';
+import AdminField from '../../../../../components/admin/fields/Field.astro';
 import ImagePathPicker from '../../../../assets/images/admin/components/ImagePathPicker.astro';
 import type { AdminAssetImageItem } from '../../../../assets/core/types';
 
@@ -24,12 +24,15 @@ const contentJsonInitialValue = JSON.stringify({ sections: ContentSectionsInitia
 	<textarea class="hidden" id="contentJson" name="content_json">{contentJsonInitialValue}</textarea>
 	<div class="grid gap-3" data-section-list>
 		{ContentSectionsInitial.map((section, index) => (
-			<div class="rounded border bg-white p-4" data-section>
+			<div
+				class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4"
+				data-section
+			>
 				<div class="flex items-center justify-between gap-3">
-					<div class="text-sm font-medium text-black" data-section-title>
+					<div class="text-sm font-medium text-[var(--site-color-text)]" data-section-title>
 						Section {index + 1}
 					</div>
-					<button class="text-sm underline" type="button" data-remove-section>
+					<button class="text-sm text-[var(--site-color-text)] underline" type="button" data-remove-section>
 						Remove
 					</button>
 				</div>
@@ -60,7 +63,7 @@ const contentJsonInitialValue = JSON.stringify({ sections: ContentSectionsInitia
 					<div class="grid gap-4">
 						<AdminField label="Heading" forId={`content-section-${index}-heading`}>
 							<input
-								class="block w-full rounded border p-2 text-sm"
+								class="block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 text-sm text-black"
 								id={`content-section-${index}-heading`}
 								type="text"
 								value={section.heading}
@@ -69,9 +72,9 @@ const contentJsonInitialValue = JSON.stringify({ sections: ContentSectionsInitia
 						</AdminField>
 						<AdminField label="Body" forId={`content-section-${index}-body`}>
 							<textarea
-								class="block w-full rounded border p-2 text-sm"
+								class="block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 text-sm text-black"
 								id={`content-section-${index}-body`}
-								rows="6"
+								rows={6}
 								data-section-body
 							>{section.body}</textarea>
 						</AdminField>
@@ -80,22 +83,29 @@ const contentJsonInitialValue = JSON.stringify({ sections: ContentSectionsInitia
 			</div>
 		))}
 	</div>
-	<button class="rounded border bg-white px-3 py-2 text-sm" type="button" data-add-section>
+	<button
+		class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
+		type="button"
+		data-add-section
+	>
 		Add section
 	</button>
 	<template data-section-template>
-		<div class="rounded border bg-white p-4" data-section>
+		<div
+			class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4"
+			data-section
+		>
 			<div class="flex items-center justify-between gap-3">
-				<div class="text-sm font-medium text-black" data-section-title>Section</div>
-				<button class="text-sm underline" type="button" data-remove-section>
+				<div class="text-sm font-medium text-[var(--site-color-text)]" data-section-title>Section</div>
+				<button class="text-sm text-[var(--site-color-text)] underline" type="button" data-remove-section>
 					Remove
 				</button>
 			</div>
 			<div class="mt-3 grid gap-4">
 				<div class="grid gap-4">
 					<div class="grid gap-1">
-						<label class="block text-sm font-medium" data-section-layout-label>Layout</label>
-						<p class="text-xs text-gray-600">Choose how this section’s text and image should be arranged.</p>
+						<label class="block text-sm font-medium text-[var(--site-color-text)]" data-section-layout-label>Layout</label>
+						<p class="text-xs text-[var(--site-color-text-muted)]">Choose how this section’s text and image should be arranged.</p>
 						<LayoutCardSelect
 							fieldName="content-section-__new__-layout_variant"
 							fieldValue=""
@@ -103,18 +113,27 @@ const contentJsonInitialValue = JSON.stringify({ sections: ContentSectionsInitia
 						/>
 					</div>
 					<div class="grid gap-1">
-						<label class="block text-sm font-medium" data-section-image-label>Image path (optional)</label>
-						<p class="text-xs text-gray-600">Pick an image to show for the Image Left / Image Right layouts.</p>
+						<label class="block text-sm font-medium text-[var(--site-color-text)]" data-section-image-label>Image path (optional)</label>
+						<p class="text-xs text-[var(--site-color-text-muted)]">Pick an image to show for the Image Left / Image Right layouts.</p>
 						<ImagePathPicker fieldName="content-section-__new__-image_path" fieldValue="" />
 					</div>
 				</div>
 				<div class="grid gap-1">
-					<label class="block text-sm font-medium" data-section-heading-label>Heading</label>
-					<input class="block w-full rounded border p-2 text-sm" type="text" value="" data-section-heading />
+					<label class="block text-sm font-medium text-[var(--site-color-text)]" data-section-heading-label>Heading</label>
+					<input
+						class="block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 text-sm text-black"
+						type="text"
+						value=""
+						data-section-heading
+					/>
 				</div>
 				<div class="grid gap-1">
-					<label class="block text-sm font-medium" data-section-body-label>Body</label>
-					<textarea class="block w-full rounded border p-2 text-sm" rows="6" data-section-body></textarea>
+					<label class="block text-sm font-medium text-[var(--site-color-text)]" data-section-body-label>Body</label>
+					<textarea
+						class="block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 text-sm text-black"
+						rows="6"
+						data-section-body
+					></textarea>
 				</div>
 			</div>
 		</div>

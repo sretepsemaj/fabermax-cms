@@ -13,15 +13,15 @@ export const DEFAULT_SITE_THEME: ResolvedSiteTheme = {
 	},
 	colors: {
 		bg: '#ffffff',
-		panel: 'rgb(251, 249, 249)',
+		panel: '#fbf9f9',
 		text: '#0f172a',
 		text_muted: '#334155',
 		border: '#838271',
 		border_soft: '#f0f1e3',
-		button_bg: '#e1ea875e',
-		button_bg_hover: '#d4dfec35',
+		button_bg: '#e1ea87',
+		button_bg_hover: '#d4dfec',
 		button_text: '#757646',
-		button_text_hover: '#5c5e62d3',
+		button_text_hover: '#5c5e62',
 	},
 	layout: {
 		container_width: '72rem',
@@ -30,6 +30,7 @@ export const DEFAULT_SITE_THEME: ResolvedSiteTheme = {
 	radius: {
 		card: '1rem',
 		button: '0.5rem',
+		input: '6px',
 	},
 };
 
@@ -90,6 +91,7 @@ export function resolveSiteTheme(
 		radius: {
 			card: typeof radius.card === 'string' ? radius.card : DEFAULT_SITE_THEME.radius.card,
 			button: typeof radius.button === 'string' ? radius.button : DEFAULT_SITE_THEME.radius.button,
+			input: typeof radius.input === 'string' ? radius.input : DEFAULT_SITE_THEME.radius.input,
 		},
 	};
 }
@@ -112,5 +114,6 @@ export function siteThemeStyleVars(theme: ResolvedSiteTheme): string {
 		`--site-content-width: ${theme.layout.content_width}`,
 		`--site-radius-card: ${theme.radius.card}`,
 		`--site-radius-button: ${theme.radius.button}`,
+		`--site-radius-input: ${theme.radius.input}`,
 	].join('; ');
 }

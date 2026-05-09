@@ -1,0 +1,16 @@
+---
+import AdminActions from '../../../../../components/admin/actions/Action.astro';
+---
+
+<div class="flex justify-between">
+	<AdminActions buttonText="Save" statusId="pagesStatus" />
+
+	<button
+		class="text-sm underline"
+		type="submit"
+		formaction="/admin/action/pages/delete"
+		formmethod="POST"
+	>
+		Delete
+	</button>
+</div>

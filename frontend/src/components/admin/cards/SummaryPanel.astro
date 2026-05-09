@@ -1,0 +1,27 @@
+---
+type SummaryItem = {
+	label: string;
+	value: string;
+};
+
+interface Props {
+	items: SummaryItem[];
+	class?: string;
+}
+
+const { items, class: className = '' } = Astro.props;
+---
+
+<div
+	class:list={[
+		'mt-6 grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4 text-sm text-[var(--site-color-text)] sm:grid-cols-2',
+		className,
+	]}
+>
+	{items.map((item) => (
+		<div class="grid gap-1">
+			<div class="text-xs font-medium text-[var(--site-color-text-muted)]">{item.label}</div>
+			<div class="font-medium text-[var(--site-color-text)]">{item.value}</div>
+		</div>
+	))}
+</div>

@@ -1,0 +1,58 @@
+---
+import AdminSection from '../../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../components/admin/fields/Input.astro';
+
+import type { CmsPage } from '../../../core/types';
+
+type Props = {
+	page: CmsPage;
+	normalizedPath: string;
+	reservedPathReason?: string;
+};
+
+const { page, normalizedPath, reservedPathReason = '' } = Astro.props;
+---
+
+<AdminSection title="Page settings">
+	<AdminField label="Title" forId="title">
+		<AdminInput id="title" name="title" type="text" value={page.title} />
+	</AdminField>
+
+	<AdminField label="Path" forId="path">
+		<AdminInput id="path" name="path" type="text" value={page.path} />
+	</AdminField>
+
+	<div
+		class="grid gap-1 rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-3 text-xs text-[var(--site-color-text-muted)]"
+	>
+		<div>
+			<span class="font-medium text-[var(--site-color-text)]">Normalized path:</span>
+			<span data-path-preview>{normalizedPath}</span>
+		</div>
+		<div data-path-help>
+			{reservedPathReason || 'Paths are normalized before save.'}
+		</div>
+	</div>
+
+	<AdminField label="Nav label (optional)" forId="nav_label">
+		<AdminInput id="nav_label" name="nav_label" type="text" value={page.nav_label ?? ''} />
+	</AdminField>
+
+	<div class="grid gap-3 sm:grid-cols-2">
+		<AdminField label="Nav order (optional)" forId="nav_order">
+			<AdminInput id="nav_order" name="nav_order" type="number" value={page.nav_order ?? ''} />
+		</AdminField>
+
+		<div class="grid gap-3 pt-6">
+			<label class="text-sm text-[var(--site-color-text)]">
+				<input type="checkbox" name="published" value="true" checked={page.published} />
+				Published
+			</label>
+			<label class="text-sm text-[var(--site-color-text)]">
+				<input type="checkbox" name="show_in_nav" value="true" checked={page.show_in_nav} />
+				Show in navigation
+			</label>
+		</div>
+	</div>
+</AdminSection>

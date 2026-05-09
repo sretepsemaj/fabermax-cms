@@ -1,0 +1,22 @@
+---
+interface Props {
+	buttonText?: string;
+	statusId?: string;
+	buttonType?: 'submit' | 'button' | 'reset';
+	class?: string;
+}
+
+const {
+	buttonText = 'Save',
+	statusId = 'status',
+	buttonType = 'submit',
+	class: className = '',
+} = Astro.props;
+---
+
+<div class:list={['flex items-center gap-3', className]}>
+	<button class="rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm text-[var(--site-color-button-text)] transition-colors hover:bg-[var(--site-color-button-bg-hover)] hover:text-[var(--site-color-button-text-hover)]" type={buttonType}>
+		{buttonText}
+	</button>
+	<span id={statusId} class="text-sm text-[var(--site-color-text-muted)]"></span>
+</div>

@@ -1,0 +1,78 @@
+---
+import AdminCard from '../../../../../components/admin/cards/Card.astro';
+import PageEditorSummary from './PageEditorSummary.astro';
+import PageSettingsSection from './PageSettingsSection.astro';
+import PageSeoSection from './PageSeoSection.astro';
+import PageContentSection from './PageContentSection.astro';
+import PageEditorActions from './PageEditorActions.astro';
+
+import type { AdminAssetImageItem } from '../../../../assets/core/types';
+import type { CmsPage, CmsPageTemplateMetadata } from '../../../core/types';
+
+type Props = {
+	page: CmsPage;
+	templateMeta: CmsPageTemplateMetadata;
+	templateLabel: string;
+	selectedContent: Record<string, unknown>;
+	normalizedPath: string;
+	reservedPathReason?: string;
+	images: AdminAssetImageItem[];
+	statusMessage?: string;
+	errorMessage?: string;
+};
+
+const {
+	page,
+	templateMeta,
+	templateLabel,
+	selectedContent,
+	normalizedPath,
+	reservedPathReason = '',
+	images,
+	statusMessage = '',
+	errorMessage = '',
+} = Astro.props;
+---
+
+{errorMessage && (
+	<div class="mt-6 rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+		{errorMessage}
+	</div>
+)}
+
+{!errorMessage && statusMessage && (
+	<div class="mt-6 rounded border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800">
+		{statusMessage}
+	</div>
+)}
+
+<PageEditorSummary page={page} templateLabel={templateLabel} />
+
+<form class="mt-6 grid gap-6" method="POST" action="/admin/action/pages/update">
+	<input type="hidden" name="id" value={page.id} />
+
+	<AdminCard>
+		<PageSettingsSection
+			page={page}
+			normalizedPath={normalizedPath}
+			reservedPathReason={reservedPathReason}
+		/>
+	</AdminCard>
+
+	<AdminCard>
+		<PageSeoSection page={page} />
+	</AdminCard>
+
+	<AdminCard>
+		<PageContentSection
+			page={page}
+			templateMeta={templateMeta}
+			selectedContent={selectedContent}
+			images={images}
+		/>
+	</AdminCard>
+
+	<AdminCard>
+		<PageEditorActions />
+	</AdminCard>
+</form>

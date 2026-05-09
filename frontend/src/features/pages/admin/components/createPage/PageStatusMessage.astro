@@ -1,0 +1,20 @@
+---
+type Props = {
+	statusMessage?: string;
+	errorMessage?: string;
+};
+
+const { statusMessage = '', errorMessage = '' } = Astro.props;
+---
+
+{errorMessage && (
+	<div class="mt-6 rounded-[var(--site-radius-card)] border border-[var(--admin-color-error-border)] bg-[var(--admin-color-error-bg)] px-4 py-3 text-sm text-[var(--admin-color-error-text)]">
+		{errorMessage}
+	</div>
+)}
+
+{!errorMessage && statusMessage && (
+	<div class="mt-6 rounded-[var(--site-radius-card)] border border-[var(--admin-color-success-border)] bg-[var(--admin-color-success-bg)] px-4 py-3 text-sm text-[var(--admin-color-success-text)]">
+		{statusMessage}
+	</div>
+)}

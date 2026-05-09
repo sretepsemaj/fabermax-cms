@@ -5,15 +5,25 @@ import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 import { loadAdminSiteSettings } from '../../features/site/admin/ssr';
 import { loadAdminHeaderNavSettings } from '../../features/headerNav/admin/ssr';
 
-import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
+import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import AdminSummaryPanel from '../../components/admin/cards/SummaryPanel.astro';
 
-import HeaderNavSettingsSection from '../../features/headerNav/admin/components/HeaderNavSettingsSection.astro';
+import HeaderNavSettingsSection from '../../features/headerNav/admin/components/HeaderNavPage.astro';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const site = await loadAdminSiteSettings(Astro);
 const headerNav = await loadAdminHeaderNavSettings(Astro);
+const summaryItems = [
+	{ label: 'Site', value: site.site_name || 'Untitled' },
+	{ label: 'Header layout', value: headerNav.layout_preset },
+	{ label: 'Sticky', value: headerNav.sticky ? 'Yes' : 'No' },
+	{ label: 'Show site name', value: headerNav.show_site_name_with_logo ? 'With logo' : 'Logo only' },
+	{ label: 'Font family', value: headerNav.nav_font_family || 'Site default' },
+	{ label: 'Border', value: headerNav.show_bottom_border ? 'Shown' : 'Hidden' },
+];
+
 ---
 
 <Layout title="Admin Header Navigation">
@@ -21,19 +31,10 @@ const headerNav = await loadAdminHeaderNavSettings(Astro);
 		<AdminPageHeader
 			title="Admin: Header & Navigation"
 			backHref="/admin"
-			description="Manage header presentation settings."
-		/>
+			description="Controls header layout, brand display, navigation styling, and border. Pages remain the source of navigation structure."
+		/>	
 
-		<div class="mt-6 grid gap-3 rounded border bg-white p-4 text-sm sm:grid-cols-2">
-			<div class="grid gap-1">
-				<div class="text-xs font-medium text-gray-600">Site</div>
-				<div class="font-medium text-black">{site.site_name || 'Untitled'}</div>
-			</div>
-			<div class="grid gap-1">
-				<div class="text-xs font-medium text-gray-600">Header layout</div>
-				<div class="font-medium text-black">{headerNav.layout_preset}</div>
-			</div>
-		</div>
+		<AdminSummaryPanel items={summaryItems} />
 
 		<HeaderNavSettingsSection headerNav={headerNav} />
 	</main>

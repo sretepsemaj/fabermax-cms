@@ -1,0 +1,36 @@
+---
+interface Props {
+	id: string;
+	name?: string;
+	type?: astroHTML.JSX.HTMLInputTypeAttribute;
+	value?: string | number | null;
+	placeholder?: string;
+	required?: boolean;
+	class?: string;
+}
+
+const {
+	id,
+	name = id,
+	type = 'text',
+	value = '',
+	placeholder,
+	required = false,
+	class: className = '',
+	...rest
+} = Astro.props;
+---
+
+<input
+	class:list={[
+		'block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 text-sm text-black',
+		className,
+	]}
+	type={type}
+	id={id}
+	name={name}
+	value={value ?? ''}
+	placeholder={placeholder}
+	required={required}
+	{...rest}
+/>

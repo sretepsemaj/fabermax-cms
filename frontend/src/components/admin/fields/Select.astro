@@ -1,0 +1,37 @@
+---
+interface Props {
+	id: string;
+	name?: string;
+	required?: boolean;
+	density?: 'default' | 'compact';
+	class?: string;
+	style?: string;
+}
+
+const {
+	id,
+	name = id,
+	required = false,
+	density = 'default',
+	class: className = '',
+	style,
+	...rest
+} = Astro.props;
+
+const resolvedStyle = ['border-radius: var(--site-radius-input)', style].filter(Boolean).join('; ');
+---
+
+<select
+	class:list={[
+		'block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white text-sm text-black',
+		density === 'compact' ? 'px-2 py-1.5' : 'p-2',
+		className,
+	]}
+	id={id}
+	name={name}
+	required={required}
+	style={resolvedStyle}
+	{...rest}
+>
+	<slot />
+</select>

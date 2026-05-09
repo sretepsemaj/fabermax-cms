@@ -1,0 +1,188 @@
+---
+import AdminPageHeader from '../../../../components/admin/layout/PageHeader.astro';
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../components/admin/fields/Input.astro';
+import AdminToggleRow from '../../../../components/admin/fields/ToggleRow.astro';
+import AdminActions from '../../../../components/admin/actions/Action.astro';
+import AdminToolbar from '../../../../components/admin/layout/Toolbar.astro';
+
+import type { AdminAssetImageItem } from '../../core/types';
+
+type Props = {
+	items: AdminAssetImageItem[];
+	initialItems: AdminAssetImageItem[];
+	searchQuery?: string;
+};
+
+const { items, initialItems, searchQuery = '' } = Astro.props;
+---
+
+<main class="mx-auto max-w-5xl p-6">
+	<AdminPageHeader
+		title="Admin: Assets"
+		backHref="/admin"
+		description="Upload images, review thumbnails, and delete items."
+	/>
+
+	<AdminCard class="mt-6">
+		<form
+			id="uploadForm"
+			class="grid gap-6"
+			method="POST"
+			enctype="multipart/form-data"
+			action="/admin/action/assets/upload"
+		>
+			<AdminSection title="Image upload">
+				<AdminField label="Image" forId="file">
+					<input
+						class="block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 text-sm text-black"
+						type="file"
+						id="file"
+						name="file"
+						accept="image/jpeg,image/png"
+						required
+					/>
+				</AdminField>
+			</AdminSection>
+
+			<AdminSection title="Details">
+				<div class="grid gap-4 md:grid-cols-2 md:items-start">
+					<div class="grid gap-4 md:grid-cols-2">
+						<AdminField label="Section" forId="section">
+							<AdminInput id="section" name="section" type="text" />
+						</AdminField>
+
+						<AdminField label="Category" forId="category">
+							<AdminInput id="category" name="category" type="text" />
+						</AdminField>
+					</div>
+					<div>
+						<AdminField label="Title" forId="title">
+							<AdminInput id="title" name="title" type="text" />
+						</AdminField>
+					</div>
+				</div>
+				<div class="text-xs text-[var(--site-color-text-muted)]">
+					URL preview: <span id="urlPreview"></span>
+				</div>
+			</AdminSection>
+
+			<AdminSection>
+				<div>
+					<AdminField label="Description" forId="description">
+						<AdminInput id="description" name="description" type="text" class="py-6" />
+					</AdminField>
+				</div>
+			</AdminSection>
+
+			<AdminSection>
+				<div class="grid gap-4 md:grid-cols-3">
+					<AdminField label="Price" forId="price">
+						<AdminInput id="price" name="price" type="text" />
+					</AdminField>
+
+					<AdminField label="Tags (comma-separated)" forId="tags">
+						<AdminInput id="tags" name="tags" type="text" />
+					</AdminField>
+				</div>
+			</AdminSection>
+
+			<AdminSection>
+				<div class="grid gap-4 md:grid-cols-3">
+					<AdminField label="Materials 1" forId="materials1">
+						<AdminInput id="materials1" name="materials" type="text" />
+					</AdminField>
+					<AdminField label="Materials 2" forId="materials2">
+						<AdminInput id="materials2" name="materials" type="text" />
+					</AdminField>
+					<AdminField label="Materials 3" forId="materials3">
+						<AdminInput id="materials3" name="materials" type="text" />
+					</AdminField>
+				</div>
+			</AdminSection>
+
+			<AdminSection title="Visibility">
+				<AdminToggleRow
+					id="isPublished"
+					name="isPublished"
+					label="Published"
+					help="Uncheck to hide this image from the public gallery."
+					checked={true}
+					hiddenFalse={false}
+				/>
+
+				<AdminToggleRow
+					id="isFeatured"
+					name="isFeatured"
+					label="Featured"
+					help="Show this on the home page (max 8)."
+					hiddenFalse={false}
+				/>
+			</AdminSection>
+
+			<AdminActions buttonText="Upload" statusId="uploadStatus" />
+		</form>
+	</AdminCard>
+
+	<section class="mt-10">
+		<AdminPageHeader title="Library" compact />
+
+		<AdminToolbar class="mt-4" sticky={true}>
+			<form method="GET" class="grid gap-3">
+				<div class="flex flex-wrap items-center gap-2">
+					<input
+						name="q"
+						type="text"
+						value={searchQuery}
+						class="w-full max-w-md rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-black"
+						placeholder="Search..."
+					/>
+					<button
+						type="submit"
+						class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
+					>
+						Search
+					</button>
+					<a
+						href="/admin/assets"
+						class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]"
+					>
+						Clear
+					</a>
+				</div>
+				<div class="text-xs text-[var(--site-color-text-muted)]">
+					Showing {items.length} of {initialItems.length}
+				</div>
+			</form>
+		</AdminToolbar>
+
+		<div class="mt-4 flex flex-col gap-3">
+			{items.map((item) => (
+				<div class="flex items-center overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] text-[var(--site-color-text)]">
+					<div class="pr-3">
+						<img class="h-[100px] w-[100px] shrink-0 object-cover" src={item.thumb} alt={item.title ?? item.file} width="100" height="100" loading="lazy" />
+					</div>
+					<div class="flex min-w-0 flex-1 flex-col">
+						<div class="truncate text-sm font-medium text-[var(--site-color-text)] md:text-lg" title={item.title ?? item.file}>
+							{item.title ?? item.file}
+						</div>
+						<div class="line-clamp-2 text-xs text-[var(--site-color-text-muted)] md:text-sm" title={item.description ?? ''}>
+							{item.description ?? ''}
+						</div>
+					</div>
+					<div class="ml-auto flex flex-col items-end justify-center p-4 text-center">
+						<div class="truncate p-1 text-sm font-medium" title={item.price ?? ''}>{item.price ?? ''}</div>
+						<a
+							class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-2 py-1 text-xs text-[var(--site-color-text)]"
+							href={`/admin/assetsEdit?file_key=${encodeURIComponent(String(item.file || '').replace(/\.[^.]+$/, ''))}`}
+						>
+							Edit
+						</a>
+					</div>
+				</div>
+			))}
+		</div>
+	</section>
+</main>

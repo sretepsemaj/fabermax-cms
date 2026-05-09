@@ -1,0 +1,140 @@
+---
+import AdminPageHeader from '../../../../components/admin/layout/PageHeader.astro';
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminField from '../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../components/admin/fields/Input.astro';
+import AdminTextarea from '../../../../components/admin/fields/Textarea.astro';
+import AdminToggleRow from '../../../../components/admin/fields/ToggleRow.astro';
+import AdminActions from '../../../../components/admin/actions/Action.astro';
+
+import type { AdminAssetImageItem } from '../../core/types';
+
+type Props = {
+	item: AdminAssetImageItem | null;
+	fileKey: string;
+	cacheBust?: string;
+};
+
+const { item, fileKey, cacheBust = '' } = Astro.props;
+---
+
+<main class="mx-auto max-w-3xl p-6">
+	<AdminPageHeader
+		title="Admin: Edit Asset"
+		backHref="/admin/assets"
+		backLabel="Back to Assets"
+		description="Update the saved metadata for this asset. You can also replace the image on save."
+	/>
+
+	{item ? (
+		<AdminCard class="mt-6" as="section">
+			<form method="POST" enctype="multipart/form-data" action="/admin/action/assets/save" class="grid gap-6 md:grid-cols-[1fr_1fr]">
+				<input type="hidden" name="file_key" value={fileKey} />
+
+				<div class="grid gap-4">
+					<div class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-2">
+						<img
+							class="h-[52vh] w-full rounded-[var(--site-radius-input)] bg-[var(--site-color-panel)] object-contain"
+							alt={item.title || item.file || ''}
+							src={(item.webp || item.thumb || '') + cacheBust}
+						/>
+					</div>
+
+					<div class="grid gap-2">
+						<div class="text-xs text-[var(--site-color-text-muted)]">{item.file || ''}</div>
+						<div class="text-sm font-medium text-[var(--site-color-text)]">{item.title || ''}</div>
+
+						<AdminField label="Replace image" forId="replace_file" help="Max upload size: 10MB">
+							<input
+								class="block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 text-sm text-black"
+								id="replace_file"
+								name="file"
+								type="file"
+								accept="image/jpeg,image/png,image/webp"
+							/>
+						</AdminField>
+					</div>
+				</div>
+
+				<div class="grid gap-4">
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+						<AdminField label="Section" forId="section">
+							<AdminInput type="text" id="section" name="section" value={item.section ?? ''} />
+						</AdminField>
+
+						<AdminField label="Category" forId="category">
+							<AdminInput type="text" id="category" name="category" value={item.category ?? ''} />
+						</AdminField>
+
+						<AdminField label="Title" forId="title">
+							<AdminInput type="text" id="title" name="title" value={item.title ?? ''} />
+						</AdminField>
+					</div>
+
+					<AdminField label="Description" forId="description">
+						<AdminTextarea
+							id="description"
+							name="description"
+							rows={3}
+							value={item.description ?? ''}
+						/>
+					</AdminField>
+
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<AdminField label="Price" forId="price">
+							<AdminInput type="text" id="price" name="price" value={item.price ?? ''} />
+						</AdminField>
+
+						<div class="grid gap-2">
+							<AdminToggleRow
+								id="is_published"
+								name="is_published"
+								label="Published"
+								help="Controls public gallery visibility."
+								checked={Boolean(item.is_published)}
+								hiddenFalse={false}
+							/>
+
+							<AdminToggleRow
+								id="is_featured"
+								name="is_featured"
+								label="Featured"
+								checked={Boolean(item.is_featured)}
+								hiddenFalse={false}
+							/>
+						</div>
+					</div>
+
+					<AdminField label="Tags (comma separated)" forId="tags">
+						<AdminInput
+							type="text"
+							id="tags"
+							name="tags"
+							value={Array.isArray(item.tags) ? item.tags.join(', ') : ''}
+						/>
+					</AdminField>
+
+					<AdminField label="Materials (comma separated)" forId="materials">
+						<AdminInput
+							type="text"
+							id="materials"
+							name="materials"
+							value={Array.isArray(item.materials) ? item.materials.join(', ') : ''}
+						/>
+					</AdminField>
+
+					<div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+						<AdminActions buttonText="Save" statusId="assetStatus" />
+					</div>
+				</div>
+			</form>
+
+			<form method="POST" action="/admin/action/assets/delete" onsubmit="return confirm('Delete this asset?');">
+				<input type="hidden" name="file_key" value={fileKey} />
+				<button class="text-sm text-[var(--site-color-text)] underline decoration-[var(--site-color-border)] underline-offset-4" type="submit">Delete asset</button>
+			</form>
+		</AdminCard>
+	) : (
+		<p class="mt-4 text-sm text-[var(--site-color-text-muted)]">Not found.</p>
+	)}
+</main>

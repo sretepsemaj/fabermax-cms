@@ -1,6 +1,9 @@
 ---
 import LayoutCardSelect from '../../content/admin/layoutCards.astro';
 import ImagePathPicker from '../../../../assets/images/admin/components/ImagePathPicker.astro';
+import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import AdminSelect from '../../../../../components/admin/fields/Select.astro';
+import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
 
 import type { AdminAssetImageItem } from '../../../../assets/core/types';
 import type { CmsTemplateField } from '../../../core/types';
@@ -26,26 +29,25 @@ const shouldUseLayoutCards =
 	{field.name === 'image_path' ? (
 		<ImagePathPicker fieldName={fieldName} fieldValue={fieldValue} images={images} />
 	) : field.input === 'textarea' ? (
-		<textarea
-			class="block w-full rounded border p-2 text-sm"
+		<AdminTextarea
 			id={inputId}
 			name={fieldName}
 			rows={field.rows ?? 4}
+			value={fieldValue}
 			placeholder={field.placeholder ?? ''}
-		>{fieldValue}</textarea>
+		/>
 	) : shouldUseLayoutCards ? (
 		<LayoutCardSelect fieldName={fieldName} fieldValue={fieldValue} options={field.options ?? []} />
 	) : field.input === 'select' ? (
-		<select class="block w-full rounded border p-2 text-sm" id={inputId} name={fieldName}>
+		<AdminSelect id={inputId} name={fieldName}>
 			{(field.options ?? []).map((option) => (
 				<option value={option.value} selected={option.value === fieldValue}>
 					{option.label}
 				</option>
 			))}
-		</select>
+		</AdminSelect>
 	) : (
-		<input
-			class="block w-full rounded border p-2 text-sm"
+		<AdminInput
 			id={inputId}
 			name={fieldName}
 			type={field.input === 'email' ? 'email' : 'text'}
@@ -54,5 +56,5 @@ const shouldUseLayoutCards =
 		/>
 	)}
 
-	{field.description ? <p class="text-xs text-gray-600">{field.description}</p> : null}
+	{field.description ? <p class="text-xs text-[var(--site-color-text-muted)]">{field.description}</p> : null}
 </div>

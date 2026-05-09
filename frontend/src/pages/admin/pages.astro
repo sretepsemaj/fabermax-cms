@@ -12,11 +12,8 @@ import {
 } from '../../features/pages/core/templates';
 import type { CmsPageTemplateMetadata } from '../../features/pages/core/types';
 
-import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
-import AdminCard from '../../components/ui/admin/AdminCard.astro';
-import AdminSection from '../../components/ui/admin/AdminSection.astro';
-import AdminField from '../../components/ui/admin/AdminField.astro';
-import TemplateCardSelect from '../../features/pages/admin/components/TemplateCardSelect.astro';
+import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import CreatePage from '../../features/pages/admin/components/createPage/CreatePage.astro';
 
 import { getAdminPagesIndexView } from '../../features/pages/admin/pageIndexView';
 
@@ -48,103 +45,12 @@ const { statusMessage, errorMessage, openCreate } = getAdminPagesIndexView(Astro
 			description="Create, browse, and select CMS pages. Each page is edited in its own dedicated admin route."
 		/>
 
-		{errorMessage && (
-			<div class="mt-6 rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
-				{errorMessage}
-			</div>
-		)}
-		{!errorMessage && statusMessage && (
-			<div class="mt-6 rounded border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800">
-				{statusMessage}
-			</div>
-		)}
-
-		<AdminCard class="mt-6">
-			<AdminSection
-				title="Create page"
-				description="Start a new draft page by choosing a template. After creation, you will continue in the dedicated page editor."
-			>
-				<details class="rounded border p-4" open={openCreate}>
-					<summary class="cursor-pointer list-none text-sm font-medium">
-						Create new page
-					</summary>
-
-					<form method="POST" action="/admin/action/pages/add" class="mt-4 grid gap-4">
-						<AdminField
-							label="Template"
-							forId="template"
-							help="This controls the initial content structure for the page."
-						>
-							<TemplateCardSelect
-								fieldName="template"
-								inputIdPrefix="template"
-								templates={templates}
-								required={true}
-							/>
-						</AdminField>
-
-						<AdminField
-							label="Path (optional)"
-							forId="path"
-							help="You can leave this blank and set it in the editor after creation."
-						>
-							<input
-								id="path"
-								name="path"
-								type="text"
-								class="block w-full rounded border p-2 text-sm"
-								placeholder="/about"
-							/>
-						</AdminField>
-
-						<div class="flex items-center gap-3">
-							<button class="rounded border px-3 py-2 text-sm" type="submit">
-								Create and continue
-							</button>
-							<a href="/admin/pages" class="text-sm text-gray-600 underline">
-								Cancel
-							</a>
-						</div>
-					</form>
-				</details>
-			</AdminSection>
-		</AdminCard>
-
-		<AdminCard class="mt-6">
-			<AdminSection
-				title="Pages"
-				description="Select an existing page to continue editing it."
-			>
-				{pages.length ? (
-					<div class="grid gap-3">
-						{pages.map((page) => (
-							<a
-								href={`/admin/pages/${encodeURIComponent(String(page.id))}`}
-								class="grid gap-2 rounded border p-4 text-sm hover:border-black"
-							>
-								<div class="flex items-start justify-between gap-3">
-									<div class="min-w-0">
-										<div class="font-medium">{page.title || 'Untitled Page'}</div>
-										<div class="truncate text-gray-600">{page.path}</div>
-									</div>
-									<div class="shrink-0 text-right text-xs text-gray-600">
-										<div>{page.published ? 'Published' : 'Draft'}</div>
-									</div>
-								</div>
-
-								<div class="text-xs text-gray-600">
-									<span class="font-medium text-black">Template:</span> {page.template || 'unknown'}
-								</div>
-							</a>
-						))}
-					</div>
-				) : (
-					<div class="grid gap-3 rounded border border-dashed p-4 text-sm text-gray-600">
-						<div class="font-medium text-black">No pages yet</div>
-						<div>Create your first page above, then continue editing it in the dedicated page editor.</div>
-					</div>
-				)}
-			</AdminSection>
-		</AdminCard>
+		<CreatePage
+			pages={pages}
+			templates={templates}
+			openCreate={openCreate}
+			statusMessage={statusMessage}
+			errorMessage={errorMessage}
+		/>
 	</main>
 </Layout>

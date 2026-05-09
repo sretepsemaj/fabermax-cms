@@ -4,25 +4,18 @@ import Layout from '../../layouts/BaseLayout.astro';
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 import { loadAdminSiteSettings } from '../../features/site/admin/ssr';
 
-import AdminPageHeader from '../../components/ui/admin/AdminPageHeader.astro';
-import AdminCard from '../../components/ui/admin/AdminCard.astro';
-import AdminSection from '../../components/ui/admin/AdminSection.astro';
-import AdminField from '../../components/ui/admin/AdminField.astro';
-import AdminActions from '../../components/ui/admin/AdminActions.astro';
+import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import AdminAlert from '../../components/admin/alerts/Alert.astro';
+import AdminSummaryPanel from '../../components/admin/cards/SummaryPanel.astro';
+import SiteSettingsSection from '../../features/site/admin/components/SitePage.astro';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const errorCode = Astro.url.searchParams.get('error');
-const errorMessage =
-	errorCode === 'invalid-theme-json'
-		? 'Theme JSON could not be saved because it is not valid JSON.'
-		: errorCode === 'theme-must-be-object'
-			? 'Theme JSON must be a JSON object, not an array or primitive value.'
-			: null;
+const errorMessage = errorCode;
 
 const site = await loadAdminSiteSettings(Astro);
-const themeValue = site.theme ? JSON.stringify(site.theme, null, 2) : '';
 
 const summary = {
 	site_name: site.site_name || 'Untitled',
@@ -31,6 +24,14 @@ const summary = {
 	primary_font_label: site.primary_font?.trim() ? site.primary_font.trim() : 'Default',
 	theme_configured: Boolean(site.theme),
 };
+
+const summaryItems = [
+	{ label: 'Site name', value: summary.site_name },
+	{ label: 'Logo configured', value: summary.logo_configured ? 'Yes' : 'No' },
+	{ label: 'Body font', value: summary.primary_font_label },
+	{ label: 'Site name font', value: summary.site_name_font_label },
+	{ label: 'Theme configured', value: summary.theme_configured ? 'Yes' : 'No' },
+];
 ---
 
 <Layout title="Admin Site Settings">
@@ -42,152 +43,13 @@ const summary = {
 		/>
 
 		{errorMessage && (
-			<div class="mt-6 rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+			<AdminAlert variant="error">
 				{errorMessage}
-			</div>
+			</AdminAlert>
 		)}
 
-		<div class="mt-6 grid gap-3 rounded border bg-white p-4 text-sm sm:grid-cols-2">
-			<div class="grid gap-1">
-				<div class="text-xs font-medium text-gray-600">Site name</div>
-				<div class="font-medium text-black">{summary.site_name}</div>
-			</div>
-			<div class="grid gap-1">
-				<div class="text-xs font-medium text-gray-600">Logo configured</div>
-				<div class="font-medium text-black">{summary.logo_configured ? 'Yes' : 'No'}</div>
-			</div>
-			<div class="grid gap-1">
-				<div class="text-xs font-medium text-gray-600">Body font</div>
-				<div class="font-medium text-black">{summary.primary_font_label}</div>
-			</div>
-			<div class="grid gap-1">
-				<div class="text-xs font-medium text-gray-600">Site name font</div>
-				<div class="font-medium text-black">{summary.site_name_font_label}</div>
-			</div>
-			<div class="grid gap-1">
-				<div class="text-xs font-medium text-gray-600">Theme configured</div>
-				<div class="font-medium text-black">{summary.theme_configured ? 'Yes' : 'No'}</div>
-			</div>
-		</div>
+		<AdminSummaryPanel items={summaryItems} />
 
-		<AdminCard class="mt-6">
-			<form id="site_form" class="grid gap-6" method="POST" action="/admin/action/site/save">
-				<AdminSection title="Branding" description="Basic identity and brand assets.">
-					<AdminField label="Site name" forId="site_name">
-						<input class="block w-full rounded border p-2 text-sm" type="text" id="site_name" name="site_name" value={site.site_name} />
-					</AdminField>
-
-					<AdminField
-						label="Site name font (optional)"
-						forId="site_name_font"
-						help="Used when rendering the site name as text (for example, when no logo is set)."
-					>
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							type="text"
-							id="site_name_font"
-							name="site_name_font"
-							value={site.site_name_font ?? ''}
-						/>
-					</AdminField>
-
-					<AdminField
-						label="Logo path (optional)"
-						forId="logo_path"
-						help="Use a path under /public, like /logo.svg."
-					>
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							type="text"
-							id="logo_path"
-							name="logo_path"
-							placeholder="/logo.svg"
-							value={site.logo_path}
-						/>
-					</AdminField>
-				</AdminSection>
-
-				<AdminSection title="Typography" description="Optional font overrides. Leave blank to use defaults.">
-					<AdminField
-						label="Primary font (optional)"
-						forId="primary_font"
-						help="Used for body text. Example: Montserrat, system-ui, sans-serif"
-					>
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							type="text"
-							id="primary_font"
-							name="primary_font"
-							value={site.primary_font ?? ''}
-						/>
-					</AdminField>
-				</AdminSection>
-
-				<AdminSection title="SEO defaults" description="Used when a page does not define its own SEO metadata.">
-					<AdminField
-						label="Default SEO title (optional)"
-						forId="default_seo_title"
-						help="Used when a page does not define its own SEO title."
-					>
-						<input
-							class="block w-full rounded border p-2 text-sm"
-							type="text"
-							id="default_seo_title"
-							name="default_seo_title"
-							value={site.default_seo_title ?? ''}
-						/>
-					</AdminField>
-
-					<AdminField
-						label="Default SEO description (optional)"
-						forId="default_seo_description"
-						help="Used when a page does not define its own SEO description."
-					>
-						<textarea
-							class="block w-full rounded border p-2 text-sm"
-							id="default_seo_description"
-							name="default_seo_description"
-							rows="4"
-						>{site.default_seo_description ?? ''}</textarea>
-					</AdminField>
-				</AdminSection>
-
-				<AdminSection
-					title="Theme"
-					description="Optional JSON theme overrides. Values flow into global CSS variables. Leave blank to clear theme data."
-				>
-					<AdminField label="Theme JSON (optional)" forId="theme" help="Paste a JSON object. Save to apply globally.">
-						<textarea class="block w-full rounded border p-2 font-mono text-sm" id="theme" name="theme" rows="12">{themeValue}</textarea>
-						<details class="mt-2 rounded border bg-gray-50 p-3 text-xs text-gray-700">
-							<summary class="cursor-pointer font-medium text-gray-800">Example theme JSON shape</summary>
-							<pre class="mt-2 overflow-auto whitespace-pre-wrap">{JSON.stringify({
-								colors: {
-									bg: '#ffffff',
-									panel: 'rgb(251, 249, 249)',
-									text: '#0f172a',
-									text_muted: '#334155',
-									border: '#838271',
-									border_soft: '#f0f1e3',
-									button_bg: '#e1ea875e',
-									button_bg_hover: '#d4dfec35',
-									button_text: '#757646',
-									button_text_hover: '#5c5e62d3',
-								},
-								layout: {
-									container_width: '72rem',
-									content_width: '48rem',
-								},
-								radius: {
-									card: '1rem',
-									button: '0.5rem',
-								},
-							}, null, 2)}</pre>
-						</details>
-					</AdminField>
-				</AdminSection>
-
-				<AdminActions buttonText="Save" statusId="status" />
-			</form>
-		</AdminCard>
+		<SiteSettingsSection site={site} />
 	</main>
 </Layout>

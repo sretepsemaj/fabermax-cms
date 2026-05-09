@@ -1,0 +1,51 @@
+---
+import AdminSection from '../../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../../components/admin/fields/Field.astro';
+import CmsStructuredField from '../../../templates/admin/components/CmsStructuredField.astro';
+import ContentTemplateEditor from '../../../templates/content/admin/templateEditor.astro';
+
+import type { AdminAssetImageItem } from '../../../../assets/core/types';
+import type { CmsPage, CmsPageTemplateMetadata, CmsTemplateField } from '../../../core/types';
+
+type Props = {
+	page: CmsPage;
+	templateMeta: CmsPageTemplateMetadata;
+	selectedContent: Record<string, unknown>;
+	images: AdminAssetImageItem[];
+};
+
+const { page, templateMeta, selectedContent, images } = Astro.props;
+---
+
+<AdminSection title="Content" description={templateMeta.description}>
+	{page.template === 'content' ? (
+		<ContentTemplateEditor page={page} images={images} />
+	) : templateMeta.structured_fields.length > 0 ? (
+		<div class="grid gap-4">
+			{templateMeta.structured_fields.map((field: CmsTemplateField) => {
+				const fieldValue =
+					typeof selectedContent[field.name] === 'string'
+						? String(selectedContent[field.name])
+						: '';
+
+				return (
+					<AdminField label={field.label} forId={`content-${page.template}-${field.name}`}>
+						<CmsStructuredField
+							field={field}
+							fieldValue={fieldValue}
+							inputId={`content-${page.template}-${field.name}`}
+							fieldName={`content.${field.name}`}
+							images={images}
+						/>
+					</AdminField>
+				);
+			})}
+		</div>
+	) : (
+		<div
+			class="rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-4 text-sm text-[var(--site-color-text-muted)]"
+		>
+			This template has no structured fields.
+		</div>
+	)}
+</AdminSection>

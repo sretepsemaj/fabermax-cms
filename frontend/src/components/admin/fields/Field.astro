@@ -16,7 +16,7 @@ const {
 
 <div class:list={['grid gap-1', className]}>
 	{label && (
-		<label class="block text-sm font-medium" for={forId}>
+		<label class="block text-sm font-medium text-[var(--site-color-text)]" for={forId}>
 			{label}
 		</label>
 	)}
@@ -24,7 +24,7 @@ const {
 	<slot />
 
 	{help && (
-		<p class="text-xs text-gray-600">
+		<p class="text-xs text-[var(--site-color-text-muted)]">
 			{help}
 		</p>
 	)}

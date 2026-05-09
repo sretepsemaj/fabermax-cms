@@ -1,0 +1,29 @@
+---
+import AdminSection from '../../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
+
+import type { CmsPage } from '../../../core/types';
+
+type Props = {
+	page: CmsPage;
+};
+
+const { page } = Astro.props;
+---
+
+<AdminSection title="SEO">
+	<AdminField label="SEO title" forId="seo_title">
+		<AdminInput id="seo_title" name="seo_title" type="text" value={page.seo_title ?? ''} />
+	</AdminField>
+
+	<AdminField label="SEO description" forId="seo_description">
+		<AdminTextarea
+			id="seo_description"
+			name="seo_description"
+			rows={4}
+			value={page.seo_description ?? ''}
+		/>
+	</AdminField>
+</AdminSection>

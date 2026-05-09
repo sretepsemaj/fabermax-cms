@@ -12,9 +12,16 @@ const { fieldName, fieldValue } = Astro.props;
 
 <div class="grid gap-3" data-image-path-picker>
 	<div class="grid gap-3 sm:grid-cols-[180px_1fr] sm:items-start">
-		<div class="overflow-hidden rounded border bg-gray-100" style="aspect-ratio: 16 / 10;" data-image-preview-wrap>
+		<div
+			class="overflow-hidden rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)]"
+			style="aspect-ratio: 1 / 1;"
+			data-image-preview-wrap
+		>
 			<img class="h-full w-full object-cover hidden" alt="Selected image" loading="lazy" data-image-preview />
-			<div class="h-full w-full flex items-center justify-center text-xs text-gray-600" data-image-preview-empty>
+			<div
+				class="h-full w-full flex items-center justify-center text-xs text-[var(--site-color-text-muted)]"
+				data-image-preview-empty
+			>
 				No image selected
 			</div>
 		</div>
@@ -29,29 +36,50 @@ const { fieldName, fieldValue } = Astro.props;
 					accept="image/jpeg,image/png,image/webp"
 					data-image-file-input
 				/>
-				<button class="rounded border bg-white px-3 py-2 text-sm" type="button" data-image-upload>
+				<button
+					class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
+					type="button"
+					data-image-upload
+				>
 					Upload image
 				</button>
-				<button class="rounded border bg-white px-3 py-2 text-sm" type="button" data-image-choose>
+				<button
+					class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]"
+					type="button"
+					data-image-choose
+				>
 					Choose existing
 				</button>
-				<button class="rounded border bg-white px-3 py-2 text-sm" type="button" data-image-clear>
+				<button
+					class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]"
+					type="button"
+					data-image-clear
+				>
 					Clear
 				</button>
-				<div class="text-xs text-gray-600" data-image-status></div>
+				<div class="text-xs text-[var(--site-color-text-muted)]" data-image-status></div>
 			</div>
 		</div>
 	</div>
 
 	<div class="hidden" data-image-library>
-		<div class="mt-2 flex flex-col gap-3 rounded border bg-white p-3">
+		<div
+			class="mt-2 flex flex-col gap-3 overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-3"
+		>
 			<div class="flex items-center justify-between gap-2">
-				<div class="text-sm font-medium text-black">Content media</div>
-				<button class="rounded border bg-white px-2 py-1 text-xs" type="button" data-image-library-close>
+				<div class="text-sm font-medium text-[var(--site-color-text)]">Content media</div>
+				<button
+					class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-2 py-1 text-xs text-[var(--site-color-text)]"
+					type="button"
+					data-image-library-close
+				>
 					Close
 				</button>
 			</div>
-			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-image-library-grid></div>
+			<div
+				class="grid max-h-[32rem] gap-3 overflow-y-auto pb-1 pr-1 sm:grid-cols-2 lg:grid-cols-3"
+				data-image-library-grid
+			></div>
 		</div>
 	</div>
 </div>
@@ -101,7 +129,7 @@ const { fieldName, fieldValue } = Astro.props;
 		const button = document.createElement('button');
 		button.type = 'button';
 		button.className =
-			'flex h-full flex-col gap-2 rounded-lg border border-gray-300 bg-white p-3 text-left transition hover:border-black';
+			'flex h-full min-h-0 flex-col gap-2 overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-3 text-left text-[var(--site-color-text)] transition hover:border-[var(--site-color-border)]';
 		button.addEventListener('click', () => {
 			setValue(root, item.webp_path);
 			syncPreview(root);
@@ -110,17 +138,18 @@ const { fieldName, fieldValue } = Astro.props;
 		});
 
 		const previewWrap = document.createElement('div');
-		previewWrap.className = 'flex items-center justify-center overflow-hidden rounded-md bg-gray-100';
-		previewWrap.style.aspectRatio = '16 / 10';
+		previewWrap.className =
+			'flex w-full shrink-0 items-center justify-center overflow-hidden rounded-[var(--site-radius-input)] bg-[var(--site-color-panel)]';
+		previewWrap.style.aspectRatio = '1 / 1';
 		const img = document.createElement('img');
 		img.src = resolvePreviewSrc(item.thumb_path || item.webp_path);
 		img.alt = item.title || item.file_key;
 		img.loading = 'lazy';
-		img.className = 'h-full w-full object-cover';
+		img.className = 'block h-full w-full object-contain';
 		previewWrap.appendChild(img);
 
 		const label = document.createElement('div');
-		label.className = 'text-sm font-medium text-black';
+		label.className = 'text-sm font-medium text-[var(--site-color-text)]';
 		label.textContent = item.title || item.file_key;
 
 		button.appendChild(previewWrap);

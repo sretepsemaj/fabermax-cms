@@ -1,0 +1,35 @@
+---
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../components/admin/fields/Input.astro';
+
+import type { SiteSettings } from '../../core/types';
+
+type Props = {
+	site: SiteSettings;
+};
+
+const { site } = Astro.props;
+---
+
+<AdminSection title="Branding" description="Basic identity and brand assets.">
+	<AdminField label="Site name" forId="site_name">
+		<AdminInput id="site_name" name="site_name" value={site.site_name} />
+	</AdminField>
+
+	<AdminField
+		label="Site name font (optional)"
+		forId="site_name_font"
+		help="Used when rendering the site name as text (for example, when no logo is set)."
+	>
+		<AdminInput id="site_name_font" name="site_name_font" value={site.site_name_font ?? ''} />
+	</AdminField>
+
+	<AdminField
+		label="Logo path (optional)"
+		forId="logo_path"
+		help="Use a path under /public, like /logo.svg."
+	>
+		<AdminInput id="logo_path" name="logo_path" placeholder="/logo.svg" value={site.logo_path} />
+	</AdminField>
+</AdminSection>

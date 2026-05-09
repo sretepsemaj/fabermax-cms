@@ -7,7 +7,7 @@ interface Props {
 const { class: className = '', sticky = false } = Astro.props;
 ---
 
-<div class:list={['rounded border bg-white p-3', sticky && 'admin-toolbar-sticky', className]}>
+<div class:list={['rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-3 text-[var(--site-color-text)]', sticky && 'admin-toolbar-sticky', className]}>
 	<slot />
 </div>
 

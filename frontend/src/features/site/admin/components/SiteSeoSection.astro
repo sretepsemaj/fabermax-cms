@@ -1,0 +1,37 @@
+---
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../components/admin/fields/Input.astro';
+import AdminTextarea from '../../../../components/admin/fields/Textarea.astro';
+
+import type { SiteSettings } from '../../core/types';
+
+type Props = {
+	site: SiteSettings;
+};
+
+const { site } = Astro.props;
+---
+
+<AdminSection title="SEO defaults" description="Used when a page does not define its own SEO metadata.">
+	<AdminField
+		label="Default SEO title (optional)"
+		forId="default_seo_title"
+		help="Used when a page does not define its own SEO title."
+	>
+		<AdminInput id="default_seo_title" name="default_seo_title" value={site.default_seo_title ?? ''} />
+	</AdminField>
+
+	<AdminField
+		label="Default SEO description (optional)"
+		forId="default_seo_description"
+		help="Used when a page does not define its own SEO description."
+	>
+		<AdminTextarea
+			id="default_seo_description"
+			name="default_seo_description"
+			rows={4}
+			value={site.default_seo_description ?? ''}
+		/>
+	</AdminField>
+</AdminSection>

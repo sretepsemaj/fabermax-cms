@@ -1,0 +1,62 @@
+---
+import AdminSection from '../../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import AdminActions from '../../../../../components/admin/actions/Action.astro';
+import TemplateCardSelect from './TemplateCardSelect.astro';
+
+import type { CmsTemplateCardDefinition } from '../../../core/templates';
+
+type Props = {
+	templates: CmsTemplateCardDefinition[];
+	openCreate: boolean;
+};
+
+const { templates, openCreate } = Astro.props;
+---
+
+<AdminSection
+	title="Create page"
+	description="Start a new draft page by choosing a template. After creation, you will continue in the dedicated page editor."
+>
+	<details
+		class="border !bg-white p-4"
+		style="border-radius: var(--site-radius-card); border-color: var(--site-color-border-soft); background-color: #ffffff !important;"
+		open={openCreate}
+		data-admin-create-page-details
+	>
+		<summary class="cursor-pointer list-none text-sm font-medium text-[var(--site-color-text)]">
+			Create new page
+		</summary>
+
+		<form method="POST" action="/admin/action/pages/add" class="mt-4 grid gap-4">
+			<AdminField
+				label="Template"
+				forId="template"
+				help="This controls the initial content structure for the page."
+			>
+				<TemplateCardSelect
+					fieldName="template"
+					inputIdPrefix="template"
+					templates={templates}
+					required={true}
+				/>
+			</AdminField>
+
+			<AdminField
+				label="Path (optional)"
+				forId="path"
+				help="You can leave this blank and set it in the editor after creation."
+			>
+				<AdminInput id="path" name="path" type="text" placeholder="/about" />
+			</AdminField>
+
+			<div class="flex items-center gap-3">
+				<AdminActions buttonText="Create and continue" statusId="createPageStatus" />
+				<a href="/admin/pages" class="text-sm text-[var(--site-color-text-muted)] underline">
+					Cancel
+				</a>
+			</div>
+		</form>
+	</details>
+</AdminSection>

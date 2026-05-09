@@ -1,0 +1,38 @@
+---
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminActions from '../../../../components/admin/actions/Action.astro';
+
+import type { HeaderNavSettings } from '../../core/types';
+import HeaderNavLayoutSection from './HeaderNavLayoutSection.astro';
+import HeaderNavBrandSection from './HeaderNavBrandSection.astro';
+import HeaderNavNavigationSection from './HeaderNavNavigationSection.astro';
+import HeaderNavBorderSection from './HeaderNavBorderSection.astro';
+
+type Props = {
+	headerNav: HeaderNavSettings;
+};
+
+const { headerNav } = Astro.props;
+---
+
+<form id="header_nav_form" class="mt-6 grid gap-6" method="POST" action="/admin/action/header-nav/save">
+	<AdminCard>
+		<HeaderNavLayoutSection headerNav={headerNav} />
+	</AdminCard>
+
+	<AdminCard>
+		<HeaderNavBrandSection headerNav={headerNav} />
+	</AdminCard>
+
+	<AdminCard>
+		<HeaderNavNavigationSection headerNav={headerNav} />
+	</AdminCard>
+
+	<AdminCard>
+		<HeaderNavBorderSection headerNav={headerNav} />
+	</AdminCard>
+
+	<AdminCard>
+		<AdminActions buttonText="Save header settings" statusId="status" />
+	</AdminCard>
+</form>

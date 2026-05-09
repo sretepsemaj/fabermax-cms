@@ -1,0 +1,52 @@
+---
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminActions from '../../../../components/admin/actions/Action.astro';
+
+import type { SiteSettings } from '../../core/types';
+import { resolveSiteTheme } from '../../core/theme';
+import SiteBrandingSection from './SiteBrandingSection.astro';
+import SiteTypographySection from './SiteTypographySection.astro';
+import SiteAppearanceSection from './SiteAppearanceSection.astro';
+import SiteSeoSection from './SiteSeoSection.astro';
+import {
+	getSiteThemeColorFields,
+	getSiteThemeLayoutFields,
+	getSiteThemeRadiusFields,
+} from '../forms/themeFields';
+
+type Props = {
+	site: SiteSettings;
+};
+
+const { site } = Astro.props;
+const resolvedTheme = resolveSiteTheme(site.theme, site.primary_font);
+const colorFields = getSiteThemeColorFields(resolvedTheme);
+const layoutFields = getSiteThemeLayoutFields(resolvedTheme);
+const radiusFields = getSiteThemeRadiusFields(resolvedTheme);
+---
+
+<form id="site_form" class="mt-6 grid gap-6" method="POST" action="/admin/action/site/save">
+	<AdminCard>
+		<SiteBrandingSection site={site} />
+	</AdminCard>
+
+	<AdminCard>
+		<SiteTypographySection site={site} />
+	</AdminCard>
+
+	<AdminCard>
+		<SiteAppearanceSection
+			colorFields={colorFields}
+			layoutFields={layoutFields}
+			radiusFields={radiusFields}
+		/>
+	</AdminCard>
+
+	<AdminCard>
+		<SiteSeoSection site={site} />
+	</AdminCard>
+
+	<AdminCard>
+		<AdminActions buttonText="Save site settings" statusId="status" />
+	</AdminCard>
+</form>

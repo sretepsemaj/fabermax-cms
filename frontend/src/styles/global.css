@@ -26,6 +26,22 @@
 	--site-color-button-text: #757646;
 	--site-color-button-text-hover: #5c5e62d3;
 
+	/* Protected admin status colors */
+	--admin-color-error-bg: #fef2f2;
+	--admin-color-error-text: #991b1b;
+	--admin-color-error-border: #fca5a5;
+	--admin-color-success-bg: #f0fdf4;
+	--admin-color-success-text: #166534;
+	--admin-color-success-border: #86efac;
+	--admin-color-warning-bg: #fffbeb;
+	--admin-color-warning-text: #92400e;
+	--admin-color-warning-border: #fcd34d;
+	--admin-color-danger-bg: #dc2626;
+	--admin-color-danger-text: #ffffff;
+	--admin-color-focus-ring: #2563eb;
+	--admin-color-disabled-bg: #f3f4f6;
+	--admin-color-disabled-text: #6b7280;
+
 	/* Layout */
 	--site-container-width: 72rem;
 	--site-content-width: 48rem;
@@ -33,6 +49,7 @@
 	/* Radius */
 	--site-radius-card: 1rem;
 	--site-radius-button: 0.5rem;
+	--site-radius-input: 6px;
 }
 
 html {
