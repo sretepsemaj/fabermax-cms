@@ -12,47 +12,94 @@ type Props = {
 };
 
 const { page, normalizedPath, reservedPathReason = '' } = Astro.props;
+const isHomePage = page.template === 'home';
 ---
 
-<AdminSection title="Page settings">
-	<AdminField label="Title" forId="title">
+<AdminSection
+	title="Page settings"
+	description={isHomePage
+		? 'Set the public Home page basics. Home always uses / and links from the site title or logo.'
+		: 'Set the page name, public URL, publishing state, and optional navigation button.'}
+>
+	<AdminField
+		label="Title"
+		forId="title"
+		help={isHomePage
+			? 'Shown in the admin and used as the page heading if the Home content does not override it.'
+			: 'Shown in the admin and used as the page heading. If no nav label is set, this also becomes the navigation button text.'}
+	>
 		<AdminInput id="title" name="title" type="text" value={page.title} />
 	</AdminField>
 
-	<AdminField label="Path" forId="path">
-		<AdminInput id="path" name="path" type="text" value={page.path} />
-	</AdminField>
+	{isHomePage ? (
+		<>
+			<input type="hidden" name="path" value="/" />
+			<div class="grid gap-1 rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-3 text-xs text-[var(--site-color-text-muted)]">
+				<div>
+					<span class="font-medium text-[var(--site-color-text)]">Path:</span>
+					<span class="font-mono">/</span>
+				</div>
+				<div>The Home page always owns the root URL. The site title and logo link here.</div>
+			</div>
+		</>
+	) : (
+		<>
+			<AdminField
+				label="Path"
+				forId="path"
+				help="The public URL for this page. Spaces and trailing slashes are cleaned up automatically."
+			>
+				<AdminInput id="path" name="path" type="text" value={page.path} data-template={page.template} />
+			</AdminField>
+		</>
+	)}
 
-	<div
-		class="grid gap-1 rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-3 text-xs text-[var(--site-color-text-muted)]"
-	>
-		<div>
-			<span class="font-medium text-[var(--site-color-text)]">Normalized path:</span>
-			<span data-path-preview>{normalizedPath}</span>
-		</div>
-		<div data-path-help>
-			{reservedPathReason || 'Paths are normalized before save.'}
-		</div>
-	</div>
-
-	<AdminField label="Nav label (optional)" forId="nav_label">
-		<AdminInput id="nav_label" name="nav_label" type="text" value={page.nav_label ?? ''} />
-	</AdminField>
+	{isHomePage ? null : (
+		<AdminField
+			label="Nav label (optional)"
+			forId="nav_label"
+			help="Use this only when the navigation button should say something different from the page title."
+		>
+			<AdminInput id="nav_label" name="nav_label" type="text" value={page.nav_label ?? ''} />
+		</AdminField>
+	)}
 
 	<div class="grid gap-3 sm:grid-cols-2">
-		<AdminField label="Nav order (optional)" forId="nav_order">
-			<AdminInput id="nav_order" name="nav_order" type="number" value={page.nav_order ?? ''} />
-		</AdminField>
+		{isHomePage ? null : (
+			<AdminField
+				label="Nav order (optional)"
+				forId="nav_order"
+				help="Lower numbers appear earlier in the navigation. Leave blank if the order does not matter yet."
+			>
+				<AdminInput id="nav_order" name="nav_order" type="number" value={page.nav_order ?? ''} />
+			</AdminField>
+		)}
 
 		<div class="grid gap-3 pt-6">
-			<label class="text-sm text-[var(--site-color-text)]">
-				<input type="checkbox" name="published" value="true" checked={page.published} />
-				Published
-			</label>
-			<label class="text-sm text-[var(--site-color-text)]">
-				<input type="checkbox" name="show_in_nav" value="true" checked={page.show_in_nav} />
-				Show in navigation
-			</label>
+			<div class="grid gap-1">
+				<label class="text-sm text-[var(--site-color-text)]">
+					<input type="checkbox" name="published" value="true" checked={page.published} />
+					Published
+				</label>
+				<p class="text-xs text-[var(--site-color-text-muted)]">
+					Published pages can appear on the public site. Draft pages stay in the admin.
+				</p>
+			</div>
+			{isHomePage ? (
+				<p class="text-sm text-[var(--site-color-text-muted)]">
+					Home does not appear in navigation. The site title and logo link to it automatically.
+				</p>
+			) : (
+				<div class="grid gap-1">
+					<label class="text-sm text-[var(--site-color-text)]">
+						<input type="checkbox" name="show_in_nav" value="true" checked={page.show_in_nav} />
+						Show in navigation
+					</label>
+					<p class="text-xs text-[var(--site-color-text-muted)]">
+						Adds this page to the site navigation using the nav label or title.
+					</p>
+				</div>
+			)}
 		</div>
 	</div>
 </AdminSection>

@@ -1,0 +1,53 @@
+---
+import type { CmsPage } from '../../../core/types';
+import type { SiteSettings } from '../../../../site/core/types';
+import { normalizeContactTemplateContent } from '../content';
+
+interface Props {
+	page: CmsPage;
+	site: SiteSettings;
+}
+
+const { page } = Astro.props as Props;
+const content = normalizeContactTemplateContent(page.content);
+
+const heading = content.heading || page.title || 'Contact';
+const body = content.body;
+const email = content.email;
+const phone = content.phone;
+const address = content.address;
+const layout = content.layout_variant;
+---
+
+<main class:list={[
+	'mx-auto grid gap-8 px-6 py-16 text-[var(--site-color-text)]',
+	layout === 'split' ? 'max-w-5xl md:grid-cols-[1fr_0.8fr] md:items-start' : 'max-w-3xl',
+]}>
+	<header class="grid gap-3">
+		<h1 class="text-4xl font-semibold tracking-tight">{heading}</h1>
+		{body ? <p class="max-w-2xl text-base leading-7 text-[var(--site-color-text-muted)]">{body}</p> : null}
+	</header>
+
+	<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-5">
+		{email ? (
+			<div>
+				<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Email</div>
+				<a class="mt-1 block text-sm underline" href={`mailto:${email}`}>{email}</a>
+			</div>
+		) : null}
+
+		{phone ? (
+			<div>
+				<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Phone</div>
+				<a class="mt-1 block text-sm underline" href={`tel:${phone.replace(/[^+0-9]/g, '')}`}>{phone}</a>
+			</div>
+		) : null}
+
+		{address ? (
+			<div>
+				<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Address</div>
+				<p class="mt-1 whitespace-pre-line text-sm leading-6">{address}</p>
+			</div>
+		) : null}
+	</div>
+</main>

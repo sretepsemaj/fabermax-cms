@@ -31,6 +31,8 @@ function resolveSsrApiBaseUrl(origin: string): string {
 
 function defaultTitle(template: string): string {
 	switch (template) {
+		case 'home':
+			return 'Home';
 		case 'about':
 			return 'About';
 		case 'contact':
@@ -55,6 +57,8 @@ function slugify(value: string): string {
 }
 
 function defaultPath(template: string, title: string): string {
+	if (template === 'home') return '/';
+
 	const fromTitle = slugify(title);
 	if (fromTitle) return `/${fromTitle}`;
 
@@ -171,7 +175,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 	const payload = {
 		title,
-		path,
+		path: template === 'home' ? '/' : path,
 		template,
 		published: false,
 		show_in_nav: false,

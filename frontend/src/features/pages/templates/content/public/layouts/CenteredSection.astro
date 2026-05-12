@@ -1,0 +1,24 @@
+---
+import type { ContentSectionLayoutProps } from './types';
+
+const { heading, body, placeholderClass, wrapperClass } = Astro.props as ContentSectionLayoutProps;
+
+const trimmedHeading = heading.trim();
+const trimmedBody = body.trim();
+const showHeading = Boolean(trimmedHeading);
+const hasBody = Boolean(trimmedBody);
+---
+
+<>
+	{showHeading ? <h2 class="text-xl font-semibold tracking-wide text-[var(--site-color-text)]">{heading}</h2> : null}
+
+	<div class={wrapperClass}>
+		{hasBody ? (
+			<div class="whitespace-pre-wrap text-sm text-[var(--site-color-text)]">{body}</div>
+		) : (
+			<p class={`text-sm text-[var(--site-color-text-muted)] ${placeholderClass}`.trim()}>
+				This page is coming soon.
+			</p>
+		)}
+	</div>
+</>

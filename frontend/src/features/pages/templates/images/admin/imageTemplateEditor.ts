@@ -43,11 +43,12 @@ export function initImageTemplateEditor(root: ParentNode | null = document): voi
 
 	const hidden = editor.querySelector('#contentJson') as HTMLTextAreaElement | null;
 	if (!hidden) return;
+	const form = editor.closest('form');
 
 	const sync = () => {
 		const next = structuredClone(DEFAULT_IMAGE_TEMPLATE_CONTENT) as Record<string, any>;
 
-		Array.from(editor.querySelectorAll('[data-image-template-field]')).forEach((field) => {
+		Array.from(form?.querySelectorAll('[data-image-template-field]') ?? editor.querySelectorAll('[data-image-template-field]')).forEach((field) => {
 			const path = String((field as HTMLElement).dataset.imageTemplateField || '');
 			if (!path) return;
 			setPath(next, path, fieldValue(field));
@@ -58,6 +59,8 @@ export function initImageTemplateEditor(root: ParentNode | null = document): voi
 
 	editor.addEventListener('input', sync);
 	editor.addEventListener('change', sync);
-	editor.closest('form')?.addEventListener('submit', sync);
+	form?.addEventListener('input', sync);
+	form?.addEventListener('change', sync);
+	form?.addEventListener('submit', sync);
 	sync();
 }

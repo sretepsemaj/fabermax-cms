@@ -1,0 +1,54 @@
+---
+type Props = {
+	eyebrow: string;
+	heading: string;
+	intro: string;
+	primaryLabel: string;
+	primaryUrl: string;
+	secondaryLabel: string;
+	secondaryUrl: string;
+};
+
+const {
+	eyebrow,
+	heading,
+	intro,
+	primaryLabel,
+	primaryUrl,
+	secondaryLabel,
+	secondaryUrl,
+} = Astro.props as Props;
+---
+
+<section class="grid min-h-[28rem] content-center gap-8 border-b border-[var(--site-color-border-soft)] py-10 md:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)] md:items-center">
+	<div class="grid justify-items-end gap-5 text-right">
+		{eyebrow ? (
+			<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{eyebrow}</div>
+		) : null}
+		<h1 class="max-w-3xl text-5xl font-semibold tracking-tight md:text-6xl">{heading}</h1>
+		{intro ? (
+			<p class="max-w-2xl text-base leading-7 text-[var(--site-color-text-muted)]">{intro}</p>
+		) : null}
+		<div class="flex flex-wrap justify-end gap-3">
+			{primaryLabel && primaryUrl ? (
+				<a class="rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm text-[var(--site-color-button-text)]" href={primaryUrl}>
+					{primaryLabel}
+				</a>
+			) : null}
+			{secondaryLabel && secondaryUrl ? (
+				<a class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-4 py-2 text-sm text-[var(--site-color-text)]" href={secondaryUrl}>
+					{secondaryLabel}
+				</a>
+			) : null}
+		</div>
+	</div>
+
+	<div class="grid aspect-[4/5] place-items-center rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-6 text-center">
+		<div>
+			<div class="text-sm font-medium text-[var(--site-color-text)]">Featured work area</div>
+			<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+				This layout file owns the right-aligned Home hero. An agent can customize this file without touching Left or Centered.
+			</p>
+		</div>
+	</div>
+</section>

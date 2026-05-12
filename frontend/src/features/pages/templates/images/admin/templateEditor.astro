@@ -3,17 +3,40 @@ import AdminField from '../../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../../components/admin/fields/Input.astro';
 import AdminSelect from '../../../../../components/admin/fields/Select.astro';
 import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
-import AdminToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
 
 import { normalizeImageTemplateContent } from '../content';
+import type { SiteProfile } from '../../../../siteProfile/core/types';
 
 type Props = {
 	page: any;
+	siteProfile?: SiteProfile;
 };
 
-const { page } = Astro.props;
+const { page, siteProfile } = Astro.props;
 const content = normalizeImageTemplateContent(page?.content);
 const contentJsonInitialValue = JSON.stringify(content, null, 2);
+
+function uniqueOptions(values: string[], currentValue = ''): string[] {
+	const seen = new Set<string>();
+	const options = [...values, currentValue]
+		.map((value) => String(value || '').trim())
+		.filter(Boolean)
+		.filter((value) => {
+			if (seen.has(value)) return false;
+			seen.add(value);
+			return true;
+		});
+
+	return options;
+}
+
+function labelize(value: string): string {
+	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+const roleOptions = uniqueOptions(siteProfile?.asset_vocabulary.roles ?? [], content.source.asset_role);
+const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collections ?? [], content.source.collection);
+const categoryOptions = uniqueOptions(siteProfile?.asset_vocabulary.categories ?? [], content.source.category);
 ---
 
 <div class="grid gap-6" data-image-template-editor>
@@ -56,109 +79,34 @@ const contentJsonInitialValue = JSON.stringify(content, null, 2);
 			</AdminField>
 
 			<AdminField label="Asset role" forId="images-source-asset-role">
-				<AdminInput
-					id="images-source-asset-role"
-					type="text"
-					value={content.source.asset_role}
-					data-image-template-field="source.asset_role"
-				/>
+				<AdminSelect id="images-source-asset-role" data-image-template-field="source.asset_role">
+					{roleOptions.map((value) => (
+						<option value={value} selected={content.source.asset_role === value}>{labelize(value)}</option>
+					))}
+				</AdminSelect>
 			</AdminField>
 
 			<AdminField label="Collection" forId="images-source-collection">
-				<AdminInput
-					id="images-source-collection"
-					type="text"
-					value={content.source.collection}
-					placeholder="paintings"
-					data-image-template-field="source.collection"
-				/>
+				<AdminSelect id="images-source-collection" data-image-template-field="source.collection">
+					<option value="" selected={!content.source.collection}>Any collection</option>
+					{collectionOptions.map((value) => (
+						<option value={value} selected={content.source.collection === value}>{labelize(value)}</option>
+					))}
+				</AdminSelect>
 			</AdminField>
 
 			<AdminField label="Category" forId="images-source-category">
-				<AdminInput
-					id="images-source-category"
-					type="text"
-					value={content.source.category}
-					placeholder="portraits"
-					data-image-template-field="source.category"
-				/>
-			</AdminField>
-		</div>
-	</div>
-
-	<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
-		<div>
-			<div class="text-sm font-medium text-[var(--site-color-text)]">Gallery Display</div>
-			<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Control the public gallery layout and visible asset details.</p>
-		</div>
-
-		<div class="grid gap-4 md:grid-cols-3">
-			<AdminField label="Layout" forId="images-display-layout">
-				<AdminSelect id="images-display-layout" data-image-template-field="display.layout">
-					<option value="grid" selected={content.display.layout === 'grid'}>Grid</option>
-					<option value="masonry" selected={content.display.layout === 'masonry'}>Masonry</option>
-					<option value="list" selected={content.display.layout === 'list'}>List</option>
-					<option value="featured-grid" selected={content.display.layout === 'featured-grid'}>Featured grid</option>
+				<AdminSelect id="images-source-category" data-image-template-field="source.category">
+					<option value="" selected={!content.source.category}>Any category</option>
+					{categoryOptions.map((value) => (
+						<option value={value} selected={content.source.category === value}>{labelize(value)}</option>
+					))}
 				</AdminSelect>
-			</AdminField>
-
-			<AdminField label="Columns" forId="images-display-columns">
-				<AdminSelect id="images-display-columns" data-image-template-field="display.columns">
-					<option value="2" selected={content.display.columns === 2}>2</option>
-					<option value="3" selected={content.display.columns === 3}>3</option>
-					<option value="4" selected={content.display.columns === 4}>4</option>
-				</AdminSelect>
-			</AdminField>
-
-			<AdminField label="Sort" forId="images-sort">
-				<AdminSelect id="images-sort" data-image-template-field="sort">
-					<option value="sort_order" selected={content.sort === 'sort_order'}>Sort order</option>
-					<option value="newest" selected={content.sort === 'newest'}>Newest</option>
-					<option value="title" selected={content.sort === 'title'}>Title</option>
-				</AdminSelect>
-			</AdminField>
-
-			<AdminField label="Limit" forId="images-limit">
-				<AdminInput
-					id="images-limit"
-					type="number"
-					value={content.limit}
-					min="1"
-					max="100"
-					data-image-template-field="limit"
-				/>
 			</AdminField>
 		</div>
 
-		<div class="grid gap-3 md:grid-cols-2">
-			<AdminToggleRow
-				id="images-show-filters"
-				label="Show filters"
-				checked={content.display.show_filters}
-				hiddenFalse={false}
-				data-image-template-field="display.show_filters"
-			/>
-			<AdminToggleRow
-				id="images-show-title"
-				label="Show titles"
-				checked={content.display.show_title}
-				hiddenFalse={false}
-				data-image-template-field="display.show_title"
-			/>
-			<AdminToggleRow
-				id="images-show-description"
-				label="Show descriptions"
-				checked={content.display.show_description}
-				hiddenFalse={false}
-				data-image-template-field="display.show_description"
-			/>
-			<AdminToggleRow
-				id="images-show-price"
-				label="Show prices"
-				checked={content.display.show_price}
-				hiddenFalse={false}
-				data-image-template-field="display.show_price"
-			/>
+		<div class="rounded-[var(--site-radius-input)] bg-[var(--site-color-panel)] p-3 text-xs text-[var(--site-color-text-muted)]">
+			Profile vocabulary: {siteProfile?.label ?? 'Site profile'} suggests these labels. Add new labels in the Site Profile when this site needs a new business vocabulary.
 		</div>
 	</div>
 </div>

@@ -7,8 +7,20 @@ import BtnLk from '../components/ui/BtnLk.astro';
 import { loadFeaturedImages } from '../features/assets/images/public/ssr';
 import { assetPublicHref } from '../features/assets/core/assetPaths';
 import type { ImageAssetItem } from '../features/assets/images/core/types';
+import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';
+import { getCmsPageByPath } from '../features/pages/public/api';
 
 let featured: ImageAssetItem[] = [];
+let hasCmsHome = false;
+const apiBaseUrl = `${Astro.url.origin}/api`;
+
+try {
+	await getCmsPageByPath('/', { apiBaseUrl });
+	hasCmsHome = true;
+} catch {
+	hasCmsHome = false;
+}
+
 try {
 	featured = await loadFeaturedImages(Astro, { limit: 12 });
 } catch {
@@ -20,55 +32,59 @@ function featuredHref(item: ImageAssetItem): string {
 }
 ---
 
-<Layout>
-  <Container class="pb-1">
-    <div class="flex flex-col items-left">
-      <div>
-        <BtnLk href="/photos">Joyce Robins Jewelry</BtnLk>
-      </div>
+{hasCmsHome ? (
+	<CmsPageRenderer path="/" canonical={Astro.url.href} apiBaseUrl={apiBaseUrl} />
+) : (
+	<Layout>
+	  <Container class="pb-1">
+	    <div class="flex flex-col items-left">
+	      <div>
+	        <BtnLk href="/jewelry">Joyce Robins Jewelry</BtnLk>
+	      </div>
 
-      <div>
-		<div class="flex gap-4 overflow-x-auto pb-6 pt-6">
-			{featured.filter((item) => item?.thumb || item?.webp).map((item) => (
-				<a
-					href={featuredHref(item)}
-					class="block shrink-0"
-				>
-					<img
-						src={item?.thumb || item?.webp || ''}
-						alt={item?.title || item?.file || 'Featured item'}
-						loading="lazy"
-						class="h-64 w-64 rounded-[var(--site-radius-card)] border bg-gray-100 object-cover"
-					/>
-				</a>
-			))}
-		</div>
-      </div>
-    </div>
-  </Container>
-  <Container class="pt-0">
-    <div class="flex flex-col items-left gap-6">
-      <div>
-        <BtnLk href="/photos">Mary Silverwood Pastels</BtnLk>
-      </div>
+	      <div>
+			<div class="flex gap-4 overflow-x-auto pb-6 pt-6">
+				{featured.filter((item) => item?.thumb || item?.webp).map((item) => (
+					<a
+						href={featuredHref(item)}
+						class="block shrink-0"
+					>
+						<img
+							src={item?.thumb || item?.webp || ''}
+							alt={item?.title || item?.file || 'Featured item'}
+							loading="lazy"
+							class="h-64 w-64 rounded-[var(--site-radius-card)] border bg-gray-100 object-cover"
+						/>
+					</a>
+				))}
+			</div>
+	      </div>
+	    </div>
+	  </Container>
+	  <Container class="pt-0">
+	    <div class="flex flex-col items-left gap-6">
+	      <div>
+	        <BtnLk href="/jewelry">Mary Silverwood Pastels</BtnLk>
+	      </div>
 
-      <div>
-        <div class="flex gap-4 overflow-x-auto pb-2">
-          {featured.filter((item) => item?.thumb || item?.webp).map((item) => (
-            <a
-              href={featuredHref(item)}
-              class="block shrink-0"
-            >
-              <img
-                src={item?.thumb || item?.webp || ''}
-                alt={item?.title || item?.file || 'Featured item'}
-                loading="lazy"
-                class="h-64 w-64 rounded-[var(--site-radius-card)] border bg-gray-100 object-cover"
-              />
-            </a>
-          ))}
-        </div>
-      </div>
-    </div>
-  </Container>
-</Layout>
+	      <div>
+	        <div class="flex gap-4 overflow-x-auto pb-2">
+	          {featured.filter((item) => item?.thumb || item?.webp).map((item) => (
+	            <a
+	              href={featuredHref(item)}
+	              class="block shrink-0"
+	            >
+	              <img
+	                src={item?.thumb || item?.webp || ''}
+	                alt={item?.title || item?.file || 'Featured item'}
+	                loading="lazy"
+	                class="h-64 w-64 rounded-[var(--site-radius-card)] border bg-gray-100 object-cover"
+	              />
+	            </a>
+	          ))}
+	        </div>
+	      </div>
+	    </div>
+	  </Container>
+	</Layout>
+)}

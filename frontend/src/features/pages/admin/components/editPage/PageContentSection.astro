@@ -2,10 +2,13 @@
 import AdminSection from '../../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../../components/admin/fields/Field.astro';
 import CmsStructuredField from '../../../templates/admin/components/CmsStructuredField.astro';
+import ContactTemplateEditor from '../../../templates/contact/admin/templateEditor.astro';
 import ContentTemplateEditor from '../../../templates/content/admin/templateEditor.astro';
+import HomeTemplateEditor from '../../../templates/home/admin/templateEditor.astro';
 import ImageTemplateEditor from '../../../templates/images/admin/templateEditor.astro';
 
 import type { AdminAssetImageItem } from '../../../../assets/core/types';
+import type { SiteProfile } from '../../../../siteProfile/core/types';
 import type { CmsPage, CmsPageTemplateMetadata, CmsTemplateField } from '../../../core/types';
 
 type Props = {
@@ -13,16 +16,21 @@ type Props = {
 	templateMeta: CmsPageTemplateMetadata;
 	selectedContent: Record<string, unknown>;
 	images: AdminAssetImageItem[];
+	siteProfile?: SiteProfile;
 };
 
-const { page, templateMeta, selectedContent, images } = Astro.props;
+const { page, templateMeta, selectedContent, images, siteProfile } = Astro.props;
 ---
 
 <AdminSection title="Content" description={templateMeta.description}>
 	{page.template === 'content' ? (
 		<ContentTemplateEditor page={page} images={images} />
+	) : page.template === 'home' ? (
+		<HomeTemplateEditor page={page} />
 	) : page.template === 'images' ? (
-		<ImageTemplateEditor page={page} />
+		<ImageTemplateEditor page={page} siteProfile={siteProfile} />
+	) : page.template === 'contact' ? (
+		<ContactTemplateEditor page={page} />
 	) : templateMeta.structured_fields.length > 0 ? (
 		<div class="grid gap-4">
 			{templateMeta.structured_fields.map((field: CmsTemplateField) => {

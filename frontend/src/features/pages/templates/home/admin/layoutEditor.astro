@@ -1,0 +1,49 @@
+---
+import { HOME_TEXT_ALIGNMENT_OPTIONS, resolveHomeTextAlignment } from '../layouts';
+
+import type { CmsPage } from '../../../core/types';
+
+type Props = {
+	page: CmsPage;
+};
+
+const { page } = Astro.props;
+const selectedAlignment = resolveHomeTextAlignment(
+	page.content && typeof page.content === 'object' && !Array.isArray(page.content)
+		? (page.content as Record<string, unknown>).text_alignment
+		: undefined,
+);
+---
+
+<div class="grid gap-4">
+	<div class="grid gap-3 sm:grid-cols-3">
+		{HOME_TEXT_ALIGNMENT_OPTIONS.map((option) => (
+			<label class="block cursor-pointer">
+				<input
+					class="peer sr-only"
+					type="radio"
+					name="content.text_alignment"
+					value={option.value}
+					checked={option.value === selectedAlignment}
+					data-home-template-field="text_alignment"
+				/>
+
+				<div class="grid h-full gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-3 text-[var(--site-color-text)] transition peer-checked:border-[var(--site-color-border)] peer-checked:ring-2 peer-checked:ring-[var(--site-color-border)]">
+					<div class="text-sm font-medium text-[var(--site-color-text)]">{option.label}</div>
+					<div class="overflow-hidden rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-3">
+						<div class:list={[
+							'grid min-h-[88px] content-center gap-2',
+							option.value === 'left' ? 'justify-items-start text-left' : option.value === 'right' ? 'justify-items-end text-right' : 'justify-items-center text-center',
+						]}>
+							<div class="h-2 w-16 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
+							<div class="h-3 w-24 rounded-[var(--site-radius-input)] bg-[var(--site-color-border)] opacity-60"></div>
+							<div class="h-2 w-32 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
+							<div class="h-2 w-24 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
+						</div>
+					</div>
+					<p class="text-xs leading-5 text-[var(--site-color-text-muted)]">{option.description}</p>
+				</div>
+			</label>
+		))}
+	</div>
+</div>

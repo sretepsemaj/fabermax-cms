@@ -1,0 +1,73 @@
+---
+import AdminField from '../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
+
+import { normalizeHomeTemplateContent } from '../content';
+import type { CmsPage } from '../../../core/types';
+
+type Props = {
+	page: CmsPage;
+};
+
+const { page } = Astro.props;
+const content = normalizeHomeTemplateContent(page.content);
+const contentJsonInitialValue = JSON.stringify(content, null, 2);
+---
+
+<div class="grid gap-6" data-home-template-editor>
+	<textarea class="hidden" id="contentJson" name="content_json">{contentJsonInitialValue}</textarea>
+
+	<div class="grid gap-4">
+		<AdminField label="Eyebrow" forId="home-eyebrow" help="Small label above the main heading.">
+			<AdminInput id="home-eyebrow" name="content.eyebrow" value={content.eyebrow} placeholder="Artist portfolio" data-home-template-field="eyebrow" />
+		</AdminField>
+
+		<AdminField label="Heading" forId="home-heading">
+			<AdminInput id="home-heading" name="content.heading" value={content.heading || page.title} placeholder="Joyce Robins" data-home-template-field="heading" />
+		</AdminField>
+
+		<AdminField label="Intro" forId="home-intro">
+			<AdminTextarea id="home-intro" name="content.intro" rows={5} value={content.intro} placeholder="Introduce the site and the work visitors should explore first." data-home-template-field="intro" />
+		</AdminField>
+	</div>
+
+	<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
+		<div>
+			<div class="text-sm font-medium text-[var(--site-color-text)]">Primary Action</div>
+			<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Send visitors toward the most important next page.</p>
+		</div>
+
+		<div class="grid gap-4 md:grid-cols-2">
+			<AdminField label="Button label" forId="home-primary-label">
+				<AdminInput id="home-primary-label" name="content.primary_label" value={content.primary_label} placeholder="View gallery" data-home-template-field="primary_label" />
+			</AdminField>
+
+			<AdminField label="Button URL" forId="home-primary-url">
+				<AdminInput id="home-primary-url" name="content.primary_url" value={content.primary_url} placeholder="/gallery" data-home-template-field="primary_url" />
+			</AdminField>
+		</div>
+	</div>
+
+	<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
+		<div>
+			<div class="text-sm font-medium text-[var(--site-color-text)]">Secondary Action</div>
+			<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Optional supporting link, such as About or Story.</p>
+		</div>
+
+		<div class="grid gap-4 md:grid-cols-2">
+			<AdminField label="Button label" forId="home-secondary-label">
+				<AdminInput id="home-secondary-label" name="content.secondary_label" value={content.secondary_label} placeholder="Read the story" data-home-template-field="secondary_label" />
+			</AdminField>
+
+			<AdminField label="Button URL" forId="home-secondary-url">
+				<AdminInput id="home-secondary-url" name="content.secondary_url" value={content.secondary_url} placeholder="/about" data-home-template-field="secondary_url" />
+			</AdminField>
+		</div>
+	</div>
+</div>
+
+<script>
+	import { initHomeTemplateEditor } from './homeTemplateEditor';
+	initHomeTemplateEditor();
+</script>

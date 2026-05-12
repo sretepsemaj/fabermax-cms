@@ -13,12 +13,23 @@ type Props = {
 const { page } = Astro.props;
 ---
 
-<AdminSection title="SEO">
-	<AdminField label="SEO title" forId="seo_title">
+<AdminSection
+	title="SEO"
+	description="Optional search metadata. Fill this in after the page content is mostly settled."
+>
+	<AdminField
+		label="SEO title"
+		forId="seo_title"
+		help="Optional title for search results and browser tabs. Leave blank to use the page title."
+	>
 		<AdminInput id="seo_title" name="seo_title" type="text" value={page.seo_title ?? ''} />
 	</AdminField>
 
-	<AdminField label="SEO description" forId="seo_description">
+	<AdminField
+		label="SEO description"
+		forId="seo_description"
+		help="Short summary for search results. Keep it plain and specific."
+	>
 		<AdminTextarea
 			id="seo_description"
 			name="seo_description"

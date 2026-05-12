@@ -1,4 +1,4 @@
-import { getReservedCmsPathReason, normalizeCmsPagePath } from '../core/pagePaths';
+import { getCmsPathReasonForTemplate, normalizeCmsPagePath } from '../core/pagePaths';
 import type { CmsPage, CmsPageTemplateMetadata } from '../core/types';
 
 export function getAdminPageEditView(input: {
@@ -19,7 +19,7 @@ export function getAdminPageEditView(input: {
 			: {};
 
 	const normalizedPath = normalizeCmsPagePath(page.path);
-	const reservedPathReason = getReservedCmsPathReason(normalizedPath);
+	const reservedPathReason = getCmsPathReasonForTemplate(normalizedPath, page.template);
 
 	return {
 		templateLabel,

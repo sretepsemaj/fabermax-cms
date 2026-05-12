@@ -7,8 +7,11 @@ import {
 	requireAdminOrRedirect,
 } from '../../../features/pages/admin/ssr';
 import { loadAdminImages } from '../../../features/assets/admin/ssr';
+import { getAdminSiteProfile } from '../../../features/siteProfile/admin/api';
+import { getSsrApiBaseUrl, forwardCookieHeaders } from '../../../lib/ssr';
 
 import type { AdminAssetImageItem } from '../../../features/assets/core/types';
+import type { SiteProfile } from '../../../features/siteProfile/core/types';
 
 import { getAdminPageEditView } from '../../../features/pages/admin/pageEditView';
 
@@ -27,6 +30,10 @@ const statusMessage = String(Astro.url.searchParams.get('message') || '').trim()
 const errorMessage = String(Astro.url.searchParams.get('error') || '').trim();
 
 const images = (await loadAdminImages(Astro)) as AdminAssetImageItem[];
+const siteProfile = (await getAdminSiteProfile({
+	apiBaseUrl: getSsrApiBaseUrl(Astro),
+	headers: forwardCookieHeaders(Astro),
+})) as SiteProfile;
 const page = await loadAdminPage(Astro, id);
 const templateMeta = await loadAdminPageTemplate(Astro, page.template);
 
@@ -53,8 +60,9 @@ const { templateLabel, selectedContent, normalizedPath, reservedPathReason } =
 			templateLabel={templateLabel}
 			selectedContent={selectedContent}
 			normalizedPath={normalizedPath}
-			reservedPathReason={reservedPathReason}
+			reservedPathReason={reservedPathReason ?? undefined}
 			images={images}
+			siteProfile={siteProfile}
 			statusMessage={statusMessage}
 			errorMessage={errorMessage}
 		/>

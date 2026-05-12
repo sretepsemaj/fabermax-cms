@@ -17,7 +17,7 @@ const { templates, openCreate } = Astro.props;
 
 <AdminSection
 	title="Create page"
-	description="Start a new draft page by choosing a template. After creation, you will continue in the dedicated page editor."
+	description="Start with a page type, then continue in the dedicated page editor for layout and content."
 >
 	<details
 		class="border !bg-white p-4"
@@ -31,9 +31,9 @@ const { templates, openCreate } = Astro.props;
 
 		<form method="POST" action="/admin/action/pages/add" class="mt-4 grid gap-4">
 			<AdminField
-				label="Template"
+				label="Page type"
 				forId="template"
-				help="This controls the initial content structure for the page."
+				help="This controls which editor and public renderer the page will use."
 			>
 				<TemplateCardSelect
 					fieldName="template"
@@ -41,6 +41,14 @@ const { templates, openCreate } = Astro.props;
 					templates={templates}
 					required={true}
 				/>
+			</AdminField>
+
+			<AdminField
+				label="Page title"
+				forId="title"
+				help="Example: About, Story, Process."
+			>
+				<AdminInput id="title" name="title" type="text" placeholder="Story" />
 			</AdminField>
 
 			<AdminField

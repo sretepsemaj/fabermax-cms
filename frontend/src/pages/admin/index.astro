@@ -1,23 +1,237 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
-import BtnLk from '../../components/ui/BtnLk.astro';
 import Container from '../../components/ui/Container.astro';
+import AdminCard from '../../components/admin/cards/Card.astro';
+import AdminField from '../../components/admin/fields/Field.astro';
+import AdminInput from '../../components/admin/fields/Input.astro';
+import AdminSelect from '../../components/admin/fields/Select.astro';
+import { getAdminAssets } from '../../features/assets/admin/api';
+import type { AssetItem } from '../../features/assets/core/types';
+import { getAdminPages } from '../../features/pages/admin/api';
+import type { CmsPage } from '../../features/pages/core/types';
+import { getAdminSiteProfile } from '../../features/siteProfile/admin/api';
+import type { AssetVocabulary, SiteProfile } from '../../features/siteProfile/core/types';
+import { getSsrApiBaseUrl, forwardCookieHeaders } from '../../lib/ssr';
+
+type AdminCardLink = {
+	href: string;
+	label: string;
+};
+
+let profile: SiteProfile | null = null;
+let profileError = '';
+let pages: CmsPage[] = [];
+let assets: AssetItem[] = [];
+
+const apiBaseUrl = getSsrApiBaseUrl(Astro);
+const headers = forwardCookieHeaders(Astro);
+
+try {
+	profile = await getAdminSiteProfile({ apiBaseUrl, headers });
+} catch (error) {
+	profileError = error instanceof Error ? error.message : 'Could not load site profile.';
+}
+
+try {
+	pages = await getAdminPages({ apiBaseUrl, headers });
+} catch {
+	pages = [];
+}
+
+try {
+	assets = await getAdminAssets({ apiBaseUrl, headers });
+} catch {
+	assets = [];
+}
+
+const urlMessage = Astro.url.searchParams.get('message') || '';
+const urlError = Astro.url.searchParams.get('error') || '';
+const emptyVocabulary: AssetVocabulary = {
+	roles: [],
+	collections: [],
+};
+const vocabulary = profile?.asset_vocabulary ?? emptyVocabulary;
+
+const publishedPages = pages.filter((page) => page.published).length;
+const draftPages = Math.max(0, pages.length - publishedPages);
+const publishedAssets = assets.filter((asset) => asset.status === 'published').length;
+const draftAssets = assets.filter((asset) => asset.status === 'draft').length;
+const galleryAssets = assets.filter((asset) => asset.asset_role === 'gallery_image').length;
+const hasTheme = true;
+const launchItems = [
+	{ label: 'Site profile selected', done: Boolean(profile?.profile_key) },
+	{ label: 'Collections defined', done: Boolean(vocabulary?.collections.length) },
+	{ label: 'Assets uploaded', done: assets.length > 0 },
+	{ label: 'Published page exists', done: publishedPages > 0 },
+	{ label: 'Navigation reviewed', done: pages.some((page) => page.show_in_nav) },
+];
+
+function cardAction({ href, label }: AdminCardLink) {
+	return { href, label };
+}
+
+const navCards = [
+	{
+		step: '02',
+		title: 'Site Identity & Theme',
+		body: 'Set the public name, logo, colors, fonts, and SEO defaults. This is how the site starts to feel like a real place.',
+		status: hasTheme ? 'Theme controls available' : 'Theme not configured',
+		action: cardAction({ href: '/admin/site', label: 'Edit site settings' }),
+	},
+	{
+		step: '03',
+		title: 'Templates',
+		body: 'Review the page types this profile can use. Templates define the shape of pages before you create the actual content.',
+		status: profile?.enabled_templates.length
+			? `Enabled templates: ${profile.enabled_templates.join(', ')}`
+			: 'No enabled templates yet',
+		action: cardAction({ href: '/admin/templates', label: 'View templates' }),
+	},
+	{
+		step: '04',
+		title: 'Pages',
+		body: 'Create public pages from templates. The active site profile defines the vocabulary and defaults those templates use.',
+		status: `${pages.length} pages, ${publishedPages} published, ${draftPages} drafts`,
+		action: cardAction({ href: '/admin/pages', label: 'Manage pages' }),
+	},
+	{
+		step: '05',
+		title: 'Assets',
+		body: 'Upload and label the inventory your pages need. Created an Images page? Add matching gallery images here.',
+		status: `${assets.length} assets, ${publishedAssets} published, ${draftAssets} drafts, ${galleryAssets} gallery images`,
+		action: cardAction({ href: '/admin/assets', label: 'Manage assets' }),
+	},
+	{
+		step: '06',
+		title: 'Navigation',
+		body: 'Choose which pages appear in the header and how visitors move through the site.',
+		status: pages.some((page) => page.show_in_nav) ? 'Navigation has page links' : 'No page links selected yet',
+		action: cardAction({ href: '/admin/headerNav', label: 'Edit navigation' }),
+	},
+];
 ---
+
 <Layout>
 	<Container>
-		<h1 class="pb-6 text-3xl font-semibold tracking-tight">Admin</h1>
-		<p class="mt-2 text-sm text-gray-600">Manage uploads and site content.</p>
+		<div class="grid gap-2">
+			<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">Admin</h1>
+			<p class="text-sm text-[var(--site-color-text-muted)]">
+				Work through the site in order: profile, identity, templates, pages, assets, navigation, launch.
+			</p>
+		</div>
 
-		<div class="pt-6 flex flex-col justify-between gap-2 md:flex-row">
-			<BtnLk href="/admin/site">Site</BtnLk>
-			<BtnLk href="/admin/headerNav">Header & Navigation</BtnLk>
-			<BtnLk href="/admin/pages">Pages</BtnLk>
-			<BtnLk href="/admin/assets">Assets</BtnLk>
-			<BtnLk href="">Footer</BtnLk>
-			<form method="POST" action="/admin/action/auth/logout">
-				<button type="submit" class="inline-block cursor-pointer text-xl uppercase font-semibold text-[var(--txt)] hover:underline">Log out</button>
-			</form>
+		{urlError || profileError ? (
+			<div class="mt-4 rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+				{urlError || profileError}
+			</div>
+		) : null}
+
+		{urlMessage ? (
+			<div class="mt-4 rounded border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800">
+				{urlMessage}
+			</div>
+		) : null}
+
+		<div class="mt-6 grid gap-5">
+			{profile ? (
+				<AdminCard>
+					<div class="grid gap-5">
+						<div class="flex flex-wrap items-start justify-between gap-4">
+							<div>
+								<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Step 01</div>
+								<h2 class="mt-1 text-xl font-semibold text-[var(--site-color-text)]">Site Profile</h2>
+								<p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--site-color-text-muted)]">
+									Define what kind of site this is and the words the CMS should use. These labels guide assets, templates, URLs, and future agent workflows.
+								</p>
+							</div>
+							<form method="POST" action="/admin/action/auth/logout">
+								<button type="submit" class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]">
+									Log out
+								</button>
+							</form>
+						</div>
+
+						<form method="POST" action="/admin/action/site-profile/save" class="grid gap-5">
+							<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+								<AdminField label="Profile type" forId="profile_key">
+									<AdminSelect id="profile_key" name="profile_key">
+										<option value="artist_portfolio" selected={profile.profile_key === 'artist_portfolio'}>
+											Artist Portfolio
+										</option>
+									</AdminSelect>
+								</AdminField>
+								<button
+									type="submit"
+									class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
+								>
+									Save profile
+								</button>
+							</div>
+
+							<div class="grid gap-4 md:grid-cols-2">
+								<AdminField label="Asset roles" forId="profile-roles" help="System labels for how images/assets are used.">
+									<AdminInput id="profile-roles" name="roles" value={vocabulary.roles.join(', ')} placeholder="gallery_image, content_image, hero_image" />
+								</AdminField>
+
+								<AdminField label="Collections" forId="profile-collections" help="Top-level gallery groups. These can become SEO-friendly URL sections.">
+									<AdminInput id="profile-collections" name="collections" value={vocabulary.collections.join(', ')} placeholder="paintings, jewelry, sculpture" />
+								</AdminField>
+							</div>
+						</form>
+
+					</div>
+				</AdminCard>
+			) : null}
+
+			<div class="grid gap-5">
+				{navCards.map((card) => (
+					<AdminCard>
+						<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
+							<div class="max-w-3xl">
+								<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Step {card.step}</div>
+								<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">{card.title}</h2>
+								<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">{card.body}</p>
+							</div>
+							<div class="grid gap-3 md:min-w-64">
+								<div class="rounded-[var(--site-radius-input)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]">
+									{card.status}
+								</div>
+								<a
+									href={card.action.href}
+									class="inline-flex rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
+								>
+									{card.action.label}
+								</a>
+							</div>
+						</div>
+					</AdminCard>
+				))}
+			</div>
+
+			<AdminCard>
+				<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
+					<div>
+						<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Step 07</div>
+						<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">Review & Launch</h2>
+						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+							Use this checklist before sharing the site. Later, this is where an agent can guide the setup flow.
+						</p>
+					</div>
+				</div>
+
+				<div class="mt-4 grid gap-2 md:grid-cols-2">
+					{launchItems.map((item) => (
+						<div class="flex items-center gap-2 rounded-[var(--site-radius-input)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]">
+							<span class:list={[
+								'inline-flex h-2.5 w-2.5 rounded-full',
+								item.done ? 'bg-green-500' : 'bg-[var(--site-color-border)]',
+							]}></span>
+							{item.label}
+						</div>
+					))}
+				</div>
+			</AdminCard>
 		</div>
 	</Container>
 </Layout>

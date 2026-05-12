@@ -1,4 +1,5 @@
 export type CmsTemplatePreview =
+	| 'home'
 	| 'content'
 	| 'images'
 	| 'custom';
@@ -16,6 +17,7 @@ export type CmsTemplateCardDefinition = {
 };
 
 export const CMS_TEMPLATE_PREVIEWS: CmsTemplatePreviewDefinition[] = [
+	{ value: 'home', preview: 'home' },
 	{ value: 'content', preview: 'content' },
 	{ value: 'images', preview: 'images' },
 ];

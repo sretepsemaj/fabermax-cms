@@ -15,8 +15,9 @@ function normalizePath(value: string): string {
 	return next || '/';
 }
 
-function reservedPathReason(path: string): string {
-	if (path === '/') return 'The root path / is intentionally owned by the home page route for now.';
+function reservedPathReason(path: string, template: string): string {
+	if (path === '/' && template !== 'home') return 'The root path / is reserved for the Home template.';
+	if (path === '/assets') return 'The /assets route is intentionally owned by asset files.';
 	if (path === '/photos') return 'The /photos route is intentionally owned by the photos landing page.';
 	if (path === '/admin' || path.startsWith('/admin/')) return 'Admin routes are reserved for the application.';
 	if (path === '/api' || path.startsWith('/api/')) return 'API routes are reserved for the application.';
@@ -32,7 +33,8 @@ export function initAdminPagesEditor(): void {
 	if (pathInput instanceof HTMLInputElement) {
 		const syncPathPreview = () => {
 			const normalized = normalizePath(pathInput.value);
-			const reason = reservedPathReason(normalized);
+			const template = String(pathInput.dataset.template || '').trim().toLowerCase();
+			const reason = reservedPathReason(normalized, template);
 			if (pathPreview instanceof HTMLElement) {
 				pathPreview.textContent = normalized;
 			}

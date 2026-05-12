@@ -3,11 +3,7 @@ import AdminField from '../../../../../components/admin/fields/Field.astro';
 import ImagePathPicker from '../../../../assets/images/admin/components/ImagePathPicker.astro';
 import type { AdminAssetImageItem } from '../../../../assets/core/types';
 
-import LayoutCardSelect from './layoutCards.astro';
-
 import { normalizeContentSections } from './sections';
-
-import { CONTENT_SECTION_LAYOUT_OPTIONS } from '../layouts';
 
 type Props = {
 	page: any;
@@ -38,17 +34,6 @@ const contentJsonInitialValue = JSON.stringify({ sections: ContentSectionsInitia
 				</div>
 				<div class="mt-3 grid gap-4">
 					<div class="grid gap-4">
-						<AdminField
-							label="Layout"
-							forId={`content-section-${index}-layout`}
-							help="Choose how this section’s text and image should be arranged."
-						>
-							<LayoutCardSelect
-								fieldName={`content-section-${index}-layout_variant`}
-								fieldValue={section.layout_variant}
-								options={CONTENT_SECTION_LAYOUT_OPTIONS}
-							/>
-						</AdminField>
 						<AdminField
 							label="Image path (optional)"
 							forId={`content-section-${index}-image`}
@@ -103,15 +88,6 @@ const contentJsonInitialValue = JSON.stringify({ sections: ContentSectionsInitia
 			</div>
 			<div class="mt-3 grid gap-4">
 				<div class="grid gap-4">
-					<div class="grid gap-1">
-						<label class="block text-sm font-medium text-[var(--site-color-text)]" data-section-layout-label>Layout</label>
-						<p class="text-xs text-[var(--site-color-text-muted)]">Choose how this section’s text and image should be arranged.</p>
-						<LayoutCardSelect
-							fieldName="content-section-__new__-layout_variant"
-							fieldValue=""
-							options={CONTENT_SECTION_LAYOUT_OPTIONS}
-						/>
-					</div>
 					<div class="grid gap-1">
 						<label class="block text-sm font-medium text-[var(--site-color-text)]" data-section-image-label>Image path (optional)</label>
 						<p class="text-xs text-[var(--site-color-text-muted)]">Pick an image to show for the Image Left / Image Right layouts.</p>

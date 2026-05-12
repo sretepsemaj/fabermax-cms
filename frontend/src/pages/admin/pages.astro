@@ -22,8 +22,12 @@ if (redirect) return redirect;
 
 const pages = await loadAdminPages(Astro);
 const templatesFromDb: CmsPageTemplateMetadata[] = await loadAdminPageTemplates(Astro);
+const visiblePageTypes = ['home', 'content', 'images', 'contact'];
 
-const templates: CmsTemplateCardDefinition[] = templatesFromDb.map((templateMeta) => {
+const templates: CmsTemplateCardDefinition[] = templatesFromDb.filter((templateMeta) => {
+	const value = String(templateMeta.value || '').trim().toLowerCase();
+	return visiblePageTypes.includes(value);
+}).map((templateMeta) => {
 	const value = String(templateMeta.value || '').trim().toLowerCase();
 
 	return {

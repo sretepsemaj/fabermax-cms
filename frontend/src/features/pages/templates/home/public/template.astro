@@ -1,0 +1,36 @@
+---
+import type { CmsPage } from '../../../core/types';
+import type { SiteSettings } from '../../../../site/core/types';
+import { normalizeHomeTemplateContent } from '../content';
+import { homeLayoutRegistry } from './layouts/registry';
+
+interface Props {
+	page: CmsPage;
+	site: SiteSettings;
+}
+
+const { page, site } = Astro.props as Props;
+const content = normalizeHomeTemplateContent(page.content);
+
+const eyebrow = content.eyebrow || site.site_name || '';
+const heading = content.heading || page.title || site.site_name || 'Home';
+const intro = content.intro;
+const primaryLabel = content.primary_label;
+const primaryUrl = content.primary_url;
+const secondaryLabel = content.secondary_label;
+const secondaryUrl = content.secondary_url;
+const textAlignment = content.text_alignment;
+const LayoutComponent = homeLayoutRegistry[textAlignment] ?? homeLayoutRegistry.center;
+---
+
+<main class="mx-auto w-full max-w-[var(--site-container-width)] px-6 py-14 text-[var(--site-color-text)]">
+	<LayoutComponent
+		eyebrow={eyebrow}
+		heading={heading}
+		intro={intro}
+		primaryLabel={primaryLabel}
+		primaryUrl={primaryUrl}
+		secondaryLabel={secondaryLabel}
+		secondaryUrl={secondaryUrl}
+	/>
+</main>

@@ -37,7 +37,14 @@ const {
 
 				<div class="flex h-full flex-col gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4 text-[var(--site-color-text)] transition peer-checked:border-[var(--site-color-border)] peer-checked:ring-2 peer-checked:ring-[var(--site-color-border)]">
 					<div class="overflow-hidden rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-3">
-						{kind === 'content' ? (
+						{kind === 'home' ? (
+							<div class="grid gap-2">
+								<div class="h-3 w-16 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
+								<div class="h-4 w-28 rounded-[var(--site-radius-input)] bg-[var(--site-color-border)] opacity-50"></div>
+								<div class="h-2 w-full rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
+								<div class="h-2 w-4/5 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
+							</div>
+						) : kind === 'content' ? (
 							<div class="grid gap-2">
 								<div class="mx-auto h-3 w-24 rounded-[var(--site-radius-input)] bg-[var(--site-color-border)] opacity-50"></div>
 								<div class="mx-auto h-2 w-full max-w-[12rem] rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>

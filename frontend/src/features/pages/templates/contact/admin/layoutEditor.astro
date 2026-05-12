@@ -1,0 +1,61 @@
+---
+import { CONTACT_LAYOUT_OPTIONS, resolveContactLayout } from '../layouts';
+
+import type { CmsPage } from '../../../core/types';
+
+type Props = {
+	page: CmsPage;
+};
+
+const { page } = Astro.props;
+const selectedLayout = resolveContactLayout(
+	page.content && typeof page.content === 'object' && !Array.isArray(page.content)
+		? (page.content as Record<string, unknown>).layout_variant
+		: undefined,
+);
+---
+
+<div class="grid gap-3 sm:grid-cols-2">
+	{CONTACT_LAYOUT_OPTIONS.map((option) => (
+		<label class="block cursor-pointer">
+			<input
+				class="peer sr-only"
+				type="radio"
+				name="contact-layout-variant"
+				value={option.value}
+				checked={option.value === selectedLayout}
+				data-contact-template-field="layout_variant"
+			/>
+
+			<div class="grid h-full gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-3 text-[var(--site-color-text)] transition peer-checked:border-[var(--site-color-border)] peer-checked:ring-2 peer-checked:ring-[var(--site-color-border)]">
+				<div class="text-sm font-medium text-[var(--site-color-text)]">{option.label}</div>
+				<div class="overflow-hidden rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-3">
+					{option.value === 'split' ? (
+						<div class="grid min-h-[88px] grid-cols-[1fr_0.8fr] gap-3">
+							<div class="grid content-center gap-2">
+								<div class="h-3 w-20 rounded-[var(--site-radius-input)] bg-[var(--site-color-border)] opacity-60"></div>
+								<div class="h-2 w-full rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
+								<div class="h-2 w-4/5 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
+							</div>
+							<div class="grid gap-2 rounded-[var(--site-radius-input)] bg-white p-2">
+								<div class="h-2 rounded-[var(--site-radius-input)] bg-[var(--site-color-border)] opacity-60"></div>
+								<div class="h-2 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
+								<div class="h-2 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
+							</div>
+						</div>
+					) : (
+						<div class="grid min-h-[88px] content-center gap-2">
+							<div class="mx-auto h-3 w-20 rounded-[var(--site-radius-input)] bg-[var(--site-color-border)] opacity-60"></div>
+							<div class="mx-auto h-2 w-32 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
+							<div class="mt-2 grid gap-1 rounded-[var(--site-radius-input)] bg-white p-2">
+								<div class="h-2 rounded-[var(--site-radius-input)] bg-[var(--site-color-border)] opacity-60"></div>
+								<div class="h-2 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
+							</div>
+						</div>
+					)}
+				</div>
+				<p class="text-xs leading-5 text-[var(--site-color-text-muted)]">{option.description}</p>
+			</div>
+		</label>
+	))}
+</div>

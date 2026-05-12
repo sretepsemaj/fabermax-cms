@@ -4,9 +4,11 @@ import PageEditorSummary from './PageEditorSummary.astro';
 import PageSettingsSection from './PageSettingsSection.astro';
 import PageSeoSection from './PageSeoSection.astro';
 import PageContentSection from './PageContentSection.astro';
+import PageLayoutSection from './PageLayoutSection.astro';
 import PageEditorActions from './PageEditorActions.astro';
 
 import type { AdminAssetImageItem } from '../../../../assets/core/types';
+import type { SiteProfile } from '../../../../siteProfile/core/types';
 import type { CmsPage, CmsPageTemplateMetadata } from '../../../core/types';
 
 type Props = {
@@ -17,6 +19,7 @@ type Props = {
 	normalizedPath: string;
 	reservedPathReason?: string;
 	images: AdminAssetImageItem[];
+	siteProfile?: SiteProfile;
 	statusMessage?: string;
 	errorMessage?: string;
 };
@@ -29,6 +32,7 @@ const {
 	normalizedPath,
 	reservedPathReason = '',
 	images,
+	siteProfile,
 	statusMessage = '',
 	errorMessage = '',
 } = Astro.props;
@@ -60,16 +64,21 @@ const {
 	</AdminCard>
 
 	<AdminCard>
-		<PageSeoSection page={page} />
-	</AdminCard>
-
-	<AdminCard>
 		<PageContentSection
 			page={page}
 			templateMeta={templateMeta}
 			selectedContent={selectedContent}
 			images={images}
+			siteProfile={siteProfile}
 		/>
+	</AdminCard>
+
+	<AdminCard>
+		<PageLayoutSection page={page} />
+	</AdminCard>
+
+	<AdminCard>
+		<PageSeoSection page={page} />
 	</AdminCard>
 
 	<AdminCard>
