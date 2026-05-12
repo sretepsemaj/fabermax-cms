@@ -13,8 +13,8 @@ BACKEND_ROOT = Path(__file__).resolve().parents[3]
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
-from app.db import SessionLocal, init_db
-from app.models import AdminUser
+from app.db import SessionLocal, init_db # noqa: E402
+from app.models import AdminUser # noqa: E402
 
 
 def _pbkdf2_sha256_hash(password: str, salt: bytes, iterations: int) -> str:

@@ -7,6 +7,7 @@ from app.api.endpoints.admin import (
     header_nav,
     page_templates,
     site,
+    site_profile,
 )
 
 api_router_admin = APIRouter(prefix="/admin/v1")
@@ -21,6 +22,12 @@ api_router_admin.include_router(
     site.router,
     prefix="/site",
     tags=["admin:site"],
+)
+
+api_router_admin.include_router(
+    site_profile.router,
+    prefix="/site-profile",
+    tags=["admin:site_profile"],
 )
 
 api_router_admin.include_router(
@@ -46,4 +53,3 @@ api_router_admin.include_router(
     prefix="/assets",
     tags=["admin:assets"],
 )
-

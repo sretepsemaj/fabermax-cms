@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from . import about, contact, content, images, story
+from . import about, contact, content, home, images, story
 from ._types import PageTemplateDefinition, PageTemplateMetadata
 
 
 def list_template_definitions() -> list[PageTemplateDefinition]:
     return [
+        home.get_template_definition(),
         about.get_template_definition(),
         contact.get_template_definition(),
         story.get_template_definition(),

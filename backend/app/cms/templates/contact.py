@@ -45,6 +45,16 @@ def get_template_metadata() -> PageTemplateMetadata:
                 "placeholder": "123 Main St\nAustin, TX",
                 "rows": 4,
             },
+            {
+                "name": "layout_variant",
+                "label": "Layout",
+                "input": "select",
+                "default": "stacked",
+                "options": [
+                    {"value": "stacked", "label": "Stacked"},
+                    {"value": "split", "label": "Split"},
+                ],
+            },
         ],
     }
 

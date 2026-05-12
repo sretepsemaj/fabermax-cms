@@ -4,6 +4,7 @@ from app.api.endpoints.public import (
     assets,
     header_nav,
     site,
+    site_profile,
     cms_pages,
     # manifest,
 )
@@ -14,6 +15,12 @@ api_router_public.include_router(
     site.router,
     prefix="/site",
     tags=["public:site"],
+)
+
+api_router_public.include_router(
+    site_profile.router,
+    prefix="/site-profile",
+    tags=["public:site_profile"],
 )
 
 api_router_public.include_router(

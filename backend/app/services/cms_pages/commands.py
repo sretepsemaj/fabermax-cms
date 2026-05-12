@@ -17,7 +17,11 @@ from app.services.cms_pages._templates import (
 
 def create_admin_page_db(db: Session, payload: CmsPageCreate) -> dict[str, Any]:
     normalized_payload = normalize_create_page_payload(payload)
-    normalized_path = validate_page_path_db(db, normalized_payload.path)
+    normalized_path = validate_page_path_db(
+        db,
+        normalized_payload.path,
+        template=normalized_payload.template,
+    )
 
     page = CmsPage(
         title=normalized_payload.title,
@@ -55,6 +59,7 @@ def update_admin_page_db(
         page.path = validate_page_path_db(
             db,
             data["path"],
+            template=data.get("template", page.template),
             exclude_page_id=page.id,
         )
 

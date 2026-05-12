@@ -9,7 +9,6 @@ from app.utils.paths import normalize_page_path
 
 
 RESERVED_PATHS = {
-    "/",
     "/assets",
 }
 
@@ -23,17 +22,19 @@ def validate_page_path_db(
     db: Session,
     path: str,
     *,
+    template: str | None = None,
     exclude_page_id: int | None = None,
 ) -> str:
     normalized_path = normalize_page_path(path)
+    normalized_template = str(template or "").strip().lower()
+
+    if normalized_path == "/" and normalized_template != "home":
+        raise HTTPException(
+            status_code=400,
+            detail="The root path / is reserved for the Home template",
+        )
 
     if normalized_path in RESERVED_PATHS:
-        if normalized_path == "/":
-            raise HTTPException(
-                status_code=400,
-                detail="The root path / is reserved for the home page route",
-            )
-
         raise HTTPException(
             status_code=400,
             detail=f"The {normalized_path} route is reserved",

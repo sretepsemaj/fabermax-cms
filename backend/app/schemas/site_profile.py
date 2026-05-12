@@ -1,0 +1,51 @@
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class AssetVocabulary(BaseModel):
+    roles: list[str] = Field(default_factory=list)
+    collections: list[str] = Field(default_factory=list)
+
+
+class DefaultPageDefinition(BaseModel):
+    title: str
+    path: str
+    template: str
+
+
+class SetupQuestion(BaseModel):
+    key: str
+    question: str
+    examples: list[str] = Field(default_factory=list)
+
+
+class SiteProfileBase(BaseModel):
+    profile_key: str = "artist_portfolio"
+    profile_version: str = "1"
+    label: str = "Artist Portfolio"
+    description: str = ""
+    status: str = "active"
+    is_active: bool = True
+
+    asset_vocabulary: AssetVocabulary = Field(default_factory=AssetVocabulary)
+    enabled_templates: list[str] = Field(default_factory=list)
+    default_pages: list[DefaultPageDefinition] = Field(default_factory=list)
+    template_defaults: dict[str, Any] = Field(default_factory=dict)
+    setup_questions: list[SetupQuestion] = Field(default_factory=list)
+
+    agent_notes: str = ""
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class SiteProfileRead(SiteProfileBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class SiteProfileUpdate(SiteProfileBase):
+    pass
