@@ -50,20 +50,6 @@ function readStructuredContent(
 	return content;
 }
 
-function mergeDirectContentFields(
-	form: FormData,
-	content: Record<string, unknown>,
-	fields: string[],
-): Record<string, unknown> {
-	const next = { ...content };
-	for (const field of fields) {
-		const formKey = `content.${field}`;
-		if (!form.has(formKey)) continue;
-		next[field] = String(form.get(formKey) || '').trim();
-	}
-	return next;
-}
-
 function readErrorMessage(error: unknown): string {
 	if (error && typeof error === 'object') {
 		const detail = 'detail' in error ? error.detail : undefined;
@@ -126,24 +112,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 			try {
 				const parsedContent = JSON.parse(candidate);
-				payload.content = template === 'home'
-					? mergeDirectContentFields(
-						form,
-						parsedContent && typeof parsedContent === 'object' && !Array.isArray(parsedContent)
-							? parsedContent as Record<string, unknown>
-							: {},
-						[
-							'eyebrow',
-							'heading',
-							'intro',
-							'text_alignment',
-							'primary_label',
-							'primary_url',
-							'secondary_label',
-							'secondary_url',
-						],
-					)
-					: parsedContent;
+				payload.content = parsedContent;
 			} catch {
 				return redirect(redirectWithError(target, 'Page content must be valid JSON.'), 303);
 			}

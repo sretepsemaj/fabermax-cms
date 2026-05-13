@@ -24,7 +24,6 @@ export function initContentSectionsEditor(root: ParentNode | null = document): v
 	const template = sectionsEditor.querySelector('template[data-section-template]') as HTMLTemplateElement | null;
 	const form = sectionsEditor.closest('form');
 	const layoutList = form?.querySelector('[data-section-layout-list]') as HTMLElement | null;
-	const layoutTemplate = form?.querySelector('template[data-section-layout-template]') as HTMLTemplateElement | null;
 
 	if (!list || !hidden || !addButton || !template) return;
 
@@ -77,6 +76,7 @@ export function initContentSectionsEditor(root: ParentNode | null = document): v
 	};
 
 	list.addEventListener('input', () => sync());
+	list.addEventListener('change', () => sync());
 	layoutList?.addEventListener('input', () => sync());
 	layoutList?.addEventListener('change', () => sync());
 	list.addEventListener('click', (event) => {
@@ -98,9 +98,6 @@ export function initContentSectionsEditor(root: ParentNode | null = document): v
 	addButton.addEventListener('click', () => {
 		const fragment = template.content.cloneNode(true) as DocumentFragment;
 		list.appendChild(fragment);
-		if (layoutList && layoutTemplate) {
-			layoutList.appendChild(layoutTemplate.content.cloneNode(true));
-		}
 
 		const lastSection = list.querySelector('[data-section]:last-child');
 		const initPickers = (window as any).initImagePathPickers as ((root?: ParentNode | null) => void) | undefined;

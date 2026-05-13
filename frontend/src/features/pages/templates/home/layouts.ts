@@ -1,4 +1,4 @@
-import type { HomeTextAlignment } from './types';
+import type { HomeTextAlignment } from './schema/types';
 
 export type HomeLayoutOption = {
 	value: HomeTextAlignment;
@@ -30,3 +30,6 @@ export function resolveHomeTextAlignment(value: unknown): HomeTextAlignment {
 		? normalized as HomeTextAlignment
 		: 'center';
 }
+
+export const HOME_HERO_LAYOUT_OPTIONS = HOME_TEXT_ALIGNMENT_OPTIONS;
+export const resolveHomeHeroLayout = resolveHomeTextAlignment;

@@ -25,7 +25,7 @@ const isHomePage = page.template === 'home';
 		label="Title"
 		forId="title"
 		help={isHomePage
-			? 'Shown in the admin and used as the page heading if the Home content does not override it.'
+			? 'Shown in the admin page list. The public Home heading is controlled in the Home content header below.'
 			: 'Shown in the admin and used as the page heading. If no nav label is set, this also becomes the navigation button text.'}
 	>
 		<AdminInput id="title" name="title" type="text" value={page.title} />

@@ -1,31 +1,31 @@
 ---
-import { HOME_TEXT_ALIGNMENT_OPTIONS, resolveHomeTextAlignment } from '../layouts';
+import AdminField from '../../../../../../components/admin/fields/Field.astro';
 
-import type { CmsPage } from '../../../core/types';
+import { HOME_HERO_LAYOUT_OPTIONS } from '../../layouts';
+import type { HomeTextAlignment } from '../../schema/types';
 
 type Props = {
-	page: CmsPage;
+	index: number | string;
+	value?: HomeTextAlignment;
 };
 
-const { page } = Astro.props;
-const selectedAlignment = resolveHomeTextAlignment(
-	page.content && typeof page.content === 'object' && !Array.isArray(page.content)
-		? (page.content as Record<string, unknown>).text_alignment
-		: undefined,
-);
+const { index, value = 'center' } = Astro.props;
 ---
 
-<div class="grid gap-4">
+<AdminField
+	label="Opening layout"
+	forId={`home-section-${index}-layout`}
+	help="Choose how this opening section should be arranged."
+>
 	<div class="grid gap-3 sm:grid-cols-3">
-		{HOME_TEXT_ALIGNMENT_OPTIONS.map((option) => (
+		{HOME_HERO_LAYOUT_OPTIONS.map((option) => (
 			<label class="block cursor-pointer">
 				<input
 					class="peer sr-only"
 					type="radio"
-					name="content.text_alignment"
+					name={`home-section-${index}-layout_variant`}
 					value={option.value}
-					checked={option.value === selectedAlignment}
-					data-home-template-field="text_alignment"
+					checked={option.value === value}
 				/>
 
 				<div class="grid h-full gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-3 text-[var(--site-color-text)] transition peer-checked:border-[var(--site-color-border)] peer-checked:ring-2 peer-checked:ring-[var(--site-color-border)]">
@@ -46,4 +46,4 @@ const selectedAlignment = resolveHomeTextAlignment(
 			</label>
 		))}
 	</div>
-</div>
+</AdminField>

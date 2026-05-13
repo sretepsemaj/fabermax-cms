@@ -2,7 +2,7 @@ import LeftHero from './LeftHero.astro';
 import CenteredHero from './CenteredHero.astro';
 import RightHero from './RightHero.astro';
 
-import type { HomeTextAlignment } from '../../types';
+import type { HomeTextAlignment } from '../../schema/types';
 
 export const homeLayoutRegistry = {
 	left: LeftHero,

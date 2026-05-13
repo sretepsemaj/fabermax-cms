@@ -43,12 +43,13 @@ const { templateLabel, selectedContent, normalizedPath, reservedPathReason } =
 		templateMeta,
 	});
 
+const editorTitle = `Edit ${templateLabel || page.template || 'page'} page`;
 ---
 
-<Layout title={`Admin Page: ${page.title || page.path || page.id}`}>
+<Layout title={`Admin Page: ${editorTitle}`}>
 	<main class="mx-auto max-w-4xl p-6">
 		<AdminPageHeader
-			title={page.title || 'Untitled Page'}
+			title={editorTitle}
 			backHref="/admin/pages"
 			backLabel="Back to pages"
 			description="Edit page settings, choose a template, and manage structured page content through the unified CMS pages system."

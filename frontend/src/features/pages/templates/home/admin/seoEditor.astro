@@ -1,0 +1,13 @@
+---
+import PageSeoSection from '../../../admin/components/editPage/PageSeoSection.astro';
+
+import type { CmsPage } from '../../../core/types';
+
+type Props = {
+	page: CmsPage;
+};
+
+const { page } = Astro.props;
+---
+
+<PageSeoSection page={page} />

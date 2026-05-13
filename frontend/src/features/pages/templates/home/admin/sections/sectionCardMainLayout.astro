@@ -1,0 +1,56 @@
+---
+import ActionFields from './actionFields.astro';
+import CardHeaderFields from './cardHeaderFields.astro';
+import ImageField from './imageField.astro';
+import LayoutPicker from './layoutPicker.astro';
+
+import type { HomeHeroSection } from '../../schema/types';
+
+type Props = {
+	index: number | string;
+	section: HomeHeroSection;
+};
+
+const { index, section } = Astro.props;
+const title = typeof index === 'number' ? `Home section ${index + 1}` : 'Home section';
+---
+
+<div
+	class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4"
+	data-home-section
+>
+	<div class="flex items-center justify-between gap-3">
+		<div>
+			<div class="text-sm font-medium text-[var(--site-color-text)]" data-home-section-title>{title}</div>
+			<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Hero section with heading, intro, and actions.</p>
+		</div>
+		<button class="text-sm text-[var(--site-color-text)] underline" type="button" data-remove-home-section>
+			Remove
+		</button>
+	</div>
+
+	<div class="mt-4 grid gap-4">
+		<CardHeaderFields
+			index={index}
+			showHeader={section.show_card_header}
+			heading={section.heading}
+			intro={section.intro}
+		/>
+		<LayoutPicker index={index} value={section.layout_variant} />
+		<ImageField index={index} value={section.image_path} />		
+	</div>
+
+	<ActionFields
+		index={index}
+		kind="primary"
+		label={section.primary_label}
+		url={section.primary_url}
+	/>
+
+	<ActionFields
+		index={index}
+		kind="secondary"
+		label={section.secondary_label}
+		url={section.secondary_url}
+	/>
+</div>

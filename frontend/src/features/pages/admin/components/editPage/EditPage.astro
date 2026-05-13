@@ -6,6 +6,8 @@ import PageSeoSection from './PageSeoSection.astro';
 import PageContentSection from './PageContentSection.astro';
 import PageLayoutSection from './PageLayoutSection.astro';
 import PageEditorActions from './PageEditorActions.astro';
+import HomePageHeaderEditor from '../../../templates/home/admin/pageHeaderEditor.astro';
+import HomeSeoEditor from '../../../templates/home/admin/seoEditor.astro';
 
 import type { AdminAssetImageItem } from '../../../../assets/core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
@@ -36,6 +38,8 @@ const {
 	statusMessage = '',
 	errorMessage = '',
 } = Astro.props;
+
+const showLayoutCard = page.template === 'images' || page.template === 'contact';
 ---
 
 {errorMessage && (
@@ -52,7 +56,12 @@ const {
 
 <PageEditorSummary page={page} templateLabel={templateLabel} />
 
-<form class="mt-6 grid gap-6" method="POST" action="/admin/action/pages/update">
+<form
+	class="mt-6 grid gap-6"
+	method="POST"
+	action="/admin/action/pages/update"
+	data-home-template-editor={page.template === 'home' ? '' : undefined}
+>
 	<input type="hidden" name="id" value={page.id} />
 
 	<AdminCard>
@@ -62,6 +71,12 @@ const {
 			reservedPathReason={reservedPathReason}
 		/>
 	</AdminCard>
+
+	{page.template === 'home' ? (
+		<AdminCard>
+			<HomePageHeaderEditor page={page} />
+		</AdminCard>
+	) : null}
 
 	<AdminCard>
 		<PageContentSection
@@ -73,12 +88,14 @@ const {
 		/>
 	</AdminCard>
 
-	<AdminCard>
-		<PageLayoutSection page={page} />
-	</AdminCard>
+	{showLayoutCard ? (
+		<AdminCard>
+			<PageLayoutSection page={page} />
+		</AdminCard>
+	) : null}
 
 	<AdminCard>
-		<PageSeoSection page={page} />
+		{page.template === 'home' ? <HomeSeoEditor page={page} /> : <PageSeoSection page={page} />}
 	</AdminCard>
 
 	<AdminCard>

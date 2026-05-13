@@ -1,8 +1,6 @@
 ---
 import AdminSection from '../../../../../components/admin/layout/Section.astro';
-import ContentLayoutEditor from '../../../templates/content/admin/layoutEditor.astro';
 import ContactLayoutEditor from '../../../templates/contact/admin/layoutEditor.astro';
-import HomeLayoutEditor from '../../../templates/home/admin/layoutEditor.astro';
 import ImagesLayoutEditor from '../../../templates/images/admin/layoutEditor.astro';
 
 import type { CmsPage } from '../../../core/types';
@@ -13,28 +11,22 @@ type Props = {
 
 const { page } = Astro.props;
 
-const descriptions: Record<string, string> = {
-	content: 'Content pages choose layout per section inside the Content card. This keeps each text/image block flexible.',
-};
-
-const description = descriptions[page.template] || 'Layout controls appear inside the editor for this page type.';
+const showLayoutSection = page.template === 'images' || page.template === 'contact';
 ---
 
-<AdminSection
-	title="Layout"
-	description="Choose how this page should look after the content exists."
->
-	{page.template === 'content' ? (
-		<ContentLayoutEditor page={page} />
-	) : page.template === 'home' ? (
-		<HomeLayoutEditor page={page} />
-	) : page.template === 'images' ? (
-		<ImagesLayoutEditor page={page} />
-	) : page.template === 'contact' ? (
-		<ContactLayoutEditor page={page} />
-	) : (
-		<div class="rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-4 text-sm leading-6 text-[var(--site-color-text-muted)]">
-			{description}
-		</div>
-	)}
-</AdminSection>
+{showLayoutSection ? (
+	<AdminSection
+		title="Layout"
+		description="Choose how this page should look after the content exists."
+	>
+		{page.template === 'images' ? (
+			<ImagesLayoutEditor page={page} />
+		) : page.template === 'contact' ? (
+			<ContactLayoutEditor page={page} />
+		) : (
+			<div class="rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-4 text-sm leading-6 text-[var(--site-color-text-muted)]">
+				Layout controls appear inside the editor for this page type.
+			</div>
+		)}
+	</AdminSection>
+) : null}

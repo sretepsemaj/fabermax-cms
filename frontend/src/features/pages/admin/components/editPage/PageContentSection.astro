@@ -20,9 +20,13 @@ type Props = {
 };
 
 const { page, templateMeta, selectedContent, images, siteProfile } = Astro.props;
+const sectionTitle = page.template === 'home' ? 'Sections' : 'Content';
+const sectionDescription = page.template === 'home'
+	? 'Build the Home page cards that appear below the page header.'
+	: templateMeta.description;
 ---
 
-<AdminSection title="Content" description={templateMeta.description}>
+<AdminSection title={sectionTitle} description={sectionDescription}>
 	{page.template === 'content' ? (
 		<ContentTemplateEditor page={page} images={images} />
 	) : page.template === 'home' ? (
