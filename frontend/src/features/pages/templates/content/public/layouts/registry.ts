@@ -1,11 +1,13 @@
-import CenteredSection from './CenteredSection.astro';
-import ImageLeftSection from './ImageLeftSection.astro';
-import ImageRightSection from './ImageRightSection.astro';
+import ContentCenter from './ContentCenter.astro';
+import ContentLeft from './ContentLeft.astro';
+import ContentRight from './ContentRight.astro';
 
-import type { SectionLayout } from '../../layouts';
+import type { ContentSectionLayout } from '../../schema/types';
+
+type ContentLayoutComponent = (typeof ContentCenter) | (typeof ContentLeft) | (typeof ContentRight);
 
 export const contentSectionLayoutRegistry = {
-	centered: CenteredSection,
-	'image-left': ImageLeftSection,
-	'image-right': ImageRightSection,
-} satisfies Record<SectionLayout, typeof CenteredSection>;
+	centered: ContentCenter,
+	'image-left': ContentLeft,
+	'image-right': ContentRight,
+} satisfies Record<ContentSectionLayout, ContentLayoutComponent>;

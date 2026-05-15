@@ -1,5 +1,5 @@
 import { initAddHomeSectionButton, initRemoveHomeSectionButtons, renumberHomeSections } from './json/homeSectionsEditor';
-import { writeHomeContent } from './json/writeHomeContent';
+import { writeHomeJson } from './json/writeHomeJson';
 
 export function initHomeTemplateEditor(root: ParentNode | null = document): void {
 	const editor = root?.querySelector?.('[data-home-template-editor]') as HTMLElement | null;
@@ -12,7 +12,7 @@ export function initHomeTemplateEditor(root: ParentNode | null = document): void
 	if (!list || !hidden || !addButton || !template) return;
 
 	const form = editor.closest('form');
-	const sync = () => writeHomeContent(editor, list, hidden);
+	const sync = () => writeHomeJson(editor, list, hidden);
 
 	editor.addEventListener('input', sync);
 	editor.addEventListener('change', sync);

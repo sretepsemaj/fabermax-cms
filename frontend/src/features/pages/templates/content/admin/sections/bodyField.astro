@@ -1,0 +1,25 @@
+---
+import AdminField from '../../../../../../components/admin/fields/Field.astro';
+import AdminTextarea from '../../../../../../components/admin/fields/Textarea.astro';
+
+type Props = {
+	index: number | string;
+	value?: string;
+};
+
+const { index, value = '' } = Astro.props;
+---
+
+<AdminField
+	label="Body"
+	forId={`content-section-${index}-body`}
+	help="Main text for this content section."
+>
+	<AdminTextarea
+		id={`content-section-${index}-body`}
+		rows={8}
+		value={value}
+		placeholder="Write the story, about text, or page information here."
+		data-content-section-field="body"
+	/>
+</AdminField>

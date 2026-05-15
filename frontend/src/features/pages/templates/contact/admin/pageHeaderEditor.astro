@@ -1,0 +1,45 @@
+---
+import AdminSection from '../../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
+import ToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
+
+import { normalizeContactTemplateContent } from '../schema/content';
+import type { CmsPage } from '../../../core/types';
+
+type Props = {
+	page: CmsPage;
+};
+
+const { page } = Astro.props;
+const content = normalizeContactTemplateContent(page.content);
+---
+
+<AdminSection
+	title="Page Header"
+	description="Optional top message for the whole Contact page."
+>
+	<div class="grid gap-4" data-contact-page-header>
+		<ToggleRow
+			id="contact-show-page-header"
+			name="contact_show_page_header"
+			label="Show page header"
+			help="Turn this off when the page should start directly with contact details."
+			checked={content.show_page_header}
+			data-contact-header-toggle
+		/>
+
+		<AdminField label="Eyebrow" forId="contact-page-header-eyebrow" help="Small optional label above the page heading.">
+			<AdminInput id="contact-page-header-eyebrow" value={content.page_header.eyebrow} placeholder="Contact" data-contact-header-field="eyebrow" />
+		</AdminField>
+
+		<AdminField label="Heading" forId="contact-page-header-heading">
+			<AdminInput id="contact-page-header-heading" value={content.page_header.heading} placeholder="Contact" data-contact-header-field="heading" />
+		</AdminField>
+
+		<AdminField label="Intro" forId="contact-page-header-intro">
+			<AdminTextarea id="contact-page-header-intro" rows={4} value={content.page_header.intro} placeholder="A short note about how to get in touch." data-contact-header-field="intro" />
+		</AdminField>
+	</div>
+</AdminSection>

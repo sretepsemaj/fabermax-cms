@@ -1,6 +1,7 @@
 ---
 import AdminField from '../../../../../../components/admin/fields/Field.astro';
 
+import LayoutCardSelect from './layoutCards.astro';
 import { HOME_HERO_LAYOUT_OPTIONS } from '../../layouts';
 import type { HomeTextAlignment } from '../../schema/types';
 
@@ -17,33 +18,9 @@ const { index, value = 'center' } = Astro.props;
 	forId={`home-section-${index}-layout`}
 	help="Choose how this opening section should be arranged."
 >
-	<div class="grid gap-3 sm:grid-cols-3">
-		{HOME_HERO_LAYOUT_OPTIONS.map((option) => (
-			<label class="block cursor-pointer">
-				<input
-					class="peer sr-only"
-					type="radio"
-					name={`home-section-${index}-layout_variant`}
-					value={option.value}
-					checked={option.value === value}
-				/>
-
-				<div class="grid h-full gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-3 text-[var(--site-color-text)] transition peer-checked:border-[var(--site-color-border)] peer-checked:ring-2 peer-checked:ring-[var(--site-color-border)]">
-					<div class="text-sm font-medium text-[var(--site-color-text)]">{option.label}</div>
-					<div class="overflow-hidden rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-3">
-						<div class:list={[
-							'grid min-h-[88px] content-center gap-2',
-							option.value === 'left' ? 'justify-items-start text-left' : option.value === 'right' ? 'justify-items-end text-right' : 'justify-items-center text-center',
-						]}>
-							<div class="h-2 w-16 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
-							<div class="h-3 w-24 rounded-[var(--site-radius-input)] bg-[var(--site-color-border)] opacity-60"></div>
-							<div class="h-2 w-32 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
-							<div class="h-2 w-24 rounded-[var(--site-radius-input)] bg-[var(--site-color-border-soft)]"></div>
-						</div>
-					</div>
-					<p class="text-xs leading-5 text-[var(--site-color-text-muted)]">{option.description}</p>
-				</div>
-			</label>
-		))}
-	</div>
+	<LayoutCardSelect
+		fieldName={`home-section-${index}-layout_variant`}
+		fieldValue={value}
+		options={HOME_HERO_LAYOUT_OPTIONS}
+	/>
 </AdminField>

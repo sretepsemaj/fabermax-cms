@@ -1,7 +1,9 @@
 ---
 import type { CmsPage } from '../../../core/types';
 import type { SiteSettings } from '../../../../site/core/types';
-import { normalizeContactTemplateContent } from '../content';
+
+import { normalizeContactTemplateContent } from '../schema/content';
+import { contactSectionLayoutRegistry } from './layouts/registry';
 
 interface Props {
 	page: CmsPage;
@@ -10,44 +12,45 @@ interface Props {
 
 const { page } = Astro.props as Props;
 const content = normalizeContactTemplateContent(page.content);
-
-const heading = content.heading || page.title || 'Contact';
-const body = content.body;
-const email = content.email;
-const phone = content.phone;
-const address = content.address;
-const layout = content.layout_variant;
+const pageHeader = content.page_header;
+const pageHeaderHeading = pageHeader.heading || page.title || 'Contact';
+const firstSectionLayout = content.sections[0]?.layout_variant ?? 'center';
+const headerAlignmentClass = firstSectionLayout === 'left'
+	? 'mr-auto text-left'
+	: firstSectionLayout === 'right'
+		? 'ml-auto text-right'
+		: 'mx-auto text-center';
+const headerIntroClass = firstSectionLayout === 'left'
+	? 'mr-auto'
+	: firstSectionLayout === 'right'
+		? 'ml-auto'
+		: 'mx-auto';
 ---
 
-<main class:list={[
-	'mx-auto grid gap-8 px-6 py-16 text-[var(--site-color-text)]',
-	layout === 'split' ? 'max-w-5xl md:grid-cols-[1fr_0.8fr] md:items-start' : 'max-w-3xl',
-]}>
-	<header class="grid gap-3">
-		<h1 class="text-4xl font-semibold tracking-tight">{heading}</h1>
-		{body ? <p class="max-w-2xl text-base leading-7 text-[var(--site-color-text-muted)]">{body}</p> : null}
-	</header>
+<main class="mx-auto w-full max-w-[var(--site-container-width)] px-6 py-16 text-[var(--site-color-text)]">
+	{content.show_page_header ? (
+		<header class={`mb-8 grid w-full max-w-[var(--site-content-width)] gap-3 ${headerAlignmentClass}`}>
+			{pageHeader.eyebrow ? (
+				<p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--site-color-text-muted)]">{pageHeader.eyebrow}</p>
+			) : null}
+			<h1 class="text-4xl font-semibold tracking-tight">{pageHeaderHeading}</h1>
+			{pageHeader.intro ? (
+				<p class={`max-w-2xl text-base leading-7 text-[var(--site-color-text-muted)] ${headerIntroClass}`}>{pageHeader.intro}</p>
+			) : null}
+		</header>
+	) : null}
 
-	<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-5">
-		{email ? (
-			<div>
-				<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Email</div>
-				<a class="mt-1 block text-sm underline" href={`mailto:${email}`}>{email}</a>
-			</div>
-		) : null}
+	<div class="grid gap-8">
+		{content.sections.map((section) => {
+			const LayoutComponent = contactSectionLayoutRegistry[section.layout_variant] ?? contactSectionLayoutRegistry.center;
 
-		{phone ? (
-			<div>
-				<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Phone</div>
-				<a class="mt-1 block text-sm underline" href={`tel:${phone.replace(/[^+0-9]/g, '')}`}>{phone}</a>
-			</div>
-		) : null}
-
-		{address ? (
-			<div>
-				<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Address</div>
-				<p class="mt-1 whitespace-pre-line text-sm leading-6">{address}</p>
-			</div>
-		) : null}
+			return (
+				<LayoutComponent
+					email={section.email}
+					phone={section.phone}
+					location={section.location}
+				/>
+			);
+		})}
 	</div>
 </main>

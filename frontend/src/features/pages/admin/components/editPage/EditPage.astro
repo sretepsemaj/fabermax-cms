@@ -4,10 +4,15 @@ import PageEditorSummary from './PageEditorSummary.astro';
 import PageSettingsSection from './PageSettingsSection.astro';
 import PageSeoSection from './PageSeoSection.astro';
 import PageContentSection from './PageContentSection.astro';
-import PageLayoutSection from './PageLayoutSection.astro';
 import PageEditorActions from './PageEditorActions.astro';
+import ContentPageHeaderEditor from '../../../templates/content/admin/pageHeaderEditor.astro';
+import ContentSeoEditor from '../../../templates/content/admin/seoEditor.astro';
+import ContactPageHeaderEditor from '../../../templates/contact/admin/pageHeaderEditor.astro';
+import ContactSeoEditor from '../../../templates/contact/admin/seoEditor.astro';
 import HomePageHeaderEditor from '../../../templates/home/admin/pageHeaderEditor.astro';
 import HomeSeoEditor from '../../../templates/home/admin/seoEditor.astro';
+import ImagesPageHeaderEditor from '../../../templates/images/admin/pageHeaderEditor.astro';
+import ImagesSeoEditor from '../../../templates/images/admin/seoEditor.astro';
 
 import type { AdminAssetImageItem } from '../../../../assets/core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
@@ -39,7 +44,6 @@ const {
 	errorMessage = '',
 } = Astro.props;
 
-const showLayoutCard = page.template === 'images' || page.template === 'contact';
 ---
 
 {errorMessage && (
@@ -61,6 +65,9 @@ const showLayoutCard = page.template === 'images' || page.template === 'contact'
 	method="POST"
 	action="/admin/action/pages/update"
 	data-home-template-editor={page.template === 'home' ? '' : undefined}
+	data-content-template-editor={page.template === 'content' ? '' : undefined}
+	data-contact-template-editor={page.template === 'contact' ? '' : undefined}
+	data-image-template-editor={page.template === 'images' ? '' : undefined}
 >
 	<input type="hidden" name="id" value={page.id} />
 
@@ -76,6 +83,18 @@ const showLayoutCard = page.template === 'images' || page.template === 'contact'
 		<AdminCard>
 			<HomePageHeaderEditor page={page} />
 		</AdminCard>
+	) : page.template === 'content' ? (
+		<AdminCard>
+			<ContentPageHeaderEditor page={page} />
+		</AdminCard>
+	) : page.template === 'contact' ? (
+		<AdminCard>
+			<ContactPageHeaderEditor page={page} />
+		</AdminCard>
+	) : page.template === 'images' ? (
+		<AdminCard>
+			<ImagesPageHeaderEditor page={page} />
+		</AdminCard>
 	) : null}
 
 	<AdminCard>
@@ -88,14 +107,18 @@ const showLayoutCard = page.template === 'images' || page.template === 'contact'
 		/>
 	</AdminCard>
 
-	{showLayoutCard ? (
-		<AdminCard>
-			<PageLayoutSection page={page} />
-		</AdminCard>
-	) : null}
-
 	<AdminCard>
-		{page.template === 'home' ? <HomeSeoEditor page={page} /> : <PageSeoSection page={page} />}
+		{page.template === 'home' ? (
+			<HomeSeoEditor page={page} />
+		) : page.template === 'content' ? (
+			<ContentSeoEditor page={page} />
+		) : page.template === 'contact' ? (
+			<ContactSeoEditor page={page} />
+		) : page.template === 'images' ? (
+			<ImagesSeoEditor page={page} />
+		) : (
+			<PageSeoSection page={page} />
+		)}
 	</AdminCard>
 
 	<AdminCard>

@@ -1,117 +1,31 @@
 ---
-import AdminField from '../../../../../components/admin/fields/Field.astro';
-import AdminInput from '../../../../../components/admin/fields/Input.astro';
-import AdminSelect from '../../../../../components/admin/fields/Select.astro';
-import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
+import DisplayEditor from './display/displayEditor.astro';
+import LinksEditor from './links/linksEditor.astro';
+import SourceEditor from './source/sourceEditor.astro';
 
-import { normalizeImageTemplateContent } from '../content';
+import { normalizeImageTemplateContent } from '../schema/content';
+import type { CmsPage } from '../../../core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
 
 type Props = {
-	page: any;
+	page: CmsPage;
 	siteProfile?: SiteProfile;
 };
 
 const { page, siteProfile } = Astro.props;
-const content = normalizeImageTemplateContent(page?.content);
+const content = normalizeImageTemplateContent(page.content);
 const contentJsonInitialValue = JSON.stringify(content, null, 2);
-
-function uniqueOptions(values: string[], currentValue = ''): string[] {
-	const seen = new Set<string>();
-	const options = [...values, currentValue]
-		.map((value) => String(value || '').trim())
-		.filter(Boolean)
-		.filter((value) => {
-			if (seen.has(value)) return false;
-			seen.add(value);
-			return true;
-		});
-
-	return options;
-}
-
-function labelize(value: string): string {
-	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
-}
-
-const roleOptions = uniqueOptions(siteProfile?.asset_vocabulary.roles ?? [], content.source.asset_role);
-const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collections ?? [], content.source.collection);
-const categoryOptions = uniqueOptions(siteProfile?.asset_vocabulary.categories ?? [], content.source.category);
 ---
 
-<div class="grid gap-6" data-image-template-editor>
+<div class="grid gap-6">
 	<textarea class="hidden" id="contentJson" name="content_json">{contentJsonInitialValue}</textarea>
 
-	<div class="grid gap-4">
-		<AdminField label="Heading" forId="images-heading">
-			<AdminInput
-				id="images-heading"
-				type="text"
-				value={content.heading}
-				data-image-template-field="heading"
-			/>
-		</AdminField>
-
-		<AdminField label="Intro" forId="images-intro">
-			<AdminTextarea
-				id="images-intro"
-				rows={3}
-				value={content.intro}
-				data-image-template-field="intro"
-			/>
-		</AdminField>
-	</div>
-
-	<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
-		<div>
-			<div class="text-sm font-medium text-[var(--site-color-text)]">Gallery Source</div>
-			<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Choose which asset labels feed this page.</p>
-		</div>
-
-		<div class="grid gap-4 md:grid-cols-2">
-			<AdminField label="Mode" forId="images-source-mode">
-				<AdminSelect id="images-source-mode" data-image-template-field="source.mode">
-					<option value="all" selected={content.source.mode === 'all'}>All gallery images</option>
-					<option value="collection" selected={content.source.mode === 'collection'}>Collection</option>
-					<option value="category" selected={content.source.mode === 'category'}>Category</option>
-					<option value="featured" selected={content.source.mode === 'featured'}>Featured</option>
-				</AdminSelect>
-			</AdminField>
-
-			<AdminField label="Asset role" forId="images-source-asset-role">
-				<AdminSelect id="images-source-asset-role" data-image-template-field="source.asset_role">
-					{roleOptions.map((value) => (
-						<option value={value} selected={content.source.asset_role === value}>{labelize(value)}</option>
-					))}
-				</AdminSelect>
-			</AdminField>
-
-			<AdminField label="Collection" forId="images-source-collection">
-				<AdminSelect id="images-source-collection" data-image-template-field="source.collection">
-					<option value="" selected={!content.source.collection}>Any collection</option>
-					{collectionOptions.map((value) => (
-						<option value={value} selected={content.source.collection === value}>{labelize(value)}</option>
-					))}
-				</AdminSelect>
-			</AdminField>
-
-			<AdminField label="Category" forId="images-source-category">
-				<AdminSelect id="images-source-category" data-image-template-field="source.category">
-					<option value="" selected={!content.source.category}>Any category</option>
-					{categoryOptions.map((value) => (
-						<option value={value} selected={content.source.category === value}>{labelize(value)}</option>
-					))}
-				</AdminSelect>
-			</AdminField>
-		</div>
-
-		<div class="rounded-[var(--site-radius-input)] bg-[var(--site-color-panel)] p-3 text-xs text-[var(--site-color-text-muted)]">
-			Profile vocabulary: {siteProfile?.label ?? 'Site profile'} suggests these labels. Add new labels in the Site Profile when this site needs a new business vocabulary.
-		</div>
-	</div>
+	<SourceEditor source={content.source} siteProfile={siteProfile} />
+	<DisplayEditor display={content.display} />
+	<LinksEditor links={content.links} />
 </div>
 
 <script>
-	import { initImageTemplateEditor } from './imageTemplateEditor';
+	import { initImageTemplateEditor } from './templateEditor';
 	initImageTemplateEditor();
 </script>

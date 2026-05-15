@@ -1,0 +1,70 @@
+---
+import AdminField from '../../../../../../components/admin/fields/Field.astro';
+import AdminSelect from '../../../../../../components/admin/fields/Select.astro';
+
+import type { ImageGallerySource } from '../../schema/types';
+import type { SiteProfile } from '../../../../../siteProfile/core/types';
+
+type Props = {
+	source: ImageGallerySource;
+	siteProfile?: SiteProfile;
+};
+
+const { source, siteProfile } = Astro.props;
+
+function uniqueOptions(values: string[], currentValue = ''): string[] {
+	const seen = new Set<string>();
+	return [...values, currentValue]
+		.map((value) => String(value || '').trim())
+		.filter(Boolean)
+		.filter((value) => {
+			if (seen.has(value)) return false;
+			seen.add(value);
+			return true;
+		});
+}
+
+function labelize(value: string): string {
+	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+const roleOptions = uniqueOptions(siteProfile?.asset_vocabulary.roles ?? [], source.asset_role);
+const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collections ?? [], source.collection);
+---
+
+<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
+	<div>
+		<div class="text-sm font-medium text-[var(--site-color-text)]">Gallery Source</div>
+		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Choose which asset role and collection feed this gallery page.</p>
+	</div>
+
+	<div class="grid gap-4 md:grid-cols-2">
+		<AdminField label="Mode" forId="images-source-mode">
+			<AdminSelect id="images-source-mode" data-image-template-field="source.mode">
+				<option value="all" selected={source.mode === 'all'}>All matching assets</option>
+				<option value="filtered" selected={source.mode === 'filtered'}>Filtered collection</option>
+			</AdminSelect>
+		</AdminField>
+
+		<AdminField label="Asset role" forId="images-source-asset-role">
+			<AdminSelect id="images-source-asset-role" data-image-template-field="source.asset_role">
+				{roleOptions.map((value) => (
+					<option value={value} selected={source.asset_role === value}>{labelize(value)}</option>
+				))}
+			</AdminSelect>
+		</AdminField>
+
+		<AdminField label="Collection" forId="images-source-collection">
+			<AdminSelect id="images-source-collection" data-image-template-field="source.collection">
+				<option value="" selected={!source.collection}>Any collection</option>
+				{collectionOptions.map((value) => (
+					<option value={value} selected={source.collection === value}>{labelize(value)}</option>
+				))}
+			</AdminSelect>
+		</AdminField>
+	</div>
+
+	<div class="rounded-[var(--site-radius-input)] bg-[var(--site-color-panel)] p-3 text-xs text-[var(--site-color-text-muted)]">
+		Profile vocabulary: {siteProfile?.label ?? 'Site profile'} suggests these labels. Asset categories belong to the Assets detail domain.
+	</div>
+</div>

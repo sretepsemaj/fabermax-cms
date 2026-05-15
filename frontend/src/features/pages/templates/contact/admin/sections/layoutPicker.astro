@@ -1,0 +1,26 @@
+---
+import AdminField from '../../../../../../components/admin/fields/Field.astro';
+
+import LayoutCardSelect from './layoutCards.astro';
+import { CONTACT_SECTION_LAYOUT_OPTIONS } from '../../layouts';
+import type { ContactSectionLayout } from '../../schema/types';
+
+type Props = {
+	index: number | string;
+	value?: ContactSectionLayout;
+};
+
+const { index, value = 'center' } = Astro.props;
+---
+
+<AdminField
+	label="Section layout"
+	forId={`contact-section-${index}-layout`}
+	help="Choose how this contact block should align on the public page."
+>
+	<LayoutCardSelect
+		fieldName={`contact-section-${index}-layout_variant`}
+		fieldValue={value}
+		options={CONTACT_SECTION_LAYOUT_OPTIONS}
+	/>
+</AdminField>

@@ -1,0 +1,22 @@
+---
+import AdminField from '../../../../../../components/admin/fields/Field.astro';
+import ImagePathPicker from '../../../../../assets/images/admin/components/ImagePathPicker.astro';
+
+type Props = {
+	index: number | string;
+	value?: string;
+};
+
+const { index, value = '' } = Astro.props;
+---
+
+<AdminField
+	label="Section image"
+	forId={`content-section-${index}-image`}
+	help="Optional image for this Content section. Image Left and Image Right layouts place it beside the text."
+>
+	<ImagePathPicker
+		fieldName={`content-section-${index}-image_path`}
+		fieldValue={value}
+	/>
+</AdminField>

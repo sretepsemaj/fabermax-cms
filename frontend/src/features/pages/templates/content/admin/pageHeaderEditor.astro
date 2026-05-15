@@ -1,0 +1,45 @@
+---
+import AdminSection from '../../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
+import ToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
+
+import { normalizeContentTemplateContent } from '../schema/content';
+import type { CmsPage } from '../../../core/types';
+
+type Props = {
+	page: CmsPage;
+};
+
+const { page } = Astro.props;
+const content = normalizeContentTemplateContent(page.content);
+---
+
+<AdminSection
+	title="Page Header"
+	description="Optional top message for the whole Content page. This sits above the section cards."
+>
+	<div class="grid gap-4" data-content-page-header>
+		<ToggleRow
+			id="content-show-page-header"
+			name="content_show_page_header"
+			label="Show page header"
+			help="Turn this off when the page should start directly with sections."
+			checked={content.show_page_header}
+			data-content-header-toggle
+		/>
+
+		<AdminField label="Eyebrow" forId="content-page-header-eyebrow" help="Small optional label above the page heading.">
+			<AdminInput id="content-page-header-eyebrow" value={content.page_header.eyebrow} placeholder="Artist portfolio" data-content-header-field="eyebrow" />
+		</AdminField>
+
+		<AdminField label="Heading" forId="content-page-header-heading">
+			<AdminInput id="content-page-header-heading" value={content.page_header.heading} placeholder="About Joyce" data-content-header-field="heading" />
+		</AdminField>
+
+		<AdminField label="Intro" forId="content-page-header-intro">
+			<AdminTextarea id="content-page-header-intro" rows={4} value={content.page_header.intro} placeholder="A short intro for the whole page." data-content-header-field="intro" />
+		</AdminField>
+	</div>
+</AdminSection>

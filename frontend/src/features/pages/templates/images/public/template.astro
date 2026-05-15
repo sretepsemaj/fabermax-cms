@@ -5,8 +5,8 @@ import type { SiteSettings } from '../../../../site/core/types';
 import { getAssets } from '../../../../assets/public/api';
 import { toImageAssetViewItems } from '../../../../assets/images/core/normalize';
 
-import Image from '../../../../assets/images/public/components/Image.astro';
-import { normalizeImageTemplateContent } from '../content';
+import { normalizeImageTemplateContent } from '../schema/content';
+import { imageGalleryLayoutRegistry } from './layouts/registry';
 
 interface Props {
 	page: CmsPage;
@@ -17,50 +17,46 @@ interface Props {
 const { page, apiBaseUrl } = Astro.props as Props;
 const content = normalizeImageTemplateContent(page.content);
 const source = content.source;
-const display = content.display;
-
-const collection =
-	(source.mode === 'collection' || source.mode === 'category') && source.collection
-		? source.collection
-		: undefined;
-
-const category =
-	source.mode === 'category' && source.category
-		? source.category
-		: undefined;
-
-const featured = source.mode === 'featured' ? true : undefined;
+const pageHeader = content.page_header;
+const pageHeaderHeading = pageHeader.heading || page.title || 'Gallery';
+const collection = source.mode === 'filtered' && source.collection ? source.collection : undefined;
 
 const assets = await getAssets({
 	apiBaseUrl,
 	asset_role: source.asset_role,
 	collection,
-	category,
-	featured,
-	limit: content.limit,
-	sort: content.sort,
+	limit: 24,
+	sort: 'sort_order',
 });
 
 const items = toImageAssetViewItems(assets);
-const heading = content.heading || page.title;
+const LayoutComponent = imageGalleryLayoutRegistry[content.display.layout_variant] ?? imageGalleryLayoutRegistry.grid;
 ---
 
 <section class="mx-auto w-full max-w-[var(--site-container-width)] p-6">
-	<div class="mx-auto w-full max-w-[var(--site-content-width)]">
-		<h1 class="text-2xl font-semibold tracking-wide text-[var(--site-color-text)]">{heading}</h1>
-		{content.intro ? (
-			<p class="mt-3 text-sm leading-6 text-[var(--site-color-text-muted)]">{content.intro}</p>
-		) : null}
-	</div>
+	{content.show_page_header ? (
+		<header class="mx-auto w-full max-w-[var(--site-content-width)]">
+			{pageHeader.eyebrow ? (
+				<p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--site-color-text-muted)]">{pageHeader.eyebrow}</p>
+			) : null}
+			<h1 class="text-2xl font-semibold tracking-wide text-[var(--site-color-text)]">{pageHeaderHeading}</h1>
+			{pageHeader.intro ? (
+				<p class="mt-3 text-sm leading-6 text-[var(--site-color-text-muted)]">{pageHeader.intro}</p>
+			) : null}
+		</header>
+	) : null}
+
+	{content.links.length > 0 ? (
+		<nav class="mx-auto mt-5 flex w-full max-w-[var(--site-content-width)] flex-wrap gap-2" aria-label="Gallery links">
+			{content.links.map((link) => (
+				<a class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]" href={link.url}>
+					{link.label}
+				</a>
+			))}
+		</nav>
+	) : null}
 
 	<div class="mt-6">
-		<Image
-			items={items}
-			layout={display.layout}
-			columns={display.columns}
-			showTitle={display.show_title}
-			showDescription={display.show_description}
-			showPrice={display.show_price}
-		/>
+		<LayoutComponent items={items} display={content.display} />
 	</div>
 </section>

@@ -1,0 +1,29 @@
+---
+import AdminField from '../../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../../components/admin/fields/Input.astro';
+
+type Props = {
+	index: number | string;
+	label?: string;
+	url?: string;
+};
+
+const { index, label = '', url = '' } = Astro.props;
+---
+
+<div class="mt-4 grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4">
+	<div>
+		<div class="text-sm font-medium text-[var(--site-color-text)]">Primary Action</div>
+		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Optional button to guide visitors to another page.</p>
+	</div>
+
+	<div class="grid gap-4 md:grid-cols-2">
+		<AdminField label="Button label" forId={`content-section-${index}-primary-label`}>
+			<AdminInput id={`content-section-${index}-primary-label`} value={label} placeholder="View gallery" data-content-section-field="primary_label" />
+		</AdminField>
+
+		<AdminField label="Button URL" forId={`content-section-${index}-primary-url`}>
+			<AdminInput id={`content-section-${index}-primary-url`} value={url} placeholder="/gallery" data-content-section-field="primary_url" />
+		</AdminField>
+	</div>
+</div>

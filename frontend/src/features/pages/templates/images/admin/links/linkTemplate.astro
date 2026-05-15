@@ -1,0 +1,9 @@
+---
+import LinkFields from './linkFields.astro';
+
+import { DEFAULT_IMAGE_GALLERY_LINK } from '../../schema/content';
+---
+
+<template data-image-link-template>
+	<LinkFields index="__new__" link={DEFAULT_IMAGE_GALLERY_LINK} />
+</template>

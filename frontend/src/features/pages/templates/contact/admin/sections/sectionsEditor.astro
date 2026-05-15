@@ -1,0 +1,40 @@
+---
+import SectionCard from './sectionCardMainLayout.astro';
+import SectionTemplate from './sectionTemplate.astro';
+
+import { normalizeContactTemplateContent } from '../../schema/content';
+import type { CmsPage } from '../../../../core/types';
+
+type Props = {
+	page: CmsPage;
+};
+
+const { page } = Astro.props;
+const content = normalizeContactTemplateContent(page.content);
+const contentJsonInitialValue = JSON.stringify(content, null, 2);
+---
+
+<div class="grid gap-6">
+	<textarea class="hidden" id="contentJson" name="content_json">{contentJsonInitialValue}</textarea>
+
+	<div class="grid gap-3" data-contact-section-list>
+		{content.sections.map((section, index) => (
+			<SectionCard index={index} section={section} />
+		))}
+	</div>
+
+	<button
+		class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
+		type="button"
+		data-add-contact-section
+	>
+		Add contact section
+	</button>
+
+	<SectionTemplate />
+</div>
+
+<script>
+	import { initContactTemplateEditor } from '../templateEditor';
+	initContactTemplateEditor();
+</script>

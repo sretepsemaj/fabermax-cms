@@ -1,9 +1,6 @@
 ---
-import AdminField from '../../../../../components/admin/fields/Field.astro';
-import AdminInput from '../../../../../components/admin/fields/Input.astro';
-import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
+import SectionsEditor from './sections/sectionsEditor.astro';
 
-import { normalizeContactTemplateContent } from '../content';
 import type { CmsPage } from '../../../core/types';
 
 type Props = {
@@ -11,46 +8,6 @@ type Props = {
 };
 
 const { page } = Astro.props;
-const content = normalizeContactTemplateContent(page.content);
-const contentJsonInitialValue = JSON.stringify(content, null, 2);
 ---
 
-<div class="grid gap-6" data-contact-template-editor>
-	<textarea class="hidden" id="contentJson" name="content_json">{contentJsonInitialValue}</textarea>
-
-	<div class="grid gap-4">
-		<AdminField label="Heading" forId="contact-heading" help="Main heading for the contact page.">
-			<AdminInput id="contact-heading" value={content.heading || page.title} placeholder="Contact" data-contact-template-field="heading" />
-		</AdminField>
-
-		<AdminField label="Intro" forId="contact-body" help="Short message before the contact details.">
-			<AdminTextarea id="contact-body" rows={5} value={content.body} placeholder="Share contact details or intro text." data-contact-template-field="body" />
-		</AdminField>
-	</div>
-
-	<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
-		<div>
-			<div class="text-sm font-medium text-[var(--site-color-text)]">Contact Details</div>
-			<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Add the ways visitors can reach this person or business.</p>
-		</div>
-
-		<div class="grid gap-4 md:grid-cols-2">
-			<AdminField label="Email" forId="contact-email">
-				<AdminInput id="contact-email" type="email" value={content.email} placeholder="hello@example.com" data-contact-template-field="email" />
-			</AdminField>
-
-			<AdminField label="Phone" forId="contact-phone">
-				<AdminInput id="contact-phone" value={content.phone} placeholder="(555) 555-5555" data-contact-template-field="phone" />
-			</AdminField>
-		</div>
-
-		<AdminField label="Address" forId="contact-address">
-			<AdminTextarea id="contact-address" rows={4} value={content.address} placeholder={'123 Main St\nAustin, TX'} data-contact-template-field="address" />
-		</AdminField>
-	</div>
-</div>
-
-<script>
-	import { initContactTemplateEditor } from './contactTemplateEditor';
-	initContactTemplateEditor();
-</script>
+<SectionsEditor page={page} />

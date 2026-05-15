@@ -1,0 +1,41 @@
+---
+import AdminField from '../../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../../components/admin/fields/Input.astro';
+import AdminTextarea from '../../../../../../components/admin/fields/Textarea.astro';
+
+type Props = {
+	index: number | string;
+	showHeader?: boolean;
+	heading?: string;
+	intro?: string;
+};
+
+const { index, showHeader = true, heading = '', intro = '' } = Astro.props;
+---
+
+<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4">
+	<div>
+		<div class="text-sm font-medium text-[var(--site-color-text)]">Card Header</div>
+		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Optional heading and intro for this content section.</p>
+	</div>
+
+	<label class="flex items-center justify-between gap-3 text-sm text-[var(--site-color-text)]">
+		<span>
+			<span class="block font-medium">Show card header</span>
+			<span class="block text-xs text-[var(--site-color-text-muted)]">Turn this off when the section should show only body text, image, and button.</span>
+		</span>
+		<input
+			type="checkbox"
+			checked={showHeader}
+			data-content-section-field="show_card_header"
+		/>
+	</label>
+
+	<AdminField label="Card heading" forId={`content-section-${index}-heading`}>
+		<AdminInput id={`content-section-${index}-heading`} value={heading} placeholder="Section heading" data-content-section-field="heading" />
+	</AdminField>
+
+	<AdminField label="Card intro" forId={`content-section-${index}-intro`}>
+		<AdminTextarea id={`content-section-${index}-intro`} rows={3} value={intro} placeholder="Short intro for this section." data-content-section-field="intro" />
+	</AdminField>
+</div>

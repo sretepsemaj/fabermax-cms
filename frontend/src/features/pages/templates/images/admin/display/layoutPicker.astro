@@ -1,0 +1,25 @@
+---
+import AdminField from '../../../../../../components/admin/fields/Field.astro';
+
+import LayoutCardSelect from './layoutCards.astro';
+import { IMAGE_GALLERY_LAYOUT_OPTIONS } from '../../layouts';
+import type { ImageGalleryLayout } from '../../schema/types';
+
+type Props = {
+	value?: ImageGalleryLayout;
+};
+
+const { value = 'grid' } = Astro.props;
+---
+
+<AdminField
+	label="Gallery layout"
+	forId="images-display-layout"
+	help="Choose how the selected assets should be arranged."
+>
+	<LayoutCardSelect
+		fieldName="images-display-layout_variant"
+		fieldValue={value}
+		options={IMAGE_GALLERY_LAYOUT_OPTIONS}
+	/>
+</AdminField>
