@@ -63,10 +63,11 @@ def asset_api_exception(exc: HTTPException, action: ApiAction) -> ApiException:
     summary="List admin image assets",
 )
 def list_image_assets_admin(
+    asset_role: str | None = Query(None),
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> ApiResponse[ApiListData[dict[str, Any]]]:
-    assets = list_admin_assets_db(db)
+    assets = list_admin_assets_db(db, asset_role=asset_role)
 
     return ApiResponse(
         ok=True,

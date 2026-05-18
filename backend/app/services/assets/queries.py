@@ -18,11 +18,20 @@ def _asset_label(value: str) -> str:
     return str(value or "").replace("-", " ").replace("_", " ").title()
 
 
-def list_admin_assets_db(db: Session) -> list[dict[str, Any]]:
+def list_admin_assets_db(
+    db: Session,
+    *,
+    asset_role: str | None = None,
+) -> list[dict[str, Any]]:
+    filters: list[ColumnElement[bool]] = [Asset.is_deleted.is_(False)]
+
+    if asset_role:
+        filters.append(Asset.asset_role == str(asset_role).strip().lower())
+
     rows = list(
         db.execute(
             select(Asset)
-            .where(Asset.is_deleted.is_(False))
+            .where(*filters)
             .order_by(Asset.id.desc())
         )
         .scalars()
