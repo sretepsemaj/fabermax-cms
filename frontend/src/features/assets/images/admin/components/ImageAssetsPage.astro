@@ -1,29 +1,56 @@
 ---
-import AdminPageHeader from '../../../../components/admin/layout/PageHeader.astro';
-import AdminCard from '../../../../components/admin/cards/Card.astro';
-import AdminSection from '../../../../components/admin/layout/Section.astro';
-import AdminField from '../../../../components/admin/fields/Field.astro';
-import AdminInput from '../../../../components/admin/fields/Input.astro';
-import AdminToggleRow from '../../../../components/admin/fields/ToggleRow.astro';
-import AdminActions from '../../../../components/admin/actions/Action.astro';
-import AdminToolbar from '../../../../components/admin/layout/Toolbar.astro';
+import AdminPageHeader from '../../../../../components/admin/layout/PageHeader.astro';
+import AdminCard from '../../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import AdminSelect from '../../../../../components/admin/fields/Select.astro';
+import AdminToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
+import AdminActions from '../../../../../components/admin/actions/Action.astro';
+import AdminToolbar from '../../../../../components/admin/layout/Toolbar.astro';
 
-import type { AdminAssetImageItem } from '../../core/types';
+import type { AdminAssetImageItem } from '../../../core/types';
+import type { SiteProfile } from '../../../../siteProfile/core/types';
 
 type Props = {
 	items: AdminAssetImageItem[];
 	initialItems: AdminAssetImageItem[];
 	searchQuery?: string;
+	assetRole?: string;
+	siteProfile?: SiteProfile;
 };
 
-const { items, initialItems, searchQuery = '' } = Astro.props;
+const { items, initialItems, searchQuery = '', assetRole = 'gallery_image', siteProfile } = Astro.props;
+const assetRoleOptions = [
+	{ value: 'gallery_image', label: 'Gallery images' },
+	{ value: 'content_image', label: 'Content images' },
+	{ value: 'hero_image', label: 'Hero images' },
+];
+
+function uniqueOptions(values: string[]): string[] {
+	const seen = new Set<string>();
+	return values
+		.map((value) => String(value || '').trim())
+		.filter(Boolean)
+		.filter((value) => {
+			if (seen.has(value)) return false;
+			seen.add(value);
+			return true;
+		});
+}
+
+function labelize(value: string): string {
+	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collections ?? []);
 ---
 
 <main class="mx-auto max-w-5xl p-6">
 	<AdminPageHeader
-		title="Admin: Assets"
+		title="Admin: Image Assets"
 		backHref="/admin"
-		description="Upload images, review thumbnails, and delete items."
+		description="Upload images, review thumbnails, and manage the gallery image inventory."
 	/>
 
 	<AdminCard class="mt-6">
@@ -49,9 +76,24 @@ const { items, initialItems, searchQuery = '' } = Astro.props;
 
 			<AdminSection title="Details">
 				<div class="grid gap-4 md:grid-cols-2 md:items-start">
-					<div class="grid gap-4 md:grid-cols-2">
-						<AdminField label="Section" forId="section">
-							<AdminInput id="section" name="section" type="text" />
+					<div class="grid gap-4 md:grid-cols-3">
+						<AdminField label="Asset role" forId="asset_role">
+							<AdminSelect id="asset_role" name="asset_role">
+								{assetRoleOptions.map((option) => (
+									<option value={option.value} selected={assetRole === option.value}>
+										{option.label}
+									</option>
+								))}
+							</AdminSelect>
+						</AdminField>
+
+						<AdminField label="Collection" forId="collection">
+							<AdminSelect id="collection" name="collection">
+								<option value="">No collection</option>
+								{collectionOptions.map((value) => (
+									<option value={value}>{labelize(value)}</option>
+								))}
+							</AdminSelect>
 						</AdminField>
 
 						<AdminField label="Category" forId="category">
@@ -132,6 +174,13 @@ const { items, initialItems, searchQuery = '' } = Astro.props;
 		<AdminToolbar class="mt-4" sticky={true}>
 			<form method="GET" class="grid gap-3">
 				<div class="flex flex-wrap items-center gap-2">
+					<AdminSelect id="asset_role_filter" name="asset_role" density="compact" class="w-auto min-w-44">
+						{assetRoleOptions.map((option) => (
+							<option value={option.value} selected={assetRole === option.value}>
+								{option.label}
+							</option>
+						))}
+					</AdminSelect>
 					<input
 						name="q"
 						type="text"
@@ -146,7 +195,7 @@ const { items, initialItems, searchQuery = '' } = Astro.props;
 						Search
 					</button>
 					<a
-						href="/admin/assets"
+						href="/admin/assets/images"
 						class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]"
 					>
 						Clear
@@ -176,7 +225,7 @@ const { items, initialItems, searchQuery = '' } = Astro.props;
 						<div class="truncate p-1 text-sm font-medium" title={item.price ?? ''}>{item.price ?? ''}</div>
 						<a
 							class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-2 py-1 text-xs text-[var(--site-color-text)]"
-							href={`/admin/assetsEdit?file_key=${encodeURIComponent(String(item.file || '').replace(/\.[^.]+$/, ''))}`}
+							href={`/admin/assets/images/edit?file_key=${encodeURIComponent(String(item.file || '').replace(/\.[^.]+$/, ''))}`}
 						>
 							Edit
 						</a>

@@ -1,0 +1,95 @@
+---
+import Layout from '../../../layouts/BaseLayout.astro';
+
+import { getAssets } from '../../../features/assets/public/api';
+import { toImageAssetViewItems } from '../../../features/assets/images/core/normalize';
+
+export const prerender = false;
+
+const collection = Astro.params.collection ? String(Astro.params.collection) : '';
+const category = Astro.params.category ? String(Astro.params.category) : '';
+const apiBaseUrl = `${Astro.url.origin}/api`;
+
+function labelize(value: string): string {
+	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function categoryCandidates(value: string): string[] {
+	const normalized = String(value || '').trim().toLowerCase();
+	const candidates = [normalized];
+
+	if (normalized.endsWith('s')) {
+		candidates.push(normalized.replace(/s+$/, ''));
+	} else if (normalized) {
+		candidates.push(`${normalized}s`);
+	}
+
+	return [...new Set(candidates.filter(Boolean))];
+}
+
+let items = [];
+try {
+	if (collection && category) {
+		for (const categoryCandidate of categoryCandidates(category)) {
+			const assets = await getAssets({
+				apiBaseUrl,
+				asset_role: 'gallery_image',
+				collection,
+				category: categoryCandidate,
+				limit: 100,
+				sort: 'sort_order',
+			});
+			items = toImageAssetViewItems(assets);
+			if (items.length > 0) break;
+		}
+	}
+} catch {
+	items = [];
+}
+
+const collectionLabel = labelize(collection);
+const categoryLabel = labelize(category);
+const pageTitle = [collectionLabel, categoryLabel].filter(Boolean).join(' / ') || 'Gallery';
+const backHref = collection ? `/${collection}` : '/';
+---
+
+<Layout title={pageTitle} description={pageTitle} canonical={Astro.url.toString()}>
+	<section class="mx-auto w-full max-w-[var(--site-container-width)] p-6 text-[var(--site-color-text)]">
+		<a
+			href={backHref}
+			class="inline-flex rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm font-medium text-[var(--site-color-button-text)] transition-colors hover:bg-[var(--site-color-button-bg-hover)] hover:text-[var(--site-color-button-text-hover)]"
+		>
+			Back
+		</a>
+
+		<header class="mt-8 max-w-[var(--site-content-width)]">
+			<p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--site-color-text-muted)]">{collectionLabel}</p>
+			<h1 class="mt-2 text-2xl font-semibold tracking-wide text-[var(--site-color-text)]">{categoryLabel}</h1>
+		</header>
+
+		{items.length > 0 ? (
+			<div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3">
+				{items.map((item) => (
+					<a
+						href={item.public_href ?? '#'}
+						class="group block overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] text-[var(--site-color-text)]"
+					>
+						<img
+							src={item.thumb_path ?? item.file_path}
+							alt={item.title ?? ''}
+							class="aspect-square h-auto w-full bg-[var(--site-color-bg)] object-cover transition group-hover:opacity-90"
+						/>
+						{item.title || item.price ? (
+							<div class="grid gap-1 p-3">
+								{item.title ? <div class="text-sm font-medium">{item.title}</div> : null}
+								{item.price ? <div class="text-sm text-[var(--site-color-text-muted)]">{item.price}</div> : null}
+							</div>
+						) : null}
+					</a>
+				))}
+			</div>
+		) : (
+			<p class="mt-8 text-sm text-[var(--site-color-text-muted)]">No images found.</p>
+		)}
+	</section>
+</Layout>

@@ -1,11 +1,15 @@
 import type { AstroGlobal } from 'astro';
 
-import { forwardCookieHeaders, getSsrApiBaseUrl } from '../../../lib/ssr';
+import { forwardCookieHeaders, getSsrApiBaseUrl } from '../../../../lib/ssr';
 import { getAdminImage, getAdminImages } from './api';
-import type { AdminAssetImageItem, AdminAssetImagesResponse } from '../core/types';
+import type { AdminAssetImageItem, AdminAssetImagesResponse } from '../../core/types';
 
-export async function loadAdminImages(Astro: AstroGlobal): Promise<AdminAssetImagesResponse> {
+export async function loadAdminImages(
+	Astro: AstroGlobal,
+	input: { asset_role?: string } = {},
+): Promise<AdminAssetImagesResponse> {
 	const data = await getAdminImages({
+		asset_role: input.asset_role,
 		apiBaseUrl: getSsrApiBaseUrl(Astro),
 		headers: forwardCookieHeaders(Astro),
 	});

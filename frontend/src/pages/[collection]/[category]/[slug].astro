@@ -6,46 +6,48 @@ import type { ImageAssetItem } from '../../../features/assets/images/core/types'
 
 export const prerender = false;
 
-const section = Astro.params.section ? String(Astro.params.section) : '';
+const collection = Astro.params.collection ? String(Astro.params.collection) : '';
 const category = Astro.params.category ? String(Astro.params.category) : '';
 const slug = Astro.params.slug ? String(Astro.params.slug) : '';
 
 let item: ImageAssetItem | null = null;
 try {
-	if (section && category && slug) {
-		item = await loadImageByPath(Astro, { section, category, slug });
+	if (collection && category && slug) {
+		item = await loadImageByPath(Astro, { collection, category, slug });
 	}
 } catch {
 	item = null;
 }
 
 const pageTitle = item?.title ? String(item.title) : 'Photo';
+const pageDescription = item?.description ? String(item.description) : '';
 ---
 
-<Layout>
-	<head>
-		<title>{pageTitle}</title>
-		<link rel="canonical" href={Astro.url.toString()} />
-	</head>
-	<main class="mx-auto max-w-5xl p-6">
-		<a href="/jewelry" class="hover:underline text-lg font-semibold tracking-wide">Back</a>
+<Layout title={pageTitle} description={pageDescription} canonical={Astro.url.toString()}>
+	<main class="mx-auto max-w-[var(--site-container-width)] p-6 text-[var(--site-color-text)]">
+		<a
+			href={`/${collection}`}
+			class="inline-flex rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm font-medium text-[var(--site-color-button-text)] transition-colors hover:bg-[var(--site-color-button-bg-hover)] hover:text-[var(--site-color-button-text-hover)]"
+		>
+			Back
+		</a>
 
 		{item ? (
 			<div class="mt-6 grid gap-6 md:grid-cols-2">
 				<div>
 					<img
 						src={item?.webp || item?.thumb || ''}
-						class="w-full rounded border bg-gray-100"
+						class="w-full rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)]"
 						alt={item?.title || item?.file || ''}
 					/>
 				</div>
 				<div>
-					<h1 class="text-3xl font-semibold tracking-tight">{item?.title || item?.file || ''}</h1>
+					<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">{item?.title || item?.file || ''}</h1>
 					{item?.description ? (
-						<p class="mt-4 text-sm text-gray-700">{item.description}</p>
+						<p class="mt-4 text-sm leading-6 text-[var(--site-color-text-muted)]">{item.description}</p>
 					) : null}
 
-					<div class="mt-6 grid gap-2 text-sm">
+					<div class="mt-6 grid gap-2 text-sm text-[var(--site-color-text)]">
 						{item?.price ? (
 							<div>
 								<span class="font-medium">Price:</span>
@@ -68,7 +70,7 @@ const pageTitle = item?.title ? String(item.title) : 'Photo';
 				</div>
 			</div>
 		) : (
-			<p class="mt-4 text-sm text-gray-600">Not found.</p>
+			<p class="mt-4 text-sm text-[var(--site-color-text-muted)]">Not found.</p>
 		)}
 	</main>
 </Layout>

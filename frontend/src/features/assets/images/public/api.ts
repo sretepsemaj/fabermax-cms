@@ -66,7 +66,7 @@ export async function getImages(options: BaseOptions = {}): Promise<ImageAssetsR
 }
 
 type GetImageByPathOptions = BaseOptions & {
-	section: string;
+	collection: string;
 	category: string;
 	slug: string;
 };
@@ -77,7 +77,7 @@ export async function getImageByPath(options: GetImageByPathOptions): Promise<Im
 		headers: options.headers,
 	});
 	const match = items.find((item) =>
-		String(item.collection || item.section || '') === options.section &&
+		String(item.collection || item.section || '') === options.collection &&
 		String(item.category || '') === options.category &&
 		String(item.slug || '') === options.slug
 	);

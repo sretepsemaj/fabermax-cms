@@ -53,6 +53,7 @@ export type AdminAssetImageItem = {
 	collection?: string | null;
 	category?: string | null;
 	canonical_path?: string | null;
+	asset_role?: string | null;
 	updated_at?: string | null;
 	title?: string | null;
 	description?: string | null;

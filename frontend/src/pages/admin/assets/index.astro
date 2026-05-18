@@ -1,0 +1,13 @@
+---
+import Layout from '../../../layouts/BaseLayout.astro';
+
+import AssetsIndexPage from '../../../features/assets/admin/components/AssetsIndexPage.astro';
+import { requireAdminOrRedirect } from '../../../features/pages/admin/ssr';
+
+const redirect = await requireAdminOrRedirect(Astro);
+if (redirect) return redirect;
+---
+
+<Layout title="Admin Assets">
+	<AssetsIndexPage />
+</Layout>

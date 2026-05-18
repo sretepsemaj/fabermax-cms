@@ -81,29 +81,20 @@ const navCards = [
 	},
 	{
 		step: '03',
-		title: 'Templates',
-		body: 'Review the page types this profile can use. Templates define the shape of pages before you create the actual content.',
-		status: profile?.enabled_templates.length
-			? `Enabled templates: ${profile.enabled_templates.join(', ')}`
-			: 'No enabled templates yet',
-		action: cardAction({ href: '/admin/templates', label: 'View templates' }),
-	},
-	{
-		step: '04',
 		title: 'Pages',
 		body: 'Create public pages from templates. The active site profile defines the vocabulary and defaults those templates use.',
 		status: `${pages.length} pages, ${publishedPages} published, ${draftPages} drafts`,
 		action: cardAction({ href: '/admin/pages', label: 'Manage pages' }),
 	},
 	{
-		step: '05',
+		step: '04',
 		title: 'Assets',
 		body: 'Upload and label the inventory your pages need. Created an Images page? Add matching gallery images here.',
 		status: `${assets.length} assets, ${publishedAssets} published, ${draftAssets} drafts, ${galleryAssets} gallery images`,
 		action: cardAction({ href: '/admin/assets', label: 'Manage assets' }),
 	},
 	{
-		step: '06',
+		step: '05',
 		title: 'Navigation',
 		body: 'Choose which pages appear in the header and how visitors move through the site.',
 		status: pages.some((page) => page.show_in_nav) ? 'Navigation has page links' : 'No page links selected yet',
@@ -117,7 +108,7 @@ const navCards = [
 		<div class="grid gap-2">
 			<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">Admin</h1>
 			<p class="text-sm text-[var(--site-color-text-muted)]">
-				Work through the site in order: profile, identity, templates, pages, assets, navigation, launch.
+				Work through the site in order: profile, identity, pages, assets, navigation, launch.
 			</p>
 		</div>
 
@@ -212,7 +203,7 @@ const navCards = [
 			<AdminCard>
 				<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
 					<div>
-						<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Step 07</div>
+						<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Step 06</div>
 						<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">Review & Launch</h2>
 						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
 							Use this checklist before sharing the site. Later, this is where an agent can guide the setup flow.

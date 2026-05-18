@@ -20,10 +20,10 @@ export async function loadFeaturedImages(
 
 export async function loadImageByPath(
 	Astro: AstroGlobal,
-	options: { section: string; category: string; slug: string },
+	options: { collection: string; category: string; slug: string },
 ): Promise<ImageAssetItem> {
 	return await getImageByPath({
-		section: options.section,
+		collection: options.collection,
 		category: options.category,
 		slug: options.slug,
 		apiBaseUrl: getSsrApiBaseUrl(Astro),

@@ -1,0 +1,39 @@
+---
+import AdminPageHeader from '../../../../components/admin/layout/PageHeader.astro';
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import AssetTypeCard from './AssetTypeCard.astro';
+---
+
+<main class="mx-auto max-w-5xl p-6">
+	<AdminPageHeader
+		title="Admin: Assets"
+		backHref="/admin"
+		description="Choose which kind of asset inventory to manage."
+	/>
+
+	<AdminCard class="mt-6">
+		<AdminSection title="Asset Types" description="Each asset type can own its upload, edit, and public display workflow.">
+			<div class="grid gap-4 md:grid-cols-2">
+				<AssetTypeCard
+					title="Images"
+					description="Upload and manage gallery, content, and hero images."
+					href="/admin/assets/images"
+					status="Active"
+				/>
+				<AssetTypeCard
+					title="Videos"
+					description="Video asset management can be added here later."
+					href="#"
+					status="Later"
+				/>
+				<AssetTypeCard
+					title="Documents"
+					description="PDFs, downloads, and other documents can be added here later."
+					href="#"
+					status="Later"
+				/>
+			</div>
+		</AdminSection>
+	</AdminCard>
+</main>

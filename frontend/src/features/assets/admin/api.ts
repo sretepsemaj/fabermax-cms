@@ -30,6 +30,7 @@ function assetToAdminImageItem(input: unknown): AdminAssetImageItem {
 		section,
 		collection: asset.collection,
 		category,
+		asset_role: asset.asset_role,
 		canonical_path: section && category && slug
 			? `/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`
 			: null,
@@ -59,8 +60,16 @@ function assetToContentMediaItem(input: unknown): AdminContentMediaListItem {
 	};
 }
 
-export async function getAdminAssets(options: BaseOptions = {}): Promise<AssetsResponse> {
-	const data = await apiFetch<{ items?: unknown[] }>('/admin/v1/assets', {
+export async function getAdminAssets(
+	options: BaseOptions & { asset_role?: string } = {},
+): Promise<AssetsResponse> {
+	const params = new URLSearchParams();
+	if (typeof options.asset_role === 'string' && options.asset_role.trim()) {
+		params.set('asset_role', options.asset_role.trim());
+	}
+
+	const qs = params.toString();
+	const data = await apiFetch<{ items?: unknown[] }>(`/admin/v1/assets${qs ? `?${qs}` : ''}`, {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
@@ -68,8 +77,16 @@ export async function getAdminAssets(options: BaseOptions = {}): Promise<AssetsR
 	return Array.isArray(data.items) ? data.items.map((item) => normalizeAssetItem(item)) : [];
 }
 
-export async function getAdminImages(options: BaseOptions = {}): Promise<AdminAssetImagesResponse> {
-	const data = await apiFetch<{ items?: unknown[] }>('/admin/v1/assets', {
+export async function getAdminImages(
+	options: BaseOptions & { asset_role?: string } = {},
+): Promise<AdminAssetImagesResponse> {
+	const params = new URLSearchParams();
+	if (typeof options.asset_role === 'string' && options.asset_role.trim()) {
+		params.set('asset_role', options.asset_role.trim());
+	}
+
+	const qs = params.toString();
+	const data = await apiFetch<{ items?: unknown[] }>(`/admin/v1/assets${qs ? `?${qs}` : ''}`, {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
-import { saveAdminAsset } from '../../../../features/assets/admin/api';
+import { saveAdminImageAsset } from '../../../../features/assets/images/admin/api';
 
 function resolveSsrApiBaseUrl(origin: string): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -21,21 +21,21 @@ function readTrimmed(form: FormData, name: string): string | undefined {
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
 	const fileKey = String(form.get('file_key') || form.get('file_base') || '').trim();
-	if (!fileKey) return redirect('/admin/assets', 303);
+	if (!fileKey) return redirect('/admin/assets/images', 303);
 
 	const replacement = form.get('file');
 
-	await saveAdminAsset(
+	await saveAdminImageAsset(
 		fileKey,
 		{
 			asset_type: 'image',
-			asset_role: 'gallery_image',
+			asset_role: readTrimmed(form, 'asset_role') ?? 'gallery_image',
 			status: form.has('is_published') ? 'published' : 'draft',
 			is_featured: form.has('is_featured'),
 			title: readTrimmed(form, 'title'),
 			description: readTrimmed(form, 'description'),
 			price: readTrimmed(form, 'price'),
-			collection: readTrimmed(form, 'section'),
+			collection: readTrimmed(form, 'collection') ?? readTrimmed(form, 'section'),
 			category: readTrimmed(form, 'category'),
 			tags: readTrimmed(form, 'tags'),
 			materials: readTrimmed(form, 'materials'),
@@ -47,5 +47,5 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		},
 	);
 
-	return redirect(`/admin/assetsEdit?file_key=${encodeURIComponent(fileKey)}`, 303);
+	return redirect(`/admin/assets/images/edit?file_key=${encodeURIComponent(fileKey)}`, 303);
 };
