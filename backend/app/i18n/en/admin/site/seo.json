@@ -1,0 +1,8 @@
+{
+  "admin.site.seo.title": "SEO defaults",
+  "admin.site.seo.description": "Used when a page does not define its own SEO metadata.",
+  "admin.site.seo.default_title": "Default SEO title (optional)",
+  "admin.site.seo.default_title_help": "Used when a page does not define its own SEO title.",
+  "admin.site.seo.default_description": "Default SEO description (optional)",
+  "admin.site.seo.default_description_help": "Used when a page does not define its own SEO description."
+}

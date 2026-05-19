@@ -1,0 +1,10 @@
+{
+  "admin.index.launch.step": "Step 06",
+  "admin.index.launch.title": "Review & Launch",
+  "admin.index.launch.body": "Use this checklist before sharing the site. Later, this is where an agent can guide the setup flow.",
+  "admin.index.launch.profile_selected": "Site profile selected",
+  "admin.index.launch.collections_defined": "Collections defined",
+  "admin.index.launch.assets_uploaded": "Assets uploaded",
+  "admin.index.launch.published_page_exists": "Published page exists",
+  "admin.index.launch.navigation_reviewed": "Navigation reviewed"
+}

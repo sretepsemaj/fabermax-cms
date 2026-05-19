@@ -1,0 +1,10 @@
+{
+  "admin.pages.edit.summary.template": "Template",
+  "admin.pages.edit.summary.path": "Path",
+  "admin.pages.edit.summary.published": "Published",
+  "admin.pages.edit.summary.published_value": "Published",
+  "admin.pages.edit.summary.draft_value": "Draft",
+  "admin.pages.edit.summary.navigation": "Navigation",
+  "admin.pages.edit.summary.navigation_shown": "Shown in navigation",
+  "admin.pages.edit.summary.navigation_hidden": "Hidden from navigation"
+}

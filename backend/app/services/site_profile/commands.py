@@ -19,6 +19,7 @@ def create_default_site_profile_row(db: Session) -> SiteProfile:
         status=data["status"],
         is_active=data["is_active"],
         asset_vocabulary_json=data["asset_vocabulary"],
+        localization_json=data["localization"],
         enabled_templates_json=data["enabled_templates"],
         default_pages_json=data["default_pages"],
         template_defaults_json=data["template_defaults"],
@@ -44,6 +45,13 @@ def ensure_site_profile_row(db: Session) -> SiteProfile:
                 enabled_templates.append(template)
                 changed = True
         row.enabled_templates_json = enabled_templates
+
+        localization = dict(row.localization_json or {})
+        for key, value in defaults["localization"].items():
+            if key not in localization:
+                localization[key] = value
+                changed = True
+        row.localization_json = localization
 
         default_pages = list(row.default_pages_json or [])
         existing_default_paths = {
@@ -77,6 +85,7 @@ def update_site_profile(
     payload: SiteProfileUpdate,
 ) -> SiteProfileRead:
     row = ensure_site_profile_row(db)
+    payload_fields = getattr(payload, "model_fields_set", set())
 
     row.profile_key = payload.profile_key
     row.profile_version = payload.profile_version
@@ -85,6 +94,8 @@ def update_site_profile(
     row.status = payload.status
     row.is_active = payload.is_active
     row.asset_vocabulary_json = payload.asset_vocabulary.model_dump()
+    if "localization" in payload_fields:
+        row.localization_json = payload.localization.model_dump()
     row.enabled_templates_json = payload.enabled_templates
     row.default_pages_json = [page.model_dump() for page in payload.default_pages]
     row.template_defaults_json = payload.template_defaults

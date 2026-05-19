@@ -1,0 +1,13 @@
+{
+  "admin.pages.create.title": "Seite erstellen",
+  "admin.pages.create.description": "Beginne mit einem Seitentyp und fahre dann im eigenen Seiteneditor mit Layout und Inhalt fort.",
+  "admin.pages.create.summary": "Neue Seite erstellen",
+  "admin.pages.create.page_type": "Seitentyp",
+  "admin.pages.create.page_type_help": "Dies steuert, welchen Editor und öffentlichen Renderer die Seite verwendet.",
+  "admin.pages.create.page_title": "Seitentitel",
+  "admin.pages.create.page_title_help": "Beispiel: Über mich, Geschichte, Prozess.",
+  "admin.pages.create.path": "Pfad (optional)",
+  "admin.pages.create.path_help": "Du kannst dies leer lassen und den Pfad nach der Erstellung im Editor setzen.",
+  "admin.pages.create.action": "Erstellen und fortfahren",
+  "admin.pages.create.cancel": "Abbrechen"
+}

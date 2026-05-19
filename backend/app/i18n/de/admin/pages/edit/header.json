@@ -1,0 +1,8 @@
+{
+  "admin.pages.edit.header.page_title": "Admin-Seite: {title}",
+  "admin.pages.edit.header.title": "{template}-Seite bearbeiten",
+  "admin.pages.edit.header.fallback_template": "Seite",
+  "admin.pages.edit.header.back": "Zurück zu Seiten",
+  "admin.pages.edit.header.description": "Bearbeite Seiteneinstellungen, wähle eine Vorlage und verwalte strukturierte Seiteninhalte im einheitlichen CMS-Seitensystem.",
+  "admin.pages.edit.header.invalid_page": "Wähle eine gültige Seite zum Bearbeiten aus."
+}

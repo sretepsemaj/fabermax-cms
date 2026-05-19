@@ -1,0 +1,20 @@
+{
+  "admin.pages.edit.settings.title": "Page settings",
+  "admin.pages.edit.settings.home_description": "Set the public Home page basics. Home always uses / and links from the site title or logo.",
+  "admin.pages.edit.settings.default_description": "Set the page name, public URL, publishing state, and optional navigation button.",
+  "admin.pages.edit.settings.title_label": "Title",
+  "admin.pages.edit.settings.home_title_help": "Shown in the admin page list. The public Home heading is controlled in the Home content header below.",
+  "admin.pages.edit.settings.title_help": "Shown in the admin and used as the page heading. If no nav label is set, this also becomes the navigation button text.",
+  "admin.pages.edit.settings.path_label": "Path",
+  "admin.pages.edit.settings.home_path_note": "The Home page always owns the root URL. The site title and logo link here.",
+  "admin.pages.edit.settings.path_help": "The public URL for this page. Spaces and trailing slashes are cleaned up automatically.",
+  "admin.pages.edit.settings.nav_label": "Nav label (optional)",
+  "admin.pages.edit.settings.nav_label_help": "Use this only when the navigation button should say something different from the page title.",
+  "admin.pages.edit.settings.nav_order": "Nav order (optional)",
+  "admin.pages.edit.settings.nav_order_help": "Lower numbers appear earlier in the navigation. Leave blank if the order does not matter yet.",
+  "admin.pages.edit.settings.published": "Published",
+  "admin.pages.edit.settings.published_help": "Published pages can appear on the public site. Draft pages stay in the admin.",
+  "admin.pages.edit.settings.home_nav_note": "Home does not appear in navigation. The site title and logo link to it automatically.",
+  "admin.pages.edit.settings.show_in_nav": "Show in navigation",
+  "admin.pages.edit.settings.show_in_nav_help": "Adds this page to the site navigation using the nav label or title."
+}

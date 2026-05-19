@@ -1,0 +1,11 @@
+{
+  "admin.header_nav.brand.title": "Brand",
+  "admin.header_nav.brand.description": "Controls how the logo, site name, and brand text appear.",
+  "admin.header_nav.brand.show_site_name_with_logo": "Show site name with logo",
+  "admin.header_nav.brand.brand_font_size": "Brand font size",
+  "admin.header_nav.brand.brand_font_weight": "Brand font weight",
+  "admin.header_nav.brand.brand_letter_spacing": "Brand letter spacing",
+  "admin.header_nav.brand.brand_gap": "Brand gap",
+  "admin.header_nav.brand.logo_size": "Logo size",
+  "admin.header_nav.brand.brand_color": "Brand color"
+}

@@ -1,0 +1,16 @@
+{
+  "admin.header_nav.summary.untitled": "Untitled",
+  "admin.header_nav.summary.yes": "Yes",
+  "admin.header_nav.summary.no": "No",
+  "admin.header_nav.summary.with_logo": "With logo",
+  "admin.header_nav.summary.logo_only": "Logo only",
+  "admin.header_nav.summary.site_default": "Site default",
+  "admin.header_nav.summary.shown": "Shown",
+  "admin.header_nav.summary.hidden": "Hidden",
+  "admin.header_nav.summary.site": "Site",
+  "admin.header_nav.summary.header_layout": "Header layout",
+  "admin.header_nav.summary.sticky": "Sticky",
+  "admin.header_nav.summary.show_site_name": "Show site name",
+  "admin.header_nav.summary.font_family": "Font family",
+  "admin.header_nav.summary.border": "Border"
+}

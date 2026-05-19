@@ -1,0 +1,20 @@
+{
+  "admin.pages.edit.settings.title": "Seiteneinstellungen",
+  "admin.pages.edit.settings.home_description": "Lege die Grundlagen der öffentlichen Startseite fest. Die Startseite nutzt immer / und wird vom Website-Titel oder Logo verlinkt.",
+  "admin.pages.edit.settings.default_description": "Lege Seitenname, öffentliche URL, Veröffentlichungsstatus und optionalen Navigationsbutton fest.",
+  "admin.pages.edit.settings.title_label": "Titel",
+  "admin.pages.edit.settings.home_title_help": "Wird in der Admin-Seitenliste angezeigt. Die öffentliche Überschrift der Startseite wird unten im Startseiten-Inhaltskopf gesteuert.",
+  "admin.pages.edit.settings.title_help": "Wird im Admin angezeigt und als Seitenüberschrift verwendet. Wenn kein Nav-Label gesetzt ist, wird dies auch der Text des Navigationsbuttons.",
+  "admin.pages.edit.settings.path_label": "Pfad",
+  "admin.pages.edit.settings.home_path_note": "Die Startseite besitzt immer die Root-URL. Website-Titel und Logo verlinken dorthin.",
+  "admin.pages.edit.settings.path_help": "Die öffentliche URL für diese Seite. Leerzeichen und abschließende Schrägstriche werden automatisch bereinigt.",
+  "admin.pages.edit.settings.nav_label": "Nav-Label (optional)",
+  "admin.pages.edit.settings.nav_label_help": "Nur verwenden, wenn der Navigationsbutton anders heißen soll als der Seitentitel.",
+  "admin.pages.edit.settings.nav_order": "Nav-Reihenfolge (optional)",
+  "admin.pages.edit.settings.nav_order_help": "Niedrigere Zahlen erscheinen früher in der Navigation. Leer lassen, wenn die Reihenfolge noch egal ist.",
+  "admin.pages.edit.settings.published": "Veröffentlicht",
+  "admin.pages.edit.settings.published_help": "Veröffentlichte Seiten können auf der öffentlichen Website erscheinen. Entwürfe bleiben im Admin.",
+  "admin.pages.edit.settings.home_nav_note": "Die Startseite erscheint nicht in der Navigation. Website-Titel und Logo verlinken automatisch dorthin.",
+  "admin.pages.edit.settings.show_in_nav": "In Navigation anzeigen",
+  "admin.pages.edit.settings.show_in_nav_help": "Fügt diese Seite mit Nav-Label oder Titel zur Website-Navigation hinzu."
+}

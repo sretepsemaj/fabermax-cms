@@ -1,0 +1,10 @@
+{
+  "admin.header_nav.layout.title": "Layout",
+  "admin.header_nav.layout.description": "Steuert Anordnung, Breite, Fixierung und Hintergrund des Headers.",
+  "admin.header_nav.layout.layout_preset": "Layout-Vorlage",
+  "admin.header_nav.layout.sticky": "Fixiert",
+  "admin.header_nav.layout.content_width": "Inhaltsbreite",
+  "admin.header_nav.layout.text_direction": "Textrichtung",
+  "admin.header_nav.layout.header_height": "Header-Höhe",
+  "admin.header_nav.layout.background_color": "Hintergrundfarbe"
+}

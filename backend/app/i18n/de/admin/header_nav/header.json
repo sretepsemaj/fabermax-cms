@@ -1,0 +1,6 @@
+{
+  "admin.header_nav.header.page_title": "Header-Navigation",
+  "admin.header_nav.header.title": "Admin: Header & Navigation",
+  "admin.header_nav.header.description": "Steuert Header-Layout, Markenanzeige, Navigationsstil und Rahmen. Seiten bleiben die Quelle der Navigationsstruktur.",
+  "admin.header_nav.header.back": "Zurück"
+}

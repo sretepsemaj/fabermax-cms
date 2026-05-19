@@ -1,0 +1,8 @@
+{
+  "admin.pages.edit.seo.title": "SEO",
+  "admin.pages.edit.seo.description": "Optionale Such-Metadaten. Fülle dies aus, wenn der Seiteninhalt größtenteils feststeht.",
+  "admin.pages.edit.seo.seo_title": "SEO-Titel",
+  "admin.pages.edit.seo.seo_title_help": "Optionaler Titel für Suchergebnisse und Browser-Tabs. Leer lassen, um den Seitentitel zu verwenden.",
+  "admin.pages.edit.seo.seo_description": "SEO-Beschreibung",
+  "admin.pages.edit.seo.seo_description_help": "Kurze Zusammenfassung für Suchergebnisse. Klar und konkret halten."
+}

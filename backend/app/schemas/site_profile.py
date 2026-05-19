@@ -11,6 +11,12 @@ class AssetVocabulary(BaseModel):
     collections: list[str] = Field(default_factory=list)
 
 
+class SiteLocalization(BaseModel):
+    admin_locale: str = "en"
+    fallback_locale: str = "en"
+    enabled_locales: list[str] = Field(default_factory=lambda: ["en"])
+
+
 class DefaultPageDefinition(BaseModel):
     title: str
     path: str
@@ -32,6 +38,7 @@ class SiteProfileBase(BaseModel):
     is_active: bool = True
 
     asset_vocabulary: AssetVocabulary = Field(default_factory=AssetVocabulary)
+    localization: SiteLocalization = Field(default_factory=SiteLocalization)
     enabled_templates: list[str] = Field(default_factory=list)
     default_pages: list[DefaultPageDefinition] = Field(default_factory=list)
     template_defaults: dict[str, Any] = Field(default_factory=dict)

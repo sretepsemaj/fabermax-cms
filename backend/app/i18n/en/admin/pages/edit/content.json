@@ -1,0 +1,8 @@
+{
+  "admin.pages.edit.content.sections_title": "Sections",
+  "admin.pages.edit.content.content_title": "Content",
+  "admin.pages.edit.content.home_description": "Build the Home page cards that appear below the page header.",
+  "admin.pages.edit.content.content_description": "Build the Content page sections that appear below the page header.",
+  "admin.pages.edit.content.contact_description": "Build the Contact details that appear below the page header.",
+  "admin.pages.edit.content.no_fields": "This template has no structured fields."
+}

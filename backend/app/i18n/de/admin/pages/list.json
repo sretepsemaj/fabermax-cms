@@ -1,0 +1,11 @@
+{
+  "admin.pages.list.title": "Seiten",
+  "admin.pages.list.description": "Wähle eine vorhandene Seite aus, um sie weiter zu bearbeiten.",
+  "admin.pages.list.untitled": "Unbenannte Seite",
+  "admin.pages.list.published": "Veröffentlicht",
+  "admin.pages.list.draft": "Entwurf",
+  "admin.pages.list.template": "Vorlage:",
+  "admin.pages.list.unknown": "unbekannt",
+  "admin.pages.list.empty_title": "Noch keine Seiten",
+  "admin.pages.list.empty_body": "Erstelle oben deine erste Seite und bearbeite sie anschließend im eigenen Seiteneditor weiter."
+}

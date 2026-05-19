@@ -1,0 +1,6 @@
+{
+  "admin.pages.index.page_title": "Admin Seiten",
+  "admin.pages.index.header.title": "Admin: Seiten",
+  "admin.pages.index.header.description": "Erstelle, durchsuche und wähle CMS-Seiten aus. Jede Seite wird in ihrer eigenen Admin-Route bearbeitet.",
+  "admin.pages.index.header.back": "Zurück"
+}

@@ -1,0 +1,13 @@
+{
+  "admin.assets.image_picker.selected_alt": "Selected image",
+  "admin.assets.image_picker.no_image": "No image selected",
+  "admin.assets.image_picker.upload": "Upload image",
+  "admin.assets.image_picker.choose_existing": "Choose existing",
+  "admin.assets.image_picker.clear": "Clear",
+  "admin.assets.image_picker.library_title": "Content media",
+  "admin.assets.image_picker.close": "Close",
+  "admin.assets.image_picker.loading": "Loading...",
+  "admin.assets.image_picker.failed_to_load": "Failed to load",
+  "admin.assets.image_picker.uploading": "Uploading...",
+  "admin.assets.image_picker.upload_failed": "Upload failed"
+}

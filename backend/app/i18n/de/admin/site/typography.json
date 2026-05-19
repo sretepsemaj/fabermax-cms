@@ -1,0 +1,6 @@
+{
+  "admin.site.typography.title": "Typografie",
+  "admin.site.typography.description": "Optionale Schrift-Overrides. Leer lassen, um Standards zu verwenden.",
+  "admin.site.typography.primary_font": "Primäre Schrift (optional)",
+  "admin.site.typography.primary_font_help": "Wird für Fließtext verwendet. Beispiel: Montserrat, system-ui, sans-serif"
+}

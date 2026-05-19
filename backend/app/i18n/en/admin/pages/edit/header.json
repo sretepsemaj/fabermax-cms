@@ -1,0 +1,8 @@
+{
+  "admin.pages.edit.header.page_title": "Admin Page: {title}",
+  "admin.pages.edit.header.title": "Edit {template} page",
+  "admin.pages.edit.header.fallback_template": "page",
+  "admin.pages.edit.header.back": "Back to pages",
+  "admin.pages.edit.header.description": "Edit page settings, choose a template, and manage structured page content through the unified CMS pages system.",
+  "admin.pages.edit.header.invalid_page": "Select a valid page to edit."
+}

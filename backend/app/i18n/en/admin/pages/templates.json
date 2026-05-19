@@ -1,0 +1,10 @@
+{
+  "admin.pages.templates.home.label": "Home",
+  "admin.pages.templates.content.label": "Content",
+  "admin.pages.templates.images.label": "Images",
+  "admin.pages.templates.contact.label": "Contact",
+  "admin.pages.templates.home.description": "Homepage template with ordered sections, starting with a hero section.",
+  "admin.pages.templates.content.description": "Content page template with page header and reusable content sections.",
+  "admin.pages.templates.images.description": "Gallery page powered by asset role, collection, display settings, and related page links.",
+  "admin.pages.templates.contact.description": "Contact page template with page header and reusable contact detail sections."
+}

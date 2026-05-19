@@ -1,0 +1,6 @@
+{
+  "admin.site.header.page_title": "Admin Site Settings",
+  "admin.site.header.title": "Admin: Site Settings",
+  "admin.site.header.description": "Edit global site settings like branding, fonts, theme defaults, and SEO defaults.",
+  "admin.site.header.back": "Back"
+}

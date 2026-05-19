@@ -1,0 +1,16 @@
+{
+  "admin.header_nav.summary.untitled": "Ohne Titel",
+  "admin.header_nav.summary.yes": "Ja",
+  "admin.header_nav.summary.no": "Nein",
+  "admin.header_nav.summary.with_logo": "Mit Logo",
+  "admin.header_nav.summary.logo_only": "Nur Logo",
+  "admin.header_nav.summary.site_default": "Website-Standard",
+  "admin.header_nav.summary.shown": "Sichtbar",
+  "admin.header_nav.summary.hidden": "Ausgeblendet",
+  "admin.header_nav.summary.site": "Website",
+  "admin.header_nav.summary.header_layout": "Header-Layout",
+  "admin.header_nav.summary.sticky": "Fixiert",
+  "admin.header_nav.summary.show_site_name": "Website-Name anzeigen",
+  "admin.header_nav.summary.font_family": "Schriftfamilie",
+  "admin.header_nav.summary.border": "Rahmen"
+}

@@ -5,6 +5,7 @@ from app.api.endpoints.admin import (
     assets,
     cms_pages,
     header_nav,
+    i18n,
     page_templates,
     site,
     site_profile,
@@ -28,6 +29,12 @@ api_router_admin.include_router(
     site_profile.router,
     prefix="/site-profile",
     tags=["admin:site_profile"],
+)
+
+api_router_admin.include_router(
+    i18n.router,
+    prefix="/i18n",
+    tags=["admin:i18n"],
 )
 
 api_router_admin.include_router(

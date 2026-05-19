@@ -1,0 +1,10 @@
+{
+  "admin.header_nav.layout.title": "Layout",
+  "admin.header_nav.layout.description": "Controls the header arrangement, width, stickiness, and background.",
+  "admin.header_nav.layout.layout_preset": "Layout preset",
+  "admin.header_nav.layout.sticky": "Sticky",
+  "admin.header_nav.layout.content_width": "Content width",
+  "admin.header_nav.layout.text_direction": "Text direction",
+  "admin.header_nav.layout.header_height": "Header height",
+  "admin.header_nav.layout.background_color": "Background color"
+}

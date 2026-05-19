@@ -1,0 +1,11 @@
+{
+  "admin.header_nav.brand.title": "Marke",
+  "admin.header_nav.brand.description": "Steuert, wie Logo, Website-Name und Markentext erscheinen.",
+  "admin.header_nav.brand.show_site_name_with_logo": "Website-Name mit Logo anzeigen",
+  "admin.header_nav.brand.brand_font_size": "Schriftgröße der Marke",
+  "admin.header_nav.brand.brand_font_weight": "Schriftstärke der Marke",
+  "admin.header_nav.brand.brand_letter_spacing": "Buchstabenabstand der Marke",
+  "admin.header_nav.brand.brand_gap": "Abstand der Marke",
+  "admin.header_nav.brand.logo_size": "Logo-Größe",
+  "admin.header_nav.brand.brand_color": "Markenfarbe"
+}

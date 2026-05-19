@@ -15,6 +15,11 @@ def default_artist_portfolio_profile() -> dict[str, Any]:
             "roles": ["gallery_image", "content_image", "hero_image"],
             "collections": ["paintings", "jewelry", "sculpture"],
         },
+        "localization": {
+            "admin_locale": "en",
+            "fallback_locale": "en",
+            "enabled_locales": ["en", "de"],
+        },
         "enabled_templates": ["home", "content", "images", "contact"],
         "default_pages": [
             {

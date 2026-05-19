@@ -1,0 +1,10 @@
+{
+  "admin.index.launch.step": "Schritt 06",
+  "admin.index.launch.title": "Prüfen & Veröffentlichen",
+  "admin.index.launch.body": "Nutze diese Checkliste, bevor du die Website teilst. Später kann hier ein Agent durch den Einrichtungsablauf führen.",
+  "admin.index.launch.profile_selected": "Website-Profil ausgewählt",
+  "admin.index.launch.collections_defined": "Sammlungen definiert",
+  "admin.index.launch.assets_uploaded": "Assets hochgeladen",
+  "admin.index.launch.published_page_exists": "Veröffentlichte Seite vorhanden",
+  "admin.index.launch.navigation_reviewed": "Navigation geprüft"
+}

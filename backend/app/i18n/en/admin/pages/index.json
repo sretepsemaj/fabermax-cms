@@ -1,0 +1,6 @@
+{
+  "admin.pages.index.page_title": "Admin Pages",
+  "admin.pages.index.header.title": "Admin: Pages",
+  "admin.pages.index.header.description": "Create, browse, and select CMS pages. Each page is edited in its own dedicated admin route.",
+  "admin.pages.index.header.back": "Back"
+}

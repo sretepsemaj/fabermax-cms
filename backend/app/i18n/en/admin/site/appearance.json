@@ -1,0 +1,21 @@
+{
+  "admin.site.appearance.title": "Appearance",
+  "admin.site.appearance.description": "Simple theme controls for colors, layout width, and radius. These save into the typed site theme.",
+  "admin.site.appearance.colors": "Colors",
+  "admin.site.appearance.layout_radius": "Layout and radius",
+  "admin.site.appearance.color.bg": "Page background",
+  "admin.site.appearance.color.panel": "Panel background",
+  "admin.site.appearance.color.text": "Text",
+  "admin.site.appearance.color.text_muted": "Muted text",
+  "admin.site.appearance.color.border": "Border",
+  "admin.site.appearance.color.border_soft": "Soft border",
+  "admin.site.appearance.color.button_bg": "Button background",
+  "admin.site.appearance.color.button_bg_hover": "Button hover background",
+  "admin.site.appearance.color.button_text": "Button text",
+  "admin.site.appearance.color.button_text_hover": "Button hover text",
+  "admin.site.appearance.layout.container_width": "Container width",
+  "admin.site.appearance.layout.content_width": "Content width",
+  "admin.site.appearance.radius.card": "Card radius",
+  "admin.site.appearance.radius.button": "Button radius",
+  "admin.site.appearance.radius.input": "Input field radius"
+}

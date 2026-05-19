@@ -1,0 +1,13 @@
+{
+  "admin.assets.image_picker.selected_alt": "Ausgewähltes Bild",
+  "admin.assets.image_picker.no_image": "Kein Bild ausgewählt",
+  "admin.assets.image_picker.upload": "Bild hochladen",
+  "admin.assets.image_picker.choose_existing": "Vorhandenes auswählen",
+  "admin.assets.image_picker.clear": "Leeren",
+  "admin.assets.image_picker.library_title": "Inhaltsmedien",
+  "admin.assets.image_picker.close": "Schließen",
+  "admin.assets.image_picker.loading": "Lädt...",
+  "admin.assets.image_picker.failed_to_load": "Laden fehlgeschlagen",
+  "admin.assets.image_picker.uploading": "Wird hochgeladen...",
+  "admin.assets.image_picker.upload_failed": "Hochladen fehlgeschlagen"
+}

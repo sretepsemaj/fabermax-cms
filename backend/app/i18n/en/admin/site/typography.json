@@ -1,0 +1,6 @@
+{
+  "admin.site.typography.title": "Typography",
+  "admin.site.typography.description": "Optional font overrides. Leave blank to use defaults.",
+  "admin.site.typography.primary_font": "Primary font (optional)",
+  "admin.site.typography.primary_font_help": "Used for body text. Example: Montserrat, system-ui, sans-serif"
+}

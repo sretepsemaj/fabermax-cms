@@ -7,6 +7,7 @@ from app.schemas.site_profile import (
     AssetVocabulary,
     DefaultPageDefinition,
     SetupQuestion,
+    SiteLocalization,
     SiteProfileRead,
 )
 
@@ -53,6 +54,7 @@ def serialize_site_profile(row: SiteProfile) -> SiteProfileRead:
         status=row.status,
         is_active=bool(row.is_active),
         asset_vocabulary=AssetVocabulary(**_as_dict(row.asset_vocabulary_json)),
+        localization=SiteLocalization(**_as_dict(row.localization_json)),
         enabled_templates=[str(item) for item in _as_list(row.enabled_templates_json)],
         default_pages=_default_pages(row.default_pages_json),
         template_defaults=_as_dict(row.template_defaults_json),

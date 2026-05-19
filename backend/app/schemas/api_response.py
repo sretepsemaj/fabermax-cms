@@ -22,6 +22,7 @@ ApiResource = Literal[
     "admin.assets",
     "admin.site",
     "admin.site_profile",
+    "admin.i18n",
     "admin.header_nav",
     "admin.page_templates",
     "admin.auth",

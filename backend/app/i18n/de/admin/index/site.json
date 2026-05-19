@@ -1,0 +1,8 @@
+{
+  "admin.index.site.step": "Schritt 02",
+  "admin.index.site.title": "Identität & Design",
+  "admin.index.site.body": "Lege den öffentlichen Namen, das Logo, Farben, Schriften und SEO-Standards fest. So fühlt sich die Website wie ein echter Ort an.",
+  "admin.index.site.status_available": "Design-Einstellungen verfügbar",
+  "admin.index.site.status_missing": "Design noch nicht eingerichtet",
+  "admin.index.site.action": "Website-Einstellungen bearbeiten"
+}

@@ -1,0 +1,12 @@
+{
+  "admin.header_nav.navigation.title": "Navigation",
+  "admin.header_nav.navigation.description": "Controls link typography, spacing, and colors. Page visibility still lives in Pages.",
+  "admin.header_nav.navigation.font_family": "Font family",
+  "admin.header_nav.navigation.font_size": "Font size",
+  "admin.header_nav.navigation.font_weight": "Font weight",
+  "admin.header_nav.navigation.text_transform": "Text transform",
+  "admin.header_nav.navigation.letter_spacing": "Nav letter spacing",
+  "admin.header_nav.navigation.link_spacing": "Link spacing",
+  "admin.header_nav.navigation.nav_color": "Nav color",
+  "admin.header_nav.navigation.nav_hover_color": "Nav hover color"
+}

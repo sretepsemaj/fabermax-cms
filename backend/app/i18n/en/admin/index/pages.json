@@ -1,0 +1,7 @@
+{
+  "admin.index.pages.step": "Step 03",
+  "admin.index.pages.title": "Pages",
+  "admin.index.pages.body": "Create public pages from templates. The active site profile defines the vocabulary and defaults those templates use.",
+  "admin.index.pages.status": "{total} pages, {published} published, {drafts} drafts",
+  "admin.index.pages.action": "Manage pages"
+}

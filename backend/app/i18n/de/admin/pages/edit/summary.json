@@ -1,0 +1,10 @@
+{
+  "admin.pages.edit.summary.template": "Vorlage",
+  "admin.pages.edit.summary.path": "Pfad",
+  "admin.pages.edit.summary.published": "Veröffentlicht",
+  "admin.pages.edit.summary.published_value": "Veröffentlicht",
+  "admin.pages.edit.summary.draft_value": "Entwurf",
+  "admin.pages.edit.summary.navigation": "Navigation",
+  "admin.pages.edit.summary.navigation_shown": "In Navigation sichtbar",
+  "admin.pages.edit.summary.navigation_hidden": "In Navigation ausgeblendet"
+}

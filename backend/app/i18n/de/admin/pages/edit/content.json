@@ -1,0 +1,8 @@
+{
+  "admin.pages.edit.content.sections_title": "Abschnitte",
+  "admin.pages.edit.content.content_title": "Inhalt",
+  "admin.pages.edit.content.home_description": "Baue die Startseitenkarten, die unter dem Seitenkopf erscheinen.",
+  "admin.pages.edit.content.content_description": "Baue die Inhaltsabschnitte, die unter dem Seitenkopf erscheinen.",
+  "admin.pages.edit.content.contact_description": "Baue die Kontaktdetails, die unter dem Seitenkopf erscheinen.",
+  "admin.pages.edit.content.no_fields": "Diese Vorlage hat keine strukturierten Felder."
+}
