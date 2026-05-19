@@ -3,6 +3,8 @@ import type { AstroGlobal } from 'astro';
 import { getSsrApiBaseUrl } from '../../lib/ssr';
 import { getHeaderNavSettings, getDefaultHeaderNavSettings } from '../../features/headerNav/public/api';
 import type { HeaderNavSettings, NavItem } from '../../features/headerNav/core/types';
+import { getFooterSettings, getDefaultFooterSettings } from '../../features/footer/public/api';
+import type { FooterSettings } from '../../features/footer/core/types';
 import { getCmsPages } from '../../features/pages/public/api';
 import { deriveNavItemsFromCmsPages } from '../../features/pages/public/deriveNavItems';
 import { getSiteSettings } from '../../features/site/public/api';
@@ -10,7 +12,7 @@ import type { SiteSettings } from '../../features/site/core/types';
 
 export async function loadSiteConfig(
 	Astro: AstroGlobal,
-): Promise<{ site: SiteSettings; headerNav: HeaderNavSettings; navItems: NavItem[] }> {
+): Promise<{ site: SiteSettings; headerNav: HeaderNavSettings; footer: FooterSettings; navItems: NavItem[] }> {
 	const apiBaseUrl = getSsrApiBaseUrl(Astro);
 	const site = await getSiteSettings({ apiBaseUrl });
 
@@ -37,6 +39,29 @@ export async function loadSiteConfig(
 		headerNav = getDefaultHeaderNavSettings();
 	}
 
+	let footer: FooterSettings;
+	try {
+		footer = await getFooterSettings({ apiBaseUrl });
+	} catch (error) {
+		const endpoint = '/public/v1/footer';
+		const requestedUrl = `${String(apiBaseUrl || '').replace(/\/+$/, '')}${endpoint}`;
+		const maybeStatus =
+			error && typeof error === 'object' && 'status' in error ? (error as { status?: unknown }).status : undefined;
+		const maybeDetail =
+			error && typeof error === 'object' && 'detail' in error ? (error as { detail?: unknown }).detail : undefined;
+
+		console.error('[public footer] fetch failed', {
+			apiBaseUrl,
+			endpoint,
+			requestedUrl,
+			status: maybeStatus,
+			detail: maybeDetail,
+			error,
+		});
+
+		footer = getDefaultFooterSettings();
+	}
+
 	let navItems: NavItem[] = [];
 	try {
 		const pages = await getCmsPages({ apiBaseUrl });
@@ -45,5 +70,5 @@ export async function loadSiteConfig(
 		navItems = [];
 	}
 
-	return { site, headerNav, navItems };
+	return { site, headerNav, footer, navItems };
 }

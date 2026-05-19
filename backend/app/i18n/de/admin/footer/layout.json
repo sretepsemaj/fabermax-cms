@@ -1,0 +1,10 @@
+{
+  "admin.footer.layout.title": "Layout",
+  "admin.footer.layout.description": "Steuert, ob der Footer erscheint, seine Layout-Vorlage, Breite, Textrichtung und Grundfarben.",
+  "admin.footer.layout.enabled": "Footer aktiviert",
+  "admin.footer.layout.layout_preset": "Layout-Vorlage",
+  "admin.footer.layout.content_width": "Inhaltsbreite",
+  "admin.footer.layout.text_direction": "Textrichtung",
+  "admin.footer.layout.background_color": "Hintergrundfarbe",
+  "admin.footer.layout.text_color": "Textfarbe"
+}

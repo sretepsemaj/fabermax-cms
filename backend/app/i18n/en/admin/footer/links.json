@@ -1,0 +1,9 @@
+{
+  "admin.footer.links.title": "Links",
+  "admin.footer.links.description": "Page links are derived from published pages. Custom links are owner-authored footer content.",
+  "admin.footer.links.show_page_links": "Show page links",
+  "admin.footer.links.show_custom_links": "Show custom links",
+  "admin.footer.links.link_layout": "Link layout",
+  "admin.footer.links.custom_links_json": "Custom links JSON",
+  "admin.footer.links.custom_links_help": "Array of { id, label, href, target }. Public copy stays exactly as written."
+}

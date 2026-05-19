@@ -1,11 +1,13 @@
 ---
 import '../styles/global.css';
 import HeaderNav from '../features/pages/public/components/CmsHeaderNav.astro';
+import CmsFooter from '../features/footer/public/components/CmsFooter.astro';
 import { loadSiteConfig } from './public/ssr';
 import { resolveSiteTheme, siteThemeStyleVars } from '../features/site/core/theme';
 import type { SiteSettings } from '../features/site/core/types';
 import type { NavItem } from '../features/headerNav/core/types';
 import type { HeaderNavSettings } from '../features/headerNav/core/types';
+import type { FooterSettings } from '../features/footer/core/types';
 
 interface Props {
 	title?: string;
@@ -29,15 +31,18 @@ const defaultSiteConfig = {
 let siteConfig: SiteSettings = defaultSiteConfig;
 let navItems: NavItem[] = [];
 let headerNav: HeaderNavSettings | null = null;
+let footer: FooterSettings | null = null;
 
 try {
 	const composed = await loadSiteConfig(Astro);
 	siteConfig = composed.site;
 	headerNav = composed.headerNav;
+	footer = composed.footer;
 	navItems = composed.navItems;
 } catch {
 	siteConfig = defaultSiteConfig;
 	headerNav = null;
+	footer = null;
 	navItems = [];
 }
 
@@ -109,5 +114,13 @@ const themeVars = siteThemeStyleVars(resolvedTheme);
 		<main>
 			<slot />
 		</main>
+
+		<CmsFooter
+			siteName={siteConfig.site_name}
+			siteNameFont={siteConfig.site_name_font}
+			logoPath={siteConfig.logo_path}
+			navItems={navItems}
+			footer={footer}
+		/>
 	</body>
 </html>

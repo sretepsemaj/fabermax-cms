@@ -1,0 +1,8 @@
+{
+  "admin.footer.brand.title": "Marke",
+  "admin.footer.brand.description": "Steuert, ob der Footer das globale Website-Logo und den Website-Namen anzeigt.",
+  "admin.footer.brand.show_logo": "Logo anzeigen",
+  "admin.footer.brand.show_site_name": "Website-Name anzeigen",
+  "admin.footer.brand.brand_layout": "Markenlayout",
+  "admin.footer.brand.logo_size": "Logo-Größe"
+}

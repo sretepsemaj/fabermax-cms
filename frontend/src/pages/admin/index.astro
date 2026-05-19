@@ -37,6 +37,7 @@ const {
 	'admin/index/pages',
 	'admin/index/assets',
 	'admin/index/navigation',
+	'admin/index/footer',
 	'admin/index/launch',
 ]);
 
@@ -119,6 +120,13 @@ const navCards = [
 			? t('admin.index.navigation.status_has_links', 'Navigation has page links')
 			: t('admin.index.navigation.status_empty', 'No page links selected yet'),
 		action: cardAction({ href: '/admin/headerNav', label: t('admin.index.navigation.action', 'Edit navigation') }),
+	},
+	{
+		step: t('admin.index.footer.step', 'Step 06'),
+		title: t('admin.index.footer.title', 'Footer'),
+		body: t('admin.index.footer.body', 'Set the closing section of the site: brand display, footer links, social links, copyright, and border.'),
+		status: t('admin.index.footer.status_available', 'Footer controls available'),
+		action: cardAction({ href: '/admin/footer', label: t('admin.index.footer.action', 'Edit footer') }),
 	},
 ];
 ---
@@ -234,7 +242,7 @@ const navCards = [
 			<AdminCard>
 				<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
 					<div>
-						<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{t('admin.index.launch.step', 'Step 06')}</div>
+						<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{t('admin.index.launch.step', 'Step 07')}</div>
 						<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">{t('admin.index.launch.title', 'Review & Launch')}</h2>
 						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
 							{t('admin.index.launch.body', 'Use this checklist before sharing the site. Later, this is where an agent can guide the setup flow.')}

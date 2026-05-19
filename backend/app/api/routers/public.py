@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.endpoints.public import (
     assets,
+    footer,
     header_nav,
     site,
     site_profile,
@@ -27,6 +28,12 @@ api_router_public.include_router(
     header_nav.router,
     prefix="/header-nav",
     tags=["public:header_nav"],
+)
+
+api_router_public.include_router(
+    footer.router,
+    prefix="/footer",
+    tags=["public:footer"],
 )
 
 api_router_public.include_router(

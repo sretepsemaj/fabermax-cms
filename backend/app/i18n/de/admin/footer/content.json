@@ -1,0 +1,12 @@
+{
+  "admin.footer.content.title": "Öffentlicher Inhalt",
+  "admin.footer.content.description": "Vom Betreiber geschriebener Footer-Text und Social-Links. JSON-Keys und Optionswerte bleiben Englisch.",
+  "admin.footer.content.show_tagline": "Tagline anzeigen",
+  "admin.footer.content.show_social_links": "Social-Links anzeigen",
+  "admin.footer.content.show_copyright": "Copyright anzeigen",
+  "admin.footer.content.tagline": "Tagline",
+  "admin.footer.content.social_links_json": "Social-Links JSON",
+  "admin.footer.content.social_links_help": "Array von { id, platform, label, href }. Öffentliche Labels bleiben genau so wie geschrieben.",
+  "admin.footer.content.copyright_mode": "Copyright-Modus",
+  "admin.footer.content.copyright_text": "Copyright-Text"
+}

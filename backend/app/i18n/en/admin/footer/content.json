@@ -1,0 +1,12 @@
+{
+  "admin.footer.content.title": "Public Content",
+  "admin.footer.content.description": "Owner-authored footer copy and social links. JSON keys and option values stay English.",
+  "admin.footer.content.show_tagline": "Show tagline",
+  "admin.footer.content.show_social_links": "Show social links",
+  "admin.footer.content.show_copyright": "Show copyright",
+  "admin.footer.content.tagline": "Tagline",
+  "admin.footer.content.social_links_json": "Social links JSON",
+  "admin.footer.content.social_links_help": "Array of { id, platform, label, href }. Public labels stay exactly as written.",
+  "admin.footer.content.copyright_mode": "Copyright mode",
+  "admin.footer.content.copyright_text": "Copyright text"
+}

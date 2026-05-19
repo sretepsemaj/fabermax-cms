@@ -4,6 +4,8 @@
   "admin.actions.site_profile.save_failed": "Site-Profil konnte nicht gespeichert werden.",
   "admin.actions.header_nav.saved": "Navigationstheme gespeichert.",
   "admin.actions.header_nav.save_failed": "Navigationstheme konnte gerade nicht gespeichert werden. Bitte versuche es erneut.",
+  "admin.actions.footer.saved": "Footer-Einstellungen gespeichert.",
+  "admin.actions.footer.save_failed": "Footer-Einstellungen konnten gerade nicht gespeichert werden. Bitte versuche es erneut.",
   "admin.actions.site.saved": "Site-Einstellungen gespeichert.",
   "admin.actions.site.save_failed": "Site-Einstellungen konnten gerade nicht gespeichert werden. Bitte versuche es erneut.",
   "admin.actions.pages.create.select_template": "Bitte wähle eine Vorlage aus.",

@@ -1,0 +1,44 @@
+---
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminActions from '../../../../components/admin/actions/Action.astro';
+
+import type { FooterSettings } from '../../core/types';
+import FooterLayoutSection from './FooterLayoutSection.astro';
+import FooterBrandSection from './FooterBrandSection.astro';
+import FooterLinksSection from './FooterLinksSection.astro';
+import FooterContentSection from './FooterContentSection.astro';
+import FooterBorderSection from './FooterBorderSection.astro';
+
+type Props = {
+	footer: FooterSettings;
+	t: (key: string, fallback: string) => string;
+};
+
+const { footer, t } = Astro.props;
+---
+
+<form id="footer_form" class="mt-6 grid gap-6" method="POST" action="/admin/action/footer/save">
+	<AdminCard>
+		<FooterLayoutSection footer={footer} t={t} />
+	</AdminCard>
+
+	<AdminCard>
+		<FooterBrandSection footer={footer} t={t} />
+	</AdminCard>
+
+	<AdminCard>
+		<FooterLinksSection footer={footer} t={t} />
+	</AdminCard>
+
+	<AdminCard>
+		<FooterContentSection footer={footer} t={t} />
+	</AdminCard>
+
+	<AdminCard>
+		<FooterBorderSection footer={footer} t={t} />
+	</AdminCard>
+
+	<AdminCard>
+		<AdminActions buttonText={t('admin.footer.actions.save', 'Save footer settings')} statusId="status" />
+	</AdminCard>
+</form>

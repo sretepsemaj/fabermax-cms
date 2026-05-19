@@ -4,6 +4,7 @@ from app.api.endpoints.admin import (
     admin_auth,
     assets,
     cms_pages,
+    footer,
     header_nav,
     i18n,
     page_templates,
@@ -41,6 +42,12 @@ api_router_admin.include_router(
     header_nav.router,
     prefix="/header-nav",
     tags=["admin:header_nav"],
+)
+
+api_router_admin.include_router(
+    footer.router,
+    prefix="/footer",
+    tags=["admin:footer"],
 )
 
 api_router_admin.include_router(

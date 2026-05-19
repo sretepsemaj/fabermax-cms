@@ -1,0 +1,9 @@
+{
+  "admin.footer.links.title": "Links",
+  "admin.footer.links.description": "Seitenlinks werden aus veröffentlichten Seiten abgeleitet. Eigene Links sind vom Betreiber geschriebener Footer-Inhalt.",
+  "admin.footer.links.show_page_links": "Seitenlinks anzeigen",
+  "admin.footer.links.show_custom_links": "Eigene Links anzeigen",
+  "admin.footer.links.link_layout": "Link-Layout",
+  "admin.footer.links.custom_links_json": "Eigene Links JSON",
+  "admin.footer.links.custom_links_help": "Array von { id, label, href, target }. Öffentlicher Text bleibt genau so wie geschrieben."
+}

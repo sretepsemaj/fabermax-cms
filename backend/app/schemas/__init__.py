@@ -1,6 +1,7 @@
 from app.schemas.cms_pages import CmsPageCreate, CmsPageRead, CmsPageUpdate
 
 from app.schemas.header_nav import HeaderNavRead, HeaderNavUpdate
+from app.schemas.footer import FooterRead, FooterUpdate
 from app.schemas.site import (
     SiteSettingsCreate,
     SiteSettingsRead,
@@ -13,6 +14,8 @@ __all__ = [
     "CmsPageUpdate",
     "HeaderNavRead",
     "HeaderNavUpdate",
+    "FooterRead",
+    "FooterUpdate",
     "SiteSettingsCreate",
     "SiteSettingsRead",
     "SiteSettingsUpdate",
