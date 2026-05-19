@@ -8,28 +8,29 @@ import type { ContactSection } from '../../schema/types';
 type Props = {
 	index: number | string;
 	section: ContactSection;
+	t: (key: string, fallback: string) => string;
 };
 
-const { index, section } = Astro.props;
+const { index, section, t } = Astro.props;
 ---
 
 <div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4">
 	<div>
-		<div class="text-sm font-medium text-[var(--site-color-text)]">Contact Details</div>
-		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Add the ways visitors can reach this person or business.</p>
+		<div class="text-sm font-medium text-[var(--site-color-text)]">{t('admin.pages.edit.templates.contact.details.title', 'Contact Details')}</div>
+		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">{t('admin.pages.edit.templates.contact.details.description', 'Add the ways visitors can reach this person or business.')}</p>
 	</div>
 
 	<div class="grid gap-4 md:grid-cols-2">
-		<AdminField label="Email" forId={`contact-section-${index}-email`}>
-			<AdminInput id={`contact-section-${index}-email`} type="email" value={section.email} placeholder="hello@example.com" data-contact-section-field="email" />
+		<AdminField label={t('admin.pages.edit.templates.contact.details.email', 'Email')} forId={`contact-section-${index}-email`}>
+			<AdminInput id={`contact-section-${index}-email`} type="email" value={section.email} placeholder={t('admin.pages.edit.templates.contact.details.email_placeholder', 'hello@example.com')} data-contact-section-field="email" />
 		</AdminField>
 
-		<AdminField label="Phone" forId={`contact-section-${index}-phone`}>
-			<AdminInput id={`contact-section-${index}-phone`} value={section.phone} placeholder="(555) 555-5555" data-contact-section-field="phone" />
+		<AdminField label={t('admin.pages.edit.templates.contact.details.phone', 'Phone')} forId={`contact-section-${index}-phone`}>
+			<AdminInput id={`contact-section-${index}-phone`} value={section.phone} placeholder={t('admin.pages.edit.templates.contact.details.phone_placeholder', '(555) 555-5555')} data-contact-section-field="phone" />
 		</AdminField>
 	</div>
 
-	<AdminField label="Location" forId={`contact-section-${index}-location`}>
-		<AdminTextarea id={`contact-section-${index}-location`} rows={4} value={section.location} placeholder="Studio, city, or service area" data-contact-section-field="location" />
+	<AdminField label={t('admin.pages.edit.templates.contact.details.location', 'Location')} forId={`contact-section-${index}-location`}>
+		<AdminTextarea id={`contact-section-${index}-location`} rows={4} value={section.location} placeholder={t('admin.pages.edit.templates.contact.details.location_placeholder', 'Studio, city, or service area')} data-contact-section-field="location" />
 	</AdminField>
 </div>

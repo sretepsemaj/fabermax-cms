@@ -10,29 +10,30 @@ import HeaderNavBorderSection from './HeaderNavBorderSection.astro';
 
 type Props = {
 	headerNav: HeaderNavSettings;
+	t: (key: string, fallback: string) => string;
 };
 
-const { headerNav } = Astro.props;
+const { headerNav, t } = Astro.props;
 ---
 
 <form id="header_nav_form" class="mt-6 grid gap-6" method="POST" action="/admin/action/header-nav/save">
 	<AdminCard>
-		<HeaderNavLayoutSection headerNav={headerNav} />
+		<HeaderNavLayoutSection headerNav={headerNav} t={t} />
 	</AdminCard>
 
 	<AdminCard>
-		<HeaderNavBrandSection headerNav={headerNav} />
+		<HeaderNavBrandSection headerNav={headerNav} t={t} />
 	</AdminCard>
 
 	<AdminCard>
-		<HeaderNavNavigationSection headerNav={headerNav} />
+		<HeaderNavNavigationSection headerNav={headerNav} t={t} />
 	</AdminCard>
 
 	<AdminCard>
-		<HeaderNavBorderSection headerNav={headerNav} />
+		<HeaderNavBorderSection headerNav={headerNav} t={t} />
 	</AdminCard>
 
 	<AdminCard>
-		<AdminActions buttonText="Save header settings" statusId="status" />
+		<AdminActions buttonText={t('admin.header_nav.actions.save', 'Save header settings')} statusId="status" />
 	</AdminCard>
 </form>

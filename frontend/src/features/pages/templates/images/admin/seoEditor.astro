@@ -5,9 +5,10 @@ import type { CmsPage } from '../../../core/types';
 
 type Props = {
 	page: CmsPage;
+	t: (key: string, fallback: string) => string;
 };
 
-const { page } = Astro.props;
+const { page, t } = Astro.props;
 ---
 
-<PageSeoSection page={page} />
+<PageSeoSection page={page} t={t} />

@@ -1,7 +1,11 @@
 export function renumberContactSections(list: HTMLElement): void {
+	const titleTemplate = list.closest('[data-contact-section-title-template]') instanceof HTMLElement
+		? list.closest('[data-contact-section-title-template]')?.dataset.contactSectionTitleTemplate
+		: '';
+
 	Array.from(list.querySelectorAll('[data-contact-section]')).forEach((sectionEl, index) => {
 		const title = sectionEl.querySelector('[data-contact-section-title]');
-		if (title) title.textContent = `Contact section ${index + 1}`;
+		if (title) title.textContent = String(titleTemplate || 'Contact section {number}').replace('{number}', String(index + 1));
 
 		Array.from(sectionEl.querySelectorAll('input[type="radio"][name$="-layout_variant"]')).forEach((inputEl) => {
 			if (!(inputEl instanceof HTMLInputElement)) return;

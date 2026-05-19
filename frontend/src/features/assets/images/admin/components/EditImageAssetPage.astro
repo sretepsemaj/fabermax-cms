@@ -16,13 +16,14 @@ type Props = {
 	fileKey: string;
 	cacheBust?: string;
 	siteProfile?: SiteProfile;
+	t: (key: string, fallback: string) => string;
 };
 
-const { item, fileKey, cacheBust = '', siteProfile } = Astro.props;
+const { item, fileKey, cacheBust = '', siteProfile, t } = Astro.props;
 const assetRoleOptions = [
-	{ value: 'gallery_image', label: 'Gallery image' },
-	{ value: 'content_image', label: 'Content image' },
-	{ value: 'hero_image', label: 'Hero image' },
+	{ value: 'gallery_image', label: t('admin.assets.image_edit.asset_role.gallery_image', 'Gallery image') },
+	{ value: 'content_image', label: t('admin.assets.image_edit.asset_role.content_image', 'Content image') },
+	{ value: 'hero_image', label: t('admin.assets.image_edit.asset_role.hero_image', 'Hero image') },
 ];
 
 function uniqueOptions(values: string[], currentValue = ''): string[] {
@@ -49,10 +50,10 @@ const collectionOptions = uniqueOptions(
 
 <main class="mx-auto max-w-3xl p-6">
 	<AdminPageHeader
-		title="Admin: Edit Image Asset"
+		title={t('admin.assets.image_edit.header.title', 'Admin: Edit Image Asset')}
 		backHref="/admin/assets/images"
-		backLabel="Back to Image Assets"
-		description="Update the saved metadata for this image. You can also replace the image on save."
+		backLabel={t('admin.assets.image_edit.header.back', 'Back to Image Assets')}
+		description={t('admin.assets.image_edit.header.description', 'Update the saved metadata for this image. You can also replace the image on save.')}
 	/>
 
 	{item ? (
@@ -73,7 +74,7 @@ const collectionOptions = uniqueOptions(
 						<div class="text-xs text-[var(--site-color-text-muted)]">{item.file || ''}</div>
 						<div class="text-sm font-medium text-[var(--site-color-text)]">{item.title || ''}</div>
 
-						<AdminField label="Replace image" forId="replace_file" help="Max upload size: 10MB">
+						<AdminField label={t('admin.assets.image_edit.replace_image', 'Replace image')} forId="replace_file" help={t('admin.assets.image_edit.replace_image_help', 'Max upload size: 10MB')}>
 							<input
 								class="block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 text-sm text-black"
 								id="replace_file"
@@ -87,7 +88,7 @@ const collectionOptions = uniqueOptions(
 
 				<div class="grid gap-4">
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-						<AdminField label="Asset role" forId="asset_role">
+						<AdminField label={t('admin.assets.image_edit.asset_role', 'Asset role')} forId="asset_role">
 							<AdminSelect id="asset_role" name="asset_role">
 								{assetRoleOptions.map((option) => (
 									<option value={option.value} selected={item.asset_role === option.value}>
@@ -97,9 +98,9 @@ const collectionOptions = uniqueOptions(
 							</AdminSelect>
 						</AdminField>
 
-						<AdminField label="Collection" forId="collection">
+						<AdminField label={t('admin.assets.image_edit.collection', 'Collection')} forId="collection">
 							<AdminSelect id="collection" name="collection">
-								<option value="" selected={!item.collection && !item.section}>No collection</option>
+								<option value="" selected={!item.collection && !item.section}>{t('admin.assets.image_edit.no_collection', 'No collection')}</option>
 								{collectionOptions.map((value) => (
 									<option value={value} selected={(item.collection ?? item.section) === value}>
 										{labelize(value)}
@@ -110,16 +111,16 @@ const collectionOptions = uniqueOptions(
 					</div>
 
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-						<AdminField label="Category" forId="category">
+						<AdminField label={t('admin.assets.image_edit.category', 'Category')} forId="category">
 							<AdminInput type="text" id="category" name="category" value={item.category ?? ''} />
 						</AdminField>
 
-						<AdminField label="Title" forId="title">
+						<AdminField label={t('admin.assets.image_edit.title', 'Title')} forId="title">
 							<AdminInput type="text" id="title" name="title" value={item.title ?? ''} />
 						</AdminField>
 					</div>
 
-					<AdminField label="Description" forId="description">
+					<AdminField label={t('admin.assets.image_edit.description', 'Description')} forId="description">
 						<AdminTextarea
 							id="description"
 							name="description"
@@ -129,7 +130,7 @@ const collectionOptions = uniqueOptions(
 					</AdminField>
 
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-						<AdminField label="Price" forId="price">
+						<AdminField label={t('admin.assets.image_edit.price', 'Price')} forId="price">
 							<AdminInput type="text" id="price" name="price" value={item.price ?? ''} />
 						</AdminField>
 
@@ -137,8 +138,8 @@ const collectionOptions = uniqueOptions(
 							<AdminToggleRow
 								id="is_published"
 								name="is_published"
-								label="Published"
-								help="Controls public gallery visibility."
+								label={t('admin.assets.image_edit.published', 'Published')}
+								help={t('admin.assets.image_edit.published_help', 'Controls public gallery visibility.')}
 								checked={Boolean(item.is_published)}
 								hiddenFalse={false}
 							/>
@@ -146,14 +147,14 @@ const collectionOptions = uniqueOptions(
 							<AdminToggleRow
 								id="is_featured"
 								name="is_featured"
-								label="Featured"
+								label={t('admin.assets.image_edit.featured', 'Featured')}
 								checked={Boolean(item.is_featured)}
 								hiddenFalse={false}
 							/>
 						</div>
 					</div>
 
-					<AdminField label="Tags (comma separated)" forId="tags">
+					<AdminField label={t('admin.assets.image_edit.tags', 'Tags (comma separated)')} forId="tags">
 						<AdminInput
 							type="text"
 							id="tags"
@@ -162,7 +163,7 @@ const collectionOptions = uniqueOptions(
 						/>
 					</AdminField>
 
-					<AdminField label="Materials (comma separated)" forId="materials">
+					<AdminField label={t('admin.assets.image_edit.materials', 'Materials (comma separated)')} forId="materials">
 						<AdminInput
 							type="text"
 							id="materials"
@@ -172,17 +173,17 @@ const collectionOptions = uniqueOptions(
 					</AdminField>
 
 					<div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-						<AdminActions buttonText="Save" statusId="assetStatus" />
+						<AdminActions buttonText={t('admin.assets.image_edit.save', 'Save')} statusId="assetStatus" />
 					</div>
 				</div>
 			</form>
 
-			<form method="POST" action="/admin/action/assets/delete" onsubmit="return confirm('Delete this asset?');">
+			<form method="POST" action="/admin/action/assets/delete" onsubmit={`return confirm(${JSON.stringify(t('admin.assets.image_edit.delete_confirm', 'Delete this asset?'))});`}>
 				<input type="hidden" name="file_key" value={fileKey} />
-				<button class="text-sm text-[var(--site-color-text)] underline decoration-[var(--site-color-border)] underline-offset-4" type="submit">Delete asset</button>
+				<button class="text-sm text-[var(--site-color-text)] underline decoration-[var(--site-color-border)] underline-offset-4" type="submit">{t('admin.assets.image_edit.delete', 'Delete asset')}</button>
 			</form>
 		</AdminCard>
 	) : (
-		<p class="mt-4 text-sm text-[var(--site-color-text-muted)]">Not found.</p>
+		<p class="mt-4 text-sm text-[var(--site-color-text-muted)]">{t('admin.assets.image_edit.not_found', 'Not found.')}</p>
 	)}
 </main>

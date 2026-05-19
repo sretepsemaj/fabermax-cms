@@ -4,8 +4,7 @@ import Layout from '../../../../layouts/BaseLayout.astro';
 import { loadAdminImages } from '../../../../features/assets/images/admin/ssr';
 import { requireAdminOrRedirect } from '../../../../features/pages/admin/ssr';
 import ImageAssetsPage from '../../../../features/assets/images/admin/components/ImageAssetsPage.astro';
-import { getAdminSiteProfile } from '../../../../features/siteProfile/admin/api';
-import { forwardCookieHeaders, getSsrApiBaseUrl } from '../../../../lib/ssr';
+import { loadAdminContext } from '../../../../lib/admin/context';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
@@ -13,11 +12,8 @@ if (redirect) return redirect;
 const searchQuery = Astro.url.searchParams.get('q')?.trim() ?? '';
 const requestedAssetRole = Astro.url.searchParams.get('asset_role')?.trim() ?? '';
 const assetRole = requestedAssetRole || 'gallery_image';
+const { profile: siteProfile, t, tf } = await loadAdminContext(Astro, ['admin/assets/images']);
 const initialItems = await loadAdminImages(Astro, { asset_role: assetRole });
-const siteProfile = await getAdminSiteProfile({
-	apiBaseUrl: getSsrApiBaseUrl(Astro),
-	headers: forwardCookieHeaders(Astro),
-});
 const q = searchQuery.toLowerCase();
 const items = q
 	? initialItems.filter((it) => {
@@ -38,12 +34,14 @@ const items = q
 	: initialItems;
 ---
 
-<Layout title="Admin Image Assets">
+<Layout title={t('admin.assets.images.page_title', 'Admin Image Assets')}>
 	<ImageAssetsPage
 		items={items}
 		initialItems={initialItems}
 		searchQuery={searchQuery}
 		assetRole={assetRole}
 		siteProfile={siteProfile}
+		t={t}
+		tf={tf}
 	/>
 </Layout>

@@ -22,16 +22,17 @@ type Props = {
 	colorFields: Array<ThemeField<SiteThemeColorKey>>;
 	layoutFields: Array<ThemeField<SiteThemeLayoutKey>>;
 	radiusFields: Array<ThemeField<SiteThemeRadiusKey>>;
+	t: (key: string, fallback: string) => string;
 };
 
-const { colorFields, layoutFields, radiusFields } = Astro.props;
+const { colorFields, layoutFields, radiusFields, t } = Astro.props;
 ---
 
 <AdminSection
-	title="Appearance"
-	description="Simple theme controls for colors, layout width, and radius. These save into the typed site theme."
+	title={t('admin.site.appearance.title', 'Appearance')}
+	description={t('admin.site.appearance.description', 'Simple theme controls for colors, layout width, and radius. These save into the typed site theme.')}
 >
-	<AdminSection title="Colors">
+	<AdminSection title={t('admin.site.appearance.colors', 'Colors')}>
 		<div class="grid gap-4 sm:grid-cols-2">
 			{colorFields.map((field) => (
 				<AdminColorField
@@ -44,7 +45,7 @@ const { colorFields, layoutFields, radiusFields } = Astro.props;
 		</div>
 	</AdminSection>
 
-	<AdminSection title="Layout and radius">
+	<AdminSection title={t('admin.site.appearance.layout_radius', 'Layout and radius')}>
 		<div class="grid gap-4 sm:grid-cols-2">
 			{layoutFields.map((field) => (
 				<AdminField label={field.label} forId={field.id}>

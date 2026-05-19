@@ -10,28 +10,35 @@ import { getAdminAssets } from '../../features/assets/admin/api';
 import type { AssetItem } from '../../features/assets/core/types';
 import { getAdminPages } from '../../features/pages/admin/api';
 import type { CmsPage } from '../../features/pages/core/types';
-import { getAdminSiteProfile } from '../../features/siteProfile/admin/api';
-import type { AssetVocabulary, SiteProfile } from '../../features/siteProfile/core/types';
-import { getSsrApiBaseUrl, forwardCookieHeaders } from '../../lib/ssr';
+import type { AssetVocabulary } from '../../features/siteProfile/core/types';
+import { loadAdminContext } from '../../lib/admin/context';
+import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 
 type AdminCardLink = {
 	href: string;
 	label: string;
 };
 
-let profile: SiteProfile | null = null;
-let profileError = '';
 let pages: CmsPage[] = [];
 let assets: AssetItem[] = [];
 
-const apiBaseUrl = getSsrApiBaseUrl(Astro);
-const headers = forwardCookieHeaders(Astro);
-
-try {
-	profile = await getAdminSiteProfile({ apiBaseUrl, headers });
-} catch (error) {
-	profileError = error instanceof Error ? error.message : 'Could not load site profile.';
-}
+const {
+	apiBaseUrl,
+	headers,
+	profile,
+	profileError,
+	t,
+	tf,
+} = await loadAdminContext(Astro, [
+	'admin/actions',
+	'admin/index/header',
+	'admin/index/site_profile',
+	'admin/index/site',
+	'admin/index/pages',
+	'admin/index/assets',
+	'admin/index/navigation',
+	'admin/index/launch',
+]);
 
 try {
 	pages = await getAdminPages({ apiBaseUrl, headers });
@@ -45,8 +52,7 @@ try {
 	assets = [];
 }
 
-const urlMessage = Astro.url.searchParams.get('message') || '';
-const urlError = Astro.url.searchParams.get('error') || '';
+const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice(Astro.url.searchParams, t);
 const emptyVocabulary: AssetVocabulary = {
 	roles: [],
 	collections: [],
@@ -59,46 +65,60 @@ const publishedAssets = assets.filter((asset) => asset.status === 'published').l
 const draftAssets = assets.filter((asset) => asset.status === 'draft').length;
 const galleryAssets = assets.filter((asset) => asset.asset_role === 'gallery_image').length;
 const hasTheme = true;
-const launchItems = [
-	{ label: 'Site profile selected', done: Boolean(profile?.profile_key) },
-	{ label: 'Collections defined', done: Boolean(vocabulary?.collections.length) },
-	{ label: 'Assets uploaded', done: assets.length > 0 },
-	{ label: 'Published page exists', done: publishedPages > 0 },
-	{ label: 'Navigation reviewed', done: pages.some((page) => page.show_in_nav) },
-];
 
 function cardAction({ href, label }: AdminCardLink) {
 	return { href, label };
 }
 
+const launchItems = [
+	{ label: t('admin.index.launch.profile_selected', 'Site profile selected'), done: Boolean(profile?.profile_key) },
+	{ label: t('admin.index.launch.collections_defined', 'Collections defined'), done: Boolean(vocabulary?.collections.length) },
+	{ label: t('admin.index.launch.assets_uploaded', 'Assets uploaded'), done: assets.length > 0 },
+	{ label: t('admin.index.launch.published_page_exists', 'Published page exists'), done: publishedPages > 0 },
+	{ label: t('admin.index.launch.navigation_reviewed', 'Navigation reviewed'), done: pages.some((page) => page.show_in_nav) },
+];
+
 const navCards = [
 	{
-		step: '02',
-		title: 'Site Identity & Theme',
-		body: 'Set the public name, logo, colors, fonts, and SEO defaults. This is how the site starts to feel like a real place.',
-		status: hasTheme ? 'Theme controls available' : 'Theme not configured',
-		action: cardAction({ href: '/admin/site', label: 'Edit site settings' }),
+		step: t('admin.index.site.step', 'Step 02'),
+		title: t('admin.index.site.title', 'Site Identity & Theme'),
+		body: t('admin.index.site.body', 'Set the public name, logo, colors, fonts, and SEO defaults. This is how the site starts to feel like a real place.'),
+		status: hasTheme
+			? t('admin.index.site.status_available', 'Theme controls available')
+			: t('admin.index.site.status_missing', 'Theme not configured'),
+		action: cardAction({ href: '/admin/site', label: t('admin.index.site.action', 'Edit site settings') }),
 	},
 	{
-		step: '03',
-		title: 'Pages',
-		body: 'Create public pages from templates. The active site profile defines the vocabulary and defaults those templates use.',
-		status: `${pages.length} pages, ${publishedPages} published, ${draftPages} drafts`,
-		action: cardAction({ href: '/admin/pages', label: 'Manage pages' }),
+		step: t('admin.index.pages.step', 'Step 03'),
+		title: t('admin.index.pages.title', 'Pages'),
+		body: t('admin.index.pages.body', 'Create public pages from templates. The active site profile defines the vocabulary and defaults those templates use.'),
+		status: tf('admin.index.pages.status', '{total} pages, {published} published, {drafts} drafts', {
+			total: pages.length,
+			published: publishedPages,
+			drafts: draftPages,
+		}),
+		action: cardAction({ href: '/admin/pages', label: t('admin.index.pages.action', 'Manage pages') }),
 	},
 	{
-		step: '04',
-		title: 'Assets',
-		body: 'Upload and label the inventory your pages need. Created an Images page? Add matching gallery images here.',
-		status: `${assets.length} assets, ${publishedAssets} published, ${draftAssets} drafts, ${galleryAssets} gallery images`,
-		action: cardAction({ href: '/admin/assets', label: 'Manage assets' }),
+		step: t('admin.index.assets.step', 'Step 04'),
+		title: t('admin.index.assets.title', 'Assets'),
+		body: t('admin.index.assets.body', 'Upload and label the inventory your pages need. Created an Images page? Add matching gallery images here.'),
+		status: tf('admin.index.assets.status', '{total} assets, {published} published, {drafts} drafts, {gallery} gallery images', {
+			total: assets.length,
+			published: publishedAssets,
+			drafts: draftAssets,
+			gallery: galleryAssets,
+		}),
+		action: cardAction({ href: '/admin/assets', label: t('admin.index.assets.action', 'Manage assets') }),
 	},
 	{
-		step: '05',
-		title: 'Navigation',
-		body: 'Choose which pages appear in the header and how visitors move through the site.',
-		status: pages.some((page) => page.show_in_nav) ? 'Navigation has page links' : 'No page links selected yet',
-		action: cardAction({ href: '/admin/headerNav', label: 'Edit navigation' }),
+		step: t('admin.index.navigation.step', 'Step 05'),
+		title: t('admin.index.navigation.title', 'Navigation'),
+		body: t('admin.index.navigation.body', 'Choose which pages appear in the header and how visitors move through the site.'),
+		status: pages.some((page) => page.show_in_nav)
+			? t('admin.index.navigation.status_has_links', 'Navigation has page links')
+			: t('admin.index.navigation.status_empty', 'No page links selected yet'),
+		action: cardAction({ href: '/admin/headerNav', label: t('admin.index.navigation.action', 'Edit navigation') }),
 	},
 ];
 ---
@@ -106,9 +126,9 @@ const navCards = [
 <Layout>
 	<Container>
 		<div class="grid gap-2">
-			<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">Admin</h1>
+			<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">{t('admin.index.header.title', 'Admin')}</h1>
 			<p class="text-sm text-[var(--site-color-text-muted)]">
-				Work through the site in order: profile, identity, pages, assets, navigation, launch.
+				{t('admin.index.header.body', 'Work through the site in order: profile, identity, pages, assets, navigation, launch.')}
 			</p>
 		</div>
 
@@ -130,25 +150,25 @@ const navCards = [
 					<div class="grid gap-5">
 						<div class="flex flex-wrap items-start justify-between gap-4">
 							<div>
-								<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Step 01</div>
-								<h2 class="mt-1 text-xl font-semibold text-[var(--site-color-text)]">Site Profile</h2>
+								<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{t('admin.index.site_profile.step', 'Step 01')}</div>
+								<h2 class="mt-1 text-xl font-semibold text-[var(--site-color-text)]">{t('admin.index.site_profile.title', 'Site Profile')}</h2>
 								<p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--site-color-text-muted)]">
-									Define what kind of site this is and the words the CMS should use. These labels guide assets, templates, URLs, and future agent workflows.
+									{t('admin.index.site_profile.body', 'Define what kind of site this is and the words the CMS should use. These labels guide assets, templates, URLs, and future agent workflows.')}
 								</p>
 							</div>
 							<form method="POST" action="/admin/action/auth/logout">
 								<button type="submit" class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]">
-									Log out
+									{t('admin.index.site_profile.logout', 'Log out')}
 								</button>
 							</form>
 						</div>
 
 						<form method="POST" action="/admin/action/site-profile/save" class="grid gap-5">
 							<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
-								<AdminField label="Profile type" forId="profile_key">
+								<AdminField label={t('admin.index.site_profile.site_profile_type', 'Profile type')} forId="profile_key">
 									<AdminSelect id="profile_key" name="profile_key">
 										<option value="artist_portfolio" selected={profile.profile_key === 'artist_portfolio'}>
-											Artist Portfolio
+											{t('admin.index.site_profile.artist_portfolio', 'Artist Portfolio')}
 										</option>
 									</AdminSelect>
 								</AdminField>
@@ -156,16 +176,27 @@ const navCards = [
 									type="submit"
 									class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
 								>
-									Save profile
+									{t('admin.index.site_profile.save', 'Save profile')}
 								</button>
 							</div>
 
 							<div class="grid gap-4 md:grid-cols-2">
-								<AdminField label="Asset roles" forId="profile-roles" help="System labels for how images/assets are used.">
+								<AdminField label={t('admin.index.site_profile.admin_language', 'Admin language')} forId="admin_locale">
+									<AdminSelect id="admin_locale" name="admin_locale">
+										<option value="en" selected={profile.localization.admin_locale === 'en'}>
+											{t('admin.index.site_profile.language_en', 'English')}
+										</option>
+										<option value="de" selected={profile.localization.admin_locale === 'de'}>
+											{t('admin.index.site_profile.language_de', 'Deutsch')}
+										</option>
+									</AdminSelect>
+								</AdminField>
+
+								<AdminField label={t('admin.index.site_profile.asset_roles', 'Asset roles')} forId="profile-roles" help={t('admin.index.site_profile.asset_roles_help', 'System labels for how images/assets are used.')}>
 									<AdminInput id="profile-roles" name="roles" value={vocabulary.roles.join(', ')} placeholder="gallery_image, content_image, hero_image" />
 								</AdminField>
 
-								<AdminField label="Collections" forId="profile-collections" help="Top-level gallery groups. These can become SEO-friendly URL sections.">
+								<AdminField label={t('admin.index.site_profile.collections', 'Collections')} forId="profile-collections" help={t('admin.index.site_profile.collections_help', 'Top-level gallery groups. These can become SEO-friendly URL sections.')}>
 									<AdminInput id="profile-collections" name="collections" value={vocabulary.collections.join(', ')} placeholder="paintings, jewelry, sculpture" />
 								</AdminField>
 							</div>
@@ -180,7 +211,7 @@ const navCards = [
 					<AdminCard>
 						<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
 							<div class="max-w-3xl">
-								<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Step {card.step}</div>
+								<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{card.step}</div>
 								<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">{card.title}</h2>
 								<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">{card.body}</p>
 							</div>
@@ -203,10 +234,10 @@ const navCards = [
 			<AdminCard>
 				<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
 					<div>
-						<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Step 06</div>
-						<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">Review & Launch</h2>
+						<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{t('admin.index.launch.step', 'Step 06')}</div>
+						<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">{t('admin.index.launch.title', 'Review & Launch')}</h2>
 						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
-							Use this checklist before sharing the site. Later, this is where an agent can guide the setup flow.
+							{t('admin.index.launch.body', 'Use this checklist before sharing the site. Later, this is where an agent can guide the setup flow.')}
 						</p>
 					</div>
 				</div>

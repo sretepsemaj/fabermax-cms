@@ -10,10 +10,13 @@ import type { ContentSection } from '../../schema/types';
 type Props = {
 	index: number | string;
 	section: ContentSection;
+	t: (key: string, fallback: string) => string;
 };
 
-const { index, section } = Astro.props;
-const title = typeof index === 'number' ? `Content section ${index + 1}` : 'Content section';
+const { index, section, t } = Astro.props;
+const title = typeof index === 'number'
+	? t('admin.pages.edit.templates.content.sections.section_title', 'Content section {number}').replace('{number}', String(index + 1))
+	: t('admin.pages.edit.templates.content.sections.section_title_fallback', 'Content section');
 ---
 
 <div
@@ -23,10 +26,10 @@ const title = typeof index === 'number' ? `Content section ${index + 1}` : 'Cont
 	<div class="flex items-center justify-between gap-3">
 		<div>
 			<div class="text-sm font-medium text-[var(--site-color-text)]" data-content-section-title>{title}</div>
-			<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Content section with heading, body, optional image, and optional action.</p>
+			<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">{t('admin.pages.edit.templates.content.sections.description', 'Content section with heading, body, optional image, and optional action.')}</p>
 		</div>
 		<button class="text-sm text-[var(--site-color-text)] underline" type="button" data-remove-content-section>
-			Remove
+			{t('admin.pages.edit.templates.content.sections.remove', 'Remove')}
 		</button>
 	</div>
 
@@ -36,15 +39,17 @@ const title = typeof index === 'number' ? `Content section ${index + 1}` : 'Cont
 			showHeader={section.show_card_header}
 			heading={section.heading}
 			intro={section.intro}
+			t={t}
 		/>
-		<BodyField index={index} value={section.body} />
-		<LayoutPicker index={index} value={section.layout_variant} />
-		<ImageField index={index} value={section.image_path} />
+		<BodyField index={index} value={section.body} t={t} />
+		<LayoutPicker index={index} value={section.layout_variant} t={t} />
+		<ImageField index={index} value={section.image_path} t={t} />
 	</div>
 
 	<ActionFields
 		index={index}
 		label={section.primary_label}
 		url={section.primary_url}
+		t={t}
 	/>
 </div>

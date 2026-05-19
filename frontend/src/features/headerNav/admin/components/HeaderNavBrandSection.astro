@@ -16,68 +16,72 @@ import {
 
 type Props = {
 	headerNav: HeaderNavSettings;
+	t: (key: string, fallback: string) => string;
 };
 
-const { headerNav } = Astro.props;
+const { headerNav, t } = Astro.props;
+function optionLabel(group: string, value: string, fallback: string): string {
+	return t(`admin.header_nav.options.${group}.${value}`, fallback);
+}
 ---
-<AdminSection title="Brand" description="Controls how the logo, site name, and brand text appear.">
+<AdminSection title={t('admin.header_nav.brand.title', 'Brand')} description={t('admin.header_nav.brand.description', 'Controls how the logo, site name, and brand text appear.')}>
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-2">
-			<AdminField label="Show site name with logo" forId="show_site_name_with_logo">
+			<AdminField label={t('admin.header_nav.brand.show_site_name_with_logo', 'Show site name with logo')} forId="show_site_name_with_logo">
 				<AdminSelect id="show_site_name_with_logo" name="show_site_name_with_logo" density="compact">
 					{booleanOptions.map((option) => (
 						<option value={option.value} selected={String(headerNav.show_site_name_with_logo) === option.value}>
-							{option.label}
+							{optionLabel('boolean', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Brand font size" forId="brand_font_size">
+			<AdminField label={t('admin.header_nav.brand.brand_font_size', 'Brand font size')} forId="brand_font_size">
 				<AdminSelect id="brand_font_size" name="brand_font_size" density="compact">
 					{brandFontSizeOptions.map((option) => (
 						<option value={option.value} selected={headerNav.brand_font_size === option.value}>
-							{option.label}
+							{optionLabel('size', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Brand font weight" forId="brand_font_weight">
+			<AdminField label={t('admin.header_nav.brand.brand_font_weight', 'Brand font weight')} forId="brand_font_weight">
 				<AdminSelect id="brand_font_weight" name="brand_font_weight" density="compact">
 					{fontWeightOptions.map((option) => (
 						<option value={option.value} selected={headerNav.brand_font_weight === option.value}>
-							{option.label}
+							{optionLabel('font_weight', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Brand letter spacing" forId="brand_letter_spacing">
+			<AdminField label={t('admin.header_nav.brand.brand_letter_spacing', 'Brand letter spacing')} forId="brand_letter_spacing">
 				<AdminSelect id="brand_letter_spacing" name="brand_letter_spacing" density="compact">
 					{letterSpacingOptions.map((option) => (
 						<option value={option.value} selected={headerNav.brand_letter_spacing === option.value}>
-							{option.label}
+							{optionLabel('letter_spacing', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Brand gap" forId="brand_gap">
+			<AdminField label={t('admin.header_nav.brand.brand_gap', 'Brand gap')} forId="brand_gap">
 				<AdminSelect id="brand_gap" name="brand_gap" density="compact">
 					{gapOptions.map((option) => (
 						<option value={option.value} selected={headerNav.brand_gap === option.value}>
-							{option.label}
+							{optionLabel('gap', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Logo size" forId="brand_max_logo_height">
+			<AdminField label={t('admin.header_nav.brand.logo_size', 'Logo size')} forId="brand_max_logo_height">
 				<AdminSelect id="brand_max_logo_height" name="brand_max_logo_height" density="compact">
 					{logoHeightOptions.map((option) => (
 						<option value={option.value} selected={headerNav.brand_max_logo_height === option.value}>
-							{option.label}
+							{optionLabel('size', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
@@ -85,7 +89,7 @@ const { headerNav } = Astro.props;
 		</div>
 
 		<div class="grid gap-4 sm:grid-cols-2">
-			<AdminColorField label="Brand color" id="brand_font_color" name="brand_font_color" value={headerNav.brand_font_color ?? ''} />
+			<AdminColorField label={t('admin.header_nav.brand.brand_color', 'Brand color')} id="brand_font_color" name="brand_font_color" value={headerNav.brand_font_color ?? ''} />
 		</div>
 	</div>
 </AdminSection>

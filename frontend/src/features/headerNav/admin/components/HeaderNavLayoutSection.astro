@@ -15,58 +15,62 @@ import {
 
 type Props = {
 	headerNav: HeaderNavSettings;
+	t: (key: string, fallback: string) => string;
 };
 
-const { headerNav } = Astro.props;
+const { headerNav, t } = Astro.props;
+function optionLabel(group: string, value: string, fallback: string): string {
+	return t(`admin.header_nav.options.${group}.${value}`, fallback);
+}
 ---
-<AdminSection title="Layout" description="Controls the header arrangement, width, stickiness, and background.">
+<AdminSection title={t('admin.header_nav.layout.title', 'Layout')} description={t('admin.header_nav.layout.description', 'Controls the header arrangement, width, stickiness, and background.')}>
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-2">
-			<AdminField label="Layout preset" forId="layout_preset">
+			<AdminField label={t('admin.header_nav.layout.layout_preset', 'Layout preset')} forId="layout_preset">
 				<AdminSelect id="layout_preset" name="layout_preset" density="compact">
 					{HEADER_NAV_LAYOUT_PRESETS.map((preset) => (
 						<option value={preset.value} selected={headerNav.layout_preset === preset.value}>
-							{preset.label}
+							{optionLabel('layout_preset', preset.value, preset.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Sticky" forId="sticky">
+			<AdminField label={t('admin.header_nav.layout.sticky', 'Sticky')} forId="sticky">
 				<AdminSelect id="sticky" name="sticky" density="compact">
 					{booleanOptions.map((option) => (
 						<option value={option.value} selected={String(headerNav.sticky) === option.value}>
-							{option.label}
+							{optionLabel('boolean', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Content width" forId="content_width">
+			<AdminField label={t('admin.header_nav.layout.content_width', 'Content width')} forId="content_width">
 				<AdminSelect id="content_width" name="content_width" density="compact">
 					{contentWidthOptions.map((option) => (
 						<option value={option.value} selected={headerNav.content_width === option.value}>
-							{option.label}
+							{optionLabel('content_width', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Text direction" forId="text_direction">
+			<AdminField label={t('admin.header_nav.layout.text_direction', 'Text direction')} forId="text_direction">
 				<AdminSelect id="text_direction" name="text_direction" density="compact">
 					{textDirectionOptions.map((option) => (
 						<option value={option.value} selected={headerNav.text_direction === option.value}>
-							{option.label}
+							{optionLabel('text_direction', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Header height" forId="header_height">
+			<AdminField label={t('admin.header_nav.layout.header_height', 'Header height')} forId="header_height">
 				<AdminSelect id="header_height" name="header_height" density="compact">
 					{headerHeightOptions.map((option) => (
 						<option value={option.value} selected={headerNav.header_height === option.value}>
-							{option.label}
+							{optionLabel('header_height', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
@@ -74,7 +78,7 @@ const { headerNav } = Astro.props;
 		</div>
 
 		<div class="grid gap-4 sm:grid-cols-2">
-			<AdminColorField label="Background color" id="background_color" name="background_color" value={headerNav.background_color ?? ''} />
+			<AdminColorField label={t('admin.header_nav.layout.background_color', 'Background color')} id="background_color" name="background_color" value={headerNav.background_color ?? ''} />
 		</div>
 	</div>
 </AdminSection>

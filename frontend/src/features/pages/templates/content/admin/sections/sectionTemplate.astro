@@ -2,8 +2,14 @@
 import SectionCard from './sectionCardMainLayout.astro';
 
 import { DEFAULT_CONTENT_SECTION } from '../../schema/content';
+
+type Props = {
+	t: (key: string, fallback: string) => string;
+};
+
+const { t } = Astro.props;
 ---
 
 <template data-content-section-template>
-	<SectionCard index="__new__" section={DEFAULT_CONTENT_SECTION} />
+	<SectionCard index="__new__" section={DEFAULT_CONTENT_SECTION} t={t} />
 </template>

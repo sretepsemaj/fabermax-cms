@@ -9,10 +9,13 @@ import type { HomeHeroSection } from '../../schema/types';
 type Props = {
 	index: number | string;
 	section: HomeHeroSection;
+	t: (key: string, fallback: string) => string;
 };
 
-const { index, section } = Astro.props;
-const title = typeof index === 'number' ? `Home section ${index + 1}` : 'Home section';
+const { index, section, t } = Astro.props;
+const title = typeof index === 'number'
+	? t('admin.pages.edit.templates.home.sections.section_title', 'Home section {number}').replace('{number}', String(index + 1))
+	: t('admin.pages.edit.templates.home.sections.section_title_fallback', 'Home section');
 ---
 
 <div
@@ -22,10 +25,10 @@ const title = typeof index === 'number' ? `Home section ${index + 1}` : 'Home se
 	<div class="flex items-center justify-between gap-3">
 		<div>
 			<div class="text-sm font-medium text-[var(--site-color-text)]" data-home-section-title>{title}</div>
-			<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Hero section with heading, intro, and actions.</p>
+			<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">{t('admin.pages.edit.templates.home.sections.description', 'Hero section with heading, intro, and actions.')}</p>
 		</div>
 		<button class="text-sm text-[var(--site-color-text)] underline" type="button" data-remove-home-section>
-			Remove
+			{t('admin.pages.edit.templates.home.sections.remove', 'Remove')}
 		</button>
 	</div>
 
@@ -35,9 +38,10 @@ const title = typeof index === 'number' ? `Home section ${index + 1}` : 'Home se
 			showHeader={section.show_card_header}
 			heading={section.heading}
 			intro={section.intro}
+			t={t}
 		/>
-		<LayoutPicker index={index} value={section.layout_variant} />
-		<ImageField index={index} value={section.image_path} />		
+		<LayoutPicker index={index} value={section.layout_variant} t={t} />
+		<ImageField index={index} value={section.image_path} t={t} />		
 	</div>
 
 	<ActionFields
@@ -45,6 +49,7 @@ const title = typeof index === 'number' ? `Home section ${index + 1}` : 'Home se
 		kind="primary"
 		label={section.primary_label}
 		url={section.primary_url}
+		t={t}
 	/>
 
 	<ActionFields
@@ -52,5 +57,6 @@ const title = typeof index === 'number' ? `Home section ${index + 1}` : 'Home se
 		kind="secondary"
 		label={section.secondary_label}
 		url={section.secondary_url}
+		t={t}
 	/>
 </div>

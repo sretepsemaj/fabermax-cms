@@ -4,8 +4,11 @@ import Layout from '../../layouts/BaseLayout.astro';
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 import { loadAdminSiteSettings } from '../../features/site/admin/ssr';
 import { loadAdminHeaderNavSettings } from '../../features/headerNav/admin/ssr';
+import { loadAdminContext } from '../../lib/admin/context';
+import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import AdminAlert from '../../components/admin/alerts/Alert.astro';
 import AdminSummaryPanel from '../../components/admin/cards/SummaryPanel.astro';
 
 import HeaderNavSettingsSection from '../../features/headerNav/admin/components/HeaderNavPage.astro';
@@ -13,29 +16,54 @@ import HeaderNavSettingsSection from '../../features/headerNav/admin/components/
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
+const { t } = await loadAdminContext(Astro, [
+	'admin/actions',
+	'admin/header_nav/header',
+	'admin/header_nav/summary',
+	'admin/header_nav/options',
+	'admin/header_nav/layout',
+	'admin/header_nav/brand',
+	'admin/header_nav/navigation',
+	'admin/header_nav/border',
+	'admin/header_nav/actions',
+]);
+const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 const site = await loadAdminSiteSettings(Astro);
 const headerNav = await loadAdminHeaderNavSettings(Astro);
 const summaryItems = [
-	{ label: 'Site', value: site.site_name || 'Untitled' },
-	{ label: 'Header layout', value: headerNav.layout_preset },
-	{ label: 'Sticky', value: headerNav.sticky ? 'Yes' : 'No' },
-	{ label: 'Show site name', value: headerNav.show_site_name_with_logo ? 'With logo' : 'Logo only' },
-	{ label: 'Font family', value: headerNav.nav_font_family || 'Site default' },
-	{ label: 'Border', value: headerNav.show_bottom_border ? 'Shown' : 'Hidden' },
+	{ label: t('admin.header_nav.summary.site', 'Site'), value: site.site_name || t('admin.header_nav.summary.untitled', 'Untitled') },
+	{ label: t('admin.header_nav.summary.header_layout', 'Header layout'), value: t(`admin.header_nav.options.layout_preset.${headerNav.layout_preset}`, headerNav.layout_preset) },
+	{ label: t('admin.header_nav.summary.sticky', 'Sticky'), value: headerNav.sticky ? t('admin.header_nav.summary.yes', 'Yes') : t('admin.header_nav.summary.no', 'No') },
+	{ label: t('admin.header_nav.summary.show_site_name', 'Show site name'), value: headerNav.show_site_name_with_logo ? t('admin.header_nav.summary.with_logo', 'With logo') : t('admin.header_nav.summary.logo_only', 'Logo only') },
+	{ label: t('admin.header_nav.summary.font_family', 'Font family'), value: headerNav.nav_font_family || t('admin.header_nav.summary.site_default', 'Site default') },
+	{ label: t('admin.header_nav.summary.border', 'Border'), value: headerNav.show_bottom_border ? t('admin.header_nav.summary.shown', 'Shown') : t('admin.header_nav.summary.hidden', 'Hidden') },
 ];
 
 ---
 
-<Layout title="Admin Header Navigation">
+<Layout title={t('admin.header_nav.header.page_title', 'Admin Header Navigation')}>
 	<main class="mx-auto max-w-5xl p-6">
 		<AdminPageHeader
-			title="Admin: Header & Navigation"
+			title={t('admin.header_nav.header.title', 'Admin: Header & Navigation')}
 			backHref="/admin"
-			description="Controls header layout, brand display, navigation styling, and border. Pages remain the source of navigation structure."
+			backLabel={t('admin.header_nav.header.back', 'Back')}
+			description={t('admin.header_nav.header.description', 'Controls header layout, brand display, navigation styling, and border. Pages remain the source of navigation structure.')}
 		/>	
+
+		{errorMessage && (
+			<AdminAlert variant="error">
+				{errorMessage}
+			</AdminAlert>
+		)}
+
+		{!errorMessage && statusMessage && (
+			<AdminAlert variant="success">
+				{statusMessage}
+			</AdminAlert>
+		)}
 
 		<AdminSummaryPanel items={summaryItems} />
 
-		<HeaderNavSettingsSection headerNav={headerNav} />
+		<HeaderNavSettingsSection headerNav={headerNav} t={t} />
 	</main>
 </Layout>

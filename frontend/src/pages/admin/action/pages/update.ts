@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
+import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
 import { getAdminPage, updateAdminPage } from '../../../../features/pages/admin/api';
 import { getAdminPageTemplate } from '../../../../features/pages/templates/admin/api';
 import { getCmsPathReasonForTemplate, normalizeCmsPagePath } from '../../../../features/pages/core/pagePaths';
@@ -13,16 +14,6 @@ function resolveSsrApiBaseUrl(origin: string): string {
 		return normalized;
 	}
 	return `${origin.replace(/\/$/, '')}/api`;
-}
-
-function redirectWithMessage(path: string, message: string): string {
-	const separator = path.includes('?') ? '&' : '?';
-	return `${path}${separator}message=${encodeURIComponent(message)}`;
-}
-
-function redirectWithError(path: string, error: string): string {
-	const separator = path.includes('?') ? '&' : '?';
-	return `${path}${separator}error=${encodeURIComponent(error)}`;
 }
 
 function parseBool(form: FormData, name: string): boolean {
@@ -58,7 +49,15 @@ function readErrorMessage(error: unknown): string {
 			return detail.detail.trim();
 		}
 	}
-	return 'The page could not be saved right now. Please try again.';
+	return '';
+}
+
+function reservedPathErrorKey(reason: string): string | null {
+	if (reason === 'The root path / is reserved for the Home template.') return 'admin.actions.pages.update.root_reserved';
+	if (reason === 'The /assets route is intentionally owned by asset files.') return 'admin.actions.pages.update.assets_reserved';
+	if (reason === 'The /photos route is intentionally owned by the photos landing page.') return 'admin.actions.pages.update.photos_reserved';
+	if (reason === 'Admin and API namespaces are reserved for application routes.') return 'admin.actions.pages.update.app_namespace_reserved';
+	return null;
 }
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
@@ -66,14 +65,14 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const id = Number(String(form.get('id') || '').trim());
 
 	if (!Number.isFinite(id) || id <= 0) {
-		return redirect('/admin/pages?error=' + encodeURIComponent('Select a valid page before saving.'), 303);
+		return redirect(redirectWithErrorKey('/admin/pages', 'admin.actions.pages.update.invalid_page'), 303);
 	}
 
 	const target = `/admin/pages/${encodeURIComponent(String(id))}`;
 	const title = String(form.get('title') || '').trim();
 	const rawPath = String(form.get('path') || '').trim();
 
-	if (!title) return redirect(redirectWithError(target, 'Title is required.'), 303);
+	if (!title) return redirect(redirectWithErrorKey(target, 'admin.actions.pages.update.title_required'), 303);
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
 	const headers = { cookie: request.headers.get('cookie') ?? '' };
@@ -83,15 +82,18 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		const template = String(currentPage.template || '').trim().toLowerCase();
 
 		if (!template) {
-			return redirect(redirectWithError(target, 'This page is missing a template and cannot be saved.'), 303);
+			return redirect(redirectWithErrorKey(target, 'admin.actions.pages.update.missing_template'), 303);
 		}
 
 		const path = template === 'home' ? '/' : normalizeCmsPagePath(rawPath);
-		if (template !== 'home' && !rawPath) return redirect(redirectWithError(target, 'Path is required. Use a route like /about.'), 303);
-		if (!path.startsWith('/')) return redirect(redirectWithError(target, 'Path must start with /. Example: /about'), 303);
+		if (template !== 'home' && !rawPath) return redirect(redirectWithErrorKey(target, 'admin.actions.pages.update.path_required'), 303);
+		if (!path.startsWith('/')) return redirect(redirectWithErrorKey(target, 'admin.actions.pages.update.path_start'), 303);
 
 		const reservedReason = getCmsPathReasonForTemplate(path, template);
-		if (reservedReason) return redirect(redirectWithError(target, reservedReason), 303);
+		if (reservedReason) {
+			const key = reservedPathErrorKey(reservedReason);
+			return redirect(key ? redirectWithErrorKey(target, key) : redirectWithErrorText(target, reservedReason), 303);
+		}
 
 		const templateMeta = await getAdminPageTemplate(template, { apiBaseUrl, headers });
 
@@ -114,15 +116,21 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 				const parsedContent = JSON.parse(candidate);
 				payload.content = parsedContent;
 			} catch {
-				return redirect(redirectWithError(target, 'Page content must be valid JSON.'), 303);
+				return redirect(redirectWithErrorKey(target, 'admin.actions.pages.update.content_json'), 303);
 			}
 		} else if (templateMeta.structured_fields.length > 0) {
 			payload.content = readStructuredContent(form, templateMeta.structured_fields);
 		}
 
 		await updateAdminPage(id, payload, { apiBaseUrl, headers });
-		return redirect(redirectWithMessage(target, 'Page saved.'), 303);
+		return redirect(redirectWithMessageKey(target, 'admin.actions.pages.update.saved'), 303);
 	} catch (error) {
-		return redirect(redirectWithError(target, readErrorMessage(error)), 303);
+		const message = readErrorMessage(error);
+		return redirect(
+			message
+				? redirectWithErrorText(target, message)
+				: redirectWithErrorKey(target, 'admin.actions.pages.update.save_failed'),
+			303,
+		);
 	}
 };

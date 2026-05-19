@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 
+import { redirectWithErrorKey } from '../../../../lib/admin/actionMessages';
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
 
 function joinUrl(base: string, path: string): string {
@@ -40,7 +41,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 		return new Response(null, {
 			status: 303,
 			headers: {
-				Location: '/admin/auth?error=1',
+				Location: redirectWithErrorKey('/admin/auth', 'admin.actions.auth.failed'),
 			},
 		});
 	}

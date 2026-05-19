@@ -4,8 +4,7 @@ import Layout from '../../../../layouts/BaseLayout.astro';
 import { loadAdminImage } from '../../../../features/assets/images/admin/ssr';
 import { requireAdminOrRedirect } from '../../../../features/pages/admin/ssr';
 import EditImageAssetPage from '../../../../features/assets/images/admin/components/EditImageAssetPage.astro';
-import { getAdminSiteProfile } from '../../../../features/siteProfile/admin/api';
-import { forwardCookieHeaders, getSsrApiBaseUrl } from '../../../../lib/ssr';
+import { loadAdminContext } from '../../../../lib/admin/context';
 
 export const prerender = false;
 
@@ -15,10 +14,7 @@ if (redirect) return redirect;
 const fileKey = Astro.url.searchParams.get('file_key')?.trim() ?? Astro.url.searchParams.get('file_base')?.trim() ?? '';
 
 let item = null;
-const siteProfile = await getAdminSiteProfile({
-	apiBaseUrl: getSsrApiBaseUrl(Astro),
-	headers: forwardCookieHeaders(Astro),
-});
+const { profile: siteProfile, t } = await loadAdminContext(Astro, ['admin/assets/image_edit']);
 try {
 	if (fileKey) {
 		item = await loadAdminImage(Astro, fileKey);
@@ -27,12 +23,12 @@ try {
 	item = null;
 }
 
-const pageTitle = item?.title ? String(item.title) : 'Admin: Edit Image Asset';
+const pageTitle = item?.title ? String(item.title) : t('admin.assets.image_edit.page_title', 'Admin: Edit Image Asset');
 const cacheBust = item?.updated_at
 	? `?v=${encodeURIComponent(String(item.updated_at))}`
 	: '';
 ---
 
 <Layout title={pageTitle}>
-	<EditImageAssetPage item={item} fileKey={fileKey} cacheBust={cacheBust} siteProfile={siteProfile} />
+	<EditImageAssetPage item={item} fileKey={fileKey} cacheBust={cacheBust} siteProfile={siteProfile} t={t} />
 </Layout>

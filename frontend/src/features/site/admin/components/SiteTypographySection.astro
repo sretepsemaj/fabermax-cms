@@ -7,16 +7,17 @@ import type { SiteSettings } from '../../core/types';
 
 type Props = {
 	site: SiteSettings;
+	t: (key: string, fallback: string) => string;
 };
 
-const { site } = Astro.props;
+const { site, t } = Astro.props;
 ---
 
-<AdminSection title="Typography" description="Optional font overrides. Leave blank to use defaults.">
+<AdminSection title={t('admin.site.typography.title', 'Typography')} description={t('admin.site.typography.description', 'Optional font overrides. Leave blank to use defaults.')}>
 	<AdminField
-		label="Primary font (optional)"
+		label={t('admin.site.typography.primary_font', 'Primary font (optional)')}
 		forId="primary_font"
-		help="Used for body text. Example: Montserrat, system-ui, sans-serif"
+		help={t('admin.site.typography.primary_font_help', 'Used for body text. Example: Montserrat, system-ui, sans-serif')}
 	>
 		<AdminInput id="primary_font" name="primary_font" value={site.primary_font ?? ''} />
 	</AdminField>

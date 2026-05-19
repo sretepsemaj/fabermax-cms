@@ -1,7 +1,11 @@
 export function renumberContentSections(list: HTMLElement): void {
+	const titleTemplate = list.closest('[data-content-section-title-template]') instanceof HTMLElement
+		? list.closest('[data-content-section-title-template]')?.dataset.contentSectionTitleTemplate
+		: '';
+
 	Array.from(list.querySelectorAll('[data-content-section]')).forEach((sectionEl, index) => {
 		const title = sectionEl.querySelector('[data-content-section-title]');
-		if (title) title.textContent = `Content section ${index + 1}`;
+		if (title) title.textContent = String(titleTemplate || 'Content section {number}').replace('{number}', String(index + 1));
 
 		const imagePathInput = sectionEl.querySelector('input[type="hidden"][name$="-image_path"]');
 		if (imagePathInput instanceof HTMLInputElement) {

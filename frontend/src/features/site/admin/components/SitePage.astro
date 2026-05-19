@@ -16,22 +16,32 @@ import {
 
 type Props = {
 	site: SiteSettings;
+	t: (key: string, fallback: string) => string;
 };
 
-const { site } = Astro.props;
+const { site, t } = Astro.props;
 const resolvedTheme = resolveSiteTheme(site.theme, site.primary_font);
-const colorFields = getSiteThemeColorFields(resolvedTheme);
-const layoutFields = getSiteThemeLayoutFields(resolvedTheme);
-const radiusFields = getSiteThemeRadiusFields(resolvedTheme);
+const colorFields = getSiteThemeColorFields(resolvedTheme).map((field) => ({
+	...field,
+	label: t(`admin.site.appearance.color.${field.key}`, field.label),
+}));
+const layoutFields = getSiteThemeLayoutFields(resolvedTheme).map((field) => ({
+	...field,
+	label: t(`admin.site.appearance.layout.${field.key}`, field.label),
+}));
+const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
+	...field,
+	label: t(`admin.site.appearance.radius.${field.key}`, field.label),
+}));
 ---
 
 <form id="site_form" class="mt-6 grid gap-6" method="POST" action="/admin/action/site/save">
 	<AdminCard>
-		<SiteBrandingSection site={site} />
+		<SiteBrandingSection site={site} t={t} />
 	</AdminCard>
 
 	<AdminCard>
-		<SiteTypographySection site={site} />
+		<SiteTypographySection site={site} t={t} />
 	</AdminCard>
 
 	<AdminCard>
@@ -39,14 +49,15 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme);
 			colorFields={colorFields}
 			layoutFields={layoutFields}
 			radiusFields={radiusFields}
+			t={t}
 		/>
 	</AdminCard>
 
 	<AdminCard>
-		<SiteSeoSection site={site} />
+		<SiteSeoSection site={site} t={t} />
 	</AdminCard>
 
 	<AdminCard>
-		<AdminActions buttonText="Save site settings" statusId="status" />
+		<AdminActions buttonText={t('admin.site.actions.save', 'Save site settings')} statusId="status" />
 	</AdminCard>
 </form>

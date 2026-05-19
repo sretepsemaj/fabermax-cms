@@ -7,28 +7,29 @@ import type { SiteSettings } from '../../core/types';
 
 type Props = {
 	site: SiteSettings;
+	t: (key: string, fallback: string) => string;
 };
 
-const { site } = Astro.props;
+const { site, t } = Astro.props;
 ---
 
-<AdminSection title="Branding" description="Basic identity and brand assets.">
-	<AdminField label="Site name" forId="site_name">
+<AdminSection title={t('admin.site.branding.title', 'Branding')} description={t('admin.site.branding.description', 'Basic identity and brand assets.')}>
+	<AdminField label={t('admin.site.branding.site_name', 'Site name')} forId="site_name">
 		<AdminInput id="site_name" name="site_name" value={site.site_name} />
 	</AdminField>
 
 	<AdminField
-		label="Site name font (optional)"
+		label={t('admin.site.branding.site_name_font', 'Site name font (optional)')}
 		forId="site_name_font"
-		help="Used when rendering the site name as text (for example, when no logo is set)."
+		help={t('admin.site.branding.site_name_font_help', 'Used when rendering the site name as text (for example, when no logo is set).')}
 	>
 		<AdminInput id="site_name_font" name="site_name_font" value={site.site_name_font ?? ''} />
 	</AdminField>
 
 	<AdminField
-		label="Logo path (optional)"
+		label={t('admin.site.branding.logo_path', 'Logo path (optional)')}
 		forId="logo_path"
-		help="Use a path under /public, like /logo.svg."
+		help={t('admin.site.branding.logo_path_help', 'Use a path under /public, like /logo.svg.')}
 	>
 		<AdminInput id="logo_path" name="logo_path" placeholder="/logo.svg" value={site.logo_path} />
 	</AdminField>

@@ -10,14 +10,15 @@ import type { CmsTemplateCardDefinition } from '../../../core/templates';
 type Props = {
 	templates: CmsTemplateCardDefinition[];
 	openCreate: boolean;
+	t: (key: string, fallback: string) => string;
 };
 
-const { templates, openCreate } = Astro.props;
+const { templates, openCreate, t } = Astro.props;
 ---
 
 <AdminSection
-	title="Create page"
-	description="Start with a page type, then continue in the dedicated page editor for layout and content."
+	title={t('admin.pages.create.title', 'Create page')}
+	description={t('admin.pages.create.description', 'Start with a page type, then continue in the dedicated page editor for layout and content.')}
 >
 	<details
 		class="border !bg-white p-4"
@@ -26,14 +27,14 @@ const { templates, openCreate } = Astro.props;
 		data-admin-create-page-details
 	>
 		<summary class="cursor-pointer list-none text-sm font-medium text-[var(--site-color-text)]">
-			Create new page
+			{t('admin.pages.create.summary', 'Create new page')}
 		</summary>
 
 		<form method="POST" action="/admin/action/pages/add" class="mt-4 grid gap-4">
 			<AdminField
-				label="Page type"
+				label={t('admin.pages.create.page_type', 'Page type')}
 				forId="template"
-				help="This controls which editor and public renderer the page will use."
+				help={t('admin.pages.create.page_type_help', 'This controls which editor and public renderer the page will use.')}
 			>
 				<TemplateCardSelect
 					fieldName="template"
@@ -44,25 +45,25 @@ const { templates, openCreate } = Astro.props;
 			</AdminField>
 
 			<AdminField
-				label="Page title"
+				label={t('admin.pages.create.page_title', 'Page title')}
 				forId="title"
-				help="Example: About, Story, Process."
+				help={t('admin.pages.create.page_title_help', 'Example: About, Story, Process.')}
 			>
 				<AdminInput id="title" name="title" type="text" placeholder="Story" />
 			</AdminField>
 
 			<AdminField
-				label="Path (optional)"
+				label={t('admin.pages.create.path', 'Path (optional)')}
 				forId="path"
-				help="You can leave this blank and set it in the editor after creation."
+				help={t('admin.pages.create.path_help', 'You can leave this blank and set it in the editor after creation.')}
 			>
 				<AdminInput id="path" name="path" type="text" placeholder="/about" />
 			</AdminField>
 
 			<div class="flex items-center gap-3">
-				<AdminActions buttonText="Create and continue" statusId="createPageStatus" />
+				<AdminActions buttonText={t('admin.pages.create.action', 'Create and continue')} statusId="createPageStatus" />
 				<a href="/admin/pages" class="text-sm text-[var(--site-color-text-muted)] underline">
-					Cancel
+					{t('admin.pages.create.cancel', 'Cancel')}
 				</a>
 			</div>
 		</form>

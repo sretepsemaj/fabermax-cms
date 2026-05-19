@@ -8,19 +8,25 @@ import type { ContactSectionLayout } from '../../schema/types';
 type Props = {
 	index: number | string;
 	value?: ContactSectionLayout;
+	t: (key: string, fallback: string) => string;
 };
 
-const { index, value = 'center' } = Astro.props;
+const { index, value = 'center', t } = Astro.props;
+const layoutOptions = CONTACT_SECTION_LAYOUT_OPTIONS.map((option) => ({
+	...option,
+	label: t(`admin.pages.edit.templates.contact.layout.${option.value}`, option.label),
+	description: t(`admin.pages.edit.templates.contact.layout.${option.value}_description`, option.description),
+}));
 ---
 
 <AdminField
-	label="Section layout"
+	label={t('admin.pages.edit.templates.contact.layout.label', 'Section layout')}
 	forId={`contact-section-${index}-layout`}
-	help="Choose how this contact block should align on the public page."
+	help={t('admin.pages.edit.templates.contact.layout.help', 'Choose how this contact block should align on the public page.')}
 >
 	<LayoutCardSelect
 		fieldName={`contact-section-${index}-layout_variant`}
 		fieldValue={value}
-		options={CONTACT_SECTION_LAYOUT_OPTIONS}
+		options={layoutOptions}
 	/>
 </AdminField>

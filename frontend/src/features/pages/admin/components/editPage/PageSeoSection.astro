@@ -8,27 +8,28 @@ import type { CmsPage } from '../../../core/types';
 
 type Props = {
 	page: CmsPage;
+	t: (key: string, fallback: string) => string;
 };
 
-const { page } = Astro.props;
+const { page, t } = Astro.props;
 ---
 
 <AdminSection
-	title="SEO"
-	description="Optional search metadata. Fill this in after the page content is mostly settled."
+	title={t('admin.pages.edit.seo.title', 'SEO')}
+	description={t('admin.pages.edit.seo.description', 'Optional search metadata. Fill this in after the page content is mostly settled.')}
 >
 	<AdminField
-		label="SEO title"
+		label={t('admin.pages.edit.seo.seo_title', 'SEO title')}
 		forId="seo_title"
-		help="Optional title for search results and browser tabs. Leave blank to use the page title."
+		help={t('admin.pages.edit.seo.seo_title_help', 'Optional title for search results and browser tabs. Leave blank to use the page title.')}
 	>
 		<AdminInput id="seo_title" name="seo_title" type="text" value={page.seo_title ?? ''} />
 	</AdminField>
 
 	<AdminField
-		label="SEO description"
+		label={t('admin.pages.edit.seo.seo_description', 'SEO description')}
 		forId="seo_description"
-		help="Short summary for search results. Keep it plain and specific."
+		help={t('admin.pages.edit.seo.seo_description_help', 'Short summary for search results. Keep it plain and specific.')}
 	>
 		<AdminTextarea
 			id="seo_description"

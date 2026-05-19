@@ -5,21 +5,22 @@ import AdminTextarea from '../../../../../../components/admin/fields/Textarea.as
 type Props = {
 	index: number | string;
 	value?: string;
+	t: (key: string, fallback: string) => string;
 };
 
-const { index, value = '' } = Astro.props;
+const { index, value = '', t } = Astro.props;
 ---
 
 <AdminField
-	label="Body"
+	label={t('admin.pages.edit.templates.content.body.label', 'Body')}
 	forId={`content-section-${index}-body`}
-	help="Main text for this content section."
+	help={t('admin.pages.edit.templates.content.body.help', 'Main text for this content section.')}
 >
 	<AdminTextarea
 		id={`content-section-${index}-body`}
 		rows={8}
 		value={value}
-		placeholder="Write the story, about text, or page information here."
+		placeholder={t('admin.pages.edit.templates.content.body.placeholder', 'Write the story, about text, or page information here.')}
 		data-content-section-field="body"
 	/>
 </AdminField>

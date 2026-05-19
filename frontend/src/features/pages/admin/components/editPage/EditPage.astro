@@ -29,6 +29,7 @@ type Props = {
 	siteProfile?: SiteProfile;
 	statusMessage?: string;
 	errorMessage?: string;
+	t: (key: string, fallback: string) => string;
 };
 
 const {
@@ -42,6 +43,7 @@ const {
 	siteProfile,
 	statusMessage = '',
 	errorMessage = '',
+	t,
 } = Astro.props;
 
 ---
@@ -58,7 +60,7 @@ const {
 	</div>
 )}
 
-<PageEditorSummary page={page} templateLabel={templateLabel} />
+<PageEditorSummary page={page} templateLabel={templateLabel} t={t} />
 
 <form
 	class="mt-6 grid gap-6"
@@ -76,24 +78,25 @@ const {
 			page={page}
 			normalizedPath={normalizedPath}
 			reservedPathReason={reservedPathReason}
+			t={t}
 		/>
 	</AdminCard>
 
 	{page.template === 'home' ? (
 		<AdminCard>
-			<HomePageHeaderEditor page={page} />
+			<HomePageHeaderEditor page={page} t={t} />
 		</AdminCard>
 	) : page.template === 'content' ? (
 		<AdminCard>
-			<ContentPageHeaderEditor page={page} />
+			<ContentPageHeaderEditor page={page} t={t} />
 		</AdminCard>
 	) : page.template === 'contact' ? (
 		<AdminCard>
-			<ContactPageHeaderEditor page={page} />
+			<ContactPageHeaderEditor page={page} t={t} />
 		</AdminCard>
 	) : page.template === 'images' ? (
 		<AdminCard>
-			<ImagesPageHeaderEditor page={page} />
+			<ImagesPageHeaderEditor page={page} t={t} />
 		</AdminCard>
 	) : null}
 
@@ -104,24 +107,25 @@ const {
 			selectedContent={selectedContent}
 			images={images}
 			siteProfile={siteProfile}
+			t={t}
 		/>
 	</AdminCard>
 
 	<AdminCard>
 		{page.template === 'home' ? (
-			<HomeSeoEditor page={page} />
+			<HomeSeoEditor page={page} t={t} />
 		) : page.template === 'content' ? (
-			<ContentSeoEditor page={page} />
+			<ContentSeoEditor page={page} t={t} />
 		) : page.template === 'contact' ? (
-			<ContactSeoEditor page={page} />
+			<ContactSeoEditor page={page} t={t} />
 		) : page.template === 'images' ? (
-			<ImagesSeoEditor page={page} />
+			<ImagesSeoEditor page={page} t={t} />
 		) : (
-			<PageSeoSection page={page} />
+			<PageSeoSection page={page} t={t} />
 		)}
 	</AdminCard>
 
 	<AdminCard>
-		<PageEditorActions />
+		<PageEditorActions t={t} />
 	</AdminCard>
 </form>

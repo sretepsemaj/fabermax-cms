@@ -7,19 +7,23 @@ import type { CmsPage } from '../../../../core/types';
 
 type Props = {
 	page: CmsPage;
+	t: (key: string, fallback: string) => string;
 };
 
-const { page } = Astro.props;
+const { page, t } = Astro.props;
 const content = normalizeHomeTemplateContent(page.content);
 const contentJsonInitialValue = JSON.stringify(content, null, 2);
 ---
 
-<div class="grid gap-6">
+<div
+	class="grid gap-6"
+	data-home-section-title-template={t('admin.pages.edit.templates.home.sections.section_title', 'Home section {number}')}
+>
 	<textarea class="hidden" id="contentJson" name="content_json">{contentJsonInitialValue}</textarea>
 
 	<div class="grid gap-3" data-home-section-list>
 		{content.sections.map((section, index) => (
-			<SectionCard index={index} section={section} />
+			<SectionCard index={index} section={section} t={t} />
 		))}
 	</div>
 
@@ -28,10 +32,10 @@ const contentJsonInitialValue = JSON.stringify(content, null, 2);
 		type="button"
 		data-add-home-section
 	>
-		Add hero section
+		{t('admin.pages.edit.templates.home.sections.add', 'Add hero section')}
 	</button>
 
-	<SectionTemplate />
+	<SectionTemplate t={t} />
 </div>
 
 <script>

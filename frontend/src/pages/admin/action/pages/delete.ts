@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
+import { redirectWithErrorKey, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
 import { deleteAdminPage } from '../../../../features/pages/admin/api';
 
 function resolveSsrApiBaseUrl(origin: string): string {
@@ -13,18 +14,10 @@ function resolveSsrApiBaseUrl(origin: string): string {
 	return `${origin.replace(/\/$/, '')}/api`;
 }
 
-function redirectWithMessage(message: string): string {
-	return `/admin/pages?message=${encodeURIComponent(message)}`;
-}
-
-function redirectWithError(error: string): string {
-	return `/admin/pages?error=${encodeURIComponent(error)}`;
-}
-
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
 	const id = Number(String(form.get('existingId') || form.get('id') || '').trim());
-	if (!Number.isFinite(id) || id <= 0) return redirect(redirectWithError('Select a page before deleting.'), 303);
+	if (!Number.isFinite(id) || id <= 0) return redirect(redirectWithErrorKey('/admin/pages', 'admin.actions.pages.delete.select_page'), 303);
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
 
@@ -34,8 +27,8 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			headers: { cookie: request.headers.get('cookie') ?? '' },
 		});
 	} catch {
-		return redirect(redirectWithError('Could not delete that page right now.'), 303);
+		return redirect(redirectWithErrorKey('/admin/pages', 'admin.actions.pages.delete.failed'), 303);
 	}
 
-	return redirect(redirectWithMessage('Page deleted.'), 303);
+	return redirect(redirectWithMessageKey('/admin/pages', 'admin.actions.pages.delete.deleted'), 303);
 };

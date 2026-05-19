@@ -16,64 +16,68 @@ import {
 
 type Props = {
 	headerNav: HeaderNavSettings;
+	t: (key: string, fallback: string) => string;
 };
 
-const { headerNav } = Astro.props;
+const { headerNav, t } = Astro.props;
+function optionLabel(group: string, value: string, fallback: string): string {
+	return t(`admin.header_nav.options.${group}.${value}`, fallback);
+}
 ---
-<AdminSection title="Navigation" description="Controls link typography, spacing, and colors. Page visibility still lives in Pages.">
+<AdminSection title={t('admin.header_nav.navigation.title', 'Navigation')} description={t('admin.header_nav.navigation.description', 'Controls link typography, spacing, and colors. Page visibility still lives in Pages.')}>
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-2">
-			<AdminField label="Font family" forId="nav_font_family">
+			<AdminField label={t('admin.header_nav.navigation.font_family', 'Font family')} forId="nav_font_family">
 				<AdminInput id="nav_font_family" name="nav_font_family" value={headerNav.nav_font_family ?? ''} />
 			</AdminField>
 		</div>
 
 		<div class="grid gap-4 sm:grid-cols-2">
-			<AdminField label="Font size" forId="nav_font_size">
+			<AdminField label={t('admin.header_nav.navigation.font_size', 'Font size')} forId="nav_font_size">
 				<AdminSelect id="nav_font_size" name="nav_font_size" density="compact">
 					{fontSizeOptions.map((option) => (
 						<option value={option.value} selected={headerNav.nav_font_size === option.value}>
-							{option.label}
+							{optionLabel('size', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Font weight" forId="nav_font_weight">
+			<AdminField label={t('admin.header_nav.navigation.font_weight', 'Font weight')} forId="nav_font_weight">
 				<AdminSelect id="nav_font_weight" name="nav_font_weight" density="compact">
 					{fontWeightOptions.map((option) => (
 						<option value={option.value} selected={headerNav.nav_font_weight === option.value}>
-							{option.label}
+							{optionLabel('font_weight', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Text transform" forId="nav_text_transform">
+			<AdminField label={t('admin.header_nav.navigation.text_transform', 'Text transform')} forId="nav_text_transform">
 				<AdminSelect id="nav_text_transform" name="nav_text_transform" density="compact">
 					{textTransformOptions.map((option) => (
 						<option value={option.value} selected={headerNav.nav_text_transform === option.value}>
-							{option.label}
+							{optionLabel('text_transform', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Nav letter spacing" forId="nav_letter_spacing">
+			<AdminField label={t('admin.header_nav.navigation.letter_spacing', 'Nav letter spacing')} forId="nav_letter_spacing">
 				<AdminSelect id="nav_letter_spacing" name="nav_letter_spacing" density="compact">
 					{letterSpacingOptions.map((option) => (
 						<option value={option.value} selected={headerNav.nav_letter_spacing === option.value}>
-							{option.label}
+							{optionLabel('letter_spacing', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
 			</AdminField>
 
-			<AdminField label="Link spacing" forId="link_spacing">
+			<AdminField label={t('admin.header_nav.navigation.link_spacing', 'Link spacing')} forId="link_spacing">
 				<AdminSelect id="link_spacing" name="link_spacing" density="compact">
 					{gapOptions.map((option) => (
 						<option value={option.value} selected={headerNav.link_spacing === option.value}>
-							{option.label}
+							{optionLabel('gap', option.value, option.label)}
 						</option>
 					))}
 				</AdminSelect>
@@ -81,9 +85,9 @@ const { headerNav } = Astro.props;
 		</div>
 
 		<div class="grid gap-4 sm:grid-cols-2">
-			<AdminColorField label="Nav color" id="nav_font_color" name="nav_font_color" value={headerNav.nav_font_color ?? ''} />
+			<AdminColorField label={t('admin.header_nav.navigation.nav_color', 'Nav color')} id="nav_font_color" name="nav_font_color" value={headerNav.nav_font_color ?? ''} />
 
-			<AdminColorField label="Nav hover color" id="nav_hover_color" name="nav_hover_color" value={headerNav.nav_hover_color ?? ''} />
+			<AdminColorField label={t('admin.header_nav.navigation.nav_hover_color', 'Nav hover color')} id="nav_hover_color" name="nav_hover_color" value={headerNav.nav_hover_color ?? ''} />
 		</div>
 	</div>
 </AdminSection>

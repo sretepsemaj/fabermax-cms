@@ -14,9 +14,10 @@ type Props = {
 	inputId: string;
 	fieldName: string;
 	images: AdminAssetImageItem[];
+	t?: (key: string, fallback: string) => string;
 };
 
-const { field, fieldValue, inputId, fieldName, images } = Astro.props;
+const { field, fieldValue, inputId, fieldName, images, t } = Astro.props;
 
 const shouldUseLayoutCards =
 	field.input === 'select' &&
@@ -27,7 +28,7 @@ const shouldUseLayoutCards =
 
 <div class="grid gap-2">
 	{field.name === 'image_path' ? (
-		<ImagePathPicker fieldName={fieldName} fieldValue={fieldValue} images={images} />
+		<ImagePathPicker fieldName={fieldName} fieldValue={fieldValue} images={images} t={t} />
 	) : field.input === 'textarea' ? (
 		<AdminTextarea
 			id={inputId}

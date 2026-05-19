@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 
 import { getAdminSiteProfile, updateAdminSiteProfile } from '../../../../features/siteProfile/admin/api';
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
+import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
 
 function resolveSsrApiBaseUrl(origin: string): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -11,14 +12,6 @@ function resolveSsrApiBaseUrl(origin: string): string {
 		return normalized;
 	}
 	return `${origin.replace(/\/$/, '')}/api`;
-}
-
-function redirectWithMessage(message: string): string {
-	return `/admin?message=${encodeURIComponent(message)}`;
-}
-
-function redirectWithError(error: string): string {
-	return `/admin?error=${encodeURIComponent(error)}`;
 }
 
 function csvList(value: FormDataEntryValue | null): string[] {
@@ -37,15 +30,26 @@ function csvList(value: FormDataEntryValue | null): string[] {
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
 	const profileKey = String(form.get('profile_key') || '').trim();
+	const adminLocale = String(form.get('admin_locale') || '').trim().toLowerCase();
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
 	const headers = { cookie: request.headers.get('cookie') ?? '' };
 
 	try {
 		const current = await getAdminSiteProfile({ apiBaseUrl, headers });
+		const enabledLocales = current.localization.enabled_locales.length
+			? current.localization.enabled_locales
+			: ['en'];
+		const nextAdminLocale = enabledLocales.includes(adminLocale)
+			? adminLocale
+			: current.localization.admin_locale;
 		const next = {
 			...current,
 			profile_key: profileKey || current.profile_key,
 			label: profileKey === 'artist_portfolio' ? 'Artist Portfolio' : current.label,
+			localization: {
+				...current.localization,
+				admin_locale: nextAdminLocale,
+			},
 			asset_vocabulary: {
 				...current.asset_vocabulary,
 				roles: csvList(form.get('roles')),
@@ -54,11 +58,16 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		};
 
 		await updateAdminSiteProfile(next, { apiBaseUrl, headers });
-		return redirect(redirectWithMessage('Site profile saved.'), 303);
+		return redirect(redirectWithMessageKey('/admin', 'admin.actions.site_profile.saved'), 303);
 	} catch (error) {
 		const message = error instanceof Error && error.message.trim()
 			? error.message.trim()
-			: 'Site profile could not be saved.';
-		return redirect(redirectWithError(message), 303);
+			: '';
+		return redirect(
+			message
+				? redirectWithErrorText('/admin', message)
+				: redirectWithErrorKey('/admin', 'admin.actions.site_profile.save_failed'),
+			303,
+		);
 	}
 };

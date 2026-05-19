@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
+import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
 import { normalizeCmsPagePath } from '../../../../features/pages/core/pagePaths';
 import { createAdminPage } from '../../../../features/pages/admin/api';
 import { getAdminPageTemplate } from '../../../../features/pages/templates/admin/api';
@@ -118,10 +119,6 @@ async function loadTemplateMetadata(
 	}) as TemplateMetadata;
 }
 
-function redirectWithError(error: string): string {
-	return `/admin/pages?error=${encodeURIComponent(error)}&create=1`;
-}
-
 function readErrorMessage(error: unknown): string {
 	if (error && typeof error === 'object') {
 		const detail = 'detail' in error ? (error as any).detail : undefined;
@@ -139,7 +136,7 @@ function readErrorMessage(error: unknown): string {
 
 	return error instanceof Error && error.message.trim()
 		? error.message.trim()
-		: 'Could not create a new page right now. Please try again.';
+		: '';
 }
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
@@ -153,7 +150,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		.toLowerCase();
 
 	if (!template) {
-		return redirect(redirectWithError('Please select a template.'), 303);
+		return redirect(redirectWithErrorKey('/admin/pages?create=1', 'admin.actions.pages.create.select_template'), 303);
 	}
 
 	const rawTitle = String(formData.get('title') || '').trim();
@@ -193,17 +190,23 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			headers: { cookie },
 		});
 	} catch (error) {
-		return redirect(redirectWithError(readErrorMessage(error)), 303);
+		const message = readErrorMessage(error);
+		return redirect(
+			message
+				? redirectWithErrorText('/admin/pages?create=1', message)
+				: redirectWithErrorKey('/admin/pages?create=1', 'admin.actions.pages.create.failed'),
+			303,
+		);
 	}
 
 	const id = Number(page?.id);
 
 	if (!Number.isFinite(id) || id <= 0) {
-		return redirect(redirectWithError('Page was created but no valid page id was returned.'), 303);
+		return redirect(redirectWithErrorKey('/admin/pages?create=1', 'admin.actions.pages.create.missing_id'), 303);
 	}
 
 	return redirect(
-		`/admin/pages/${encodeURIComponent(String(id))}?message=${encodeURIComponent('Page created. Continue editing below.')}`,
+		redirectWithMessageKey(`/admin/pages/${encodeURIComponent(String(id))}`, 'admin.actions.pages.create.created'),
 		303,
 	);
 };

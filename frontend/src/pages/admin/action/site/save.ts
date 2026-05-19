@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 
+import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
 import { normalizeApiBase, resolveApiBaseUrl, unwrapApiResponse } from '../../../../lib/api';
 import { parseSiteSettingsForm } from '../../../../features/site/admin/forms/siteSettingsForm';
 
@@ -37,18 +38,22 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	});
 
 	if (!response.ok) {
-		let message = 'Site settings could not be saved right now. Please try again.';
+		let message = '';
 		try {
 			const data = unwrapApiResponse(await response.json(), response.status);
 			if (typeof data === 'string' && data.trim()) message = data.trim();
 		} catch (error) {
 			if (error instanceof Error && error.message.trim()) message = error.message.trim();
 		}
-		const qs = new URLSearchParams({ error: message });
-		return redirect(`/admin/site?${qs.toString()}`, 303);
+		return redirect(
+			message
+				? redirectWithErrorText('/admin/site', message)
+				: redirectWithErrorKey('/admin/site', 'admin.actions.site.save_failed'),
+			303,
+		);
 	}
 
 	await response.json().then((body) => unwrapApiResponse<unknown>(body, response.status)).catch(() => undefined);
 
-	return redirect('/admin/site', 303);
+	return redirect(redirectWithMessageKey('/admin/site', 'admin.actions.site.saved'), 303);
 };

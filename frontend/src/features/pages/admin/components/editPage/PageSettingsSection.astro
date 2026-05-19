@@ -9,24 +9,25 @@ type Props = {
 	page: CmsPage;
 	normalizedPath: string;
 	reservedPathReason?: string;
+	t: (key: string, fallback: string) => string;
 };
 
-const { page, normalizedPath, reservedPathReason = '' } = Astro.props;
+const { page, normalizedPath, reservedPathReason = '', t } = Astro.props;
 const isHomePage = page.template === 'home';
 ---
 
 <AdminSection
-	title="Page settings"
+	title={t('admin.pages.edit.settings.title', 'Page settings')}
 	description={isHomePage
-		? 'Set the public Home page basics. Home always uses / and links from the site title or logo.'
-		: 'Set the page name, public URL, publishing state, and optional navigation button.'}
+		? t('admin.pages.edit.settings.home_description', 'Set the public Home page basics. Home always uses / and links from the site title or logo.')
+		: t('admin.pages.edit.settings.default_description', 'Set the page name, public URL, publishing state, and optional navigation button.')}
 >
 	<AdminField
-		label="Title"
+		label={t('admin.pages.edit.settings.title_label', 'Title')}
 		forId="title"
 		help={isHomePage
-			? 'Shown in the admin page list. The public Home heading is controlled in the Home content header below.'
-			: 'Shown in the admin and used as the page heading. If no nav label is set, this also becomes the navigation button text.'}
+			? t('admin.pages.edit.settings.home_title_help', 'Shown in the admin page list. The public Home heading is controlled in the Home content header below.')
+			: t('admin.pages.edit.settings.title_help', 'Shown in the admin and used as the page heading. If no nav label is set, this also becomes the navigation button text.')}
 	>
 		<AdminInput id="title" name="title" type="text" value={page.title} />
 	</AdminField>
@@ -36,18 +37,18 @@ const isHomePage = page.template === 'home';
 			<input type="hidden" name="path" value="/" />
 			<div class="grid gap-1 rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-3 text-xs text-[var(--site-color-text-muted)]">
 				<div>
-					<span class="font-medium text-[var(--site-color-text)]">Path:</span>
+					<span class="font-medium text-[var(--site-color-text)]">{t('admin.pages.edit.settings.path_label', 'Path')}:</span>
 					<span class="font-mono">/</span>
 				</div>
-				<div>The Home page always owns the root URL. The site title and logo link here.</div>
+				<div>{t('admin.pages.edit.settings.home_path_note', 'The Home page always owns the root URL. The site title and logo link here.')}</div>
 			</div>
 		</>
 	) : (
 		<>
 			<AdminField
-				label="Path"
+				label={t('admin.pages.edit.settings.path_label', 'Path')}
 				forId="path"
-				help="The public URL for this page. Spaces and trailing slashes are cleaned up automatically."
+				help={t('admin.pages.edit.settings.path_help', 'The public URL for this page. Spaces and trailing slashes are cleaned up automatically.')}
 			>
 				<AdminInput id="path" name="path" type="text" value={page.path} data-template={page.template} />
 			</AdminField>
@@ -56,9 +57,9 @@ const isHomePage = page.template === 'home';
 
 	{isHomePage ? null : (
 		<AdminField
-			label="Nav label (optional)"
+			label={t('admin.pages.edit.settings.nav_label', 'Nav label (optional)')}
 			forId="nav_label"
-			help="Use this only when the navigation button should say something different from the page title."
+			help={t('admin.pages.edit.settings.nav_label_help', 'Use this only when the navigation button should say something different from the page title.')}
 		>
 			<AdminInput id="nav_label" name="nav_label" type="text" value={page.nav_label ?? ''} />
 		</AdminField>
@@ -67,9 +68,9 @@ const isHomePage = page.template === 'home';
 	<div class="grid gap-3 sm:grid-cols-2">
 		{isHomePage ? null : (
 			<AdminField
-				label="Nav order (optional)"
+				label={t('admin.pages.edit.settings.nav_order', 'Nav order (optional)')}
 				forId="nav_order"
-				help="Lower numbers appear earlier in the navigation. Leave blank if the order does not matter yet."
+				help={t('admin.pages.edit.settings.nav_order_help', 'Lower numbers appear earlier in the navigation. Leave blank if the order does not matter yet.')}
 			>
 				<AdminInput id="nav_order" name="nav_order" type="number" value={page.nav_order ?? ''} />
 			</AdminField>
@@ -79,24 +80,24 @@ const isHomePage = page.template === 'home';
 			<div class="grid gap-1">
 				<label class="text-sm text-[var(--site-color-text)]">
 					<input type="checkbox" name="published" value="true" checked={page.published} />
-					Published
+					{t('admin.pages.edit.settings.published', 'Published')}
 				</label>
 				<p class="text-xs text-[var(--site-color-text-muted)]">
-					Published pages can appear on the public site. Draft pages stay in the admin.
+					{t('admin.pages.edit.settings.published_help', 'Published pages can appear on the public site. Draft pages stay in the admin.')}
 				</p>
 			</div>
 			{isHomePage ? (
 				<p class="text-sm text-[var(--site-color-text-muted)]">
-					Home does not appear in navigation. The site title and logo link to it automatically.
+					{t('admin.pages.edit.settings.home_nav_note', 'Home does not appear in navigation. The site title and logo link to it automatically.')}
 				</p>
 			) : (
 				<div class="grid gap-1">
 					<label class="text-sm text-[var(--site-color-text)]">
 						<input type="checkbox" name="show_in_nav" value="true" checked={page.show_in_nav} />
-						Show in navigation
+						{t('admin.pages.edit.settings.show_in_nav', 'Show in navigation')}
 					</label>
 					<p class="text-xs text-[var(--site-color-text-muted)]">
-						Adds this page to the site navigation using the nav label or title.
+						{t('admin.pages.edit.settings.show_in_nav_help', 'Adds this page to the site navigation using the nav label or title.')}
 					</p>
 				</div>
 			)}

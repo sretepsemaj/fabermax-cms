@@ -17,28 +17,31 @@ type Props = {
 	selectedContent: Record<string, unknown>;
 	images: AdminAssetImageItem[];
 	siteProfile?: SiteProfile;
+	t: (key: string, fallback: string) => string;
 };
 
-const { page, templateMeta, selectedContent, images, siteProfile } = Astro.props;
-const sectionTitle = page.template === 'home' || page.template === 'content' || page.template === 'contact' ? 'Sections' : 'Content';
+const { page, templateMeta, selectedContent, images, siteProfile, t } = Astro.props;
+const sectionTitle = page.template === 'home' || page.template === 'content' || page.template === 'contact'
+	? t('admin.pages.edit.content.sections_title', 'Sections')
+	: t('admin.pages.edit.content.content_title', 'Content');
 const sectionDescription = page.template === 'home'
-	? 'Build the Home page cards that appear below the page header.'
+	? t('admin.pages.edit.content.home_description', 'Build the Home page cards that appear below the page header.')
 	: page.template === 'content'
-		? 'Build the Content page sections that appear below the page header.'
+		? t('admin.pages.edit.content.content_description', 'Build the Content page sections that appear below the page header.')
 		: page.template === 'contact'
-			? 'Build the Contact details that appear below the page header.'
+			? t('admin.pages.edit.content.contact_description', 'Build the Contact details that appear below the page header.')
 		: templateMeta.description;
 ---
 
 <AdminSection title={sectionTitle} description={sectionDescription}>
 	{page.template === 'content' ? (
-		<ContentTemplateEditor page={page} images={images} />
+		<ContentTemplateEditor page={page} images={images} t={t} />
 	) : page.template === 'home' ? (
-		<HomeTemplateEditor page={page} />
+		<HomeTemplateEditor page={page} t={t} />
 	) : page.template === 'images' ? (
-		<ImageTemplateEditor page={page} siteProfile={siteProfile} />
+		<ImageTemplateEditor page={page} siteProfile={siteProfile} t={t} />
 	) : page.template === 'contact' ? (
-		<ContactTemplateEditor page={page} />
+		<ContactTemplateEditor page={page} t={t} />
 	) : templateMeta.structured_fields.length > 0 ? (
 		<div class="grid gap-4">
 			{templateMeta.structured_fields.map((field: CmsTemplateField) => {
@@ -55,6 +58,7 @@ const sectionDescription = page.template === 'home'
 							inputId={`content-${page.template}-${field.name}`}
 							fieldName={`content.${field.name}`}
 							images={images}
+							t={t}
 						/>
 					</AdminField>
 				);
@@ -64,7 +68,7 @@ const sectionDescription = page.template === 'home'
 		<div
 			class="rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-4 text-sm text-[var(--site-color-text-muted)]"
 		>
-			This template has no structured fields.
+			{t('admin.pages.edit.content.no_fields', 'This template has no structured fields.')}
 		</div>
 	)}
 </AdminSection>

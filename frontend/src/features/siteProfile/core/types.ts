@@ -3,6 +3,12 @@ export type AssetVocabulary = {
 	collections: string[];
 };
 
+export type SiteLocalization = {
+	admin_locale: string;
+	fallback_locale: string;
+	enabled_locales: string[];
+};
+
 export type DefaultPageDefinition = {
 	title: string;
 	path: string;
@@ -24,6 +30,7 @@ export type SiteProfile = {
 	status: string;
 	is_active: boolean;
 	asset_vocabulary: AssetVocabulary;
+	localization: SiteLocalization;
 	enabled_templates: string[];
 	default_pages: DefaultPageDefinition[];
 	template_defaults: Record<string, unknown>;

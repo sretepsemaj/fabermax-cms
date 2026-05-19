@@ -7,19 +7,23 @@ import type { CmsPage } from '../../../../core/types';
 
 type Props = {
 	page: CmsPage;
+	t: (key: string, fallback: string) => string;
 };
 
-const { page } = Astro.props;
+const { page, t } = Astro.props;
 const content = normalizeContactTemplateContent(page.content);
 const contentJsonInitialValue = JSON.stringify(content, null, 2);
 ---
 
-<div class="grid gap-6">
+<div
+	class="grid gap-6"
+	data-contact-section-title-template={t('admin.pages.edit.templates.contact.sections.section_title', 'Contact section {number}')}
+>
 	<textarea class="hidden" id="contentJson" name="content_json">{contentJsonInitialValue}</textarea>
 
 	<div class="grid gap-3" data-contact-section-list>
 		{content.sections.map((section, index) => (
-			<SectionCard index={index} section={section} />
+			<SectionCard index={index} section={section} t={t} />
 		))}
 	</div>
 
@@ -28,10 +32,10 @@ const contentJsonInitialValue = JSON.stringify(content, null, 2);
 		type="button"
 		data-add-contact-section
 	>
-		Add contact section
+		{t('admin.pages.edit.templates.contact.sections.add', 'Add contact section')}
 	</button>
 
-	<SectionTemplate />
+	<SectionTemplate t={t} />
 </div>
 
 <script>

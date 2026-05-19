@@ -3,6 +3,8 @@ import Layout from '../../layouts/BaseLayout.astro';
 
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 import { loadAdminSiteSettings } from '../../features/site/admin/ssr';
+import { loadAdminContext } from '../../lib/admin/context';
+import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
@@ -12,34 +14,44 @@ import SiteSettingsSection from '../../features/site/admin/components/SitePage.a
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
-const errorCode = Astro.url.searchParams.get('error');
-const errorMessage = errorCode;
+const { t } = await loadAdminContext(Astro, [
+	'admin/actions',
+	'admin/site/header',
+	'admin/site/summary',
+	'admin/site/branding',
+	'admin/site/typography',
+	'admin/site/appearance',
+	'admin/site/seo',
+	'admin/site/actions',
+]);
+const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 
 const site = await loadAdminSiteSettings(Astro);
 
 const summary = {
-	site_name: site.site_name || 'Untitled',
-	site_name_font_label: site.site_name_font?.trim() ? site.site_name_font.trim() : 'Default',
+	site_name: site.site_name || t('admin.site.summary.untitled', 'Untitled'),
+	site_name_font_label: site.site_name_font?.trim() ? site.site_name_font.trim() : t('admin.site.summary.default', 'Default'),
 	logo_configured: Boolean(site.logo_path && site.logo_path.trim()),
-	primary_font_label: site.primary_font?.trim() ? site.primary_font.trim() : 'Default',
+	primary_font_label: site.primary_font?.trim() ? site.primary_font.trim() : t('admin.site.summary.default', 'Default'),
 	theme_configured: Boolean(site.theme),
 };
 
 const summaryItems = [
-	{ label: 'Site name', value: summary.site_name },
-	{ label: 'Logo configured', value: summary.logo_configured ? 'Yes' : 'No' },
-	{ label: 'Body font', value: summary.primary_font_label },
-	{ label: 'Site name font', value: summary.site_name_font_label },
-	{ label: 'Theme configured', value: summary.theme_configured ? 'Yes' : 'No' },
+	{ label: t('admin.site.summary.site_name', 'Site name'), value: summary.site_name },
+	{ label: t('admin.site.summary.logo_configured', 'Logo configured'), value: summary.logo_configured ? t('admin.site.summary.yes', 'Yes') : t('admin.site.summary.no', 'No') },
+	{ label: t('admin.site.summary.body_font', 'Body font'), value: summary.primary_font_label },
+	{ label: t('admin.site.summary.site_name_font', 'Site name font'), value: summary.site_name_font_label },
+	{ label: t('admin.site.summary.theme_configured', 'Theme configured'), value: summary.theme_configured ? t('admin.site.summary.yes', 'Yes') : t('admin.site.summary.no', 'No') },
 ];
 ---
 
-<Layout title="Admin Site Settings">
+<Layout title={t('admin.site.header.page_title', 'Admin Site Settings')}>
 	<main class="mx-auto max-w-3xl p-6">
 		<AdminPageHeader
-			title="Admin: Site Settings"
+			title={t('admin.site.header.title', 'Admin: Site Settings')}
 			backHref="/admin"
-			description="Edit global site settings like branding, fonts, theme defaults, and SEO defaults."
+			backLabel={t('admin.site.header.back', 'Back')}
+			description={t('admin.site.header.description', 'Edit global site settings like branding, fonts, theme defaults, and SEO defaults.')}
 		/>
 
 		{errorMessage && (
@@ -48,8 +60,14 @@ const summaryItems = [
 			</AdminAlert>
 		)}
 
+		{!errorMessage && statusMessage && (
+			<AdminAlert variant="success">
+				{statusMessage}
+			</AdminAlert>
+		)}
+
 		<AdminSummaryPanel items={summaryItems} />
 
-		<SiteSettingsSection site={site} />
+		<SiteSettingsSection site={site} t={t} />
 	</main>
 </Layout>

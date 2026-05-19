@@ -13,6 +13,7 @@ type Props = {
 	openCreate: boolean;
 	statusMessage?: string;
 	errorMessage?: string;
+	t: (key: string, fallback: string) => string;
 };
 
 const {
@@ -21,6 +22,7 @@ const {
 	openCreate,
 	statusMessage = '',
 	errorMessage = '',
+	t,
 } = Astro.props;
 ---
 
@@ -28,10 +30,10 @@ const {
 
 <div class="mt-6 grid gap-6">
 	<AdminCard>
-		<PageCreateSection templates={templates} openCreate={openCreate} />
+		<PageCreateSection templates={templates} openCreate={openCreate} t={t} />
 	</AdminCard>
 
 	<AdminCard>
-		<PageListSection pages={pages} />
+		<PageListSection pages={pages} t={t} />
 	</AdminCard>
 </div>

@@ -7,11 +7,10 @@ import {
 	requireAdminOrRedirect,
 } from '../../../features/pages/admin/ssr';
 import { loadAdminImages } from '../../../features/assets/images/admin/ssr';
-import { getAdminSiteProfile } from '../../../features/siteProfile/admin/api';
-import { getSsrApiBaseUrl, forwardCookieHeaders } from '../../../lib/ssr';
+import { loadAdminContext } from '../../../lib/admin/context';
+import { resolveAdminNotice } from '../../../lib/admin/actionMessages';
 
 import type { AdminAssetImageItem } from '../../../features/assets/core/types';
-import type { SiteProfile } from '../../../features/siteProfile/core/types';
 
 import { getAdminPageEditView } from '../../../features/pages/admin/pageEditView';
 
@@ -21,19 +20,30 @@ import EditPage from '../../../features/pages/admin/components/editPage/EditPage
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
+const { profile: siteProfile, t, tf } = await loadAdminContext(Astro, [
+	'admin/actions',
+	'admin/pages/templates',
+	'admin/assets/image_picker',
+	'admin/pages/edit/header',
+	'admin/pages/edit/summary',
+	'admin/pages/edit/settings',
+	'admin/pages/edit/content',
+	'admin/pages/edit/seo',
+	'admin/pages/edit/actions',
+	'admin/pages/edit/templates/home',
+	'admin/pages/edit/templates/content',
+	'admin/pages/edit/templates/contact',
+	'admin/pages/edit/templates/images',
+]);
+
 const id = Number(String(Astro.params.id || '').trim());
 if (!Number.isFinite(id) || id <= 0) {
-	return Astro.redirect('/admin/pages?error=' + encodeURIComponent('Select a valid page to edit.'));
+	return Astro.redirect('/admin/pages?error=' + encodeURIComponent(t('admin.pages.edit.header.invalid_page', 'Select a valid page to edit.')));
 }
 
-const statusMessage = String(Astro.url.searchParams.get('message') || '').trim();
-const errorMessage = String(Astro.url.searchParams.get('error') || '').trim();
+const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 
 const images = (await loadAdminImages(Astro)) as AdminAssetImageItem[];
-const siteProfile = (await getAdminSiteProfile({
-	apiBaseUrl: getSsrApiBaseUrl(Astro),
-	headers: forwardCookieHeaders(Astro),
-})) as SiteProfile;
 const page = await loadAdminPage(Astro, id);
 const templateMeta = await loadAdminPageTemplate(Astro, page.template);
 
@@ -42,30 +52,37 @@ const { templateLabel, selectedContent, normalizedPath, reservedPathReason } =
 		page,
 		templateMeta,
 	});
+const templateValue = String(page.template || '').trim().toLowerCase();
+const localizedTemplateLabel = templateValue
+	? t(`admin.pages.templates.${templateValue}.label`, templateLabel || templateValue)
+	: templateLabel;
 
-const editorTitle = `Edit ${templateLabel || page.template || 'page'} page`;
+const editorTitle = tf('admin.pages.edit.header.title', 'Edit {template} page', {
+	template: localizedTemplateLabel || t('admin.pages.edit.header.fallback_template', 'page'),
+});
 ---
 
-<Layout title={`Admin Page: ${editorTitle}`}>
+<Layout title={tf('admin.pages.edit.header.page_title', 'Admin Page: {title}', { title: editorTitle })}>
 	<main class="mx-auto max-w-4xl p-6">
 		<AdminPageHeader
 			title={editorTitle}
 			backHref="/admin/pages"
-			backLabel="Back to pages"
-			description="Edit page settings, choose a template, and manage structured page content through the unified CMS pages system."
+			backLabel={t('admin.pages.edit.header.back', 'Back to pages')}
+			description={t('admin.pages.edit.header.description', 'Edit page settings, choose a template, and manage structured page content through the unified CMS pages system.')}
 		/>
 
 		<EditPage
 			page={page}
 			templateMeta={templateMeta}
-			templateLabel={templateLabel}
+			templateLabel={localizedTemplateLabel}
 			selectedContent={selectedContent}
 			normalizedPath={normalizedPath}
 			reservedPathReason={reservedPathReason ?? undefined}
 			images={images}
-			siteProfile={siteProfile}
+			siteProfile={siteProfile ?? undefined}
 			statusMessage={statusMessage}
 			errorMessage={errorMessage}
+			t={t}
 		/>
 	</main>
 

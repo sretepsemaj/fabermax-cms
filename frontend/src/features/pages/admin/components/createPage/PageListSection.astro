@@ -5,14 +5,20 @@ import type { CmsPage } from '../../../core/types';
 
 type Props = {
 	pages: CmsPage[];
+	t: (key: string, fallback: string) => string;
 };
 
-const { pages } = Astro.props;
+const { pages, t } = Astro.props;
+
+function getTemplateLabel(template: string): string {
+	const value = String(template || '').trim().toLowerCase();
+	return value ? t(`admin.pages.templates.${value}.label`, value) : t('admin.pages.list.unknown', 'unknown');
+}
 ---
 
 <AdminSection
-	title="Pages"
-	description="Select an existing page to continue editing it."
+	title={t('admin.pages.list.title', 'Pages')}
+	description={t('admin.pages.list.description', 'Select an existing page to continue editing it.')}
 >
 	{pages.length ? (
 		<div class="grid gap-3">
@@ -23,24 +29,24 @@ const { pages } = Astro.props;
 				>
 					<div class="flex items-start justify-between gap-3">
 						<div class="min-w-0">
-							<div class="font-medium">{page.title || 'Untitled Page'}</div>
+							<div class="font-medium">{page.title || t('admin.pages.list.untitled', 'Untitled Page')}</div>
 							<div class="truncate text-[var(--site-color-text-muted)]">{page.path}</div>
 						</div>
 						<div class="shrink-0 text-right text-xs text-[var(--site-color-text-muted)]">
-							<div>{page.published ? 'Published' : 'Draft'}</div>
+							<div>{page.published ? t('admin.pages.list.published', 'Published') : t('admin.pages.list.draft', 'Draft')}</div>
 						</div>
 					</div>
 
 					<div class="text-xs text-[var(--site-color-text-muted)]">
-						<span class="font-medium text-[var(--site-color-text)]">Template:</span> {page.template || 'unknown'}
+						<span class="font-medium text-[var(--site-color-text)]">{t('admin.pages.list.template', 'Template:')}</span> {getTemplateLabel(page.template)}
 					</div>
 				</a>
 			))}
 		</div>
 	) : (
 		<div class="grid gap-3 rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-4 text-sm text-[var(--site-color-text-muted)]">
-			<div class="font-medium text-[var(--site-color-text)]">No pages yet</div>
-			<div>Create your first page above, then continue editing it in the dedicated page editor.</div>
+			<div class="font-medium text-[var(--site-color-text)]">{t('admin.pages.list.empty_title', 'No pages yet')}</div>
+			<div>{t('admin.pages.list.empty_body', 'Create your first page above, then continue editing it in the dedicated page editor.')}</div>
 		</div>
 	)}
 </AdminSection>

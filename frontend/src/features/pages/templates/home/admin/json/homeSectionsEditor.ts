@@ -1,7 +1,11 @@
 export function renumberHomeSections(list: HTMLElement): void {
+	const titleTemplate = list.closest('[data-home-section-title-template]') instanceof HTMLElement
+		? list.closest('[data-home-section-title-template]')?.dataset.homeSectionTitleTemplate
+		: '';
+
 	Array.from(list.querySelectorAll('[data-home-section]')).forEach((sectionEl, index) => {
 		const title = sectionEl.querySelector('[data-home-section-title]');
-		if (title) title.textContent = `Home section ${index + 1}`;
+		if (title) title.textContent = String(titleTemplate || 'Home section {number}').replace('{number}', String(index + 1));
 
 		const imagePathInput = sectionEl.querySelector('input[type="hidden"][name$="-image_path"]');
 		if (imagePathInput instanceof HTMLInputElement) {

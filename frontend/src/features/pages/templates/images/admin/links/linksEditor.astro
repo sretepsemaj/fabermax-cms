@@ -6,20 +6,24 @@ import type { ImageGalleryLink } from '../../schema/types';
 
 type Props = {
 	links: ImageGalleryLink[];
+	t: (key: string, fallback: string) => string;
 };
 
-const { links } = Astro.props;
+const { links, t } = Astro.props;
 ---
 
-<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4">
+<div
+	class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4"
+	data-image-link-title-template={t('admin.pages.edit.templates.images.links.link_title', 'Link {number}')}
+>
 	<div>
-		<div class="text-sm font-medium text-[var(--site-color-text)]">Gallery Links</div>
-		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Optional page-level buttons to related asset groups.</p>
+		<div class="text-sm font-medium text-[var(--site-color-text)]">{t('admin.pages.edit.templates.images.links.title', 'Gallery Links')}</div>
+		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">{t('admin.pages.edit.templates.images.links.description', 'Optional page-level buttons to related asset groups.')}</p>
 	</div>
 
 	<div class="grid gap-3" data-image-link-list>
 		{links.map((link, index) => (
-			<LinkFields index={index} link={link} />
+			<LinkFields index={index} link={link} t={t} />
 		))}
 	</div>
 
@@ -28,8 +32,8 @@ const { links } = Astro.props;
 		type="button"
 		data-add-image-link
 	>
-		Add gallery link
+		{t('admin.pages.edit.templates.images.links.add', 'Add gallery link')}
 	</button>
 
-	<LinkTemplate />
+	<LinkTemplate t={t} />
 </div>

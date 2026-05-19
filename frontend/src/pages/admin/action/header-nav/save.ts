@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
+import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
 import { updateAdminHeaderNavSettings } from '../../../../features/headerNav/admin/api';
 import { parseHeaderNavSettingsForm } from '../../../../features/headerNav/admin/forms/headerNavForm';
 
@@ -12,16 +13,6 @@ function resolveSsrApiBaseUrl(origin: string): string {
 		return normalized;
 	}
 	return `${origin.replace(/\/$/, '')}/api`;
-}
-
-function redirectWithMessage(path: string, message: string): string {
-	const separator = path.includes('?') ? '&' : '?';
-	return `${path}${separator}message=${encodeURIComponent(message)}`;
-}
-
-function redirectWithError(path: string, error: string): string {
-	const separator = path.includes('?') ? '&' : '?';
-	return `${path}${separator}error=${encodeURIComponent(error)}`;
 }
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
@@ -39,11 +30,16 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			},
 		});
 
-		return redirect(redirectWithMessage(target, 'Nav theme saved.'), 303);
+		return redirect(redirectWithMessageKey(target, 'admin.actions.header_nav.saved'), 303);
 	} catch (error) {
 		const message = error instanceof Error && error.message.trim()
 			? error.message.trim()
-			: 'Nav theme could not be saved right now. Please try again.';
-		return redirect(redirectWithError(target, message), 303);
+			: '';
+		return redirect(
+			message
+				? redirectWithErrorText(target, message)
+				: redirectWithErrorKey(target, 'admin.actions.header_nav.save_failed'),
+			303,
+		);
 	}
 };

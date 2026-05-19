@@ -18,13 +18,15 @@ type Props = {
 	searchQuery?: string;
 	assetRole?: string;
 	siteProfile?: SiteProfile;
+	t: (key: string, fallback: string) => string;
+	tf: (key: string, fallback: string, values: Record<string, string | number>) => string;
 };
 
-const { items, initialItems, searchQuery = '', assetRole = 'gallery_image', siteProfile } = Astro.props;
+const { items, initialItems, searchQuery = '', assetRole = 'gallery_image', siteProfile, t, tf } = Astro.props;
 const assetRoleOptions = [
-	{ value: 'gallery_image', label: 'Gallery images' },
-	{ value: 'content_image', label: 'Content images' },
-	{ value: 'hero_image', label: 'Hero images' },
+	{ value: 'gallery_image', label: t('admin.assets.images.asset_role.gallery_image', 'Gallery images') },
+	{ value: 'content_image', label: t('admin.assets.images.asset_role.content_image', 'Content images') },
+	{ value: 'hero_image', label: t('admin.assets.images.asset_role.hero_image', 'Hero images') },
 ];
 
 function uniqueOptions(values: string[]): string[] {
@@ -48,9 +50,10 @@ const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collection
 
 <main class="mx-auto max-w-5xl p-6">
 	<AdminPageHeader
-		title="Admin: Image Assets"
+		title={t('admin.assets.images.header.title', 'Admin: Image Assets')}
 		backHref="/admin"
-		description="Upload images, review thumbnails, and manage the gallery image inventory."
+		backLabel={t('admin.assets.images.header.back', 'Back')}
+		description={t('admin.assets.images.header.description', 'Upload images, review thumbnails, and manage the gallery image inventory.')}
 	/>
 
 	<AdminCard class="mt-6">
@@ -61,8 +64,8 @@ const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collection
 			enctype="multipart/form-data"
 			action="/admin/action/assets/upload"
 		>
-			<AdminSection title="Image upload">
-				<AdminField label="Image" forId="file">
+			<AdminSection title={t('admin.assets.images.upload.title', 'Image upload')}>
+				<AdminField label={t('admin.assets.images.upload.image', 'Image')} forId="file">
 					<input
 						class="block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 text-sm text-black"
 						type="file"
@@ -74,10 +77,10 @@ const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collection
 				</AdminField>
 			</AdminSection>
 
-			<AdminSection title="Details">
+			<AdminSection title={t('admin.assets.images.details.title', 'Details')}>
 				<div class="grid gap-4 md:grid-cols-2 md:items-start">
 					<div class="grid gap-4 md:grid-cols-3">
-						<AdminField label="Asset role" forId="asset_role">
+						<AdminField label={t('admin.assets.images.asset_role', 'Asset role')} forId="asset_role">
 							<AdminSelect id="asset_role" name="asset_role">
 								{assetRoleOptions.map((option) => (
 									<option value={option.value} selected={assetRole === option.value}>
@@ -87,33 +90,33 @@ const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collection
 							</AdminSelect>
 						</AdminField>
 
-						<AdminField label="Collection" forId="collection">
+						<AdminField label={t('admin.assets.images.collection', 'Collection')} forId="collection">
 							<AdminSelect id="collection" name="collection">
-								<option value="">No collection</option>
+								<option value="">{t('admin.assets.images.no_collection', 'No collection')}</option>
 								{collectionOptions.map((value) => (
 									<option value={value}>{labelize(value)}</option>
 								))}
 							</AdminSelect>
 						</AdminField>
 
-						<AdminField label="Category" forId="category">
+						<AdminField label={t('admin.assets.images.category', 'Category')} forId="category">
 							<AdminInput id="category" name="category" type="text" />
 						</AdminField>
 					</div>
 					<div>
-						<AdminField label="Title" forId="title">
+						<AdminField label={t('admin.assets.images.title', 'Title')} forId="title">
 							<AdminInput id="title" name="title" type="text" />
 						</AdminField>
 					</div>
 				</div>
 				<div class="text-xs text-[var(--site-color-text-muted)]">
-					URL preview: <span id="urlPreview"></span>
+					{t('admin.assets.images.url_preview', 'URL preview:')} <span id="urlPreview"></span>
 				</div>
 			</AdminSection>
 
 			<AdminSection>
 				<div>
-					<AdminField label="Description" forId="description">
+					<AdminField label={t('admin.assets.images.description', 'Description')} forId="description">
 						<AdminInput id="description" name="description" type="text" class="py-6" />
 					</AdminField>
 				</div>
@@ -121,11 +124,11 @@ const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collection
 
 			<AdminSection>
 				<div class="grid gap-4 md:grid-cols-3">
-					<AdminField label="Price" forId="price">
+					<AdminField label={t('admin.assets.images.price', 'Price')} forId="price">
 						<AdminInput id="price" name="price" type="text" />
 					</AdminField>
 
-					<AdminField label="Tags (comma-separated)" forId="tags">
+					<AdminField label={t('admin.assets.images.tags', 'Tags (comma-separated)')} forId="tags">
 						<AdminInput id="tags" name="tags" type="text" />
 					</AdminField>
 				</div>
@@ -133,24 +136,24 @@ const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collection
 
 			<AdminSection>
 				<div class="grid gap-4 md:grid-cols-3">
-					<AdminField label="Materials 1" forId="materials1">
+					<AdminField label={t('admin.assets.images.materials_1', 'Materials 1')} forId="materials1">
 						<AdminInput id="materials1" name="materials" type="text" />
 					</AdminField>
-					<AdminField label="Materials 2" forId="materials2">
+					<AdminField label={t('admin.assets.images.materials_2', 'Materials 2')} forId="materials2">
 						<AdminInput id="materials2" name="materials" type="text" />
 					</AdminField>
-					<AdminField label="Materials 3" forId="materials3">
+					<AdminField label={t('admin.assets.images.materials_3', 'Materials 3')} forId="materials3">
 						<AdminInput id="materials3" name="materials" type="text" />
 					</AdminField>
 				</div>
 			</AdminSection>
 
-			<AdminSection title="Visibility">
+			<AdminSection title={t('admin.assets.images.visibility.title', 'Visibility')}>
 				<AdminToggleRow
 					id="isPublished"
 					name="isPublished"
-					label="Published"
-					help="Uncheck to hide this image from the public gallery."
+					label={t('admin.assets.images.published', 'Published')}
+					help={t('admin.assets.images.published_help', 'Uncheck to hide this image from the public gallery.')}
 					checked={true}
 					hiddenFalse={false}
 				/>
@@ -158,18 +161,18 @@ const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collection
 				<AdminToggleRow
 					id="isFeatured"
 					name="isFeatured"
-					label="Featured"
-					help="Show this on the home page (max 8)."
+					label={t('admin.assets.images.featured', 'Featured')}
+					help={t('admin.assets.images.featured_help', 'Show this on the home page (max 8).')}
 					hiddenFalse={false}
 				/>
 			</AdminSection>
 
-			<AdminActions buttonText="Upload" statusId="uploadStatus" />
+			<AdminActions buttonText={t('admin.assets.images.upload_action', 'Upload')} statusId="uploadStatus" />
 		</form>
 	</AdminCard>
 
 	<section class="mt-10">
-		<AdminPageHeader title="Library" compact />
+		<AdminPageHeader title={t('admin.assets.images.library.title', 'Library')} compact />
 
 		<AdminToolbar class="mt-4" sticky={true}>
 			<form method="GET" class="grid gap-3">
@@ -186,23 +189,23 @@ const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collection
 						type="text"
 						value={searchQuery}
 						class="w-full max-w-md rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-black"
-						placeholder="Search..."
+						placeholder={t('admin.assets.images.search_placeholder', 'Search...')}
 					/>
 					<button
 						type="submit"
 						class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
 					>
-						Search
+						{t('admin.assets.images.search', 'Search')}
 					</button>
 					<a
 						href="/admin/assets/images"
 						class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]"
 					>
-						Clear
+						{t('admin.assets.images.clear', 'Clear')}
 					</a>
 				</div>
 				<div class="text-xs text-[var(--site-color-text-muted)]">
-					Showing {items.length} of {initialItems.length}
+					{tf('admin.assets.images.showing', 'Showing {shown} of {total}', { shown: items.length, total: initialItems.length })}
 				</div>
 			</form>
 		</AdminToolbar>
@@ -227,7 +230,7 @@ const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collection
 							class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-2 py-1 text-xs text-[var(--site-color-text)]"
 							href={`/admin/assets/images/edit?file_key=${encodeURIComponent(String(item.file || '').replace(/\.[^.]+$/, ''))}`}
 						>
-							Edit
+							{t('admin.assets.images.edit', 'Edit')}
 						</a>
 					</div>
 				</div>

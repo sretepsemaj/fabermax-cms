@@ -1,5 +1,5 @@
 import { asBoolean, asNumber, asObject, asString } from '../../../lib/normalize';
-import type { AssetVocabulary, DefaultPageDefinition, SetupQuestion, SiteProfile } from './types';
+import type { AssetVocabulary, DefaultPageDefinition, SetupQuestion, SiteLocalization, SiteProfile } from './types';
 
 function asStringArray(value: unknown): string[] {
 	if (!Array.isArray(value)) return [];
@@ -11,6 +11,16 @@ function normalizeAssetVocabulary(value: unknown): AssetVocabulary {
 	return {
 		roles: asStringArray(data.roles),
 		collections: asStringArray(data.collections),
+	};
+}
+
+function normalizeSiteLocalization(value: unknown): SiteLocalization {
+	const data = asObject(value);
+	const enabled = asStringArray(data.enabled_locales);
+	return {
+		admin_locale: asString(data.admin_locale) || 'en',
+		fallback_locale: asString(data.fallback_locale) || 'en',
+		enabled_locales: enabled.length ? enabled : ['en'],
 	};
 }
 
@@ -47,6 +57,7 @@ export function normalizeSiteProfile(input: unknown): SiteProfile {
 		status: asString(data.status) || 'active',
 		is_active: asBoolean(data.is_active, true),
 		asset_vocabulary: normalizeAssetVocabulary(data.asset_vocabulary),
+		localization: normalizeSiteLocalization(data.localization),
 		enabled_templates: asStringArray(data.enabled_templates),
 		default_pages: Array.isArray(data.default_pages)
 			? data.default_pages.map(normalizeDefaultPage).filter((page): page is DefaultPageDefinition => Boolean(page))

@@ -6,6 +6,7 @@ import {
 	loadAdminPageTemplates,
 	requireAdminOrRedirect,
 } from '../../features/pages/admin/ssr';
+import { loadAdminContext } from '../../lib/admin/context';
 import {
 	getCmsTemplatePreview,
 	type CmsTemplateCardDefinition,
@@ -16,10 +17,18 @@ import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import CreatePage from '../../features/pages/admin/components/createPage/CreatePage.astro';
 
 import { getAdminPagesIndexView } from '../../features/pages/admin/pageIndexView';
+import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
+const { t } = await loadAdminContext(Astro, [
+	'admin/actions',
+	'admin/pages/index',
+	'admin/pages/templates',
+	'admin/pages/create',
+	'admin/pages/list',
+]);
 const pages = await loadAdminPages(Astro);
 const templatesFromDb: CmsPageTemplateMetadata[] = await loadAdminPageTemplates(Astro);
 const visiblePageTypes = ['home', 'content', 'images', 'contact'];
@@ -32,21 +41,23 @@ const templates: CmsTemplateCardDefinition[] = templatesFromDb.filter((templateM
 
 	return {
 		value,
-		label: String(templateMeta.label || '').trim() || value,
-		description: String(templateMeta.description || '').trim() || undefined,
+		label: t(`admin.pages.templates.${value}.label`, String(templateMeta.label || '').trim() || value),
+		description: t(`admin.pages.templates.${value}.description`, String(templateMeta.description || '').trim() || ''),
 		preview: getCmsTemplatePreview(value),
 	};
 });
 
-const { statusMessage, errorMessage, openCreate } = getAdminPagesIndexView(Astro.url);
+const { openCreate } = getAdminPagesIndexView(Astro.url);
+const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 ---
 
-<Layout title="Admin Pages">
+<Layout title={t('admin.pages.index.page_title', 'Admin Pages')}>
 	<main class="mx-auto max-w-5xl p-6">
 		<AdminPageHeader
-			title="Admin: Pages"
+			title={t('admin.pages.index.header.title', 'Admin: Pages')}
 			backHref="/admin"
-			description="Create, browse, and select CMS pages. Each page is edited in its own dedicated admin route."
+			backLabel={t('admin.pages.index.header.back', 'Back')}
+			description={t('admin.pages.index.header.description', 'Create, browse, and select CMS pages. Each page is edited in its own dedicated admin route.')}
 		/>
 
 		<CreatePage
@@ -55,6 +66,7 @@ const { statusMessage, errorMessage, openCreate } = getAdminPagesIndexView(Astro
 			openCreate={openCreate}
 			statusMessage={statusMessage}
 			errorMessage={errorMessage}
+			t={t}
 		/>
 	</main>
 </Layout>

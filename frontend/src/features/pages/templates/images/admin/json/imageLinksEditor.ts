@@ -1,7 +1,9 @@
 export function renumberImageLinks(editor: HTMLElement): void {
+	const titleTemplate = editor.dataset.imageLinkTitleTemplate || 'Link {number}';
+
 	Array.from(editor.querySelectorAll('[data-image-link]')).forEach((linkEl, index) => {
 		const title = linkEl.querySelector('[data-image-link-title]');
-		if (title) title.textContent = `Link ${index + 1}`;
+		if (title) title.textContent = titleTemplate.replace('{number}', String(index + 1));
 	});
 }
 

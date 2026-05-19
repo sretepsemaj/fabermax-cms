@@ -5,18 +5,20 @@ import ImagePathPicker from '../../../../../assets/images/admin/components/Image
 type Props = {
 	index: number | string;
 	value?: string;
+	t: (key: string, fallback: string) => string;
 };
 
-const { index, value = '' } = Astro.props;
+const { index, value = '', t } = Astro.props;
 ---
 
 <AdminField
-	label="Section image"
+	label={t('admin.pages.edit.templates.content.image.label', 'Section image')}
 	forId={`content-section-${index}-image`}
-	help="Optional image for this Content section. Image Left and Image Right layouts place it beside the text."
+	help={t('admin.pages.edit.templates.content.image.help', 'Optional image for this Content section. Image Left and Image Right layouts place it beside the text.')}
 >
 	<ImagePathPicker
 		fieldName={`content-section-${index}-image_path`}
 		fieldValue={value}
+		t={t}
 	/>
 </AdminField>

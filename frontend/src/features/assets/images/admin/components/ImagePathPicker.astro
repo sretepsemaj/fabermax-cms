@@ -5,24 +5,32 @@ type Props = {
 	fieldName: string;
 	fieldValue: string;
 	images?: AdminAssetImageItem[];
+	t?: (key: string, fallback: string) => string;
 };
 
-const { fieldName, fieldValue } = Astro.props;
+const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback } = Astro.props;
 ---
 
-<div class="grid gap-3" data-image-path-picker>
+<div
+	class="grid gap-3"
+	data-image-path-picker
+	data-image-picker-loading={t('admin.assets.image_picker.loading', 'Loading...')}
+	data-image-picker-failed-to-load={t('admin.assets.image_picker.failed_to_load', 'Failed to load')}
+	data-image-picker-uploading={t('admin.assets.image_picker.uploading', 'Uploading...')}
+	data-image-picker-upload-failed={t('admin.assets.image_picker.upload_failed', 'Upload failed')}
+>
 	<div class="grid gap-3 sm:grid-cols-[180px_1fr] sm:items-start">
 		<div
 			class="overflow-hidden rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)]"
 			style="aspect-ratio: 1 / 1;"
 			data-image-preview-wrap
 		>
-			<img class="h-full w-full object-cover hidden" alt="Selected image" loading="lazy" data-image-preview />
+			<img class="h-full w-full object-cover hidden" alt={t('admin.assets.image_picker.selected_alt', 'Selected image')} loading="lazy" data-image-preview />
 			<div
 				class="h-full w-full flex items-center justify-center text-xs text-[var(--site-color-text-muted)]"
 				data-image-preview-empty
 			>
-				No image selected
+				{t('admin.assets.image_picker.no_image', 'No image selected')}
 			</div>
 		</div>
 
@@ -41,21 +49,21 @@ const { fieldName, fieldValue } = Astro.props;
 					type="button"
 					data-image-upload
 				>
-					Upload image
+					{t('admin.assets.image_picker.upload', 'Upload image')}
 				</button>
 				<button
 					class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]"
 					type="button"
 					data-image-choose
 				>
-					Choose existing
+					{t('admin.assets.image_picker.choose_existing', 'Choose existing')}
 				</button>
 				<button
 					class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]"
 					type="button"
 					data-image-clear
 				>
-					Clear
+					{t('admin.assets.image_picker.clear', 'Clear')}
 				</button>
 				<div class="text-xs text-[var(--site-color-text-muted)]" data-image-status></div>
 			</div>
@@ -67,13 +75,13 @@ const { fieldName, fieldValue } = Astro.props;
 			class="mt-2 flex flex-col gap-3 overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-3"
 		>
 			<div class="flex items-center justify-between gap-2">
-				<div class="text-sm font-medium text-[var(--site-color-text)]">Content media</div>
+				<div class="text-sm font-medium text-[var(--site-color-text)]">{t('admin.assets.image_picker.library_title', 'Content media')}</div>
 				<button
 					class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-2 py-1 text-xs text-[var(--site-color-text)]"
 					type="button"
 					data-image-library-close
 				>
-					Close
+					{t('admin.assets.image_picker.close', 'Close')}
 				</button>
 			</div>
 			<div
@@ -184,6 +192,10 @@ const { fieldName, fieldValue } = Astro.props;
 			const fileInput = pickerRoot.querySelector('[data-image-file-input]') as HTMLInputElement | null;
 			const panel = pickerRoot.querySelector('[data-image-library]') as HTMLElement | null;
 			const closeBtn = pickerRoot.querySelector('[data-image-library-close]') as HTMLButtonElement | null;
+			const loadingMessage = pickerRoot.dataset.imagePickerLoading || 'Loading...';
+			const failedToLoadMessage = pickerRoot.dataset.imagePickerFailedToLoad || 'Failed to load';
+			const uploadingMessage = pickerRoot.dataset.imagePickerUploading || 'Uploading...';
+			const uploadFailedMessage = pickerRoot.dataset.imagePickerUploadFailed || 'Upload failed';
 
 			syncPreview(pickerRoot);
 			input?.addEventListener('input', () => syncPreview(pickerRoot));
@@ -196,13 +208,13 @@ const { fieldName, fieldValue } = Astro.props;
 			chooseBtn?.addEventListener('click', async () => {
 				if (!panel) return;
 				panel.classList.remove('hidden');
-				setStatus(pickerRoot, 'Loading...');
+				setStatus(pickerRoot, loadingMessage);
 				try {
 					const items = await fetchLibrary();
 					renderLibrary(pickerRoot, items);
 					setStatus(pickerRoot, '');
 				} catch (err) {
-					setStatus(pickerRoot, err instanceof Error ? err.message : 'Failed to load');
+					setStatus(pickerRoot, err instanceof Error ? err.message : failedToLoadMessage);
 				}
 			});
 
@@ -217,7 +229,7 @@ const { fieldName, fieldValue } = Astro.props;
 			fileInput?.addEventListener('change', async () => {
 				const file = fileInput.files?.[0];
 				if (!file) return;
-				setStatus(pickerRoot, 'Uploading...');
+				setStatus(pickerRoot, uploadingMessage);
 				try {
 					const uploaded = await uploadFile(file);
 					setValue(pickerRoot, uploaded.webp_path);
@@ -228,7 +240,7 @@ const { fieldName, fieldValue } = Astro.props;
 						renderLibrary(pickerRoot, items);
 					}
 				} catch (err) {
-					setStatus(pickerRoot, err instanceof Error ? err.message : 'Upload failed');
+					setStatus(pickerRoot, err instanceof Error ? err.message : uploadFailedMessage);
 				} finally {
 					fileInput.value = '';
 				}

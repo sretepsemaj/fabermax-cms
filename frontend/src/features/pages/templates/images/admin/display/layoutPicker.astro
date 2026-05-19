@@ -7,19 +7,25 @@ import type { ImageGalleryLayout } from '../../schema/types';
 
 type Props = {
 	value?: ImageGalleryLayout;
+	t: (key: string, fallback: string) => string;
 };
 
-const { value = 'grid' } = Astro.props;
+const { value = 'grid', t } = Astro.props;
+const layoutOptions = IMAGE_GALLERY_LAYOUT_OPTIONS.map((option) => ({
+	...option,
+	label: t(`admin.pages.edit.templates.images.layout.${option.value}`, option.label),
+	description: t(`admin.pages.edit.templates.images.layout.${option.value}_description`, option.description),
+}));
 ---
 
 <AdminField
-	label="Gallery layout"
+	label={t('admin.pages.edit.templates.images.layout.label', 'Gallery layout')}
 	forId="images-display-layout"
-	help="Choose how the selected assets should be arranged."
+	help={t('admin.pages.edit.templates.images.layout.help', 'Choose how the selected assets should be arranged.')}
 >
 	<LayoutCardSelect
 		fieldName="images-display-layout_variant"
 		fieldValue={value}
-		options={IMAGE_GALLERY_LAYOUT_OPTIONS}
+		options={layoutOptions}
 	/>
 </AdminField>

@@ -8,21 +8,22 @@ type Props = {
 	showHeader?: boolean;
 	heading?: string;
 	intro?: string;
+	t: (key: string, fallback: string) => string;
 };
 
-const { index, showHeader = true, heading = '', intro = '' } = Astro.props;
+const { index, showHeader = true, heading = '', intro = '', t } = Astro.props;
 ---
 
 <div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4">
 	<div>
-		<div class="text-sm font-medium text-[var(--site-color-text)]">Card Header</div>
-		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">Optional heading and intro for this section card.</p>
+		<div class="text-sm font-medium text-[var(--site-color-text)]">{t('admin.pages.edit.templates.home.card_header.title', 'Card Header')}</div>
+		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">{t('admin.pages.edit.templates.home.card_header.description', 'Optional heading and intro for this section card.')}</p>
 	</div>
 
 	<label class="flex items-center justify-between gap-3 text-sm text-[var(--site-color-text)]">
 		<span>
-			<span class="block font-medium">Show card header</span>
-			<span class="block text-xs text-[var(--site-color-text-muted)]">Turn this off when the section should show only image and buttons.</span>
+			<span class="block font-medium">{t('admin.pages.edit.templates.home.card_header.show', 'Show card header')}</span>
+			<span class="block text-xs text-[var(--site-color-text-muted)]">{t('admin.pages.edit.templates.home.card_header.show_help', 'Turn this off when the section should show only image and buttons.')}</span>
 		</span>
 		<input
 			type="checkbox"
@@ -31,11 +32,11 @@ const { index, showHeader = true, heading = '', intro = '' } = Astro.props;
 		/>
 	</label>
 
-	<AdminField label="Card heading" forId={`home-section-${index}-heading`}>
-		<AdminInput id={`home-section-${index}-heading`} value={heading} placeholder="Section heading" data-home-section-field="heading" />
+	<AdminField label={t('admin.pages.edit.templates.home.card_header.heading', 'Card heading')} forId={`home-section-${index}-heading`}>
+		<AdminInput id={`home-section-${index}-heading`} value={heading} placeholder={t('admin.pages.edit.templates.home.card_header.heading_placeholder', 'Section heading')} data-home-section-field="heading" />
 	</AdminField>
 
-	<AdminField label="Card text" forId={`home-section-${index}-intro`}>
-		<AdminTextarea id={`home-section-${index}-intro`} rows={2} value={intro} placeholder="Information for this section card." data-home-section-field="intro" />
+	<AdminField label={t('admin.pages.edit.templates.home.card_header.text', 'Card text')} forId={`home-section-${index}-intro`}>
+		<AdminTextarea id={`home-section-${index}-intro`} rows={2} value={intro} placeholder={t('admin.pages.edit.templates.home.card_header.text_placeholder', 'Information for this section card.')} data-home-section-field="intro" />
 	</AdminField>
 </div>

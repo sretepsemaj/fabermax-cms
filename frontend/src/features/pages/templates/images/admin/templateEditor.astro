@@ -10,9 +10,10 @@ import type { SiteProfile } from '../../../../siteProfile/core/types';
 type Props = {
 	page: CmsPage;
 	siteProfile?: SiteProfile;
+	t: (key: string, fallback: string) => string;
 };
 
-const { page, siteProfile } = Astro.props;
+const { page, siteProfile, t } = Astro.props;
 const content = normalizeImageTemplateContent(page.content);
 const contentJsonInitialValue = JSON.stringify(content, null, 2);
 ---
@@ -20,9 +21,9 @@ const contentJsonInitialValue = JSON.stringify(content, null, 2);
 <div class="grid gap-6">
 	<textarea class="hidden" id="contentJson" name="content_json">{contentJsonInitialValue}</textarea>
 
-	<SourceEditor source={content.source} siteProfile={siteProfile} />
-	<DisplayEditor display={content.display} />
-	<LinksEditor links={content.links} />
+	<SourceEditor source={content.source} siteProfile={siteProfile} t={t} />
+	<DisplayEditor display={content.display} t={t} />
+	<LinksEditor links={content.links} t={t} />
 </div>
 
 <script>
