@@ -1,0 +1,97 @@
+export type OrionPageContext = {
+	key: string;
+	stepKey: string;
+	stepFallback: string;
+	titleKey: string;
+	titleFallback: string;
+	goalKey: string;
+	goalFallback: string;
+	promptKey: string;
+	promptFallback: string;
+	allowedActions: string[];
+};
+
+const contexts: OrionPageContext[] = [
+	{
+		key: 'site_profile',
+		stepKey: 'admin.orion.site_profile.step',
+		stepFallback: 'Step 01',
+		titleKey: 'admin.orion.site_profile.title',
+		titleFallback: 'Site Profile',
+		goalKey: 'admin.orion.site_profile.goal',
+		goalFallback: 'Understand what kind of site we are building before any setup work begins.',
+		promptKey: 'admin.orion.site_profile.prompt',
+		promptFallback: 'Before we get started, tell me what kind of site we are building. Include the name, what you do, who the site is for, and the feeling you want it to have.',
+		allowedActions: ['collect_context', 'summarize_context', 'propose_site_profile_update'],
+	},
+	{
+		key: 'site_settings',
+		stepKey: 'admin.orion.site_settings.step',
+		stepFallback: 'Step 02',
+		titleKey: 'admin.orion.site_settings.title',
+		titleFallback: 'Site Settings',
+		goalKey: 'admin.orion.site_settings.goal',
+		goalFallback: 'Shape the site name, branding, colors, typography, and SEO basics.',
+		promptKey: 'admin.orion.site_settings.prompt',
+		promptFallback: 'Tell me what you want the site identity to feel like. I can help with the name, logo, colors, fonts, and search description.',
+		allowedActions: ['collect_context', 'summarize_context', 'propose_site_settings_update'],
+	},
+	{
+		key: 'pages',
+		stepKey: 'admin.orion.pages.step',
+		stepFallback: 'Step 03',
+		titleKey: 'admin.orion.pages.title',
+		titleFallback: 'Pages',
+		goalKey: 'admin.orion.pages.goal',
+		goalFallback: 'Help plan and edit pages using the existing CMS page templates.',
+		promptKey: 'admin.orion.pages.prompt',
+		promptFallback: 'Tell me what this page or section should communicate. I can help turn that into page content using the existing templates.',
+		allowedActions: ['collect_context', 'summarize_context', 'propose_page_update'],
+	},
+	{
+		key: 'header_nav',
+		stepKey: 'admin.orion.header_nav.step',
+		stepFallback: 'Step 04',
+		titleKey: 'admin.orion.header_nav.title',
+		titleFallback: 'Header Navigation',
+		goalKey: 'admin.orion.header_nav.goal',
+		goalFallback: 'Help configure navigation and header layout using existing settings.',
+		promptKey: 'admin.orion.header_nav.prompt',
+		promptFallback: 'Tell me how you want visitors to move through the site. I can help with labels, visible links, and the header style.',
+		allowedActions: ['collect_context', 'summarize_context', 'propose_header_nav_update'],
+	},
+	{
+		key: 'footer',
+		stepKey: 'admin.orion.footer.step',
+		stepFallback: 'Step 05',
+		titleKey: 'admin.orion.footer.title',
+		titleFallback: 'Footer',
+		goalKey: 'admin.orion.footer.goal',
+		goalFallback: 'Help configure footer content, links, social links, and copyright.',
+		promptKey: 'admin.orion.footer.prompt',
+		promptFallback: 'Tell me what should appear at the bottom of the site. I can help with a tagline, useful links, social links, and copyright text.',
+		allowedActions: ['collect_context', 'summarize_context', 'propose_footer_update'],
+	},
+	{
+		key: 'assets',
+		stepKey: 'admin.orion.assets.step',
+		stepFallback: 'Step 06',
+		titleKey: 'admin.orion.assets.title',
+		titleFallback: 'Assets',
+		goalKey: 'admin.orion.assets.goal',
+		goalFallback: 'Help organize media using the existing asset vocabulary.',
+		promptKey: 'admin.orion.assets.prompt',
+		promptFallback: 'Tell me what kind of images or files you are adding. I can help keep them organized for pages and galleries.',
+		allowedActions: ['collect_context', 'summarize_context', 'propose_asset_labels'],
+	},
+];
+
+export function getOrionPageContext(pathname: string): OrionPageContext {
+	if (pathname === '/admin' || pathname === '/admin/') return contexts[0];
+	if (pathname.startsWith('/admin/site')) return contexts[1];
+	if (pathname.startsWith('/admin/pages')) return contexts[2];
+	if (pathname.startsWith('/admin/headerNav')) return contexts[3];
+	if (pathname.startsWith('/admin/footer')) return contexts[4];
+	if (pathname.startsWith('/admin/assets')) return contexts[5];
+	return contexts[0];
+}

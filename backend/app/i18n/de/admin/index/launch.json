@@ -6,5 +6,6 @@
   "admin.index.launch.collections_defined": "Sammlungen definiert",
   "admin.index.launch.assets_uploaded": "Assets hochgeladen",
   "admin.index.launch.published_page_exists": "Veröffentlichte Seite vorhanden",
-  "admin.index.launch.navigation_reviewed": "Navigation geprüft"
+  "admin.index.launch.navigation_reviewed": "Navigation geprüft",
+  "admin.index.launch.footer_reviewed": "Footer geprüft"
 }

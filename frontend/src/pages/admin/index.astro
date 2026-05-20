@@ -6,6 +6,7 @@ import AdminCard from '../../components/admin/cards/Card.astro';
 import AdminField from '../../components/admin/fields/Field.astro';
 import AdminInput from '../../components/admin/fields/Input.astro';
 import AdminSelect from '../../components/admin/fields/Select.astro';
+import OrionActivationCard from '../../features/orion/admin/components/OrionActivationCard.astro';
 import { getAdminAssets } from '../../features/assets/admin/api';
 import type { AssetItem } from '../../features/assets/core/types';
 import { getAdminPages } from '../../features/pages/admin/api';
@@ -27,6 +28,7 @@ const {
 	headers,
 	profile,
 	profileError,
+	messages,
 	t,
 	tf,
 } = await loadAdminContext(Astro, [
@@ -39,6 +41,7 @@ const {
 	'admin/index/navigation',
 	'admin/index/footer',
 	'admin/index/launch',
+	'admin/orion/assistant',
 ]);
 
 try {
@@ -72,11 +75,12 @@ function cardAction({ href, label }: AdminCardLink) {
 }
 
 const launchItems = [
-	{ label: t('admin.index.launch.profile_selected', 'Site profile selected'), done: Boolean(profile?.profile_key) },
-	{ label: t('admin.index.launch.collections_defined', 'Collections defined'), done: Boolean(vocabulary?.collections.length) },
-	{ label: t('admin.index.launch.assets_uploaded', 'Assets uploaded'), done: assets.length > 0 },
-	{ label: t('admin.index.launch.published_page_exists', 'Published page exists'), done: publishedPages > 0 },
-	{ label: t('admin.index.launch.navigation_reviewed', 'Navigation reviewed'), done: pages.some((page) => page.show_in_nav) },
+	{ label: t('admin.index.launch.profile_selected', 'Site profile selected'), done: Boolean(profile?.profile_key), href: '' },
+	{ label: t('admin.index.launch.collections_defined', 'Collections defined'), done: Boolean(vocabulary?.collections.length), href: '' },
+	{ label: t('admin.index.launch.assets_uploaded', 'Assets uploaded'), done: assets.length > 0, href: '/admin/assets' },
+	{ label: t('admin.index.launch.published_page_exists', 'Published page exists'), done: publishedPages > 0, href: '/admin/pages' },
+	{ label: t('admin.index.launch.navigation_reviewed', 'Navigation reviewed'), done: pages.some((page) => page.show_in_nav), href: '/admin/headerNav' },
+	{ label: t('admin.index.launch.footer_reviewed', 'Footer reviewed'), done: true, href: '/admin/footer' },
 ];
 
 const navCards = [
@@ -153,6 +157,8 @@ const navCards = [
 		) : null}
 
 		<div class="mt-6 grid gap-5">
+			<OrionActivationCard messages={messages} />
+
 			{profile ? (
 				<AdminCard>
 					<div class="grid gap-5">
@@ -242,7 +248,6 @@ const navCards = [
 			<AdminCard>
 				<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
 					<div>
-						<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{t('admin.index.launch.step', 'Step 07')}</div>
 						<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">{t('admin.index.launch.title', 'Review & Launch')}</h2>
 						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
 							{t('admin.index.launch.body', 'Use this checklist before sharing the site. Later, this is where an agent can guide the setup flow.')}
@@ -252,13 +257,16 @@ const navCards = [
 
 				<div class="mt-4 grid gap-2 md:grid-cols-2">
 					{launchItems.map((item) => (
-						<div class="flex items-center gap-2 rounded-[var(--site-radius-input)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]">
+						<a
+							href={item.href || '#'}
+							class="flex items-center gap-2 rounded-[var(--site-radius-input)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]"
+						>
 							<span class:list={[
 								'inline-flex h-2.5 w-2.5 rounded-full',
 								item.done ? 'bg-green-500' : 'bg-[var(--site-color-border)]',
 							]}></span>
 							{item.label}
-						</div>
+						</a>
 					))}
 				</div>
 			</AdminCard>

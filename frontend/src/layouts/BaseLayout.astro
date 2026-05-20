@@ -2,7 +2,9 @@
 import '../styles/global.css';
 import HeaderNav from '../features/pages/public/components/CmsHeaderNav.astro';
 import CmsFooter from '../features/footer/public/components/CmsFooter.astro';
+import OrionAssistant from '../features/orion/admin/components/OrionAssistant.astro';
 import { loadSiteConfig } from './public/ssr';
+import { loadAdminContext } from '../lib/admin/context';
 import { resolveSiteTheme, siteThemeStyleVars } from '../features/site/core/theme';
 import type { SiteSettings } from '../features/site/core/types';
 import type { NavItem } from '../features/headerNav/core/types';
@@ -60,6 +62,17 @@ const canonicalUrl = canonical ?? Astro.url.href;
 
 const resolvedTheme = resolveSiteTheme(siteConfig.theme, siteConfig.primary_font);
 const themeVars = siteThemeStyleVars(resolvedTheme);
+const isAdminPage = Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/admin/auth');
+let orionMessages: Record<string, string> = {};
+
+if (isAdminPage) {
+	try {
+		const adminContext = await loadAdminContext(Astro, ['admin/orion/assistant']);
+		orionMessages = adminContext.messages;
+	} catch {
+		orionMessages = {};
+	}
+}
 ---
 
 <!doctype html>
@@ -122,5 +135,7 @@ const themeVars = siteThemeStyleVars(resolvedTheme);
 			navItems={navItems}
 			footer={footer}
 		/>
+
+		{isAdminPage ? <OrionAssistant pathname={Astro.url.pathname} messages={orionMessages} /> : null}
 	</body>
 </html>
