@@ -10,7 +10,26 @@ class OrionSiteProfileSummaryRequest(BaseModel):
     message: str = ""
 
 
+class OrionSiteProfileCapabilities(BaseModel):
+    task: str = "site_profile_setup"
+    goal: str = ""
+    summary_shape: dict[str, object] = Field(default_factory=dict)
+    proposal_shape: dict[str, object] = Field(default_factory=dict)
+    allowed_templates: list[str] = Field(default_factory=list)
+    required_summary_fields: list[str] = Field(default_factory=list)
+    deferred_to_site_settings: list[str] = Field(default_factory=list)
+    model_instruction: str = ""
+
+
+class OrionSiteProfileCapabilitiesData(BaseModel):
+    capabilities: OrionSiteProfileCapabilities
+
+
 class OrionSiteProfileSummary(BaseModel):
+    admin_message: str = ""
+    capabilities: OrionSiteProfileCapabilities | None = None
+    model_status: str = "not_configured"
+    model_input: dict[str, object] = Field(default_factory=dict)
     suggested_profile_key: str = ""
     site_type: str = ""
     business_type: str = ""
@@ -60,7 +79,24 @@ class OrionSiteSummaryRequest(BaseModel):
     message: str = ""
 
 
+class OrionSiteCapabilities(BaseModel):
+    task: str = "site_settings_setup"
+    goal: str = ""
+    summary_shape: dict[str, object] = Field(default_factory=dict)
+    proposal_shape: dict[str, object] = Field(default_factory=dict)
+    required_summary_fields: list[str] = Field(default_factory=list)
+    model_instruction: str = ""
+
+
+class OrionSiteCapabilitiesData(BaseModel):
+    capabilities: OrionSiteCapabilities
+
+
 class OrionSiteSummary(BaseModel):
+    admin_message: str = ""
+    capabilities: OrionSiteCapabilities | None = None
+    model_status: str = "not_configured"
+    model_input: dict[str, object] = Field(default_factory=dict)
     site_name: str = ""
     short_description: str = ""
     logo_preference: str = ""
@@ -98,3 +134,68 @@ class OrionSiteProposalData(BaseModel):
 
 class OrionSiteApplyRequest(BaseModel):
     proposal: OrionSiteProposal
+
+
+class OrionContactBlockCapability(BaseModel):
+    type: str
+    purpose: str
+    fields: list[str] = Field(default_factory=list)
+    required_fields: list[str] = Field(default_factory=list)
+
+
+class OrionContactCapabilities(BaseModel):
+    task: str = "contact_page_content"
+    goal: str = ""
+    template: str = "contact"
+    summary_shape: dict[str, object] = Field(default_factory=dict)
+    proposal_shape: dict[str, object] = Field(default_factory=dict)
+    allowed_blocks: list[OrionContactBlockCapability] = Field(default_factory=list)
+    layout_variants: list[str] = Field(default_factory=list)
+    required_blocks: list[str] = Field(default_factory=list)
+    max_sections: int = 3
+    model_instruction: str = ""
+
+
+class OrionContactCapabilitiesData(BaseModel):
+    capabilities: OrionContactCapabilities
+
+
+class OrionContactSummaryRequest(BaseModel):
+    message: str = ""
+    page_id: int | None = None
+    current_content: dict[str, object] | None = None
+
+
+class OrionContactSummary(BaseModel):
+    template: str = "contact"
+    admin_message: str = ""
+    page_id: int | None = None
+    capabilities: OrionContactCapabilities
+    model_status: str = "not_configured"
+    model_input: dict[str, object] = Field(default_factory=dict)
+    missing_fields: list[str] = Field(default_factory=list)
+
+
+class OrionContactSummaryData(BaseModel):
+    summary: OrionContactSummary
+
+
+class OrionContactProposalRequest(BaseModel):
+    summary: OrionContactSummary
+    content: dict[str, object] | None = None
+
+
+class OrionContactProposal(BaseModel):
+    template: str = "contact"
+    content: dict[str, object] = Field(default_factory=dict)
+    agent_notes: str = ""
+    metadata: dict[str, object] = Field(default_factory=dict)
+
+
+class OrionContactProposalData(BaseModel):
+    proposal: OrionContactProposal
+
+
+class OrionContactApplyRequest(BaseModel):
+    page_id: int
+    proposal: OrionContactProposal

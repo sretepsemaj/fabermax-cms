@@ -17,6 +17,10 @@ AUTH_RESOURCE = "admin.auth"
 ORION_RESOURCE = "admin.orion.site"
 
 EXPECTED_SUMMARY_KEYS = {
+    "admin_message",
+    "capabilities",
+    "model_status",
+    "model_input",
     "site_name",
     "short_description",
     "logo_preference",
@@ -60,6 +64,10 @@ def assert_summary_contract(summary: dict[str, Any]) -> None:
     missing = EXPECTED_SUMMARY_KEYS - set(summary.keys())
     assert not missing, f"Missing Orion site summary keys: {missing}"
 
+    assert isinstance(summary["admin_message"], str)
+    assert isinstance(summary["capabilities"], dict)
+    assert isinstance(summary["model_status"], str)
+    assert isinstance(summary["model_input"], dict)
     assert isinstance(summary["site_name"], str)
     assert isinstance(summary["short_description"], str)
     assert isinstance(summary["logo_preference"], str)
@@ -112,10 +120,9 @@ def assert_proposal_data(body: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> None:
-    log("ORION SITE SUMMARY REQUIRES ADMIN SESSION")
-    res = requests.post(
-        f"{BASE}/api/orion/v1/site/summary",
-        json={"message": "The site name is Joyce Robins Gallery."},
+    log("ORION SITE CAPABILITIES REQUIRE ADMIN SESSION")
+    res = requests.get(
+        f"{BASE}/api/orion/v1/site/capabilities",
         timeout=TIMEOUT,
     )
     print_body(res)
@@ -128,19 +135,42 @@ def main() -> None:
         status_code=401,
     )
 
-    print("AGENT CHECK: Orion site summary endpoint rejects unauthenticated requests")
+    print("AGENT CHECK: Orion site capabilities endpoint rejects unauthenticated requests")
 
     session = login()
 
+    log("ORION SITE CAPABILITIES RETURNS MINI CONTRACT")
+    res = session.get(
+        f"{BASE}/api/orion/v1/site/capabilities",
+        timeout=TIMEOUT,
+    )
+    print_body(res)
+    body = assert_api_success(res, resource=ORION_RESOURCE, action="capabilities")
+    capabilities = body["data"]["capabilities"]
+
+    assert capabilities["task"] == "site_settings_setup"
+    assert "summary_shape" in capabilities
+    assert "proposal_shape" in capabilities
+    assert "model_instruction" in capabilities
+    assert capabilities["required_summary_fields"] == [
+        "site_name",
+        "short_description",
+        "style_words",
+        "color_preferences",
+        "font_preference",
+        "seo_description",
+    ]
+
+    print("AGENT CHECK: Orion site capabilities gives Mini Orion the response shapes")
+
     log("ORION SITE SUMMARY RETURNS AGENT ENVELOPE")
+    message = (
+        "The site name is Joyce Robins Gallery. It is a jewelry gallery "
+        "and should feel clean and professional with black and white colors."
+    )
     res = session.post(
         f"{BASE}/api/orion/v1/site/summary",
-        json={
-            "message": (
-                "The site name is Joyce Robins Gallery. It is a jewelry gallery "
-                "and should feel clean and professional with black and white colors."
-            )
-        },
+        json={"message": message},
         timeout=TIMEOUT,
     )
     print_body(res)
@@ -148,23 +178,49 @@ def main() -> None:
     body = assert_api_success(res, resource=ORION_RESOURCE, action="summarize")
     summary = assert_summary_data(body)
 
-    assert summary["site_name"] == "Joyce Robins Gallery"
-    assert summary["short_description"] == "Jewelry gallery and portfolio."
-    assert summary["logo_preference"] == "later"
-    assert summary["style_words"] == ["clean", "professional"]
-    assert summary["color_preferences"] == ["black", "white"]
-    assert summary["font_preference"] == "sans-serif"
-    assert summary["seo_title"] == "Joyce Robins Gallery"
-    assert summary["seo_description"] == "Joyce Robins Gallery is a jewelry gallery showcasing handcrafted work."
-    assert summary["missing_fields"] == []
+    assert summary["admin_message"] == message
+    assert summary["model_status"] == "not_configured"
+    assert summary["model_input"]["admin_message"] == message
+    assert summary["model_input"]["capabilities"]["task"] == "site_settings_setup"
+    assert summary["site_name"] == ""
+    assert summary["short_description"] == ""
+    assert summary["logo_preference"] == ""
+    assert summary["style_words"] == []
+    assert summary["color_preferences"] == []
+    assert summary["font_preference"] == ""
+    assert summary["seo_title"] == ""
+    assert summary["seo_description"] == ""
+    assert summary["missing_fields"] == [
+        "site_name",
+        "short_description",
+        "style_words",
+        "color_preferences",
+        "font_preference",
+        "seo_description",
+    ]
 
     print("AGENT CHECK: Orion site summary uses ok/data/meta/error")
-    print("AGENT CHECK: Orion site summary keeps schema keys in English")
+    print("AGENT CHECK: Orion site summary builds model_input without keyword detection")
 
     log("ORION SITE PROPOSAL RETURNS AGENT ENVELOPE")
+    model_summary = dict(summary)
+    model_summary.update(
+        {
+            "site_name": "Joyce Robins Gallery",
+            "short_description": "Jewelry gallery and portfolio.",
+            "logo_preference": "later",
+            "style_words": ["clean", "professional"],
+            "color_preferences": ["black", "white"],
+            "font_preference": "sans-serif",
+            "seo_title": "Joyce Robins Gallery",
+            "seo_description": "Joyce Robins Gallery is a jewelry gallery showcasing handcrafted work.",
+            "missing_fields": [],
+            "model_status": "mocked_for_test",
+        }
+    )
     res = session.post(
         f"{BASE}/api/orion/v1/site/proposal",
-        json={"summary": summary},
+        json={"summary": model_summary},
         timeout=TIMEOUT,
     )
     print_body(res)
@@ -175,9 +231,9 @@ def main() -> None:
     assert proposal["site_name"] == "Joyce Robins Gallery"
     assert proposal["primary_font"] == "Inter, system-ui, sans-serif"
     assert proposal["default_seo_title"] == "Joyce Robins Gallery"
-    assert proposal["metadata"]["orion_summary"] == summary
+    assert proposal["metadata"]["orion_summary"] == model_summary
 
-    print("AGENT CHECK: Orion site proposal is site-shaped but not saved")
+    print("AGENT CHECK: Orion site proposal accepts model-shaped summary but is not saved")
 
     log("ORION SITE APPLY SAVES PROPOSAL")
     res = session.post(

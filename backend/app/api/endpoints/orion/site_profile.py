@@ -8,6 +8,7 @@ from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.orion import (
     OrionSiteProfileApplyRequest,
+    OrionSiteProfileCapabilitiesData,
     OrionSiteProfileProposalData,
     OrionSiteProfileProposalRequest,
     OrionSiteProfileSummaryData,
@@ -16,11 +17,26 @@ from app.schemas.orion import (
 from app.schemas.site_profile import SiteProfileRead
 from app.services.orion.site_profile import (
     apply_site_profile_proposal,
+    get_site_profile_capabilities,
     propose_site_profile_from_summary,
     summarize_site_profile_context,
 )
 
 router = APIRouter()
+
+
+@router.get("/capabilities", response_model=ApiResponse[OrionSiteProfileCapabilitiesData])
+def get_orion_site_profile_capabilities(
+    _: None = Depends(require_admin),
+) -> ApiResponse[OrionSiteProfileCapabilitiesData]:
+    capabilities = get_site_profile_capabilities()
+
+    return ApiResponse(
+        ok=True,
+        data=OrionSiteProfileCapabilitiesData(capabilities=capabilities),
+        meta=ApiMeta(resource="admin.orion.site_profile", action="capabilities"),
+        error=None,
+    )
 
 
 @router.post("/summary", response_model=ApiResponse[OrionSiteProfileSummaryData])
