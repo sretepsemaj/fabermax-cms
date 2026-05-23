@@ -26,6 +26,8 @@ ApiResource = Literal[
     "admin.i18n",
     "admin.header_nav",
     "admin.footer",
+    "admin.orion.site_profile",
+    "admin.orion.site",
     "admin.page_templates",
     "admin.auth",
 ]
@@ -36,8 +38,11 @@ ApiAction = Literal[
     "create",
     "update",
     "delete",
+    "apply",
     "login",
     "logout",
+    "propose",
+    "summarize",
 ]
 
 

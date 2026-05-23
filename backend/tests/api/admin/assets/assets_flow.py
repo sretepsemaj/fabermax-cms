@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from tests.api._helpers import log
-from tests.api.assets.admin import test_assets_cru, test_assets_d
-from tests.api.assets.public import test_assets
+from tests.api.admin.assets.admin import test_assets_cru
+from tests.api.admin.assets.admin import test_assets_d
+from tests.api.admin.assets.public import test_assets
 
 
 # From backend, run:

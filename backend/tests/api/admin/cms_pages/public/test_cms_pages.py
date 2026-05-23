@@ -13,7 +13,7 @@ from tests.api._helpers import (
     log,
     print_body,
 )
-from tests.api.cms_pages.cms_pages_state import read_cms_pages_state
+from tests.api.admin.cms_pages.cms_pages_state import read_cms_pages_state
 
 
 # From backend, run:

@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from tests.api.cms_pages.admin import test_cms_pages_cru, test_cms_pages_d
-from tests.api.cms_pages.public import test_cms_pages
+from tests.api.admin.cms_pages.admin import test_cms_pages_cru
+from tests.api.admin.cms_pages.admin import test_cms_pages_d
+from tests.api.admin.cms_pages.public import test_cms_pages
 from tests.api._helpers import log
 
 

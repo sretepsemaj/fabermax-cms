@@ -8,7 +8,7 @@ from tests.api._helpers import (
     log,
     print_body,
 )
-from tests.api.assets.assets_state import clear_assets_state, read_assets_state
+from tests.api.admin.assets.assets_state import clear_assets_state, read_assets_state
 
 
 # From backend, run:
