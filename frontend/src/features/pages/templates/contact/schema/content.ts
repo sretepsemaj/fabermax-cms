@@ -1,5 +1,12 @@
 import { resolveContactLayout } from '../layouts';
-import type { ContactPageHeader, ContactSection, ContactTemplateContent } from './types';
+import type {
+	ContactFormSection,
+	ContactIntroSection,
+	ContactPageHeader,
+	ContactSection,
+	ContactTemplateContent,
+	ContactTemplateSection,
+} from './types';
 
 export const DEFAULT_CONTACT_SECTION: ContactSection = {
 	type: 'contact',
@@ -56,21 +63,55 @@ function normalizePageHeader(
 
 function normalizeContactSection(value: unknown): ContactSection {
 	const raw = asObject(value);
+	const content = asObject(raw.content);
+	const isBlockShape = raw.type === 'contact_details';
 
 	return {
 		type: 'contact',
-		layout_variant: resolveContactLayout(raw.layout_variant),
+		layout_variant: resolveContactLayout(isBlockShape ? raw.variant : raw.layout_variant),
 		show_card_header: asBool(raw.show_card_header, DEFAULT_CONTACT_SECTION.show_card_header),
-		email: asString(raw.email),
-		phone: asString(raw.phone),
-		location: asString(raw.location),
+		email: asString(isBlockShape ? content.email : raw.email),
+		phone: asString(isBlockShape ? content.phone : raw.phone),
+		location: asString(isBlockShape ? content.location : raw.location),
 	};
+}
+
+function normalizeContactIntroSection(value: unknown): ContactIntroSection {
+	const raw = asObject(value);
+
+	return {
+		type: 'contact_intro',
+		layout_variant: resolveContactLayout(raw.layout_variant),
+		eyebrow: asString(raw.eyebrow),
+		heading: asString(raw.heading),
+		body: asString(raw.body),
+	};
+}
+
+function normalizeContactFormSection(value: unknown): ContactFormSection {
+	const raw = asObject(value);
+
+	return {
+		type: 'contact_form',
+		layout_variant: resolveContactLayout(raw.layout_variant),
+		heading: asString(raw.heading),
+		body: asString(raw.body),
+		submit_label: asString(raw.submit_label, 'Send message'),
+	};
+}
+
+function normalizeContactTemplateSection(value: unknown): ContactTemplateSection {
+	const raw = asObject(value);
+
+	if (raw.type === 'contact_intro') return normalizeContactIntroSection(raw);
+	if (raw.type === 'contact_form') return normalizeContactFormSection(raw);
+	return normalizeContactSection(raw);
 }
 
 export function normalizeContactTemplateContent(value: unknown): ContactTemplateContent {
 	const raw = asObject(value);
 	const rawSections = Array.isArray(raw.sections) ? raw.sections : [];
-	const sections = rawSections.map((section) => normalizeContactSection(section));
+	const sections = rawSections.map((section) => normalizeContactTemplateSection(section));
 
 	return {
 		show_page_header: asBool(raw.show_page_header, DEFAULT_CONTACT_TEMPLATE_CONTENT.show_page_header),

@@ -169,3 +169,8 @@ export function createWorkflowForDomain(domain: OrionWorkflowDomain): OrionWorkf
 		proposal: null,
 	};
 }
+
+export function workflowDomainForPath(pathname: string): OrionWorkflowDomain {
+	if (/^\/admin\/pages\/\d+\/?$/.test(pathname)) return 'contact_page';
+	return 'site_profile';
+}

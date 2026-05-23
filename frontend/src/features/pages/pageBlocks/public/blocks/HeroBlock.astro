@@ -1,0 +1,86 @@
+---
+import type { PageBlockSection } from '../../core/types';
+
+interface Props {
+	section: PageBlockSection;
+}
+
+const { section } = Astro.props as Props;
+const headline = section.content.headline || '';
+const body = section.content.body || '';
+const actions = section.actions || [];
+---
+
+<section class="pb-hero">
+	<div class="pb-hero__inner">
+		<h1>{headline}</h1>
+		{body ? <p>{body}</p> : null}
+		{actions.length ? (
+			<div class="pb-hero__actions">
+				{actions.map((action) => (
+					<a class={`pb-button pb-button--${action.style || 'primary'}`} href={action.href}>
+						{action.label}
+					</a>
+				))}
+			</div>
+		) : null}
+	</div>
+</section>
+
+<style>
+	.pb-hero {
+		background: var(--site-color-panel, #f7f7f4);
+		border-bottom: 1px solid var(--site-color-border-soft, #d8d6cf);
+		padding: clamp(4rem, 10vw, 8rem) 1.25rem;
+	}
+
+	.pb-hero__inner {
+		margin: 0 auto;
+		max-width: 780px;
+		text-align: center;
+	}
+
+	.pb-hero h1 {
+		color: var(--site-color-text, #1f2933);
+		font-size: clamp(2.5rem, 8vw, 5rem);
+		font-weight: 700;
+		letter-spacing: 0;
+		line-height: 0.95;
+		margin: 0;
+	}
+
+	.pb-hero p {
+		color: var(--site-color-text-muted, #667085);
+		font-size: 1.125rem;
+		line-height: 1.7;
+		margin: 1.25rem auto 0;
+		max-width: 620px;
+	}
+
+	.pb-hero__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		justify-content: center;
+		margin-top: 1.75rem;
+	}
+
+	.pb-button {
+		border-radius: var(--site-radius-button, 0.5rem);
+		display: inline-flex;
+		font-size: 0.9375rem;
+		font-weight: 700;
+		padding: 0.75rem 1rem;
+		text-decoration: none;
+	}
+
+	.pb-button--primary {
+		background: var(--site-color-button-bg, #111111);
+		color: var(--site-color-button-text, #ffffff);
+	}
+
+	.pb-button--secondary {
+		border: 1px solid var(--site-color-border, #d8d6cf);
+		color: var(--site-color-text, #1f2933);
+	}
+</style>

@@ -18,7 +18,7 @@ export type OrionMessageAction = {
 	label: string;
 };
 
-export type OrionWorkflowDomain = 'site_profile' | 'site';
+export type OrionWorkflowDomain = 'site_profile' | 'site' | 'contact_page';
 
 export type OrionWorkflowStep = 'collecting' | 'summary_ready' | 'confirmed' | 'proposal_ready' | 'applied';
 
@@ -98,9 +98,42 @@ export type OrionSiteProposal = {
 	metadata: Record<string, unknown>;
 };
 
-export type OrionWorkflowSummary = OrionSummary | OrionSiteSummary;
+export type OrionContactBlockCapability = {
+	type: string;
+	purpose: string;
+	fields: string[];
+	required_fields: string[];
+};
 
-export type OrionWorkflowProposal = OrionSiteProfileProposal | OrionSiteProposal;
+export type OrionContactCapabilities = {
+	template: 'contact';
+	allowed_blocks: OrionContactBlockCapability[];
+	layout_variants: string[];
+	required_blocks: string[];
+	max_sections: number;
+	model_instruction: string;
+};
+
+export type OrionContactSummary = {
+	template: 'contact';
+	admin_message: string;
+	page_id: number | null;
+	capabilities: OrionContactCapabilities;
+	model_status: string;
+	model_input: Record<string, unknown>;
+	missing_fields: string[];
+};
+
+export type OrionContactProposal = {
+	template: 'contact';
+	content: Record<string, unknown>;
+	agent_notes: string;
+	metadata: Record<string, unknown>;
+};
+
+export type OrionWorkflowSummary = OrionSummary | OrionSiteSummary | OrionContactSummary;
+
+export type OrionWorkflowProposal = OrionSiteProfileProposal | OrionSiteProposal | OrionContactProposal;
 
 export type OrionAssistantState = {
 	enabled: boolean;
@@ -172,4 +205,22 @@ export type OrionLabels = {
 	siteApplyProposal: string;
 	siteApplySuccess: string;
 	siteApplyError: string;
+	pagesStep: string;
+	pagesTitle: string;
+	pagesGoal: string;
+	pagesPrompt: string;
+	contactCapabilitiesIntro: string;
+	contactSummaryIntro: string;
+	contactSummaryBlocks: string;
+	contactSummaryLayouts: string;
+	contactSummaryModelStatus: string;
+	contactConfirmedReply: string;
+	contactProposalIntro: string;
+	contactProposalHeader: string;
+	contactProposalSections: string;
+	contactProposalNotes: string;
+	contactProposalError: string;
+	contactApplyProposal: string;
+	contactApplySuccess: string;
+	contactApplyError: string;
 };

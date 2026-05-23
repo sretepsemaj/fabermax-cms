@@ -3,7 +3,7 @@ import type { CmsPage } from '../../../core/types';
 import type { SiteSettings } from '../../../../site/core/types';
 
 import { normalizeContactTemplateContent } from '../schema/content';
-import { contactSectionLayoutRegistry } from './layouts/registry';
+import ContactSectionRenderer from './sections/ContactSectionRenderer.astro';
 
 interface Props {
 	page: CmsPage;
@@ -41,16 +41,8 @@ const headerIntroClass = firstSectionLayout === 'left'
 	) : null}
 
 	<div class="grid gap-8">
-		{content.sections.map((section) => {
-			const LayoutComponent = contactSectionLayoutRegistry[section.layout_variant] ?? contactSectionLayoutRegistry.center;
-
-			return (
-				<LayoutComponent
-					email={section.email}
-					phone={section.phone}
-					location={section.location}
-				/>
-			);
-		})}
+		{content.sections.map((section) => (
+			<ContactSectionRenderer section={section} />
+		))}
 	</div>
 </main>

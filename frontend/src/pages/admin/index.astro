@@ -10,6 +10,7 @@ import OrionActivationCard from '../../features/orion/admin/components/OrionActi
 import { getAdminAssets } from '../../features/assets/admin/api';
 import type { AssetItem } from '../../features/assets/core/types';
 import { getAdminPages } from '../../features/pages/admin/api';
+import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 import type { CmsPage } from '../../features/pages/core/types';
 import type { AssetVocabulary } from '../../features/siteProfile/core/types';
 import { loadAdminContext } from '../../lib/admin/context';
@@ -22,6 +23,9 @@ type AdminCardLink = {
 
 let pages: CmsPage[] = [];
 let assets: AssetItem[] = [];
+
+const redirect = await requireAdminOrRedirect(Astro);
+if (redirect) return redirect;
 
 const {
 	apiBaseUrl,

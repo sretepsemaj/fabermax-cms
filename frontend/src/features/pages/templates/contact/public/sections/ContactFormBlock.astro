@@ -1,0 +1,43 @@
+---
+import type { ContactFormSection } from '../../schema/types';
+
+type Props = {
+	section: ContactFormSection;
+};
+
+const { section } = Astro.props as Props;
+const alignment = section.layout_variant;
+const submitLabel = section.submit_label || 'Send message';
+const alignmentClass = alignment === 'left'
+	? 'mr-auto'
+	: alignment === 'right'
+		? 'ml-auto'
+		: 'mx-auto';
+---
+
+<section class={`grid w-full max-w-[var(--site-content-width)] gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-5 ${alignmentClass}`}>
+	{section.heading || section.body ? (
+		<header class="grid gap-2">
+			{section.heading ? <h2 class="text-2xl font-semibold tracking-tight">{section.heading}</h2> : null}
+			{section.body ? <p class="text-sm leading-6 text-[var(--site-color-text-muted)]">{section.body}</p> : null}
+		</header>
+	) : null}
+
+	<form class="grid gap-3">
+		<label class="grid gap-1 text-sm font-medium">
+			Name
+			<input class="rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] px-3 py-2 font-normal" type="text" name="name" />
+		</label>
+		<label class="grid gap-1 text-sm font-medium">
+			Email
+			<input class="rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] px-3 py-2 font-normal" type="email" name="email" />
+		</label>
+		<label class="grid gap-1 text-sm font-medium">
+			Message
+			<textarea class="min-h-32 rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] px-3 py-2 font-normal" name="message"></textarea>
+		</label>
+		<button class="justify-self-start rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm font-semibold text-[var(--site-color-button-text)]" type="button">
+			{submitLabel}
+		</button>
+	</form>
+</section>

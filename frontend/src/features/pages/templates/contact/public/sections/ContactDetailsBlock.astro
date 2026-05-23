@@ -1,0 +1,46 @@
+---
+import type { ContactSection } from '../../schema/types';
+
+type Props = {
+	section: ContactSection;
+};
+
+const { section } = Astro.props as Props;
+const { email, phone, location, layout_variant } = section;
+const hasContactDetail = Boolean(email || phone || location);
+const phoneHref = phone ? phone.replace(/[^+0-9]/g, '') : '';
+const alignmentClass = layout_variant === 'left'
+	? 'mr-auto text-left'
+	: layout_variant === 'right'
+		? 'ml-auto text-right'
+		: 'mx-auto text-center';
+---
+
+<div class={`grid w-full max-w-[var(--site-content-width)] gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-5 ${alignmentClass}`}>
+	{hasContactDetail ? (
+		<>
+			{email ? (
+				<div>
+					<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Email</div>
+					<a class="mt-1 block text-sm underline" href={`mailto:${email}`}>{email}</a>
+				</div>
+			) : null}
+
+			{phone ? (
+				<div>
+					<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Phone</div>
+					<a class="mt-1 block text-sm underline" href={`tel:${phoneHref}`}>{phone}</a>
+				</div>
+			) : null}
+
+			{location ? (
+				<div>
+					<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Location</div>
+					<p class="mt-1 whitespace-pre-line text-sm leading-6">{location}</p>
+				</div>
+			) : null}
+		</>
+	) : (
+		<p class="text-sm text-[var(--site-color-text-muted)]">Contact details are coming soon.</p>
+	)}
+</div>

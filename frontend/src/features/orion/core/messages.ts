@@ -1,5 +1,7 @@
 import type {
 	OrionLabels,
+	OrionContactProposal,
+	OrionContactSummary,
 	OrionMessage,
 	OrionPageContext,
 	OrionSiteProposal,
@@ -30,8 +32,16 @@ function isSiteSummary(summary: OrionWorkflowSummary): summary is OrionSiteSumma
 	return 'site_name' in summary;
 }
 
+function isContactSummary(summary: OrionWorkflowSummary): summary is OrionContactSummary {
+	return 'capabilities' in summary && summary.template === 'contact';
+}
+
 function isSiteProposal(proposal: OrionWorkflowProposal): proposal is OrionSiteProposal {
 	return 'default_seo_title' in proposal;
+}
+
+function isContactProposal(proposal: OrionWorkflowProposal): proposal is OrionContactProposal {
+	return 'content' in proposal && proposal.template === 'contact';
 }
 
 export function createSummaryMessage(
@@ -40,6 +50,7 @@ export function createSummaryMessage(
 	domain: OrionWorkflowDomain = 'site_profile',
 ): OrionMessage {
 	if (domain === 'site' && isSiteSummary(summary)) return createSiteSummaryMessage(summary, labels);
+	if (domain === 'contact_page' && isContactSummary(summary)) return createContactSummaryMessage(summary, labels);
 
 	const lines = [
 		labels.summaryIntro,
@@ -56,6 +67,34 @@ export function createSummaryMessage(
 		`${labels.summaryAssetRoles}: ${listOrEmpty(summary.suggested_asset_roles, labels.summaryEmpty)}`,
 		`${labels.summaryCollections}: ${listOrEmpty(summary.suggested_collections, labels.summaryEmpty)}`,
 		`${labels.summaryDeferred}: ${listOrEmpty(summary.deferred_to_site_settings, labels.summaryEmpty)}`,
+	];
+
+	if (summary.missing_fields.length) {
+		lines.push('', `${labels.summaryMissing}: ${summary.missing_fields.join(', ')}`);
+	}
+
+	return {
+		role: 'assistant',
+		text: lines.join('\n'),
+		actions: [
+			{ id: 'confirm_summary', label: labels.confirmSummary },
+			{ id: 'edit_summary', label: labels.editSummary },
+		],
+	};
+}
+
+function createContactSummaryMessage(summary: OrionContactSummary, labels: OrionLabels): OrionMessage {
+	const blockList = summary.capabilities.allowed_blocks
+		.map((block) => `${block.type} (${block.purpose})`)
+		.join('\n');
+	const lines = [
+		labels.contactSummaryIntro,
+		'',
+		`${labels.contactSummaryBlocks}:`,
+		blockList || labels.summaryEmpty,
+		'',
+		`${labels.contactSummaryLayouts}: ${listOrEmpty(summary.capabilities.layout_variants, labels.summaryEmpty)}`,
+		`${labels.contactSummaryModelStatus}: ${valueOrEmpty(summary.model_status, labels.summaryEmpty)}`,
 	];
 
 	if (summary.missing_fields.length) {
@@ -104,6 +143,12 @@ export function createConfirmedMessage(
 	labels: OrionLabels,
 	domain: OrionWorkflowDomain = 'site_profile',
 ): OrionMessage {
+	if (domain === 'contact_page') {
+		return {
+			role: 'assistant',
+			text: labels.contactConfirmedReply,
+		};
+	}
 	return {
 		role: 'assistant',
 		text: domain === 'site' ? labels.siteConfirmedReply : labels.confirmedReply,
@@ -116,6 +161,7 @@ export function createProposalMessage(
 	domain: OrionWorkflowDomain = 'site_profile',
 ): OrionMessage {
 	if (domain === 'site' && isSiteProposal(proposal)) return createSiteProposalMessage(proposal, labels);
+	if (domain === 'contact_page' && isContactProposal(proposal)) return createContactProposalMessage(proposal, labels);
 
 	const siteProfileProposal = proposal as OrionSiteProfileProposal;
 	const pageList = siteProfileProposal.default_pages
@@ -139,6 +185,42 @@ export function createProposalMessage(
 		text: lines.join('\n'),
 		actions: [
 			{ id: 'apply_proposal', label: labels.applyProposal },
+			{ id: 'edit_summary', label: labels.editSummary },
+		],
+	};
+}
+
+function createContactProposalMessage(proposal: OrionContactProposal, labels: OrionLabels): OrionMessage {
+	const content = proposal.content as {
+		page_header?: { heading?: unknown; intro?: unknown };
+		sections?: unknown;
+	};
+	const pageHeader = content.page_header || {};
+	const sections = Array.isArray(content.sections) ? content.sections : [];
+	const sectionList = sections
+		.map((section, index) => {
+			if (!section || typeof section !== 'object') return `${index + 1}. unknown`;
+			const type = 'type' in section ? String(section.type || 'unknown') : 'unknown';
+			const layout = 'layout_variant' in section ? String(section.layout_variant || 'center') : 'center';
+			return `${index + 1}. ${type} (${layout})`;
+		})
+		.join('\n');
+
+	const lines = [
+		labels.contactProposalIntro,
+		'',
+		`${labels.contactProposalHeader}: ${valueOrEmpty(String(pageHeader.heading || ''), labels.summaryEmpty)}`,
+		`${labels.contactProposalSections}:`,
+		sectionList || labels.summaryEmpty,
+		'',
+		`${labels.contactProposalNotes}: ${valueOrEmpty(proposal.agent_notes, labels.summaryEmpty)}`,
+	];
+
+	return {
+		role: 'assistant',
+		text: lines.join('\n'),
+		actions: [
+			{ id: 'apply_proposal', label: labels.contactApplyProposal },
 			{ id: 'edit_summary', label: labels.editSummary },
 		],
 	};
@@ -173,7 +255,11 @@ export function createApplySuccessMessage(
 ): OrionMessage {
 	return {
 		role: 'assistant',
-		text: domain === 'site' ? labels.siteApplySuccess : labels.applySuccess,
+		text: domain === 'contact_page'
+			? labels.contactApplySuccess
+			: domain === 'site'
+				? labels.siteApplySuccess
+				: labels.applySuccess,
 	};
 }
 
@@ -188,5 +274,12 @@ export function createSiteTransitionMessage(labels: OrionLabels): OrionMessage {
 	return {
 		role: 'assistant',
 		text: `${labels.siteSettingsStep}: ${labels.siteSettingsTitle}\n\n${labels.siteSettingsTransition}\n\n${labels.siteSettingsPrompt}`,
+	};
+}
+
+export function createPagesSeedMessage(labels: OrionLabels): OrionMessage {
+	return {
+		role: 'assistant',
+		text: `${labels.pagesStep}: ${labels.pagesTitle}\n\n${labels.pagesPrompt}`,
 	};
 }

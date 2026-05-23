@@ -8,15 +8,21 @@ import {
 	createSummaryMessage,
 } from '../../core/messages';
 import {
+	applyContactPageProposal,
 	applySiteProfileProposal,
 	applySiteProposal,
+	proposeContactPage,
 	proposeSite,
 	proposeSiteProfile,
+	summarizeContactPageContext,
 	summarizeSiteContext,
 	summarizeSiteProfileContext,
 } from '../api';
+import { getAdminPage } from '../../../pages/admin/api';
 import { loadOrionState, saveOrionState } from '../../core/storage';
 import type {
+	OrionContactProposal,
+	OrionContactSummary,
 	OrionLabels,
 	OrionMessage,
 	OrionMessageAction,
@@ -31,12 +37,12 @@ import type {
 } from '../../core/types';
 import {
 	createWorkflowForDomain,
-	defaultWorkflowState,
 	isConfirmationIntent,
 	isSeoDescriptionQuestion,
 	isSiteSettingsIntent,
 	mergeSiteProfileSummary,
 	mergeSiteSummary,
+	workflowDomainForPath,
 } from '../../core/workflow';
 
 type AssistantElements = {
@@ -148,6 +154,24 @@ export function initOrionAssistant(root: HTMLElement): void {
 		siteApplyProposal: 'Save site settings',
 		siteApplySuccess: 'Site Settings saved. This two-step Orion setup is complete for now.',
 		siteApplyError: 'Orion could not save Site Settings yet. Check the Orion API route and try again.',
+		pagesStep: 'Step 03',
+		pagesTitle: 'Pages',
+		pagesGoal: 'Help plan and edit pages using the existing CMS page templates.',
+		pagesPrompt: 'Tell me what this page or section should communicate. I can help turn that into page content using the existing templates.',
+		contactCapabilitiesIntro: 'For contact pages, Orion can use intro, contact details, and form blocks. Tell me what should appear on this page.',
+		contactSummaryIntro: 'Here is the contact page flow Orion prepared:',
+		contactSummaryBlocks: 'Available blocks',
+		contactSummaryLayouts: 'Layouts',
+		contactSummaryModelStatus: 'Model status',
+		contactConfirmedReply: 'Great. I will prepare a contact page proposal and ask before saving anything.',
+		contactProposalIntro: 'Here is the contact page setup I would prepare:',
+		contactProposalHeader: 'Page heading',
+		contactProposalSections: 'Sections',
+		contactProposalNotes: 'Agent notes',
+		contactProposalError: 'Orion could not prepare the contact page proposal yet. Check the Orion API route and try again.',
+		contactApplyProposal: 'Save contact page',
+		contactApplySuccess: 'Contact page saved.',
+		contactApplyError: 'Orion could not save the contact page yet. Check the Orion API route and try again.',
 	};
 
 	const context = readJson(root.dataset.pageContext, fallbackContext);
@@ -172,9 +196,17 @@ export function initOrionAssistant(root: HTMLElement): void {
 		return Boolean(proposal && 'default_seo_title' in proposal);
 	}
 
+	function isContactSummary(summary: OrionWorkflowSummary | null): summary is OrionContactSummary {
+		return Boolean(summary && 'capabilities' in summary && (summary as OrionContactSummary).template === 'contact');
+	}
+
+	function isContactProposal(proposal: OrionWorkflowState['proposal']): proposal is OrionContactProposal {
+		return Boolean(proposal && 'content' in proposal && (proposal as OrionContactProposal).template === 'contact');
+	}
+
 	function normalizeWorkflow(existing: OrionWorkflowState | undefined): OrionWorkflowState | null {
 		if (!existing) return null;
-		if (existing.domain === 'site_profile' || existing.domain === 'site') return existing;
+		if (existing.domain === 'site_profile' || existing.domain === 'site' || existing.domain === 'contact_page') return existing;
 		return {
 			...existing,
 			domain: 'site_profile',
@@ -185,11 +217,17 @@ export function initOrionAssistant(root: HTMLElement): void {
 	function workflow(): OrionWorkflowState {
 		const existing = state.workflowsByPath[pathname];
 		const normalized = normalizeWorkflow(existing);
+		const desiredDomain = workflowDomainForPath(pathname);
+		if (desiredDomain === 'contact_page' && normalized?.domain !== 'contact_page') {
+			const next = createWorkflowForDomain(desiredDomain);
+			state.workflowsByPath[pathname] = next;
+			return next;
+		}
 		if (normalized) {
 			state.workflowsByPath[pathname] = normalized;
 			return normalized;
 		}
-		const next = defaultWorkflowState();
+		const next = createWorkflowForDomain(desiredDomain);
 		state.workflowsByPath[pathname] = next;
 		return next;
 	}
@@ -202,6 +240,16 @@ export function initOrionAssistant(root: HTMLElement): void {
 				title: labels.siteSettingsTitle,
 				goal: labels.siteSettingsGoal,
 				prompt: labels.siteSettingsPrompt,
+				allowedActions: [],
+			};
+		}
+		if (domain === 'contact_page') {
+			return {
+				key: 'pages',
+				step: labels.pagesStep,
+				title: labels.pagesTitle,
+				goal: labels.pagesGoal,
+				prompt: labels.pagesPrompt,
 				allowedActions: [],
 			};
 		}
@@ -315,7 +363,9 @@ export function initOrionAssistant(root: HTMLElement): void {
 			appendMessage(createConfirmedMessage(labels, nextWorkflow.domain));
 			try {
 				const proposal =
-					nextWorkflow.domain === 'site' && isSiteSummary(nextWorkflow.summary)
+					nextWorkflow.domain === 'contact_page' && isContactSummary(nextWorkflow.summary)
+						? await proposeContactPage(nextWorkflow.summary)
+						: nextWorkflow.domain === 'site' && isSiteSummary(nextWorkflow.summary)
 						? await proposeSite(nextWorkflow.summary)
 						: isSiteProfileSummary(nextWorkflow.summary)
 							? await proposeSiteProfile(nextWorkflow.summary)
@@ -329,7 +379,11 @@ export function initOrionAssistant(root: HTMLElement): void {
 				console.error(`[orion] ${nextWorkflow.domain} proposal failed`, error);
 				appendMessage({
 					role: 'assistant',
-					text: nextWorkflow.domain === 'site' ? labels.siteProposalError : labels.proposalError,
+					text: nextWorkflow.domain === 'contact_page'
+						? labels.contactProposalError
+						: nextWorkflow.domain === 'site'
+							? labels.siteProposalError
+							: labels.proposalError,
 				});
 			}
 			return;
@@ -346,7 +400,11 @@ export function initOrionAssistant(root: HTMLElement): void {
 			if (!nextWorkflow.proposal) return;
 			const appliedDomain = nextWorkflow.domain;
 			try {
-				if (appliedDomain === 'site' && isSiteProposal(nextWorkflow.proposal)) {
+				if (appliedDomain === 'contact_page' && isContactProposal(nextWorkflow.proposal)) {
+					const pageId = readPageIdFromPathname();
+					if (!pageId) throw new Error('Contact page id is required before applying a contact proposal.');
+					await applyContactPageProposal(pageId, nextWorkflow.proposal);
+				} else if (appliedDomain === 'site' && isSiteProposal(nextWorkflow.proposal)) {
 					await applySiteProposal(nextWorkflow.proposal);
 				} else if (isSiteProfileProposal(nextWorkflow.proposal)) {
 					await applySiteProfileProposal(nextWorkflow.proposal);
@@ -365,10 +423,34 @@ export function initOrionAssistant(root: HTMLElement): void {
 				console.error(`[orion] ${appliedDomain} apply failed`, error);
 				appendMessage({
 					role: 'assistant',
-					text: appliedDomain === 'site' ? labels.siteApplyError : labels.applyError,
+					text: appliedDomain === 'contact_page'
+						? labels.contactApplyError
+						: appliedDomain === 'site'
+							? labels.siteApplyError
+							: labels.applyError,
 				});
 			}
 		}
+	}
+
+	function readPageIdFromPathname(): number | null {
+		const match = pathname.match(/^\/admin\/pages\/(\d+)\/?$/);
+		if (!match) return null;
+		const pageId = Number(match[1]);
+		return Number.isFinite(pageId) && pageId > 0 ? pageId : null;
+	}
+
+	async function loadContactPageContext(): Promise<{ pageId: number | null; currentContent: Record<string, unknown> | null }> {
+		const pageId = readPageIdFromPathname();
+		if (!pageId) return { pageId: null, currentContent: null };
+		const page = await getAdminPage(pageId);
+		if (page.template !== 'contact') {
+			throw new Error('Orion contact flow can only run on contact template pages.');
+		}
+		return {
+			pageId,
+			currentContent: page.content || {},
+		};
 	}
 
 	elements.launcher?.addEventListener('click', () => {
@@ -394,7 +476,7 @@ export function initOrionAssistant(root: HTMLElement): void {
 
 	elements.clearButton?.addEventListener('click', () => {
 		state.messagesByPath[pathname] = [createSeedMessage(context)];
-		state.workflowsByPath[pathname] = defaultWorkflowState();
+		state.workflowsByPath[pathname] = createWorkflowForDomain(workflowDomainForPath(pathname));
 		if (elements.input) elements.input.value = '';
 		applyState();
 	});
@@ -441,11 +523,15 @@ export function initOrionAssistant(root: HTMLElement): void {
 				});
 			}
 			const summary =
-				activeWorkflow.domain === 'site'
+				activeWorkflow.domain === 'contact_page'
+					? await summarizeContactPageContext(text, await loadContactPageContext())
+					: activeWorkflow.domain === 'site'
 					? await summarizeSiteContext(text)
 					: await summarizeSiteProfileContext(text);
 			const mergedSummary =
-				activeWorkflow.domain === 'site' && isSiteSummary(summary)
+				activeWorkflow.domain === 'contact_page' && isContactSummary(summary)
+					? summary
+					: activeWorkflow.domain === 'site' && isSiteSummary(summary)
 					? mergeSiteSummary(isSiteSummary(activeWorkflow.summary) ? activeWorkflow.summary : null, summary)
 					: isSiteProfileSummary(summary)
 						? mergeSiteProfileSummary(

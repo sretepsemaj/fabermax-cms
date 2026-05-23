@@ -1,0 +1,106 @@
+---
+import Layout from '../layouts/BaseLayout.astro';
+import { normalizeContactTemplateContent } from '../features/pages/templates/contact/schema/content';
+
+const oldShape = {
+	show_page_header: true,
+	page_header: {
+		eyebrow: 'Old shape',
+		heading: 'Contact',
+		intro: 'This is the current contact JSON shape.',
+	},
+	sections: [
+		{
+			type: 'contact',
+			layout_variant: 'right',
+			show_card_header: false,
+			email: 'old@example.com',
+			phone: '(555) 111-2222',
+			location: 'Santa Fe, NM',
+		},
+	],
+};
+
+const blockShape = {
+	show_page_header: true,
+	page_header: {
+		eyebrow: 'Block-ish shape',
+		heading: 'Contact',
+		intro: 'This is the newer section/block-style shape.',
+	},
+	sections: [
+		{
+			type: 'contact_details',
+			variant: 'left',
+			content: {
+				email: 'new@example.com',
+				phone: '(555) 333-4444',
+				location: 'Albuquerque, NM',
+			},
+		},
+	],
+};
+
+const normalizedOldShape = normalizeContactTemplateContent(oldShape);
+const normalizedBlockShape = normalizeContactTemplateContent(blockShape);
+
+function pretty(value: unknown): string {
+	return JSON.stringify(value, null, 2);
+}
+---
+
+<Layout title="Contact Normalizer Demo">
+	<section class="mx-auto grid w-full max-w-6xl gap-8 px-6 py-12 text-[var(--site-color-text)]">
+		<div class="max-w-3xl">
+			<p class="text-xs font-semibold uppercase text-[var(--site-color-text-muted)]">Contact schema demo</p>
+			<h1 class="mt-2 text-3xl font-semibold">Old JSON and block-ish JSON normalize to the same shape</h1>
+			<p class="mt-3 text-sm leading-6 text-[var(--site-color-text-muted)]">
+				This page does not save anything. It only shows how the contact normalizer translates different JSON inputs into the shape the existing contact renderer already understands.
+			</p>
+		</div>
+
+		<div class="grid gap-5 lg:grid-cols-2">
+			<article class="grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
+				<h2 class="text-lg font-semibold">Current contact shape</h2>
+				<div class="grid gap-3">
+					<div>
+						<h3 class="text-sm font-semibold">Input</h3>
+						<pre>{pretty(oldShape)}</pre>
+					</div>
+					<div>
+						<h3 class="text-sm font-semibold">Normalized output</h3>
+						<pre>{pretty(normalizedOldShape)}</pre>
+					</div>
+				</div>
+			</article>
+
+			<article class="grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
+				<h2 class="text-lg font-semibold">Block-ish contact shape</h2>
+				<div class="grid gap-3">
+					<div>
+						<h3 class="text-sm font-semibold">Input</h3>
+						<pre>{pretty(blockShape)}</pre>
+					</div>
+					<div>
+						<h3 class="text-sm font-semibold">Normalized output</h3>
+						<pre>{pretty(normalizedBlockShape)}</pre>
+					</div>
+				</div>
+			</article>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	pre {
+		background: #111111;
+		border-radius: 8px;
+		color: #f7f7f7;
+		font-size: 0.8125rem;
+		line-height: 1.5;
+		margin: 0.5rem 0 0;
+		overflow-x: auto;
+		padding: 1rem;
+		white-space: pre-wrap;
+	}
+</style>
