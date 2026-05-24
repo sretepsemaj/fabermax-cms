@@ -1,3 +1,12 @@
+import type { OrionSiteProfileProposal, OrionSummary } from './workflow/siteProfile/types';
+
+export type {
+	OrionDefaultPageDefinition,
+	OrionSetupQuestion,
+	OrionSiteProfileProposal,
+	OrionSummary,
+} from './workflow/siteProfile/types';
+
 export type OrionPageContext = {
 	key: string;
 	step: string;
@@ -10,6 +19,7 @@ export type OrionPageContext = {
 export type OrionMessage = {
 	role: 'assistant' | 'user';
 	text: string;
+	review?: OrionReviewCard;
 	actions?: OrionMessageAction[];
 };
 
@@ -18,60 +28,32 @@ export type OrionMessageAction = {
 	label: string;
 };
 
+export type OrionReviewCard = {
+	eyebrow?: string;
+	title: string;
+	description?: string;
+	sections: OrionReviewSection[];
+};
+
+export type OrionReviewSection = {
+	title: string;
+	rows: OrionReviewRow[];
+};
+
+export type OrionReviewRow = {
+	label: string;
+	value: string | string[];
+};
+
 export type OrionWorkflowDomain = 'site_profile' | 'site' | 'contact_page';
 
 export type OrionWorkflowStep = 'collecting' | 'summary_ready' | 'confirmed' | 'proposal_ready' | 'applied';
-
-export type OrionSummary = {
-	suggested_profile_key: string;
-	site_type: string;
-	business_type: string;
-	work: string;
-	audience: string;
-	tone: string[];
-	suggested_templates: string[];
-	suggested_default_pages: string[];
-	suggested_asset_roles: string[];
-	suggested_collections: string[];
-	deferred_to_site_settings: string[];
-	missing_fields: string[];
-};
 
 export type OrionWorkflowState = {
 	domain: OrionWorkflowDomain;
 	step: OrionWorkflowStep;
 	summary: OrionWorkflowSummary | null;
 	proposal: OrionWorkflowProposal | null;
-};
-
-export type OrionDefaultPageDefinition = {
-	title: string;
-	path: string;
-	template: string;
-};
-
-export type OrionSetupQuestion = {
-	key: string;
-	question: string;
-	examples: string[];
-};
-
-export type OrionSiteProfileProposal = {
-	profile_key: string;
-	profile_version: string;
-	label: string;
-	description: string;
-	status: string;
-	is_active: boolean;
-	asset_vocabulary: {
-		roles: string[];
-		collections: string[];
-	};
-	enabled_templates: string[];
-	default_pages: OrionDefaultPageDefinition[];
-	setup_questions: OrionSetupQuestion[];
-	agent_notes: string;
-	metadata: Record<string, unknown>;
 };
 
 export type OrionSiteSummary = {
@@ -148,6 +130,10 @@ export type OrionLabels = {
 	shortReply: string;
 	heldReply: string;
 	summaryIntro: string;
+	summaryWebsiteSection: string;
+	summaryStructureSection: string;
+	summaryMediaSection: string;
+	summaryLaterSection: string;
 	summaryProfileKey: string;
 	summarySiteType: string;
 	summaryBusinessType: string;

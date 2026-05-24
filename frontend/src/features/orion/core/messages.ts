@@ -5,13 +5,13 @@ import type {
 	OrionMessage,
 	OrionPageContext,
 	OrionSiteProposal,
-	OrionSiteProfileProposal,
 	OrionSiteSummary,
-	OrionSummary,
 	OrionWorkflowDomain,
 	OrionWorkflowProposal,
 	OrionWorkflowSummary,
 } from './types';
+import type { OrionSiteProfileProposal, OrionSummary } from './workflow/siteProfile';
+import { createSiteProfileSummaryMessage } from './workflow/siteProfile';
 
 export function createSeedMessage(context: OrionPageContext): OrionMessage {
 	return {
@@ -51,36 +51,7 @@ export function createSummaryMessage(
 ): OrionMessage {
 	if (domain === 'site' && isSiteSummary(summary)) return createSiteSummaryMessage(summary, labels);
 	if (domain === 'contact_page' && isContactSummary(summary)) return createContactSummaryMessage(summary, labels);
-
-	const lines = [
-		labels.summaryIntro,
-		'',
-		`${labels.summaryProfileKey}: ${valueOrEmpty(summary.suggested_profile_key, labels.summaryEmpty)}`,
-		`${labels.summarySiteType}: ${valueOrEmpty(summary.site_type, labels.summaryEmpty)}`,
-		`${labels.summaryBusinessType}: ${valueOrEmpty(summary.business_type, labels.summaryEmpty)}`,
-		`${labels.summaryWork}: ${valueOrEmpty(summary.work, labels.summaryEmpty)}`,
-		`${labels.summaryAudience}: ${valueOrEmpty(summary.audience, labels.summaryEmpty)}`,
-		`${labels.summaryTone}: ${listOrEmpty(summary.tone, labels.summaryEmpty)}`,
-		'',
-		`${labels.summaryTemplates}: ${listOrEmpty(summary.suggested_templates, labels.summaryEmpty)}`,
-		`${labels.summaryDefaultPages}: ${listOrEmpty(summary.suggested_default_pages, labels.summaryEmpty)}`,
-		`${labels.summaryAssetRoles}: ${listOrEmpty(summary.suggested_asset_roles, labels.summaryEmpty)}`,
-		`${labels.summaryCollections}: ${listOrEmpty(summary.suggested_collections, labels.summaryEmpty)}`,
-		`${labels.summaryDeferred}: ${listOrEmpty(summary.deferred_to_site_settings, labels.summaryEmpty)}`,
-	];
-
-	if (summary.missing_fields.length) {
-		lines.push('', `${labels.summaryMissing}: ${summary.missing_fields.join(', ')}`);
-	}
-
-	return {
-		role: 'assistant',
-		text: lines.join('\n'),
-		actions: [
-			{ id: 'confirm_summary', label: labels.confirmSummary },
-			{ id: 'edit_summary', label: labels.editSummary },
-		],
-	};
+	return createSiteProfileSummaryMessage(summary, labels);
 }
 
 function createContactSummaryMessage(summary: OrionContactSummary, labels: OrionLabels): OrionMessage {

@@ -26,6 +26,10 @@ const labels = {
 	shortReply: t('admin.orion.assistant.short_reply', 'I have this note. For the next step, add a little more context: the site name, what kind of work this is, who it is for, and the feeling you want.'),
 	heldReply: t('admin.orion.assistant.held_reply', 'Got it. I am holding that as context for {title}.\n\nNext Orion step: turn this message into structured fields, show you a plain-language summary, and ask before anything is saved.'),
 	summaryIntro: t('admin.orion.assistant.summary_intro', 'Here is what I understood:'),
+	summaryWebsiteSection: t('admin.orion.assistant.summary_website_section', 'Website'),
+	summaryStructureSection: t('admin.orion.assistant.summary_structure_section', 'Site structure'),
+	summaryMediaSection: t('admin.orion.assistant.summary_media_section', 'Media organization'),
+	summaryLaterSection: t('admin.orion.assistant.summary_later_section', 'Later'),
 	summaryProfileKey: t('admin.orion.assistant.summary_profile_key', 'Suggested profile'),
 	summarySiteType: t('admin.orion.assistant.summary_site_type', 'Site type'),
 	summaryBusinessType: t('admin.orion.assistant.summary_business_type', 'Business type'),
@@ -39,8 +43,8 @@ const labels = {
 	summaryDeferred: t('admin.orion.assistant.summary_deferred', 'Later in Site Settings'),
 	summaryMissing: t('admin.orion.assistant.summary_missing', 'Still missing'),
 	summaryEmpty: t('admin.orion.assistant.summary_empty', 'Not sure yet'),
-	confirmSummary: t('admin.orion.assistant.confirm_summary', 'Looks right'),
-	editSummary: t('admin.orion.assistant.edit_summary', 'Edit'),
+	confirmSummary: t('admin.orion.assistant.confirm_summary', 'Continue'),
+	editSummary: t('admin.orion.assistant.edit_summary', 'Change something'),
 	confirmedReply: t('admin.orion.assistant.confirmed_reply', 'Great. I will treat this as confirmed context. The next step will be preparing a site profile proposal, and I will ask before saving anything.'),
 	editReply: t('admin.orion.assistant.edit_reply', 'No problem. Tell me what to change or add.'),
 	summaryError: t('admin.orion.assistant.summary_error', 'Orion could not summarize that yet. Check the Orion API route and try again.'),
@@ -306,7 +310,7 @@ const resolvedContext = {
 		padding-right: 0.25rem;
 	}
 
-	.orion-message {
+	:global(.orion-message) {
 		border-radius: 8px;
 		font-size: 0.875rem;
 		line-height: 1.5;
@@ -315,26 +319,112 @@ const resolvedContext = {
 		white-space: pre-wrap;
 	}
 
-	.orion-message--assistant {
+	:global(.orion-message--review) {
+		max-width: 100%;
+		width: 100%;
+	}
+
+	:global(.orion-message--assistant) {
 		align-self: flex-start;
 		background: var(--orion-soft);
 		border: 1px solid var(--orion-border);
 	}
 
-	.orion-message--user {
+	:global(.orion-message--user) {
 		align-self: flex-end;
 		background: #e8f1ff;
 		border: 1px solid #b9d4ff;
 	}
 
-	.orion-message-actions {
+	:global(.orion-message__text) {
+		margin-bottom: 0.625rem;
+	}
+
+	:global(.orion-review-card) {
+		display: grid;
+		gap: 1rem;
+		white-space: normal;
+	}
+
+	:global(.orion-review-card__eyebrow) {
+		color: var(--orion-muted);
+		font-size: 0.75rem;
+		font-weight: 800;
+		text-transform: uppercase;
+	}
+
+	:global(.orion-review-card__title) {
+		font-size: 1rem;
+		font-weight: 800;
+		line-height: 1.25;
+		margin: 0;
+	}
+
+	:global(.orion-review-card__description) {
+		color: var(--orion-muted);
+		line-height: 1.45;
+		margin: 0;
+	}
+
+	:global(.orion-review-card__section) {
+		background: #ffffff;
+		border: 1px solid var(--orion-border);
+		border-radius: 8px;
+		display: grid;
+		gap: 0.625rem;
+		padding: 0.75rem;
+	}
+
+	:global(.orion-review-card__section-title) {
+		color: var(--orion-muted);
+		font-size: 0.75rem;
+		font-weight: 800;
+		line-height: 1.2;
+		margin: 0;
+		text-transform: uppercase;
+	}
+
+	:global(.orion-review-card__row) {
+		display: grid;
+		gap: 0.375rem;
+	}
+
+	:global(.orion-review-card__label) {
+		font-size: 0.8125rem;
+		font-weight: 800;
+	}
+
+	:global(.orion-review-card__value) {
+		color: var(--orion-text);
+		line-height: 1.45;
+	}
+
+	:global(.orion-review-card__items) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	:global(.orion-review-card__items li) {
+		background: var(--orion-soft);
+		border: 1px solid var(--orion-border);
+		border-radius: 999px;
+		font-size: 0.8125rem;
+		line-height: 1.2;
+		padding: 0.3rem 0.5rem;
+	}
+
+	:global(.orion-message-actions) {
 		align-self: flex-start;
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.5rem;
 	}
 
-	.orion-message-action {
+	:global(.orion-message-action) {
 		background: #ffffff;
 		border: 1px solid var(--orion-border);
 		border-radius: 6px;
@@ -346,7 +436,7 @@ const resolvedContext = {
 		padding: 0.5rem 0.625rem;
 	}
 
-	.orion-message-action:first-child {
+	:global(.orion-message-action:first-child) {
 		background: var(--orion-accent);
 		border-color: var(--orion-accent);
 		color: var(--orion-accent-text);

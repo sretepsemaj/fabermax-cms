@@ -3,11 +3,10 @@ import type {
 	OrionContactCapabilities,
 	OrionContactProposal,
 	OrionContactSummary,
-	OrionSiteProfileProposal,
 	OrionSiteProposal,
 	OrionSiteSummary,
-	OrionSummary,
 } from '../core/types';
+import type { OrionSiteProfileProposal, OrionSummary } from '../core/workflow/siteProfile';
 import type { SiteProfile } from '../../siteProfile/core/types';
 import type { SiteSettings } from '../../site/core/types';
 import type { CmsPage } from '../../pages/core/types';

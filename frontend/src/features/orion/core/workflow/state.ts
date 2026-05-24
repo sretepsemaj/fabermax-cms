@@ -1,0 +1,24 @@
+import type { OrionWorkflowDomain, OrionWorkflowState } from '../types';
+
+export function defaultWorkflowState(): OrionWorkflowState {
+	return {
+		domain: 'site_profile',
+		step: 'collecting',
+		summary: null,
+		proposal: null,
+	};
+}
+
+export function createWorkflowForDomain(domain: OrionWorkflowDomain): OrionWorkflowState {
+	return {
+		domain,
+		step: 'collecting',
+		summary: null,
+		proposal: null,
+	};
+}
+
+export function workflowDomainForPath(pathname: string): OrionWorkflowDomain {
+	if (/^\/admin\/pages\/\d+\/?$/.test(pathname)) return 'contact_page';
+	return 'site_profile';
+}
