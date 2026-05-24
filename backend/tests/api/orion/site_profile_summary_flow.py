@@ -205,32 +205,48 @@ def main() -> None:
     summary = assert_summary_data(body)
 
     assert summary["admin_message"] == message
-    assert summary["model_status"] == "not_configured"
+    assert summary["model_status"] in {"completed", "disabled", "not_configured"}
     assert summary["model_input"]["admin_message"] == message
-    assert summary["model_input"]["capabilities"]["task"] == "site_profile_setup"
-    assert summary["suggested_profile_key"] == ""
-    assert summary["site_type"] == ""
-    assert summary["business_type"] == ""
-    assert summary["work"] == ""
-    assert summary["audience"] == ""
+    assert summary["model_input"]["task"] == "site_profile_setup"
+    assert summary["model_input"]["mode"] == "create_summary"
+    assert summary["model_input"]["allowed_templates"] == ["home", "content", "images", "contact"]
+    assert "output_shape" in summary["model_input"]
+    assert "rules" in summary["model_input"]
+    assert "collections" in summary["model_input"]["rules"]
+    if summary["model_status"] == "completed":
+        assert "model" in summary["model_input"]
+        assert summary["model_input"]["model"]["name"]
+        assert isinstance(summary["model_input"]["model"]["usage"], dict)
+        assert summary["suggested_profile_key"]
+        assert summary["suggested_templates"]
+        assert summary["suggested_default_pages"]
+        assert summary["suggested_asset_roles"]
+        assert summary["suggested_collections"]
+    else:
+        assert summary["suggested_profile_key"] == ""
+        assert summary["site_type"] == ""
+        assert summary["business_type"] == ""
+        assert summary["work"] == ""
+        assert summary["audience"] == ""
+        assert summary["suggested_templates"] == []
+        assert summary["suggested_default_pages"] == []
+        assert summary["suggested_asset_roles"] == []
+        assert summary["suggested_collections"] == []
     assert summary["tone"] == []
-    assert summary["suggested_templates"] == []
-    assert summary["suggested_default_pages"] == []
-    assert summary["suggested_asset_roles"] == []
-    assert summary["suggested_collections"] == []
     assert summary["deferred_to_site_settings"] == ["site_name", "logo", "colors", "fonts", "seo"]
-    assert summary["missing_fields"] == [
-        "site_type",
-        "business_type",
-        "work",
-        "suggested_templates",
-        "suggested_default_pages",
-        "suggested_asset_roles",
-        "suggested_collections",
-    ]
+    if summary["model_status"] != "completed":
+        assert summary["missing_fields"] == [
+            "site_type",
+            "business_type",
+            "work",
+            "suggested_templates",
+            "suggested_default_pages",
+            "suggested_asset_roles",
+            "suggested_collections",
+        ]
 
     print("AGENT CHECK: Orion site profile summary uses ok/data/meta/error")
-    print("AGENT CHECK: Orion summary builds model_input without keyword detection")
+    print("AGENT CHECK: Orion summary builds structured model_input without keyword detection")
     print("AGENT CHECK: Orion summary does not update site profile")
 
     log("ORION SITE PROFILE PROPOSAL RETURNS AGENT ENVELOPE")

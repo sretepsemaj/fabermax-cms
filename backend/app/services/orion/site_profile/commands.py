@@ -13,6 +13,39 @@ from app.schemas.site_profile import (
 from app.services.site_profile.commands import update_site_profile
 from app.services.site_profile.queries import get_site_profile
 
+ALLOWED_SITE_PROFILE_TEMPLATES = {"home", "content", "images", "contact"}
+
+TEMPLATE_ALIASES = {
+    "about": "content",
+    "article": "content",
+    "blog": "content",
+    "gallery": "images",
+    "landing": "home",
+    "main": "home",
+    "menu": "content",
+    "minimal storefront": "images",
+    "portfolio": "images",
+    "service": "content",
+    "services": "content",
+    "shop": "images",
+    "store": "images",
+    "storefront": "images",
+    "story": "content",
+}
+
+COLLECTION_PAGE_OR_SYSTEM_LABELS = {
+    "about",
+    "contact",
+    "footer",
+    "gallery",
+    "header",
+    "home",
+    "navigation",
+    "page",
+    "pages",
+    "seo",
+}
+
 
 def _page_template_for_title(title: str) -> str:
     normalized = title.strip().lower()
@@ -21,6 +54,77 @@ def _page_template_for_title(title: str) -> str:
     if normalized == "home":
         return "home"
     return "content"
+
+
+def _normalize_template_value(value: str) -> str:
+    normalized = str(value or "").strip().lower().replace("_", "-")
+    normalized = " ".join(normalized.split())
+    return TEMPLATE_ALIASES.get(normalized, normalized)
+
+
+def _sanitize_templates(values: list[str]) -> tuple[list[str], list[str]]:
+    warnings: list[str] = []
+    sanitized: list[str] = []
+
+    for value in values:
+        original = str(value or "").strip()
+        if not original:
+            continue
+        normalized = _normalize_template_value(original)
+
+        if normalized not in ALLOWED_SITE_PROFILE_TEMPLATES:
+            warnings.append(f"Removed unsupported template: {original}")
+            continue
+
+        if normalized != original:
+            warnings.append(f"Mapped template {original} to {normalized}")
+        if normalized not in sanitized:
+            sanitized.append(normalized)
+
+    if not sanitized:
+        sanitized = ["home", "content", "images", "contact"]
+        warnings.append("No supported templates returned; used default template set")
+
+    return sanitized, warnings
+
+
+def _normalize_label(value: str) -> str:
+    return str(value or "").strip().lower().replace("-", "_").replace(" ", "_")
+
+
+def _vocabulary_warnings(summary: OrionSiteProfileSummary) -> list[str]:
+    warnings: list[str] = []
+    roles = [_normalize_label(role) for role in summary.suggested_asset_roles]
+    collections = [_normalize_label(collection) for collection in summary.suggested_collections]
+    collection_set = set(collections)
+
+    for role in roles:
+        if not role:
+            continue
+        if role in COLLECTION_PAGE_OR_SYSTEM_LABELS:
+            warnings.append(f"Asset role looks like a page/system label: {role}")
+        if role in collection_set:
+            warnings.append(f"Asset role duplicates a collection label: {role}")
+        if not (role.endswith("_image") or role.endswith("_file")):
+            warnings.append(f"Asset role may need a usage suffix such as _image or _file: {role}")
+
+    role_bases = {
+        role.removesuffix("_image").removesuffix("_file")
+        for role in roles
+        if role
+    }
+
+    for collection in collections:
+        if not collection:
+            continue
+        if collection in COLLECTION_PAGE_OR_SYSTEM_LABELS:
+            warnings.append(f"Collection looks like a page/system label: {collection}")
+        if collection.endswith("_image") or collection.endswith("_file"):
+            warnings.append(f"Collection looks like an asset role: {collection}")
+        if collection in role_bases:
+            warnings.append(f"Collection duplicates an asset role base label: {collection}")
+
+    return warnings
 
 
 def _page_path_for_title(title: str) -> str:
@@ -61,6 +165,8 @@ def propose_site_profile_from_summary(
     summary: OrionSiteProfileSummary,
 ) -> OrionSiteProfileProposal:
     page_titles = summary.suggested_default_pages or ["Home", "Gallery", "About"]
+    enabled_templates, model_warnings = _sanitize_templates(summary.suggested_templates)
+    model_warnings.extend(_vocabulary_warnings(summary))
 
     return OrionSiteProfileProposal(
         profile_key=summary.suggested_profile_key or "artist_portfolio",
@@ -73,7 +179,7 @@ def propose_site_profile_from_summary(
             roles=summary.suggested_asset_roles,
             collections=summary.suggested_collections,
         ),
-        enabled_templates=summary.suggested_templates,
+        enabled_templates=enabled_templates,
         default_pages=[
             DefaultPageDefinition(
                 title=title,
@@ -93,6 +199,7 @@ def propose_site_profile_from_summary(
         metadata={
             "orion_summary": summary.model_dump(),
             "deferred_to_site_settings": summary.deferred_to_site_settings,
+            "model_warnings": model_warnings,
         },
     )
 

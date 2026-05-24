@@ -36,10 +36,13 @@ IMAGE_WEBP_QUALITY = env_int("IMAGE_WEBP_QUALITY", 82)
 
 MAX_FEATURED_ASSETS = env_int("MAX_FEATURED_ASSETS", 8)
 
+
+# Orion system enviroment info
 ORION_MODEL_ENABLED = env_bool("ORION_MODEL_ENABLED", False)
 ORION_MODEL_PROVIDER = os.getenv("ORION_MODEL_PROVIDER", "openai").strip() or "openai"
 ORION_MODEL_NAME = os.getenv("ORION_MODEL_NAME", "gpt-5.4-mini").strip() or "gpt-5.4-mini"
 ORION_MODEL_MAX_OUTPUT_TOKENS = env_int("ORION_MODEL_MAX_OUTPUT_TOKENS", 1200)
+ORION_MODEL_TIMEOUT_SECONDS = env_int("ORION_MODEL_TIMEOUT_SECONDS", 30)
 
 # Keep the key backend-only. Do not expose this value to frontend responses or logs.
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()

@@ -8,6 +8,7 @@ from app.schemas.site_profile import AssetVocabulary, DefaultPageDefinition, Set
 
 class OrionSiteProfileSummaryRequest(BaseModel):
     message: str = ""
+    current_summary: dict[str, object] | None = None
 
 
 class OrionSiteProfileCapabilities(BaseModel):

@@ -1,0 +1,205 @@
+from __future__ import annotations
+
+import json
+import urllib.error
+import urllib.request
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+from app.core import config
+
+OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses"
+
+
+class OrionModelResult(BaseModel):
+    provider: str
+    model: str
+    status: str
+    output: dict[str, Any] | None = None
+    raw_text: str = ""
+    usage: dict[str, Any] = Field(default_factory=dict)
+    error: str = ""
+
+
+def _safe_disabled_result(status: str, error: str = "") -> OrionModelResult:
+    return OrionModelResult(
+        provider=config.ORION_MODEL_PROVIDER,
+        model=config.ORION_MODEL_NAME,
+        status=status,
+        error=error,
+    )
+
+
+def _response_text(body: dict[str, Any]) -> str:
+    output_text = body.get("output_text")
+    if isinstance(output_text, str):
+        return output_text.strip()
+
+    chunks: list[str] = []
+    output = body.get("output")
+    if isinstance(output, list):
+        for item in output:
+            if not isinstance(item, dict):
+                continue
+            content = item.get("content")
+            if not isinstance(content, list):
+                continue
+            for part in content:
+                if not isinstance(part, dict):
+                    continue
+                text = part.get("text")
+                if isinstance(text, str):
+                    chunks.append(text)
+    return "\n".join(chunks).strip()
+
+
+def _usage(body: dict[str, Any]) -> dict[str, Any]:
+    usage = body.get("usage")
+    return usage if isinstance(usage, dict) else {}
+
+
+def _json_format(response_name: str, json_schema: dict[str, Any] | None) -> dict[str, Any]:
+    if json_schema:
+        return {
+            "type": "json_schema",
+            "name": response_name,
+            "schema": json_schema,
+            "strict": True,
+        }
+    return {"type": "json_object"}
+
+
+def _openai_payload(
+    *,
+    model_input: dict[str, Any],
+    response_name: str,
+    json_schema: dict[str, Any] | None,
+    system_prompt: str,
+) -> dict[str, Any]:
+    return {
+        "model": config.ORION_MODEL_NAME,
+        "input": [
+            {
+                "role": "system",
+                "content": [
+                    {
+                        "type": "input_text",
+                        "text": system_prompt,
+                    }
+                ],
+            },
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "input_text",
+                        "text": json.dumps(model_input, ensure_ascii=False, sort_keys=True),
+                    }
+                ],
+            },
+        ],
+        "max_output_tokens": config.ORION_MODEL_MAX_OUTPUT_TOKENS,
+        "text": {
+            "format": _json_format(response_name, json_schema),
+        },
+    }
+
+
+def _post_openai(payload: dict[str, Any]) -> dict[str, Any]:
+    body = json.dumps(payload).encode("utf-8")
+    request = urllib.request.Request(
+        OPENAI_RESPONSES_URL,
+        data=body,
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {config.OPENAI_API_KEY}",
+            "Content-Type": "application/json",
+        },
+    )
+
+    with urllib.request.urlopen(
+        request,
+        timeout=config.ORION_MODEL_TIMEOUT_SECONDS,
+    ) as response:
+        raw = response.read().decode("utf-8")
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, dict) else {}
+
+
+def run_orion_json_model(
+    *,
+    model_input: dict[str, Any],
+    response_name: str = "orion_response",
+    json_schema: dict[str, Any] | None = None,
+    system_prompt: str = (
+        "You are Mini Orion, a careful CMS setup assistant. Return JSON only. "
+        "Never translate JSON keys or enum values. Use the provided capabilities "
+        "and response shapes exactly."
+    ),
+) -> OrionModelResult:
+    if not config.ORION_MODEL_ENABLED:
+        return _safe_disabled_result("disabled")
+
+    if config.ORION_MODEL_PROVIDER != "openai":
+        return _safe_disabled_result(
+            "unsupported_provider",
+            f"Unsupported Orion model provider: {config.ORION_MODEL_PROVIDER}",
+        )
+
+    if not config.OPENAI_API_KEY:
+        return _safe_disabled_result("missing_key", "OPENAI_API_KEY is not configured")
+
+    payload = _openai_payload(
+        model_input=model_input,
+        response_name=response_name,
+        json_schema=json_schema,
+        system_prompt=system_prompt,
+    )
+
+    try:
+        body = _post_openai(payload)
+        raw_text = _response_text(body)
+        output = json.loads(raw_text) if raw_text else None
+        if output is not None and not isinstance(output, dict):
+            return OrionModelResult(
+                provider=config.ORION_MODEL_PROVIDER,
+                model=config.ORION_MODEL_NAME,
+                status="invalid_json_shape",
+                raw_text=raw_text,
+                usage=_usage(body),
+                error="Model returned JSON, but not a JSON object",
+            )
+
+        return OrionModelResult(
+            provider=config.ORION_MODEL_PROVIDER,
+            model=config.ORION_MODEL_NAME,
+            status="completed",
+            output=output,
+            raw_text=raw_text,
+            usage=_usage(body),
+        )
+    except json.JSONDecodeError as exc:
+        return OrionModelResult(
+            provider=config.ORION_MODEL_PROVIDER,
+            model=config.ORION_MODEL_NAME,
+            status="invalid_json",
+            usage={},
+            error=str(exc),
+        )
+    except urllib.error.HTTPError as exc:
+        return OrionModelResult(
+            provider=config.ORION_MODEL_PROVIDER,
+            model=config.ORION_MODEL_NAME,
+            status="http_error",
+            usage={},
+            error=f"OpenAI request failed with HTTP {exc.code}",
+        )
+    except Exception as exc:
+        return OrionModelResult(
+            provider=config.ORION_MODEL_PROVIDER,
+            model=config.ORION_MODEL_NAME,
+            status="error",
+            usage={},
+            error=str(exc),
+        )
