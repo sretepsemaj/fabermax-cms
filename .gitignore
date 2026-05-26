@@ -65,3 +65,7 @@ backend/data/media/assets/images/thumbs/*
 backend/data/media/assets/images/webp/*
 # Backend Docker dependency lock/input file
 !backend/app/requirements.txt
+
+# Hermes tracked reports/rules
+!hermes/
+!hermes/*.md
