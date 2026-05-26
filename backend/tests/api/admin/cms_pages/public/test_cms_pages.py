@@ -3,6 +3,8 @@ from __future__ import annotations
 import time
 from typing import Any
 
+import os
+
 import requests
 
 from tests.api._helpers import (
@@ -19,7 +21,7 @@ from tests.api.admin.cms_pages.cms_pages_state import read_cms_pages_state
 # From backend, run:
 # python3 -m tests.api.public.test_cms_pages
 
-BASE = "http://localhost:4000"
+BASE = os.getenv("BASE", "http://localhost:4000")
 TIMEOUT = 10
 
 PUBLIC_RESOURCE = "public.pages"

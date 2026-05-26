@@ -3,7 +3,7 @@
 }
 
 :80 {
-	handle_path /api/* {
+	handle /api/* {
 		reverse_proxy backend:4000 {
 			header_up Host {host}
 			header_up X-Forwarded-Host {host}
@@ -13,7 +13,7 @@
 		}
 	}
 
-	handle_path /media/* {
+	handle /media/* {
 		reverse_proxy backend:4000 {
 			header_up Host {host}
 			header_up X-Forwarded-Host {host}

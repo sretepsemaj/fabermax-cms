@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import os
+
 import requests
 
 from tests.api._helpers import assert_api_success, log, print_body
@@ -10,7 +12,7 @@ from tests.api._helpers import assert_api_success, log, print_body
 # From backend, run:
 # python3 -m tests.api.header_nav.header_nav_flow
 
-BASE = "http://localhost:4000"
+BASE = os.getenv("BASE", "http://localhost:4000")
 TIMEOUT = 10
 
 ADMIN_RESOURCE = "admin.header_nav"

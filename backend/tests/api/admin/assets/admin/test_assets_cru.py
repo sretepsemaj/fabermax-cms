@@ -4,6 +4,8 @@ import base64
 import time
 from typing import Any
 
+import os
+
 import requests
 
 from tests.api._helpers import (
@@ -18,7 +20,7 @@ from tests.api.admin.assets.assets_state import STATE_PATH, write_assets_state
 # From backend, run:
 # python3 -m tests.api.assets.admin.test_assets_cru
 
-BASE = "http://localhost:4000"
+BASE = os.getenv("BASE", "http://localhost:4000")
 TIMEOUT = 10
 RESOURCE = "admin.assets"
 

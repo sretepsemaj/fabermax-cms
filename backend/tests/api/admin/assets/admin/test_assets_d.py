@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import requests
 
 from tests.api._helpers import (
@@ -14,7 +16,7 @@ from tests.api.admin.assets.assets_state import clear_assets_state, read_assets_
 # From backend, run:
 # python3 -m tests.api.assets.admin.test_assets_d
 
-BASE = "http://localhost:4000"
+BASE = os.getenv("BASE", "http://localhost:4000")
 TIMEOUT = 10
 RESOURCE = "admin.assets"
 
