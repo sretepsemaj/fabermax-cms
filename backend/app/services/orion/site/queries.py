@@ -1,6 +1,46 @@
 from __future__ import annotations
 
+from typing import Any
+
 from app.schemas.orion import OrionSiteCapabilities, OrionSiteSummary
+from app.services.orion.model import run_orion_json_model
+from app.services.orion.site_profile._utils import sanitize_missing_fields, string_list, string_value
+
+
+SITE_SETTINGS_MODEL_SYSTEM_PROMPT = (
+    "You are an Orion setup assistant. Your job is to convert one admin message "
+    "into a safe site settings summary JSON object. You do not save data. "
+    "You do not design pages. You only fill the requested JSON shape using the "
+    "provided task object. Return JSON only. Do not include markdown. Keep JSON "
+    "keys and enum values in English."
+)
+
+SITE_SETTINGS_SUMMARY_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": [
+        "site_name",
+        "short_description",
+        "logo_preference",
+        "style_words",
+        "color_preferences",
+        "font_preference",
+        "seo_title",
+        "seo_description",
+        "missing_fields",
+    ],
+    "properties": {
+        "site_name": {"type": "string"},
+        "short_description": {"type": "string"},
+        "logo_preference": {"type": "string"},
+        "style_words": {"type": "array", "items": {"type": "string"}},
+        "color_preferences": {"type": "array", "items": {"type": "string"}},
+        "font_preference": {"type": "string"},
+        "seo_title": {"type": "string"},
+        "seo_description": {"type": "string"},
+        "missing_fields": {"type": "array", "items": {"type": "string"}},
+    },
+}
 
 
 def get_site_capabilities() -> OrionSiteCapabilities:
@@ -62,19 +102,129 @@ def get_site_capabilities() -> OrionSiteCapabilities:
     )
 
 
-def summarize_site_context(message: str) -> OrionSiteSummary:
+def _site_model_input(
+    *,
+    capabilities: OrionSiteCapabilities,
+    admin_message: str,
+    current_summary: dict[str, object] | None,
+) -> dict[str, object]:
+    model_input: dict[str, object] = {
+        "task": capabilities.task,
+        "mode": "revise_summary" if current_summary else "create_summary",
+        "goal": capabilities.goal,
+        "output_shape": capabilities.summary_shape,
+        "rules": {
+            "step_boundary": [
+                "Step 02 is for global site identity and theme settings.",
+                "Do not change site_profile fields such as asset roles, collections, templates, or starter pages.",
+            ],
+            "site_name": [
+                "Extract the visible business/site name if the admin provides one.",
+                "Do not invent a name if the admin did not provide one.",
+            ],
+            "short_description": [
+                "Create a short plain-language site description from the admin message when possible.",
+            ],
+            "logo_preference": [
+                "Use has_logo, no_logo, later, or unknown.",
+                "If the admin says they do not have a logo, return no_logo.",
+            ],
+            "style_words": [
+                "Extract concise style words such as sharp, professional, warm, clean, playful, elegant.",
+            ],
+            "color_preferences": [
+                "Extract color words only when the admin mentions them.",
+                "Do not guess colors from style words.",
+            ],
+            "font_preference": [
+                "Use sans-serif for clean, modern, simple, sharp, professional, or readable font requests.",
+                "Use serif for classic, editorial, formal, or traditional font requests.",
+                "Use script only if the admin explicitly asks for script, handwritten, cursive, or decorative.",
+            ],
+            "seo": [
+                "SEO title can usually match site_name.",
+                "SEO description is a concise search description for the business/site.",
+                "If the admin asks Orion to fill the search description, generate a reasonable one from the known message.",
+            ],
+            "revision": [
+                "When current_summary exists, preserve useful existing fields unless the admin changes them.",
+                "Return the complete updated summary JSON object, not only changed fields.",
+            ],
+            "missing_fields": [
+                "Only include output_shape field names that are still unknown after reading the admin message and current_summary.",
+            ],
+        },
+        "admin_message": admin_message,
+    }
+    if current_summary:
+        model_input["current_summary"] = current_summary
+    return model_input
+
+
+def _summary_from_model_output(
+    *,
+    admin_message: str,
+    capabilities: OrionSiteCapabilities,
+    model_input: dict[str, object],
+    output: dict[str, Any],
+    model_status: str,
+) -> OrionSiteSummary:
+    return OrionSiteSummary(
+        admin_message=admin_message,
+        capabilities=capabilities,
+        model_status=model_status,
+        model_input=model_input,
+        site_name=string_value(output.get("site_name")),
+        short_description=string_value(output.get("short_description")),
+        logo_preference=string_value(output.get("logo_preference")),
+        style_words=string_list(output.get("style_words")),
+        color_preferences=string_list(output.get("color_preferences")),
+        font_preference=string_value(output.get("font_preference")),
+        seo_title=string_value(output.get("seo_title")),
+        seo_description=string_value(output.get("seo_description")),
+        missing_fields=sanitize_missing_fields(output.get("missing_fields")),
+    )
+
+
+def summarize_site_context(
+    message: str,
+    current_summary: dict[str, object] | None = None,
+) -> OrionSiteSummary:
     capabilities = get_site_capabilities()
     admin_message = str(message or "").strip()
+    model_input = _site_model_input(
+        capabilities=capabilities,
+        admin_message=admin_message,
+        current_summary=current_summary,
+    )
+
+    model_result = run_orion_json_model(
+        model_input=model_input,
+        response_name="orion_site_settings_summary",
+        json_schema=SITE_SETTINGS_SUMMARY_SCHEMA,
+        system_prompt=SITE_SETTINGS_MODEL_SYSTEM_PROMPT,
+    )
+
+    if model_result.status == "completed" and model_result.output is not None:
+        return _summary_from_model_output(
+            admin_message=admin_message,
+            capabilities=capabilities,
+            model_input={
+                **model_input,
+                "model": {
+                    "provider": model_result.provider,
+                    "name": model_result.model,
+                    "usage": model_result.usage,
+                },
+            },
+            output=model_result.output,
+            model_status=model_result.status,
+        )
 
     return OrionSiteSummary(
         admin_message=admin_message,
         capabilities=capabilities,
-        model_status="not_configured",
-        model_input={
-            "task": capabilities.task,
-            "goal": capabilities.goal,
-            "admin_message": admin_message,
-            "capabilities": capabilities.model_dump(),
-        },
+        model_status=model_result.status,
+        model_input=model_input,
         missing_fields=capabilities.required_summary_fields.copy(),
     )

@@ -23,15 +23,10 @@ type Props = {
 };
 
 const { items, initialItems, searchQuery = '', assetRole = 'gallery_image', siteProfile, t, tf } = Astro.props;
-const assetRoleOptions = [
-	{ value: 'gallery_image', label: t('admin.assets.images.asset_role.gallery_image', 'Gallery images') },
-	{ value: 'content_image', label: t('admin.assets.images.asset_role.content_image', 'Content images') },
-	{ value: 'hero_image', label: t('admin.assets.images.asset_role.hero_image', 'Hero images') },
-];
 
-function uniqueOptions(values: string[]): string[] {
+function uniqueOptions(values: string[], currentValue = ''): string[] {
 	const seen = new Set<string>();
-	return values
+	return [...values, currentValue]
 		.map((value) => String(value || '').trim())
 		.filter(Boolean)
 		.filter((value) => {
@@ -45,6 +40,11 @@ function labelize(value: string): string {
 	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
+const profileAssetRoles = siteProfile?.asset_vocabulary.roles ?? [];
+const assetRoleOptions = uniqueOptions(
+	profileAssetRoles.length ? profileAssetRoles : ['gallery_image', 'content_image', 'hero_image'],
+	assetRole,
+);
 const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collections ?? []);
 ---
 
@@ -82,9 +82,9 @@ const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collection
 					<div class="grid gap-4 md:grid-cols-3">
 						<AdminField label={t('admin.assets.images.asset_role', 'Asset role')} forId="asset_role">
 							<AdminSelect id="asset_role" name="asset_role">
-								{assetRoleOptions.map((option) => (
-									<option value={option.value} selected={assetRole === option.value}>
-										{option.label}
+								{assetRoleOptions.map((value) => (
+									<option value={value} selected={assetRole === value}>
+										{labelize(value)}
 									</option>
 								))}
 							</AdminSelect>
@@ -178,9 +178,9 @@ const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collection
 			<form method="GET" class="grid gap-3">
 				<div class="flex flex-wrap items-center gap-2">
 					<AdminSelect id="asset_role_filter" name="asset_role" density="compact" class="w-auto min-w-44">
-						{assetRoleOptions.map((option) => (
-							<option value={option.value} selected={assetRole === option.value}>
-								{option.label}
+						{assetRoleOptions.map((value) => (
+							<option value={value} selected={assetRole === value}>
+								{labelize(value)}
 							</option>
 						))}
 					</AdminSelect>

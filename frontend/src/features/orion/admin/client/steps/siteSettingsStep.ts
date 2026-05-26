@@ -47,8 +47,8 @@ type SiteSettingsStepController = OrionStepController<OrionSiteSummary, OrionSit
 export const siteSettingsStep: SiteSettingsStepController = {
 	domain: 'site' as const,
 
-	async summarize(message: string): Promise<OrionSiteSummary> {
-		return await summarizeSiteContext(message);
+	async summarize(message: string, currentSummary?: OrionSiteSummary | null): Promise<OrionSiteSummary> {
+		return await summarizeSiteContext(message, currentSummary);
 	},
 
 	merge(existing: OrionWorkflowSummary | null, next: OrionSiteSummary): OrionSiteSummary {
@@ -171,13 +171,24 @@ export const siteSettingsStep: SiteSettingsStepController = {
 		if (workflow.domain !== 'site') return false;
 
 		try {
-			if (/\b(search description|seo description|meta description)\b/i.test(text)) {
+			const isQuestion = /\?|\b(what|why|how|can you explain|what does|what are)\b/i.test(text);
+			if (isQuestion && /\b(asset roles?|file uses?|image\/file uses?)\b/i.test(text)) {
+				appendMessage({
+					role: 'assistant',
+					text: 'Asset roles describe how an image or file will be used on the site, like Hero Image, Product Photo, or Contact Image. They help the CMS and Orion know where an uploaded asset belongs.',
+				});
+				return true;
+			}
+
+			if (isQuestion && /\b(search description|seo description|meta description)\b/i.test(text)) {
 				appendMessage({
 					role: 'assistant',
 					text: labels.siteSeoDescriptionHelp,
 				});
+				return true;
 			}
-			const summary = await siteSettingsStep.summarize(text);
+			const currentSummary = isSiteSummary(workflow.summary) ? workflow.summary : null;
+			const summary = await siteSettingsStep.summarize(text, currentSummary);
 			const mergedSummary = siteSettingsStep.merge(workflow.summary, summary);
 			setWorkflow({
 				domain: workflow.domain,

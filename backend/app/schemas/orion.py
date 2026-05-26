@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from app.schemas.site import SiteTheme
@@ -17,6 +19,7 @@ class OrionSiteProfileCapabilities(BaseModel):
     summary_shape: dict[str, object] = Field(default_factory=dict)
     proposal_shape: dict[str, object] = Field(default_factory=dict)
     allowed_templates: list[str] = Field(default_factory=list)
+    allowed_asset_roles: list[str] = Field(default_factory=list)
     required_summary_fields: list[str] = Field(default_factory=list)
     deferred_to_site_settings: list[str] = Field(default_factory=list)
     model_instruction: str = ""
@@ -49,6 +52,64 @@ class OrionSiteProfileSummaryData(BaseModel):
     summary: OrionSiteProfileSummary
 
 
+class OrionSiteProfileIntentRequest(BaseModel):
+    message: str = ""
+    summary: OrionSiteProfileSummary | None = None
+
+
+class OrionSiteProfileIntent(BaseModel):
+    kind: str = "new_setup_input"
+    topic: str | None = None
+    answer: str | None = None
+    should_update_summary: bool = True
+    confidence: str = "low"
+    model_status: str = "not_configured"
+    model_input: dict[str, object] = Field(default_factory=dict)
+
+
+class OrionSiteProfileIntentData(BaseModel):
+    intent: OrionSiteProfileIntent
+
+
+SiteProfileDecisionMode = Literal[
+    "site_profile_update",
+    "admin_help",
+    "off_topic",
+    "normal_chat",
+]
+
+SiteProfileDecisionOperation = Literal[
+    "create_draft",
+    "patch_draft",
+    "answer_question",
+    "redirect_to_step",
+    "confirm_draft",
+    "unknown",
+]
+
+DecisionConfidence = Literal["low", "medium", "high"]
+
+
+class OrionSiteProfileDecisionRequest(BaseModel):
+    message: str = ""
+    current_draft: OrionSiteProfileSummary | None = None
+
+
+class OrionSiteProfileDecision(BaseModel):
+    mode: SiteProfileDecisionMode = "normal_chat"
+    operation: SiteProfileDecisionOperation = "unknown"
+    topic: str | None = None
+    answer: str | None = None
+    should_change_draft: bool = False
+    confidence: DecisionConfidence = "low"
+    model_status: str = "not_configured"
+    model_input: dict[str, object] = Field(default_factory=dict)
+
+
+class OrionSiteProfileDecisionData(BaseModel):
+    decision: OrionSiteProfileDecision
+
+
 class OrionSiteProfileProposalRequest(BaseModel):
     summary: OrionSiteProfileSummary
 
@@ -78,6 +139,7 @@ class OrionSiteProfileApplyRequest(BaseModel):
 
 class OrionSiteSummaryRequest(BaseModel):
     message: str = ""
+    current_summary: dict[str, object] | None = None
 
 
 class OrionSiteCapabilities(BaseModel):

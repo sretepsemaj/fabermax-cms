@@ -4,13 +4,14 @@
   "admin.index.site_profile.body": "Lege fest, welche Art von Website dies ist und welche Begriffe das CMS verwenden soll.",
   "admin.index.site_profile.logout": "Abmelden",
   "admin.index.site_profile.site_profile_type": "Profiltyp",
-  "admin.index.site_profile.artist_portfolio": "Künstlerportfolio",
+  "admin.index.site_profile.artist_portfolio": "Allgemeine Website",
   "admin.index.site_profile.admin_language": "Admin-Sprache",
   "admin.index.site_profile.language_en": "English",
   "admin.index.site_profile.language_de": "Deutsch",
   "admin.index.site_profile.save": "Profil speichern",
   "admin.index.site_profile.asset_roles": "Asset-Rollen",
-  "admin.index.site_profile.asset_roles_help": "Systembegriffe dafür, wie Bilder und Assets verwendet werden.",
+  "admin.index.site_profile.asset_roles_help": "Systemdefinierte Bildverwendungen, die von Orion und den Vorlagen ausgewählt werden.",
+  "admin.index.site_profile.asset_roles_empty": "Orion wählt diese während der Website-Profil-Einrichtung aus.",
   "admin.index.site_profile.collections": "Sammlungen",
-  "admin.index.site_profile.collections_help": "Oberste Galeriegruppen. Diese können später SEO-freundliche URL-Bereiche werden."
+  "admin.index.site_profile.collections_help": "Oberste Inventar-, Service- oder Inhaltsgruppen. Trenne Namen mit Kommas."
 }

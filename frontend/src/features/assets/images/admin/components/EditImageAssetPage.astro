@@ -20,11 +20,6 @@ type Props = {
 };
 
 const { item, fileKey, cacheBust = '', siteProfile, t } = Astro.props;
-const assetRoleOptions = [
-	{ value: 'gallery_image', label: t('admin.assets.image_edit.asset_role.gallery_image', 'Gallery image') },
-	{ value: 'content_image', label: t('admin.assets.image_edit.asset_role.content_image', 'Content image') },
-	{ value: 'hero_image', label: t('admin.assets.image_edit.asset_role.hero_image', 'Hero image') },
-];
 
 function uniqueOptions(values: string[], currentValue = ''): string[] {
 	const seen = new Set<string>();
@@ -42,6 +37,11 @@ function labelize(value: string): string {
 	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
+const profileAssetRoles = siteProfile?.asset_vocabulary.roles ?? [];
+const assetRoleOptions = uniqueOptions(
+	profileAssetRoles.length ? profileAssetRoles : ['gallery_image', 'content_image', 'hero_image'],
+	item?.asset_role ?? '',
+);
 const collectionOptions = uniqueOptions(
 	siteProfile?.asset_vocabulary.collections ?? [],
 	item?.collection ?? item?.section ?? '',
@@ -90,9 +90,9 @@ const collectionOptions = uniqueOptions(
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<AdminField label={t('admin.assets.image_edit.asset_role', 'Asset role')} forId="asset_role">
 							<AdminSelect id="asset_role" name="asset_role">
-								{assetRoleOptions.map((option) => (
-									<option value={option.value} selected={item.asset_role === option.value}>
-										{option.label}
+								{assetRoleOptions.map((value) => (
+									<option value={value} selected={item.asset_role === value}>
+										{labelize(value)}
 									</option>
 								))}
 							</AdminSelect>

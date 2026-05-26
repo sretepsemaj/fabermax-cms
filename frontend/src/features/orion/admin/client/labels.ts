@@ -26,7 +26,7 @@ export const fallbackLabels: OrionLabels = {
 	confirmedReply: 'Great. I will treat this as confirmed context. The next step will be preparing a site profile proposal, and I will ask before saving anything.',
 	editReply: 'No problem. Tell me what to change or add.',
 	summaryError: 'Orion could not summarize that yet. Check the Orion API route and try again.',
-	proposalIntro: 'Here is the site profile setup I would prepare:',
+	proposalIntro: 'Ready to save this Site Profile',
 	proposalProfileKey: 'Profile key',
 	proposalDescription: 'Description',
 	proposalAssetRoles: 'Asset roles',

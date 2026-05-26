@@ -1,5 +1,5 @@
 import type { OrionSummary } from './types';
-import { listValue, stringValue, unique } from '../shared/text';
+import { listValue, stringValue } from '../shared/text';
 
 function missingFieldsFor(summary: OrionSummary): string[] {
 	const missing: string[] = [];
@@ -34,7 +34,7 @@ export function mergeSiteProfileSummary(previous: OrionSummary | null, next: Ori
 			? listValue(nextSummary.suggested_asset_roles)
 			: listValue(previousSummary.suggested_asset_roles),
 		suggested_collections: listValue(nextSummary.suggested_collections).length
-			? unique([...listValue(previousSummary.suggested_collections), ...listValue(nextSummary.suggested_collections)])
+			? listValue(nextSummary.suggested_collections)
 			: listValue(previousSummary.suggested_collections),
 		deferred_to_site_settings: listValue(nextSummary.deferred_to_site_settings).length
 			? listValue(nextSummary.deferred_to_site_settings)

@@ -66,6 +66,27 @@ const emptyVocabulary: AssetVocabulary = {
 	collections: [],
 };
 const vocabulary = profile?.asset_vocabulary ?? emptyVocabulary;
+const profileKey = profile?.profile_key ?? 'artist_portfolio';
+
+function humanProfileLabel(key: string, fallback = ''): string {
+	const cleanFallback = fallback.trim();
+	if (key === 'artist_portfolio') return t('admin.index.site_profile.artist_portfolio', 'General Website');
+	if (cleanFallback && cleanFallback !== 'Artist Portfolio' && cleanFallback !== 'General Website') return cleanFallback;
+	return key
+		.split(/[_-]+/)
+		.filter(Boolean)
+		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+		.join(' ') || cleanFallback || key;
+}
+
+const currentProfileLabel = humanProfileLabel(profileKey, profile?.label ?? '');
+const assetRoleLabels = vocabulary.roles.map((role) => (
+	role
+		.split('_')
+		.filter(Boolean)
+		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+		.join(' ')
+));
 
 const publishedPages = pages.filter((page) => page.published).length;
 const draftPages = Math.max(0, pages.length - publishedPages);
@@ -185,9 +206,14 @@ const navCards = [
 							<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
 								<AdminField label={t('admin.index.site_profile.site_profile_type', 'Profile type')} forId="profile_key">
 									<AdminSelect id="profile_key" name="profile_key">
-										<option value="artist_portfolio" selected={profile.profile_key === 'artist_portfolio'}>
-											{t('admin.index.site_profile.artist_portfolio', 'Artist Portfolio')}
+										<option value="artist_portfolio" selected={profileKey === 'artist_portfolio'}>
+											{t('admin.index.site_profile.artist_portfolio', 'General Website')}
 										</option>
+										{profileKey !== 'artist_portfolio' ? (
+											<option value={profileKey} selected>
+												{currentProfileLabel}
+											</option>
+										) : null}
 									</AdminSelect>
 								</AdminField>
 								<button
@@ -210,8 +236,18 @@ const navCards = [
 									</AdminSelect>
 								</AdminField>
 
-								<AdminField label={t('admin.index.site_profile.asset_roles', 'Asset roles')} forId="profile-roles" help={t('admin.index.site_profile.asset_roles_help', 'System labels for how images/assets are used.')}>
-									<AdminInput id="profile-roles" name="roles" value={vocabulary.roles.join(', ')} placeholder="gallery_image, content_image, hero_image" />
+								<AdminField label={t('admin.index.site_profile.asset_roles', 'Asset roles')} help={t('admin.index.site_profile.asset_roles_help', 'System-defined image uses selected by Orion and templates.')}>
+									<div class="flex min-h-10 flex-wrap gap-2 rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]">
+										{assetRoleLabels.length ? assetRoleLabels.map((label) => (
+											<span class="rounded-full border border-[var(--site-color-border-soft)] bg-[var(--site-color-surface)] px-2 py-1 text-xs font-medium">
+												{label}
+											</span>
+										)) : (
+											<span class="text-[var(--site-color-text-muted)]">
+												{t('admin.index.site_profile.asset_roles_empty', 'Orion will choose these during Site Profile setup.')}
+											</span>
+										)}
+									</div>
 								</AdminField>
 
 								<AdminField label={t('admin.index.site_profile.collections', 'Collections')} forId="profile-collections" help={t('admin.index.site_profile.collections_help', 'Top-level gallery groups. These can become SEO-friendly URL sections.')}>

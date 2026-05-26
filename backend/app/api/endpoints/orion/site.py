@@ -44,7 +44,7 @@ def post_orion_site_summary(
     payload: OrionSiteSummaryRequest,
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionSiteSummaryData]:
-    summary = summarize_site_context(payload.message)
+    summary = summarize_site_context(payload.message, current_summary=payload.current_summary)
 
     return ApiResponse(
         ok=True,

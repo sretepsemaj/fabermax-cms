@@ -45,14 +45,13 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		const next = {
 			...current,
 			profile_key: profileKey || current.profile_key,
-			label: profileKey === 'artist_portfolio' ? 'Artist Portfolio' : current.label,
+			label: profileKey === 'artist_portfolio' ? 'General Website' : current.label,
 			localization: {
 				...current.localization,
 				admin_locale: nextAdminLocale,
 			},
 			asset_vocabulary: {
 				...current.asset_vocabulary,
-				roles: csvList(form.get('roles')),
 				collections: csvList(form.get('collections')),
 			},
 		};

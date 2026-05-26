@@ -1,5 +1,5 @@
 import type { OrionLabels, OrionReviewCard } from '../../types';
-import type { OrionSummary } from './types';
+import type { OrionSiteProfileProposal, OrionSummary } from './types';
 import { humanizeToken, humanValueOrEmpty } from './display';
 
 function setupDescription(summary: OrionSummary): string {
@@ -61,5 +61,43 @@ export function createSiteProfileReviewCard(
 		title: humanValueOrEmpty(summary.suggested_profile_key, labels.summaryEmpty),
 		description: setupDescription(summary) || labels.summaryEmpty,
 		sections,
+	};
+}
+
+export function createSiteProfileProposalReviewCard(
+	proposal: OrionSiteProfileProposal,
+	labels: OrionLabels,
+): OrionReviewCard {
+	return {
+		eyebrow: labels.proposalIntro,
+		title: humanValueOrEmpty(proposal.label || proposal.profile_key, labels.summaryEmpty),
+		description: proposal.description.trim() || labels.summaryEmpty,
+		sections: [
+			{
+				title: labels.summaryDefaultPages,
+				rows: [
+					{
+						label: '',
+						value: humanList(
+							proposal.default_pages.map((page) => page.title),
+							labels.summaryEmpty,
+						),
+					},
+				],
+			},
+			{
+				title: labels.summaryMediaSection,
+				rows: [
+					{
+						label: labels.summaryAssetRoles,
+						value: humanList(proposal.asset_vocabulary.roles, labels.summaryEmpty),
+					},
+					{
+						label: labels.summaryCollections,
+						value: humanList(proposal.asset_vocabulary.collections, labels.summaryEmpty),
+					},
+				],
+			},
+		],
 	};
 }
