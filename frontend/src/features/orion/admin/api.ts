@@ -6,7 +6,12 @@ import type {
 	OrionSiteProposal,
 	OrionSiteSummary,
 } from '../core/types';
-import type { OrionSiteProfileProposal, OrionSummary } from '../core/workflow/siteProfile';
+import type {
+	OrionSiteProfileDecision,
+	OrionSiteProfileIntent,
+	OrionSiteProfileProposal,
+	OrionSummary,
+} from '../core/workflow/siteProfile';
 import type { SiteProfile } from '../../siteProfile/core/types';
 import type { SiteSettings } from '../../site/core/types';
 import type { CmsPage } from '../../pages/core/types';
@@ -17,6 +22,14 @@ type SiteProfileSummaryData = {
 
 type SiteProfileProposalData = {
 	proposal: OrionSiteProfileProposal;
+};
+
+type SiteProfileIntentData = {
+	intent: OrionSiteProfileIntent;
+};
+
+type SiteProfileDecisionData = {
+	decision: OrionSiteProfileDecision;
 };
 
 type SiteSummaryData = {
@@ -39,16 +52,55 @@ type ContactProposalData = {
 	proposal: OrionContactProposal;
 };
 
-export async function summarizeSiteProfileContext(message: string): Promise<OrionSummary> {
+export async function summarizeSiteProfileContext(
+	message: string,
+	currentSummary?: OrionSummary | null,
+): Promise<OrionSummary> {
 	const data = await apiFetch<SiteProfileSummaryData>('/orion/v1/site-profile/summary', {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
 		},
-		body: JSON.stringify({ message }),
+		body: JSON.stringify({
+			message,
+			current_summary: currentSummary ?? null,
+		}),
 	});
 
 	return data.summary;
+}
+
+export async function classifySiteProfileIntent(
+	message: string,
+	summary: OrionSummary,
+): Promise<OrionSiteProfileIntent> {
+	const data = await apiFetch<SiteProfileIntentData>('/orion/v1/site-profile/intent', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify({ message, summary }),
+	});
+
+	return data.intent;
+}
+
+export async function decideSiteProfileRoute(
+	message: string,
+	currentDraft?: OrionSummary | null,
+): Promise<OrionSiteProfileDecision> {
+	const data = await apiFetch<SiteProfileDecisionData>('/orion/v1/site-profile/decide', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify({
+			message,
+			current_draft: currentDraft ?? null,
+		}),
+	});
+
+	return data.decision;
 }
 
 export async function proposeSiteProfile(summary: OrionSummary): Promise<OrionSiteProfileProposal> {
@@ -73,13 +125,19 @@ export async function applySiteProfileProposal(proposal: OrionSiteProfileProposa
 	});
 }
 
-export async function summarizeSiteContext(message: string): Promise<OrionSiteSummary> {
+export async function summarizeSiteContext(
+	message: string,
+	currentSummary?: OrionSiteSummary | null,
+): Promise<OrionSiteSummary> {
 	const data = await apiFetch<SiteSummaryData>('/orion/v1/site/summary', {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
 		},
-		body: JSON.stringify({ message }),
+		body: JSON.stringify({
+			message,
+			current_summary: currentSummary ?? null,
+		}),
 	});
 
 	return data.summary;

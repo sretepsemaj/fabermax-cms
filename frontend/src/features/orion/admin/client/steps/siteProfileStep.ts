@@ -18,6 +18,7 @@ import type {
 import type { OrionSiteProfileProposal, OrionSummary } from '../../../core/workflow/siteProfile';
 import {
 	applySiteProfileProposal,
+	decideSiteProfileRoute,
 	proposeSiteProfile,
 	summarizeSiteProfileContext,
 } from '../../api';
@@ -47,11 +48,45 @@ type SiteProfileStepController = OrionStepController<OrionSummary, OrionSiteProf
 	handleSubmit: (context: SiteProfileSubmitContext) => Promise<boolean>;
 };
 
+async function confirmSiteProfileDraft({
+	workflow,
+	labels,
+	setWorkflow,
+	appendMessage,
+}: {
+	workflow: OrionWorkflowState;
+	labels: OrionLabels;
+	setWorkflow: (workflow: OrionWorkflowState) => void;
+	appendMessage: (message: OrionMessage) => void;
+}): Promise<void> {
+	if (!isSiteProfileSummary(workflow.summary)) return;
+
+	const confirmedWorkflow: OrionWorkflowState = {
+		...workflow,
+		step: 'confirmed',
+	};
+	setWorkflow(confirmedWorkflow);
+	appendMessage(siteProfileStep.createConfirmedMessage(labels));
+
+	try {
+		const proposal = await siteProfileStep.propose(workflow.summary);
+		setWorkflow({
+			...confirmedWorkflow,
+			step: 'proposal_ready',
+			proposal,
+		});
+		appendMessage(siteProfileStep.createProposalMessage(proposal, labels));
+	} catch (error) {
+		console.error('[orion] site_profile proposal failed', error);
+		appendMessage(siteProfileStep.createProposalErrorMessage(labels));
+	}
+}
+
 export const siteProfileStep: SiteProfileStepController = {
 	domain: 'site_profile' as const,
 
-	async summarize(message: string): Promise<OrionSummary> {
-		return await summarizeSiteProfileContext(message);
+	async summarize(message: string, currentSummary?: OrionSummary | null): Promise<OrionSummary> {
+		return await summarizeSiteProfileContext(message, currentSummary);
 	},
 
 	merge(existing: OrionWorkflowSummary | null, next: OrionSummary): OrionSummary {
@@ -106,25 +141,7 @@ export const siteProfileStep: SiteProfileStepController = {
 
 		if (action === 'confirm_summary') {
 			if (!isSiteProfileSummary(workflow.summary)) return true;
-			const confirmedWorkflow: OrionWorkflowState = {
-				...workflow,
-				step: 'confirmed',
-			};
-			setWorkflow(confirmedWorkflow);
-			appendMessage(siteProfileStep.createConfirmedMessage(labels));
-
-			try {
-				const proposal = await siteProfileStep.propose(workflow.summary);
-				setWorkflow({
-					...confirmedWorkflow,
-					step: 'proposal_ready',
-					proposal,
-				});
-				appendMessage(siteProfileStep.createProposalMessage(proposal, labels));
-			} catch (error) {
-				console.error('[orion] site_profile proposal failed', error);
-				appendMessage(siteProfileStep.createProposalErrorMessage(labels));
-			}
+			await confirmSiteProfileDraft({ workflow, labels, setWorkflow, appendMessage });
 			return true;
 		}
 
@@ -167,7 +184,41 @@ export const siteProfileStep: SiteProfileStepController = {
 		if (workflow.domain !== 'site_profile') return false;
 
 		try {
-			const summary = await siteProfileStep.summarize(text);
+			const currentSummary = isSiteProfileSummary(workflow.summary) ? workflow.summary : null;
+			const decision = await decideSiteProfileRoute(text, currentSummary);
+
+			if (
+				(decision.operation === 'answer_question' || decision.operation === 'redirect_to_step') &&
+				decision.answer
+			) {
+				appendMessage({
+					role: 'assistant',
+					text: decision.answer,
+				});
+				return true;
+			}
+
+			if (decision.operation === 'confirm_draft' && currentSummary) {
+				if (workflow.step === 'proposal_ready' && isSiteProfileProposal(workflow.proposal)) {
+					appendMessage({
+						role: 'assistant',
+						text: `Ready to save. Use the ${labels.applyProposal} button when you want to apply this setup.`,
+					});
+					return true;
+				}
+				await confirmSiteProfileDraft({ workflow, labels, setWorkflow, appendMessage });
+				return true;
+			}
+
+			if (!decision.should_change_draft) {
+				appendMessage({
+					role: 'assistant',
+					text: decision.answer || labels.editReply,
+				});
+				return true;
+			}
+
+			const summary = await siteProfileStep.summarize(text, currentSummary);
 			const mergedSummary = siteProfileStep.merge(workflow.summary, summary);
 			setWorkflow({
 				domain: workflow.domain,
