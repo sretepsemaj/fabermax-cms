@@ -61,7 +61,7 @@ def login() -> requests.Session:
 
     log("ADMIN LOGIN")
     res = session.post(
-        f"{BASE}/api/admin/auth/login",
+        f"{BASE}/api/admin/v1/auth/login",
         json={"username": "admin", "password": "password"},
         timeout=TIMEOUT,
     )

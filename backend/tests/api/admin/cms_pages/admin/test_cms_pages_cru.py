@@ -21,6 +21,8 @@ from tests.api.admin.cms_pages.cms_pages_state import STATE_PATH, write_cms_page
 # python3 -m tests.api.admin.test_cms_pages_cru
 
 BASE = os.getenv("BASE", "http://localhost:4000")
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin")
 TIMEOUT = 10
 ADMIN_RESOURCE = "admin.pages"
 
@@ -60,8 +62,8 @@ def login() -> requests.Session:
 
     log("ADMIN LOGIN")
     res = session.post(
-        f"{BASE}/api/admin/auth/login",
-        json={"username": "admin", "password": "password"},
+        f"{BASE}/api/admin/v1/auth/login",
+        json={"username": ADMIN_USERNAME, "password": ADMIN_PASSWORD},
         timeout=TIMEOUT,
     )
     print_body(res)
@@ -78,7 +80,7 @@ def create_page(
     nav_order: int,
 ) -> dict[str, Any]:
     res = session.post(
-        f"{BASE}/api/admin/pages",
+        f"{BASE}/api/admin/v1/pages",
         json={
             "title": title,
             "path": path,
@@ -117,7 +119,7 @@ def create_page(
 
 
 def get_page(session: requests.Session, page_id: int) -> dict[str, Any]:
-    res = session.get(f"{BASE}/api/admin/pages/{page_id}", timeout=TIMEOUT)
+    res = session.get(f"{BASE}/api/admin/v1/pages/{page_id}", timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=ADMIN_RESOURCE, action="get")
@@ -151,7 +153,7 @@ def main() -> None:
     )
 
     log("ADMIN LIST SHOWS BOTH CREATED PAGES")
-    res = session.get(f"{BASE}/api/admin/pages", timeout=TIMEOUT)
+    res = session.get(f"{BASE}/api/admin/v1/pages", timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=ADMIN_RESOURCE, action="list")
@@ -173,7 +175,7 @@ def main() -> None:
 
     log("ADMIN UPDATE PAGE B TO UNPUBLISHED")
     res = session.patch(
-        f"{BASE}/api/admin/pages/{hidden_page['id']}",
+        f"{BASE}/api/admin/v1/pages/{hidden_page['id']}",
         json={
             "published": False,
             "show_in_nav": False,

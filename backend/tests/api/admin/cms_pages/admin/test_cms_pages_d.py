@@ -28,7 +28,7 @@ def login() -> requests.Session:
 
     log("ADMIN LOGIN")
     res = session.post(
-        f"{BASE}/api/admin/auth/login",
+        f"{BASE}/api/admin/v1/auth/login",
         json={"username": "admin", "password": "password"},
         timeout=TIMEOUT,
     )
@@ -42,7 +42,7 @@ def delete_page(session: requests.Session, page: dict[str, Any]) -> None:
     page_id = page["id"]
 
     log(f"ADMIN DELETE PAGE {page_id}")
-    res = session.delete(f"{BASE}/api/admin/pages/{page_id}", timeout=TIMEOUT)
+    res = session.delete(f"{BASE}/api/admin/v1/pages/{page_id}", timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=ADMIN_RESOURCE, action="delete")
@@ -54,7 +54,7 @@ def delete_page(session: requests.Session, page: dict[str, Any]) -> None:
     print("AGENT CHECK: delete response uses data.deleted and data.id")
 
     log(f"ADMIN GET DELETED PAGE {page_id} RETURNS AGENT ERROR")
-    res = session.get(f"{BASE}/api/admin/pages/{page_id}", timeout=TIMEOUT)
+    res = session.get(f"{BASE}/api/admin/v1/pages/{page_id}", timeout=TIMEOUT)
     print_body(res)
 
     assert_api_error(

@@ -92,7 +92,7 @@ def login() -> requests.Session:
 
     log("ADMIN LOGIN")
     res = session.post(
-        f"{BASE}/api/admin/auth/login",
+        f"{BASE}/api/admin/v1/auth/login",
         json={"username": "admin", "password": "password"},
         timeout=TIMEOUT,
     )
@@ -135,7 +135,7 @@ def main() -> None:
     session = login()
 
     log("ADMIN GET HEADER NAV RETURNS AGENT ENVELOPE")
-    res = session.get(f"{BASE}/api/admin/header-nav", timeout=TIMEOUT)
+    res = session.get(f"{BASE}/api/admin/v1/header-nav", timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=ADMIN_RESOURCE, action="get")
@@ -147,7 +147,7 @@ def main() -> None:
 
     log("ADMIN PUT HEADER NAV RETURNS AGENT ENVELOPE")
     res = session.put(
-        f"{BASE}/api/admin/header-nav",
+        f"{BASE}/api/admin/v1/header-nav",
         json=update_payload,
         timeout=TIMEOUT,
     )

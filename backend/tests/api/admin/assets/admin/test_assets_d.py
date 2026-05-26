@@ -26,7 +26,7 @@ def login() -> requests.Session:
 
     log("ADMIN LOGIN")
     res = session.post(
-        f"{BASE}/api/admin/auth/login",
+        f"{BASE}/api/admin/v1/auth/login",
         json={"username": "admin", "password": "password"},
         timeout=TIMEOUT,
     )
@@ -48,7 +48,7 @@ def main() -> None:
 
     try:
         log("ADMIN DELETE ASSET")
-        res = session.delete(f"{BASE}/api/admin/assets/{file_key}", timeout=TIMEOUT)
+        res = session.delete(f"{BASE}/api/admin/v1/assets/{file_key}", timeout=TIMEOUT)
         print_body(res)
 
         body = assert_api_success(res, resource=RESOURCE, action="delete")
@@ -63,7 +63,7 @@ def main() -> None:
         print("AGENT CHECK: delete response uses data.deleted, data.soft_deleted, data.file_key")
 
         log("ADMIN GET DELETED ASSET RETURNS AGENT ERROR")
-        res = session.get(f"{BASE}/api/admin/assets/{file_key}", timeout=TIMEOUT)
+        res = session.get(f"{BASE}/api/admin/v1/assets/{file_key}", timeout=TIMEOUT)
         print_body(res)
 
         assert_api_error(
