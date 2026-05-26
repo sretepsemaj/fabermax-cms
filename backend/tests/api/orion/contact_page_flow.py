@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import os
+
 import requests
 
 from tests.api._helpers import (
@@ -16,7 +18,7 @@ from tests.api._helpers import (
 # From backend, run:
 # python3 -m tests.api.orion.contact_page_flow
 
-BASE = "http://localhost:4000"
+BASE = os.getenv("BASE", "http://localhost:4000")
 TIMEOUT = 10
 
 AUTH_RESOURCE = "admin.auth"

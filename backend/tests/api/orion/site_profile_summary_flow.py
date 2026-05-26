@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import os
+
 import requests
 
 from tests.api._helpers import assert_api_error, assert_api_success, log, print_body
@@ -10,7 +12,7 @@ from tests.api._helpers import assert_api_error, assert_api_success, log, print_
 # From backend, run:
 # python3 -m tests.api.orion.site_profile_summary_flow
 
-BASE = "http://localhost:4000"
+BASE = os.getenv("BASE", "http://localhost:4000")
 TIMEOUT = 10
 
 AUTH_RESOURCE = "admin.auth"

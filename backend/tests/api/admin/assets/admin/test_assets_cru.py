@@ -4,6 +4,8 @@ import base64
 import time
 from typing import Any
 
+import os
+
 import requests
 
 from tests.api._helpers import (
@@ -18,7 +20,9 @@ from tests.api.admin.assets.assets_state import STATE_PATH, write_assets_state
 # From backend, run:
 # python3 -m tests.api.assets.admin.test_assets_cru
 
-BASE = "http://localhost:4000"
+BASE = os.getenv("BASE", "http://localhost:4000")
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin")
 TIMEOUT = 10
 RESOURCE = "admin.assets"
 
@@ -82,8 +86,8 @@ def login() -> requests.Session:
 
     log("ADMIN LOGIN")
     res = session.post(
-        f"{BASE}/api/admin/auth/login",
-        json={"username": "admin", "password": "password"},
+        f"{BASE}/api/admin/v1/auth/login",
+        json={"username": ADMIN_USERNAME, "password": ADMIN_PASSWORD},
         timeout=TIMEOUT,
     )
     print_body(res)
@@ -101,7 +105,7 @@ def main() -> None:
 
     log("ADMIN UPLOAD PUBLISHED FEATURED ASSET")
     res = session.post(
-        f"{BASE}/api/admin/assets/upload",
+        f"{BASE}/api/admin/v1/assets/upload",
         files={"file": ("agent-asset.png", PNG_BYTES, "image/png")},
         data={
             "title": title,
@@ -128,7 +132,7 @@ def main() -> None:
     file_key = asset["file_key"]
 
     log("ADMIN LIST SHOWS CREATED ASSET")
-    res = session.get(f"{BASE}/api/admin/assets/", timeout=TIMEOUT)
+    res = session.get(f"{BASE}/api/admin/v1/assets/", timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=RESOURCE, action="list")
@@ -139,7 +143,7 @@ def main() -> None:
     print("AGENT CHECK: admin asset list uses data.items and meta.count")
 
     log("ADMIN GET ASSET BY FILE KEY")
-    res = session.get(f"{BASE}/api/admin/assets/{file_key}", timeout=TIMEOUT)
+    res = session.get(f"{BASE}/api/admin/v1/assets/{file_key}", timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=RESOURCE, action="get")
@@ -151,7 +155,7 @@ def main() -> None:
 
     log("ADMIN UPDATE ASSET METADATA")
     res = session.post(
-        f"{BASE}/api/admin/assets/{file_key}/save",
+        f"{BASE}/api/admin/v1/assets/{file_key}/save",
         data={
             "title": updated_title,
             "description": "Agent asset updated body",

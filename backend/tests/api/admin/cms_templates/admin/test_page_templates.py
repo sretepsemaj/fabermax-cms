@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import os
+
 import requests
 
 from tests.api._helpers import (
@@ -16,7 +18,7 @@ from tests.api._helpers import (
 # From backend, run:
 # python3 -m tests.api.admin.test_page_templates
 
-BASE = "http://localhost:4000"
+BASE = os.getenv("BASE", "http://localhost:4000")
 TIMEOUT = 10
 RESOURCE = "admin.page_templates"
 
@@ -59,7 +61,7 @@ def login() -> requests.Session:
 
     log("ADMIN LOGIN")
     res = session.post(
-        f"{BASE}/api/admin/auth/login",
+        f"{BASE}/api/admin/v1/auth/login",
         json={"username": "admin", "password": "password"},
         timeout=TIMEOUT,
     )
