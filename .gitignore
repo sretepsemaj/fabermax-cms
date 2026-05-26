@@ -69,3 +69,4 @@ backend/data/media/assets/images/webp/*
 # Hermes tracked reports/rules
 !hermes/
 !hermes/*.md
+!hermes/**/*.md
