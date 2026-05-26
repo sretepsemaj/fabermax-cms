@@ -4,13 +4,14 @@
   "admin.index.site_profile.body": "Define what kind of site this is and the words the CMS should use.",
   "admin.index.site_profile.logout": "Log out",
   "admin.index.site_profile.site_profile_type": "Site profile type",
-  "admin.index.site_profile.artist_portfolio": "Artist Portfolio",
+  "admin.index.site_profile.artist_portfolio": "General Website",
   "admin.index.site_profile.admin_language": "Admin language",
   "admin.index.site_profile.language_en": "English",
   "admin.index.site_profile.language_de": "Deutsch",
   "admin.index.site_profile.save": "Save site profile",
   "admin.index.site_profile.asset_roles": "Asset roles",
-  "admin.index.site_profile.asset_roles_help": "System labels for how images/assets are used.",
+  "admin.index.site_profile.asset_roles_help": "System-defined image uses selected by Orion and templates.",
+  "admin.index.site_profile.asset_roles_empty": "Orion will choose these during Site Profile setup.",
   "admin.index.site_profile.collections": "Collections",
-  "admin.index.site_profile.collections_help": "Top-level gallery groups. These can become SEO-friendly URL sections."
+  "admin.index.site_profile.collections_help": "Top-level inventory, service, or content groups. Separate names with commas."
 }

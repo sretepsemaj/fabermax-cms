@@ -45,6 +45,7 @@ ApiAction = Literal[
     "propose",
     "summarize",
     "capabilities",
+    "decide",
 ]
 
 

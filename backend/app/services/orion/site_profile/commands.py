@@ -10,6 +10,8 @@ from app.schemas.site_profile import (
     SiteProfileRead,
     SiteProfileUpdate,
 )
+from app.services.orion.site_profile.pages import ensure_site_profile_default_pages
+from app.services.orion.site_profile.vocabulary import sanitize_asset_roles
 from app.services.site_profile.commands import update_site_profile
 from app.services.site_profile.queries import get_site_profile
 
@@ -53,6 +55,8 @@ def _page_template_for_title(title: str) -> str:
         return "images"
     if normalized == "home":
         return "home"
+    if normalized == "contact":
+        return "contact"
     return "content"
 
 
@@ -92,9 +96,13 @@ def _normalize_label(value: str) -> str:
     return str(value or "").strip().lower().replace("-", "_").replace(" ", "_")
 
 
-def _vocabulary_warnings(summary: OrionSiteProfileSummary) -> list[str]:
+def _vocabulary_warnings(
+    summary: OrionSiteProfileSummary,
+    *,
+    asset_roles: list[str] | None = None,
+) -> list[str]:
     warnings: list[str] = []
-    roles = [_normalize_label(role) for role in summary.suggested_asset_roles]
+    roles = [_normalize_label(role) for role in (asset_roles or summary.suggested_asset_roles)]
     collections = [_normalize_label(collection) for collection in summary.suggested_collections]
     collection_set = set(collections)
 
@@ -134,16 +142,27 @@ def _page_path_for_title(title: str) -> str:
     return f"/{normalized.replace(' ', '-')}"
 
 
+def _label_for_profile_key(profile_key: str) -> str:
+    compact = str(profile_key or "").strip().replace("-", "_")
+    if not compact:
+        return "Site Profile"
+    return " ".join(part.capitalize() for part in compact.split("_") if part)
+
+
 def _description_for_summary(summary: OrionSiteProfileSummary) -> str:
     work = summary.work.strip().lower()
     business_type = summary.business_type.strip()
     audience = summary.audience.strip().lower()
 
     if work and business_type and audience:
-        return f"Portfolio site for a {work} {business_type} serving {audience}."
+        return f"Website for a {business_type} focused on {work}, serving {audience}."
     if work and business_type:
-        return f"Portfolio site for a {work} {business_type}."
-    return "Portfolio site for an artist, maker, or studio."
+        return f"Website for a {business_type} focused on {work}."
+    if work:
+        return f"Website focused on {work}."
+    if business_type:
+        return f"Website for a {business_type}."
+    return "General website setup."
 
 
 def _agent_notes_for_summary(summary: OrionSiteProfileSummary) -> str:
@@ -166,17 +185,19 @@ def propose_site_profile_from_summary(
 ) -> OrionSiteProfileProposal:
     page_titles = summary.suggested_default_pages or ["Home", "Gallery", "About"]
     enabled_templates, model_warnings = _sanitize_templates(summary.suggested_templates)
-    model_warnings.extend(_vocabulary_warnings(summary))
+    asset_roles, asset_role_warnings = sanitize_asset_roles(summary.suggested_asset_roles)
+    model_warnings.extend(asset_role_warnings)
+    model_warnings.extend(_vocabulary_warnings(summary, asset_roles=asset_roles))
 
     return OrionSiteProfileProposal(
         profile_key=summary.suggested_profile_key or "artist_portfolio",
         profile_version="1",
-        label="Artist Portfolio",
+        label=_label_for_profile_key(summary.suggested_profile_key or "artist_portfolio"),
         description=_description_for_summary(summary),
         status="active",
         is_active=True,
         asset_vocabulary=AssetVocabulary(
-            roles=summary.suggested_asset_roles,
+            roles=asset_roles,
             collections=summary.suggested_collections,
         ),
         enabled_templates=enabled_templates,
@@ -209,8 +230,10 @@ def apply_site_profile_proposal(
     proposal: OrionSiteProfileProposal,
 ) -> SiteProfileRead:
     current = get_site_profile(db)
+    default_pages_result = ensure_site_profile_default_pages(db, proposal)
     metadata = dict(current.metadata or {})
     metadata.update(proposal.metadata or {})
+    metadata["orion_default_pages"] = default_pages_result
 
     payload = SiteProfileUpdate(
         profile_key=proposal.profile_key,

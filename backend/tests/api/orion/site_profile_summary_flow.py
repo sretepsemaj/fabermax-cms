@@ -50,6 +50,16 @@ EXPECTED_PROPOSAL_KEYS = {
     "metadata",
 }
 
+EXPECTED_INTENT_KEYS = {
+    "kind",
+    "topic",
+    "answer",
+    "should_update_summary",
+    "confidence",
+    "model_status",
+    "model_input",
+}
+
 
 def login() -> requests.Session:
     session = requests.Session()
@@ -150,6 +160,33 @@ def assert_proposal_data(body: dict[str, Any]) -> dict[str, Any]:
     return proposal
 
 
+def assert_intent_data(body: dict[str, Any]) -> dict[str, Any]:
+    data = body["data"]
+    assert isinstance(data, dict), "Orion intent data must be an object"
+    assert "intent" in data, "Orion intent data must contain intent"
+
+    intent = data["intent"]
+    assert isinstance(intent, dict), "Orion intent must be an object"
+
+    missing = EXPECTED_INTENT_KEYS - set(intent.keys())
+    assert not missing, f"Missing Orion site profile intent keys: {missing}"
+
+    assert intent["kind"] in {
+        "confirm",
+        "clarification_question",
+        "correction",
+        "new_setup_input",
+        "off_topic",
+    }
+    assert intent["topic"] is None or isinstance(intent["topic"], str)
+    assert intent["answer"] is None or isinstance(intent["answer"], str)
+    assert isinstance(intent["should_update_summary"], bool)
+    assert intent["confidence"] in {"low", "medium", "high"}
+    assert isinstance(intent["model_status"], str)
+    assert isinstance(intent["model_input"], dict)
+    return intent
+
+
 def main() -> None:
     log("ORION SITE PROFILE CAPABILITIES REQUIRE ADMIN SESSION")
     res = requests.get(
@@ -182,6 +219,14 @@ def main() -> None:
 
     assert capabilities["task"] == "site_profile_setup"
     assert capabilities["allowed_templates"] == ["home", "content", "images", "contact"]
+    assert capabilities["allowed_asset_roles"] == [
+        "hero_image",
+        "profile_image",
+        "inventory_image",
+        "service_image",
+        "team_image",
+        "contact_image",
+    ]
     assert capabilities["deferred_to_site_settings"] == ["site_name", "logo", "colors", "fonts", "seo"]
     assert "summary_shape" in capabilities
     assert "proposal_shape" in capabilities
@@ -210,6 +255,14 @@ def main() -> None:
     assert summary["model_input"]["task"] == "site_profile_setup"
     assert summary["model_input"]["mode"] == "create_summary"
     assert summary["model_input"]["allowed_templates"] == ["home", "content", "images", "contact"]
+    assert summary["model_input"]["allowed_asset_roles"] == [
+        "hero_image",
+        "profile_image",
+        "inventory_image",
+        "service_image",
+        "team_image",
+        "contact_image",
+    ]
     assert "output_shape" in summary["model_input"]
     assert "rules" in summary["model_input"]
     assert "collections" in summary["model_input"]["rules"]
@@ -248,6 +301,27 @@ def main() -> None:
     print("AGENT CHECK: Orion site profile summary uses ok/data/meta/error")
     print("AGENT CHECK: Orion summary builds structured model_input without keyword detection")
     print("AGENT CHECK: Orion summary does not update site profile")
+
+    log("ORION SITE PROFILE INTENT CLASSIFIES CLARIFICATION WITHOUT SAVING")
+    res = session.post(
+        f"{BASE}/api/orion/v1/site-profile/intent",
+        json={"message": "What is a hero image?", "summary": summary},
+        timeout=TIMEOUT,
+    )
+    print_body(res)
+
+    body = assert_api_success(res, resource=ORION_RESOURCE, action="summarize")
+    intent = assert_intent_data(body)
+
+    assert intent["model_input"]["task"] == "site_profile_intent"
+    assert intent["model_input"]["admin_message"] == "What is a hero image?"
+    assert intent["model_input"]["current_summary"]["admin_message"] == message
+    if intent["model_status"] == "completed":
+        assert "model" in intent["model_input"]
+        assert isinstance(intent["model_input"]["model"]["usage"], dict)
+
+    print("AGENT CHECK: Orion intent endpoint uses ok/data/meta/error")
+    print("AGENT CHECK: Orion intent receives current summary before deciding whether to update it")
 
     log("ORION SITE PROFILE PROPOSAL RETURNS AGENT ENVELOPE")
     model_summary = dict(summary)
