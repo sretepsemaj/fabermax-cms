@@ -34,8 +34,11 @@ def main() -> int:
         sys.argv[1].strip() if len(sys.argv) > 1 else "admin"
     )
     password = (os.getenv("ADMIN_PASSWORD") or "").strip() or (
-        sys.argv[2] if len(sys.argv) > 2 else "password"
+        sys.argv[2] if len(sys.argv) > 2 else ""
     )
+    if not password:
+        print("ADMIN_PASSWORD or password CLI argument is required", file=sys.stderr)
+        return 2
 
     init_db()
 

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-import os
-from typing import Any, Literal
+from typing import Any
 
 from fastapi import APIRouter, Depends, Response
 
@@ -20,25 +19,11 @@ from app.schemas.api_response import ApiMeta, ApiResponse
 from app.services.auth._config import (
     admin_cookie_max_age_seconds,
     admin_session_cookie_name,
+    admin_session_cookie_samesite,
+    admin_session_cookie_secure,
 )
 
 router = APIRouter()
-
-
-def _cookie_secure() -> bool:
-    raw = os.getenv("ADMIN_SESSION_COOKIE_SECURE", "")
-    if raw.strip() == "":
-        return os.getenv("ENV", "").lower() in {"prod", "production"}
-    return raw.strip().lower() in {"1", "true", "yes", "on"}
-
-
-def _cookie_samesite() -> Literal["lax", "strict", "none"]:
-    raw = os.getenv("ADMIN_SESSION_COOKIE_SAMESITE", "lax").strip().lower()
-    if raw == "strict":
-        return "strict"
-    if raw == "none":
-        return "none"
-    return "lax"
 
 
 def _admin_user_response(user: AdminUser) -> dict[str, Any]:
@@ -70,8 +55,8 @@ def login(
         key=admin_session_cookie_name(),
         value=raw_token,
         httponly=True,
-        samesite=_cookie_samesite(),
-        secure=_cookie_secure(),
+        samesite=admin_session_cookie_samesite(),
+        secure=admin_session_cookie_secure(),
         max_age=admin_cookie_max_age_seconds(),
         path="/",
     )
@@ -100,8 +85,8 @@ def logout(
     response.delete_cookie(
         key=admin_session_cookie_name(),
         path="/",
-        samesite=_cookie_samesite(),
-        secure=_cookie_secure(),
+        samesite=admin_session_cookie_samesite(),
+        secure=admin_session_cookie_secure(),
     )
     return ApiResponse(
         ok=True,
