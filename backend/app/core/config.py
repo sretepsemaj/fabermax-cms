@@ -1,6 +1,11 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DATA_DIR = PROJECT_ROOT / "data"
 
 
 def env_bool(name: str, default: bool) -> bool:
@@ -19,12 +24,35 @@ def env_int(name: str, default: int) -> int:
         return default
 
 
+def _resolve_data_dir() -> Path:
+    return Path(os.getenv("DATA_DIR", str(DEFAULT_DATA_DIR))).resolve()
+
+
+def _resolve_db_path(data_dir: Path) -> Path:
+    return Path(os.getenv("DB_PATH", str(data_dir / "app.db"))).resolve()
+
+
+def _resolve_database_url(db_path: Path) -> str:
+    url = (os.getenv("DATABASE_URL") or "").strip()
+    if url:
+        return url
+    return f"sqlite:///{db_path}"
+
+
+def _resolve_media_url_prefix() -> str:
+    return os.getenv("MEDIA_URL_PREFIX", "/media").strip() or "/media"
+
+
 CONTENT_CACHE_ENABLED = env_bool("CONTENT_CACHE_ENABLED", True)
 CONTENT_CACHE_TTL_SECONDS = env_int("CONTENT_CACHE_TTL_SECONDS", 60)
 
-DATA_DIR = os.getenv("DATA_DIR", "data")
+DATA_DIR = _resolve_data_dir()
 
-MEDIA_URL_PREFIX = os.getenv("MEDIA_URL_PREFIX", "/media")
+DB_PATH = _resolve_db_path(DATA_DIR)
+DATABASE_URL = _resolve_database_url(DB_PATH)
+
+MEDIA_URL_PREFIX = _resolve_media_url_prefix()
+MEDIA_DIR = DATA_DIR / "media"
 
 MAX_UPLOAD_SIZE_MB = env_int("MAX_UPLOAD_SIZE_MB", 10)
 
