@@ -2,7 +2,6 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from pathlib import Path
 import os
 
 from app.api.routers.public import api_router_public
@@ -10,19 +9,15 @@ from app.api.routers.admin import api_router_admin
 from app.api.routers.orion import api_router_orion
 from app.api.errors import ApiException
 from app.api.exception_handlers import api_exception_handler
-
+from app.core.config import MEDIA_DIR, MEDIA_URL_PREFIX
 from app.db import init_db
 
 app = FastAPI()
 app.add_exception_handler(ApiException, api_exception_handler)
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = Path(os.getenv("DATA_DIR", PROJECT_ROOT / "data")).resolve()
-MEDIA_DIR = DATA_DIR / "media"
 MEDIA_DIR.mkdir(parents=True, exist_ok=True)
-
-app.mount("/media", StaticFiles(directory=str(MEDIA_DIR)), name="media")
+app.mount(MEDIA_URL_PREFIX, StaticFiles(directory=str(MEDIA_DIR)), name="media")
 
 
 @app.get("/health")

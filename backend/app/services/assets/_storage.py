@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from app.core.config import DATA_DIR
+from app.core.config import DATA_DIR, MEDIA_DIR
 
 
 def get_project_root() -> Path:
@@ -10,11 +10,11 @@ def get_project_root() -> Path:
 
 
 def get_data_dir() -> Path:
-    return Path(DATA_DIR).resolve()
+    return DATA_DIR
 
 
 def get_media_root() -> Path:
-    return get_data_dir() / "media"
+    return MEDIA_DIR
 
 
 def ensure_dir(path: Path) -> Path:
