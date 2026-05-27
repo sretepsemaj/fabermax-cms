@@ -18,4 +18,4 @@ set -a
 . ./.env.keys
 set +a
 
-PYTHONPATH=backend uvicorn app.main:app --reload --port "${API_PORT:-4000}"
+PYTHONPATH=backend uvicorn app.main:app --reload --port 4000
