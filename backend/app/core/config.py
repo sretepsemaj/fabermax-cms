@@ -8,6 +8,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_DIR = PROJECT_ROOT / "data"
 
 
+# Environment parsing helpers
+
 def env_bool(name: str, default: bool) -> bool:
     raw = (os.getenv(name) or "").strip().lower()
     if raw in {"true", "1", "yes", "on"}:
@@ -43,29 +45,34 @@ def _resolve_media_url_prefix() -> str:
     return os.getenv("MEDIA_URL_PREFIX", "/media").strip() or "/media"
 
 
-CONTENT_CACHE_ENABLED = env_bool("CONTENT_CACHE_ENABLED", True)
-CONTENT_CACHE_TTL_SECONDS = env_int("CONTENT_CACHE_TTL_SECONDS", 60)
+# Runtime paths and database
 
 DATA_DIR = _resolve_data_dir()
-
 DB_PATH = _resolve_db_path(DATA_DIR)
 DATABASE_URL = _resolve_database_url(DB_PATH)
+
+
+# Media storage and URLs
 
 MEDIA_URL_PREFIX = _resolve_media_url_prefix()
 MEDIA_DIR = DATA_DIR / "media"
 
 MAX_UPLOAD_SIZE_MB = env_int("MAX_UPLOAD_SIZE_MB", 10)
-
 ALLOWED_IMAGE_FILE_TYPES = ["image/jpeg", "image/png", "image/webp"]
-
 IMAGE_MAX_WIDTH = env_int("IMAGE_MAX_WIDTH", 1600)
 IMAGE_THUMB_WIDTH = env_int("IMAGE_THUMB_WIDTH", 400)
 IMAGE_WEBP_QUALITY = env_int("IMAGE_WEBP_QUALITY", 82)
-
 MAX_FEATURED_ASSETS = env_int("MAX_FEATURED_ASSETS", 8)
 
 
-# Orion system enviroment info
+# Content cache
+
+CONTENT_CACHE_ENABLED = env_bool("CONTENT_CACHE_ENABLED", True)
+CONTENT_CACHE_TTL_SECONDS = env_int("CONTENT_CACHE_TTL_SECONDS", 60)
+
+
+# Orion model bridge
+
 ORION_MODEL_ENABLED = env_bool("ORION_MODEL_ENABLED", False)
 ORION_MODEL_PROVIDER = os.getenv("ORION_MODEL_PROVIDER", "openai").strip() or "openai"
 ORION_MODEL_NAME = os.getenv("ORION_MODEL_NAME", "gpt-5.4-mini").strip() or "gpt-5.4-mini"
