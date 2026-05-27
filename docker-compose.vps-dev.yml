@@ -1,0 +1,50 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: joycerobins-vps-dev-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_vps_dev_data:/data
+      - caddy_vps_dev_config:/config
+    depends_on:
+      - frontend
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: app/Dockerfile
+    container_name: joycerobins-vps-dev-backend
+    restart: unless-stopped
+    env_file:
+      - .env.vps-dev
+      - .env.keys
+    environment:
+      ENV: vps-dev
+      DATA_DIR: /app/data
+    volumes:
+      - backend_vps_dev_data:/app/data
+    expose:
+      - "4000"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: joycerobins-vps-dev-frontend
+    restart: unless-stopped
+    env_file:
+      - frontend/.env.vps-dev
+    environment:
+      API_BASE_URL: http://backend:4000/api/
+    depends_on:
+      - backend
+    expose:
+      - "3000"
+
+volumes:
+  backend_vps_dev_data:
+  caddy_vps_dev_data:
+  caddy_vps_dev_config:
