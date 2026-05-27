@@ -1,5 +1,3 @@
-# docker compose -f docker-compose.dev.yml up --build backend
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles

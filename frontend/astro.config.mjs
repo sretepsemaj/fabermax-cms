@@ -3,6 +3,11 @@ import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
 
+const allowedHosts = (process.env.ASTRO_ALLOWED_HOSTS || 'localhost,127.0.0.1')
+  .split(',')
+  .map((host) => host.trim())
+  .filter(Boolean);
+
 // https://astro.build/config
 export default defineConfig({
   output: "server",
@@ -11,10 +16,7 @@ export default defineConfig({
   }),
   security: {
     checkOrigin: true,
-    allowedDomains: [
-      { hostname: 'jrserver.local' },
-      { hostname: 'aaronmac.local' },
-    ],
+    allowedDomains: allowedHosts.map((hostname) => ({ hostname })),
   },
   server: {
     host: true,
@@ -24,7 +26,7 @@ export default defineConfig({
     plugins: [tailwindcss()],
     preview: {
       host: true,
-      allowedHosts: ["aaronmac.local", "jrserver.local"],
+      allowedHosts,
       proxy: {
         '/api': {
           target: process.env.API_PROXY_TARGET || 'http://localhost:4000',
@@ -37,7 +39,7 @@ export default defineConfig({
       },
     },
     server: {
-      allowedHosts: ["aaronmac.local", "jrserver.local"],
+      allowedHosts,
       strictPort: true,
       proxy: {
         '/api': {
