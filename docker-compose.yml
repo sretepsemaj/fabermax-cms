@@ -22,6 +22,7 @@ services:
     restart: unless-stopped
     env_file:
       - .env.prod
+      - .env.keys
     environment:
       ENV: production
       DATA_DIR: /app/data
