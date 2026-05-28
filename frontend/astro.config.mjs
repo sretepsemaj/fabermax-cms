@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
 
-const allowedHosts = (process.env.ASTRO_ALLOWED_HOSTS || 'localhost,127.0.0.1')
+const allowedHosts = (process.env.ASTRO_ALLOWED_HOSTS || 'localhost,127.0.0.1,aaronmac.local,jrserver,jrserver.local,joycerobins.jrserver,marysilverwood.jrserver,satslist.jrserver')
   .split(',')
   .map((host) => host.trim())
   .filter(Boolean);
