@@ -4,7 +4,12 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteCapabilities, OrionSiteSummary
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site_profile._utils import sanitize_missing_fields, string_list, string_value
+from app.services.orion.site_profile._utils import (
+    compact_site_settings_summary_context,
+    sanitize_missing_fields,
+    string_list,
+    string_value,
+)
 
 
 SITE_SETTINGS_MODEL_SYSTEM_PROMPT = (
@@ -108,9 +113,10 @@ def _site_model_input(
     admin_message: str,
     current_summary: dict[str, object] | None,
 ) -> dict[str, object]:
+    compact_current_summary = compact_site_settings_summary_context(current_summary)
     model_input: dict[str, object] = {
         "task": capabilities.task,
-        "mode": "revise_summary" if current_summary else "create_summary",
+        "mode": "revise_summary" if compact_current_summary else "create_summary",
         "goal": capabilities.goal,
         "output_shape": capabilities.summary_shape,
         "rules": {
@@ -156,8 +162,8 @@ def _site_model_input(
         },
         "admin_message": admin_message,
     }
-    if current_summary:
-        model_input["current_summary"] = current_summary
+    if compact_current_summary:
+        model_input["current_summary"] = compact_current_summary
     return model_input
 
 

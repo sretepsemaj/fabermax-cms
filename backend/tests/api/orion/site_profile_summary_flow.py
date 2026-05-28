@@ -312,12 +312,13 @@ def main() -> None:
     )
     print_body(res)
 
-    body = assert_api_success(res, resource=ORION_RESOURCE, action="summarize")
+    body = assert_api_success(res, resource=ORION_RESOURCE, action="intent")
     intent = assert_intent_data(body)
 
     assert intent["model_input"]["task"] == "site_profile_intent"
     assert intent["model_input"]["admin_message"] == "What is a hero image?"
-    assert intent["model_input"]["current_summary"]["admin_message"] == message
+    assert "model_input" not in intent["model_input"]["current_summary"]
+    assert "capabilities" not in intent["model_input"]["current_summary"]
     if intent["model_status"] == "completed":
         assert "model" in intent["model_input"]
         assert isinstance(intent["model_input"]["model"]["usage"], dict)
@@ -355,8 +356,8 @@ def main() -> None:
 
     assert proposal["profile_key"] == "artist_portfolio"
     assert proposal["label"] == "Artist Portfolio"
-    assert proposal["description"] == "Portfolio site for a jewelry artist serving potential customers."
-    assert proposal["asset_vocabulary"]["roles"] == ["gallery_image", "content_image", "hero_image"]
+    assert proposal["description"] == "Website for a artist focused on jewelry, serving potential customers."
+    assert proposal["asset_vocabulary"]["roles"] == ["inventory_image", "hero_image"]
     assert proposal["asset_vocabulary"]["collections"] == ["rings", "necklaces", "earrings"]
     assert proposal["enabled_templates"] == ["home", "content", "images", "contact"]
     assert proposal["default_pages"] == [

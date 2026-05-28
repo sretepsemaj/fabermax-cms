@@ -4,9 +4,14 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteProfileCapabilities, OrionSiteProfileSummary
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site_profile._utils import sanitize_missing_fields, string_list, string_value
+from app.services.orion.site_profile._utils import (
+    compact_site_profile_summary_context,
+    sanitize_missing_fields,
+    string_list,
+    string_value,
+)
 from app.services.orion.site_profile.capabilities import get_site_profile_capabilities
-from app.services.orion.site_profile.vocabulary import sanitize_asset_roles
+from app.services.site_profile.vocabulary import sanitize_asset_roles
 
 
 SITE_PROFILE_MODEL_SYSTEM_PROMPT = (
@@ -124,9 +129,10 @@ def _site_profile_model_input(
     admin_message: str,
     current_summary: dict[str, object] | None = None,
 ) -> dict[str, object]:
+    compact_current_summary = compact_site_profile_summary_context(current_summary)
     model_input: dict[str, object] = {
         "task": capabilities.task,
-        "mode": "revise_summary" if current_summary else "create_summary",
+        "mode": "revise_summary" if compact_current_summary else "create_summary",
         "goal": "Create a site_profile proposal draft from the admin message.",
         "allowed_templates": capabilities.allowed_templates,
         "allowed_asset_roles": capabilities.allowed_asset_roles,
@@ -241,8 +247,8 @@ def _site_profile_model_input(
         "admin_message": admin_message,
     }
 
-    if current_summary:
-        model_input["current_summary"] = current_summary
+    if compact_current_summary:
+        model_input["current_summary"] = compact_current_summary
         model_input["revision_rules"] = [
             "Use current_summary as the draft to update.",
             "Apply the admin_message as a correction, addition, or confirmation context.",

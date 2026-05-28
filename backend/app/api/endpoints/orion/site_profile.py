@@ -76,7 +76,7 @@ def post_orion_site_profile_summary(
     return ApiResponse(
         ok=True,
         data=OrionSiteProfileSummaryData(summary=summary),
-        meta=ApiMeta(resource="admin.orion.site_profile", action="summarize"),
+        meta=ApiMeta(resource="admin.orion.site_profile", action="intent"),
         error=None,
     )
 

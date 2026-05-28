@@ -55,7 +55,7 @@ def list_public_assets(
 
 @router.get("/labels", response_model=ApiResponse[AssetLabels])
 def get_public_asset_labels(
-    asset_role: str = Query("gallery_image"),
+    asset_role: str = Query("inventory_image"),
     db: Session = Depends(get_db),
 ) -> ApiResponse[dict[str, Any]]:
     labels = get_public_asset_labels_db(db, asset_role=asset_role)

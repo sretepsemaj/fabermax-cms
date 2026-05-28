@@ -19,7 +19,7 @@ export function normalizeAssetItem(input: unknown): AssetItem {
 		file_key: asString(data.file_key),
 
 		asset_type: asString(data.asset_type) || 'image',
-		asset_role: asString(data.asset_role) || 'gallery_image',
+		asset_role: asString(data.asset_role) || 'inventory_image',
 		status: asString(data.status) || 'draft',
 		is_featured: asBoolean(data.is_featured, false),
 

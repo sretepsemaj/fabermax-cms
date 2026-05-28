@@ -68,6 +68,7 @@ def ensure_site_profile_default_pages(
             created_pages.append(_starter_page_metadata(created))
             existing_paths.add(path)
         except HTTPException as error:
+            db.rollback()
             warnings.append(
                 {
                     "title": page.title,
@@ -77,6 +78,7 @@ def ensure_site_profile_default_pages(
                 }
             )
         except Exception as error:
+            db.rollback()
             warnings.append(
                 {
                     "title": page.title,

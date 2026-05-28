@@ -11,9 +11,9 @@ from app.schemas.site_profile import (
     SiteProfileUpdate,
 )
 from app.services.orion.site_profile.pages import ensure_site_profile_default_pages
-from app.services.orion.site_profile.vocabulary import sanitize_asset_roles
 from app.services.site_profile.commands import update_site_profile
 from app.services.site_profile.queries import get_site_profile
+from app.services.site_profile.vocabulary import sanitize_asset_roles
 
 ALLOWED_SITE_PROFILE_TEMPLATES = {"home", "content", "images", "contact"}
 

@@ -4,7 +4,7 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteProfileIntent, OrionSiteProfileSummary
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site_profile._utils import string_value
+from app.services.orion.site_profile._utils import compact_site_profile_summary_context, string_value
 
 
 SITE_PROFILE_INTENT_SYSTEM_PROMPT = (
@@ -63,7 +63,7 @@ def _site_profile_intent_model_input(
 ) -> dict[str, object]:
     summary_data: dict[str, object] | None = None
     if current_summary is not None:
-        summary_data = current_summary.model_dump()
+        summary_data = compact_site_profile_summary_context(current_summary.model_dump())
 
     return {
         "task": "site_profile_intent",

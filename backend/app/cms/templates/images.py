@@ -19,7 +19,7 @@ DEFAULT_CONTENT: dict[str, Any] = {
     },
     "source": {
         "mode": "all",
-        "asset_role": "gallery_image",
+        "asset_role": "inventory_image",
         "collection": "",
     },
     "display": {
