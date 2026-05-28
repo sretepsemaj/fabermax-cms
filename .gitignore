@@ -44,6 +44,8 @@ backend/data/media/webp/*
 backend/data/*.db
 backend/data/test/
 backend/data/media/about/portraits/*
+
+# test folder json state filess
 backend/tests/api/admin/cms_pages/.cms_pages_state.json
 backend/tests/api/admin/assets/.assets_state.json
 backend/tests/api/admin/site_settings/.site_settings_state.json
