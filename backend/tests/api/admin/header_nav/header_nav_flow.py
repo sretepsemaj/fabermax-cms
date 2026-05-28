@@ -10,7 +10,7 @@ from tests.api._helpers import assert_api_success, log, print_body
 
 
 # From backend, run:
-# python3 -m tests.api.header_nav.header_nav_flow
+# python3 -m tests.api.admin.header_nav.header_nav_flow
 
 BASE = os.getenv("BASE", "http://localhost:4000")
 TIMEOUT = 10

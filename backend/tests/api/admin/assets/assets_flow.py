@@ -3,7 +3,7 @@ from __future__ import annotations
 from tests.api._helpers import log
 from tests.api.admin.assets.admin import test_assets_cru
 from tests.api.admin.assets.admin import test_assets_d
-from tests.api.admin.assets.public import test_assets
+from tests.api.public import test_assets
 
 
 # From backend, run:
@@ -14,7 +14,7 @@ def main() -> None:
     log("ASSETS FLOW 1/3: ADMIN CREATE READ UPDATE")
     test_assets_cru.main()
 
-    log("ASSETS FLOW 2/3: PUBLIC CONTRACT AND VISIBILITY")
+    log("ASSETS FLOW 2/3: PUBLIC CONTRACT")
     test_assets.main()
 
     log("ASSETS FLOW 3/3: ADMIN DELETE")
@@ -25,4 +25,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

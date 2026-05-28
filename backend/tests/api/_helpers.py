@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from typing import Any
 
 import requests
@@ -20,6 +21,33 @@ def print_body(res: requests.Response) -> None:
         print(json.dumps(res.json(), indent=2, sort_keys=True))
     except Exception:
         print(res.text)
+
+
+def get_base_url() -> str:
+    return os.getenv("BASE", "http://localhost:4010")
+
+
+def get_admin_credentials() -> tuple[str, str]:
+    username = os.getenv("ADMIN_USERNAME", "admin")
+    password = os.getenv("ADMIN_PASSWORD", "test-password")
+    return username, password
+
+
+def login_admin(*, base: str | None = None, timeout: int = 10) -> requests.Session:
+    session = requests.Session()
+    username, password = get_admin_credentials()
+    api_base = base or get_base_url()
+
+    log("ADMIN LOGIN")
+    res = session.post(
+        f"{api_base}/api/admin/v1/auth/login",
+        json={"username": username, "password": password},
+        timeout=timeout,
+    )
+    print_body(res)
+    assert res.status_code == 200, f"Login failed: {res.status_code} -> {res.text}"
+
+    return session
 
 
 def assert_status(res: requests.Response, expected_status: int) -> dict[str, Any]:
