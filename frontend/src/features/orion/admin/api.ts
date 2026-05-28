@@ -8,7 +8,6 @@ import type {
 } from '../core/types';
 import type {
 	OrionSiteProfileDecision,
-	OrionSiteProfileIntent,
 	OrionSiteProfileProposal,
 	OrionSummary,
 } from '../core/workflow/siteProfile';
@@ -22,10 +21,6 @@ type SiteProfileSummaryData = {
 
 type SiteProfileProposalData = {
 	proposal: OrionSiteProfileProposal;
-};
-
-type SiteProfileIntentData = {
-	intent: OrionSiteProfileIntent;
 };
 
 type SiteProfileDecisionData = {
@@ -68,21 +63,6 @@ export async function summarizeSiteProfileContext(
 	});
 
 	return data.summary;
-}
-
-export async function classifySiteProfileIntent(
-	message: string,
-	summary: OrionSummary,
-): Promise<OrionSiteProfileIntent> {
-	const data = await apiFetch<SiteProfileIntentData>('/orion/v1/site-profile/intent', {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({ message, summary }),
-	});
-
-	return data.intent;
 }
 
 export async function decideSiteProfileRoute(

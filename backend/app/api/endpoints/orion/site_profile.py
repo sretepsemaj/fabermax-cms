@@ -11,8 +11,6 @@ from app.schemas.orion import (
     OrionSiteProfileCapabilitiesData,
     OrionSiteProfileDecisionData,
     OrionSiteProfileDecisionRequest,
-    OrionSiteProfileIntentData,
-    OrionSiteProfileIntentRequest,
     OrionSiteProfileProposalData,
     OrionSiteProfileProposalRequest,
     OrionSiteProfileSummaryData,
@@ -21,7 +19,6 @@ from app.schemas.orion import (
 from app.schemas.site_profile import SiteProfileRead
 from app.services.orion.site_profile import (
     apply_site_profile_proposal,
-    classify_site_profile_intent,
     decide_site_profile_route,
     get_site_profile_capabilities,
     propose_site_profile_from_summary,
@@ -76,24 +73,6 @@ def post_orion_site_profile_summary(
     return ApiResponse(
         ok=True,
         data=OrionSiteProfileSummaryData(summary=summary),
-        meta=ApiMeta(resource="admin.orion.site_profile", action="summarize"),
-        error=None,
-    )
-
-
-@router.post("/intent", response_model=ApiResponse[OrionSiteProfileIntentData])
-def post_orion_site_profile_intent(
-    payload: OrionSiteProfileIntentRequest,
-    _: None = Depends(require_admin),
-) -> ApiResponse[OrionSiteProfileIntentData]:
-    intent = classify_site_profile_intent(
-        payload.message,
-        current_summary=payload.summary,
-    )
-
-    return ApiResponse(
-        ok=True,
-        data=OrionSiteProfileIntentData(intent=intent),
         meta=ApiMeta(resource="admin.orion.site_profile", action="summarize"),
         error=None,
     )

@@ -45,16 +45,6 @@ export type OrionSiteProfileProposal = {
 	metadata: Record<string, unknown>;
 };
 
-export type OrionSiteProfileIntent = {
-	kind: 'confirm' | 'clarification_question' | 'correction' | 'new_setup_input' | 'off_topic';
-	topic: string | null;
-	answer: string | null;
-	should_update_summary: boolean;
-	confidence: 'low' | 'medium' | 'high';
-	model_status: string;
-	model_input: Record<string, unknown>;
-};
-
 export type OrionSiteProfileDecision = {
 	mode: 'site_profile_update' | 'admin_help' | 'off_topic' | 'normal_chat';
 	operation:

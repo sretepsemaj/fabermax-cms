@@ -52,25 +52,6 @@ class OrionSiteProfileSummaryData(BaseModel):
     summary: OrionSiteProfileSummary
 
 
-class OrionSiteProfileIntentRequest(BaseModel):
-    message: str = ""
-    summary: OrionSiteProfileSummary | None = None
-
-
-class OrionSiteProfileIntent(BaseModel):
-    kind: str = "new_setup_input"
-    topic: str | None = None
-    answer: str | None = None
-    should_update_summary: bool = True
-    confidence: str = "low"
-    model_status: str = "not_configured"
-    model_input: dict[str, object] = Field(default_factory=dict)
-
-
-class OrionSiteProfileIntentData(BaseModel):
-    intent: OrionSiteProfileIntent
-
-
 SiteProfileDecisionMode = Literal[
     "site_profile_update",
     "admin_help",
