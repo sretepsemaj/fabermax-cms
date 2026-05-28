@@ -1,34 +1,29 @@
-# Backend Tests
+# Backend API Contract Tests
 
-These backend tests are HTTP contract scripts for the FastAPI backend. They are
-not full CI tests yet. Their first job is to prove that each endpoint returns a
-stable shape that agents and frontend code can rely on:
+These tests are HTTP contract scripts for the FastAPI backend. They are not a
+full CI suite yet. Their job is to prove that each endpoint returns a stable
+shape that humans, frontend code, and future agents can rely on.
+
+Every covered endpoint should make these basics predictable:
 
 - top-level `ok/data/meta/error`
-- stable `meta.resource` and `meta.action`
+- stable `meta.resource`
+- stable `meta.action`
 - predictable success payload keys
 - predictable error envelopes
 
-## Backend Ports
+## Test Backend
 
 Use two separate backend lanes:
 
-- normal local development: `make main`
-- isolated backend tests: `make test-main`
+| Lane | Command | Port | Data |
+| --- | --- | --- | --- |
+| Local development | `make main` | `4000` | `.env.local` and `.env.keys` |
+| Isolated tests | `make test-main` | `4010` | `backend/data/test/test.db` |
 
-`make main` starts the normal backend on port `4000` using `.env.local` and
-`.env.keys`.
-
-`make test-main` starts a disposable test backend on port `4010` using:
-
-- `backend/data/test/test.db`
-- `admin`
-- `test-password`
-
-The test scripts default to `http://localhost:4010`. This keeps tests away from
-your normal local development database unless you explicitly set `BASE`.
-
-## Run The Test Backend
+The test scripts default to `http://localhost:4010` through
+`tests.api._helpers.get_base_url()`. This keeps contract tests away from the
+normal local development database unless `BASE` is explicitly set.
 
 From the repo root:
 
@@ -36,157 +31,116 @@ From the repo root:
 make test-main
 ```
 
-This command:
+This resets the test DB, clears test media, seeds `admin / test-password`, and
+starts Uvicorn on `http://localhost:4010`.
 
-1. resets `backend/data/test/test.db`
-2. seeds the test admin user
-3. starts Uvicorn on `http://localhost:4010`
+## Coverage Map
 
-Leave that terminal running while you run tests in another terminal.
+| Domain | Admin Flow | Public Flow | Resource(s) | Notes |
+| --- | --- | --- | --- | --- |
+| Auth | `admin_auth_flow` | none | `admin.auth` | login cookie, me, logout, unauthorized |
+| Site settings | `site_settings_flow` | included | `admin.site`, `public.site` | singleton update, public reflect, restore |
+| Header nav | `header_nav_flow` | included | `admin.header_nav`, `public.header_nav` | singleton update, public reflect, restore |
+| Footer | `footer_flow` | included | `admin.footer`, `public.footer` | singleton update, public reflect, restore |
+| CMS pages | `cms_pages_flow` | included | `admin.pages`, `public.pages` | create, read, patch, visibility, delete |
+| CMS templates | `cms_templates_flow` | none | `admin.page_templates` | read-only list/get contract |
+| Assets | `assets_flow` | included | `admin.assets`, `public.assets` | upload, publish, media cleanup, delete |
 
-## Run CMS Pages Tests
+## Known Gaps
 
-From `backend/`, run the full CMS pages flow:
+This baseline covers the standardized domain folders listed above. Admin
+`site_profile`, admin `i18n`, and Orion workflows should get their own design
+pass before being treated as covered by this contract suite.
+
+Run a flow from `backend/`:
 
 ```bash
+python3 -m tests.api.admin.admin_auth.admin_auth_flow
+python3 -m tests.api.admin.site_settings.site_settings_flow
+python3 -m tests.api.admin.header_nav.header_nav_flow
+python3 -m tests.api.admin.footer.footer_flow
 python3 -m tests.api.admin.cms_pages.cms_pages_flow
-```
-
-The flow runs:
-
-```text
-00_post_create_pages.py
-01_get_list_pages.py
-02_get_page.py
-03_patch_update_page.py
-public/cms_pages/cms_pages_public_flow.py
-04_delete_pages.py
-```
-
-You can also run one step at a time from `backend/`:
-
-```bash
-python3 -m tests.api.admin.cms_pages.00_post_create_pages
-python3 -m tests.api.admin.cms_pages.01_get_list_pages
-python3 -m tests.api.admin.cms_pages.02_get_page
-python3 -m tests.api.admin.cms_pages.03_patch_update_page
-python3 -m tests.api.public.cms_pages.cms_pages_public_flow
-python3 -m tests.api.admin.cms_pages.04_delete_pages
-```
-
-The public CMS pages tests expect the admin steps to have already created one
-published page and patched one second page to unpublished. Run the full flow if
-you do not want to think about the order.
-
-## Run Assets Tests
-
-From `backend/`, run the full assets flow:
-
-```bash
+python3 -m tests.api.admin.cms_templates.cms_templates_flow
 python3 -m tests.api.admin.assets.assets_flow
 ```
 
-The flow runs:
+## Domain READMEs
 
-```text
-00_post_upload_image.py
-01_get_list_images.py
-02_get_image.py
-03_post_update_image.py
-public/assets/assets_public_flow.py
-04_delete_image.py
-```
+Each admin domain folder has a `README.md` that explains:
 
-The assets flow uploads `backend/tests/fixtures/assets/images/test_image.png`,
-publishes and features the asset, verifies the public list and featured
-endpoints, then soft-deletes the asset.
+- what the domain proves
+- which endpoints are covered
+- which response shape matters
+- which numbered scripts run in order
+- whether a state file is used
+- whether the flow mutates the test DB or filesystem
 
-You can also run one step at a time from `backend/`:
+Read the domain README before changing a test. The README is the briefing for
+future agents and maintainers.
 
-```bash
-python3 -m tests.api.admin.assets.00_post_upload_image
-python3 -m tests.api.admin.assets.01_get_list_images
-python3 -m tests.api.admin.assets.02_get_image
-python3 -m tests.api.admin.assets.03_post_update_image
-python3 -m tests.api.public.assets.assets_public_flow
-python3 -m tests.api.admin.assets.04_delete_image
-```
+## Standard Layout
 
-Run the upload step first if you want to test a later assets endpoint by hand.
-The public assets tests expect the admin update step to have already published
-and featured the uploaded test asset.
-
-## Test State
-
-Some domain scripts write temporary state files so later endpoint tests know the
-IDs created by earlier endpoint tests.
-
-For CMS pages:
-
-```text
-backend/tests/api/admin/cms_pages/.cms_pages_state.json
-```
-
-This file is generated by `00_post_create_pages.py`, read by later CMS page
-tests, and removed by `04_delete_pages.py`. It is ignored by Git.
-
-For assets:
-
-```text
-backend/tests/api/admin/assets/.assets_state.json
-```
-
-This file is generated by `00_post_upload_image.py`, read by later assets tests,
-and removed by `04_delete_image.py`. It is ignored by Git.
-
-## Current Pattern
-
-The CMS pages domain is the first standardized pattern.
-
-Use this structure for future endpoint domains:
+Use this structure when adding or revising a domain:
 
 ```text
 backend/tests/api/admin/<domain>/
-  00_post_create_*.py
-  01_get_list_*.py
-  02_get_*.py
-  03_patch_update_*.py
-  04_delete_*.py
+  00_<method>_<operation>.py
+  01_<method>_<operation>.py
   <domain>_flow.py
   <domain>_state.py
   <domain>_contract.py
+  README.md
 
 backend/tests/api/public/<domain>/
-  test_list_*.py
-  test_get_*.py
+  test_<operation>.py
   <domain>_public_flow.py
   contract.py
 ```
 
-Not every domain needs every step. Use the endpoint names and method order that
-make sense for that domain.
+Not every domain needs every file. Read-only domains may only have list/get
+scripts. Singleton domains usually get original state, update, verify public
+reflection, and restore.
+
+## State Files
+
+Some flows write temporary state files so later scripts can use IDs, file keys,
+or session cookies created by earlier scripts.
+
+State files are ignored by Git and should be removed by successful flows:
+
+```text
+backend/tests/api/admin/admin_auth/.admin_auth_state.json
+backend/tests/api/admin/assets/.assets_state.json
+backend/tests/api/admin/cms_pages/.cms_pages_state.json
+backend/tests/api/admin/footer/.footer_state.json
+backend/tests/api/admin/header_nav/.header_nav_state.json
+backend/tests/api/admin/site_settings/.site_settings_state.json
+```
+
+If a flow crashes, deleting the state file and rerunning from the first step is
+usually the simplest recovery path.
 
 ## Important Rules
 
 - Do not run destructive endpoint tests against production.
 - Prefer `make test-main` before running backend API tests.
 - Keep tests small enough to run one endpoint at a time.
-- Keep flows as importers of the same endpoint scripts, not duplicate logic.
-- Use admin endpoint tests to create the data that public endpoint tests read.
-- Clean up test-created records at the end of each domain flow.
+- Keep flows as importers of endpoint scripts, not duplicate logic.
+- Use admin endpoint tests to create the state that public endpoint tests read.
+- Clean up test-created records and generated media at the end of each flow.
 
-## Fresh Test DB Only
+## Manual Test DB Prep
 
-`backend/tests/scripts/prepare_test_db.py` only creates and seeds the test DB.
-It does not start the backend.
+`backend/tests/scripts/prepare_test_db.py` creates and seeds the test DB. It does
+not start the backend.
 
-Usually you should use:
+Usually use:
 
 ```bash
 make test-main
 ```
 
-Only run the prepare script by itself if you are doing manual debugging:
+Only run the prepare script directly when debugging:
 
 ```bash
 cd backend
@@ -194,4 +148,4 @@ python3 tests/scripts/prepare_test_db.py --reset
 ```
 
 If you run the prepare script by itself, the backend will not use that DB unless
-you start Uvicorn with matching `DATA_DIR`, `DB_PATH`, and `DATABASE_URL`.
+Uvicorn is started with matching `DATA_DIR`, `DB_PATH`, and `DATABASE_URL`.
