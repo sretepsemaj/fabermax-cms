@@ -1,0 +1,1 @@
+"""Public asset endpoint tests."""

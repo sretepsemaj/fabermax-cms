@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -98,8 +99,12 @@ def main() -> int:
 
     data_dir.mkdir(parents=True, exist_ok=True)
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    if args.reset and db_path.exists():
-        db_path.unlink()
+    if args.reset:
+        if db_path.exists():
+            db_path.unlink()
+        media_dir = data_dir / "media"
+        if media_dir.exists():
+            shutil.rmtree(media_dir)
 
     configure_test_env(data_dir=data_dir, db_path=db_path)
     action = seed_admin(
