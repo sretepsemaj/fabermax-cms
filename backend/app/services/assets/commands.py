@@ -22,7 +22,7 @@ from app.services.assets._normalizers import (
 from app.services.assets._paths import ensure_unique_slug_db, normalize_file_key
 from app.services.assets._policies import enforce_featured_limit_db
 from app.services.assets._serializers import row_to_asset_item
-from app.services.assets._storage import get_asset_media_dirs
+from app.services.assets._storage import delete_media_file, get_asset_media_dirs
 from app.services.assets._strings import csv_or_list
 from app.services.assets.images._processing import open_uploaded_image, save_webp
 from app.utils.time import utc_now
@@ -149,6 +149,9 @@ def delete_admin_asset_db(db: Session, file_key: str) -> dict:
 
     if row is None or row.is_deleted:
         raise HTTPException(status_code=404, detail="Asset not found")
+
+    delete_media_file(row.file_path)
+    delete_media_file(row.thumb_path)
 
     row.status = "archived"
     row.is_featured = False
