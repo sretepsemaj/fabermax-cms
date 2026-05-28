@@ -138,7 +138,7 @@ async def upload_image_asset_admin(
     materials: str | None = Form(None),
     status: str | None = Form("draft"),
     is_featured: str | None = Form(None),
-    asset_role: str | None = Form("gallery_image"),
+    asset_role: str | None = Form("inventory_image"),
 ) -> ApiResponse[AssetData[dict[str, Any]]]:
     raw = await file.read()
 
@@ -163,7 +163,7 @@ async def upload_image_asset_admin(
             materials=materials,
             status=status or "draft",
             is_featured=parsed_is_featured,
-            asset_role=asset_role or "gallery_image",
+            asset_role=asset_role or "inventory_image",
         )
     except HTTPException as exc:
         raise asset_api_exception(exc, "create")

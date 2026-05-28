@@ -22,7 +22,7 @@ class Asset(Base, TimestampMixin):
     # Controlled vocabulary
     asset_type: Mapped[str] = mapped_column(String(64), nullable=False, default="image")
     asset_role: Mapped[str] = mapped_column(
-        String(100), nullable=False, default="gallery_image"
+        String(100), nullable=False, default="inventory_image"
     )
     status: Mapped[str] = mapped_column(String(64), nullable=False, default="draft")
     is_featured: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)

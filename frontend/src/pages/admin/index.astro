@@ -92,7 +92,7 @@ const publishedPages = pages.filter((page) => page.published).length;
 const draftPages = Math.max(0, pages.length - publishedPages);
 const publishedAssets = assets.filter((asset) => asset.status === 'published').length;
 const draftAssets = assets.filter((asset) => asset.status === 'draft').length;
-const galleryAssets = assets.filter((asset) => asset.asset_role === 'gallery_image').length;
+const inventoryAssets = assets.filter((asset) => asset.asset_role === 'inventory_image').length;
 const hasTheme = true;
 
 function cardAction({ href, label }: AdminCardLink) {
@@ -132,12 +132,12 @@ const navCards = [
 	{
 		step: t('admin.index.assets.step', 'Step 04'),
 		title: t('admin.index.assets.title', 'Assets'),
-		body: t('admin.index.assets.body', 'Upload and label the inventory your pages need. Created an Images page? Add matching gallery images here.'),
-		status: tf('admin.index.assets.status', '{total} assets, {published} published, {drafts} drafts, {gallery} gallery images', {
+		body: t('admin.index.assets.body', 'Upload and label the inventory your pages need. Created an Images page? Add matching inventory images here.'),
+		status: tf('admin.index.assets.status', '{total} assets, {published} published, {drafts} drafts, {inventory} inventory images', {
 			total: assets.length,
 			published: publishedAssets,
 			drafts: draftAssets,
-			gallery: galleryAssets,
+			inventory: inventoryAssets,
 		}),
 		action: cardAction({ href: '/admin/assets', label: t('admin.index.assets.action', 'Manage assets') }),
 	},

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.schemas.orion import OrionSiteProfileCapabilities
-from app.services.orion.site_profile.vocabulary import ALLOWED_SITE_PROFILE_ASSET_ROLES
+from app.services.site_profile.vocabulary import ALLOWED_SITE_PROFILE_ASSET_ROLES
 
 
 def get_site_profile_capabilities() -> OrionSiteProfileCapabilities:

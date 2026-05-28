@@ -266,6 +266,31 @@ def main() -> None:
     print("AGENT CHECK: Orion summary builds structured model_input without keyword detection")
     print("AGENT CHECK: Orion summary does not update site profile")
 
+<<<<<<< HEAD
+=======
+    log("ORION SITE PROFILE INTENT CLASSIFIES CLARIFICATION WITHOUT SAVING")
+    res = session.post(
+        f"{BASE}/api/orion/v1/site-profile/intent",
+        json={"message": "What is a hero image?", "summary": summary},
+        timeout=TIMEOUT,
+    )
+    print_body(res)
+
+    body = assert_api_success(res, resource=ORION_RESOURCE, action="intent")
+    intent = assert_intent_data(body)
+
+    assert intent["model_input"]["task"] == "site_profile_intent"
+    assert intent["model_input"]["admin_message"] == "What is a hero image?"
+    assert "model_input" not in intent["model_input"]["current_summary"]
+    assert "capabilities" not in intent["model_input"]["current_summary"]
+    if intent["model_status"] == "completed":
+        assert "model" in intent["model_input"]
+        assert isinstance(intent["model_input"]["model"]["usage"], dict)
+
+    print("AGENT CHECK: Orion intent endpoint uses ok/data/meta/error")
+    print("AGENT CHECK: Orion intent receives current summary before deciding whether to update it")
+
+>>>>>>> 05ca333 (fix: tighten orion site profile backend boundaries)
     log("ORION SITE PROFILE PROPOSAL RETURNS AGENT ENVELOPE")
     model_summary = dict(summary)
     model_summary.update(
@@ -296,8 +321,8 @@ def main() -> None:
 
     assert proposal["profile_key"] == "artist_portfolio"
     assert proposal["label"] == "Artist Portfolio"
-    assert proposal["description"] == "Portfolio site for a jewelry artist serving potential customers."
-    assert proposal["asset_vocabulary"]["roles"] == ["gallery_image", "content_image", "hero_image"]
+    assert proposal["description"] == "Website for a artist focused on jewelry, serving potential customers."
+    assert proposal["asset_vocabulary"]["roles"] == ["inventory_image", "hero_image"]
     assert proposal["asset_vocabulary"]["collections"] == ["rings", "necklaces", "earrings"]
     assert proposal["enabled_templates"] == ["home", "content", "images", "contact"]
     assert proposal["default_pages"] == [

@@ -12,7 +12,7 @@ if (redirect) return redirect;
 const searchQuery = Astro.url.searchParams.get('q')?.trim() ?? '';
 const requestedAssetRole = Astro.url.searchParams.get('asset_role')?.trim() ?? '';
 const { profile: siteProfile, t, tf } = await loadAdminContext(Astro, ['admin/assets/images']);
-const defaultAssetRole = siteProfile?.asset_vocabulary.roles[0] || 'gallery_image';
+const defaultAssetRole = siteProfile?.asset_vocabulary.roles[0] || 'inventory_image';
 const assetRole = requestedAssetRole || defaultAssetRole;
 const initialItems = await loadAdminImages(Astro, { asset_role: assetRole });
 const q = searchQuery.toLowerCase();

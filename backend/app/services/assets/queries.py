@@ -211,9 +211,9 @@ def list_public_featured_assets_db(
 def get_public_asset_labels_db(
     db: Session,
     *,
-    asset_role: str = "gallery_image",
+    asset_role: str = "inventory_image",
 ) -> dict[str, list[dict[str, Any]]]:
-    normalized_role = str(asset_role or "gallery_image").strip().lower()
+    normalized_role = str(asset_role or "inventory_image").strip().lower()
     base_filters: list[ColumnElement[bool]] = [
         Asset.is_deleted.is_(False),
         Asset.status == "published",

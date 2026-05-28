@@ -8,7 +8,7 @@ class AssetItem(BaseModel):
     file_key: str
 
     asset_type: str = "image"
-    asset_role: str = "gallery_image"
+    asset_role: str = "inventory_image"
     status: str = "draft"
     is_featured: bool = False
 

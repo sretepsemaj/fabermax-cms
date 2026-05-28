@@ -33,7 +33,7 @@ try {
 		for (const categoryCandidate of categoryCandidates(category)) {
 			const assets = await getAssets({
 				apiBaseUrl,
-				asset_role: 'gallery_image',
+				asset_role: 'inventory_image',
 				collection,
 				category: categoryCandidate,
 				limit: 100,

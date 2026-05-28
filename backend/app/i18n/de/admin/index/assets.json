@@ -1,7 +1,7 @@
 {
   "admin.index.assets.step": "Schritt 04",
   "admin.index.assets.title": "Assets",
-  "admin.index.assets.body": "Lade das Material hoch und beschrifte es, das deine Seiten brauchen. Eine Bilderseite erstellt? Füge hier passende Galeriebilder hinzu.",
-  "admin.index.assets.status": "{total} Assets, {published} veröffentlicht, {drafts} Entwürfe, {gallery} Galeriebilder",
+  "admin.index.assets.body": "Lade das Material hoch und beschrifte es, das deine Seiten brauchen. Eine Bilderseite erstellt? Füge hier passende Inventarbilder hinzu.",
+  "admin.index.assets.status": "{total} Assets, {published} veröffentlicht, {drafts} Entwürfe, {inventory} Inventarbilder",
   "admin.index.assets.action": "Assets verwalten"
 }
