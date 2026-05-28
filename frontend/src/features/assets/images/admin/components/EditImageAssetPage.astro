@@ -39,7 +39,7 @@ function labelize(value: string): string {
 
 const profileAssetRoles = siteProfile?.asset_vocabulary.roles ?? [];
 const assetRoleOptions = uniqueOptions(
-	profileAssetRoles.length ? profileAssetRoles : ['hero_image', 'profile_image', 'inventory_image', 'service_image', 'team_image', 'contact_image'],
+	profileAssetRoles.length ? profileAssetRoles : ['gallery_image', 'content_image', 'hero_image'],
 	item?.asset_role ?? '',
 );
 const collectionOptions = uniqueOptions(

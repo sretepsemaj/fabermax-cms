@@ -25,7 +25,6 @@ ASSET_ROLE_ALIASES = {
     "service_photo": "service_image",
     "artwork_image": "inventory_image",
     "catalog_image": "inventory_image",
-    "content_image": "inventory_image",
     "dry_good_image": "inventory_image",
     "featured_baked_item_photo": "inventory_image",
     "featured_piece": "inventory_image",

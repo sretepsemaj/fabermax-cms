@@ -4,7 +4,7 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteProfileDecision, OrionSiteProfileSummary
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site_profile._utils import compact_site_profile_summary_context, string_value
+from app.services.orion.site_profile._utils import string_value
 
 
 SITE_PROFILE_DECISION_SYSTEM_PROMPT = (
@@ -73,7 +73,7 @@ def _site_profile_decision_model_input(
 ) -> dict[str, object]:
     draft_data: dict[str, object] | None = None
     if current_draft is not None:
-        draft_data = compact_site_profile_summary_context(current_draft.model_dump())
+        draft_data = current_draft.model_dump()
 
     return {
         "task": "site_profile_decide",

@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.site_profile.vocabulary import ALLOWED_SITE_PROFILE_ASSET_ROLES
-
 
 def default_artist_portfolio_profile() -> dict[str, Any]:
     return {
@@ -14,7 +12,7 @@ def default_artist_portfolio_profile() -> dict[str, Any]:
         "status": "active",
         "is_active": True,
         "asset_vocabulary": {
-            "roles": ALLOWED_SITE_PROFILE_ASSET_ROLES,
+            "roles": ["gallery_image", "content_image", "hero_image"],
             "collections": ["paintings", "jewelry", "sculpture"],
         },
         "localization": {
@@ -44,7 +42,7 @@ def default_artist_portfolio_profile() -> dict[str, Any]:
             "images": {
                 "source": {
                     "mode": "all",
-                    "asset_role": "inventory_image",
+                    "asset_role": "gallery_image",
                 },
                 "display": {
                     "layout": "grid",

@@ -3,7 +3,7 @@ import type { ImageGalleryDisplay, ImageGalleryLink, ImageGallerySource, ImagePa
 
 export const DEFAULT_IMAGE_GALLERY_SOURCE: ImageGallerySource = {
 	mode: 'all',
-	asset_role: 'inventory_image',
+	asset_role: 'gallery_image',
 	collection: '',
 };
 

@@ -29,7 +29,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		fileKey,
 		{
 			asset_type: 'image',
-			asset_role: readTrimmed(form, 'asset_role') ?? 'inventory_image',
+			asset_role: readTrimmed(form, 'asset_role') ?? 'gallery_image',
 			status: form.has('is_published') ? 'published' : 'draft',
 			is_featured: form.has('is_featured'),
 			title: readTrimmed(form, 'title'),

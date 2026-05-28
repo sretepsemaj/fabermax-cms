@@ -6,7 +6,6 @@ from app.models import SiteProfile
 from app.schemas.site_profile import SiteProfileRead, SiteProfileUpdate
 from app.services.site_profile._serializers import serialize_site_profile
 from app.services.site_profile.defaults import default_artist_portfolio_profile
-from app.services.site_profile.vocabulary import sanitize_asset_roles
 
 
 def create_default_site_profile_row(db: Session) -> SiteProfile:
@@ -87,9 +86,6 @@ def update_site_profile(
 ) -> SiteProfileRead:
     row = ensure_site_profile_row(db)
     payload_fields = getattr(payload, "model_fields_set", set())
-    asset_roles, _asset_role_warnings = sanitize_asset_roles(payload.asset_vocabulary.roles)
-    asset_vocabulary = payload.asset_vocabulary.model_dump()
-    asset_vocabulary["roles"] = asset_roles
 
     row.profile_key = payload.profile_key
     row.profile_version = payload.profile_version
@@ -97,7 +93,7 @@ def update_site_profile(
     row.description = payload.description
     row.status = payload.status
     row.is_active = payload.is_active
-    row.asset_vocabulary_json = asset_vocabulary
+    row.asset_vocabulary_json = payload.asset_vocabulary.model_dump()
     if "localization" in payload_fields:
         row.localization_json = payload.localization.model_dump()
     row.enabled_templates_json = payload.enabled_templates

@@ -22,7 +22,7 @@ type Props = {
 	tf: (key: string, fallback: string, values: Record<string, string | number>) => string;
 };
 
-const { items, initialItems, searchQuery = '', assetRole = 'inventory_image', siteProfile, t, tf } = Astro.props;
+const { items, initialItems, searchQuery = '', assetRole = 'gallery_image', siteProfile, t, tf } = Astro.props;
 
 function uniqueOptions(values: string[], currentValue = ''): string[] {
 	const seen = new Set<string>();
@@ -42,7 +42,7 @@ function labelize(value: string): string {
 
 const profileAssetRoles = siteProfile?.asset_vocabulary.roles ?? [];
 const assetRoleOptions = uniqueOptions(
-	profileAssetRoles.length ? profileAssetRoles : ['hero_image', 'profile_image', 'inventory_image', 'service_image', 'team_image', 'contact_image'],
+	profileAssetRoles.length ? profileAssetRoles : ['gallery_image', 'content_image', 'hero_image'],
 	assetRole,
 );
 const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collections ?? []);

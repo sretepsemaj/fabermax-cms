@@ -83,7 +83,7 @@ def save_admin_asset_db(
 
     asset_role = (
         patch_string(patch, "asset_role", current.get("asset_role"))
-        or "inventory_image"
+        or "gallery_image"
     )
 
     price = patch_string(patch, "price", current.get("price"))

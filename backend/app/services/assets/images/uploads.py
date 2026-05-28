@@ -40,7 +40,7 @@ def process_upload_db(
     materials: str | None,
     status: str = "draft",
     is_featured: bool = False,
-    asset_role: str = "inventory_image",
+    asset_role: str = "gallery_image",
 ) -> dict[str, Any]:
     if content_type not in ALLOWED_IMAGE_FILE_TYPES:
         raise HTTPException(400, "Only JPEG, PNG, and WEBP images are supported")
@@ -80,7 +80,7 @@ def process_upload_db(
     row = Asset(
         file_key=file_base,
         asset_type="image",
-        asset_role=asset_role or "inventory_image",
+        asset_role=asset_role or "gallery_image",
         status=normalized_status,
         is_featured=normalized_is_featured,
         file_path=f"{MEDIA_URL_PREFIX}/assets/images/webp/{file_path.name}",
