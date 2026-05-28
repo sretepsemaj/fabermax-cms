@@ -46,6 +46,7 @@ backend/data/test/
 backend/data/media/about/portraits/*
 backend/tests/api/admin/cms_pages/.cms_pages_state.json
 backend/tests/api/admin/site_settings/.site_settings_state.json
+backend/tests/api/admin/header_nav/.header_nav_state.json
 
 # admin build plan
 *.txt
