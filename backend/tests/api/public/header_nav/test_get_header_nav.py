@@ -28,7 +28,7 @@ def main() -> None:
     )
 
     log("PUBLIC GET HEADER NAV")
-    res = requests.get(f"{BASE}/api/public/v1/navigation/header/header-nav", timeout=TIMEOUT)
+    res = requests.get(f"{BASE}/api/public/v1/header-nav", timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=PUBLIC_RESOURCE, action="get")
