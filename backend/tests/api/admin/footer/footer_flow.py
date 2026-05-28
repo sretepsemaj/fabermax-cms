@@ -10,7 +10,7 @@ from tests.api._helpers import assert_api_success, log, print_body
 
 
 # From backend, run:
-# python3 -m tests.api.footer.footer_flow
+# python3 -m tests.api.admin.footer.footer_flow
 
 BASE = os.getenv("BASE", "http://localhost:4000")
 TIMEOUT = 10

@@ -2,46 +2,31 @@ from __future__ import annotations
 
 from typing import Any
 
-import os
-
 import requests
 
 from tests.api._helpers import (
     assert_api_error,
     assert_api_success,
+    get_base_url,
     log,
+    login_admin,
     print_body,
 )
 from tests.api.admin.cms_pages.cms_pages_state import clear_cms_pages_state, read_cms_pages_state
 
 
 # From backend, run:
-# python3 -m tests.api.admin.test_cms_pages_d
+# python3 -m tests.api.admin.cms_pages.04_delete_pages
 
-BASE = os.getenv("BASE", "http://localhost:4000")
+BASE = get_base_url()
 TIMEOUT = 10
 ADMIN_RESOURCE = "admin.pages"
-
-
-def login() -> requests.Session:
-    session = requests.Session()
-
-    log("ADMIN LOGIN")
-    res = session.post(
-        f"{BASE}/api/admin/v1/auth/login",
-        json={"username": "admin", "password": "password"},
-        timeout=TIMEOUT,
-    )
-    print_body(res)
-    assert res.status_code == 200, f"Login failed: {res.status_code} -> {res.text}"
-
-    return session
 
 
 def delete_page(session: requests.Session, page: dict[str, Any]) -> None:
     page_id = page["id"]
 
-    log(f"ADMIN DELETE PAGE {page_id}")
+    log(f"ADMIN DELETE CMS PAGE {page_id}")
     res = session.delete(f"{BASE}/api/admin/v1/pages/{page_id}", timeout=TIMEOUT)
     print_body(res)
 
@@ -53,7 +38,7 @@ def delete_page(session: requests.Session, page: dict[str, Any]) -> None:
 
     print("AGENT CHECK: delete response uses data.deleted and data.id")
 
-    log(f"ADMIN GET DELETED PAGE {page_id} RETURNS AGENT ERROR")
+    log(f"ADMIN GET DELETED CMS PAGE {page_id} RETURNS AGENT ERROR")
     res = session.get(f"{BASE}/api/admin/v1/pages/{page_id}", timeout=TIMEOUT)
     print_body(res)
 
@@ -72,10 +57,10 @@ def main() -> None:
     state = read_cms_pages_state()
     assert state is not None, (
         "No CMS pages state found. Run this first:\n"
-        "python3 -m tests.api.admin.test_cms_pages_cru"
+        "python3 -m tests.api.admin.cms_pages.00_post_create_pages"
     )
 
-    session = login()
+    session = login_admin(base=BASE, timeout=TIMEOUT)
 
     try:
         delete_page(session, state["public_page"])
