@@ -18,4 +18,13 @@ set -a
 . ./.env.keys
 set +a
 
+DATA_DIR="${DATA_DIR:-backend/data}"
+DB_PATH="${DB_PATH:-$DATA_DIR/app.db}"
+
+mkdir -p "$(dirname "$DB_PATH")"
+mkdir -p "$DATA_DIR/media/assets/images/thumbs"
+mkdir -p "$DATA_DIR/media/assets/images/webp"
+
+PYTHONPATH=backend python3 backend/app/utils/scripts/create_admin_user.py
+
 PYTHONPATH=backend uvicorn app.main:app --reload --port 4000
