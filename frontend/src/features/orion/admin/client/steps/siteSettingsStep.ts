@@ -16,6 +16,7 @@ import type {
 } from '../../../core/types';
 import {
 	applySiteProposal,
+	decideSiteRoute,
 	proposeSite,
 	summarizeSiteContext,
 } from '../../api';
@@ -43,6 +44,40 @@ type SiteSettingsStepController = OrionStepController<OrionSiteSummary, OrionSit
 	handleAction: (context: SiteSettingsActionContext) => Promise<boolean>;
 	handleSubmit: (context: SiteSettingsSubmitContext) => Promise<boolean>;
 };
+
+async function confirmSiteSettingsDraft({
+	workflow,
+	labels,
+	setWorkflow,
+	appendMessage,
+}: {
+	workflow: OrionWorkflowState;
+	labels: OrionLabels;
+	setWorkflow: (workflow: OrionWorkflowState) => void;
+	appendMessage: (message: OrionMessage) => void;
+}): Promise<void> {
+	if (!isSiteSummary(workflow.summary)) return;
+
+	const confirmedWorkflow: OrionWorkflowState = {
+		...workflow,
+		step: 'confirmed',
+	};
+	setWorkflow(confirmedWorkflow);
+	appendMessage(siteSettingsStep.createConfirmedMessage(labels));
+
+	try {
+		const proposal = await siteSettingsStep.propose(workflow.summary);
+		setWorkflow({
+			...confirmedWorkflow,
+			step: 'proposal_ready',
+			proposal,
+		});
+		appendMessage(siteSettingsStep.createProposalMessage(proposal, labels));
+	} catch (error) {
+		console.error('[orion] site proposal failed', error);
+		appendMessage(siteSettingsStep.createProposalErrorMessage(labels));
+	}
+}
 
 export const siteSettingsStep: SiteSettingsStepController = {
 	domain: 'site' as const,
@@ -111,25 +146,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 
 		if (action === 'confirm_summary') {
 			if (!isSiteSummary(workflow.summary)) return true;
-			const confirmedWorkflow: OrionWorkflowState = {
-				...workflow,
-				step: 'confirmed',
-			};
-			setWorkflow(confirmedWorkflow);
-			appendMessage(siteSettingsStep.createConfirmedMessage(labels));
-
-			try {
-				const proposal = await siteSettingsStep.propose(workflow.summary);
-				setWorkflow({
-					...confirmedWorkflow,
-					step: 'proposal_ready',
-					proposal,
-				});
-				appendMessage(siteSettingsStep.createProposalMessage(proposal, labels));
-			} catch (error) {
-				console.error('[orion] site proposal failed', error);
-				appendMessage(siteSettingsStep.createProposalErrorMessage(labels));
-			}
+			await confirmSiteSettingsDraft({ workflow, labels, setWorkflow, appendMessage });
 			return true;
 		}
 
@@ -171,23 +188,40 @@ export const siteSettingsStep: SiteSettingsStepController = {
 		if (workflow.domain !== 'site') return false;
 
 		try {
-			const isQuestion = /\?|\b(what|why|how|can you explain|what does|what are)\b/i.test(text);
-			if (isQuestion && /\b(asset roles?|file uses?|image\/file uses?)\b/i.test(text)) {
+			const currentSummary = isSiteSummary(workflow.summary) ? workflow.summary : null;
+			const decision = await decideSiteRoute(text, currentSummary);
+
+			if (
+				(decision.operation === 'answer_question' || decision.operation === 'redirect_to_step') &&
+				decision.answer
+			) {
 				appendMessage({
 					role: 'assistant',
-					text: 'Asset roles describe how an image or file will be used on the site, like Hero Image, Product Photo, or Contact Image. They help the CMS and Orion know where an uploaded asset belongs.',
+					text: decision.answer,
 				});
 				return true;
 			}
 
-			if (isQuestion && /\b(search description|seo description|meta description)\b/i.test(text)) {
+			if (decision.operation === 'confirm_draft' && currentSummary) {
+				if (workflow.step === 'proposal_ready' && isSiteProposal(workflow.proposal)) {
+					appendMessage({
+						role: 'assistant',
+						text: `Ready to save. Use the ${labels.siteApplyProposal} button when you want to apply these settings.`,
+					});
+					return true;
+				}
+				await confirmSiteSettingsDraft({ workflow, labels, setWorkflow, appendMessage });
+				return true;
+			}
+
+			if (!decision.should_change_draft) {
 				appendMessage({
 					role: 'assistant',
-					text: labels.siteSeoDescriptionHelp,
+					text: decision.answer || labels.editReply,
 				});
 				return true;
 			}
-			const currentSummary = isSiteSummary(workflow.summary) ? workflow.summary : null;
+
 			const summary = await siteSettingsStep.summarize(text, currentSummary);
 			const mergedSummary = siteSettingsStep.merge(workflow.summary, summary);
 			setWorkflow({

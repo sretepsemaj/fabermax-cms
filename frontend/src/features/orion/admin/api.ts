@@ -3,6 +3,7 @@ import type {
 	OrionContactCapabilities,
 	OrionContactProposal,
 	OrionContactSummary,
+	OrionSiteDecision,
 	OrionSiteProposal,
 	OrionSiteSummary,
 } from '../core/types';
@@ -29,6 +30,10 @@ type SiteProfileDecisionData = {
 
 type SiteSummaryData = {
 	summary: OrionSiteSummary;
+};
+
+type SiteDecisionData = {
+	decision: OrionSiteDecision;
 };
 
 type SiteProposalData = {
@@ -121,6 +126,24 @@ export async function summarizeSiteContext(
 	});
 
 	return data.summary;
+}
+
+export async function decideSiteRoute(
+	message: string,
+	currentDraft?: OrionSiteSummary | null,
+): Promise<OrionSiteDecision> {
+	const data = await apiFetch<SiteDecisionData>('/orion/v1/site/decide', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify({
+			message,
+			current_draft: currentDraft ?? null,
+		}),
+	});
+
+	return data.decision;
 }
 
 export async function proposeSite(summary: OrionSiteSummary): Promise<OrionSiteProposal> {

@@ -156,6 +156,43 @@ class OrionSiteSummaryData(BaseModel):
     summary: OrionSiteSummary
 
 
+SiteDecisionMode = Literal[
+    "site_settings_update",
+    "admin_help",
+    "off_topic",
+    "normal_chat",
+]
+
+SiteDecisionOperation = Literal[
+    "create_draft",
+    "patch_draft",
+    "answer_question",
+    "redirect_to_step",
+    "confirm_draft",
+    "unknown",
+]
+
+
+class OrionSiteDecisionRequest(BaseModel):
+    message: str = ""
+    current_draft: OrionSiteSummary | None = None
+
+
+class OrionSiteDecision(BaseModel):
+    mode: SiteDecisionMode = "normal_chat"
+    operation: SiteDecisionOperation = "unknown"
+    topic: str | None = None
+    answer: str | None = None
+    should_change_draft: bool = False
+    confidence: DecisionConfidence = "low"
+    model_status: str = "not_configured"
+    model_input: dict[str, object] = Field(default_factory=dict)
+
+
+class OrionSiteDecisionData(BaseModel):
+    decision: OrionSiteDecision
+
+
 class OrionSiteProposalRequest(BaseModel):
     summary: OrionSiteSummary
 

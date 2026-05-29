@@ -9,6 +9,8 @@ from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.orion import (
     OrionSiteApplyRequest,
     OrionSiteCapabilitiesData,
+    OrionSiteDecisionData,
+    OrionSiteDecisionRequest,
     OrionSiteProposalData,
     OrionSiteProposalRequest,
     OrionSiteSummaryData,
@@ -17,6 +19,7 @@ from app.schemas.orion import (
 from app.schemas.site import SiteSettingsRead
 from app.services.orion.site import (
     apply_site_proposal,
+    decide_site_route,
     get_site_capabilities,
     propose_site_from_summary,
     summarize_site_context,
@@ -35,6 +38,24 @@ def get_orion_site_capabilities(
         ok=True,
         data=OrionSiteCapabilitiesData(capabilities=capabilities),
         meta=ApiMeta(resource="admin.orion.site", action="capabilities"),
+        error=None,
+    )
+
+
+@router.post("/decide", response_model=ApiResponse[OrionSiteDecisionData])
+def post_orion_site_decide(
+    payload: OrionSiteDecisionRequest,
+    _: None = Depends(require_admin),
+) -> ApiResponse[OrionSiteDecisionData]:
+    decision = decide_site_route(
+        payload.message,
+        current_draft=payload.current_draft,
+    )
+
+    return ApiResponse(
+        ok=True,
+        data=OrionSiteDecisionData(decision=decision),
+        meta=ApiMeta(resource="admin.orion.site", action="decide"),
         error=None,
     )
 
