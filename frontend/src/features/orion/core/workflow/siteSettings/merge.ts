@@ -1,4 +1,4 @@
-import type { OrionSiteSummary } from '../../types';
+import type { OrionSiteSummary } from './types';
 import { listValue, stringValue, unique } from '../shared/text';
 
 function missingSiteFieldsFor(summary: OrionSiteSummary): string[] {

@@ -1,11 +1,9 @@
 import type {
-	OrionContactProposal,
-	OrionContactSummary,
-	OrionSiteProposal,
-	OrionSiteSummary,
 	OrionWorkflowState,
 	OrionWorkflowSummary,
 } from '../../core/types';
+import type { OrionContactProposal, OrionContactSummary } from '../../core/workflow/contactPage';
+import type { OrionSiteProposal, OrionSiteSummary } from '../../core/workflow/siteSettings';
 import type { OrionSiteProfileProposal, OrionSummary } from '../../core/workflow/siteProfile';
 
 export function isSiteProfileSummary(summary: OrionWorkflowSummary | null): summary is OrionSummary {

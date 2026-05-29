@@ -64,6 +64,11 @@ export function initOrionAssistant(root: HTMLElement): void {
 		const existing = state.workflowsByPath[pathname];
 		const normalized = normalizeWorkflow(existing);
 		const desiredDomain = workflowDomainForPath(pathname);
+		if (pathname.startsWith('/admin/site') && normalized?.domain !== desiredDomain) {
+			const next = createWorkflowForDomain(desiredDomain);
+			state.workflowsByPath[pathname] = next;
+			return next;
+		}
 		if (desiredDomain === 'contact_page' && normalized?.domain !== 'contact_page') {
 			const next = createWorkflowForDomain(desiredDomain);
 			state.workflowsByPath[pathname] = next;

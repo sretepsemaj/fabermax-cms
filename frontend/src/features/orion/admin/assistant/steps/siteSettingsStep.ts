@@ -9,11 +9,10 @@ import type {
 	OrionLabels,
 	OrionMessage,
 	OrionMessageAction,
-	OrionSiteProposal,
-	OrionSiteSummary,
 	OrionWorkflowState,
 	OrionWorkflowSummary,
 } from '../../../core/types';
+import type { OrionSiteProposal, OrionSiteSummary } from '../../../core/workflow/siteSettings';
 import {
 	applySiteProposal,
 	decideSiteRoute,

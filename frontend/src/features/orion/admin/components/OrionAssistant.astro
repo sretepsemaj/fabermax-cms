@@ -1,5 +1,6 @@
 ---
 import { getOrionPageContext } from '../../core/pageContext';
+import { buildOrionAssistantLabels } from '../assistant/labels';
 
 interface Props {
 	pathname: string;
@@ -13,99 +14,7 @@ function t(key: string, fallback: string): string {
 	return messages?.[key] || fallback;
 }
 
-const labels = {
-	launcher: t('admin.orion.assistant.launcher', 'Orion'),
-	assistantTitle: t('admin.orion.assistant.title', 'Orion Assistant'),
-	answerLabel: t('admin.orion.assistant.answer_label', 'Your answer'),
-	placeholder: t('admin.orion.assistant.placeholder', 'Type naturally. Orion will ask for anything missing.'),
-	clear: t('admin.orion.assistant.clear', 'Clear'),
-	continue: t('admin.orion.assistant.continue', 'Continue'),
-	collapseLabel: t('admin.orion.assistant.collapse_label', 'Collapse assistant'),
-	expandLabel: t('admin.orion.assistant.expand_label', 'Expand assistant'),
-	closeLabel: t('admin.orion.assistant.close_label', 'Close assistant'),
-	shortReply: t('admin.orion.assistant.short_reply', 'I have this note. For the next step, add a little more context: the site name, what kind of work this is, who it is for, and the feeling you want.'),
-	heldReply: t('admin.orion.assistant.held_reply', 'Got it. I am holding that as context for {title}.\n\nNext Orion step: turn this message into structured fields, show you a plain-language summary, and ask before anything is saved.'),
-	summaryIntro: t('admin.orion.assistant.summary_intro', 'Here is what I understood:'),
-	summaryWebsiteSection: t('admin.orion.assistant.summary_website_section', 'Website'),
-	summaryStructureSection: t('admin.orion.assistant.summary_structure_section', 'Site structure'),
-	summaryMediaSection: t('admin.orion.assistant.summary_media_section', 'Media organization'),
-	summaryLaterSection: t('admin.orion.assistant.summary_later_section', 'Later'),
-	summaryProfileKey: t('admin.orion.assistant.summary_profile_key', 'Suggested profile'),
-	summarySiteType: t('admin.orion.assistant.summary_site_type', 'Site type'),
-	summaryBusinessType: t('admin.orion.assistant.summary_business_type', 'Business type'),
-	summaryWork: t('admin.orion.assistant.summary_work', 'Work'),
-	summaryAudience: t('admin.orion.assistant.summary_audience', 'Audience'),
-	summaryTone: t('admin.orion.assistant.summary_tone', 'Tone'),
-	summaryTemplates: t('admin.orion.assistant.summary_templates', 'Templates'),
-	summaryDefaultPages: t('admin.orion.assistant.summary_default_pages', 'Starter pages'),
-	summaryAssetRoles: t('admin.orion.assistant.summary_asset_roles', 'Asset roles'),
-	summaryCollections: t('admin.orion.assistant.summary_collections', 'Collections'),
-	summaryDeferred: t('admin.orion.assistant.summary_deferred', 'Later in Site Settings'),
-	summaryMissing: t('admin.orion.assistant.summary_missing', 'Still missing'),
-	summaryEmpty: t('admin.orion.assistant.summary_empty', 'Not sure yet'),
-	confirmSummary: t('admin.orion.assistant.confirm_summary', 'Continue'),
-	editSummary: t('admin.orion.assistant.edit_summary', 'Change something'),
-	confirmedReply: t('admin.orion.assistant.confirmed_reply', 'Great. I will treat this as confirmed context. The next step will be preparing a site profile proposal, and I will ask before saving anything.'),
-	editReply: t('admin.orion.assistant.edit_reply', 'No problem. Tell me what to change or add.'),
-	summaryError: t('admin.orion.assistant.summary_error', 'Orion could not summarize that yet. Check the Orion API route and try again.'),
-	proposalIntro: t('admin.orion.assistant.proposal_intro', 'Ready to save this Site Profile'),
-	proposalProfileKey: t('admin.orion.assistant.proposal_profile_key', 'Profile key'),
-	proposalDescription: t('admin.orion.assistant.proposal_description', 'Description'),
-	proposalAssetRoles: t('admin.orion.assistant.proposal_asset_roles', 'Asset roles'),
-	proposalCollections: t('admin.orion.assistant.proposal_collections', 'Collections'),
-	proposalTemplates: t('admin.orion.assistant.proposal_templates', 'Templates'),
-	proposalPages: t('admin.orion.assistant.proposal_pages', 'Starter pages'),
-	proposalNotes: t('admin.orion.assistant.proposal_notes', 'Agent notes'),
-	proposalError: t('admin.orion.assistant.proposal_error', 'Orion could not prepare the site profile proposal yet. Check the Orion API route and try again.'),
-	applyProposal: t('admin.orion.assistant.apply_proposal', 'Save site profile'),
-	applySuccess: t('admin.orion.assistant.apply_success', 'Site profile saved. Next, we can continue with Site Settings.'),
-	applyError: t('admin.orion.assistant.apply_error', 'Orion could not save the site profile yet. Check the Orion API route and try again.'),
-	siteSettingsStep: t('admin.orion.site_settings.step', 'Step 02'),
-	siteSettingsTitle: t('admin.orion.site_settings.title', 'Site Settings'),
-	siteSettingsGoal: t('admin.orion.site_settings.goal', 'Shape the site name, branding, colors, typography, and SEO basics.'),
-	siteSettingsPrompt: t('admin.orion.site_settings.prompt', 'Tell me what you want the site identity to feel like. I can help with the name, logo, colors, fonts, and search description.'),
-	siteSettingsTransition: t('admin.orion.assistant.site_settings_transition', 'Great. Site Profile is saved. Now we can collect the Site Settings.'),
-	siteSummaryIntro: t('admin.orion.assistant.site_summary_intro', 'Here is what I understood for Site Settings:'),
-	siteSummaryName: t('admin.orion.assistant.site_summary_name', 'Site name'),
-	siteSummaryDescription: t('admin.orion.assistant.site_summary_description', 'Short description'),
-	siteSummaryLogo: t('admin.orion.assistant.site_summary_logo', 'Logo'),
-	siteSummaryStyle: t('admin.orion.assistant.site_summary_style', 'Style words'),
-	siteSummaryColors: t('admin.orion.assistant.site_summary_colors', 'Colors'),
-	siteSummaryFont: t('admin.orion.assistant.site_summary_font', 'Font'),
-	siteSummarySeoTitle: t('admin.orion.assistant.site_summary_seo_title', 'SEO title'),
-	siteSummarySeoDescription: t('admin.orion.assistant.site_summary_seo_description', 'SEO description'),
-	siteSeoDescriptionHelp: t('admin.orion.assistant.site_seo_description_help', 'A search description is the short text Google or link previews may show under your site name. For this site, we can turn your words into a simple one-sentence description.'),
-	siteConfirmedReply: t('admin.orion.assistant.site_confirmed_reply', 'Great. I will prepare a Site Settings proposal and ask before saving anything.'),
-	siteProposalIntro: t('admin.orion.assistant.site_proposal_intro', 'Here is the Site Settings setup I would prepare:'),
-	siteProposalName: t('admin.orion.assistant.site_proposal_name', 'Site name'),
-	siteProposalFont: t('admin.orion.assistant.site_proposal_font', 'Font'),
-	siteProposalTheme: t('admin.orion.assistant.site_proposal_theme', 'Theme'),
-	siteProposalSeoTitle: t('admin.orion.assistant.site_proposal_seo_title', 'SEO title'),
-	siteProposalSeoDescription: t('admin.orion.assistant.site_proposal_seo_description', 'SEO description'),
-	siteProposalNotes: t('admin.orion.assistant.site_proposal_notes', 'Agent notes'),
-	siteProposalError: t('admin.orion.assistant.site_proposal_error', 'Orion could not prepare the Site Settings proposal yet. Check the Orion API route and try again.'),
-	siteApplyProposal: t('admin.orion.assistant.site_apply_proposal', 'Save site settings'),
-	siteApplySuccess: t('admin.orion.assistant.site_apply_success', 'Site Settings saved. This two-step Orion setup is complete for now.'),
-	siteApplyError: t('admin.orion.assistant.site_apply_error', 'Orion could not save Site Settings yet. Check the Orion API route and try again.'),
-	pagesStep: t('admin.orion.pages.step', 'Step 03'),
-	pagesTitle: t('admin.orion.pages.title', 'Pages'),
-	pagesGoal: t('admin.orion.pages.goal', 'Help plan and edit pages using the existing CMS page templates.'),
-	pagesPrompt: t('admin.orion.pages.prompt', 'Tell me what this page or section should communicate. I can help turn that into page content using the existing templates.'),
-	contactCapabilitiesIntro: t('admin.orion.assistant.contact_capabilities_intro', 'For contact pages, Orion can use intro, contact details, and form blocks. Tell me what should appear on this page.'),
-	contactSummaryIntro: t('admin.orion.assistant.contact_summary_intro', 'Here is the contact page flow Orion prepared:'),
-	contactSummaryBlocks: t('admin.orion.assistant.contact_summary_blocks', 'Available blocks'),
-	contactSummaryLayouts: t('admin.orion.assistant.contact_summary_layouts', 'Layouts'),
-	contactSummaryModelStatus: t('admin.orion.assistant.contact_summary_model_status', 'Model status'),
-	contactConfirmedReply: t('admin.orion.assistant.contact_confirmed_reply', 'Great. I will prepare a contact page proposal and ask before saving anything.'),
-	contactProposalIntro: t('admin.orion.assistant.contact_proposal_intro', 'Here is the contact page setup I would prepare:'),
-	contactProposalHeader: t('admin.orion.assistant.contact_proposal_header', 'Page heading'),
-	contactProposalSections: t('admin.orion.assistant.contact_proposal_sections', 'Sections'),
-	contactProposalNotes: t('admin.orion.assistant.contact_proposal_notes', 'Agent notes'),
-	contactProposalError: t('admin.orion.assistant.contact_proposal_error', 'Orion could not prepare the contact page proposal yet. Check the Orion API route and try again.'),
-	contactApplyProposal: t('admin.orion.assistant.contact_apply_proposal', 'Save contact page'),
-	contactApplySuccess: t('admin.orion.assistant.contact_apply_success', 'Contact page saved.'),
-	contactApplyError: t('admin.orion.assistant.contact_apply_error', 'Orion could not save the contact page yet. Check the Orion API route and try again.'),
-};
+const labels = buildOrionAssistantLabels(t);
 
 const resolvedContext = {
 	key: context.key,
@@ -518,7 +427,7 @@ const resolvedContext = {
 </style>
 
 <script>
-	import { initOrionAssistant } from '../client/assistantClient';
+	import { initOrionAssistant } from '../assistant/assistantController';
 
 	const root = document.getElementById('orion-assistant');
 	if (root) initOrionAssistant(root);

@@ -5,14 +5,13 @@ import {
 	createSummaryMessage,
 } from '../../../core/messages';
 import type {
-	OrionContactProposal,
-	OrionContactSummary,
 	OrionLabels,
 	OrionMessage,
 	OrionMessageAction,
 	OrionWorkflowState,
 	OrionWorkflowSummary,
 } from '../../../core/types';
+import type { OrionContactProposal, OrionContactSummary } from '../../../core/workflow/contactPage';
 import {
 	applyContactPageProposal,
 	proposeContactPage,
