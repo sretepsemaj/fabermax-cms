@@ -50,20 +50,21 @@ def ensure_site_profile_default_pages(
             continue
 
         try:
+            page_payload = {
+                "title": page.title,
+                "path": path,
+                "template": page.template,
+                "published": False,
+                "show_in_nav": True,
+                "nav_label": page.title,
+                "nav_order": index,
+                "seo_title": page.title,
+                "seo_description": None,
+                "content": {},
+            }
             created = create_admin_page_db(
                 db,
-                CmsPageCreate(
-                    title=page.title,
-                    path=path,
-                    template=page.template,
-                    published=False,
-                    show_in_nav=True,
-                    nav_label=page.title,
-                    nav_order=index,
-                    seo_title=page.title,
-                    seo_description=None,
-                    content={},
-                ),
+                CmsPageCreate(**page_payload),
             )
             created_pages.append(_starter_page_metadata(created))
             existing_paths.add(path)
