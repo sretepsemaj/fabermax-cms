@@ -139,6 +139,106 @@ def _safe_choice(value: str, allowed: set[str], fallback: str) -> str:
     return value if value in allowed else fallback
 
 
+def _compact_message(value: str) -> str:
+    return " ".join(str(value or "").strip().lower().replace("-", " ").replace("_", " ").split())
+
+
+def _topic_from_message(message: str, topic: str | None = None) -> str | None:
+    compact = _compact_message(message)
+    normalized_topic = _compact_message(topic or "")
+
+    if normalized_topic in {"seo", "seo title", "search description", "seo description"}:
+        return "seo_description"
+    if normalized_topic in {"font", "fonts", "font preference", "typography"}:
+        return "font_preference"
+    if normalized_topic in {"logo", "logo preference", "logo path"}:
+        return "logo_preference"
+    if normalized_topic in {"corner", "corners", "corner style", "radius"}:
+        return "corner_style"
+
+    if "search description" in compact or "seo description" in compact:
+        return "seo_description"
+    if "seo" in compact:
+        return "seo_title"
+    if "font" in compact or "typography" in compact:
+        return "font_preference"
+    if "logo" in compact:
+        return "logo_preference"
+    if "corner" in compact or "rounded" in compact or "radius" in compact:
+        return "corner_style"
+    if "starter page" in compact or "starter pages" in compact or "page" in compact:
+        return "starter_pages"
+    if "asset role" in compact or "asset roles" in compact or "collection" in compact:
+        return "site_profile"
+    if "contact" in compact and ("phone" in compact or "email" in compact or "address" in compact):
+        return "contact_details"
+    if "weather" in compact or "temperature" in compact or "forecast" in compact:
+        return "weather"
+
+    return topic
+
+
+def _fallback_answer(message: str, *, mode: str, topic: str | None) -> tuple[str | None, str | None]:
+    resolved_topic = _topic_from_message(message, topic)
+
+    answers = {
+        "seo_description": (
+            "A search description is the short sentence search engines or link previews may show under your site title. "
+            "For this step, I can draft one from your business name and style."
+        ),
+        "seo_title": (
+            "An SEO title is the default title search engines may show for the site. "
+            "A clear choice is usually the site name plus the main business type."
+        ),
+        "font_preference": (
+            "The font setting controls the general typography direction for the site. "
+            "You can use a broad style like sans-serif, or a named font like Montserrat."
+        ),
+        "logo_preference": (
+            "The logo setting tells Orion whether you have a logo now, do not have one, or want to add one later. "
+            "The actual logo file can be handled in the asset/settings flow."
+        ),
+        "corner_style": (
+            "Corner style controls how sharp or rounded buttons, inputs, and panels feel. "
+            "Use Square for sharp corners, Soft for subtle corners, or Rounded for a friendlier look."
+        ),
+        "starter_pages": (
+            "Starter pages belong to the site structure step, not Site Settings. "
+            "This step is only for the site name, branding, colors, fonts, and search basics."
+        ),
+        "site_profile": (
+            "Asset roles and collections belong to the Site Profile setup. "
+            "This step is only for branding, theme, typography, and search basics."
+        ),
+        "contact_details": (
+            "Phone, email, address, and contact details belong to the Contact page step. "
+            "This step is only for the global site name, branding, colors, fonts, and search basics."
+        ),
+        "weather": (
+            "I can help with Site Settings here, but weather is outside this setup step. "
+            "Tell me the site name, branding feel, colors, logo preference, font, or search description ideas."
+        ),
+    }
+
+    answer = answers.get(resolved_topic or "")
+    if answer:
+        return resolved_topic, answer
+
+    if mode == "off_topic":
+        return resolved_topic, (
+            "I can help with Site Settings here: site name, branding feel, colors, logo preference, font, "
+            "and search description. That request belongs outside this step."
+        )
+
+    if mode == "answer_question":
+        return resolved_topic, (
+            "This step sets the global site identity: name, branding feel, colors, logo preference, font, "
+            "and search description."
+        )
+
+    return resolved_topic, None
+
+
 def decide_site_route(
     message: str,
     current_draft: OrionSiteSummary | None = None,
@@ -181,21 +281,27 @@ def decide_site_route(
             {"low", "medium", "high"},
             "low",
         )
+        topic = string_value(model_result.output.get("topic")) or None
+        answer = string_value(model_result.output.get("answer")) or None
+        if mode in {"answer_question", "off_topic"} and not answer:
+            topic, answer = _fallback_answer(admin_message, mode=mode, topic=topic)
 
         return OrionSiteDecision(
             mode=mode,  # type: ignore[arg-type]
-            topic=string_value(model_result.output.get("topic")) or None,
-            answer=string_value(model_result.output.get("answer")) or None,
+            topic=topic,
+            answer=answer,
             should_change_draft=bool(model_result.output.get("should_change_draft")),
             confidence=confidence,  # type: ignore[arg-type]
             model_status=model_result.status,
             model_input={**model_input, **model_metadata},
         )
 
+    topic, answer = _fallback_answer(admin_message, mode="off_topic", topic=None)
+
     return OrionSiteDecision(
         mode="off_topic",
-        topic=None,
-        answer=None,
+        topic=topic,
+        answer=answer,
         should_change_draft=False,
         confidence="low",
         model_status=model_result.status,

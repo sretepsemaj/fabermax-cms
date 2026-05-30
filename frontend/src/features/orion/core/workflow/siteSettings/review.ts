@@ -23,6 +23,26 @@ function listOrEmpty(values: string[], empty: string): string[] {
 	return cleaned.length ? cleaned : [empty];
 }
 
+function siteSettingFieldLabel(value: string): string {
+	const labels: Record<string, string> = {
+		site_name: 'Site name',
+		short_description: 'Short description',
+		logo_preference: 'Logo',
+		style_words: 'Style words',
+		color_preferences: 'Colors',
+		font_preference: 'Font',
+		corner_style: 'Corner style',
+		seo_title: 'SEO title',
+		seo_description: 'Search description',
+	};
+	return labels[value] || titleCaseToken(value);
+}
+
+function missingFieldsOrEmpty(values: string[], empty: string): string[] {
+	const cleaned = values.map(siteSettingFieldLabel).filter(Boolean);
+	return cleaned.length ? cleaned : [empty];
+}
+
 function summaryCornerStyle(summary: OrionSiteSummary): string {
 	return typeof summary.corner_style === 'string' ? summary.corner_style : '';
 }
@@ -112,7 +132,7 @@ export function createSiteSettingsReviewCard(
 			rows: [
 				{
 					label: '',
-					value: listOrEmpty(summary.missing_fields, labels.summaryEmpty),
+					value: missingFieldsOrEmpty(summary.missing_fields, labels.summaryEmpty),
 				},
 			],
 		});

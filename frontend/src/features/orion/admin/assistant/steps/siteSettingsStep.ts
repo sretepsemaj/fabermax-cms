@@ -88,6 +88,10 @@ const SAVED_SETTING_GUIDES: Record<string, { label: string; valueHint: string }>
 	},
 };
 
+const SITE_SETTING_LABELS: Record<string, string> = Object.fromEntries(
+	Object.entries(SAVED_SETTING_GUIDES).map(([field, guide]) => [field, guide.label]),
+);
+
 function savedSettingsGuideMessage(topic: string | null, labels: OrionLabels): string {
 	const guide = topic ? SAVED_SETTING_GUIDES[topic] : null;
 	if (!guide) {
@@ -104,10 +108,27 @@ function savedSettingsGuideMessage(topic: string | null, labels: OrionLabels): s
 	].join('\n');
 }
 
+function humanSiteSettingField(field: string): string {
+	return SITE_SETTING_LABELS[field] || field
+		.replace(/[_-]+/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim()
+		.replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 function missingFieldsMessage(summary: OrionSiteSummary, labels: OrionLabels): string {
-	const missing = summary.missing_fields.join(', ');
-	if (!missing) return '';
-	return `${labels.summaryMissing}: ${missing}.\n\nTell me those details, or ask me to suggest the parts that can be safely generated.`;
+	const missing = summary.missing_fields.map(humanSiteSettingField).filter(Boolean);
+	if (!missing.length) return '';
+
+	if (missing.length === 1) {
+		return `${labels.summaryMissing}: ${missing[0]}.\n\nTell me that detail, or ask me to suggest it.`;
+	}
+
+	if (missing.length === 2) {
+		return `${labels.summaryMissing}: ${missing.join(' and ')}.\n\nTell me those details, or ask me to suggest them.`;
+	}
+
+	return `${labels.summaryMissing}: ${missing.join(', ')}.\n\nTell me those details, or ask me to suggest the parts that can be safely generated.`;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -183,6 +204,39 @@ async function confirmSiteSettingsDraft({
 		console.error('[orion] site proposal failed', error);
 		appendMessage(siteSettingsStep.createProposalErrorMessage(labels));
 	}
+}
+
+async function applyReadySiteSettingsProposal({
+	workflow,
+	labels,
+	setWorkflow,
+	appendMessage,
+}: {
+	workflow: OrionWorkflowState;
+	labels: OrionLabels;
+	setWorkflow: (workflow: OrionWorkflowState) => void;
+	appendMessage: (message: OrionMessage) => void;
+}): Promise<boolean> {
+	if (!isSiteProposal(workflow.proposal) && !isSitePatchProposal(workflow.proposal)) return false;
+
+	try {
+		await siteSettingsStep.apply(workflow.proposal);
+		const appliedSummary = isSitePatchProposal(workflow.proposal)
+			? summaryFromPatchProposal(isSiteSummary(workflow.summary) ? workflow.summary : null, workflow.proposal)
+			: workflow.summary;
+		setWorkflow({
+			...workflow,
+			step: 'applied',
+			summary: appliedSummary,
+			proposal: null,
+		});
+		appendMessage(siteSettingsStep.createApplySuccessMessage(labels));
+	} catch (error) {
+		console.error('[orion] site apply failed', error);
+		appendMessage(siteSettingsStep.createApplyErrorMessage(labels));
+	}
+
+	return true;
 }
 
 export const siteSettingsStep: SiteSettingsStepController = {
@@ -270,23 +324,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 		}
 
 		if (action === 'apply_proposal') {
-			if (!isSiteProposal(workflow.proposal) && !isSitePatchProposal(workflow.proposal)) return true;
-			try {
-				await siteSettingsStep.apply(workflow.proposal);
-				const appliedSummary = isSitePatchProposal(workflow.proposal)
-					? summaryFromPatchProposal(isSiteSummary(workflow.summary) ? workflow.summary : null, workflow.proposal)
-					: workflow.summary;
-				setWorkflow({
-					...workflow,
-					step: 'applied',
-					summary: appliedSummary,
-					proposal: null,
-				});
-				appendMessage(siteSettingsStep.createApplySuccessMessage(labels));
-			} catch (error) {
-				console.error('[orion] site apply failed', error);
-				appendMessage(siteSettingsStep.createApplyErrorMessage(labels));
-			}
+			await applyReadySiteSettingsProposal({ workflow, labels, setWorkflow, appendMessage });
 			return true;
 		}
 
@@ -341,7 +379,9 @@ export const siteSettingsStep: SiteSettingsStepController = {
 			}
 
 			if (decision.mode === 'confirm_summary' && currentSummary) {
-				if (workflow.step === 'proposal_ready' && isSiteProposal(workflow.proposal)) {
+				if (workflow.step === 'proposal_ready') {
+					const applied = await applyReadySiteSettingsProposal({ workflow, labels, setWorkflow, appendMessage });
+					if (applied) return true;
 					appendMessage({
 						role: 'assistant',
 						text: `Ready to save. Use the ${labels.siteApplyProposal} button when you want to apply these settings.`,
