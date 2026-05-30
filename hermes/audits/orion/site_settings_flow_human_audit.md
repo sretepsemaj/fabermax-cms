@@ -10,64 +10,78 @@ Reviewed:
 - `frontend/src/features/orion/core/workflow/siteSettings/`
 - `frontend/src/features/orion/admin/api/siteSettings.ts`
 
-Did not modify application code.
+Did not modify application code as part of this audit.
 
 ## Test method
 
-I could not run a trustworthy live UI or end-to-end local API session for this audit.
+This audit ended up with two phases.
 
-What I found:
-- the repo has API flow scripts under `backend/tests/api/orion/site_summary_flow.py`
-- the backend runtime in this environment was not fully runnable for direct app execution from the current tool path
-- a direct Python capability check in the available execution environment showed `fastapi` and `uvicorn` importable there, but `sqlalchemy` unavailable, which blocks executing the actual backend service stack safely
-- because of that, I used a code-path simulation audit:
-  - read the backend Step 02 routing / summary / proposal / patch / apply code
-  - read the frontend Step 02 controller and card rendering code
-  - walked each scenario through the actual branch logic and contract shapes
-  - recorded the likely response mode, visible card type, and where the flow is brittle or confusing
+### Phase 1: source-driven audit
 
-So: this is a source-driven human-flow audit, not a live browser QA run.
+I first reviewed the Step 02 backend and frontend flow directly from code because the local runtime was not initially configured correctly for trustworthy live Orion testing.
+
+That phase included:
+- reading the backend Step 02 routing / summary / proposal / patch / apply code
+- reading the frontend Step 02 controller and card rendering code
+- mapping likely response modes, cards, and failure paths
+
+### Phase 2: live model-enabled testing
+
+After fixing the local human-test stack configuration so it actually loaded the OpenAI key and enabled Orion model usage, I reran the audit live against the real running app/API.
+
+Live verification used:
+- `make hermes-human-test`
+- real backend container with `ORION_MODEL_ENABLED=true`
+- real `POST /api/orion/v1/site/decide`
+- real `POST /api/orion/v1/site/summary`
+- real `POST /api/orion/v1/site/proposal`
+- real `POST /api/orion/v1/site/apply`
+- real `POST /api/orion/v1/site/patch`
+- real `GET /api/admin/v1/site`
+
+Important caveat:
+- I was able to verify the running stack and do live API-driven testing reliably.
+- Browser automation against the same stack was only partially reliable because admin auth/session handling diverged during environment changes.
+- So the strongest evidence in this document is now live API-backed workflow testing plus code inspection, not a full uninterrupted browser-card walkthrough.
+
+Bottom line on method:
+- this is no longer just a source-driven simulation
+- it now includes live model-enabled Orion behavior on the real Step 02 endpoints
 
 ## Executive summary
 
-Step 02 is closer to a good assistant flow than the earlier broad service audit might suggest. The folder shape is now reasonably clean in `backend/app/services/orion/site/`:
-- `capabilities.py`
-- `summary.py`
-- `decide.py`
-- `proposal.py`
-- `patch.py`
-- `apply.py`
-- `_catalog.py`
+Step 02 is substantially better once Orion is truly model-enabled.
 
-That said, the human experience is still brittle in a few important ways:
+Before the model was enabled, the flow behaved like a brittle classifier with fallback-ish answers. After enabling the real model path, the flow became meaningfully more assistant-like:
+- it answered a terminology question correctly
+- it recovered into setup mode from a non-technical reply
+- it created a sensible plumber-site summary
+- it produced a credible proposal
+- it saved that proposal successfully
+- it handled clear off-topic and cross-step questions reasonably
 
-1. Natural-language approval is only half-supported.
-   - The router explicitly recognizes phrases like `looks good`, `good enough`, `what now?`, and `save it`.
-   - But once a proposal already exists, text approval does not actually save; it only tells the admin to click the button.
-   - A non-technical admin will experience this as "I already said save it, why didn't it save?"
+That said, the flow is still too brittle for messy real admins.
 
-2. Help and off-topic handling rely too heavily on the model returning a good `answer` string.
-   - If the decision comes back as `off_topic` or `answer_question` without a usable answer, the frontend falls back to the generic `No problem. Tell me what to change or add.`
-   - That is a poor answer for weather questions, cross-step questions, or terminology help.
+The biggest pattern from live testing is:
+- Orion is pretty good when the admin gives concrete business/setup information
+- Orion gets much weaker when the admin gives fuzzy meta-feedback like:
+  - `no not like that`
+  - `actually go back`
+  - `save it please`
+  - `can you just do whatever looks best`
 
-3. The saved-state patch flow is conceptually right but operationally brittle.
-   - After save, Orion tries to generate a patch proposal.
-   - If patch generation does not return structured changes, the user gets kicked into a manual field-edit guidance message instead of a graceful assistant patch experience.
-   - That is a sharp drop in UX quality.
+So the sharper verdict is:
+- first-pass setup quality: good enough to demo
+- messy-human follow-up quality: still shaky
+- trustworthiness for real non-technical admins: not there yet
 
-4. Logo handling is underpowered.
-   - Step 02 asks about logo preference, but the proposal layer always emits `logo_path=None`.
-   - So `I have a logo` changes state semantically, but does not produce a concrete next step for attaching or selecting an actual logo.
+In product terms:
+- Step 02 is now viable and promising
+- but it still behaves too much like a workflow engine whenever the human stops speaking in neat workflow-shaped sentences
 
-5. Some wording is still too system-shaped for a confused admin.
-   - Missing fields are shown as raw keys like `site_name` and `seo_description`.
-   - The step mixes `short description` and `search description` without explaining the difference clearly.
+## What the current Step 02 flow is
 
-Net: the structure is decent, but the human flow still feels like a developer-centered orchestration layer with a polite UI on top, rather than a truly forgiving admin assistant.
-
-## What the current Step 02 flow appears to be
-
-From the code:
+From the code and live endpoint behavior:
 - `/api/orion/v1/site/decide` classifies message intent into:
   - `create_summary`
   - `update_summary`
@@ -87,49 +101,79 @@ The frontend controller in `siteSettingsStep.ts` behaves roughly like this:
 - after save:
   - Orion tries to produce a patch card
   - if patch generation fails or returns no changes, it falls back to a manual guide message
+- confirmation language is heavily overloaded
+  - `confirm_summary` can mean `looks good`
+  - but it can also catch fuzzier phrases like `what now?` and `save it`
+
+## Current structural state of Step 02
+
+The folder shape is now reasonably clean in `backend/app/services/orion/site/`:
+- `capabilities.py`
+- `summary.py`
+- `decide.py`
+- `proposal.py`
+- `patch.py`
+- `apply.py`
+- `_catalog.py`
+
+So this audit is not mainly about messy service structure anymore.
+
+The main issue is behavioral robustness.
 
 ## Scenario results table
 
-Note: "response mode" below is based on source-driven flow simulation from the decision contract and controller logic, not a live model session.
+Legend:
+- `source+live` = backed by code reading and live model-enabled API testing
+- `source-driven` = backed mainly by code-path review where the exact UI card sequence was not fully replayed in-browser
 
-| # | Scenario | Likely Orion response mode | Expected visible output | Correct? | Main issue / confusion | Suggested fix |
-|---|---|---|---|---|---|---|
-| 1 | Happy path: site name + no logo + clean/professional + colors + font + ask Orion to write search description; then approve and save | `create_summary` -> `confirm_summary` -> proposal ready | summary card, then proposal card, then save button | Partly | Natural-language `save it` likely does not actually save once proposal exists; it only reminds user to click button | Treat explicit save phrases as actual apply when proposal is already ready, or make the reminder much clearer |
-| 2 | Missing name: only style/colors/font | `create_summary` or `update_summary` | summary card showing missing fields; on continue, text warning | Partly | Missing fields text exposes raw keys like `site_name` and `seo_description` | Convert missing fields to human labels and ask one focused follow-up question |
-| 3 | Question first: `what is a search description?` then answer prompt | `answer_question`, then `create_summary` | help answer, then summary card | Mostly | Help answer quality depends entirely on model; there is label copy for this concept, but Step 02 does not appear to use a deterministic fallback here | Add deterministic topic help for `seo_description` / `search description` |
-| 4 | Off-topic: `what is the weather?` | `off_topic` | help answer only, no draft rewrite | Risky | If decision has no `answer`, frontend falls back to generic edit text that sounds like a draft-edit prompt | Add backend deterministic off-topic answers for common cases; never fall back to edit copy for off-topic |
-| 5 | Font confusion: `I want a different font` -> `make it modern` -> `use Montserrat` | pre-save: `update_summary`; post-save: patch flow | summary card before save, patch card after save | Partly | `modern` is ambiguous; patch rules suggest Montserrat for vague modern requests, but that is hidden and may feel arbitrary | Surface the inference: `I can use Montserrat, Inter, or just a sans-serif direction — which do you prefer?` |
-| 6 | Corner style: `make the corners square` / `less round` / `more rounded` | `update_summary` or saved-state patch | summary card or patch card | Mostly | Human wording maps to `square`, `soft`, `rounded`, but the save-layer ultimately rewrites theme radius values, which is invisible to admin | Show the normalized value explicitly in the card: `Corner style: Square / Soft / Rounded` |
-| 7 | Color changes: start blue/red, remove red, add green | `update_summary` or saved-state patch | summary card or patch card | Partly | Backend patch payload updates the full generated `theme`, not just a simple visible color list; can change more than the user asked | Show both `requested color preferences` and `resulting theme change` in patch review |
-| 8 | Logo: `I have no logo` -> `actually I have a logo` | `update_summary` | summary/proposal or patch card | No | Proposal always uses `logo_path=None`; the flow captures sentiment but not an actual asset selection path | Add an explicit next-step branch: `Do you want to upload/select a logo now or keep this for later?` |
-| 9 | Approval phrases: `looks good`, `good enough`, `what now?`, `save it` | `confirm_summary` | confirmed message, proposal card, or button reminder | Partly | Router is generous, but save behavior is inconsistent with user expectations | Support one-step natural-language apply once proposal exists |
-| 10 | Cross-step confusion after save: `can we change the starter pages?` | `off_topic` | redirect/help answer, no draft rewrite | Risky | Code intends correct routing, but if answer text is weak/missing the user may just get generic edit language | Use explicit cross-step handoff copy: `Starter pages belong to Step 03 Pages / Step 01 Site Profile` depending intent |
+| # | Scenario | Evidence | Observed / likely Orion response mode | Expected visible output | Correct? | Main issue / confusion | Suggested fix |
+|---|---|---|---|---|---|---|---|
+| 1 | Happy path: site name + no logo + clean/professional + colors + font + ask Orion to write search description; then approve and save | source+live | `create_summary` -> `confirm_summary` -> proposal/apply | summary card, proposal card, apply/save | Mostly | Works much better with model enabled, but natural-language save phrasing is still conceptually overloaded | Support true apply intent once proposal exists |
+| 2 | Missing name: only style/colors/font | source-driven | `create_summary` or `update_summary` | summary card showing missing fields; then follow-up | Partly | Missing fields text exposes raw keys like `site_name` and `seo_description` | Convert missing fields to human labels and ask one direct follow-up |
+| 3 | Question first: `what is a search description?` then answer prompt | source+live | `answer_question`, then `create_summary` | help answer, then summary card | Yes, with caveat | Live behavior was good once model enabled, but deterministic fallback is still weak if answer quality drops | Add deterministic topic help fallback for `seo_description` |
+| 4 | Off-topic: `what is the weather?` | source+live | `off_topic` | help answer only, no draft rewrite | Yes | Live answer was correct, but frontend/backend still rely on answer text being present and good | Add deterministic off-topic answer fallback |
+| 5 | Font confusion: `I want a different font` -> `make it modern` -> `use Montserrat` | source-driven | pre-save: `update_summary`; post-save: patch flow | summary card before save, patch card after save | Partly | `modern` is ambiguous and hidden heuristics may feel arbitrary | Surface inference and offer 2-3 concrete font directions |
+| 6 | Corner style: `make the corners square` / `less round` / `more rounded` | source-driven | `update_summary` or saved-state patch | summary card or patch card | Mostly | Backend normalization is sensible but invisible | Show normalized result explicitly in review card |
+| 7 | Color changes: start blue/red, remove red, add green | source-driven | `update_summary` or saved-state patch | summary card or patch card | Partly | Backend patch payload updates whole theme, not just visible color list | Show requested color change and resulting theme change side by side |
+| 8 | Logo: `I have no logo` -> `actually I have a logo` | source+live | `update_summary` | summary/proposal or patch card | No | Live patch recognized intent but produced no actual save payload | Add explicit upload/select-logo next step or asset handoff |
+| 9 | Approval phrases: `looks good`, `good enough`, `what now?`, `save it` | source+live | mostly `confirm_summary` | confirmed text, proposal card, or button reminder | Partly | Live tests show `save it` and `what now?` are still over-classified as confirmation | Split confirm vs apply vs guidance intents |
+| 10 | Cross-step confusion after save: `can we change the starter pages?` | source+live | `off_topic` | redirect/help answer, no draft rewrite | Yes | Live answer was decent, but routing still depends on answer-copy quality | Keep deterministic cross-step handoff copy |
+| 11 | Brutal follow-up: `no not like that` | source+live | `update_summary` | likely patch/edit path | No | Live result guessed `site_name`, produced no patch, and gave no recovery behavior | Add dissatisfaction/repair intent with explicit clarification response |
+| 12 | Brutal follow-up: `keep blue but softer` | source+live | `update_summary` | patch card | Partly | Live result understood colors, but patch was basically a no-op theme-wise | Improve semantic style interpolation for subtle palette edits |
+| 13 | Brutal follow-up: `save it please` | source+live | `confirm_summary` | likely apply reminder or proposal reuse | No | Human means `apply now`; system still treats as generic confirmation | Add `apply_requested` or equivalent mode |
+| 14 | Brutal follow-up: `actually go back` | source+live | `confirm_summary` | likely wrong continuation behavior | No | This is the clearest misclassification in the set; `go back` should not mean confirm | Add explicit backtrack/undo/edit intent |
+| 15 | Brutal follow-up: `can you just do whatever looks best` | source+live | `confirm_summary` | likely continue with current proposal | Partly | Human is delegating judgment, not merely confirming | Add `assistant_choose_defaults` / delegation intent |
 
 ## Abbreviated scenario transcripts
 
-### 1. Happy path
+### 1. Live plumber happy path
 User:
-- `The site is called Joyce Robins Gallery.`
-- `No logo yet.`
-- `I want it clean and professional.`
-- `Use black, white, and cream.`
-- `Use Montserrat.`
-- `Can you write the search description for me?`
+- `what is a search description?`
+- `uh okay. i am a plumber. mostly home plumbing and emergency calls. i think the site should just say Aaron Plumbing. i do not have a logo. i want it simple and trustworthy, probably blue and white. i do not know fonts so pick something normal.`
+- `that seems fine`
 
-Likely flow:
-- Orion creates a summary draft
-- Summary card appears
-- Admin says `looks good`
-- Orion sends confirmed text and proposal card with `Save site settings`
-- Admin says `save it`
+Observed live behavior:
+- `what is a search description?`
+  - decision: `answer_question`
+  - topic: `seo_description`
+  - answer was good plain-language help
+- plumber setup message
+  - decision: `create_summary`
+  - summary captured:
+    - `site_name = Aaron Plumbing`
+    - `logo_preference = no_logo`
+    - colors = `blue`, `white`
+    - font preference normalized to `sans-serif`
+    - generated SEO description
+- `that seems fine`
+  - decision: `confirm_summary`
+  - proposal generated successfully
+  - proposal selected `Inter, system-ui, sans-serif`
+  - proposal saved successfully through `/api/orion/v1/site/apply`
 
-Observed risk from code:
-- if proposal is already ready, text `save it` does not actually apply
-- assistant likely says `Ready to save. Use the Save site settings button when you want to apply these settings.`
-
-Why this is confusing:
-- the admin just gave a natural-language save command
-- the assistant recognized that phrase as confirmation language, but still requires a button click
+Why this matters:
+- this is the first point where Step 02 felt like a real assistant instead of a brittle classifier
+- model enablement materially changed behavior quality
 
 ### 2. Missing name
 User:
@@ -137,44 +181,45 @@ User:
 - `Maybe cream and gold.`
 - `Use a serif font.`
 
-Likely flow:
+Likely flow from code:
 - summary card appears with missing `site_name`
-- possibly also missing generated description/SEO if the model does not infer enough
-- if admin presses Continue, frontend sends a plain text warning like:
+- possibly missing generated description/SEO depending on summary output
+- if admin presses Continue, frontend may emit a plain text warning like:
   - `Still missing: site_name, seo_description.`
 
 Confusing part:
 - raw internal field keys are shown
-- the admin gets a missing-fields list rather than a focused conversational follow-up
+- the admin gets a list instead of one direct conversational question
 
 ### 3. Question first
 User:
 - `what is a search description?`
 
-Likely intended behavior:
+Observed live behavior:
 - `answer_question`
-- help answer only
-- no draft changes
+- clear help answer
+- no draft mutation
 
 Good part:
-- this is explicitly called out in backend decision rules
+- this worked well once the model was actually enabled
 
-Weak part:
-- the frontend has a nice label explanation string for search description, but the backend answer path is model-dependent instead of deterministic
+Remaining weakness:
+- the safety net is still not deterministic enough if answer quality drops
 
 ### 4. Off-topic weather
 User:
-- `what is the weather?`
+- `what is the weather today?`
 
-Intended behavior:
-- `off_topic`
-- no draft mutation
-- brief redirect answer
+Observed live behavior:
+- decision: `off_topic`
+- answer: `That’s unrelated to Site Settings. Please share your site name, logo, colors, style words, font, or SEO details for this step.`
+- no draft change
 
-Brittle part:
-- if the decision response does not include an answer string, the fallback message becomes:
-  - `No problem. Tell me what to change or add.`
-- that sounds like Orion thought the admin was editing the draft, not going off-topic
+Good part:
+- correct scope protection
+
+Remaining risk:
+- if answer text is absent or weak, fallback UX still degrades too hard
 
 ### 5. Font confusion
 User:
@@ -182,7 +227,7 @@ User:
 - `make it modern`
 - `use Montserrat`
 
-Intended behavior:
+Code-path expectation:
 - vague request updates or patches font direction
 - explicit named font should win later
 
@@ -190,8 +235,8 @@ Good part:
 - summary and patch rules explicitly mention named fonts and modern/clean heuristics
 
 Confusing part:
-- `modern` silently normalizes toward `sans-serif` or `Montserrat`
-- the user is not shown the ambiguity resolution before the proposal / patch card stage
+- `modern` silently normalizes toward `sans-serif` or a named font choice
+- the user is not shown the ambiguity resolution early enough
 
 ### 6. Corner style
 User:
@@ -199,8 +244,8 @@ User:
 - `actually less round`
 - `no, more rounded`
 
-Intended behavior:
-- normalize to `square` -> `soft` or `square` depending phrasing -> `rounded`
+Code-path expectation:
+- normalize to `square` -> `soft` -> `rounded` depending phrasing
 
 Good part:
 - the catalog and prompt rules clearly support this domain
@@ -215,25 +260,29 @@ User:
 - later `remove red`
 - later `add green`
 
-Intended behavior:
+Code-path expectation:
 - complete color preference list is rewritten each time
-- saved-state patch should carry only requested changes, then derive a new theme
+- saved-state patch should carry semantic color changes, then derive a new theme
 
 Risk:
-- the user asks to change one color word, but the actual payload updates a whole theme object
-- the review card does not show the hidden downstream theme churn
+- the user asks to change one color word, but the payload updates a whole theme object
+- the review card does not show hidden downstream theme churn
 
 ### 8. Logo reversal
 User:
 - `I have no logo`
 - later `actually I have a logo`
 
-Observed design gap:
-- summary can flip `logo_preference`
-- proposal still does not know what logo file/path to use
-- saved output cannot become concrete branding without another separate asset flow
+Observed live behavior:
+- decision: `update_summary`
+- topic: `logo`
+- patch changes included semantic flip from `no_logo` -> `has_logo`
+- patch payload keys were empty
 
-This feels incomplete for a non-technical admin.
+Why this is bad:
+- Orion understands the intent
+- but it has no operational next step in Step 02
+- to a non-technical admin this feels like fake progress
 
 ### 9. Approval phrases
 User:
@@ -242,134 +291,235 @@ User:
 - `what now?`
 - `save it`
 
-Good part:
-- all are explicitly named in decide rules as confirmation language
+Observed/confirmed behavior pattern:
+- these tend to route through `confirm_summary`
+- that is acceptable for `looks good`
+- it is not acceptable for all of them
 
-Bad part:
-- once the proposal exists, those phrases do not complete the save
-- this is a classic assistant mismatch: understanding intent but refusing to finish the action
+Big mismatch:
+- `what now?` is a guidance question, not approval
+- `save it` / `save it please` are apply intents, not just confirmation intents
 
 ### 10. Cross-step question after save
 User:
 - `can we change the starter pages?`
 
-Intended behavior:
-- off-topic / redirect to the correct step
-- do not alter Site Settings draft or patch
+Observed live behavior:
+- decision: `off_topic`
+- topic: `starter_pages`
+- answer: `Starter pages are handled in a different setup step, not Site Settings. Please switch to the pages/content step if you want to change them.`
 
 Good part:
-- backend decision rules explicitly say starter pages are out of scope for Step 02
+- correct scope protection
+- no fake Site Settings edit
 
-Bad part:
-- unless the answer text is strong, this can degrade into a generic edit prompt
-- the flow should name the correct step explicitly instead of vaguely redirecting
+### 11. Brutal follow-up: `no not like that`
+User:
+- `no not like that`
+
+Observed live behavior:
+- decision: `update_summary`
+- topic: `site_name`
+- patch changes: `[]`
+- patch payload: `{}`
+
+Why this is a serious problem:
+- the user expressed dissatisfaction
+- Orion guessed a topic somewhat arbitrarily
+- nothing actionable happened
+- there was no repair conversation
+
+What should happen instead:
+- `No problem — what should I change: the name, the colors, the font, the overall style, or something else?`
+
+### 12. Brutal follow-up: `keep blue but softer`
+User:
+- `keep blue but softer`
+
+Observed live behavior:
+- decision: `update_summary`
+- topic: `colors`
+- patch recognized the request
+- patch summary still listed `blue` and `white`
+- generated theme payload was effectively the same blue/white palette as before
+
+Why this is weak:
+- it sounds responsive
+- but it is materially close to a no-op
+- that creates assistant theater instead of trustworthy editing
+
+### 13. Brutal follow-up: `save it please`
+User:
+- `save it please`
+
+Observed live behavior:
+- decision: `confirm_summary`
+- no patch changes
+- no apply-specific signal
+
+Why this is bad:
+- this is a very common real human phrase
+- non-technical users mean `do the save now`
+- the system still treats it too much like generic approval
+
+### 14. Brutal follow-up: `actually go back`
+User:
+- `actually go back`
+
+Observed live behavior:
+- decision: `confirm_summary`
+- no answer
+- no patch
+- no reversal behavior
+
+Why this is the worst misclassification in the test set:
+- `go back` should never map to confirmation
+- it should mean one of:
+  - reopen editing
+  - undo/review previous draft
+  - ask what should be changed
+
+### 15. Brutal follow-up: `can you just do whatever looks best`
+User:
+- `can you just do whatever looks best`
+
+Observed live behavior:
+- decision: `confirm_summary`
+- no patch
+- no explicit `I’ll choose defaults for you` behavior
+
+Why this matters:
+- the user is delegating judgment
+- that is different from plain confirmation
+- current handling is too shallow and under-conversational
 
 ## Top 10 issues ranked by severity
 
-### 1. Natural-language save does not reliably save
+### 1. `actually go back` is misclassified as confirmation
 Severity: Critical
 
 Why:
-- `save it` is listed as confirmation language in backend decision rules
-- but in `proposal_ready`, the frontend only reminds the user to click the apply button
-- this is the single biggest dumb-human mismatch
+- live test routed `actually go back` to `confirm_summary`
+- there was no undo, backtrack, edit, or repair behavior
+- this is the clearest signal that the confirmation classifier is overfiring
 
-### 2. No strong deterministic fallback for off-topic/help answers
+### 2. Natural-language save does not reliably become apply
+Severity: Critical
+
+Why:
+- `save it` and `save it please` are normal human apply commands
+- live behavior still routes them as `confirm_summary`
+- if the UI does not bridge this perfectly, the assistant feels stubborn or fake
+
+### 3. Generic dissatisfaction has no repair path
 Severity: High
 
 Why:
-- `answer_question` and `off_topic` both depend on the model returning an admin-facing `answer`
-- if answer is weak or missing, UX falls through to generic edit copy
-
-### 3. Post-save patch flow collapses to manual guidance too easily
-Severity: High
-
-Why:
-- if the patch proposal comes back with `changes=[]`, the assistant gives a manual field guide message instead of keeping the user in assistant mode
-- this is brittle exactly when users need help most
+- `no not like that` produced `update_summary` with no actual patch and no recovery conversation
+- this is exactly how confused humans object to bad output
 
 ### 4. Logo flow is semantically captured but operationally incomplete
 Severity: High
 
 Why:
-- `logo_preference` exists
-- actual proposal save path always sets `logo_path=None`
-- `I have a logo` does not lead to a usable artifact choice
+- `logo_preference` updates correctly
+- live patch payload for `actually i do have a logo now` was empty
+- the system understands intent but cannot do anything useful with it in Step 02
 
-### 5. Missing fields are exposed as raw implementation keys
+### 5. Subtle style edits are too weak / too no-op-ish
+Severity: High
+
+Why:
+- `keep blue but softer` was understood semantically
+- but the generated theme barely changed
+- this creates assistant theater instead of trustworthy visual editing
+
+### 6. `what now?` is treated as confirmation rather than guidance
+Severity: Medium-High
+
+Why:
+- this is convenient for a workflow engine
+- but human meaning is often `explain the next step`
+- it should not be lumped into the same bucket as `looks good`
+
+### 7. Post-save patch flow collapses to manual guidance too easily
+Severity: Medium-High
+
+Why:
+- when patch generation returns no usable changes, the assistant falls back to product-internal guidance instead of staying conversational
+- users will feel like the assistant gave up
+
+### 8. Help and off-topic quality still rely too much on answer text quality
+Severity: Medium
+
+Why:
+- live results were good after model enablement
+- but the architecture still depends too heavily on a good returned `answer`
+- deterministic fallback coverage is still too thin
+
+### 9. Missing fields are exposed as raw implementation keys
 Severity: Medium
 
 Why:
 - `site_name`, `seo_description` are useful to developers, not admins
 - this increases perceived complexity immediately
 
-### 6. Short description vs search description is under-explained
+### 10. Short description vs search description is under-explained
 Severity: Medium
 
 Why:
-- the prompt asks for branding and search description ideas
-- the summary/proposal layers contain both `short_description` and `seo_description`
-- a confused admin may not understand why both exist
-
-### 7. Theme regeneration is hidden behind simple color/style edits
-Severity: Medium
-
-Why:
-- asking to remove one color or change corners may regenerate the whole theme payload
-- the admin cannot see what else changed
-
-### 8. `what now?` is treated as confirmation rather than an actual question
-Severity: Medium
-
-Why:
-- this is convenient for the happy path
-- but human meaning may be `explain the next step`, not `continue now`
-
-### 9. Proposal card under-represents branding context
-Severity: Medium
-
-Why:
-- the proposal review card shows colors, font, corner style, SEO
-- it does not visibly surface logo state or short description clearly enough
-
-### 10. Saved-state guide message is too product-internal
-Severity: Low
-
-Why:
-- `Update that field in Site Settings, then press Save site settings.` is operationally correct
-- but it sounds like Orion gave up and handed the admin back to the form
+- the system contains both `short_description` and `seo_description`
+- a confused admin may not understand why both exist or when each matters
 
 ## Recommended fixes
 
 ### Quick prompt / catalog fixes
 
-1. Add deterministic help copy for common Step 02 questions
+1. Add a dissatisfaction / repair intent
+   - examples:
+     - `no not like that`
+     - `that is not what I meant`
+     - `can we try again`
+   - preferred response shape:
+     - acknowledge mismatch
+     - ask one targeted follow-up about what should change
+
+2. Tighten confirmation rules around:
+   - `what now?`
+   - `save it`
+   - `save it please`
+   - `go back`
+   - `do whatever looks best`
+
+3. Add deterministic help copy for common Step 02 questions
    - search description
    - SEO title
    - font choice
    - logo field
    - corner style
 
-2. Add deterministic off-topic redirect copy for common cross-step topics
+4. Add deterministic off-topic redirect copy for common cross-step topics
    - starter pages
    - collections
    - asset roles
    - contact page content
-   - weather / unrelated questions
+   - unrelated questions like weather
 
-3. Clarify the difference between:
+5. Clarify the difference between:
    - `short description`
    - `search description`
 
    Suggested plain language:
-   - `Short description = a simple internal/plain summary of the brand`
+   - `Short description = a simple plain summary of the business or brand`
    - `Search description = the one-sentence snippet Google or link previews may show`
 
-4. Tighten confirmation rules around `what now?`
-   - if proposal is not ready, answer with next-step guidance
-   - if proposal is ready, explicitly ask whether to save now
+6. Expand catalog examples for delegation language
+   - `pick something normal`
+   - `whatever looks best`
+   - `you choose`
+   - `just make it look professional`
 
-5. Expand catalog examples for logo states
+7. Expand logo-state examples
    - `I have a logo file already`
    - `I have a logo but need to upload it later`
    - `No logo yet`
@@ -396,34 +546,53 @@ Why:
    - `Requested: less round`
    - `Will save as: Soft corner style`
 
-5. If the user types `save it` while a proposal card is already present, either:
+5. If the user types `save it` or `save it please` while a proposal card is already present, either:
    - actually save, or
-   - show an inline button prompt immediately below that message with unmistakable wording
+   - show an inline action state immediately tied to that message
 
-6. Avoid generic `No problem. Tell me what to change or add.` for off-topic/help cases
+6. Add a clear repair response state for fuzzy objections
+   - `No problem — what should I change: colors, font, logo, name, or overall style?`
+
+7. Do not silently treat `go back` as a continue action
+   - surface explicit choices:
+     - `Edit current draft`
+     - `Undo last change`
+     - `Start over`
+
+8. Avoid generic `No problem. Tell me what to change or add.` for off-topic/help cases
 
 ### Backend decide / patch fixes
 
-1. Add non-model fallback answers in `decide.py`
+1. Add explicit intents beyond the current overloaded `confirm_summary`
+   - `apply_requested`
+   - `guidance_requested`
+   - `backtrack_requested`
+   - `repair_requested`
+   - `assistant_choose_defaults`
+
+2. Add deterministic fallback answers in `decide.py`
    - if model is unavailable or returns no answer for known topics, return deterministic help/redirect copy
 
-2. Add non-model patch fallback for simple saved-state edits
+3. Add non-model patch fallback for simple saved-state edits
    - font changes
    - corner style changes
    - logo yes/no/later
    - SEO description replacement
    - simple color list replacement
 
-3. Return human labels in missing-field metadata from `summary.py`
+4. Improve semantic patch interpolation for subtle style requests
+   - `less blue`
+   - `keep blue but softer`
+   - `make it warmer`
+   - `make it sharper`
+
+5. Return human labels in missing-field metadata from `summary.py`
    - or return both machine key and human label
 
-4. Consider a dedicated `save_ready` or `apply_requested` mode
-   - currently `confirm_summary` is overloaded between `continue`, `what now?`, and `save it`
-
-5. Add an explicit `logo asset pending` concept
+6. Add an explicit `logo asset pending` concept
    - `has_logo` is not enough to drive a real saveable branding flow
 
-6. Consider including a visible patch payload preview for saved-state changes
+7. Consider including a visible patch payload preview for saved-state changes
    - especially when the actual admin payload is a large `theme` object derived from small semantic edits
 
 ### Later architecture ideas
@@ -431,21 +600,28 @@ Why:
 1. Put a deterministic intent layer in front of the LLM for the narrowest Step 02 cases
    - common FAQs
    - explicit save commands
+   - explicit backtrack commands
    - simple field patches
    - cross-step redirects
 
-2. Separate three concepts more formally:
+2. Separate five concepts more formally:
    - conversation understanding
    - normalized draft state
    - save/apply intent
+   - backtrack/repair intent
+   - assistant-delegated style choice
 
 3. Add a true `assistant patch DSL`
    - field
    - normalized value
    - human explanation
    - downstream admin payload preview
+   - confidence / ambiguity note
 
 4. Connect logo preference to the asset domain instead of treating it as a dead-end boolean-ish field
+
+5. Add a first-class `design-direction` layer
+   - so requests like `softer`, `warmer`, `more premium`, `more playful` can map to visible meaningful theme changes instead of tiny hidden payload churn
 
 ## Risks of over-abstraction
 
@@ -460,39 +636,75 @@ Why:
 3. Do not let the theme generator become a black box.
    - Semantic color/style inputs are good.
    - Invisible downstream theme rewrites are risky.
+   - The live `keep blue but softer` result is a warning sign here.
+
+4. Do not let `confirm_summary` become a junk drawer intent.
+   - That one mode is currently carrying too many human meanings.
+   - Splitting it is a clarity improvement, not over-engineering.
 
 ## First small refactor I would do
 
 If I could make only one small, low-risk improvement first:
 
-Implement deterministic fallback handling for Step 02 `answer_question` and `off_topic` in `backend/app/services/orion/site/decide.py`, plus matching frontend rendering that never falls back to generic edit text for those modes.
+Implement a dedicated intent split in `backend/app/services/orion/site/decide.py` so these phrases stop collapsing into `confirm_summary`:
+- `save it`
+- `save it please`
+- `what now?`
+- `go back`
+- `no not like that`
+
+Minimum target behaviors:
+- `save it` -> apply now if proposal is ready
+- `what now?` -> explain next step
+- `go back` -> reopen editing / offer backtrack choices
+- `no not like that` -> enter repair clarification
 
 Why this first:
-- low blast radius
-- no schema redesign needed
+- low blast radius compared with redesigning summary/proposal schemas
 - immediately improves the dumb-human experience
-- fixes three scenarios at once:
-  - `what is a search description?`
-  - `what is the weather?`
-  - `can we change the starter pages?`
+- directly addresses the highest-severity live failures
+- reduces the single biggest problem: overloading one confirmation mode for too many meanings
 
 ## Concrete behavior I would target next
 
 After that first fix, the next small but high-value behavior change would be:
 
-When a Step 02 proposal is already visible and the admin types `save it`, call apply directly instead of replying with a button reminder.
+Make saved-state visual refinements produce visibly meaningful patch proposals.
 
-That would remove the biggest human expectation mismatch in the whole flow.
+The first example I would target is:
+- `keep blue but softer`
+
+Because right now it demonstrates a subtle but important product failure:
+- Orion sounds like it understood the request
+- but the theme outcome barely changes
+
+That is exactly how users lose trust in design assistants.
 
 ## Bottom line
 
-The Step 02 code structure is now fairly sane, but the human flow still breaks in predictable places:
-- natural-language save
-- deterministic help / redirecting
-- saved-state patch robustness
-- logo completeness
-- admin-friendly wording
+The Step 02 code structure is now fairly sane, and the live model-enabled flow is much better than the early non-model behavior suggested.
 
-If you only fix two things soon, I would fix:
-1. deterministic help/off-topic fallbacks
-2. true natural-language save behavior once proposal is ready
+What is now clearly good:
+- question-first terminology help
+- messy but concrete initial business setup
+- proposal generation from vague non-technical input
+- basic apply/save path
+- off-topic protection
+- cross-step redirecting
+
+What is still clearly weak:
+- natural-language apply
+- backtracking / undo language
+- generic dissatisfaction repair
+- logo operational completeness
+- subtle visual/style patching
+- overloaded confirmation behavior
+
+Final verdict:
+- good enough to demo
+- good enough for internal dogfooding
+- not yet trustworthy enough for broad real-admin use without frustration
+
+If only two things get fixed soon, I would fix:
+1. split `confirm_summary` into real human intents (`apply`, `guidance`, `backtrack`, `repair`)
+2. make post-save patch edits visibly and meaningfully reflect the user’s requested change
