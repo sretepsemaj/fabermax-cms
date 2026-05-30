@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.models.footer import FooterSettings
 from app.schemas.footer import FooterUpdate
-from app.services.footer._normalizers import blank_to_none, normalize_footer_content
+from app.services.footer._normalizers import blank_to_none, normalize_footer_content, to_plain_dict
 from app.services.footer._serializers import serialize_footer
+
 
 
 def get_footer_row(db: Session) -> FooterSettings | None:
@@ -61,7 +61,7 @@ def update_footer(
     settings.border_color = blank_to_none(payload.border_color)
     settings.border_thickness = payload.border_thickness
 
-    settings.content_json = normalize_footer_content(_to_plain_dict(payload.content_json))
+    settings.content_json = normalize_footer_content(to_plain_dict(payload.content_json))
 
     db.add(settings)
     db.commit()
@@ -69,10 +69,3 @@ def update_footer(
 
     return serialize_footer(settings)
 
-
-def _to_plain_dict(value: Any) -> dict[str, Any]:
-    if isinstance(value, BaseModel):
-        return value.dict()
-    if isinstance(value, dict):
-        return value
-    return {}

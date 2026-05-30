@@ -2,13 +2,9 @@ from __future__ import annotations
 
 import re
 
-from sqlalchemy.orm import Session
-
 from app.schemas.orion import OrionSiteProposal, OrionSiteSummary
-from app.schemas.site import SiteSettingsRead, SiteSettingsUpdate, SiteTheme, SiteThemeColors, SiteThemeRadius
-from app.services.orion.site.catalog import SITE_SETTINGS_FIELD_CATALOG
-from app.services.site.commands import update_site_settings
-from app.services.site.queries import get_site_settings
+from app.schemas.site import SiteTheme, SiteThemeColors, SiteThemeRadius
+from app.services.orion.site._catalog import SITE_SETTINGS_FIELD_CATALOG
 
 
 def _radius_for_summary(summary: OrionSiteSummary) -> str:
@@ -127,25 +123,3 @@ def propose_site_from_summary(summary: OrionSiteSummary) -> OrionSiteProposal:
         },
     )
 
-
-def apply_site_proposal(
-    db: Session,
-    proposal: OrionSiteProposal,
-) -> SiteSettingsRead:
-    current = get_site_settings(db)
-
-    payload = SiteSettingsUpdate(
-        site_name=proposal.site_name or current.site_name,
-        site_name_font=proposal.site_name_font if proposal.site_name_font is not None else current.site_name_font,
-        logo_path=proposal.logo_path if proposal.logo_path is not None else current.logo_path,
-        primary_font=proposal.primary_font if proposal.primary_font is not None else current.primary_font,
-        theme=proposal.theme if proposal.theme is not None else current.theme,
-        default_seo_title=proposal.default_seo_title
-        if proposal.default_seo_title is not None
-        else current.default_seo_title,
-        default_seo_description=proposal.default_seo_description
-        if proposal.default_seo_description is not None
-        else current.default_seo_description,
-    )
-
-    return update_site_settings(db, payload)

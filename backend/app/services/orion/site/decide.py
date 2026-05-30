@@ -4,7 +4,7 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteDecision, OrionSiteSummary
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site.catalog import site_settings_catalog_for_model
+from app.services.orion.site._catalog import site_settings_catalog_for_model
 from app.services.orion.site_profile._utils import (
     compact_site_settings_summary_context,
     string_value,

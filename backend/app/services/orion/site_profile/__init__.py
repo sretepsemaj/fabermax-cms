@@ -1,9 +1,8 @@
-from .commands import apply_site_profile_proposal, propose_site_profile_from_summary
-from .queries import (
-    decide_site_profile_route,
-    get_site_profile_capabilities,
-    summarize_site_profile_context,
-)
+from .apply import apply_site_profile_proposal
+from .capabilities import get_site_profile_capabilities
+from .decide import decide_site_profile_route
+from .proposal import propose_site_profile_from_summary
+from .summary import summarize_site_profile_context
 
 __all__ = [
     "apply_site_profile_proposal",

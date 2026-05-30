@@ -11,7 +11,7 @@ from app.services.orion.site_profile._utils import (
     string_value,
 )
 from app.services.orion.site_profile.capabilities import get_site_profile_capabilities
-from app.services.site_profile.vocabulary import sanitize_asset_roles
+from app.services.site_profile._vocabulary import sanitize_asset_roles
 
 
 SITE_PROFILE_MODEL_SYSTEM_PROMPT = (

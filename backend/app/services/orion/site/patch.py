@@ -8,8 +8,8 @@ from app.schemas.orion import (
     OrionSiteSummary,
 )
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site.catalog import SITE_SETTINGS_FIELD_CATALOG, site_settings_catalog_for_model
-from app.services.orion.site.commands import _primary_font_for_summary, _theme_for_summary
+from app.services.orion.site._catalog import SITE_SETTINGS_FIELD_CATALOG, site_settings_catalog_for_model
+from app.services.orion.site.proposal import _primary_font_for_summary, _theme_for_summary
 from app.services.orion.site_profile._utils import (
     compact_site_settings_summary_context,
     string_list,

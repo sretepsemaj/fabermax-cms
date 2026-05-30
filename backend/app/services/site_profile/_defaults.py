@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.site_profile.vocabulary import ALLOWED_SITE_PROFILE_ASSET_ROLES
+from app.services.site_profile._vocabulary import ALLOWED_SITE_PROFILE_ASSET_ROLES
 
 
 def default_artist_portfolio_profile() -> dict[str, Any]:

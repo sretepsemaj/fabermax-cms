@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 from app.models import SiteProfile
 from app.schemas.site_profile import SiteProfileRead, SiteProfileUpdate
 from app.services.site_profile._serializers import serialize_site_profile
-from app.services.site_profile.defaults import default_artist_portfolio_profile
-from app.services.site_profile.vocabulary import sanitize_asset_roles
+from app.services.site_profile._defaults import default_artist_portfolio_profile
+from app.services.site_profile._vocabulary import sanitize_asset_roles
 
 
 def create_default_site_profile_row(db: Session) -> SiteProfile:

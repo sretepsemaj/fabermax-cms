@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pydantic import BaseModel
+
 from typing import Any
 
 
@@ -84,3 +86,11 @@ def _normalize_social_link(value: Any, index: int) -> dict[str, str]:
         "label": _string(data.get("label")) or platform.title(),
         "href": _string(data.get("href")),
     }
+
+
+def to_plain_dict(value: Any) -> dict[str, Any]:
+    if isinstance(value, BaseModel):
+        return value.model_dump()
+    if isinstance(value, dict):
+        return value
+    return {}
