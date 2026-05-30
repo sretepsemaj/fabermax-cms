@@ -4,6 +4,7 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteDecision, OrionSiteSummary
 from app.services.orion.model import run_orion_json_model
+from app.services.orion.site.catalog import site_settings_catalog_for_model
 from app.services.orion.site_profile._utils import (
     compact_site_settings_summary_context,
     string_value,
@@ -22,7 +23,6 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
     "required": [
         "mode",
-        "operation",
         "topic",
         "answer",
         "should_change_draft",
@@ -32,21 +32,11 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
         "mode": {
             "type": "string",
             "enum": [
-                "site_settings_update",
-                "admin_help",
-                "off_topic",
-                "normal_chat",
-            ],
-        },
-        "operation": {
-            "type": "string",
-            "enum": [
-                "create_draft",
-                "patch_draft",
+                "create_summary",
+                "update_summary",
                 "answer_question",
-                "redirect_to_step",
-                "confirm_draft",
-                "unknown",
+                "confirm_summary",
+                "off_topic",
             ],
         },
         "topic": {
@@ -55,7 +45,7 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
         },
         "answer": {
             "type": ["string", "null"],
-            "description": "Brief admin-facing answer when operation is answer_question or redirect_to_step.",
+            "description": "Brief admin-facing answer when mode is answer_question or off_topic.",
         },
         "should_change_draft": {
             "type": "boolean",
@@ -82,48 +72,46 @@ def _site_decision_model_input(
         "task": "site_settings_decide",
         "goal": (
             "Classify the admin message before Orion decides whether to answer, "
-            "create a draft, patch a draft, confirm a draft, or redirect."
+            "create a summary, update a summary, confirm a summary, or redirect."
         ),
         "step": "site_settings",
         "current_draft": draft_data,
+        "field_catalog": site_settings_catalog_for_model(),
         "allowed_modes": [
-            "site_settings_update",
-            "admin_help",
-            "off_topic",
-            "normal_chat",
-        ],
-        "allowed_operations": [
-            "create_draft",
-            "patch_draft",
+            "create_summary",
+            "update_summary",
             "answer_question",
-            "redirect_to_step",
-            "confirm_draft",
-            "unknown",
+            "confirm_summary",
+            "off_topic",
         ],
         "decision_rules": {
-            "create_draft": [
+            "create_summary": [
                 "Use when there is no current draft and the admin provides site identity details.",
                 "Site identity details include site name, logo preference, colors, style words, font preference, or search/SEO description.",
-                "Set mode site_settings_update and should_change_draft true.",
+                "Set should_change_draft true.",
             ],
-            "patch_draft": [
+            "update_summary": [
                 "Use when a current draft exists and the admin asks to add, remove, replace, or change site name, logo preference, colors, style words, font preference, SEO title, or SEO description.",
+                "Also use when the admin asks to change a supported field from field_catalog, such as corner_style.",
                 "Examples: make it warmer, use green and yellow, no logo yet, change the name to Thomas Bakery.",
-                "Set mode site_settings_update and should_change_draft true.",
+                "Examples for corner_style: make the corners less round, use sharp corners, make corners softer.",
+                "If current_draft has missing_fields and the admin says go ahead, you make it, suggest one, fill it in, or similar, use update_summary for fields that can be safely generated.",
+                "Set should_change_draft true.",
             ],
             "answer_question": [
                 "Use when the admin asks what a visible Step 02 term means or how this setup step works.",
                 "Examples: what is a search description, what does SEO mean, what is a logo path, what font should I use.",
                 "Answer briefly and set should_change_draft false.",
             ],
-            "redirect_to_step": [
+            "off_topic": [
                 "Use when the admin asks about unrelated topics or fields that belong to other steps.",
                 "Examples: weather, starter pages, asset roles, collections, services pages, contact page fields.",
                 "Answer briefly by redirecting back to the current Site Settings task or naming the right step.",
                 "Set should_change_draft false.",
             ],
-            "confirm_draft": [
+            "confirm_summary": [
                 "Use when a current draft exists and the admin clearly approves or wants to continue.",
+                "Do not use confirm_summary when current_draft has missing_fields unless the admin explicitly says to save anyway.",
                 (
                     "Examples: yes, continue, looks good, this is good, looks fine, "
                     "good enough, save it, save these settings, I do not want to "
@@ -131,18 +119,13 @@ def _site_decision_model_input(
                 ),
                 (
                     "If the admin asks what to do next and does not request a real "
-                    "explanation or change, treat it as confirm_draft."
+                    "explanation or change, treat it as confirm_summary."
                 ),
                 "Set should_change_draft false.",
             ],
-            "normal_chat": [
-                "Use only for harmless conversational messages that are not a question, not setup input, not a correction, and not confirmation.",
-                "Set operation unknown and should_change_draft false.",
-            ],
         },
         "output_shape": {
-            "mode": "site_settings_update|admin_help|off_topic|normal_chat",
-            "operation": "create_draft|patch_draft|answer_question|redirect_to_step|confirm_draft|unknown",
+            "mode": "create_summary|update_summary|answer_question|confirm_summary|off_topic",
             "topic": "string|null",
             "answer": "string|null",
             "should_change_draft": "boolean",
@@ -184,20 +167,14 @@ def decide_site_route(
     if model_result.status == "completed" and model_result.output is not None:
         mode = _safe_choice(
             string_value(model_result.output.get("mode")),
-            {"site_settings_update", "admin_help", "off_topic", "normal_chat"},
-            "normal_chat",
-        )
-        operation = _safe_choice(
-            string_value(model_result.output.get("operation")),
             {
-                "create_draft",
-                "patch_draft",
+                "create_summary",
+                "update_summary",
                 "answer_question",
-                "redirect_to_step",
-                "confirm_draft",
-                "unknown",
+                "confirm_summary",
+                "off_topic",
             },
-            "unknown",
+            "off_topic",
         )
         confidence = _safe_choice(
             string_value(model_result.output.get("confidence")),
@@ -207,7 +184,6 @@ def decide_site_route(
 
         return OrionSiteDecision(
             mode=mode,  # type: ignore[arg-type]
-            operation=operation,  # type: ignore[arg-type]
             topic=string_value(model_result.output.get("topic")) or None,
             answer=string_value(model_result.output.get("answer")) or None,
             should_change_draft=bool(model_result.output.get("should_change_draft")),
@@ -217,8 +193,7 @@ def decide_site_route(
         )
 
     return OrionSiteDecision(
-        mode="normal_chat",
-        operation="unknown",
+        mode="off_topic",
         topic=None,
         answer=None,
         should_change_draft=False,

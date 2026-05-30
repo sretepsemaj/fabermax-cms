@@ -27,6 +27,7 @@ import {
 	createSiteSettingsConfirmedMessage,
 	createSiteSettingsProposalMessage,
 	createSiteSettingsSummaryMessage,
+	type OrionSitePatchProposal,
 	type OrionSiteProposal,
 	type OrionSiteSummary,
 } from './workflow/siteSettings';
@@ -52,6 +53,10 @@ function isSiteProfileSummary(summary: OrionWorkflowSummary): summary is OrionSu
 
 function isSiteProposal(proposal: OrionWorkflowProposal): proposal is OrionSiteProposal {
 	return 'default_seo_title' in proposal;
+}
+
+function isSitePatchProposal(proposal: OrionWorkflowProposal): proposal is OrionSitePatchProposal {
+	return 'changes' in proposal;
 }
 
 function isContactProposal(proposal: OrionWorkflowProposal): proposal is OrionContactProposal {
@@ -90,6 +95,7 @@ export function createProposalMessage(
 	labels: OrionLabels,
 	domain: OrionWorkflowDomain = 'site_profile',
 ): OrionMessage {
+	if (domain === 'site' && isSitePatchProposal(proposal)) return createSiteSettingsProposalMessage(proposal, labels);
 	if (domain === 'site' && isSiteProposal(proposal)) return createSiteSettingsProposalMessage(proposal, labels);
 	if (domain === 'contact_page' && isContactProposal(proposal)) return createContactPageProposalMessage(proposal, labels);
 	if (isSiteProfileProposal(proposal)) return createSiteProfileProposalMessage(proposal, labels);

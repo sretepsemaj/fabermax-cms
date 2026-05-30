@@ -53,6 +53,16 @@ class SiteSettingsUpdate(SiteSettingsBase):
     pass
 
 
+class SiteSettingsPatch(BaseModel):
+    site_name: str | None = None
+    site_name_font: str | None = None
+    logo_path: str | None = None
+    primary_font: str | None = None
+    theme: SiteTheme | None = None
+    default_seo_title: str | None = None
+    default_seo_description: str | None = None
+
+
 class SiteSettingsRead(SiteSettingsBase):
     id: int
     updated_at: datetime

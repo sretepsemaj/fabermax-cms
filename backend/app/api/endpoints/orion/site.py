@@ -11,6 +11,8 @@ from app.schemas.orion import (
     OrionSiteCapabilitiesData,
     OrionSiteDecisionData,
     OrionSiteDecisionRequest,
+    OrionSitePatchProposalData,
+    OrionSitePatchProposalRequest,
     OrionSiteProposalData,
     OrionSiteProposalRequest,
     OrionSiteSummaryData,
@@ -21,6 +23,7 @@ from app.services.orion.site import (
     apply_site_proposal,
     decide_site_route,
     get_site_capabilities,
+    propose_site_patch,
     propose_site_from_summary,
     summarize_site_context,
 )
@@ -85,6 +88,21 @@ def post_orion_site_proposal(
     return ApiResponse(
         ok=True,
         data=OrionSiteProposalData(proposal=proposal),
+        meta=ApiMeta(resource="admin.orion.site", action="propose"),
+        error=None,
+    )
+
+
+@router.post("/patch", response_model=ApiResponse[OrionSitePatchProposalData])
+def post_orion_site_patch(
+    payload: OrionSitePatchProposalRequest,
+    _: None = Depends(require_admin),
+) -> ApiResponse[OrionSitePatchProposalData]:
+    patch = propose_site_patch(payload.message, current_summary=payload.current_summary)
+
+    return ApiResponse(
+        ok=True,
+        data=OrionSitePatchProposalData(patch=patch),
         meta=ApiMeta(resource="admin.orion.site", action="propose"),
         error=None,
     )

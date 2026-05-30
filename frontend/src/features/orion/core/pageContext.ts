@@ -29,11 +29,11 @@ const contexts: OrionPageContext[] = [
 		stepKey: 'admin.orion.site_settings.step',
 		stepFallback: 'Step 02',
 		titleKey: 'admin.orion.site_settings.title',
-		titleFallback: 'Site Settings',
+		titleFallback: 'Site Settings and Branding',
 		goalKey: 'admin.orion.site_settings.goal',
 		goalFallback: 'Shape the site name, branding, colors, typography, and SEO basics.',
 		promptKey: 'admin.orion.site_settings.prompt',
-		promptFallback: 'Tell me what you want the site identity to feel like. I can help with the name, logo, colors, fonts, and search description.',
+		promptFallback: 'Next, let’s set up the basic branding.\n\nI need three things:\n1. What the site should be called\n2. How you want the site to feel\n3. Any colors, logo, font, or search description ideas\n\nBasically, what is your site name, and what should the branding feel like?',
 		allowedActions: ['collect_context', 'summarize_context', 'propose_site_settings_update'],
 	},
 	{

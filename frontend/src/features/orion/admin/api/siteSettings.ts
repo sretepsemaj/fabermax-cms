@@ -1,6 +1,8 @@
 import { apiFetch } from '../../../../lib/api';
+import { patchAdminSite } from '../../../site/admin/api';
 import type {
 	OrionSiteDecision,
+	OrionSitePatchProposal,
 	OrionSiteProposal,
 	OrionSiteSummary,
 } from '../../core/workflow/siteSettings';
@@ -16,6 +18,10 @@ type SiteDecisionData = {
 
 type SiteProposalData = {
 	proposal: OrionSiteProposal;
+};
+
+type SitePatchData = {
+	patch: OrionSitePatchProposal;
 };
 
 export async function summarizeSiteContext(
@@ -74,4 +80,31 @@ export async function applySiteProposal(proposal: OrionSiteProposal): Promise<Si
 		},
 		body: JSON.stringify({ proposal }),
 	});
+}
+
+export async function proposeSitePatch(
+	message: string,
+	currentSummary?: OrionSiteSummary | null,
+): Promise<OrionSitePatchProposal> {
+	const data = await apiFetch<SitePatchData>('/orion/v1/site/patch', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify({
+			message,
+			current_summary: currentSummary ?? null,
+		}),
+	});
+
+	return data.patch;
+}
+
+export async function applySitePatch(patch: OrionSitePatchProposal): Promise<SiteSettings> {
+	const payload = patch.metadata.site_settings_patch;
+	return await patchAdminSite(
+		payload && typeof payload === 'object' && !Array.isArray(payload)
+			? payload as Partial<SiteSettings>
+			: {},
+	);
 }

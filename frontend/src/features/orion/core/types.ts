@@ -1,6 +1,6 @@
 import type { OrionSiteProfileProposal, OrionSummary } from './workflow/siteProfile/types';
 import type { OrionContactProposal, OrionContactSummary } from './workflow/contactPage/types';
-import type { OrionSiteProposal, OrionSiteSummary } from './workflow/siteSettings/types';
+import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from './workflow/siteSettings/types';
 
 export type {
 	OrionContactBlockCapability,
@@ -16,6 +16,7 @@ export type {
 } from './workflow/siteProfile/types';
 export type {
 	OrionSiteDecision,
+	OrionSitePatchProposal,
 	OrionSiteProposal,
 	OrionSiteSummary,
 } from './workflow/siteSettings/types';
@@ -71,7 +72,11 @@ export type OrionWorkflowState = {
 
 export type OrionWorkflowSummary = OrionSummary | OrionSiteSummary | OrionContactSummary;
 
-export type OrionWorkflowProposal = OrionSiteProfileProposal | OrionSiteProposal | OrionContactProposal;
+export type OrionWorkflowProposal =
+	| OrionSiteProfileProposal
+	| OrionSiteProposal
+	| OrionSitePatchProposal
+	| OrionContactProposal;
 
 export type OrionAssistantState = {
 	enabled: boolean;

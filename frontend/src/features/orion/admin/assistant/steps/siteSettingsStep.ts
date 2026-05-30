@@ -13,14 +13,17 @@ import type {
 	OrionWorkflowSummary,
 } from '../../../core/types';
 import type { OrionSiteProposal, OrionSiteSummary } from '../../../core/workflow/siteSettings';
+import type { OrionSitePatchProposal } from '../../../core/workflow/siteSettings';
 import {
 	applySiteProposal,
+	applySitePatch,
 	decideSiteRoute,
 	proposeSite,
+	proposeSitePatch,
 	summarizeSiteContext,
 } from '../../api';
 import type { OrionStepController } from './types';
-import { isSiteProposal, isSiteSummary } from '../workflowGuards';
+import { isSitePatchProposal, isSiteProposal, isSiteSummary } from '../workflowGuards';
 
 type SiteSettingsActionContext = {
 	action: OrionMessageAction['id'];
@@ -38,11 +41,107 @@ type SiteSettingsSubmitContext = {
 	appendMessage: (message: OrionMessage) => void;
 };
 
-type SiteSettingsStepController = OrionStepController<OrionSiteSummary, OrionSiteProposal> & {
+type SiteSettingsProposal = OrionSiteProposal | OrionSitePatchProposal;
+
+type SiteSettingsStepController = OrionStepController<OrionSiteSummary, SiteSettingsProposal> & {
 	createEditMessage: (labels: OrionLabels) => OrionMessage;
 	handleAction: (context: SiteSettingsActionContext) => Promise<boolean>;
 	handleSubmit: (context: SiteSettingsSubmitContext) => Promise<boolean>;
 };
+
+const SAVED_SETTING_GUIDES: Record<string, { label: string; valueHint: string }> = {
+	site_name: {
+		label: 'Site name',
+		valueHint: 'Use the new public site or business name you want visitors to see.',
+	},
+	short_description: {
+		label: 'Short description',
+		valueHint: 'Use a short plain-language sentence describing the site.',
+	},
+	logo_preference: {
+		label: 'Logo',
+		valueHint: 'Use the logo field if you have a file, or leave it empty if you do not have a logo yet.',
+	},
+	style_words: {
+		label: 'Style words',
+		valueHint: 'Use words like clean, professional, warm, playful, elegant, or sharp.',
+	},
+	color_preferences: {
+		label: 'Theme colors',
+		valueHint: 'Update the theme color fields, then save Site Settings.',
+	},
+	font_preference: {
+		label: 'Font',
+		valueHint: 'Use a broad font like sans-serif or a named font like Montserrat.',
+	},
+	corner_style: {
+		label: 'Corner style',
+		valueHint: 'Use Soft for less rounded corners, or Square for sharp corners.',
+	},
+	seo_title: {
+		label: 'SEO title',
+		valueHint: 'Use a clear search title with the site name and main business type.',
+	},
+	seo_description: {
+		label: 'Search description',
+		valueHint: 'Use one clear sentence describing what the business offers.',
+	},
+};
+
+function savedSettingsGuideMessage(topic: string | null, labels: OrionLabels): string {
+	const guide = topic ? SAVED_SETTING_GUIDES[topic] : null;
+	if (!guide) {
+		return `Site Settings are already saved. If you want to change this now, update the matching field in Site Settings and press ${labels.siteApplyProposal}.`;
+	}
+
+	return [
+		'Site Settings are already saved. This sounds like a Site Settings change.',
+		'',
+		`Field: ${guide.label}`,
+		`Suggested value: ${guide.valueHint}`,
+		'',
+		`Update that field in Site Settings, then press ${labels.siteApplyProposal}.`,
+	].join('\n');
+}
+
+function missingFieldsMessage(summary: OrionSiteSummary, labels: OrionLabels): string {
+	const missing = summary.missing_fields.join(', ');
+	if (!missing) return '';
+	return `${labels.summaryMissing}: ${missing}.\n\nTell me those details, or ask me to suggest the parts that can be safely generated.`;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function stringValue(value: unknown): string {
+	return typeof value === 'string' ? value : '';
+}
+
+function stringList(value: unknown): string[] {
+	return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+}
+
+function summaryFromPatchProposal(
+	existing: OrionSiteSummary | null,
+	patch: OrionSitePatchProposal,
+): OrionSiteSummary | null {
+	const summary = patch.metadata.orion_summary;
+	if (!isRecord(summary)) return existing;
+
+	return {
+		site_name: stringValue(summary.site_name) || existing?.site_name || '',
+		short_description: stringValue(summary.short_description) || existing?.short_description || '',
+		logo_preference: stringValue(summary.logo_preference) || existing?.logo_preference || '',
+		style_words: stringList(summary.style_words),
+		color_preferences: stringList(summary.color_preferences),
+		font_preference: stringValue(summary.font_preference) || existing?.font_preference || '',
+		corner_style: stringValue(summary.corner_style) || existing?.corner_style || 'soft',
+		seo_title: stringValue(summary.seo_title) || existing?.seo_title || '',
+		seo_description: stringValue(summary.seo_description) || existing?.seo_description || '',
+		missing_fields: existing?.missing_fields || [],
+	};
+}
 
 async function confirmSiteSettingsDraft({
 	workflow,
@@ -56,6 +155,14 @@ async function confirmSiteSettingsDraft({
 	appendMessage: (message: OrionMessage) => void;
 }): Promise<void> {
 	if (!isSiteSummary(workflow.summary)) return;
+	const missingMessage = missingFieldsMessage(workflow.summary, labels);
+	if (missingMessage) {
+		appendMessage({
+			role: 'assistant',
+			text: missingMessage,
+		});
+		return;
+	}
 
 	const confirmedWorkflow: OrionWorkflowState = {
 		...workflow,
@@ -108,11 +215,15 @@ export const siteSettingsStep: SiteSettingsStepController = {
 		return await proposeSite(summary);
 	},
 
-	createProposalMessage(proposal: OrionSiteProposal, labels: OrionLabels): OrionMessage {
+	createProposalMessage(proposal: SiteSettingsProposal, labels: OrionLabels): OrionMessage {
 		return createProposalMessage(proposal, labels, 'site');
 	},
 
-	async apply(proposal: OrionSiteProposal): Promise<void> {
+	async apply(proposal: SiteSettingsProposal): Promise<void> {
+		if (isSitePatchProposal(proposal)) {
+			await applySitePatch(proposal);
+			return;
+		}
 		await applySiteProposal(proposal);
 	},
 
@@ -159,12 +270,17 @@ export const siteSettingsStep: SiteSettingsStepController = {
 		}
 
 		if (action === 'apply_proposal') {
-			if (!isSiteProposal(workflow.proposal)) return true;
+			if (!isSiteProposal(workflow.proposal) && !isSitePatchProposal(workflow.proposal)) return true;
 			try {
 				await siteSettingsStep.apply(workflow.proposal);
+				const appliedSummary = isSitePatchProposal(workflow.proposal)
+					? summaryFromPatchProposal(isSiteSummary(workflow.summary) ? workflow.summary : null, workflow.proposal)
+					: workflow.summary;
 				setWorkflow({
 					...workflow,
 					step: 'applied',
+					summary: appliedSummary,
+					proposal: null,
 				});
 				appendMessage(siteSettingsStep.createApplySuccessMessage(labels));
 			} catch (error) {
@@ -190,10 +306,33 @@ export const siteSettingsStep: SiteSettingsStepController = {
 			const currentSummary = isSiteSummary(workflow.summary) ? workflow.summary : null;
 			const decision = await decideSiteRoute(text, currentSummary);
 
-			if (
-				(decision.operation === 'answer_question' || decision.operation === 'redirect_to_step') &&
-				decision.answer
-			) {
+			if (workflow.step === 'applied') {
+				if (decision.answer && (decision.mode === 'answer_question' || decision.mode === 'off_topic')) {
+					appendMessage({
+						role: 'assistant',
+						text: decision.answer,
+					});
+					return true;
+				}
+
+				const patch = await proposeSitePatch(text, currentSummary);
+				if (!patch.changes.length) {
+					appendMessage({
+						role: 'assistant',
+						text: savedSettingsGuideMessage(decision.topic, labels),
+					});
+					return true;
+				}
+				setWorkflow({
+					...workflow,
+					step: 'proposal_ready',
+					proposal: patch,
+				});
+				appendMessage(siteSettingsStep.createProposalMessage(patch, labels));
+				return true;
+			}
+
+			if ((decision.mode === 'answer_question' || decision.mode === 'off_topic') && decision.answer) {
 				appendMessage({
 					role: 'assistant',
 					text: decision.answer,
@@ -201,7 +340,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 				return true;
 			}
 
-			if (decision.operation === 'confirm_draft' && currentSummary) {
+			if (decision.mode === 'confirm_summary' && currentSummary) {
 				if (workflow.step === 'proposal_ready' && isSiteProposal(workflow.proposal)) {
 					appendMessage({
 						role: 'assistant',

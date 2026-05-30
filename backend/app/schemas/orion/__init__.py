@@ -20,6 +20,10 @@ from .site import (
     OrionSiteDecision,
     OrionSiteDecisionData,
     OrionSiteDecisionRequest,
+    OrionSitePatchChange,
+    OrionSitePatchProposal,
+    OrionSitePatchProposalData,
+    OrionSitePatchProposalRequest,
     OrionSiteProposal,
     OrionSiteProposalData,
     OrionSiteProposalRequest,
@@ -27,7 +31,6 @@ from .site import (
     OrionSiteSummaryData,
     OrionSiteSummaryRequest,
     SiteDecisionMode,
-    SiteDecisionOperation,
 )
 from .site_profile import (
     OrionSiteProfileApplyRequest,
@@ -64,6 +67,10 @@ __all__ = [
     "OrionSiteDecision",
     "OrionSiteDecisionData",
     "OrionSiteDecisionRequest",
+    "OrionSitePatchChange",
+    "OrionSitePatchProposal",
+    "OrionSitePatchProposalData",
+    "OrionSitePatchProposalRequest",
     "OrionSiteProfileApplyRequest",
     "OrionSiteProfileCapabilities",
     "OrionSiteProfileCapabilitiesData",
@@ -83,7 +90,6 @@ __all__ = [
     "OrionSiteSummaryData",
     "OrionSiteSummaryRequest",
     "SiteDecisionMode",
-    "SiteDecisionOperation",
     "SiteProfileDecisionMode",
     "SiteProfileDecisionOperation",
 ]

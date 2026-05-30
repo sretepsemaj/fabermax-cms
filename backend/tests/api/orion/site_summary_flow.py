@@ -29,9 +29,20 @@ EXPECTED_SUMMARY_KEYS = {
     "style_words",
     "color_preferences",
     "font_preference",
+    "corner_style",
     "seo_title",
     "seo_description",
     "missing_fields",
+}
+
+EXPECTED_DECISION_KEYS = {
+    "mode",
+    "topic",
+    "answer",
+    "should_change_draft",
+    "confidence",
+    "model_status",
+    "model_input",
 }
 
 EXPECTED_PROPOSAL_KEYS = {
@@ -76,6 +87,7 @@ def assert_summary_contract(summary: dict[str, Any]) -> None:
     assert isinstance(summary["style_words"], list)
     assert isinstance(summary["color_preferences"], list)
     assert isinstance(summary["font_preference"], str)
+    assert isinstance(summary["corner_style"], str)
     assert isinstance(summary["seo_title"], str)
     assert isinstance(summary["seo_description"], str)
     assert isinstance(summary["missing_fields"], list)
@@ -90,6 +102,37 @@ def assert_summary_data(body: dict[str, Any]) -> dict[str, Any]:
     assert isinstance(summary, dict), "Orion site summary must be an object"
     assert_summary_contract(summary)
     return summary
+
+
+def assert_decision_contract(decision: dict[str, Any]) -> None:
+    missing = EXPECTED_DECISION_KEYS - set(decision.keys())
+    assert not missing, f"Missing Orion site decision keys: {missing}"
+
+    assert "operation" not in decision, "Orion site decision should use mode only, not operation"
+    assert decision["mode"] in {
+        "create_summary",
+        "update_summary",
+        "answer_question",
+        "confirm_summary",
+        "off_topic",
+    }
+    assert decision["topic"] is None or isinstance(decision["topic"], str)
+    assert decision["answer"] is None or isinstance(decision["answer"], str)
+    assert isinstance(decision["should_change_draft"], bool)
+    assert decision["confidence"] in {"low", "medium", "high"}
+    assert isinstance(decision["model_status"], str)
+    assert isinstance(decision["model_input"], dict)
+
+
+def assert_decision_data(body: dict[str, Any]) -> dict[str, Any]:
+    data = body["data"]
+    assert isinstance(data, dict), "Orion site decision data must be an object"
+    assert "decision" in data, "Orion site decision data must contain decision"
+
+    decision = data["decision"]
+    assert isinstance(decision, dict), "Orion site decision must be an object"
+    assert_decision_contract(decision)
+    return decision
 
 
 def assert_proposal_contract(proposal: dict[str, Any]) -> None:
@@ -165,6 +208,42 @@ def main() -> None:
 
     print("AGENT CHECK: Orion site capabilities gives Mini Orion the response shapes")
 
+    log("ORION SITE DECISION RETURNS STEP 02 ROUTE")
+    decision_message = (
+        "The site is Thomas Bakery. I want it to feel sharp and professional. "
+        "I like dark green and cream, and I do not have a logo yet."
+    )
+    res = session.post(
+        f"{BASE}/api/orion/v1/site/decide",
+        json={"message": decision_message},
+        timeout=TIMEOUT,
+    )
+    print_body(res)
+
+    body = assert_api_success(res, resource=ORION_RESOURCE, action="decide")
+    decision = assert_decision_data(body)
+
+    assert decision["model_input"]["task"] == "site_settings_decide"
+    assert decision["model_input"]["admin_message"] == decision_message
+    assert decision["model_input"]["allowed_modes"] == [
+        "create_summary",
+        "update_summary",
+        "answer_question",
+        "confirm_summary",
+        "off_topic",
+    ]
+    assert "allowed_operations" not in decision["model_input"]
+    assert "field_catalog" in decision["model_input"]
+    assert "corner_style" in decision["model_input"]["field_catalog"]
+    assert "operation" not in decision["model_input"]["output_shape"]
+
+    if decision["model_status"] == "completed":
+        assert decision["mode"] == "create_summary"
+        assert decision["should_change_draft"] is True
+
+    print("AGENT CHECK: Orion site decide uses one clear mode instead of mode plus operation")
+    print("AGENT CHECK: Orion site decide can route initial Site Settings setup input")
+
     log("ORION SITE SUMMARY RETURNS AGENT ENVELOPE")
     message = (
         "The site name is Joyce Robins Gallery. It is a jewelry gallery "
@@ -181,28 +260,46 @@ def main() -> None:
     summary = assert_summary_data(body)
 
     assert summary["admin_message"] == message
-    assert summary["model_status"] == "not_configured"
+    assert summary["model_status"] in {"completed", "disabled", "not_configured"}
     assert summary["model_input"]["admin_message"] == message
-    assert summary["model_input"]["capabilities"]["task"] == "site_settings_setup"
-    assert summary["site_name"] == ""
-    assert summary["short_description"] == ""
-    assert summary["logo_preference"] == ""
-    assert summary["style_words"] == []
-    assert summary["color_preferences"] == []
-    assert summary["font_preference"] == ""
-    assert summary["seo_title"] == ""
-    assert summary["seo_description"] == ""
-    assert summary["missing_fields"] == [
-        "site_name",
-        "short_description",
-        "style_words",
-        "color_preferences",
-        "font_preference",
-        "seo_description",
-    ]
+    assert summary["model_input"]["task"] == "site_settings_setup"
+    assert "output_shape" in summary["model_input"]
+
+    if summary["model_status"] == "completed":
+        assert summary["model_input"]["mode"] == "create_summary"
+        assert "field_purpose" in summary["model_input"]
+        assert "model" in summary["model_input"]
+        assert isinstance(summary["model_input"]["model"]["usage"], dict)
+        assert summary["site_name"] == "Joyce Robins Gallery"
+        assert summary["short_description"]
+        assert summary["style_words"]
+        assert summary["color_preferences"] == ["black", "white"]
+        assert summary["font_preference"]
+        assert summary["corner_style"] in {"square", "soft", "rounded"}
+        assert summary["seo_title"]
+        assert summary["seo_description"]
+        assert summary["missing_fields"] == []
+    else:
+        assert summary["site_name"] == ""
+        assert summary["short_description"] == ""
+        assert summary["logo_preference"] == ""
+        assert summary["style_words"] == []
+        assert summary["color_preferences"] == []
+        assert summary["font_preference"] == ""
+        assert summary["corner_style"] == "soft"
+        assert summary["seo_title"] == ""
+        assert summary["seo_description"] == ""
+        assert summary["missing_fields"] == [
+            "site_name",
+            "short_description",
+            "style_words",
+            "color_preferences",
+            "font_preference",
+            "seo_description",
+        ]
 
     print("AGENT CHECK: Orion site summary uses ok/data/meta/error")
-    print("AGENT CHECK: Orion site summary builds model_input without keyword detection")
+    print("AGENT CHECK: Orion site summary supports disabled and live model modes")
 
     log("ORION SITE PROPOSAL RETURNS AGENT ENVELOPE")
     model_summary = dict(summary)
@@ -214,6 +311,7 @@ def main() -> None:
             "style_words": ["clean", "professional"],
             "color_preferences": ["black", "white"],
             "font_preference": "sans-serif",
+            "corner_style": "soft",
             "seo_title": "Joyce Robins Gallery",
             "seo_description": "Joyce Robins Gallery is a jewelry gallery showcasing handcrafted work.",
             "missing_fields": [],

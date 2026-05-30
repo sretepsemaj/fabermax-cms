@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -18,6 +18,7 @@ class OrionSiteCapabilities(BaseModel):
     goal: str = ""
     summary_shape: dict[str, object] = Field(default_factory=dict)
     proposal_shape: dict[str, object] = Field(default_factory=dict)
+    field_catalog: dict[str, Any] = Field(default_factory=dict)
     required_summary_fields: list[str] = Field(default_factory=list)
     model_instruction: str = ""
 
@@ -37,6 +38,7 @@ class OrionSiteSummary(BaseModel):
     style_words: list[str] = Field(default_factory=list)
     color_preferences: list[str] = Field(default_factory=list)
     font_preference: str = ""
+    corner_style: str = "soft"
     seo_title: str = ""
     seo_description: str = ""
     missing_fields: list[str] = Field(default_factory=list)
@@ -47,19 +49,11 @@ class OrionSiteSummaryData(BaseModel):
 
 
 SiteDecisionMode = Literal[
-    "site_settings_update",
-    "admin_help",
-    "off_topic",
-    "normal_chat",
-]
-
-SiteDecisionOperation = Literal[
-    "create_draft",
-    "patch_draft",
+    "create_summary",
+    "update_summary",
     "answer_question",
-    "redirect_to_step",
-    "confirm_draft",
-    "unknown",
+    "confirm_summary",
+    "off_topic",
 ]
 
 
@@ -69,8 +63,7 @@ class OrionSiteDecisionRequest(BaseModel):
 
 
 class OrionSiteDecision(BaseModel):
-    mode: SiteDecisionMode = "normal_chat"
-    operation: SiteDecisionOperation = "unknown"
+    mode: SiteDecisionMode = "off_topic"
     topic: str | None = None
     answer: str | None = None
     should_change_draft: bool = False
@@ -105,3 +98,39 @@ class OrionSiteProposalData(BaseModel):
 
 class OrionSiteApplyRequest(BaseModel):
     proposal: OrionSiteProposal
+
+
+SitePatchField = Literal[
+    "site_name",
+    "short_description",
+    "logo_preference",
+    "style_words",
+    "color_preferences",
+    "font_preference",
+    "corner_style",
+    "seo_title",
+    "seo_description",
+]
+
+
+class OrionSitePatchChange(BaseModel):
+    field: SitePatchField
+    label: str = ""
+    current_value: str | list[str] | None = None
+    suggested_value: str | list[str] | None = None
+    reason: str = ""
+
+
+class OrionSitePatchProposalRequest(BaseModel):
+    message: str = ""
+    current_summary: OrionSiteSummary | None = None
+
+
+class OrionSitePatchProposal(BaseModel):
+    changes: list[OrionSitePatchChange] = Field(default_factory=list)
+    agent_notes: str = ""
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class OrionSitePatchProposalData(BaseModel):
+    patch: OrionSitePatchProposal

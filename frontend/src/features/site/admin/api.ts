@@ -29,3 +29,20 @@ export async function updateAdminSite(
 
 	return normalizeSiteSettings(data);
 }
+
+export async function patchAdminSite(
+	payload: Partial<SiteSettings>,
+	options: BaseOptions = {}
+): Promise<SiteSettings> {
+	const data = await apiFetch<unknown>('/admin/v1/site', {
+		method: 'PATCH',
+		body: JSON.stringify(payload),
+		headers: {
+			'Content-Type': 'application/json',
+			...(options.headers ?? {}),
+		},
+		apiBaseUrl: options.apiBaseUrl,
+	});
+
+	return normalizeSiteSettings(data);
+}

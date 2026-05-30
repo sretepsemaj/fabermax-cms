@@ -4,6 +4,7 @@ from app.schemas.header_nav import HeaderNavRead, HeaderNavUpdate
 from app.schemas.footer import FooterRead, FooterUpdate
 from app.schemas.site import (
     SiteSettingsCreate,
+    SiteSettingsPatch,
     SiteSettingsRead,
     SiteSettingsUpdate,
 )
@@ -17,6 +18,7 @@ __all__ = [
     "FooterRead",
     "FooterUpdate",
     "SiteSettingsCreate",
+    "SiteSettingsPatch",
     "SiteSettingsRead",
     "SiteSettingsUpdate",
 ]

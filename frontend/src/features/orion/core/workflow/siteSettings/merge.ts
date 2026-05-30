@@ -1,5 +1,5 @@
 import type { OrionSiteSummary } from './types';
-import { listValue, stringValue, unique } from '../shared/text';
+import { listValue, stringValue } from '../shared/text';
 
 function missingSiteFieldsFor(summary: OrionSiteSummary): string[] {
 	const missing: string[] = [];
@@ -13,7 +13,13 @@ function missingSiteFieldsFor(summary: OrionSiteSummary): string[] {
 }
 
 export function mergeSiteSummary(previous: OrionSiteSummary | null, next: OrionSiteSummary): OrionSiteSummary {
-	if (!previous) return next;
+	if (!previous) {
+		return {
+			...next,
+			corner_style: stringValue((next as Record<string, unknown>).corner_style) || 'soft',
+			missing_fields: missingSiteFieldsFor(next),
+		};
+	}
 
 	const previousSummary = previous as Record<string, unknown>;
 	const nextSummary = next as Record<string, unknown>;
@@ -21,12 +27,10 @@ export function mergeSiteSummary(previous: OrionSiteSummary | null, next: OrionS
 		site_name: stringValue(nextSummary.site_name) || stringValue(previousSummary.site_name),
 		short_description: stringValue(nextSummary.short_description) || stringValue(previousSummary.short_description),
 		logo_preference: stringValue(nextSummary.logo_preference) || stringValue(previousSummary.logo_preference),
-		style_words: unique([...listValue(previousSummary.style_words), ...listValue(nextSummary.style_words)]),
-		color_preferences: unique([
-			...listValue(previousSummary.color_preferences),
-			...listValue(nextSummary.color_preferences),
-		]),
+		style_words: listValue(nextSummary.style_words),
+		color_preferences: listValue(nextSummary.color_preferences),
 		font_preference: stringValue(nextSummary.font_preference) || stringValue(previousSummary.font_preference),
+		corner_style: stringValue(nextSummary.corner_style) || stringValue(previousSummary.corner_style) || 'soft',
 		seo_title: stringValue(nextSummary.seo_title) || stringValue(previousSummary.seo_title),
 		seo_description: stringValue(nextSummary.seo_description) || stringValue(previousSummary.seo_description),
 		missing_fields: [],

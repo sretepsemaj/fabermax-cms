@@ -86,6 +86,8 @@ def compact_site_settings_summary_context(value: Any) -> dict[str, object] | Non
         "style_words": string_list(value.get("style_words")),
         "color_preferences": string_list(value.get("color_preferences")),
         "font_preference": string_value(value.get("font_preference")),
+        "corner_style": string_value(value.get("corner_style")),
         "seo_title": string_value(value.get("seo_title")),
         "seo_description": string_value(value.get("seo_description")),
+        "missing_fields": string_list(value.get("missing_fields")),
     }

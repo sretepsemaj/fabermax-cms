@@ -5,6 +5,7 @@ export type OrionSiteSummary = {
 	style_words: string[];
 	color_preferences: string[];
 	font_preference: string;
+	corner_style: 'square' | 'soft' | 'rounded' | string;
 	seo_title: string;
 	seo_description: string;
 	missing_fields: string[];
@@ -22,15 +23,32 @@ export type OrionSiteProposal = {
 	metadata: Record<string, unknown>;
 };
 
+export type OrionSitePatchChange = {
+	field:
+		| 'site_name'
+		| 'short_description'
+		| 'logo_preference'
+		| 'style_words'
+		| 'color_preferences'
+		| 'font_preference'
+		| 'corner_style'
+		| 'seo_title'
+		| 'seo_description'
+		| string;
+	label: string;
+	current_value: string | string[] | null;
+	suggested_value: string | string[] | null;
+	reason: string;
+};
+
+export type OrionSitePatchProposal = {
+	changes: OrionSitePatchChange[];
+	agent_notes: string;
+	metadata: Record<string, unknown>;
+};
+
 export type OrionSiteDecision = {
-	mode: 'site_settings_update' | 'admin_help' | 'off_topic' | 'normal_chat';
-	operation:
-		| 'create_draft'
-		| 'patch_draft'
-		| 'answer_question'
-		| 'redirect_to_step'
-		| 'confirm_draft'
-		| 'unknown';
+	mode: 'create_summary' | 'update_summary' | 'answer_question' | 'confirm_summary' | 'off_topic';
 	topic: string | null;
 	answer: string | null;
 	should_change_draft: boolean;
