@@ -25,6 +25,10 @@ This starts the real frontend, backend, and Caddy proxy in Docker. Backend
 runtime data lives in the `hermes_backend_data` Docker volume, separate from
 local, VPS-dev, and production data.
 
+The start script loads `.env.vps-dev` and `.env.keys` when present. If
+`OPENAI_API_KEY` is available and `ORION_MODEL_ENABLED` was not explicitly set
+for the command, the Hermes lane enables Orion's model bridge automatically.
+
 Useful overrides:
 
 ```bash
