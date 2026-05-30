@@ -51,12 +51,16 @@ services:
   frontend:
     build:
       context: ./frontend
+      args:
+        ASTRO_CHECK_ORIGIN: "false"
+        ASTRO_ALLOWED_HOSTS: ${ASTRO_ALLOWED_HOSTS:-localhost,127.0.0.1}
     container_name: joycerobins-hermes-frontend
     restart: unless-stopped
     environment:
       PUBLIC_ENV: hermes-human-test
       PUBLIC_SITE_URL: ${HERMES_PUBLIC_SITE_URL:-http://localhost:4080}
       ASTRO_ALLOWED_HOSTS: ${ASTRO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      ASTRO_CHECK_ORIGIN: "false"
       PUBLIC_API_BASE_URL: /api
       API_BASE_URL: http://backend:4000/api/
       API_PROXY_TARGET: http://backend:4000

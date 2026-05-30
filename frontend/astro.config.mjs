@@ -7,6 +7,7 @@ const allowedHosts = (process.env.ASTRO_ALLOWED_HOSTS || 'localhost,127.0.0.1,aa
   .split(',')
   .map((host) => host.trim())
   .filter(Boolean);
+const checkOrigin = process.env.ASTRO_CHECK_ORIGIN !== 'false';
 
 // https://astro.build/config
 export default defineConfig({
@@ -15,7 +16,7 @@ export default defineConfig({
     mode: "standalone"
   }),
   security: {
-    checkOrigin: true,
+    checkOrigin,
     allowedDomains: allowedHosts.map((hostname) => ({ hostname })),
   },
   server: {
