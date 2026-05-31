@@ -1,4 +1,7 @@
 export type OrionSiteSummary = {
+	admin_message?: string;
+	model_status?: string;
+	model_input?: Record<string, unknown>;
 	site_name: string;
 	short_description: string;
 	logo_preference: string;
@@ -48,7 +51,17 @@ export type OrionSitePatchProposal = {
 };
 
 export type OrionSiteDecision = {
-	mode: 'create_summary' | 'update_summary' | 'answer_question' | 'confirm_summary' | 'off_topic';
+	mode:
+		| 'create_summary'
+		| 'update_summary'
+		| 'answer_question'
+		| 'confirm_summary'
+		| 'save_card'
+		| 'update_card'
+		| 'out_of_scope'
+		| 'off_topic';
+	card_key: string | null;
+	target_card_key: string | null;
 	topic: string | null;
 	answer: string | null;
 	should_change_draft: boolean;

@@ -27,6 +27,7 @@ type SitePatchData = {
 export async function summarizeSiteContext(
 	message: string,
 	currentSummary?: OrionSiteSummary | null,
+	options: SiteDecisionOptions = {},
 ): Promise<OrionSiteSummary> {
 	const data = await apiFetch<SiteSummaryData>('/orion/v1/site/summary', {
 		method: 'POST',
@@ -36,15 +37,24 @@ export async function summarizeSiteContext(
 		body: JSON.stringify({
 			message,
 			current_summary: currentSummary ?? null,
+			card_key: options.cardKey ?? null,
+			current_card_draft: options.currentCardDraft ?? null,
 		}),
 	});
 
 	return data.summary;
 }
 
+type SiteDecisionOptions = {
+	cardKey?: string | null;
+	currentCardDraft?: Record<string, unknown> | null;
+	savedCardValues?: Record<string, unknown> | null;
+};
+
 export async function decideSiteRoute(
 	message: string,
 	currentDraft?: OrionSiteSummary | null,
+	options: SiteDecisionOptions = {},
 ): Promise<OrionSiteDecision> {
 	const data = await apiFetch<SiteDecisionData>('/orion/v1/site/decide', {
 		method: 'POST',
@@ -54,6 +64,9 @@ export async function decideSiteRoute(
 		body: JSON.stringify({
 			message,
 			current_draft: currentDraft ?? null,
+			card_key: options.cardKey ?? null,
+			current_card_draft: options.currentCardDraft ?? null,
+			saved_card_values: options.savedCardValues ?? null,
 		}),
 	});
 

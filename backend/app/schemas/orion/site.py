@@ -11,6 +11,8 @@ from app.schemas.site import SiteTheme
 class OrionSiteSummaryRequest(BaseModel):
     message: str = ""
     current_summary: dict[str, object] | None = None
+    card_key: str | None = None
+    current_card_draft: dict[str, object] | None = None
 
 
 class OrionSiteCapabilities(BaseModel):
@@ -53,6 +55,9 @@ SiteDecisionMode = Literal[
     "update_summary",
     "answer_question",
     "confirm_summary",
+    "save_card",
+    "update_card",
+    "out_of_scope",
     "off_topic",
 ]
 
@@ -60,10 +65,15 @@ SiteDecisionMode = Literal[
 class OrionSiteDecisionRequest(BaseModel):
     message: str = ""
     current_draft: OrionSiteSummary | None = None
+    card_key: str | None = None
+    current_card_draft: dict[str, object] | None = None
+    saved_card_values: dict[str, object] | None = None
 
 
 class OrionSiteDecision(BaseModel):
     mode: SiteDecisionMode = "off_topic"
+    card_key: str | None = None
+    target_card_key: str | None = None
     topic: str | None = None
     answer: str | None = None
     should_change_draft: bool = False

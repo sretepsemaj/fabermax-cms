@@ -1,0 +1,58 @@
+import type { OrionSiteSummary } from '../../../../core/workflow/siteSettings';
+import type { OrionSiteSettingsBrandingDraft } from '../../../../core/workflow/siteSettings/cards/branding';
+import type { SiteSettings } from '../../../../../site/core/types';
+
+export const SITE_SETTINGS_BRANDING_CARD_KEY = 'branding';
+
+export function brandingDraftFromSiteSummary(summary: OrionSiteSummary | null): OrionSiteSettingsBrandingDraft | null {
+	if (!summary) return null;
+	const cardSummary = brandingDraftFromModelInput(summary.model_input);
+	if (cardSummary) return cardSummary;
+
+	return {
+		site_name: summary.site_name || '',
+		logo_path: null,
+		site_name_font: null,
+	};
+}
+
+export function savedBrandingValuesFromSiteSummary(
+	summary: OrionSiteSummary | null,
+): OrionSiteSettingsBrandingDraft | null {
+	return brandingDraftFromSiteSummary(summary);
+}
+
+export function isBrandingSummary(summary: OrionSiteSummary | null): summary is OrionSiteSummary {
+	return Boolean(summary?.model_input && summary.model_input.card_key === SITE_SETTINGS_BRANDING_CARD_KEY);
+}
+
+export function brandingPatchFromSiteSummary(summary: OrionSiteSummary): Partial<SiteSettings> {
+	const draft = brandingDraftFromSiteSummary(summary);
+	if (!draft) return {};
+
+	return {
+		site_name: draft.site_name,
+		logo_path: draft.logo_path || '',
+		site_name_font: draft.site_name_font || null,
+	};
+}
+
+function brandingDraftFromModelInput(value: unknown): OrionSiteSettingsBrandingDraft | null {
+	if (!isRecord(value)) return null;
+	const cardSummary = value.card_summary;
+	if (!isRecord(cardSummary)) return null;
+
+	return {
+		site_name: stringValue(cardSummary.site_name),
+		logo_path: stringValue(cardSummary.logo_path) || null,
+		site_name_font: stringValue(cardSummary.site_name_font) || null,
+	};
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function stringValue(value: unknown): string {
+	return typeof value === 'string' ? value : '';
+}

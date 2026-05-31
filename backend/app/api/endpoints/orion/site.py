@@ -53,6 +53,9 @@ def post_orion_site_decide(
     decision = decide_site_route(
         payload.message,
         current_draft=payload.current_draft,
+        card_key=payload.card_key,
+        current_card_draft=payload.current_card_draft,
+        saved_card_values=payload.saved_card_values,
     )
 
     return ApiResponse(
@@ -68,7 +71,12 @@ def post_orion_site_summary(
     payload: OrionSiteSummaryRequest,
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionSiteSummaryData]:
-    summary = summarize_site_context(payload.message, current_summary=payload.current_summary)
+    summary = summarize_site_context(
+        payload.message,
+        current_summary=payload.current_summary,
+        card_key=payload.card_key,
+        current_card_draft=payload.current_card_draft,
+    )
 
     return ApiResponse(
         ok=True,

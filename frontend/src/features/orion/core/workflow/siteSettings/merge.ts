@@ -12,7 +12,18 @@ function missingSiteFieldsFor(summary: OrionSiteSummary): string[] {
 	return missing;
 }
 
+function isBrandingCardSummary(summary: OrionSiteSummary): boolean {
+	return summary.model_input?.card_key === 'branding';
+}
+
 export function mergeSiteSummary(previous: OrionSiteSummary | null, next: OrionSiteSummary): OrionSiteSummary {
+	if (isBrandingCardSummary(next)) {
+		return {
+			...next,
+			missing_fields: next.missing_fields,
+		};
+	}
+
 	if (!previous) {
 		return {
 			...next,

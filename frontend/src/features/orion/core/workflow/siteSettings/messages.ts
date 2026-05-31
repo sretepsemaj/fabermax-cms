@@ -1,15 +1,48 @@
 import type { OrionLabels, OrionMessage } from '../../types';
 import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from './types';
+import { createBrandingCardReview } from './cards/branding';
 import {
 	createSiteSettingsPatchReviewCard,
 	createSiteSettingsProposalReviewCard,
 	createSiteSettingsReviewCard,
 } from './review';
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function stringValue(value: unknown): string {
+	return typeof value === 'string' ? value : '';
+}
+
+function brandingDraft(summary: OrionSiteSummary) {
+	const modelInput = summary.model_input;
+	const cardSummary = isRecord(modelInput) ? modelInput.card_summary : null;
+	if (!isRecord(cardSummary)) return null;
+
+	return {
+		site_name: stringValue(cardSummary.site_name),
+		logo_path: stringValue(cardSummary.logo_path) || null,
+		site_name_font: stringValue(cardSummary.site_name_font) || null,
+	};
+}
+
 export function createSiteSettingsSummaryMessage(
 	summary: OrionSiteSummary,
 	labels: OrionLabels,
 ): OrionMessage {
+	const draft = brandingDraft(summary);
+	if (draft) {
+		return {
+			role: 'assistant',
+			text: '',
+			review: createBrandingCardReview(draft, labels),
+			actions: [
+				{ id: 'confirm_summary', label: 'Save branding' },
+			],
+		};
+	}
+
 	return {
 		role: 'assistant',
 		text: '',

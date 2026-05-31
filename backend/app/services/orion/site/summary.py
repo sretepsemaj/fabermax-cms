@@ -4,6 +4,7 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteCapabilities, OrionSiteSummary
 from app.services.orion.model import run_orion_json_model
+from app.services.orion.site.cards import summarize_site_card
 from app.services.orion.site._catalog import (
     site_settings_catalog_for_model,
     site_settings_field_purpose,
@@ -162,9 +163,20 @@ def _summary_from_model_output(
 def summarize_site_context(
     message: str,
     current_summary: dict[str, object] | None = None,
+    card_key: str | None = None,
+    current_card_draft: dict[str, object] | None = None,
 ) -> OrionSiteSummary:
     capabilities = get_site_capabilities()
     admin_message = str(message or "").strip()
+
+    if card_key:
+        return summarize_site_card(
+            card_key,
+            admin_message=admin_message,
+            current_card_draft=current_card_draft or current_summary,
+            capabilities=capabilities,
+        )
+
     model_input = _site_model_input(
         capabilities=capabilities,
         admin_message=admin_message,

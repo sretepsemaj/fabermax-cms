@@ -4,6 +4,10 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteDecision, OrionSiteSummary
 from app.services.orion.model import run_orion_json_model
+from app.services.orion.site.cards import (
+    get_site_card_contract,
+    get_site_card_fallback_answer,
+)
 from app.services.orion.site._catalog import site_settings_catalog_for_model
 from app.services.orion.site_profile._utils import (
     compact_site_settings_summary_context,
@@ -23,6 +27,8 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
     "required": [
         "mode",
+        "card_key",
+        "target_card_key",
         "topic",
         "answer",
         "should_change_draft",
@@ -36,8 +42,19 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
                 "update_summary",
                 "answer_question",
                 "confirm_summary",
+                "save_card",
+                "update_card",
+                "out_of_scope",
                 "off_topic",
             ],
+        },
+        "card_key": {
+            "type": ["string", "null"],
+            "description": "The active setup card key, such as branding, when the request is card-scoped.",
+        },
+        "target_card_key": {
+            "type": ["string", "null"],
+            "description": "The card that should handle an out-of-scope request, when known.",
         },
         "topic": {
             "type": ["string", "null"],
@@ -45,7 +62,7 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
         },
         "answer": {
             "type": ["string", "null"],
-            "description": "Brief admin-facing answer when mode is answer_question or off_topic.",
+            "description": "Brief admin-facing answer when mode is answer_question, out_of_scope, or off_topic.",
         },
         "should_change_draft": {
             "type": "boolean",
@@ -63,10 +80,60 @@ def _site_decision_model_input(
     *,
     admin_message: str,
     current_draft: OrionSiteSummary | None,
+    card_key: str | None = None,
+    current_card_draft: dict[str, object] | None = None,
+    saved_card_values: dict[str, object] | None = None,
 ) -> dict[str, object]:
     draft_data: dict[str, object] | None = None
     if current_draft is not None:
         draft_data = compact_site_settings_summary_context(current_draft.model_dump())
+
+    if card_key:
+        active_card = get_site_card_contract(card_key)
+        allowed_modes = active_card.get("allowed_modes", [])
+
+        return {
+            "task": "site_settings_card_decide",
+            "goal": (
+                "Classify the admin message for the active Site Settings card. "
+                "Do not rewrite drafts. Do not save data. Return one allowed mode only."
+            ),
+            "step": "site_settings",
+            "active_card": active_card,
+            "current_card_draft": current_card_draft,
+            "saved_card_values": saved_card_values,
+            "allowed_modes": allowed_modes,
+            "decision_rules": {
+                "update_card": [
+                    "Use when the admin provides or changes values for fields in active_card.allowed_fields.",
+                    "Set should_change_draft true.",
+                ],
+                "answer_question": [
+                    "Use when the admin asks what an active card field means or how this card works.",
+                    "Answer briefly and set should_change_draft false.",
+                ],
+                "save_card": [
+                    "Use when the admin clearly approves the active card draft or asks to save it.",
+                    "Examples: save it, looks good, continue, yes, good enough, what now.",
+                    "Set should_change_draft false.",
+                ],
+                "out_of_scope": [
+                    "Use when the admin asks for a change outside active_card.allowed_fields.",
+                    "Set target_card_key from active_card.out_of_scope when possible.",
+                    "Answer briefly by naming the right card and set should_change_draft false.",
+                ],
+            },
+            "output_shape": {
+                "mode": "update_card|answer_question|save_card|out_of_scope",
+                "card_key": "string|null",
+                "target_card_key": "string|null",
+                "topic": "string|null",
+                "answer": "string|null",
+                "should_change_draft": "boolean",
+                "confidence": "low|medium|high",
+            },
+            "admin_message": admin_message,
+        }
 
     return {
         "task": "site_settings_decide",
@@ -126,6 +193,8 @@ def _site_decision_model_input(
         },
         "output_shape": {
             "mode": "create_summary|update_summary|answer_question|confirm_summary|off_topic",
+            "card_key": "null",
+            "target_card_key": "null",
             "topic": "string|null",
             "answer": "string|null",
             "should_change_draft": "boolean",
@@ -242,11 +311,17 @@ def _fallback_answer(message: str, *, mode: str, topic: str | None) -> tuple[str
 def decide_site_route(
     message: str,
     current_draft: OrionSiteSummary | None = None,
+    card_key: str | None = None,
+    current_card_draft: dict[str, object] | None = None,
+    saved_card_values: dict[str, object] | None = None,
 ) -> OrionSiteDecision:
     admin_message = str(message or "").strip()
     model_input = _site_decision_model_input(
         admin_message=admin_message,
         current_draft=current_draft,
+        card_key=card_key,
+        current_card_draft=current_card_draft,
+        saved_card_values=saved_card_values,
     )
 
     model_result = run_orion_json_model(
@@ -272,6 +347,9 @@ def decide_site_route(
                 "update_summary",
                 "answer_question",
                 "confirm_summary",
+                "save_card",
+                "update_card",
+                "out_of_scope",
                 "off_topic",
             },
             "off_topic",
@@ -282,18 +360,50 @@ def decide_site_route(
             "low",
         )
         topic = string_value(model_result.output.get("topic")) or None
+        response_card_key = string_value(model_result.output.get("card_key")) or card_key
+        target_card_key = string_value(model_result.output.get("target_card_key")) or None
         answer = string_value(model_result.output.get("answer")) or None
         if mode in {"answer_question", "off_topic"} and not answer:
             topic, answer = _fallback_answer(admin_message, mode=mode, topic=topic)
+        if card_key and mode in {"answer_question", "out_of_scope"} and not answer:
+            topic, target_card_key, answer = get_site_card_fallback_answer(
+                card_key,
+                admin_message,
+                mode=mode,
+                topic=topic,
+                target_card_key=target_card_key,
+            )
 
         return OrionSiteDecision(
             mode=mode,  # type: ignore[arg-type]
+            card_key=response_card_key,
+            target_card_key=target_card_key,
             topic=topic,
             answer=answer,
             should_change_draft=bool(model_result.output.get("should_change_draft")),
             confidence=confidence,  # type: ignore[arg-type]
             model_status=model_result.status,
             model_input={**model_input, **model_metadata},
+        )
+
+    if card_key:
+        topic, target_card_key, answer = get_site_card_fallback_answer(
+            card_key,
+            admin_message,
+            mode="out_of_scope",
+            topic=None,
+        )
+
+        return OrionSiteDecision(
+            mode="out_of_scope",
+            card_key=card_key,
+            target_card_key=target_card_key,
+            topic=topic,
+            answer=answer,
+            should_change_draft=False,
+            confidence="low",
+            model_status=model_result.status,
+            model_input=model_input,
         )
 
     topic, answer = _fallback_answer(admin_message, mode="off_topic", topic=None)

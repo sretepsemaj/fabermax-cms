@@ -24,6 +24,14 @@ import {
 } from '../../api';
 import type { OrionStepController } from './types';
 import { isSitePatchProposal, isSiteProposal, isSiteSummary } from '../workflowGuards';
+import {
+	brandingDraftFromSiteSummary,
+	brandingPatchFromSiteSummary,
+	isBrandingSummary,
+	savedBrandingValuesFromSiteSummary,
+	SITE_SETTINGS_BRANDING_CARD_KEY,
+} from '../cards/siteSettings';
+import { patchAdminSite } from '../../../../site/admin/api';
 
 type SiteSettingsActionContext = {
 	action: OrionMessageAction['id'];
@@ -176,6 +184,26 @@ async function confirmSiteSettingsDraft({
 	appendMessage: (message: OrionMessage) => void;
 }): Promise<void> {
 	if (!isSiteSummary(workflow.summary)) return;
+
+	if (isBrandingSummary(workflow.summary)) {
+		try {
+			await patchAdminSite(brandingPatchFromSiteSummary(workflow.summary));
+			setWorkflow({
+				...workflow,
+				step: 'applied',
+				proposal: null,
+			});
+			appendMessage({
+				role: 'assistant',
+				text: 'Branding saved. Next we can handle the main site font, colors, and theme.',
+			});
+		} catch (error) {
+			console.error('[orion] branding apply failed', error);
+			appendMessage(siteSettingsStep.createApplyErrorMessage(labels));
+		}
+		return;
+	}
+
 	const missingMessage = missingFieldsMessage(workflow.summary, labels);
 	if (missingMessage) {
 		appendMessage({
@@ -243,7 +271,10 @@ export const siteSettingsStep: SiteSettingsStepController = {
 	domain: 'site' as const,
 
 	async summarize(message: string, currentSummary?: OrionSiteSummary | null): Promise<OrionSiteSummary> {
-		return await summarizeSiteContext(message, currentSummary);
+		return await summarizeSiteContext(message, currentSummary, {
+			cardKey: SITE_SETTINGS_BRANDING_CARD_KEY,
+			currentCardDraft: brandingDraftFromSiteSummary(currentSummary ?? null),
+		});
 	},
 
 	merge(existing: OrionWorkflowSummary | null, next: OrionSiteSummary): OrionSiteSummary {
@@ -342,10 +373,20 @@ export const siteSettingsStep: SiteSettingsStepController = {
 
 		try {
 			const currentSummary = isSiteSummary(workflow.summary) ? workflow.summary : null;
-			const decision = await decideSiteRoute(text, currentSummary);
+			const currentBrandingDraft = brandingDraftFromSiteSummary(currentSummary);
+			const decision = await decideSiteRoute(text, currentSummary, {
+				cardKey: SITE_SETTINGS_BRANDING_CARD_KEY,
+				currentCardDraft: currentBrandingDraft,
+				savedCardValues: workflow.step === 'applied'
+					? savedBrandingValuesFromSiteSummary(currentSummary)
+					: null,
+			});
 
 			if (workflow.step === 'applied') {
-				if (decision.answer && (decision.mode === 'answer_question' || decision.mode === 'off_topic')) {
+				if (
+					decision.answer &&
+					(decision.mode === 'answer_question' || decision.mode === 'off_topic' || decision.mode === 'out_of_scope')
+				) {
 					appendMessage({
 						role: 'assistant',
 						text: decision.answer,
@@ -370,7 +411,10 @@ export const siteSettingsStep: SiteSettingsStepController = {
 				return true;
 			}
 
-			if ((decision.mode === 'answer_question' || decision.mode === 'off_topic') && decision.answer) {
+			if (
+				(decision.mode === 'answer_question' || decision.mode === 'off_topic' || decision.mode === 'out_of_scope') &&
+				decision.answer
+			) {
 				appendMessage({
 					role: 'assistant',
 					text: decision.answer,
@@ -378,7 +422,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 				return true;
 			}
 
-			if (decision.mode === 'confirm_summary' && currentSummary) {
+			if ((decision.mode === 'confirm_summary' || decision.mode === 'save_card') && currentSummary) {
 				if (workflow.step === 'proposal_ready') {
 					const applied = await applyReadySiteSettingsProposal({ workflow, labels, setWorkflow, appendMessage });
 					if (applied) return true;

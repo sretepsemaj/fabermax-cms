@@ -1,0 +1,36 @@
+import type { OrionLabels, OrionReviewCard } from '../../../../types';
+import type { OrionSiteSettingsBrandingDraft } from './types';
+
+function valueOrBlank(value: string | null | undefined, empty: string): string {
+	return value?.trim() || empty;
+}
+
+export function createBrandingCardReview(
+	draft: OrionSiteSettingsBrandingDraft,
+	labels: OrionLabels,
+): OrionReviewCard {
+	return {
+		eyebrow: 'Branding',
+		title: valueOrBlank(draft.site_name, labels.summaryEmpty),
+		description: 'This controls the text brand name and optional logo shown across the site.',
+		sections: [
+			{
+				title: 'Brand identity',
+				rows: [
+					{
+						label: 'Site name',
+						value: valueOrBlank(draft.site_name, labels.summaryEmpty),
+					},
+					{
+						label: 'Logo path',
+						value: valueOrBlank(draft.logo_path, labels.summaryEmpty),
+					},
+					{
+						label: 'Site name font',
+						value: valueOrBlank(draft.site_name_font, labels.summaryEmpty),
+					},
+				],
+			},
+		],
+	};
+}
