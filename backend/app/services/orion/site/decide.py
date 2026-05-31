@@ -8,6 +8,7 @@ from app.services.orion.site.cards import (
     get_site_card_contract,
     get_site_card_fallback_answer,
 )
+from app.services.orion.site.page_context import site_settings_page_context_for_model
 from app.services.orion.site._catalog import site_settings_catalog_for_model
 from app.services.orion.site_profile._utils import (
     compact_site_settings_summary_context,
@@ -99,6 +100,7 @@ def _site_decision_model_input(
                 "Do not rewrite drafts. Do not save data. Return one allowed mode only."
             ),
             "step": "site_settings",
+            "page_context": site_settings_page_context_for_model(),
             "active_card": active_card,
             "current_card_draft": current_card_draft,
             "saved_card_values": saved_card_values,

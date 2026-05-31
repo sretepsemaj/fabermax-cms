@@ -1,6 +1,7 @@
 import type { OrionLabels, OrionMessage } from '../../types';
 import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from './types';
 import { createBrandingCardReview } from './cards/branding';
+import { createTypographyCardReview } from './cards/typography';
 import {
 	createSiteSettingsPatchReviewCard,
 	createSiteSettingsProposalReviewCard,
@@ -17,6 +18,7 @@ function stringValue(value: unknown): string {
 
 function brandingDraft(summary: OrionSiteSummary) {
 	const modelInput = summary.model_input;
+	if (!isRecord(modelInput) || modelInput.card_key !== 'branding') return null;
 	const cardSummary = isRecord(modelInput) ? modelInput.card_summary : null;
 	if (!isRecord(cardSummary)) return null;
 
@@ -24,6 +26,17 @@ function brandingDraft(summary: OrionSiteSummary) {
 		site_name: stringValue(cardSummary.site_name),
 		logo_path: stringValue(cardSummary.logo_path) || null,
 		site_name_font: stringValue(cardSummary.site_name_font) || null,
+	};
+}
+
+function typographyDraft(summary: OrionSiteSummary) {
+	const modelInput = summary.model_input;
+	if (!isRecord(modelInput) || modelInput.card_key !== 'typography') return null;
+	const cardSummary = isRecord(modelInput) ? modelInput.card_summary : null;
+	if (!isRecord(cardSummary)) return null;
+
+	return {
+		primary_font: stringValue(cardSummary.primary_font),
 	};
 }
 
@@ -39,6 +52,18 @@ export function createSiteSettingsSummaryMessage(
 			review: createBrandingCardReview(draft, labels),
 			actions: [
 				{ id: 'confirm_summary', label: 'Save branding' },
+			],
+		};
+	}
+
+	const typography = typographyDraft(summary);
+	if (typography) {
+		return {
+			role: 'assistant',
+			text: '',
+			review: createTypographyCardReview(typography, labels),
+			actions: [
+				{ id: 'confirm_summary', label: 'Save typography' },
 			],
 		};
 	}

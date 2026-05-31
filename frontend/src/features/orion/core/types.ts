@@ -66,6 +66,7 @@ export type OrionWorkflowStep = 'collecting' | 'summary_ready' | 'confirmed' | '
 export type OrionWorkflowState = {
 	domain: OrionWorkflowDomain;
 	step: OrionWorkflowStep;
+	activeCardKey?: string | null;
 	summary: OrionWorkflowSummary | null;
 	proposal: OrionWorkflowProposal | null;
 };

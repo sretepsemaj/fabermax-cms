@@ -25,11 +25,8 @@ import {
 import type { OrionStepController } from './types';
 import { isSitePatchProposal, isSiteProposal, isSiteSummary } from '../workflowGuards';
 import {
-	brandingDraftFromSiteSummary,
-	brandingPatchFromSiteSummary,
-	isBrandingSummary,
-	savedBrandingValuesFromSiteSummary,
-	SITE_SETTINGS_BRANDING_CARD_KEY,
+	getSiteSettingsCard,
+	getSiteSettingsCardForSummary,
 } from '../cards/siteSettings';
 import { patchAdminSite } from '../../../../site/admin/api';
 
@@ -185,20 +182,23 @@ async function confirmSiteSettingsDraft({
 }): Promise<void> {
 	if (!isSiteSummary(workflow.summary)) return;
 
-	if (isBrandingSummary(workflow.summary)) {
+	const activeCard = getSiteSettingsCardForSummary(workflow.summary);
+	if (activeCard) {
 		try {
-			await patchAdminSite(brandingPatchFromSiteSummary(workflow.summary));
+			await patchAdminSite(activeCard.patchFromSummary(workflow.summary));
 			setWorkflow({
 				...workflow,
-				step: 'applied',
+				step: 'collecting',
+				activeCardKey: activeCard.nextCardKey,
+				summary: null,
 				proposal: null,
 			});
 			appendMessage({
 				role: 'assistant',
-				text: 'Branding saved. Next we can handle the main site font, colors, and theme.',
+				text: activeCard.successMessage,
 			});
 		} catch (error) {
-			console.error('[orion] branding apply failed', error);
+			console.error('[orion] site settings card apply failed', error);
 			appendMessage(siteSettingsStep.createApplyErrorMessage(labels));
 		}
 		return;
@@ -271,9 +271,10 @@ export const siteSettingsStep: SiteSettingsStepController = {
 	domain: 'site' as const,
 
 	async summarize(message: string, currentSummary?: OrionSiteSummary | null): Promise<OrionSiteSummary> {
+		const activeCard = getSiteSettingsCard(currentSummary?.model_input?.card_key as string | null | undefined);
 		return await summarizeSiteContext(message, currentSummary, {
-			cardKey: SITE_SETTINGS_BRANDING_CARD_KEY,
-			currentCardDraft: brandingDraftFromSiteSummary(currentSummary ?? null),
+			cardKey: activeCard.cardKey,
+			currentCardDraft: activeCard.draftFromSummary(currentSummary ?? null),
 		});
 	},
 
@@ -373,12 +374,13 @@ export const siteSettingsStep: SiteSettingsStepController = {
 
 		try {
 			const currentSummary = isSiteSummary(workflow.summary) ? workflow.summary : null;
-			const currentBrandingDraft = brandingDraftFromSiteSummary(currentSummary);
+			const activeCard = getSiteSettingsCard(workflow.activeCardKey);
+			const currentCardDraft = activeCard.draftFromSummary(currentSummary);
 			const decision = await decideSiteRoute(text, currentSummary, {
-				cardKey: SITE_SETTINGS_BRANDING_CARD_KEY,
-				currentCardDraft: currentBrandingDraft,
+				cardKey: activeCard.cardKey,
+				currentCardDraft,
 				savedCardValues: workflow.step === 'applied'
-					? savedBrandingValuesFromSiteSummary(currentSummary)
+					? activeCard.draftFromSummary(currentSummary)
 					: null,
 			});
 
@@ -444,10 +446,14 @@ export const siteSettingsStep: SiteSettingsStepController = {
 				return true;
 			}
 
-			const summary = await siteSettingsStep.summarize(text, currentSummary);
+			const summary = await summarizeSiteContext(text, currentSummary, {
+				cardKey: activeCard.cardKey,
+				currentCardDraft,
+			});
 			const mergedSummary = siteSettingsStep.merge(workflow.summary, summary);
 			setWorkflow({
 				domain: workflow.domain,
+				activeCardKey: activeCard.cardKey,
 				step: 'summary_ready',
 				summary: mergedSummary,
 				proposal: null,

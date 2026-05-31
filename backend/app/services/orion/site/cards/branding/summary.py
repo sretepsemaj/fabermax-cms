@@ -8,6 +8,7 @@ from app.services.orion.site.cards.branding.contract import (
     card_contract_for_model,
     empty_card_summary,
 )
+from app.services.orion.site.page_context import site_settings_page_context_for_model
 from app.services.orion.site_profile._utils import string_value
 
 
@@ -46,6 +47,7 @@ def summarize_branding_card(
     model_input: dict[str, object] = {
         "task": "site_settings_branding_summary",
         "step": "site_settings",
+        "page_context": site_settings_page_context_for_model(),
         "active_card": card_contract,
         "current_card_draft": _compact_branding_draft(current_card_draft),
         "output_shape": {

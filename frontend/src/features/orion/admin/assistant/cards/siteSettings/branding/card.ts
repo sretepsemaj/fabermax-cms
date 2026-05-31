@@ -1,8 +1,11 @@
-import type { OrionSiteSummary } from '../../../../core/workflow/siteSettings';
-import type { OrionSiteSettingsBrandingDraft } from '../../../../core/workflow/siteSettings/cards/branding';
-import type { SiteSettings } from '../../../../../site/core/types';
-
-export const SITE_SETTINGS_BRANDING_CARD_KEY = 'branding';
+import type { OrionSiteSummary } from '../../../../../core/workflow/siteSettings';
+import type { OrionSiteSettingsBrandingDraft } from '../../../../../core/workflow/siteSettings/cards/branding';
+import type { SiteSettings } from '../../../../../../site/core/types';
+import {
+	SITE_SETTINGS_BRANDING_CARD_KEY,
+	SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
+	type SiteSettingsCard,
+} from '../types';
 
 export function brandingDraftFromSiteSummary(summary: OrionSiteSummary | null): OrionSiteSettingsBrandingDraft | null {
 	if (!summary) return null;
@@ -36,6 +39,16 @@ export function brandingPatchFromSiteSummary(summary: OrionSiteSummary): Partial
 		site_name_font: draft.site_name_font || null,
 	};
 }
+
+export const brandingCard: SiteSettingsCard = {
+	cardKey: SITE_SETTINGS_BRANDING_CARD_KEY,
+	saveLabel: 'Save branding',
+	successMessage: 'Branding saved. Next, let’s choose the main typography for the site.',
+	nextCardKey: SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
+	draftFromSummary: brandingDraftFromSiteSummary,
+	isSummary: isBrandingSummary,
+	patchFromSummary: brandingPatchFromSiteSummary,
+};
 
 function brandingDraftFromModelInput(value: unknown): OrionSiteSettingsBrandingDraft | null {
 	if (!isRecord(value)) return null;
