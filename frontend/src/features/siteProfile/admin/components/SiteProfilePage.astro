@@ -1,0 +1,24 @@
+---
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminActions from '../../../../components/admin/actions/Action.astro';
+import SiteProfileSection from './SiteProfileSection.astro';
+
+import type { SiteProfile } from '../../core/types';
+
+type Props = {
+	profile: SiteProfile;
+	t: (key: string, fallback: string) => string;
+};
+
+const { profile, t } = Astro.props;
+---
+
+<form id="site_profile_form" class="mt-6 grid gap-6" method="POST" action="/admin/action/site-profile/save">
+	<AdminCard>
+		<SiteProfileSection profile={profile} t={t} />
+	</AdminCard>
+
+	<AdminCard>
+		<AdminActions buttonText={t('admin.index.site_profile.save', 'Save site profile')} statusId="status" />
+	</AdminCard>
+</form>

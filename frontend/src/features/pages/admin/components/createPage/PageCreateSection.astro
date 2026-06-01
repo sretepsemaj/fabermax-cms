@@ -21,12 +21,12 @@ const { templates, openCreate, t } = Astro.props;
 	description={t('admin.pages.create.description', 'Start with a page type, then continue in the dedicated page editor for layout and content.')}
 >
 	<details
-		class="border !bg-white p-4"
-		style="border-radius: var(--site-radius-card); border-color: var(--site-color-border-soft); background-color: #ffffff !important;"
+		class="border bg-[var(--admin-color-field-bg)] p-4 text-[var(--admin-color-field-text)]"
+		style="border-radius: var(--site-radius-card); border-color: var(--admin-color-field-border);"
 		open={openCreate}
 		data-admin-create-page-details
 	>
-		<summary class="cursor-pointer list-none text-sm font-medium text-[var(--site-color-text)]">
+		<summary class="cursor-pointer list-none text-sm font-medium text-[var(--admin-color-field-text)]">
 			{t('admin.pages.create.summary', 'Create new page')}
 		</summary>
 
@@ -62,7 +62,7 @@ const { templates, openCreate, t } = Astro.props;
 
 			<div class="flex items-center gap-3">
 				<AdminActions buttonText={t('admin.pages.create.action', 'Create and continue')} statusId="createPageStatus" />
-				<a href="/admin/pages" class="text-sm text-[var(--site-color-text-muted)] underline">
+				<a href="/admin/pages" class="text-sm text-[var(--admin-color-field-placeholder)] underline">
 					{t('admin.pages.create.cancel', 'Cancel')}
 				</a>
 			</div>

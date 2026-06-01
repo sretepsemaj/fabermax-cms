@@ -88,6 +88,7 @@ const contexts: OrionPageContext[] = [
 
 export function getOrionPageContext(pathname: string): OrionPageContext {
 	if (pathname === '/admin' || pathname === '/admin/') return contexts[0];
+	if (pathname.startsWith('/admin/site-profile')) return contexts[0];
 	if (pathname.startsWith('/admin/site')) return contexts[1];
 	if (pathname.startsWith('/admin/pages')) return contexts[2];
 	if (pathname.startsWith('/admin/headerNav')) return contexts[3];

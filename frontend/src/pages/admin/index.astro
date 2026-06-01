@@ -3,9 +3,6 @@ import Layout from '../../layouts/BaseLayout.astro';
 
 import Container from '../../components/ui/Container.astro';
 import AdminCard from '../../components/admin/cards/Card.astro';
-import AdminField from '../../components/admin/fields/Field.astro';
-import AdminInput from '../../components/admin/fields/Input.astro';
-import AdminSelect from '../../components/admin/fields/Select.astro';
 import OrionActivationCard from '../../features/orion/admin/components/OrionActivationCard.astro';
 import { getAdminAssets } from '../../features/assets/admin/api';
 import type { AssetItem } from '../../features/assets/core/types';
@@ -80,13 +77,6 @@ function humanProfileLabel(key: string, fallback = ''): string {
 }
 
 const currentProfileLabel = humanProfileLabel(profileKey, profile?.label ?? '');
-const assetRoleLabels = vocabulary.roles.map((role) => (
-	role
-		.split('_')
-		.filter(Boolean)
-		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-		.join(' ')
-));
 
 const publishedPages = pages.filter((page) => page.published).length;
 const draftPages = Math.max(0, pages.length - publishedPages);
@@ -186,76 +176,29 @@ const navCards = [
 
 			{profile ? (
 				<AdminCard>
-					<div class="grid gap-5">
-						<div class="flex flex-wrap items-start justify-between gap-4">
-							<div>
-								<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{t('admin.index.site_profile.step', 'Step 01')}</div>
-								<h2 class="mt-1 text-xl font-semibold text-[var(--site-color-text)]">{t('admin.index.site_profile.title', 'Site Profile')}</h2>
-								<p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--site-color-text-muted)]">
-									{t('admin.index.site_profile.body', 'Define what kind of site this is and the words the CMS should use. These labels guide assets, templates, URLs, and future agent workflows.')}
-								</p>
-							</div>
-							<form method="POST" action="/admin/action/auth/logout">
-								<button type="submit" class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]">
-									{t('admin.index.site_profile.logout', 'Log out')}
-								</button>
-							</form>
+					<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
+						<div class="max-w-3xl">
+							<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{t('admin.index.site_profile.step', 'Step 01')}</div>
+							<h2 class="mt-1 text-xl font-semibold text-[var(--site-color-text)]">{t('admin.index.site_profile.title', 'Site Profile')}</h2>
+							<p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--site-color-text-muted)]">
+								{t('admin.index.site_profile.body', 'Define what kind of site this is and the words the CMS should use. These labels guide assets, templates, URLs, and future agent workflows.')}
+							</p>
 						</div>
 
-						<form method="POST" action="/admin/action/site-profile/save" class="grid gap-5">
-							<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
-								<AdminField label={t('admin.index.site_profile.site_profile_type', 'Profile type')} forId="profile_key">
-									<AdminSelect id="profile_key" name="profile_key">
-										<option value="artist_portfolio" selected={profileKey === 'artist_portfolio'}>
-											{t('admin.index.site_profile.artist_portfolio', 'General Website')}
-										</option>
-										{profileKey !== 'artist_portfolio' ? (
-											<option value={profileKey} selected>
-												{currentProfileLabel}
-											</option>
-										) : null}
-									</AdminSelect>
-								</AdminField>
-								<button
-									type="submit"
-									class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
-								>
-									{t('admin.index.site_profile.save', 'Save profile')}
-								</button>
+						<div class="grid gap-3 md:min-w-64">
+							<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
+								<div class="font-medium">{currentProfileLabel}</div>
+								<div class="mt-1 text-xs text-[var(--admin-color-field-placeholder)]">
+									{vocabulary.collections.length} {t('admin.index.site_profile.collections_status', 'collections')} · {vocabulary.roles.length} {t('admin.index.site_profile.asset_roles_status', 'asset roles')}
+								</div>
 							</div>
-
-							<div class="grid gap-4 md:grid-cols-2">
-								<AdminField label={t('admin.index.site_profile.admin_language', 'Admin language')} forId="admin_locale">
-									<AdminSelect id="admin_locale" name="admin_locale">
-										<option value="en" selected={profile.localization.admin_locale === 'en'}>
-											{t('admin.index.site_profile.language_en', 'English')}
-										</option>
-										<option value="de" selected={profile.localization.admin_locale === 'de'}>
-											{t('admin.index.site_profile.language_de', 'Deutsch')}
-										</option>
-									</AdminSelect>
-								</AdminField>
-
-								<AdminField label={t('admin.index.site_profile.asset_roles', 'Asset roles')} help={t('admin.index.site_profile.asset_roles_help', 'System-defined image uses selected by Orion and templates.')}>
-									<div class="flex min-h-10 flex-wrap gap-2 rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]">
-										{assetRoleLabels.length ? assetRoleLabels.map((label) => (
-											<span class="rounded-full border border-[var(--site-color-border-soft)] bg-[var(--site-color-surface)] px-2 py-1 text-xs font-medium">
-												{label}
-											</span>
-										)) : (
-											<span class="text-[var(--site-color-text-muted)]">
-												{t('admin.index.site_profile.asset_roles_empty', 'Orion will choose these during Site Profile setup.')}
-											</span>
-										)}
-									</div>
-								</AdminField>
-
-								<AdminField label={t('admin.index.site_profile.collections', 'Collections')} forId="profile-collections" help={t('admin.index.site_profile.collections_help', 'Top-level gallery groups. These can become SEO-friendly URL sections.')}>
-									<AdminInput id="profile-collections" name="collections" value={vocabulary.collections.join(', ')} placeholder="paintings, jewelry, sculpture" />
-								</AdminField>
-							</div>
-						</form>
-
+							<a
+								href="/admin/site-profile"
+								class="inline-flex rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
+							>
+								{t('admin.index.site_profile.action', 'Edit site profile')}
+							</a>
+						</div>
 					</div>
 				</AdminCard>
 			) : null}
@@ -270,7 +213,7 @@ const navCards = [
 								<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">{card.body}</p>
 							</div>
 							<div class="grid gap-3 md:min-w-64">
-								<div class="rounded-[var(--site-radius-input)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]">
+								<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
 									{card.status}
 								</div>
 								<a
@@ -299,7 +242,7 @@ const navCards = [
 					{launchItems.map((item) => (
 						<a
 							href={item.href || '#'}
-							class="flex items-center gap-2 rounded-[var(--site-radius-input)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]"
+							class="flex items-center gap-2 rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]"
 						>
 							<span class:list={[
 								'inline-flex h-2.5 w-2.5 rounded-full',
