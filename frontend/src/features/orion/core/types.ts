@@ -3,6 +3,10 @@ import type { OrionContactProposal, OrionContactSummary } from './workflow/conta
 import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from './workflow/siteSettings/types';
 
 export type {
+	OrionAdminHomeDecision,
+	OrionAdminHomeDecisionMode,
+} from './workflow/adminHome/types';
+export type {
 	OrionContactBlockCapability,
 	OrionContactCapabilities,
 	OrionContactProposal,
@@ -39,6 +43,8 @@ export type OrionMessage = {
 
 export type OrionMessageAction = {
 	id:
+		| 'start_step_01'
+		| 'route_to_step'
 		| 'confirm_summary'
 		| 'edit_summary'
 		| 'apply_proposal'
@@ -46,6 +52,7 @@ export type OrionMessageAction = {
 		| 'switch_to_typography'
 		| 'switch_to_theme';
 	label: string;
+	href?: string;
 };
 
 export type OrionReviewCard = {
@@ -65,7 +72,7 @@ export type OrionReviewRow = {
 	value: string | string[];
 };
 
-export type OrionWorkflowDomain = 'site_profile' | 'site' | 'contact_page';
+export type OrionWorkflowDomain = 'admin_home' | 'site_profile' | 'site' | 'contact_page';
 
 export type OrionWorkflowStep = 'collecting' | 'summary_ready' | 'confirmed' | 'proposal_ready' | 'applied';
 

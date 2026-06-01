@@ -13,6 +13,18 @@ export type OrionPageContext = {
 
 const contexts: OrionPageContext[] = [
 	{
+		key: 'admin_home',
+		stepKey: 'admin.orion.admin_home.step',
+		stepFallback: '',
+		titleKey: 'admin.orion.admin_home.title',
+		titleFallback: 'Admin Home',
+		goalKey: 'admin.orion.admin_home.goal',
+		goalFallback: 'Explain the setup path and help the admin start the first step.',
+		promptKey: 'admin.orion.admin_home.prompt',
+		promptFallback: 'Welcome! I’m Orion. I can help you set up this website step by step.\n\nThis admin home page shows the main steps we’ll work through to get the site ready. I can answer questions about any step, or we can get started now.',
+		allowedActions: ['answer_setup_questions', 'route_to_site_profile'],
+	},
+	{
 		key: 'site_profile',
 		stepKey: 'admin.orion.site_profile.step',
 		stepFallback: 'Step 01',
@@ -88,11 +100,11 @@ const contexts: OrionPageContext[] = [
 
 export function getOrionPageContext(pathname: string): OrionPageContext {
 	if (pathname === '/admin' || pathname === '/admin/') return contexts[0];
-	if (pathname.startsWith('/admin/site-profile')) return contexts[0];
-	if (pathname.startsWith('/admin/site')) return contexts[1];
-	if (pathname.startsWith('/admin/pages')) return contexts[2];
-	if (pathname.startsWith('/admin/headerNav')) return contexts[3];
-	if (pathname.startsWith('/admin/footer')) return contexts[4];
-	if (pathname.startsWith('/admin/assets')) return contexts[5];
+	if (pathname.startsWith('/admin/site-profile')) return contexts[1];
+	if (pathname.startsWith('/admin/site')) return contexts[2];
+	if (pathname.startsWith('/admin/pages')) return contexts[3];
+	if (pathname.startsWith('/admin/headerNav')) return contexts[4];
+	if (pathname.startsWith('/admin/footer')) return contexts[5];
+	if (pathname.startsWith('/admin/assets')) return contexts[6];
 	return contexts[0];
 }

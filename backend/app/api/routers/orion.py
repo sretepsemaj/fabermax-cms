@@ -1,9 +1,15 @@
 from fastapi import APIRouter
 
-from app.api.endpoints.orion import site, site_profile
+from app.api.endpoints.orion import admin_home, site, site_profile
 from app.api.endpoints.orion.pages import contact
 
 api_router_orion = APIRouter(prefix="/orion/v1")
+
+api_router_orion.include_router(
+    admin_home.router,
+    prefix="/admin-home",
+    tags=["admin:orion"],
+)
 
 api_router_orion.include_router(
     site_profile.router,

@@ -33,6 +33,19 @@ import {
 } from './workflow/siteSettings';
 
 export function createSeedMessage(context: OrionPageContext): OrionMessage {
+	if (context.key === 'admin_home') {
+		return {
+			role: 'assistant',
+			text: context.prompt,
+			actions: [
+				{
+					id: 'start_step_01',
+					label: 'Start Step 01',
+				},
+			],
+		};
+	}
+
 	return {
 		role: 'assistant',
 		text: `${context.step}: ${context.title}\n\n${context.prompt}`,

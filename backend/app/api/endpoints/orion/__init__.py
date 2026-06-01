@@ -1,3 +1,3 @@
-from ..orion import site_profile
+from ..orion import admin_home, site_profile
 
-__all__ = ["site_profile"]
+__all__ = ["admin_home", "site_profile"]

@@ -8,6 +8,16 @@ export function messagesForPath(
 ): OrionMessage[] {
 	const existing = state.messagesByPath[pathname];
 	if (existing?.length) {
+		if (
+			context.key === 'admin_home' &&
+			existing.length === 1 &&
+			existing[0]?.role === 'assistant' &&
+			!existing[0]?.actions?.some((action) => action.id === 'start_step_01')
+		) {
+			const seeded = [createSeedMessage(context)];
+			state.messagesByPath[pathname] = seeded;
+			return seeded;
+		}
 		if (existing.length === 1 && existing[0]?.role === 'assistant' && !existing[0]?.actions?.length) {
 			const seeded = [createSeedMessage(context)];
 			state.messagesByPath[pathname] = seeded;

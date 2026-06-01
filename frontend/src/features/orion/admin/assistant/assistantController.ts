@@ -1,4 +1,5 @@
 import { createSiteTransitionMessage } from '../../core/messages';
+import { decideAdminHomeRoute } from '../api';
 import { renderOrionMessageActions } from './render/actionRenderer';
 import { renderOrionMessage } from './render/messageRenderer';
 import { contextForDomain, updateVisibleContext } from './stepPromptContext';
@@ -52,10 +53,10 @@ export function initOrionAssistant(root: HTMLElement): void {
 
 	function normalizeWorkflow(existing: OrionWorkflowState | undefined): OrionWorkflowState | null {
 		if (!existing) return null;
-		if (existing.domain === 'site_profile' || existing.domain === 'site' || existing.domain === 'contact_page') return existing;
+		if (existing.domain === 'admin_home' || existing.domain === 'site_profile' || existing.domain === 'site' || existing.domain === 'contact_page') return existing;
 		return {
 			...existing,
-			domain: 'site_profile',
+			domain: 'admin_home',
 			proposal: existing.proposal ?? null,
 		};
 	}
@@ -64,12 +65,7 @@ export function initOrionAssistant(root: HTMLElement): void {
 		const existing = state.workflowsByPath[pathname];
 		const normalized = normalizeWorkflow(existing);
 		const desiredDomain = workflowDomainForPath(pathname);
-		if (pathname.startsWith('/admin/site') && normalized?.domain !== desiredDomain) {
-			const next = createWorkflowForDomain(desiredDomain);
-			state.workflowsByPath[pathname] = next;
-			return next;
-		}
-		if (desiredDomain === 'contact_page' && normalized?.domain !== 'contact_page') {
+		if (normalized && normalized.domain !== desiredDomain) {
 			const next = createWorkflowForDomain(desiredDomain);
 			state.workflowsByPath[pathname] = next;
 			return next;
@@ -117,6 +113,22 @@ export function initOrionAssistant(root: HTMLElement): void {
 	}
 
 	async function handleAction(action: OrionMessageAction['id']): Promise<void> {
+		if (action === 'start_step_01') {
+			window.location.href = '/admin/site-profile';
+			return;
+		}
+
+		if (action === 'route_to_step') {
+			const latestRouteAction = [...messages()]
+				.reverse()
+				.flatMap((message) => message.actions ?? [])
+				.find((messageAction) => messageAction.id === 'route_to_step' && messageAction.href);
+			if (latestRouteAction?.href) {
+				window.location.href = latestRouteAction.href;
+			}
+			return;
+		}
+
 		const nextWorkflow = workflow();
 		if (nextWorkflow.domain === 'site_profile') {
 			const handled = await siteProfileStep.handleAction({
@@ -227,6 +239,25 @@ export function initOrionAssistant(root: HTMLElement): void {
 
 		try {
 			const activeWorkflow = workflow();
+			if (activeWorkflow.domain === 'admin_home') {
+				const decision = await decideAdminHomeRoute(text);
+				appendMessage({
+					role: 'assistant',
+					text: decision.answer || 'I can help explain the setup steps, or we can start with Step 01: Site Profile.',
+					actions: decision.offer_route && decision.route
+						? [
+							{
+								id: 'route_to_step',
+								label: decision.action_label || 'Open step',
+								href: decision.route,
+							},
+						]
+						: undefined,
+				});
+				if (elements.input) elements.input.value = '';
+				return;
+			}
+
 			if (activeWorkflow.domain === 'site_profile') {
 				await siteProfileStep.handleSubmit({
 					text,
@@ -289,6 +320,8 @@ export function initOrionAssistant(root: HTMLElement): void {
 			action === 'confirm_summary' ||
 			action === 'edit_summary' ||
 			action === 'apply_proposal' ||
+			action === 'start_step_01' ||
+			action === 'route_to_step' ||
 			action === 'switch_to_branding' ||
 			action === 'switch_to_typography' ||
 			action === 'switch_to_theme'
