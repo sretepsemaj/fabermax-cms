@@ -1,8 +1,8 @@
 {
-  "admin.index.navigation.step": "Step 05",
-  "admin.index.navigation.title": "Navigation",
-  "admin.index.navigation.body": "Choose which pages appear in the header and how visitors move through the site.",
+  "admin.index.navigation.step": "Step 03",
+  "admin.index.navigation.title": "Header",
+  "admin.index.navigation.body": "Set the top of the site: brand display, header layout, and the navigation links visitors use to move through the site.",
   "admin.index.navigation.status_has_links": "Navigation has page links",
   "admin.index.navigation.status_empty": "No page links selected yet",
-  "admin.index.navigation.action": "Edit navigation"
+  "admin.index.navigation.action": "Edit header"
 }

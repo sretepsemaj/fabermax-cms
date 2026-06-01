@@ -109,7 +109,16 @@ const navCards = [
 		action: cardAction({ href: '/admin/site', label: t('admin.index.site.action', 'Edit site settings') }),
 	},
 	{
-		step: t('admin.index.pages.step', 'Step 03'),
+		step: t('admin.index.navigation.step', 'Step 03'),
+		title: t('admin.index.navigation.title', 'Header'),
+		body: t('admin.index.navigation.body', 'Choose which pages appear in the header and how visitors move through the site.'),
+		status: pages.some((page) => page.show_in_nav)
+			? t('admin.index.navigation.status_has_links', 'Navigation has page links')
+			: t('admin.index.navigation.status_empty', 'No page links selected yet'),
+		action: cardAction({ href: '/admin/headerNav', label: t('admin.index.navigation.action', 'Edit navigation') }),
+	},
+	{
+		step: t('admin.index.pages.step', 'Step 04'),
 		title: t('admin.index.pages.title', 'Pages'),
 		body: t('admin.index.pages.body', 'Create public pages from templates. The active site profile defines the vocabulary and defaults those templates use.'),
 		status: tf('admin.index.pages.status', '{total} pages, {published} published, {drafts} drafts', {
@@ -120,7 +129,7 @@ const navCards = [
 		action: cardAction({ href: '/admin/pages', label: t('admin.index.pages.action', 'Manage pages') }),
 	},
 	{
-		step: t('admin.index.assets.step', 'Step 04'),
+		step: t('admin.index.assets.step', 'Step 05'),
 		title: t('admin.index.assets.title', 'Assets'),
 		body: t('admin.index.assets.body', 'Upload and label the inventory your pages need. Created an Images page? Add matching inventory images here.'),
 		status: tf('admin.index.assets.status', '{total} assets, {published} published, {drafts} drafts, {inventory} inventory images', {
@@ -130,15 +139,6 @@ const navCards = [
 			inventory: inventoryAssets,
 		}),
 		action: cardAction({ href: '/admin/assets', label: t('admin.index.assets.action', 'Manage assets') }),
-	},
-	{
-		step: t('admin.index.navigation.step', 'Step 05'),
-		title: t('admin.index.navigation.title', 'Navigation'),
-		body: t('admin.index.navigation.body', 'Choose which pages appear in the header and how visitors move through the site.'),
-		status: pages.some((page) => page.show_in_nav)
-			? t('admin.index.navigation.status_has_links', 'Navigation has page links')
-			: t('admin.index.navigation.status_empty', 'No page links selected yet'),
-		action: cardAction({ href: '/admin/headerNav', label: t('admin.index.navigation.action', 'Edit navigation') }),
 	},
 	{
 		step: t('admin.index.footer.step', 'Step 06'),

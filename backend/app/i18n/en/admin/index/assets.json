@@ -1,5 +1,5 @@
 {
-  "admin.index.assets.step": "Step 04",
+  "admin.index.assets.step": "Step 05",
   "admin.index.assets.title": "Assets",
   "admin.index.assets.body": "Upload and label the inventory your pages need. Created an Images page? Add matching inventory images here.",
   "admin.index.assets.status": "{total} assets, {published} published, {drafts} drafts, {inventory} inventory images",
