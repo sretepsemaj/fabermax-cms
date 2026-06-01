@@ -1,0 +1,37 @@
+---
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import AdminColorField from '../../../../components/admin/fields/ColorField.astro';
+
+import type { SiteThemeColorKey } from '../forms/themeFields';
+
+type ThemeField<Key extends string> = {
+	key: Key;
+	label: string;
+	name: string;
+	id: string;
+	value: string;
+};
+
+type Props = {
+	colorFields: Array<ThemeField<SiteThemeColorKey>>;
+	t: (key: string, fallback: string) => string;
+};
+
+const { colorFields, t } = Astro.props;
+---
+
+<AdminSection
+	title={t('admin.site.theme.title', 'Theme')}
+	description={t('admin.site.theme.description', 'Set the site color palette used across backgrounds, text, borders, and buttons.')}
+>
+	<div class="grid gap-4 sm:grid-cols-2">
+		{colorFields.map((field) => (
+			<AdminColorField
+				label={field.label}
+				id={field.id}
+				name={field.name}
+				value={field.value}
+			/>
+		))}
+	</div>
+</AdminSection>

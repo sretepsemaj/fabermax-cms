@@ -1,0 +1,14 @@
+{
+  "admin.site.theme.title": "Theme",
+  "admin.site.theme.description": "Set the site color palette used across backgrounds, text, borders, and buttons.",
+  "admin.site.theme.color.bg": "Page background",
+  "admin.site.theme.color.panel": "Panel background",
+  "admin.site.theme.color.text": "Text",
+  "admin.site.theme.color.text_muted": "Muted text",
+  "admin.site.theme.color.border": "Border",
+  "admin.site.theme.color.border_soft": "Soft border",
+  "admin.site.theme.color.button_bg": "Button background",
+  "admin.site.theme.color.button_bg_hover": "Button hover background",
+  "admin.site.theme.color.button_text": "Button text",
+  "admin.site.theme.color.button_text_hover": "Button hover text"
+}

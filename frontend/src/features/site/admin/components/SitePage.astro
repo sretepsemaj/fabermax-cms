@@ -6,7 +6,8 @@ import type { SiteSettings } from '../../core/types';
 import { resolveSiteTheme } from '../../core/theme';
 import SiteBrandingSection from './SiteBrandingSection.astro';
 import SiteTypographySection from './SiteTypographySection.astro';
-import SiteAppearanceSection from './SiteAppearanceSection.astro';
+import SiteThemeSection from './SiteThemeSection.astro';
+import SiteComponentsSection from './SiteComponentsSection.astro';
 import SiteSeoSection from './SiteSeoSection.astro';
 import {
 	getSiteThemeColorFields,
@@ -23,15 +24,15 @@ const { site, t } = Astro.props;
 const resolvedTheme = resolveSiteTheme(site.theme, site.primary_font);
 const colorFields = getSiteThemeColorFields(resolvedTheme).map((field) => ({
 	...field,
-	label: t(`admin.site.appearance.color.${field.key}`, field.label),
+	label: t(`admin.site.theme.color.${field.key}`, field.label),
 }));
 const layoutFields = getSiteThemeLayoutFields(resolvedTheme).map((field) => ({
 	...field,
-	label: t(`admin.site.appearance.layout.${field.key}`, field.label),
+	label: t(`admin.site.components.layout.${field.key}`, field.label),
 }));
 const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 	...field,
-	label: t(`admin.site.appearance.radius.${field.key}`, field.label),
+	label: t(`admin.site.components.radius.${field.key}`, field.label),
 }));
 ---
 
@@ -45,12 +46,11 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 	</AdminCard>
 
 	<AdminCard>
-		<SiteAppearanceSection
-			colorFields={colorFields}
-			layoutFields={layoutFields}
-			radiusFields={radiusFields}
-			t={t}
-		/>
+		<SiteThemeSection colorFields={colorFields} t={t} />
+	</AdminCard>
+
+	<AdminCard>
+		<SiteComponentsSection layoutFields={layoutFields} radiusFields={radiusFields} t={t} />
 	</AdminCard>
 
 	<AdminCard>
