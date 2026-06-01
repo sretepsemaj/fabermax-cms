@@ -42,7 +42,9 @@ export function brandingPatchFromSiteSummary(summary: OrionSiteSummary): Partial
 
 export const brandingCard: SiteSettingsCard = {
 	cardKey: SITE_SETTINGS_BRANDING_CARD_KEY,
+	title: 'Branding',
 	saveLabel: 'Save branding',
+	entryMessage: 'You’re on Branding. This card controls the site name, optional logo path, and optional site-name font.',
 	successMessage: 'Branding saved. Next, let’s choose the main typography for the site.',
 	nextCardKey: SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
 	draftFromSummary: brandingDraftFromSiteSummary,

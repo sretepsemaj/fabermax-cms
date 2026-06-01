@@ -51,7 +51,9 @@ export function themePatchFromSiteSummary(summary: OrionSiteSummary): Partial<Si
 
 export const themeCard: SiteSettingsCard = {
 	cardKey: SITE_SETTINGS_THEME_CARD_KEY,
+	title: 'Theme',
 	saveLabel: 'Save theme',
+	entryMessage: 'You’re on Theme. Give me one main color, an optional accent color, and whether you want a light or dark theme.',
 	successMessage: 'Theme saved. Next, let’s choose the style of buttons and cards.',
 	nextCardKey: SITE_SETTINGS_THEME_CARD_KEY,
 	draftFromSummary: themeDraftFromSiteSummary,

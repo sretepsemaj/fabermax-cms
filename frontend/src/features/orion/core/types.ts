@@ -38,7 +38,13 @@ export type OrionMessage = {
 };
 
 export type OrionMessageAction = {
-	id: 'confirm_summary' | 'edit_summary' | 'apply_proposal';
+	id:
+		| 'confirm_summary'
+		| 'edit_summary'
+		| 'apply_proposal'
+		| 'switch_to_branding'
+		| 'switch_to_typography'
+		| 'switch_to_theme';
 	label: string;
 };
 

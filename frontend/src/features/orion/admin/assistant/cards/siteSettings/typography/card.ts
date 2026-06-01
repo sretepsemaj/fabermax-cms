@@ -34,7 +34,9 @@ export function typographyPatchFromSiteSummary(summary: OrionSiteSummary): Parti
 
 export const typographyCard: SiteSettingsCard = {
 	cardKey: SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
+	title: 'Typography',
 	saveLabel: 'Save typography',
+	entryMessage: 'You’re on Typography. This card controls the main font used for most site text.',
 	successMessage: [
 		'Typography saved. Now let’s choose the site color theme.',
 		'',

@@ -30,8 +30,10 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
         "mode",
         "card_key",
         "target_card_key",
+        "offer_switch",
         "topic",
         "answer",
+        "reason",
         "should_change_draft",
         "confidence",
     ],
@@ -57,6 +59,10 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
             "type": ["string", "null"],
             "description": "The card that should handle an out-of-scope request, when known.",
         },
+        "offer_switch": {
+            "type": "boolean",
+            "description": "True when the UI should offer a button to switch to target_card_key.",
+        },
         "topic": {
             "type": ["string", "null"],
             "description": "Short snake_case topic, such as site_name, logo, colors, fonts, seo, or theme.",
@@ -64,6 +70,10 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
         "answer": {
             "type": ["string", "null"],
             "description": "Brief admin-facing answer when mode is answer_question, out_of_scope, or off_topic.",
+        },
+        "reason": {
+            "type": ["string", "null"],
+            "description": "Short internal reason for the decision, useful for future training data.",
         },
         "should_change_draft": {
             "type": "boolean",
@@ -122,6 +132,8 @@ def _site_decision_model_input(
                 "out_of_scope": [
                     "Use when the admin asks for a change outside active_card.allowed_fields.",
                     "Set target_card_key from active_card.out_of_scope when possible.",
+                    "Set offer_switch true only when target_card_key is another card on this Site Settings page and the admin is trying to work on that card.",
+                    "Set offer_switch false for general explanation questions, unsupported cards, or topics outside this page.",
                     "Answer briefly by naming the right card and set should_change_draft false.",
                 ],
             },
@@ -129,8 +141,10 @@ def _site_decision_model_input(
                 "mode": "update_card|answer_question|save_card|out_of_scope",
                 "card_key": "string|null",
                 "target_card_key": "string|null",
+                "offer_switch": "boolean",
                 "topic": "string|null",
                 "answer": "string|null",
+                "reason": "string|null",
                 "should_change_draft": "boolean",
                 "confidence": "low|medium|high",
             },
@@ -197,8 +211,10 @@ def _site_decision_model_input(
             "mode": "create_summary|update_summary|answer_question|confirm_summary|off_topic",
             "card_key": "null",
             "target_card_key": "null",
+            "offer_switch": "false",
             "topic": "string|null",
             "answer": "string|null",
+            "reason": "string|null",
             "should_change_draft": "boolean",
             "confidence": "low|medium|high",
         },
@@ -212,6 +228,10 @@ def _safe_choice(value: str, allowed: set[str], fallback: str) -> str:
 
 def _compact_message(value: str) -> str:
     return " ".join(str(value or "").strip().lower().replace("-", " ").replace("_", " ").split())
+
+
+def _can_offer_card_switch(target_card_key: str | None) -> bool:
+    return target_card_key in {"branding", "typography", "theme"}
 
 
 def _topic_from_message(message: str, topic: str | None = None) -> str | None:
@@ -364,7 +384,9 @@ def decide_site_route(
         topic = string_value(model_result.output.get("topic")) or None
         response_card_key = string_value(model_result.output.get("card_key")) or card_key
         target_card_key = string_value(model_result.output.get("target_card_key")) or None
+        offer_switch = bool(model_result.output.get("offer_switch")) and _can_offer_card_switch(target_card_key)
         answer = string_value(model_result.output.get("answer")) or None
+        reason = string_value(model_result.output.get("reason")) or None
         if mode in {"answer_question", "off_topic"} and not answer:
             topic, answer = _fallback_answer(admin_message, mode=mode, topic=topic)
         if card_key and mode in {"answer_question", "out_of_scope"} and not answer:
@@ -375,13 +397,16 @@ def decide_site_route(
                 topic=topic,
                 target_card_key=target_card_key,
             )
+            offer_switch = mode == "out_of_scope" and _can_offer_card_switch(target_card_key)
 
         return OrionSiteDecision(
             mode=mode,  # type: ignore[arg-type]
             card_key=response_card_key,
             target_card_key=target_card_key,
+            offer_switch=offer_switch,
             topic=topic,
             answer=answer,
+            reason=reason,
             should_change_draft=bool(model_result.output.get("should_change_draft")),
             confidence=confidence,  # type: ignore[arg-type]
             model_status=model_result.status,
@@ -400,8 +425,10 @@ def decide_site_route(
             mode="out_of_scope",
             card_key=card_key,
             target_card_key=target_card_key,
+            offer_switch=_can_offer_card_switch(target_card_key),
             topic=topic,
             answer=answer,
+            reason="model_unavailable_card_fallback",
             should_change_draft=False,
             confidence="low",
             model_status=model_result.status,
@@ -414,6 +441,8 @@ def decide_site_route(
         mode="off_topic",
         topic=topic,
         answer=answer,
+        offer_switch=False,
+        reason="model_unavailable_step_fallback",
         should_change_draft=False,
         confidence="low",
         model_status=model_result.status,

@@ -285,7 +285,14 @@ export function initOrionAssistant(root: HTMLElement): void {
 		const button = target.closest<HTMLButtonElement>('[data-orion-action]');
 		if (!button) return;
 		const action = button.dataset.orionAction as OrionMessageAction['id'] | undefined;
-		if (action === 'confirm_summary' || action === 'edit_summary' || action === 'apply_proposal') {
+		if (
+			action === 'confirm_summary' ||
+			action === 'edit_summary' ||
+			action === 'apply_proposal' ||
+			action === 'switch_to_branding' ||
+			action === 'switch_to_typography' ||
+			action === 'switch_to_theme'
+		) {
 			void handleAction(action);
 		}
 	});

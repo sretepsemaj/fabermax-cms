@@ -7,7 +7,9 @@ export const SITE_SETTINGS_THEME_CARD_KEY = 'theme';
 
 export type SiteSettingsCard = {
 	cardKey: string;
+	title: string;
 	saveLabel: string;
+	entryMessage: string;
 	successMessage: string;
 	nextCardKey: string | null;
 	draftFromSummary: (summary: OrionSiteSummary | null) => Record<string, unknown> | null;

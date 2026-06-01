@@ -26,6 +26,7 @@ import type { OrionStepController } from './types';
 import { isSitePatchProposal, isSiteProposal, isSiteSummary } from '../workflowGuards';
 import {
 	getSiteSettingsCard,
+	getSiteSettingsCardByKey,
 	getSiteSettingsCardForSummary,
 } from '../cards/siteSettings';
 import { patchAdminSite } from '../../../../site/admin/api';
@@ -47,6 +48,12 @@ type SiteSettingsSubmitContext = {
 };
 
 type SiteSettingsProposal = OrionSiteProposal | OrionSitePatchProposal;
+
+const SWITCH_ACTION_CARD_KEYS: Partial<Record<OrionMessageAction['id'], string>> = {
+	switch_to_branding: 'branding',
+	switch_to_typography: 'typography',
+	switch_to_theme: 'theme',
+};
 
 type SiteSettingsStepController = OrionStepController<OrionSiteSummary, SiteSettingsProposal> & {
 	createEditMessage: (labels: OrionLabels) => OrionMessage;
@@ -122,6 +129,33 @@ function savedSettingsGuideMessage(topic: string | null, labels: OrionLabels): s
 		'',
 		`Update that field in Site Settings, then press ${labels.siteApplyProposal}.`,
 	].join('\n');
+}
+
+function switchActionForDecision(decision: { offer_switch?: boolean; target_card_key?: string | null }): OrionMessageAction | null {
+	if (!decision.offer_switch) return null;
+	const targetCard = getSiteSettingsCardByKey(decision.target_card_key);
+	if (!targetCard) return null;
+
+	const actionId = `switch_to_${targetCard.cardKey}` as OrionMessageAction['id'];
+	if (!SWITCH_ACTION_CARD_KEYS[actionId]) return null;
+
+	return {
+		id: actionId,
+		label: `Switch to ${targetCard.title}`,
+	};
+}
+
+function appendDecisionAnswer(
+	decision: { answer?: string | null; offer_switch?: boolean; target_card_key?: string | null },
+	appendMessage: (message: OrionMessage) => void,
+	fallbackText: string,
+): void {
+	const switchAction = switchActionForDecision(decision);
+	appendMessage({
+		role: 'assistant',
+		text: decision.answer || fallbackText,
+		actions: switchAction ? [switchAction] : undefined,
+	});
 }
 
 function humanSiteSettingField(field: string): string {
@@ -352,6 +386,25 @@ export const siteSettingsStep: SiteSettingsStepController = {
 	}: SiteSettingsActionContext): Promise<boolean> {
 		if (workflow.domain !== 'site') return false;
 
+		const switchCardKey = SWITCH_ACTION_CARD_KEYS[action];
+		if (switchCardKey) {
+			const targetCard = getSiteSettingsCardByKey(switchCardKey);
+			if (!targetCard) return true;
+
+			setWorkflow({
+				...workflow,
+				step: 'collecting',
+				activeCardKey: targetCard.cardKey,
+				summary: null,
+				proposal: null,
+			});
+			appendMessage({
+				role: 'assistant',
+				text: targetCard.entryMessage,
+			});
+			return true;
+		}
+
 		if (action === 'confirm_summary') {
 			if (!isSiteSummary(workflow.summary)) return true;
 			await confirmSiteSettingsDraft({ workflow, labels, setWorkflow, appendMessage });
@@ -401,10 +454,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 					decision.answer &&
 					(decision.mode === 'answer_question' || decision.mode === 'off_topic' || decision.mode === 'out_of_scope')
 				) {
-					appendMessage({
-						role: 'assistant',
-						text: decision.answer,
-					});
+					appendDecisionAnswer(decision, appendMessage, labels.editReply);
 					return true;
 				}
 
@@ -429,10 +479,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 				(decision.mode === 'answer_question' || decision.mode === 'off_topic' || decision.mode === 'out_of_scope') &&
 				decision.answer
 			) {
-				appendMessage({
-					role: 'assistant',
-					text: decision.answer,
-				});
+				appendDecisionAnswer(decision, appendMessage, labels.editReply);
 				return true;
 			}
 
@@ -451,10 +498,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 			}
 
 			if (!decision.should_change_draft) {
-				appendMessage({
-					role: 'assistant',
-					text: decision.answer || labels.editReply,
-				});
+				appendDecisionAnswer(decision, appendMessage, labels.editReply);
 				return true;
 			}
 

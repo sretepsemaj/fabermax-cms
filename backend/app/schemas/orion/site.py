@@ -74,8 +74,10 @@ class OrionSiteDecision(BaseModel):
     mode: SiteDecisionMode = "off_topic"
     card_key: str | None = None
     target_card_key: str | None = None
+    offer_switch: bool = False
     topic: str | None = None
     answer: str | None = None
+    reason: str | None = None
     should_change_draft: bool = False
     confidence: DecisionConfidence = "low"
     model_status: str = "not_configured"
