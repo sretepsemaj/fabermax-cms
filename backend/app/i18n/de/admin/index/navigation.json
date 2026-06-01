@@ -1,8 +1,8 @@
 {
-  "admin.index.navigation.step": "Schritt 05",
-  "admin.index.navigation.title": "Navigation",
-  "admin.index.navigation.body": "Wähle aus, welche Seiten im Header erscheinen und wie Besucher durch die Website gehen.",
+  "admin.index.navigation.step": "Schritt 03",
+  "admin.index.navigation.title": "Header",
+  "admin.index.navigation.body": "Richte den oberen Bereich der Website ein: Markenanzeige, Header-Layout und Navigationslinks, mit denen Besucher durch die Website gehen.",
   "admin.index.navigation.status_has_links": "Navigation hat Seitenlinks",
   "admin.index.navigation.status_empty": "Noch keine Seitenlinks ausgewählt",
-  "admin.index.navigation.action": "Navigation bearbeiten"
+  "admin.index.navigation.action": "Header bearbeiten"
 }
