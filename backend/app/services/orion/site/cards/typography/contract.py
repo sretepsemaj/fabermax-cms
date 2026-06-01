@@ -22,8 +22,8 @@ OUT_OF_SCOPE = {
     "logo path": "branding",
     "brand font": "branding",
     "site name font": "branding",
-    "colors": "theme_colors",
-    "theme": "theme_colors",
+    "colors": "theme",
+    "theme": "theme",
     "seo": "seo",
     "search description": "seo",
     "buttons": "buttons",
@@ -85,8 +85,8 @@ def fallback_decision_answer(
         )
 
     if "color" in compact or "theme" in compact:
-        return resolved_topic, "theme_colors", (
-            "Colors belong to the Theme Colors card, not Typography. "
+        return resolved_topic, "theme", (
+            "Colors belong to the Theme card, not Typography. "
             "This card only handles the main site font."
         )
 

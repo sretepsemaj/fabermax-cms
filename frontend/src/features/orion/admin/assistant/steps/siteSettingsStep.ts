@@ -54,6 +54,17 @@ type SiteSettingsStepController = OrionStepController<OrionSiteSummary, SiteSett
 	handleSubmit: (context: SiteSettingsSubmitContext) => Promise<boolean>;
 };
 
+let cardSaveRefreshScheduled = false;
+
+function scheduleSiteSettingsRefresh(): void {
+	if (cardSaveRefreshScheduled || typeof window === 'undefined') return;
+	cardSaveRefreshScheduled = true;
+
+	window.setTimeout(() => {
+		window.location.reload();
+	}, 900);
+}
+
 const SAVED_SETTING_GUIDES: Record<string, { label: string; valueHint: string }> = {
 	site_name: {
 		label: 'Site name',
@@ -197,6 +208,7 @@ async function confirmSiteSettingsDraft({
 				role: 'assistant',
 				text: activeCard.successMessage,
 			});
+			scheduleSiteSettingsRefresh();
 		} catch (error) {
 			console.error('[orion] site settings card apply failed', error);
 			appendMessage(siteSettingsStep.createApplyErrorMessage(labels));

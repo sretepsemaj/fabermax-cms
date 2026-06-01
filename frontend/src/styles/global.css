@@ -41,6 +41,10 @@
 	--admin-color-focus-ring: #2563eb;
 	--admin-color-disabled-bg: #f3f4f6;
 	--admin-color-disabled-text: #6b7280;
+	--admin-color-field-bg: #ffffff;
+	--admin-color-field-text: #111827;
+	--admin-color-field-placeholder: #6b7280;
+	--admin-color-field-border: #d1d5db;
 
 	/* Layout */
 	--site-container-width: 72rem;

@@ -1,11 +1,13 @@
 import type { OrionSiteSummary } from '../../../../core/workflow/siteSettings';
 import { brandingCard } from './branding';
+import { themeCard } from './theme';
 import { typographyCard } from './typography';
 import type { SiteSettingsCard } from './types';
 
 const siteSettingsCards: SiteSettingsCard[] = [
 	brandingCard,
 	typographyCard,
+	themeCard,
 ];
 
 export function getSiteSettingsCard(cardKey?: string | null): SiteSettingsCard {

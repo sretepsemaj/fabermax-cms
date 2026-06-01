@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.orion.site.cards import branding, typography
+from app.services.orion.site.cards import branding, theme, typography
 
 
 def get_site_card_contract(card_key: str | None) -> dict[str, Any]:
@@ -10,6 +10,8 @@ def get_site_card_contract(card_key: str | None) -> dict[str, Any]:
         return branding.card_contract_for_model()
     if card_key == typography.CARD_KEY:
         return typography.card_contract_for_model()
+    if card_key == theme.CARD_KEY:
+        return theme.card_contract_for_model()
 
     return branding.card_contract_for_model()
 
@@ -31,6 +33,13 @@ def get_site_card_fallback_answer(
         )
     if card_key == typography.CARD_KEY:
         return typography.fallback_decision_answer(
+            message,
+            mode=mode,
+            topic=topic,
+            target_card_key=target_card_key,
+        )
+    if card_key == theme.CARD_KEY:
+        return theme.fallback_decision_answer(
             message,
             mode=mode,
             topic=topic,
@@ -60,6 +69,12 @@ def summarize_site_card(
         )
     if card_key == typography.CARD_KEY:
         return typography.summarize_typography_card(
+            admin_message=admin_message,
+            current_card_draft=current_card_draft,
+            capabilities=capabilities,
+        )
+    if card_key == theme.CARD_KEY:
+        return theme.summarize_theme_card(
             admin_message=admin_message,
             current_card_draft=current_card_draft,
             capabilities=capabilities,

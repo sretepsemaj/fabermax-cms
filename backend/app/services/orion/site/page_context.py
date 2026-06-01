@@ -33,13 +33,23 @@ def site_settings_page_context_for_model() -> dict[str, Any]:
                 ],
             },
             {
-                "card_key": "theme_colors",
-                "title": "Theme Colors",
+                "card_key": "theme",
+                "title": "Theme",
                 "status": "later",
                 "controls": [
-                    "site color palette",
-                    "button colors",
-                    "background and text colors",
+                    "one main color",
+                    "optional accent color",
+                    "light or dark theme mode",
+                ],
+            },
+            {
+                "card_key": "components",
+                "title": "Components",
+                "status": "later",
+                "controls": [
+                    "button style",
+                    "corner radius",
+                    "layout width",
                 ],
             },
         ],

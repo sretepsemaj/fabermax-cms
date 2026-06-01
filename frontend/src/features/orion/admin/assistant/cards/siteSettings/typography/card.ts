@@ -2,6 +2,7 @@ import type { OrionSiteSummary } from '../../../../../core/workflow/siteSettings
 import type { OrionSiteSettingsTypographyDraft } from '../../../../../core/workflow/siteSettings/cards/typography';
 import type { SiteSettings } from '../../../../../../site/core/types';
 import {
+	SITE_SETTINGS_THEME_CARD_KEY,
 	SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
 	type SiteSettingsCard,
 } from '../types';
@@ -34,8 +35,19 @@ export function typographyPatchFromSiteSummary(summary: OrionSiteSummary): Parti
 export const typographyCard: SiteSettingsCard = {
 	cardKey: SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
 	saveLabel: 'Save typography',
-	successMessage: 'Typography saved. Next, let’s choose the site colors.',
-	nextCardKey: 'theme_colors',
+	successMessage: [
+		'Typography saved. Now let’s choose the site color theme.',
+		'',
+		'This section controls the main colors for the website, including the page background, text, borders, and button colors.',
+		'',
+		'You only need to give me:',
+		'1. One main color you like',
+		'2. An optional accent color, if you want one',
+		'3. Whether you want a light or dark theme',
+		'',
+		'I’ll use the site defaults to create a balanced color theme you can adjust before saving.',
+	].join('\n'),
+	nextCardKey: SITE_SETTINGS_THEME_CARD_KEY,
 	draftFromSummary: typographyDraftFromSiteSummary,
 	isSummary: isTypographySummary,
 	patchFromSummary: typographyPatchFromSiteSummary,

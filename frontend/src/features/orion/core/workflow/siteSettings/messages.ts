@@ -1,6 +1,7 @@
 import type { OrionLabels, OrionMessage } from '../../types';
 import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from './types';
 import { createBrandingCardReview } from './cards/branding';
+import { createThemeCardReview } from './cards/theme';
 import { createTypographyCardReview } from './cards/typography';
 import {
 	createSiteSettingsPatchReviewCard,
@@ -40,6 +41,19 @@ function typographyDraft(summary: OrionSiteSummary) {
 	};
 }
 
+function themeDraft(summary: OrionSiteSummary) {
+	const modelInput = summary.model_input;
+	if (!isRecord(modelInput) || modelInput.card_key !== 'theme') return null;
+	const cardSummary = isRecord(modelInput) ? modelInput.card_summary : null;
+	if (!isRecord(cardSummary)) return null;
+
+	return {
+		primary_color: stringValue(cardSummary.primary_color),
+		accent_color: stringValue(cardSummary.accent_color),
+		theme_mode: themeModeValue(cardSummary.theme_mode),
+	};
+}
+
 export function createSiteSettingsSummaryMessage(
 	summary: OrionSiteSummary,
 	labels: OrionLabels,
@@ -68,11 +82,27 @@ export function createSiteSettingsSummaryMessage(
 		};
 	}
 
+	const theme = themeDraft(summary);
+	if (theme) {
+		return {
+			role: 'assistant',
+			text: '',
+			review: createThemeCardReview(theme, labels),
+			actions: [
+				{ id: 'confirm_summary', label: 'Save theme' },
+			],
+		};
+	}
+
 	return {
 		role: 'assistant',
 		text: '',
 		review: createSiteSettingsReviewCard(summary, labels),
 	};
+}
+
+function themeModeValue(value: unknown): 'light' | 'dark' | '' {
+	return value === 'light' || value === 'dark' ? value : '';
 }
 
 export function createSiteSettingsConfirmedMessage(labels: OrionLabels): OrionMessage {

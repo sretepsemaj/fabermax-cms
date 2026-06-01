@@ -18,14 +18,14 @@ const pickerValue = colorInputValue(value);
 <AdminField label={label} forId={id} help={help}>
 	<div class="flex items-center gap-2" data-admin-color-field>
 		<input
-			class="h-9 w-11 shrink-0 cursor-pointer rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-1"
+			class="h-9 w-11 shrink-0 cursor-pointer rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-1"
 			type="color"
 			value={pickerValue}
 			aria-label={`${label} color picker`}
 			data-admin-color-picker
 		/>
 		<input
-			class="block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 font-mono text-sm"
+			class="block w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-2 font-mono text-sm text-[var(--admin-color-field-text)] placeholder:text-[var(--admin-color-field-placeholder)]"
 			type="text"
 			id={id}
 			name={name}
