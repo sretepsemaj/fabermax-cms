@@ -1,12 +1,16 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 import SiteProfilePage from '../../features/siteProfile/admin/components/SiteProfilePage.astro';
+import { getAdminPages } from '../../features/pages/admin/api';
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
+import type { CmsPage } from '../../features/pages/core/types';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
 import OrionActivationCard from '../../features/orion/admin/components/OrionActivationCard.astro';
+
+let pages: CmsPage[] = [];
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
@@ -21,6 +25,12 @@ const {
 	'admin/index/site_profile',
 	'admin/orion/assistant',
 ]);
+
+try {
+	pages = await getAdminPages({ apiBaseUrl, headers });
+} catch {
+	pages = [];
+}
 
 const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice(Astro.url.searchParams, t);
 ---
@@ -51,7 +61,7 @@ const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice
 		</div>
 
 		{profile ? (
-			<SiteProfilePage profile={profile} t={t} />
+			<SiteProfilePage profile={profile} pages={pages} t={t} />
 		) : null}
 	</main>
 </Layout>

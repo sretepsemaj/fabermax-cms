@@ -2,21 +2,28 @@
 import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminActions from '../../../../components/admin/actions/Action.astro';
 import SiteProfileAssetOrganizationSection from './SiteProfileAssetOrganizationSection.astro';
+import SiteProfileStarterPagesSection from './SiteProfileStarterPagesSection.astro';
 import SiteProfileTypeSection from './SiteProfileTypeSection.astro';
 
+import type { CmsPage } from '../../../pages/core/types';
 import type { SiteProfile } from '../../core/types';
 
 type Props = {
 	profile: SiteProfile;
+	pages: CmsPage[];
 	t: (key: string, fallback: string) => string;
 };
 
-const { profile, t } = Astro.props;
+const { profile, pages, t } = Astro.props;
 ---
 
 <form id="site_profile_form" class="mt-6 grid gap-6" method="POST" action="/admin/action/site-profile/save">
 	<AdminCard>
 		<SiteProfileTypeSection profile={profile} t={t} />
+	</AdminCard>
+
+	<AdminCard>
+		<SiteProfileStarterPagesSection pages={pages} t={t} />
 	</AdminCard>
 
 	<AdminCard>

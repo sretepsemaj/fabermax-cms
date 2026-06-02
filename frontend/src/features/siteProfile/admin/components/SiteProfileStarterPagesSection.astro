@@ -1,0 +1,35 @@
+---
+import AdminField from '../../../../components/admin/fields/Field.astro';
+
+import type { CmsPage } from '../../../pages/core/types';
+
+type Props = {
+	pages: CmsPage[];
+	t: (key: string, fallback: string) => string;
+};
+
+const { pages, t } = Astro.props;
+const navPages = pages
+	.filter((page) => page.published && page.show_in_nav)
+	.sort((a, b) => (a.nav_order ?? 999) - (b.nav_order ?? 999) || a.title.localeCompare(b.title));
+---
+
+<div class="grid gap-4">
+	<AdminField label={t('admin.index.site_profile.starter_pages', 'Starter pages')} help={t('admin.index.site_profile.starter_pages_help', 'Published pages that are shown in navigation. Orion will create these from the starter page plan when Site Profile setup is applied.')}>
+		<div class="grid gap-2">
+			{navPages.length ? navPages.map((page) => (
+				<div class="grid gap-1 rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)] md:grid-cols-[1fr_auto] md:items-center">
+					<div>
+						<div class="font-medium">{page.nav_label || page.title}</div>
+						<div class="text-xs text-[var(--admin-color-field-placeholder)]">{page.path}</div>
+					</div>
+					<div class="text-xs font-medium uppercase text-[var(--admin-color-field-placeholder)]">{page.template}</div>
+				</div>
+			)) : (
+				<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-placeholder)]">
+					{t('admin.index.site_profile.starter_pages_empty', 'No published navigation pages yet. Orion will suggest and create them during Site Profile setup.')}
+				</div>
+			)}
+		</div>
+	</AdminField>
+</div>

@@ -54,18 +54,6 @@ def ensure_site_profile_row(db: Session) -> SiteProfile:
                 changed = True
         row.localization_json = localization
 
-        default_pages = list(row.default_pages_json or [])
-        existing_default_paths = {
-            str(page.get("path", "")).strip()
-            for page in default_pages
-            if isinstance(page, dict)
-        }
-        for page in defaults["default_pages"]:
-            if page["path"] not in existing_default_paths:
-                default_pages.append(page)
-                changed = True
-        row.default_pages_json = default_pages
-
         template_defaults = dict(row.template_defaults_json or {})
         for template, value in defaults["template_defaults"].items():
             if template not in template_defaults:
