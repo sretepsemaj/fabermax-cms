@@ -4,7 +4,7 @@ import re
 
 from app.schemas.orion import OrionSiteProposal, OrionSiteSummary
 from app.schemas.site_config import SiteTheme, SiteThemeColors, SiteThemeRadius
-from app.services.orion.site._catalog import SITE_SETTINGS_FIELD_CATALOG
+from app.services.orion.site_config._catalog import SITE_SETTINGS_FIELD_CATALOG
 
 
 def _radius_for_summary(summary: OrionSiteSummary) -> str:

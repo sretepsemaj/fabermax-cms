@@ -4,12 +4,12 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteCapabilities, OrionSiteSummary
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site.cards import summarize_site_card
-from app.services.orion.site._catalog import (
+from app.services.orion.site_config.cards import summarize_site_card
+from app.services.orion.site_config._catalog import (
     site_settings_catalog_for_model,
     site_settings_field_purpose,
 )
-from app.services.orion.site.capabilities import get_site_capabilities
+from app.services.orion.site_config.capabilities import get_site_capabilities
 from app.services.orion.site_profile._utils import (
     compact_site_settings_summary_context,
     sanitize_missing_fields,

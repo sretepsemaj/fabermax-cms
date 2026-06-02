@@ -65,5 +65,5 @@ ADMIN_HOME_TOPIC_HINTS: dict[str, dict[str, object]] = {
 }
 
 
-def admin_home_topic_hints_for_model() -> dict[str, object]:
+def admin_home_topic_hints_for_model() -> dict[str, dict[str, object]]:
     return ADMIN_HOME_TOPIC_HINTS

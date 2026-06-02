@@ -3,7 +3,7 @@ from .site_profile import (
     propose_site_profile_from_summary,
     summarize_site_profile_context,
 )
-from .site import (
+from .site_config import (
     apply_site_proposal,
     propose_site_from_summary,
     summarize_site_context,

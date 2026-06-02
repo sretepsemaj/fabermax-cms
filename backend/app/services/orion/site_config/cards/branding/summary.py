@@ -4,11 +4,11 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteCapabilities, OrionSiteSummary
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site.cards.branding.contract import (
+from app.services.orion.site_config.cards.branding.contract import (
     card_contract_for_model,
     empty_card_summary,
 )
-from app.services.orion.site.page_context import site_settings_page_context_for_model
+from app.services.orion.site_config.page_context import site_settings_page_context_for_model
 from app.services.orion.site_profile._utils import string_value
 
 

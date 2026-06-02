@@ -19,7 +19,7 @@ from app.schemas.orion import (
     OrionSiteSummaryRequest,
 )
 from app.schemas.site_config import SiteConfigRead
-from app.services.orion.site import (
+from app.services.orion.site_config import (
     apply_site_proposal,
     decide_site_route,
     get_site_capabilities,

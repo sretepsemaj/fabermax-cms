@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.schemas.orion import OrionSiteCapabilities
-from app.services.orion.site._catalog import (
+from app.services.orion.site_config._catalog import (
     site_settings_catalog_for_model,
     site_settings_summary_shape,
 )

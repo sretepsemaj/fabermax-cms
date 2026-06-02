@@ -25,7 +25,7 @@ def _controls_from_contract(contract: dict[str, Any]) -> list[str]:
 
 
 def _cards_for_page_context() -> list[dict[str, object]]:
-    from app.services.orion.site.cards import get_site_card_contracts
+    from app.services.orion.site_config.cards import get_site_card_contracts
 
     cards: list[dict[str, object]] = []
     for index, contract in enumerate(get_site_card_contracts()):

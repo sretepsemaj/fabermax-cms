@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from app.services.orion.site.cards import branding, theme, typography
+from app.services.orion.site_config.cards import branding, theme, typography
 
 
 @dataclass(frozen=True)
