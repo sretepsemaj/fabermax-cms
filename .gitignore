@@ -48,7 +48,7 @@ backend/data/media/about/portraits/*
 # test folder json state filess
 backend/tests/api/admin/cms_pages/.cms_pages_state.json
 backend/tests/api/admin/assets/.assets_state.json
-backend/tests/api/admin/site_settings/.site_settings_state.json
+backend/tests/api/admin/site_config/.site_config_state.json
 backend/tests/api/admin/header_nav/.header_nav_state.json
 backend/tests/api/admin/footer/.footer_state.json
 backend/tests/api/admin/admin_auth/.admin_auth_state.json

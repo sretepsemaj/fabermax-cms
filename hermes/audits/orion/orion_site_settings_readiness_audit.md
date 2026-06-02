@@ -204,7 +204,7 @@ If the goal is “finish Site Settings with minimal churn,” these are the high
 
 5. `frontend/src/features/orion/core/pageContext.ts`
 - verify that path-based initial context still aligns with workflow domain rules
-- especially important because page context uses `site_settings` while workflow domain uses `site`
+- especially important because page context uses `site_config` while workflow domain uses `site`
 
 ### Medium priority cleanup directly related to finishing the flow
 
@@ -273,7 +273,7 @@ Yes.
 ### A. Domain naming is still inconsistent
 
 There are multiple names representing roughly the same concept:
-- page context key: `site_settings`
+- page context key: `site_config`
 - workflow domain: `site`
 - backend route folder and endpoint: `site`
 - UI labels/title: `Site Settings`

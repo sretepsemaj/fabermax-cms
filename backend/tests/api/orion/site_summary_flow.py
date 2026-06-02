@@ -193,7 +193,7 @@ def main() -> None:
     body = assert_api_success(res, resource=ORION_RESOURCE, action="capabilities")
     capabilities = body["data"]["capabilities"]
 
-    assert capabilities["task"] == "site_settings_setup"
+    assert capabilities["task"] == "site_config_setup"
     assert "summary_shape" in capabilities
     assert "proposal_shape" in capabilities
     assert "model_instruction" in capabilities
@@ -223,7 +223,7 @@ def main() -> None:
     body = assert_api_success(res, resource=ORION_RESOURCE, action="decide")
     decision = assert_decision_data(body)
 
-    assert decision["model_input"]["task"] == "site_settings_decide"
+    assert decision["model_input"]["task"] == "site_config_decide"
     assert decision["model_input"]["admin_message"] == decision_message
     assert decision["model_input"]["allowed_modes"] == [
         "create_summary",
@@ -242,7 +242,7 @@ def main() -> None:
         assert decision["should_change_draft"] is True
 
     print("AGENT CHECK: Orion site decide uses one clear mode instead of mode plus operation")
-    print("AGENT CHECK: Orion site decide can route initial Site Settings setup input")
+    print("AGENT CHECK: Orion site decide can route initial Site Identity & Theme setup input")
 
     log("ORION SITE SUMMARY RETURNS AGENT ENVELOPE")
     message = (
@@ -262,7 +262,7 @@ def main() -> None:
     assert summary["admin_message"] == message
     assert summary["model_status"] in {"completed", "disabled", "not_configured"}
     assert summary["model_input"]["admin_message"] == message
-    assert summary["model_input"]["task"] == "site_settings_setup"
+    assert summary["model_input"]["task"] == "site_config_setup"
     assert "output_shape" in summary["model_input"]
 
     if summary["model_status"] == "completed":
@@ -345,15 +345,17 @@ def main() -> None:
 
     body = assert_api_success(res, resource=ORION_RESOURCE, action="apply")
     saved = body["data"]
-    assert isinstance(saved, dict), "saved site settings must be an object"
+    assert isinstance(saved, dict), "saved site config must be an object"
 
-    assert saved["site_name"] == proposal["site_name"]
-    assert saved["primary_font"] == proposal["primary_font"]
-    assert saved["theme"] == proposal["theme"]
-    assert saved["default_seo_title"] == proposal["default_seo_title"]
-    assert saved["default_seo_description"] == proposal["default_seo_description"]
+    assert saved["identity"]["site_name"] == proposal["site_name"]
+    assert saved["brand"]["site_name_font"] == proposal["site_name_font"]
+    assert saved["theme"]["primary_font"] == proposal["primary_font"]
+    assert saved["theme"]["colors"] == proposal["theme"]["colors"]
+    assert saved["theme"]["radius"] == proposal["theme"]["radius"]
+    assert saved["seo_defaults"]["title"] == proposal["default_seo_title"]
+    assert saved["seo_defaults"]["description"] == proposal["default_seo_description"]
 
-    print("AGENT CHECK: Orion site apply saves through admin.site contract")
+    print("AGENT CHECK: Orion site apply saves through admin.site_config contract")
     log("ORION SITE SUMMARY FLOW PASSED")
 
 

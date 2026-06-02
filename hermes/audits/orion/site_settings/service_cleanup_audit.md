@@ -177,9 +177,9 @@ Mostly legacy whole-step flow:
   - `_fallback_answer`
   - the no-card fallback path in `decide_site_route`
 - `_catalog.py`
-  - `SITE_SETTINGS_FIELD_CATALOG`
-  - `site_settings_summary_shape`
-  - `site_settings_field_purpose`
+  - `SITE_CONFIG_FIELD_CATALOG`
+  - `site_config_summary_shape`
+  - `site_config_field_purpose`
 - `capabilities.py`
   - almost entirely old whole-step capabilities packaging
 - `proposal.py`

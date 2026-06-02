@@ -3,10 +3,10 @@ from __future__ import annotations
 from typing import Any
 
 
-# Compatibility catalog for the older whole-step Site Settings flow.
+# Compatibility catalog for the older whole-step Site Identity & Theme flow.
 # Card-native Step 02 behavior should use cards/*/contract.py through
 # cards/registry.py as the source of truth instead.
-SITE_SETTINGS_FIELD_CATALOG: dict[str, dict[str, Any]] = {
+SITE_CONFIG_FIELD_CATALOG: dict[str, dict[str, Any]] = {
     "site_name": {
         "label": "Site name",
         "kind": "text",
@@ -88,7 +88,7 @@ SITE_SETTINGS_FIELD_CATALOG: dict[str, dict[str, Any]] = {
 }
 
 
-def site_settings_summary_shape() -> dict[str, object]:
+def site_config_summary_shape() -> dict[str, object]:
     return {
         "site_name": "string",
         "short_description": "string",
@@ -103,14 +103,14 @@ def site_settings_summary_shape() -> dict[str, object]:
     }
 
 
-def site_settings_field_purpose() -> dict[str, str]:
+def site_config_field_purpose() -> dict[str, str]:
     return {
         key: str(config["description"])
-        for key, config in SITE_SETTINGS_FIELD_CATALOG.items()
+        for key, config in SITE_CONFIG_FIELD_CATALOG.items()
     } | {
         "missing_fields": "Required output_shape fields still unknown after reading the admin message and current_summary.",
     }
 
 
-def site_settings_catalog_for_model() -> dict[str, dict[str, Any]]:
-    return SITE_SETTINGS_FIELD_CATALOG
+def site_config_catalog_for_model() -> dict[str, dict[str, Any]]:
+    return SITE_CONFIG_FIELD_CATALOG

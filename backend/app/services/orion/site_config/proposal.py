@@ -4,11 +4,11 @@ import re
 
 from app.schemas.orion import OrionSiteProposal, OrionSiteSummary
 from app.schemas.site_config import SiteTheme, SiteThemeColors, SiteThemeRadius
-from app.services.orion.site_config._catalog import SITE_SETTINGS_FIELD_CATALOG
+from app.services.orion.site_config._catalog import SITE_CONFIG_FIELD_CATALOG
 
 
 def _radius_for_summary(summary: OrionSiteSummary) -> str:
-    corner_catalog = SITE_SETTINGS_FIELD_CATALOG["corner_style"]
+    corner_catalog = SITE_CONFIG_FIELD_CATALOG["corner_style"]
     mapping = corner_catalog["system_mapping"]
     corner_style = summary.corner_style if summary.corner_style in mapping else corner_catalog["default"]
     return str(mapping[corner_style])

@@ -39,7 +39,7 @@ starts Uvicorn on `http://localhost:4010`.
 | Domain | Admin Flow | Public Flow | Resource(s) | Notes |
 | --- | --- | --- | --- | --- |
 | Auth | `admin_auth_flow` | none | `admin.auth` | login cookie, me, logout, unauthorized |
-| Site settings | `site_settings_flow` | included | `admin.site`, `public.site` | singleton update, public reflect, restore |
+| Site config | `site_config_flow` | included | `admin.site_config`, `public.site_config` | singleton update, public reflect, restore |
 | Header nav | `header_nav_flow` | included | `admin.header_nav`, `public.header_nav` | singleton update, public reflect, restore |
 | Footer | `footer_flow` | included | `admin.footer`, `public.footer` | singleton update, public reflect, restore |
 | CMS pages | `cms_pages_flow` | included | `admin.pages`, `public.pages` | create, read, patch, visibility, delete |
@@ -56,7 +56,7 @@ Run a flow from `backend/`:
 
 ```bash
 python3 -m tests.api.admin.admin_auth.admin_auth_flow
-python3 -m tests.api.admin.site_settings.site_settings_flow
+python3 -m tests.api.admin.site_config.site_config_flow
 python3 -m tests.api.admin.header_nav.header_nav_flow
 python3 -m tests.api.admin.footer.footer_flow
 python3 -m tests.api.admin.cms_pages.cms_pages_flow
@@ -114,7 +114,7 @@ backend/tests/api/admin/assets/.assets_state.json
 backend/tests/api/admin/cms_pages/.cms_pages_state.json
 backend/tests/api/admin/footer/.footer_state.json
 backend/tests/api/admin/header_nav/.header_nav_state.json
-backend/tests/api/admin/site_settings/.site_settings_state.json
+backend/tests/api/admin/site_config/.site_config_state.json
 ```
 
 If a flow crashes, deleting the state file and rerunning from the first step is

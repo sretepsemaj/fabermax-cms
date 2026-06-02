@@ -33,7 +33,7 @@ EXPECTED_SUMMARY_KEYS = {
     "suggested_default_pages",
     "suggested_asset_roles",
     "suggested_collections",
-    "deferred_to_site_settings",
+    "deferred_to_site_config",
     "missing_fields",
 }
 
@@ -85,7 +85,7 @@ def assert_summary_contract(summary: dict[str, Any]) -> None:
     assert isinstance(summary["suggested_default_pages"], list)
     assert isinstance(summary["suggested_asset_roles"], list)
     assert isinstance(summary["suggested_collections"], list)
-    assert isinstance(summary["deferred_to_site_settings"], list)
+    assert isinstance(summary["deferred_to_site_config"], list)
     assert isinstance(summary["missing_fields"], list)
 
     for key in [
@@ -94,7 +94,7 @@ def assert_summary_contract(summary: dict[str, Any]) -> None:
         "suggested_default_pages",
         "suggested_asset_roles",
         "suggested_collections",
-        "deferred_to_site_settings",
+        "deferred_to_site_config",
         "missing_fields",
     ]:
         for item in summary[key]:
@@ -191,7 +191,7 @@ def main() -> None:
         "team_image",
         "contact_image",
     ]
-    assert capabilities["deferred_to_site_settings"] == ["site_name", "logo", "colors", "fonts", "seo"]
+    assert capabilities["deferred_to_site_config"] == ["site_name", "logo", "colors", "fonts", "seo"]
     assert "summary_shape" in capabilities
     assert "proposal_shape" in capabilities
     assert "model_instruction" in capabilities
@@ -250,7 +250,7 @@ def main() -> None:
         assert summary["suggested_asset_roles"] == []
         assert summary["suggested_collections"] == []
     assert summary["tone"] == []
-    assert summary["deferred_to_site_settings"] == ["site_name", "logo", "colors", "fonts", "seo"]
+    assert summary["deferred_to_site_config"] == ["site_name", "logo", "colors", "fonts", "seo"]
     if summary["model_status"] != "completed":
         assert summary["missing_fields"] == [
             "site_type",

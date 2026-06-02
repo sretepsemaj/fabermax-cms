@@ -41,10 +41,10 @@ def _cards_for_page_context() -> list[dict[str, object]]:
     return cards
 
 
-def site_settings_page_context_for_model() -> dict[str, Any]:
+def site_config_page_context_for_model() -> dict[str, Any]:
     return {
         "page_key": "site_identity_theme",
-        "step": "site_settings",
+        "step": "site_config",
         "title": "Site Identity & Theme",
         "purpose": (
             "Configure the site identity and theme. This page is handled one card at a time "

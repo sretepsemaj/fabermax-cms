@@ -11,7 +11,7 @@ Scope:
 
 The current setup flow is close, but Step 02 is carrying too much conceptual weight.
 
-Today, `site_settings` owns:
+Today, `site_config` owns:
 - public identity: `site_name`, `logo_path`, `site_name_font`
 - visual theme: `primary_font`, `theme_json`
 - SEO defaults: `default_seo_title`, `default_seo_description`
@@ -36,7 +36,7 @@ Recommended v2 direction:
 
 ## Current Model Map
 
-### `site_settings`
+### `site_config`
 
 Current file:
 - `backend/app/models/site.py`
@@ -194,7 +194,7 @@ Should not own:
 
 Notes:
 - Rename the admin step from "Site Identity & Theme" to "Site Theme" once identity moves out.
-- Keep `site_settings` as the backing table temporarily if that avoids churn, but stop presenting it as one mixed product domain.
+- Keep `site_config` as the backing table temporarily if that avoids churn, but stop presenting it as one mixed product domain.
 
 ### Step 03: Header
 
@@ -287,7 +287,7 @@ Recommended split:
 
 Near-term options:
 
-1. Keep SEO defaults in `site_settings`, but present them as "SEO Defaults" outside Site Theme.
+1. Keep SEO defaults in `site_config`, but present them as "SEO Defaults" outside Site Theme.
 - Lowest migration cost.
 - Still a little conceptually muddy.
 - Acceptable if we are trying not to overbuild.
@@ -304,7 +304,7 @@ Near-term options:
 
 Recommendation:
 - For v2 planning, define a conceptual `SiteSeoDefaults` model.
-- For staged migration, leave columns in `site_settings` until the UI/API split proves useful.
+- For staged migration, leave columns in `site_config` until the UI/API split proves useful.
 
 ## Identity Ownership
 
@@ -314,7 +314,7 @@ Question:
 Recommendation:
 - Product boundary: Site Profile owns identity during setup.
 - Long-term data boundary: a separate `site_identity` model is the cleanest.
-- Near-term migration: keep the existing columns in `site_settings`, but expose them through a Site Profile/Identity API shape.
+- Near-term migration: keep the existing columns in `site_config`, but expose them through a Site Profile/Identity API shape.
 
 Why:
 - Site name/logo are not visual theme.
@@ -486,11 +486,11 @@ Actions:
 Actions:
 - Rename Step 02 from "Site Identity & Theme" to "Site Theme".
 - Move site name/logo questions from Step 02 copy into Step 01 copy.
-- Keep existing `site_settings` columns as compatibility storage.
+- Keep existing `site_config` columns as compatibility storage.
 - Update Orion prompts/contracts so Step 01 owns identity and Step 02 owns theme.
 
 Risk:
-- Step 01 apply may need to write identity fields into `site_settings`.
+- Step 01 apply may need to write identity fields into `site_config`.
 
 Mitigation:
 - Treat this as a compatibility write, not proof that Site Settings owns identity.
@@ -501,7 +501,7 @@ Actions:
 - Add identity-shaped serializers/schemas if useful:
   - `SiteIdentityRead`
   - `SiteIdentityUpdate`
-- They may still read/write `site_settings.site_name/logo_path`.
+- They may still read/write `site_config.site_name/logo_path`.
 - Keep public rendering unchanged.
 
 Risk:
@@ -515,7 +515,7 @@ Mitigation:
 
 Actions:
 - Add `site_identity` table only if the compatibility layer becomes awkward.
-- Add `site_theme` or keep theme in `site_settings` depending on how much the theme grows.
+- Add `site_theme` or keep theme in `site_config` depending on how much the theme grows.
 - Consider `site_seo` only if SEO expands.
 
 Risk:
@@ -536,7 +536,7 @@ Keep:
 - Current Site Profile starter pages direction.
 
 Keep but rename/reframe:
-- `site_settings` can remain a backing store temporarily.
+- `site_config` can remain a backing store temporarily.
 - The Step 02 product name should become `Site Theme`.
 - The old "Site Settings" phrase should be treated as implementation/internal, not user-facing domain language.
 
@@ -553,7 +553,7 @@ Delete later:
 - Any UI copy implying Header/Footer own the site name/logo.
 
 Do not delete yet:
-- Existing `site_settings` identity columns.
+- Existing `site_config` identity columns.
 - Existing admin Site Settings page sections.
 - Existing Orion Site Settings files.
 

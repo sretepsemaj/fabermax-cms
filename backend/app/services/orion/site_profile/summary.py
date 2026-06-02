@@ -324,7 +324,7 @@ def _summary_from_proposal_draft_output(
         suggested_default_pages=page_titles,
         suggested_asset_roles=sanitized_roles,
         suggested_collections=string_list(asset_vocabulary.get("collections")),
-        deferred_to_site_settings=capabilities.deferred_to_site_settings,
+        deferred_to_site_config=capabilities.deferred_to_site_config,
         missing_fields=sanitize_missing_fields(output.get("missing_fields")),
     )
 
@@ -369,6 +369,6 @@ def summarize_site_profile_context(
         capabilities=capabilities,
         model_status=model_result.status,
         model_input=model_input,
-        deferred_to_site_settings=capabilities.deferred_to_site_settings,
+        deferred_to_site_config=capabilities.deferred_to_site_config,
         missing_fields=capabilities.required_summary_fields.copy(),
     )

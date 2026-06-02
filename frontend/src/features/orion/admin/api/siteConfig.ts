@@ -114,7 +114,7 @@ export async function proposeSitePatch(
 }
 
 export async function applySitePatch(patch: OrionSitePatchProposal): Promise<SiteConfig> {
-	const payload = patch.metadata.site_settings_patch;
+	const payload = patch.metadata.site_config_patch;
 	return await patchAdminSiteConfig(
 		payload && typeof payload === 'object' && !Array.isArray(payload)
 			? legacySitePatchToSiteConfigPatch(payload as Record<string, unknown>)

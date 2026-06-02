@@ -6,27 +6,27 @@ from app.schemas.orion import OrionSiteCapabilities, OrionSiteSummary
 from app.services.orion.model import run_orion_json_model
 from app.services.orion.site_config.cards import summarize_site_card
 from app.services.orion.site_config._catalog import (
-    site_settings_catalog_for_model,
-    site_settings_field_purpose,
+    site_config_catalog_for_model,
+    site_config_field_purpose,
 )
 from app.services.orion.site_config.capabilities import get_site_capabilities
 from app.services.orion.site_profile._utils import (
-    compact_site_settings_summary_context,
+    compact_site_config_summary_context,
     sanitize_missing_fields,
     string_list,
     string_value,
 )
 
 
-SITE_SETTINGS_MODEL_SYSTEM_PROMPT = (
-    "You are an Orion setup assistant for Step 02 Site Settings. Your job is to "
-    "create or update one safe site settings summary JSON object. You do not save "
+SITE_CONFIG_MODEL_SYSTEM_PROMPT = (
+    "You are an Orion setup assistant for Step 02 Site Identity & Theme. Your job is to "
+    "create or update one safe site config summary JSON object. You do not save "
     "data. You do not design pages. You only fill the requested JSON shape using "
     "the provided task object. Return JSON only. Do not include markdown. Keep "
     "JSON keys and enum values in English."
 )
 
-SITE_SETTINGS_SUMMARY_SCHEMA: dict[str, Any] = {
+SITE_CONFIG_SUMMARY_SCHEMA: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
     "required": [
@@ -62,15 +62,15 @@ def _compat_site_model_input(
     admin_message: str,
     current_summary: dict[str, object] | None,
 ) -> dict[str, object]:
-    compact_current_summary = compact_site_settings_summary_context(current_summary)
+    compact_current_summary = compact_site_config_summary_context(current_summary)
     mode = "update_summary" if compact_current_summary else "create_summary"
     model_input: dict[str, object] = {
         "task": capabilities.task,
         "mode": mode,
         "goal": capabilities.goal,
         "output_shape": capabilities.summary_shape,
-        "field_catalog": site_settings_catalog_for_model(),
-        "field_purpose": site_settings_field_purpose(),
+        "field_catalog": site_config_catalog_for_model(),
+        "field_purpose": site_config_field_purpose(),
         "rules": {
             "step_boundary": [
                 "Step 02 is for global site identity and theme settings.",
@@ -190,9 +190,9 @@ def _summarize_site_compat_context(
 
     model_result = run_orion_json_model(
         model_input=model_input,
-        response_name="orion_site_settings_summary",
-        json_schema=SITE_SETTINGS_SUMMARY_SCHEMA,
-        system_prompt=SITE_SETTINGS_MODEL_SYSTEM_PROMPT,
+        response_name="orion_site_config_summary",
+        json_schema=SITE_CONFIG_SUMMARY_SCHEMA,
+        system_prompt=SITE_CONFIG_MODEL_SYSTEM_PROMPT,
     )
 
     if model_result.status == "completed" and model_result.output is not None:

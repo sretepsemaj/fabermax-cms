@@ -8,18 +8,18 @@ from app.schemas.orion import (
     OrionSiteSummary,
 )
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site_config._catalog import SITE_SETTINGS_FIELD_CATALOG, site_settings_catalog_for_model
+from app.services.orion.site_config._catalog import SITE_CONFIG_FIELD_CATALOG, site_config_catalog_for_model
 from app.services.orion.site_config.proposal import _primary_font_for_summary, _theme_for_summary
 from app.services.orion.site_profile._utils import (
-    compact_site_settings_summary_context,
+    compact_site_config_summary_context,
     string_list,
     string_value,
 )
 
 
 SITE_PATCH_SYSTEM_PROMPT = (
-    "You are an Orion patch planner for Step 02 Site Settings. Your job is to "
-    "turn one admin message into a small list of safe Site Settings field changes. "
+    "You are an Orion patch planner for Step 02 Site Identity & Theme. Your job is to "
+    "turn one admin message into a small list of safe Site Identity & Theme field changes. "
     "Do not save data. Do not rewrite unrelated fields. Return JSON only. Keep "
     "JSON keys, field names, and enum values in English."
 )
@@ -62,13 +62,13 @@ SITE_PATCH_SCHEMA: dict[str, Any] = {
     },
 }
 
-PATCH_FIELDS = set(SITE_SETTINGS_FIELD_CATALOG.keys())
+PATCH_FIELDS = set(SITE_CONFIG_FIELD_CATALOG.keys())
 
 
 def _current_summary_data(current_summary: OrionSiteSummary | None) -> dict[str, object]:
     if current_summary is None:
         return {}
-    return compact_site_settings_summary_context(current_summary.model_dump()) or {}
+    return compact_site_config_summary_context(current_summary.model_dump()) or {}
 
 
 def _patch_model_input(
@@ -77,9 +77,9 @@ def _patch_model_input(
     current_summary: OrionSiteSummary | None,
 ) -> dict[str, object]:
     return {
-        "task": "site_settings_patch",
-        "goal": "Create a small patch proposal for already-saved Site Settings.",
-        "field_catalog": site_settings_catalog_for_model(),
+        "task": "site_config_patch",
+        "goal": "Create a small patch proposal for already-saved Site Identity & Theme.",
+        "field_catalog": site_config_catalog_for_model(),
         "current_summary": _current_summary_data(current_summary),
         "rules": {
             "scope": [
@@ -132,7 +132,7 @@ def _change_from_output(
     if field not in PATCH_FIELDS:
         return None
 
-    catalog_item = SITE_SETTINGS_FIELD_CATALOG[field]
+    catalog_item = SITE_CONFIG_FIELD_CATALOG[field]
     suggested_value = _display_value(output.get("suggested_value"))
     if suggested_value is None:
         return None
@@ -168,7 +168,7 @@ def _summary_from_patch_data(summary_data: dict[str, object]) -> OrionSiteSummar
     )
 
 
-def _site_settings_patch_payload(
+def _site_config_patch_payload(
     summary_data: dict[str, object],
     changes: list[OrionSitePatchChange],
 ) -> dict[str, object | None]:
@@ -208,7 +208,7 @@ def propose_site_patch(
 
     model_result = run_orion_json_model(
         model_input=model_input,
-        response_name="orion_site_settings_patch",
+        response_name="orion_site_config_patch",
         json_schema=SITE_PATCH_SCHEMA,
         system_prompt=SITE_PATCH_SYSTEM_PROMPT,
     )
@@ -236,7 +236,7 @@ def propose_site_patch(
         metadata={
             "admin_message": admin_message,
             "orion_summary": patched_summary_data,
-            "site_settings_patch": _site_settings_patch_payload(patched_summary_data, changes),
+            "site_config_patch": _site_config_patch_payload(patched_summary_data, changes),
             "model_status": model_result.status,
             "model_input": {
                 **model_input,

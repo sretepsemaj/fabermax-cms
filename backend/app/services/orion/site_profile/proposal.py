@@ -212,7 +212,7 @@ def propose_site_profile_from_summary(
         agent_notes=_agent_notes_for_summary(summary),
         metadata={
             "orion_summary": summary.model_dump(),
-            "deferred_to_site_settings": summary.deferred_to_site_settings,
+            "deferred_to_site_config": summary.deferred_to_site_config,
             "model_warnings": model_warnings,
         },
     )

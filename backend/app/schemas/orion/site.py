@@ -16,7 +16,7 @@ class OrionSiteSummaryRequest(BaseModel):
 
 
 class OrionSiteCapabilities(BaseModel):
-    task: str = "site_settings_setup"
+    task: str = "site_config_setup"
     goal: str = ""
     summary_shape: dict[str, object] = Field(default_factory=dict)
     proposal_shape: dict[str, object] = Field(default_factory=dict)

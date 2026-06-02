@@ -93,8 +93,8 @@ This is an important architectural win.
 
 Examples:
 
-- `app.services.orion.site.commands` uses `app.services.site.commands.update_site_settings`
-- `app.services.orion.site.commands` uses `app.services.site.queries.get_site_settings`
+- `app.services.orion.site.commands` uses `app.services.site.commands.update_site_config`
+- `app.services.orion.site.commands` uses `app.services.site.queries.get_site_config`
 - `app.services.orion.site_profile.commands` uses `app.services.site_profile.commands.update_site_profile`
 - `app.services.orion.pages.contact.commands` uses `app.services.cms_pages.commands.update_admin_page_db`
 

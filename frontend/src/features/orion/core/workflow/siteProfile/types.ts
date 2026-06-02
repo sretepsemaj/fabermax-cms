@@ -11,7 +11,7 @@ export type OrionSummary = {
 	suggested_default_pages: string[];
 	suggested_asset_roles: string[];
 	suggested_collections: string[];
-	deferred_to_site_settings: string[];
+	deferred_to_site_config: string[];
 	missing_fields: string[];
 };
 

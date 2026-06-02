@@ -75,7 +75,7 @@ def compact_site_profile_summary_context(value: Any) -> dict[str, object] | None
     return compact
 
 
-def compact_site_settings_summary_context(value: Any) -> dict[str, object] | None:
+def compact_site_config_summary_context(value: Any) -> dict[str, object] | None:
     if not isinstance(value, dict):
         return None
 

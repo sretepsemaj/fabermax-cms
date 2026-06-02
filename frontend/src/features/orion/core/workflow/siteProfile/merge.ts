@@ -36,9 +36,9 @@ export function mergeSiteProfileSummary(previous: OrionSummary | null, next: Ori
 		suggested_collections: listValue(nextSummary.suggested_collections).length
 			? listValue(nextSummary.suggested_collections)
 			: listValue(previousSummary.suggested_collections),
-		deferred_to_site_settings: listValue(nextSummary.deferred_to_site_settings).length
-			? listValue(nextSummary.deferred_to_site_settings)
-			: listValue(previousSummary.deferred_to_site_settings),
+		deferred_to_site_config: listValue(nextSummary.deferred_to_site_config).length
+			? listValue(nextSummary.deferred_to_site_config)
+			: listValue(previousSummary.deferred_to_site_config),
 		missing_fields: [],
 	};
 

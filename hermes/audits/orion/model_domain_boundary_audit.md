@@ -6,19 +6,19 @@ Scope: Audit/planning only. No code changes.
 
 ## Executive summary
 
-The current backend is close to a workable small-CMS boundary, but `site_settings` is carrying three product domains at once: identity, theme, and global SEO (`backend/app/models/site.py:10-20`). That is the main reason the setup flow feels conceptually muddy for a non-technical user.
+The current backend is close to a workable small-CMS boundary, but `site_config` is carrying three product domains at once: identity, theme, and global SEO (`backend/app/models/site.py:10-20`). That is the main reason the setup flow feels conceptually muddy for a non-technical user.
 
 Bottom line:
 - Keep `SiteProfile` as the site-type / starter-structure / vocabulary domain.
 - Keep `CmsPage` as route + content + nav-membership + page SEO.
 - Keep `HeaderNavSettings` and `FooterSettings` as display/configuration models that consume identity/theme/page data.
 - Keep `Asset` as the concrete asset library, but treat Site Profile as the source of allowed vocabulary, not Asset itself.
-- Reframe `site_settings` conceptually into smaller domains before doing any DB split.
+- Reframe `site_config` conceptually into smaller domains before doing any DB split.
 
 Recommended minimal v2 mental model:
 - Step 01 `Site Profile`: what kind of site this is, what it should be called, starter pages, asset organization.
 - Step 02 `Site Theme`: colors, typography, layout tokens, visual mood.
-- Separate conceptual `SEO Defaults` concern, even if it temporarily remains stored in `site_settings`.
+- Separate conceptual `SEO Defaults` concern, even if it temporarily remains stored in `site_config`.
 - Header/Footer should display identity, not own identity.
 
 The cleanest minimal v2 does not require an immediate table rewrite. The first win is a product-boundary/API-boundary cleanup: treat identity as part of setup/profile, theme as part of theme, and SEO as its own conceptual subsection.
@@ -26,7 +26,7 @@ The cleanest minimal v2 does not require an immediate table rewrite. The first w
 ## Current system shape
 
 There are four singleton, site-wide configuration tables today:
-- `site_settings` (`backend/app/models/site.py:10-20`)
+- `site_config` (`backend/app/models/site.py:10-20`)
 - `site_profiles` (`backend/app/models/site_profile.py:10-29`)
 - `header_nav` (`backend/app/models/header_nav.py:10-77`)
 - `footer` (`backend/app/models/footer.py:10-63`)
@@ -35,11 +35,11 @@ And two multi-row content tables:
 - `cms_pages` (`backend/app/models/cms_pages.py:10-33`)
 - `assets` (`backend/app/models/asset.py:12-69`)
 
-That overall shape is reasonable for a small CMS. The real problem is not table count; it is ownership clarity inside `site_settings` and the split between `site_profile` vs `site_settings` in the setup flow.
+That overall shape is reasonable for a small CMS. The real problem is not table count; it is ownership clarity inside `site_config` and the split between `site_profile` vs `site_config` in the setup flow.
 
 ## Model-by-model audit
 
-### 1) `siteConfig` / `site_settings`
+### 1) `siteConfig` / `site_config`
 
 Files:
 - Model: `backend/app/models/site.py:10-20`
@@ -113,7 +113,7 @@ What appears to be in the wrong model:
 
 Recommendation:
 - Keep the existing stored fields exactly as-is.
-- Product-wise, expand Site Profile’s role to include concrete site identity during setup, even if those writes temporarily land in `site_settings` compatibility columns.
+- Product-wise, expand Site Profile’s role to include concrete site identity during setup, even if those writes temporarily land in `site_config` compatibility columns.
 - Do not move SEO defaults here. Profile can suggest SEO defaults, but the active site’s SEO defaults are not profile-owned data.
 
 ### 3) `CmsPage` / `cms_pages`
@@ -269,7 +269,7 @@ Recommended interpretation:
 
 ### Identity vs Theme
 
-Current crossover inside `site_settings`:
+Current crossover inside `site_config`:
 - identity: `site_name`, `logo_path`
 - presentation hint: `site_name_font`
 - theme: `primary_font`, `theme_json`
@@ -286,7 +286,7 @@ Assessment:
 ### Global SEO vs Page SEO
 
 Current split:
-- Global defaults: `site_settings.default_seo_title/default_seo_description` (`site.py:19-20`)
+- Global defaults: `site_config.default_seo_title/default_seo_description` (`site.py:19-20`)
 - Page SEO: `cms_pages.seo_title/seo_description` (`cms_pages.py:29-30`)
 
 Assessment:
@@ -341,16 +341,16 @@ Assessment:
 5. Should site name/logo live in Site Profile, Site Settings, or a separate identity model?
 - Best long-term: separate `SiteIdentity` model.
 - Best minimal v2 product boundary: Site Profile/setup step owns identity conceptually.
-- Best short-term implementation: keep storage in existing `site_settings` columns but expose/use it as identity data.
+- Best short-term implementation: keep storage in existing `site_config` columns but expose/use it as identity data.
 
 6. Should typography/theme live in Site Settings, Site Theme, or be split further?
 - Conceptually: `SiteTheme`.
-- Immediately in DB: keep in `site_settings` if you want minimal churn.
+- Immediately in DB: keep in `site_config` if you want minimal churn.
 - Do not split further yet unless more theme complexity appears.
 
 7. Should SEO defaults stay in Site Settings, move to a separate SEO model, or be handled another way?
 - Conceptually: separate `SiteSeoDefaults` concern.
-- Short term: keep the current columns in `site_settings`.
+- Short term: keep the current columns in `site_config`.
 - Long term: new table only if SEO grows beyond title/description defaults.
 
 8. Are Header/Footer correctly modeled as display configuration that consumes identity/theme/page data?
@@ -380,7 +380,7 @@ Assessment:
 - The idea that Site Profile proposes starter pages and assets vocabulary
 
 13. What should we rename/reframe without moving database fields yet?
-- Reframe `site_settings` as implementation storage, not a user-facing domain.
+- Reframe `site_config` as implementation storage, not a user-facing domain.
 - Reframe Step 02 from “Site Identity & Theme” to “Site Theme”.
 - Reframe identity questions as part of Site Profile/setup.
 - Reframe global SEO as “SEO Defaults”, not part of Theme.
@@ -423,8 +423,8 @@ Owns conceptually:
 - other global visual tokens
 
 Current backing fields:
-- `site_settings.primary_font`
-- `site_settings.theme_json`
+- `site_config.primary_font`
+- `site_config.theme_json`
 
 ### `SiteSeoDefaults`
 Purpose:
@@ -436,8 +436,8 @@ Owns conceptually:
 - maybe later default image / social metadata
 
 Current backing fields:
-- `site_settings.default_seo_title`
-- `site_settings.default_seo_description`
+- `site_config.default_seo_title`
+- `site_config.default_seo_description`
 
 ### `HeaderNavSettings`
 Purpose:
@@ -494,7 +494,7 @@ No DB moves needed.
 ### Phase 2 — API/service compatibility boundary
 Do after that:
 - Introduce identity-shaped read/write contracts or service functions.
-- Those contracts may still read/write `site_settings.site_name` and `site_settings.logo_path`.
+- Those contracts may still read/write `site_config.site_name` and `site_config.logo_path`.
 - Keep one write path authoritative so multiple update surfaces do not drift.
 
 ### Phase 3 — Optional table split only if needed
@@ -548,8 +548,8 @@ The current codebase does not show a “too few tables” problem. It shows a �
 The cleanest minimal v2 is:
 - Keep the existing tables.
 - Keep `SiteProfile`, `CmsPage`, `HeaderNavSettings`, `FooterSettings`, and `Asset` largely as they are.
-- Stop treating `site_settings` as one user-facing domain.
+- Stop treating `site_config` as one user-facing domain.
 - Conceptually split it into Identity, Theme, and SEO Defaults.
-- Let the setup flow treat identity as part of Site Profile/setup immediately, even if the first implementation still writes name/logo into existing `site_settings` columns.
+- Let the setup flow treat identity as part of Site Profile/setup immediately, even if the first implementation still writes name/logo into existing `site_config` columns.
 
 That gets you much better domain boundaries for non-technical users without forcing a large rewrite.

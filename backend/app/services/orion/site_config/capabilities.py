@@ -2,19 +2,19 @@ from __future__ import annotations
 
 from app.schemas.orion import OrionSiteCapabilities
 from app.services.orion.site_config._catalog import (
-    site_settings_catalog_for_model,
-    site_settings_summary_shape,
+    site_config_catalog_for_model,
+    site_config_summary_shape,
 )
 
 
 def get_site_capabilities() -> OrionSiteCapabilities:
     return OrionSiteCapabilities(
-        task="site_settings_setup",
+        task="site_config_setup",
         goal=(
             "Prepare global site identity, branding, theme direction, typography, "
             "and SEO basics from the admin message."
         ),
-        summary_shape=site_settings_summary_shape(),
+        summary_shape=site_config_summary_shape(),
         proposal_shape={
             "site_name": "string",
             "site_name_font": "string | null",
@@ -39,7 +39,7 @@ def get_site_capabilities() -> OrionSiteCapabilities:
             "agent_notes": "string",
             "metadata": {},
         },
-        field_catalog=site_settings_catalog_for_model(),
+        field_catalog=site_config_catalog_for_model(),
         required_summary_fields=[
             "site_name",
             "short_description",
@@ -49,7 +49,7 @@ def get_site_capabilities() -> OrionSiteCapabilities:
             "seo_description",
         ],
         model_instruction=(
-            "Return a site settings summary JSON object only. Keep JSON keys in "
+            "Return a site config summary JSON object only. Keep JSON keys in "
             "English. Use the admin's language only for human-visible content such "
             "as site_name, short_description, seo_title, and seo_description. Put "
             "unknown required fields in missing_fields instead of guessing."

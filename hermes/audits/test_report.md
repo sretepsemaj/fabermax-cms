@@ -34,7 +34,7 @@ Current structure is domain-oriented under `backend/tests/api/`, which is a prac
 - `backend/tests/api/admin/cms_templates/`
 - `backend/tests/api/admin/footer/`
 - `backend/tests/api/admin/header_nav/`
-- `backend/tests/api/admin/site_settings/`
+- `backend/tests/api/admin/site_config/`
 - `backend/tests/api/admin/admin_auth/`
 - `backend/tests/api/orion/`
 
@@ -48,7 +48,7 @@ Naming is understandable but inconsistent:
 
 - Files like `test_assets_cru.py`, `test_assets_d.py`, and `test_cms_pages_cru.py` communicate flow order only if the reader already knows the convention.
 - Flow wrappers like `assets_flow.py` and `cms_pages_flow.py` help, but their comments reference stale module paths such as `python3 -m tests.api.assets.assets_flow`.
-- Domain names vary between folder and endpoint language: `site_settings` tests validate `admin.site` / `public.site`; `cms_pages` tests validate `admin.pages` / `public.pages`.
+- Domain names vary between folder and endpoint language: `site_config` tests validate `admin.site` / `public.site`; `cms_pages` tests validate `admin.pages` / `public.pages`.
 
 Recommended naming direction: keep the current scripts, but make names more explicit when touched, for example `admin_assets_create_read_update_flow.py`, `admin_assets_delete_flow.py`, and `public_assets_contract_flow.py`.
 
@@ -58,7 +58,7 @@ Recommended naming direction: keep the current scripts, but make names more expl
 
 Confirmed gaps:
 
-- Login helpers are duplicated across most files instead of shared. Examples: `backend/tests/api/admin/footer/footer_flow.py`, `backend/tests/api/admin/header_nav/header_nav_flow.py`, `backend/tests/api/admin/site_settings/site_settings_flow.py`, `backend/tests/api/admin/assets/admin/test_assets_cru.py`, and Orion flows.
+- Login helpers are duplicated across most files instead of shared. Examples: `backend/tests/api/admin/footer/footer_flow.py`, `backend/tests/api/admin/header_nav/header_nav_flow.py`, `backend/tests/api/admin/site_config/site_config_flow.py`, `backend/tests/api/admin/assets/admin/test_assets_cru.py`, and Orion flows.
 - Entity contract helpers are duplicated. Asset contract keys are repeated in admin and public asset tests; page contract keys are repeated in admin and public page tests.
 - Shared state helpers write JSON beside tests: `backend/tests/api/admin/assets/assets_state.py` and `backend/tests/api/admin/cms_pages/cms_pages_state.py`. This is simple but brittle for parallel runs, interrupted runs, and clean checkouts.
 - The helper assertions usually check required keys but often allow extra response keys, except the top-level envelope and auth user object. That is a reasonable smoke-test compromise, but it is not a strict API schema.
@@ -139,7 +139,7 @@ I could not verify an official documented backend test command because no backen
 
 - Assets: invalid file type, oversized upload, missing file, slug/path uniqueness, media file existence, thumbnail generation, public media URL accessibility, deletion cleanup semantics, pagination/filtering/sorting.
 - `cms_pages`: duplicate paths, invalid paths, invalid templates, partial update edge cases, content normalization for each template, navigation ordering, unpublished admin visibility after update, public method restrictions.
-- `site_settings`: invalid theme shapes, null handling, logo path validation, restore behavior, public field filtering.
+- `site_config`: invalid theme shapes, null handling, logo path validation, restore behavior, public field filtering.
 - `header_nav`: invalid enum values, null color handling, public read-only enforcement, restore behavior.
 - Auth: missing credentials, inactive user, cookie flags, session expiry, CSRF assumptions if applicable, unauthenticated access for every admin write endpoint.
 - Media: static `/media` serving, uploaded file path correctness, thumbnail path correctness, missing media behavior.
@@ -166,7 +166,7 @@ I could not verify an official documented backend test command because no backen
    Suggested improvement: Fix module path comments and add a small non-destructive runner/README that lists prerequisites, exact commands, side effects, and cleanup expectations.
    Risk level: low
 
-4. File path: `backend/tests/api/admin/footer/footer_flow.py`, `backend/tests/api/admin/header_nav/header_nav_flow.py`, `backend/tests/api/admin/site_settings/site_settings_flow.py`
+4. File path: `backend/tests/api/admin/footer/footer_flow.py`, `backend/tests/api/admin/header_nav/header_nav_flow.py`, `backend/tests/api/admin/site_config/site_config_flow.py`
    Current issue: These flows overwrite persistent singleton settings and do not restore original values.
    Why it matters: Tests can pollute developer/VPS data and make later failures order-dependent.
    Suggested improvement: Capture original response bodies and restore them in `finally` blocks, or clearly mark these as manual destructive smoke flows until restoration is added.

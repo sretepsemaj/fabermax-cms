@@ -8,14 +8,14 @@ from app.services.orion.site_config.cards.theme.contract import (
     card_contract_for_model,
     empty_card_summary,
 )
-from app.services.orion.site_config.page_context import site_settings_page_context_for_model
+from app.services.orion.site_config.page_context import site_config_page_context_for_model
 from app.services.orion.site_profile._utils import string_value
 
 
 THEME_SUMMARY_SYSTEM_PROMPT = (
     "You are an Orion card summary assistant for Step 02 Theme. "
     "Your job is to extract only the fields allowed by the active card. "
-    "Do not answer questions. Do not save data. Do not include unrelated Site Settings fields. "
+    "Do not answer questions. Do not save data. Do not include unrelated Site Identity & Theme fields. "
     "Return JSON only. Keep JSON keys in English."
 )
 
@@ -45,9 +45,9 @@ def summarize_theme_card(
 ) -> OrionSiteSummary:
     card_contract = card_contract_for_model()
     model_input: dict[str, object] = {
-        "task": "site_settings_theme_summary",
-        "step": "site_settings",
-        "page_context": site_settings_page_context_for_model(),
+        "task": "site_config_theme_summary",
+        "step": "site_config",
+        "page_context": site_config_page_context_for_model(),
         "active_card": card_contract,
         "current_card_draft": _compact_theme_draft(current_card_draft),
         "output_shape": {
@@ -79,7 +79,7 @@ def summarize_theme_card(
 
     model_result = run_orion_json_model(
         model_input=model_input,
-        response_name="orion_site_settings_theme_summary",
+        response_name="orion_site_config_theme_summary",
         json_schema=THEME_SUMMARY_SCHEMA,
         system_prompt=THEME_SUMMARY_SYSTEM_PROMPT,
     )

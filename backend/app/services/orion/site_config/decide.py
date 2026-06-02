@@ -8,16 +8,16 @@ from app.services.orion.site_config.cards import (
     get_site_card_contract,
     get_site_card_fallback_answer,
 )
-from app.services.orion.site_config.page_context import site_settings_page_context_for_model
-from app.services.orion.site_config._catalog import site_settings_catalog_for_model
+from app.services.orion.site_config.page_context import site_config_page_context_for_model
+from app.services.orion.site_config._catalog import site_config_catalog_for_model
 from app.services.orion.site_profile._utils import (
-    compact_site_settings_summary_context,
+    compact_site_config_summary_context,
     string_value,
 )
 
 
 SITE_DECISION_SYSTEM_PROMPT = (
-    "You are an Orion decision router for Step 02 Site Settings setup. "
+    "You are an Orion decision router for Step 02 Site Identity & Theme setup. "
     "Your job is to decide what the admin message is trying to do. "
     "Do not rewrite drafts. Do not save data. Do not call tools. "
     "Return JSON only. Keep JSON keys and enum values in English."
@@ -77,7 +77,7 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
         },
         "should_change_draft": {
             "type": "boolean",
-            "description": "True only when a site settings draft should be created or patched.",
+            "description": "True only when a site config draft should be created or patched.",
         },
         "confidence": {
             "type": "string",
@@ -98,13 +98,13 @@ def _site_card_decision_model_input(
     allowed_modes = active_card.get("allowed_modes", [])
 
     return {
-        "task": "site_settings_card_decide",
+        "task": "site_config_card_decide",
         "goal": (
-            "Classify the admin message for the active Site Settings card. "
+            "Classify the admin message for the active Site Identity & Theme card. "
             "Do not rewrite drafts. Do not save data. Return one allowed mode only."
         ),
-        "step": "site_settings",
-        "page_context": site_settings_page_context_for_model(),
+        "step": "site_config",
+        "page_context": site_config_page_context_for_model(),
         "active_card": active_card,
         "current_card_draft": current_card_draft,
         "saved_card_values": saved_card_values,
@@ -126,7 +126,7 @@ def _site_card_decision_model_input(
             "out_of_scope": [
                 "Use when the admin asks for a change outside active_card.allowed_fields.",
                 "Set target_card_key from active_card.out_of_scope when possible.",
-                "Set offer_switch true only when target_card_key is another card on this Site Settings page and the admin is trying to work on that card.",
+                "Set offer_switch true only when target_card_key is another card on this Site Identity & Theme page and the admin is trying to work on that card.",
                 "Set offer_switch false for general explanation questions, unsupported cards, or topics outside this page.",
                 "Answer briefly by naming the right card and set should_change_draft false.",
             ],
@@ -153,17 +153,17 @@ def _site_compat_decision_model_input(
 ) -> dict[str, object]:
     draft_data: dict[str, object] | None = None
     if current_draft is not None:
-        draft_data = compact_site_settings_summary_context(current_draft.model_dump())
+        draft_data = compact_site_config_summary_context(current_draft.model_dump())
 
     return {
-        "task": "site_settings_decide",
+        "task": "site_config_decide",
         "goal": (
             "Classify the admin message before Orion decides whether to answer, "
             "create a summary, update a summary, confirm a summary, or redirect."
         ),
-        "step": "site_settings",
+        "step": "site_config",
         "current_draft": draft_data,
-        "field_catalog": site_settings_catalog_for_model(),
+        "field_catalog": site_config_catalog_for_model(),
         "allowed_modes": [
             "create_summary",
             "update_summary",
@@ -193,7 +193,7 @@ def _site_compat_decision_model_input(
             "off_topic": [
                 "Use when the admin asks about unrelated topics or fields that belong to other steps.",
                 "Examples: weather, starter pages, asset roles, collections, services pages, contact page fields.",
-                "Answer briefly by redirecting back to the current Site Settings task or naming the right step.",
+                "Answer briefly by redirecting back to the current Site Identity & Theme task or naming the right step.",
                 "Set should_change_draft false.",
             ],
             "confirm_summary": [
@@ -320,7 +320,7 @@ def _fallback_answer(message: str, *, mode: str, topic: str | None) -> tuple[str
             "Use Square for sharp corners, Soft for subtle corners, or Rounded for a friendlier look."
         ),
         "starter_pages": (
-            "Starter pages belong to the site structure step, not Site Settings. "
+            "Starter pages belong to the site structure step, not Site Identity & Theme. "
             "This step is only for the site name, branding, colors, fonts, and search basics."
         ),
         "site_profile": (
@@ -332,7 +332,7 @@ def _fallback_answer(message: str, *, mode: str, topic: str | None) -> tuple[str
             "This step is only for the global site name, branding, colors, fonts, and search basics."
         ),
         "weather": (
-            "I can help with Site Settings here, but weather is outside this setup step. "
+            "I can help with Site Identity & Theme here, but weather is outside this setup step. "
             "Tell me the site name, branding feel, colors, logo preference, font, or search description ideas."
         ),
     }
@@ -343,7 +343,7 @@ def _fallback_answer(message: str, *, mode: str, topic: str | None) -> tuple[str
 
     if mode == "off_topic":
         return resolved_topic, (
-            "I can help with Site Settings here: site name, branding feel, colors, logo preference, font, "
+            "I can help with Site Identity & Theme here: site name, branding feel, colors, logo preference, font, "
             "and search description. That request belongs outside this step."
         )
 
@@ -374,7 +374,7 @@ def decide_site_route(
 
     model_result = run_orion_json_model(
         model_input=model_input,
-        response_name="orion_site_settings_decision",
+        response_name="orion_site_config_decision",
         json_schema=SITE_DECISION_SCHEMA,
         system_prompt=SITE_DECISION_SYSTEM_PROMPT,
     )

@@ -64,7 +64,7 @@ def get_site_profile_capabilities() -> OrionSiteProfileCapabilities:
             "suggested_asset_roles",
             "suggested_collections",
         ],
-        deferred_to_site_settings=["site_name", "logo", "colors", "fonts", "seo"],
+        deferred_to_site_config=["site_name", "logo", "colors", "fonts", "seo"],
         model_instruction=(
             "Return a site profile proposal draft JSON object only. Keep JSON keys, "
             "template values, asset role values, and collection values in English. "

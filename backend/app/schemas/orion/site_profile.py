@@ -21,7 +21,7 @@ class OrionSiteProfileCapabilities(BaseModel):
     allowed_templates: list[str] = Field(default_factory=list)
     allowed_asset_roles: list[str] = Field(default_factory=list)
     required_summary_fields: list[str] = Field(default_factory=list)
-    deferred_to_site_settings: list[str] = Field(default_factory=list)
+    deferred_to_site_config: list[str] = Field(default_factory=list)
     model_instruction: str = ""
 
 
@@ -44,7 +44,7 @@ class OrionSiteProfileSummary(BaseModel):
     suggested_default_pages: list[str] = Field(default_factory=list)
     suggested_asset_roles: list[str] = Field(default_factory=list)
     suggested_collections: list[str] = Field(default_factory=list)
-    deferred_to_site_settings: list[str] = Field(default_factory=list)
+    deferred_to_site_config: list[str] = Field(default_factory=list)
     missing_fields: list[str] = Field(default_factory=list)
 
 
