@@ -42,3 +42,4 @@ def post_admin_site_profile(
         meta=ApiMeta(resource="admin.site_profile", action="update"),
         error=None,
     )
+

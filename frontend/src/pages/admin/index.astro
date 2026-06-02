@@ -2,7 +2,9 @@
 import Layout from '../../layouts/BaseLayout.astro';
 
 import Container from '../../components/ui/Container.astro';
+import AdminActions from '../../components/admin/actions/Action.astro';
 import AdminCard from '../../components/admin/cards/Card.astro';
+import AdminLanguageSection from '../../features/i18n/admin/components/AdminLanguageSection.astro';
 import OrionActivationCard from '../../features/orion/admin/components/OrionActivationCard.astro';
 import { getAdminAssets } from '../../features/assets/admin/api';
 import type { AssetItem } from '../../features/assets/core/types';
@@ -100,6 +102,13 @@ const launchItems = [
 
 const navCards = [
 	{
+		step: t('admin.index.site_profile.step', 'Step 01'),
+		title: t('admin.index.site_profile.title', 'Site Profile'),
+		body: t('admin.index.site_profile.body', 'Define what kind of site this is and the words the CMS should use. These labels guide assets, templates, URLs, and future agent workflows.'),
+		status: `${currentProfileLabel} · ${vocabulary.collections.length} ${t('admin.index.site_profile.collections_status', 'collections')} · ${vocabulary.roles.length} ${t('admin.index.site_profile.asset_roles_status', 'asset roles')}`,
+		action: cardAction({ href: '/admin/site-profile', label: t('admin.index.site_profile.action', 'Edit site profile') }),
+	},
+	{
 		step: t('admin.index.site.step', 'Step 02'),
 		title: t('admin.index.site.title', 'Site Identity & Theme'),
 		body: t('admin.index.site.body', 'Set the public name, logo, colors, fonts, and SEO defaults. This is how the site starts to feel like a real place.'),
@@ -172,36 +181,18 @@ const navCards = [
 		) : null}
 
 		<div class="mt-6 grid gap-5">
-			<OrionActivationCard messages={messages} />
-
 			{profile ? (
-				<AdminCard>
-					<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
-						<div class="max-w-3xl">
-							<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{t('admin.index.site_profile.step', 'Step 01')}</div>
-							<h2 class="mt-1 text-xl font-semibold text-[var(--site-color-text)]">{t('admin.index.site_profile.title', 'Site Profile')}</h2>
-							<p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--site-color-text-muted)]">
-								{t('admin.index.site_profile.body', 'Define what kind of site this is and the words the CMS should use. These labels guide assets, templates, URLs, and future agent workflows.')}
-							</p>
+				<form method="POST" action="/admin/action/language/save">
+					<AdminCard>
+						<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+							<AdminLanguageSection profile={profile} t={t} />
+							<AdminActions buttonText={t('admin.index.site_profile.save_language', 'Save language')} statusId="admin-language-status" />
 						</div>
-
-						<div class="grid gap-3 md:min-w-64">
-							<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
-								<div class="font-medium">{currentProfileLabel}</div>
-								<div class="mt-1 text-xs text-[var(--admin-color-field-placeholder)]">
-									{vocabulary.collections.length} {t('admin.index.site_profile.collections_status', 'collections')} · {vocabulary.roles.length} {t('admin.index.site_profile.asset_roles_status', 'asset roles')}
-								</div>
-							</div>
-							<a
-								href="/admin/site-profile"
-								class="inline-flex rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
-							>
-								{t('admin.index.site_profile.action', 'Edit site profile')}
-							</a>
-						</div>
-					</div>
-				</AdminCard>
+					</AdminCard>
+				</form>
 			) : null}
+
+			<OrionActivationCard messages={messages} />
 
 			<div class="grid gap-5">
 				{navCards.map((card) => (

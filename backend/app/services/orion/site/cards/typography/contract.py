@@ -24,10 +24,6 @@ OUT_OF_SCOPE = {
     "site name font": "branding",
     "colors": "theme",
     "theme": "theme",
-    "seo": "seo",
-    "search description": "seo",
-    "buttons": "buttons",
-    "corner style": "buttons",
     "starter pages": "site_profile",
     "asset roles": "site_profile",
     "collections": "site_profile",
@@ -91,14 +87,14 @@ def fallback_decision_answer(
         )
 
     if "seo" in compact or "search" in compact:
-        return resolved_topic, "seo", (
-            "Search descriptions belong to the SEO card, not Typography. "
+        return resolved_topic, None, (
+            "Search descriptions belong to a later SEO section, not Typography. "
             "This card only handles the main site font."
         )
 
     if "button" in compact or "corner" in compact:
-        return resolved_topic, "buttons", (
-            "Buttons and corners belong to the Button Styling card, not Typography. "
+        return resolved_topic, None, (
+            "Buttons and corners belong to a later component styling section, not Typography. "
             "This card only handles the main site font."
         )
 

@@ -12,6 +12,7 @@
   "admin.index.site_profile.language_en": "English",
   "admin.index.site_profile.language_de": "Deutsch",
   "admin.index.site_profile.save": "Save site profile",
+  "admin.index.site_profile.save_language": "Save language",
   "admin.index.site_profile.asset_roles": "Asset roles",
   "admin.index.site_profile.asset_roles_status": "asset roles",
   "admin.index.site_profile.asset_roles_help": "System-defined image uses selected by Orion and templates.",

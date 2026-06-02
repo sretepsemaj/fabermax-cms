@@ -12,6 +12,7 @@
   "admin.index.site_profile.language_en": "English",
   "admin.index.site_profile.language_de": "Deutsch",
   "admin.index.site_profile.save": "Profil speichern",
+  "admin.index.site_profile.save_language": "Sprache speichern",
   "admin.index.site_profile.asset_roles": "Asset-Rollen",
   "admin.index.site_profile.asset_roles_status": "Asset-Rollen",
   "admin.index.site_profile.asset_roles_help": "Systemdefinierte Bildverwendungen, die von Orion und den Vorlagen ausgewählt werden.",

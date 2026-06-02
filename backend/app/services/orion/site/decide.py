@@ -87,69 +87,73 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
 }
 
 
-def _site_decision_model_input(
+def _site_card_decision_model_input(
+    *,
+    admin_message: str,
+    card_key: str,
+    current_card_draft: dict[str, object] | None = None,
+    saved_card_values: dict[str, object] | None = None,
+) -> dict[str, object]:
+    active_card = get_site_card_contract(card_key)
+    allowed_modes = active_card.get("allowed_modes", [])
+
+    return {
+        "task": "site_settings_card_decide",
+        "goal": (
+            "Classify the admin message for the active Site Settings card. "
+            "Do not rewrite drafts. Do not save data. Return one allowed mode only."
+        ),
+        "step": "site_settings",
+        "page_context": site_settings_page_context_for_model(),
+        "active_card": active_card,
+        "current_card_draft": current_card_draft,
+        "saved_card_values": saved_card_values,
+        "allowed_modes": allowed_modes,
+        "decision_rules": {
+            "update_card": [
+                "Use when the admin provides or changes values for fields in active_card.allowed_fields.",
+                "Set should_change_draft true.",
+            ],
+            "answer_question": [
+                "Use when the admin asks what an active card field means or how this card works.",
+                "Answer briefly and set should_change_draft false.",
+            ],
+            "save_card": [
+                "Use when the admin clearly approves the active card draft or asks to save it.",
+                "Examples: save it, looks good, continue, yes, good enough, what now.",
+                "Set should_change_draft false.",
+            ],
+            "out_of_scope": [
+                "Use when the admin asks for a change outside active_card.allowed_fields.",
+                "Set target_card_key from active_card.out_of_scope when possible.",
+                "Set offer_switch true only when target_card_key is another card on this Site Settings page and the admin is trying to work on that card.",
+                "Set offer_switch false for general explanation questions, unsupported cards, or topics outside this page.",
+                "Answer briefly by naming the right card and set should_change_draft false.",
+            ],
+        },
+        "output_shape": {
+            "mode": "update_card|answer_question|save_card|out_of_scope",
+            "card_key": "string|null",
+            "target_card_key": "string|null",
+            "offer_switch": "boolean",
+            "topic": "string|null",
+            "answer": "string|null",
+            "reason": "string|null",
+            "should_change_draft": "boolean",
+            "confidence": "low|medium|high",
+        },
+        "admin_message": admin_message,
+    }
+
+
+def _site_compat_decision_model_input(
     *,
     admin_message: str,
     current_draft: OrionSiteSummary | None,
-    card_key: str | None = None,
-    current_card_draft: dict[str, object] | None = None,
-    saved_card_values: dict[str, object] | None = None,
 ) -> dict[str, object]:
     draft_data: dict[str, object] | None = None
     if current_draft is not None:
         draft_data = compact_site_settings_summary_context(current_draft.model_dump())
-
-    if card_key:
-        active_card = get_site_card_contract(card_key)
-        allowed_modes = active_card.get("allowed_modes", [])
-
-        return {
-            "task": "site_settings_card_decide",
-            "goal": (
-                "Classify the admin message for the active Site Settings card. "
-                "Do not rewrite drafts. Do not save data. Return one allowed mode only."
-            ),
-            "step": "site_settings",
-            "page_context": site_settings_page_context_for_model(),
-            "active_card": active_card,
-            "current_card_draft": current_card_draft,
-            "saved_card_values": saved_card_values,
-            "allowed_modes": allowed_modes,
-            "decision_rules": {
-                "update_card": [
-                    "Use when the admin provides or changes values for fields in active_card.allowed_fields.",
-                    "Set should_change_draft true.",
-                ],
-                "answer_question": [
-                    "Use when the admin asks what an active card field means or how this card works.",
-                    "Answer briefly and set should_change_draft false.",
-                ],
-                "save_card": [
-                    "Use when the admin clearly approves the active card draft or asks to save it.",
-                    "Examples: save it, looks good, continue, yes, good enough, what now.",
-                    "Set should_change_draft false.",
-                ],
-                "out_of_scope": [
-                    "Use when the admin asks for a change outside active_card.allowed_fields.",
-                    "Set target_card_key from active_card.out_of_scope when possible.",
-                    "Set offer_switch true only when target_card_key is another card on this Site Settings page and the admin is trying to work on that card.",
-                    "Set offer_switch false for general explanation questions, unsupported cards, or topics outside this page.",
-                    "Answer briefly by naming the right card and set should_change_draft false.",
-                ],
-            },
-            "output_shape": {
-                "mode": "update_card|answer_question|save_card|out_of_scope",
-                "card_key": "string|null",
-                "target_card_key": "string|null",
-                "offer_switch": "boolean",
-                "topic": "string|null",
-                "answer": "string|null",
-                "reason": "string|null",
-                "should_change_draft": "boolean",
-                "confidence": "low|medium|high",
-            },
-            "admin_message": admin_message,
-        }
 
     return {
         "task": "site_settings_decide",
@@ -220,6 +224,28 @@ def _site_decision_model_input(
         },
         "admin_message": admin_message,
     }
+
+
+def _site_decision_model_input(
+    *,
+    admin_message: str,
+    current_draft: OrionSiteSummary | None,
+    card_key: str | None = None,
+    current_card_draft: dict[str, object] | None = None,
+    saved_card_values: dict[str, object] | None = None,
+) -> dict[str, object]:
+    if card_key:
+        return _site_card_decision_model_input(
+            admin_message=admin_message,
+            card_key=card_key,
+            current_card_draft=current_card_draft,
+            saved_card_values=saved_card_values,
+        )
+
+    return _site_compat_decision_model_input(
+        admin_message=admin_message,
+        current_draft=current_draft,
+    )
 
 
 def _safe_choice(value: str, allowed: set[str], fallback: str) -> str:

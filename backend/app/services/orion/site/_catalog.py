@@ -3,6 +3,9 @@ from __future__ import annotations
 from typing import Any
 
 
+# Compatibility catalog for the older whole-step Site Settings flow.
+# Card-native Step 02 behavior should use cards/*/contract.py through
+# cards/registry.py as the source of truth instead.
 SITE_SETTINGS_FIELD_CATALOG: dict[str, dict[str, Any]] = {
     "site_name": {
         "label": "Site name",

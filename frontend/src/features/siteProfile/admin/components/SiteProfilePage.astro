@@ -1,7 +1,8 @@
 ---
 import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminActions from '../../../../components/admin/actions/Action.astro';
-import SiteProfileSection from './SiteProfileSection.astro';
+import SiteProfileAssetOrganizationSection from './SiteProfileAssetOrganizationSection.astro';
+import SiteProfileTypeSection from './SiteProfileTypeSection.astro';
 
 import type { SiteProfile } from '../../core/types';
 
@@ -15,7 +16,11 @@ const { profile, t } = Astro.props;
 
 <form id="site_profile_form" class="mt-6 grid gap-6" method="POST" action="/admin/action/site-profile/save">
 	<AdminCard>
-		<SiteProfileSection profile={profile} t={t} />
+		<SiteProfileTypeSection profile={profile} t={t} />
+	</AdminCard>
+
+	<AdminCard>
+		<SiteProfileAssetOrganizationSection profile={profile} t={t} />
 	</AdminCard>
 
 	<AdminCard>

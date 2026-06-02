@@ -56,7 +56,7 @@ SITE_SETTINGS_SUMMARY_SCHEMA: dict[str, Any] = {
 }
 
 
-def _site_model_input(
+def _compat_site_model_input(
     *,
     capabilities: OrionSiteCapabilities,
     admin_message: str,
@@ -121,7 +121,7 @@ def _site_model_input(
                 "For update_summary, preserve every useful current_summary field unless admin_message clearly changes, removes, or replaces it.",
                 "For update_summary, return the complete updated summary JSON object, not only changed fields.",
                 "If the admin says they do not want a value anymore, remove that value from the returned field instead of keeping it.",
-                "If the admin asks a question or goes off topic, this endpoint should not have been called; still preserve current_summary if present.",
+                "If the admin asks a question or goes off topic, this compatibility endpoint should not have been called; still preserve current_summary if present.",
             ],
             "missing_fields": [
                 "Only include output_shape field names that are still unknown after reading the admin message and current_summary.",
@@ -134,7 +134,7 @@ def _site_model_input(
     return model_input
 
 
-def _summary_from_model_output(
+def _compat_summary_from_model_output(
     *,
     admin_message: str,
     capabilities: OrionSiteCapabilities,
@@ -160,24 +160,29 @@ def _summary_from_model_output(
     )
 
 
-def summarize_site_context(
-    message: str,
-    current_summary: dict[str, object] | None = None,
-    card_key: str | None = None,
-    current_card_draft: dict[str, object] | None = None,
+def _summarize_site_card_context(
+    *,
+    admin_message: str,
+    card_key: str,
+    current_summary: dict[str, object] | None,
+    current_card_draft: dict[str, object] | None,
+    capabilities: OrionSiteCapabilities,
 ) -> OrionSiteSummary:
-    capabilities = get_site_capabilities()
-    admin_message = str(message or "").strip()
+    return summarize_site_card(
+        card_key,
+        admin_message=admin_message,
+        current_card_draft=current_card_draft or current_summary,
+        capabilities=capabilities,
+    )
 
-    if card_key:
-        return summarize_site_card(
-            card_key,
-            admin_message=admin_message,
-            current_card_draft=current_card_draft or current_summary,
-            capabilities=capabilities,
-        )
 
-    model_input = _site_model_input(
+def _summarize_site_compat_context(
+    *,
+    admin_message: str,
+    current_summary: dict[str, object] | None,
+    capabilities: OrionSiteCapabilities,
+) -> OrionSiteSummary:
+    model_input = _compat_site_model_input(
         capabilities=capabilities,
         admin_message=admin_message,
         current_summary=current_summary,
@@ -191,7 +196,7 @@ def summarize_site_context(
     )
 
     if model_result.status == "completed" and model_result.output is not None:
-        return _summary_from_model_output(
+        return _compat_summary_from_model_output(
             admin_message=admin_message,
             capabilities=capabilities,
             model_input={
@@ -212,4 +217,29 @@ def summarize_site_context(
         model_status=model_result.status,
         model_input=model_input,
         missing_fields=capabilities.required_summary_fields.copy(),
+    )
+
+
+def summarize_site_context(
+    message: str,
+    current_summary: dict[str, object] | None = None,
+    card_key: str | None = None,
+    current_card_draft: dict[str, object] | None = None,
+) -> OrionSiteSummary:
+    capabilities = get_site_capabilities()
+    admin_message = str(message or "").strip()
+
+    if card_key:
+        return _summarize_site_card_context(
+            admin_message=admin_message,
+            card_key=card_key,
+            current_summary=current_summary,
+            current_card_draft=current_card_draft,
+            capabilities=capabilities,
+        )
+
+    return _summarize_site_compat_context(
+        admin_message=admin_message,
+        current_summary=current_summary,
+        capabilities=capabilities,
     )

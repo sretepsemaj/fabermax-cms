@@ -26,12 +26,6 @@ OUT_OF_SCOPE = {
     "site name font": "branding",
     "font": "typography",
     "typography": "typography",
-    "seo": "seo",
-    "search description": "seo",
-    "buttons": "components",
-    "corner style": "components",
-    "radius": "components",
-    "layout": "components",
     "starter pages": "site_profile",
     "asset roles": "site_profile",
     "collections": "site_profile",
@@ -91,14 +85,14 @@ def fallback_decision_answer(
         )
 
     if "button" in compact or "corner" in compact or "radius" in compact or "layout" in compact:
-        return resolved_topic, "components", (
-            "Buttons, layout, and corner style belong to the Components card. "
+        return resolved_topic, None, (
+            "Buttons, layout, and corner style belong to a later Components section. "
             "Theme only handles the site color theme."
         )
 
     if "seo" in compact or "search" in compact:
-        return resolved_topic, "seo", (
-            "Search descriptions belong to the SEO card. Theme only handles the site color theme."
+        return resolved_topic, None, (
+            "Search descriptions belong to a later SEO section. Theme only handles the site color theme."
         )
 
     if mode == "answer_question":
