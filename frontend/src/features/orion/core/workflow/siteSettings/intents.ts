@@ -1,6 +1,6 @@
 import { normalizeIntentText } from '../shared/text';
 
-export function isSiteSettingsIntent(text: string): boolean {
+export function issiteConfigIntent(text: string): boolean {
 	const normalized = normalizeIntentText(text);
 	return [
 		'site settings',

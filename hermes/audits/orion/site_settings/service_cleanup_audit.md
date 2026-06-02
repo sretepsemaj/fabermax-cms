@@ -32,7 +32,7 @@ Bottom line:
   - If `card_key` is present, runs card decision classification.
   - If `card_key` is absent, runs the old whole-step decide flow.
 - `proposal.py`
-  - Converts whole-step summary fields into persisted `SiteSettings` proposal data.
+  - Converts whole-step summary fields into persisted `siteConfig` proposal data.
 - `patch.py`
   - Builds a whole-step patch proposal for already-applied settings.
 - `apply.py`
@@ -75,13 +75,13 @@ Still exposes all six routes:
 
 ### Frontend active surface
 
-- `frontend/src/features/orion/admin/api/siteSettings.ts`
+- `frontend/src/features/orion/admin/api/siteConfig.ts`
   - Active Orion API wrapper.
-- `frontend/src/features/orion/admin/assistant/steps/siteSettingsStep.ts`
+- `frontend/src/features/orion/admin/assistant/steps/siteConfigStep.ts`
   - Active Step 02 workflow controller.
-- `frontend/src/features/orion/admin/assistant/cards/siteSettings/*`
+- `frontend/src/features/orion/admin/assistant/cards/siteConfig/*`
   - Frontend card registry and card-specific summary-to-patch helpers.
-- `frontend/src/features/orion/core/workflow/siteSettings/*`
+- `frontend/src/features/orion/core/workflow/siteConfig/*`
   - Shared Orion Step 02 types, merge logic, messages, review helpers.
 
 ## Active call graph
@@ -89,11 +89,11 @@ Still exposes all six routes:
 ### Actual Step 02 path used today
 
 1. `assistantController.ts`
-   - routes `domain === 'site'` to `siteSettingsStep.handleSubmit(...)`
-2. `siteSettingsStep.ts`
+   - routes `domain === 'site'` to `siteConfigStep.handleSubmit(...)`
+2. `siteConfigStep.ts`
    - always resolves an active card via frontend card registry
    - calls `decideSiteRoute(..., { cardKey, currentCardDraft, savedCardValues })`
-3. `frontend/admin/api/siteSettings.ts`
+3. `frontend/admin/api/siteConfig.ts`
    - calls `POST /orion/v1/site/decide`
 4. `backend/app/api/endpoints/orion/site.py`
    - calls `decide_site_route(...)`
@@ -115,7 +115,7 @@ Still exposes all six routes:
 
 Even though the conversation flow is card-based, the save/apply path is not fully card-native:
 
-- Pre-apply flow still uses `proposal.py` to convert a whole `OrionSiteSummary` into persisted `SiteSettings`.
+- Pre-apply flow still uses `proposal.py` to convert a whole `OrionSiteSummary` into persisted `siteConfig`.
 - Post-apply edits still use `patch.py`, which reads/writes old whole-step summary fields.
 - The frontend card layer extracts card drafts from `summary.model_input.card_summary`, but the top-level `OrionSiteSummary` shape still carries old whole-step fields such as `site_name`, `short_description`, `style_words`, `color_preferences`, `font_preference`, `corner_style`, `seo_*`.
 
@@ -330,7 +330,7 @@ Sources:
 - `patch.py`
 - `summary.py` JSON schema
 - `capabilities.py`
-- `frontend/src/features/orion/core/workflow/siteSettings/types.ts`
+- `frontend/src/features/orion/core/workflow/siteConfig/types.ts`
 - test contract in `backend/tests/api/orion/site_summary_flow.py`
 
 #### Duplication set B: card-owned persisted fields
@@ -352,8 +352,8 @@ Sources:
 
 - backend `cards/*/contract.py`
 - backend `cards/*/summary.py`
-- frontend `admin/assistant/cards/siteSettings/*/card.ts`
-- frontend `core/workflow/siteSettings/cards/*/types.ts`
+- frontend `admin/assistant/cards/siteConfig/*/card.ts`
+- frontend `core/workflow/siteConfig/cards/*/types.ts`
 - backend `schemas/orion/site.py` proposal shape
 - canonical persistence schemas in `backend/app/schemas/site.py` / frontend site types
 
@@ -371,7 +371,7 @@ Sources:
 - `page_context.py`
 - backend card contracts
 - frontend card registry/card metadata
-- `siteSettingsStep.ts` behavior
+- `siteConfigStep.ts` behavior
 
 ### 8. What is the biggest duplication problem?
 
@@ -397,7 +397,7 @@ That is workable for migration, but bad as a long-term architecture.
 
 ### Risk 1: deleting whole-step paths will break post-apply editing
 
-`siteSettingsStep.ts` still uses `/patch` after the workflow is already applied. Deleting `patch.py` or old whole-step summary semantics too early will break the saved-settings edit path.
+`siteConfigStep.ts` still uses `/patch` after the workflow is already applied. Deleting `patch.py` or old whole-step summary semantics too early will break the saved-settings edit path.
 
 ### Risk 2: deleting proposal compatibility too early will break initial save
 

@@ -4,10 +4,10 @@ import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../components/admin/fields/Input.astro';
 import AdminTextarea from '../../../../components/admin/fields/Textarea.astro';
 
-import type { SiteSettings } from '../../core/types';
+import type { SiteConfig } from '../../core/types';
 
 type Props = {
-	site: SiteSettings;
+	site: SiteConfig;
 	t: (key: string, fallback: string) => string;
 };
 
@@ -20,7 +20,7 @@ const { site, t } = Astro.props;
 		forId="default_seo_title"
 		help={t('admin.site.seo.default_title_help', 'Used when a page does not define its own SEO title.')}
 	>
-		<AdminInput id="default_seo_title" name="default_seo_title" value={site.default_seo_title ?? ''} />
+		<AdminInput id="default_seo_title" name="default_seo_title" value={site.seo_defaults.title ?? ''} />
 	</AdminField>
 
 	<AdminField
@@ -32,7 +32,7 @@ const { site, t } = Astro.props;
 			id="default_seo_description"
 			name="default_seo_description"
 			rows={4}
-			value={site.default_seo_description ?? ''}
+			value={site.seo_defaults.description ?? ''}
 		/>
 	</AdminField>
 </AdminSection>

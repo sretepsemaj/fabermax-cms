@@ -8,10 +8,10 @@ export function contextForDomain(
 	if (domain === 'site') {
 		return {
 			key: 'site',
-			step: labels.siteSettingsStep,
-			title: labels.siteSettingsTitle,
-			goal: labels.siteSettingsGoal,
-			prompt: labels.siteSettingsPrompt,
+			step: labels.siteConfigStep,
+			title: labels.siteConfigTitle,
+			goal: labels.siteConfigGoal,
+			prompt: labels.siteConfigPrompt,
 			allowedActions: [],
 		};
 	}

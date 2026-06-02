@@ -1,13 +1,13 @@
-import type { OrionSiteSummary } from '../../../../../core/workflow/siteSettings';
-import type { OrionSiteSettingsBrandingDraft } from '../../../../../core/workflow/siteSettings/cards/branding';
-import type { SiteSettings } from '../../../../../../site/core/types';
+import type { OrionSiteSummary } from '../../../../../core/workflow/siteConfig';
+import type { OrionsiteConfigBrandingDraft } from '../../../../../core/workflow/siteConfig/cards/branding';
+import type { SiteConfig } from '../../../../../../siteConfig/core/types';
 import {
 	SITE_SETTINGS_BRANDING_CARD_KEY,
 	SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
-	type SiteSettingsCard,
+	type siteConfigCard,
 } from '../types';
 
-export function brandingDraftFromSiteSummary(summary: OrionSiteSummary | null): OrionSiteSettingsBrandingDraft | null {
+export function brandingDraftFromSiteSummary(summary: OrionSiteSummary | null): OrionsiteConfigBrandingDraft | null {
 	if (!summary) return null;
 	const cardSummary = brandingDraftFromModelInput(summary.model_input);
 	if (cardSummary) return cardSummary;
@@ -21,7 +21,7 @@ export function brandingDraftFromSiteSummary(summary: OrionSiteSummary | null): 
 
 export function savedBrandingValuesFromSiteSummary(
 	summary: OrionSiteSummary | null,
-): OrionSiteSettingsBrandingDraft | null {
+): OrionsiteConfigBrandingDraft | null {
 	return brandingDraftFromSiteSummary(summary);
 }
 
@@ -29,18 +29,23 @@ export function isBrandingSummary(summary: OrionSiteSummary | null): summary is 
 	return Boolean(summary?.model_input && summary.model_input.card_key === SITE_SETTINGS_BRANDING_CARD_KEY);
 }
 
-export function brandingPatchFromSiteSummary(summary: OrionSiteSummary): Partial<SiteSettings> {
+export function brandingPatchFromSiteSummary(summary: OrionSiteSummary): Partial<SiteConfig> {
 	const draft = brandingDraftFromSiteSummary(summary);
 	if (!draft) return {};
 
 	return {
-		site_name: draft.site_name,
-		logo_path: draft.logo_path || '',
-		site_name_font: draft.site_name_font || null,
+		identity: {
+			site_name: draft.site_name,
+			logo_path: draft.logo_path || null,
+			logo_alt_text: draft.site_name || null,
+		},
+		brand: {
+			site_name_font: draft.site_name_font || null,
+		},
 	};
 }
 
-export const brandingCard: SiteSettingsCard = {
+export const brandingCard: siteConfigCard = {
 	cardKey: SITE_SETTINGS_BRANDING_CARD_KEY,
 	title: 'Branding',
 	saveLabel: 'Save branding',
@@ -52,7 +57,7 @@ export const brandingCard: SiteSettingsCard = {
 	patchFromSummary: brandingPatchFromSiteSummary,
 };
 
-function brandingDraftFromModelInput(value: unknown): OrionSiteSettingsBrandingDraft | null {
+function brandingDraftFromModelInput(value: unknown): OrionsiteConfigBrandingDraft | null {
 	if (!isRecord(value)) return null;
 	const cardSummary = value.card_summary;
 	if (!isRecord(cardSummary)) return null;

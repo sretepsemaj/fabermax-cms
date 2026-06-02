@@ -126,7 +126,7 @@ This creates a few problems:
 There is a good start here:
 
 - `core/workflow/siteProfile/`
-- `core/workflow/siteSettings/`
+- `core/workflow/siteConfig/`
 - `core/workflow/contactPage/`
 - `core/workflow/shared/`
 
@@ -153,7 +153,7 @@ That is exactly the point where it is worth choosing a cleaner long-term pattern
 The three step files are substantial and highly parallel:
 
 - `siteProfileStep.ts` (240 lines)
-- `siteSettingsStep.ts` (244 lines)
+- `siteConfigStep.ts` (244 lines)
 - `contactPageStep.ts` (213 lines)
 
 This duplication is not automatically bad. Right now it provides clarity.
@@ -339,7 +339,7 @@ frontend/src/features/orion/
         review.ts
         route.ts
         index.ts
-      siteSettings/
+      siteConfig/
         types.ts
         merge.ts
         messages.ts
@@ -559,7 +559,7 @@ Create:
 Then:
 
 - move site profile types fully into `workflow/siteProfile/types.ts`
-- create `workflow/siteSettings/types.ts`
+- create `workflow/siteConfig/types.ts`
 - create `workflow/contactPage/types.ts`
 - keep `core/types.ts` as a temporary barrel that re-exports old names
 
@@ -581,7 +581,7 @@ This keeps API contracts aligned to domain modules and reduces giant import surf
 Current `core/messages.ts` branches on domain. Gradually move that to domain-owned modules:
 
 - site profile already mostly does this
-- add `siteSettings/messages.ts`
+- add `siteConfig/messages.ts`
 - add `contactPage/messages.ts`
 
 Then shrink `core/messages.ts` into either:
@@ -740,7 +740,7 @@ frontend/src/features/orion/
         review.ts
         route.ts
         index.ts
-      siteSettings/
+      siteConfig/
         types.ts
         merge.ts
         messages.ts
@@ -762,7 +762,7 @@ frontend/src/features/orion/
       steps/
         types.ts
         siteProfileStep.ts
-        siteSettingsStep.ts
+        siteConfigStep.ts
         contactPageStep.ts
       workflowGuards.ts
       render/

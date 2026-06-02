@@ -8,7 +8,6 @@ from app.api.endpoints.admin import (
     header_nav,
     i18n,
     page_templates,
-    site,
     site_profile,
 )
 
@@ -18,12 +17,6 @@ api_router_admin.include_router(
     admin_auth.router,
     prefix="/auth",
     tags=["admin:auth"],
-)
-
-api_router_admin.include_router(
-    site.router,
-    prefix="/site",
-    tags=["admin:site"],
 )
 
 api_router_admin.include_router(

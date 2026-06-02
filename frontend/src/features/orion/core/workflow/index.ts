@@ -4,4 +4,4 @@ export * from './shared/text';
 export * from './state';
 export * from './contactPage';
 export * from './siteProfile';
-export * from './siteSettings';
+export * from './siteConfig';

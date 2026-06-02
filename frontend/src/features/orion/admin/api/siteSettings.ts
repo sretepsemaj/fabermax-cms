@@ -1,12 +1,12 @@
 import { apiFetch } from '../../../../lib/api';
-import { patchAdminSite } from '../../../site/admin/api';
+import { patchAdminSiteConfig } from '../../../siteConfig/admin/api';
 import type {
 	OrionSiteDecision,
 	OrionSitePatchProposal,
 	OrionSiteProposal,
 	OrionSiteSummary,
-} from '../../core/workflow/siteSettings';
-import type { SiteSettings } from '../../../site/core/types';
+} from '../../core/workflow/siteConfig';
+import type { SiteConfig } from '../../../siteConfig/core/types';
 
 type SiteSummaryData = {
 	summary: OrionSiteSummary;
@@ -85,8 +85,8 @@ export async function proposeSite(summary: OrionSiteSummary): Promise<OrionSiteP
 	return data.proposal;
 }
 
-export async function applySiteProposal(proposal: OrionSiteProposal): Promise<SiteSettings> {
-	return await apiFetch<SiteSettings>('/orion/v1/site/apply', {
+export async function applySiteProposal(proposal: OrionSiteProposal): Promise<unknown> {
+	return await apiFetch<unknown>('/orion/v1/site/apply', {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
@@ -113,11 +113,47 @@ export async function proposeSitePatch(
 	return data.patch;
 }
 
-export async function applySitePatch(patch: OrionSitePatchProposal): Promise<SiteSettings> {
+export async function applySitePatch(patch: OrionSitePatchProposal): Promise<SiteConfig> {
 	const payload = patch.metadata.site_settings_patch;
-	return await patchAdminSite(
+	return await patchAdminSiteConfig(
 		payload && typeof payload === 'object' && !Array.isArray(payload)
-			? payload as Partial<SiteSettings>
+			? legacySitePatchToSiteConfigPatch(payload as Record<string, unknown>)
 			: {},
 	);
+}
+
+function legacySitePatchToSiteConfigPatch(payload: Record<string, unknown>): Partial<SiteConfig> {
+	const patch: Partial<SiteConfig> = {};
+
+	if ('site_name' in payload || 'logo_path' in payload) {
+		patch.identity = {
+			site_name: typeof payload.site_name === 'string' ? payload.site_name : 'My Site',
+			logo_path: typeof payload.logo_path === 'string' ? payload.logo_path : null,
+		};
+	}
+
+	if ('site_name_font' in payload) {
+		patch.brand = {
+			site_name_font: typeof payload.site_name_font === 'string' ? payload.site_name_font : null,
+		};
+	}
+
+	if ('primary_font' in payload || 'theme' in payload) {
+		const theme = payload.theme && typeof payload.theme === 'object' && !Array.isArray(payload.theme)
+			? payload.theme as Record<string, unknown>
+			: {};
+		patch.theme = {
+			...theme,
+			primary_font: typeof payload.primary_font === 'string' ? payload.primary_font : null,
+		};
+	}
+
+	if ('default_seo_title' in payload || 'default_seo_description' in payload) {
+		patch.seo_defaults = {
+			title: typeof payload.default_seo_title === 'string' ? payload.default_seo_title : null,
+			description: typeof payload.default_seo_description === 'string' ? payload.default_seo_description : null,
+		};
+	}
+
+	return patch;
 }

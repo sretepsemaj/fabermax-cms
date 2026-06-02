@@ -67,7 +67,7 @@ function summaryFromProposal(proposal: OrionSiteProposal): Partial<OrionSiteSumm
 	};
 }
 
-function siteSettingsDescription(summary: OrionSiteSummary, empty: string): string {
+function siteConfigDescription(summary: OrionSiteSummary, empty: string): string {
 	if (summary.short_description.trim()) return summary.short_description.trim();
 
 	const style = summary.style_words.map(titleCaseToken).join(', ');
@@ -76,7 +76,7 @@ function siteSettingsDescription(summary: OrionSiteSummary, empty: string): stri
 	return empty;
 }
 
-export function createSiteSettingsReviewCard(
+export function createsiteConfigReviewCard(
 	summary: OrionSiteSummary,
 	labels: OrionLabels,
 ): OrionReviewCard {
@@ -141,12 +141,12 @@ export function createSiteSettingsReviewCard(
 	return {
 		eyebrow: labels.siteSummaryIntro,
 		title: valueOrEmpty(summary.site_name, labels.summaryEmpty),
-		description: siteSettingsDescription(summary, labels.summaryEmpty),
+		description: siteConfigDescription(summary, labels.summaryEmpty),
 		sections,
 	};
 }
 
-export function createSiteSettingsProposalReviewCard(
+export function createsiteConfigProposalReviewCard(
 	proposal: OrionSiteProposal,
 	labels: OrionLabels,
 ): OrionReviewCard {
@@ -193,7 +193,7 @@ export function createSiteSettingsProposalReviewCard(
 	};
 }
 
-export function createSiteSettingsPatchReviewCard(
+export function createsiteConfigPatchReviewCard(
 	patch: OrionSitePatchProposal,
 	labels: OrionLabels,
 ): OrionReviewCard {

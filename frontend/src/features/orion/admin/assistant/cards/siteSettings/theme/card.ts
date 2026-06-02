@@ -1,10 +1,10 @@
-import type { OrionSiteSummary } from '../../../../../core/workflow/siteSettings';
-import type { OrionSiteSettingsThemeDraft } from '../../../../../core/workflow/siteSettings/cards/theme';
-import { DEFAULT_SITE_THEME } from '../../../../../../site/core/theme';
-import type { SiteSettings, SiteThemeColors } from '../../../../../../site/core/types';
+import type { OrionSiteSummary } from '../../../../../core/workflow/siteConfig';
+import type { OrionsiteConfigThemeDraft } from '../../../../../core/workflow/siteConfig/cards/theme';
+import { DEFAULT_SITE_THEME } from '../../../../../../siteConfig/core/theme';
+import type { SiteConfig, SiteThemeColors } from '../../../../../../siteConfig/core/types';
 import {
 	SITE_SETTINGS_THEME_CARD_KEY,
-	type SiteSettingsCard,
+	type siteConfigCard,
 } from '../types';
 
 type ThemePalette = {
@@ -29,7 +29,7 @@ const COLOR_PALETTES: Record<string, ThemePalette> = {
 
 export function themeDraftFromSiteSummary(
 	summary: OrionSiteSummary | null,
-): OrionSiteSettingsThemeDraft | null {
+): OrionsiteConfigThemeDraft | null {
 	if (!summary) return null;
 	return themeDraftFromModelInput(summary.model_input);
 }
@@ -38,7 +38,7 @@ export function isThemeSummary(summary: OrionSiteSummary | null): summary is Ori
 	return Boolean(summary?.model_input && summary.model_input.card_key === SITE_SETTINGS_THEME_CARD_KEY);
 }
 
-export function themePatchFromSiteSummary(summary: OrionSiteSummary): Partial<SiteSettings> {
+export function themePatchFromSiteSummary(summary: OrionSiteSummary): Partial<SiteConfig> {
 	const draft = themeDraftFromSiteSummary(summary);
 	if (!draft) return {};
 
@@ -49,7 +49,7 @@ export function themePatchFromSiteSummary(summary: OrionSiteSummary): Partial<Si
 	};
 }
 
-export const themeCard: SiteSettingsCard = {
+export const themeCard: siteConfigCard = {
 	cardKey: SITE_SETTINGS_THEME_CARD_KEY,
 	title: 'Theme',
 	saveLabel: 'Save theme',
@@ -61,7 +61,7 @@ export const themeCard: SiteSettingsCard = {
 	patchFromSummary: themePatchFromSiteSummary,
 };
 
-function colorsFromThemeDraft(draft: OrionSiteSettingsThemeDraft): SiteThemeColors {
+function colorsFromThemeDraft(draft: OrionsiteConfigThemeDraft): SiteThemeColors {
 	const mode = draft.theme_mode === 'dark' ? 'dark' : 'light';
 	const primary = paletteForColor(draft.primary_color);
 	const accent = draft.accent_color ? paletteForColor(draft.accent_color) : primary;
@@ -104,7 +104,7 @@ function paletteForColor(value: string): ThemePalette {
 	return COLOR_PALETTES.blue;
 }
 
-function themeDraftFromModelInput(value: unknown): OrionSiteSettingsThemeDraft | null {
+function themeDraftFromModelInput(value: unknown): OrionsiteConfigThemeDraft | null {
 	if (!isRecord(value)) return null;
 	const cardSummary = value.card_summary;
 	if (!isRecord(cardSummary)) return null;

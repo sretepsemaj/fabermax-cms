@@ -12,8 +12,8 @@ import type {
 	OrionWorkflowState,
 	OrionWorkflowSummary,
 } from '../../../core/types';
-import type { OrionSiteProposal, OrionSiteSummary } from '../../../core/workflow/siteSettings';
-import type { OrionSitePatchProposal } from '../../../core/workflow/siteSettings';
+import type { OrionSiteProposal, OrionSiteSummary } from '../../../core/workflow/siteConfig';
+import type { OrionSitePatchProposal } from '../../../core/workflow/siteConfig';
 import {
 	applySiteProposal,
 	applySitePatch,
@@ -25,13 +25,13 @@ import {
 import type { OrionStepController } from './types';
 import { isSitePatchProposal, isSiteProposal, isSiteSummary } from '../workflowGuards';
 import {
-	getSiteSettingsCard,
-	getSiteSettingsCardByKey,
-	getSiteSettingsCardForSummary,
-} from '../cards/siteSettings';
-import { patchAdminSite } from '../../../../site/admin/api';
+	getsiteConfigCard,
+	getsiteConfigCardByKey,
+	getsiteConfigCardForSummary,
+} from '../cards/siteConfig';
+import { patchAdminSiteConfig } from '../../../../siteConfig/admin/api';
 
-type SiteSettingsActionContext = {
+type siteConfigActionContext = {
 	action: OrionMessageAction['id'];
 	workflow: OrionWorkflowState;
 	labels: OrionLabels;
@@ -39,7 +39,7 @@ type SiteSettingsActionContext = {
 	appendMessage: (message: OrionMessage) => void;
 };
 
-type SiteSettingsSubmitContext = {
+type siteConfigSubmitContext = {
 	text: string;
 	workflow: OrionWorkflowState;
 	labels: OrionLabels;
@@ -47,7 +47,7 @@ type SiteSettingsSubmitContext = {
 	appendMessage: (message: OrionMessage) => void;
 };
 
-type SiteSettingsProposal = OrionSiteProposal | OrionSitePatchProposal;
+type siteConfigProposal = OrionSiteProposal | OrionSitePatchProposal;
 
 const SWITCH_ACTION_CARD_KEYS: Partial<Record<OrionMessageAction['id'], string>> = {
 	switch_to_branding: 'branding',
@@ -55,15 +55,15 @@ const SWITCH_ACTION_CARD_KEYS: Partial<Record<OrionMessageAction['id'], string>>
 	switch_to_theme: 'theme',
 };
 
-type SiteSettingsStepController = OrionStepController<OrionSiteSummary, SiteSettingsProposal> & {
+type siteConfigStepController = OrionStepController<OrionSiteSummary, siteConfigProposal> & {
 	createEditMessage: (labels: OrionLabels) => OrionMessage;
-	handleAction: (context: SiteSettingsActionContext) => Promise<boolean>;
-	handleSubmit: (context: SiteSettingsSubmitContext) => Promise<boolean>;
+	handleAction: (context: siteConfigActionContext) => Promise<boolean>;
+	handleSubmit: (context: siteConfigSubmitContext) => Promise<boolean>;
 };
 
 let cardSaveRefreshScheduled = false;
 
-function scheduleSiteSettingsRefresh(): void {
+function schedulesiteConfigRefresh(): void {
 	if (cardSaveRefreshScheduled || typeof window === 'undefined') return;
 	cardSaveRefreshScheduled = true;
 
@@ -133,7 +133,7 @@ function savedSettingsGuideMessage(topic: string | null, labels: OrionLabels): s
 
 function switchActionForDecision(decision: { offer_switch?: boolean; target_card_key?: string | null }): OrionMessageAction | null {
 	if (!decision.offer_switch) return null;
-	const targetCard = getSiteSettingsCardByKey(decision.target_card_key);
+	const targetCard = getsiteConfigCardByKey(decision.target_card_key);
 	if (!targetCard) return null;
 
 	const actionId = `switch_to_${targetCard.cardKey}` as OrionMessageAction['id'];
@@ -214,7 +214,7 @@ function summaryFromPatchProposal(
 	};
 }
 
-async function confirmSiteSettingsDraft({
+async function confirmsiteConfigDraft({
 	workflow,
 	labels,
 	setWorkflow,
@@ -227,10 +227,10 @@ async function confirmSiteSettingsDraft({
 }): Promise<void> {
 	if (!isSiteSummary(workflow.summary)) return;
 
-	const activeCard = getSiteSettingsCardForSummary(workflow.summary);
+	const activeCard = getsiteConfigCardForSummary(workflow.summary);
 	if (activeCard) {
 		try {
-			await patchAdminSite(activeCard.patchFromSummary(workflow.summary));
+			await patchAdminSiteConfig(activeCard.patchFromSummary(workflow.summary));
 			setWorkflow({
 				...workflow,
 				step: 'collecting',
@@ -242,10 +242,10 @@ async function confirmSiteSettingsDraft({
 				role: 'assistant',
 				text: activeCard.successMessage,
 			});
-			scheduleSiteSettingsRefresh();
+			schedulesiteConfigRefresh();
 		} catch (error) {
 			console.error('[orion] site settings card apply failed', error);
-			appendMessage(siteSettingsStep.createApplyErrorMessage(labels));
+			appendMessage(siteConfigStep.createApplyErrorMessage(labels));
 		}
 		return;
 	}
@@ -264,23 +264,23 @@ async function confirmSiteSettingsDraft({
 		step: 'confirmed',
 	};
 	setWorkflow(confirmedWorkflow);
-	appendMessage(siteSettingsStep.createConfirmedMessage(labels));
+	appendMessage(siteConfigStep.createConfirmedMessage(labels));
 
 	try {
-		const proposal = await siteSettingsStep.propose(workflow.summary);
+		const proposal = await siteConfigStep.propose(workflow.summary);
 		setWorkflow({
 			...confirmedWorkflow,
 			step: 'proposal_ready',
 			proposal,
 		});
-		appendMessage(siteSettingsStep.createProposalMessage(proposal, labels));
+		appendMessage(siteConfigStep.createProposalMessage(proposal, labels));
 	} catch (error) {
 		console.error('[orion] site proposal failed', error);
-		appendMessage(siteSettingsStep.createProposalErrorMessage(labels));
+		appendMessage(siteConfigStep.createProposalErrorMessage(labels));
 	}
 }
 
-async function applyReadySiteSettingsProposal({
+async function applyReadysiteConfigProposal({
 	workflow,
 	labels,
 	setWorkflow,
@@ -294,7 +294,7 @@ async function applyReadySiteSettingsProposal({
 	if (!isSiteProposal(workflow.proposal) && !isSitePatchProposal(workflow.proposal)) return false;
 
 	try {
-		await siteSettingsStep.apply(workflow.proposal);
+		await siteConfigStep.apply(workflow.proposal);
 		const appliedSummary = isSitePatchProposal(workflow.proposal)
 			? summaryFromPatchProposal(isSiteSummary(workflow.summary) ? workflow.summary : null, workflow.proposal)
 			: workflow.summary;
@@ -304,20 +304,20 @@ async function applyReadySiteSettingsProposal({
 			summary: appliedSummary,
 			proposal: null,
 		});
-		appendMessage(siteSettingsStep.createApplySuccessMessage(labels));
+		appendMessage(siteConfigStep.createApplySuccessMessage(labels));
 	} catch (error) {
 		console.error('[orion] site apply failed', error);
-		appendMessage(siteSettingsStep.createApplyErrorMessage(labels));
+		appendMessage(siteConfigStep.createApplyErrorMessage(labels));
 	}
 
 	return true;
 }
 
-export const siteSettingsStep: SiteSettingsStepController = {
+export const siteConfigStep: siteConfigStepController = {
 	domain: 'site' as const,
 
 	async summarize(message: string, currentSummary?: OrionSiteSummary | null): Promise<OrionSiteSummary> {
-		const activeCard = getSiteSettingsCard(currentSummary?.model_input?.card_key as string | null | undefined);
+		const activeCard = getsiteConfigCard(currentSummary?.model_input?.card_key as string | null | undefined);
 		return await summarizeSiteContext(message, currentSummary, {
 			cardKey: activeCard.cardKey,
 			currentCardDraft: activeCard.draftFromSummary(currentSummary ?? null),
@@ -347,11 +347,11 @@ export const siteSettingsStep: SiteSettingsStepController = {
 		return await proposeSite(summary);
 	},
 
-	createProposalMessage(proposal: SiteSettingsProposal, labels: OrionLabels): OrionMessage {
+	createProposalMessage(proposal: siteConfigProposal, labels: OrionLabels): OrionMessage {
 		return createProposalMessage(proposal, labels, 'site');
 	},
 
-	async apply(proposal: SiteSettingsProposal): Promise<void> {
+	async apply(proposal: siteConfigProposal): Promise<void> {
 		if (isSitePatchProposal(proposal)) {
 			await applySitePatch(proposal);
 			return;
@@ -383,12 +383,12 @@ export const siteSettingsStep: SiteSettingsStepController = {
 		labels,
 		setWorkflow,
 		appendMessage,
-	}: SiteSettingsActionContext): Promise<boolean> {
+	}: siteConfigActionContext): Promise<boolean> {
 		if (workflow.domain !== 'site') return false;
 
 		const switchCardKey = SWITCH_ACTION_CARD_KEYS[action];
 		if (switchCardKey) {
-			const targetCard = getSiteSettingsCardByKey(switchCardKey);
+			const targetCard = getsiteConfigCardByKey(switchCardKey);
 			if (!targetCard) return true;
 
 			setWorkflow({
@@ -407,7 +407,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 
 		if (action === 'confirm_summary') {
 			if (!isSiteSummary(workflow.summary)) return true;
-			await confirmSiteSettingsDraft({ workflow, labels, setWorkflow, appendMessage });
+			await confirmsiteConfigDraft({ workflow, labels, setWorkflow, appendMessage });
 			return true;
 		}
 
@@ -416,12 +416,12 @@ export const siteSettingsStep: SiteSettingsStepController = {
 				...workflow,
 				step: 'collecting',
 			});
-			appendMessage(siteSettingsStep.createEditMessage(labels));
+			appendMessage(siteConfigStep.createEditMessage(labels));
 			return true;
 		}
 
 		if (action === 'apply_proposal') {
-			await applyReadySiteSettingsProposal({ workflow, labels, setWorkflow, appendMessage });
+			await applyReadysiteConfigProposal({ workflow, labels, setWorkflow, appendMessage });
 			return true;
 		}
 
@@ -434,12 +434,12 @@ export const siteSettingsStep: SiteSettingsStepController = {
 		labels,
 		setWorkflow,
 		appendMessage,
-	}: SiteSettingsSubmitContext): Promise<boolean> {
+	}: siteConfigSubmitContext): Promise<boolean> {
 		if (workflow.domain !== 'site') return false;
 
 		try {
 			const currentSummary = isSiteSummary(workflow.summary) ? workflow.summary : null;
-			const activeCard = getSiteSettingsCard(workflow.activeCardKey);
+			const activeCard = getsiteConfigCard(workflow.activeCardKey);
 			const currentCardDraft = activeCard.draftFromSummary(currentSummary);
 			const decision = await decideSiteRoute(text, currentSummary, {
 				cardKey: activeCard.cardKey,
@@ -471,7 +471,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 					step: 'proposal_ready',
 					proposal: patch,
 				});
-				appendMessage(siteSettingsStep.createProposalMessage(patch, labels));
+				appendMessage(siteConfigStep.createProposalMessage(patch, labels));
 				return true;
 			}
 
@@ -485,7 +485,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 
 			if ((decision.mode === 'confirm_summary' || decision.mode === 'save_card') && currentSummary) {
 				if (workflow.step === 'proposal_ready') {
-					const applied = await applyReadySiteSettingsProposal({ workflow, labels, setWorkflow, appendMessage });
+					const applied = await applyReadysiteConfigProposal({ workflow, labels, setWorkflow, appendMessage });
 					if (applied) return true;
 					appendMessage({
 						role: 'assistant',
@@ -493,7 +493,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 					});
 					return true;
 				}
-				await confirmSiteSettingsDraft({ workflow, labels, setWorkflow, appendMessage });
+				await confirmsiteConfigDraft({ workflow, labels, setWorkflow, appendMessage });
 				return true;
 			}
 
@@ -506,7 +506,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 				cardKey: activeCard.cardKey,
 				currentCardDraft,
 			});
-			const mergedSummary = siteSettingsStep.merge(workflow.summary, summary);
+			const mergedSummary = siteConfigStep.merge(workflow.summary, summary);
 			setWorkflow({
 				domain: workflow.domain,
 				activeCardKey: activeCard.cardKey,
@@ -514,7 +514,7 @@ export const siteSettingsStep: SiteSettingsStepController = {
 				summary: mergedSummary,
 				proposal: null,
 			});
-			appendMessage(siteSettingsStep.createSummaryMessage(mergedSummary, labels));
+			appendMessage(siteConfigStep.createSummaryMessage(mergedSummary, labels));
 		} catch (error) {
 			console.error('[orion] site summary failed', error);
 			appendMessage({

@@ -3,7 +3,7 @@ import type {
 	OrionWorkflowSummary,
 } from '../../core/types';
 import type { OrionContactProposal, OrionContactSummary } from '../../core/workflow/contactPage';
-import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from '../../core/workflow/siteSettings';
+import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from '../../core/workflow/siteConfig';
 import type { OrionSiteProfileProposal, OrionSummary } from '../../core/workflow/siteProfile';
 
 export function isSiteProfileSummary(summary: OrionWorkflowSummary | null): summary is OrionSummary {

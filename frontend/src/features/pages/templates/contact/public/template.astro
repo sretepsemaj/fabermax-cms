@@ -1,13 +1,13 @@
 ---
 import type { CmsPage } from '../../../core/types';
-import type { SiteSettings } from '../../../../site/core/types';
+import type { SiteConfig } from '../../../../siteConfig/core/types';
 
 import { normalizeContactTemplateContent } from '../schema/content';
 import ContactSectionRenderer from './sections/ContactSectionRenderer.astro';
 
 interface Props {
 	page: CmsPage;
-	site: SiteSettings;
+	site: SiteConfig;
 }
 
 const { page } = Astro.props as Props;

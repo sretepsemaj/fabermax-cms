@@ -10,7 +10,7 @@ import { appendMessageForPath, messagesForPath, resetMessagesForPath } from './m
 import { loadContactPageContext, readPageIdFromPathname } from './cmsPageContext';
 import { applyPanelVisibility } from './panel';
 import { contactPageStep } from './steps/contactPageStep';
-import { siteSettingsStep } from './steps/siteSettingsStep';
+import { siteConfigStep } from './steps/siteConfigStep';
 import { siteProfileStep } from './steps/siteProfileStep';
 import { loadOrionState, saveOrionState } from '../../core/storage';
 import type {
@@ -22,7 +22,7 @@ import type {
 import {
 	createWorkflowForDomain,
 	isConfirmationIntent,
-	isSiteSettingsIntent,
+	issiteConfigIntent,
 	workflowDomainForPath,
 } from '../../core/workflow';
 
@@ -149,7 +149,7 @@ export function initOrionAssistant(root: HTMLElement): void {
 		}
 
 		if (nextWorkflow.domain === 'site') {
-			const handled = await siteSettingsStep.handleAction({
+			const handled = await siteConfigStep.handleAction({
 				action,
 				workflow: nextWorkflow,
 				labels,
@@ -214,7 +214,7 @@ export function initOrionAssistant(root: HTMLElement): void {
 		if (
 			nextWorkflow.domain === 'site_profile' &&
 			nextWorkflow.step === 'applied' &&
-			isSiteSettingsIntent(text)
+			issiteConfigIntent(text)
 		) {
 			state.workflowsByPath[pathname] = createWorkflowForDomain('site');
 			appendMessage(createSiteTransitionMessage(labels));
@@ -273,7 +273,7 @@ export function initOrionAssistant(root: HTMLElement): void {
 			}
 
 			if (activeWorkflow.domain === 'site') {
-				await siteSettingsStep.handleSubmit({
+				await siteConfigStep.handleSubmit({
 					text,
 					workflow: activeWorkflow,
 					labels,

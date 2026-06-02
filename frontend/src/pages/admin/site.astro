@@ -2,14 +2,14 @@
 import Layout from '../../layouts/BaseLayout.astro';
 
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
-import { loadAdminSiteSettings } from '../../features/site/admin/ssr';
+import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
 import AdminSummaryPanel from '../../components/admin/cards/SummaryPanel.astro';
-import SiteSettingsSection from '../../features/site/admin/components/SitePage.astro';
+import SiteConfigSection from '../../features/siteConfig/admin/components/SitePage.astro';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
@@ -27,13 +27,13 @@ const { t } = await loadAdminContext(Astro, [
 ]);
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 
-const site = await loadAdminSiteSettings(Astro);
+const site = await loadAdminSiteConfig(Astro);
 
 const summary = {
-	site_name: site.site_name || t('admin.site.summary.untitled', 'Untitled'),
-	site_name_font_label: site.site_name_font?.trim() ? site.site_name_font.trim() : t('admin.site.summary.default', 'Default'),
-	logo_configured: Boolean(site.logo_path && site.logo_path.trim()),
-	primary_font_label: site.primary_font?.trim() ? site.primary_font.trim() : t('admin.site.summary.default', 'Default'),
+	site_name: site.identity.site_name || t('admin.site.summary.untitled', 'Untitled'),
+	site_name_font_label: site.brand.site_name_font?.trim() ? site.brand.site_name_font.trim() : t('admin.site.summary.default', 'Default'),
+	logo_configured: Boolean(site.identity.logo_path && site.identity.logo_path.trim()),
+	primary_font_label: site.theme.primary_font?.trim() ? site.theme.primary_font.trim() : t('admin.site.summary.default', 'Default'),
 	theme_configured: Boolean(site.theme),
 };
 
@@ -69,6 +69,6 @@ const summaryItems = [
 
 		<AdminSummaryPanel items={summaryItems} />
 
-		<SiteSettingsSection site={site} t={t} />
+		<SiteConfigSection site={site} t={t} />
 	</main>
 </Layout>

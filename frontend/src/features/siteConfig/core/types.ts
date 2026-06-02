@@ -23,20 +23,34 @@ export type SiteThemeRadius = {
 };
 
 export type SiteTheme = {
+	preset_key?: string | null;
+	primary_font?: string | null;
 	colors?: SiteThemeColors | null;
 	layout?: SiteThemeLayout | null;
 	radius?: SiteThemeRadius | null;
 };
 
-export type SiteSettings = {
-	id: number;
+export type SiteIdentity = {
 	site_name: string;
+	logo_path?: string | null;
+	logo_alt_text?: string | null;
+};
+
+export type SiteBrand = {
 	site_name_font?: string | null;
-	logo_path: string;
-	primary_font?: string | null;
-	theme?: SiteTheme | null;
-	default_seo_title?: string | null;
-	default_seo_description?: string | null;
+};
+
+export type SiteSeoDefaults = {
+	title?: string | null;
+	description?: string | null;
+};
+
+export type SiteConfig = {
+	id: number;
+	identity: SiteIdentity;
+	brand: SiteBrand;
+	theme: SiteTheme;
+	seo_defaults: SiteSeoDefaults;
 };
 
 export type ResolvedSiteTheme = {

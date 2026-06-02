@@ -6,9 +6,9 @@ Reviewed:
 - `backend/app/services/orion/site/`
 - `backend/app/api/endpoints/orion/site.py`
 - `backend/app/api/endpoints/admin/site.py`
-- `frontend/src/features/orion/admin/assistant/steps/siteSettingsStep.ts`
-- `frontend/src/features/orion/core/workflow/siteSettings/`
-- `frontend/src/features/orion/admin/api/siteSettings.ts`
+- `frontend/src/features/orion/admin/assistant/steps/siteConfigStep.ts`
+- `frontend/src/features/orion/core/workflow/siteConfig/`
+- `frontend/src/features/orion/admin/api/siteConfig.ts`
 
 Did not modify application code as part of this audit.
 
@@ -94,7 +94,7 @@ From the code and live endpoint behavior:
 - `/api/orion/v1/site/apply` saves a proposal
 - saved-state patches do not use `/orion/v1/site/apply`; frontend converts patch metadata into `PATCH /api/admin/v1/site`
 
-The frontend controller in `siteSettingsStep.ts` behaves roughly like this:
+The frontend controller in `siteConfigStep.ts` behaves roughly like this:
 - before save:
   - draft responses produce summary cards
   - confirm responses produce proposal cards

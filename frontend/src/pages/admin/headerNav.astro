@@ -2,7 +2,7 @@
 import Layout from '../../layouts/BaseLayout.astro';
 
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
-import { loadAdminSiteSettings } from '../../features/site/admin/ssr';
+import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
 import { loadAdminHeaderNavSettings } from '../../features/headerNav/admin/ssr';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
@@ -28,10 +28,10 @@ const { t } = await loadAdminContext(Astro, [
 	'admin/header_nav/actions',
 ]);
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
-const site = await loadAdminSiteSettings(Astro);
+const site = await loadAdminSiteConfig(Astro);
 const headerNav = await loadAdminHeaderNavSettings(Astro);
 const summaryItems = [
-	{ label: t('admin.header_nav.summary.site', 'Site'), value: site.site_name || t('admin.header_nav.summary.untitled', 'Untitled') },
+	{ label: t('admin.header_nav.summary.site', 'Site'), value: site.identity.site_name || t('admin.header_nav.summary.untitled', 'Untitled') },
 	{ label: t('admin.header_nav.summary.header_layout', 'Header layout'), value: t(`admin.header_nav.options.layout_preset.${headerNav.layout_preset}`, headerNav.layout_preset) },
 	{ label: t('admin.header_nav.summary.sticky', 'Sticky'), value: headerNav.sticky ? t('admin.header_nav.summary.yes', 'Yes') : t('admin.header_nav.summary.no', 'No') },
 	{ label: t('admin.header_nav.summary.show_site_name', 'Show site name'), value: headerNav.show_site_name_with_logo ? t('admin.header_nav.summary.with_logo', 'With logo') : t('admin.header_nav.summary.logo_only', 'Logo only') },

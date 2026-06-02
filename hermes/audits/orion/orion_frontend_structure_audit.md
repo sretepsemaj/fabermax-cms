@@ -52,10 +52,10 @@ My recommendation:
 The current layout has the right high-level intention:
 
 - `core/workflow/siteProfile/`
-- `core/workflow/siteSettings/`
+- `core/workflow/siteConfig/`
 - `core/workflow/contactPage/`
 - `admin/client/steps/siteProfileStep.ts`
-- `admin/client/steps/siteSettingsStep.ts`
+- `admin/client/steps/siteConfigStep.ts`
 - `admin/client/steps/contactPageStep.ts`
 
 That is the correct long-term axis: Orion is multi-domain, but each domain should still be inspectable on its own.
@@ -298,7 +298,7 @@ It should become domain API modules now, while the split is still easy.
 Suggested shape:
 
 - `admin/api/siteProfile.ts`
-- `admin/api/siteSettings.ts`
+- `admin/api/siteConfig.ts`
 - `admin/api/pages/contact.ts`
 - `admin/api/index.ts`
 
@@ -313,7 +313,7 @@ This is the right next step.
 Recommended contract ownership:
 
 - `core/workflow/siteProfile/types.ts`
-- `core/workflow/siteSettings/types.ts`
+- `core/workflow/siteConfig/types.ts`
 - `core/workflow/contactPage/types.ts`
 
 Then keep only truly shared types in core.
@@ -445,7 +445,7 @@ Do this now before more Site Settings types appear.
 
 Add:
 
-- `core/workflow/siteSettings/types.ts`
+- `core/workflow/siteConfig/types.ts`
 - `core/workflow/contactPage/types.ts`
 
 and shrink `core/types.ts` to shared primitives only.
@@ -525,7 +525,7 @@ frontend/src/features/orion/
       labels/
         common.ts
         siteProfile.ts
-        siteSettings.ts
+        siteConfig.ts
         contactPage.ts
         index.ts
       index.ts
@@ -547,7 +547,7 @@ frontend/src/features/orion/
         review.ts
         route.ts
         index.ts
-      siteSettings/
+      siteConfig/
         types.ts
         merge.ts
         messages.ts
@@ -563,7 +563,7 @@ frontend/src/features/orion/
     api/
       shared.ts
       siteProfile.ts
-      siteSettings.ts
+      siteConfig.ts
       pages/
         contact.ts
       index.ts
@@ -585,7 +585,7 @@ frontend/src/features/orion/
         types.ts
         helpers.ts        # tiny shared confirm/propose/apply helpers only
         siteProfileStep.ts
-        siteSettingsStep.ts
+        siteConfigStep.ts
         contactPageStep.ts
     components/
       OrionAssistant.astro
@@ -607,7 +607,7 @@ Goal: prevent domain confusion before more logic lands.
 ## Stage 2: split API and contract files
 
 1. split `admin/api.ts` by domain
-2. create `siteSettings/types.ts`
+2. create `siteConfig/types.ts`
 3. create `contactPage/types.ts`
 4. move shared-only types out of `core/types.ts`
 5. leave a compatibility barrel temporarily if helpful
@@ -616,7 +616,7 @@ Goal: reduce monolith pressure without changing behavior.
 
 ## Stage 3: move domain presentation logic home
 
-1. move site settings message builders into `core/workflow/siteSettings/messages.ts`
+1. move site settings message builders into `core/workflow/siteConfig/messages.ts`
 2. move contact page message builders into `core/workflow/contactPage/messages.ts`
 3. shrink `core/messages.ts` to shared-only helpers
 4. split labels into common + domain-specific shapes

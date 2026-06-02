@@ -23,14 +23,14 @@ import {
 	type OrionSummary,
 } from './workflow/siteProfile';
 import {
-	createSiteSettingsApplySuccessMessage,
-	createSiteSettingsConfirmedMessage,
-	createSiteSettingsProposalMessage,
-	createSiteSettingsSummaryMessage,
+	createsiteConfigApplySuccessMessage,
+	createsiteConfigConfirmedMessage,
+	createsiteConfigProposalMessage,
+	createsiteConfigSummaryMessage,
 	type OrionSitePatchProposal,
 	type OrionSiteProposal,
 	type OrionSiteSummary,
-} from './workflow/siteSettings';
+} from './workflow/siteConfig';
 
 export function createSeedMessage(context: OrionPageContext): OrionMessage {
 	if (context.key === 'admin_home') {
@@ -85,7 +85,7 @@ export function createSummaryMessage(
 	labels: OrionLabels,
 	domain: OrionWorkflowDomain = 'site_profile',
 ): OrionMessage {
-	if (domain === 'site' && isSiteSummary(summary)) return createSiteSettingsSummaryMessage(summary, labels);
+	if (domain === 'site' && isSiteSummary(summary)) return createsiteConfigSummaryMessage(summary, labels);
 	if (domain === 'contact_page' && isContactSummary(summary)) return createContactPageSummaryMessage(summary, labels);
 	if (isSiteProfileSummary(summary)) return createSiteProfileSummaryMessage(summary, labels);
 	return {
@@ -99,7 +99,7 @@ export function createConfirmedMessage(
 	domain: OrionWorkflowDomain = 'site_profile',
 ): OrionMessage {
 	if (domain === 'contact_page') return createContactPageConfirmedMessage(labels);
-	if (domain === 'site') return createSiteSettingsConfirmedMessage(labels);
+	if (domain === 'site') return createsiteConfigConfirmedMessage(labels);
 	return createSiteProfileConfirmedMessage(labels);
 }
 
@@ -108,8 +108,8 @@ export function createProposalMessage(
 	labels: OrionLabels,
 	domain: OrionWorkflowDomain = 'site_profile',
 ): OrionMessage {
-	if (domain === 'site' && isSitePatchProposal(proposal)) return createSiteSettingsProposalMessage(proposal, labels);
-	if (domain === 'site' && isSiteProposal(proposal)) return createSiteSettingsProposalMessage(proposal, labels);
+	if (domain === 'site' && isSitePatchProposal(proposal)) return createsiteConfigProposalMessage(proposal, labels);
+	if (domain === 'site' && isSiteProposal(proposal)) return createsiteConfigProposalMessage(proposal, labels);
 	if (domain === 'contact_page' && isContactProposal(proposal)) return createContactPageProposalMessage(proposal, labels);
 	if (isSiteProfileProposal(proposal)) return createSiteProfileProposalMessage(proposal, labels);
 	return {
@@ -123,7 +123,7 @@ export function createApplySuccessMessage(
 	domain: OrionWorkflowDomain = 'site_profile',
 ): OrionMessage {
 	if (domain === 'contact_page') return createContactPageApplySuccessMessage(labels);
-	if (domain === 'site') return createSiteSettingsApplySuccessMessage(labels);
+	if (domain === 'site') return createsiteConfigApplySuccessMessage(labels);
 	return createSiteProfileApplySuccessMessage(labels);
 }
 
@@ -137,7 +137,7 @@ export function createEditMessage(labels: OrionLabels): OrionMessage {
 export function createSiteTransitionMessage(labels: OrionLabels): OrionMessage {
 	return {
 		role: 'assistant',
-		text: `${labels.siteSettingsStep}: ${labels.siteSettingsTitle}\n\n${labels.siteSettingsTransition}\n\n${labels.siteSettingsPrompt}`,
+		text: `${labels.siteConfigStep}: ${labels.siteConfigTitle}\n\n${labels.siteConfigTransition}\n\n${labels.siteConfigPrompt}`,
 	};
 }
 

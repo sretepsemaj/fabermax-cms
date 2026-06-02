@@ -1,15 +1,15 @@
-import type { OrionSiteSummary } from '../../../../../core/workflow/siteSettings';
-import type { OrionSiteSettingsTypographyDraft } from '../../../../../core/workflow/siteSettings/cards/typography';
-import type { SiteSettings } from '../../../../../../site/core/types';
+import type { OrionSiteSummary } from '../../../../../core/workflow/siteConfig';
+import type { OrionsiteConfigTypographyDraft } from '../../../../../core/workflow/siteConfig/cards/typography';
+import type { SiteConfig } from '../../../../../../siteConfig/core/types';
 import {
 	SITE_SETTINGS_THEME_CARD_KEY,
 	SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
-	type SiteSettingsCard,
+	type siteConfigCard,
 } from '../types';
 
 export function typographyDraftFromSiteSummary(
 	summary: OrionSiteSummary | null,
-): OrionSiteSettingsTypographyDraft | null {
+): OrionsiteConfigTypographyDraft | null {
 	if (!summary) return null;
 	const cardSummary = typographyDraftFromModelInput(summary.model_input);
 	if (cardSummary) return cardSummary;
@@ -23,16 +23,18 @@ export function isTypographySummary(summary: OrionSiteSummary | null): summary i
 	return Boolean(summary?.model_input && summary.model_input.card_key === SITE_SETTINGS_TYPOGRAPHY_CARD_KEY);
 }
 
-export function typographyPatchFromSiteSummary(summary: OrionSiteSummary): Partial<SiteSettings> {
+export function typographyPatchFromSiteSummary(summary: OrionSiteSummary): Partial<SiteConfig> {
 	const draft = typographyDraftFromSiteSummary(summary);
 	if (!draft) return {};
 
 	return {
-		primary_font: draft.primary_font || null,
+		theme: {
+			primary_font: draft.primary_font || null,
+		},
 	};
 }
 
-export const typographyCard: SiteSettingsCard = {
+export const typographyCard: siteConfigCard = {
 	cardKey: SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
 	title: 'Typography',
 	saveLabel: 'Save typography',
@@ -55,7 +57,7 @@ export const typographyCard: SiteSettingsCard = {
 	patchFromSummary: typographyPatchFromSiteSummary,
 };
 
-function typographyDraftFromModelInput(value: unknown): OrionSiteSettingsTypographyDraft | null {
+function typographyDraftFromModelInput(value: unknown): OrionsiteConfigTypographyDraft | null {
 	if (!isRecord(value)) return null;
 	const cardSummary = value.card_summary;
 	if (!isRecord(cardSummary)) return null;

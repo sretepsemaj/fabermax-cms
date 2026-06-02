@@ -39,7 +39,7 @@ That overall shape is reasonable for a small CMS. The real problem is not table 
 
 ## Model-by-model audit
 
-### 1) `SiteSettings` / `site_settings`
+### 1) `siteConfig` / `site_settings`
 
 Files:
 - Model: `backend/app/models/site.py:10-20`
@@ -250,7 +250,7 @@ References:
 - `backend/app/models/site_profile.py:14-29`
 - `backend/app/services/site_profile/_defaults.py:8-68`
 
-`SiteSettings` owns:
+`siteConfig` owns:
 - site name/logo
 - theme
 - global SEO defaults
@@ -328,12 +328,12 @@ Assessment:
 - `HeaderNavSettings`: layout/nav/brand display/border.
 - `FooterSettings`: layout/footer content/link display/border.
 - `Asset`: concrete file metadata + concrete asset labels.
-- `SiteSettings`: only theme and maybe SEO defaults are clean there.
+- `siteConfig`: only theme and maybe SEO defaults are clean there.
 
 3. Which fields appear to be in the wrong model?
-- `SiteSettings.site_name`
-- `SiteSettings.logo_path`
-- `SiteSettings.site_name_font` is at least conceptually misplaced.
+- `siteConfig.site_name`
+- `siteConfig.logo_path`
+- `siteConfig.site_name_font` is at least conceptually misplaced.
 
 4. Where is there domain crossover between Site Profile and Site Settings?
 - Setup ownership. Site Profile owns the site-type and starter structure, while Site Settings owns the concrete identity and theme. That splits one human setup concept into two backend domains too early.

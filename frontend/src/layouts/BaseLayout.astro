@@ -5,8 +5,8 @@ import CmsFooter from '../features/footer/public/components/CmsFooter.astro';
 import OrionAssistant from '../features/orion/admin/components/OrionAssistant.astro';
 import { loadSiteConfig } from './public/ssr';
 import { loadAdminContext } from '../lib/admin/context';
-import { resolveSiteTheme, siteThemeStyleVars } from '../features/site/core/theme';
-import type { SiteSettings } from '../features/site/core/types';
+import { resolveSiteTheme, siteThemeStyleVars } from '../features/siteConfig/core/theme';
+import type { SiteConfig } from '../features/siteConfig/core/types';
 import type { NavItem } from '../features/headerNav/core/types';
 import type { HeaderNavSettings } from '../features/headerNav/core/types';
 import type { FooterSettings } from '../features/footer/core/types';
@@ -21,16 +21,22 @@ const { title, description, canonical } = Astro.props;
 
 const defaultSiteConfig = {
 	id: 1,
-	site_name: 'My Site',
-	site_name_font: null,
-	logo_path: '',
-	primary_font: null,
-	theme: null,
-	default_seo_title: null,
-	default_seo_description: null,
-} satisfies SiteSettings;
+	identity: {
+		site_name: 'My Site',
+		logo_path: null,
+		logo_alt_text: null,
+	},
+	brand: {
+		site_name_font: null,
+	},
+	theme: {},
+	seo_defaults: {
+		title: null,
+		description: null,
+	},
+} satisfies SiteConfig;
 
-let siteConfig: SiteSettings = defaultSiteConfig;
+let siteConfig: SiteConfig = defaultSiteConfig;
 let navItems: NavItem[] = [];
 let headerNav: HeaderNavSettings | null = null;
 let footer: FooterSettings | null = null;
@@ -50,17 +56,17 @@ try {
 
 const pageTitle =
 	title ||
-	siteConfig.default_seo_title ||
-	siteConfig.site_name;
+	siteConfig.seo_defaults.title ||
+	siteConfig.identity.site_name;
 
 const pageDescription =
 	description ||
-	siteConfig.default_seo_description ||
-	siteConfig.site_name;
+	siteConfig.seo_defaults.description ||
+	siteConfig.identity.site_name;
 
 const canonicalUrl = canonical ?? Astro.url.href;
 
-const resolvedTheme = resolveSiteTheme(siteConfig.theme, siteConfig.primary_font);
+const resolvedTheme = resolveSiteTheme(siteConfig.theme, siteConfig.theme.primary_font);
 const themeVars = siteThemeStyleVars(resolvedTheme);
 const isAdminPage = Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/admin/auth');
 let orionMessages: Record<string, string> = {};
@@ -101,7 +107,7 @@ if (isAdminPage) {
 			{JSON.stringify({
 				'@context': 'https://schema.org',
 				'@type': 'LocalBusiness',
-				name: siteConfig.site_name,
+				name: siteConfig.identity.site_name,
 				url: Astro.url.origin,
 				address: {
 					'@type': 'PostalAddress',
@@ -117,9 +123,9 @@ if (isAdminPage) {
 
 	<body>
 		<HeaderNav
-			siteName={siteConfig.site_name}
-			siteNameFont={siteConfig.site_name_font}
-			logoPath={siteConfig.logo_path}
+			siteName={siteConfig.identity.site_name}
+			siteNameFont={siteConfig.brand.site_name_font}
+			logoPath={siteConfig.identity.logo_path ?? ''}
 			navItems={navItems}
 			headerNav={headerNav}
 		/>
@@ -129,9 +135,9 @@ if (isAdminPage) {
 		</main>
 
 		<CmsFooter
-			siteName={siteConfig.site_name}
-			siteNameFont={siteConfig.site_name_font}
-			logoPath={siteConfig.logo_path}
+			siteName={siteConfig.identity.site_name}
+			siteNameFont={siteConfig.brand.site_name_font}
+			logoPath={siteConfig.identity.logo_path ?? ''}
 			navItems={navItems}
 			footer={footer}
 		/>

@@ -1,6 +1,6 @@
 import type { OrionSiteProfileProposal, OrionSummary } from './workflow/siteProfile/types';
 import type { OrionContactProposal, OrionContactSummary } from './workflow/contactPage/types';
-import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from './workflow/siteSettings/types';
+import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from './workflow/siteConfig/types';
 
 export type {
 	OrionAdminHomeDecision,
@@ -23,7 +23,7 @@ export type {
 	OrionSitePatchProposal,
 	OrionSiteProposal,
 	OrionSiteSummary,
-} from './workflow/siteSettings/types';
+} from './workflow/siteConfig/types';
 
 export type OrionPageContext = {
 	key: string;
@@ -139,11 +139,11 @@ export type OrionLabels = {
 	applyProposal: string;
 	applySuccess: string;
 	applyError: string;
-	siteSettingsStep: string;
-	siteSettingsTitle: string;
-	siteSettingsGoal: string;
-	siteSettingsPrompt: string;
-	siteSettingsTransition: string;
+	siteConfigStep: string;
+	siteConfigTitle: string;
+	siteConfigGoal: string;
+	siteConfigPrompt: string;
+	siteConfigTransition: string;
 	siteSummaryIntro: string;
 	siteSummaryName: string;
 	siteSummaryDescription: string;

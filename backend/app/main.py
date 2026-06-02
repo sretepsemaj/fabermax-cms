@@ -5,7 +5,9 @@ from fastapi.staticfiles import StaticFiles
 import os
 
 from app.api.routers.public import api_router_public
+from app.api.routers.public_v2 import api_router_public_v2
 from app.api.routers.admin import api_router_admin
+from app.api.routers.admin_v2 import api_router_admin_v2
 from app.api.routers.orion import api_router_orion
 from app.api.errors import ApiException
 from app.api.exception_handlers import api_exception_handler
@@ -45,5 +47,7 @@ app.add_middleware(
 )
 
 app.include_router(api_router_public, prefix="/api")
+app.include_router(api_router_public_v2, prefix="/api")
 app.include_router(api_router_admin, prefix="/api")
+app.include_router(api_router_admin_v2, prefix="/api")
 app.include_router(api_router_orion, prefix="/api")

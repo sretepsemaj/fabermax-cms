@@ -1,9 +1,9 @@
-export type OrionSiteSettingsBrandingCardKey = 'branding';
+export type OrionsiteConfigBrandingCardKey = 'branding';
 
-export type OrionSiteSettingsBrandingDraft = {
+export type OrionsiteConfigBrandingDraft = {
 	site_name: string;
 	logo_path: string | null;
 	site_name_font: string | null;
 };
 
-export type OrionSiteSettingsBrandingField = keyof OrionSiteSettingsBrandingDraft;
+export type OrionsiteConfigBrandingField = keyof OrionsiteConfigBrandingDraft;

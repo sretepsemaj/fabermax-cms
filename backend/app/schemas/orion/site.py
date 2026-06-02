@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from app.schemas.orion.shared import DecisionConfidence
-from app.schemas.site import SiteTheme
+from app.schemas.site_config import SiteTheme
 
 
 class OrionSiteSummaryRequest(BaseModel):

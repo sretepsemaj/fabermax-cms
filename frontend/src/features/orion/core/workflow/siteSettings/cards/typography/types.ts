@@ -1,7 +1,7 @@
-export type OrionSiteSettingsTypographyCardKey = 'typography';
+export type OrionsiteConfigTypographyCardKey = 'typography';
 
-export type OrionSiteSettingsTypographyDraft = {
+export type OrionsiteConfigTypographyDraft = {
 	primary_font: string;
 };
 
-export type OrionSiteSettingsTypographyField = keyof OrionSiteSettingsTypographyDraft;
+export type OrionsiteConfigTypographyField = keyof OrionsiteConfigTypographyDraft;

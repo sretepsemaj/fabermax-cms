@@ -3,10 +3,10 @@ import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../components/admin/fields/Input.astro';
 
-import type { SiteSettings } from '../../core/types';
+import type { SiteConfig } from '../../core/types';
 
 type Props = {
-	site: SiteSettings;
+	site: SiteConfig;
 	t: (key: string, fallback: string) => string;
 };
 
@@ -15,7 +15,7 @@ const { site, t } = Astro.props;
 
 <AdminSection title={t('admin.site.branding.title', 'Branding')} description={t('admin.site.branding.description', 'Basic identity and brand assets.')}>
 	<AdminField label={t('admin.site.branding.site_name', 'Site name')} forId="site_name">
-		<AdminInput id="site_name" name="site_name" value={site.site_name} />
+		<AdminInput id="site_name" name="site_name" value={site.identity.site_name} />
 	</AdminField>
 
 	<AdminField
@@ -23,7 +23,7 @@ const { site, t } = Astro.props;
 		forId="site_name_font"
 		help={t('admin.site.branding.site_name_font_help', 'Used when rendering the site name as text (for example, when no logo is set).')}
 	>
-		<AdminInput id="site_name_font" name="site_name_font" value={site.site_name_font ?? ''} />
+		<AdminInput id="site_name_font" name="site_name_font" value={site.brand.site_name_font ?? ''} />
 	</AdminField>
 
 	<AdminField
@@ -31,6 +31,14 @@ const { site, t } = Astro.props;
 		forId="logo_path"
 		help={t('admin.site.branding.logo_path_help', 'Use a path under /public, like /logo.svg.')}
 	>
-		<AdminInput id="logo_path" name="logo_path" placeholder="/logo.svg" value={site.logo_path} />
+		<AdminInput id="logo_path" name="logo_path" placeholder="/logo.svg" value={site.identity.logo_path ?? ''} />
+	</AdminField>
+
+	<AdminField
+		label={t('admin.site.branding.logo_alt_text', 'Logo alt text (optional)')}
+		forId="logo_alt_text"
+		help={t('admin.site.branding.logo_alt_text_help', 'Plain text used for screen readers when the logo is shown.')}
+	>
+		<AdminInput id="logo_alt_text" name="logo_alt_text" value={site.identity.logo_alt_text ?? ''} />
 	</AdminField>
 </AdminSection>

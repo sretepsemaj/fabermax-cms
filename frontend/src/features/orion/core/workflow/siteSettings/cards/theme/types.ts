@@ -1,11 +1,11 @@
-export type OrionSiteSettingsThemeCardKey = 'theme';
+export type OrionsiteConfigThemeCardKey = 'theme';
 
-export type OrionSiteSettingsThemeMode = 'light' | 'dark' | '';
+export type OrionsiteConfigThemeMode = 'light' | 'dark' | '';
 
-export type OrionSiteSettingsThemeDraft = {
+export type OrionsiteConfigThemeDraft = {
 	primary_color: string;
 	accent_color: string;
-	theme_mode: OrionSiteSettingsThemeMode;
+	theme_mode: OrionsiteConfigThemeMode;
 };
 
-export type OrionSiteSettingsThemeField = keyof OrionSiteSettingsThemeDraft;
+export type OrionsiteConfigThemeField = keyof OrionsiteConfigThemeDraft;

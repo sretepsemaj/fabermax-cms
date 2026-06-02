@@ -2,7 +2,7 @@
 import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminActions from '../../../../components/admin/actions/Action.astro';
 
-import type { SiteSettings } from '../../core/types';
+import type { SiteConfig } from '../../core/types';
 import { resolveSiteTheme } from '../../core/theme';
 import SiteBrandingSection from './SiteBrandingSection.astro';
 import SiteTypographySection from './SiteTypographySection.astro';
@@ -16,12 +16,12 @@ import {
 } from '../forms/themeFields';
 
 type Props = {
-	site: SiteSettings;
+	site: SiteConfig;
 	t: (key: string, fallback: string) => string;
 };
 
 const { site, t } = Astro.props;
-const resolvedTheme = resolveSiteTheme(site.theme, site.primary_font);
+const resolvedTheme = resolveSiteTheme(site.theme, site.theme.primary_font);
 const colorFields = getSiteThemeColorFields(resolvedTheme).map((field) => ({
 	...field,
 	label: t(`admin.site.theme.color.${field.key}`, field.label),

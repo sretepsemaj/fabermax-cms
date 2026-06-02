@@ -18,7 +18,7 @@ from app.schemas.orion import (
     OrionSiteSummaryData,
     OrionSiteSummaryRequest,
 )
-from app.schemas.site import SiteSettingsRead
+from app.schemas.site_config import SiteConfigRead
 from app.services.orion.site import (
     apply_site_proposal,
     decide_site_route,
@@ -116,12 +116,12 @@ def post_orion_site_patch(
     )
 
 
-@router.post("/apply", response_model=ApiResponse[SiteSettingsRead])
+@router.post("/apply", response_model=ApiResponse[SiteConfigRead])
 def post_orion_site_apply(
     payload: OrionSiteApplyRequest,
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
-) -> ApiResponse[SiteSettingsRead]:
+) -> ApiResponse[SiteConfigRead]:
     site = apply_site_proposal(db, payload.proposal)
 
     return ApiResponse(

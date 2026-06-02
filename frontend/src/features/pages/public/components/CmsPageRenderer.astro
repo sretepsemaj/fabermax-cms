@@ -4,9 +4,9 @@ import CmsPageNotFound from './CmsPageNotFound.astro';
 
 import { cmsTemplateRegistry } from '../registry';
 import { getCmsPageByPath } from '../api';
-import { getSiteSettings } from '../../../site/public/api';
+import { getSiteConfig } from '../../../siteConfig/public/api';
 import type { CmsPage } from '../../core/types';
-import type { SiteSettings } from '../../../site/core/types';
+import type { SiteConfig } from '../../../siteConfig/core/types';
 
 interface Props {
 	path: string;
@@ -16,11 +16,11 @@ interface Props {
 
 const { path, apiBaseUrl, canonical } = Astro.props as Props;
 
-let site: SiteSettings | null = null;
+let site: SiteConfig | null = null;
 let page: CmsPage | null = null;
 
 try {
-	site = await getSiteSettings({ apiBaseUrl });
+	site = await getSiteConfig({ apiBaseUrl });
 } catch {
 	site = null;
 }
@@ -46,25 +46,32 @@ if (page && !TemplateComponent) {
 	throw new Error(`Unknown CMS template: ${page.template}`);
 }
 
-const resolvedSite: SiteSettings = site ?? {
+const resolvedSite: SiteConfig = site ?? {
 	id: 1,
-	site_name: 'My Site',
-	site_name_font: null,
-	logo_path: '',
-	primary_font: null,
-	default_seo_title: null,
-	default_seo_description: null
+	identity: {
+		site_name: 'My Site',
+		logo_path: null,
+		logo_alt_text: null,
+	},
+	brand: {
+		site_name_font: null,
+	},
+	theme: {},
+	seo_defaults: {
+		title: null,
+		description: null,
+	},
 };
 
 const title =
 	page?.seo_title ||
-	resolvedSite.default_seo_title ||
+	resolvedSite.seo_defaults.title ||
 	page?.title ||
-	resolvedSite.site_name;
+	resolvedSite.identity.site_name;
 
 const description =
 	page?.seo_description ||
-	resolvedSite.default_seo_description ||
+	resolvedSite.seo_defaults.description ||
 	'';
 ---
 

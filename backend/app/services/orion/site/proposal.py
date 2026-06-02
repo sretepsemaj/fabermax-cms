@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 
 from app.schemas.orion import OrionSiteProposal, OrionSiteSummary
-from app.schemas.site import SiteTheme, SiteThemeColors, SiteThemeRadius
+from app.schemas.site_config import SiteTheme, SiteThemeColors, SiteThemeRadius
 from app.services.orion.site._catalog import SITE_SETTINGS_FIELD_CATALOG
 
 
@@ -122,4 +122,3 @@ def propose_site_from_summary(summary: OrionSiteSummary) -> OrionSiteProposal:
             "corner_style": summary.corner_style,
         },
     )
-

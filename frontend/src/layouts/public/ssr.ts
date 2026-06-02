@@ -7,14 +7,14 @@ import { getFooterSettings, getDefaultFooterSettings } from '../../features/foot
 import type { FooterSettings } from '../../features/footer/core/types';
 import { getCmsPages } from '../../features/pages/public/api';
 import { deriveNavItemsFromCmsPages } from '../../features/pages/public/deriveNavItems';
-import { getSiteSettings } from '../../features/site/public/api';
-import type { SiteSettings } from '../../features/site/core/types';
+import { getSiteConfig } from '../../features/siteConfig/public/api';
+import type { SiteConfig } from '../../features/siteConfig/core/types';
 
 export async function loadSiteConfig(
 	Astro: AstroGlobal,
-): Promise<{ site: SiteSettings; headerNav: HeaderNavSettings; footer: FooterSettings; navItems: NavItem[] }> {
+): Promise<{ site: SiteConfig; headerNav: HeaderNavSettings; footer: FooterSettings; navItems: NavItem[] }> {
 	const apiBaseUrl = getSsrApiBaseUrl(Astro);
-	const site = await getSiteSettings({ apiBaseUrl });
+	const site = await getSiteConfig({ apiBaseUrl });
 
 	let headerNav: HeaderNavSettings;
 	try {

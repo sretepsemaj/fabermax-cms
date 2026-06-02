@@ -1,6 +1,6 @@
 ---
 import type { CmsPage } from '../../../core/types';
-import type { SiteSettings } from '../../../../site/core/types';
+import type { SiteConfig } from '../../../../siteConfig/core/types';
 
 import { getAssets } from '../../../../assets/public/api';
 import { toImageAssetViewItems } from '../../../../assets/images/core/normalize';
@@ -10,7 +10,7 @@ import { imageGalleryLayoutRegistry } from './layouts/registry';
 
 interface Props {
 	page: CmsPage;
-	site: SiteSettings;
+	site: SiteConfig;
 	apiBaseUrl?: string;
 }
 

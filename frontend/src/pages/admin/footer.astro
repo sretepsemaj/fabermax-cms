@@ -2,7 +2,7 @@
 import Layout from '../../layouts/BaseLayout.astro';
 
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
-import { loadAdminSiteSettings } from '../../features/site/admin/ssr';
+import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
 import { loadAdminFooterSettings } from '../../features/footer/admin/ssr';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
@@ -29,10 +29,10 @@ const { t } = await loadAdminContext(Astro, [
 	'admin/footer/actions',
 ]);
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
-const site = await loadAdminSiteSettings(Astro);
+const site = await loadAdminSiteConfig(Astro);
 const footer = await loadAdminFooterSettings(Astro);
 const summaryItems = [
-	{ label: t('admin.footer.summary.site', 'Site'), value: site.site_name || t('admin.footer.summary.untitled', 'Untitled') },
+	{ label: t('admin.footer.summary.site', 'Site'), value: site.identity.site_name || t('admin.footer.summary.untitled', 'Untitled') },
 	{ label: t('admin.footer.summary.layout', 'Footer layout'), value: t(`admin.footer.options.layout_preset.${footer.layout_preset}`, footer.layout_preset) },
 	{ label: t('admin.footer.summary.enabled', 'Enabled'), value: footer.enabled ? t('admin.footer.summary.yes', 'Yes') : t('admin.footer.summary.no', 'No') },
 	{ label: t('admin.footer.summary.brand', 'Brand'), value: footer.show_logo || footer.show_site_name ? t('admin.footer.summary.shown', 'Shown') : t('admin.footer.summary.hidden', 'Hidden') },

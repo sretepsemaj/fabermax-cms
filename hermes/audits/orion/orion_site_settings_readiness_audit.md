@@ -36,9 +36,9 @@ Yes, mostly.
 
 What is better now:
 - `admin/assistant/` is a much clearer name than `admin/client/`. It tells you this is the UI/runtime orchestration layer, not just transport.
-- `admin/api/siteSettings.ts` mirrors `admin/api/siteProfile.ts`, which makes the backend contract easy to follow.
-- `core/workflow/siteSettings/` now owns Site Settings types/messages/merge logic, which is the right direction.
-- `siteSettingsStep.ts` matches the same basic step-controller pattern as Site Profile.
+- `admin/api/siteConfig.ts` mirrors `admin/api/siteProfile.ts`, which makes the backend contract easy to follow.
+- `core/workflow/siteConfig/` now owns Site Settings types/messages/merge logic, which is the right direction.
+- `siteConfigStep.ts` matches the same basic step-controller pattern as Site Profile.
 
 Why I say “mostly” instead of “fully”:
 - `core/messages.ts` still acts like a cross-domain message dispatcher even though message construction has already moved into domain folders.
@@ -55,7 +55,7 @@ Yes.
 
 It currently imports domain-specific message builders from:
 - `workflow/siteProfile`
-- `workflow/siteSettings`
+- `workflow/siteConfig`
 - `workflow/contactPage`
 
 and then re-dispatches through shared helpers like:
@@ -104,7 +104,7 @@ Frontend:
 
 ### D. There is still duplication across step controllers
 
-`siteProfileStep.ts` and `siteSettingsStep.ts` are intentionally parallel, which is good. But they currently duplicate a lot of the same confirmation/proposal/apply flow code.
+`siteProfileStep.ts` and `siteConfigStep.ts` are intentionally parallel, which is good. But they currently duplicate a lot of the same confirmation/proposal/apply flow code.
 
 I would not abstract that yet, but it is still duplicated responsibility today.
 
@@ -113,7 +113,7 @@ I would not abstract that yet, but it is still duplicated responsibility today.
 These appear unused or only half-integrated:
 - `core/workflow/siteProfile/route.ts` exports `routeSiteProfileMessage`, but the assistant controller does not use it
 - `core/workflow/siteProfile/intents.ts` is empty
-- `core/workflow/siteSettings/intents.ts` exports `isSeoDescriptionQuestion`, but I did not find a caller
+- `core/workflow/siteConfig/intents.ts` exports `isSeoDescriptionQuestion`, but I did not find a caller
 - `core/messages.ts` exports `createPagesSeedMessage`, but I did not find a caller
 
 That is not a crisis, but it is a sign the architecture is between phases.
@@ -139,7 +139,7 @@ That is a large orchestration surface.
 
 Why it is acceptable right now:
 - it is still readable
-- domain-specific work is mostly delegated into `siteProfileStep`, `siteSettingsStep`, and `contactPageStep`
+- domain-specific work is mostly delegated into `siteProfileStep`, `siteConfigStep`, and `contactPageStep`
 - the app is still in the “prove the workflow” phase, not the “optimize orchestration purity” phase
 
 Why I would not call it finished:
@@ -158,11 +158,11 @@ Mostly yes, but not fully.
 ### Where the pattern matches well
 
 Frontend:
-- `admin/api/siteSettings.ts` mirrors `admin/api/siteProfile.ts`
-- `admin/assistant/steps/siteSettingsStep.ts` mirrors `siteProfileStep.ts`
-- `core/workflow/siteSettings/types.ts` mirrors the existence of domain-local types
-- `core/workflow/siteSettings/merge.ts` mirrors domain-local merge logic
-- `core/workflow/siteSettings/messages.ts` mirrors domain-local message formatting
+- `admin/api/siteConfig.ts` mirrors `admin/api/siteProfile.ts`
+- `admin/assistant/steps/siteConfigStep.ts` mirrors `siteProfileStep.ts`
+- `core/workflow/siteConfig/types.ts` mirrors the existence of domain-local types
+- `core/workflow/siteConfig/merge.ts` mirrors domain-local merge logic
+- `core/workflow/siteConfig/messages.ts` mirrors domain-local message formatting
 
 Backend:
 - `api/endpoints/orion/site.py` matches the same endpoint shape: decide, summary, proposal, apply
@@ -171,7 +171,7 @@ Backend:
 
 ### Where it still does not match cleanly
 
-- Site Profile has a domain-specific `route.ts`; Site Settings does not. Instead, Site Settings decision/routing behavior lives mostly in `siteSettingsStep.ts` plus a small `intents.ts` file.
+- Site Profile has a domain-specific `route.ts`; Site Settings does not. Instead, Site Settings decision/routing behavior lives mostly in `siteConfigStep.ts` plus a small `intents.ts` file.
 - Site Profile has more mature display/review separation (`display.ts`, `review.ts`), while Site Settings is still simpler and text-oriented.
 - Site Profile message generation is more directly domain-owned; Site Settings still partially routes through `core/messages.ts`.
 - Site Profile has the cross-step transition behavior built around it because it is step 1; Site Settings is downstream of that transition and therefore not yet as self-contained.
@@ -197,7 +197,7 @@ If the goal is “finish Site Settings with minimal churn,” these are the high
 - align visible step/title/goal switching with the actual workflow domain
 - this is already close, but it is part of the same transition correctness surface
 
-4. `frontend/src/features/orion/admin/assistant/steps/siteSettingsStep.ts`
+4. `frontend/src/features/orion/admin/assistant/steps/siteConfigStep.ts`
 - finish the user-facing Site Settings conversation behavior
 - confirm proposal/apply/edit/confirm states feel complete
 - decide whether any extra answer/redirect handling is needed before calling summary
@@ -314,7 +314,7 @@ That is a maintainability risk because future engineers will expect it to be aut
 
 Keep this scoped.
 
-1. Finish the Site Settings user flow in `admin/assistant/assistantController.ts` and `steps/siteSettingsStep.ts`
+1. Finish the Site Settings user flow in `admin/assistant/assistantController.ts` and `steps/siteConfigStep.ts`
 2. Make seeded/reset assistant messages domain-aware in `admin/assistant/messages.ts`
 3. Align page context naming and visible step context between:
    - `core/pageContext.ts`
@@ -341,7 +341,7 @@ Keep this scoped.
   - keep
   - align naming with context source
 
-- `admin/assistant/steps/siteSettingsStep.ts`
+- `admin/assistant/steps/siteConfigStep.ts`
   - primary feature file for completion
   - keep matching Site Profile pattern where possible
 

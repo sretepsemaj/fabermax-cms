@@ -1,6 +1,6 @@
 ---
 import type { CmsPage } from '../../../core/types';
-import type { SiteSettings } from '../../../../site/core/types';
+import type { SiteConfig } from '../../../../siteConfig/core/types';
 
 import { normalizeContentTemplateContent } from '../schema/content';
 import { resolveSectionLayout } from '../layouts';
@@ -9,7 +9,7 @@ import { resolveCmsImageSrc } from '../../../../assets/images/core/paths';
 
 interface Props {
 	page: CmsPage;
-	site: SiteSettings;
+	site: SiteConfig;
 }
 
 const { page } = Astro.props as Props;
