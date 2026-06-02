@@ -1,13 +1,13 @@
 import type { OrionSiteSummary } from '../../../../../core/workflow/siteConfig';
-import type { OrionsiteConfigBrandingDraft } from '../../../../../core/workflow/siteConfig/cards/branding';
+import type { OrionSiteConfigBrandingDraft } from '../../../../../core/workflow/siteConfig/cards/branding';
 import type { SiteConfig } from '../../../../../../siteConfig/core/types';
 import {
-	SITE_SETTINGS_BRANDING_CARD_KEY,
-	SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
-	type siteConfigCard,
+	SITE_CONFIG_BRANDING_CARD_KEY,
+	SITE_CONFIG_TYPOGRAPHY_CARD_KEY,
+	type SiteConfigCard,
 } from '../types';
 
-export function brandingDraftFromSiteSummary(summary: OrionSiteSummary | null): OrionsiteConfigBrandingDraft | null {
+export function brandingDraftFromSiteSummary(summary: OrionSiteSummary | null): OrionSiteConfigBrandingDraft | null {
 	if (!summary) return null;
 	const cardSummary = brandingDraftFromModelInput(summary.model_input);
 	if (cardSummary) return cardSummary;
@@ -21,12 +21,12 @@ export function brandingDraftFromSiteSummary(summary: OrionSiteSummary | null): 
 
 export function savedBrandingValuesFromSiteSummary(
 	summary: OrionSiteSummary | null,
-): OrionsiteConfigBrandingDraft | null {
+): OrionSiteConfigBrandingDraft | null {
 	return brandingDraftFromSiteSummary(summary);
 }
 
 export function isBrandingSummary(summary: OrionSiteSummary | null): summary is OrionSiteSummary {
-	return Boolean(summary?.model_input && summary.model_input.card_key === SITE_SETTINGS_BRANDING_CARD_KEY);
+	return Boolean(summary?.model_input && summary.model_input.card_key === SITE_CONFIG_BRANDING_CARD_KEY);
 }
 
 export function brandingPatchFromSiteSummary(summary: OrionSiteSummary): Partial<SiteConfig> {
@@ -45,19 +45,19 @@ export function brandingPatchFromSiteSummary(summary: OrionSiteSummary): Partial
 	};
 }
 
-export const brandingCard: siteConfigCard = {
-	cardKey: SITE_SETTINGS_BRANDING_CARD_KEY,
+export const brandingCard: SiteConfigCard = {
+	cardKey: SITE_CONFIG_BRANDING_CARD_KEY,
 	title: 'Branding',
 	saveLabel: 'Save branding',
 	entryMessage: 'You’re on Branding. This card controls the site name, optional logo path, and optional site-name font.',
 	successMessage: 'Branding saved. Next, let’s choose the main typography for the site.',
-	nextCardKey: SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
+	nextCardKey: SITE_CONFIG_TYPOGRAPHY_CARD_KEY,
 	draftFromSummary: brandingDraftFromSiteSummary,
 	isSummary: isBrandingSummary,
 	patchFromSummary: brandingPatchFromSiteSummary,
 };
 
-function brandingDraftFromModelInput(value: unknown): OrionsiteConfigBrandingDraft | null {
+function brandingDraftFromModelInput(value: unknown): OrionSiteConfigBrandingDraft | null {
 	if (!isRecord(value)) return null;
 	const cardSummary = value.card_summary;
 	if (!isRecord(cardSummary)) return null;

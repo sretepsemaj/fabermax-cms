@@ -4,9 +4,9 @@ import { createBrandingCardReview } from './cards/branding';
 import { createThemeCardReview } from './cards/theme';
 import { createTypographyCardReview } from './cards/typography';
 import {
-	createsiteConfigPatchReviewCard,
-	createsiteConfigProposalReviewCard,
-	createsiteConfigReviewCard,
+	createSiteConfigPatchReviewCard,
+	createSiteConfigProposalReviewCard,
+	createSiteConfigReviewCard,
 } from './review';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -54,7 +54,7 @@ function themeDraft(summary: OrionSiteSummary) {
 	};
 }
 
-export function createsiteConfigSummaryMessage(
+export function createSiteConfigSummaryMessage(
 	summary: OrionSiteSummary,
 	labels: OrionLabels,
 ): OrionMessage {
@@ -97,7 +97,7 @@ export function createsiteConfigSummaryMessage(
 	return {
 		role: 'assistant',
 		text: '',
-		review: createsiteConfigReviewCard(summary, labels),
+		review: createSiteConfigReviewCard(summary, labels),
 	};
 }
 
@@ -105,14 +105,14 @@ function themeModeValue(value: unknown): 'light' | 'dark' | '' {
 	return value === 'light' || value === 'dark' ? value : '';
 }
 
-export function createsiteConfigConfirmedMessage(labels: OrionLabels): OrionMessage {
+export function createSiteConfigConfirmedMessage(labels: OrionLabels): OrionMessage {
 	return {
 		role: 'assistant',
 		text: labels.siteConfirmedReply,
 	};
 }
 
-export function createsiteConfigProposalMessage(
+export function createSiteConfigProposalMessage(
 	proposal: OrionSiteProposal | OrionSitePatchProposal,
 	labels: OrionLabels,
 ): OrionMessage {
@@ -120,7 +120,7 @@ export function createsiteConfigProposalMessage(
 		return {
 			role: 'assistant',
 			text: '',
-			review: createsiteConfigPatchReviewCard(proposal, labels),
+			review: createSiteConfigPatchReviewCard(proposal, labels),
 			actions: [
 				{ id: 'apply_proposal', label: labels.siteApplyProposal },
 			],
@@ -130,14 +130,14 @@ export function createsiteConfigProposalMessage(
 	return {
 		role: 'assistant',
 		text: '',
-		review: createsiteConfigProposalReviewCard(proposal, labels),
+		review: createSiteConfigProposalReviewCard(proposal, labels),
 		actions: [
 			{ id: 'apply_proposal', label: labels.siteApplyProposal },
 		],
 	};
 }
 
-export function createsiteConfigApplySuccessMessage(labels: OrionLabels): OrionMessage {
+export function createSiteConfigApplySuccessMessage(labels: OrionLabels): OrionMessage {
 	return {
 		role: 'assistant',
 		text: labels.siteApplySuccess,

@@ -4,5 +4,5 @@
   "admin.index.site.body": "Set the public name, logo, colors, fonts, and SEO defaults. This is how the site starts to feel like a real place.",
   "admin.index.site.status_available": "Theme controls available",
   "admin.index.site.status_missing": "Theme not configured",
-  "admin.index.site.action": "Edit site settings"
+  "admin.index.site.action": "Edit identity & theme"
 }

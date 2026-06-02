@@ -23,10 +23,10 @@ import {
 	type OrionSummary,
 } from './workflow/siteProfile';
 import {
-	createsiteConfigApplySuccessMessage,
-	createsiteConfigConfirmedMessage,
-	createsiteConfigProposalMessage,
-	createsiteConfigSummaryMessage,
+	createSiteConfigApplySuccessMessage,
+	createSiteConfigConfirmedMessage,
+	createSiteConfigProposalMessage,
+	createSiteConfigSummaryMessage,
 	type OrionSitePatchProposal,
 	type OrionSiteProposal,
 	type OrionSiteSummary,
@@ -85,7 +85,7 @@ export function createSummaryMessage(
 	labels: OrionLabels,
 	domain: OrionWorkflowDomain = 'site_profile',
 ): OrionMessage {
-	if (domain === 'site' && isSiteSummary(summary)) return createsiteConfigSummaryMessage(summary, labels);
+	if (domain === 'site' && isSiteSummary(summary)) return createSiteConfigSummaryMessage(summary, labels);
 	if (domain === 'contact_page' && isContactSummary(summary)) return createContactPageSummaryMessage(summary, labels);
 	if (isSiteProfileSummary(summary)) return createSiteProfileSummaryMessage(summary, labels);
 	return {
@@ -99,7 +99,7 @@ export function createConfirmedMessage(
 	domain: OrionWorkflowDomain = 'site_profile',
 ): OrionMessage {
 	if (domain === 'contact_page') return createContactPageConfirmedMessage(labels);
-	if (domain === 'site') return createsiteConfigConfirmedMessage(labels);
+	if (domain === 'site') return createSiteConfigConfirmedMessage(labels);
 	return createSiteProfileConfirmedMessage(labels);
 }
 
@@ -108,8 +108,8 @@ export function createProposalMessage(
 	labels: OrionLabels,
 	domain: OrionWorkflowDomain = 'site_profile',
 ): OrionMessage {
-	if (domain === 'site' && isSitePatchProposal(proposal)) return createsiteConfigProposalMessage(proposal, labels);
-	if (domain === 'site' && isSiteProposal(proposal)) return createsiteConfigProposalMessage(proposal, labels);
+	if (domain === 'site' && isSitePatchProposal(proposal)) return createSiteConfigProposalMessage(proposal, labels);
+	if (domain === 'site' && isSiteProposal(proposal)) return createSiteConfigProposalMessage(proposal, labels);
 	if (domain === 'contact_page' && isContactProposal(proposal)) return createContactPageProposalMessage(proposal, labels);
 	if (isSiteProfileProposal(proposal)) return createSiteProfileProposalMessage(proposal, labels);
 	return {
@@ -123,7 +123,7 @@ export function createApplySuccessMessage(
 	domain: OrionWorkflowDomain = 'site_profile',
 ): OrionMessage {
 	if (domain === 'contact_page') return createContactPageApplySuccessMessage(labels);
-	if (domain === 'site') return createsiteConfigApplySuccessMessage(labels);
+	if (domain === 'site') return createSiteConfigApplySuccessMessage(labels);
 	return createSiteProfileApplySuccessMessage(labels);
 }
 

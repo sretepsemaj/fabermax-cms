@@ -1,15 +1,15 @@
 import type { OrionSiteSummary } from '../../../../../core/workflow/siteConfig';
-import type { OrionsiteConfigTypographyDraft } from '../../../../../core/workflow/siteConfig/cards/typography';
+import type { OrionSiteConfigTypographyDraft } from '../../../../../core/workflow/siteConfig/cards/typography';
 import type { SiteConfig } from '../../../../../../siteConfig/core/types';
 import {
-	SITE_SETTINGS_THEME_CARD_KEY,
-	SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
-	type siteConfigCard,
+	SITE_CONFIG_THEME_CARD_KEY,
+	SITE_CONFIG_TYPOGRAPHY_CARD_KEY,
+	type SiteConfigCard,
 } from '../types';
 
 export function typographyDraftFromSiteSummary(
 	summary: OrionSiteSummary | null,
-): OrionsiteConfigTypographyDraft | null {
+): OrionSiteConfigTypographyDraft | null {
 	if (!summary) return null;
 	const cardSummary = typographyDraftFromModelInput(summary.model_input);
 	if (cardSummary) return cardSummary;
@@ -20,7 +20,7 @@ export function typographyDraftFromSiteSummary(
 }
 
 export function isTypographySummary(summary: OrionSiteSummary | null): summary is OrionSiteSummary {
-	return Boolean(summary?.model_input && summary.model_input.card_key === SITE_SETTINGS_TYPOGRAPHY_CARD_KEY);
+	return Boolean(summary?.model_input && summary.model_input.card_key === SITE_CONFIG_TYPOGRAPHY_CARD_KEY);
 }
 
 export function typographyPatchFromSiteSummary(summary: OrionSiteSummary): Partial<SiteConfig> {
@@ -34,8 +34,8 @@ export function typographyPatchFromSiteSummary(summary: OrionSiteSummary): Parti
 	};
 }
 
-export const typographyCard: siteConfigCard = {
-	cardKey: SITE_SETTINGS_TYPOGRAPHY_CARD_KEY,
+export const typographyCard: SiteConfigCard = {
+	cardKey: SITE_CONFIG_TYPOGRAPHY_CARD_KEY,
 	title: 'Typography',
 	saveLabel: 'Save typography',
 	entryMessage: 'You’re on Typography. This card controls the main font used for most site text.',
@@ -51,13 +51,13 @@ export const typographyCard: siteConfigCard = {
 		'',
 		'I’ll use the site defaults to create a balanced color theme you can adjust before saving.',
 	].join('\n'),
-	nextCardKey: SITE_SETTINGS_THEME_CARD_KEY,
+	nextCardKey: SITE_CONFIG_THEME_CARD_KEY,
 	draftFromSummary: typographyDraftFromSiteSummary,
 	isSummary: isTypographySummary,
 	patchFromSummary: typographyPatchFromSiteSummary,
 };
 
-function typographyDraftFromModelInput(value: unknown): OrionsiteConfigTypographyDraft | null {
+function typographyDraftFromModelInput(value: unknown): OrionSiteConfigTypographyDraft | null {
 	if (!isRecord(value)) return null;
 	const cardSummary = value.card_summary;
 	if (!isRecord(cardSummary)) return null;

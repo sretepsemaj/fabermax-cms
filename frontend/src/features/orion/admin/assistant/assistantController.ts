@@ -22,7 +22,7 @@ import type {
 import {
 	createWorkflowForDomain,
 	isConfirmationIntent,
-	issiteConfigIntent,
+	isSiteConfigIntent,
 	workflowDomainForPath,
 } from '../../core/workflow';
 
@@ -214,7 +214,7 @@ export function initOrionAssistant(root: HTMLElement): void {
 		if (
 			nextWorkflow.domain === 'site_profile' &&
 			nextWorkflow.step === 'applied' &&
-			issiteConfigIntent(text)
+			isSiteConfigIntent(text)
 		) {
 			state.workflowsByPath[pathname] = createWorkflowForDomain('site');
 			appendMessage(createSiteTransitionMessage(labels));

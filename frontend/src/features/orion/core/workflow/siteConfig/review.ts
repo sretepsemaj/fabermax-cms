@@ -76,7 +76,7 @@ function siteConfigDescription(summary: OrionSiteSummary, empty: string): string
 	return empty;
 }
 
-export function createsiteConfigReviewCard(
+export function createSiteConfigReviewCard(
 	summary: OrionSiteSummary,
 	labels: OrionLabels,
 ): OrionReviewCard {
@@ -146,7 +146,7 @@ export function createsiteConfigReviewCard(
 	};
 }
 
-export function createsiteConfigProposalReviewCard(
+export function createSiteConfigProposalReviewCard(
 	proposal: OrionSiteProposal,
 	labels: OrionLabels,
 ): OrionReviewCard {
@@ -193,7 +193,7 @@ export function createsiteConfigProposalReviewCard(
 	};
 }
 
-export function createsiteConfigPatchReviewCard(
+export function createSiteConfigPatchReviewCard(
 	patch: OrionSitePatchProposal,
 	labels: OrionLabels,
 ): OrionReviewCard {
@@ -216,8 +216,8 @@ export function createsiteConfigPatchReviewCard(
 			];
 
 	return {
-		eyebrow: 'Ready to update Site Settings',
-		title: patch.changes.length === 1 ? patch.changes[0].label : 'Site Settings changes',
+		eyebrow: 'Ready to update Site Identity & Theme',
+		title: patch.changes.length === 1 ? patch.changes[0].label : 'Site Identity & Theme changes',
 		description: 'Orion will apply only the setting changes listed below.',
 		sections: [
 			{

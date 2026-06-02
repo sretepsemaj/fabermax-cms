@@ -1,12 +1,12 @@
 import type { OrionLabels, OrionReviewCard } from '../../../../types';
-import type { OrionsiteConfigBrandingDraft } from './types';
+import type { OrionSiteConfigBrandingDraft } from './types';
 
 function valueOrBlank(value: string | null | undefined, empty: string): string {
 	return value?.trim() || empty;
 }
 
 export function createBrandingCardReview(
-	draft: OrionsiteConfigBrandingDraft,
+	draft: OrionSiteConfigBrandingDraft,
 	labels: OrionLabels,
 ): OrionReviewCard {
 	return {

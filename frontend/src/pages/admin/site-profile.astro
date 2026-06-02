@@ -8,7 +8,6 @@ import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
-import OrionActivationCard from '../../features/orion/admin/components/OrionActivationCard.astro';
 
 let pages: CmsPage[] = [];
 
@@ -18,12 +17,10 @@ if (redirect) return redirect;
 const {
 	profile,
 	profileError,
-	messages,
 	t,
 } = await loadAdminContext(Astro, [
 	'admin/actions',
 	'admin/index/site_profile',
-	'admin/orion/assistant',
 ]);
 
 try {
@@ -36,7 +33,7 @@ const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice
 ---
 
 <Layout title={t('admin.index.site_profile.page_title', 'Admin Site Profile')}>
-	<main class="mx-auto max-w-3xl p-6">
+	<main class="mx-auto max-w-4xl p-6">
 		<AdminPageHeader
 			title={t('admin.index.site_profile.header_title', 'Step 01: Site Profile')}
 			backHref="/admin"
@@ -55,10 +52,6 @@ const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice
 				{urlMessage}
 			</AdminAlert>
 		) : null}
-
-		<div class="mt-6">
-			<OrionActivationCard messages={messages} />
-		</div>
 
 		{profile ? (
 			<SiteProfilePage profile={profile} pages={pages} t={t} />

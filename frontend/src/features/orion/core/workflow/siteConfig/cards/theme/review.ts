@@ -1,5 +1,5 @@
 import type { OrionLabels, OrionReviewCard } from '../../../../types';
-import type { OrionsiteConfigThemeDraft } from './types';
+import type { OrionSiteConfigThemeDraft } from './types';
 
 function valueOrBlank(value: string | null | undefined, empty: string): string {
 	return value?.trim() || empty;
@@ -12,7 +12,7 @@ function themeModeLabel(value: string | null | undefined, empty: string): string
 }
 
 export function createThemeCardReview(
-	draft: OrionsiteConfigThemeDraft,
+	draft: OrionSiteConfigThemeDraft,
 	labels: OrionLabels,
 ): OrionReviewCard {
 	return {

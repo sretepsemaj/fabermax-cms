@@ -1,11 +1,14 @@
 import { normalizeIntentText } from '../shared/text';
 
-export function issiteConfigIntent(text: string): boolean {
+export function isSiteConfigIntent(text: string): boolean {
 	const normalized = normalizeIntentText(text);
 	return [
-		'site settings',
-		'what about site settings',
-		'what do we need for site settings',
+		'site config',
+		'site identity',
+		'site identity and theme',
+		'identity and theme',
+		'what about site config',
+		'what do we need for site config',
 		'next',
 		'continue',
 		'step 2',

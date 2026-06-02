@@ -46,13 +46,13 @@ const summaryItems = [
 ];
 ---
 
-<Layout title={t('admin.site.header.page_title', 'Admin Site Settings')}>
-	<main class="mx-auto max-w-3xl p-6">
+<Layout title={t('admin.site.header.page_title', 'Admin Site Identity & Theme')}>
+	<main class="mx-auto max-w-4xl p-6">
 		<AdminPageHeader
-			title={t('admin.site.header.title', 'Admin: Site Settings')}
+			title={t('admin.site.header.title', 'Admin: Site Identity & Theme')}
 			backHref="/admin"
 			backLabel={t('admin.site.header.back', 'Back')}
-			description={t('admin.site.header.description', 'Edit global site settings like branding, fonts, theme defaults, and SEO defaults.')}
+			description={t('admin.site.header.description', 'Edit the public identity, logo, branding, theme defaults, and SEO defaults.')}
 		/>
 
 		{errorMessage && (

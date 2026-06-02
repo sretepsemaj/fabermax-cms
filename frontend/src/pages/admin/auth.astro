@@ -13,7 +13,7 @@ const { errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 ---
 
 <Layout title={t('admin.auth.page_title', 'Admin Auth')}>
-	<main class="mx-auto max-w-5xl p-6">
+	<main class="mx-auto max-w-4xl p-6">
 		<div class="flex items-baseline justify-between gap-6">
 			<h1 class="text-3xl font-semibold tracking-tight">{t('admin.auth.header.title', 'Admin: Auth')}</h1>
 			<a class="text-sm underline" href="/admin">{t('admin.auth.header.back', 'Back')}</a>

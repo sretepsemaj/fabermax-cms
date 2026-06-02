@@ -1,6 +1,6 @@
 ---
 const { class: className } = Astro.props;
-const resolvedClass = ['mx-auto max-w-5xl p-10 rounded-[var(--site-radius-card)]', className].filter(Boolean).join(' ');
+const resolvedClass = ['mx-auto max-w-4xl p-10 rounded-[var(--site-radius-card)]', className].filter(Boolean).join(' ');
 ---
 
 <div class={resolvedClass}>

@@ -1,10 +1,10 @@
 import type { OrionSiteSummary } from '../../../../../core/workflow/siteConfig';
-import type { OrionsiteConfigThemeDraft } from '../../../../../core/workflow/siteConfig/cards/theme';
+import type { OrionSiteConfigThemeDraft } from '../../../../../core/workflow/siteConfig/cards/theme';
 import { DEFAULT_SITE_THEME } from '../../../../../../siteConfig/core/theme';
 import type { SiteConfig, SiteThemeColors } from '../../../../../../siteConfig/core/types';
 import {
-	SITE_SETTINGS_THEME_CARD_KEY,
-	type siteConfigCard,
+	SITE_CONFIG_THEME_CARD_KEY,
+	type SiteConfigCard,
 } from '../types';
 
 type ThemePalette = {
@@ -29,13 +29,13 @@ const COLOR_PALETTES: Record<string, ThemePalette> = {
 
 export function themeDraftFromSiteSummary(
 	summary: OrionSiteSummary | null,
-): OrionsiteConfigThemeDraft | null {
+): OrionSiteConfigThemeDraft | null {
 	if (!summary) return null;
 	return themeDraftFromModelInput(summary.model_input);
 }
 
 export function isThemeSummary(summary: OrionSiteSummary | null): summary is OrionSiteSummary {
-	return Boolean(summary?.model_input && summary.model_input.card_key === SITE_SETTINGS_THEME_CARD_KEY);
+	return Boolean(summary?.model_input && summary.model_input.card_key === SITE_CONFIG_THEME_CARD_KEY);
 }
 
 export function themePatchFromSiteSummary(summary: OrionSiteSummary): Partial<SiteConfig> {
@@ -49,8 +49,8 @@ export function themePatchFromSiteSummary(summary: OrionSiteSummary): Partial<Si
 	};
 }
 
-export const themeCard: siteConfigCard = {
-	cardKey: SITE_SETTINGS_THEME_CARD_KEY,
+export const themeCard: SiteConfigCard = {
+	cardKey: SITE_CONFIG_THEME_CARD_KEY,
 	title: 'Theme',
 	saveLabel: 'Save theme',
 	entryMessage: 'You’re on Theme. Give me one main color, an optional accent color, and whether you want a light or dark theme.',
@@ -61,7 +61,7 @@ export const themeCard: siteConfigCard = {
 	patchFromSummary: themePatchFromSiteSummary,
 };
 
-function colorsFromThemeDraft(draft: OrionsiteConfigThemeDraft): SiteThemeColors {
+function colorsFromThemeDraft(draft: OrionSiteConfigThemeDraft): SiteThemeColors {
 	const mode = draft.theme_mode === 'dark' ? 'dark' : 'light';
 	const primary = paletteForColor(draft.primary_color);
 	const accent = draft.accent_color ? paletteForColor(draft.accent_color) : primary;
@@ -104,7 +104,7 @@ function paletteForColor(value: string): ThemePalette {
 	return COLOR_PALETTES.blue;
 }
 
-function themeDraftFromModelInput(value: unknown): OrionsiteConfigThemeDraft | null {
+function themeDraftFromModelInput(value: unknown): OrionSiteConfigThemeDraft | null {
 	if (!isRecord(value)) return null;
 	const cardSummary = value.card_summary;
 	if (!isRecord(cardSummary)) return null;
