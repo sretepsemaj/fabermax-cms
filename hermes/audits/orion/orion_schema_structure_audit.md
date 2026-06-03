@@ -20,7 +20,7 @@ Short version: yes, the current structure works for the first few Orion flows, b
 The main issue is not just file size. It is that Orion currently mixes three different axes in a single place:
 
 1. domain contracts (`site_profile`, `site`, `pages/contact`)
-2. workflow contracts (`summary`, `decision`, `proposal`, `apply`, `capabilities`)
+2. workflow contracts (`summary`, `decision`, `proposal`, `apply`, `context`)
 3. cross-cutting workflow/UI types (`message`, `labels`, `workflow state`, step controllers)
 
 That mix is manageable with 2-3 domains. It gets noisy quickly once Orion adds more page domains, more site-level setup domains, or any reusable workflow behavior.
@@ -41,9 +41,9 @@ My recommendation:
 
 This file is already carrying all of the following:
 
-- site profile summary/capabilities/decision/proposal/apply models
-- site settings summary/capabilities/decision/proposal/apply models
-- contact page summary/capabilities/proposal/apply models
+- site profile summary/context/decision/proposal/apply models
+- site settings summary/context/decision/proposal/apply models
+- contact page summary/context/proposal/apply models
 - shared literals like confidence
 
 At 282 lines, size alone is not alarming. The structural smell is stronger than the line count:
@@ -72,7 +72,7 @@ This is the strongest part of the current design. It already hints at domain sep
 
 But the internal naming is slightly uneven:
 
-- `site_profile` uses `summary.py`, `decide.py`, `commands.py`, `capabilities.py`, `queries.py`, `pages.py`
+- `site_profile` uses `summary.py`, `decide.py`, `commands.py`, `context.py`, `queries.py`, `pages.py`
 - `site` uses `queries.py`, `decide.py`, `commands.py`
 - `pages/contact` uses `queries.py`, `commands.py`
 
@@ -219,7 +219,7 @@ What should not be forced into shared models yet:
 
 - `Summary`
 - `Proposal`
-- `Capabilities`
+- `Context`
 - domain-specific decision `mode` enums
 - page-specific content schemas
 
@@ -252,7 +252,7 @@ backend/app/
       types.py             # only if needed; do not mirror schemas blindly
     site_profile/
       __init__.py
-      capabilities.py
+      context.py
       decision.py
       summary.py
       proposal.py
@@ -261,7 +261,7 @@ backend/app/
       page_defaults.py
     site/
       __init__.py
-      capabilities.py
+      context.py
       decision.py
       summary.py
       proposal.py
@@ -271,7 +271,7 @@ backend/app/
       __init__.py
       contact/
         __init__.py
-        capabilities.py
+        context.py
         summary.py
         proposal.py
         apply.py
@@ -452,7 +452,7 @@ Recommendation:
 - shared `operation`
 - domain-specific `mode`
 
-#### Universal summary/proposal/capabilities base classes
+#### Universal summary/proposal/context base classes
 
 These look similar today, but they represent different kinds of business objects.
 
@@ -481,7 +481,7 @@ Backend and frontend:
 
 - summary payloads
 - proposal payloads
-- capabilities payloads
+- context payloads
 - apply request payloads
 - decision modes
 - page content structures
@@ -540,7 +540,7 @@ Goal: no runtime behavior change, only file movement.
 Without changing logic, rename workflow-stage files toward:
 
 - `decide.py` -> `decision.py` (optional but recommended)
-- `queries.py` -> `summary.py` and/or `capabilities.py`
+- `queries.py` -> `summary.py` and/or `context.py`
 - `commands.py` -> `proposal.py` and `apply.py`
 
 Do this one domain at a time, starting with `site` or `contact`, since `site_profile` has the most accumulated surface area.
@@ -609,7 +609,7 @@ Do not create:
 
 - `BaseOrionSummary`
 - `BaseOrionProposal`
-- `BaseOrionCapabilities`
+- `BaseOrioncontext`
 
 unless two or three additional domains prove the exact same field contract.
 
@@ -687,7 +687,7 @@ backend/app/
       decisions.py
     site_profile/
       __init__.py
-      capabilities.py
+      context.py
       decision.py
       summary.py
       proposal.py
@@ -696,7 +696,7 @@ backend/app/
       page_defaults.py
     site/
       __init__.py
-      capabilities.py
+      context.py
       decision.py
       summary.py
       proposal.py
@@ -705,7 +705,7 @@ backend/app/
       __init__.py
       contact/
         __init__.py
-        capabilities.py
+        context.py
         summary.py
         proposal.py
         apply.py
@@ -797,7 +797,7 @@ Split by domain before that growth happens.
 
 For Orion, the real workflow stages are:
 
-- capabilities
+- context
 - decision
 - summary
 - proposal

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.schemas.orion import OrionSiteCapabilities, OrionSiteSummary
+from app.schemas.orion import OrionSiteContext, OrionSiteSummary
 from app.services.orion.model import run_orion_json_model
 from app.services.orion.site_config.cards.branding.contract import (
     card_contract_for_model,
@@ -41,7 +41,7 @@ def summarize_branding_card(
     *,
     admin_message: str,
     current_card_draft: dict[str, object] | None = None,
-    capabilities: OrionSiteCapabilities | None = None,
+    context: OrionSiteContext | None = None,
 ) -> OrionSiteSummary:
     card_contract = card_contract_for_model()
     model_input: dict[str, object] = {
@@ -83,7 +83,7 @@ def summarize_branding_card(
         output = model_result.output
         return _summary_from_branding_output(
             admin_message=admin_message,
-            capabilities=capabilities,
+            context=context,
             model_input={
                 **model_input,
                 "model": {
@@ -98,7 +98,7 @@ def summarize_branding_card(
 
     return _summary_from_branding_output(
         admin_message=admin_message,
-        capabilities=capabilities,
+        context=context,
         model_input=model_input,
         output=_compact_branding_draft(current_card_draft),
         model_status=model_result.status,
@@ -108,7 +108,7 @@ def summarize_branding_card(
 def _summary_from_branding_output(
     *,
     admin_message: str,
-    capabilities: OrionSiteCapabilities | None,
+    context: OrionSiteContext | None,
     model_input: dict[str, object],
     output: dict[str, Any],
     model_status: str,
@@ -120,7 +120,7 @@ def _summary_from_branding_output(
 
     return OrionSiteSummary(
         admin_message=admin_message,
-        capabilities=capabilities,
+        context=context,
         model_status=model_status,
         model_input={
             **model_input,

@@ -57,7 +57,7 @@ function isSiteSummary(summary: OrionWorkflowSummary): summary is OrionSiteSumma
 }
 
 function isContactSummary(summary: OrionWorkflowSummary): summary is OrionContactSummary {
-	return 'capabilities' in summary && summary.template === 'contact';
+	return 'context' in summary && summary.template === 'contact';
 }
 
 function isSiteProfileSummary(summary: OrionWorkflowSummary): summary is OrionSummary {

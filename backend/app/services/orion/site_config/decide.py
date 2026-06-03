@@ -9,9 +9,7 @@ from app.services.orion.site_config.cards import (
     get_site_card_fallback_answer,
 )
 from app.services.orion.site_config.page_context import site_config_page_context_for_model
-from app.services.orion.site_config._catalog import site_config_catalog_for_model
 from app.services.orion.site_profile._utils import (
-    compact_site_config_summary_context,
     string_value,
 )
 
@@ -146,86 +144,6 @@ def _site_card_decision_model_input(
     }
 
 
-def _site_compat_decision_model_input(
-    *,
-    admin_message: str,
-    current_draft: OrionSiteSummary | None,
-) -> dict[str, object]:
-    draft_data: dict[str, object] | None = None
-    if current_draft is not None:
-        draft_data = compact_site_config_summary_context(current_draft.model_dump())
-
-    return {
-        "task": "site_config_decide",
-        "goal": (
-            "Classify the admin message before Orion decides whether to answer, "
-            "create a summary, update a summary, confirm a summary, or redirect."
-        ),
-        "step": "site_config",
-        "current_draft": draft_data,
-        "field_catalog": site_config_catalog_for_model(),
-        "allowed_modes": [
-            "create_summary",
-            "update_summary",
-            "answer_question",
-            "confirm_summary",
-            "off_topic",
-        ],
-        "decision_rules": {
-            "create_summary": [
-                "Use when there is no current draft and the admin provides site identity details.",
-                "Site identity details include site name, logo preference, colors, style words, font preference, or search/SEO description.",
-                "Set should_change_draft true.",
-            ],
-            "update_summary": [
-                "Use when a current draft exists and the admin asks to add, remove, replace, or change site name, logo preference, colors, style words, font preference, SEO title, or SEO description.",
-                "Also use when the admin asks to change a supported field from field_catalog, such as corner_style.",
-                "Examples: make it warmer, use green and yellow, no logo yet, change the name to Thomas Bakery.",
-                "Examples for corner_style: make the corners less round, use sharp corners, make corners softer.",
-                "If current_draft has missing_fields and the admin says go ahead, you make it, suggest one, fill it in, or similar, use update_summary for fields that can be safely generated.",
-                "Set should_change_draft true.",
-            ],
-            "answer_question": [
-                "Use when the admin asks what a visible Step 02 term means or how this setup step works.",
-                "Examples: what is a search description, what does SEO mean, what is a logo path, what font should I use.",
-                "Answer briefly and set should_change_draft false.",
-            ],
-            "off_topic": [
-                "Use when the admin asks about unrelated topics or fields that belong to other steps.",
-                "Examples: weather, starter pages, asset roles, collections, services pages, contact page fields.",
-                "Answer briefly by redirecting back to the current Site Identity & Theme task or naming the right step.",
-                "Set should_change_draft false.",
-            ],
-            "confirm_summary": [
-                "Use when a current draft exists and the admin clearly approves or wants to continue.",
-                "Do not use confirm_summary when current_draft has missing_fields unless the admin explicitly says to save anyway.",
-                (
-                    "Examples: yes, continue, looks good, this is good, looks fine, "
-                    "good enough, save it, save these settings, I do not want to "
-                    "change anything, no changes, what now."
-                ),
-                (
-                    "If the admin asks what to do next and does not request a real "
-                    "explanation or change, treat it as confirm_summary."
-                ),
-                "Set should_change_draft false.",
-            ],
-        },
-        "output_shape": {
-            "mode": "create_summary|update_summary|answer_question|confirm_summary|off_topic",
-            "card_key": "null",
-            "target_card_key": "null",
-            "offer_switch": "false",
-            "topic": "string|null",
-            "answer": "string|null",
-            "reason": "string|null",
-            "should_change_draft": "boolean",
-            "confidence": "low|medium|high",
-        },
-        "admin_message": admin_message,
-    }
-
-
 def _site_decision_model_input(
     *,
     admin_message: str,
@@ -234,17 +152,11 @@ def _site_decision_model_input(
     current_card_draft: dict[str, object] | None = None,
     saved_card_values: dict[str, object] | None = None,
 ) -> dict[str, object]:
-    if card_key:
-        return _site_card_decision_model_input(
-            admin_message=admin_message,
-            card_key=card_key,
-            current_card_draft=current_card_draft,
-            saved_card_values=saved_card_values,
-        )
-
-    return _site_compat_decision_model_input(
+    return _site_card_decision_model_input(
         admin_message=admin_message,
-        current_draft=current_draft,
+        card_key=card_key or "branding",
+        current_card_draft=current_card_draft,
+        saved_card_values=saved_card_values,
     )
 
 
@@ -257,7 +169,7 @@ def _compact_message(value: str) -> str:
 
 
 def _can_offer_card_switch(target_card_key: str | None) -> bool:
-    return target_card_key in {"branding", "typography", "theme"}
+    return target_card_key in {"branding", "typography", "theme", "components", "seo"}
 
 
 def _topic_from_message(message: str, topic: str | None = None) -> str | None:
@@ -364,10 +276,11 @@ def decide_site_route(
     saved_card_values: dict[str, object] | None = None,
 ) -> OrionSiteDecision:
     admin_message = str(message or "").strip()
+    active_card_key = card_key or "branding"
     model_input = _site_decision_model_input(
         admin_message=admin_message,
         current_draft=current_draft,
-        card_key=card_key,
+        card_key=active_card_key,
         current_card_draft=current_card_draft,
         saved_card_values=saved_card_values,
     )
@@ -408,16 +321,16 @@ def decide_site_route(
             "low",
         )
         topic = string_value(model_result.output.get("topic")) or None
-        response_card_key = string_value(model_result.output.get("card_key")) or card_key
+        response_card_key = string_value(model_result.output.get("card_key")) or active_card_key
         target_card_key = string_value(model_result.output.get("target_card_key")) or None
         offer_switch = bool(model_result.output.get("offer_switch")) and _can_offer_card_switch(target_card_key)
         answer = string_value(model_result.output.get("answer")) or None
         reason = string_value(model_result.output.get("reason")) or None
         if mode in {"answer_question", "off_topic"} and not answer:
             topic, answer = _fallback_answer(admin_message, mode=mode, topic=topic)
-        if card_key and mode in {"answer_question", "out_of_scope"} and not answer:
+        if mode in {"answer_question", "out_of_scope"} and not answer:
             topic, target_card_key, answer = get_site_card_fallback_answer(
-                card_key,
+                active_card_key,
                 admin_message,
                 mode=mode,
                 topic=topic,
@@ -439,36 +352,21 @@ def decide_site_route(
             model_input={**model_input, **model_metadata},
         )
 
-    if card_key:
-        topic, target_card_key, answer = get_site_card_fallback_answer(
-            card_key,
-            admin_message,
-            mode="out_of_scope",
-            topic=None,
-        )
-
-        return OrionSiteDecision(
-            mode="out_of_scope",
-            card_key=card_key,
-            target_card_key=target_card_key,
-            offer_switch=_can_offer_card_switch(target_card_key),
-            topic=topic,
-            answer=answer,
-            reason="model_unavailable_card_fallback",
-            should_change_draft=False,
-            confidence="low",
-            model_status=model_result.status,
-            model_input=model_input,
-        )
-
-    topic, answer = _fallback_answer(admin_message, mode="off_topic", topic=None)
+    topic, target_card_key, answer = get_site_card_fallback_answer(
+        active_card_key,
+        admin_message,
+        mode="out_of_scope",
+        topic=None,
+    )
 
     return OrionSiteDecision(
         mode="off_topic",
+        card_key=active_card_key,
+        target_card_key=target_card_key,
         topic=topic,
         answer=answer,
-        offer_switch=False,
-        reason="model_unavailable_step_fallback",
+        offer_switch=_can_offer_card_switch(target_card_key),
+        reason="model_unavailable_card_fallback",
         should_change_draft=False,
         confidence="low",
         model_status=model_result.status,

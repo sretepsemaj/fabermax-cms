@@ -45,7 +45,7 @@ ApiAction = Literal[
     "logout",
     "propose",
     "summarize",
-    "capabilities",
+    "context",
     "context",
     "decide",
     "intent",

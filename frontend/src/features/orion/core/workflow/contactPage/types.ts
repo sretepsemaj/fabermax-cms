@@ -5,7 +5,7 @@ export type OrionContactBlockCapability = {
 	required_fields: string[];
 };
 
-export type OrionContactCapabilities = {
+export type OrionContactContext = {
 	template: 'contact';
 	allowed_blocks: OrionContactBlockCapability[];
 	layout_variants: string[];
@@ -18,7 +18,7 @@ export type OrionContactSummary = {
 	template: 'contact';
 	admin_message: string;
 	page_id: number | null;
-	capabilities: OrionContactCapabilities;
+	context: OrionContactContext;
 	model_status: string;
 	model_input: Record<string, unknown>;
 	missing_fields: string[];

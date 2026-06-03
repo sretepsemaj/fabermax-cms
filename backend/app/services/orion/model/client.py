@@ -134,7 +134,7 @@ def run_orion_json_model(
     json_schema: dict[str, Any] | None = None,
     system_prompt: str = (
         "You are Mini Orion, a careful CMS setup assistant. Return JSON only. "
-        "Never translate JSON keys or enum values. Use the provided capabilities "
+        "Never translate JSON keys or enum values. Use the provided context "
         "and response shapes exactly."
     ),
 ) -> OrionModelResult:

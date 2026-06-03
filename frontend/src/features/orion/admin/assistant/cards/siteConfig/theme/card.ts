@@ -3,6 +3,7 @@ import type { OrionSiteConfigThemeDraft } from '../../../../../core/workflow/sit
 import { DEFAULT_SITE_THEME } from '../../../../../../siteConfig/core/theme';
 import type { SiteConfig, SiteThemeColors } from '../../../../../../siteConfig/core/types';
 import {
+	SITE_CONFIG_COMPONENTS_CARD_KEY,
 	SITE_CONFIG_THEME_CARD_KEY,
 	type SiteConfigCard,
 } from '../types';
@@ -54,8 +55,12 @@ export const themeCard: SiteConfigCard = {
 	title: 'Theme',
 	saveLabel: 'Save theme',
 	entryMessage: 'You’re on Theme. Give me one main color, an optional accent color, and whether you want a light or dark theme.',
-	successMessage: 'Theme saved. Site Identity & Theme is ready to review.',
-	nextCardKey: null,
+	successMessage: [
+		'Theme saved. Next, let’s set the shared component layout and corner style.',
+		'',
+		'This section controls page width plus card, button, and input corners.',
+	].join('\n'),
+	nextCardKey: SITE_CONFIG_COMPONENTS_CARD_KEY,
 	draftFromSummary: themeDraftFromSiteSummary,
 	isSummary: isThemeSummary,
 	patchFromSummary: themePatchFromSiteSummary,

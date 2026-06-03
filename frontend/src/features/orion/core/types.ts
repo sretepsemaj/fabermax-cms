@@ -8,7 +8,7 @@ export type {
 } from './workflow/adminHome/types';
 export type {
 	OrionContactBlockCapability,
-	OrionContactCapabilities,
+	OrionContactContext,
 	OrionContactProposal,
 	OrionContactSummary,
 } from './workflow/contactPage/types';
@@ -50,7 +50,9 @@ export type OrionMessageAction = {
 		| 'apply_proposal'
 		| 'switch_to_branding'
 		| 'switch_to_typography'
-		| 'switch_to_theme';
+		| 'switch_to_theme'
+		| 'switch_to_components'
+		| 'switch_to_seo';
 	label: string;
 	href?: string;
 };
@@ -170,7 +172,7 @@ export type OrionLabels = {
 	pagesTitle: string;
 	pagesGoal: string;
 	pagesPrompt: string;
-	contactCapabilitiesIntro: string;
+	contactContextIntro: string;
 	contactSummaryIntro: string;
 	contactSummaryBlocks: string;
 	contactSummaryLayouts: string;

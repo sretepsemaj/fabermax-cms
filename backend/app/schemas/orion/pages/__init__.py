@@ -3,8 +3,8 @@ from __future__ import annotations
 from .contact import (
     OrionContactApplyRequest,
     OrionContactBlockCapability,
-    OrionContactCapabilities,
-    OrionContactCapabilitiesData,
+    OrionContactContext,
+    OrionContactContextData,
     OrionContactProposal,
     OrionContactProposalData,
     OrionContactProposalRequest,
@@ -16,8 +16,8 @@ from .contact import (
 __all__ = [
     "OrionContactApplyRequest",
     "OrionContactBlockCapability",
-    "OrionContactCapabilities",
-    "OrionContactCapabilitiesData",
+    "OrionContactContext",
+    "OrionContactContextData",
     "OrionContactProposal",
     "OrionContactProposalData",
     "OrionContactProposalRequest",

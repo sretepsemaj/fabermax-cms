@@ -20,7 +20,7 @@ ORION_RESOURCE = "admin.orion.site"
 
 EXPECTED_SUMMARY_KEYS = {
     "admin_message",
-    "capabilities",
+    "context",
     "model_status",
     "model_input",
     "site_name",
@@ -78,7 +78,7 @@ def assert_summary_contract(summary: dict[str, Any]) -> None:
     assert not missing, f"Missing Orion site summary keys: {missing}"
 
     assert isinstance(summary["admin_message"], str)
-    assert isinstance(summary["capabilities"], dict)
+    assert isinstance(summary["context"], dict)
     assert isinstance(summary["model_status"], str)
     assert isinstance(summary["model_input"], dict)
     assert isinstance(summary["site_name"], str)
@@ -165,9 +165,9 @@ def assert_proposal_data(body: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> None:
-    log("ORION SITE CAPABILITIES REQUIRE ADMIN SESSION")
+    log("ORION SITE CONTEXT REQUIRE ADMIN SESSION")
     res = requests.get(
-        f"{BASE}/api/orion/v1/site/capabilities",
+        f"{BASE}/api/orion/v1/site/context",
         timeout=TIMEOUT,
     )
     print_body(res)
@@ -180,24 +180,24 @@ def main() -> None:
         status_code=401,
     )
 
-    print("AGENT CHECK: Orion site capabilities endpoint rejects unauthenticated requests")
+    print("AGENT CHECK: Orion site context endpoint rejects unauthenticated requests")
 
     session = login()
 
-    log("ORION SITE CAPABILITIES RETURNS MINI CONTRACT")
+    log("ORION SITE CONTEXT RETURNS MINI CONTRACT")
     res = session.get(
-        f"{BASE}/api/orion/v1/site/capabilities",
+        f"{BASE}/api/orion/v1/site/context",
         timeout=TIMEOUT,
     )
     print_body(res)
-    body = assert_api_success(res, resource=ORION_RESOURCE, action="capabilities")
-    capabilities = body["data"]["capabilities"]
+    body = assert_api_success(res, resource=ORION_RESOURCE, action="context")
+    context = body["data"]["context"]
 
-    assert capabilities["task"] == "site_config_setup"
-    assert "summary_shape" in capabilities
-    assert "proposal_shape" in capabilities
-    assert "model_instruction" in capabilities
-    assert capabilities["required_summary_fields"] == [
+    assert context["task"] == "site_config_setup"
+    assert "summary_shape" in context
+    assert "proposal_shape" in context
+    assert "model_instruction" in context
+    assert context["required_summary_fields"] == [
         "site_name",
         "short_description",
         "style_words",
@@ -206,7 +206,7 @@ def main() -> None:
         "seo_description",
     ]
 
-    print("AGENT CHECK: Orion site capabilities gives Mini Orion the response shapes")
+    print("AGENT CHECK: Orion site context gives Mini Orion the response shapes")
 
     log("ORION SITE DECISION RETURNS STEP 02 ROUTE")
     decision_message = (

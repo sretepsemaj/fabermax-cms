@@ -1,6 +1,8 @@
 import type { OrionLabels, OrionMessage } from '../../types';
 import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from './types';
 import { createBrandingCardReview } from './cards/branding';
+import { createComponentsCardReview } from './cards/components';
+import { createSeoCardReview } from './cards/seo';
 import { createThemeCardReview } from './cards/theme';
 import { createTypographyCardReview } from './cards/typography';
 import {
@@ -54,6 +56,33 @@ function themeDraft(summary: OrionSiteSummary) {
 	};
 }
 
+function componentsDraft(summary: OrionSiteSummary) {
+	const modelInput = summary.model_input;
+	if (!isRecord(modelInput) || modelInput.card_key !== 'components') return null;
+	const cardSummary = isRecord(modelInput) ? modelInput.card_summary : null;
+	if (!isRecord(cardSummary)) return null;
+
+	return {
+		container_width: stringValue(cardSummary.container_width) || null,
+		content_width: stringValue(cardSummary.content_width) || null,
+		card_radius: stringValue(cardSummary.card_radius) || null,
+		button_radius: stringValue(cardSummary.button_radius) || null,
+		input_radius: stringValue(cardSummary.input_radius) || null,
+	};
+}
+
+function seoDraft(summary: OrionSiteSummary) {
+	const modelInput = summary.model_input;
+	if (!isRecord(modelInput) || modelInput.card_key !== 'seo') return null;
+	const cardSummary = isRecord(modelInput) ? modelInput.card_summary : null;
+	if (!isRecord(cardSummary)) return null;
+
+	return {
+		seo_title: stringValue(cardSummary.seo_title) || null,
+		seo_description: stringValue(cardSummary.seo_description) || null,
+	};
+}
+
 export function createSiteConfigSummaryMessage(
 	summary: OrionSiteSummary,
 	labels: OrionLabels,
@@ -90,6 +119,30 @@ export function createSiteConfigSummaryMessage(
 			review: createThemeCardReview(theme, labels),
 			actions: [
 				{ id: 'confirm_summary', label: 'Save theme' },
+			],
+		};
+	}
+
+	const components = componentsDraft(summary);
+	if (components) {
+		return {
+			role: 'assistant',
+			text: '',
+			review: createComponentsCardReview(components, labels),
+			actions: [
+				{ id: 'confirm_summary', label: 'Save components' },
+			],
+		};
+	}
+
+	const seo = seoDraft(summary);
+	if (seo) {
+		return {
+			role: 'assistant',
+			text: '',
+			review: createSeoCardReview(seo, labels),
+			actions: [
+				{ id: 'confirm_summary', label: 'Save SEO' },
 			],
 		};
 	}

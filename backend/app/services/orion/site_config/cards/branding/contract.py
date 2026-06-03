@@ -23,6 +23,12 @@ OUT_OF_SCOPE = {
     "theme": "theme",
     "body font": "typography",
     "main font": "typography",
+    "seo": "seo",
+    "search": "seo",
+    "search description": "seo",
+    "buttons": "components",
+    "corner radius": "components",
+    "layout": "components",
     "starter pages": "site_profile",
     "asset roles": "site_profile",
     "collections": "site_profile",
@@ -101,13 +107,13 @@ def fallback_decision_answer(
         )
 
     if "seo" in compact or "search" in compact:
-        return resolved_topic, None, (
+        return resolved_topic, "seo", (
             "Search descriptions belong to a later SEO section, not Branding. "
             "This card only handles the site name, optional logo path, and optional site-name font."
         )
 
     if "button" in compact or "corner" in compact:
-        return resolved_topic, None, (
+        return resolved_topic, "components", (
             "Buttons and corners belong to a later component styling section, not Branding. "
             "This card only handles the site name, optional logo path, and optional site-name font."
         )

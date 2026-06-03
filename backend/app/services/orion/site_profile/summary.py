@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.schemas.orion import OrionSiteProfileCapabilities, OrionSiteProfileSummary
+from app.schemas.orion import OrionSiteProfileContext, OrionSiteProfileSummary
 from app.services.orion.model import run_orion_json_model
 from app.services.orion.site_profile._utils import (
     compact_site_profile_summary_context,
@@ -10,7 +10,7 @@ from app.services.orion.site_profile._utils import (
     string_list,
     string_value,
 )
-from app.services.orion.site_profile.capabilities import get_site_profile_capabilities
+from app.services.orion.site_profile.context import get_site_profile_context
 from app.services.site_profile._vocabulary import sanitize_asset_roles
 
 
@@ -125,18 +125,18 @@ SITE_PROFILE_PROPOSAL_DRAFT_SCHEMA: dict[str, Any] = {
 
 def _site_profile_model_input(
     *,
-    capabilities: OrionSiteProfileCapabilities,
+    context: OrionSiteProfileContext,
     admin_message: str,
     current_summary: dict[str, object] | None = None,
 ) -> dict[str, object]:
     compact_current_summary = compact_site_profile_summary_context(current_summary)
     model_input: dict[str, object] = {
-        "task": capabilities.task,
+        "task": context.task,
         "mode": "revise_summary" if compact_current_summary else "create_summary",
         "goal": "Create a site_profile proposal draft from the admin message.",
-        "allowed_templates": capabilities.allowed_templates,
-        "allowed_asset_roles": capabilities.allowed_asset_roles,
-        "output_shape": capabilities.summary_shape,
+        "allowed_templates": context.allowed_templates,
+        "allowed_asset_roles": context.allowed_asset_roles,
+        "output_shape": context.summary_shape,
         "api_shape": {
             "profile_key": "string",
             "profile_version": "1",
@@ -145,10 +145,10 @@ def _site_profile_model_input(
             "status": "active",
             "is_active": True,
             "asset_vocabulary": {
-                "roles": capabilities.allowed_asset_roles,
+                "roles": context.allowed_asset_roles,
                 "collections": ["string"],
             },
-            "enabled_templates": capabilities.allowed_templates,
+            "enabled_templates": context.allowed_templates,
             "default_pages": [
                 {"title": "string", "path": "string", "template": "home|content|images|contact"}
             ],
@@ -285,7 +285,7 @@ def _site_profile_model_input(
 def _summary_from_proposal_draft_output(
     *,
     admin_message: str,
-    capabilities: OrionSiteProfileCapabilities,
+    context: OrionSiteProfileContext,
     model_input: dict[str, object],
     output: dict[str, Any],
     model_status: str,
@@ -311,7 +311,7 @@ def _summary_from_proposal_draft_output(
 
     return OrionSiteProfileSummary(
         admin_message=admin_message,
-        capabilities=capabilities,
+        context=context,
         model_status=model_status,
         model_input=model_input,
         suggested_profile_key=string_value(output.get("profile_key")),
@@ -324,7 +324,7 @@ def _summary_from_proposal_draft_output(
         suggested_default_pages=page_titles,
         suggested_asset_roles=sanitized_roles,
         suggested_collections=string_list(asset_vocabulary.get("collections")),
-        deferred_to_site_config=capabilities.deferred_to_site_config,
+        deferred_to_site_config=context.deferred_to_site_config,
         missing_fields=sanitize_missing_fields(output.get("missing_fields")),
     )
 
@@ -333,10 +333,10 @@ def summarize_site_profile_context(
     message: str,
     current_summary: dict[str, object] | None = None,
 ) -> OrionSiteProfileSummary:
-    capabilities = get_site_profile_capabilities()
+    context = get_site_profile_context()
     admin_message = str(message or "").strip()
     model_input = _site_profile_model_input(
-        capabilities=capabilities,
+        context=context,
         admin_message=admin_message,
         current_summary=current_summary,
     )
@@ -351,7 +351,7 @@ def summarize_site_profile_context(
     if model_result.status == "completed" and model_result.output is not None:
         return _summary_from_proposal_draft_output(
             admin_message=admin_message,
-            capabilities=capabilities,
+            context=context,
             model_input={
                 **model_input,
                 "model": {
@@ -366,9 +366,9 @@ def summarize_site_profile_context(
 
     return OrionSiteProfileSummary(
         admin_message=admin_message,
-        capabilities=capabilities,
+        context=context,
         model_status=model_result.status,
         model_input=model_input,
-        deferred_to_site_config=capabilities.deferred_to_site_config,
-        missing_fields=capabilities.required_summary_fields.copy(),
+        deferred_to_site_config=context.deferred_to_site_config,
+        missing_fields=context.required_summary_fields.copy(),
     )

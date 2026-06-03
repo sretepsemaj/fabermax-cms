@@ -19,7 +19,7 @@ api_router_orion.include_router(
 
 api_router_orion.include_router(
     site_config.router,
-    prefix="/site",
+    prefix="/site-config",
     tags=["admin:orion"],
 )
 

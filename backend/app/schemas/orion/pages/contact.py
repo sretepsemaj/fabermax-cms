@@ -10,7 +10,7 @@ class OrionContactBlockCapability(BaseModel):
     required_fields: list[str] = Field(default_factory=list)
 
 
-class OrionContactCapabilities(BaseModel):
+class OrionContactContext(BaseModel):
     task: str = "contact_page_content"
     goal: str = ""
     template: str = "contact"
@@ -23,8 +23,8 @@ class OrionContactCapabilities(BaseModel):
     model_instruction: str = ""
 
 
-class OrionContactCapabilitiesData(BaseModel):
-    capabilities: OrionContactCapabilities
+class OrionContactContextData(BaseModel):
+    context: OrionContactContext
 
 
 class OrionContactSummaryRequest(BaseModel):
@@ -37,7 +37,7 @@ class OrionContactSummary(BaseModel):
     template: str = "contact"
     admin_message: str = ""
     page_id: int | None = None
-    capabilities: OrionContactCapabilities
+    context: OrionContactContext
     model_status: str = "not_configured"
     model_input: dict[str, object] = Field(default_factory=dict)
     missing_fields: list[str] = Field(default_factory=list)

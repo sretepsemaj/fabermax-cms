@@ -531,7 +531,7 @@ Keep:
 - `CmsPage` page-level SEO and navigation membership.
 - `HeaderNavSettings` as display configuration, not nav source-of-truth.
 - `FooterSettings` as display/content configuration.
-- Existing Orion endpoint pattern: capabilities, decide, summary, proposal, apply.
+- Existing Orion endpoint pattern: context, decide, summary, proposal, apply.
 - Existing audit discipline in `hermes/audits/orion/`.
 - Current Site Profile starter pages direction.
 

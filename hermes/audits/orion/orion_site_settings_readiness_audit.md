@@ -94,7 +94,7 @@ They have different fields but the same name. That is a strong “future confusi
 ### C. Some file names are still misleading
 
 Backend:
-- `backend/app/services/orion/site/queries.py` is not really just queries; it contains capabilities plus summary model orchestration.
+- `backend/app/services/orion/site/queries.py` is not really just queries; it contains context plus summary model orchestration.
 - `backend/app/services/orion/site/commands.py` contains both proposal generation and DB apply logic.
 
 This is survivable for now, but the names do not match the responsibilities well.

@@ -118,7 +118,7 @@ The frontend types are also inconsistent in how faithfully they mirror backend c
 
 Examples:
 
-- `OrionContactSummary` includes `admin_message`, `page_id`, `capabilities`, `model_status`, `model_input`
+- `OrionContactSummary` includes `admin_message`, `page_id`, `context`, `model_status`, `model_input`
 - `OrionSiteSummary` includes only business fields + `missing_fields`
 - `OrionSummary` for site profile also omits several backend-facing fields
 
@@ -143,7 +143,7 @@ At 220 lines, it is not huge yet, but it is already the single Orion API catalog
 
 - site profile summary/decision/proposal/apply
 - site settings summary/decision/proposal/apply
-- contact page capabilities/summary/proposal/apply
+- contact page context/summary/proposal/apply
 
 That is exactly how a monolith starts.
 
@@ -675,7 +675,7 @@ This should be consolidated now.
 `workflowGuards.ts` uses structural heuristics like:
 
 - `'site_name' in summary`
-- `'capabilities' in summary && template === 'contact'`
+- `'context' in summary && template === 'contact'`
 - `'default_seo_title' in proposal`
 
 These work today, but become fragile as shapes overlap.

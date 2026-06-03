@@ -105,7 +105,7 @@ This is the strongest current domain boundary in the setup flow.
 Why it still feels incomplete in product terms:
 - It defines what kind of site this is, but not the concrete identity of this site.
 - Default pages become real page rows via `ensure_site_profile_default_pages()` (`backend/app/services/orion/site_profile/_default_pages.py:27-95`), which means Site Profile already acts as the starter-structure source of truth.
-- Yet Orion capabilities explicitly defer `site_name`, `logo`, `colors`, `fonts`, and `seo` to site settings (`backend/app/services/orion/site_profile/capabilities.py:58-67`). That split is exactly where the setup mental model becomes awkward.
+- Yet Orion context explicitly defer `site_name`, `logo`, `colors`, `fonts`, and `seo` to site settings (`backend/app/services/orion/site_profile/context.py:58-67`). That split is exactly where the setup mental model becomes awkward.
 
 What appears to be in the wrong model:
 - Nothing in the current stored fields is obviously misplaced.
@@ -261,7 +261,7 @@ References:
 Why that crossover is awkward for non-technical setup:
 - A non-technical user thinks “what is my site called?” and “what kind of site is this?” are part of one early setup concept.
 - The current backend makes “what kind of site is this?” profile-owned, but “what is it called?” site-settings-owned.
-- Orion codifies that split by explicitly deferring name/logo/colors/fonts/SEO out of Site Profile (`backend/app/services/orion/site_profile/capabilities.py:67`).
+- Orion codifies that split by explicitly deferring name/logo/colors/fonts/SEO out of Site Profile (`backend/app/services/orion/site_profile/context.py:67`).
 
 Recommended interpretation:
 - Site Profile should conceptually own identity during setup.

@@ -108,7 +108,7 @@ The frontend controller in `siteConfigStep.ts` behaves roughly like this:
 ## Current structural state of Step 02
 
 The folder shape is now reasonably clean in `backend/app/services/orion/site/`:
-- `capabilities.py`
+- `context.py`
 - `summary.py`
 - `decide.py`
 - `proposal.py`

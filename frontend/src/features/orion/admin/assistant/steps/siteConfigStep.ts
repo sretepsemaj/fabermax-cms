@@ -53,6 +53,8 @@ const SWITCH_ACTION_CARD_KEYS: Partial<Record<OrionMessageAction['id'], string>>
 	switch_to_branding: 'branding',
 	switch_to_typography: 'typography',
 	switch_to_theme: 'theme',
+	switch_to_components: 'components',
+	switch_to_seo: 'seo',
 };
 
 type SiteConfigStepController = OrionStepController<OrionSiteSummary, SiteConfigProposal> & {

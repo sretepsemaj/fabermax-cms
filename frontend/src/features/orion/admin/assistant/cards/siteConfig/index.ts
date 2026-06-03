@@ -1,9 +1,13 @@
 import { brandingCard } from './branding';
+import { componentsCard } from './components';
+import { seoCard } from './seo';
 import { themeCard } from './theme';
 import { typographyCard } from './typography';
 import type { SiteConfigCard } from './types';
 
 export * from './branding';
+export * from './components';
+export * from './seo';
 export * from './theme';
 export * from './typography';
 export * from './types';
@@ -12,6 +16,8 @@ const SITE_CONFIG_CARDS: readonly SiteConfigCard[] = [
 	brandingCard,
 	typographyCard,
 	themeCard,
+	componentsCard,
+	seoCard,
 ];
 
 export function getSiteConfigCard(cardKey: string | null | undefined): SiteConfigCard {

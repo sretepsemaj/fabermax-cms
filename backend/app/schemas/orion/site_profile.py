@@ -13,7 +13,7 @@ class OrionSiteProfileSummaryRequest(BaseModel):
     current_summary: dict[str, object] | None = None
 
 
-class OrionSiteProfileCapabilities(BaseModel):
+class OrionSiteProfileContext(BaseModel):
     task: str = "site_profile_setup"
     goal: str = ""
     summary_shape: dict[str, object] = Field(default_factory=dict)
@@ -25,13 +25,13 @@ class OrionSiteProfileCapabilities(BaseModel):
     model_instruction: str = ""
 
 
-class OrionSiteProfileCapabilitiesData(BaseModel):
-    capabilities: OrionSiteProfileCapabilities
+class OrionSiteProfileContextData(BaseModel):
+    context: OrionSiteProfileContext
 
 
 class OrionSiteProfileSummary(BaseModel):
     admin_message: str = ""
-    capabilities: OrionSiteProfileCapabilities | None = None
+    context: OrionSiteProfileContext | None = None
     model_status: str = "not_configured"
     model_input: dict[str, object] = Field(default_factory=dict)
     suggested_profile_key: str = ""

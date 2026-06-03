@@ -65,27 +65,27 @@ def create_contact_page(session: requests.Session) -> dict[str, Any]:
     return assert_api_page_data(body)
 
 
-def assert_capabilities_contract(capabilities: dict[str, Any]) -> None:
-    assert capabilities["task"] == "contact_page_content"
-    assert isinstance(capabilities["goal"], str)
-    assert capabilities["goal"]
-    assert capabilities["template"] == "contact"
-    assert "summary_shape" in capabilities
-    assert "proposal_shape" in capabilities
-    assert capabilities["layout_variants"] == ["left", "center", "right"]
-    assert capabilities["required_blocks"] == ["contact_details"]
-    assert capabilities["max_sections"] == 3
-    assert isinstance(capabilities["model_instruction"], str)
-    assert capabilities["model_instruction"]
+def assert_context_contract(context: dict[str, Any]) -> None:
+    assert context["task"] == "contact_page_content"
+    assert isinstance(context["goal"], str)
+    assert context["goal"]
+    assert context["template"] == "contact"
+    assert "summary_shape" in context
+    assert "proposal_shape" in context
+    assert context["layout_variants"] == ["left", "center", "right"]
+    assert context["required_blocks"] == ["contact_details"]
+    assert context["max_sections"] == 3
+    assert isinstance(context["model_instruction"], str)
+    assert context["model_instruction"]
 
-    block_types = [block["type"] for block in capabilities["allowed_blocks"]]
+    block_types = [block["type"] for block in context["allowed_blocks"]]
     assert block_types == ["contact_intro", "contact_details", "contact_form"]
 
 
 def main() -> None:
-    log("ORION CONTACT CAPABILITIES REQUIRE ADMIN SESSION")
+    log("ORION CONTACT CONTEXT REQUIRE ADMIN SESSION")
     res = requests.get(
-        f"{BASE}/api/orion/v1/pages/contact/capabilities",
+        f"{BASE}/api/orion/v1/pages/contact/context",
         timeout=TIMEOUT,
     )
     print_body(res)
@@ -97,22 +97,22 @@ def main() -> None:
         status_code=401,
     )
 
-    print("AGENT CHECK: Orion contact capabilities endpoint rejects unauthenticated requests")
+    print("AGENT CHECK: Orion contact context endpoint rejects unauthenticated requests")
 
     session = login()
     page = create_contact_page(session)
 
-    log("ORION CONTACT CAPABILITIES RETURNS ALLOWED BLOCK CONTRACT")
+    log("ORION CONTACT CONTEXT RETURNS ALLOWED BLOCK CONTRACT")
     res = session.get(
-        f"{BASE}/api/orion/v1/pages/contact/capabilities",
+        f"{BASE}/api/orion/v1/pages/contact/context",
         timeout=TIMEOUT,
     )
     print_body(res)
-    body = assert_api_success(res, resource=ORION_RESOURCE, action="capabilities")
-    capabilities = body["data"]["capabilities"]
-    assert_capabilities_contract(capabilities)
+    body = assert_api_success(res, resource=ORION_RESOURCE, action="context")
+    context = body["data"]["context"]
+    assert_context_contract(context)
 
-    print("AGENT CHECK: Orion contact capabilities gives Mini Orion a strict block menu")
+    print("AGENT CHECK: Orion contact context gives Mini Orion a strict block menu")
 
     log("ORION CONTACT SUMMARY BUILDS MODEL INPUT WITHOUT MODEL CALL")
     message = (
@@ -137,10 +137,10 @@ def main() -> None:
     assert summary["page_id"] == page["id"]
     assert summary["model_status"] == "not_configured"
     assert summary["model_input"]["task"] == "contact_page_content"
-    assert summary["model_input"]["goal"] == capabilities["goal"]
+    assert summary["model_input"]["goal"] == context["goal"]
     assert summary["model_input"]["admin_message"] == message
-    assert summary["model_input"]["capabilities"]["template"] == "contact"
-    assert summary["model_input"]["capabilities"]["proposal_shape"] == capabilities["proposal_shape"]
+    assert summary["model_input"]["context"]["template"] == "contact"
+    assert summary["model_input"]["context"]["proposal_shape"] == context["proposal_shape"]
 
     print("AGENT CHECK: Orion contact summary is ready for a future model extractor")
 

@@ -12,7 +12,7 @@ Confirmed scope audited: `backend/tests/`, `backend/tests/api/`, helper/state fi
 - The tests consistently verify that API responses do not fall back to FastAPI's default `detail` wrapper.
 - CMS pages and assets have multi-step admin/public flows that exercise create/read/update, public visibility, and delete behavior.
 - Footer, header nav, and site settings flows verify that admin updates are visible through public API endpoints.
-- Orion tests already assert capabilities, summary, proposal, and apply shapes for site settings, site profile, and contact page flows.
+- Orion tests already assert context, summary, proposal, and apply shapes for site settings, site profile, and contact page flows.
 - The tests are readable as scripts and often print "AGENT CHECK" messages that explain the contract being validated.
 
 ## Main Risks
@@ -92,7 +92,7 @@ Admin/public separation is partially covered:
 Confirmed weaknesses:
 
 - Public tests are nested under `backend/tests/api/admin/.../public/`, which obscures ownership.
-- Admin auth requirements are checked for Orion capabilities, but not broadly for admin CMS pages/assets/footer/header/site endpoints.
+- Admin auth requirements are checked for Orion context, but not broadly for admin CMS pages/assets/footer/header/site endpoints.
 - There are no confirmed tests that public endpoints reject write methods or that unauthenticated admin writes fail consistently.
 
 ## Auth And Setup Review

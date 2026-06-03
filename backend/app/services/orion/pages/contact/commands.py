@@ -26,7 +26,7 @@ def propose_contact_page_from_summary(
         metadata={
             "orion_summary": summary.model_dump(),
             "model_status": summary.model_status,
-            "capabilities": summary.capabilities.model_dump(),
+            "context": summary.context.model_dump(),
         },
     )
 

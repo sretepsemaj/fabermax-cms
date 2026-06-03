@@ -13,7 +13,7 @@ export function createContactPageSummaryMessage(
 	summary: OrionContactSummary,
 	labels: OrionLabels,
 ): OrionMessage {
-	const blockList = summary.capabilities.allowed_blocks
+	const blockList = summary.context.allowed_blocks
 		.map((block) => `${block.type} (${block.purpose})`)
 		.join('\n');
 	const lines = [
@@ -22,7 +22,7 @@ export function createContactPageSummaryMessage(
 		`${labels.contactSummaryBlocks}:`,
 		blockList || labels.summaryEmpty,
 		'',
-		`${labels.contactSummaryLayouts}: ${listOrEmpty(summary.capabilities.layout_variants, labels.summaryEmpty)}`,
+		`${labels.contactSummaryLayouts}: ${listOrEmpty(summary.context.layout_variants, labels.summaryEmpty)}`,
 		`${labels.contactSummaryModelStatus}: ${valueOrEmpty(summary.model_status, labels.summaryEmpty)}`,
 	];
 

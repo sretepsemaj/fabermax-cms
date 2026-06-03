@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from app.schemas.orion import (
     OrionContactBlockCapability,
-    OrionContactCapabilities,
+    OrionContactContext,
     OrionContactSummary,
 )
 
 
-def get_contact_page_capabilities() -> OrionContactCapabilities:
-    return OrionContactCapabilities(
+def get_contact_page_context() -> OrionContactContext:
+    return OrionContactContext(
         task="contact_page_content",
         goal=(
             "Create contact page content JSON using only the allowed contact "
@@ -79,21 +79,21 @@ def summarize_contact_page_context(
     page_id: int | None = None,
     current_content: dict[str, object] | None = None,
 ) -> OrionContactSummary:
-    capabilities = get_contact_page_capabilities()
+    context = get_contact_page_context()
 
     return OrionContactSummary(
         template="contact",
         admin_message=message.strip(),
         page_id=page_id,
-        capabilities=capabilities,
+        context=context,
         model_status="not_configured",
         model_input={
-            "task": capabilities.task,
-            "goal": capabilities.goal,
-            "template": capabilities.template,
+            "task": context.task,
+            "goal": context.goal,
+            "template": context.template,
             "admin_message": message.strip(),
             "current_content": current_content or {},
-            "capabilities": capabilities.model_dump(),
+            "context": context.model_dump(),
         },
         missing_fields=[],
     )

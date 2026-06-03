@@ -7,7 +7,7 @@ The Orion Step 02 backend is currently running in a hybrid state:
 - The active frontend flow is card-based at the interaction level.
 - The backend still exposes and partly depends on the older whole-step summary/proposal/patch/apply surface.
 - The card flow is real and in production use for `branding`, `typography`, and `theme`, but it is layered on top of older Step 02 summary fields instead of replacing them.
-- `_catalog.py`, `page_context.py`, `decide.py`, `summary.py`, `proposal.py`, `patch.py`, and `capabilities.py` all still participate in the current runtime, but several of them now exist mainly to support compatibility, fallback behavior, or post-apply patching rather than the new per-card contract.
+- `_catalog.py`, `page_context.py`, `decide.py`, `summary.py`, `proposal.py`, `patch.py`, and `context.py` all still participate in the current runtime, but several of them now exist mainly to support compatibility, fallback behavior, or post-apply patching rather than the new per-card contract.
 
 Bottom line:
 
@@ -37,8 +37,8 @@ Bottom line:
   - Builds a whole-step patch proposal for already-applied settings.
 - `apply.py`
   - Applies an `OrionSiteProposal` into canonical site settings persistence.
-- `capabilities.py`
-  - Returns old Step 02 summary/proposal capabilities envelope.
+- `context.py`
+  - Returns old Step 02 summary/proposal context envelope.
 - `_catalog.py`
   - Old whole-step field catalog and summary shape source.
 - `page_context.py`
@@ -66,7 +66,7 @@ This is the actual new card-based backend implementation.
 
 Still exposes all six routes:
 
-- `GET /orion/v1/site/capabilities`
+- `GET /orion/v1/site/context`
 - `POST /orion/v1/site/decide`
 - `POST /orion/v1/site/summary`
 - `POST /orion/v1/site/proposal`
@@ -129,7 +129,7 @@ Actively used in runtime:
 - `backend/app/services/orion/site/proposal.py`
 - `backend/app/services/orion/site/patch.py`
 - `backend/app/services/orion/site/apply.py`
-- `backend/app/services/orion/site/capabilities.py`
+- `backend/app/services/orion/site/context.py`
 - `backend/app/services/orion/site/_catalog.py`
 - `backend/app/services/orion/site/page_context.py`
 - `backend/app/services/orion/site/cards/registry.py`
@@ -140,7 +140,7 @@ Files used mostly through compatibility/public surface rather than card-core log
 
 - `proposal.py`
 - `patch.py`
-- `capabilities.py`
+- `context.py`
 - whole-step branches inside `summary.py` and `decide.py`
 - most of `_catalog.py`
 
@@ -154,8 +154,8 @@ Files used mostly through compatibility/public surface rather than card-core log
 | `proposal.py` | whole-step summary -> persisted settings | Keep for now, plan replacement | Still used by `/proposal` before apply |
 | `patch.py` | whole-step patch planner after apply | Keep for now, isolate as compatibility | Still used by frontend after Step 02 is already applied |
 | `apply.py` | persist proposal into canonical site settings | Keep | Active and still the right persistence bridge |
-| `capabilities.py` | old whole-step capabilities envelope | Keep as compatibility shim only | Active endpoint exists, but card flow does not appear to need rich whole-step capabilities |
-| `_catalog.py` | old Step 02 field catalog + summary shape | Keep temporarily, reduce scope later | Still used by whole-step summary/patch/decide/capabilities |
+| `context.py` | old whole-step context envelope | Keep as compatibility shim only | Active endpoint exists, but card flow does not appear to need rich whole-step context |
+| `_catalog.py` | old Step 02 field catalog + summary shape | Keep temporarily, reduce scope later | Still used by whole-step summary/patch/decide/context |
 | `page_context.py` | page-level card prompt context | Keep, but refactor to derive from card registry | Still useful for routing/explanations, but currently drifts from reality |
 | `cards/registry.py` | manual dispatch for cards | Keep, refactor | Core runtime piece, but manual `if` router will drift as cards grow |
 | `cards/*/contract.py` | per-card ownership/routing rules | Keep | This is the right direction and should become source of truth |
@@ -180,8 +180,8 @@ Mostly legacy whole-step flow:
   - `SITE_CONFIG_FIELD_CATALOG`
   - `site_config_summary_shape`
   - `site_config_field_purpose`
-- `capabilities.py`
-  - almost entirely old whole-step capabilities packaging
+- `context.py`
+  - almost entirely old whole-step context packaging
 - `proposal.py`
   - whole-step summary mapping layer
 - `patch.py`
@@ -219,7 +219,7 @@ Required now:
 - `patch.py`
   - still needed because the current frontend still calls `/patch` after Step 02 is already applied
 
-### 3. Can `summary.py`, `proposal.py`, `apply.py`, `patch.py`, or `capabilities.py` be removed, kept as shims, or split further?
+### 3. Can `summary.py`, `proposal.py`, `apply.py`, `patch.py`, or `context.py` be removed, kept as shims, or split further?
 
 Recommendation:
 
@@ -238,8 +238,8 @@ Recommendation:
   - Keep for now as compatibility shim.
   - It is still active for edits after `workflow.step === 'applied'`.
   - Eventually replace with card-specific persisted patch handlers.
-- `capabilities.py`
-  - Keep only as a shim if clients/tests still read `/capabilities`.
+- `context.py`
+  - Keep only as a shim if clients/tests still read `/context`.
   - If no real client depends on rich payload details, reduce it to a minimal compatibility response.
 
 ### 4. Does `decide.py` still contain old whole-step logic that should be removed now that cards drive behavior?
@@ -266,7 +266,7 @@ Best action now: isolate it behind a clearly named compatibility path, not delet
 
 `_catalog.py`
 
-- Still useful only because whole-step summary, whole-step decide, whole-step patch, and capabilities still exist.
+- Still useful only because whole-step summary, whole-step decide, whole-step patch, and context still exist.
 - For the new card flow, it is no longer the right source of truth.
 - Long term, card contracts should replace `_catalog.py` for card-owned fields.
 
@@ -329,7 +329,7 @@ Sources:
 - `backend/app/schemas/orion/site.py`
 - `patch.py`
 - `summary.py` JSON schema
-- `capabilities.py`
+- `context.py`
 - `frontend/src/features/orion/core/workflow/siteConfig/types.ts`
 - test contract in `backend/tests/api/orion/site_summary_flow.py`
 
@@ -410,7 +410,7 @@ It feeds:
 - whole-step summary
 - whole-step decide
 - patch planner
-- capabilities
+- context
 
 Remove it only after those consumers are retired or switched to derived contract data.
 
@@ -484,7 +484,7 @@ Only after no active caller depends on them:
 - remove no-card branch from `decide.py`
 - remove no-card branch from `summary.py`
 - shrink or remove `_catalog.py`
-- reduce `capabilities.py` to card metadata or remove `/capabilities` if unused
+- reduce `context.py` to card metadata or remove `/context` if unused
 - remove obsolete whole-step schema fields from `schemas/orion/site.py`
 
 ## Safest cleanup sequence for Step 02
@@ -506,7 +506,7 @@ Keep until at least one more card or domain validates the architecture:
 - `/proposal`, `/patch`, and `/apply` endpoints
 - no-card compatibility branches in `summary.py` and `decide.py`
 - `_catalog.py`
-- `capabilities.py`
+- `context.py`
 - `page_context.py` itself, though it should be derived
 
 Reason:
@@ -525,17 +525,17 @@ The current three-card implementation proves the conversational card pattern, bu
    - Core active runtime: `decide.py`, `summary.py`, `cards/registry.py`, card contracts, card summaries, `proposal.py`, `patch.py`, `apply.py`.
 
 2. Which files/functions are legacy from the old whole-step summary/proposal/apply flow?
-   - Legacy-heavy: whole-step branches inside `summary.py` and `decide.py`, most of `_catalog.py`, most of `capabilities.py`, and all of `proposal.py`/`patch.py` as currently designed.
+   - Legacy-heavy: whole-step branches inside `summary.py` and `decide.py`, most of `_catalog.py`, most of `context.py`, and all of `proposal.py`/`patch.py` as currently designed.
 
 3. Which files/functions are required for the new card-based flow?
    - Card branch in `decide.py`, card branch in `summary.py`, `page_context.py`, `cards/registry.py`, all card contracts and card summaries, plus `apply.py` and currently also `proposal.py`/`patch.py` because the frontend still depends on them.
 
-4. Can `summary.py`, `proposal.py`, `apply.py`, `patch.py`, or `capabilities.py` be removed, kept as compatibility shims, or split further?
+4. Can `summary.py`, `proposal.py`, `apply.py`, `patch.py`, or `context.py` be removed, kept as compatibility shims, or split further?
    - `summary.py`: split; keep card path, isolate old path.
    - `proposal.py`: keep as compatibility shim for now.
    - `apply.py`: keep.
    - `patch.py`: keep as compatibility shim for now.
-   - `capabilities.py`: keep only as compatibility/minimal shim.
+   - `context.py`: keep only as compatibility/minimal shim.
 
 5. Does `decide.py` still contain old whole-step logic that should be removed now that cards drive behavior?
    - Yes, clearly. Isolate first, remove later.
@@ -554,4 +554,4 @@ The current three-card implementation proves the conversational card pattern, bu
    - First unify registry/context/contracts, then isolate compatibility code, then replace proposal/patch with card-native equivalents, then remove old whole-step branches.
 
 10. What should we avoid deleting until the next card/domain proves the pattern?
-   - Avoid deleting `proposal.py`, `patch.py`, `_catalog.py`, `capabilities.py`, no-card branches in `summary.py`/`decide.py`, and the related endpoints.
+   - Avoid deleting `proposal.py`, `patch.py`, `_catalog.py`, `context.py`, no-card branches in `summary.py`/`decide.py`, and the related endpoints.

@@ -5,7 +5,7 @@
 Verdict: partially ready, not yet clean enough to serve as the Step 02 reference pattern without a few backend fixes.
 
 What is solid:
-- Step 01 has a real Orion backend flow in `backend/app/api/endpoints/orion/site_profile.py` with clear `capabilities -> decide -> summary -> proposal -> apply` stages.
+- Step 01 has a real Orion backend flow in `backend/app/api/endpoints/orion/site_profile.py` with clear `context -> decide -> summary -> proposal -> apply` stages.
 - The Step 01 summary and decision stages are model-bounded through `run_orion_json_model(...)` with explicit schemas.
 - `proposal` is the main sanitizing boundary for templates and asset roles.
 
@@ -14,7 +14,7 @@ What is not clean enough yet:
 - Core defaults still use legacy roles like `gallery_image` and `content_image` in `backend/app/services/site_profile/defaults.py:14-16, 41-46`, which conflicts with the intended fixed Orion vocabulary.
 - `apply` is not transaction-safe enough: starter pages are committed one-by-one before the site profile is committed.
 - `/site-profile/intent` overlaps with `/site-profile/decide`, is still active, and is likely legacy/confusing.
-- Model inputs can become token-heavy because previous `summary` / `draft` objects are passed back with nested `model_input` and `capabilities` payloads.
+- Model inputs can become token-heavy because previous `summary` / `draft` objects are passed back with nested `model_input` and `context` payloads.
 
 Bottom line:
 - Step 01 backend is a useful base.
@@ -24,38 +24,38 @@ Bottom line:
 
 | Route | Endpoint file | Service function called | Calls model? | Saves data? | Purpose |
 |---|---|---|---|---|---|
-| `GET /api/orion/v1/site-profile/capabilities` | `backend/app/api/endpoints/orion/site_profile.py:34-45` | `backend/app/services/orion/site_profile/capabilities.py:get_site_profile_capabilities` | No | No | Returns Step 01 contract, allowed templates, allowed asset roles, and summary/proposal shapes. |
+| `GET /api/orion/v1/site-profile/context` | `backend/app/api/endpoints/orion/site_profile.py:34-45` | `backend/app/services/orion/site_profile/context.py:get_site_profile_context` | No | No | Returns Step 01 contract, allowed templates, allowed asset roles, and summary/proposal shapes. |
 | `POST /api/orion/v1/site-profile/decide` | `backend/app/api/endpoints/orion/site_profile.py:48-63` | `backend/app/services/orion/site_profile/decide.py:decide_site_profile_route` | Yes | No | Routes a Step 01 admin message before drafting: create, patch, answer, redirect, confirm. |
 | `POST /api/orion/v1/site-profile/summary` | `backend/app/api/endpoints/orion/site_profile.py:66-81` | `backend/app/services/orion/site_profile/summary.py:summarize_site_profile_context` | Yes | No | Produces a Step 01 summary from the admin message and optional current draft. |
 | `POST /api/orion/v1/site-profile/intent` | `backend/app/api/endpoints/orion/site_profile.py:84-99` | `backend/app/services/orion/site_profile/intent.py:classify_site_profile_intent` | Yes | No | Older/parallel classifier for confirm/question/correction/off-topic. Overlaps with `/decide`. |
 | `POST /api/orion/v1/site-profile/proposal` | `backend/app/api/endpoints/orion/site_profile.py:102-114` | `backend/app/services/orion/site_profile/commands.py:propose_site_profile_from_summary` | No | No | Converts summary fields into a sanitized `site_profile` proposal payload. |
 | `POST /api/orion/v1/site-profile/apply` | `backend/app/api/endpoints/orion/site_profile.py:117-130` | `backend/app/services/orion/site_profile/commands.py:apply_site_profile_proposal` | No | Yes | Creates starter pages, merges Orion metadata, and saves the site profile. |
-| `GET /api/orion/v1/site/capabilities` | `backend/app/api/endpoints/orion/site.py:28-39` | `backend/app/services/orion/site/queries.py:get_site_capabilities` | No | No | Returns Step 02 site-settings contract. |
+| `GET /api/orion/v1/site/context` | `backend/app/api/endpoints/orion/site.py:28-39` | `backend/app/services/orion/site/queries.py:get_site_context` | No | No | Returns Step 02 site-settings contract. |
 | `POST /api/orion/v1/site/summary` | `backend/app/api/endpoints/orion/site.py:42-54` | `backend/app/services/orion/site/queries.py:summarize_site_context` | Yes | No | Produces a Step 02 site-settings summary from the admin message. |
 | `POST /api/orion/v1/site/proposal` | `backend/app/api/endpoints/orion/site.py:57-69` | `backend/app/services/orion/site/commands.py:propose_site_from_summary` | No | No | Deterministically maps summary fields to `siteConfigUpdate`-shaped data. |
 | `POST /api/orion/v1/site/apply` | `backend/app/api/endpoints/orion/site.py:72-85` | `backend/app/services/orion/site/commands.py:apply_site_proposal` | No | Yes | Saves global site settings. |
-| `GET /api/orion/v1/pages/contact/capabilities` | `backend/app/api/endpoints/orion/pages/contact.py:30-41` | `backend/app/services/orion/pages/contact/queries.py:get_contact_page_capabilities` | No | No | Returns strict contact-page block contract. |
+| `GET /api/orion/v1/pages/contact/context` | `backend/app/api/endpoints/orion/pages/contact.py:30-41` | `backend/app/services/orion/pages/contact/queries.py:get_contact_page_context` | No | No | Returns strict contact-page block contract. |
 | `POST /api/orion/v1/pages/contact/summary` | `backend/app/api/endpoints/orion/pages/contact.py:44-60` | `backend/app/services/orion/pages/contact/queries.py:summarize_contact_page_context` | No | No | Builds model input for contact-page content; currently no model call. |
 | `POST /api/orion/v1/pages/contact/proposal` | `backend/app/api/endpoints/orion/pages/contact.py:63-78` | `backend/app/services/orion/pages/contact/commands.py:propose_contact_page_from_summary` | No | No | Wraps contact content into a proposal envelope. |
 | `POST /api/orion/v1/pages/contact/apply` | `backend/app/api/endpoints/orion/pages/contact.py:81-99` | `backend/app/services/orion/pages/contact/commands.py:apply_contact_page_proposal` | No | Yes | Writes contact-page content to an existing contact page. |
 
 ## Site Profile Step 01 Flow
 
-### 1. Capabilities
+### 1. Context
 
 Files/functions:
-- `backend/app/api/endpoints/orion/site_profile.py:get_orion_site_profile_capabilities`
-- `backend/app/services/orion/site_profile/capabilities.py:get_site_profile_capabilities`
+- `backend/app/api/endpoints/orion/site_profile.py:get_orion_site_profile_context`
+- `backend/app/services/orion/site_profile/context.py:get_site_profile_context`
 
 Responsibility:
 - Safe. Declares the Step 01 contract, including allowed templates and the fixed Orion asset-role vocabulary.
 
 Input/output shape:
 - Input: none.
-- Output: `OrionSiteProfileCapabilities` from `backend/app/schemas/orion.py:16-29`.
+- Output: `OrionSiteProfileContext` from `backend/app/schemas/orion.py:16-29`.
 
 Reusable for Step 02?
-- Yes, as a pattern. Step 02 already mirrors this with `backend/app/services/orion/site/queries.py:get_site_capabilities`.
+- Yes, as a pattern. Step 02 already mirrors this with `backend/app/services/orion/site/queries.py:get_site_context`.
 
 Doing too much?
 - No. This is a clean declaration layer.
@@ -81,7 +81,7 @@ Reusable for Step 02?
 
 Doing too much?
 - Mostly no.
-- Risk: it sends `current_draft.model_dump()` to the model (`backend/app/services/orion/site_profile/decide.py:74-85`), which includes nested `capabilities` and previous `model_input`. That is heavier than needed.
+- Risk: it sends `current_draft.model_dump()` to the model (`backend/app/services/orion/site_profile/decide.py:74-85`), which includes nested `context` and previous `model_input`. That is heavier than needed.
 
 Legacy/confusing?
 - Yes. `/decide` overlaps with `/intent`. The newer route is more actionable for frontend flow control.
@@ -108,7 +108,7 @@ Reusable for Step 02?
 Doing too much?
 - Yes, somewhat risky.
 - It mixes extraction, step-boundary policy, starter-page inference rules, and proposal-shape duplication.
-- It also duplicates shape information in `capabilities.summary_shape`, `output_shape`, and `api_shape` (`backend/app/services/orion/site_profile/summary.py:127-152`).
+- It also duplicates shape information in `context.summary_shape`, `output_shape`, and `api_shape` (`backend/app/services/orion/site_profile/summary.py:127-152`).
 
 Legacy/confusing?
 - Yes. The summary stage is effectively producing a proposal draft, not just a summary.
@@ -202,8 +202,8 @@ Assessment:
   - Task rules: `_site_profile_model_input(...)` (`summary.py:121-276`)
 - Token heaviness: risky.
   - `current_summary` is passed through directly.
-  - If the client sends back a previous summary, that summary includes `capabilities` and `model_input`, so the model receives nested prior prompt material.
-  - Shape declarations are duplicated across `capabilities`, `output_shape`, and `api_shape`.
+  - If the client sends back a previous summary, that summary includes `context` and `model_input`, so the model receives nested prior prompt material.
+  - Shape declarations are duplicated across `context`, `output_shape`, and `api_shape`.
 
 ### 2. `backend/app/services/orion/site_profile/decide.py:decide_site_profile_route`
 
@@ -224,7 +224,7 @@ JSON/context sent:
 Assessment:
 - Prompt/schema/rules separation: clear.
 - Token heaviness: moderate to risky.
-  - `current_draft = current_draft.model_dump()` (`decide.py:74-76`) will include nested `capabilities` and prior `model_input` unless the caller strips them first.
+  - `current_draft = current_draft.model_dump()` (`decide.py:74-76`) will include nested `context` and prior `model_input` unless the caller strips them first.
 
 ### 3. `backend/app/services/orion/site_profile/intent.py:classify_site_profile_intent`
 
@@ -266,7 +266,7 @@ Assessment:
 - Prompt/schema/rules separation: clear enough.
 - Token heaviness: moderate.
   - Better than Step 01 because there is less duplicated shape data.
-  - Still risky if `current_summary` is passed back verbatim with nested `capabilities` and `model_input`.
+  - Still risky if `current_summary` is passed back verbatim with nested `context` and `model_input`.
 
 ### Boundary summary
 
@@ -385,14 +385,14 @@ Incremental fix:
 ### What Orion site/site-settings endpoints already exist?
 
 In `backend/app/api/endpoints/orion/site.py`:
-- `GET /api/orion/v1/site/capabilities`
+- `GET /api/orion/v1/site/context`
 - `POST /api/orion/v1/site/summary`
 - `POST /api/orion/v1/site/proposal`
 - `POST /api/orion/v1/site/apply`
 
 ### Are they model-backed or old parser logic?
 
-- `capabilities`: static contract, no model.
+- `context`: static contract, no model.
 - `summary`: model-backed via `backend/app/services/orion/site/queries.py:summarize_site_context`.
 - `proposal`: deterministic mapping logic in `backend/app/services/orion/site/commands.py:78-94`; no model.
 - `apply`: direct persistence in `backend/app/services/orion/site/commands.py:97-117`; no model.
@@ -404,7 +404,7 @@ So Step 02 is only partially model-backed today.
 Partially.
 
 Same:
-- `capabilities -> summary -> proposal -> apply` exists.
+- `context -> summary -> proposal -> apply` exists.
 - Same envelope pattern in `backend/app/schemas/orion.py`.
 - Same strict-summary-first idea.
 
@@ -421,13 +421,13 @@ Missing if the goal is to mirror Step 01 cleanly:
 - Optional `POST /api/orion/v1/site/intent` only if the frontend truly still needs it; otherwise skip it
 
 What is also missing operationally:
-- A pruned-summary input contract so `current_summary` does not round-trip nested `model_input` and `capabilities`
+- A pruned-summary input contract so `current_summary` does not round-trip nested `model_input` and `context`
 - Clear tests for revision behavior when `current_summary` exists
 
-### Can Site Settings reuse the same pattern: `capabilities -> decide -> summary -> proposal -> apply`?
+### Can Site Settings reuse the same pattern: `context -> decide -> summary -> proposal -> apply`?
 
 - Not fully yet.
-- The backend can already reuse `capabilities -> summary -> proposal -> apply`.
+- The backend can already reuse `context -> summary -> proposal -> apply`.
 - It cannot yet reuse the full Step 01 pattern because `decide` is missing.
 - It should not copy Step 01's `/intent` overlap.
 
@@ -463,7 +463,7 @@ Coverage notes:
 
 3. Step 02 test looks stale/misaligned
 - `backend/tests/api/orion/site_summary_flow.py:184` hard-codes `model_status == "not_configured"`.
-- `backend/tests/api/orion/site_summary_flow.py:186` expects `summary["model_input"]["capabilities"]`, but `backend/app/services/orion/site/queries.py:_site_model_input` does not add a `capabilities` key.
+- `backend/tests/api/orion/site_summary_flow.py:186` expects `summary["model_input"]["context"]`, but `backend/app/services/orion/site/queries.py:_site_model_input` does not add a `context` key.
 
 4. No transactional apply coverage
 - There is no test for partial starter-page failure behavior during `/site-profile/apply`.
@@ -492,7 +492,7 @@ Recommended next backend tests:
 | `/intent` overlaps with `/decide` | `backend/app/api/endpoints/orion/site_profile.py:48-99`; `backend/app/services/orion/site_profile/intent.py`; `backend/app/services/orion/site_profile/decide.py` | Two active classifiers make frontend/backend flow harder to reason about. | Deprecate one classifier; prefer `/decide`. |
 | `/intent` response metadata action is wrong | `backend/app/api/endpoints/orion/site_profile.py:94-99` | Successful intent responses are labeled with action `summarize`, which is misleading for telemetry/debugging. | Change action to `intent` if endpoint remains. |
 | Step 01 summary is lossy and over-duplicated | `backend/app/services/orion/site_profile/summary.py:121-152, 279-323` | Model returns full draft structure, but API summary keeps only selected fields; page structure is reduced to titles. | Either keep summary truly summary-shaped, or preserve structured fields through proposal generation. |
-| Model context can recurse and bloat | `backend/app/services/orion/site_profile/summary.py:244-275`; `backend/app/services/orion/site_profile/decide.py:74-85`; `backend/app/services/orion/site_profile/intent.py:64-67`; `backend/app/services/orion/site/queries.py:159-160` | Prior `model_input` and `capabilities` can be sent back into later model calls, wasting tokens and increasing drift risk. | Prune `current_summary` / `current_draft` before model calls. |
+| Model context can recurse and bloat | `backend/app/services/orion/site_profile/summary.py:244-275`; `backend/app/services/orion/site_profile/decide.py:74-85`; `backend/app/services/orion/site_profile/intent.py:64-67`; `backend/app/services/orion/site/queries.py:159-160` | Prior `model_input` and `context` can be sent back into later model calls, wasting tokens and increasing drift risk. | Prune `current_summary` / `current_draft` before model calls. |
 | Step 02 lacks a clean router stage | `backend/app/api/endpoints/orion/site.py`; `backend/app/services/orion/site/queries.py`; `backend/app/services/orion/site/commands.py` | Step 02 cannot yet reuse the full Step 01 orchestration pattern. | Add `site/decide` patterned after Step 01 `decide.py`. |
 | Orion smoke tests are stale and weakly automated | `backend/tests/api/orion/site_profile_summary_flow.py`; `backend/tests/api/orion/site_summary_flow.py` | Current scripts miss `/decide`, contain stale expectations, and likely are not auto-collected by pytest. | Convert key flows to real pytest tests and update expectations to current vocabulary/contracts. |
 

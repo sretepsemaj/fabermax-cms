@@ -1,13 +1,13 @@
 import { apiFetch } from '../../../../../lib/api';
 import type {
-	OrionContactCapabilities,
+	OrionContactContext,
 	OrionContactProposal,
 	OrionContactSummary,
 } from '../../../core/workflow/contactPage';
 import type { CmsPage } from '../../../../pages/core/types';
 
-type ContactCapabilitiesData = {
-	capabilities: OrionContactCapabilities;
+type ContactContextData = {
+	context: OrionContactContext;
 };
 
 type ContactSummaryData = {
@@ -18,9 +18,9 @@ type ContactProposalData = {
 	proposal: OrionContactProposal;
 };
 
-export async function getContactPageCapabilities(): Promise<OrionContactCapabilities> {
-	const data = await apiFetch<ContactCapabilitiesData>('/orion/v1/pages/contact/capabilities');
-	return data.capabilities;
+export async function getContactPageContext(): Promise<OrionContactContext> {
+	const data = await apiFetch<ContactContextData>('/orion/v1/pages/contact/context');
+	return data.context;
 }
 
 export async function summarizeContactPageContext(

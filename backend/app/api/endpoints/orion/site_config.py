@@ -8,39 +8,38 @@ from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.orion import (
     OrionSiteApplyRequest,
-    OrionSiteCapabilitiesData,
+    OrionSiteContextData,
     OrionSiteDecisionData,
     OrionSiteDecisionRequest,
+    OrionSitePatchApplyRequest,
     OrionSitePatchProposalData,
     OrionSitePatchProposalRequest,
-    OrionSiteProposalData,
-    OrionSiteProposalRequest,
     OrionSiteSummaryData,
     OrionSiteSummaryRequest,
 )
 from app.schemas.site_config import SiteConfigRead
 from app.services.orion.site_config import (
+    apply_site_patch_proposal,
     apply_site_proposal,
     decide_site_route,
-    get_site_capabilities,
+    get_page_context,
     propose_site_patch,
-    propose_site_from_summary,
-    summarize_site_context,
 )
+from app.services.orion.site_config.cards import summarize_site_card
 
 router = APIRouter()
 
 
-@router.get("/capabilities", response_model=ApiResponse[OrionSiteCapabilitiesData])
-def get_orion_site_capabilities(
+@router.get("/context", response_model=ApiResponse[OrionSiteContextData])
+def get_orion_site_context(
     _: None = Depends(require_admin),
-) -> ApiResponse[OrionSiteCapabilitiesData]:
-    capabilities = get_site_capabilities()
+) -> ApiResponse[OrionSiteContextData]:
+    context = get_page_context()
 
     return ApiResponse(
         ok=True,
-        data=OrionSiteCapabilitiesData(capabilities=capabilities),
-        meta=ApiMeta(resource="admin.orion.site", action="capabilities"),
+        data=OrionSiteContextData(context=context),
+        meta=ApiMeta(resource="admin.orion.site", action="context"),
         error=None,
     )
 
@@ -71,32 +70,17 @@ def post_orion_site_summary(
     payload: OrionSiteSummaryRequest,
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionSiteSummaryData]:
-    summary = summarize_site_context(
-        payload.message,
-        current_summary=payload.current_summary,
-        card_key=payload.card_key,
-        current_card_draft=payload.current_card_draft,
+    summary = summarize_site_card(
+        payload.card_key or "branding",
+        admin_message=payload.message,
+        current_card_draft=payload.current_card_draft or payload.current_summary,
+        context=get_page_context(),
     )
 
     return ApiResponse(
         ok=True,
         data=OrionSiteSummaryData(summary=summary),
         meta=ApiMeta(resource="admin.orion.site", action="summarize"),
-        error=None,
-    )
-
-
-@router.post("/proposal", response_model=ApiResponse[OrionSiteProposalData])
-def post_orion_site_proposal(
-    payload: OrionSiteProposalRequest,
-    _: None = Depends(require_admin),
-) -> ApiResponse[OrionSiteProposalData]:
-    proposal = propose_site_from_summary(payload.summary)
-
-    return ApiResponse(
-        ok=True,
-        data=OrionSiteProposalData(proposal=proposal),
-        meta=ApiMeta(resource="admin.orion.site", action="propose"),
         error=None,
     )
 
@@ -112,6 +96,22 @@ def post_orion_site_patch(
         ok=True,
         data=OrionSitePatchProposalData(patch=patch),
         meta=ApiMeta(resource="admin.orion.site", action="propose"),
+        error=None,
+    )
+
+
+@router.post("/patch/apply", response_model=ApiResponse[SiteConfigRead])
+def post_orion_site_patch_apply(
+    payload: OrionSitePatchApplyRequest,
+    _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> ApiResponse[SiteConfigRead]:
+    site = apply_site_patch_proposal(db, payload.patch)
+
+    return ApiResponse(
+        ok=True,
+        data=site,
+        meta=ApiMeta(resource="admin.orion.site", action="apply"),
         error=None,
     )
 

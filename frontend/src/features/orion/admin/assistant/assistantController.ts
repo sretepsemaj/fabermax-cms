@@ -324,7 +324,9 @@ export function initOrionAssistant(root: HTMLElement): void {
 			action === 'route_to_step' ||
 			action === 'switch_to_branding' ||
 			action === 'switch_to_typography' ||
-			action === 'switch_to_theme'
+			action === 'switch_to_theme' ||
+			action === 'switch_to_components' ||
+			action === 'switch_to_seo'
 		) {
 			void handleAction(action);
 		}

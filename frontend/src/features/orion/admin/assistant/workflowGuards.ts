@@ -27,7 +27,7 @@ export function isSitePatchProposal(proposal: OrionWorkflowState['proposal']): p
 }
 
 export function isContactSummary(summary: OrionWorkflowSummary | null): summary is OrionContactSummary {
-	return Boolean(summary && 'capabilities' in summary && (summary as OrionContactSummary).template === 'contact');
+	return Boolean(summary && 'context' in summary && (summary as OrionContactSummary).template === 'contact');
 }
 
 export function isContactProposal(proposal: OrionWorkflowState['proposal']): proposal is OrionContactProposal {

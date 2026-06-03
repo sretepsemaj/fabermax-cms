@@ -94,7 +94,7 @@ const labelDefinitions: Record<keyof OrionAssistantLabelPayload, readonly [strin
 	pagesTitle: ['admin.orion.pages.title', 'Pages'],
 	pagesGoal: ['admin.orion.pages.goal', 'Help plan and edit pages using the existing CMS page templates.'],
 	pagesPrompt: ['admin.orion.pages.prompt', 'Tell me what this page or section should communicate. I can help turn that into page content using the existing templates.'],
-	contactCapabilitiesIntro: ['admin.orion.assistant.contact_capabilities_intro', 'For contact pages, Orion can use intro, contact details, and form blocks. Tell me what should appear on this page.'],
+	contactContextIntro: ['admin.orion.assistant.contact_context_intro', 'For contact pages, Orion can use intro, contact details, and form blocks. Tell me what should appear on this page.'],
 	contactSummaryIntro: ['admin.orion.assistant.contact_summary_intro', 'Here is the contact page flow Orion prepared:'],
 	contactSummaryBlocks: ['admin.orion.assistant.contact_summary_blocks', 'Available blocks'],
 	contactSummaryLayouts: ['admin.orion.assistant.contact_summary_layouts', 'Layouts'],

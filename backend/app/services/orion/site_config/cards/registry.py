@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from app.services.orion.site_config.cards import branding, theme, typography
+from app.services.orion.site_config.cards import branding, components, seo, theme, typography
 
 
 @dataclass(frozen=True)
@@ -33,6 +33,18 @@ SITE_CARD_REGISTRY: tuple[SiteCardRegistryItem, ...] = (
         contract_for_model=theme.card_contract_for_model,
         fallback_answer=theme.fallback_decision_answer,
         summarize=theme.summarize_theme_card,
+    ),
+    SiteCardRegistryItem(
+        card_key=components.CARD_KEY,
+        contract_for_model=components.card_contract_for_model,
+        fallback_answer=components.fallback_decision_answer,
+        summarize=components.summarize_components_card,
+    ),
+    SiteCardRegistryItem(
+        card_key=seo.CARD_KEY,
+        contract_for_model=seo.card_contract_for_model,
+        fallback_answer=seo.fallback_decision_answer,
+        summarize=seo.summarize_seo_card,
     ),
 )
 
@@ -91,10 +103,10 @@ def summarize_site_card(
     *,
     admin_message: str,
     current_card_draft: dict[str, object] | None = None,
-    capabilities: Any = None,
+    context: Any = None,
 ) -> Any:
     return get_site_card_item(card_key).summarize(
         admin_message=admin_message,
         current_card_draft=current_card_draft,
-        capabilities=capabilities,
+        context=context,
     )

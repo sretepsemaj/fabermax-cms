@@ -20,7 +20,7 @@ ORION_RESOURCE = "admin.orion.site_profile"
 
 EXPECTED_SUMMARY_KEYS = {
     "admin_message",
-    "capabilities",
+    "context",
     "model_status",
     "model_input",
     "suggested_profile_key",
@@ -72,7 +72,7 @@ def assert_summary_contract(summary: dict[str, Any]) -> None:
     assert not missing, f"Missing Orion site profile summary keys: {missing}"
 
     assert isinstance(summary["admin_message"], str)
-    assert isinstance(summary["capabilities"], dict)
+    assert isinstance(summary["context"], dict)
     assert isinstance(summary["model_status"], str)
     assert isinstance(summary["model_input"], dict)
     assert isinstance(summary["suggested_profile_key"], str)
@@ -152,9 +152,9 @@ def assert_proposal_data(body: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> None:
-    log("ORION SITE PROFILE CAPABILITIES REQUIRE ADMIN SESSION")
+    log("ORION SITE PROFILE CONTEXT REQUIRE ADMIN SESSION")
     res = requests.get(
-        f"{BASE}/api/orion/v1/site-profile/capabilities",
+        f"{BASE}/api/orion/v1/site-profile/context",
         timeout=TIMEOUT,
     )
     print_body(res)
@@ -167,23 +167,23 @@ def main() -> None:
         status_code=401,
     )
 
-    print("AGENT CHECK: Orion site profile capabilities endpoint rejects unauthenticated requests")
+    print("AGENT CHECK: Orion site profile context endpoint rejects unauthenticated requests")
     print("AGENT CHECK: auth failure uses ok/data/meta/error without detail wrapper")
 
     session = login()
 
-    log("ORION SITE PROFILE CAPABILITIES RETURNS MINI CONTRACT")
+    log("ORION SITE PROFILE CONTEXT RETURNS MINI CONTRACT")
     res = session.get(
-        f"{BASE}/api/orion/v1/site-profile/capabilities",
+        f"{BASE}/api/orion/v1/site-profile/context",
         timeout=TIMEOUT,
     )
     print_body(res)
-    body = assert_api_success(res, resource=ORION_RESOURCE, action="capabilities")
-    capabilities = body["data"]["capabilities"]
+    body = assert_api_success(res, resource=ORION_RESOURCE, action="context")
+    context = body["data"]["context"]
 
-    assert capabilities["task"] == "site_profile_setup"
-    assert capabilities["allowed_templates"] == ["home", "content", "images", "contact"]
-    assert capabilities["allowed_asset_roles"] == [
+    assert context["task"] == "site_profile_setup"
+    assert context["allowed_templates"] == ["home", "content", "images", "contact"]
+    assert context["allowed_asset_roles"] == [
         "hero_image",
         "profile_image",
         "inventory_image",
@@ -191,12 +191,12 @@ def main() -> None:
         "team_image",
         "contact_image",
     ]
-    assert capabilities["deferred_to_site_config"] == ["site_name", "logo", "colors", "fonts", "seo"]
-    assert "summary_shape" in capabilities
-    assert "proposal_shape" in capabilities
-    assert "model_instruction" in capabilities
+    assert context["deferred_to_site_config"] == ["site_name", "logo", "colors", "fonts", "seo"]
+    assert "summary_shape" in context
+    assert "proposal_shape" in context
+    assert "model_instruction" in context
 
-    print("AGENT CHECK: Orion site profile capabilities gives Mini Orion the response shapes")
+    print("AGENT CHECK: Orion site profile context gives Mini Orion the response shapes")
 
     log("ORION SITE PROFILE SUMMARY RETURNS AGENT ENVELOPE")
     message = (

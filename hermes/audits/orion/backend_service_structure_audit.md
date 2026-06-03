@@ -27,15 +27,15 @@ The biggest remaining problem is not folder count. It is naming drift.
 Today the backend mixes three patterns:
 
 1. normal CRUD/persistence services (`commands.py`, `queries.py`)
-2. Orion workflow-stage services (`capabilities`, `summary`, `decide`, `proposal`, `apply`, `patch`)
+2. Orion workflow-stage services (`context`, `summary`, `decide`, `proposal`, `apply`, `patch`)
 3. transitional wrappers that still use CRUD names even when the file is really doing workflow work
 
 That drift is already visible in:
 
-- `backend/app/services/orion/site/queries.py` — not really “queries”; it contains capabilities + summary/model orchestration
+- `backend/app/services/orion/site/queries.py` — not really “queries”; it contains context + summary/model orchestration
 - `backend/app/services/orion/site/commands.py` — not really “commands”; it mostly builds a proposal, plus apply logic
 - `backend/app/services/orion/site/catalog.py` — effectively internal-only support data, but named as if public
-- `backend/app/services/orion/site_profile/queries.py` — now just a compatibility barrel that re-exports `capabilities`, `decide`, and `summary`
+- `backend/app/services/orion/site_profile/queries.py` — now just a compatibility barrel that re-exports `context`, `decide`, and `summary`
 - `backend/app/api/endpoints/orion/__init__.py` — exports only `site_profile`, which no longer matches package reality
 
 My bottom-line recommendation:
@@ -127,7 +127,7 @@ This is the clearest example of a package that wants to be stage-based but still
 
 Current files:
 
-- `capabilities.py`
+- `context.py`
 - `summary.py`
 - `decide.py`
 - `commands.py`
@@ -207,7 +207,7 @@ Best current Orion-domain structure:
 
 - `backend/app/services/orion/site_profile/`
 
-It is the closest to the desired workflow-stage pattern because it already has separate `capabilities.py`, `summary.py`, and `decide.py`.
+It is the closest to the desired workflow-stage pattern because it already has separate `context.py`, `summary.py`, and `decide.py`.
 
 However, it is not fully clean yet because `commands.py`, `pages.py`, and `queries.py` still reflect transitional naming.
 
@@ -245,7 +245,7 @@ Recommended rule:
 
 Examples:
 
-- public: `commands.py`, `queries.py`, `summary.py`, `decide.py`, `proposal.py`, `apply.py`, `patch.py`, `capabilities.py`
+- public: `commands.py`, `queries.py`, `summary.py`, `decide.py`, `proposal.py`, `apply.py`, `patch.py`, `context.py`
 - private: `_serializers.py`, `_normalizers.py`, `_payloads.py`, `_catalog.py`, `_prompts.py`, `_mapping.py`, `_utils.py`
 
 This is worth making universal because it gives immediate visual signal in imports and file trees.
@@ -321,7 +321,7 @@ Recommended standard pattern:
 ```text
 backend/app/services/orion/<domain>/
 ├── __init__.py
-├── capabilities.py     # what this Orion step can do, output shapes, allowed values
+├── context.py     # what this Orion step can do, output shapes, allowed values
 ├── summary.py          # build/update the working summary from admin input
 ├── decide.py           # classify message intent for this step
 ├── proposal.py         # convert summary into a proposed domain payload
@@ -367,7 +367,7 @@ Reason:
 
 Safest answer to the specific question: yes, the proposal-building portion wants to be `proposal.py`, but do not simply rename the whole file if `apply_site_proposal()` stays inside it.
 
-### 8. Should `backend/app/services/orion/site/queries.py` be split into `capabilities.py` and `summary.py`?
+### 8. Should `backend/app/services/orion/site/queries.py` be split into `context.py` and `summary.py`?
 
 Yes.
 
@@ -375,7 +375,7 @@ This is the highest-value structure fix in the current Orion services.
 
 Reason:
 
-- `get_site_capabilities()` is not a query
+- `get_site_context()` is not a query
 - `summarize_site_context()` is not a query
 - the file is currently combining static step metadata with model-backed summary generation
 - this is exactly the pattern you want future domains to copy, so the naming should be corrected before it spreads
@@ -394,7 +394,7 @@ Yes at the target-state level, but no as a forced same-day refactor.
 
 They should converge on the same folder pattern:
 
-- `capabilities.py`
+- `context.py`
 - `summary.py`
 - `decide.py`
 - `proposal.py`
@@ -437,7 +437,7 @@ Do first:
 
 1. `services/orion/site/catalog.py` -> `_catalog.py`
 2. split `services/orion/site/queries.py` into:
-   - `capabilities.py`
+   - `context.py`
    - `summary.py`
 3. split `services/orion/site/commands.py` into:
    - `proposal.py`
@@ -543,7 +543,7 @@ backend/app/services/orion/
 │   └── client.py
 ├── site/
 │   ├── __init__.py
-│   ├── capabilities.py
+│   ├── context.py
 │   ├── summary.py
 │   ├── decide.py
 │   ├── proposal.py
@@ -554,7 +554,7 @@ backend/app/services/orion/
 │   └── _prompts.py                   # only if prompts/schemas get larger
 ├── site_profile/
 │   ├── __init__.py
-│   ├── capabilities.py
+│   ├── context.py
 │   ├── summary.py
 │   ├── decide.py
 │   ├── proposal.py
@@ -566,7 +566,7 @@ backend/app/services/orion/
     ├── __init__.py
     ├── contact/
     │   ├── __init__.py
-    │   ├── capabilities.py
+    │   ├── context.py
     │   ├── summary.py
     │   ├── proposal.py
     │   ├── apply.py
@@ -612,7 +612,7 @@ Allowed public names for normal services:
 
 Allowed public names for Orion services:
 
-- `capabilities.py`
+- `context.py`
 - `summary.py`
 - `decide.py`
 - `proposal.py`
@@ -698,7 +698,7 @@ If I were making only one small refactor first, I would do this:
 
 1. rename `backend/app/services/orion/site/catalog.py` to `backend/app/services/orion/site/_catalog.py`
 2. split `backend/app/services/orion/site/queries.py` into:
-   - `capabilities.py`
+   - `context.py`
    - `summary.py`
 3. leave `backend/app/services/orion/site/__init__.py` exporting the same public functions so no callers need to change immediately
 
@@ -714,7 +714,7 @@ Why this first:
 Recommended standard:
 
 - normal domain services: `commands.py`, `queries.py`, plus private `_*.py` helpers
-- Orion workflow services: `capabilities.py`, `summary.py`, `decide.py`, `proposal.py`, `apply.py`, optional `patch.py`, plus private `_*.py` support modules
+- Orion workflow services: `context.py`, `summary.py`, `decide.py`, `proposal.py`, `apply.py`, optional `patch.py`, plus private `_*.py` support modules
 - use `_*.py` consistently for private modules
 - avoid `_shared/` until shared helper code is both cross-domain and multi-file
 - normalize Site first, then Site Profile, then let Pages prove the broader pattern before abstracting further

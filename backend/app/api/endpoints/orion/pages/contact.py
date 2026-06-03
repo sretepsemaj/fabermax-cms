@@ -9,7 +9,7 @@ from app.schemas.api_response import ApiMeta, ApiResponse, PageData
 from app.schemas.cms_pages import CmsPageRead
 from app.schemas.orion import (
     OrionContactApplyRequest,
-    OrionContactCapabilitiesData,
+    OrionContactContextData,
     OrionContactProposalData,
     OrionContactProposalRequest,
     OrionContactSummaryData,
@@ -17,7 +17,7 @@ from app.schemas.orion import (
 )
 from app.services.orion.pages.contact import (
     apply_contact_page_proposal,
-    get_contact_page_capabilities,
+    get_contact_page_context,
     propose_contact_page_from_summary,
     summarize_contact_page_context,
 )
@@ -27,16 +27,16 @@ router = APIRouter()
 ORION_CONTACT_RESOURCE = "admin.orion.pages.contact"
 
 
-@router.get("/capabilities", response_model=ApiResponse[OrionContactCapabilitiesData])
-def get_orion_contact_capabilities(
+@router.get("/Context", response_model=ApiResponse[OrionContactContextData])
+def get_orion_contact_context(
     _: None = Depends(require_admin),
-) -> ApiResponse[OrionContactCapabilitiesData]:
-    capabilities = get_contact_page_capabilities()
+) -> ApiResponse[OrionContactContextData]:
+    context = get_contact_page_context()
 
     return ApiResponse(
         ok=True,
-        data=OrionContactCapabilitiesData(capabilities=capabilities),
-        meta=ApiMeta(resource=ORION_CONTACT_RESOURCE, action="capabilities"),
+        data=OrionContactContextData(context=context),
+        meta=ApiMeta(resource=ORION_CONTACT_RESOURCE, action="context"),
         error=None,
     )
 

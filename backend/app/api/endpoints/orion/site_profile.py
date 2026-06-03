@@ -8,7 +8,7 @@ from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.orion import (
     OrionSiteProfileApplyRequest,
-    OrionSiteProfileCapabilitiesData,
+    OrionSiteProfileContextData,
     OrionSiteProfileDecisionData,
     OrionSiteProfileDecisionRequest,
     OrionSiteProfileProposalData,
@@ -20,7 +20,7 @@ from app.schemas.site_profile import SiteProfileRead
 from app.services.orion.site_profile import (
     apply_site_profile_proposal,
     decide_site_profile_route,
-    get_site_profile_capabilities,
+    get_site_profile_context,
     propose_site_profile_from_summary,
     summarize_site_profile_context,
 )
@@ -28,16 +28,16 @@ from app.services.orion.site_profile import (
 router = APIRouter()
 
 
-@router.get("/capabilities", response_model=ApiResponse[OrionSiteProfileCapabilitiesData])
-def get_orion_site_profile_capabilities(
+@router.get("/context", response_model=ApiResponse[OrionSiteProfileContextData])
+def get_orion_site_profile_context(
     _: None = Depends(require_admin),
-) -> ApiResponse[OrionSiteProfileCapabilitiesData]:
-    capabilities = get_site_profile_capabilities()
+) -> ApiResponse[OrionSiteProfileContextData]:
+    context = get_site_profile_context()
 
     return ApiResponse(
         ok=True,
-        data=OrionSiteProfileCapabilitiesData(capabilities=capabilities),
-        meta=ApiMeta(resource="admin.orion.site_profile", action="capabilities"),
+        data=OrionSiteProfileContextData(context=context),
+        meta=ApiMeta(resource="admin.orion.site_profile", action="context"),
         error=None,
     )
 

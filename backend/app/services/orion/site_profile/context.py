@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from app.schemas.orion import OrionSiteProfileCapabilities
+from app.schemas.orion import OrionSiteProfileContext
 from app.services.site_profile._vocabulary import ALLOWED_SITE_PROFILE_ASSET_ROLES
 
 
-def get_site_profile_capabilities() -> OrionSiteProfileCapabilities:
-    return OrionSiteProfileCapabilities(
+def get_site_profile_context() -> OrionSiteProfileContext:
+    return OrionSiteProfileContext(
         task="site_profile_setup",
         goal=(
             "Prepare a site_profile-shaped setup proposal from what the admin does "

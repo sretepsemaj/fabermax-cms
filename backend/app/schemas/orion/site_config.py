@@ -15,7 +15,7 @@ class OrionSiteSummaryRequest(BaseModel):
     current_card_draft: dict[str, object] | None = None
 
 
-class OrionSiteCapabilities(BaseModel):
+class OrionSiteContext(BaseModel):
     task: str = "site_config_setup"
     goal: str = ""
     summary_shape: dict[str, object] = Field(default_factory=dict)
@@ -25,13 +25,13 @@ class OrionSiteCapabilities(BaseModel):
     model_instruction: str = ""
 
 
-class OrionSiteCapabilitiesData(BaseModel):
-    capabilities: OrionSiteCapabilities
+class OrionSiteContextData(BaseModel):
+    context: OrionSiteContext
 
 
 class OrionSiteSummary(BaseModel):
     admin_message: str = ""
-    capabilities: OrionSiteCapabilities | None = None
+    context: OrionSiteContext | None = None
     model_status: str = "not_configured"
     model_input: dict[str, object] = Field(default_factory=dict)
     site_name: str = ""
@@ -88,10 +88,6 @@ class OrionSiteDecisionData(BaseModel):
     decision: OrionSiteDecision
 
 
-class OrionSiteProposalRequest(BaseModel):
-    summary: OrionSiteSummary
-
-
 class OrionSiteProposal(BaseModel):
     site_name: str = ""
     site_name_font: str | None = None
@@ -145,4 +141,8 @@ class OrionSitePatchProposal(BaseModel):
 
 
 class OrionSitePatchProposalData(BaseModel):
+    patch: OrionSitePatchProposal
+
+
+class OrionSitePatchApplyRequest(BaseModel):
     patch: OrionSitePatchProposal

@@ -335,7 +335,7 @@ HTTP routing has a clean split:
 - admin
 - orion
 
-But Orion workflow routing by pathname currently overstates implemented backend capabilities.
+But Orion workflow routing by pathname currently overstates implemented backend context.
 
 ### 3. Site profile has more side effects than its name suggests
 
