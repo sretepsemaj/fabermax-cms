@@ -10,7 +10,7 @@ from app.services.orion.site_profile._utils import (
     string_list,
     string_value,
 )
-from app.services.orion.site_profile.context import get_site_profile_context
+from app.services.orion.site_profile.page_context import get_site_profile_context
 from app.services.site_profile._vocabulary import sanitize_asset_roles
 
 

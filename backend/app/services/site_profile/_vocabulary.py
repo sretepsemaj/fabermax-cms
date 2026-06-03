@@ -8,6 +8,7 @@ ALLOWED_SITE_PROFILE_ASSET_ROLES = [
     "service_image",
     "team_image",
     "contact_image",
+    "project_image"
 ]
 
 ASSET_ROLE_ALIASES = {
@@ -35,7 +36,7 @@ ASSET_ROLE_ALIASES = {
     "plant_image": "inventory_image",
     "product_image": "inventory_image",
     "product_photo": "inventory_image",
-    "project_image": "inventory_image",
+    "project_image": "project_image",
 }
 
 

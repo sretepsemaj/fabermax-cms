@@ -1,0 +1,150 @@
+from __future__ import annotations
+
+from typing import Any
+
+
+CARD_KEY = "site_type"
+
+ALLOWED_FIELDS = [
+    "site_type",
+    "business_type",
+    "primary_work",
+    "audience",
+]
+
+ALLOWED_MODES = [
+    "update_card",
+    "answer_question",
+    "save_card",
+    "out_of_scope",
+]
+
+REQUIRED_FIELDS = [
+    "primary_work",
+]
+
+OUT_OF_SCOPE = {
+    "starter pages": "starter_pages",
+    "pages": "starter_pages",
+    "templates": "starter_pages",
+    "asset roles": "assets",
+    "asset collections": "assets",
+    "collections": "assets",
+    "assets": "assets",
+    "site name": "site_config",
+    "logo": "site_config",
+    "colors": "site_config",
+    "fonts": "site_config",
+    "theme": "site_config",
+    "seo": "site_config",
+    "header": "header_nav",
+    "footer": "footer",
+    "contact details": "contact_page",
+}
+
+
+def card_contract_for_model() -> dict[str, Any]:
+    return {
+        "card_key": CARD_KEY,
+        "title": "Site Type",
+        "purpose": (
+            "Understand what kind of site we are building and what the person or business does. "
+            "This card collects structural setup context, not branding or visual style."
+        ),
+        "allowed_fields": ALLOWED_FIELDS,
+        "required_fields": REQUIRED_FIELDS,
+        "field_help": {
+            "site_type": "The broad website type, such as portfolio, gallery, services, restaurant, shop, or brochure site.",
+            "business_type": "The kind of person, business, organization, or project the site represents.",
+            "primary_work": "What the person or business actually does, makes, offers, sells, or shows.",
+            "audience": "Who the site is mainly for. This is useful later for page wording and SEO, but can be left blank.",
+        },
+        "out_of_scope": OUT_OF_SCOPE,
+        "allowed_modes": ALLOWED_MODES,
+        "rules": [
+            "Only classify or extract information for allowed_fields.",
+            "Do not treat site name, logo, colors, fonts, tone, SEO, header, footer, or contact details as Site Type fields.",
+            "primary_work is the most important field. If the admin says what they do or make, extract it.",
+            "site_type and business_type may be inferred safely from primary_work when the admin gives enough context.",
+            "audience is helpful but optional. Do not mark it missing unless the admin clearly wants audience-specific setup.",
+            "If the admin asks about this card or a field, use answer_question.",
+            "If the admin provides or changes an allowed field, use update_card.",
+            "If the admin clearly approves the current card draft or asks to save it, use save_card.",
+            "If the admin asks to change a field outside this card, use out_of_scope and set target_card_key when known.",
+        ],
+    }
+
+
+def empty_card_summary() -> dict[str, object | None]:
+    return {
+        "site_type": None,
+        "business_type": None,
+        "primary_work": None,
+        "audience": None,
+    }
+
+
+def fallback_decision_answer(
+    message: str,
+    *,
+    mode: str,
+    topic: str | None = None,
+    target_card_key: str | None = None,
+) -> tuple[str | None, str | None, str | None]:
+    compact = _compact_message(message)
+    resolved_topic = _site_type_topic_from_message(compact, topic)
+
+    if "page" in compact or "template" in compact:
+        return resolved_topic, "starter_pages", (
+            "Starter pages and templates belong to the Starter Pages card. Site Type only handles what kind of site this is and what the business does."
+        )
+
+    if "asset" in compact or "collection" in compact or "image" in compact:
+        return resolved_topic, "assets", (
+            "Asset roles and collections belong to the Assets card. Site Type only handles what kind of site this is and what the business does."
+        )
+
+    if any(word in compact for word in ("logo", "color", "font", "theme", "seo", "search", "site name")):
+        return resolved_topic, "site_config", (
+            "That belongs to Site Identity & Theme. Site Profile only handles the site structure, starter pages, and asset organization."
+        )
+
+    if mode == "answer_question":
+        return resolved_topic, target_card_key, (
+            "Site Type captures what kind of website this is, what the business or project does, and optionally who the audience is."
+        )
+
+    if mode == "out_of_scope":
+        return resolved_topic, target_card_key, (
+            "That belongs outside Site Type. This card only handles the site type, business type, primary work, and optional audience."
+        )
+
+    return resolved_topic, target_card_key, None
+
+
+def _compact_message(value: str) -> str:
+    return " ".join(str(value or "").strip().lower().replace("-", " ").replace("_", " ").split())
+
+
+def _site_type_topic_from_message(message: str, topic: str | None = None) -> str | None:
+    normalized_topic = _compact_message(topic or "")
+
+    if normalized_topic in {"site type", "site_type", "website type", "kind of site"}:
+        return "site_type"
+    if normalized_topic in {"business type", "business_type", "project type"}:
+        return "business_type"
+    if normalized_topic in {"work", "primary work", "primary_work", "what they do", "what i do"}:
+        return "primary_work"
+    if normalized_topic in {"audience", "customers", "clients", "visitors"}:
+        return "audience"
+
+    if "audience" in message or "customers" in message or "clients" in message or "visitors" in message:
+        return "audience"
+    if "business" in message or "artist" in message or "gallery" in message or "service" in message:
+        return "business_type"
+    if "site" in message or "website" in message:
+        return "site_type"
+    if message:
+        return "primary_work"
+
+    return topic

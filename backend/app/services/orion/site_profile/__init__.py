@@ -1,5 +1,5 @@
 from .apply import apply_site_profile_proposal
-from .context import get_site_profile_context
+from .page_context import get_site_profile_context
 from .decide import decide_site_profile_route
 from .proposal import propose_site_profile_from_summary
 from .summary import summarize_site_profile_context
