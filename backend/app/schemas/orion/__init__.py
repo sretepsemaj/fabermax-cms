@@ -22,7 +22,7 @@ from .pages.contact import (
     OrionContactSummaryRequest,
 )
 from .shared import DecisionConfidence
-from .site import (
+from .site_config import (
     OrionSiteApplyRequest,
     OrionSiteCapabilities,
     OrionSiteCapabilitiesData,
