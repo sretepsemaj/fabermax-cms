@@ -50,6 +50,8 @@ def post_orion_site_profile_decide(
     decision = decide_site_profile_route(
         payload.message,
         current_draft=payload.current_draft,
+        card_key=payload.card_key,
+        current_card_draft=payload.current_card_draft,
     )
 
     return ApiResponse(

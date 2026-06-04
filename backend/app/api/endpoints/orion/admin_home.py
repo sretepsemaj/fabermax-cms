@@ -11,7 +11,7 @@ from app.schemas.orion import (
     OrionAdminHomePageContext,
 )
 from app.services.orion.admin_home import (
-    admin_home_page_context_for_model,
+    admin_home_ui_context_for_model,
     decide_admin_home_route,
 )
 
@@ -23,7 +23,7 @@ router = APIRouter()
 def get_orion_admin_home_context(
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionAdminHomeContextData]:
-    context = OrionAdminHomePageContext.model_validate(admin_home_page_context_for_model())
+    context = OrionAdminHomePageContext.model_validate(admin_home_ui_context_for_model())
 
     return ApiResponse(
         ok=True,

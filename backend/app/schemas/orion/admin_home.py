@@ -21,9 +21,12 @@ class OrionAdminHomeDecisionRequest(BaseModel):
 
 class OrionAdminHomeStep(BaseModel):
     step: str = ""
+    domain_key: str = ""
+    page_key: str = ""
     card_key: str = ""
     title: str = ""
     short_description: str = ""
+    prompt_summary: str = ""
     route: str = ""
     action_label: str = ""
     assistant_context: dict[str, object] = Field(default_factory=dict)
@@ -37,7 +40,6 @@ class OrionAdminHomePageContext(BaseModel):
     allowed_behavior: list[str] = Field(default_factory=list)
     not_allowed_behavior: list[str] = Field(default_factory=list)
     steps: list[OrionAdminHomeStep] = Field(default_factory=list)
-    topic_hints: dict[str, object] = Field(default_factory=dict)
 
 
 class OrionAdminHomeContextData(BaseModel):

@@ -3,12 +3,9 @@ from __future__ import annotations
 from typing import Any
 
 from app.schemas.orion import OrionAdminHomeDecision
-from app.services.orion.admin_home.page_context import admin_home_page_context_for_model
-from app.services.orion.admin_home.steps import (
-    compact_admin_home_steps_for_model,
-    get_admin_home_step,
-)
-from app.services.orion.admin_home.topic_hints import ADMIN_HOME_TOPIC_HINTS
+from app.services.orion.admin_home.context_select import get_admin_home_topic_owner
+from app.services.orion.admin_home.domain_context import admin_home_domain_context_for_model
+from app.services.orion.admin_home.steps import get_admin_home_step
 from app.services.orion.model import run_orion_json_model
 from app.services.orion.site_profile._utils import string_value
 
@@ -41,7 +38,7 @@ ADMIN_HOME_DECISION_SCHEMA: dict[str, Any] = {
         },
         "target_step_key": {
             "type": ["string", "null"],
-            "description": "Visible setup step key, such as site_profile, site_identity, header, pages, media, or footer.",
+            "description": "Visible setup step key, such as site_profile, site_config, header_nav, pages, media, or footer.",
         },
         "topic": {
             "type": ["string", "null"],
@@ -82,14 +79,14 @@ def _admin_home_decision_model_input(admin_message: str) -> dict[str, object]:
             "Classify an admin message on the Admin Home setup map. "
             "Answer general setup questions, identify the relevant visible step, or route to a setup step."
         ),
-        "page_context": admin_home_page_context_for_model(),
-        "compact_steps": compact_admin_home_steps_for_model(),
+        "domain_context": admin_home_domain_context_for_model(admin_message),
         "allowed_modes": ["answer_question", "offer_route", "route", "unknown"],
         "decision_rules": {
             "answer_question": [
                 "Use when the admin asks what a step or setup topic means.",
-                "Answer at the admin-home map level, not deep editor detail.",
-                "If a topic belongs to a later step, explain that the later step can answer in more detail.",
+                "Use selected_context when present so the answer uses the right CMS vocabulary.",
+                "Answer at the admin-home map level, but include useful plain-language detail from selected_context.",
+                "If a topic belongs to a later step, explain which step owns it and what that step is for.",
             ],
             "offer_route": [
                 "Use when the admin is interested in a step but has not clearly asked to go there.",
@@ -106,7 +103,7 @@ def _admin_home_decision_model_input(admin_message: str) -> dict[str, object]:
         },
         "output_shape": {
             "mode": "answer_question|offer_route|route|unknown",
-            "target_step_key": "string|null",
+            "target_step_key": "site_profile|site_config|header_nav|pages|media|footer|null",
             "topic": "string|null",
             "answer": "string|null",
             "offer_route": "boolean",
@@ -134,14 +131,14 @@ def _topic_from_message(message: str, topic: str | None = None) -> str | None:
     topic_aliases = {
         "site profile": "site_profile",
         "profile": "site_profile",
-        "site identity": "site_identity",
-        "identity": "site_identity",
-        "theme": "site_identity",
-        "branding": "site_identity",
-        "header": "header",
-        "navigation": "header",
-        "nav": "header",
-        "menu": "header",
+        "site identity": "site_config",
+        "identity": "site_config",
+        "theme": "site_config",
+        "branding": "site_config",
+        "header": "header_nav",
+        "navigation": "header_nav",
+        "nav": "header_nav",
+        "menu": "header_nav",
         "pages": "pages",
         "page": "pages",
         "media": "media",
@@ -177,14 +174,41 @@ def _topic_from_message(message: str, topic: str | None = None) -> str | None:
 def _step_key_from_topic(topic: str | None) -> str | None:
     if not topic:
         return None
-    if topic in {"site_profile", "site_identity", "header", "pages", "media", "footer"}:
-        return topic
+    aliases = {
+        "site_identity": "site_config",
+        "header": "header_nav",
+    }
+    normalized_topic = aliases.get(topic, topic)
+    if normalized_topic in {"site_profile", "site_config", "header_nav", "pages", "media", "footer"}:
+        return normalized_topic
 
-    hint = ADMIN_HOME_TOPIC_HINTS.get(topic)
-    if hint:
-        return string_value(hint.get("belongs_to_step_key")) or None
+    owner = get_admin_home_topic_owner(normalized_topic)
+    if owner == "contact_page":
+        return "pages"
+    if owner in {"site_profile", "site_config", "header_nav", "pages", "media", "footer"}:
+        return owner
 
     return None
+
+
+def _selected_context_value(model_input: dict[str, object], key: str) -> str | None:
+    domain_context = model_input.get("domain_context")
+    if not isinstance(domain_context, dict):
+        return None
+    selected_context = domain_context.get("selected_context")
+    if not isinstance(selected_context, dict):
+        return None
+    return string_value(selected_context.get(key)) or None
+
+
+def _selected_topic_and_step(model_input: dict[str, object]) -> tuple[str | None, str | None]:
+    topic = _selected_context_value(model_input, "topic_key")
+    step_key = _selected_context_value(model_input, "page_key") or _selected_context_value(model_input, "domain_key")
+    if step_key == "contact_page":
+        step_key = "pages"
+    if step_key in {"site_profile", "site_config", "header_nav", "pages", "media", "footer"}:
+        return topic, step_key
+    return topic, _step_key_from_topic(topic)
 
 
 def _route_data_for_step(step_key: str | None) -> tuple[str | None, str | None]:
@@ -206,18 +230,6 @@ def _fallback_answer(message: str, *, topic: str | None) -> tuple[str | None, st
             f"{title} is part of the setup path. {description} "
             "When we get to that step, I can help with more detailed questions."
         )
-
-    hint = ADMIN_HOME_TOPIC_HINTS.get(resolved_topic or "")
-    if hint:
-        answer = " ".join(
-            part
-            for part in [
-                string_value(hint.get("general_answer")),
-                string_value(hint.get("defer_message")),
-            ]
-            if part
-        )
-        return resolved_topic, _step_key_from_topic(resolved_topic), answer
 
     return resolved_topic, None, (
         "This admin home page is the setup map for the site. "
@@ -290,6 +302,7 @@ def decide_admin_home_route(message: str) -> OrionAdminHomeDecision:
     }
 
     if model_result.status == "completed" and model_result.output is not None:
+        selected_topic, selected_step_key = _selected_topic_and_step(model_input)
         mode = _safe_choice(
             string_value(model_result.output.get("mode")),
             {"answer_question", "offer_route", "route", "unknown"},
@@ -302,9 +315,13 @@ def decide_admin_home_route(message: str) -> OrionAdminHomeDecision:
         )
         topic = _topic_from_message(
             admin_message,
-            string_value(model_result.output.get("topic")) or None,
+            string_value(model_result.output.get("topic")) or selected_topic,
         )
-        target_step_key = string_value(model_result.output.get("target_step_key")) or _step_key_from_topic(topic)
+        target_step_key = (
+            string_value(model_result.output.get("target_step_key"))
+            or selected_step_key
+            or _step_key_from_topic(topic)
+        )
         route, action_label = _route_data_for_step(target_step_key)
         answer = string_value(model_result.output.get("answer")) or None
         if not answer:
@@ -331,7 +348,9 @@ def decide_admin_home_route(message: str) -> OrionAdminHomeDecision:
             model_input={**model_input, **model_metadata},
         )
 
-    topic, target_step_key, answer = _fallback_answer(admin_message, topic=None)
+    selected_topic, selected_step_key = _selected_topic_and_step(model_input)
+    topic, target_step_key, answer = _fallback_answer(admin_message, topic=selected_topic)
+    target_step_key = target_step_key or selected_step_key
     route, action_label = _route_data_for_step("site_profile" if _is_start_request(admin_message) else target_step_key)
     should_route = _is_start_request(admin_message) and bool(route)
 
