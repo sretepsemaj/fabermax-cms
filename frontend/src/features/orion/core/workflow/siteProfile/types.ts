@@ -9,7 +9,7 @@ export type OrionSummary = {
 	tone: string[];
 	suggested_templates: string[];
 	suggested_default_pages: string[];
-	suggested_asset_roles: string[];
+	suggested_media_roles: string[];
 	suggested_collections: string[];
 	deferred_to_site_config: string[];
 	missing_fields: string[];
@@ -34,7 +34,7 @@ export type OrionSiteProfileProposal = {
 	description: string;
 	status: string;
 	is_active: boolean;
-	asset_vocabulary: {
+	media_vocabulary: {
 		roles: string[];
 		collections: string[];
 	};

@@ -1,8 +1,8 @@
 ---
 import Layout from '../../../layouts/BaseLayout.astro';
 
-import { loadImageByPath } from '../../../features/assets/images/public/ssr';
-import type { ImageAssetItem } from '../../../features/assets/images/core/types';
+import { loadImageByPath } from '../../../features/media/images/public/ssr';
+import type { ImageMediaItem } from '../../../features/media/images/core/types';
 
 export const prerender = false;
 
@@ -10,7 +10,7 @@ const collection = Astro.params.collection ? String(Astro.params.collection) : '
 const category = Astro.params.category ? String(Astro.params.category) : '';
 const slug = Astro.params.slug ? String(Astro.params.slug) : '';
 
-let item: ImageAssetItem | null = null;
+let item: ImageMediaItem | null = null;
 try {
 	if (collection && category && slug) {
 		item = await loadImageByPath(Astro, { collection, category, slug });

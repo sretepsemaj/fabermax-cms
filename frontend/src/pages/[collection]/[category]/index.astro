@@ -1,8 +1,8 @@
 ---
 import Layout from '../../../layouts/BaseLayout.astro';
 
-import { getAssets } from '../../../features/assets/public/api';
-import { toImageAssetViewItems } from '../../../features/assets/images/core/normalize';
+import { getMedia } from '../../../features/media/public/api';
+import { toImageMediaViewItems } from '../../../features/media/images/core/normalize';
 
 export const prerender = false;
 
@@ -31,15 +31,15 @@ let items = [];
 try {
 	if (collection && category) {
 		for (const categoryCandidate of categoryCandidates(category)) {
-			const assets = await getAssets({
+			const media = await getMedia({
 				apiBaseUrl,
-				asset_role: 'inventory_image',
+				media_role: 'inventory_image',
 				collection,
 				category: categoryCandidate,
 				limit: 100,
 				sort: 'sort_order',
 			});
-			items = toImageAssetViewItems(assets);
+			items = toImageMediaViewItems(media);
 			if (items.length > 0) break;
 		}
 	}

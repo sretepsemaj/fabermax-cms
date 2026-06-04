@@ -23,7 +23,7 @@ Architecture rules applied:
 - Astro SSR frontend
 - minimal JS
 - templates own content meaning
-- assets do not own URLs
+- media do not own URLs
 
 ## Executive Summary
 
@@ -167,7 +167,7 @@ A fresh Compose deployment starts with an empty persistent volume and no documen
 
 Architecture note:
 
-This aligns with assets not owning URLs only if backend state is treated as the source of truth and has an explicit backup/restore/seed path. Currently the backend is source of truth at runtime, but the deployment contract for recreating that source is missing.
+This aligns with media not owning URLs only if backend state is treated as the source of truth and has an explicit backup/restore/seed path. Currently the backend is source of truth at runtime, but the deployment contract for recreating that source is missing.
 
 Recommendation:
 
@@ -251,18 +251,18 @@ If the Astro standalone output does not require full dev dependencies, prune dev
 Evidence:
 
 - `backend/app/core/config.py:27` defines `MEDIA_URL_PREFIX` with default `/media`.
-- `backend/app/services/assets/commands.py:72-73` stores generated URLs using `MEDIA_URL_PREFIX`.
-- `backend/app/services/assets/images/uploads.py:86-87` stores generated URLs using `MEDIA_URL_PREFIX`.
-- `frontend/src/features/assets/images/core/paths.ts:3-20` hard-codes `/media/assets/images/` and path-normalization variants.
+- `backend/app/services/media/commands.py:72-73` stores generated URLs using `MEDIA_URL_PREFIX`.
+- `backend/app/services/media/images/uploads.py:86-87` stores generated URLs using `MEDIA_URL_PREFIX`.
+- `frontend/src/features/media/images/core/paths.ts:3-20` hard-codes `/media/amediaimages/` and path-normalization variants.
 - `Caddyfile:16-24` routes `/media/*` to backend.
 
 Impact:
 
-The backend is intended to be the source of truth for asset URLs, but the frontend also embeds assumptions about `/media/assets/images/`. If `MEDIA_URL_PREFIX` changes, frontend normalization and Caddy routing can drift.
+The backend is intended to be the source of truth for media URLs, but the frontend also embeds assumptions about `/media/media/images/`. If `MEDIA_URL_PREFIX` changes, frontend normalization and Caddy routing can drift.
 
 Recommendation:
 
-Keep backend-returned `file_path` and `thumb_path` as the canonical asset URLs. Frontend helpers should normalize only legacy/relative values if needed, with comments documenting the backend-owned contract. Any change to `MEDIA_URL_PREFIX` must update Caddy routing and frontend legacy normalization together.
+Keep backend-returned `file_path` and `thumb_path` as the canonical media URLs. Frontend helpers should normalize only legacy/relative values if needed, with comments documenting the backend-owned contract. Any change to `MEDIA_URL_PREFIX` must update Caddy routing and frontend legacy normalization together.
 
 ### Low
 

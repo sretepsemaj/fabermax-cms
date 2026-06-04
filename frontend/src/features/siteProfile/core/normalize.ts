@@ -1,12 +1,12 @@
 import { asBoolean, asNumber, asObject, asString } from '../../../lib/normalize';
-import type { AssetVocabulary, DefaultPageDefinition, SetupQuestion, SiteLocalization, SiteProfile } from './types';
+import type { MediaVocabulary, DefaultPageDefinition, SetupQuestion, SiteLocalization, SiteProfile } from './types';
 
 function asStringArray(value: unknown): string[] {
 	if (!Array.isArray(value)) return [];
 	return value.map((item) => asString(item)).filter(Boolean);
 }
 
-function normalizeAssetVocabulary(value: unknown): AssetVocabulary {
+function normalizeMediaVocabulary(value: unknown): MediaVocabulary {
 	const data = asObject(value);
 	return {
 		roles: asStringArray(data.roles),
@@ -56,7 +56,7 @@ export function normalizeSiteProfile(input: unknown): SiteProfile {
 		description: asString(data.description),
 		status: asString(data.status) || 'active',
 		is_active: asBoolean(data.is_active, true),
-		asset_vocabulary: normalizeAssetVocabulary(data.asset_vocabulary),
+		media_vocabulary: normalizeMediaVocabulary(data.media_vocabulary),
 		localization: normalizeSiteLocalization(data.localization),
 		enabled_templates: asStringArray(data.enabled_templates),
 		default_pages: Array.isArray(data.default_pages)

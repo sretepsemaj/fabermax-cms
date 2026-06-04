@@ -5,7 +5,7 @@ from typing import Any
 
 DEFERRED_SITE_PROFILE_MISSING_FIELDS = {
     "address",
-    "brand_assets",
+    "brand_media",
     "business_name",
     "colors",
     "contact_details",
@@ -66,7 +66,7 @@ def compact_site_profile_summary_context(value: Any) -> dict[str, object] | None
         "audience": string_value(value.get("audience")),
         "suggested_templates": string_list(value.get("suggested_templates")),
         "suggested_default_pages": string_list(value.get("suggested_default_pages")),
-        "suggested_asset_roles": string_list(value.get("suggested_asset_roles")),
+        "suggested_media_roles": string_list(value.get("suggested_media_roles")),
         "suggested_collections": string_list(value.get("suggested_collections")),
     }
     tone = string_list(value.get("tone"))

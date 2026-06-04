@@ -1,6 +1,6 @@
 {
   "admin.site.branding.title": "Branding",
-  "admin.site.branding.description": "Basic identity and brand assets.",
+  "admin.site.branding.description": "Basic identity and brand media.",
   "admin.site.branding.site_name": "Site name",
   "admin.site.branding.site_name_font": "Site name font (optional)",
   "admin.site.branding.site_name_font_help": "Used when rendering the site name as text (for example, when no logo is set).",

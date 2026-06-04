@@ -15,7 +15,7 @@ const { display, t } = Astro.props;
 <div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
 	<div>
 		<div class="text-sm font-medium text-[var(--site-color-text)]">{t('admin.pages.edit.templates.images.display.title', 'Gallery Display')}</div>
-		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">{t('admin.pages.edit.templates.images.display.description', 'Control the public gallery layout and visible asset details.')}</p>
+		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">{t('admin.pages.edit.templates.images.display.description', 'Control the public gallery layout and visible media details.')}</p>
 	</div>
 
 	<LayoutPicker value={display.layout_variant} t={t} />

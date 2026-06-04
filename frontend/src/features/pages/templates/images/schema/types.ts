@@ -9,7 +9,7 @@ export type ImageGalleryLayout = 'grid';
 
 export type ImageGallerySource = {
 	mode: ImageSourceMode;
-	asset_role: string;
+	media_role: string;
 	collection: string;
 };
 

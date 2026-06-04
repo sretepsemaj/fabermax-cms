@@ -14,7 +14,7 @@ import HomeSeoEditor from '../../../templates/home/admin/seoEditor.astro';
 import ImagesPageHeaderEditor from '../../../templates/images/admin/pageHeaderEditor.astro';
 import ImagesSeoEditor from '../../../templates/images/admin/seoEditor.astro';
 
-import type { AdminAssetImageItem } from '../../../../assets/core/types';
+import type { AdminMediaImageItem } from '../../../../media/core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
 import type { CmsPage, CmsPageTemplateMetadata } from '../../../core/types';
 
@@ -25,7 +25,7 @@ type Props = {
 	selectedContent: Record<string, unknown>;
 	normalizedPath: string;
 	reservedPathReason?: string;
-	images: AdminAssetImageItem[];
+	images: AdminMediaImageItem[];
 	siteProfile?: SiteProfile;
 	statusMessage?: string;
 	errorMessage?: string;

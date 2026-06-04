@@ -8,7 +8,7 @@ from app.models.site_config import SiteConfig
 from app.models.header_nav import HeaderNavSettings
 from app.models.footer import FooterSettings
 from app.models.cms_pages import CmsPage
-from app.models.asset import Asset
+from app.models.media import Media
 from app.models.site_profile import SiteProfile
 
 __all__ = [
@@ -19,6 +19,6 @@ __all__ = [
     "HeaderNavSettings",
     "FooterSettings",
     "CmsPage",
-    "Asset",
+    "Media",
     "SiteProfile",
 ]

@@ -33,7 +33,7 @@ const contexts: OrionPageContext[] = [
 		goalKey: 'admin.orion.site_profile.goal',
 		goalFallback: 'Understand what kind of site we are building before any setup work begins.',
 		promptKey: 'admin.orion.site_profile.prompt',
-		promptFallback: 'First, I’ll help choose the website structure.\n\nI need three things:\n1. What kind of work, business, or project this site is for\n2. What starter pages the site should begin with\n3. How your assets or images, files, and content should be organized\n\nBasically, what do you do, and what kind of website are we making?',
+		promptFallback: 'First, I’ll help choose the website structure.\n\nI need three things:\n1. What kind of work, business, or project this site is for\n2. What starter pages the site should begin with\n3. How your media or images, files, and content should be organized\n\nBasically, what do you do, and what kind of website are we making?',
 		allowedActions: ['collect_context', 'summarize_context', 'propose_site_profile_update'],
 	},
 	{
@@ -85,16 +85,16 @@ const contexts: OrionPageContext[] = [
 		allowedActions: ['collect_context', 'summarize_context', 'propose_footer_update'],
 	},
 	{
-		key: 'assets',
-		stepKey: 'admin.orion.assets.step',
+		key: 'media',
+		stepKey: 'admin.orion.media.step',
 		stepFallback: 'Step 06',
-		titleKey: 'admin.orion.assets.title',
-		titleFallback: 'Assets',
-		goalKey: 'admin.orion.assets.goal',
-		goalFallback: 'Help organize media using the existing asset vocabulary.',
-		promptKey: 'admin.orion.assets.prompt',
+		titleKey: 'admin.orion.media.title',
+		titleFallback: 'Media',
+		goalKey: 'admin.orion.media.goal',
+		goalFallback: 'Help organize media using the existing media vocabulary.',
+		promptKey: 'admin.orion.media.prompt',
 		promptFallback: 'Tell me what kind of images or files you are adding. I can help keep them organized for pages and galleries.',
-		allowedActions: ['collect_context', 'summarize_context', 'propose_asset_labels'],
+		allowedActions: ['collect_context', 'summarize_context', 'propose_media_labels'],
 	},
 ];
 
@@ -105,6 +105,6 @@ export function getOrionPageContext(pathname: string): OrionPageContext {
 	if (pathname.startsWith('/admin/pages')) return contexts[3];
 	if (pathname.startsWith('/admin/headerNav')) return contexts[4];
 	if (pathname.startsWith('/admin/footer')) return contexts[5];
-	if (pathname.startsWith('/admin/assets')) return contexts[6];
+	if (pathname.startsWith('/admin/media')) return contexts[6];
 	return contexts[0];
 }

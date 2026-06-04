@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from app.schemas.orion import OrionSiteProfileProposal, OrionSiteProfileSummary
 from app.schemas.site_profile import (
-    AssetVocabulary,
+    MediaVocabulary,
     DefaultPageDefinition,
     SetupQuestion,
 )
-from app.services.site_profile._vocabulary import sanitize_asset_roles
+from app.services.site_profile._vocabulary import sanitize_media_roles
 
 ALLOWED_SITE_PROFILE_TEMPLATES = {"home", "content", "images", "contact"}
 
@@ -92,10 +92,10 @@ def _normalize_label(value: str) -> str:
 def _vocabulary_warnings(
     summary: OrionSiteProfileSummary,
     *,
-    asset_roles: list[str] | None = None,
+    media_roles: list[str] | None = None,
 ) -> list[str]:
     warnings: list[str] = []
-    roles = [_normalize_label(role) for role in (asset_roles or summary.suggested_asset_roles)]
+    roles = [_normalize_label(role) for role in (media_roles or summary.suggested_media_roles)]
     collections = [_normalize_label(collection) for collection in summary.suggested_collections]
     collection_set = set(collections)
 
@@ -103,11 +103,11 @@ def _vocabulary_warnings(
         if not role:
             continue
         if role in COLLECTION_PAGE_OR_SYSTEM_LABELS:
-            warnings.append(f"Asset role looks like a page/system label: {role}")
+            warnings.append(f"Media role looks like a page/system label: {role}")
         if role in collection_set:
-            warnings.append(f"Asset role duplicates a collection label: {role}")
+            warnings.append(f"Media role duplicates a collection label: {role}")
         if not (role.endswith("_image") or role.endswith("_file")):
-            warnings.append(f"Asset role may need a usage suffix such as _image or _file: {role}")
+            warnings.append(f"Media role may need a usage suffix such as _image or _file: {role}")
 
     role_bases = {
         role.removesuffix("_image").removesuffix("_file")
@@ -121,9 +121,9 @@ def _vocabulary_warnings(
         if collection in COLLECTION_PAGE_OR_SYSTEM_LABELS:
             warnings.append(f"Collection looks like a page/system label: {collection}")
         if collection.endswith("_image") or collection.endswith("_file"):
-            warnings.append(f"Collection looks like an asset role: {collection}")
+            warnings.append(f"Collection looks like an media role: {collection}")
         if collection in role_bases:
-            warnings.append(f"Collection duplicates an asset role base label: {collection}")
+            warnings.append(f"Collection duplicates an media role base label: {collection}")
 
     return warnings
 
@@ -169,7 +169,7 @@ def _agent_notes_for_summary(summary: OrionSiteProfileSummary) -> str:
     compact = [part for part in parts if part]
     return (
         "Use this confirmed Orion setup context to guide page creation, "
-        f"asset labeling, and template defaults. {'; '.join(compact)}"
+        f"media labeling, and template defaults. {'; '.join(compact)}"
     )
 
 
@@ -178,9 +178,9 @@ def propose_site_profile_from_summary(
 ) -> OrionSiteProfileProposal:
     page_titles = summary.suggested_default_pages or ["Home", "Gallery", "About"]
     enabled_templates, model_warnings = _sanitize_templates(summary.suggested_templates)
-    asset_roles, asset_role_warnings = sanitize_asset_roles(summary.suggested_asset_roles)
-    model_warnings.extend(asset_role_warnings)
-    model_warnings.extend(_vocabulary_warnings(summary, asset_roles=asset_roles))
+    media_roles, media_role_warnings = sanitize_media_roles(summary.suggested_media_roles)
+    model_warnings.extend(media_role_warnings)
+    model_warnings.extend(_vocabulary_warnings(summary, media_roles=media_roles))
 
     return OrionSiteProfileProposal(
         profile_key=summary.suggested_profile_key or "artist_portfolio",
@@ -189,8 +189,8 @@ def propose_site_profile_from_summary(
         description=_description_for_summary(summary),
         status="active",
         is_active=True,
-        asset_vocabulary=AssetVocabulary(
-            roles=asset_roles,
+        media_vocabulary=MediaVocabulary(
+            roles=media_roles,
             collections=summary.suggested_collections,
         ),
         enabled_templates=enabled_templates,

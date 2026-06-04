@@ -66,7 +66,7 @@ Current top-level API prefixes:
 - `/footer`
 - `/pages`
 - `/site-profile`
-- `/assets/images`
+- `/media/images`
 
 This is the anonymous read surface used by public pages and public SSR.
 
@@ -81,7 +81,7 @@ This is the anonymous read surface used by public pages and public SSR.
 - `/site-profile`
 - `/page-templates`
 - `/i18n`
-- `/assets/images`
+- `/media/images`
 
 This is the authenticated CRUD/configuration surface.
 
@@ -95,7 +95,7 @@ This is the authenticated CRUD/configuration surface.
 This is narrower than the frontend Orion UX suggests. There are no Orion router modules yet for:
 - header navigation
 - footer
-- assets
+- media
 - generic page types beyond contact
 
 That is the central product/architecture mismatch today.
@@ -155,17 +155,17 @@ Important architectural trait:
 
 That is a healthy boundary.
 
-### Assets domain
+### Media domain
 
 Read/write ownership:
-- router: public/admin assets endpoints
-- canonical service layer: `app.services.assets.commands` and `queries`
-- storage helpers under `app.services.assets._storage` and image processors under `app.services.assets.images`
+- router: public/admin media endpoints
+- canonical service layer: `app.services.media.commands` and `queries`
+- storage helpers under `app.services.media._storage` and image processors under `app.services.amediaimages`
 
 Important architectural trait:
 - service layer mixes persistence with file-system write behavior
-- public asset reads enforce `published`/visibility rules
-- admin asset reads expose non-deleted assets
+- public media reads enforce `published`/visibility rules
+- admin media reads expose non-deleted media
 
 This domain is more infrastructure-heavy than the page/site domains because writes touch both DB rows and media files.
 
@@ -234,7 +234,7 @@ The frontend Orion page-context table advertises six admin contexts:
 - pages
 - header nav
 - footer
-- assets
+- media
 
 But the backend Orion API only supports:
 - site profile
@@ -247,7 +247,7 @@ Practically:
 - Step 01 and Step 02 have real backend support
 - contact pages have partial Step 03 support
 - generic pages are not generally implemented through Orion
-- header nav/footer/assets Orion steps are only UX scaffolding today
+- header nav/footer/media Orion steps are only UX scaffolding today
 
 That mismatch should be called out in product and routing docs because it affects expectations and test coverage.
 
@@ -370,7 +370,7 @@ A concise architecture statement for the repo would be:
 
 1. Document that `/api/orion/v1` is an adapter/workflow layer, not a separate data domain.
 2. Document which Orion pathname contexts are implemented versus placeholder.
-3. Mark header-nav/footer/assets Orion contexts as planned/incomplete unless backend routes are added.
+3. Mark header-nav/footer/media Orion contexts as planned/incomplete unless backend routes are added.
 4. Document that site-profile apply may create default CMS pages.
 5. Document that admin SSR auth depends on cookie forwarding to `/admin/v1/auth/me`.
 

@@ -224,7 +224,7 @@ def _patch_model_input(
         "rules": {
             "scope": [
                 "Only return changes for fields in field_catalog.",
-                "Do not change starter pages, asset roles, collections, contact page content, or page content.",
+                "Do not change starter pages, media roles, collections, contact page content, or page content.",
                 "Return only fields the admin message clearly asks to change.",
             ],
             "values": [

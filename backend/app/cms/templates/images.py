@@ -19,7 +19,7 @@ DEFAULT_CONTENT: dict[str, Any] = {
     },
     "source": {
         "mode": "all",
-        "asset_role": "inventory_image",
+        "media_role": "inventory_image",
         "collection": "",
     },
     "display": {
@@ -85,7 +85,7 @@ def get_template_metadata() -> PageTemplateMetadata:
     return {
         "value": TEMPLATE_VALUE,
         "label": "Images",
-        "description": "Gallery page powered by asset role, collection, display settings, and related page links.",
+        "description": "Gallery page powered by media role, collection, display settings, and related page links.",
         "structured_fields": [],
     }
 
@@ -107,7 +107,7 @@ def normalize_content(content: Any) -> dict[str, Any]:
         "page_header": _normalize_page_header(raw.get("page_header")),
         "source": {
             "mode": _choice(source.get("mode"), SOURCE_MODES, defaults["source"]["mode"]),
-            "asset_role": _as_string(source.get("asset_role"), defaults["source"]["asset_role"]) or defaults["source"]["asset_role"],
+            "media_role": _as_string(source.get("media_role"), defaults["source"]["media_role"]) or defaults["source"]["media_role"],
             "collection": _as_string(source.get("collection")),
         },
         "display": {

@@ -1,0 +1,7 @@
+{
+  "admin.index.media.step": "Schritt 05",
+  "admin.index.media.title": "Media",
+  "admin.index.media.body": "Lade das Material hoch und beschrifte es, das deine Seiten brauchen. Eine Bilderseite erstellt? Füge hier passende Inventarbilder hinzu.",
+  "admin.index.media.status": "{total} Media, {published} veröffentlicht, {drafts} Entwürfe, {inventory} Inventarbilder",
+  "admin.index.media.action": "Media verwalten"
+}

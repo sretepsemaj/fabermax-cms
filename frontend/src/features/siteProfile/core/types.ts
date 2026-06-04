@@ -1,4 +1,4 @@
-export type AssetVocabulary = {
+export type MediaVocabulary = {
 	roles: string[];
 	collections: string[];
 };
@@ -29,7 +29,7 @@ export type SiteProfile = {
 	description: string;
 	status: string;
 	is_active: boolean;
-	asset_vocabulary: AssetVocabulary;
+	media_vocabulary: MediaVocabulary;
 	localization: SiteLocalization;
 	enabled_templates: string[];
 	default_pages: DefaultPageDefinition[];

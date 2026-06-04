@@ -1,0 +1,7 @@
+{
+  "admin.index.media.step": "Step 05",
+  "admin.index.media.title": "Media",
+  "admin.index.media.body": "Upload and label the inventory your pages need. Created an Images page? Add matching inventory images here.",
+  "admin.index.media.status": "{total} media, {published} published, {drafts} drafts, {inventory} inventory images",
+  "admin.index.media.action": "Manage media"
+}

@@ -1,0 +1,16 @@
+{
+  "admin.media.index.page_title": "Admin Media",
+  "admin.media.index.header.title": "Admin: Media",
+  "admin.media.index.header.description": "Wähle aus, welche Art von Media-Inventar verwaltet werden soll.",
+  "admin.media.index.header.back": "Zurück",
+  "admin.media.index.types.title": "Media-Typen",
+  "admin.media.index.types.description": "Jeder Media-Typ kann seinen eigenen Upload-, Bearbeitungs- und Anzeigeablauf haben.",
+  "admin.media.index.images.title": "Bilder",
+  "admin.media.index.images.description": "Lade Galerie-, Inhalts- und Titelbilder hoch und verwalte sie.",
+  "admin.media.index.videos.title": "Videos",
+  "admin.media.index.videos.description": "Video-Media-Verwaltung kann später hier ergänzt werden.",
+  "admin.media.index.documents.title": "Dokumente",
+  "admin.media.index.documents.description": "PDFs, Downloads und andere Dokumente können später hier ergänzt werden.",
+  "admin.media.index.status.active": "Aktiv",
+  "admin.media.index.status.later": "Später"
+}

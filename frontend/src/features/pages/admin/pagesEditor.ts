@@ -17,7 +17,7 @@ function normalizePath(value: string): string {
 
 function reservedPathReason(path: string, template: string): string {
 	if (path === '/' && template !== 'home') return 'The root path / is reserved for the Home template.';
-	if (path === '/assets') return 'The /assets route is intentionally owned by asset files.';
+	if (path === '/media') return 'The /media route is intentionally owned by media files.';
 	if (path === '/photos') return 'The /photos route is intentionally owned by the photos landing page.';
 	if (path === '/admin' || path.startsWith('/admin/')) return 'Admin routes are reserved for the application.';
 	if (path === '/api' || path.startsWith('/api/')) return 'API routes are reserved for the application.';

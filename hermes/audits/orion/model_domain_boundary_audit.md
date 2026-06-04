@@ -12,11 +12,11 @@ Bottom line:
 - Keep `SiteProfile` as the site-type / starter-structure / vocabulary domain.
 - Keep `CmsPage` as route + content + nav-membership + page SEO.
 - Keep `HeaderNavSettings` and `FooterSettings` as display/configuration models that consume identity/theme/page data.
-- Keep `Asset` as the concrete asset library, but treat Site Profile as the source of allowed vocabulary, not Asset itself.
+- Keep `Media` as the concrete media library, but treat Site Profile as the source of allowed vocabulary, not Media itself.
 - Reframe `site_config` conceptually into smaller domains before doing any DB split.
 
 Recommended minimal v2 mental model:
-- Step 01 `Site Profile`: what kind of site this is, what it should be called, starter pages, asset organization.
+- Step 01 `Site Profile`: what kind of site this is, what it should be called, starter pages, media organization.
 - Step 02 `Site Theme`: colors, typography, layout tokens, visual mood.
 - Separate conceptual `SEO Defaults` concern, even if it temporarily remains stored in `site_config`.
 - Header/Footer should display identity, not own identity.
@@ -33,7 +33,7 @@ There are four singleton, site-wide configuration tables today:
 
 And two multi-row content tables:
 - `cms_pages` (`backend/app/models/cms_pages.py:10-33`)
-- `assets` (`backend/app/models/asset.py:12-69`)
+- `media` (`backend/app/models/media.py:12-69`)
 
 That overall shape is reasonable for a small CMS. The real problem is not table count; it is ownership clarity inside `site_config` and the split between `site_profile` vs `site_config` in the setup flow.
 
@@ -86,12 +86,12 @@ Files:
 
 What it owns today:
 - Profile identity/type: `profile_key`, `profile_version`, `label`, `description`, `status`, `is_active` (`site_profile.py:14-19`)
-- Asset vocabulary and localization: `asset_vocabulary_json`, `localization_json` (`site_profile.py:21-22`)
+- Media vocabulary and localization: `media_vocabulary_json`, `localization_json` (`site_profile.py:21-22`)
 - Template availability and starter structure: `enabled_templates_json`, `default_pages_json`, `template_defaults_json` (`site_profile.py:23-25`)
 - Setup guidance: `setup_questions_json`, `agent_notes`, `metadata_json` (`site_profile.py:26-29`)
 
 What is domain-clean and should stay:
-- `asset_vocabulary_json`
+- `media_vocabulary_json`
 - `enabled_templates_json`
 - `default_pages_json`
 - `template_defaults_json`
@@ -201,37 +201,37 @@ Recommendation:
 Direct answer to the prompt:
 - Yes, Footer is correctly modeled as display configuration that consumes identity/theme/page data.
 
-### 6) `Asset` / `assets`
+### 6) `Media` / `media`
 
 Files:
-- Model: `backend/app/models/asset.py:12-69`
-- Schema: `backend/app/schemas/assets.py:6-45`
+- Model: `backend/app/models/media.py:12-69`
+- Schema: `backend/app/schemas/media.py:6-45`
 
 What it owns today:
-- Stable file identity and storage: `file_key`, file paths, previews, mime/size/dimensions (`asset.py:17-40`)
-- Public asset identity: `slug` (`asset.py:42-45`)
-- Human-facing metadata: `title`, `description`, `alt_text`, `caption` (`asset.py:47-51`)
-- Organization/filtering: `asset_role`, `collection`, `category`, `tags_json`, `sort_order` (`asset.py:22-28`, `asset.py:53-57`)
-- Optional inventory/display fields: `price`, `sku`, `materials_json` (`asset.py:59-62`)
-- Lifecycle: `status`, `is_featured`, soft delete fields (`asset.py:23-28`, `asset.py:64-66`)
+- Stable file identity and storage: `file_key`, file paths, previews, mime/size/dimensions (`media.py:17-40`)
+- Public media identity: `slug` (`media.py:42-45`)
+- Human-facing metadata: `title`, `description`, `alt_text`, `caption` (`media.py:47-51`)
+- Organization/filtering: `media_role`, `collection`, `category`, `tags_json`, `sort_order` (`media.py:22-28`, `media.py:53-57`)
+- Optional inventory/display fields: `price`, `sku`, `materials_json` (`media.py:59-62`)
+- Lifecycle: `status`, `is_featured`, soft delete fields (`media.py:23-28`, `media.py:64-66`)
 
 What is domain-clean and should stay:
 - File metadata belongs here.
 - Human-facing metadata belongs here.
-- Concrete per-asset `asset_role` and `collection` values belong here.
-- Optional asset-specific fields like `price`, `materials`, `sku` are acceptable if this CMS is still artist/inventory-oriented.
+- Concrete per-media `media_role` and `collection` values belong here.
+- Optional media-specific fields like `price`, `materials`, `sku` are acceptable if this CMS is still artist/inventory-oriented.
 
 Where the vocabulary boundary matters:
-- `SiteProfile.asset_vocabulary_json` defines allowed or expected roles/collections (`site_profile.py:21`, `schemas/site_profile.py:40-45`).
-- `Asset` stores the actual chosen values per asset (`asset.py:23-25`, `asset.py:54-56`).
-- That relationship is good: profile owns vocabulary; asset owns concrete instances.
+- `SiteProfile.media_vocabulary_json` defines allowed or expected roles/collections (`site_profile.py:21`, `schemas/site_profile.py:40-45`).
+- `Media` stores the actual chosen values per media (`media.py:23-25`, `media.py:54-56`).
+- That relationship is good: profile owns vocabulary; media owns concrete instances.
 
 Minor warning:
 - `category` is not represented in Site Profile vocabulary, while `roles` and `collections` are. That is not automatically wrong, but it means categories are currently ad hoc rather than profile-shaped.
 - Do not introduce category taxonomy tables unless a real user need appears.
 
 Direct answer to the prompt:
-- Assets are mostly correctly modeled relative to Site Profile vocabulary. Keep vocabulary in Site Profile and concrete labels on Asset. Do not push vocabulary ownership down into Asset.
+- Media are mostly correctly modeled relative to Site Profile vocabulary. Keep vocabulary in Site Profile and concrete labels on Media. Do not push vocabulary ownership down into Media.
 
 ## Domain crossover
 
@@ -243,7 +243,7 @@ This is the main crossover problem.
 - the kind of site
 - starter pages
 - template availability
-- asset organization vocabulary
+- media organization vocabulary
 - setup questions and agent notes
 
 References:
@@ -327,7 +327,7 @@ Assessment:
 - `CmsPage`: route/published/nav membership/page SEO/content.
 - `HeaderNavSettings`: layout/nav/brand display/border.
 - `FooterSettings`: layout/footer content/link display/border.
-- `Asset`: concrete file metadata + concrete asset labels.
+- `Media`: concrete file metadata + concrete media labels.
 - `siteConfig`: only theme and maybe SEO defaults are clean there.
 
 3. Which fields appear to be in the wrong model?
@@ -359,8 +359,8 @@ Assessment:
 9. Are Pages correctly modeled as route/content/navigation/SEO ownership?
 - Yes.
 
-10. Are Assets correctly modeled relative to Site Profile vocabulary?
-- Yes, mostly. Vocabulary belongs in Site Profile; concrete labels belong on Asset.
+10. Are Media correctly modeled relative to Site Profile vocabulary?
+- Yes, mostly. Vocabulary belongs in Site Profile; concrete labels belong on Media.
 
 11. What is the cleanest minimal v2 model separation that avoids overbuilding?
 - `SiteProfile`: site type + identity during setup + starter structure + vocabulary
@@ -368,7 +368,7 @@ Assessment:
 - `SEO Defaults`: conceptual subsection/model
 - `HeaderNavSettings`: display shell
 - `CmsPage`: pages/nav membership/page SEO/content
-- `Asset`: concrete assets
+- `Media`: concrete media
 - `FooterSettings`: display shell + footer-authored content
 
 12. What should we keep exactly as-is?
@@ -376,8 +376,8 @@ Assessment:
 - `CmsPage` ownership
 - `HeaderNavSettings`
 - `FooterSettings`
-- `Asset`
-- The idea that Site Profile proposes starter pages and assets vocabulary
+- `Media`
+- The idea that Site Profile proposes starter pages and media vocabulary
 
 13. What should we rename/reframe without moving database fields yet?
 - Reframe `site_config` as implementation storage, not a user-facing domain.
@@ -404,7 +404,7 @@ Owns conceptually:
 - site identity during setup (`site_name`, logo intent/logo path)
 - enabled templates
 - default pages
-- asset vocabulary
+- media vocabulary
 - localization
 - setup questions / agent notes
 
@@ -459,9 +459,9 @@ Owns:
 - page-specific SEO
 - content
 
-### `Asset`
+### `Media`
 Purpose:
-- Own concrete uploaded media/content assets.
+- Own concrete uploaded media/content media.
 
 Consumes:
 - Site Profile vocabulary
@@ -513,7 +513,7 @@ Keep exactly as-is for now:
 - `backend/app/models/cms_pages.py`
 - `backend/app/models/header_nav.py`
 - `backend/app/models/footer.py`
-- `backend/app/models/asset.py`
+- `backend/app/models/media.py`
 - The current pattern where Site Profile defaults generate starter `CmsPage` rows (`backend/app/services/orion/site_profile/_default_pages.py:27-95`)
 - The current global/page SEO split
 
@@ -539,7 +539,7 @@ Do not do these yet:
 - Do not create a separate nav/menu model until you actually need multiple menus, nested nav, or reusable external links.
 - Do not create reusable taxonomy tables for roles/collections/categories yet.
 - Do not split `content_json` out of Pages or Footer just because JSON is imperfect.
-- Do not move asset categories into profile vocabulary unless the product proves categories must be controlled the same way roles/collections are.
+- Do not move media categories into profile vocabulary unless the product proves categories must be controlled the same way roles/collections are.
 
 The current codebase does not show a “too few tables” problem. It shows a “one table is named and used too generically” problem.
 
@@ -547,7 +547,7 @@ The current codebase does not show a “too few tables” problem. It shows a �
 
 The cleanest minimal v2 is:
 - Keep the existing tables.
-- Keep `SiteProfile`, `CmsPage`, `HeaderNavSettings`, `FooterSettings`, and `Asset` largely as they are.
+- Keep `SiteProfile`, `CmsPage`, `HeaderNavSettings`, `FooterSettings`, and `Media` largely as they are.
 - Stop treating `site_config` as one user-facing domain.
 - Conceptually split it into Identity, Theme, and SEO Defaults.
 - Let the setup flow treat identity as part of Site Profile/setup immediately, even if the first implementation still writes name/logo into existing `site_config` columns.

@@ -22,8 +22,8 @@ DATA_DIR="${DATA_DIR:-backend/data}"
 DB_PATH="${DB_PATH:-$DATA_DIR/app.db}"
 
 mkdir -p "$(dirname "$DB_PATH")"
-mkdir -p "$DATA_DIR/media/assets/images/thumbs"
-mkdir -p "$DATA_DIR/media/assets/images/webp"
+mkdir -p "$DATA_DIR/media/media/images/thumbs"
+mkdir -p "$DATA_DIR/media/media/images/webp"
 
 PYTHONPATH=backend python3 backend/app/utils/scripts/create_admin_user.py
 

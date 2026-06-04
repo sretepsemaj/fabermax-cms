@@ -47,7 +47,7 @@ backend/data/media/about/portraits/*
 
 # test folder json state filess
 backend/tests/api/admin/cms_pages/.cms_pages_state.json
-backend/tests/api/admin/assets/.assets_state.json
+backend/tests/api/admin/media/.media_state.json
 backend/tests/api/admin/site_config/.site_config_state.json
 backend/tests/api/admin/header_nav/.header_nav_state.json
 backend/tests/api/admin/footer/.footer_state.json
@@ -74,8 +74,8 @@ frontend/public/spotbot.jpg
 backend/_rules/*
 backend/_formting/*
 
-backend/data/media/assets/images/thumbs/*
-backend/data/media/assets/images/webp/*
+backend/data/media/media/images/thumbs/*
+backend/data/media/media/images/webp/*
 # Backend Docker dependency lock/input file
 !backend/app/requirements.txt
 

@@ -1,0 +1,48 @@
+---
+import Layout from '../../../../layouts/BaseLayout.astro';
+
+import { loadAdminImages } from '../../../../features/media/images/admin/ssr';
+import { requireAdminOrRedirect } from '../../../../features/pages/admin/ssr';
+import ImageMediaPage from '../../../../features/media/images/admin/components/ImageMediaPage.astro';
+import { loadAdminContext } from '../../../../lib/admin/context';
+
+const redirect = await requireAdminOrRedirect(Astro);
+if (redirect) return redirect;
+
+const searchQuery = Astro.url.searchParams.get('q')?.trim() ?? '';
+const requestedMediaRole = Astro.url.searchParams.get('media_role')?.trim() ?? '';
+const { profile: siteProfile, t, tf } = await loadAdminContext(Astro, ['admin/media/images']);
+const defaultMediaRole = siteProfile?.media_vocabulary.roles[0] || 'inventory_image';
+const mediaRole = requestedMediaRole || defaultMediaRole;
+const initialItems = await loadAdminImages(Astro, { media_role: mediaRole });
+const q = searchQuery.toLowerCase();
+const items = q
+	? initialItems.filter((it) => {
+		const haystack = [
+			it.title,
+			it.description,
+			it.file,
+			it.media_role,
+			it.collection,
+			it.category,
+			it.price,
+			Array.isArray(it.tags) ? it.tags.join(', ') : '',
+			Array.isArray(it.materials) ? it.materials.join(', ') : '',
+			it.canonical_path,
+		].filter(Boolean).join(' ').toLowerCase();
+		return haystack.includes(q);
+	})
+	: initialItems;
+---
+
+<Layout title={t('admin.media.images.page_title', 'Admin Image Media')}>
+	<ImageMediaPage
+		items={items}
+		initialItems={initialItems}
+		searchQuery={searchQuery}
+		mediaRole={mediaRole}
+		siteProfile={siteProfile}
+		t={t}
+		tf={tf}
+	/>
+</Layout>

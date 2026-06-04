@@ -11,7 +11,7 @@ from app.services.orion.site_profile._utils import (
     string_value,
 )
 from app.services.orion.site_profile.page_context import get_site_profile_context
-from app.services.site_profile._vocabulary import sanitize_asset_roles
+from app.services.site_profile._vocabulary import sanitize_media_roles
 
 
 SITE_PROFILE_MODEL_SYSTEM_PROMPT = (
@@ -30,7 +30,7 @@ SITE_PROFILE_PROPOSAL_DRAFT_SCHEMA: dict[str, Any] = {
         "profile_key",
         "label",
         "description",
-        "asset_vocabulary",
+        "media_vocabulary",
         "enabled_templates",
         "default_pages",
         "agent_notes",
@@ -50,7 +50,7 @@ SITE_PROFILE_PROPOSAL_DRAFT_SCHEMA: dict[str, Any] = {
             "type": "string",
             "description": "Short plain-language description of the site setup.",
         },
-        "asset_vocabulary": {
+        "media_vocabulary": {
             "type": "object",
             "additionalProperties": False,
             "required": ["roles", "collections"],
@@ -68,12 +68,12 @@ SITE_PROFILE_PROPOSAL_DRAFT_SCHEMA: dict[str, Any] = {
                             "contact_image",
                         ],
                     },
-                    "description": "Snake_case image/file usage labels chosen from allowed_asset_roles.",
+                    "description": "Snake_case image/file usage labels chosen from allowed_media_roles.",
                 },
                 "collections": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "description": "Snake_case content or asset groups such as sculptures or completed_projects.",
+                    "description": "Snake_case content or media groups such as sculptures or completed_projects.",
                 },
             },
         },
@@ -135,7 +135,7 @@ def _site_profile_model_input(
         "mode": "revise_summary" if compact_current_summary else "create_summary",
         "goal": "Create a site_profile proposal draft from the admin message.",
         "allowed_templates": context.allowed_templates,
-        "allowed_asset_roles": context.allowed_asset_roles,
+        "allowed_media_roles": context.allowed_media_roles,
         "output_shape": context.summary_shape,
         "api_shape": {
             "profile_key": "string",
@@ -144,8 +144,8 @@ def _site_profile_model_input(
             "description": "string",
             "status": "active",
             "is_active": True,
-            "asset_vocabulary": {
-                "roles": context.allowed_asset_roles,
+            "media_vocabulary": {
+                "roles": context.allowed_media_roles,
                 "collections": ["string"],
             },
             "enabled_templates": context.allowed_templates,
@@ -183,10 +183,10 @@ def _site_profile_model_input(
                 ),
                 "Do not return template names as page titles.",
             ],
-            "asset_roles": [
-                "Choose only from allowed_asset_roles. Never invent asset role names.",
+            "media_roles": [
+                "Choose only from allowed_media_roles. Never invent media role names.",
                 (
-                    "Asset roles describe template/block image slots, not business "
+                    "Media roles describe template/block image slots, not business "
                     "categories. The flexible business categories belong in collections."
                 ),
                 (
@@ -198,7 +198,7 @@ def _site_profile_model_input(
                 ),
             ],
             "collections": [
-                "Describe what content or assets belong to.",
+                "Describe what content or media belong to.",
                 "Return concrete collection names, not umbrella labels.",
                 (
                     "If the admin lists services, products, menu items, project "
@@ -273,7 +273,7 @@ def _site_profile_model_input(
             ),
             (
                 "Do not turn a starter page edit into a new site type. Keep the "
-                "same profile_key, label, description, metadata, asset roles, and "
+                "same profile_key, label, description, metadata, media roles, and "
                 "collections unless the admin explicitly changes those fields."
             ),
             "Return the complete updated summary JSON object, not only the changed fields.",
@@ -290,9 +290,9 @@ def _summary_from_proposal_draft_output(
     output: dict[str, Any],
     model_status: str,
 ) -> OrionSiteProfileSummary:
-    asset_vocabulary = output.get("asset_vocabulary")
-    if not isinstance(asset_vocabulary, dict):
-        asset_vocabulary = {}
+    media_vocabulary = output.get("media_vocabulary")
+    if not isinstance(media_vocabulary, dict):
+        media_vocabulary = {}
 
     metadata = output.get("metadata")
     if not isinstance(metadata, dict):
@@ -305,8 +305,8 @@ def _summary_from_proposal_draft_output(
         if isinstance(page, dict) and str(page.get("title", "")).strip()
     ] if isinstance(default_pages, list) else []
 
-    sanitized_roles, _role_warnings = sanitize_asset_roles(
-        string_list(asset_vocabulary.get("roles"))
+    sanitized_roles, _role_warnings = sanitize_media_roles(
+        string_list(media_vocabulary.get("roles"))
     )
 
     return OrionSiteProfileSummary(
@@ -322,8 +322,8 @@ def _summary_from_proposal_draft_output(
         tone=[],
         suggested_templates=string_list(output.get("enabled_templates")),
         suggested_default_pages=page_titles,
-        suggested_asset_roles=sanitized_roles,
-        suggested_collections=string_list(asset_vocabulary.get("collections")),
+        suggested_media_roles=sanitized_roles,
+        suggested_collections=string_list(media_vocabulary.get("collections")),
         deferred_to_site_config=context.deferred_to_site_config,
         missing_fields=sanitize_missing_fields(output.get("missing_fields")),
     )

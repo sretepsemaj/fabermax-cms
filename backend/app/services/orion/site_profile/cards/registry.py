@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from app.services.orion.site_profile.cards import assets, site_type, starter_pages
+from app.services.orion.site_profile.cards import media, site_type, starter_pages
 
 
 @dataclass(frozen=True)
@@ -26,9 +26,9 @@ SITE_PROFILE_CARD_REGISTRY: tuple[SiteProfileCardRegistryItem, ...] = (
         fallback_answer=starter_pages.fallback_decision_answer,
     ),
     SiteProfileCardRegistryItem(
-        card_key=assets.CARD_KEY,
-        contract_for_model=assets.card_contract_for_model,
-        fallback_answer=assets.fallback_decision_answer,
+        card_key=media.CARD_KEY,
+        contract_for_model=media.card_contract_for_model,
+        fallback_answer=media.fallback_decision_answer,
     ),
 )
 

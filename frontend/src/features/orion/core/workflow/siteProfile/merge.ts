@@ -30,9 +30,9 @@ export function mergeSiteProfileSummary(previous: OrionSummary | null, next: Ori
 		suggested_default_pages: listValue(nextSummary.suggested_default_pages).length
 			? listValue(nextSummary.suggested_default_pages)
 			: listValue(previousSummary.suggested_default_pages),
-		suggested_asset_roles: listValue(nextSummary.suggested_asset_roles).length
-			? listValue(nextSummary.suggested_asset_roles)
-			: listValue(previousSummary.suggested_asset_roles),
+		suggested_media_roles: listValue(nextSummary.suggested_media_roles).length
+			? listValue(nextSummary.suggested_media_roles)
+			: listValue(previousSummary.suggested_media_roles),
 		suggested_collections: listValue(nextSummary.suggested_collections).length
 			? listValue(nextSummary.suggested_collections)
 			: listValue(previousSummary.suggested_collections),

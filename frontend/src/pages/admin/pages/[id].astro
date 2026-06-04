@@ -6,11 +6,11 @@ import {
 	loadAdminPageTemplate,
 	requireAdminOrRedirect,
 } from '../../../features/pages/admin/ssr';
-import { loadAdminImages } from '../../../features/assets/images/admin/ssr';
+import { loadAdminImages } from '../../../features/media/images/admin/ssr';
 import { loadAdminContext } from '../../../lib/admin/context';
 import { resolveAdminNotice } from '../../../lib/admin/actionMessages';
 
-import type { AdminAssetImageItem } from '../../../features/assets/core/types';
+import type { AdminMediaImageItem } from '../../../features/media/core/types';
 
 import { getAdminPageEditView } from '../../../features/pages/admin/pageEditView';
 
@@ -23,7 +23,7 @@ if (redirect) return redirect;
 const { profile: siteProfile, t, tf } = await loadAdminContext(Astro, [
 	'admin/actions',
 	'admin/pages/templates',
-	'admin/assets/image_picker',
+	'admin/media/image_picker',
 	'admin/pages/edit/header',
 	'admin/pages/edit/summary',
 	'admin/pages/edit/settings',
@@ -43,7 +43,7 @@ if (!Number.isFinite(id) || id <= 0) {
 
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 
-const images = (await loadAdminImages(Astro)) as AdminAssetImageItem[];
+const images = (await loadAdminImages(Astro)) as AdminMediaImageItem[];
 const page = await loadAdminPage(Astro, id);
 const templateMeta = await loadAdminPageTemplate(Astro, page.template);
 

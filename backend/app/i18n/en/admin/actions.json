@@ -20,7 +20,7 @@
   "admin.actions.pages.update.path_required": "Path is required. Use a route like /about.",
   "admin.actions.pages.update.path_start": "Path must start with /. Example: /about",
   "admin.actions.pages.update.root_reserved": "The root path / is reserved for the Home template.",
-  "admin.actions.pages.update.assets_reserved": "The /assets route is intentionally owned by asset files.",
+  "admin.actions.pages.update.media_reserved": "The /media route is intentionally owned by media files.",
   "admin.actions.pages.update.photos_reserved": "The /photos route is intentionally owned by the photos landing page.",
   "admin.actions.pages.update.app_namespace_reserved": "Admin and API namespaces are reserved for application routes.",
   "admin.actions.pages.update.content_json": "Page content must be valid JSON.",

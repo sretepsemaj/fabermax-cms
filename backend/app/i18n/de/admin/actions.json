@@ -20,7 +20,7 @@
   "admin.actions.pages.update.path_required": "Pfad ist erforderlich. Verwende eine Route wie /about.",
   "admin.actions.pages.update.path_start": "Pfad muss mit / beginnen. Beispiel: /about",
   "admin.actions.pages.update.root_reserved": "Der Root-Pfad / ist für die Startseiten-Vorlage reserviert.",
-  "admin.actions.pages.update.assets_reserved": "Die Route /assets gehört absichtlich den Asset-Dateien.",
+  "admin.actions.pages.update.media_reserved": "Die Route /media gehört absichtlich den Media-Dateien.",
   "admin.actions.pages.update.photos_reserved": "Die Route /photos gehört absichtlich der Fotos-Landingpage.",
   "admin.actions.pages.update.app_namespace_reserved": "Admin- und API-Namensräume sind für App-Routen reserviert.",
   "admin.actions.pages.update.content_json": "Seiteninhalt muss gültiges JSON sein.",

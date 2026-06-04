@@ -17,8 +17,8 @@ export function normalizeCmsPagePath(path: string | null | undefined): string {
 
 export function getReservedCmsPathReason(path: string): string | null {
 	const normalized = normalizeCmsPagePath(path);
-	if (normalized === '/assets') {
-		return 'The /assets route is intentionally owned by asset files.';
+	if (normalized === '/media') {
+		return 'The /media route is intentionally owned by media files.';
 	}
 	if (normalized === '/photos') {
 		return 'The /photos route is intentionally owned by the photos landing page.';

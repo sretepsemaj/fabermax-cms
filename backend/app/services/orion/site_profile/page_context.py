@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.schemas.orion import OrionSiteProfileContext
-from app.services.site_profile._vocabulary import ALLOWED_SITE_PROFILE_ASSET_ROLES
+from app.services.site_profile._vocabulary import ALLOWED_SITE_PROFILE_MEDIA_ROLES
 
 
 def get_site_profile_context() -> OrionSiteProfileContext:
@@ -15,8 +15,8 @@ def get_site_profile_context() -> OrionSiteProfileContext:
             "profile_key": "string",
             "label": "string",
             "description": "string",
-            "asset_vocabulary": {
-                "roles": ALLOWED_SITE_PROFILE_ASSET_ROLES,
+            "media_vocabulary": {
+                "roles": ALLOWED_SITE_PROFILE_MEDIA_ROLES,
                 "collections": ["string"],
             },
             "enabled_templates": ["home|content|images|contact"],
@@ -39,8 +39,8 @@ def get_site_profile_context() -> OrionSiteProfileContext:
             "description": "string",
             "status": "string",
             "is_active": "boolean",
-            "asset_vocabulary": {
-                "roles": ALLOWED_SITE_PROFILE_ASSET_ROLES,
+            "media_vocabulary": {
+                "roles": ALLOWED_SITE_PROFILE_MEDIA_ROLES,
                 "collections": ["string"],
             },
             "enabled_templates": ["string"],
@@ -54,21 +54,21 @@ def get_site_profile_context() -> OrionSiteProfileContext:
             "metadata": {},
         },
         allowed_templates=["home", "content", "images", "contact"],
-        allowed_asset_roles=ALLOWED_SITE_PROFILE_ASSET_ROLES,
+        allowed_media_roles=ALLOWED_SITE_PROFILE_MEDIA_ROLES,
         required_summary_fields=[
             "site_type",
             "business_type",
             "work",
             "suggested_templates",
             "suggested_default_pages",
-            "suggested_asset_roles",
+            "suggested_media_roles",
             "suggested_collections",
         ],
         deferred_to_site_config=["site_name", "logo", "colors", "fonts", "seo"],
         model_instruction=(
             "Return a site profile proposal draft JSON object only. Keep JSON keys, "
-            "template values, asset role values, and collection values in English. "
-            "Use only allowed template values and allowed asset role values. Focus "
+            "template values, media role values, and collection values in English. "
+            "Use only allowed template values and allowed media role values. Focus "
             "on the fields the site_profile API will actually save."
         ),
     )

@@ -29,8 +29,8 @@ app/data/
 **/data/media/meta/*.json
 **/data/media/thumb/
 **/data/media/webp/
-**/data/media/assets/images/thumbs/
-**/data/media/assets/images/webp/
+**/data/media/media/images/thumbs/
+**/data/media/media/images/webp/
 
 # Local temp artifacts
 tmp/

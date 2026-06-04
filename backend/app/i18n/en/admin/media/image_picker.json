@@ -1,0 +1,13 @@
+{
+  "admin.media.image_picker.selected_alt": "Selected image",
+  "admin.media.image_picker.no_image": "No image selected",
+  "admin.media.image_picker.upload": "Upload image",
+  "admin.media.image_picker.choose_existing": "Choose existing",
+  "admin.media.image_picker.clear": "Clear",
+  "admin.media.image_picker.library_title": "Content media",
+  "admin.media.image_picker.close": "Close",
+  "admin.media.image_picker.loading": "Loading...",
+  "admin.media.image_picker.failed_to_load": "Failed to load",
+  "admin.media.image_picker.uploading": "Uploading...",
+  "admin.media.image_picker.upload_failed": "Upload failed"
+}

@@ -4,7 +4,7 @@ from typing import Any
 
 from app.models import SiteProfile
 from app.schemas.site_profile import (
-    AssetVocabulary,
+    MediaVocabulary,
     DefaultPageDefinition,
     SetupQuestion,
     SiteLocalization,
@@ -53,7 +53,7 @@ def serialize_site_profile(row: SiteProfile) -> SiteProfileRead:
         description=row.description,
         status=row.status,
         is_active=bool(row.is_active),
-        asset_vocabulary=AssetVocabulary(**_as_dict(row.asset_vocabulary_json)),
+        media_vocabulary=MediaVocabulary(**_as_dict(row.media_vocabulary_json)),
         localization=SiteLocalization(**_as_dict(row.localization_json)),
         enabled_templates=[str(item) for item in _as_list(row.enabled_templates_json)],
         default_pages=_default_pages(row.default_pages_json),

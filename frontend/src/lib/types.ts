@@ -36,15 +36,15 @@ export type PageData<T> = {
 	page: T;
 };
 
-export type AssetData<T> = {
-	asset: T;
+export type MediaData<T> = {
+	media: T;
 };
 
-export type AssetDeleteData<T> = {
+export type MediaDeleteData<T> = {
 	deleted: boolean;
 	soft_deleted?: boolean;
 	file_key: string;
-	asset?: T | null;
+	media?: T | null;
 };
 
 export type TemplateData<T> = {

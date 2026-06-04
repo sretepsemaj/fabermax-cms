@@ -44,7 +44,7 @@ starts Uvicorn on `http://localhost:4010`.
 | Footer | `footer_flow` | included | `admin.footer`, `public.footer` | singleton update, public reflect, restore |
 | CMS pages | `cms_pages_flow` | included | `admin.pages`, `public.pages` | create, read, patch, visibility, delete |
 | CMS templates | `cms_templates_flow` | none | `admin.page_templates` | read-only list/get contract |
-| Assets | `assets_flow` | included | `admin.assets`, `public.assets` | upload, publish, media cleanup, delete |
+| Media | `media_flow` | included | `admin.media`, `public.media | upload, publish, media cleanup, delete |
 
 ## Known Gaps
 
@@ -61,7 +61,7 @@ python3 -m tests.api.admin.header_nav.header_nav_flow
 python3 -m tests.api.admin.footer.footer_flow
 python3 -m tests.api.admin.cms_pages.cms_pages_flow
 python3 -m tests.api.admin.cms_templates.cms_templates_flow
-python3 -m tests.api.admin.assets.assets_flow
+python3 -m tests.api.admin.media.media_flow
 ```
 
 ## Domain READMEs
@@ -110,7 +110,7 @@ State files are ignored by Git and should be removed by successful flows:
 
 ```text
 backend/tests/api/admin/admin_auth/.admin_auth_state.json
-backend/tests/api/admin/assets/.assets_state.json
+backend/tests/api/admin/media/.media_state.json
 backend/tests/api/admin/cms_pages/.cms_pages_state.json
 backend/tests/api/admin/footer/.footer_state.json
 backend/tests/api/admin/header_nav/.header_nav_state.json

@@ -31,7 +31,7 @@ EXPECTED_SUMMARY_KEYS = {
     "tone",
     "suggested_templates",
     "suggested_default_pages",
-    "suggested_asset_roles",
+    "suggested_media_roles",
     "suggested_collections",
     "deferred_to_site_config",
     "missing_fields",
@@ -44,7 +44,7 @@ EXPECTED_PROPOSAL_KEYS = {
     "description",
     "status",
     "is_active",
-    "asset_vocabulary",
+    "media_vocabulary",
     "enabled_templates",
     "default_pages",
     "setup_questions",
@@ -83,7 +83,7 @@ def assert_summary_contract(summary: dict[str, Any]) -> None:
     assert isinstance(summary["tone"], list)
     assert isinstance(summary["suggested_templates"], list)
     assert isinstance(summary["suggested_default_pages"], list)
-    assert isinstance(summary["suggested_asset_roles"], list)
+    assert isinstance(summary["suggested_media_roles"], list)
     assert isinstance(summary["suggested_collections"], list)
     assert isinstance(summary["deferred_to_site_config"], list)
     assert isinstance(summary["missing_fields"], list)
@@ -92,7 +92,7 @@ def assert_summary_contract(summary: dict[str, Any]) -> None:
         "tone",
         "suggested_templates",
         "suggested_default_pages",
-        "suggested_asset_roles",
+        "suggested_media_roles",
         "suggested_collections",
         "deferred_to_site_config",
         "missing_fields",
@@ -122,14 +122,14 @@ def assert_proposal_contract(proposal: dict[str, Any]) -> None:
     assert isinstance(proposal["description"], str)
     assert isinstance(proposal["status"], str)
     assert isinstance(proposal["is_active"], bool)
-    assert isinstance(proposal["asset_vocabulary"], dict)
+    assert isinstance(proposal["media_vocabulary"], dict)
     assert isinstance(proposal["enabled_templates"], list)
     assert isinstance(proposal["default_pages"], list)
     assert isinstance(proposal["setup_questions"], list)
     assert isinstance(proposal["agent_notes"], str)
     assert isinstance(proposal["metadata"], dict)
 
-    vocabulary = proposal["asset_vocabulary"]
+    vocabulary = proposal["media_vocabulary"]
     assert isinstance(vocabulary["roles"], list)
     assert isinstance(vocabulary["collections"], list)
 
@@ -183,7 +183,7 @@ def main() -> None:
 
     assert context["task"] == "site_profile_setup"
     assert context["allowed_templates"] == ["home", "content", "images", "contact"]
-    assert context["allowed_asset_roles"] == [
+    assert context["allowed_media_roles"] == [
         "hero_image",
         "profile_image",
         "inventory_image",
@@ -219,7 +219,7 @@ def main() -> None:
     assert summary["model_input"]["task"] == "site_profile_setup"
     assert summary["model_input"]["mode"] == "create_summary"
     assert summary["model_input"]["allowed_templates"] == ["home", "content", "images", "contact"]
-    assert summary["model_input"]["allowed_asset_roles"] == [
+    assert summary["model_input"]["allowed_media_roles"] == [
         "hero_image",
         "profile_image",
         "inventory_image",
@@ -237,7 +237,7 @@ def main() -> None:
         assert summary["suggested_profile_key"]
         assert summary["suggested_templates"]
         assert summary["suggested_default_pages"]
-        assert summary["suggested_asset_roles"]
+        assert summary["suggested_media_roles"]
         assert summary["suggested_collections"]
     else:
         assert summary["suggested_profile_key"] == ""
@@ -247,7 +247,7 @@ def main() -> None:
         assert summary["audience"] == ""
         assert summary["suggested_templates"] == []
         assert summary["suggested_default_pages"] == []
-        assert summary["suggested_asset_roles"] == []
+        assert summary["suggested_media_roles"] == []
         assert summary["suggested_collections"] == []
     assert summary["tone"] == []
     assert summary["deferred_to_site_config"] == ["site_name", "logo", "colors", "fonts", "seo"]
@@ -258,7 +258,7 @@ def main() -> None:
             "work",
             "suggested_templates",
             "suggested_default_pages",
-            "suggested_asset_roles",
+            "suggested_media_roles",
             "suggested_collections",
         ]
 
@@ -278,7 +278,7 @@ def main() -> None:
             "tone": ["warm", "elegant"],
             "suggested_templates": ["home", "content", "images", "contact"],
             "suggested_default_pages": ["Home", "Gallery", "About"],
-            "suggested_asset_roles": ["gallery_image", "content_image", "hero_image"],
+            "suggested_media_roles": ["gallery_image", "content_image", "hero_image"],
             "suggested_collections": ["rings", "necklaces", "earrings"],
             "missing_fields": [],
             "model_status": "mocked_for_test",
@@ -297,8 +297,8 @@ def main() -> None:
     assert proposal["profile_key"] == "artist_portfolio"
     assert proposal["label"] == "Artist Portfolio"
     assert proposal["description"] == "Website for a artist focused on jewelry, serving potential customers."
-    assert proposal["asset_vocabulary"]["roles"] == ["inventory_image", "hero_image"]
-    assert proposal["asset_vocabulary"]["collections"] == ["rings", "necklaces", "earrings"]
+    assert proposal["media_vocabulary"]["roles"] == ["inventory_image", "hero_image"]
+    assert proposal["media_vocabulary"]["collections"] == ["rings", "necklaces", "earrings"]
     assert proposal["enabled_templates"] == ["home", "content", "images", "contact"]
     assert proposal["default_pages"] == [
         {"title": "Home", "path": "/", "template": "home"},
@@ -324,7 +324,7 @@ def main() -> None:
 
     assert saved["profile_key"] == proposal["profile_key"]
     assert saved["description"] == proposal["description"]
-    assert saved["asset_vocabulary"] == proposal["asset_vocabulary"]
+    assert saved["media_vocabulary"] == proposal["media_vocabulary"]
     assert saved["enabled_templates"] == proposal["enabled_templates"]
     assert saved["default_pages"] == proposal["default_pages"]
     assert saved["setup_questions"] == proposal["setup_questions"]

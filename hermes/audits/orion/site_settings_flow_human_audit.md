@@ -135,7 +135,7 @@ Legend:
 | 5 | Font confusion: `I want a different font` -> `make it modern` -> `use Montserrat` | source-driven | pre-save: `update_summary`; post-save: patch flow | summary card before save, patch card after save | Partly | `modern` is ambiguous and hidden heuristics may feel arbitrary | Surface inference and offer 2-3 concrete font directions |
 | 6 | Corner style: `make the corners square` / `less round` / `more rounded` | source-driven | `update_summary` or saved-state patch | summary card or patch card | Mostly | Backend normalization is sensible but invisible | Show normalized result explicitly in review card |
 | 7 | Color changes: start blue/red, remove red, add green | source-driven | `update_summary` or saved-state patch | summary card or patch card | Partly | Backend patch payload updates whole theme, not just visible color list | Show requested color change and resulting theme change side by side |
-| 8 | Logo: `I have no logo` -> `actually I have a logo` | source+live | `update_summary` | summary/proposal or patch card | No | Live patch recognized intent but produced no actual save payload | Add explicit upload/select-logo next step or asset handoff |
+| 8 | Logo: `I have no logo` -> `actually I have a logo` | source+live | `update_summary` | summary/proposal or patch card | No | Live patch recognized intent but produced no actual save payload | Add explicit upload/select-logo next step or media handoff |
 | 9 | Approval phrases: `looks good`, `good enough`, `what now?`, `save it` | source+live | mostly `confirm_summary` | confirmed text, proposal card, or button reminder | Partly | Live tests show `save it` and `what now?` are still over-classified as confirmation | Split confirm vs apply vs guidance intents |
 | 10 | Cross-step confusion after save: `can we change the starter pages?` | source+live | `off_topic` | redirect/help answer, no draft rewrite | Yes | Live answer was decent, but routing still depends on answer-copy quality | Keep deterministic cross-step handoff copy |
 | 11 | Brutal follow-up: `no not like that` | source+live | `update_summary` | likely patch/edit path | No | Live result guessed `site_name`, produced no patch, and gave no recovery behavior | Add dissatisfaction/repair intent with explicit clarification response |
@@ -501,7 +501,7 @@ Why:
 4. Add deterministic off-topic redirect copy for common cross-step topics
    - starter pages
    - collections
-   - asset roles
+   - media roles
    - contact page content
    - unrelated questions like weather
 
@@ -589,7 +589,7 @@ Why:
 5. Return human labels in missing-field metadata from `summary.py`
    - or return both machine key and human label
 
-6. Add an explicit `logo asset pending` concept
+6. Add an explicit `logo media pending` concept
    - `has_logo` is not enough to drive a real saveable branding flow
 
 7. Consider including a visible patch payload preview for saved-state changes
@@ -618,7 +618,7 @@ Why:
    - downstream admin payload preview
    - confidence / ambiguity note
 
-4. Connect logo preference to the asset domain instead of treating it as a dead-end boolean-ish field
+4. Connect logo preference to the media domain instead of treating it as a dead-end boolean-ish field
 
 5. Add a first-class `design-direction` layer
    - so requests like `softer`, `warmer`, `more premium`, `more playful` can map to visible meaningful theme changes instead of tiny hidden payload churn

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 
-ALLOWED_SITE_PROFILE_ASSET_ROLES = [
+ALLOWED_SITE_PROFILE_MEDIA_ROLES = [
     "hero_image",
     "profile_image",
     "inventory_image",
@@ -11,7 +11,7 @@ ALLOWED_SITE_PROFILE_ASSET_ROLES = [
     "project_image"
 ]
 
-ASSET_ROLE_ALIASES = {
+MEDIA_ROLE_ALIASES = {
     "about_image": "profile_image",
     "about_portrait": "profile_image",
     "artist_image": "profile_image",
@@ -40,28 +40,28 @@ ASSET_ROLE_ALIASES = {
 }
 
 
-def normalize_asset_role(value: str) -> str:
+def normalize_Media_role(value: str) -> str:
     normalized = str(value or "").strip().lower().replace("-", "_").replace(" ", "_")
-    return ASSET_ROLE_ALIASES.get(normalized, normalized)
+    return MEDIA_ROLE_ALIASES.get(normalized, normalized)
 
 
-def sanitize_asset_roles(values: list[str]) -> tuple[list[str], list[str]]:
+def sanitize_media_roles(values: list[str]) -> tuple[list[str], list[str]]:
     warnings: list[str] = []
     sanitized: list[str] = []
-    allowed = set(ALLOWED_SITE_PROFILE_ASSET_ROLES)
+    allowed = set(ALLOWED_SITE_PROFILE_MEDIA_ROLES)
 
     for value in values:
         original = str(value or "").strip()
         if not original:
             continue
 
-        normalized = normalize_asset_role(original)
+        normalized = normalize_Media_role(original)
         if normalized not in allowed:
-            warnings.append(f"Removed unsupported asset role: {original}")
+            warnings.append(f"Removed unsupported media role: {original}")
             continue
 
         if normalized != original:
-            warnings.append(f"Mapped asset role {original} to {normalized}")
+            warnings.append(f"Mapped media role {original} to {normalized}")
         if normalized not in sanitized:
             sanitized.append(normalized)
 

@@ -33,7 +33,7 @@ OUT_OF_SCOPE = {
     "seo": "seo",
     "search": "seo",
     "starter pages": "site_profile",
-    "asset roles": "site_profile",
+    "media roles": "site_profile",
     "collections": "site_profile",
     "contact details": "contact_page",
 }

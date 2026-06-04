@@ -12,7 +12,7 @@ Reviewed with focus on backend service layout, Orion workflow boundaries, and na
 - `backend/app/services/site/`
 - `backend/app/services/site_profile/`
 - `backend/app/services/cms_pages/`
-- `backend/app/services/assets/`
+- `backend/app/services/media/`
 - `backend/app/api/endpoints/admin/`
 - `backend/app/api/endpoints/orion/`
 - `backend/app/schemas/`
@@ -57,7 +57,7 @@ The top-level split is directionally strong:
 - `services/site/`
 - `services/site_profile/`
 - `services/cms_pages/`
-- `services/assets/`
+- `services/media/`
 - `services/orion/site/`
 - `services/orion/site_profile/`
 - `services/orion/pages/contact/`
@@ -66,7 +66,7 @@ That gives you a usable backbone for future domains like:
 
 - `services/orion/pages/home/`
 - `services/orion/pages/content/`
-- `services/orion/assets/`
+- `services/orion/media/`
 - `services/orion/navigation/`
 - `services/orion/footer/`
 - `services/orion/launch/`
@@ -76,7 +76,7 @@ That gives you a usable backbone for future domains like:
 The clearest normal-domain packages are:
 
 - `backend/app/services/cms_pages/`
-- `backend/app/services/assets/`
+- `backend/app/services/media/`
 
 Why they work:
 
@@ -193,7 +193,7 @@ But `backend/app/api/endpoints/orion/__init__.py` only exports `site_profile`, w
 Best current normal-domain structures:
 
 1. `backend/app/services/cms_pages/`
-2. `backend/app/services/assets/`
+2. `backend/app/services/media/`
 3. `backend/app/services/site/`
 
 Why:
@@ -423,11 +423,11 @@ Avoid these for now:
 4. mass endpoint renaming or route normalization
    - the route surface is understandable enough today
 5. normal-domain service rewrites
-   - `assets/`, `cms_pages/`, `site/`, and `site_profile/` are not the current source of confusion
+   - `media/`, `cms_pages/`, `site/`, and `site_profile/` are not the current source of confusion
 6. broad barrel-import cleanup across all schemas and endpoints
    - useful later, but not the safest first move
 
-Most importantly: do not abstract page planning, asset planning, navigation planning, footer planning, and launch planning behind one generic “stage framework” before at least two or three of those domains exist.
+Most importantly: do not abstract page planning, media planning, navigation planning, footer planning, and launch planning behind one generic “stage framework” before at least two or three of those domains exist.
 
 ### 12. What is the safest staged migration plan?
 
@@ -496,7 +496,7 @@ Later, if needed:
 
 ```text
 backend/app/services/
-├── assets/
+├── media/
 │   ├── __init__.py
 │   ├── commands.py
 │   ├── queries.py

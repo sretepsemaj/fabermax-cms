@@ -67,11 +67,11 @@ Owns application boot-time environment handling for:
 
 This is effectively a third config entry point.
 
-### 4. `backend/app/services/assets/_storage.py`
+### 4. `backend/app/services/medias/_storage.py`
 
 Consumes `DATA_DIR` from `app.core.config` and derives:
 - media root
-- asset storage subdirectories
+- media storage subdirectories
 
 This is good in intention, but because `DATA_DIR` itself is inconsistently resolved elsewhere, storage ownership is only partially centralized.
 
@@ -133,7 +133,7 @@ Confirmed direct `os.getenv(...)` reads in scope and closely related boot/auth f
   - `DATA_DIR`
   - `MEDIA_URL_PREFIX`
   - image/upload settings
-  - `MAX_FEATURED_ASSETS`
+  - `MAX_FEATURED_MEDIA`
   - `ORION_MODEL_ENABLED`
   - `ORION_MODEL_PROVIDER`
   - `ORION_MODEL_NAME`
@@ -241,18 +241,18 @@ Confirmed current behavior:
 
 ### filesystem ownership
 - `backend/app/main.py` derives media filesystem root as `DATA_DIR / "media"`
-- `backend/app/services/assets/_storage.py` derives media root as `Path(DATA_DIR).resolve() / "media"`
-- asset-specific folders are derived under:
-  - `media/assets/<asset_type>/webp`
-  - `media/assets/<asset_type>/thumbs`
+- `backend/app/services/media/_storage.py` derives media root as `Path(DATA_DIR).resolve() / "media"`
+- media-specific folders are derived under:
+  - `media/media/<media_type>/webp`
+  - `media/media/<media_type>/thumbs`
 
-### asset URL usage
-- asset commands build public file paths using `MEDIA_URL_PREFIX`
+### media URL usage
+- media commands build public file paths using `MEDIA_URL_PREFIX`
 
 Confirmed strengths:
 - URL prefix and filesystem storage are conceptually separated
-- asset subdirectory conventions are clear and predictable
-- asset services use a dedicated storage helper rather than ad hoc path joins everywhere
+- media subdirectory conventions are clear and predictable
+- media services use a dedicated storage helper rather than ad hoc path joins everywhere
 
 Confirmed problems:
 - `main.py` and `_storage.py` both decide what media root means
@@ -260,7 +260,7 @@ Confirmed problems:
 - that means `MEDIA_URL_PREFIX` is configurable for generated URLs, but the actual route mount is not tied to that config value
 
 That is important drift:
-- if `MEDIA_URL_PREFIX` were changed from `/media`, generated asset URLs could drift from the mounted static route
+- if `MEDIA_URL_PREFIX` were changed from `/media`, generated media URLs could drift from the mounted static route
 
 Safe default:
 - `MEDIA_URL_PREFIX=/media` is fine and matches current app mount behavior
@@ -527,7 +527,7 @@ Confirmed main risks, highest to lower:
 
 5. Configurable media prefix without unified route mount ownership
 - exact issue: `MEDIA_URL_PREFIX` config does not clearly drive the actual static route mount path in `backend/app/main.py`
-- why it matters: future config change could break generated asset URLs
+- why it matters: future config change could break generated media URLs
 
 6. Cache config with unclear live usage
 - exact issue: `CONTENT_CACHE_*` exists, but active usage was not confirmed in this audit scope
@@ -540,13 +540,13 @@ Confirmed main risks, highest to lower:
   - `backend/app/core/config.py`
   - `backend/app/db/session.py`
   - `backend/app/main.py`
-  - `backend/app/services/assets/_storage.py`
+  - `backend/app/services/media/_storage.py`
 - Current issue
   - `DATA_DIR`, media root, `DB_PATH`, and `DATABASE_URL` fallback are split across multiple files.
 - Why it matters
   - This is the most likely place for future drift during endpoint, test, and storage work.
 - Suggested improvement
-  - Make one shared path/config owner in `backend/app/core/config.py` for resolved runtime paths and database URL derivation, then have `session.py`, `main.py`, and asset storage import those resolved values instead of re-parsing env.
+  - Make one shared path/config owner in `backend/app/core/config.py` for resolved runtime paths and database URL derivation, then have `session.py`, `main.py`, and media storage import those resolved values instead of re-parsing env.
 - Risk level: medium
 
 ### 2. Consolidate admin cookie/session config into one auth config module
@@ -565,7 +565,7 @@ Confirmed main risks, highest to lower:
 - File path
   - `backend/app/core/config.py`
   - `backend/app/main.py`
-  - `backend/app/services/assets/_storage.py`
+  - `backend/app/services/media/_storage.py`
 - Current issue
   - `MEDIA_URL_PREFIX` config exists, but the mounted static route in `main.py` is hard-coded to `/media`.
 - Why it matters

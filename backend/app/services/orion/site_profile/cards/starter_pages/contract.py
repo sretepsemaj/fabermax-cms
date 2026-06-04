@@ -24,10 +24,10 @@ OUT_OF_SCOPE = {
     "business type": "site_type",
     "work": "site_type",
     "audience": "site_type",
-    "asset roles": "assets",
-    "asset collections": "assets",
-    "collections": "assets",
-    "assets": "assets",
+    "media roles": "media",
+    "media collections": "media",
+    "collections": "media",
+    "media": "media",
     "site name": "site_config",
     "logo": "site_config",
     "colors": "site_config",
@@ -58,7 +58,7 @@ def card_contract_for_model() -> dict[str, Any]:
         "allowed_modes": ALLOWED_MODES,
         "rules": [
             "Only classify or extract information for allowed_fields.",
-            "Do not treat business type, audience, asset roles, collections, site name, logo, colors, fonts, SEO, header, footer, or contact details as Starter Pages fields.",
+            "Do not treat business type, audience, media roles, collections, site name, logo, colors, fonts, SEO, header, footer, or contact details as Starter Pages fields.",
             "Use human page titles for suggested_default_pages, not template names.",
             "Use only template values home, content, images, and contact for suggested_templates.",
             "If the admin asks for a gallery, portfolio, products, projects, menu photos, or visual work, include images.",
@@ -88,9 +88,9 @@ def fallback_decision_answer(
     compact = _compact_message(message)
     resolved_topic = _starter_pages_topic_from_message(compact, topic)
 
-    if "asset" in compact or "collection" in compact or "image role" in compact:
-        return resolved_topic, "assets", (
-            "Asset roles and collections belong to the Assets card. Starter Pages only handles the initial page list and templates."
+    if "media" in compact or "collection" in compact or "image role" in compact:
+        return resolved_topic, "media", (
+            "Media roles and collections belong to the Media card. Starter Pages only handles the initial page list and templates."
         )
 
     if any(word in compact for word in ("business", "audience", "what i do", "what they do", "site type")):

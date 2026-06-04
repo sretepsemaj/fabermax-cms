@@ -7,10 +7,10 @@ Verdict: partially ready, not yet clean enough to serve as the Step 02 reference
 What is solid:
 - Step 01 has a real Orion backend flow in `backend/app/api/endpoints/orion/site_profile.py` with clear `context -> decide -> summary -> proposal -> apply` stages.
 - The Step 01 summary and decision stages are model-bounded through `run_orion_json_model(...)` with explicit schemas.
-- `proposal` is the main sanitizing boundary for templates and asset roles.
+- `proposal` is the main sanitizing boundary for templates and media roles.
 
 What is not clean enough yet:
-- Final asset-role enforcement is not in the core `site_profile` write path; `apply` still trusts proposal payloads too much.
+- Final media-role enforcement is not in the core `site_profile` write path; `apply` still trusts proposal payloads too much.
 - Core defaults still use legacy roles like `gallery_image` and `content_image` in `backend/app/services/site_profile/defaults.py:14-16, 41-46`, which conflicts with the intended fixed Orion vocabulary.
 - `apply` is not transaction-safe enough: starter pages are committed one-by-one before the site profile is committed.
 - `/site-profile/intent` overlaps with `/site-profile/decide`, is still active, and is likely legacy/confusing.
@@ -24,7 +24,7 @@ Bottom line:
 
 | Route | Endpoint file | Service function called | Calls model? | Saves data? | Purpose |
 |---|---|---|---|---|---|
-| `GET /api/orion/v1/site-profile/context` | `backend/app/api/endpoints/orion/site_profile.py:34-45` | `backend/app/services/orion/site_profile/context.py:get_site_profile_context` | No | No | Returns Step 01 contract, allowed templates, allowed asset roles, and summary/proposal shapes. |
+| `GET /api/orion/v1/site-profile/context` | `backend/app/api/endpoints/orion/site_profile.py:34-45` | `backend/app/services/orion/site_profile/context.py:get_site_profile_context` | No | No | Returns Step 01 contract, allowed templates, allowed media roles, and summary/proposal shapes. |
 | `POST /api/orion/v1/site-profile/decide` | `backend/app/api/endpoints/orion/site_profile.py:48-63` | `backend/app/services/orion/site_profile/decide.py:decide_site_profile_route` | Yes | No | Routes a Step 01 admin message before drafting: create, patch, answer, redirect, confirm. |
 | `POST /api/orion/v1/site-profile/summary` | `backend/app/api/endpoints/orion/site_profile.py:66-81` | `backend/app/services/orion/site_profile/summary.py:summarize_site_profile_context` | Yes | No | Produces a Step 01 summary from the admin message and optional current draft. |
 | `POST /api/orion/v1/site-profile/intent` | `backend/app/api/endpoints/orion/site_profile.py:84-99` | `backend/app/services/orion/site_profile/intent.py:classify_site_profile_intent` | Yes | No | Older/parallel classifier for confirm/question/correction/off-topic. Overlaps with `/decide`. |
@@ -48,7 +48,7 @@ Files/functions:
 - `backend/app/services/orion/site_profile/context.py:get_site_profile_context`
 
 Responsibility:
-- Safe. Declares the Step 01 contract, including allowed templates and the fixed Orion asset-role vocabulary.
+- Safe. Declares the Step 01 contract, including allowed templates and the fixed Orion media-role vocabulary.
 
 Input/output shape:
 - Input: none.
@@ -120,7 +120,7 @@ Files/functions:
 - `backend/app/services/orion/site_profile/commands.py:183-225`
 
 Responsibility:
-- Mostly safe. Sanitizes templates and asset roles, recomputes page paths/templates from page titles, and builds the final `OrionSiteProfileProposal`.
+- Mostly safe. Sanitizes templates and media roles, recomputes page paths/templates from page titles, and builds the final `OrionSiteProfileProposal`.
 
 Input/output shape:
 - Input: `OrionSiteProfileProposalRequest` with `summary` from `backend/app/schemas/orion.py:113-133`.
@@ -188,7 +188,7 @@ Purpose:
 
 JSON/context sent:
 - `task`, `mode`, `goal`
-- `allowed_templates`, `allowed_asset_roles`
+- `allowed_templates`, `allowed_media_roles`
 - `output_shape`
 - `api_shape`
 - `rules`
@@ -279,38 +279,38 @@ Not clean enough yet:
 - Step 01 summary sends more schema/context duplication than it needs.
 - `/intent` is extra model surface that does not add much beyond `/decide`.
 
-## Asset Role Enforcement
+## Media Role Enforcement
 
 ### Findings
 
 1. Does `/summary` constrain mini to these roles?
 - Yes. Safe.
 - Hard enum constraint in `SITE_PROFILE_PROPOSAL_DRAFT_SCHEMA` at `backend/app/services/orion/site_profile/summary.py:53-67`.
-- Repeated in model input via `allowed_asset_roles` at `summary.py:131-143`.
+- Repeated in model input via `allowed_media_roles` at `summary.py:131-143`.
 - Repeated again in rules at `summary.py:180-193`.
 
 2. Does `/proposal` sanitize unsupported roles?
 - Yes. Safe.
-- `propose_site_profile_from_summary(...)` calls `sanitize_asset_roles(...)` at `backend/app/services/orion/site_profile/commands.py:187-200`.
+- `propose_site_profile_from_summary(...)` calls `sanitize_media_roles(...)` at `backend/app/services/orion/site_profile/commands.py:187-200`.
 - Actual sanitization lives in `backend/app/services/orion/site_profile/vocabulary.py:46-66`.
 - Unsupported roles are dropped; aliases like `gallery_image` map to `inventory_image`.
 
 3. Does `/apply` trust proposal input too much?
 - Yes. Risky.
-- `apply_site_profile_proposal(...)` writes `proposal.asset_vocabulary` directly into `SiteProfileUpdate` at `backend/app/services/orion/site_profile/commands.py:238-252`.
+- `apply_site_profile_proposal(...)` writes `proposal.media_vocabulary` directly into `SiteProfileUpdate` at `backend/app/services/orion/site_profile/commands.py:238-252`.
 - No re-sanitization happens in `apply`.
-- A caller can bypass `/proposal` and POST directly to `/apply` with arbitrary `asset_vocabulary.roles` because `OrionSiteProfileProposal` / `AssetVocabulary` are plain `list[str]` schemas (`backend/app/schemas/orion.py:117-129`, `backend/app/schemas/site_profile.py:9-12`).
+- A caller can bypass `/proposal` and POST directly to `/apply` with arbitrary `media_vocabulary.roles` because `OrionSiteProfileProposal` / `MediaVocabulary` are plain `list[str]` schemas (`backend/app/schemas/orion.py:117-129`, `backend/app/schemas/site_profile.py:9-12`).
 
-4. Can any other backend endpoint still save arbitrary asset roles?
+4. Can any other backend endpoint still save arbitrary media roles?
 - Yes. Risky.
 - `POST /api/admin/v1/site-profile` writes `SiteProfileUpdate` directly through `backend/app/api/endpoints/admin/site_profile.py:31-44` to `backend/app/services/site_profile/commands.py:update_site_profile`.
-- `update_site_profile(...)` writes `payload.asset_vocabulary.model_dump()` without validation at `backend/app/services/site_profile/commands.py:96`.
+- `update_site_profile(...)` writes `payload.media_vocabulary.model_dump()` without validation at `backend/app/services/site_profile/commands.py:96`.
 - The default row still seeds legacy roles in `backend/app/services/site_profile/defaults.py:14-16`.
 - The default template source still references legacy `gallery_image` in `backend/app/services/site_profile/defaults.py:41-46`.
 
 5. Should final enforcement happen in core `site_profile` service, not only Orion?
 - Yes.
-- This should be enforced in `backend/app/services/site_profile/commands.py:update_site_profile` and/or `backend/app/schemas/site_profile.py:AssetVocabulary`, because Orion is not the only write path.
+- This should be enforced in `backend/app/services/site_profile/commands.py:update_site_profile` and/or `backend/app/schemas/site_profile.py:MediaVocabulary`, because Orion is not the only write path.
 
 ### Important inconsistency
 
@@ -318,10 +318,10 @@ Even if Orion writes the new fixed vocabulary, the preserved template defaults c
 
 Relevant lines:
 - `backend/app/services/orion/site_profile/commands.py:246-249` preserves `current.template_defaults`
-- `backend/app/services/site_profile/defaults.py:41-46` seeds `images.source.asset_role = gallery_image`
+- `backend/app/services/site_profile/defaults.py:41-46` seeds `images.source.media_role = gallery_image`
 
 Impact:
-- Step 01 can save `inventory_image` in `asset_vocabulary.roles` while `template_defaults` still instructs the images template to source `gallery_image`.
+- Step 01 can save `inventory_image` in `media_vocabulary.roles` while `template_defaults` still instructs the images template to source `gallery_image`.
 - That is not clean enough for a reusable Step 02 baseline.
 
 ### Recommendation
@@ -457,7 +457,7 @@ Coverage notes:
 - `backend/tests/api/orion/site_profile_summary_flow.py` exercises `/intent` but not `/decide`.
 - That is a major gap because `/decide` is the more important router.
 
-2. Step 01 expectations are stale on asset roles
+2. Step 01 expectations are stale on media roles
 - `backend/tests/api/orion/site_profile_summary_flow.py:340, 359` still expect `gallery_image` and `content_image`.
 - That conflicts with the intended fixed vocabulary and current Orion alias-sanitization path.
 
@@ -474,7 +474,7 @@ Coverage notes:
 ### Next tests
 
 Recommended next backend tests:
-1. Unit test `sanitize_asset_roles(...)` in `backend/app/services/orion/site_profile/vocabulary.py`
+1. Unit test `sanitize_media_roles(...)` in `backend/app/services/orion/site_profile/vocabulary.py`
 2. API/service test for `/site-profile/decide`
 3. Apply test where one starter page already exists and one fails creation
 4. Core `update_site_profile(...)` validation test for unsupported roles
@@ -485,7 +485,7 @@ Recommended next backend tests:
 
 | Risk | File | Why it matters | Recommended fix |
 |---|---|---|---|
-| Core site-profile writes accept arbitrary asset roles | `backend/app/services/site_profile/commands.py:83-109`; `backend/app/schemas/site_profile.py:9-12, 57-58`; `backend/app/api/endpoints/admin/site_profile.py:31-44` | Orion sanitizes roles, but any direct admin site-profile write can persist unsupported roles. | Add final validation/normalization in core site-profile schema/service. |
+| Core site-profile writes accept arbitrary media roles | `backend/app/services/site_profile/commands.py:83-109`; `backend/app/schemas/site_profile.py:9-12, 57-58`; `backend/app/api/endpoints/admin/site_profile.py:31-44` | Orion sanitizes roles, but any direct admin site-profile write can persist unsupported roles. | Add final validation/normalization in core site-profile schema/service. |
 | Seeded defaults still use legacy roles | `backend/app/services/site_profile/defaults.py:14-16, 41-46` | New Orion vocabulary and old persisted defaults can disagree, especially `gallery_image` vs `inventory_image`. | Migrate defaults and template defaults to the fixed vocabulary. |
 | Step 01 apply is not atomic | `backend/app/services/orion/site_profile/commands.py:232-255`; `backend/app/services/orion/site_profile/pages.py:27-92`; `backend/app/services/cms_pages/commands.py:18-43` | Pages can commit successfully before profile update fails, leaving partial state. | Use one transaction or explicit rollback-safe orchestration. |
 | Page-create exceptions do not rollback session | `backend/app/services/orion/site_profile/pages.py:70-87` | After a DB exception, later DB work may run on a broken session or fail unpredictably. | Roll back session on exception before continuing. |
@@ -498,7 +498,7 @@ Recommended next backend tests:
 
 ## Suggested Next Backend Tasks
 
-1. Add final asset-role validation/normalization in `backend/app/services/site_profile/commands.py:update_site_profile`.
+1. Add final media-role validation/normalization in `backend/app/services/site_profile/commands.py:update_site_profile`.
 2. Migrate `backend/app/services/site_profile/defaults.py` and related template defaults from legacy roles to the fixed Orion vocabulary.
 3. Make `backend/app/services/orion/site_profile/commands.py:apply_site_profile_proposal` transaction-safe across page creation + profile update.
 4. Prune `current_summary` / `current_draft` before all `run_orion_json_model(...)` calls.

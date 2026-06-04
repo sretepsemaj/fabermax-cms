@@ -197,7 +197,7 @@ def _topic_from_message(message: str, topic: str | None = None) -> str | None:
         return "corner_style"
     if "starter page" in compact or "starter pages" in compact or "page" in compact:
         return "starter_pages"
-    if "asset role" in compact or "asset roles" in compact or "collection" in compact:
+    if "media role" in compact or "media roles" in compact or "collection" in compact:
         return "site_profile"
     if "contact" in compact and ("phone" in compact or "email" in compact or "address" in compact):
         return "contact_details"
@@ -225,7 +225,7 @@ def _fallback_answer(message: str, *, mode: str, topic: str | None) -> tuple[str
         ),
         "logo_preference": (
             "The logo setting tells Orion whether you have a logo now, do not have one, or want to add one later. "
-            "The actual logo file can be handled in the asset/settings flow."
+            "The actual logo file can be handled in the media/settings flow."
         ),
         "corner_style": (
             "Corner style controls how sharp or rounded buttons, inputs, and panels feel. "
@@ -236,7 +236,7 @@ def _fallback_answer(message: str, *, mode: str, topic: str | None) -> tuple[str
             "This step is only for the site name, branding, colors, fonts, and search basics."
         ),
         "site_profile": (
-            "Asset roles and collections belong to the Site Profile setup. "
+            "Media roles and collections belong to the Site Profile setup. "
             "This step is only for branding, theme, typography, and search basics."
         ),
         "contact_details": (

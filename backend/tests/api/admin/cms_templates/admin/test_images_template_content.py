@@ -14,7 +14,7 @@ def assert_images_content_contract(content: dict) -> None:
     }
     assert set(content["source"].keys()) == {
         "mode",
-        "asset_role",
+        "media_role",
         "collection",
         "category",
         "featured",
@@ -33,7 +33,7 @@ def main() -> None:
     defaults = get_default_content()
     assert_images_content_contract(defaults)
     assert defaults["source"]["mode"] == "all"
-    assert defaults["source"]["asset_role"] == "gallery_image"
+    assert defaults["source"]["media_role"] == "gallery_image"
     assert defaults["display"]["layout"] == "grid"
     assert defaults["sort"] == "sort_order"
     assert defaults["limit"] == 24
@@ -44,7 +44,7 @@ def main() -> None:
             "intro": "Selected work",
             "source": {
                 "mode": "collection",
-                "asset_role": "gallery_image",
+                "media_role": "gallery_image",
                 "collection": "paintings",
                 "category": "portraits",
                 "featured": "true",
@@ -75,7 +75,7 @@ def main() -> None:
 
     fallback = normalize_content(
         {
-            "source": {"mode": "bad", "asset_role": ""},
+            "source": {"mode": "bad", "media_role": ""},
             "display": {"layout": "bad", "columns": 999},
             "sort": "bad",
             "limit": -1,
@@ -83,7 +83,7 @@ def main() -> None:
     )
     assert_images_content_contract(fallback)
     assert fallback["source"]["mode"] == "all"
-    assert fallback["source"]["asset_role"] == "gallery_image"
+    assert fallback["source"]["media_role"] == "gallery_image"
     assert fallback["display"]["layout"] == "grid"
     assert fallback["display"]["columns"] == 4
     assert fallback["sort"] == "sort_order"

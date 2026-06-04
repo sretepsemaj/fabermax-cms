@@ -3,7 +3,7 @@ import type { ImageGalleryDisplay, ImageGalleryLink, ImageGallerySource, ImagePa
 
 export const DEFAULT_IMAGE_GALLERY_SOURCE: ImageGallerySource = {
 	mode: 'all',
-	asset_role: 'inventory_image',
+	media_role: 'inventory_image',
 	collection: '',
 };
 
@@ -68,7 +68,7 @@ function normalizeSource(value: unknown): ImageGallerySource {
 	const collection = asString(raw.collection);
 	return {
 		mode: asString(raw.mode, collection ? 'filtered' : DEFAULT_IMAGE_GALLERY_SOURCE.mode) === 'filtered' ? 'filtered' : 'all',
-		asset_role: asString(raw.asset_role, DEFAULT_IMAGE_GALLERY_SOURCE.asset_role) || DEFAULT_IMAGE_GALLERY_SOURCE.asset_role,
+		media_role: asString(raw.media_role, DEFAULT_IMAGE_GALLERY_SOURCE.media_role) || DEFAULT_IMAGE_GALLERY_SOURCE.media_role,
 		collection,
 	};
 }

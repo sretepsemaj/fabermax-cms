@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.site_profile._vocabulary import ALLOWED_SITE_PROFILE_ASSET_ROLES
+from app.services.site_profile._vocabulary import ALLOWED_SITE_PROFILE_MEDIA_ROLES
 
 
 def default_artist_portfolio_profile() -> dict[str, Any]:
@@ -13,8 +13,8 @@ def default_artist_portfolio_profile() -> dict[str, Any]:
         "description": "Portfolio site for an artist, maker, or studio.",
         "status": "active",
         "is_active": True,
-        "asset_vocabulary": {
-            "roles": ALLOWED_SITE_PROFILE_ASSET_ROLES,
+        "media_vocabulary": {
+            "roles": ALLOWED_SITE_PROFILE_MEDIA_ROLES,
             "collections": ["paintings", "jewelry", "sculpture"],
         },
         "localization": {
@@ -44,7 +44,7 @@ def default_artist_portfolio_profile() -> dict[str, Any]:
             "images": {
                 "source": {
                     "mode": "all",
-                    "asset_role": "inventory_image",
+                    "media_role": "inventory_image",
                 },
                 "display": {
                     "layout": "grid",
@@ -61,7 +61,7 @@ def default_artist_portfolio_profile() -> dict[str, Any]:
             },
         ],
         "agent_notes": (
-            "Use this profile to guide page creation, asset labeling, and template defaults. "
+            "Use this profile to guide page creation, media labeling, and template defaults. "
             "Business-specific behavior should live in the site profile before template code is changed."
         ),
         "metadata": {},

@@ -7,7 +7,7 @@ SITE_PROFILE = "site_profile"
 SITE_CONFIG = "site_config"
 HEADER_NAV = "header_nav"
 PAGES = "pages"
-ASSETS = "assets"
+MEDIA = "media"
 FOOTER = "footer"
 CONTACT_PAGE = "contact_page"
 
@@ -16,7 +16,7 @@ CMS_DOMAIN_ORDER = [
     SITE_CONFIG,
     HEADER_NAV,
     PAGES,
-    ASSETS,
+    MEDIA,
     FOOTER,
     CONTACT_PAGE,
 ]
@@ -35,8 +35,8 @@ CMS_DOMAINS: dict[str, dict[str, Any]] = {
             "audience",
             "starter_pages",
             "starter_templates",
-            "asset_roles",
-            "asset_collections",
+            "media_roles",
+            "media_collections",
         ],
     },
     SITE_CONFIG: {
@@ -83,18 +83,18 @@ CMS_DOMAINS: dict[str, dict[str, Any]] = {
             "navigation_membership",
         ],
     },
-    ASSETS: {
-        "domain_key": ASSETS,
-        "title": "Assets",
-        "purpose": "Controls uploaded files and concrete asset metadata.",
-        "admin_path": "/admin/assets",
+    MEDIA: {
+        "domain_key": MEDIA,
+        "title": "Media",
+        "purpose": "Controls uploaded files and concrete media metadata.",
+        "admin_path": "/admin/media",
         "setup_step": "step_05",
         "owns": [
             "uploads",
-            "asset_files",
-            "asset_labels",
-            "asset_metadata",
-            "asset_collection_assignment",
+            "media_files",
+            "media_labels",
+            "media_metadata",
+            "media_collection_assignment",
         ],
     },
     FOOTER: {
@@ -162,17 +162,17 @@ CMS_TOPICS: dict[str, dict[str, Any]] = {
         "owner_domain": SITE_PROFILE,
         "aliases": ["starter templates", "enabled templates", "page templates", "templates"],
     },
-    "asset_roles": {
-        "topic_key": "asset_roles",
-        "label": "Asset roles",
+    "media_roles": {
+        "topic_key": "media_roles",
+        "label": "Media roles",
         "owner_domain": SITE_PROFILE,
-        "aliases": ["asset roles", "image roles", "file roles", "asset slots", "image slots"],
+        "aliases": ["media roles", "image roles", "file roles", "media slots", "image slots"],
     },
-    "asset_collections": {
-        "topic_key": "asset_collections",
-        "label": "Asset collections",
+    "media_collections": {
+        "topic_key": "media_collections",
+        "label": "Media collections",
         "owner_domain": SITE_PROFILE,
-        "aliases": ["asset collections", "collections", "content groups", "asset groups", "categories"],
+        "aliases": ["media collections", "collections", "content groups", "media groups", "categories"],
     },
     "site_name": {
         "topic_key": "site_name",
@@ -261,20 +261,20 @@ CMS_TOPICS: dict[str, dict[str, Any]] = {
     "uploads": {
         "topic_key": "uploads",
         "label": "Uploads",
-        "owner_domain": ASSETS,
+        "owner_domain": MEDIA,
         "aliases": ["uploads", "upload files", "uploaded files", "media library"],
     },
-    "asset_files": {
-        "topic_key": "asset_files",
-        "label": "Asset files",
-        "owner_domain": ASSETS,
-        "aliases": ["asset files", "images", "files", "photos", "documents"],
+    "media_files": {
+        "topic_key": "media_files",
+        "label": "Media files",
+        "owner_domain": MEDIA,
+        "aliases": ["media files", "images", "files", "photos", "documents"],
     },
-    "asset_metadata": {
-        "topic_key": "asset_metadata",
-        "label": "Asset metadata",
-        "owner_domain": ASSETS,
-        "aliases": ["asset metadata", "image alt text", "file details", "asset labels"],
+    "media_metadata": {
+        "topic_key": "media_metadata",
+        "label": "Media metadata",
+        "owner_domain": MEDIA,
+        "aliases": ["media metadata", "image alt text", "file details", "media labels"],
     },
     "footer_layout": {
         "topic_key": "footer_layout",

@@ -20,14 +20,14 @@ Meanwhile, `site_profiles` owns:
 - site type/profile key
 - starter pages
 - enabled templates
-- asset vocabulary and collections
+- media vocabulary and collections
 - template defaults
 - setup questions and agent notes
 
 That split is why the flow feels muddled. The data model treats brand identity as a global setting, but the product flow treats Site Profile as the step that defines what this site is. Orion then has to explain a boundary that the app itself has not made clear.
 
 Recommended v2 direction:
-- Step 01: Site Profile should own site identity, profile/type, starter structure, and asset organization.
+- Step 01: Site Profile should own site identity, profile/type, starter structure, and media organization.
 - Step 02: Site Theme should own visual system choices only.
 - Header/Footer should consume site identity, not own it.
 - Pages should own page-specific content, route, navigation membership, and page-level SEO.
@@ -71,7 +71,7 @@ Current columns:
 - `description`
 - `status`
 - `is_active`
-- `asset_vocabulary_json`
+- `media_vocabulary_json`
 - `localization_json`
 - `enabled_templates_json`
 - `default_pages_json`
@@ -85,7 +85,7 @@ Current responsibility in practice:
 - CMS vocabulary
 - starter pages
 - template availability/defaults
-- asset organization vocabulary
+- media organization vocabulary
 - Orion setup guidance
 
 Problem:
@@ -157,7 +157,7 @@ Owns:
 - logo path or logo intent
 - starter navigation pages
 - enabled templates
-- asset organization
+- media organization
 - profile vocabulary
 - setup questions and agent guidance
 
@@ -234,25 +234,25 @@ Owns:
 Consumes:
 - site profile vocabulary/template defaults
 - theme tokens
-- assets
+- media
 
 Notes:
 - Page-level SEO already lives here correctly.
 - Keeping navigation membership on pages is sufficient for now. A separate menu model would be overbuilding unless nested menus/custom external nav become real needs.
 
-### Step 05: Assets
+### Step 05: Media
 
 Purpose:
-- Upload, label, and organize media/content assets.
+- Upload, label, and organize media/content media.
 
 Owns:
 - uploaded files
-- asset metadata
-- asset role/status
-- collections/tags if concrete per-asset metadata exists
+- media metadata
+- media role/status
+- collections/tags if concrete per-media metadata exists
 
 Consumes:
-- asset vocabulary from Site Profile
+- media vocabulary from Site Profile
 
 Should not own:
 - the allowed vocabulary itself, unless v2 introduces reusable taxonomy tables.
@@ -353,7 +353,7 @@ SiteProfile
 - identity_defaults?        # optional suggestions, not concrete identity
 - enabled_templates
 - default_pages
-- asset_vocabulary
+- media_vocabulary
 - localization
 - template_defaults
 - setup_questions
@@ -406,9 +406,9 @@ CmsPage
 ```
 
 ```text
-Asset
-- existing asset fields
-- consumes SiteProfile asset vocabulary
+Media
+- existing media fields
+- consumes SiteProfile media vocabulary
 ```
 
 ```text
@@ -427,13 +427,13 @@ Should help answer:
 - Do you have a logo, need to upload one, or want text-only branding?
 - What starter pages should exist?
 - Which pages should be in starter navigation?
-- What asset collections/roles make sense?
+- What media collections/roles make sense?
 
 Should produce:
 - profile summary
 - identity summary
 - starter-page proposal
-- asset-vocabulary proposal
+- media-vocabulary proposal
 
 Should not ask:
 - color palette details

@@ -10,7 +10,7 @@ Confirmed scope audited: `backend/tests/`, `backend/tests/api/`, helper/state fi
 
 - `backend/tests/api/_helpers.py` centralizes envelope assertions for success, error, list, and page shapes. This is the strongest part of the suite.
 - The tests consistently verify that API responses do not fall back to FastAPI's default `detail` wrapper.
-- CMS pages and assets have multi-step admin/public flows that exercise create/read/update, public visibility, and delete behavior.
+- CMS pages and media have multi-step admin/public flows that exercise create/read/update, public visibility, and delete behavior.
 - Footer, header nav, and site settings flows verify that admin updates are visible through public API endpoints.
 - Orion tests already assert context, summary, proposal, and apply shapes for site settings, site profile, and contact page flows.
 - The tests are readable as scripts and often print "AGENT CHECK" messages that explain the contract being validated.
@@ -18,7 +18,7 @@ Confirmed scope audited: `backend/tests/`, `backend/tests/api/`, helper/state fi
 ## Main Risks
 
 - The suite is not self-contained. Tests call `BASE` over HTTP, defaulting to `http://localhost:4000`, and require an already running backend.
-- The suite is stateful and order-dependent. Assets and CMS page delete tests require state files written by earlier CRU scripts.
+- The suite is stateful and order-dependent. Media and CMS page delete tests require state files written by earlier CRU scripts.
 - Several flows mutate real persistent site settings, footer, header nav, site profile, pages, and media without restoring original state.
 - `requests` is imported by nearly every HTTP test but is not listed in `backend/app/requirements.txt`.
 - Login setup is duplicated and inconsistent: some tests use `ADMIN_USERNAME`/`ADMIN_PASSWORD`, while many hard-code `admin`/`password`.
@@ -29,7 +29,7 @@ Confirmed scope audited: `backend/tests/`, `backend/tests/api/`, helper/state fi
 
 Current structure is domain-oriented under `backend/tests/api/`, which is a practical starting point:
 
-- `backend/tests/api/admin/assets/`
+- `backend/tests/api/admin/media/`
 - `backend/tests/api/admin/cms_pages/`
 - `backend/tests/api/admin/cms_templates/`
 - `backend/tests/api/admin/footer/`
@@ -38,19 +38,19 @@ Current structure is domain-oriented under `backend/tests/api/`, which is a prac
 - `backend/tests/api/admin/admin_auth/`
 - `backend/tests/api/orion/`
 
-The main structure problem is semantic drift. Public tests for pages and assets live under `backend/tests/api/admin/.../public/`, even though they exercise `/api/public/v1/...`. That makes admin/public separation harder to scan.
+The main structure problem is semantic drift. Public tests for pages and media live under `backend/tests/api/admin/.../public/`, even though they exercise `/api/public/v1/...`. That makes admin/public separation harder to scan.
 
-There are also committed/generated artifacts inside the test tree: `__pycache__` entries and `.assets_state.json` / `.cms_pages_state.json` were present during audit. The state JSON files are part of the flow design, but they should not be treated as stable source artifacts.
+There are also committed/generated artifacts inside the test tree: `__pycache__` entries and `.media_state.json` / `.cms_pages_state.json` were present during audit. The state JSON files are part of the flow design, but they should not be treated as stable source artifacts.
 
 ## Naming Review
 
 Naming is understandable but inconsistent:
 
-- Files like `test_assets_cru.py`, `test_assets_d.py`, and `test_cms_pages_cru.py` communicate flow order only if the reader already knows the convention.
-- Flow wrappers like `assets_flow.py` and `cms_pages_flow.py` help, but their comments reference stale module paths such as `python3 -m tests.api.assets.assets_flow`.
+- Files like `test_media_cru.py`, `test_amediad.py`, and `test_cms_pages_cru.py` communicate flow order only if the reader already knows the convention.
+- Flow wrappers like `media_flow.py` and `cms_pages_flow.py` help, but their comments reference stale module paths such as `python3 -m tests.api.amediaasmedialow`.
 - Domain names vary between folder and endpoint language: `site_config` tests validate `admin.site` / `public.site`; `cms_pages` tests validate `admin.pages` / `public.pages`.
 
-Recommended naming direction: keep the current scripts, but make names more explicit when touched, for example `admin_assets_create_read_update_flow.py`, `admin_assets_delete_flow.py`, and `public_assets_contract_flow.py`.
+Recommended naming direction: keep the current scripts, but make names more explicit when touched, for example `admin_media_create_read_update_flow.py`, `admin_amediadelete_flow.py`, and `public_asmediaontract_flow.py`.
 
 ## Helper Function Review
 
@@ -58,9 +58,9 @@ Recommended naming direction: keep the current scripts, but make names more expl
 
 Confirmed gaps:
 
-- Login helpers are duplicated across most files instead of shared. Examples: `backend/tests/api/admin/footer/footer_flow.py`, `backend/tests/api/admin/header_nav/header_nav_flow.py`, `backend/tests/api/admin/site_config/site_config_flow.py`, `backend/tests/api/admin/assets/admin/test_assets_cru.py`, and Orion flows.
-- Entity contract helpers are duplicated. Asset contract keys are repeated in admin and public asset tests; page contract keys are repeated in admin and public page tests.
-- Shared state helpers write JSON beside tests: `backend/tests/api/admin/assets/assets_state.py` and `backend/tests/api/admin/cms_pages/cms_pages_state.py`. This is simple but brittle for parallel runs, interrupted runs, and clean checkouts.
+- Login helpers are duplicated across most files instead of shared. Examples: `backend/tests/api/admin/footer/footer_flow.py`, `backend/tests/api/admin/header_nav/header_nav_flow.py`, `backend/tests/api/admin/site_config/site_config_flow.py`, `backend/tests/api/admin/media/admin/test_amediacru.py`, and Orion flows.
+- Entity contract helpers are duplicated. Media contract keys are repeated in admin and public media tests; page contract keys are repeated in admin and public page tests.
+- Shared state helpers write JSON beside tests: `backend/tests/api/admin/media/amediastate.py` and `backend/tests/api/admin/cms_pages/cms_pages_state.py`. This is simple but brittle for parallel runs, interrupted runs, and clean checkouts.
 - The helper assertions usually check required keys but often allow extra response keys, except the top-level envelope and auth user object. That is a reasonable smoke-test compromise, but it is not a strict API schema.
 
 ## Contract Coverage Review
@@ -70,7 +70,7 @@ The suite gives useful coverage for:
 - Top-level envelope shape through `assert_api_success` and `assert_api_error`.
 - `data.items` plus `meta.count` for lists.
 - `data.page` for CMS pages.
-- `data.asset` for asset detail responses.
+- `data.media` for media detail responses.
 - Admin/public read-after-write for footer, header nav, and site settings.
 - Orion capability/summary/proposal/apply response shapes.
 
@@ -86,13 +86,13 @@ Important contract gaps:
 Admin/public separation is partially covered:
 
 - CMS pages public list verifies only published pages are exposed and hidden pages return `PUBLIC_PAGE_NOT_FOUND`.
-- Public assets verify deleted assets are not exposed and featured assets are published/featured.
+- Public media verify deleted amediaare not exposed and featured asmediare published/featured.
 - Footer, header nav, and site settings verify public reads reflect admin updates.
 
 Confirmed weaknesses:
 
 - Public tests are nested under `backend/tests/api/admin/.../public/`, which obscures ownership.
-- Admin auth requirements are checked for Orion context, but not broadly for admin CMS pages/assets/footer/header/site endpoints.
+- Admin auth requirements are checked for Orion context, but not broadly for admin CMS pages/media/footer/header/site endpoints.
 - There are no confirmed tests that public endpoints reject write methods or that unauthenticated admin writes fail consistently.
 
 ## Auth And Setup Review
@@ -104,9 +104,9 @@ Auth coverage is useful but too narrow.
 Setup risks:
 
 - The auth flow hard-codes `admin` / `password`.
-- Some asset and CMS page CRU tests read `ADMIN_USERNAME` and `ADMIN_PASSWORD`, but delete, footer, header nav, site settings, and Orion tests hard-code credentials.
+- Some media and CMS page CRU tests read `ADMIN_USERNAME` and `ADMIN_PASSWORD`, but delete, footer, header nav, site settings, and Orion tests hard-code credentials.
 - `backend/app/utils/scripts/create_admin_user.py` defaults to `admin` / `password`, but test comments do not consistently tell a fresh runner to execute it.
-- `backend/tests/api/admin/assets/admin/test_assets_cru.py` defaults `ADMIN_PASSWORD` to `admin`, while many other flows use `password`. That is a confirmed inconsistency.
+- `backend/tests/api/admin/media/admin/test_amediacru.py` defaults `ADMIN_PASSWORD` to `admin`, while many other flows use `password`. That is a confirmed inconsistency.
 
 ## Agent-Friendliness Review
 
@@ -130,14 +130,14 @@ Confirmed reproducibility blockers:
 - The suite assumes a running backend at `BASE`, defaulting to `http://localhost:4000`.
 - The suite assumes an admin user exists and that its password matches test expectations.
 - Tests use the default SQLite data path unless the runner manually sets `DATA_DIR` / `DB_PATH`.
-- State files under `backend/tests/api/admin/assets/.assets_state.json` and `backend/tests/api/admin/cms_pages/.cms_pages_state.json` can be left behind or missing depending on interrupted flow order.
+- State files under `backend/tests/api/admin/media/.amediastate.json` and `backend/tests/api/admin/cms_pages/.cms_pages_state.json` can be left behind or missing depending on interrupted flow order.
 - Several flows permanently change persisted CMS settings and pages. `backend/tests/api/orion/contact_page_flow.py` creates `/orion-contact-test` and does not delete it.
 
 I could not verify an official documented backend test command because no backend README, pytest config, tox config, setup config, or pyproject test config was found in the audited backend config surface.
 
 ## Missing Test Coverage
 
-- Assets: invalid file type, oversized upload, missing file, slug/path uniqueness, media file existence, thumbnail generation, public media URL accessibility, deletion cleanup semantics, pagination/filtering/sorting.
+- Media: invalid file type, oversized upload, missing file, slug/path uniqueness, media file existence, thumbnail generation, public media URL accessibility, deletion cleanup semantics, pagination/filtering/sorting.
 - `cms_pages`: duplicate paths, invalid paths, invalid templates, partial update edge cases, content normalization for each template, navigation ordering, unpublished admin visibility after update, public method restrictions.
 - `site_config`: invalid theme shapes, null handling, logo path validation, restore behavior, public field filtering.
 - `header_nav`: invalid enum values, null color handling, public read-only enforcement, restore behavior.
@@ -160,7 +160,7 @@ I could not verify an official documented backend test command because no backen
    Suggested improvement: Add a separate backend test requirements file or document/install `requests` as a test dependency. Prefer a small `backend/tests/requirements.txt` if application runtime dependencies should stay minimal.
    Risk level: low
 
-3. File path: `backend/tests/api/admin/assets/assets_flow.py` and `backend/tests/api/admin/cms_pages/cms_pages_flow.py`
+3. File path: `backend/tests/api/admin/media/amediaflow.py` and `backend/tests/api/admin/cms_pages/cms_pages_flow.py`
    Current issue: Ordered CRU/public/delete flows rely on local state files and stale run comments.
    Why it matters: Future agents need one reliable command and clear sequence; interrupted runs leave stale state.
    Suggested improvement: Fix module path comments and add a small non-destructive runner/README that lists prerequisites, exact commands, side effects, and cleanup expectations.
@@ -173,7 +173,7 @@ I could not verify an official documented backend test command because no backen
    Risk level: medium
 
 5. File path: `backend/tests/api/admin/admin_auth/admin_auth_flow.py` plus representative admin endpoint flows
-   Current issue: Auth coverage checks the auth endpoints but not unauthenticated access across admin CMS assets/pages/settings/header/footer endpoints.
+   Current issue: Auth coverage checks the auth endpoints but not unauthenticated access across admin CMS media/pages/settings/header/footer endpoints.
    Why it matters: API contract protection before the intent engine must include admin boundary enforcement, not just successful admin calls.
    Suggested improvement: Add small unauthenticated checks for one read and one write per admin resource, expecting the standard `ADMIN_AUTH_UNAUTHORIZED` envelope.
    Risk level: medium

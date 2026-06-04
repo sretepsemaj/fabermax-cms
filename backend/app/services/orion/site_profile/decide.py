@@ -103,7 +103,7 @@ def _site_profile_decision_model_input(
                 "Set mode site_profile_update and should_change_draft true.",
             ],
             "patch_draft": [
-                "Use when a current draft exists and the admin asks to add, remove, replace, or change starter pages, asset roles, collections, site type, business type, work, or audience.",
+                "Use when a current draft exists and the admin asks to add, remove, replace, or change starter pages, media roles, collections, site type, business type, work, or audience.",
                 "Examples: add an About page, remove Gallery, change collections to cakes and cookies, actually I am a painter.",
                 "Set mode site_profile_update and should_change_draft true.",
             ],

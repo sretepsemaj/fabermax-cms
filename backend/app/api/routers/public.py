@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.endpoints.public import (
-    assets,
+    media,
     footer,
     header_nav,
     site_profile,
@@ -36,9 +36,9 @@ api_router_public.include_router(
 )
 
 api_router_public.include_router(
-    assets.router,
-    prefix="/assets",
-    tags=["public:assets"],
+    media.router,
+    prefix="/media",
+    tags=["public:media"],
 )
 
 # api_router_public.include_router(

@@ -26,7 +26,7 @@ def apply_site_profile_proposal(
         description=proposal.description,
         status=proposal.status,
         is_active=proposal.is_active,
-        asset_vocabulary=proposal.asset_vocabulary,
+        media_vocabulary=proposal.media_vocabulary,
         localization=current.localization,
         enabled_templates=proposal.enabled_templates,
         default_pages=proposal.default_pages,

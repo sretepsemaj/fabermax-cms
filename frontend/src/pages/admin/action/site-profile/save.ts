@@ -50,8 +50,8 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 				...current.localization,
 				admin_locale: nextAdminLocale,
 			},
-			asset_vocabulary: {
-				...current.asset_vocabulary,
+			media_vocabulary: {
+				...current.media_vocabulary,
 				collections: csvList(form.get('collections')),
 			},
 		};

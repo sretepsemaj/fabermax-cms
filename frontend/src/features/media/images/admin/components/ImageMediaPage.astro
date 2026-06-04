@@ -1,0 +1,240 @@
+---
+import AdminPageHeader from '../../../../../components/admin/layout/PageHeader.astro';
+import AdminCard from '../../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import AdminSelect from '../../../../../components/admin/fields/Select.astro';
+import AdminToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
+import AdminActions from '../../../../../components/admin/actions/Action.astro';
+import AdminToolbar from '../../../../../components/admin/layout/Toolbar.astro';
+
+import type { AdminMediaImageItem } from '../../../core/types';
+import type { SiteProfile } from '../../../../siteProfile/core/types';
+
+type Props = {
+	items: AdminMediaImageItem[];
+	initialItems: AdminMediaImageItem[];
+	searchQuery?: string;
+	mediaRole?: string;
+	siteProfile?: SiteProfile;
+	t: (key: string, fallback: string) => string;
+	tf: (key: string, fallback: string, values: Record<string, string | number>) => string;
+};
+
+const { items, initialItems, searchQuery = '', mediaRole = 'inventory_image', siteProfile, t, tf } = Astro.props;
+
+function uniqueOptions(values: string[], currentValue = ''): string[] {
+	const seen = new Set<string>();
+	return [...values, currentValue]
+		.map((value) => String(value || '').trim())
+		.filter(Boolean)
+		.filter((value) => {
+			if (seen.has(value)) return false;
+			seen.add(value);
+			return true;
+		});
+}
+
+function labelize(value: string): string {
+	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+const profileMediaRoles = siteProfile?.media_vocabulary.roles ?? [];
+const mediaRoleOptions = uniqueOptions(
+	profileMediaRoles.length ? profileMediaRoles : ['hero_image', 'profile_image', 'inventory_image', 'service_image', 'team_image', 'contact_image'],
+	mediaRole,
+);
+const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collections ?? []);
+---
+
+<main class="mx-auto max-w-5xl p-6">
+	<AdminPageHeader
+		title={t('admin.media.images.header.title', 'Admin: Image Media')}
+		backHref="/admin"
+		backLabel={t('admin.media.images.header.back', 'Back')}
+		description={t('admin.media.images.header.description', 'Upload images, review thumbnails, and manage the gallery image inventory.')}
+	/>
+
+	<AdminCard class="mt-6">
+		<form
+			id="uploadForm"
+			class="grid gap-6"
+			method="POST"
+			enctype="multipart/form-data"
+			action="/admin/action/media/upload"
+		>
+			<AdminSection title={t('admin.media.images.upload.title', 'Image upload')}>
+				<AdminField label={t('admin.media.images.upload.image', 'Image')} forId="file">
+					<input
+						class="block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 text-sm text-black"
+						type="file"
+						id="file"
+						name="file"
+						accept="image/jpeg,image/png"
+						required
+					/>
+				</AdminField>
+			</AdminSection>
+
+			<AdminSection title={t('admin.media.images.details.title', 'Details')}>
+				<div class="grid gap-4 md:grid-cols-2 md:items-start">
+					<div class="grid gap-4 md:grid-cols-3">
+						<AdminField label={t('admin.media.images.media_role', 'Media role')} forId="media_role">
+							<AdminSelect id="media_role" name="media_role">
+								{mediaRoleOptions.map((value) => (
+									<option value={value} selected={mediaRole === value}>
+										{labelize(value)}
+									</option>
+								))}
+							</AdminSelect>
+						</AdminField>
+
+						<AdminField label={t('admin.media.images.collection', 'Collection')} forId="collection">
+							<AdminSelect id="collection" name="collection">
+								<option value="">{t('admin.media.images.no_collection', 'No collection')}</option>
+								{collectionOptions.map((value) => (
+									<option value={value}>{labelize(value)}</option>
+								))}
+							</AdminSelect>
+						</AdminField>
+
+						<AdminField label={t('admin.media.images.category', 'Category')} forId="category">
+							<AdminInput id="category" name="category" type="text" />
+						</AdminField>
+					</div>
+					<div>
+						<AdminField label={t('admin.media.images.title', 'Title')} forId="title">
+							<AdminInput id="title" name="title" type="text" />
+						</AdminField>
+					</div>
+				</div>
+				<div class="text-xs text-[var(--site-color-text-muted)]">
+					{t('admin.media.images.url_preview', 'URL preview:')} <span id="urlPreview"></span>
+				</div>
+			</AdminSection>
+
+			<AdminSection>
+				<div>
+					<AdminField label={t('admin.media.images.description', 'Description')} forId="description">
+						<AdminInput id="description" name="description" type="text" class="py-6" />
+					</AdminField>
+				</div>
+			</AdminSection>
+
+			<AdminSection>
+				<div class="grid gap-4 md:grid-cols-3">
+					<AdminField label={t('admin.media.images.price', 'Price')} forId="price">
+						<AdminInput id="price" name="price" type="text" />
+					</AdminField>
+
+					<AdminField label={t('admin.media.images.tags', 'Tags (comma-separated)')} forId="tags">
+						<AdminInput id="tags" name="tags" type="text" />
+					</AdminField>
+				</div>
+			</AdminSection>
+
+			<AdminSection>
+				<div class="grid gap-4 md:grid-cols-3">
+					<AdminField label={t('admin.media.images.materials_1', 'Materials 1')} forId="materials1">
+						<AdminInput id="materials1" name="materials" type="text" />
+					</AdminField>
+					<AdminField label={t('admin.media.images.materials_2', 'Materials 2')} forId="materials2">
+						<AdminInput id="materials2" name="materials" type="text" />
+					</AdminField>
+					<AdminField label={t('admin.media.images.materials_3', 'Materials 3')} forId="materials3">
+						<AdminInput id="materials3" name="materials" type="text" />
+					</AdminField>
+				</div>
+			</AdminSection>
+
+			<AdminSection title={t('admin.media.images.visibility.title', 'Visibility')}>
+				<AdminToggleRow
+					id="isPublished"
+					name="isPublished"
+					label={t('admin.media.images.published', 'Published')}
+					help={t('admin.media.images.published_help', 'Uncheck to hide this image from the public gallery.')}
+					checked={true}
+					hiddenFalse={false}
+				/>
+
+				<AdminToggleRow
+					id="isFeatured"
+					name="isFeatured"
+					label={t('admin.media.images.featured', 'Featured')}
+					help={t('admin.media.images.featured_help', 'Show this on the home page (max 8).')}
+					hiddenFalse={false}
+				/>
+			</AdminSection>
+
+			<AdminActions buttonText={t('admin.media.images.upload_action', 'Upload')} statusId="uploadStatus" />
+		</form>
+	</AdminCard>
+
+	<section class="mt-10">
+		<AdminPageHeader title={t('admin.media.images.library.title', 'Library')} compact />
+
+		<AdminToolbar class="mt-4" sticky={true}>
+			<form method="GET" class="grid gap-3">
+				<div class="flex flex-wrap items-center gap-2">
+					<AdminSelect id="media_role_filter" name="media_role" density="compact" class="w-auto min-w-44">
+						{mediaRoleOptions.map((value) => (
+							<option value={value} selected={mediaRole === value}>
+								{labelize(value)}
+							</option>
+						))}
+					</AdminSelect>
+					<input
+						name="q"
+						type="text"
+						value={searchQuery}
+						class="w-full max-w-md rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-black"
+						placeholder={t('admin.media.images.search_placeholder', 'Search...')}
+					/>
+					<button
+						type="submit"
+						class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
+					>
+						{t('admin.media.images.search', 'Search')}
+					</button>
+					<a
+						href="/admin/media/images"
+						class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]"
+					>
+						{t('admin.media.images.clear', 'Clear')}
+					</a>
+				</div>
+				<div class="text-xs text-[var(--site-color-text-muted)]">
+					{tf('admin.media.images.showing', 'Showing {shown} of {total}', { shown: items.length, total: initialItems.length })}
+				</div>
+			</form>
+		</AdminToolbar>
+
+		<div class="mt-4 flex flex-col gap-3">
+			{items.map((item) => (
+				<div class="flex items-center overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] text-[var(--site-color-text)]">
+					<div class="pr-3">
+						<img class="h-[100px] w-[100px] shrink-0 object-cover" src={item.thumb} alt={item.title ?? item.file} width="100" height="100" loading="lazy" />
+					</div>
+					<div class="flex min-w-0 flex-1 flex-col">
+						<div class="truncate text-sm font-medium text-[var(--site-color-text)] md:text-lg" title={item.title ?? item.file}>
+							{item.title ?? item.file}
+						</div>
+						<div class="line-clamp-2 text-xs text-[var(--site-color-text-muted)] md:text-sm" title={item.description ?? ''}>
+							{item.description ?? ''}
+						</div>
+					</div>
+					<div class="ml-auto flex flex-col items-end justify-center p-4 text-center">
+						<div class="truncate p-1 text-sm font-medium" title={item.price ?? ''}>{item.price ?? ''}</div>
+						<a
+							class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-2 py-1 text-xs text-[var(--site-color-text)]"
+							href={`/admin/media/images/edit?file_key=${encodeURIComponent(String(item.file || '').replace(/\.[^.]+$/, ''))}`}
+						>
+							{t('admin.media.images.edit', 'Edit')}
+						</a>
+					</div>
+				</div>
+			))}
+		</div>
+	</section>
+</main>

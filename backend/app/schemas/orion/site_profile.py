@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.schemas.orion.shared import DecisionConfidence
-from app.schemas.site_profile import AssetVocabulary, DefaultPageDefinition, SetupQuestion
+from app.schemas.site_profile import MediaVocabulary, DefaultPageDefinition, SetupQuestion
 
 
 class OrionSiteProfileSummaryRequest(BaseModel):
@@ -19,7 +19,7 @@ class OrionSiteProfileContext(BaseModel):
     summary_shape: dict[str, object] = Field(default_factory=dict)
     proposal_shape: dict[str, object] = Field(default_factory=dict)
     allowed_templates: list[str] = Field(default_factory=list)
-    allowed_asset_roles: list[str] = Field(default_factory=list)
+    allowed_media_roles: list[str] = Field(default_factory=list)
     required_summary_fields: list[str] = Field(default_factory=list)
     deferred_to_site_config: list[str] = Field(default_factory=list)
     model_instruction: str = ""
@@ -42,7 +42,7 @@ class OrionSiteProfileSummary(BaseModel):
     tone: list[str] = Field(default_factory=list)
     suggested_templates: list[str] = Field(default_factory=list)
     suggested_default_pages: list[str] = Field(default_factory=list)
-    suggested_asset_roles: list[str] = Field(default_factory=list)
+    suggested_media_roles: list[str] = Field(default_factory=list)
     suggested_collections: list[str] = Field(default_factory=list)
     deferred_to_site_config: list[str] = Field(default_factory=list)
     missing_fields: list[str] = Field(default_factory=list)
@@ -100,7 +100,7 @@ class OrionSiteProfileProposal(BaseModel):
     description: str = ""
     status: str = "active"
     is_active: bool = True
-    asset_vocabulary: AssetVocabulary = Field(default_factory=AssetVocabulary)
+    media_vocabulary: MediaVocabulary = Field(default_factory=MediaVocabulary)
     enabled_templates: list[str] = Field(default_factory=list)
     default_pages: list[DefaultPageDefinition] = Field(default_factory=list)
     setup_questions: list[SetupQuestion] = Field(default_factory=list)

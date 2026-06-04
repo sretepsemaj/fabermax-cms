@@ -6,12 +6,12 @@ import AdminActions from '../../components/admin/actions/Action.astro';
 import AdminCard from '../../components/admin/cards/Card.astro';
 import AdminLanguageSection from '../../features/i18n/admin/components/AdminLanguageSection.astro';
 import OrionActivationCard from '../../features/orion/admin/components/OrionActivationCard.astro';
-import { getAdminAssets } from '../../features/assets/admin/api';
-import type { AssetItem } from '../../features/assets/core/types';
+import { getAdminMedia } from '../../features/media/admin/api';
+import type { MediaItem } from '../../features/media/core/types';
 import { getAdminPages } from '../../features/pages/admin/api';
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 import type { CmsPage } from '../../features/pages/core/types';
-import type { AssetVocabulary } from '../../features/siteProfile/core/types';
+import type { MediaVocabulary } from '../../features/siteProfile/core/types';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 
@@ -21,7 +21,7 @@ type AdminCardLink = {
 };
 
 let pages: CmsPage[] = [];
-let assets: AssetItem[] = [];
+let media: MediaItem[] = [];
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
@@ -40,7 +40,7 @@ const {
 	'admin/index/site_profile',
 	'admin/index/site',
 	'admin/index/pages',
-	'admin/index/assets',
+	'admin/index/media',
 	'admin/index/navigation',
 	'admin/index/footer',
 	'admin/index/launch',
@@ -54,17 +54,17 @@ try {
 }
 
 try {
-	assets = await getAdminAssets({ apiBaseUrl, headers });
+	media = await getAdminMedia({ apiBaseUrl, headers });
 } catch {
-	assets = [];
+	media = [];
 }
 
 const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice(Astro.url.searchParams, t);
-const emptyVocabulary: AssetVocabulary = {
+const emptyVocabulary: MediaVocabulary = {
 	roles: [],
 	collections: [],
 };
-const vocabulary = profile?.asset_vocabulary ?? emptyVocabulary;
+const vocabulary = profile?.Media_vocabulary ?? emptyVocabulary;
 const profileKey = profile?.profile_key ?? 'artist_portfolio';
 
 function humanProfileLabel(key: string, fallback = ''): string {
@@ -82,9 +82,9 @@ const currentProfileLabel = humanProfileLabel(profileKey, profile?.label ?? '');
 
 const publishedPages = pages.filter((page) => page.published).length;
 const draftPages = Math.max(0, pages.length - publishedPages);
-const publishedAssets = assets.filter((asset) => asset.status === 'published').length;
-const draftAssets = assets.filter((asset) => asset.status === 'draft').length;
-const inventoryAssets = assets.filter((asset) => asset.asset_role === 'inventory_image').length;
+const publishedMedia = media.filter((media) => media.status === 'published').length;
+const draftMedia = media.filter((media) => media.status === 'draft').length;
+const inventoryMedia = media.filter((media) => media.media_role === 'inventory_image').length;
 const hasTheme = true;
 
 function cardAction({ href, label }: AdminCardLink) {
@@ -94,7 +94,7 @@ function cardAction({ href, label }: AdminCardLink) {
 const launchItems = [
 	{ label: t('admin.index.launch.profile_selected', 'Site profile selected'), done: Boolean(profile?.profile_key), href: '' },
 	{ label: t('admin.index.launch.collections_defined', 'Collections defined'), done: Boolean(vocabulary?.collections.length), href: '' },
-	{ label: t('admin.index.launch.assets_uploaded', 'Assets uploaded'), done: assets.length > 0, href: '/admin/assets' },
+	{ label: t('admin.index.launch.media_uploaded', 'Media uploaded'), done: media.length > 0, href: '/admin/media' },
 	{ label: t('admin.index.launch.published_page_exists', 'Published page exists'), done: publishedPages > 0, href: '/admin/pages' },
 	{ label: t('admin.index.launch.navigation_reviewed', 'Navigation reviewed'), done: pages.some((page) => page.show_in_nav), href: '/admin/headerNav' },
 	{ label: t('admin.index.launch.footer_reviewed', 'Footer reviewed'), done: true, href: '/admin/footer' },
@@ -104,8 +104,8 @@ const navCards = [
 	{
 		step: t('admin.index.site_profile.step', 'Step 01'),
 		title: t('admin.index.site_profile.title', 'Site Profile'),
-		body: t('admin.index.site_profile.body', 'Define what kind of site this is and the words the CMS should use. These labels guide assets, templates, URLs, and future agent workflows.'),
-		status: `${currentProfileLabel} · ${vocabulary.collections.length} ${t('admin.index.site_profile.collections_status', 'collections')} · ${vocabulary.roles.length} ${t('admin.index.site_profile.asset_roles_status', 'asset roles')}`,
+		body: t('admin.index.site_profile.body', 'Define what kind of site this is and the words the CMS should use. These labels guide media, templates, URLs, and future agent workflows.'),
+		status: `${currentProfileLabel} · ${vocabulary.collections.length} ${t('admin.index.site_profile.collections_status', 'collections')} · ${vocabulary.roles.length} ${t('admin.index.site_profile.media_roles_status', 'media roles')}`,
 		action: cardAction({ href: '/admin/site-profile', label: t('admin.index.site_profile.action', 'Edit site profile') }),
 	},
 	{
@@ -138,16 +138,16 @@ const navCards = [
 		action: cardAction({ href: '/admin/pages', label: t('admin.index.pages.action', 'Manage pages') }),
 	},
 	{
-		step: t('admin.index.assets.step', 'Step 05'),
-		title: t('admin.index.assets.title', 'Assets'),
-		body: t('admin.index.assets.body', 'Upload and label the inventory your pages need. Created an Images page? Add matching inventory images here.'),
-		status: tf('admin.index.assets.status', '{total} assets, {published} published, {drafts} drafts, {inventory} inventory images', {
-			total: assets.length,
-			published: publishedAssets,
-			drafts: draftAssets,
-			inventory: inventoryAssets,
+		step: t('admin.index.media.step', 'Step 05'),
+		title: t('admin.index.media.title', 'Media'),
+		body: t('admin.index.media.body', 'Upload and label the inventory your pages need. Created an Images page? Add matching inventory images here.'),
+		status: tf('admin.index.media.status', '{total} media, {published} published, {drafts} drafts, {inventory} inventory images', {
+			total: media.length,
+			published: publishedMedia,
+			drafts: draftMedia,
+			inventory: inventoryMedia,
 		}),
-		action: cardAction({ href: '/admin/assets', label: t('admin.index.assets.action', 'Manage assets') }),
+		action: cardAction({ href: '/admin/media', label: t('admin.index.media.action', 'Manage media') }),
 	},
 	{
 		step: t('admin.index.footer.step', 'Step 06'),
@@ -164,7 +164,7 @@ const navCards = [
 		<div class="grid gap-2">
 			<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">{t('admin.index.header.title', 'Admin')}</h1>
 			<p class="text-sm text-[var(--site-color-text-muted)]">
-				{t('admin.index.header.body', 'Work through the site in order: profile, identity, pages, assets, navigation, launch.')}
+				{t('admin.index.header.body', 'Work through the site in order: profile, identity, pages, media, navigation, launch.')}
 			</p>
 		</div>
 

@@ -13,7 +13,7 @@ Goal: make Docker and deployment workflows reproducible from a fresh checkout wh
 - Astro SSR frontend
 - minimal JS
 - templates own content meaning
-- assets do not own URLs
+- media do not own URLs
 
 ## Overall Remediation Strategy
 
@@ -668,15 +668,15 @@ Audit source finding:
 
 Files likely involved:
 
-- backend asset services
-- frontend asset path helpers
+- backend media services
+- frontend media path helpers
 - deployment docs or architecture docs
 - tests in a later implementation phase
 
 Risk:
 
 - Backend stores URLs using `MEDIA_URL_PREFIX`.
-- Frontend also hard-codes `/media/assets/images/` normalization behavior.
+- Frontend also hard-codes `/media/media/images/` normalization behavior.
 - A future media prefix change could break Caddy routing or frontend rendering.
 
 Effort:
@@ -687,11 +687,11 @@ Effort:
 Likely impact:
 
 - Medium.
-- Protects backend-as-source-of-truth and assets-do-not-own-URLs architecture rules.
+- Protects backend-as-source-of-truth and media-do-not-own-URLs architecture rules.
 
 Recommended remediation:
 
-Backend should remain source of truth for asset URLs:
+Backend should remain source of truth for media URLs:
 
 - backend returns canonical `file_path` and `thumb_path`
 - frontend renders backend-provided URLs directly
@@ -804,7 +804,7 @@ Exact remediation order:
 2. Create a test branch for image-size optimization.
 3. Measure image size before change.
 4. Apply prune/runtime dependency change.
-5. Build and smoke-test SSR routes, API fetches, and static assets.
+5. Build and smoke-test SSR routes, API fetches, and static media.
 6. Measure image size after change.
 
 Dependencies:
@@ -971,7 +971,7 @@ Adjust hostnames and API paths after the deployment contract is finalized.
 When implementing the plan:
 
 - Do not move source-of-truth behavior into frontend config.
-- Keep backend-generated `file_path` and `thumb_path` canonical for assets.
+- Keep backend-generated `file_path` and `thumb_path` canonical for media.
 - Keep frontend API helpers thin and SSR-oriented.
 - Do not add client JavaScript for deployment concerns.
 - Keep Caddy as routing/proxy layer only.

@@ -39,16 +39,16 @@ ADMIN_HOME_TOPIC_HINTS: dict[str, dict[str, object]] = {
         "defer_message": "Menu details are handled in Step 03: Header.",
     },
     "images": {
-        "belongs_to_step_key": "assets",
-        "belongs_to_step_title": "Assets",
-        "general_answer": "Images are uploaded assets that pages and templates can use.",
-        "defer_message": "Image uploads and labels are handled in Step 05: Assets.",
+        "belongs_to_step_key": "media",
+        "belongs_to_step_title": "Media",
+        "general_answer": "Images are uploaded media that pages and templates can use.",
+        "defer_message": "Image uploads and labels are handled in Step 05: Media.",
     },
     "uploads": {
-        "belongs_to_step_key": "assets",
-        "belongs_to_step_title": "Assets",
+        "belongs_to_step_key": "media",
+        "belongs_to_step_title": "Media",
         "general_answer": "Uploads are files or images added to the CMS so the site can use them.",
-        "defer_message": "Uploads are handled in Step 05: Assets.",
+        "defer_message": "Uploads are handled in Step 05: Media.",
     },
     "social_links": {
         "belongs_to_step_key": "footer",

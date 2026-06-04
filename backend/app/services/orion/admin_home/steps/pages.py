@@ -21,7 +21,7 @@ def pages_step() -> dict[str, object]:
             "why_it_matters": [
                 "Pages are the public structure visitors browse.",
                 "The starter pages from Site Profile give the admin a useful first draft.",
-                "Page content can use the vocabulary, assets, and theme chosen in earlier steps.",
+                "Page content can use the vocabulary, media, and theme chosen in earlier steps.",
             ],
             "what_admin_can_do": [
                 "open a starter page",
@@ -29,6 +29,6 @@ def pages_step() -> dict[str, object]:
                 "edit page content",
                 "publish or keep pages as drafts",
             ],
-            "next_step_after_save": "Assets",
+            "next_step_after_save": "Media",
         },
     }

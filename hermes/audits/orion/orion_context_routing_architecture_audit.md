@@ -211,7 +211,7 @@ backend/app/services/orion/
       starter_pages/
         contract.py
         summary.py
-      assets/
+      media/
         contract.py
         summary.py
     proposal.py              # card summaries -> saved proposal
@@ -429,7 +429,7 @@ That means:
 3. Add per-card summary modules
    - `site_type/summary.py`
    - `starter_pages/summary.py`
-   - `assets/summary.py`
+   - `media/summary.py`
 
 4. Treat proposal generation as a later composition step
    - card summaries should stay card-native
@@ -485,7 +485,7 @@ Change these first, before adding more Site Profile behavior:
    Pick one canonical vocabulary and use it everywhere.
 
 Suggested direction:
-- page/domain key: `site_profile`, `site_config`, `header`, `pages`, `assets`, `footer`, `contact_page`
+- page/domain key: `site_profile`, `site_config`, `header`, `pages`, `media`, `footer`, `contact_page`
 - if UI wants different titles, titles can differ, keys should not
 
 Specifically stop mixing:
@@ -572,7 +572,7 @@ Recommended final role:
 
 What to keep:
 - the three card boundaries are good
-- `site_type`, `starter_pages`, `assets` is a sensible first split
+- `site_type`, `starter_pages`, `media` is a sensible first split
 
 What to change:
 - do not keep the current whole-step `decide/summary/proposal` flow as the core runtime

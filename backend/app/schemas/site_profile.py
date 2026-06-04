@@ -6,7 +6,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 
-class AssetVocabulary(BaseModel):
+class MediaVocabulary(BaseModel):
     roles: list[str] = Field(default_factory=list)
     collections: list[str] = Field(default_factory=list)
 
@@ -37,7 +37,7 @@ class SiteProfileBase(BaseModel):
     status: str = "active"
     is_active: bool = True
 
-    asset_vocabulary: AssetVocabulary = Field(default_factory=AssetVocabulary)
+    media_vocabulary: MediaVocabulary = Field(default_factory=MediaVocabulary)
     localization: SiteLocalization = Field(default_factory=SiteLocalization)
     enabled_templates: list[str] = Field(default_factory=list)
     default_pages: list[DefaultPageDefinition] = Field(default_factory=list)

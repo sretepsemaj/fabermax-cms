@@ -119,7 +119,7 @@ export type OrionLabels = {
 	summaryTone: string;
 	summaryTemplates: string;
 	summaryDefaultPages: string;
-	summaryAssetRoles: string;
+	summaryMediaRoles: string;
 	summaryCollections: string;
 	summaryDeferred: string;
 	summaryMissing: string;
@@ -132,7 +132,7 @@ export type OrionLabels = {
 	proposalIntro: string;
 	proposalProfileKey: string;
 	proposalDescription: string;
-	proposalAssetRoles: string;
+	proposalMediaRoles: string;
 	proposalCollections: string;
 	proposalTemplates: string;
 	proposalPages: string;

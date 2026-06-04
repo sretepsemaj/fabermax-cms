@@ -2,11 +2,11 @@
 import SectionsEditor from './sections/sectionsEditor.astro';
 
 import type { CmsPage } from '../../../core/types';
-import type { AdminAssetImageItem } from '../../../../assets/core/types';
+import type { AdminMediaImageItem } from '../../../../media/core/types';
 
 type Props = {
 	page: CmsPage;
-	images?: AdminAssetImageItem[];
+	images?: AdminMediaImageItem[];
 	t: (key: string, fallback: string) => string;
 };
 

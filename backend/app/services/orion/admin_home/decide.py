@@ -41,7 +41,7 @@ ADMIN_HOME_DECISION_SCHEMA: dict[str, Any] = {
         },
         "target_step_key": {
             "type": ["string", "null"],
-            "description": "Visible setup step key, such as site_profile, site_identity, header, pages, assets, or footer.",
+            "description": "Visible setup step key, such as site_profile, site_identity, header, pages, media, or footer.",
         },
         "topic": {
             "type": ["string", "null"],
@@ -144,10 +144,9 @@ def _topic_from_message(message: str, topic: str | None = None) -> str | None:
         "menu": "header",
         "pages": "pages",
         "page": "pages",
-        "assets": "assets",
-        "asset": "assets",
-        "images": "assets",
-        "uploads": "assets",
+        "media": "media",
+        "images": "media",
+        "uploads": "media",
         "footer": "footer",
         "bottom": "footer",
         "launch": "publishing",
@@ -178,7 +177,7 @@ def _topic_from_message(message: str, topic: str | None = None) -> str | None:
 def _step_key_from_topic(topic: str | None) -> str | None:
     if not topic:
         return None
-    if topic in {"site_profile", "site_identity", "header", "pages", "assets", "footer"}:
+    if topic in {"site_profile", "site_identity", "header", "pages", "media", "footer"}:
         return topic
 
     hint = ADMIN_HOME_TOPIC_HINTS.get(topic)

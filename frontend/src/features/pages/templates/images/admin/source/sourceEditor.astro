@@ -29,28 +29,28 @@ function labelize(value: string): string {
 	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-const roleOptions = uniqueOptions(siteProfile?.asset_vocabulary.roles ?? [], source.asset_role);
-const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collections ?? [], source.collection);
+const roleOptions = uniqueOptions(siteProfile?.media_vocabulary.roles ?? [], source.media_role);
+const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collections ?? [], source.collection);
 ---
 
 <div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
 	<div>
 		<div class="text-sm font-medium text-[var(--site-color-text)]">{t('admin.pages.edit.templates.images.source.title', 'Gallery Source')}</div>
-		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">{t('admin.pages.edit.templates.images.source.description', 'Choose which asset role and collection feed this gallery page.')}</p>
+		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">{t('admin.pages.edit.templates.images.source.description', 'Choose which media role and collection feed this gallery page.')}</p>
 	</div>
 
 	<div class="grid gap-4 md:grid-cols-2">
 		<AdminField label={t('admin.pages.edit.templates.images.source.mode', 'Mode')} forId="images-source-mode">
 			<AdminSelect id="images-source-mode" data-image-template-field="source.mode">
-				<option value="all" selected={source.mode === 'all'}>{t('admin.pages.edit.templates.images.source.mode_all', 'All matching assets')}</option>
+				<option value="all" selected={source.mode === 'all'}>{t('admin.pages.edit.templates.images.source.mode_all', 'All matching media')}</option>
 				<option value="filtered" selected={source.mode === 'filtered'}>{t('admin.pages.edit.templates.images.source.mode_filtered', 'Filtered collection')}</option>
 			</AdminSelect>
 		</AdminField>
 
-		<AdminField label={t('admin.pages.edit.templates.images.source.asset_role', 'Asset role')} forId="images-source-asset-role">
-			<AdminSelect id="images-source-asset-role" data-image-template-field="source.asset_role">
+		<AdminField label={t('admin.pages.edit.templates.images.source.media_role', 'Media role')} forId="images-source-media-role">
+			<AdminSelect id="images-source-media-role" data-image-template-field="source.media_role">
 				{roleOptions.map((value) => (
-					<option value={value} selected={source.asset_role === value}>{labelize(value)}</option>
+					<option value={value} selected={source.media_role === value}>{labelize(value)}</option>
 				))}
 			</AdminSelect>
 		</AdminField>
@@ -66,6 +66,6 @@ const collectionOptions = uniqueOptions(siteProfile?.asset_vocabulary.collection
 	</div>
 
 	<div class="rounded-[var(--site-radius-input)] bg-[var(--site-color-panel)] p-3 text-xs text-[var(--site-color-text-muted)]">
-		{t('admin.pages.edit.templates.images.source.profile_note', 'Profile vocabulary: {profile} suggests these labels. Asset categories belong to the Assets detail domain.').replace('{profile}', siteProfile?.label ?? t('admin.pages.edit.templates.images.source.profile_fallback', 'Site profile'))}
+		{t('admin.pages.edit.templates.images.source.profile_note', 'Profile vocabulary: {profile} suggests these labels. Media categories belong to the Media detail domain.').replace('{profile}', siteProfile?.label ?? t('admin.pages.edit.templates.images.source.profile_fallback', 'Site profile'))}
 	</div>
 </div>

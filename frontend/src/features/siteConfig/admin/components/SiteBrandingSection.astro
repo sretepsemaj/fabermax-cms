@@ -13,7 +13,7 @@ type Props = {
 const { site, t } = Astro.props;
 ---
 
-<AdminSection title={t('admin.site.branding.title', 'Branding')} description={t('admin.site.branding.description', 'Basic identity and brand assets.')}>
+<AdminSection title={t('admin.site.branding.title', 'Branding')} description={t('admin.site.branding.description', 'Basic identity and brand media.')}>
 	<AdminField label={t('admin.site.branding.site_name', 'Site name')} forId="site_name">
 		<AdminInput id="site_name" name="site_name" value={site.identity.site_name} />
 	</AdminField>

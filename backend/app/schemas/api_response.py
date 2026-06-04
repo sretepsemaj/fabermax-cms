@@ -14,13 +14,13 @@ def empty_items() -> list[Any]:
 
 ApiResource = Literal[
     "public.pages",
-    "public.assets",
+    "public.media",
     "public.site_config",
     "public.site_profile",
     "public.header_nav",
     "public.footer",
     "admin.pages",
-    "admin.assets",
+    "admin.media",
     "admin.site_config",
     "admin.site_profile",
     "admin.i18n",
@@ -91,12 +91,12 @@ class TemplateData(BaseModel, Generic[T]):
     template: T
 
 
-class AssetData(BaseModel, Generic[T]):
-    asset: T
+class MediaData(BaseModel, Generic[T]):
+    media: T
 
 
-class AssetDeleteData(BaseModel, Generic[T]):
+class MediaDeleteData(BaseModel, Generic[T]):
     deleted: bool = True
     soft_deleted: bool = True
     file_key: str
-    asset: T | None = None
+    media: T | None = None

@@ -9,7 +9,7 @@ from app.utils.paths import normalize_page_path
 
 
 RESERVED_PATHS = {
-    "/assets",
+    "/media",
 }
 
 RESERVED_PATH_PREFIXES = {

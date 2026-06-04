@@ -2,8 +2,8 @@
 import type { CmsPage } from '../../../core/types';
 import type { SiteConfig } from '../../../../siteConfig/core/types';
 
-import { getAssets } from '../../../../assets/public/api';
-import { toImageAssetViewItems } from '../../../../assets/images/core/normalize';
+import { getMedia } from '../../../../media/public/api';
+import { toImageMediaViewItems } from '../../../../media/images/core/normalize';
 
 import { normalizeImageTemplateContent } from '../schema/content';
 import { imageGalleryLayoutRegistry } from './layouts/registry';
@@ -21,15 +21,15 @@ const pageHeader = content.page_header;
 const pageHeaderHeading = pageHeader.heading || page.title || 'Gallery';
 const collection = source.mode === 'filtered' && source.collection ? source.collection : undefined;
 
-const assets = await getAssets({
+const media = await getMedia({
 	apiBaseUrl,
-	asset_role: source.asset_role,
+	media_role: source.media_role,
 	collection,
 	limit: 24,
 	sort: 'sort_order',
 });
 
-const items = toImageAssetViewItems(assets);
+const items = toImageMediaViewItems(media);
 const LayoutComponent = imageGalleryLayoutRegistry[content.display.layout_variant] ?? imageGalleryLayoutRegistry.grid;
 ---
 

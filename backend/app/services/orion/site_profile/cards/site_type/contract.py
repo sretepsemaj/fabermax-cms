@@ -27,10 +27,10 @@ OUT_OF_SCOPE = {
     "starter pages": "starter_pages",
     "pages": "starter_pages",
     "templates": "starter_pages",
-    "asset roles": "assets",
-    "asset collections": "assets",
-    "collections": "assets",
-    "assets": "assets",
+    "media roles": "media",
+    "media collections": "media",
+    "collections": "media",
+    "media": "media",
     "site name": "site_config",
     "logo": "site_config",
     "colors": "site_config",
@@ -99,14 +99,14 @@ def fallback_decision_answer(
             "Starter pages and templates belong to the Starter Pages card. Site Type only handles what kind of site this is and what the business does."
         )
 
-    if "asset" in compact or "collection" in compact or "image" in compact:
-        return resolved_topic, "assets", (
-            "Asset roles and collections belong to the Assets card. Site Type only handles what kind of site this is and what the business does."
+    if "media" in compact or "collection" in compact or "image" in compact:
+        return resolved_topic, "media", (
+            "Media roles and collections belong to the media card. Site Type only handles what kind of site this is and what the business does."
         )
 
     if any(word in compact for word in ("logo", "color", "font", "theme", "seo", "search", "site name")):
         return resolved_topic, "site_config", (
-            "That belongs to Site Identity & Theme. Site Profile only handles the site structure, starter pages, and asset organization."
+            "That belongs to Site Identity & Theme. Site Profile only handles the site structure, starter pages, and media organization."
         )
 
     if mode == "answer_question":

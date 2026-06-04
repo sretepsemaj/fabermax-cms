@@ -34,8 +34,8 @@ export function createSiteProfileReviewCard(
 			title: labels.summaryMediaSection,
 			rows: [
 				{
-					label: labels.summaryAssetRoles,
-					value: humanList(summary.suggested_asset_roles, labels.summaryEmpty),
+					label: labels.summaryMediaRoles,
+					value: humanList(summary.suggested_media_roles, labels.summaryEmpty),
 				},
 				{
 					label: labels.summaryCollections,
@@ -89,12 +89,12 @@ export function createSiteProfileProposalReviewCard(
 				title: labels.summaryMediaSection,
 				rows: [
 					{
-						label: labels.summaryAssetRoles,
-						value: humanList(proposal.asset_vocabulary.roles, labels.summaryEmpty),
+						label: labels.summaryMediaRoles,
+						value: humanList(proposal.media_vocabulary.roles, labels.summaryEmpty),
 					},
 					{
 						label: labels.summaryCollections,
-						value: humanList(proposal.asset_vocabulary.collections, labels.summaryEmpty),
+						value: humanList(proposal.media_vocabulary.collections, labels.summaryEmpty),
 					},
 				],
 			},

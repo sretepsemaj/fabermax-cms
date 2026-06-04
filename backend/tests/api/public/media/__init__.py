@@ -1,0 +1,1 @@
+"""Public media endpoint tests."""
