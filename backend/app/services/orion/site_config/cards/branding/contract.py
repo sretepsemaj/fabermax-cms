@@ -15,7 +15,8 @@ ALLOWED_MODES = [
     "update_card",
     "answer_question",
     "save_card",
-    "out_of_scope",
+    "switch_card",
+    "redirect_domain",
 ]
 
 OUT_OF_SCOPE = {
@@ -65,7 +66,8 @@ def card_contract_for_model() -> dict[str, Any]:
             "If the admin asks about a Branding field or how this card works, use answer_question.",
             "If the admin provides or changes one of the allowed fields, use update_card.",
             "If the admin clearly approves the current card draft or asks to save it, use save_card.",
-            "If the admin asks to change a field outside this card, use out_of_scope and set target_card_key when known.",
+            "If the admin asks to change a field handled by another Site Identity & Theme card, use switch_card and set target_card_key when known.",
+            "If the admin asks to change a field handled by another Orion domain, use redirect_domain and set target_domain_key when known.",
         ],
     }
 
@@ -124,7 +126,7 @@ def fallback_decision_answer(
             "and an optional special font for the displayed site name."
         )
 
-    if mode == "out_of_scope":
+    if mode in {"switch_card", "redirect_domain"}:
         return resolved_topic, target_card_key, (
             "That belongs outside Branding. This card only handles the site name, "
             "optional logo path, and optional site-name font."

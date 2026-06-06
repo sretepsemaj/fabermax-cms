@@ -23,7 +23,6 @@ import {
 	applySiteProfileProposal,
 	decideSiteProfileRoute,
 	postSiteProfileProposal,
-	proposeSiteProfile,
 } from '../../api';
 import type { OrionStepController } from './types';
 import { isSiteProfileProposal, isSiteProfileSummary } from '../workflowGuards';
@@ -137,7 +136,12 @@ export const siteProfileStep: SiteProfileStepController = {
 	},
 
 	async propose(summary: OrionSummary): Promise<OrionSiteProfileProposal> {
-		return await proposeSiteProfile(summary);
+		const activeCardKey = typeof summary.model_input?.card_key === 'string' ? summary.model_input.card_key : null;
+		const result = await postSiteProfileProposal(summary.admin_message || '', summary, {
+			cardKey: activeCardKey,
+			currentCardDraft: currentCardDraftForSummary(summary, activeCardKey),
+		});
+		return result.proposal;
 	},
 
 	createProposalMessage(proposal: OrionSiteProfileProposal, labels: OrionLabels): OrionMessage {

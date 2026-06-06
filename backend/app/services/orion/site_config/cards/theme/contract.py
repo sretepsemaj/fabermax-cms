@@ -15,7 +15,8 @@ ALLOWED_MODES = [
     "update_card",
     "answer_question",
     "save_card",
-    "out_of_scope",
+    "switch_card",
+    "redirect_domain",
 ]
 
 OUT_OF_SCOPE = {
@@ -62,7 +63,8 @@ def card_contract_for_model() -> dict[str, Any]:
             "If the admin provides a color theme preference, use update_card.",
             "If the admin clearly approves the current card draft or asks to save it, use save_card.",
             "If the admin asks for exact per-field color control, explain that Orion can create a balanced suggestion and the admin can adjust fields before saving.",
-            "If the admin asks to change a field outside this card, use out_of_scope and set target_card_key when known.",
+            "If the admin asks to change a field handled by another Site Identity & Theme card, use switch_card and set target_card_key when known.",
+            "If the admin asks to change a field handled by another Orion domain, use redirect_domain and set target_domain_key when known.",
         ],
     }
 
@@ -107,7 +109,7 @@ def fallback_decision_answer(
             "Give one main color, an optional accent color, and whether you prefer a light or dark theme."
         )
 
-    if mode == "out_of_scope":
+    if mode in {"switch_card", "redirect_domain"}:
         return resolved_topic, target_card_key, (
             "That belongs outside Theme. This card only handles the main color, optional accent color, and light or dark mode."
         )

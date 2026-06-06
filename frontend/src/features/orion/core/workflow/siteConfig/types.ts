@@ -23,7 +23,13 @@ export type OrionSiteProposal = {
 	default_seo_title: string | null;
 	default_seo_description: string | null;
 	agent_notes: string;
+	apply_mode: 'put' | 'patch';
 	metadata: Record<string, unknown>;
+};
+
+export type OrionSitePostProposalResult = {
+	summary: OrionSiteSummary;
+	proposal: OrionSiteProposal;
 };
 
 export type OrionSitePatchChange = {
@@ -52,16 +58,15 @@ export type OrionSitePatchProposal = {
 
 export type OrionSiteDecision = {
 	mode:
-		| 'create_summary'
-		| 'update_summary'
-		| 'answer_question'
-		| 'confirm_summary'
-		| 'save_card'
 		| 'update_card'
-		| 'out_of_scope'
+		| 'answer_question'
+		| 'save_card'
+		| 'switch_card'
+		| 'redirect_domain'
 		| 'off_topic';
 	card_key: string | null;
 	target_card_key: string | null;
+	target_domain_key: string | null;
 	offer_navigation: boolean;
 	topic: string | null;
 	answer: string | null;

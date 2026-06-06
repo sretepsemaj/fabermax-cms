@@ -7,7 +7,6 @@ import type {
 	OrionWorkflowSummary,
 } from '../../../core/types';
 import type { OrionSiteProposal, OrionSiteSummary } from '../../../core/workflow/siteConfig';
-import type { OrionSitePatchProposal } from '../../../core/workflow/siteConfig';
 import {
 	createSiteConfigApplySuccessMessage,
 	createSiteConfigConfirmedMessage,
@@ -16,20 +15,15 @@ import {
 } from '../../../core/workflow/siteConfig';
 import {
 	applySiteProposal,
-	applySitePatch,
 	decideSiteRoute,
-	proposeSite,
-	proposeSitePatch,
-	summarizeSiteContext,
+	postSiteConfigProposal,
 } from '../../api';
 import type { OrionStepController } from './types';
-import { isSitePatchProposal, isSiteProposal, isSiteSummary } from '../workflowGuards';
+import { isSiteProposal, isSiteSummary } from '../workflowGuards';
 import {
 	getSiteConfigCard,
 	getSiteConfigCardByKey,
-	getSiteConfigCardForSummary,
 } from '../../../core/workflow/siteConfig';
-import { patchAdminSiteConfig } from '../../../../siteConfig/admin/api';
 
 type SiteConfigActionContext = {
 	action: OrionMessageAction['id'];
@@ -47,7 +41,11 @@ type SiteConfigSubmitContext = {
 	appendMessage: (message: OrionMessage) => void;
 };
 
-type SiteConfigProposal = OrionSiteProposal | OrionSitePatchProposal;
+type SiteConfigStepController = OrionStepController<OrionSiteSummary, OrionSiteProposal> & {
+	createEditMessage: (labels: OrionLabels) => OrionMessage;
+	handleAction: (context: SiteConfigActionContext) => Promise<boolean>;
+	handleSubmit: (context: SiteConfigSubmitContext) => Promise<boolean>;
+};
 
 const SWITCH_ACTION_CARD_KEYS: Partial<Record<OrionMessageAction['id'], string>> = {
 	switch_to_branding: 'branding',
@@ -57,80 +55,59 @@ const SWITCH_ACTION_CARD_KEYS: Partial<Record<OrionMessageAction['id'], string>>
 	switch_to_seo: 'seo',
 };
 
-type SiteConfigStepController = OrionStepController<OrionSiteSummary, SiteConfigProposal> & {
-	createEditMessage: (labels: OrionLabels) => OrionMessage;
-	handleAction: (context: SiteConfigActionContext) => Promise<boolean>;
-	handleSubmit: (context: SiteConfigSubmitContext) => Promise<boolean>;
-};
-
-let cardSaveRefreshScheduled = false;
-
-function scheduleSiteConfigRefresh(): void {
-	if (cardSaveRefreshScheduled || typeof window === 'undefined') return;
-	cardSaveRefreshScheduled = true;
-
-	window.setTimeout(() => {
-		window.location.reload();
-	}, 900);
-}
-
-const SAVED_SETTING_GUIDES: Record<string, { label: string; valueHint: string }> = {
-	site_name: {
-		label: 'Site name',
-		valueHint: 'Use the new public site or business name you want visitors to see.',
-	},
-	short_description: {
-		label: 'Short description',
-		valueHint: 'Use a short plain-language sentence describing the site.',
-	},
-	logo_preference: {
-		label: 'Logo',
-		valueHint: 'Use the logo field if you have a file, or leave it empty if you do not have a logo yet.',
-	},
-	style_words: {
-		label: 'Style words',
-		valueHint: 'Use words like clean, professional, warm, playful, elegant, or sharp.',
-	},
-	color_preferences: {
-		label: 'Theme colors',
-		valueHint: 'Update the theme color fields, then save Site Identity & Theme.',
-	},
-	font_preference: {
-		label: 'Font',
-		valueHint: 'Use a broad font like sans-serif or a named font like Montserrat.',
-	},
-	corner_style: {
-		label: 'Corner style',
-		valueHint: 'Use Soft for less rounded corners, or Square for sharp corners.',
-	},
-	seo_title: {
-		label: 'SEO title',
-		valueHint: 'Use a clear search title with the site name and main business type.',
-	},
-	seo_description: {
-		label: 'Search description',
-		valueHint: 'Use one clear sentence describing what the business offers.',
-	},
-};
-
-const SITE_SETTING_LABELS: Record<string, string> = Object.fromEntries(
-	Object.entries(SAVED_SETTING_GUIDES).map(([field, guide]) => [field, guide.label]),
-);
-
-function savedSettingsGuideMessage(topic: string | null, labels: OrionLabels): string {
-	const guide = topic ? SAVED_SETTING_GUIDES[topic] : null;
-	if (!guide) {
-		return `Site Identity & Theme is already saved. If you want to change this now, update the matching field in Site Identity & Theme and press ${labels.siteApplyProposal}.`;
+async function confirmSiteConfigDraft({
+	workflow,
+	labels,
+	setWorkflow,
+	appendMessage,
+}: {
+	workflow: OrionWorkflowState;
+	labels: OrionLabels;
+	setWorkflow: (workflow: OrionWorkflowState) => void;
+	appendMessage: (message: OrionMessage) => void;
+}): Promise<void> {
+	if (!isSiteSummary(workflow.summary)) return;
+	if (!isSiteProposal(workflow.proposal)) {
+		appendMessage(siteConfigStep.createProposalErrorMessage(labels));
+		return;
 	}
 
-	return [
-		'Site Identity & Theme is already saved. This sounds like an identity or theme change.',
-		'',
-		`Field: ${guide.label}`,
-		`Suggested value: ${guide.valueHint}`,
-		'',
-		`Update that field in Site Identity & Theme, then press ${labels.siteApplyProposal}.`,
-	].join('\n');
+	const confirmedWorkflow: OrionWorkflowState = {
+		...workflow,
+		step: 'proposal_ready',
+	};
+	setWorkflow(confirmedWorkflow);
+	appendMessage(siteConfigStep.createConfirmedMessage(labels));
+	appendMessage(siteConfigStep.createProposalMessage(workflow.proposal, labels));
+}
+
+async function applyReadySiteConfigProposal({
+	workflow,
+	labels,
+	setWorkflow,
+	appendMessage,
+}: {
+	workflow: OrionWorkflowState;
+	labels: OrionLabels;
+	setWorkflow: (workflow: OrionWorkflowState) => void;
+	appendMessage: (message: OrionMessage) => void;
+}): Promise<boolean> {
+	if (!isSiteProposal(workflow.proposal)) return false;
+
+	try {
+		await siteConfigStep.apply(workflow.proposal);
+		setWorkflow({
+			...workflow,
+			step: 'applied',
+			proposal: null,
+		});
+		appendMessage(siteConfigStep.createApplySuccessMessage(labels));
+	} catch (error) {
+		console.error('[orion] site apply failed', error);
+		appendMessage(siteConfigStep.createApplyErrorMessage(labels));
+	}
+
+	return true;
 }
 
 function switchActionForDecision(decision: { offer_navigation?: boolean; target_card_key?: string | null }): OrionMessageAction | null {
@@ -160,159 +137,18 @@ function appendDecisionAnswer(
 	});
 }
 
-function humanSiteSettingField(field: string): string {
-	return SITE_SETTING_LABELS[field] || field
-		.replace(/[_-]+/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim()
-		.replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-function missingFieldsMessage(summary: OrionSiteSummary, labels: OrionLabels): string {
-	const missing = summary.missing_fields.map(humanSiteSettingField).filter(Boolean);
-	if (!missing.length) return '';
-
-	if (missing.length === 1) {
-		return `${labels.summaryMissing}: ${missing[0]}.\n\nTell me that detail, or ask me to suggest it.`;
-	}
-
-	if (missing.length === 2) {
-		return `${labels.summaryMissing}: ${missing.join(' and ')}.\n\nTell me those details, or ask me to suggest them.`;
-	}
-
-	return `${labels.summaryMissing}: ${missing.join(', ')}.\n\nTell me those details, or ask me to suggest the parts that can be safely generated.`;
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function stringValue(value: unknown): string {
-	return typeof value === 'string' ? value : '';
-}
-
-function stringList(value: unknown): string[] {
-	return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
-}
-
-function summaryFromPatchProposal(
-	existing: OrionSiteSummary | null,
-	patch: OrionSitePatchProposal,
-): OrionSiteSummary | null {
-	const summary = patch.metadata.orion_summary;
-	if (!isRecord(summary)) return existing;
-
-	return {
-		site_name: stringValue(summary.site_name) || existing?.site_name || '',
-		short_description: stringValue(summary.short_description) || existing?.short_description || '',
-		logo_preference: stringValue(summary.logo_preference) || existing?.logo_preference || '',
-		style_words: stringList(summary.style_words),
-		color_preferences: stringList(summary.color_preferences),
-		font_preference: stringValue(summary.font_preference) || existing?.font_preference || '',
-		corner_style: stringValue(summary.corner_style) || existing?.corner_style || 'soft',
-		seo_title: stringValue(summary.seo_title) || existing?.seo_title || '',
-		seo_description: stringValue(summary.seo_description) || existing?.seo_description || '',
-		missing_fields: existing?.missing_fields || [],
-	};
-}
-
-async function confirmSiteConfigDraft({
-	workflow,
-	labels,
-	setWorkflow,
-	appendMessage,
-}: {
-	workflow: OrionWorkflowState;
-	labels: OrionLabels;
-	setWorkflow: (workflow: OrionWorkflowState) => void;
-	appendMessage: (message: OrionMessage) => void;
-}): Promise<void> {
-	if (!isSiteSummary(workflow.summary)) return;
-
-	const activeCard = getSiteConfigCardForSummary(workflow.summary);
-	if (activeCard) {
-		try {
-			await patchAdminSiteConfig(activeCard.patchFromSummary(workflow.summary));
-			setWorkflow({
-				...workflow,
-				step: 'collecting',
-				activeCardKey: activeCard.nextCardKey,
-				summary: null,
-				proposal: null,
-			});
-			appendMessage({
-				role: 'assistant',
-				text: activeCard.successMessage,
-			});
-			scheduleSiteConfigRefresh();
-		} catch (error) {
-			console.error('[orion] site config card apply failed', error);
-			appendMessage(siteConfigStep.createApplyErrorMessage(labels));
-		}
-		return;
-	}
-
-	const missingMessage = missingFieldsMessage(workflow.summary, labels);
-	if (missingMessage) {
-		appendMessage({
-			role: 'assistant',
-			text: missingMessage,
-		});
-		return;
-	}
-
-	const confirmedWorkflow: OrionWorkflowState = {
-		...workflow,
-		step: 'confirmed',
-	};
-	setWorkflow(confirmedWorkflow);
-	appendMessage(siteConfigStep.createConfirmedMessage(labels));
-
-	try {
-		const proposal = await siteConfigStep.propose(workflow.summary);
-		setWorkflow({
-			...confirmedWorkflow,
-			step: 'proposal_ready',
-			proposal,
-		});
-		appendMessage(siteConfigStep.createProposalMessage(proposal, labels));
-	} catch (error) {
-		console.error('[orion] site proposal failed', error);
-		appendMessage(siteConfigStep.createProposalErrorMessage(labels));
-	}
-}
-
-async function applyReadySiteConfigProposal({
-	workflow,
-	labels,
-	setWorkflow,
-	appendMessage,
-}: {
-	workflow: OrionWorkflowState;
-	labels: OrionLabels;
-	setWorkflow: (workflow: OrionWorkflowState) => void;
-	appendMessage: (message: OrionMessage) => void;
-}): Promise<boolean> {
-	if (!isSiteProposal(workflow.proposal) && !isSitePatchProposal(workflow.proposal)) return false;
-
-	try {
-		await siteConfigStep.apply(workflow.proposal);
-		const appliedSummary = isSitePatchProposal(workflow.proposal)
-			? summaryFromPatchProposal(isSiteSummary(workflow.summary) ? workflow.summary : null, workflow.proposal)
-			: workflow.summary;
-		setWorkflow({
-			...workflow,
-			step: 'applied',
-			summary: appliedSummary,
-			proposal: null,
-		});
-		appendMessage(siteConfigStep.createApplySuccessMessage(labels));
-	} catch (error) {
-		console.error('[orion] site apply failed', error);
-		appendMessage(siteConfigStep.createApplyErrorMessage(labels));
-	}
-
-	return true;
+function currentCardDraftForSummary(
+	summary: OrionSiteSummary | null,
+	cardKey: string | null | undefined,
+): Record<string, unknown> | null {
+	const card = getSiteConfigCardByKey(cardKey);
+	if (!card) return null;
+	const draft = card.draftFromSummary(summary);
+	return isRecord(draft) ? draft : null;
 }
 
 export const siteConfigStep: SiteConfigStepController = {
@@ -320,10 +156,11 @@ export const siteConfigStep: SiteConfigStepController = {
 
 	async summarize(message: string, currentSummary?: OrionSiteSummary | null): Promise<OrionSiteSummary> {
 		const activeCard = getSiteConfigCard(currentSummary?.model_input?.card_key as string | null | undefined);
-		return await summarizeSiteContext(message, currentSummary, {
+		const result = await postSiteConfigProposal(message, currentSummary, {
 			cardKey: activeCard.cardKey,
 			currentCardDraft: activeCard.draftFromSummary(currentSummary ?? null),
 		});
+		return result.summary;
 	},
 
 	merge(existing: OrionWorkflowSummary | null, next: OrionSiteSummary): OrionSiteSummary {
@@ -346,18 +183,19 @@ export const siteConfigStep: SiteConfigStepController = {
 	},
 
 	async propose(summary: OrionSiteSummary): Promise<OrionSiteProposal> {
-		return await proposeSite(summary);
+		const activeCardKey = typeof summary.model_input?.card_key === 'string' ? summary.model_input.card_key : null;
+		const result = await postSiteConfigProposal(summary.admin_message || '', summary, {
+			cardKey: activeCardKey,
+			currentCardDraft: currentCardDraftForSummary(summary, activeCardKey),
+		});
+		return result.proposal;
 	},
 
-	createProposalMessage(proposal: SiteConfigProposal, labels: OrionLabels): OrionMessage {
+	createProposalMessage(proposal: OrionSiteProposal, labels: OrionLabels): OrionMessage {
 		return createSiteConfigProposalMessage(proposal, labels);
 	},
 
-	async apply(proposal: SiteConfigProposal): Promise<void> {
-		if (isSitePatchProposal(proposal)) {
-			await applySitePatch(proposal);
-			return;
-		}
+	async apply(proposal: OrionSiteProposal): Promise<void> {
 		await applySiteProposal(proposal);
 	},
 
@@ -408,7 +246,6 @@ export const siteConfigStep: SiteConfigStepController = {
 		}
 
 		if (action === 'confirm_summary') {
-			if (!isSiteSummary(workflow.summary)) return true;
 			await confirmSiteConfigDraft({ workflow, labels, setWorkflow, appendMessage });
 			return true;
 		}
@@ -446,56 +283,46 @@ export const siteConfigStep: SiteConfigStepController = {
 			const decision = await decideSiteRoute(text, currentSummary, {
 				cardKey: activeCard.cardKey,
 				currentCardDraft,
-				savedCardValues: workflow.step === 'applied'
-					? activeCard.draftFromSummary(currentSummary)
-					: null,
+				savedCardValues:
+					workflow.step === 'applied' ? activeCard.draftFromSummary(currentSummary) : null,
 			});
 
-			if (workflow.step === 'applied') {
-				if (
-					decision.answer &&
-					(decision.mode === 'answer_question' || decision.mode === 'off_topic' || decision.mode === 'out_of_scope')
-				) {
-					appendDecisionAnswer(decision, appendMessage, labels.editReply);
-					return true;
-				}
+			if (decision.mode === 'answer_question' && decision.answer) {
+				appendMessage({
+					role: 'assistant',
+					text: decision.answer,
+				});
+				return true;
+			}
 
-				const patch = await proposeSitePatch(text, currentSummary);
-				if (!patch.changes.length) {
+			if (decision.mode === 'switch_card' && decision.target_card_key) {
+				const targetCard = getSiteConfigCardByKey(decision.target_card_key);
+				if (targetCard) {
+					setWorkflow({
+						...workflow,
+						activeCardKey: targetCard.cardKey,
+					});
 					appendMessage({
 						role: 'assistant',
-						text: savedSettingsGuideMessage(decision.topic, labels),
+						text: decision.answer || targetCard.entryMessage,
 					});
 					return true;
 				}
-				setWorkflow({
-					...workflow,
-					step: 'proposal_ready',
-					proposal: patch,
-				});
-				appendMessage(siteConfigStep.createProposalMessage(patch, labels));
-				return true;
 			}
 
 			if (
-				(decision.mode === 'answer_question' || decision.mode === 'off_topic' || decision.mode === 'out_of_scope') &&
-				decision.answer
+				(decision.mode === 'redirect_domain' || decision.mode === 'off_topic' || decision.mode === 'save_card')
+				&& !decision.should_change_draft
 			) {
-				appendDecisionAnswer(decision, appendMessage, labels.editReply);
-				return true;
-			}
-
-			if ((decision.mode === 'confirm_summary' || decision.mode === 'save_card') && currentSummary) {
-				if (workflow.step === 'proposal_ready') {
-					const applied = await applyReadySiteConfigProposal({ workflow, labels, setWorkflow, appendMessage });
-					if (applied) return true;
-					appendMessage({
-						role: 'assistant',
-						text: `Ready to save. Use the ${labels.siteApplyProposal} button when you want to apply these settings.`,
-					});
+				if (decision.mode === 'save_card' && currentSummary && workflow.proposal) {
+					await confirmSiteConfigDraft({ workflow, labels, setWorkflow, appendMessage });
 					return true;
 				}
-				await confirmSiteConfigDraft({ workflow, labels, setWorkflow, appendMessage });
+
+				appendMessage({
+					role: 'assistant',
+					text: decision.answer || labels.editReply,
+				});
 				return true;
 			}
 
@@ -504,21 +331,22 @@ export const siteConfigStep: SiteConfigStepController = {
 				return true;
 			}
 
-			const summary = await summarizeSiteContext(text, currentSummary, {
-				cardKey: activeCard.cardKey,
+			const nextCardKey = decision.card_key || activeCard.cardKey;
+			const result = await postSiteConfigProposal(text, currentSummary, {
+				cardKey: nextCardKey,
 				currentCardDraft,
 			});
-			const mergedSummary = siteConfigStep.merge(workflow.summary, summary);
+			const mergedSummary = siteConfigStep.merge(workflow.summary, result.summary);
 			setWorkflow({
 				domain: workflow.domain,
-				activeCardKey: activeCard.cardKey,
 				step: 'summary_ready',
+				activeCardKey: nextCardKey,
 				summary: mergedSummary,
-				proposal: null,
+				proposal: result.proposal,
 			});
 			appendMessage(siteConfigStep.createSummaryMessage(mergedSummary, labels));
 		} catch (error) {
-			console.error('[orion] site summary failed', error);
+			console.error('[orion] site proposal failed', error);
 			appendMessage({
 				role: 'assistant',
 				text: labels.summaryError,

@@ -51,13 +51,11 @@ class OrionSiteSummaryData(BaseModel):
 
 
 SiteDecisionMode = Literal[
-    "create_summary",
-    "update_summary",
-    "answer_question",
-    "confirm_summary",
-    "save_card",
     "update_card",
-    "out_of_scope",
+    "answer_question",
+    "save_card",
+    "switch_card",
+    "redirect_domain",
     "off_topic",
 ]
 
@@ -74,6 +72,7 @@ class OrionSiteDecision(BaseModel):
     mode: SiteDecisionMode = "off_topic"
     card_key: str | None = None
     target_card_key: str | None = None
+    target_domain_key: str | None = None
     offer_navigation: bool = False
     topic: str | None = None
     answer: str | None = None
@@ -97,10 +96,23 @@ class OrionSiteProposal(BaseModel):
     default_seo_title: str | None = None
     default_seo_description: str | None = None
     agent_notes: str = ""
+    apply_mode: Literal["put", "patch"] = "patch"
     metadata: dict[str, object] = Field(default_factory=dict)
 
 
 class OrionSiteProposalData(BaseModel):
+    proposal: OrionSiteProposal
+
+
+class OrionSitePostProposalRequest(BaseModel):
+    message: str = ""
+    current_summary: OrionSiteSummary | dict[str, object] | None = None
+    card_key: str | None = None
+    current_card_draft: dict[str, object] | None = None
+
+
+class OrionSitePostProposalData(BaseModel):
+    summary: OrionSiteSummary
     proposal: OrionSiteProposal
 
 

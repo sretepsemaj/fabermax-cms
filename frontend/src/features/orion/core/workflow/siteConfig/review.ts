@@ -59,7 +59,6 @@ function summaryFromProposal(proposal: OrionSiteProposal): Partial<OrionSiteSumm
 function siteConfigDescription(summary: OrionSiteSummary, empty: string): string {
 	if (summary.short_description.trim()) return summary.short_description.trim();
 
-	const style = summary.style_words.map(titleCaseToken).join(', ');
 	const style = summary.style_words.map(humanizeToken).join(', ');
 	if (style && summary.site_name.trim()) return `${summary.site_name.trim()} with a ${style.toLowerCase()} feel.`;
 	if (summary.site_name.trim()) return `${summary.site_name.trim()} site identity.`;

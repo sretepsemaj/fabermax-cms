@@ -4,30 +4,26 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteDecision, OrionSiteSummary
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site_config.cards import (
-    get_site_card_contract,
-    get_site_card_fallback_answer,
-)
-from app.services.orion.site_config.page_context import site_config_page_context_for_model
-from app.services.orion.text import (
-    string_value,
-)
+from app.services.orion.site_config.cards import get_site_config_card_fallback_answer
+from app.services.orion.site_config.page_context import site_config_decide_context_for_model
+from app.services.orion.text import string_value
 
 
-SITE_DECISION_SYSTEM_PROMPT = (
+SITE_CONFIG_DECISION_SYSTEM_PROMPT = (
     "You are an Orion decision router for Step 02 Site Identity & Theme setup. "
-    "Your job is to decide what the admin message is trying to do. "
+    "Your job is to classify the admin message using the provided Site Identity & Theme context. "
     "Do not rewrite drafts. Do not save data. Do not call tools. "
     "Return JSON only. Keep JSON keys and enum values in English."
 )
 
-SITE_DECISION_SCHEMA: dict[str, Any] = {
+SITE_CONFIG_DECISION_SCHEMA: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
     "required": [
         "mode",
         "card_key",
         "target_card_key",
+        "target_domain_key",
         "offer_navigation",
         "topic",
         "answer",
@@ -39,27 +35,29 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
         "mode": {
             "type": "string",
             "enum": [
-                "create_summary",
-                "update_summary",
-                "answer_question",
-                "confirm_summary",
-                "save_card",
                 "update_card",
-                "out_of_scope",
+                "answer_question",
+                "save_card",
+                "switch_card",
+                "redirect_domain",
                 "off_topic",
             ],
         },
         "card_key": {
             "type": ["string", "null"],
-            "description": "The active setup card key, such as branding, when the request is card-scoped.",
+            "description": "The active Site Identity & Theme card key: branding, typography, theme, components, or seo.",
         },
         "target_card_key": {
             "type": ["string", "null"],
-            "description": "The card that should handle an out-of-scope request, when known.",
+            "description": "A target card on this Site Identity & Theme page when switching cards.",
+        },
+        "target_domain_key": {
+            "type": ["string", "null"],
+            "description": "A target CMS domain outside Site Identity & Theme, such as site_profile, header_nav, pages, media, footer, or contact_page.",
         },
         "offer_navigation": {
             "type": "boolean",
-            "description": "True when the UI should offer a button to switch to target_card_key.",
+            "description": "True when the UI should offer a card switch or domain route.",
         },
         "topic": {
             "type": ["string", "null"],
@@ -67,15 +65,15 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
         },
         "answer": {
             "type": ["string", "null"],
-            "description": "Brief admin-facing answer when mode is answer_question, out_of_scope, or off_topic.",
+            "description": "Brief admin-facing answer when no draft update should run immediately.",
         },
         "reason": {
             "type": ["string", "null"],
-            "description": "Short internal reason for the decision, useful for future training data.",
+            "description": "Short internal reason for future training data.",
         },
         "should_change_draft": {
             "type": "boolean",
-            "description": "True only when a site config draft should be created or patched.",
+            "description": "True only when the active card draft should be created or updated.",
         },
         "confidence": {
             "type": "string",
@@ -84,67 +82,20 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
     },
 }
 
-
-def _site_card_decision_model_input(
-    *,
-    admin_message: str,
-    card_key: str,
-    current_card_draft: dict[str, object] | None = None,
-    saved_card_values: dict[str, object] | None = None,
-) -> dict[str, object]:
-    active_card = get_site_card_contract(card_key)
-    allowed_modes = active_card.get("allowed_modes", [])
-
-    return {
-        "task": "site_config_card_decide",
-        "goal": (
-            "Classify the admin message for the active Site Identity & Theme card. "
-            "Do not rewrite drafts. Do not save data. Return one allowed mode only."
-        ),
-        "step": "site_config",
-        "page_context": site_config_page_context_for_model(),
-        "active_card": active_card,
-        "current_card_draft": current_card_draft,
-        "saved_card_values": saved_card_values,
-        "allowed_modes": allowed_modes,
-        "decision_rules": {
-            "update_card": [
-                "Use when the admin provides or changes values for fields in active_card.allowed_fields.",
-                "Set should_change_draft true.",
-            ],
-            "answer_question": [
-                "Use when the admin asks what an active card field means or how this card works.",
-                "Answer briefly and set should_change_draft false.",
-            ],
-            "save_card": [
-                "Use when the admin clearly approves the active card draft or asks to save it.",
-                "Examples: save it, looks good, continue, yes, good enough, what now.",
-                "Set should_change_draft false.",
-            ],
-            "out_of_scope": [
-                "Use when the admin asks for a change outside active_card.allowed_fields.",
-                "Set target_card_key from active_card.out_of_scope when possible.",
-                "Set offer_navigation true only when target_card_key is another card on this Site Identity & Theme page and the admin is trying to work on that card.",
-                "Set offer_navigation false for general explanation questions, unsupported cards, or topics outside this page.",
-                "Answer briefly by naming the right card and set should_change_draft false.",
-            ],
-        },
-        "output_shape": {
-            "mode": "update_card|answer_question|save_card|out_of_scope",
-            "card_key": "string|null",
-            "target_card_key": "string|null",
-            "offer_navigation": "boolean",
-            "topic": "string|null",
-            "answer": "string|null",
-            "reason": "string|null",
-            "should_change_draft": "boolean",
-            "confidence": "low|medium|high",
-        },
-        "admin_message": admin_message,
-    }
+VALID_MODES = {
+    "update_card",
+    "answer_question",
+    "save_card",
+    "switch_card",
+    "redirect_domain",
+    "off_topic",
+}
+VALID_CARD_KEYS = {"branding", "typography", "theme", "components", "seo"}
+VALID_DOMAIN_KEYS = {"site_profile", "header_nav", "pages", "media", "footer", "contact_page"}
+VALID_CONFIDENCE = {"low", "medium", "high"}
 
 
-def _site_decision_model_input(
+def _site_config_decision_model_input(
     *,
     admin_message: str,
     current_draft: OrionSiteSummary | None,
@@ -152,9 +103,10 @@ def _site_decision_model_input(
     current_card_draft: dict[str, object] | None = None,
     saved_card_values: dict[str, object] | None = None,
 ) -> dict[str, object]:
-    return _site_card_decision_model_input(
+    return site_config_decide_context_for_model(
         admin_message=admin_message,
-        card_key=card_key or "branding",
+        card_key=card_key,
+        current_draft=current_draft,
         current_card_draft=current_card_draft,
         saved_card_values=saved_card_values,
     )
@@ -164,111 +116,115 @@ def _safe_choice(value: str, allowed: set[str], fallback: str) -> str:
     return value if value in allowed else fallback
 
 
+def _safe_nullable_choice(value: str | None, allowed: set[str]) -> str | None:
+    if value in allowed:
+        return value
+    return None
+
+
+def _active_card_key(model_input: dict[str, object]) -> str:
+    active_card = model_input.get("active_card")
+    if isinstance(active_card, dict):
+        card_key = string_value(active_card.get("card_key"))
+        if card_key in VALID_CARD_KEYS:
+            return card_key
+    return "branding"
+
+
 def _compact_message(value: str) -> str:
     return " ".join(str(value or "").strip().lower().replace("-", " ").replace("_", " ").split())
 
 
-def _can_offer_card_switch(target_card_key: str | None) -> bool:
-    return target_card_key in {"branding", "typography", "theme", "components", "seo"}
-
-
-def _topic_from_message(message: str, topic: str | None = None) -> str | None:
+def _fallback_target_from_message(message: str) -> tuple[str | None, str | None]:
     compact = _compact_message(message)
-    normalized_topic = _compact_message(topic or "")
 
-    if normalized_topic in {"seo", "seo title", "search description", "seo description"}:
-        return "seo_description"
-    if normalized_topic in {"font", "fonts", "font preference", "typography"}:
-        return "font_preference"
-    if normalized_topic in {"logo", "logo preference", "logo path"}:
-        return "logo_preference"
-    if normalized_topic in {"corner", "corners", "corner style", "radius"}:
-        return "corner_style"
-
-    if "search description" in compact or "seo description" in compact:
-        return "seo_description"
-    if "seo" in compact:
-        return "seo_title"
-    if "font" in compact or "typography" in compact:
-        return "font_preference"
-    if "logo" in compact:
-        return "logo_preference"
-    if "corner" in compact or "rounded" in compact or "radius" in compact:
-        return "corner_style"
-    if "starter page" in compact or "starter pages" in compact or "page" in compact:
-        return "starter_pages"
-    if "media role" in compact or "media roles" in compact or "collection" in compact:
-        return "site_profile"
-    if "contact" in compact and ("phone" in compact or "email" in compact or "address" in compact):
-        return "contact_details"
-    if "weather" in compact or "temperature" in compact or "forecast" in compact:
-        return "weather"
-
-    return topic
-
-
-def _fallback_answer(message: str, *, mode: str, topic: str | None) -> tuple[str | None, str | None]:
-    resolved_topic = _topic_from_message(message, topic)
-
-    answers = {
-        "seo_description": (
-            "A search description is the short sentence search engines or link previews may show under your site title. "
-            "For this step, I can draft one from your business name and style."
-        ),
-        "seo_title": (
-            "An SEO title is the default title search engines may show for the site. "
-            "A clear choice is usually the site name plus the main business type."
-        ),
-        "font_preference": (
-            "The font setting controls the general typography direction for the site. "
-            "You can use a broad style like sans-serif, or a named font like Montserrat."
-        ),
-        "logo_preference": (
-            "The logo setting tells Orion whether you have a logo now, do not have one, or want to add one later. "
-            "The actual logo file can be handled in the media/settings flow."
-        ),
-        "corner_style": (
-            "Corner style controls how sharp or rounded buttons, inputs, and panels feel. "
-            "Use Square for sharp corners, Soft for subtle corners, or Rounded for a friendlier look."
-        ),
-        "starter_pages": (
-            "Starter pages belong to the site structure step, not Site Identity & Theme. "
-            "This step is only for the site name, branding, colors, fonts, and search basics."
-        ),
-        "site_profile": (
-            "Media roles and collections belong to the Site Profile setup. "
-            "This step is only for branding, theme, typography, and search basics."
-        ),
-        "contact_details": (
-            "Phone, email, address, and contact details belong to the Contact page step. "
-            "This step is only for the global site name, branding, colors, fonts, and search basics."
-        ),
-        "weather": (
-            "I can help with Site Identity & Theme here, but weather is outside this setup step. "
-            "Tell me the site name, branding feel, colors, logo preference, font, or search description ideas."
-        ),
+    card_aliases = {
+        "branding": "branding",
+        "site name": "branding",
+        "logo": "branding",
+        "typography": "typography",
+        "font": "typography",
+        "fonts": "typography",
+        "theme": "theme",
+        "color": "theme",
+        "colors": "theme",
+        "components": "components",
+        "button": "components",
+        "radius": "components",
+        "seo": "seo",
+        "search": "seo",
+        "search description": "seo",
     }
+    for phrase, target in card_aliases.items():
+        if phrase in compact:
+            return target, None
 
-    answer = answers.get(resolved_topic or "")
-    if answer:
-        return resolved_topic, answer
+    domain_aliases = {
+        "starter page": "site_profile",
+        "starter pages": "site_profile",
+        "template": "site_profile",
+        "templates": "site_profile",
+        "media role": "site_profile",
+        "media roles": "site_profile",
+        "collection": "site_profile",
+        "collections": "site_profile",
+        "header": "header_nav",
+        "navigation": "header_nav",
+        "nav": "header_nav",
+        "menu": "header_nav",
+        "page content": "pages",
+        "edit page": "pages",
+        "footer": "footer",
+        "bottom": "footer",
+        "contact": "contact_page",
+        "phone": "contact_page",
+        "email": "contact_page",
+        "address": "contact_page",
+    }
+    for phrase, target in domain_aliases.items():
+        if phrase in compact:
+            return None, target
 
-    if mode == "off_topic":
-        return resolved_topic, (
-            "I can help with Site Identity & Theme here: site name, branding feel, colors, logo preference, font, "
-            "and search description. That request belongs outside this step."
+    return None, None
+
+
+def _fallback_answer(
+    message: str,
+    *,
+    active_card_key: str,
+    mode: str,
+    topic: str | None,
+    target_card_key: str | None,
+    target_domain_key: str | None,
+    answer: str | None,
+) -> tuple[str | None, str | None, str | None, str | None]:
+    resolved_topic, fallback_card, fallback_answer = get_site_config_card_fallback_answer(
+        active_card_key,
+        message,
+        mode=mode,
+        topic=topic,
+        target_card_key=target_card_key,
+    )
+    guessed_card, guessed_domain = _fallback_target_from_message(message)
+    final_card = target_card_key or _safe_nullable_choice(fallback_card, VALID_CARD_KEYS) or guessed_card
+    final_domain = target_domain_key or _safe_nullable_choice(guessed_domain, VALID_DOMAIN_KEYS)
+    final_answer = answer or fallback_answer
+
+    if final_domain and not final_answer:
+        final_answer = (
+            f"That belongs to {final_domain.replace('_', ' ').title()}, not Site Identity & Theme. "
+            "This step handles branding, typography, colors, components, and SEO defaults."
+        )
+    if final_card and not final_answer and final_card != active_card_key:
+        final_answer = (
+            f"That belongs to the {final_card.replace('_', ' ').title()} card. "
+            "We can switch cards when you are ready."
         )
 
-    if mode == "answer_question":
-        return resolved_topic, (
-            "This step sets the global site identity: name, branding feel, colors, logo preference, font, "
-            "and search description."
-        )
-
-    return resolved_topic, None
+    return resolved_topic, final_card, final_domain, final_answer
 
 
-def decide_site_route(
+def decide_site_config_route(
     message: str,
     current_draft: OrionSiteSummary | None = None,
     card_key: str | None = None,
@@ -276,11 +232,10 @@ def decide_site_route(
     saved_card_values: dict[str, object] | None = None,
 ) -> OrionSiteDecision:
     admin_message = str(message or "").strip()
-    active_card_key = card_key or "branding"
-    model_input = _site_decision_model_input(
+    model_input = _site_config_decision_model_input(
         admin_message=admin_message,
         current_draft=current_draft,
-        card_key=active_card_key,
+        card_key=card_key,
         current_card_draft=current_card_draft,
         saved_card_values=saved_card_values,
     )
@@ -288,8 +243,8 @@ def decide_site_route(
     model_result = run_orion_json_model(
         model_input=model_input,
         response_name="orion_site_config_decision",
-        json_schema=SITE_DECISION_SCHEMA,
-        system_prompt=SITE_DECISION_SYSTEM_PROMPT,
+        json_schema=SITE_CONFIG_DECISION_SCHEMA,
+        system_prompt=SITE_CONFIG_DECISION_SYSTEM_PROMPT,
     )
 
     model_metadata = {
@@ -303,72 +258,85 @@ def decide_site_route(
     if model_result.status == "completed" and model_result.output is not None:
         mode = _safe_choice(
             string_value(model_result.output.get("mode")),
-            {
-                "create_summary",
-                "update_summary",
-                "answer_question",
-                "confirm_summary",
-                "save_card",
-                "update_card",
-                "out_of_scope",
-                "off_topic",
-            },
+            VALID_MODES,
             "off_topic",
         )
         confidence = _safe_choice(
             string_value(model_result.output.get("confidence")),
-            {"low", "medium", "high"},
+            VALID_CONFIDENCE,
             "low",
         )
         topic = string_value(model_result.output.get("topic")) or None
-        response_card_key = string_value(model_result.output.get("card_key")) or active_card_key
-        target_card_key = string_value(model_result.output.get("target_card_key")) or None
-        offer_navigation = bool(model_result.output.get("offer_navigation")) and _can_offer_card_switch(target_card_key)
+        active_card_key = _active_card_key(model_input)
+        response_card_key = _safe_nullable_choice(
+            string_value(model_result.output.get("card_key")) or active_card_key,
+            VALID_CARD_KEYS,
+        ) or active_card_key
+        target_card_key = _safe_nullable_choice(
+            string_value(model_result.output.get("target_card_key")) or None,
+            VALID_CARD_KEYS,
+        )
+        target_domain_key = _safe_nullable_choice(
+            string_value(model_result.output.get("target_domain_key")) or None,
+            VALID_DOMAIN_KEYS,
+        )
+        offer_navigation = bool(model_result.output.get("offer_navigation")) and bool(target_card_key or target_domain_key)
         answer = string_value(model_result.output.get("answer")) or None
         reason = string_value(model_result.output.get("reason")) or None
-        if mode in {"answer_question", "off_topic"} and not answer:
-            topic, answer = _fallback_answer(admin_message, mode=mode, topic=topic)
-        if mode in {"answer_question", "out_of_scope"} and not answer:
-            topic, target_card_key, answer = get_site_card_fallback_answer(
-                active_card_key,
+
+        if mode in {"answer_question", "switch_card", "redirect_domain", "off_topic"}:
+            topic, target_card_key, target_domain_key, answer = _fallback_answer(
                 admin_message,
+                active_card_key=active_card_key,
                 mode=mode,
                 topic=topic,
                 target_card_key=target_card_key,
+                target_domain_key=target_domain_key,
+                answer=answer,
             )
-            offer_navigation = mode == "out_of_scope" and _can_offer_card_switch(target_card_key)
+            offer_navigation = mode in {"switch_card", "redirect_domain"} and bool(target_card_key or target_domain_key)
 
         return OrionSiteDecision(
             mode=mode,  # type: ignore[arg-type]
             card_key=response_card_key,
             target_card_key=target_card_key,
+            target_domain_key=target_domain_key,
             offer_navigation=offer_navigation,
             topic=topic,
             answer=answer,
             reason=reason,
-            should_change_draft=bool(model_result.output.get("should_change_draft")),
+            should_change_draft=bool(model_result.output.get("should_change_draft")) if mode == "update_card" else False,
             confidence=confidence,  # type: ignore[arg-type]
             model_status=model_result.status,
             model_input={**model_input, **model_metadata},
         )
 
-    topic, target_card_key, answer = get_site_card_fallback_answer(
-        active_card_key,
+    active_card_key = _active_card_key(model_input)
+    topic, target_card_key, target_domain_key, answer = _fallback_answer(
         admin_message,
-        mode="out_of_scope",
+        active_card_key=active_card_key,
+        mode="off_topic",
         topic=None,
+        target_card_key=None,
+        target_domain_key=None,
+        answer=None,
     )
 
     return OrionSiteDecision(
         mode="off_topic",
         card_key=active_card_key,
         target_card_key=target_card_key,
+        target_domain_key=target_domain_key,
         topic=topic,
         answer=answer,
-        offer_navigation=_can_offer_card_switch(target_card_key),
+        offer_navigation=bool(target_card_key or target_domain_key),
         reason="model_unavailable_card_fallback",
         should_change_draft=False,
         confidence="low",
         model_status=model_result.status,
         model_input=model_input,
     )
+
+
+# Compatibility alias during site_config normalization.
+decide_site_route = decide_site_config_route

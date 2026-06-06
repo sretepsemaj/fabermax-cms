@@ -11,21 +11,19 @@ from app.schemas.orion import (
     OrionSiteContextData,
     OrionSiteDecisionData,
     OrionSiteDecisionRequest,
-    OrionSitePatchApplyRequest,
     OrionSitePatchProposalData,
     OrionSitePatchProposalRequest,
-    OrionSiteSummaryData,
-    OrionSiteSummaryRequest,
+    OrionSitePostProposalData,
+    OrionSitePostProposalRequest,
 )
 from app.schemas.site_config import SiteConfigRead
 from app.services.orion.site_config import (
-    apply_site_patch_proposal,
-    apply_site_proposal,
-    decide_site_route,
-    get_page_context,
-    propose_site_patch,
+    apply_site_config_proposal,
+    decide_site_config_route,
+    get_site_config_context,
+    propose_site_config_post,
+    propose_site_config_patch,
 )
-from app.services.orion.site_config.cards import summarize_site_card
 
 router = APIRouter()
 
@@ -34,7 +32,7 @@ router = APIRouter()
 def get_orion_site_context(
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionSiteContextData]:
-    context = get_page_context()
+    context = get_site_config_context()
 
     return ApiResponse(
         ok=True,
@@ -49,7 +47,7 @@ def post_orion_site_decide(
     payload: OrionSiteDecisionRequest,
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionSiteDecisionData]:
-    decision = decide_site_route(
+    decision = decide_site_config_route(
         payload.message,
         current_draft=payload.current_draft,
         card_key=payload.card_key,
@@ -65,32 +63,12 @@ def post_orion_site_decide(
     )
 
 
-@router.post("/summary", response_model=ApiResponse[OrionSiteSummaryData])
-def post_orion_site_summary(
-    payload: OrionSiteSummaryRequest,
-    _: None = Depends(require_admin),
-) -> ApiResponse[OrionSiteSummaryData]:
-    summary = summarize_site_card(
-        payload.card_key or "branding",
-        admin_message=payload.message,
-        current_card_draft=payload.current_card_draft or payload.current_summary,
-        context=get_page_context(),
-    )
-
-    return ApiResponse(
-        ok=True,
-        data=OrionSiteSummaryData(summary=summary),
-        meta=ApiMeta(resource="admin.orion.site_config", action="summarize"),
-        error=None,
-    )
-
-
 @router.post("/patch", response_model=ApiResponse[OrionSitePatchProposalData])
 def post_orion_site_patch(
     payload: OrionSitePatchProposalRequest,
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionSitePatchProposalData]:
-    patch = propose_site_patch(payload.message, current_summary=payload.current_summary)
+    patch = propose_site_config_patch(payload.message, current_summary=payload.current_summary)
 
     return ApiResponse(
         ok=True,
@@ -100,18 +78,22 @@ def post_orion_site_patch(
     )
 
 
-@router.post("/patch/apply", response_model=ApiResponse[SiteConfigRead])
-def post_orion_site_patch_apply(
-    payload: OrionSitePatchApplyRequest,
+@router.post("/post-proposal", response_model=ApiResponse[OrionSitePostProposalData])
+def post_orion_site_post_proposal(
+    payload: OrionSitePostProposalRequest,
     _: None = Depends(require_admin),
-    db: Session = Depends(get_db),
-) -> ApiResponse[SiteConfigRead]:
-    site = apply_site_patch_proposal(db, payload.patch)
+) -> ApiResponse[OrionSitePostProposalData]:
+    summary, proposal = propose_site_config_post(
+        admin_message=payload.message,
+        current_summary=payload.current_summary,
+        card_key=payload.card_key,
+        current_card_draft=payload.current_card_draft,
+    )
 
     return ApiResponse(
         ok=True,
-        data=site,
-        meta=ApiMeta(resource="admin.orion.site_config", action="apply"),
+        data=OrionSitePostProposalData(summary=summary, proposal=proposal),
+        meta=ApiMeta(resource="admin.orion.site_config", action="propose"),
         error=None,
     )
 
@@ -122,7 +104,7 @@ def post_orion_site_apply(
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> ApiResponse[SiteConfigRead]:
-    site = apply_site_proposal(db, payload.proposal)
+    site = apply_site_config_proposal(db, payload.proposal)
 
     return ApiResponse(
         ok=True,

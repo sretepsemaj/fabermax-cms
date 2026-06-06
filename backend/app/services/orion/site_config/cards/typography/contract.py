@@ -13,7 +13,8 @@ ALLOWED_MODES = [
     "update_card",
     "answer_question",
     "save_card",
-    "out_of_scope",
+    "switch_card",
+    "redirect_domain",
 ]
 
 OUT_OF_SCOPE = {
@@ -60,7 +61,8 @@ def card_contract_for_model() -> dict[str, Any]:
             "If the admin asks about the main font or typography, use answer_question.",
             "If the admin provides or changes the main font direction, use update_card.",
             "If the admin clearly approves the current card draft or asks to save it, use save_card.",
-            "If the admin asks to change a field outside this card, use out_of_scope and set target_card_key when known.",
+            "If the admin asks to change a field handled by another Site Identity & Theme card, use switch_card and set target_card_key when known.",
+            "If the admin asks to change a field handled by another Orion domain, use redirect_domain and set target_domain_key when known.",
         ],
     }
 
@@ -110,7 +112,7 @@ def fallback_decision_answer(
             "You can choose a broad style like clean, modern, classic, or readable, or name a specific font."
         )
 
-    if mode == "out_of_scope":
+    if mode in {"switch_card", "redirect_domain"}:
         return resolved_topic, target_card_key, (
             "That belongs outside Typography. This card only handles the main site font."
         )

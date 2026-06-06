@@ -1,34 +1,23 @@
 import { apiFetch } from '../../../../lib/api';
 import type {
 	OrionSiteDecision,
-	OrionSitePatchProposal,
+	OrionSitePostProposalResult,
 	OrionSiteProposal,
 	OrionSiteSummary,
 } from '../../core/workflow/siteConfig';
-import type { SiteConfig } from '../../../siteConfig/core/types';
-
-type SiteSummaryData = {
-	summary: OrionSiteSummary;
-};
 
 type SiteDecisionData = {
 	decision: OrionSiteDecision;
 };
 
-type SiteProposalData = {
-	proposal: OrionSiteProposal;
-};
+type SitePostProposalData = OrionSitePostProposalResult;
 
-type SitePatchData = {
-	patch: OrionSitePatchProposal;
-};
-
-export async function summarizeSiteContext(
+export async function postSiteConfigProposal(
 	message: string,
 	currentSummary?: OrionSiteSummary | null,
 	options: SiteDecisionOptions = {},
-): Promise<OrionSiteSummary> {
-	const data = await apiFetch<SiteSummaryData>('/orion/v1/site-config/summary', {
+): Promise<OrionSitePostProposalResult> {
+	return await apiFetch<SitePostProposalData>('/orion/v1/site-config/post-proposal', {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
@@ -40,8 +29,6 @@ export async function summarizeSiteContext(
 			current_card_draft: options.currentCardDraft ?? null,
 		}),
 	});
-
-	return data.summary;
 }
 
 type SiteDecisionOptions = {
@@ -72,18 +59,6 @@ export async function decideSiteRoute(
 	return data.decision;
 }
 
-export async function proposeSite(summary: OrionSiteSummary): Promise<OrionSiteProposal> {
-	const data = await apiFetch<SiteProposalData>('/orion/v1/site-config/proposal', {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({ summary }),
-	});
-
-	return data.proposal;
-}
-
 export async function applySiteProposal(proposal: OrionSiteProposal): Promise<unknown> {
 	return await apiFetch<unknown>('/orion/v1/site-config/apply', {
 		method: 'POST',
@@ -91,33 +66,5 @@ export async function applySiteProposal(proposal: OrionSiteProposal): Promise<un
 			'Content-Type': 'application/json',
 		},
 		body: JSON.stringify({ proposal }),
-	});
-}
-
-export async function proposeSitePatch(
-	message: string,
-	currentSummary?: OrionSiteSummary | null,
-): Promise<OrionSitePatchProposal> {
-	const data = await apiFetch<SitePatchData>('/orion/v1/site-config/patch', {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({
-			message,
-			current_summary: currentSummary ?? null,
-		}),
-	});
-
-	return data.patch;
-}
-
-export async function applySitePatch(patch: OrionSitePatchProposal): Promise<SiteConfig> {
-	return await apiFetch<SiteConfig>('/orion/v1/site-config/patch/apply', {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({ patch }),
 	});
 }
