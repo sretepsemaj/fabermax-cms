@@ -1,6 +1,6 @@
 import type { OrionLabels, OrionReviewCard } from '../../types';
 import type { OrionSiteProfileProposal, OrionSummary } from './types';
-import { humanizeToken, humanValueOrEmpty } from './display';
+import { humanizeToken, humanValueOrEmpty } from '../shared/display';
 
 function setupDescription(summary: OrionSummary): string {
 	const work = summary.work.trim();

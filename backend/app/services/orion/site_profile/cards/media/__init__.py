@@ -8,6 +8,7 @@ from .contract import (
     empty_card_summary,
     fallback_decision_answer,
 )
+from .summary import summarize_media_card
 
 __all__ = [
     "CARD_KEY",
@@ -16,4 +17,5 @@ __all__ = [
     "card_contract_for_model",
     "empty_card_summary",
     "fallback_decision_answer",
+    "summarize_media_card",
 ]

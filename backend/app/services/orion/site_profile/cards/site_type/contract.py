@@ -16,7 +16,9 @@ ALLOWED_MODES = [
     "update_card",
     "answer_question",
     "save_card",
-    "out_of_scope",
+    "switch_card",
+    "redirect_domain",
+    "off_topic",
 ]
 
 REQUIRED_FIELDS = [
@@ -39,7 +41,7 @@ OUT_OF_SCOPE = {
     "seo": "site_config",
     "header": "header_nav",
     "footer": "footer",
-    "contact details": "contact_page",
+    "contact details": "footer",
 }
 
 
@@ -70,7 +72,9 @@ def card_contract_for_model() -> dict[str, Any]:
             "If the admin asks about this card or a field, use answer_question.",
             "If the admin provides or changes an allowed field, use update_card.",
             "If the admin clearly approves the current card draft or asks to save it, use save_card.",
-            "If the admin asks to change a field outside this card, use out_of_scope and set target_card_key when known.",
+            "If the admin asks to work on another Site Profile card, use switch_card and set target_card_key.",
+            "If the admin asks about another CMS domain, use redirect_domain and set target_domain_key.",
+            "If the admin asks for something outside the CMS setup assistant, use off_topic.",
         ],
     }
 
@@ -114,7 +118,7 @@ def fallback_decision_answer(
             "Site Type captures what kind of website this is, what the business or project does, and optionally who the audience is."
         )
 
-    if mode == "out_of_scope":
+    if mode in {"redirect_domain", "off_topic"}:
         return resolved_topic, target_card_key, (
             "That belongs outside Site Type. This card only handles the site type, business type, primary work, and optional audience."
         )

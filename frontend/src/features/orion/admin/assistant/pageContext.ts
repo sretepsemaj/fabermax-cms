@@ -1,4 +1,6 @@
-export type OrionPageContext = {
+import type { OrionPageContext } from '../../core/types';
+
+type OrionPageContextSeed = {
 	key: string;
 	stepKey: string;
 	stepFallback: string;
@@ -11,7 +13,7 @@ export type OrionPageContext = {
 	allowedActions: string[];
 };
 
-const contexts: OrionPageContext[] = [
+const contexts: OrionPageContextSeed[] = [
 	{
 		key: 'admin_home',
 		stepKey: 'admin.orion.admin_home.step',
@@ -98,7 +100,7 @@ const contexts: OrionPageContext[] = [
 	},
 ];
 
-export function getOrionPageContext(pathname: string): OrionPageContext {
+export function getAssistantPageContext(pathname: string): OrionPageContextSeed {
 	if (pathname === '/admin' || pathname === '/admin/') return contexts[0];
 	if (pathname.startsWith('/admin/site-profile')) return contexts[1];
 	if (pathname.startsWith('/admin/site')) return contexts[2];

@@ -9,7 +9,7 @@ from app.schemas.orion.shared import DecisionConfidence
 
 AdminHomeDecisionMode = Literal[
     "answer_question",
-    "offer_route",
+    "offer_navigation",
     "route",
     "unknown",
 ]
@@ -51,7 +51,7 @@ class OrionAdminHomeDecision(BaseModel):
     target_step_key: str | None = None
     topic: str | None = None
     answer: str | None = None
-    offer_route: bool = False
+    offer_navigation: bool = False
     route: str | None = None
     action_label: str | None = None
     reason: str | None = None

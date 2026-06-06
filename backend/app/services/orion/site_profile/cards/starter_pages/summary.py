@@ -1,0 +1,188 @@
+from __future__ import annotations
+
+from typing import Any
+
+from app.schemas.orion import OrionSiteProfileContext, OrionSiteProfileSummary
+from app.services.orion.model import run_orion_json_model
+from app.services.orion.site_profile._utils import string_list
+from app.services.orion.site_profile.cards.starter_pages.contract import (
+    card_contract_for_model,
+    empty_card_summary,
+)
+from app.services.orion.site_profile.page_context import site_profile_page_context_for_model
+
+
+STARTER_PAGES_SUMMARY_SYSTEM_PROMPT = (
+    "You are an Orion card summary assistant for Step 01 Starter Pages. "
+    "Your job is to extract only the fields allowed by the active card. "
+    "Do not answer questions. Do not save data. Do not include site type, business type, audience, media organization, branding, visual style, SEO, header, or footer fields. "
+    "Return JSON only. Keep JSON keys and template values in English."
+)
+
+STARTER_PAGES_SUMMARY_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": [
+        "suggested_default_pages",
+        "suggested_templates",
+        "missing_fields",
+    ],
+    "properties": {
+        "suggested_default_pages": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
+        "suggested_templates": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
+        "missing_fields": {"type": "array", "items": {"type": "string"}},
+    },
+}
+
+ALLOWED_TEMPLATES = {"home", "content", "images", "contact"}
+ALLOWED_MISSING_FIELDS = {"suggested_default_pages", "suggested_templates"}
+
+
+def summarize_starter_pages_card(
+    *,
+    admin_message: str,
+    current_card_draft: dict[str, object] | None = None,
+    context: OrionSiteProfileContext | None = None,
+) -> OrionSiteProfileSummary:
+    card_contract = card_contract_for_model()
+    model_input: dict[str, object] = {
+        "task": "site_profile_starter_pages_summary",
+        "step": "site_profile",
+        "page_context": site_profile_page_context_for_model(),
+        "active_card": card_contract,
+        "current_card_draft": _compact_starter_pages_draft(current_card_draft),
+        "output_shape": {
+            "suggested_default_pages": ["string"],
+            "suggested_templates": ["home|content|images|contact"],
+            "missing_fields": ["suggested_default_pages|suggested_templates"],
+        },
+        "rules": {
+            "card_boundary": [
+                "Extract only suggested_default_pages and suggested_templates.",
+                "Do not extract site type, business type, primary work, audience, media roles, media collections, site name, logo, colors, fonts, theme, SEO, header, footer, or contact details.",
+                "Use human page titles for suggested_default_pages, not template names or snake_case values.",
+                "Use only home, content, images, and contact for suggested_templates.",
+                "Preserve current_card_draft values unless the admin clearly changes or removes them.",
+            ],
+            "template_rules": [
+                "If the admin wants a landing or main page, use home.",
+                "If the admin wants general information pages like About, Services, Menu, Story, or FAQ, use content.",
+                "If the admin wants galleries, projects, products, artwork, menus with photos, or visual proof, use images.",
+                "If the admin wants a way for visitors to reach them, use contact.",
+            ],
+            "missing_fields": [
+                "This card can be skipped if the admin has no starter page preferences yet.",
+                "Only mark a field missing when the admin clearly wants starter pages or templates configured but does not provide enough detail and does not ask Orion to choose.",
+            ],
+        },
+        "admin_message": admin_message,
+    }
+
+    model_result = run_orion_json_model(
+        model_input=model_input,
+        response_name="orion_site_profile_starter_pages_summary",
+        json_schema=STARTER_PAGES_SUMMARY_SCHEMA,
+        system_prompt=STARTER_PAGES_SUMMARY_SYSTEM_PROMPT,
+    )
+
+    if model_result.status == "completed" and model_result.output is not None:
+        output = model_result.output
+        return _summary_from_starter_pages_output(
+            admin_message=admin_message,
+            context=context,
+            model_input={
+                **model_input,
+                "model": {
+                    "provider": model_result.provider,
+                    "name": model_result.model,
+                    "usage": model_result.usage,
+                },
+            },
+            output=output,
+            model_status=model_result.status,
+        )
+
+    return _summary_from_starter_pages_output(
+        admin_message=admin_message,
+        context=context,
+        model_input=model_input,
+        output=_compact_starter_pages_draft(current_card_draft),
+        model_status=model_result.status,
+    )
+
+
+def _summary_from_starter_pages_output(
+    *,
+    admin_message: str,
+    context: OrionSiteProfileContext | None,
+    model_input: dict[str, object],
+    output: dict[str, Any],
+    model_status: str,
+) -> OrionSiteProfileSummary:
+    suggested_default_pages = _page_titles(output.get("suggested_default_pages"))
+    suggested_templates = _template_list(output.get("suggested_templates"))
+    missing_fields = _missing_fields(output.get("missing_fields"))
+
+    return OrionSiteProfileSummary(
+        admin_message=admin_message,
+        context=context,
+        model_status=model_status,
+        model_input={
+            **model_input,
+            "card_key": "starter_pages",
+            "card_summary": {
+                "suggested_default_pages": suggested_default_pages,
+                "suggested_templates": suggested_templates,
+                "missing_fields": missing_fields,
+            },
+        },
+        suggested_default_pages=suggested_default_pages,
+        suggested_templates=suggested_templates,
+        missing_fields=missing_fields,
+    )
+
+
+def _compact_starter_pages_draft(value: dict[str, object] | None) -> dict[str, object]:
+    draft = empty_card_summary()
+    if not value:
+        return draft
+
+    draft["suggested_default_pages"] = _page_titles(value.get("suggested_default_pages"))
+    draft["suggested_templates"] = _template_list(value.get("suggested_templates"))
+    return draft
+
+
+def _template_list(value: Any) -> list[str]:
+    templates: list[str] = []
+    for item in string_list(value):
+        compact = item.strip().lower()
+        if compact in ALLOWED_TEMPLATES and compact not in templates:
+            templates.append(compact)
+    return templates
+
+
+def _page_titles(value: Any) -> list[str]:
+    titles: list[str] = []
+    for item in string_list(value):
+        compact = " ".join(str(item).strip().split())
+        if not compact:
+            continue
+        normalized = compact.title()
+        if normalized not in titles:
+            titles.append(normalized)
+    return titles
+
+
+def _missing_fields(value: Any) -> list[str]:
+    fields: list[str] = []
+    for item in string_list(value):
+        compact = item.strip()
+        if compact in ALLOWED_MISSING_FIELDS and compact not in fields:
+            fields.append(compact)
+    return fields

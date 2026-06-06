@@ -4,12 +4,14 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteProfileDecision, OrionSiteProfileSummary
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site_profile._utils import compact_site_profile_summary_context, string_value
+from app.services.orion.site_profile._utils import string_value
+from app.services.orion.site_profile.cards import get_site_profile_card_fallback_answer
+from app.services.orion.site_profile.page_context import site_profile_decide_context_for_model
 
 
 SITE_PROFILE_DECISION_SYSTEM_PROMPT = (
     "You are an Orion decision router for Step 01 Site Profile setup. "
-    "Your job is to decide what the admin message is trying to do. "
+    "Your job is to classify the admin message using the provided Site Profile context. "
     "Do not rewrite drafts. Do not save data. Do not call tools. "
     "Return JSON only. Keep JSON keys and enum values in English."
 )
@@ -19,9 +21,13 @@ SITE_PROFILE_DECISION_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
     "required": [
         "mode",
-        "operation",
+        "card_key",
+        "target_card_key",
+        "target_domain_key",
+        "offer_navigation",
         "topic",
         "answer",
+        "reason",
         "should_change_draft",
         "confidence",
     ],
@@ -29,34 +35,45 @@ SITE_PROFILE_DECISION_SCHEMA: dict[str, Any] = {
         "mode": {
             "type": "string",
             "enum": [
-                "site_profile_update",
-                "admin_help",
+                "update_card",
+                "answer_question",
+                "save_card",
+                "switch_card",
+                "redirect_domain",
                 "off_topic",
-                "normal_chat",
             ],
         },
-        "operation": {
-            "type": "string",
-            "enum": [
-                "create_draft",
-                "patch_draft",
-                "answer_question",
-                "redirect_to_step",
-                "confirm_draft",
-                "unknown",
-            ],
+        "card_key": {
+            "type": ["string", "null"],
+            "description": "The active Site Profile card key: site_type, starter_pages, or media.",
+        },
+        "target_card_key": {
+            "type": ["string", "null"],
+            "description": "A target card on this Site Profile page when switching cards.",
+        },
+        "target_domain_key": {
+            "type": ["string", "null"],
+            "description": "A target CMS domain outside Site Profile, such as site_config, header_nav, pages, media, or footer.",
+        },
+        "offer_navigation": {
+            "type": "boolean",
+            "description": "True when the UI should offer a card switch or domain route.",
         },
         "topic": {
             "type": ["string", "null"],
-            "description": "Short snake_case topic, such as starter_pages, hero_image, or content_groups.",
+            "description": "Short snake_case topic, such as primary_work, suggested_default_pages, media_roles, or logo.",
         },
         "answer": {
             "type": ["string", "null"],
-            "description": "Brief admin-facing answer when operation is answer_question or redirect_to_step.",
+            "description": "Brief admin-facing answer when no value summary should run immediately.",
+        },
+        "reason": {
+            "type": ["string", "null"],
+            "description": "Short internal reason for future training data.",
         },
         "should_change_draft": {
             "type": "boolean",
-            "description": "True only when a draft should be created or patched.",
+            "description": "True only when the active card draft should be created or updated.",
         },
         "confidence": {
             "type": "string",
@@ -66,100 +83,152 @@ SITE_PROFILE_DECISION_SCHEMA: dict[str, Any] = {
 }
 
 
+VALID_MODES = {
+    "update_card",
+    "answer_question",
+    "save_card",
+    "switch_card",
+    "redirect_domain",
+    "off_topic",
+}
+VALID_CARD_KEYS = {"site_type", "starter_pages", "media"}
+VALID_DOMAIN_KEYS = {"site_config", "header_nav", "pages", "media", "footer"}
+VALID_CONFIDENCE = {"low", "medium", "high"}
+
+
 def _site_profile_decision_model_input(
     *,
     admin_message: str,
     current_draft: OrionSiteProfileSummary | None,
+    card_key: str | None = None,
+    current_card_draft: dict[str, object] | None = None,
 ) -> dict[str, object]:
-    draft_data: dict[str, object] | None = None
-    if current_draft is not None:
-        draft_data = compact_site_profile_summary_context(current_draft.model_dump())
-
-    return {
-        "task": "site_profile_decide",
-        "goal": (
-            "Classify the admin message before Orion decides whether to answer, "
-            "create a draft, patch a draft, confirm a draft, or redirect."
-        ),
-        "step": "site_profile",
-        "current_draft": draft_data,
-        "allowed_modes": [
-            "site_profile_update",
-            "admin_help",
-            "off_topic",
-            "normal_chat",
-        ],
-        "allowed_operations": [
-            "create_draft",
-            "patch_draft",
-            "answer_question",
-            "redirect_to_step",
-            "confirm_draft",
-            "unknown",
-        ],
-        "decision_rules": {
-            "create_draft": [
-                "Use when there is no current draft and the admin describes what they do or what kind of website they need.",
-                "Set mode site_profile_update and should_change_draft true.",
-            ],
-            "patch_draft": [
-                "Use when a current draft exists and the admin asks to add, remove, replace, or change starter pages, media roles, collections, site type, business type, work, or audience.",
-                "Examples: add an About page, remove Gallery, change collections to cakes and cookies, actually I am a painter.",
-                "Set mode site_profile_update and should_change_draft true.",
-            ],
-            "answer_question": [
-                "Use when the admin asks what a visible Step 01 term means or how this setup step works.",
-                "Examples: what is a hero image, what are content groups, what is this for.",
-                "Answer briefly and set should_change_draft false.",
-            ],
-            "redirect_to_step": [
-                "Use when the admin asks about unrelated topics or fields that belong to later steps.",
-                "Examples: weather, phone number, colors, fonts, SEO, logo, address.",
-                "Answer briefly by redirecting back to the current Site Profile task.",
-                "Set should_change_draft false.",
-            ],
-            "confirm_draft": [
-                "Use when a current draft exists and the admin clearly approves or wants to continue.",
-                (
-                    "Examples: yes, continue, looks good, this is good, looks fine, "
-                    "good enough, save it, save this setup, I do not want to change "
-                    "anything, no changes, what now."
-                ),
-                (
-                    "If the admin asks what to do next and does not request a real "
-                    "explanation or change, treat it as confirm_draft."
-                ),
-                "Set should_change_draft false.",
-            ],
-            "normal_chat": [
-                "Use only for harmless conversational messages that are not a question, not setup input, not a correction, and not confirmation.",
-                "Set operation unknown and should_change_draft false.",
-            ],
-        },
-        "output_shape": {
-            "mode": "site_profile_update|admin_help|off_topic|normal_chat",
-            "operation": "create_draft|patch_draft|answer_question|redirect_to_step|confirm_draft|unknown",
-            "topic": "string|null",
-            "answer": "string|null",
-            "should_change_draft": "boolean",
-            "confidence": "low|medium|high",
-        },
-        "admin_message": admin_message,
-    }
+    return site_profile_decide_context_for_model(
+        admin_message=admin_message,
+        card_key=card_key,
+        current_draft=current_draft,
+        current_card_draft=current_card_draft,
+    )
 
 
 def _safe_choice(value: str, allowed: set[str], fallback: str) -> str:
     return value if value in allowed else fallback
 
 
+def _safe_nullable_choice(value: str | None, allowed: set[str]) -> str | None:
+    if value in allowed:
+        return value
+    return None
+
+
+def _active_card_key(model_input: dict[str, object]) -> str:
+    active_card = model_input.get("active_card")
+    if isinstance(active_card, dict):
+        card_key = string_value(active_card.get("card_key"))
+        if card_key in VALID_CARD_KEYS:
+            return card_key
+    return "site_type"
+
+
+def _compact_message(value: str) -> str:
+    return " ".join(str(value or "").strip().lower().replace("-", " ").replace("_", " ").split())
+
+
+def _fallback_target_from_message(message: str) -> tuple[str | None, str | None]:
+    compact = _compact_message(message)
+
+    card_aliases = {
+        "starter page": "starter_pages",
+        "starter pages": "starter_pages",
+        "template": "starter_pages",
+        "templates": "starter_pages",
+        "media role": "media",
+        "media roles": "media",
+        "collection": "media",
+        "collections": "media",
+        "site type": "site_type",
+        "business type": "site_type",
+        "audience": "site_type",
+        "what i do": "site_type",
+    }
+    for phrase, target in card_aliases.items():
+        if phrase in compact:
+            return target, None
+
+    domain_aliases = {
+        "site name": "site_config",
+        "logo": "site_config",
+        "color": "site_config",
+        "colors": "site_config",
+        "font": "site_config",
+        "theme": "site_config",
+        "seo": "site_config",
+        "search": "site_config",
+        "header": "header_nav",
+        "navigation": "header_nav",
+        "nav": "header_nav",
+        "menu": "header_nav",
+        "page content": "pages",
+        "edit page": "pages",
+        "footer": "footer",
+        "bottom": "footer",
+    }
+    for phrase, target in domain_aliases.items():
+        if phrase in compact:
+            return None, target
+
+    return None, None
+
+
+def _fallback_answer(
+    message: str,
+    *,
+    active_card_key: str,
+    mode: str,
+    topic: str | None,
+    target_card_key: str | None,
+    target_domain_key: str | None,
+    answer: str | None,
+) -> tuple[str | None, str | None, str | None, str | None]:
+    resolved_topic, fallback_card, fallback_answer = get_site_profile_card_fallback_answer(
+        active_card_key,
+        message,
+        mode=mode,
+        topic=topic,
+        target_card_key=target_card_key,
+    )
+    guessed_card, guessed_domain = _fallback_target_from_message(message)
+    final_card = target_card_key or _safe_nullable_choice(fallback_card, VALID_CARD_KEYS) or guessed_card
+    final_domain = target_domain_key or guessed_domain
+    final_answer = answer or fallback_answer
+
+    if final_domain and not final_answer:
+        final_answer = (
+            f"That belongs to {final_domain.replace('_', ' ').title()}, not Site Profile. "
+            "Site Profile handles site type, starter pages, and media organization."
+        )
+    if final_card and not final_answer and final_card != active_card_key:
+        final_answer = (
+            f"That belongs to the {final_card.replace('_', ' ').title()} card. "
+            "We can switch cards when you are ready."
+        )
+
+    return resolved_topic, final_card, final_domain, final_answer
+
+
 def decide_site_profile_route(
     message: str,
     current_draft: OrionSiteProfileSummary | None = None,
+    *,
+    card_key: str | None = None,
+    current_card_draft: dict[str, object] | None = None,
 ) -> OrionSiteProfileDecision:
     admin_message = str(message or "").strip()
     model_input = _site_profile_decision_model_input(
         admin_message=admin_message,
         current_draft=current_draft,
+        card_key=card_key,
+        current_card_draft=current_card_draft,
     )
 
     model_result = run_orion_json_model(
@@ -176,47 +245,69 @@ def decide_site_profile_route(
             "usage": model_result.usage,
         },
     }
+    active_card_key = _active_card_key(model_input)
 
     if model_result.status == "completed" and model_result.output is not None:
-        mode = _safe_choice(
-            string_value(model_result.output.get("mode")),
-            {"site_profile_update", "admin_help", "off_topic", "normal_chat"},
-            "normal_chat",
+        output = model_result.output
+        mode = _safe_choice(string_value(output.get("mode")), VALID_MODES, "off_topic")
+        confidence = _safe_choice(string_value(output.get("confidence")), VALID_CONFIDENCE, "low")
+        topic = string_value(output.get("topic")) or None
+        target_card_key = _safe_nullable_choice(string_value(output.get("target_card_key")) or None, VALID_CARD_KEYS)
+        target_domain_key = _safe_nullable_choice(string_value(output.get("target_domain_key")) or None, VALID_DOMAIN_KEYS)
+        answer = string_value(output.get("answer")) or None
+
+        topic, target_card_key, target_domain_key, answer = _fallback_answer(
+            admin_message,
+            active_card_key=active_card_key,
+            mode=mode,
+            topic=topic,
+            target_card_key=target_card_key,
+            target_domain_key=target_domain_key,
+            answer=answer,
         )
-        operation = _safe_choice(
-            string_value(model_result.output.get("operation")),
-            {
-                "create_draft",
-                "patch_draft",
-                "answer_question",
-                "redirect_to_step",
-                "confirm_draft",
-                "unknown",
-            },
-            "unknown",
-        )
-        confidence = _safe_choice(
-            string_value(model_result.output.get("confidence")),
-            {"low", "medium", "high"},
-            "low",
-        )
+
+        if mode == "switch_card" and not target_card_key:
+            mode = "answer_question" if answer else "off_topic"
+        if mode == "redirect_domain" and not target_domain_key:
+            mode = "answer_question" if answer else "off_topic"
+
+        should_change_draft = bool(output.get("should_change_draft")) and mode == "update_card"
+        offer_navigation = bool(output.get("offer_navigation")) and mode in {"switch_card", "redirect_domain"}
 
         return OrionSiteProfileDecision(
             mode=mode,  # type: ignore[arg-type]
-            operation=operation,  # type: ignore[arg-type]
-            topic=string_value(model_result.output.get("topic")) or None,
-            answer=string_value(model_result.output.get("answer")) or None,
-            should_change_draft=bool(model_result.output.get("should_change_draft")),
+            card_key=string_value(output.get("card_key")) or active_card_key,
+            target_card_key=target_card_key,
+            target_domain_key=target_domain_key,
+            offer_navigation=offer_navigation,
+            topic=topic,
+            answer=answer,
+            reason=string_value(output.get("reason")) or None,
+            should_change_draft=should_change_draft,
             confidence=confidence,  # type: ignore[arg-type]
             model_status=model_result.status,
             model_input={**model_input, **model_metadata},
         )
 
-    return OrionSiteProfileDecision(
-        mode="normal_chat",
-        operation="unknown",
+    topic, target_card_key, target_domain_key, answer = _fallback_answer(
+        admin_message,
+        active_card_key=active_card_key,
+        mode="answer_question",
         topic=None,
+        target_card_key=None,
+        target_domain_key=None,
         answer=None,
+    )
+
+    return OrionSiteProfileDecision(
+        mode="answer_question" if answer else "off_topic",
+        card_key=active_card_key,
+        target_card_key=target_card_key,
+        target_domain_key=target_domain_key,
+        offer_navigation=bool(target_card_key or target_domain_key),
+        topic=topic,
+        answer=answer,
+        reason="fallback_without_model_output",
         should_change_draft=False,
         confidence="low",
         model_status=model_result.status,

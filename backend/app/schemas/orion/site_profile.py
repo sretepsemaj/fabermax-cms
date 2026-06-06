@@ -8,11 +8,6 @@ from app.schemas.orion.shared import DecisionConfidence
 from app.schemas.site_profile import MediaVocabulary, DefaultPageDefinition, SetupQuestion
 
 
-class OrionSiteProfileSummaryRequest(BaseModel):
-    message: str = ""
-    current_summary: dict[str, object] | None = None
-
-
 class OrionSiteProfileContext(BaseModel):
     task: str = "site_profile_setup"
     goal: str = ""
@@ -48,37 +43,32 @@ class OrionSiteProfileSummary(BaseModel):
     missing_fields: list[str] = Field(default_factory=list)
 
 
-class OrionSiteProfileSummaryData(BaseModel):
-    summary: OrionSiteProfileSummary
-
-
 SiteProfileDecisionMode = Literal[
-    "site_profile_update",
-    "admin_help",
-    "off_topic",
-    "normal_chat",
-]
-
-SiteProfileDecisionOperation = Literal[
-    "create_draft",
-    "patch_draft",
+    "update_card",
     "answer_question",
-    "redirect_to_step",
-    "confirm_draft",
-    "unknown",
+    "save_card",
+    "switch_card",
+    "redirect_domain",
+    "off_topic",
 ]
 
 
 class OrionSiteProfileDecisionRequest(BaseModel):
     message: str = ""
     current_draft: OrionSiteProfileSummary | None = None
+    card_key: str | None = None
+    current_card_draft: dict[str, object] | None = None
 
 
 class OrionSiteProfileDecision(BaseModel):
-    mode: SiteProfileDecisionMode = "normal_chat"
-    operation: SiteProfileDecisionOperation = "unknown"
+    mode: SiteProfileDecisionMode = "off_topic"
+    card_key: str | None = None
+    target_card_key: str | None = None
+    target_domain_key: str | None = None
+    offer_navigation: bool = False
     topic: str | None = None
     answer: str | None = None
+    reason: str | None = None
     should_change_draft: bool = False
     confidence: DecisionConfidence = "low"
     model_status: str = "not_configured"
@@ -109,6 +99,18 @@ class OrionSiteProfileProposal(BaseModel):
 
 
 class OrionSiteProfileProposalData(BaseModel):
+    proposal: OrionSiteProfileProposal
+
+
+class OrionSiteProfilePostProposalRequest(BaseModel):
+    message: str = ""
+    current_summary: OrionSiteProfileSummary | dict[str, object] | None = None
+    card_key: str | None = None
+    current_card_draft: dict[str, object] | None = None
+
+
+class OrionSiteProfilePostProposalData(BaseModel):
+    summary: OrionSiteProfileSummary
     proposal: OrionSiteProfileProposal
 
 

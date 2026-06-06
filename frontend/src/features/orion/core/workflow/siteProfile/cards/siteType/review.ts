@@ -1,0 +1,27 @@
+import type { OrionLabels } from '../../../../types';
+import type { OrionSummary } from '../../types';
+import type { OrionSiteProfileSiteTypeDraft } from './types';
+import { humanValueOrEmpty } from '../../../shared/display';
+
+export function siteTypeDraftFromSummary(summary: OrionSummary | null): OrionSiteProfileSiteTypeDraft | null {
+	if (!summary) return null;
+
+	return {
+		site_type: summary.site_type,
+		business_type: summary.business_type,
+		primary_work: summary.work,
+		audience: summary.audience,
+	};
+}
+
+export function createSiteTypeReviewText(summary: OrionSummary, labels: OrionLabels): string {
+	const draft = siteTypeDraftFromSummary(summary);
+	if (!draft) return labels.summaryEmpty;
+
+	return [
+		`Site type: ${humanValueOrEmpty(draft.site_type, labels.summaryEmpty)}`,
+		`Business type: ${humanValueOrEmpty(draft.business_type, labels.summaryEmpty)}`,
+		`Primary work: ${humanValueOrEmpty(draft.primary_work, labels.summaryEmpty)}`,
+		`Audience: ${humanValueOrEmpty(draft.audience, labels.summaryEmpty)}`,
+	].join('\n');
+}

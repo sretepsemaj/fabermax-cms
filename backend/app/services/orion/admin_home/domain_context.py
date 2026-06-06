@@ -39,7 +39,7 @@ def admin_home_ui_context_for_model() -> dict[str, object]:
         "welcome_message": ADMIN_HOME_WELCOME_MESSAGE,
         "allowed_modes": [
             "answer_question",
-            "offer_route",
+            "offer_navigation",
             "route",
             "unknown",
         ],

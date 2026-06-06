@@ -10,5 +10,5 @@ export function routeSiteProfileMessage(input: SiteProfileRouteInput): SiteProfi
 		return { kind: 'collect_correction' };
 	}
 
-	return { kind: 'call_summary_model' };
+	return { kind: 'call_post_proposal' };
 }

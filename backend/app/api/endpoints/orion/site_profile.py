@@ -11,18 +11,18 @@ from app.schemas.orion import (
     OrionSiteProfileContextData,
     OrionSiteProfileDecisionData,
     OrionSiteProfileDecisionRequest,
+    OrionSiteProfilePostProposalData,
+    OrionSiteProfilePostProposalRequest,
     OrionSiteProfileProposalData,
     OrionSiteProfileProposalRequest,
-    OrionSiteProfileSummaryData,
-    OrionSiteProfileSummaryRequest,
 )
 from app.schemas.site_profile import SiteProfileRead
 from app.services.orion.site_profile import (
     apply_site_profile_proposal,
     decide_site_profile_route,
     get_site_profile_context,
+    propose_site_profile_post,
     propose_site_profile_from_summary,
-    summarize_site_profile_context,
 )
 
 router = APIRouter()
@@ -61,21 +61,22 @@ def post_orion_site_profile_decide(
         error=None,
     )
 
-
-@router.post("/summary", response_model=ApiResponse[OrionSiteProfileSummaryData])
-def post_orion_site_profile_summary(
-    payload: OrionSiteProfileSummaryRequest,
+@router.post("/post-proposal", response_model=ApiResponse[OrionSiteProfilePostProposalData])
+def post_orion_site_profile_post_proposal(
+    payload: OrionSiteProfilePostProposalRequest,
     _: None = Depends(require_admin),
-) -> ApiResponse[OrionSiteProfileSummaryData]:
-    summary = summarize_site_profile_context(
-        payload.message,
+) -> ApiResponse[OrionSiteProfilePostProposalData]:
+    summary, proposal = propose_site_profile_post(
+        admin_message=payload.message,
         current_summary=payload.current_summary,
+        card_key=payload.card_key,
+        current_card_draft=payload.current_card_draft,
     )
 
     return ApiResponse(
         ok=True,
-        data=OrionSiteProfileSummaryData(summary=summary),
-        meta=ApiMeta(resource="admin.orion.site_profile", action="intent"),
+        data=OrionSiteProfilePostProposalData(summary=summary, proposal=proposal),
+        meta=ApiMeta(resource="admin.orion.site_profile", action="propose"),
         error=None,
     )
 

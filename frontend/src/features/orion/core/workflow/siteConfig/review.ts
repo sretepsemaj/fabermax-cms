@@ -1,25 +1,14 @@
 import type { OrionLabels, OrionReviewCard } from '../../types';
 import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from './types';
-
-function titleCaseToken(value: string): string {
-	return value
-		.replace(/[_-]+/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim()
-		.replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-function valueOrEmpty(value: string | null | undefined, empty: string): string {
-	return value?.trim() || empty;
-}
+import { humanizeToken, humanValueOrEmpty } from '../shared/display';
 
 function displayPatchValue(value: string | string[] | null, empty: string): string | string[] {
-	if (Array.isArray(value)) return value.length ? value.map(titleCaseToken) : [empty];
-	return valueOrEmpty(value ? titleCaseToken(value) : '', empty);
+	if (Array.isArray(value)) return value.length ? value.map(humanizeToken) : [empty];
+	return humanValueOrEmpty(value ? humanizeToken(value) : '', empty);
 }
 
 function listOrEmpty(values: string[], empty: string): string[] {
-	const cleaned = values.map(titleCaseToken).filter(Boolean);
+	const cleaned = values.map(humanizeToken).filter(Boolean);
 	return cleaned.length ? cleaned : [empty];
 }
 
@@ -35,7 +24,7 @@ function siteSettingFieldLabel(value: string): string {
 		seo_title: 'SEO title',
 		seo_description: 'Search description',
 	};
-	return labels[value] || titleCaseToken(value);
+	return labels[value] || humanizeToken(value);
 }
 
 function missingFieldsOrEmpty(values: string[], empty: string): string[] {
@@ -71,6 +60,7 @@ function siteConfigDescription(summary: OrionSiteSummary, empty: string): string
 	if (summary.short_description.trim()) return summary.short_description.trim();
 
 	const style = summary.style_words.map(titleCaseToken).join(', ');
+	const style = summary.style_words.map(humanizeToken).join(', ');
 	if (style && summary.site_name.trim()) return `${summary.site_name.trim()} with a ${style.toLowerCase()} feel.`;
 	if (summary.site_name.trim()) return `${summary.site_name.trim()} site identity.`;
 	return empty;
@@ -99,15 +89,15 @@ export function createSiteConfigReviewCard(
 				},
 				{
 					label: labels.siteSummaryLogo,
-					value: valueOrEmpty(summary.logo_preference, labels.summaryEmpty),
+					value: humanValueOrEmpty(summary.logo_preference, labels.summaryEmpty),
 				},
 				{
 					label: labels.siteSummaryFont,
-					value: valueOrEmpty(summary.font_preference, labels.summaryEmpty),
+					value: humanValueOrEmpty(summary.font_preference, labels.summaryEmpty),
 				},
 				{
 					label: 'Corner style',
-					value: valueOrEmpty(titleCaseToken(summaryCornerStyle(summary)), labels.summaryEmpty),
+					value: humanValueOrEmpty(humanizeToken(summaryCornerStyle(summary)), labels.summaryEmpty),
 				},
 			],
 		},
@@ -116,11 +106,11 @@ export function createSiteConfigReviewCard(
 			rows: [
 				{
 					label: labels.siteSummarySeoTitle,
-					value: valueOrEmpty(summary.seo_title, labels.summaryEmpty),
+					value: humanValueOrEmpty(summary.seo_title, labels.summaryEmpty),
 				},
 				{
 					label: labels.siteSummarySeoDescription,
-					value: valueOrEmpty(summary.seo_description, labels.summaryEmpty),
+					value: humanValueOrEmpty(summary.seo_description, labels.summaryEmpty),
 				},
 			],
 		},
@@ -140,7 +130,7 @@ export function createSiteConfigReviewCard(
 
 	return {
 		eyebrow: labels.siteSummaryIntro,
-		title: valueOrEmpty(summary.site_name, labels.summaryEmpty),
+		title: humanValueOrEmpty(summary.site_name, labels.summaryEmpty),
 		description: siteConfigDescription(summary, labels.summaryEmpty),
 		sections,
 	};
@@ -152,12 +142,12 @@ export function createSiteConfigProposalReviewCard(
 ): OrionReviewCard {
 	const summary = summaryFromProposal(proposal);
 	const colors = listOrEmpty(summary.color_preferences || [], labels.summaryEmpty);
-	const cornerStyle = valueOrEmpty(titleCaseToken(summary.corner_style || ''), labels.summaryEmpty);
+	const cornerStyle = humanValueOrEmpty(humanizeToken(summary.corner_style || ''), labels.summaryEmpty);
 
 	return {
 		eyebrow: labels.siteProposalIntro,
-		title: valueOrEmpty(proposal.site_name, labels.summaryEmpty),
-		description: valueOrEmpty(proposal.default_seo_description || proposal.agent_notes, labels.summaryEmpty),
+		title: humanValueOrEmpty(proposal.site_name, labels.summaryEmpty),
+		description: humanValueOrEmpty(proposal.default_seo_description || proposal.agent_notes, labels.summaryEmpty),
 		sections: [
 			{
 				title: labels.siteProposalTheme,
@@ -167,8 +157,8 @@ export function createSiteConfigProposalReviewCard(
 						value: colors,
 					},
 					{
-						label: labels.siteSummaryFont,
-						value: valueOrEmpty(summary.font_preference || proposal.primary_font, labels.summaryEmpty),
+					label: labels.siteSummaryFont,
+					value: humanValueOrEmpty(summary.font_preference || proposal.primary_font, labels.summaryEmpty),
 					},
 					{
 						label: 'Corner style',
@@ -180,12 +170,12 @@ export function createSiteConfigProposalReviewCard(
 				title: labels.siteSummarySeoTitle,
 				rows: [
 					{
-						label: labels.siteSummarySeoTitle,
-						value: valueOrEmpty(proposal.default_seo_title, labels.summaryEmpty),
+					label: labels.siteSummarySeoTitle,
+					value: humanValueOrEmpty(proposal.default_seo_title, labels.summaryEmpty),
 					},
 					{
 						label: labels.siteSummarySeoDescription,
-						value: valueOrEmpty(proposal.default_seo_description, labels.summaryEmpty),
+						value: humanValueOrEmpty(proposal.default_seo_description, labels.summaryEmpty),
 					},
 				],
 			},
@@ -197,15 +187,15 @@ export function createSiteConfigPatchReviewCard(
 	patch: OrionSitePatchProposal,
 	labels: OrionLabels,
 ): OrionReviewCard {
-	const rows = patch.changes.length
+		const rows = patch.changes.length
 		? patch.changes.flatMap((change) => [
 				{
-					label: change.label || titleCaseToken(change.field),
+					label: change.label || humanizeToken(change.field),
 					value: displayPatchValue(change.suggested_value, labels.summaryEmpty),
 				},
 				{
 					label: 'Reason',
-					value: valueOrEmpty(change.reason, labels.summaryEmpty),
+					value: humanValueOrEmpty(change.reason, labels.summaryEmpty),
 				},
 			])
 		: [

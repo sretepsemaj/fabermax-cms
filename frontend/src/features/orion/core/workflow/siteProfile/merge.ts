@@ -11,19 +11,31 @@ function missingFieldsFor(summary: OrionSummary): string[] {
 }
 
 export function mergeSiteProfileSummary(previous: OrionSummary | null, next: OrionSummary): OrionSummary {
-	if (!previous) return next;
+	if (!previous) {
+		return {
+			...next,
+			missing_fields: missingFieldsFor(next),
+		};
+	}
 
 	const previousSummary = previous as Record<string, unknown>;
 	const nextSummary = next as Record<string, unknown>;
 
 	const merged: OrionSummary = {
+		admin_message: stringValue(nextSummary.admin_message) || stringValue(previousSummary.admin_message) || undefined,
+		context: (nextSummary.context as Record<string, unknown>) || (previousSummary.context as Record<string, unknown>) || null,
+		model_status: stringValue(nextSummary.model_status) || stringValue(previousSummary.model_status) || undefined,
+		model_input:
+			((nextSummary.model_input as Record<string, unknown>) ?? null) ||
+			((previousSummary.model_input as Record<string, unknown>) ?? null) ||
+			undefined,
 		suggested_profile_key:
 			stringValue(nextSummary.suggested_profile_key) || stringValue(previousSummary.suggested_profile_key),
 		site_type: stringValue(nextSummary.site_type) || stringValue(previousSummary.site_type),
 		business_type: stringValue(nextSummary.business_type) || stringValue(previousSummary.business_type),
 		work: stringValue(nextSummary.work) || stringValue(previousSummary.work),
 		audience: stringValue(nextSummary.audience) || stringValue(previousSummary.audience),
-		tone: [],
+		tone: listValue(nextSummary.tone).length ? listValue(nextSummary.tone) : listValue(previousSummary.tone),
 		suggested_templates: listValue(nextSummary.suggested_templates).length
 			? listValue(nextSummary.suggested_templates)
 			: listValue(previousSummary.suggested_templates),

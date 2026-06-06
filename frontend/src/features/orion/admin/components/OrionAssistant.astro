@@ -1,5 +1,5 @@
 ---
-import { getOrionPageContext } from '../../core/pageContext';
+import { getAssistantPageContext } from '../assistant/pageContext';
 import { buildOrionAssistantLabels } from '../assistant/labels';
 
 interface Props {
@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { pathname, messages } = Astro.props as Props;
-const context = getOrionPageContext(pathname);
+const context = getAssistantPageContext(pathname);
 
 function t(key: string, fallback: string): string {
 	return messages?.[key] || fallback;

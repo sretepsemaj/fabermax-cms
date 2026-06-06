@@ -25,7 +25,7 @@ ADMIN_HOME_DECISION_SCHEMA: dict[str, Any] = {
         "target_step_key",
         "topic",
         "answer",
-        "offer_route",
+        "offer_navigation",
         "route",
         "action_label",
         "reason",
@@ -34,7 +34,7 @@ ADMIN_HOME_DECISION_SCHEMA: dict[str, Any] = {
     "properties": {
         "mode": {
             "type": "string",
-            "enum": ["answer_question", "offer_route", "route", "unknown"],
+            "enum": ["answer_question", "offer_navigation", "route", "unknown"],
         },
         "target_step_key": {
             "type": ["string", "null"],
@@ -48,7 +48,7 @@ ADMIN_HOME_DECISION_SCHEMA: dict[str, Any] = {
             "type": ["string", "null"],
             "description": "Brief admin-facing answer.",
         },
-        "offer_route": {
+        "offer_navigation": {
             "type": "boolean",
             "description": "True when the UI should offer a route button to a visible setup step.",
         },
@@ -80,7 +80,7 @@ def _admin_home_decision_model_input(admin_message: str) -> dict[str, object]:
             "Answer general setup questions, identify the relevant visible step, or route to a setup step."
         ),
         "domain_context": admin_home_domain_context_for_model(admin_message),
-        "allowed_modes": ["answer_question", "offer_route", "route", "unknown"],
+        "allowed_modes": ["answer_question", "offer_navigation", "route", "unknown"],
         "decision_rules": {
             "answer_question": [
                 "Use when the admin asks what a step or setup topic means.",
@@ -88,9 +88,9 @@ def _admin_home_decision_model_input(admin_message: str) -> dict[str, object]:
                 "Answer at the admin-home map level, but include useful plain-language detail from selected_context.",
                 "If a topic belongs to a later step, explain which step owns it and what that step is for.",
             ],
-            "offer_route": [
+            "offer_navigation": [
                 "Use when the admin is interested in a step but has not clearly asked to go there.",
-                "Set offer_route true and include the matching route/action_label.",
+                "Set offer_navigation true and include the matching route/action_label.",
             ],
             "route": [
                 "Use when the admin clearly asks to start, continue, open, go to, or edit a visible step.",
@@ -102,11 +102,11 @@ def _admin_home_decision_model_input(admin_message: str) -> dict[str, object]:
             ],
         },
         "output_shape": {
-            "mode": "answer_question|offer_route|route|unknown",
+            "mode": "answer_question|offer_navigation|route|unknown",
             "target_step_key": "site_profile|site_config|header_nav|pages|media|footer|null",
             "topic": "string|null",
             "answer": "string|null",
-            "offer_route": "boolean",
+            "offer_navigation": "boolean",
             "route": "string|null",
             "action_label": "string|null",
             "reason": "string|null",
@@ -266,7 +266,7 @@ def _start_step_one_decision(
         target_step_key="site_profile",
         topic="site_profile",
         answer="Let’s start with Step 01: Site Profile.",
-        offer_route=bool(route),
+        offer_navigation=bool(route),
         route=route,
         action_label=action_label,
         reason=reason,
@@ -305,7 +305,7 @@ def decide_admin_home_route(message: str) -> OrionAdminHomeDecision:
         selected_topic, selected_step_key = _selected_topic_and_step(model_input)
         mode = _safe_choice(
             string_value(model_result.output.get("mode")),
-            {"answer_question", "offer_route", "route", "unknown"},
+            {"answer_question", "offer_navigation", "route", "unknown"},
             "unknown",
         )
         confidence = _safe_choice(
@@ -328,20 +328,20 @@ def decide_admin_home_route(message: str) -> OrionAdminHomeDecision:
             topic, target_step_key, answer = _fallback_answer(admin_message, topic=topic)
             route, action_label = _route_data_for_step(target_step_key)
 
-        offer_route = bool(model_result.output.get("offer_route")) and bool(route)
+        offer_navigation = bool(model_result.output.get("offer_navigation")) and bool(route)
         if mode == "route" and route:
-            offer_route = True
-        if mode == "offer_route" and route:
-            offer_route = True
+            offer_navigation = True
+        if mode == "offer_navigation" and route:
+            offer_navigation = True
 
         return OrionAdminHomeDecision(
             mode=mode,  # type: ignore[arg-type]
             target_step_key=target_step_key,
             topic=topic,
             answer=answer,
-            offer_route=offer_route,
-            route=route if offer_route else None,
-            action_label=action_label if offer_route else None,
+            offer_navigation=offer_navigation,
+            route=route if offer_navigation else None,
+            action_label=action_label if offer_navigation else None,
             reason=string_value(model_result.output.get("reason")) or None,
             confidence=confidence,  # type: ignore[arg-type]
             model_status=model_result.status,
@@ -359,7 +359,7 @@ def decide_admin_home_route(message: str) -> OrionAdminHomeDecision:
         target_step_key="site_profile" if should_route else target_step_key,
         topic=topic,
         answer="Let’s start with Step 01: Site Profile." if should_route else answer,
-        offer_route=should_route,
+        offer_navigation=should_route,
         route=route if should_route else None,
         action_label=action_label if should_route else None,
         reason="model_unavailable_admin_home_fallback",

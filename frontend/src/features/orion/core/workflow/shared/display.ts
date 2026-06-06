@@ -6,8 +6,8 @@ export function humanizeToken(value: string): string {
 		.replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-export function humanValueOrEmpty(value: string, empty: string): string {
-	const compact = value.trim();
+export function humanValueOrEmpty(value: string | null | undefined, empty: string): string {
+	const compact = value?.trim() || '';
 	return compact ? humanizeToken(compact) : empty;
 }
 

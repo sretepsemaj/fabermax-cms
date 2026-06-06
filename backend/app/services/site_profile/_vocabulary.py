@@ -6,7 +6,6 @@ ALLOWED_SITE_PROFILE_MEDIA_ROLES = [
     "profile_image",
     "inventory_image",
     "service_image",
-    "team_image",
     "contact_image",
     "project_image"
 ]

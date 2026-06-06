@@ -15,15 +15,22 @@ import type {
 	OrionWorkflowState,
 	OrionWorkflowSummary,
 } from '../../../core/types';
-import type { OrionSiteProfileProposal, OrionSummary } from '../../../core/workflow/siteProfile';
+import type {
+	OrionSiteProfileProposal,
+	OrionSummary,
+} from '../../../core/workflow/siteProfile';
 import {
 	applySiteProfileProposal,
 	decideSiteProfileRoute,
+	postSiteProfileProposal,
 	proposeSiteProfile,
-	summarizeSiteProfileContext,
 } from '../../api';
 import type { OrionStepController } from './types';
 import { isSiteProfileProposal, isSiteProfileSummary } from '../workflowGuards';
+import {
+	getSiteProfileCard,
+	getSiteProfileCardByKey,
+} from '../cards/siteProfile';
 
 type SiteProfileActionContext = {
 	action: OrionMessageAction['id'];
@@ -34,6 +41,12 @@ type SiteProfileActionContext = {
 	onApplied?: () => void;
 };
 
+type SiteProfileSummarizeContext = {
+	currentSummary?: OrionSummary | null;
+	cardKey?: string | null;
+	currentCardDraft?: Record<string, unknown> | null;
+};
+
 type SiteProfileSubmitContext = {
 	text: string;
 	workflow: OrionWorkflowState;
@@ -42,7 +55,11 @@ type SiteProfileSubmitContext = {
 	appendMessage: (message: OrionMessage) => void;
 };
 
-type SiteProfileStepController = OrionStepController<OrionSummary, OrionSiteProfileProposal> & {
+type SiteProfileStepController = OrionStepController<
+	OrionSummary,
+	OrionSiteProfileProposal,
+	SiteProfileSummarizeContext
+> & {
 	createEditMessage: (labels: OrionLabels) => OrionMessage;
 	handleAction: (context: SiteProfileActionContext) => Promise<boolean>;
 	handleSubmit: (context: SiteProfileSubmitContext) => Promise<boolean>;
@@ -60,33 +77,47 @@ async function confirmSiteProfileDraft({
 	appendMessage: (message: OrionMessage) => void;
 }): Promise<void> {
 	if (!isSiteProfileSummary(workflow.summary)) return;
+	if (!isSiteProfileProposal(workflow.proposal)) {
+		appendMessage(siteProfileStep.createProposalErrorMessage(labels));
+		return;
+	}
 
 	const confirmedWorkflow: OrionWorkflowState = {
 		...workflow,
-		step: 'confirmed',
+		step: 'proposal_ready',
 	};
 	setWorkflow(confirmedWorkflow);
 	appendMessage(siteProfileStep.createConfirmedMessage(labels));
+	appendMessage(siteProfileStep.createProposalMessage(workflow.proposal, labels));
+}
 
-	try {
-		const proposal = await siteProfileStep.propose(workflow.summary);
-		setWorkflow({
-			...confirmedWorkflow,
-			step: 'proposal_ready',
-			proposal,
-		});
-		appendMessage(siteProfileStep.createProposalMessage(proposal, labels));
-	} catch (error) {
-		console.error('[orion] site_profile proposal failed', error);
-		appendMessage(siteProfileStep.createProposalErrorMessage(labels));
-	}
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function currentCardDraftForSummary(
+	summary: OrionSummary | null,
+	cardKey: string | null | undefined,
+): Record<string, unknown> | null {
+	const card = getSiteProfileCardByKey(cardKey);
+	if (!card) return null;
+	const draft = card.draftFromSummary(summary);
+	return isRecord(draft) ? draft : null;
 }
 
 export const siteProfileStep: SiteProfileStepController = {
 	domain: 'site_profile' as const,
 
-	async summarize(message: string, currentSummary?: OrionSummary | null): Promise<OrionSummary> {
-		return await summarizeSiteProfileContext(message, currentSummary);
+	async summarize(message: string, context: SiteProfileSummarizeContext = {}): Promise<OrionSummary> {
+		const result = await postSiteProfileProposal(
+			message,
+			context.currentSummary,
+			{
+				cardKey: context.cardKey,
+				currentCardDraft: context.currentCardDraft,
+			},
+		);
+		return result.summary;
 	},
 
 	merge(existing: OrionWorkflowSummary | null, next: OrionSummary): OrionSummary {
@@ -140,7 +171,6 @@ export const siteProfileStep: SiteProfileStepController = {
 		if (workflow.domain !== 'site_profile') return false;
 
 		if (action === 'confirm_summary') {
-			if (!isSiteProfileSummary(workflow.summary)) return true;
 			await confirmSiteProfileDraft({ workflow, labels, setWorkflow, appendMessage });
 			return true;
 		}
@@ -185,12 +215,19 @@ export const siteProfileStep: SiteProfileStepController = {
 
 		try {
 			const currentSummary = isSiteProfileSummary(workflow.summary) ? workflow.summary : null;
-			const decision = await decideSiteProfileRoute(text, currentSummary);
+			const activeCard = getSiteProfileCard(workflow.activeCardKey);
+			const currentCardDraft = currentCardDraftForSummary(currentSummary, activeCard.cardKey);
 
-			if (
-				(decision.operation === 'answer_question' || decision.operation === 'redirect_to_step') &&
-				decision.answer
-			) {
+			const decision = await decideSiteProfileRoute(
+				text,
+				currentSummary,
+				{
+					cardKey: activeCard.cardKey,
+					currentCardDraft,
+				},
+			);
+
+			if (decision.mode === 'answer_question' && decision.answer) {
 				appendMessage({
 					role: 'assistant',
 					text: decision.answer,
@@ -198,15 +235,31 @@ export const siteProfileStep: SiteProfileStepController = {
 				return true;
 			}
 
-			if (decision.operation === 'confirm_draft' && currentSummary) {
-				if (workflow.step === 'proposal_ready' && isSiteProfileProposal(workflow.proposal)) {
+			if (decision.mode === 'switch_card' && decision.target_card_key) {
+				const targetCard = getSiteProfileCardByKey(decision.target_card_key);
+				if (targetCard) {
+					setWorkflow({
+						...workflow,
+						activeCardKey: targetCard.cardKey,
+					});
 					appendMessage({
 						role: 'assistant',
-						text: `Ready to save. Use the ${labels.applyProposal} button when you want to apply this setup.`,
+						text: decision.answer || targetCard.entryMessage,
 					});
 					return true;
 				}
-				await confirmSiteProfileDraft({ workflow, labels, setWorkflow, appendMessage });
+			}
+
+			if ((decision.mode === 'redirect_domain' || decision.mode === 'off_topic' || decision.mode === 'save_card') && !decision.should_change_draft) {
+				if (decision.mode === 'save_card' && currentSummary && workflow.proposal) {
+					await confirmSiteProfileDraft({ workflow, labels, setWorkflow, appendMessage });
+					return true;
+				}
+
+				appendMessage({
+					role: 'assistant',
+					text: decision.answer || labels.editReply,
+				});
 				return true;
 			}
 
@@ -218,17 +271,25 @@ export const siteProfileStep: SiteProfileStepController = {
 				return true;
 			}
 
-			const summary = await siteProfileStep.summarize(text, currentSummary);
-			const mergedSummary = siteProfileStep.merge(workflow.summary, summary);
+			const result = await postSiteProfileProposal(
+				text,
+				currentSummary,
+				{
+					cardKey: decision.card_key || activeCard.cardKey,
+					currentCardDraft,
+				},
+			);
+			const mergedSummary = siteProfileStep.merge(workflow.summary, result.summary);
 			setWorkflow({
 				domain: workflow.domain,
 				step: 'summary_ready',
+				activeCardKey: decision.card_key || activeCard.cardKey,
 				summary: mergedSummary,
-				proposal: null,
+				proposal: result.proposal,
 			});
 			appendMessage(siteProfileStep.createSummaryMessage(mergedSummary, labels));
 		} catch (error) {
-			console.error('[orion] site_profile summary failed', error);
+			console.error('[orion] site_profile proposal failed', error);
 			appendMessage({
 				role: 'assistant',
 				text: labels.summaryError,

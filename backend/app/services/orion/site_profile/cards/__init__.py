@@ -7,6 +7,7 @@ from .registry import (
     get_site_profile_card_fallback_answer,
     get_site_profile_card_item,
     get_site_profile_card_registry,
+    summarize_site_profile_card,
 )
 
 __all__ = [
@@ -16,4 +17,5 @@ __all__ = [
     "get_site_profile_card_fallback_answer",
     "get_site_profile_card_item",
     "get_site_profile_card_registry",
+    "summarize_site_profile_card",
 ]
