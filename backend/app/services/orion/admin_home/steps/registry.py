@@ -20,7 +20,7 @@ def get_admin_home_steps() -> list[dict[str, object]]:
 
 
 def get_admin_home_step(step_key: str | None) -> dict[str, object] | None:
-    if not step_key:
+    if not step_key:e
         return None
 
     aliases = {

@@ -27,7 +27,6 @@ from app.services.orion.text import (
     string_value,
 )
 from app.services.orion.site_config.summary_state import (
-    compact_site_config_summary_context,
     current_site_config_summary_data,
 )
 from app.services.site_config.commands import patch_site_config
