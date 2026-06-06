@@ -232,7 +232,7 @@ export function initOrionAssistant(root: HTMLElement): void {
 				appendMessage({
 					role: 'assistant',
 					text: decision.answer || 'I can help explain the setup steps, or we can start with Step 01: Site Profile.',
-					actions: decision.offer_route && decision.route
+					actions: decision.offer_navigation && decision.route
 						? [
 							{
 								id: 'route_to_step',

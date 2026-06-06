@@ -1,11 +1,11 @@
-export type OrionAdminHomeDecisionMode = 'answer_question' | 'offer_route' | 'route' | 'unknown';
+export type OrionAdminHomeDecisionMode = 'answer_question' | 'offer_navigation' | 'route' | 'unknown';
 
 export type OrionAdminHomeDecision = {
 	mode: OrionAdminHomeDecisionMode;
 	target_step_key?: string | null;
 	topic?: string | null;
 	answer?: string | null;
-	offer_route: boolean;
+	offer_navigation: boolean;
 	route?: string | null;
 	action_label?: string | null;
 	reason?: string | null;
