@@ -22,10 +22,13 @@ from app.schemas.site_config import (
     SiteThemeRadius,
 )
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site_profile._utils import (
-    compact_site_config_summary_context,
+from app.services.orion.text import (
     string_list,
     string_value,
+)
+from app.services.orion.site_config.summary_state import (
+    compact_site_config_summary_context,
+    current_site_config_summary_data,
 )
 from app.services.site_config.commands import patch_site_config
 
@@ -205,12 +208,6 @@ def _primary_font_for_summary(summary: OrionSiteSummary) -> str | None:
     return None
 
 
-def _current_summary_data(current_summary: OrionSiteSummary | None) -> dict[str, object]:
-    if current_summary is None:
-        return {}
-    return compact_site_config_summary_context(current_summary.model_dump()) or {}
-
-
 def _patch_model_input(
     *,
     admin_message: str,
@@ -220,7 +217,7 @@ def _patch_model_input(
         "task": "site_config_patch",
         "goal": "Create a small patch proposal for already-saved Site Identity & Theme.",
         "field_catalog": SITE_CONFIG_PATCH_FIELD_CATALOG,
-        "current_summary": _current_summary_data(current_summary),
+        "current_summary": current_site_config_summary_data(current_summary),
         "rules": {
             "scope": [
                 "Only return changes for fields in field_catalog.",
@@ -340,7 +337,7 @@ def propose_site_patch(
     current_summary: OrionSiteSummary | None = None,
 ) -> OrionSitePatchProposal:
     admin_message = str(message or "").strip()
-    current_summary_data = _current_summary_data(current_summary)
+    current_summary_data = current_site_config_summary_data(current_summary)
     model_input = _patch_model_input(
         admin_message=admin_message,
         current_summary=current_summary,

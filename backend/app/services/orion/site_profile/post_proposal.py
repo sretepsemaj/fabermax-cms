@@ -6,7 +6,7 @@ from app.schemas.orion import OrionSiteProfileProposal, OrionSiteProfileSummary
 from app.services.orion.site_profile.cards import summarize_site_profile_card
 from app.services.orion.site_profile.page_context import get_site_profile_context
 from app.services.orion.site_profile.proposal import propose_site_profile_from_summary
-from app.services.orion.site_profile._utils import string_list, string_value
+from app.services.orion.text import string_list, string_value
 
 
 def propose_site_profile_post(

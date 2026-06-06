@@ -13,10 +13,6 @@ type SiteProfileDecisionData = {
 
 type SiteProfilePostProposalData = OrionSiteProfilePostProposalResult;
 
-type SiteProfileProposalData = {
-	proposal: OrionSiteProfileProposal;
-};
-
 type SiteProfileDecisionOptions = {
 	cardKey?: string | null;
 	currentCardDraft?: Record<string, unknown> | null;
@@ -60,18 +56,6 @@ export async function postSiteProfileProposal(
 			current_card_draft: options.currentCardDraft ?? null,
 		}),
 	});
-}
-
-export async function proposeSiteProfile(summary: OrionSummary): Promise<OrionSiteProfileProposal> {
-	const data = await apiFetch<SiteProfileProposalData>('/orion/v1/site-profile/proposal', {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({ summary }),
-	});
-
-	return data.proposal;
 }
 
 export async function applySiteProfileProposal(proposal: OrionSiteProfileProposal): Promise<SiteProfile> {

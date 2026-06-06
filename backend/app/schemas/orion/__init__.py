@@ -51,8 +51,6 @@ from .site_profile import (
     OrionSiteProfilePostProposalData,
     OrionSiteProfilePostProposalRequest,
     OrionSiteProfileProposal,
-    OrionSiteProfileProposalData,
-    OrionSiteProfileProposalRequest,
     OrionSiteProfileSummary,
     SiteProfileDecisionMode,
 )
@@ -96,8 +94,6 @@ __all__ = [
     "OrionSiteProfilePostProposalData",
     "OrionSiteProfilePostProposalRequest",
     "OrionSiteProfileProposal",
-    "OrionSiteProfileProposalData",
-    "OrionSiteProfileProposalRequest",
     "OrionSiteProfileSummary",
     "OrionSiteProposal",
     "OrionSiteProposalData",

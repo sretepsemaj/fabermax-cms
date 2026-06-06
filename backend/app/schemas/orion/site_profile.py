@@ -79,10 +79,6 @@ class OrionSiteProfileDecisionData(BaseModel):
     decision: OrionSiteProfileDecision
 
 
-class OrionSiteProfileProposalRequest(BaseModel):
-    summary: OrionSiteProfileSummary
-
-
 class OrionSiteProfileProposal(BaseModel):
     profile_key: str = "artist_portfolio"
     profile_version: str = "1"
@@ -96,10 +92,6 @@ class OrionSiteProfileProposal(BaseModel):
     setup_questions: list[SetupQuestion] = Field(default_factory=list)
     agent_notes: str = ""
     metadata: dict[str, object] = Field(default_factory=dict)
-
-
-class OrionSiteProfileProposalData(BaseModel):
-    proposal: OrionSiteProfileProposal
 
 
 class OrionSiteProfilePostProposalRequest(BaseModel):

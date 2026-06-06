@@ -16,7 +16,7 @@ BASE = os.getenv("BASE", "http://localhost:4000")
 TIMEOUT = 10
 
 AUTH_RESOURCE = "admin.auth"
-ORION_RESOURCE = "admin.orion.site"
+ORION_RESOURCE = "admin.orion.site_config"
 
 EXPECTED_SUMMARY_KEYS = {
     "admin_message",

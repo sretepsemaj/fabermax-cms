@@ -4,7 +4,7 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteProfileContext, OrionSiteProfileSummary
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site_profile._utils import string_list
+from app.services.orion.text import string_list
 from app.services.orion.site_profile.cards.starter_pages.contract import (
     card_contract_for_model,
     empty_card_summary,

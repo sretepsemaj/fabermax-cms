@@ -28,7 +28,7 @@ ApiResource = Literal[
     "admin.footer",
     "admin.orion.site_profile",
     "admin.orion.admin_home",
-    "admin.orion.site",
+    "admin.orion.site_config",
     "admin.orion.pages.contact",
     "admin.page_templates",
     "admin.auth",

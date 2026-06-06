@@ -27,7 +27,7 @@ router = APIRouter()
 ORION_CONTACT_RESOURCE = "admin.orion.pages.contact"
 
 
-@router.get("/Context", response_model=ApiResponse[OrionContactContextData])
+@router.get("/context", response_model=ApiResponse[OrionContactContextData])
 def get_orion_contact_context(
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionContactContextData]:

@@ -9,7 +9,7 @@ from app.services.orion.site_config.cards import (
     get_site_card_fallback_answer,
 )
 from app.services.orion.site_config.page_context import site_config_page_context_for_model
-from app.services.orion.site_profile._utils import (
+from app.services.orion.text import (
     string_value,
 )
 
@@ -28,7 +28,7 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
         "mode",
         "card_key",
         "target_card_key",
-        "offer_switch",
+        "offer_navigation",
         "topic",
         "answer",
         "reason",
@@ -57,7 +57,7 @@ SITE_DECISION_SCHEMA: dict[str, Any] = {
             "type": ["string", "null"],
             "description": "The card that should handle an out-of-scope request, when known.",
         },
-        "offer_switch": {
+        "offer_navigation": {
             "type": "boolean",
             "description": "True when the UI should offer a button to switch to target_card_key.",
         },
@@ -124,8 +124,8 @@ def _site_card_decision_model_input(
             "out_of_scope": [
                 "Use when the admin asks for a change outside active_card.allowed_fields.",
                 "Set target_card_key from active_card.out_of_scope when possible.",
-                "Set offer_switch true only when target_card_key is another card on this Site Identity & Theme page and the admin is trying to work on that card.",
-                "Set offer_switch false for general explanation questions, unsupported cards, or topics outside this page.",
+                "Set offer_navigation true only when target_card_key is another card on this Site Identity & Theme page and the admin is trying to work on that card.",
+                "Set offer_navigation false for general explanation questions, unsupported cards, or topics outside this page.",
                 "Answer briefly by naming the right card and set should_change_draft false.",
             ],
         },
@@ -133,7 +133,7 @@ def _site_card_decision_model_input(
             "mode": "update_card|answer_question|save_card|out_of_scope",
             "card_key": "string|null",
             "target_card_key": "string|null",
-            "offer_switch": "boolean",
+            "offer_navigation": "boolean",
             "topic": "string|null",
             "answer": "string|null",
             "reason": "string|null",
@@ -323,7 +323,7 @@ def decide_site_route(
         topic = string_value(model_result.output.get("topic")) or None
         response_card_key = string_value(model_result.output.get("card_key")) or active_card_key
         target_card_key = string_value(model_result.output.get("target_card_key")) or None
-        offer_switch = bool(model_result.output.get("offer_switch")) and _can_offer_card_switch(target_card_key)
+        offer_navigation = bool(model_result.output.get("offer_navigation")) and _can_offer_card_switch(target_card_key)
         answer = string_value(model_result.output.get("answer")) or None
         reason = string_value(model_result.output.get("reason")) or None
         if mode in {"answer_question", "off_topic"} and not answer:
@@ -336,13 +336,13 @@ def decide_site_route(
                 topic=topic,
                 target_card_key=target_card_key,
             )
-            offer_switch = mode == "out_of_scope" and _can_offer_card_switch(target_card_key)
+            offer_navigation = mode == "out_of_scope" and _can_offer_card_switch(target_card_key)
 
         return OrionSiteDecision(
             mode=mode,  # type: ignore[arg-type]
             card_key=response_card_key,
             target_card_key=target_card_key,
-            offer_switch=offer_switch,
+            offer_navigation=offer_navigation,
             topic=topic,
             answer=answer,
             reason=reason,
@@ -365,7 +365,7 @@ def decide_site_route(
         target_card_key=target_card_key,
         topic=topic,
         answer=answer,
-        offer_switch=_can_offer_card_switch(target_card_key),
+        offer_navigation=_can_offer_card_switch(target_card_key),
         reason="model_unavailable_card_fallback",
         should_change_draft=False,
         confidence="low",

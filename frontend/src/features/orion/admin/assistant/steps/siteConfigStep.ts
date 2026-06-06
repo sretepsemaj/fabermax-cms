@@ -133,8 +133,8 @@ function savedSettingsGuideMessage(topic: string | null, labels: OrionLabels): s
 	].join('\n');
 }
 
-function switchActionForDecision(decision: { offer_switch?: boolean; target_card_key?: string | null }): OrionMessageAction | null {
-	if (!decision.offer_switch) return null;
+function switchActionForDecision(decision: { offer_navigation?: boolean; target_card_key?: string | null }): OrionMessageAction | null {
+	if (!decision.offer_navigation) return null;
 	const targetCard = getSiteConfigCardByKey(decision.target_card_key);
 	if (!targetCard) return null;
 
@@ -148,7 +148,7 @@ function switchActionForDecision(decision: { offer_switch?: boolean; target_card
 }
 
 function appendDecisionAnswer(
-	decision: { answer?: string | null; offer_switch?: boolean; target_card_key?: string | null },
+	decision: { answer?: string | null; offer_navigation?: boolean; target_card_key?: string | null },
 	appendMessage: (message: OrionMessage) => void,
 	fallbackText: string,
 ): void {

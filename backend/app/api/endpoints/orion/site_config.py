@@ -39,7 +39,7 @@ def get_orion_site_context(
     return ApiResponse(
         ok=True,
         data=OrionSiteContextData(context=context),
-        meta=ApiMeta(resource="admin.orion.site", action="context"),
+        meta=ApiMeta(resource="admin.orion.site_config", action="context"),
         error=None,
     )
 
@@ -60,7 +60,7 @@ def post_orion_site_decide(
     return ApiResponse(
         ok=True,
         data=OrionSiteDecisionData(decision=decision),
-        meta=ApiMeta(resource="admin.orion.site", action="decide"),
+        meta=ApiMeta(resource="admin.orion.site_config", action="decide"),
         error=None,
     )
 
@@ -80,7 +80,7 @@ def post_orion_site_summary(
     return ApiResponse(
         ok=True,
         data=OrionSiteSummaryData(summary=summary),
-        meta=ApiMeta(resource="admin.orion.site", action="summarize"),
+        meta=ApiMeta(resource="admin.orion.site_config", action="summarize"),
         error=None,
     )
 
@@ -95,7 +95,7 @@ def post_orion_site_patch(
     return ApiResponse(
         ok=True,
         data=OrionSitePatchProposalData(patch=patch),
-        meta=ApiMeta(resource="admin.orion.site", action="propose"),
+        meta=ApiMeta(resource="admin.orion.site_config", action="propose"),
         error=None,
     )
 
@@ -111,7 +111,7 @@ def post_orion_site_patch_apply(
     return ApiResponse(
         ok=True,
         data=site,
-        meta=ApiMeta(resource="admin.orion.site", action="apply"),
+        meta=ApiMeta(resource="admin.orion.site_config", action="apply"),
         error=None,
     )
 
@@ -127,6 +127,6 @@ def post_orion_site_apply(
     return ApiResponse(
         ok=True,
         data=site,
-        meta=ApiMeta(resource="admin.orion.site", action="apply"),
+        meta=ApiMeta(resource="admin.orion.site_config", action="apply"),
         error=None,
     )

@@ -4,7 +4,7 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteProfileDecision, OrionSiteProfileSummary
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site_profile._utils import string_value
+from app.services.orion.text import string_value
 from app.services.orion.site_profile.cards import get_site_profile_card_fallback_answer
 from app.services.orion.site_profile.page_context import site_profile_decide_context_for_model
 

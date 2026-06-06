@@ -7,7 +7,7 @@ from app.services.orion.admin_home.context_select import get_admin_home_topic_ow
 from app.services.orion.admin_home.domain_context import admin_home_domain_context_for_model
 from app.services.orion.admin_home.steps import get_admin_home_step
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.site_profile._utils import string_value
+from app.services.orion.text import string_value
 
 
 ADMIN_HOME_DECISION_SYSTEM_PROMPT = (

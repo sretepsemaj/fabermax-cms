@@ -13,8 +13,6 @@ from app.schemas.orion import (
     OrionSiteProfileDecisionRequest,
     OrionSiteProfilePostProposalData,
     OrionSiteProfilePostProposalRequest,
-    OrionSiteProfileProposalData,
-    OrionSiteProfileProposalRequest,
 )
 from app.schemas.site_profile import SiteProfileRead
 from app.services.orion.site_profile import (
@@ -22,7 +20,6 @@ from app.services.orion.site_profile import (
     decide_site_profile_route,
     get_site_profile_context,
     propose_site_profile_post,
-    propose_site_profile_from_summary,
 )
 
 router = APIRouter()
@@ -80,20 +77,6 @@ def post_orion_site_profile_post_proposal(
         error=None,
     )
 
-
-@router.post("/proposal", response_model=ApiResponse[OrionSiteProfileProposalData])
-def post_orion_site_profile_proposal(
-    payload: OrionSiteProfileProposalRequest,
-    _: None = Depends(require_admin),
-) -> ApiResponse[OrionSiteProfileProposalData]:
-    proposal = propose_site_profile_from_summary(payload.summary)
-
-    return ApiResponse(
-        ok=True,
-        data=OrionSiteProfileProposalData(proposal=proposal),
-        meta=ApiMeta(resource="admin.orion.site_profile", action="propose"),
-        error=None,
-    )
 
 
 @router.post("/apply", response_model=ApiResponse[SiteProfileRead])

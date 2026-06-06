@@ -9,7 +9,7 @@ from app.services.orion.site_config.cards.branding.contract import (
     empty_card_summary,
 )
 from app.services.orion.site_config.page_context import site_config_page_context_for_model
-from app.services.orion.site_profile._utils import string_value
+from app.services.orion.text import string_value
 
 
 BRANDING_SUMMARY_SYSTEM_PROMPT = (

@@ -62,7 +62,7 @@ export type OrionSiteDecision = {
 		| 'off_topic';
 	card_key: string | null;
 	target_card_key: string | null;
-	offer_switch: boolean;
+	offer_navigation: boolean;
 	topic: string | null;
 	answer: string | null;
 	reason: string | null;

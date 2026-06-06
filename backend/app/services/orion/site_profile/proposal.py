@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 from app.schemas.orion import OrionSiteProfileProposal, OrionSiteProfileSummary
-from app.schemas.site_profile import (
-    MediaVocabulary,
-    DefaultPageDefinition,
-    SetupQuestion,
+from app.schemas.site_profile import DefaultPageDefinition, MediaVocabulary, SetupQuestion
+from app.services.orion.admin_home.steps.site_profile import (
+    get_site_profile_allowed_templates,
+    get_site_profile_default_page_titles,
+    get_site_profile_default_profile_context,
 )
 from app.services.site_profile._vocabulary import sanitize_media_roles
 
-ALLOWED_SITE_PROFILE_TEMPLATES = {"home", "content", "images", "contact"}
+ALLOWED_SITE_PROFILE_TEMPLATES = set(get_site_profile_allowed_templates())
 
 TEMPLATE_ALIASES = {
     "about": "content",
@@ -79,8 +80,8 @@ def _sanitize_templates(values: list[str]) -> tuple[list[str], list[str]]:
             sanitized.append(normalized)
 
     if not sanitized:
-        sanitized = ["home", "content", "images", "contact"]
-        warnings.append("No supported templates returned; used default template set")
+        sanitized = get_site_profile_allowed_templates()
+        warnings.append("No supported templates returned; used Step 01 default template set")
 
     return sanitized, warnings
 
@@ -176,16 +177,19 @@ def _agent_notes_for_summary(summary: OrionSiteProfileSummary) -> str:
 def propose_site_profile_from_summary(
     summary: OrionSiteProfileSummary,
 ) -> OrionSiteProfileProposal:
-    page_titles = summary.suggested_default_pages or ["Home", "Gallery", "About"]
+    default_profile = get_site_profile_default_profile_context()
+    default_profile_key = str(default_profile.get("profile_key") or "artist_portfolio")
+    profile_key = summary.suggested_profile_key or default_profile_key
+    page_titles = summary.suggested_default_pages or get_site_profile_default_page_titles()
     enabled_templates, model_warnings = _sanitize_templates(summary.suggested_templates)
     media_roles, media_role_warnings = sanitize_media_roles(summary.suggested_media_roles)
     model_warnings.extend(media_role_warnings)
     model_warnings.extend(_vocabulary_warnings(summary, media_roles=media_roles))
 
     return OrionSiteProfileProposal(
-        profile_key=summary.suggested_profile_key or "artist_portfolio",
+        profile_key=profile_key,
         profile_version="1",
-        label=_label_for_profile_key(summary.suggested_profile_key or "artist_portfolio"),
+        label=_label_for_profile_key(profile_key),
         description=_description_for_summary(summary),
         status="active",
         is_active=True,
@@ -216,4 +220,3 @@ def propose_site_profile_from_summary(
             "model_warnings": model_warnings,
         },
     )
-

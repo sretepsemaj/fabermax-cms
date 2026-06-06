@@ -5,7 +5,7 @@ from typing import Any
 from app.schemas.orion import OrionSiteProfileContext
 from app.services.orion.admin_home.steps.site_profile import site_profile_step
 from app.services.orion.site_context import cms_context_for_model
-from app.services.orion.site_profile._utils import compact_site_profile_summary_context
+from app.services.orion.site_profile.summary_state import compact_site_profile_summary_context
 
 
 def _allowed_templates_from_parent(parent: dict[str, Any]) -> list[str]:
