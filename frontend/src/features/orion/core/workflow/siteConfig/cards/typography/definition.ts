@@ -1,11 +1,11 @@
-import type { OrionSiteSummary } from '../../../../../core/workflow/siteConfig';
-import type { OrionSiteConfigTypographyDraft } from '../../../../../core/workflow/siteConfig/cards/typography';
 import type { SiteConfig } from '../../../../../../siteConfig/core/types';
+import type { OrionSiteSummary } from '../../types';
 import {
 	SITE_CONFIG_THEME_CARD_KEY,
 	SITE_CONFIG_TYPOGRAPHY_CARD_KEY,
 	type SiteConfigCard,
 } from '../types';
+import type { OrionSiteConfigTypographyDraft } from './types';
 
 export function typographyDraftFromSiteSummary(
 	summary: OrionSiteSummary | null,

@@ -1,29 +1,7 @@
-import type { OrionSiteProfileProposal, OrionSummary } from './workflow/siteProfile/types';
-import type { OrionContactProposal, OrionContactSummary } from './workflow/contactPage/types';
-import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from './workflow/siteConfig/types';
-
-export type {
-	OrionAdminHomeDecision,
-	OrionAdminHomeDecisionMode,
-} from './workflow/adminHome/types';
-export type {
-	OrionContactBlockCapability,
-	OrionContactContext,
-	OrionContactProposal,
-	OrionContactSummary,
-} from './workflow/contactPage/types';
-export type {
-	OrionDefaultPageDefinition,
-	OrionSetupQuestion,
-	OrionSiteProfileProposal,
-	OrionSummary,
-} from './workflow/siteProfile/types';
-export type {
-	OrionSiteDecision,
-	OrionSitePatchProposal,
-	OrionSiteProposal,
-	OrionSiteSummary,
-} from './workflow/siteConfig/types';
+import type {
+	OrionWorkflowProposal,
+	OrionWorkflowSummary,
+} from './workflow/shared/types';
 
 export type OrionPageContext = {
 	key: string;
@@ -74,7 +52,7 @@ export type OrionReviewRow = {
 	value: string | string[];
 };
 
-export type OrionWorkflowDomain = 'admin_home' | 'site_profile' | 'site' | 'contact_page';
+export type OrionWorkflowDomain = 'admin_home' | 'site_profile' | 'site_config' | 'contact_page';
 
 export type OrionWorkflowStep = 'collecting' | 'summary_ready' | 'confirmed' | 'proposal_ready' | 'applied';
 
@@ -85,14 +63,6 @@ export type OrionWorkflowState = {
 	summary: OrionWorkflowSummary | null;
 	proposal: OrionWorkflowProposal | null;
 };
-
-export type OrionWorkflowSummary = OrionSummary | OrionSiteSummary | OrionContactSummary;
-
-export type OrionWorkflowProposal =
-	| OrionSiteProfileProposal
-	| OrionSiteProposal
-	| OrionSitePatchProposal
-	| OrionContactProposal;
 
 export type OrionAssistantState = {
 	enabled: boolean;

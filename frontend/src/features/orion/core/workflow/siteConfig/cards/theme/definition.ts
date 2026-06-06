@@ -1,12 +1,12 @@
-import type { OrionSiteSummary } from '../../../../../core/workflow/siteConfig';
-import type { OrionSiteConfigThemeDraft } from '../../../../../core/workflow/siteConfig/cards/theme';
 import { DEFAULT_SITE_THEME } from '../../../../../../siteConfig/core/theme';
 import type { SiteConfig, SiteThemeColors } from '../../../../../../siteConfig/core/types';
+import type { OrionSiteSummary } from '../../types';
 import {
 	SITE_CONFIG_COMPONENTS_CARD_KEY,
 	SITE_CONFIG_THEME_CARD_KEY,
 	type SiteConfigCard,
 } from '../types';
+import type { OrionSiteConfigThemeDraft } from './types';
 
 type ThemePalette = {
 	base: string;

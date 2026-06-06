@@ -1,11 +1,11 @@
-import type { OrionSiteSummary } from '../../../../../core/workflow/siteConfig';
-import type { OrionSiteConfigComponentsDraft } from '../../../../../core/workflow/siteConfig/cards/components';
 import type { SiteConfig } from '../../../../../../siteConfig/core/types';
+import type { OrionSiteSummary } from '../../types';
 import {
 	SITE_CONFIG_COMPONENTS_CARD_KEY,
 	SITE_CONFIG_SEO_CARD_KEY,
 	type SiteConfigCard,
 } from '../types';
+import type { OrionSiteConfigComponentsDraft } from './types';
 
 export function componentsDraftFromSiteSummary(
 	summary: OrionSiteSummary | null,

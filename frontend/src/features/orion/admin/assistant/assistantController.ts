@@ -1,17 +1,13 @@
-import { createSiteTransitionMessage } from '../../core/messages';
 import { decideAdminHomeRoute } from '../api';
 import { renderOrionMessageActions } from './render/actionRenderer';
 import { renderOrionMessage } from './render/messageRenderer';
 import { contextForDomain, updateVisibleContext } from './stepPromptContext';
 import { bindPanelDrag } from './drag';
+import { getDomainController } from './domainRegistry';
 import { getAssistantElements } from './elements';
 import { fallbackLabels } from './labels';
-import { appendMessageForPath, messagesForPath, resetMessagesForPath } from './messages';
-import { loadContactPageContext, readPageIdFromPathname } from './cmsPageContext';
+import { appendMessageForPath, createSiteTransitionMessage, messagesForPath, resetMessagesForPath } from './messages';
 import { applyPanelVisibility } from './panel';
-import { contactPageStep } from './steps/contactPageStep';
-import { siteConfigStep } from './steps/siteConfigStep';
-import { siteProfileStep } from './steps/siteProfileStep';
 import { loadOrionState, saveOrionState } from '../../core/storage';
 import type {
 	OrionMessage,
@@ -35,6 +31,16 @@ function readJson<T>(value: string | undefined, fallback: T): T {
 	}
 }
 
+type LegacyWorkflowState = Omit<OrionWorkflowState, 'domain'> & {
+	domain: OrionWorkflowState['domain'] | 'site';
+};
+
+function isCurrentWorkflowDomain(
+	domain: LegacyWorkflowState['domain'],
+): domain is OrionWorkflowState['domain'] {
+	return domain === 'admin_home' || domain === 'site_profile' || domain === 'site_config' || domain === 'contact_page';
+}
+
 export function initOrionAssistant(root: HTMLElement): void {
 	const fallbackContext: OrionPageContext = {
 		key: 'site_profile',
@@ -51,9 +57,20 @@ export function initOrionAssistant(root: HTMLElement): void {
 	const elements = getAssistantElements(root);
 	let state = loadOrionState();
 
-	function normalizeWorkflow(existing: OrionWorkflowState | undefined): OrionWorkflowState | null {
+	function normalizeWorkflow(existing: LegacyWorkflowState | undefined): OrionWorkflowState | null {
 		if (!existing) return null;
-		if (existing.domain === 'admin_home' || existing.domain === 'site_profile' || existing.domain === 'site' || existing.domain === 'contact_page') return existing;
+		if (existing.domain === 'site') {
+			return {
+				...existing,
+				domain: 'site_config',
+			};
+		}
+		if (isCurrentWorkflowDomain(existing.domain)) {
+			return {
+				...existing,
+				domain: existing.domain,
+			};
+		}
 		return {
 			...existing,
 			domain: 'admin_home',
@@ -130,47 +147,18 @@ export function initOrionAssistant(root: HTMLElement): void {
 		}
 
 		const nextWorkflow = workflow();
-		if (nextWorkflow.domain === 'site_profile') {
-			const handled = await siteProfileStep.handleAction({
+		const controller = getDomainController(nextWorkflow.domain);
+		if (controller) {
+			const handled = await controller.handleAction({
 				action,
 				workflow: nextWorkflow,
 				labels,
+				pathname,
 				setWorkflow(next) {
 					state.workflowsByPath[pathname] = next;
 				},
 				appendMessage,
-				onApplied() {
-					state.workflowsByPath[pathname] = createWorkflowForDomain('site');
-					appendMessage(createSiteTransitionMessage(labels));
-					updateVisibleWorkflowContext();
-				},
-			});
-			if (handled) return;
-		}
-
-		if (nextWorkflow.domain === 'site') {
-			const handled = await siteConfigStep.handleAction({
-				action,
-				workflow: nextWorkflow,
-				labels,
-				setWorkflow(next) {
-					state.workflowsByPath[pathname] = next;
-				},
-				appendMessage,
-			});
-			if (handled) return;
-		}
-
-		if (nextWorkflow.domain === 'contact_page') {
-			const handled = await contactPageStep.handleAction({
-				action,
-				workflow: nextWorkflow,
-				labels,
-				pageId: readPageIdFromPathname(pathname),
-				setWorkflow(next) {
-					state.workflowsByPath[pathname] = next;
-				},
-				appendMessage,
+				updateVisibleWorkflowContext,
 			});
 			if (handled) return;
 		}
@@ -216,7 +204,7 @@ export function initOrionAssistant(root: HTMLElement): void {
 			nextWorkflow.step === 'applied' &&
 			isSiteConfigIntent(text)
 		) {
-			state.workflowsByPath[pathname] = createWorkflowForDomain('site');
+			state.workflowsByPath[pathname] = createWorkflowForDomain('site_config');
 			appendMessage(createSiteTransitionMessage(labels));
 			updateVisibleWorkflowContext();
 			if (elements.input) elements.input.value = '';
@@ -258,40 +246,13 @@ export function initOrionAssistant(root: HTMLElement): void {
 				return;
 			}
 
-			if (activeWorkflow.domain === 'site_profile') {
-				await siteProfileStep.handleSubmit({
+			const controller = getDomainController(activeWorkflow.domain);
+			if (controller) {
+				await controller.handleSubmit({
 					text,
 					workflow: activeWorkflow,
 					labels,
-					setWorkflow(next) {
-						state.workflowsByPath[pathname] = next;
-					},
-					appendMessage,
-				});
-				if (elements.input) elements.input.value = '';
-				return;
-			}
-
-			if (activeWorkflow.domain === 'site') {
-				await siteConfigStep.handleSubmit({
-					text,
-					workflow: activeWorkflow,
-					labels,
-					setWorkflow(next) {
-						state.workflowsByPath[pathname] = next;
-					},
-					appendMessage,
-				});
-				if (elements.input) elements.input.value = '';
-				return;
-			}
-
-			if (activeWorkflow.domain === 'contact_page') {
-				await contactPageStep.handleSubmit({
-					text,
-					workflow: activeWorkflow,
-					labels,
-					pageContext: await loadContactPageContext(pathname),
+					pathname,
 					setWorkflow(next) {
 						state.workflowsByPath[pathname] = next;
 					},

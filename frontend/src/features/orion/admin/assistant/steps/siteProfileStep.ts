@@ -30,7 +30,7 @@ import { isSiteProfileProposal, isSiteProfileSummary } from '../workflowGuards';
 import {
 	getSiteProfileCard,
 	getSiteProfileCardByKey,
-} from '../cards/siteProfile';
+} from '../../../core/workflow/siteProfile';
 
 type SiteProfileActionContext = {
 	action: OrionMessageAction['id'];

@@ -1,9 +1,3 @@
-import {
-	createApplySuccessMessage,
-	createConfirmedMessage,
-	createProposalMessage,
-	createSummaryMessage,
-} from '../../../core/messages';
 import { mergeSiteSummary } from '../../../core/workflow';
 import type {
 	OrionLabels,
@@ -14,6 +8,12 @@ import type {
 } from '../../../core/types';
 import type { OrionSiteProposal, OrionSiteSummary } from '../../../core/workflow/siteConfig';
 import type { OrionSitePatchProposal } from '../../../core/workflow/siteConfig';
+import {
+	createSiteConfigApplySuccessMessage,
+	createSiteConfigConfirmedMessage,
+	createSiteConfigProposalMessage,
+	createSiteConfigSummaryMessage,
+} from '../../../core/workflow/siteConfig';
 import {
 	applySiteProposal,
 	applySitePatch,
@@ -28,7 +28,7 @@ import {
 	getSiteConfigCard,
 	getSiteConfigCardByKey,
 	getSiteConfigCardForSummary,
-} from '../cards/siteConfig';
+} from '../../../core/workflow/siteConfig';
 import { patchAdminSiteConfig } from '../../../../siteConfig/admin/api';
 
 type SiteConfigActionContext = {
@@ -316,7 +316,7 @@ async function applyReadySiteConfigProposal({
 }
 
 export const siteConfigStep: SiteConfigStepController = {
-	domain: 'site' as const,
+	domain: 'site_config' as const,
 
 	async summarize(message: string, currentSummary?: OrionSiteSummary | null): Promise<OrionSiteSummary> {
 		const activeCard = getSiteConfigCard(currentSummary?.model_input?.card_key as string | null | undefined);
@@ -331,11 +331,11 @@ export const siteConfigStep: SiteConfigStepController = {
 	},
 
 	createSummaryMessage(summary: OrionSiteSummary, labels: OrionLabels): OrionMessage {
-		return createSummaryMessage(summary, labels, 'site');
+		return createSiteConfigSummaryMessage(summary, labels);
 	},
 
 	createConfirmedMessage(labels: OrionLabels): OrionMessage {
-		return createConfirmedMessage(labels, 'site');
+		return createSiteConfigConfirmedMessage(labels);
 	},
 
 	createEditMessage(labels: OrionLabels): OrionMessage {
@@ -350,7 +350,7 @@ export const siteConfigStep: SiteConfigStepController = {
 	},
 
 	createProposalMessage(proposal: SiteConfigProposal, labels: OrionLabels): OrionMessage {
-		return createProposalMessage(proposal, labels, 'site');
+		return createSiteConfigProposalMessage(proposal, labels);
 	},
 
 	async apply(proposal: SiteConfigProposal): Promise<void> {
@@ -362,7 +362,7 @@ export const siteConfigStep: SiteConfigStepController = {
 	},
 
 	createApplySuccessMessage(labels: OrionLabels): OrionMessage {
-		return createApplySuccessMessage(labels, 'site');
+		return createSiteConfigApplySuccessMessage(labels);
 	},
 
 	createProposalErrorMessage(labels: OrionLabels): OrionMessage {
@@ -386,7 +386,7 @@ export const siteConfigStep: SiteConfigStepController = {
 		setWorkflow,
 		appendMessage,
 	}: SiteConfigActionContext): Promise<boolean> {
-		if (workflow.domain !== 'site') return false;
+		if (workflow.domain !== 'site_config') return false;
 
 		const switchCardKey = SWITCH_ACTION_CARD_KEYS[action];
 		if (switchCardKey) {
@@ -437,7 +437,7 @@ export const siteConfigStep: SiteConfigStepController = {
 		setWorkflow,
 		appendMessage,
 	}: SiteConfigSubmitContext): Promise<boolean> {
-		if (workflow.domain !== 'site') return false;
+		if (workflow.domain !== 'site_config') return false;
 
 		try {
 			const currentSummary = isSiteSummary(workflow.summary) ? workflow.summary : null;

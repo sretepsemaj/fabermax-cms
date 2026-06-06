@@ -5,9 +5,9 @@ export function contextForDomain(
 	baseContext: OrionPageContext,
 	labels: OrionLabels,
 ): OrionPageContext {
-	if (domain === 'site') {
+	if (domain === 'site_config') {
 		return {
-			key: 'site',
+			key: 'site_config',
 			step: labels.siteConfigStep,
 			title: labels.siteConfigTitle,
 			goal: labels.siteConfigGoal,

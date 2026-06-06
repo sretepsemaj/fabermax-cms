@@ -1,9 +1,3 @@
-import {
-	createApplySuccessMessage,
-	createConfirmedMessage,
-	createProposalMessage,
-	createSummaryMessage,
-} from '../../../core/messages';
 import type {
 	OrionLabels,
 	OrionMessage,
@@ -12,6 +6,12 @@ import type {
 	OrionWorkflowSummary,
 } from '../../../core/types';
 import type { OrionContactProposal, OrionContactSummary } from '../../../core/workflow/contactPage';
+import {
+	createContactPageApplySuccessMessage,
+	createContactPageConfirmedMessage,
+	createContactPageProposalMessage,
+	createContactPageSummaryMessage,
+} from '../../../core/workflow/contactPage';
 import {
 	applyContactPageProposal,
 	proposeContactPage,
@@ -65,11 +65,11 @@ export const contactPageStep: ContactPageStepController = {
 	},
 
 	createSummaryMessage(summary: OrionContactSummary, labels: OrionLabels): OrionMessage {
-		return createSummaryMessage(summary, labels, 'contact_page');
+		return createContactPageSummaryMessage(summary, labels);
 	},
 
 	createConfirmedMessage(labels: OrionLabels): OrionMessage {
-		return createConfirmedMessage(labels, 'contact_page');
+		return createContactPageConfirmedMessage(labels);
 	},
 
 	createEditMessage(labels: OrionLabels): OrionMessage {
@@ -84,7 +84,7 @@ export const contactPageStep: ContactPageStepController = {
 	},
 
 	createProposalMessage(proposal: OrionContactProposal, labels: OrionLabels): OrionMessage {
-		return createProposalMessage(proposal, labels, 'contact_page');
+		return createContactPageProposalMessage(proposal, labels);
 	},
 
 	async apply(context: ContactPageApplyContext, proposal: OrionContactProposal): Promise<void> {
@@ -92,7 +92,7 @@ export const contactPageStep: ContactPageStepController = {
 	},
 
 	createApplySuccessMessage(labels: OrionLabels): OrionMessage {
-		return createApplySuccessMessage(labels, 'contact_page');
+		return createContactPageApplySuccessMessage(labels);
 	},
 
 	createProposalErrorMessage(labels: OrionLabels): OrionMessage {

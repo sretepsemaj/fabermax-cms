@@ -1,10 +1,10 @@
-import type { OrionSummary } from '../../../../../core/workflow/siteProfile';
-import type { OrionSiteProfileSiteTypeDraft } from '../../../../../core/workflow/siteProfile/cards/siteType';
+import type { OrionSummary } from '../../types';
 import {
 	SITE_PROFILE_SITE_TYPE_CARD_KEY,
 	SITE_PROFILE_STARTER_PAGES_CARD_KEY,
 	type SiteProfileCard,
 } from '../types';
+import type { OrionSiteProfileSiteTypeDraft } from './types';
 
 export function siteTypeDraftFromSummary(summary: OrionSummary | null): OrionSiteProfileSiteTypeDraft | null {
 	if (!summary) return null;
