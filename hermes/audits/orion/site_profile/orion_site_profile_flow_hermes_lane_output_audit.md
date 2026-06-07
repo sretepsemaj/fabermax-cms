@@ -4,10 +4,36 @@
 - Repo: `/home/aaron/workspace/repos/joycerobins`
 - Branch: `feature/orion-site-profile-audit-fix`
 - Environment started with: `make hermes-human-test`
-- Public base used for the flow run: `http://localhost:4080`
-- Explicit test credentials used for this rerun:
+- Public base used for the run: `http://localhost:4080`
+- Explicit credentials used for the rerun:
   - `ADMIN_USERNAME=admin`
   - `ADMIN_PASSWORD=[REDACTED]`
+
+## Why This Rerun Was Needed
+The prior Hermes-lane failure was real, but it turned out not to be an Orion flow bug.
+
+The actual problem was stale backend data in the Hermes Docker volume:
+- old persistent volume: `joycerobins_hermes_backend_data`
+- previous failure: `sqlite3.OperationalError: no such column: site_profiles.media_vocabulary_json`
+
+To clear that state, the Hermes stack was fully stopped, the backend data volume was removed, and Hermes was started again from a clean volume so a fresh DB could be created.
+
+## Reset Performed Before This Run
+1. Stopped Hermes containers
+2. Removed the persisted backend Docker volume:
+   - `joycerobins_hermes_backend_data`
+3. Restarted Hermes with:
+   - `ADMIN_USERNAME=admin ADMIN_PASSWORD=[REDACTED] make hermes-human-test`
+4. Verified:
+   - `http://localhost:4080` -> `200`
+   - `http://localhost:4080/admin` -> `200`
+
+Important note:
+- The Hermes human-test lane is not using a repo-local `backend/data/test` folder.
+- It uses the Docker volume declared in `docker-compose.hermes.yml`:
+  - `hermes_backend_data:/app/data`
+
+So deleting the volume, not a repo folder, was the effective stale-DB reset.
 
 ## Command Run
 From `/home/aaron/workspace/repos/joycerobins/backend`:
@@ -16,158 +42,183 @@ From `/home/aaron/workspace/repos/joycerobins/backend`:
 BASE=http://localhost:4080 ADMIN_USERNAME=admin ADMIN_PASSWORD=[REDACTED] PYTHONPATH=backend python3 -m tests.api.orion.site_profile.orion_site_profile_flow
 ```
 
-## Result
-The flow works further than the first attempt, but it still does not complete successfully in the Hermes human-test lane.
+I captured the full output to a local temp file during the run so the audit could be based on the complete transcript rather than truncated terminal output.
 
-Status:
-- Step 1 (`00_get_context`): passed
-- Step 2 (`01_post_decide`): passed
-- Step 3 (`02_post_post_proposal`): failed before proposal assertions completed
-- Step 4 (`03_post_apply`): never reached
+## Final Result
+The flow completed successfully.
 
-So the provided credentials fixed the login problem, but exposed a deeper backend/runtime problem.
+Exit status:
+- `EXIT_CODE=0`
 
-## What Changed From The First Attempt
-First attempt outcome:
-- immediate `401 ADMIN_AUTH_UNAUTHORIZED` on admin login
+Final script output ended with:
 
-Second attempt outcome with correct credentials:
-- admin login succeeds
-- Orion `GET /context` succeeds
-- Orion `POST /decide` succeeds
-- flow then fails on a backend `500 Internal Server Error`
+```text
+--- ORION SITE PROFILE APPLY PASSED ---
+--- ORION SITE PROFILE CONTRACT FLOW PASSED ---
+```
 
-That means the original auth failure was real, but not the root reason this flow is currently unusable in Hermes.
+## Step-by-Step Outcome
+All four stages passed in the Hermes lane after the clean DB reset:
 
-## Observed Successful Portions
-The following endpoints successfully responded in the Hermes lane during this rerun:
+1. `00_get_context`
+   - passed
+2. `01_post_decide`
+   - passed
+3. `02_post_post_proposal`
+   - passed
+4. `03_post_apply`
+   - passed
 
-1. `POST /api/admin/v1/auth/login`
-2. `GET /api/orion/v1/site-profile/context`
-3. `POST /api/orion/v1/site-profile/decide`
+## What The Output Proved
+The run now demonstrates the full staged Site Profile contract working end-to-end in Hermes.
 
-This is meaningful because it shows:
-- the Orion `site_profile` context contract is reachable through Hermes/Caddy
-- the decide endpoint is functioning at least for the tested turns
-- the Hermes lane can execute the early staged-collection contract when authenticated correctly
+Specifically, the output showed:
 
-## Exact Failure Point
-The failing request was:
+### 1. Context contract is working
+The run printed:
+- `AGENT CHECK: orion site profile context uses ok/data/meta/error`
+- `AGENT CHECK: orion site profile context exposes staged summary and proposal shapes`
+
+Meaning:
+- `GET /api/orion/v1/site-profile/context` returned the expected envelope
+- the staged summary/proposal contract is exposed correctly to the client/test harness
+
+### 2. Decide contract is working
+The run printed:
+- `AGENT CHECK: decide response shape is stable for a site_type content turn`
+- `AGENT CHECK: decide can classify a card question turn`
+- `AGENT CHECK: decide response shape is stable for a save-like turn`
+
+Meaning:
+- `POST /api/orion/v1/site-profile/decide` handled three turn types successfully:
+  - content/update-like input
+  - card question input
+  - save-like input
+- the returned decision shape was stable across those cases
+
+### 3. Post-proposal contract is working
+The run printed:
+- `AGENT CHECK: post-proposal returns summary and proposal shapes`
+- `AGENT CHECK: no site profile persistence occurs before apply`
+- `AGENT CHECK: wrote Orion site profile state to /home/aaron/workspace/repos/joycerobins/backend/tests/api/orion/site_profile/.orion_site_profile_state.json`
+
+Meaning:
+- `POST /api/orion/v1/site-profile/post-proposal` successfully generated staged draft/proposal data
+- the script successfully verified the key staged-flow rule:
+  - no backend persistence before final apply
+- the flow state file for the final apply step was written successfully
+
+### 4. Apply contract is working
+The run printed:
+- `AGENT CHECK: apply persists the final site profile proposal`
+- `AGENT CHECK: admin and public site profile reflect the applied proposal`
+
+Meaning:
+- `POST /api/orion/v1/site-profile/apply` persisted the final proposal successfully
+- both admin and public read paths reflected the applied profile
+
+### 5. The test cleaned up after itself
+The output includes:
+- `--- ORION RESTORE ORIGINAL SITE PROFILE AFTER APPLY TEST ---`
+
+And the restore call succeeded.
+
+Meaning:
+- the test did not leave the Hermes site profile permanently mutated after validation
+- it restored the original site profile at the end of the apply test
+
+## Concrete Output Details
+The successful output was not just a shallow “200 everywhere” run. It contained meaningful staged results.
+
+### Site Type proposal result
+The site-type stage resolved to a concrete profile direction for the test message:
+- inferred `site_type`: `services site`
+- inferred `business_type`: `electrician`
+- inferred audience: `potential customers`
+- proposal `profile_key`: `electrician_services_site`
+
+This is a good sign that the staged collector is producing domain-specific proposal data, not just placeholder structure.
+
+### Starter Pages proposal result
+The starter-pages stage produced a concrete default page set:
+- `Home` -> `home`
+- `About` -> `content`
+- `Services` -> `content`
+- `Projects` -> `content`
+- `Contact` -> `contact`
+
+Enabled templates included:
+- `home`
+- `content`
+- `images`
+- `contact`
+
+This matches the intended staged contract well:
+- human-facing page titles
+- valid template keys
+- a coherent starter structure for the inferred business/site type
+
+### Media proposal result
+The media stage produced concrete media vocabulary:
+- roles:
+  - `hero_image`
+  - `profile_image`
+  - `service_image`
+  - `project_image`
+- collections:
+  - `projects`
+  - `services`
+
+This is exactly the kind of output the staged Site Profile flow is supposed to generate before final apply.
+
+## Backend Evidence From The Clean Run
+Backend logs during the successful run showed the expected endpoints all returning `200 OK`, including:
+- `POST /api/admin/v1/auth/login`
+- `GET /api/orion/v1/site-profile/context`
+- `POST /api/orion/v1/site-profile/decide`
 - `GET /api/admin/v1/site-profile`
+- `POST /api/orion/v1/site-profile/post-proposal`
+- `POST /api/orion/v1/site-profile/apply`
+- `GET /api/public/v1/site-profile`
+- `POST /api/admin/v1/site-profile` (restore)
 
-The flow fails inside:
-- `backend/tests/api/orion/site_profile/02_post_post_proposal.py:67`
-- specifically at:
-  - `original_profile = get_admin_site_profile(session)`
-
-That helper calls:
-- `GET {BASE}/api/admin/v1/site-profile`
-
-The server returned:
-- `500 Internal Server Error`
-
-The test traceback ended with:
-
-```text
-AssertionError: 500 -> Internal Server Error
-```
-
-## Backend Log Evidence
-Backend container logs show the real cause is a database/schema mismatch:
-
-```text
-sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such column: site_profiles.media_vocabulary_json
-```
-
-The failing SQL was selecting fields from `site_profiles`, including:
-- `site_profiles.media_vocabulary_json`
-- `site_profiles.localization_json`
-- `site_profiles.enabled_templates_json`
-- `site_profiles.default_pages_json`
-- `site_profiles.template_defaults_json`
-- `site_profiles.setup_questions_json`
-- `site_profiles.metadata_json`
-
-The important part is this:
-- the running Hermes database does not have at least `site_profiles.media_vocabulary_json`
-- the backend code expects that column to exist
-- therefore any route that reads the admin site profile row can 500 immediately
+This matters because the earlier failing run died on `GET /api/admin/v1/site-profile`. After the stale-volume reset, that same route worked normally, which confirms the previous failure was environmental/schema-related rather than a stable code-path failure in the flow itself.
 
 ## Interpretation
-This is not primarily an Orion endpoint bug.
+Current practical conclusion:
+- the Orion `site_profile` contract flow does work in the Hermes human-test lane
+- the previous failure was caused by stale persisted Hermes backend data, not by the staged Orion flow itself
+- with a fresh backend volume, the full staged path validated successfully:
+  - context
+  - decide
+  - post-proposal
+  - apply
+  - admin/public readback
+  - cleanup restore
 
-It is a runtime environment/data-schema problem in the Hermes human-test lane.
+## What This Means For Trust In The Flow
+This run is strong evidence that the current `site_profile` staged contract is functioning as intended in Hermes when the runtime is clean.
 
-More specifically:
-- Orion staged endpoints are partly working
-- the test flow’s pre/post persistence check depends on the admin site-profile API
-- that admin site-profile API currently crashes because the running DB schema is behind the model code
+What this run specifically validates:
+- card-oriented staged context is reachable from Hermes
+- decision routing is stable for basic update/question/save turns
+- proposals can be built card-by-card without persisting early
+- final apply persists successfully
+- admin and public site-profile reads align after apply
+- the test harness can restore state after validation
 
-So the current Hermes lane is not yet trustworthy for validating the full Orion `site_profile` flow end-to-end.
+## Remaining Operational Caveat
+The major remaining caveat is operational, not functional:
+- Hermes human-test uses a persistent Docker volume for backend data
+- when the schema changes, that volume can become stale and produce misleading failures
 
-## Why The Flow Stops In Step 3
-`02_post_post_proposal.py` does an important safety check before exercising the proposal path deeply:
-- fetch current saved admin site profile
-- later confirm post-proposal did not persist anything before apply
-
-That is the right test behavior.
-
-But because `GET /api/admin/v1/site-profile` crashes, the test never gets to finish its post-proposal assertions.
-
-So at the moment, we cannot honestly claim the Hermes lane validates:
-- no persistence before apply
-- final proposal integrity across all cards
-- final apply behavior
-
-## What This Means About Current Hermes Readiness
-Current practical status of the Hermes lane for this flow:
-
-- Auth path: working with the correct credentials
-- Orion context path: working
-- Orion decide path: working for tested messages
-- Admin site-profile persistence read path: broken in current runtime
-- End-to-end staged flow validation: blocked
-
-## Most Likely Root Cause
-Most likely cause:
-- Hermes human-test DB was created or preserved before the latest `site_profiles` schema changes
-- the containerized backend code now expects newer columns than the current SQLite database contains
-
-This looks like one of these situations:
-1. migrations for the Hermes lane were not applied
-2. the Hermes lane uses a persisted DB volume/file with an older schema
-3. startup does not rebuild/reset this DB when schema changes
-
-## Recommendation
-Before using Hermes as the validation lane for Orion `site_profile`, fix the DB/schema alignment first.
-
-Smallest likely next step:
-1. inspect how the Hermes human-test backend initializes its DB
-2. verify whether migrations are supposed to run automatically
-3. either:
-   - run the missing migration(s), or
-   - reset/recreate the Hermes test DB so the current schema is used
-4. rerun:
-   - `backend/tests/api/orion/site_profile/orion_site_profile_flow.py`
+So for future Hermes-lane validation of schema-sensitive work, the team should remember:
+- if a route suddenly fails with missing-column errors, suspect stale Docker volume state first
+- resetting `joycerobins_hermes_backend_data` may be required before concluding the feature is broken
 
 ## Bottom Line
-Updated verdict:
-- The script now authenticates and partially works in Hermes with the correct credentials.
-- It still does not complete successfully.
-- The current blocking issue is a backend DB/schema mismatch, not login and not yet a demonstrated Orion contract failure.
-
-## Files Directly Involved
-- `backend/tests/api/orion/site_profile/orion_site_profile_flow.py`
-- `backend/tests/api/orion/site_profile/02_post_post_proposal.py`
-- `backend/tests/api/_helpers.py`
-- `backend/app/api/endpoints/admin/site_profile.py`
-- `backend/app/services/site_profile/queries.py`
-- `backend/app/services/site_profile/commands.py`
-
-## Final Assessment
-If the question is "does the Orion site-profile flow work in the Hermes human-test environment now?"
-
-Answer:
-- Not fully.
-- It gets through login and the early Orion steps now.
-- It is currently blocked by a Hermes backend schema/runtime issue when reading the saved admin site profile.
+Updated verdict after the clean-volume rerun:
+- Yes, `backend/tests/api/orion/site_profile/orion_site_profile_flow.py` now works in the Hermes human-test environment.
+- The full flow passed end-to-end.
+- The previous Hermes failure was caused by stale persisted backend DB state.
+- The current successful output is a valid end-to-end confirmation of the staged Orion `site_profile` contract in Hermes.
