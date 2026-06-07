@@ -1,4 +1,5 @@
 import type { OrionAssistantState, OrionLabels, OrionMessage, OrionPageContext } from '../../core/types';
+import { siteTypeCard } from '../../core/workflow/siteProfile/cards/siteType';
 
 export function createSeedMessage(context: OrionPageContext): OrionMessage {
 	if (context.key === 'admin_home') {
@@ -14,23 +15,40 @@ export function createSeedMessage(context: OrionPageContext): OrionMessage {
 		};
 	}
 
+	if (context.key === 'site_profile') {
+		return {
+			role: 'assistant',
+			text: `${context.step}: ${context.title}
+
+${siteTypeCard.entryMessage}`,
+		};
+	}
+
 	return {
 		role: 'assistant',
-		text: `${context.step}: ${context.title}\n\n${context.prompt}`,
+		text: `${context.step}: ${context.title}
+
+${context.prompt}`,
 	};
 }
 
 export function createSiteTransitionMessage(labels: OrionLabels): OrionMessage {
 	return {
 		role: 'assistant',
-		text: `${labels.siteConfigStep}: ${labels.siteConfigTitle}\n\n${labels.siteConfigTransition}\n\n${labels.siteConfigPrompt}`,
+		text: `${labels.siteConfigStep}: ${labels.siteConfigTitle}
+
+${labels.siteConfigTransition}
+
+${labels.siteConfigPrompt}`,
 	};
 }
 
 export function createPagesSeedMessage(labels: OrionLabels): OrionMessage {
 	return {
 		role: 'assistant',
-		text: `${labels.pagesStep}: ${labels.pagesTitle}\n\n${labels.pagesPrompt}`,
+		text: `${labels.pagesStep}: ${labels.pagesTitle}
+
+${labels.pagesPrompt}`,
 	};
 }
 

@@ -143,6 +143,36 @@ def _label_for_profile_key(profile_key: str) -> str:
     return " ".join(part.capitalize() for part in compact.split("_") if part)
 
 
+def _tokenize_profile_value(value: str) -> str:
+    compact = " ".join(str(value or "").strip().lower().replace("-", " ").replace("_", " ").split())
+    if not compact:
+        return ""
+    return "_".join(part for part in compact.split(" ") if part)
+
+
+def _derived_profile_key(summary: OrionSiteProfileSummary, default_profile_key: str) -> str:
+    explicit = _tokenize_profile_value(summary.suggested_profile_key)
+    if explicit:
+        return explicit
+
+    site_type = _tokenize_profile_value(summary.site_type)
+    business_type = _tokenize_profile_value(summary.business_type)
+    work = _tokenize_profile_value(summary.work)
+    base = business_type or work
+
+    if site_type == "services":
+        return f"{base}_site" if base else "services_site"
+    if site_type == "portfolio":
+        return f"{base}_portfolio" if base else "portfolio_site"
+    if site_type:
+        return f"{base}_{site_type}" if base and base != site_type else f"{site_type}_site"
+
+    if base:
+        return f"{base}_site"
+
+    return default_profile_key
+
+
 def _description_for_summary(summary: OrionSiteProfileSummary) -> str:
     work = summary.work.strip().lower()
     business_type = summary.business_type.strip()
@@ -179,7 +209,7 @@ def propose_site_profile_from_summary(
 ) -> OrionSiteProfileProposal:
     default_profile = get_site_profile_default_profile_context()
     default_profile_key = str(default_profile.get("profile_key") or "artist_portfolio")
-    profile_key = summary.suggested_profile_key or default_profile_key
+    profile_key = _derived_profile_key(summary, default_profile_key)
     page_titles = summary.suggested_default_pages or get_site_profile_default_page_titles()
     enabled_templates, model_warnings = _sanitize_templates(summary.suggested_templates)
     media_roles, media_role_warnings = sanitize_media_roles(summary.suggested_media_roles)

@@ -29,7 +29,9 @@ import { isSiteProfileProposal, isSiteProfileSummary } from '../workflowGuards';
 import {
 	getSiteProfileCard,
 	getSiteProfileCardByKey,
+	getSiteProfileCardForSummary,
 } from '../../../core/workflow/siteProfile';
+import { SITE_PROFILE_SITE_TYPE_CARD_KEY } from '../../../core/workflow/siteProfile/cards/types';
 
 type SiteProfileActionContext = {
 	action: OrionMessageAction['id'];
@@ -81,9 +83,43 @@ async function confirmSiteProfileDraft({
 		return;
 	}
 
+	const activeCard = getSiteProfileCard(workflow.activeCardKey || SITE_PROFILE_SITE_TYPE_CARD_KEY);
+	const nextCard = getSiteProfileCardByKey(activeCard.nextCardKey);
+
+	if (workflow.returnToFinalReview) {
+		const confirmedWorkflow: OrionWorkflowState = {
+			...workflow,
+			step: 'proposal_ready',
+			returnToFinalReview: false,
+		};
+		setWorkflow(confirmedWorkflow);
+		appendMessage(siteProfileStep.createProposalMessage(workflow.proposal, labels));
+		return;
+	}
+
+	if (nextCard) {
+		const nextWorkflow: OrionWorkflowState = {
+			...workflow,
+			step: 'collecting',
+			activeCardKey: nextCard.cardKey,
+			returnToFinalReview: false,
+		};
+		setWorkflow(nextWorkflow);
+		appendMessage({
+			role: 'assistant',
+			text: activeCard.successMessage,
+		});
+		appendMessage({
+			role: 'assistant',
+			text: nextCard.entryMessage,
+		});
+		return;
+	}
+
 	const confirmedWorkflow: OrionWorkflowState = {
 		...workflow,
 		step: 'proposal_ready',
+		returnToFinalReview: false,
 	};
 	setWorkflow(confirmedWorkflow);
 	appendMessage(siteProfileStep.createConfirmedMessage(labels));
@@ -180,9 +216,39 @@ export const siteProfileStep: SiteProfileStepController = {
 		}
 
 		if (action === 'edit_summary') {
+			const currentSummary = isSiteProfileSummary(workflow.summary) ? workflow.summary : null;
+			const currentCard = currentSummary
+				? getSiteProfileCardForSummary(currentSummary)
+				: getSiteProfileCard(workflow.activeCardKey || SITE_PROFILE_SITE_TYPE_CARD_KEY);
+
 			setWorkflow({
 				...workflow,
 				step: 'collecting',
+				activeCardKey: currentCard.cardKey,
+				returnToFinalReview: false,
+			});
+			appendMessage(siteProfileStep.createEditMessage(labels));
+			return true;
+		}
+
+		if (
+			action === 'edit_site_profile_site_type' ||
+			action === 'edit_site_profile_starter_pages' ||
+			action === 'edit_site_profile_media'
+		) {
+			const targetCardKey =
+				action === 'edit_site_profile_site_type'
+					? 'site_type'
+					: action === 'edit_site_profile_starter_pages'
+						? 'starter_pages'
+						: 'media';
+			const targetCard = getSiteProfileCardByKey(targetCardKey);
+			if (!targetCard) return true;
+			setWorkflow({
+				...workflow,
+				step: 'collecting',
+				activeCardKey: targetCard.cardKey,
+				returnToFinalReview: true,
 			});
 			appendMessage(siteProfileStep.createEditMessage(labels));
 			return true;
@@ -288,6 +354,7 @@ export const siteProfileStep: SiteProfileStepController = {
 				domain: workflow.domain,
 				step: 'summary_ready',
 				activeCardKey: decision.card_key || activeCard.cardKey,
+				returnToFinalReview: workflow.returnToFinalReview ?? false,
 				summary: mergedSummary,
 				proposal: result.proposal,
 			});

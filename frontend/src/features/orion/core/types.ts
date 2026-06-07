@@ -25,6 +25,9 @@ export type OrionMessageAction = {
 		| 'route_to_step'
 		| 'confirm_summary'
 		| 'edit_summary'
+		| 'edit_site_profile_site_type'
+		| 'edit_site_profile_starter_pages'
+		| 'edit_site_profile_media'
 		| 'apply_proposal'
 		| 'switch_to_branding'
 		| 'switch_to_typography'
@@ -60,6 +63,7 @@ export type OrionWorkflowState = {
 	domain: OrionWorkflowDomain;
 	step: OrionWorkflowStep;
 	activeCardKey?: string | null;
+	returnToFinalReview?: boolean;
 	summary: OrionWorkflowSummary | null;
 	proposal: OrionWorkflowProposal | null;
 };

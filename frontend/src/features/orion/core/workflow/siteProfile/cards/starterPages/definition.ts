@@ -1,0 +1,53 @@
+import type { OrionSummary } from '../../types';
+import {
+	SITE_PROFILE_MEDIA_CARD_KEY,
+	SITE_PROFILE_STARTER_PAGES_CARD_KEY,
+	type SiteProfileCard,
+} from '../types';
+import type { OrionSiteProfileStarterPagesDraft } from './types';
+
+export function starterPagesDraftFromSummary(summary: OrionSummary | null): OrionSiteProfileStarterPagesDraft | null {
+	if (!summary) return null;
+	const cardSummary = starterPagesDraftFromModelInput(summary.model_input);
+	if (cardSummary) return cardSummary;
+
+	return {
+		default_pages: stringList(summary.suggested_default_pages),
+		templates: stringList(summary.suggested_templates),
+	};
+}
+
+export function isStarterPagesSummary(summary: OrionSummary | null): summary is OrionSummary {
+	return Boolean(summary?.model_input && summary.model_input.card_key === SITE_PROFILE_STARTER_PAGES_CARD_KEY);
+}
+
+export const starterPagesCard: SiteProfileCard = {
+	cardKey: SITE_PROFILE_STARTER_PAGES_CARD_KEY,
+	title: 'Starter Pages',
+	saveLabel: 'Save starter pages',
+	entryMessage:
+		'You’re on Starter Pages. This card decides which pages the site should begin with and which templates the CMS should prepare.',
+	successMessage: 'Starter Pages saved. Next, let’s define the media roles and collections for the site.',
+	nextCardKey: SITE_PROFILE_MEDIA_CARD_KEY,
+	draftFromSummary: starterPagesDraftFromSummary,
+	isSummary: isStarterPagesSummary,
+};
+
+function starterPagesDraftFromModelInput(value: unknown): OrionSiteProfileStarterPagesDraft | null {
+	if (!isRecord(value)) return null;
+	const cardSummary = value.card_summary;
+	if (!isRecord(cardSummary)) return null;
+
+	return {
+		default_pages: stringList(cardSummary.default_pages ?? cardSummary.suggested_default_pages),
+		templates: stringList(cardSummary.templates ?? cardSummary.suggested_templates),
+	};
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function stringList(value: unknown): string[] {
+	return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+}

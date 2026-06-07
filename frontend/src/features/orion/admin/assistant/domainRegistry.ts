@@ -5,9 +5,7 @@ import type {
 	OrionWorkflowDomain,
 	OrionWorkflowState,
 } from '../../core/types';
-import { createWorkflowForDomain } from '../../core/workflow';
 import { loadContactPageContext, readPageIdFromPathname } from './cmsPageContext';
-import { createSiteTransitionMessage } from './messages';
 import { contactPageStep } from './steps/contactPageStep';
 import { siteConfigStep } from './steps/siteConfigStep';
 import { siteProfileStep } from './steps/siteProfileStep';
@@ -46,10 +44,8 @@ const siteProfileController: DomainControllerAdapter = {
 		action,
 		workflow,
 		labels,
-		pathname,
 		setWorkflow,
 		appendMessage,
-		updateVisibleWorkflowContext,
 	}): Promise<boolean> {
 		if (workflow.domain !== 'site_profile') return false;
 		return await siteProfileStep.handleAction({
@@ -59,9 +55,7 @@ const siteProfileController: DomainControllerAdapter = {
 			setWorkflow,
 			appendMessage,
 			onApplied() {
-				setWorkflow(createWorkflowForDomain('site_config'));
-				appendMessage(createSiteTransitionMessage(labels));
-				updateVisibleWorkflowContext();
+				window.location.reload();
 			},
 		});
 	},

@@ -10,7 +10,7 @@ The result is a broken collection/apply contract:
   - `backend/app/services/orion/site_profile/cards/site_type/summary.py`
   - `backend/app/services/orion/site_profile/cards/starter_pages/summary.py`
   - `backend/app/services/orion/site_profile/cards/media/summary.py`
-- Frontend Site Profile only registers one real card:
+- Frontend Site Profile only registers one real card: 
   - `frontend/src/features/orion/core/workflow/siteProfile/cards/index.ts` only includes `siteTypeCard`
 - The first visible Step 01 prompt is still a bundled page prompt from:
   - `frontend/src/features/orion/admin/assistant/pageContext.ts`

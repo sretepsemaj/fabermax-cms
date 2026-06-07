@@ -280,6 +280,9 @@ export function initOrionAssistant(root: HTMLElement): void {
 		if (
 			action === 'confirm_summary' ||
 			action === 'edit_summary' ||
+			action === 'edit_site_profile_site_type' ||
+			action === 'edit_site_profile_starter_pages' ||
+			action === 'edit_site_profile_media' ||
 			action === 'apply_proposal' ||
 			action === 'start_step_01' ||
 			action === 'route_to_step' ||

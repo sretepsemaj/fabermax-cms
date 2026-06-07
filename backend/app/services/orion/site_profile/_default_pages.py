@@ -54,7 +54,7 @@ def ensure_site_profile_default_pages(
                 "title": page.title,
                 "path": path,
                 "template": page.template,
-                "published": False,
+                "published": True,
                 "show_in_nav": True,
                 "nav_label": page.title,
                 "nav_order": index,
