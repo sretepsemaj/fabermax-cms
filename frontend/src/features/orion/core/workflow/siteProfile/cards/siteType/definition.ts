@@ -14,7 +14,7 @@ export function siteTypeDraftFromSummary(summary: OrionSummary | null): OrionSit
 	return {
 		site_type: summary.site_type || '',
 		business_type: summary.business_type || '',
-		primary_work: summary.work || '',
+		primary_work: summary.primary_work || '',
 		audience: summary.audience || '',
 	};
 }

@@ -9,7 +9,7 @@ from app.services.orion.text import string_list, string_value
 def _summary_dict(value: OrionSiteSummary | dict[str, object] | None | Any) -> dict[str, object]:
     if value is None:
         return {}
-    if hasattr(value, "model_dump"):
+    if isinstance(value, OrionSiteSummary):
         dumped = value.model_dump()
         return dumped if isinstance(dumped, dict) else {}
     return value if isinstance(value, dict) else {}

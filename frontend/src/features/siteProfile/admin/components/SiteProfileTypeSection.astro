@@ -15,19 +15,28 @@ const profileKey = profile.profile_key ?? 'artist_portfolio';
 function humanProfileLabel(key: string, fallback = ''): string {
 	const cleanFallback = fallback.trim();
 	if (key === 'artist_portfolio') return t('admin.index.site_profile.artist_portfolio', 'General Website');
-	if (cleanFallback && cleanFallback !== 'Artist Portfolio' && cleanFallback !== 'General Website') return cleanFallback;
-	return key
-		.split(/[_-]+/)
+	if (cleanFallback && !['Artist Portfolio', 'General Website', key].includes(cleanFallback)) return cleanFallback;
+
+	const compact = key.trim().replace(/[_-]+/g, ' ');
+	if (!compact) return cleanFallback || key;
+
+	const words = compact
+		.split(/\s+/)
 		.filter(Boolean)
-		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-		.join(' ') || cleanFallback || key;
+		.map((part) => {
+			if (part.toLowerCase() === 'site') return 'Site';
+			if (part.toLowerCase() === 'services') return 'Services';
+			return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+		});
+
+	return words.join(' ') || cleanFallback || key;
 }
 
 const currentProfileLabel = humanProfileLabel(profileKey, profile.label ?? '');
 ---
 
 <div class="grid gap-4">
-	<AdminField label={t('admin.index.site_profile.site_profile_type', 'Profile type')} forId="profile_key">
+	<AdminField label={t('admin.index.site_profile.site_profile_type', 'Saved profile')} forId="profile_key">
 		<AdminSelect id="profile_key" name="profile_key">
 			<option value="artist_portfolio" selected={profileKey === 'artist_portfolio'}>
 				{t('admin.index.site_profile.artist_portfolio', 'General Website')}

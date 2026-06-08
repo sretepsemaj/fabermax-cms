@@ -154,45 +154,57 @@ def _patch_changes_for_proposal(
 ) -> list[OrionSitePatchChange]:
     changes: list[OrionSitePatchChange] = []
 
-    if proposal.site_name and proposal.site_name != current_summary_data.get("site_name"):
+    current_site_name = current_summary_data.get("site_name")
+    current_font_preference = current_summary_data.get("font_preference")
+    current_seo_title = current_summary_data.get("seo_title")
+    current_seo_description = current_summary_data.get("seo_description")
+    current_logo_preference = current_summary_data.get("logo_preference")
+
+    site_name_value = current_site_name if isinstance(current_site_name, str) else None
+    font_preference_value = current_font_preference if isinstance(current_font_preference, str) else None
+    seo_title_value = current_seo_title if isinstance(current_seo_title, str) else None
+    seo_description_value = current_seo_description if isinstance(current_seo_description, str) else None
+    logo_preference_value = current_logo_preference if isinstance(current_logo_preference, str) else None
+
+    if proposal.site_name and proposal.site_name != current_site_name:
         changes.append(
             OrionSitePatchChange(
                 field="site_name",
                 label="Site name",
-                current_value=current_summary_data.get("site_name") if isinstance(current_summary_data.get("site_name"), str) else None,
+                current_value=site_name_value,
                 suggested_value=proposal.site_name,
                 reason="Apply site name from Orion proposal.",
             )
         )
-    if proposal.primary_font and proposal.primary_font != current_summary_data.get("font_preference"):
+    if proposal.primary_font and proposal.primary_font != current_font_preference:
         changes.append(
             OrionSitePatchChange(
                 field="font_preference",
                 label="Font",
-                current_value=current_summary_data.get("font_preference") if isinstance(current_summary_data.get("font_preference"), str) else None,
+                current_value=font_preference_value,
                 suggested_value=proposal.primary_font,
                 reason="Apply typography from Orion proposal.",
             )
         )
-    if proposal.default_seo_title is not None and proposal.default_seo_title != current_summary_data.get("seo_title"):
+    if proposal.default_seo_title is not None and proposal.default_seo_title != current_seo_title:
         changes.append(
             OrionSitePatchChange(
                 field="seo_title",
                 label="SEO title",
-                current_value=current_summary_data.get("seo_title") if isinstance(current_summary_data.get("seo_title"), str) else None,
+                current_value=seo_title_value,
                 suggested_value=proposal.default_seo_title,
                 reason="Apply SEO title from Orion proposal.",
             )
         )
     if (
         proposal.default_seo_description is not None
-        and proposal.default_seo_description != current_summary_data.get("seo_description")
+        and proposal.default_seo_description != current_seo_description
     ):
         changes.append(
             OrionSitePatchChange(
                 field="seo_description",
                 label="Search description",
-                current_value=current_summary_data.get("seo_description") if isinstance(current_summary_data.get("seo_description"), str) else None,
+                current_value=seo_description_value,
                 suggested_value=proposal.default_seo_description,
                 reason="Apply SEO description from Orion proposal.",
             )
@@ -202,7 +214,7 @@ def _patch_changes_for_proposal(
             OrionSitePatchChange(
                 field="logo_preference",
                 label="Logo",
-                current_value=current_summary_data.get("logo_preference") if isinstance(current_summary_data.get("logo_preference"), str) else None,
+                current_value=logo_preference_value,
                 suggested_value="no_logo",
                 reason="Apply branding logo preference from Orion proposal.",
             )

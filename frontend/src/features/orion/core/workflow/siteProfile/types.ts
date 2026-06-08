@@ -1,5 +1,3 @@
-import type { OrionWorkflowState } from '../../types';
-
 export type OrionSummary = {
 	admin_message?: string;
 	context?: Record<string, unknown> | null;
@@ -8,7 +6,7 @@ export type OrionSummary = {
 	suggested_profile_key: string;
 	site_type: string;
 	business_type: string;
-	work: string;
+	primary_work: string;
 	audience: string;
 	tone: string[];
 	suggested_templates: string[];
@@ -75,12 +73,3 @@ export type OrionSiteProfileDecision = {
 	model_input: Record<string, unknown>;
 };
 
-export type SiteProfileRouteInput = {
-	text: string;
-	workflow: OrionWorkflowState;
-};
-
-export type SiteProfileRouteDecision =
-	| { kind: 'confirm_summary' }
-	| { kind: 'call_post_proposal' }
-	| { kind: 'collect_correction' };

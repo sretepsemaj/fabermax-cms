@@ -38,7 +38,7 @@ EXPECTED_SUMMARY_KEYS = {
     "suggested_profile_key",
     "site_type",
     "business_type",
-    "work",
+    "primary_work",
     "audience",
     "tone",
     "suggested_templates",
@@ -163,7 +163,7 @@ def assert_orion_site_profile_summary_contract(summary: dict[str, Any]) -> None:
         "suggested_profile_key",
         "site_type",
         "business_type",
-        "work",
+        "primary_work",
         "audience",
         "model_status",
     ):

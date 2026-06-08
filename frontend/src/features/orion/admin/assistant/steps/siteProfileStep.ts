@@ -66,6 +66,36 @@ type SiteProfileStepController = OrionStepController<
 	handleSubmit: (context: SiteProfileSubmitContext) => Promise<boolean>;
 };
 
+function proposalReadyWorkflow(workflow: OrionWorkflowState): OrionWorkflowState {
+	return {
+		...workflow,
+		step: 'proposal_ready',
+		returnToFinalReview: false,
+	};
+}
+
+function collectingWorkflow(
+	workflow: OrionWorkflowState,
+	activeCardKey: string,
+	returnToFinalReview: boolean,
+): OrionWorkflowState {
+	return {
+		...workflow,
+		step: 'collecting',
+		activeCardKey,
+		returnToFinalReview,
+	};
+}
+
+function editSiteProfileCardKeyFromAction(
+	action: OrionMessageAction['id'],
+): 'site_type' | 'starter_pages' | 'media' | null {
+	if (action === 'edit_site_profile_site_type') return 'site_type';
+	if (action === 'edit_site_profile_starter_pages') return 'starter_pages';
+	if (action === 'edit_site_profile_media') return 'media';
+	return null;
+}
+
 async function confirmSiteProfileDraft({
 	workflow,
 	labels,
@@ -87,24 +117,13 @@ async function confirmSiteProfileDraft({
 	const nextCard = getSiteProfileCardByKey(activeCard.nextCardKey);
 
 	if (workflow.returnToFinalReview) {
-		const confirmedWorkflow: OrionWorkflowState = {
-			...workflow,
-			step: 'proposal_ready',
-			returnToFinalReview: false,
-		};
-		setWorkflow(confirmedWorkflow);
+		setWorkflow(proposalReadyWorkflow(workflow));
 		appendMessage(siteProfileStep.createProposalMessage(workflow.proposal, labels));
 		return;
 	}
 
 	if (nextCard) {
-		const nextWorkflow: OrionWorkflowState = {
-			...workflow,
-			step: 'collecting',
-			activeCardKey: nextCard.cardKey,
-			returnToFinalReview: false,
-		};
-		setWorkflow(nextWorkflow);
+		setWorkflow(collectingWorkflow(workflow, nextCard.cardKey, false));
 		appendMessage({
 			role: 'assistant',
 			text: activeCard.successMessage,
@@ -116,12 +135,7 @@ async function confirmSiteProfileDraft({
 		return;
 	}
 
-	const confirmedWorkflow: OrionWorkflowState = {
-		...workflow,
-		step: 'proposal_ready',
-		returnToFinalReview: false,
-	};
-	setWorkflow(confirmedWorkflow);
+	setWorkflow(proposalReadyWorkflow(workflow));
 	appendMessage(siteProfileStep.createConfirmedMessage(labels));
 	appendMessage(siteProfileStep.createProposalMessage(workflow.proposal, labels));
 }
@@ -221,35 +235,16 @@ export const siteProfileStep: SiteProfileStepController = {
 				? getSiteProfileCardForSummary(currentSummary)
 				: getSiteProfileCard(workflow.activeCardKey || SITE_PROFILE_SITE_TYPE_CARD_KEY);
 
-			setWorkflow({
-				...workflow,
-				step: 'collecting',
-				activeCardKey: currentCard.cardKey,
-				returnToFinalReview: false,
-			});
+			setWorkflow(collectingWorkflow(workflow, currentCard.cardKey, false));
 			appendMessage(siteProfileStep.createEditMessage(labels));
 			return true;
 		}
 
-		if (
-			action === 'edit_site_profile_site_type' ||
-			action === 'edit_site_profile_starter_pages' ||
-			action === 'edit_site_profile_media'
-		) {
-			const targetCardKey =
-				action === 'edit_site_profile_site_type'
-					? 'site_type'
-					: action === 'edit_site_profile_starter_pages'
-						? 'starter_pages'
-						: 'media';
+		const targetCardKey = editSiteProfileCardKeyFromAction(action);
+		if (targetCardKey) {
 			const targetCard = getSiteProfileCardByKey(targetCardKey);
 			if (!targetCard) return true;
-			setWorkflow({
-				...workflow,
-				step: 'collecting',
-				activeCardKey: targetCard.cardKey,
-				returnToFinalReview: true,
-			});
+			setWorkflow(collectingWorkflow(workflow, targetCard.cardKey, true));
 			appendMessage(siteProfileStep.createEditMessage(labels));
 			return true;
 		}

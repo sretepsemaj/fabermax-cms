@@ -57,7 +57,7 @@ export function createSiteProfileApplySuccessMessage(labels: OrionLabels): Orion
 		actions: [
 			{
 				id: 'route_to_step',
-				label: 'Continue to Step 02',
+				label: 'Continue to Site Identity & Theme',
 				href: '/admin/site',
 			},
 		],

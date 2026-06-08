@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 from app.schemas.orion.shared import DecisionConfidence
 from app.schemas.site_profile import MediaVocabulary, DefaultPageDefinition, SetupQuestion
@@ -32,7 +32,7 @@ class OrionSiteProfileSummary(BaseModel):
     suggested_profile_key: str = ""
     site_type: str = ""
     business_type: str = ""
-    work: str = ""
+    primary_work: str = Field(default="", validation_alias=AliasChoices("primary_work", "work"))
     audience: str = ""
     tone: list[str] = Field(default_factory=list)
     suggested_templates: list[str] = Field(default_factory=list)

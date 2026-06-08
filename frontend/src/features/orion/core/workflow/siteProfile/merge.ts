@@ -4,7 +4,7 @@ import { listValue, stringValue } from '../shared/text';
 function missingFieldsFor(summary: OrionSummary): string[] {
 	const missing: string[] = [];
 	if (!summary.site_type) missing.push('site type');
-	if (!summary.work) missing.push('work');
+	if (!summary.primary_work) missing.push('primary_work');
 	if (!summary.audience) missing.push('audience');
 	if (!summary.business_type) missing.push('business type');
 	return missing;
@@ -33,7 +33,11 @@ export function mergeSiteProfileSummary(previous: OrionSummary | null, next: Ori
 			stringValue(nextSummary.suggested_profile_key) || stringValue(previousSummary.suggested_profile_key),
 		site_type: stringValue(nextSummary.site_type) || stringValue(previousSummary.site_type),
 		business_type: stringValue(nextSummary.business_type) || stringValue(previousSummary.business_type),
-		work: stringValue(nextSummary.work) || stringValue(previousSummary.work),
+		primary_work:
+			stringValue(nextSummary.primary_work) ||
+			stringValue(nextSummary.work) ||
+			stringValue(previousSummary.primary_work) ||
+			stringValue(previousSummary.work),
 		audience: stringValue(nextSummary.audience) || stringValue(previousSummary.audience),
 		tone: listValue(nextSummary.tone).length ? listValue(nextSummary.tone) : listValue(previousSummary.tone),
 		suggested_templates: listValue(nextSummary.suggested_templates).length

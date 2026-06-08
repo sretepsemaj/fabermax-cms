@@ -137,14 +137,30 @@ def _page_path_for_title(title: str) -> str:
 
 
 def _label_for_profile_key(profile_key: str) -> str:
-    compact = str(profile_key or "").strip().replace("-", "_")
+    compact = str(profile_key or "").strip().replace("-", "_").replace("/", "_")
     if not compact:
         return "Site Profile"
-    return " ".join(part.capitalize() for part in compact.split("_") if part)
+
+    words: list[str] = []
+    for part in compact.split("_"):
+        token = part.strip()
+        if not token:
+            continue
+        lowered = token.lower()
+        if lowered == "artist":
+            words.append("General")
+            continue
+        if lowered == "portfolio":
+            words.append("Website")
+            continue
+        words.append(token.capitalize())
+
+    label = " ".join(words).strip()
+    return label or "Site Profile"
 
 
 def _tokenize_profile_value(value: str) -> str:
-    compact = " ".join(str(value or "").strip().lower().replace("-", " ").replace("_", " ").split())
+    compact = " ".join(str(value or "").strip().lower().replace("-", " ").replace("_", " ").replace("/", " ").split())
     if not compact:
         return ""
     return "_".join(part for part in compact.split(" ") if part)
@@ -157,8 +173,8 @@ def _derived_profile_key(summary: OrionSiteProfileSummary, default_profile_key: 
 
     site_type = _tokenize_profile_value(summary.site_type)
     business_type = _tokenize_profile_value(summary.business_type)
-    work = _tokenize_profile_value(summary.work)
-    base = business_type or work
+    primary_work = _tokenize_profile_value(summary.primary_work)
+    base = business_type or primary_work
 
     if site_type == "services":
         return f"{base}_site" if base else "services_site"
@@ -174,16 +190,16 @@ def _derived_profile_key(summary: OrionSiteProfileSummary, default_profile_key: 
 
 
 def _description_for_summary(summary: OrionSiteProfileSummary) -> str:
-    work = summary.work.strip().lower()
+    primary_work = summary.primary_work.strip().lower()
     business_type = summary.business_type.strip()
     audience = summary.audience.strip().lower()
 
-    if work and business_type and audience:
-        return f"Website for a {business_type} focused on {work}, serving {audience}."
-    if work and business_type:
-        return f"Website for a {business_type} focused on {work}."
-    if work:
-        return f"Website focused on {work}."
+    if primary_work and business_type and audience:
+        return f"Website for a {business_type} focused on {primary_work}, serving {audience}."
+    if primary_work and business_type:
+        return f"Website for a {business_type} focused on {primary_work}."
+    if primary_work:
+        return f"Website focused on {primary_work}."
     if business_type:
         return f"Website for a {business_type}."
     return "General website setup."
@@ -193,7 +209,7 @@ def _agent_notes_for_summary(summary: OrionSiteProfileSummary) -> str:
     parts = [
         f"Site type: {summary.site_type}" if summary.site_type else "",
         f"Business type: {summary.business_type}" if summary.business_type else "",
-        f"Work: {summary.work}" if summary.work else "",
+        f"Primary work: {summary.primary_work}" if summary.primary_work else "",
         f"Audience: {summary.audience}" if summary.audience else "",
         f"Tone: {', '.join(summary.tone)}" if summary.tone else "",
     ]

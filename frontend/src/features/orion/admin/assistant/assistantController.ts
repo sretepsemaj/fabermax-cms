@@ -21,6 +21,7 @@ import {
 	isSiteConfigIntent,
 	workflowDomainForPath,
 } from '../../core/workflow';
+import { normalizeIntentText } from '../../core/workflow/shared/text';
 
 function readJson<T>(value: string | undefined, fallback: T): T {
 	if (!value) return fallback;
@@ -39,6 +40,18 @@ function isCurrentWorkflowDomain(
 	domain: LegacyWorkflowState['domain'],
 ): domain is OrionWorkflowState['domain'] {
 	return domain === 'admin_home' || domain === 'site_profile' || domain === 'site_config' || domain === 'contact_page';
+}
+
+function isExplicitSiteProfileApplyIntent(text: string): boolean {
+	const normalized = normalizeIntentText(text);
+	if (!normalized) return false;
+
+	return [
+		'save site profile',
+		'save the site profile',
+		'apply site profile',
+		'apply the site profile',
+	].includes(normalized);
 }
 
 export function initOrionAssistant(root: HTMLElement): void {
@@ -211,13 +224,24 @@ export function initOrionAssistant(root: HTMLElement): void {
 			return;
 		}
 
-		if (isConfirmationIntent(text)) {
-			if (nextWorkflow.step === 'proposal_ready' && nextWorkflow.proposal) {
+		if (nextWorkflow.domain === 'site_profile' && nextWorkflow.step === 'proposal_ready' && nextWorkflow.proposal) {
+			if (isExplicitSiteProfileApplyIntent(text)) {
 				await handleAction('apply_proposal');
 				if (elements.input) elements.input.value = '';
 				return;
 			}
 
+			if (isConfirmationIntent(text)) {
+				appendMessage({
+					role: 'assistant',
+					text: 'The Site Profile is ready to review. Use Save site profile when you want me to apply it, or choose an edit action to change a section first.',
+				});
+				if (elements.input) elements.input.value = '';
+				return;
+			}
+		}
+
+		if (isConfirmationIntent(text)) {
 			if ((nextWorkflow.step === 'summary_ready' || nextWorkflow.step === 'collecting') && nextWorkflow.summary) {
 				await handleAction('confirm_summary');
 				if (elements.input) elements.input.value = '';

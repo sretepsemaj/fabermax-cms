@@ -1,3 +1,8 @@
+export type {
+	OrionWorkflowProposal,
+	OrionWorkflowSummary,
+} from './workflow/shared/types';
+
 import type {
 	OrionWorkflowProposal,
 	OrionWorkflowSummary,

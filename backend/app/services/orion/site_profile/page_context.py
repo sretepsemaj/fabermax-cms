@@ -72,7 +72,7 @@ def _save_shape_for_parent(parent: dict[str, Any]) -> dict[str, object]:
         "metadata": {
             "site_type": "string",
             "business_type": "string",
-            "work": "string",
+            "primary_work": "string",
             "audience": "string",
         },
     }

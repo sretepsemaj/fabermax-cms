@@ -31,7 +31,7 @@ const labelDefinitions: Record<keyof OrionAssistantLabelPayload, readonly [strin
 	summaryIntro: ['admin.orion.assistant.summary_intro', 'Here is what I understood:'],
 	summaryWebsiteSection: ['admin.orion.assistant.summary_website_section', 'Website'],
 	summaryStructureSection: ['admin.orion.assistant.summary_structure_section', 'Site structure'],
-	summaryMediaSection: ['admin.orion.assistant.summary_media_section', 'Media organization'],
+	summaryMediaSection: ['admin.orion.assistant.summary_media_section', 'Media'],
 	summaryLaterSection: ['admin.orion.assistant.summary_later_section', 'Later'],
 	summaryProfileKey: ['admin.orion.assistant.summary_profile_key', 'Suggested profile'],
 	summarySiteType: ['admin.orion.assistant.summary_site_type', 'Site type'],

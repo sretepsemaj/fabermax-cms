@@ -139,7 +139,7 @@ def _summary_from_site_type_output(
         },
         site_type=site_type,
         business_type=business_type,
-        work=primary_work,
+        primary_work=primary_work,
         audience=audience,
         missing_fields=missing_fields,
     )

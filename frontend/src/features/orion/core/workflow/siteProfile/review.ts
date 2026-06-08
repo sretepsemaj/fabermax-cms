@@ -2,12 +2,17 @@ import type { OrionLabels, OrionReviewCard } from '../../types';
 import type { OrionSiteProfileProposal, OrionSummary } from './types';
 import { humanizeToken, humanValueOrEmpty } from '../shared/display';
 
+function cleanSiteTypePhrase(value: string): string {
+	return value.trim().replace(/\s+(site|website)$/i, '').trim();
+}
+
 function setupDescription(summary: OrionSummary): string {
-	const work = summary.work.trim();
+	const primaryWork = summary.primary_work.trim();
 	const siteType = humanValueOrEmpty(summary.site_type, '');
-	if (work && siteType) return `${siteType} site for ${work}.`;
-	if (work) return `Website for ${work}.`;
-	if (siteType) return `${siteType} website.`;
+	const siteTypePhrase = cleanSiteTypePhrase(siteType);
+	if (primaryWork && siteTypePhrase) return `${siteTypePhrase} site for ${primaryWork}.`;
+	if (primaryWork) return `Website for ${primaryWork}.`;
+	if (siteTypePhrase) return `${siteTypePhrase} website.`;
 	return '';
 }
 
@@ -32,11 +37,11 @@ export function createSiteProfileReviewCard(
 			description: setupDescription(summary) || labels.summaryEmpty,
 			sections: [
 				{
-					title: 'Brand Direction',
+					title: 'Site Setup',
 					rows: [
 						{ label: 'Site type', value: humanValueOrEmpty(summary.site_type, labels.summaryEmpty) },
 						{ label: 'Business type', value: humanValueOrEmpty(summary.business_type, labels.summaryEmpty) },
-						{ label: 'Primary work', value: humanValueOrEmpty(summary.work, labels.summaryEmpty) },
+						{ label: 'Primary work', value: humanValueOrEmpty(summary.primary_work, labels.summaryEmpty) },
 						{ label: 'Audience', value: humanValueOrEmpty(summary.audience, labels.summaryEmpty) },
 					],
 				},
@@ -68,7 +73,7 @@ export function createSiteProfileReviewCard(
 
 	if (cardKey === 'media') {
 		return {
-			title: 'Media Organization',
+			title: 'Media',
 			description: 'These are the media roles and content groups Orion will set up for the site.',
 			sections: [
 				{

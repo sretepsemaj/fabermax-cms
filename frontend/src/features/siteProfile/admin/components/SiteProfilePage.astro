@@ -17,20 +17,30 @@ type Props = {
 const { profile, pages, t } = Astro.props;
 ---
 
-<form id="site_profile_form" class="mt-6 grid gap-6" method="POST" action="/admin/action/site-profile/save">
+<div class="mt-6 grid gap-6">
 	<AdminCard>
-		<SiteProfileTypeSection profile={profile} t={t} />
+		<div class="grid gap-3">
+			<h2 class="text-lg font-semibold text-[var(--admin-color-heading)]">{t('admin.index.site_profile.saved_heading', 'Saved Site Profile')}</h2>
+			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.index.site_profile.saved_body', 'This page reflects the Site Profile that is currently saved in the CMS. Use Orion Step 01 to build or revise the full staged setup.')}</p>
+			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.index.site_profile.manual_body', 'The manual controls below are a fallback for small adjustments to profile type and collections. Starter pages, roles, and the broader setup are best reviewed through the Orion assistant flow.')}</p>
+		</div>
 	</AdminCard>
 
-	<AdminCard>
-		<SiteProfileStarterPagesSection pages={pages} t={t} />
-	</AdminCard>
+	<form id="site_profile_form" class="grid gap-6" method="POST" action="/admin/action/site-profile/save">
+		<AdminCard>
+			<SiteProfileTypeSection profile={profile} t={t} />
+		</AdminCard>
 
-	<AdminCard>
-		<SiteProfileMediaOrganizationSection profile={profile} t={t} />
-	</AdminCard>
+		<AdminCard>
+			<SiteProfileStarterPagesSection pages={pages} t={t} />
+		</AdminCard>
 
-	<AdminCard>
-		<AdminActions buttonText={t('admin.index.site_profile.save', 'Save site profile')} statusId="status" />
-	</AdminCard>
-</form>
+		<AdminCard>
+			<SiteProfileMediaOrganizationSection profile={profile} t={t} />
+		</AdminCard>
+
+		<AdminCard>
+			<AdminActions buttonText={t('admin.index.site_profile.save_manual', 'Save manual adjustments')} statusId="status" />
+		</AdminCard>
+	</form>
+</div>
