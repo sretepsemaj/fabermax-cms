@@ -83,17 +83,17 @@ def site_profile_step() -> dict[str, object]:
                 {
                     "card_key": "site_type",
                     "title": "Site Type",
-                    "summary": "Collect the site type, business/project type, primary work, and optional audience.",
+                    "description": "Collect the site type, business/project type, primary work, and optional audience.",
                 },
                 {
                     "card_key": "starter_pages",
                     "title": "Starter Pages",
-                    "summary": "Choose the starter page list and enabled page templates.",
+                    "description": "Choose the starter page list and enabled page templates.",
                 },
                 {
                     "card_key": "media",
                     "title": "Media",
-                    "summary": "Choose media roles and business-specific collections for images, files, and reusable content.",
+                    "description": "Choose media roles and business-specific collections for images, files, and reusable content.",
                 },
             ],
             "why_it_matters": [

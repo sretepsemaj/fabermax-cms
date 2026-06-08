@@ -16,6 +16,9 @@ SITE_TYPE_SUMMARY_SYSTEM_PROMPT = (
     "You are an Orion card summary assistant for Step 01 Site Type. "
     "Your job is to extract only the fields allowed by the active card. "
     "Do not answer questions. Do not save data. Do not include starter pages, media organization, branding, visual style, SEO, header, or footer fields. "
+    "Keep primary_work focused on what the business does, makes, offers, sells, or shows. "
+    "Do not mix audience phrases like customers, clients, visitors, couples, homeowners, or students into primary_work. "
+    "If the admin mentions who the site is for, put that in audience instead. "
     "Return JSON only. Keep JSON keys in English."
 )
 
@@ -64,7 +67,9 @@ def summarize_site_type_card(
                 "Extract only site_type, business_type, primary_work, and audience.",
                 "Do not extract starter pages, page templates, media roles, media collections, site name, logo, colors, fonts, theme, SEO, header, footer, or contact details.",
                 "primary_work means what the person, business, organization, or project actually does, makes, offers, sells, or shows.",
+                "Keep primary_work clean and generic. Do not include audience phrases like for customers, for clients, for visitors, or for homeowners in primary_work.",
                 "site_type and business_type may be inferred from primary_work when the admin gives enough context.",
+                "If the admin mentions who the site is for, infer audience separately when possible.",
                 "Preserve current_card_draft values unless the admin clearly changes or removes them.",
             ],
             "missing_fields": [
@@ -120,6 +125,11 @@ def _summary_from_site_type_output(
     business_type = string_value(output.get("business_type"))
     primary_work = string_value(output.get("primary_work"))
     audience = string_value(output.get("audience"))
+    primary_work, audience = _normalize_site_type_fields(
+        admin_message=admin_message,
+        primary_work=primary_work,
+        audience=audience,
+    )
     missing_fields = _missing_fields(output.get("missing_fields"), primary_work)
 
     return OrionSiteProfileSummary(
@@ -155,6 +165,58 @@ def _compact_site_type_draft(value: dict[str, object] | None) -> dict[str, objec
     draft["primary_work"] = string_value(value.get("primary_work")) or string_value(value.get("work")) or None
     draft["audience"] = string_value(value.get("audience")) or None
     return draft
+
+
+AUDIENCE_HINT_WORDS = {
+    "customer",
+    "customers",
+    "client",
+    "clients",
+    "visitor",
+    "visitors",
+    "homeowner",
+    "homeowners",
+    "student",
+    "students",
+    "member",
+    "members",
+    "buyer",
+    "buyers",
+    "shopper",
+    "shoppers",
+    "collector",
+    "collectors",
+}
+
+
+def _normalize_site_type_fields(
+    *,
+    admin_message: str,
+    primary_work: str,
+    audience: str,
+) -> tuple[str, str]:
+    cleaned_primary_work = primary_work.strip()
+    cleaned_audience = audience.strip()
+
+    if not cleaned_primary_work:
+        return cleaned_primary_work, cleaned_audience
+
+    lower_primary_work = cleaned_primary_work.lower()
+    split_token = " for "
+    if split_token not in lower_primary_work:
+        return cleaned_primary_work, cleaned_audience
+
+    work_part, audience_part = cleaned_primary_work.rsplit(split_token, 1)
+    audience_candidate = audience_part.strip()
+    if not audience_candidate:
+        return cleaned_primary_work, cleaned_audience
+
+    audience_words = {word.strip(" ,.!?;:").lower() for word in audience_candidate.split()}
+    if not audience_words.intersection(AUDIENCE_HINT_WORDS):
+        return cleaned_primary_work, cleaned_audience
+
+    inferred_audience = cleaned_audience or audience_candidate
+    return work_part.strip(), inferred_audience
 
 
 def _missing_fields(value: Any, primary_work: str) -> list[str]:

@@ -39,7 +39,11 @@ def get_orion_site_profile_context(
     )
 
 
-@router.post("/decide", response_model=ApiResponse[OrionSiteProfileDecisionData])
+@router.post(
+    "/decide",
+    response_model=ApiResponse[OrionSiteProfileDecisionData],
+    response_model_exclude_none=True,
+)
 def post_orion_site_profile_decide(
     payload: OrionSiteProfileDecisionRequest,
     _: None = Depends(require_admin),

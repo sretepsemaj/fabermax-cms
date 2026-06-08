@@ -31,19 +31,27 @@ def compact_site_profile_summary_context(value: Any) -> dict[str, object] | None
         return None
 
     compact: dict[str, object] = {
-        "suggested_profile_key": string_value(value.get("suggested_profile_key")),
-        "site_type": string_value(value.get("site_type")),
-        "business_type": string_value(value.get("business_type")),
-        "primary_work": string_value(value.get("primary_work")) or string_value(value.get("work")),
-        "audience": string_value(value.get("audience")),
-        "suggested_templates": string_list(value.get("suggested_templates")),
-        "suggested_default_pages": string_list(value.get("suggested_default_pages")),
-        "suggested_media_roles": string_list(value.get("suggested_media_roles")),
-        "suggested_collections": string_list(value.get("suggested_collections")),
+        "site_type": {
+            "suggested_profile_key": string_value(value.get("suggested_profile_key")),
+            "site_type": string_value(value.get("site_type")),
+            "business_type": string_value(value.get("business_type")),
+            "primary_work": string_value(value.get("primary_work")) or string_value(value.get("work")),
+            "audience": string_value(value.get("audience")),
+        },
+        "starter_pages": {
+            "suggested_templates": string_list(value.get("suggested_templates")),
+            "suggested_default_pages": string_list(value.get("suggested_default_pages")),
+        },
+        "media": {
+            "suggested_media_roles": string_list(value.get("suggested_media_roles")),
+            "suggested_collections": string_list(value.get("suggested_collections")),
+        },
     }
     tone = string_list(value.get("tone"))
     if tone:
-        compact["tone"] = tone
+        site_type_data = compact.get("site_type")
+        if isinstance(site_type_data, dict):
+            site_type_data["tone"] = tone
     return compact
 
 
@@ -92,7 +100,13 @@ def _merge_text_field(
             break
 
     if card_owns_field(card_key, field_name):
-        return next_value
+        if next_value:
+            return next_value
+        for key in lookup_keys:
+            previous_value = string_value(previous_data.get(key))
+            if previous_value:
+                return previous_value
+        return ""
 
     if next_value:
         return next_value
@@ -113,20 +127,14 @@ def _merge_list_field(
 ) -> list[str]:
     next_value = string_list(next_data.get(field_name))
     if card_owns_field(card_key, field_name):
-        return next_value
+        return next_value or string_list(previous_data.get(field_name))
     return next_value or string_list(previous_data.get(field_name))
 
 
 def missing_fields_for(summary: OrionSiteProfileSummary) -> list[str]:
     missing: list[str] = []
-    if not summary.site_type:
-        missing.append("site type")
     if not summary.primary_work:
         missing.append("primary_work")
-    if not summary.audience:
-        missing.append("audience")
-    if not summary.business_type:
-        missing.append("business type")
     return missing
 
 

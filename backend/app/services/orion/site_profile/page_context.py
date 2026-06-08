@@ -104,9 +104,6 @@ def _cards_for_page_context() -> list[dict[str, object]]:
                 "card_key": card_key,
                 "title": contract.get("title", ""),
                 "order": index + 1,
-                "purpose": contract.get("purpose", ""),
-                "controls": _controls_from_contract(contract),
-                "required_fields": CARD_SEQUENCE_REQUIRED_FIELDS.get(card_key, []),
             }
         )
     return cards
@@ -118,26 +115,22 @@ def _active_card_for_model(card_key: str | None) -> dict[str, Any]:
     return get_site_profile_card_contract(card_key or "site_type")
 
 
-def _field_catalog_for_page_context() -> dict[str, Any]:
-    from app.services.orion.site_profile.cards import get_site_profile_card_contracts
+def _page_cards_for_model(value: object) -> list[dict[str, object]]:
+    if not isinstance(value, list):
+        return []
 
-    catalog: dict[str, Any] = {}
-    for contract in get_site_profile_card_contracts():
-        card_key = str(contract.get("card_key", ""))
-        field_help = contract.get("field_help")
-        if not isinstance(field_help, dict):
-            field_help = {}
-        for field in contract.get("allowed_fields", []):
-            field_key = str(field or "")
-            if not field_key:
-                continue
-            catalog[field_key] = {
-                "card_key": card_key,
-                "label": field_key.replace("_", " ").title(),
-                "description": str(field_help.get(field_key, "")),
+    cards: list[dict[str, object]] = []
+    for item in value:
+        if not isinstance(item, dict):
+            continue
+        cards.append(
+            {
+                "card_key": item.get("card_key", ""),
+                "title": item.get("title", ""),
+                "description": item.get("description", item.get("summary", "")),
             }
-    return catalog
-
+        )
+    return cards
 
 def _parent_step_context() -> dict[str, Any]:
     step = site_profile_step()
@@ -162,13 +155,21 @@ def site_profile_page_context_for_model() -> dict[str, Any]:
     parent = _parent_step_context()
     assistant_context = parent["assistant_context"]
     assert isinstance(assistant_context, dict)
+    collects = assistant_context.get("collects", assistant_context.get("owns", []))
+    collects_summary = ""
+    if isinstance(collects, list):
+        cleaned = [str(item).strip() for item in collects if str(item).strip()]
+        if cleaned:
+            collects_summary = (
+                "This step collects site type, business/project type, primary work, optional audience, "
+                "starter pages/templates, and media roles/collections."
+            )
 
     return {
         "current_location": {
             "domain_key": parent["domain_key"],
             "page_key": parent["page_key"],
             "title": parent["title"],
-            "route": parent["route"],
             "setup_step": f"step_{parent['step']}",
         },
         "site_context": cms_context_for_model(),
@@ -178,19 +179,14 @@ def site_profile_page_context_for_model() -> dict[str, Any]:
             "title": parent["title"],
             "purpose": assistant_context.get("purpose") or parent["short_description"],
             "prompt_summary": parent["prompt_summary"],
-            "owns": assistant_context.get("owns", assistant_context.get("collects", [])),
-            "collects": assistant_context.get("collects", assistant_context.get("owns", [])),
+            "collects": collects_summary,
             "allowed_templates": assistant_context.get("allowed_templates", []),
             "allowed_media_roles": assistant_context.get("allowed_media_roles", []),
-            "default_profile": assistant_context.get("default_profile", {}),
-            "cards": assistant_context.get("cards", []),
-            "why_it_matters": assistant_context.get("why_it_matters", []),
-            "what_admin_can_do": assistant_context.get("what_admin_can_do", []),
+            "cards": _page_cards_for_model(assistant_context.get("cards", [])),
             "next_step_after_save": assistant_context.get("next_step_after_save", ""),
         },
         "available_cards": _cards_for_page_context(),
-        "field_catalog": _field_catalog_for_page_context(),
-        "rules": [
+        "routing_rules": [
             "Use current_location to know where the admin is now.",
             "Use site_context to recognize when the admin asks about another CMS domain.",
             "Use page_context for Site Profile page-level answers.",
@@ -222,47 +218,18 @@ def site_profile_decide_context_for_model(
     return {
         **page_envelope,
         "task": "site_profile_card_decide",
+        "active_card_key": active_card.get("card_key", card_key or "site_type"),
         "active_card": active_card,
         "current_draft": draft_data,
         "current_card_draft": current_card_draft,
         "admin_message": str(admin_message or "").strip(),
-        "decision_shape": {
-            "mode": "update_card|answer_question|save_card|switch_card|redirect_domain|off_topic",
-            "card_key": "site_type|starter_pages|media|null",
-            "target_card_key": "site_type|starter_pages|media|null",
-            "target_domain_key": "site_config|header_nav|pages|media|footer|null",
-            "offer_navigation": "boolean",
-            "topic": "string|null",
-            "answer": "string|null",
-            "reason": "string|null",
-            "should_change_draft": "boolean",
-            "confidence": "low|medium|high",
-        },
         "decision_rules": {
-            "update_card": [
-                "Use when the admin provides or changes values for active_card.allowed_fields.",
-                "Set should_change_draft true.",
-            ],
-            "answer_question": [
-                "Use when the admin asks what this page, active card, or active-card field means.",
-                "Answer briefly and set should_change_draft false.",
-            ],
-            "save_card": [
-                "Use when the admin clearly approves the active card draft or asks to save/continue.",
-                "Set should_change_draft false.",
-            ],
-            "switch_card": [
-                "Use when the admin asks to work on another Site Profile card.",
-                "Set target_card_key and offer_navigation true.",
-            ],
-            "redirect_domain": [
-                "Use when the admin asks about another CMS domain outside Site Profile.",
-                "Set target_domain_key and keep target_card_key null.",
-            ],
-            "off_topic": [
-                "Use when the admin asks for something outside the CMS setup assistant.",
-                "Answer briefly and do not change draft data.",
-            ],
+            "update_card": "Admin provided allowed active-card values; should_change_draft true.",
+            "answer_question": "Admin is asking about this page/card/field; answer briefly.",
+            "save_card": "Admin approved or asked to continue/save; should_change_draft false.",
+            "switch_card": "Admin wants another Site Profile card; set target_card_key and offer_navigation true.",
+            "redirect_domain": "Admin wants another CMS domain; set target_domain_key.",
+            "off_topic": "Request is outside the CMS setup assistant.",
         },
     }
 

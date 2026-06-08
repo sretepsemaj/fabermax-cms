@@ -70,6 +70,5 @@ export type OrionSiteProfileDecision = {
 	should_change_draft: boolean;
 	confidence: 'low' | 'medium' | 'high';
 	model_status: string;
-	model_input: Record<string, unknown>;
+	model_input?: Record<string, unknown>;
 };
-

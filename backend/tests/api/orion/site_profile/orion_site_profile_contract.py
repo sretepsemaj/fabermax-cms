@@ -20,7 +20,6 @@ EXPECTED_DECISION_KEYS = {
     "card_key",
     "confidence",
     "mode",
-    "model_input",
     "offer_navigation",
     "reason",
     "should_change_draft",
@@ -140,8 +139,8 @@ def assert_orion_site_profile_decide_contract(data: dict[str, Any]) -> dict[str,
     assert isinstance(data["confidence"], str)
     assert data["confidence"] in {"low", "medium", "high"}
 
-    model_input = data["model_input"]
-    assert isinstance(model_input, dict), "model_input must be an object"
+    model_input = data.get("model_input")
+    assert model_input is None or isinstance(model_input, dict), "model_input must be an object when present"
 
     for key in ("reason", "topic", "target_card_key", "target_domain_key", "model_status"):
         value = data[key]

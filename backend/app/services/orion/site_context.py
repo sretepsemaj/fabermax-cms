@@ -20,6 +20,52 @@ CMS_DOMAIN_ORDER = [
     FOOTER,
 ]
 
+DOMAIN_TOPICS: dict[str, list[str]] = {
+    SITE_PROFILE: [
+        "site type",
+        "business type",
+        "primary work",
+        "audience",
+        "starter pages",
+        "templates",
+        "media roles",
+        "collections",
+    ],
+    SITE_CONFIG: [
+        "site name",
+        "logo",
+        "colors",
+        "fonts",
+        "seo",
+    ],
+    HEADER_NAV: [
+        "header",
+        "navigation",
+        "menu",
+        "nav links",
+    ],
+    PAGES: [
+        "page titles",
+        "page paths",
+        "page templates",
+        "page content",
+        "published status",
+    ],
+    MEDIA: [
+        "media uploads",
+        "media roles",
+        "collections",
+        "tags",
+        "featured media",
+    ],
+    FOOTER: [
+        "footer",
+        "social links",
+        "contact links",
+        "copyright",
+    ],
+}
+
 
 def normalize_context_token(value: str) -> str:
     return " ".join(str(value or "").strip().lower().replace("-", " ").replace("_", " ").split())
@@ -33,15 +79,15 @@ def _setup_step_key(step_number: object) -> str | None:
 def _step_domain_for_model(step: dict[str, object]) -> dict[str, Any]:
     context = step.get("assistant_context") if isinstance(step.get("assistant_context"), dict) else {}
     assert isinstance(context, dict)
+    domain_key = str(step.get("domain_key", "") or "")
 
     return {
-        "domain_key": step.get("domain_key", ""),
-        "page_key": step.get("page_key", ""),
+        "domain_key": domain_key,
         "title": step.get("title", ""),
-        "purpose": context.get("purpose") or step.get("short_description", ""),
-        "admin_path": step.get("route", ""),
         "setup_step": _setup_step_key(step.get("step")),
-        "owns": context.get("owns", []),
+        "route": step.get("route", ""),
+        "topics": DOMAIN_TOPICS.get(domain_key, []),
+        "purpose": context.get("purpose") or step.get("short_description", ""),
     }
 
 
@@ -54,11 +100,6 @@ def cms_domains_for_model() -> list[dict[str, Any]]:
 def cms_context_for_model() -> dict[str, Any]:
     return {
         "domains": cms_domains_for_model(),
-        "rules": [
-            "Use canonical domain_key values for routing decisions.",
-            "Use titles only for admin-facing text.",
-            "Use selected_context for topic-specific answers when available.",
-        ],
     }
 
 

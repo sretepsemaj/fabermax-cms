@@ -237,14 +237,6 @@ def decide_site_profile_route(
         json_schema=SITE_PROFILE_DECISION_SCHEMA,
         system_prompt=SITE_PROFILE_DECISION_SYSTEM_PROMPT,
     )
-
-    model_metadata = {
-        "model": {
-            "provider": model_result.provider,
-            "name": model_result.model,
-            "usage": model_result.usage,
-        },
-    }
     active_card_key = _active_card_key(model_input)
 
     if model_result.status == "completed" and model_result.output is not None:
@@ -274,7 +266,7 @@ def decide_site_profile_route(
         should_change_draft = bool(output.get("should_change_draft")) and mode == "update_card"
         offer_navigation = bool(output.get("offer_navigation")) and mode in {"switch_card", "redirect_domain"}
 
-        return OrionSiteProfileDecision(
+        decision = OrionSiteProfileDecision(
             mode=mode,  # type: ignore[arg-type]
             card_key=string_value(output.get("card_key")) or active_card_key,
             target_card_key=target_card_key,
@@ -286,8 +278,9 @@ def decide_site_profile_route(
             should_change_draft=should_change_draft,
             confidence=confidence,  # type: ignore[arg-type]
             model_status=model_result.status,
-            model_input={**model_input, **model_metadata},
+            model_input=None,
         )
+        return decision
 
     topic, target_card_key, target_domain_key, answer = _fallback_answer(
         admin_message,
@@ -299,7 +292,7 @@ def decide_site_profile_route(
         answer=None,
     )
 
-    return OrionSiteProfileDecision(
+    decision = OrionSiteProfileDecision(
         mode="answer_question" if answer else "off_topic",
         card_key=active_card_key,
         target_card_key=target_card_key,
@@ -311,5 +304,6 @@ def decide_site_profile_route(
         should_change_draft=False,
         confidence="low",
         model_status=model_result.status,
-        model_input=model_input,
+        model_input=None,
     )
+    return decision

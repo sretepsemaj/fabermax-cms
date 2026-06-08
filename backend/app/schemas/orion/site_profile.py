@@ -72,7 +72,7 @@ class OrionSiteProfileDecision(BaseModel):
     should_change_draft: bool = False
     confidence: DecisionConfidence = "low"
     model_status: str = "not_configured"
-    model_input: dict[str, object] = Field(default_factory=dict)
+    model_input: dict[str, object] | None = None
 
 
 class OrionSiteProfileDecisionData(BaseModel):

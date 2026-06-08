@@ -166,6 +166,14 @@ def _tokenize_profile_value(value: str) -> str:
     return "_".join(part for part in compact.split(" ") if part)
 
 
+def _base_already_implies_site_type(base: str, site_type: str) -> bool:
+    if not base or not site_type:
+        return False
+    if base == site_type:
+        return True
+    return base.endswith(f"_{site_type}")
+
+
 def _derived_profile_key(summary: OrionSiteProfileSummary, default_profile_key: str) -> str:
     explicit = _tokenize_profile_value(summary.suggested_profile_key)
     if explicit:
@@ -181,6 +189,8 @@ def _derived_profile_key(summary: OrionSiteProfileSummary, default_profile_key: 
     if site_type == "portfolio":
         return f"{base}_portfolio" if base else "portfolio_site"
     if site_type:
+        if _base_already_implies_site_type(base, site_type):
+            return base
         return f"{base}_{site_type}" if base and base != site_type else f"{site_type}_site"
 
     if base:
