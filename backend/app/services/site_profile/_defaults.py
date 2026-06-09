@@ -5,7 +5,7 @@ from typing import Any
 from app.services.site_profile._vocabulary import ALLOWED_SITE_PROFILE_MEDIA_ROLES
 
 
-def default_artist_portfolio_profile() -> dict[str, Any]:
+def default_general_website_profile() -> dict[str, Any]:
     return {
         "profile_key": "general_website",
         "profile_version": "1",

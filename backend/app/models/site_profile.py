@@ -11,10 +11,10 @@ class SiteProfile(Base, TimestampMixin):
     __tablename__ = "site_profiles"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    profile_key: Mapped[str] = mapped_column(String(100), nullable=False, default="artist_portfolio")
+    profile_key: Mapped[str] = mapped_column(String(100), nullable=False, default="general_website")
     profile_version: Mapped[str] = mapped_column(String(50), nullable=False, default="1")
-    label: Mapped[str] = mapped_column(String(255), nullable=False, default="Artist Portfolio")
-    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    label: Mapped[str] = mapped_column(String(255), nullable=False, default="General Website")
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="General website setup.")
     status: Mapped[str] = mapped_column(String(50), nullable=False, default="active")
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 

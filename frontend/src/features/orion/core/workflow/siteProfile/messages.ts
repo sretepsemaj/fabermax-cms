@@ -43,8 +43,8 @@ export function createSiteProfileProposalMessage(
 		review: createSiteProfileProposalReviewCard(proposal, labels),
 		actions: [
 			{ id: 'apply_proposal', label: labels.applyProposal },
-			{ id: 'edit_site_profile_site_type', label: 'Edit Site Type' },
-			{ id: 'edit_site_profile_starter_pages', label: 'Edit Starter Pages' },
+			{ id: 'edit_site_profile_site_type', label: labels.siteProfileEditSiteType },
+			{ id: 'edit_site_profile_starter_pages', label: labels.siteProfileEditStarterPages },
 		],
 	};
 }
@@ -56,7 +56,7 @@ export function createSiteProfileApplySuccessMessage(labels: OrionLabels): Orion
 		actions: [
 			{
 				id: 'route_to_step',
-				label: 'Continue to Site Identity & Theme',
+				label: labels.siteProfileContinueToSiteConfig,
 				href: '/admin/site',
 			},
 		],

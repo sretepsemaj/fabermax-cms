@@ -45,7 +45,9 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		const next = {
 			...current,
 			profile_key: profileKey || current.profile_key,
-			label: profileKey === 'artist_portfolio' ? 'General Website' : current.label,
+			label: profileKey === 'general_website' || profileKey === 'artist_portfolio'
+				? 'General Website'
+				: current.label,
 			localization: {
 				...current.localization,
 				admin_locale: nextAdminLocale,

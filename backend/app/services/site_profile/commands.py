@@ -5,12 +5,12 @@ from sqlalchemy.orm import Session
 from app.models import SiteProfile
 from app.schemas.site_profile import SiteProfileRead, SiteProfileUpdate
 from app.services.site_profile._serializers import serialize_site_profile
-from app.services.site_profile._defaults import default_artist_portfolio_profile
+from app.services.site_profile._defaults import default_general_website_profile
 from app.services.site_profile._vocabulary import sanitize_media_roles
 
 
 def create_default_site_profile_row(db: Session) -> SiteProfile:
-    data = default_artist_portfolio_profile()
+    data = default_general_website_profile()
     row = SiteProfile(
         id=1,
         profile_key=data["profile_key"],
@@ -37,7 +37,7 @@ def create_default_site_profile_row(db: Session) -> SiteProfile:
 def ensure_site_profile_row(db: Session) -> SiteProfile:
     row = db.get(SiteProfile, 1)
     if row is not None:
-        defaults = default_artist_portfolio_profile()
+        defaults = default_general_website_profile()
         changed = False
 
         enabled_templates = list(row.enabled_templates_json or [])

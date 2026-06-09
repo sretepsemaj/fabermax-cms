@@ -65,11 +65,11 @@ const emptyVocabulary: MediaVocabulary = {
 	collections: [],
 };
 const vocabulary = profile?.Media_vocabulary ?? emptyVocabulary;
-const profileKey = profile?.profile_key ?? 'artist_portfolio';
+const profileKey = profile?.profile_key ?? 'general_website';
 
 function humanProfileLabel(key: string, fallback = ''): string {
 	const cleanFallback = fallback.trim();
-	if (key === 'artist_portfolio') return t('admin.index.site_profile.artist_portfolio', 'General Website');
+	if (key === 'general_website' || key === 'artist_portfolio') return t('admin.index.site_profile.general_website', 'General Website');
 	if (cleanFallback && cleanFallback !== 'Artist Portfolio' && cleanFallback !== 'General Website') return cleanFallback;
 	return key
 		.split(/[_-]+/)

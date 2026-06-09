@@ -7,6 +7,7 @@
   "admin.index.site_profile.body": "Define what kind of site this is and the words the CMS should use.",
   "admin.index.site_profile.logout": "Log out",
   "admin.index.site_profile.site_profile_type": "Site profile type",
+  "admin.index.site_profile.general_website": "General Website",
   "admin.index.site_profile.artist_portfolio": "General Website",
   "admin.index.site_profile.admin_language": "Admin language",
   "admin.index.site_profile.language_en": "English",

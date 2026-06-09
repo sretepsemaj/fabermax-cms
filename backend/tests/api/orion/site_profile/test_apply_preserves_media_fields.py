@@ -11,10 +11,10 @@ from app.services.orion.site_profile.apply import apply_site_profile_proposal
 def test_apply_site_profile_proposal_preserves_existing_media_fields() -> None:
     current = SiteProfileRead(
         id=1,
-        profile_key="artist_portfolio",
+        profile_key="general_website",
         profile_version="1",
-        label="Artist Portfolio",
-        description="Portfolio site for an artist, maker, or studio.",
+        label="General Website",
+        description="General website setup.",
         status="active",
         is_active=True,
         media_vocabulary=MediaVocabulary(

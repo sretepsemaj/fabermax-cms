@@ -6,7 +6,7 @@ type DisplayLabels = {
 	savedStatus: string;
 	stagedStatus: string;
 	starterPagesEmpty: string;
-	artistPortfolioLabel: string;
+	generalWebsiteLabel: string;
 };
 
 function humanizeToken(value: string): string {
@@ -17,8 +17,8 @@ function humanizeToken(value: string): string {
 		.join(' ');
 }
 
-function labelForProfileOption(profile: SiteProfile, artistPortfolioLabel: string): string {
-	if (profile.profile_key === 'general_website' || profile.profile_key === 'artist_portfolio') return artistPortfolioLabel;
+function labelForProfileOption(profile: SiteProfile, generalWebsiteLabel: string): string {
+	if (profile.profile_key === 'general_website' || profile.profile_key === 'artist_portfolio') return generalWebsiteLabel;
 	return profile.label?.trim() || humanizeToken(profile.profile_key);
 }
 
@@ -61,7 +61,7 @@ export function initDisplayController(root: HTMLElement): void {
 		savedStatus: root.dataset.savedStatus || '',
 		stagedStatus: root.dataset.stagedStatus || 'Draft changes visible here',
 		starterPagesEmpty: root.dataset.starterPagesEmpty || 'No launch navigation pages yet. Orion will suggest and create the first top-nav pages during Site Profile setup.',
-		artistPortfolioLabel: root.dataset.artistPortfolioLabel || 'General Website',
+		generalWebsiteLabel: root.dataset.generalWebsiteLabel || 'General Website',
 	};
 
 	const statusEl = root.querySelector('[data-site-profile-display-status]') as HTMLElement | null;
@@ -92,14 +92,14 @@ export function initDisplayController(root: HTMLElement): void {
 
 			const defaultOption = document.createElement('option');
 			defaultOption.value = 'general_website';
-			defaultOption.textContent = labels.artistPortfolioLabel;
+			defaultOption.textContent = labels.generalWebsiteLabel;
 			defaultOption.selected = displayProfile.profile_key === 'general_website' || displayProfile.profile_key === 'artist_portfolio';
 			typeSelect.appendChild(defaultOption);
 
 			if (!['general_website', 'artist_portfolio'].includes(displayProfile.profile_key)) {
 				const option = document.createElement('option');
 				option.value = displayProfile.profile_key;
-				option.textContent = labelForProfileOption(displayProfile, labels.artistPortfolioLabel);
+				option.textContent = labelForProfileOption(displayProfile, labels.generalWebsiteLabel);
 				option.selected = true;
 				typeSelect.appendChild(option);
 			}

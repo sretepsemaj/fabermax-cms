@@ -18,6 +18,9 @@ function defaultLocalization(): SiteLocalization {
 	};
 }
 
+const DEFAULT_SITE_PROFILE_TEMPLATES = ['home', 'content', 'images', 'contact'] as const;
+const DEFAULT_SITE_PROFILE_PAGE_TITLES = ['Home', 'About', 'Contact'] as const;
+
 function tokenizeValue(value: string): string {
 	const compact = value
 		.trim()
@@ -140,7 +143,7 @@ function currentSummaryCardKey(summary: OrionSummary): string | null {
 function starterPagesFromSummary(summary: OrionSummary, saved?: SiteProfile | null): OrionDefaultPageDefinition[] {
 	const cardKey = currentSummaryCardKey(summary);
 	const titles = cardKey === 'starter_pages'
-		? summary.suggested_default_pages
+		? (summary.suggested_default_pages.length ? summary.suggested_default_pages : [...DEFAULT_SITE_PROFILE_PAGE_TITLES])
 		: saved?.default_pages.map((page) => page.title) ?? [];
 
 	return titles.map((title) => ({
@@ -184,6 +187,9 @@ export function siteProfileDisplayFromSummary(
 	const profileKey = derivedProfileKey(summary, saved);
 	const starterPages = starterPagesFromSummary(summary, saved);
 	const siteTypePhrase = cleanSiteTypePhrase(summary.site_type);
+	const enabledTemplates = cardKey === 'starter_pages'
+		? (summary.suggested_templates.length ? summary.suggested_templates : [...DEFAULT_SITE_PROFILE_TEMPLATES])
+		: base.enabled_templates;
 
 	return {
 		profile: {
@@ -192,7 +198,7 @@ export function siteProfileDisplayFromSummary(
 			label: labelFromProfileKey(profileKey),
 			description: descriptionFromSummary(summary) || base.description,
 			media_vocabulary: base.media_vocabulary,
-			enabled_templates: cardKey === 'starter_pages' ? summary.suggested_templates : base.enabled_templates,
+			enabled_templates: enabledTemplates,
 			default_pages: cardKey === 'starter_pages' ? starterPages : (starterPages.length ? starterPages : base.default_pages),
 			agent_notes: [
 				siteTypePhrase ? `Site type: ${siteTypePhrase}` : '',

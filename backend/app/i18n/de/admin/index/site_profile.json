@@ -7,6 +7,7 @@
   "admin.index.site_profile.body": "Lege fest, welche Art von Website dies ist und welche Begriffe das CMS verwenden soll.",
   "admin.index.site_profile.logout": "Abmelden",
   "admin.index.site_profile.site_profile_type": "Profiltyp",
+  "admin.index.site_profile.general_website": "Allgemeine Website",
   "admin.index.site_profile.artist_portfolio": "Allgemeine Website",
   "admin.index.site_profile.admin_language": "Admin-Sprache",
   "admin.index.site_profile.language_en": "English",

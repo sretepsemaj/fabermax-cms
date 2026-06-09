@@ -105,6 +105,12 @@ export type OrionLabels = {
 	proposalTemplates: string;
 	proposalPages: string;
 	proposalNotes: string;
+	siteProfileSetupSection: string;
+	siteProfilePagesSection: string;
+	siteProfileNavigationPages: string;
+	siteProfileEditSiteType: string;
+	siteProfileEditStarterPages: string;
+	siteProfileContinueToSiteConfig: string;
 	proposalError: string;
 	applyProposal: string;
 	applySuccess: string;

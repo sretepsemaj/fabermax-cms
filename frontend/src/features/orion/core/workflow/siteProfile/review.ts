@@ -37,7 +37,7 @@ export function createSiteProfileReviewCard(
 			description: setupDescription(summary) || labels.summaryEmpty,
 			sections: [
 				{
-					title: 'Site Setup',
+					title: labels.siteProfileSetupSection,
 					rows: [
 						{ label: 'Site type', value: humanValueOrEmpty(summary.site_type, labels.summaryEmpty) },
 						{ label: 'Business type', value: humanValueOrEmpty(summary.business_type, labels.summaryEmpty) },
@@ -61,9 +61,9 @@ export function createSiteProfileReviewCard(
 			description: 'These are the first top-navigation pages Orion will prepare for the site launch.',
 			sections: [
 				{
-					title: 'Pages',
+					title: labels.siteProfilePagesSection,
 					rows: [
-						{ label: 'Navigation pages', value: humanList(summary.suggested_default_pages, labels.summaryEmpty) },
+						{ label: labels.siteProfileNavigationPages, value: humanList(summary.suggested_default_pages, labels.summaryEmpty) },
 						{ label: 'Templates', value: humanList(summary.suggested_templates, labels.summaryEmpty) },
 					],
 				},
@@ -108,7 +108,7 @@ export function createSiteProfileProposalReviewCard(
 		description: proposal.description.trim() || labels.summaryEmpty,
 		sections: [
 			{
-				title: 'Site Setup',
+				title: labels.siteProfileSetupSection,
 				rows: [
 					{
 						label: labels.proposalProfileKey,
