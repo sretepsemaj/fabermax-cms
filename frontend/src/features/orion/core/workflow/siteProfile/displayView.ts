@@ -31,10 +31,10 @@ function tokenizeValue(value: string): string {
 function baseSiteProfile(saved?: SiteProfile | null): SiteProfile {
 	return saved ?? {
 		id: 1,
-		profile_key: 'artist_portfolio',
+		profile_key: 'general_website',
 		profile_version: '1',
 		label: 'General Website',
-		description: '',
+		description: 'General website setup.',
 		status: 'active',
 		is_active: true,
 		media_vocabulary: {
@@ -130,11 +130,16 @@ function derivedProfileKey(summary: OrionSummary, saved?: SiteProfile | null): s
 	}
 	if (base) return `${base}_site`;
 
-	return saved?.profile_key || 'artist_portfolio';
+	return saved?.profile_key || 'general_website';
+}
+
+function currentSummaryCardKey(summary: OrionSummary): string | null {
+	return typeof summary.model_input?.card_key === 'string' ? summary.model_input.card_key : null;
 }
 
 function starterPagesFromSummary(summary: OrionSummary, saved?: SiteProfile | null): OrionDefaultPageDefinition[] {
-	const titles = summary.suggested_default_pages.length
+	const cardKey = currentSummaryCardKey(summary);
+	const titles = cardKey === 'starter_pages'
 		? summary.suggested_default_pages
 		: saved?.default_pages.map((page) => page.title) ?? [];
 
@@ -175,6 +180,7 @@ export function siteProfileDisplayFromSummary(
 	saved: SiteProfile,
 ): SiteProfileDisplay {
 	const base = baseSiteProfile(saved);
+	const cardKey = currentSummaryCardKey(summary);
 	const profileKey = derivedProfileKey(summary, saved);
 	const starterPages = starterPagesFromSummary(summary, saved);
 	const siteTypePhrase = cleanSiteTypePhrase(summary.site_type);
@@ -186,8 +192,8 @@ export function siteProfileDisplayFromSummary(
 			label: labelFromProfileKey(profileKey),
 			description: descriptionFromSummary(summary) || base.description,
 			media_vocabulary: base.media_vocabulary,
-			enabled_templates: summary.suggested_templates.length ? summary.suggested_templates : base.enabled_templates,
-			default_pages: starterPages.length ? starterPages : base.default_pages,
+			enabled_templates: cardKey === 'starter_pages' ? summary.suggested_templates : base.enabled_templates,
+			default_pages: cardKey === 'starter_pages' ? starterPages : (starterPages.length ? starterPages : base.default_pages),
 			agent_notes: [
 				siteTypePhrase ? `Site type: ${siteTypePhrase}` : '',
 				summary.business_type ? `Business type: ${summary.business_type}` : '',

@@ -30,10 +30,10 @@ class SetupQuestion(BaseModel):
 
 
 class SiteProfileBase(BaseModel):
-    profile_key: str = "artist_portfolio"
+    profile_key: str = "general_website"
     profile_version: str = "1"
-    label: str = "Artist Portfolio"
-    description: str = ""
+    label: str = "General Website"
+    description: str = "General website setup."
     status: str = "active"
     is_active: bool = True
 

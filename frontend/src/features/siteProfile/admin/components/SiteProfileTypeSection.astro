@@ -10,11 +10,11 @@ type Props = {
 };
 
 const { profile, t } = Astro.props;
-const profileKey = profile.profile_key ?? 'artist_portfolio';
+const profileKey = profile.profile_key ?? 'general_website';
 
 function humanProfileLabel(key: string, fallback = ''): string {
 	const cleanFallback = fallback.trim();
-	if (key === 'artist_portfolio') return t('admin.index.site_profile.artist_portfolio', 'General Website');
+	if (key === 'general_website' || key === 'artist_portfolio') return t('admin.index.site_profile.artist_portfolio', 'General Website');
 	if (cleanFallback && !['Artist Portfolio', 'General Website', key].includes(cleanFallback)) return cleanFallback;
 
 	const compact = key.trim().replace(/[_-]+/g, ' ');
@@ -38,10 +38,10 @@ const currentProfileLabel = humanProfileLabel(profileKey, profile.label ?? '');
 <div class="grid gap-4" data-site-profile-type-section>
 	<AdminField label={t('admin.index.site_profile.site_profile_type', 'Saved profile')} forId="profile_key">
 		<AdminSelect id="profile_key" name="profile_key" data-site-profile-type-select>
-			<option value="artist_portfolio" selected={profileKey === 'artist_portfolio'}>
+			<option value="general_website" selected={profileKey === 'general_website' || profileKey === 'artist_portfolio'}>
 				{t('admin.index.site_profile.artist_portfolio', 'General Website')}
 			</option>
-			{profileKey !== 'artist_portfolio' ? (
+			{!['general_website', 'artist_portfolio'].includes(profileKey) ? (
 				<option value={profileKey} selected>
 					{currentProfileLabel}
 				</option>

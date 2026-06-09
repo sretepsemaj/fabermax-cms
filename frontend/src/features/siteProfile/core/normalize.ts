@@ -50,10 +50,10 @@ export function normalizeSiteProfile(input: unknown): SiteProfile {
 
 	return {
 		id: asNumber(data.id) || 1,
-		profile_key: asString(data.profile_key) || 'artist_portfolio',
+		profile_key: asString(data.profile_key) || 'general_website',
 		profile_version: asString(data.profile_version) || '1',
-		label: asString(data.label) || 'Artist Portfolio',
-		description: asString(data.description),
+		label: asString(data.label) || 'General Website',
+		description: asString(data.description) || 'General website setup.',
 		status: asString(data.status) || 'active',
 		is_active: asBoolean(data.is_active, true),
 		media_vocabulary: normalizeMediaVocabulary(data.media_vocabulary),

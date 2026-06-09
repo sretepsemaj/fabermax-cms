@@ -7,10 +7,10 @@ from app.services.site_profile._vocabulary import ALLOWED_SITE_PROFILE_MEDIA_ROL
 
 def default_artist_portfolio_profile() -> dict[str, Any]:
     return {
-        "profile_key": "artist_portfolio",
+        "profile_key": "general_website",
         "profile_version": "1",
-        "label": "Artist Portfolio",
-        "description": "Portfolio site for an artist, maker, or studio.",
+        "label": "General Website",
+        "description": "General website setup.",
         "status": "active",
         "is_active": True,
         "media_vocabulary": {
@@ -30,14 +30,14 @@ def default_artist_portfolio_profile() -> dict[str, Any]:
                 "template": "home",
             },
             {
-                "title": "Gallery",
-                "path": "/gallery",
-                "template": "images",
-            },
-            {
                 "title": "About",
                 "path": "/about",
                 "template": "content",
+            },
+            {
+                "title": "Contact",
+                "path": "/contact",
+                "template": "contact",
             },
         ],
         "template_defaults": {

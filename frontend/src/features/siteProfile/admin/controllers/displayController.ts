@@ -18,7 +18,7 @@ function humanizeToken(value: string): string {
 }
 
 function labelForProfileOption(profile: SiteProfile, artistPortfolioLabel: string): string {
-	if (profile.profile_key === 'artist_portfolio') return artistPortfolioLabel;
+	if (profile.profile_key === 'general_website' || profile.profile_key === 'artist_portfolio') return artistPortfolioLabel;
 	return profile.label?.trim() || humanizeToken(profile.profile_key);
 }
 
@@ -91,12 +91,12 @@ export function initDisplayController(root: HTMLElement): void {
 			typeSelect.innerHTML = '';
 
 			const defaultOption = document.createElement('option');
-			defaultOption.value = 'artist_portfolio';
+			defaultOption.value = 'general_website';
 			defaultOption.textContent = labels.artistPortfolioLabel;
-			defaultOption.selected = displayProfile.profile_key === 'artist_portfolio';
+			defaultOption.selected = displayProfile.profile_key === 'general_website' || displayProfile.profile_key === 'artist_portfolio';
 			typeSelect.appendChild(defaultOption);
 
-			if (displayProfile.profile_key !== 'artist_portfolio') {
+			if (!['general_website', 'artist_portfolio'].includes(displayProfile.profile_key)) {
 				const option = document.createElement('option');
 				option.value = displayProfile.profile_key;
 				option.textContent = labelForProfileOption(displayProfile, labels.artistPortfolioLabel);
