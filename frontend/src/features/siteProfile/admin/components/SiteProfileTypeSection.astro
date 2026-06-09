@@ -35,9 +35,9 @@ function humanProfileLabel(key: string, fallback = ''): string {
 const currentProfileLabel = humanProfileLabel(profileKey, profile.label ?? '');
 ---
 
-<div class="grid gap-4">
+<div class="grid gap-4" data-site-profile-type-section>
 	<AdminField label={t('admin.index.site_profile.site_profile_type', 'Saved profile')} forId="profile_key">
-		<AdminSelect id="profile_key" name="profile_key">
+		<AdminSelect id="profile_key" name="profile_key" data-site-profile-type-select>
 			<option value="artist_portfolio" selected={profileKey === 'artist_portfolio'}>
 				{t('admin.index.site_profile.artist_portfolio', 'General Website')}
 			</option>
