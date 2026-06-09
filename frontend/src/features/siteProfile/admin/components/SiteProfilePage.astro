@@ -17,11 +17,21 @@ type Props = {
 const { profile, pages, t } = Astro.props;
 ---
 
-<div class="mt-6 grid gap-6">
+<div
+	class="mt-6 grid gap-6"
+	data-site-profile-display-root
+	data-saved-profile={JSON.stringify(profile)}
+	data-saved-status={t('admin.index.site_profile.saved_status', '')}
+	data-staged-status={t('admin.index.site_profile.staged_status', 'Draft changes visible here until you save the full Site Profile.')}
+	data-media-roles-empty={t('admin.index.site_profile.media_roles_empty', 'Orion will choose these during Site Profile setup.')}
+	data-starter-pages-empty={t('admin.index.site_profile.starter_pages_empty', 'No published navigation pages yet. Orion will suggest and create them during Site Profile setup.')}
+	data-artist-portfolio-label={t('admin.index.site_profile.artist_portfolio', 'General Website')}
+>
 	<AdminCard>
 		<div class="grid gap-3">
 			<h2 class="text-lg font-semibold text-[var(--admin-color-heading)]">{t('admin.index.site_profile.saved_heading', 'Saved Site Profile')}</h2>
-			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.index.site_profile.saved_body', 'This page reflects the Site Profile that is currently saved in the CMS. Use Orion Step 01 to build or revise the full staged setup.')}</p>
+			<p class="text-xs text-[var(--admin-color-field-placeholder)]" data-site-profile-display-status hidden></p>
+			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.index.site_profile.saved_body', 'This page reflects the Site Profile currently saved in the CMS. Orion changes can preview here before final apply.')}</p>
 			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.index.site_profile.manual_body', 'The manual controls below are a fallback for small adjustments to profile type and collections. Starter pages, roles, and the broader setup are best reviewed through the Orion assistant flow.')}</p>
 		</div>
 	</AdminCard>
@@ -44,3 +54,10 @@ const { profile, pages, t } = Astro.props;
 		</AdminCard>
 	</form>
 </div>
+
+<script>
+	import { initDisplayController } from '../controllers/displayController';
+
+	const root = document.querySelector('[data-site-profile-display-root]') as HTMLElement | null;
+	if (root) initDisplayController(root);
+</script>
