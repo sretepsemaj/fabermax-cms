@@ -16,18 +16,11 @@ def _allowed_templates_from_parent(parent: dict[str, Any]) -> list[str]:
     return [str(item) for item in value] if isinstance(value, list) else ["home", "content", "images", "contact"]
 
 
-def _allowed_media_roles_from_parent(parent: dict[str, Any]) -> list[str]:
-    assistant_context = parent.get("assistant_context")
-    if not isinstance(assistant_context, dict):
-        return []
-    value = assistant_context.get("allowed_media_roles")
-    return [str(item) for item in value] if isinstance(value, list) else []
-
 
 def _summary_shape_for_parent(parent: dict[str, Any]) -> dict[str, object]:
     templates = "|".join(_allowed_templates_from_parent(parent))
     return {
-        "card_key": "site_type|starter_pages|media",
+        "card_key": "site_type|starter_pages",
         "card_summary": {
             "site_type": {
                 "site_type": "string|null",
@@ -38,10 +31,6 @@ def _summary_shape_for_parent(parent: dict[str, Any]) -> dict[str, object]:
             "starter_pages": {
                 "suggested_default_pages": ["string"],
                 "suggested_templates": [templates],
-            },
-            "media": {
-                "suggested_media_roles": _allowed_media_roles_from_parent(parent),
-                "suggested_collections": ["string"],
             },
         },
         "missing_fields": "active card field names only",
@@ -57,10 +46,6 @@ def _save_shape_for_parent(parent: dict[str, Any]) -> dict[str, object]:
         "description": "string",
         "status": "active|draft",
         "is_active": "boolean",
-        "media_vocabulary": {
-            "roles": _allowed_media_roles_from_parent(parent),
-            "collections": ["string"],
-        },
         "enabled_templates": [templates],
         "default_pages": [
             {"title": "string", "path": "string", "template": templates}
@@ -80,7 +65,6 @@ def _save_shape_for_parent(parent: dict[str, Any]) -> dict[str, object]:
 CARD_SEQUENCE_REQUIRED_FIELDS: dict[str, list[str]] = {
     "site_type": ["primary_work"],
     "starter_pages": [],
-    "media": [],
 }
 
 
@@ -162,7 +146,7 @@ def site_profile_page_context_for_model() -> dict[str, Any]:
         if cleaned:
             collects_summary = (
                 "This step collects site type, business/project type, primary work, optional audience, "
-                "starter pages/templates, and media roles/collections."
+                "and starter pages/templates."
             )
 
     return {
@@ -181,7 +165,6 @@ def site_profile_page_context_for_model() -> dict[str, Any]:
             "prompt_summary": parent["prompt_summary"],
             "collects": collects_summary,
             "allowed_templates": assistant_context.get("allowed_templates", []),
-            "allowed_media_roles": assistant_context.get("allowed_media_roles", []),
             "cards": _page_cards_for_model(assistant_context.get("cards", [])),
             "next_step_after_save": assistant_context.get("next_step_after_save", ""),
         },
@@ -191,7 +174,7 @@ def site_profile_page_context_for_model() -> dict[str, Any]:
             "Use site_context to recognize when the admin asks about another CMS domain.",
             "Use page_context for Site Profile page-level answers.",
             "Use active_card for field changes. Only the active card may update data.",
-            "Use card_key values only for cards on this page: site_type, starter_pages, media.",
+            "Use card_key values only for cards on this page: site_type, starter_pages.",
             "Use target_card_key only when the target is another Site Profile card.",
             "Use target_domain_key when the target belongs to another CMS domain.",
         ],
@@ -245,13 +228,12 @@ def get_site_profile_context() -> OrionSiteProfileContext:
         summary_shape=_summary_shape_for_parent(parent),
         proposal_shape=_save_shape_for_parent(parent),
         allowed_templates=_allowed_templates_from_parent(parent),
-        allowed_media_roles=_allowed_media_roles_from_parent(parent),
         required_summary_fields=["primary_work"],
         deferred_to_site_config=["site_name", "logo", "colors", "fonts", "seo"],
         model_instruction=(
             "Use site_profile_page_context_for_model as the source of page context. "
             "Use the active_card contract as the source of truth for field changes. "
-            "Keep JSON keys, card keys, template values, media role values, and collection values in English. "
-            "Use only allowed template values and allowed media role values. Put only active-card field names in missing_fields."
+            "Keep JSON keys, card keys, and template values in English. "
+            "Use only allowed template values. Put only active-card field names in missing_fields."
         ),
     )

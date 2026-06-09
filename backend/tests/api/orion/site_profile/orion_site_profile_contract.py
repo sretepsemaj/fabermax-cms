@@ -6,7 +6,6 @@ from tests.api.public.site_profile.contract import assert_site_profile_contract
 
 
 EXPECTED_CONTEXT_KEYS = {
-    "allowed_media_roles",
     "allowed_templates",
     "goal",
     "proposal_shape",
@@ -42,8 +41,6 @@ EXPECTED_SUMMARY_KEYS = {
     "tone",
     "suggested_templates",
     "suggested_default_pages",
-    "suggested_media_roles",
-    "suggested_collections",
     "deferred_to_site_config",
     "missing_fields",
 }
@@ -72,7 +69,7 @@ ALLOWED_DECISION_MODES = {
     "off_topic",
 }
 
-EXPECTED_CARD_KEYS = ["site_type", "starter_pages", "media"]
+EXPECTED_CARD_KEYS = ["site_type", "starter_pages"]
 
 
 def assert_object(value: Any, label: str) -> dict[str, Any]:
@@ -99,8 +96,6 @@ def assert_orion_site_profile_context_contract(data: dict[str, Any]) -> None:
     allowed_templates = assert_string_list(data["allowed_templates"], "allowed_templates")
     assert allowed_templates, "allowed_templates must not be empty"
 
-    allowed_media_roles = assert_string_list(data["allowed_media_roles"], "allowed_media_roles")
-    assert allowed_media_roles, "allowed_media_roles must not be empty"
 
     required_summary_fields = assert_string_list(
         data["required_summary_fields"],
@@ -173,8 +168,6 @@ def assert_orion_site_profile_summary_contract(summary: dict[str, Any]) -> None:
     assert_string_list(summary["tone"], "summary.tone")
     assert_string_list(summary["suggested_templates"], "summary.suggested_templates")
     assert_string_list(summary["suggested_default_pages"], "summary.suggested_default_pages")
-    assert_string_list(summary["suggested_media_roles"], "summary.suggested_media_roles")
-    assert_string_list(summary["suggested_collections"], "summary.suggested_collections")
     assert_string_list(summary["deferred_to_site_config"], "summary.deferred_to_site_config")
     assert_string_list(summary["missing_fields"], "summary.missing_fields")
 

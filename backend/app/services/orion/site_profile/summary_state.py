@@ -19,10 +19,6 @@ CARD_OWNED_FIELDS: dict[str, set[str]] = {
         "suggested_templates",
         "suggested_default_pages",
     },
-    "media": {
-        "suggested_media_roles",
-        "suggested_collections",
-    },
 }
 
 
@@ -41,10 +37,6 @@ def compact_site_profile_summary_context(value: Any) -> dict[str, object] | None
         "starter_pages": {
             "suggested_templates": string_list(value.get("suggested_templates")),
             "suggested_default_pages": string_list(value.get("suggested_default_pages")),
-        },
-        "media": {
-            "suggested_media_roles": string_list(value.get("suggested_media_roles")),
-            "suggested_collections": string_list(value.get("suggested_collections")),
         },
     }
     tone = string_list(value.get("tone"))

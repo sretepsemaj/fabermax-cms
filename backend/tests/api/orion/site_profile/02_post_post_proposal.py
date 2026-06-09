@@ -12,7 +12,6 @@ from tests.api.orion.site_profile.orion_site_profile_contract import (
     assert_orion_site_profile_summary_contract,
 )
 from tests.api.orion.site_profile.orion_site_profile_state import (
-    MEDIA_MESSAGE,
     SITE_TYPE_MESSAGE,
     STARTER_PAGES_MESSAGE,
     STATE_PATH,
@@ -86,19 +85,6 @@ def main() -> None:
     if summary_2["model_status"] != "disabled":
         assert summary_2["suggested_default_pages"], "starter pages summary should not be empty"
         assert proposal_2["default_pages"], "proposal.default_pages should not be empty"
-
-    log("ORION POST SITE PROFILE PROPOSAL: MEDIA")
-    summary_3, proposal_3 = post_proposal(
-        session,
-        message=MEDIA_MESSAGE,
-        card_key="media",
-        current_summary=summary_2,
-    )
-    if summary_3["model_status"] != "disabled":
-        assert summary_3["suggested_media_roles"] or summary_3["suggested_collections"], (
-            "media summary should include suggested roles or collections"
-        )
-
     after_profile = get_admin_site_profile(session)
     assert after_profile == original_profile, (
         "post-proposal must not persist site profile changes before apply"
@@ -107,8 +93,8 @@ def main() -> None:
     write_orion_site_profile_state(
         {
             "original_profile": original_profile,
-            "final_summary": summary_3,
-            "final_proposal": proposal_3,
+            "final_summary": summary_2,
+            "final_proposal": proposal_2,
         }
     )
 

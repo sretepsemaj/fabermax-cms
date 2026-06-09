@@ -58,12 +58,12 @@ export function createSiteProfileReviewCard(
 	if (cardKey === 'starter_pages') {
 		return {
 			title: 'Starter Pages',
-			description: 'These are the first pages and templates Orion will prepare for the site.',
+			description: 'These are the first top-navigation pages Orion will prepare for the site launch.',
 			sections: [
 				{
 					title: 'Pages',
 					rows: [
-						{ label: 'Starter pages', value: humanList(summary.suggested_default_pages, labels.summaryEmpty) },
+						{ label: 'Navigation pages', value: humanList(summary.suggested_default_pages, labels.summaryEmpty) },
 						{ label: 'Templates', value: humanList(summary.suggested_templates, labels.summaryEmpty) },
 					],
 				},
@@ -71,63 +71,30 @@ export function createSiteProfileReviewCard(
 		};
 	}
 
-	if (cardKey === 'media') {
-		return {
-			title: 'Media',
-			description: 'These are the media roles and content groups Orion will set up for the site.',
-			sections: [
-				{
-					title: labels.summaryMediaSection,
-					rows: [
-						{ label: labels.summaryMediaRoles, value: humanList(summary.suggested_media_roles, labels.summaryEmpty) },
-						{ label: labels.summaryCollections, value: humanList(summary.suggested_collections, labels.summaryEmpty) },
-					],
-				},
-			],
-		};
-	}
-
-	const sections = [
-		{
-			title: labels.summaryDefaultPages,
-			rows: [
-				{
-					label: '',
-					value: humanList(summary.suggested_default_pages, labels.summaryEmpty),
-				},
-			],
-		},
-		{
-			title: labels.summaryMediaSection,
-			rows: [
-				{
-					label: labels.summaryMediaRoles,
-					value: humanList(summary.suggested_media_roles, labels.summaryEmpty),
-				},
-				{
-					label: labels.summaryCollections,
-					value: humanList(summary.suggested_collections, labels.summaryEmpty),
-				},
-			],
-		},
-	];
-
-	if (summary.missing_fields.length) {
-		sections.push({
-			title: labels.summaryMissing,
-			rows: [
-				{
-					label: labels.summaryMissing,
-					value: humanList(summary.missing_fields, labels.summaryEmpty),
-				},
-			],
-		});
-	}
 
 	return {
 		title: humanValueOrEmpty(summary.suggested_profile_key, labels.summaryEmpty),
 		description: setupDescription(summary) || labels.summaryEmpty,
-		sections,
+		sections: [
+			{
+				title: labels.summaryDefaultPages,
+				rows: [
+					{
+						label: '',
+						value: humanList(summary.suggested_default_pages, labels.summaryEmpty),
+					},
+				],
+			},
+			...(summary.missing_fields.length ? [{
+				title: labels.summaryMissing,
+				rows: [
+					{
+						label: labels.summaryMissing,
+						value: humanList(summary.missing_fields, labels.summaryEmpty),
+					},
+				],
+			}] : []),
+		],
 	};
 }
 
@@ -149,19 +116,6 @@ export function createSiteProfileProposalReviewCard(
 							proposal.default_pages.map((page) => page.title),
 							labels.summaryEmpty,
 						),
-					},
-				],
-			},
-			{
-				title: labels.summaryMediaSection,
-				rows: [
-					{
-						label: labels.summaryMediaRoles,
-						value: humanList(proposal.media_vocabulary.roles, labels.summaryEmpty),
-					},
-					{
-						label: labels.summaryCollections,
-						value: humanList(proposal.media_vocabulary.collections, labels.summaryEmpty),
 					},
 				],
 			},

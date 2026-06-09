@@ -25,9 +25,7 @@ function isSiteProfileSummary(value: unknown): value is OrionSummary {
 		typeof value.primary_work === 'string' &&
 		typeof value.audience === 'string' &&
 		Array.isArray(value.suggested_default_pages) &&
-		Array.isArray(value.suggested_templates) &&
-		Array.isArray(value.suggested_media_roles) &&
-		Array.isArray(value.suggested_collections)
+		Array.isArray(value.suggested_templates)
 	);
 }
 

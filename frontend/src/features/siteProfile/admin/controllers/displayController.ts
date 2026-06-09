@@ -5,7 +5,6 @@ import type { SiteProfile } from '../../core/types';
 type DisplayLabels = {
 	savedStatus: string;
 	stagedStatus: string;
-	mediaRolesEmpty: string;
 	starterPagesEmpty: string;
 	artistPortfolioLabel: string;
 };
@@ -43,13 +42,6 @@ function buildStarterPageEmpty(emptyText: string): string {
 	`;
 }
 
-function buildMediaRoleChip(label: string): string {
-	return `
-		<span class="rounded-full border border-[var(--admin-color-field-border)] bg-[var(--admin-color-disabled-bg)] px-2 py-1 text-xs font-medium text-[var(--admin-color-field-text)]">
-			${label}
-		</span>
-	`;
-}
 
 export function initDisplayController(root: HTMLElement): void {
 	if (root.dataset.siteProfileDisplayInitialized === 'true') return;
@@ -68,16 +60,13 @@ export function initDisplayController(root: HTMLElement): void {
 	const labels: DisplayLabels = {
 		savedStatus: root.dataset.savedStatus || '',
 		stagedStatus: root.dataset.stagedStatus || 'Draft changes visible here',
-		mediaRolesEmpty: root.dataset.mediaRolesEmpty || 'Orion will choose these during Site Profile setup.',
-		starterPagesEmpty: root.dataset.starterPagesEmpty || 'No published navigation pages yet. Orion will suggest and create them during Site Profile setup.',
+		starterPagesEmpty: root.dataset.starterPagesEmpty || 'No launch navigation pages yet. Orion will suggest and create the first top-nav pages during Site Profile setup.',
 		artistPortfolioLabel: root.dataset.artistPortfolioLabel || 'General Website',
 	};
 
 	const statusEl = root.querySelector('[data-site-profile-display-status]') as HTMLElement | null;
 	const typeSelect = root.querySelector('[data-site-profile-type-select]') as HTMLSelectElement | null;
 	const starterPagesList = root.querySelector('[data-site-profile-starter-pages-list]') as HTMLElement | null;
-	const mediaRolesEl = root.querySelector('[data-site-profile-media-roles]') as HTMLElement | null;
-	const collectionsInput = root.querySelector('[data-site-profile-collections-input]') as HTMLInputElement | null;
 
 	const render = (): void => {
 		const workflow = loadOrionState().workflowsByPath['/admin/site-profile'] ?? null;
@@ -123,16 +112,6 @@ export function initDisplayController(root: HTMLElement): void {
 				: buildStarterPageEmpty(labels.starterPagesEmpty);
 		}
 
-		if (mediaRolesEl) {
-			const roles = displayProfile.media_vocabulary.roles.map(humanizeToken);
-			mediaRolesEl.innerHTML = roles.length
-				? roles.map((label) => buildMediaRoleChip(label)).join('')
-				: `<span class="text-[var(--admin-color-field-placeholder)]">${labels.mediaRolesEmpty}</span>`;
-		}
-
-		if (collectionsInput) {
-			collectionsInput.value = displayProfile.media_vocabulary.collections.join(', ');
-		}
 	};
 
 	render();

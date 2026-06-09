@@ -105,12 +105,12 @@ def fallback_decision_answer(
 
     if "media" in compact or "collection" in compact or "image" in compact:
         return resolved_topic, "media", (
-            "Media roles and collections belong to the media card. Site Type only handles what kind of site this is and what the business does."
+            "Image choices, media organization, and content grouping happen later in page and media editing. Site Type only handles what kind of site this is and what the business does."
         )
 
     if any(word in compact for word in ("logo", "color", "font", "theme", "seo", "search", "site name")):
         return resolved_topic, "site_config", (
-            "That belongs to Site Identity & Theme. Site Profile only handles the site structure, starter pages, and media organization."
+            "That belongs to Site Identity & Theme. Site Profile only handles the site structure and launch navigation starter pages."
         )
 
     if mode == "answer_question":

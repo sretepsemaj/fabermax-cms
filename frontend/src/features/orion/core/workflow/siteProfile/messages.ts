@@ -45,7 +45,6 @@ export function createSiteProfileProposalMessage(
 			{ id: 'apply_proposal', label: labels.applyProposal },
 			{ id: 'edit_site_profile_site_type', label: 'Edit Site Type' },
 			{ id: 'edit_site_profile_starter_pages', label: 'Edit Starter Pages' },
-			{ id: 'edit_site_profile_media', label: 'Edit Media' },
 		],
 	};
 }

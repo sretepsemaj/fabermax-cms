@@ -15,7 +15,7 @@ const navPages = pages
 ---
 
 <div class="grid gap-4" data-site-profile-starter-pages-section>
-	<AdminField label={t('admin.index.site_profile.starter_pages', 'Starter pages')} help={t('admin.index.site_profile.starter_pages_help', 'Published pages that are shown in navigation. Orion will create these from the starter page plan when Site Profile setup is applied.')}>
+	<AdminField label={t('admin.index.site_profile.starter_pages', 'Starter pages')} help={t('admin.index.site_profile.starter_pages_help', 'Published pages shown in the top navigation at launch. Additional pages can be created later outside this starter plan.')}>
 		<div class="grid gap-2" data-site-profile-starter-pages-list>
 			{navPages.length ? navPages.map((page) => (
 				<div class="grid gap-1 rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)] md:grid-cols-[1fr_auto] md:items-center">
@@ -27,7 +27,7 @@ const navPages = pages
 				</div>
 			)) : (
 				<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-placeholder)]">
-					{t('admin.index.site_profile.starter_pages_empty', 'No published navigation pages yet. Orion will suggest and create them during Site Profile setup.')}
+					{t('admin.index.site_profile.starter_pages_empty', 'No launch navigation pages yet. Orion will suggest and create the first top-nav pages during Site Profile setup.')}
 				</div>
 			)}
 		</div>

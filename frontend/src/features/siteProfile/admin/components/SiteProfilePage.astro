@@ -1,7 +1,6 @@
 ---
 import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminActions from '../../../../components/admin/actions/Action.astro';
-import SiteProfileMediaOrganizationSection from './SiteProfileMediaOrganizationSection.astro';
 import SiteProfileStarterPagesSection from './SiteProfileStarterPagesSection.astro';
 import SiteProfileTypeSection from './SiteProfileTypeSection.astro';
 
@@ -23,8 +22,7 @@ const { profile, pages, t } = Astro.props;
 	data-saved-profile={JSON.stringify(profile)}
 	data-saved-status={t('admin.index.site_profile.saved_status', '')}
 	data-staged-status={t('admin.index.site_profile.staged_status', 'Draft changes visible here until you save the full Site Profile.')}
-	data-media-roles-empty={t('admin.index.site_profile.media_roles_empty', 'Orion will choose these during Site Profile setup.')}
-	data-starter-pages-empty={t('admin.index.site_profile.starter_pages_empty', 'No published navigation pages yet. Orion will suggest and create them during Site Profile setup.')}
+	data-starter-pages-empty={t('admin.index.site_profile.starter_pages_empty', 'No launch navigation pages yet. Orion will suggest and create the first top-nav pages during Site Profile setup.')}
 	data-artist-portfolio-label={t('admin.index.site_profile.artist_portfolio', 'General Website')}
 >
 	<AdminCard>
@@ -32,7 +30,7 @@ const { profile, pages, t } = Astro.props;
 			<h2 class="text-lg font-semibold text-[var(--admin-color-heading)]">{t('admin.index.site_profile.saved_heading', 'Saved Site Profile')}</h2>
 			<p class="text-xs text-[var(--admin-color-field-placeholder)]" data-site-profile-display-status hidden></p>
 			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.index.site_profile.saved_body', 'This page reflects the Site Profile currently saved in the CMS. Orion changes can preview here before final apply.')}</p>
-			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.index.site_profile.manual_body', 'The manual controls below are a fallback for small adjustments to profile type and collections. Starter pages, roles, and the broader setup are best reviewed through the Orion assistant flow.')}</p>
+			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.index.site_profile.manual_body', 'The manual controls below are a fallback for small adjustments to profile type. Starter pages and the broader setup are best reviewed through the Orion assistant flow.')}</p>
 		</div>
 	</AdminCard>
 
@@ -45,9 +43,6 @@ const { profile, pages, t } = Astro.props;
 			<SiteProfileStarterPagesSection pages={pages} t={t} />
 		</AdminCard>
 
-		<AdminCard>
-			<SiteProfileMediaOrganizationSection profile={profile} t={t} />
-		</AdminCard>
 
 		<AdminCard>
 			<AdminActions buttonText={t('admin.index.site_profile.save_manual', 'Save manual adjustments')} statusId="status" />

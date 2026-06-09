@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Any
 
 from app.services.site_profile._defaults import default_artist_portfolio_profile
-from app.services.site_profile._vocabulary import ALLOWED_SITE_PROFILE_MEDIA_ROLES
 
 
 SITE_PROFILE_TEMPLATES = ["home", "content", "images", "contact"]
@@ -30,7 +29,7 @@ def get_site_profile_default_profile_context() -> dict[str, Any]:
         "enabled_templates": enabled_templates,
         "default_pages": default_pages,
         "media_vocabulary": {
-            "roles": media_vocabulary.get("roles", ALLOWED_SITE_PROFILE_MEDIA_ROLES),
+            "roles": media_vocabulary.get("roles", []),
             "collections": media_vocabulary.get("collections", []),
         },
         "template_defaults": defaults.get("template_defaults", {}),
@@ -58,9 +57,8 @@ def site_profile_step() -> dict[str, object]:
         "business or project type",
         "primary work, products, services, or content the site should focus on",
         "optional audience context for later page wording and SEO help",
-        "starter pages the site should begin with",
-        "starter templates the site should enable",
-        "media roles and collections for organizing images, files, and reusable content",
+        "starter top-navigation pages the site should launch with",
+        "starter templates those navigation pages should use",
     ]
 
     return {
@@ -68,8 +66,8 @@ def site_profile_step() -> dict[str, object]:
         "domain_key": "site_profile",
         "page_key": "site_profile",
         "title": "Site Profile",
-        "short_description": "Define what kind of website this is and what starter structure it needs.",
-        "prompt_summary": "Step 01 defines the site type, starter pages, and media organization.",
+        "short_description": "Define what kind of website this is and which top-navigation pages it should launch with.",
+        "prompt_summary": "Step 01 defines the site type and the first top-navigation pages for the site.",
         "route": "/admin/site-profile",
         "action_label": "Start Step 01",
         "assistant_context": {
@@ -77,7 +75,6 @@ def site_profile_step() -> dict[str, object]:
             "owns": collects,
             "collects": collects,
             "allowed_templates": get_site_profile_allowed_templates(),
-            "allowed_media_roles": ALLOWED_SITE_PROFILE_MEDIA_ROLES,
             "default_profile": get_site_profile_default_profile_context(),
             "cards": [
                 {
@@ -88,24 +85,17 @@ def site_profile_step() -> dict[str, object]:
                 {
                     "card_key": "starter_pages",
                     "title": "Starter Pages",
-                    "description": "Choose the starter page list and enabled page templates.",
-                },
-                {
-                    "card_key": "media",
-                    "title": "Media",
-                    "description": "Choose media roles and business-specific collections for images, files, and reusable content.",
+                    "description": "Choose the first top-navigation pages and enabled page templates for launch.",
                 },
             ],
             "why_it_matters": [
                 "It gives later pages the right vocabulary and starter structure.",
-                "It lets Orion create useful starter pages automatically.",
-                "It helps media upload screens show useful image and file roles.",
+                "It lets Orion create useful launch navigation pages automatically.",
                 "It helps templates use defaults that fit this specific site.",
             ],
             "what_admin_can_do": [
                 "describe what kind of site they are building",
-                "choose or revise starter pages",
-                "choose how images, files, and content should be organized",
+                "choose or revise the first top-navigation pages",
                 "review the Site Profile before saving",
             ],
             "next_step_after_save": "Site Identity & Theme",

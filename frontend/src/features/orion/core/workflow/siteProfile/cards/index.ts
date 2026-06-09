@@ -1,14 +1,12 @@
-import { mediaCard } from './media';
 import { siteTypeCard } from './siteType';
 import { starterPagesCard } from './starterPages';
 import type { SiteProfileCard } from './types';
 
-export * from './media';
 export * from './siteType';
 export * from './starterPages';
 export * from './types';
 
-const SITE_PROFILE_CARDS: readonly SiteProfileCard[] = [siteTypeCard, starterPagesCard, mediaCard];
+const SITE_PROFILE_CARDS: readonly SiteProfileCard[] = [siteTypeCard, starterPagesCard];
 
 export function getSiteProfileCard(cardKey: string | null | undefined): SiteProfileCard {
 	return getSiteProfileCardByKey(cardKey) ?? siteTypeCard;

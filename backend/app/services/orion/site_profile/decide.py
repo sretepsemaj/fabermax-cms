@@ -45,7 +45,7 @@ SITE_PROFILE_DECISION_SCHEMA: dict[str, Any] = {
         },
         "card_key": {
             "type": ["string", "null"],
-            "description": "The active Site Profile card key: site_type, starter_pages, or media.",
+            "description": "The active Site Profile card key: site_type or starter_pages.",
         },
         "target_card_key": {
             "type": ["string", "null"],
@@ -61,7 +61,7 @@ SITE_PROFILE_DECISION_SCHEMA: dict[str, Any] = {
         },
         "topic": {
             "type": ["string", "null"],
-            "description": "Short snake_case topic, such as primary_work, suggested_default_pages, media_roles, or logo.",
+            "description": "Short snake_case topic, such as primary_work, suggested_default_pages, suggested_templates, or logo.",
         },
         "answer": {
             "type": ["string", "null"],
@@ -205,7 +205,7 @@ def _fallback_answer(
     if final_domain and not final_answer:
         final_answer = (
             f"That belongs to {final_domain.replace('_', ' ').title()}, not Site Profile. "
-            "Site Profile handles site type, starter pages, and media organization."
+            "Site Profile handles site type and launch navigation starter pages."
         )
     if final_card and not final_answer and final_card != active_card_key:
         final_answer = (

@@ -9,7 +9,6 @@ STATE_PATH = Path(__file__).resolve().parent / ".orion_site_profile_state.json"
 
 SITE_TYPE_MESSAGE = "this is a services site for an electrician serving potential customers"
 STARTER_PAGES_MESSAGE = "home about services projects contact"
-MEDIA_MESSAGE = "hero image profile image service image and project image, collections projects and services"
 
 
 

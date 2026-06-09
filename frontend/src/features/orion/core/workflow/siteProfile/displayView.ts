@@ -187,12 +187,7 @@ export function siteProfileDisplayFromSummary(
 			profile_key: profileKey,
 			label: labelFromProfileKey(profileKey),
 			description: descriptionFromSummary(summary) || base.description,
-			media_vocabulary: {
-				roles: summary.suggested_media_roles.length ? summary.suggested_media_roles : base.media_vocabulary.roles,
-				collections: summary.suggested_collections.length
-					? summary.suggested_collections
-					: base.media_vocabulary.collections,
-			},
+			media_vocabulary: base.media_vocabulary,
 			enabled_templates: summary.suggested_templates.length ? summary.suggested_templates : base.enabled_templates,
 			default_pages: starterPages.length ? starterPages : base.default_pages,
 			agent_notes: [
