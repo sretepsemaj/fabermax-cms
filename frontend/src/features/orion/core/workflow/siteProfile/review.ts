@@ -108,6 +108,19 @@ export function createSiteProfileProposalReviewCard(
 		description: proposal.description.trim() || labels.summaryEmpty,
 		sections: [
 			{
+				title: 'Site Setup',
+				rows: [
+					{
+						label: labels.proposalProfileKey,
+						value: humanValueOrEmpty(proposal.profile_key, labels.summaryEmpty),
+					},
+					{
+						label: labels.proposalTemplates,
+						value: humanList(proposal.enabled_templates, labels.summaryEmpty),
+					},
+				],
+			},
+			{
 				title: labels.summaryDefaultPages,
 				rows: [
 					{
@@ -119,6 +132,15 @@ export function createSiteProfileProposalReviewCard(
 					},
 				],
 			},
+			...(proposal.agent_notes.trim() ? [{
+				title: labels.proposalNotes,
+				rows: [
+					{
+						label: labels.proposalNotes,
+						value: proposal.agent_notes.trim(),
+					},
+				],
+			}] : []),
 		],
 	};
 }

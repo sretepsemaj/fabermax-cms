@@ -86,13 +86,7 @@ def _merge_text_field(
             break
 
     if card_owns_field(card_key, field_name):
-        if next_value:
-            return next_value
-        for key in lookup_keys:
-            previous_value = string_value(previous_data.get(key))
-            if previous_value:
-                return previous_value
-        return ""
+        return next_value
 
     if next_value:
         return next_value
@@ -113,7 +107,7 @@ def _merge_list_field(
 ) -> list[str]:
     next_value = string_list(next_data.get(field_name))
     if card_owns_field(card_key, field_name):
-        return next_value or string_list(previous_data.get(field_name))
+        return next_value
     return next_value or string_list(previous_data.get(field_name))
 
 
@@ -123,9 +117,7 @@ def _merge_missing_fields(
     previous_summary: dict[str, object],
 ) -> list[str]:
     next_missing = string_list(next_summary.model_dump().get("missing_fields"))
-    if next_missing:
-        return next_missing
-    return string_list(previous_summary.get("missing_fields"))
+    return next_missing
 
 
 def merge_site_profile_summary(

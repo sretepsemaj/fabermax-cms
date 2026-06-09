@@ -35,4 +35,5 @@ def test_sparse_summary_uses_neutral_step_01_defaults() -> None:
     proposal = propose_site_profile_from_summary(summary)
 
     assert proposal.profile_key == "general_website"
+    assert proposal.label == "General Website"
     assert [page.title for page in proposal.default_pages] == ["Home", "About", "Contact"]

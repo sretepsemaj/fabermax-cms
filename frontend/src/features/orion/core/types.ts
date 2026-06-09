@@ -85,10 +85,6 @@ export type OrionLabels = {
 	shortReply: string;
 	heldReply: string;
 	summaryIntro: string;
-	summaryWebsiteSection: string;
-	summaryStructureSection: string;
-	summaryLaterSection: string;
-	summaryProfileKey: string;
 	summarySiteType: string;
 	summaryBusinessType: string;
 	summaryWork: string;
