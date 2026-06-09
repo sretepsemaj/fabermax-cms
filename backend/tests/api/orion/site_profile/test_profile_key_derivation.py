@@ -20,3 +20,19 @@ def test_gallery_business_type_does_not_duplicate_gallery_in_profile_key_or_labe
 
     assert proposal.profile_key == "art_gallery"
     assert proposal.label == "Art Gallery"
+
+
+def test_sparse_summary_uses_neutral_step_01_defaults() -> None:
+    summary = OrionSiteProfileSummary(
+        primary_work="",
+        site_type="",
+        business_type="",
+        audience="",
+        suggested_default_pages=[],
+        suggested_templates=[],
+    )
+
+    proposal = propose_site_profile_from_summary(summary)
+
+    assert proposal.profile_key == "general_website"
+    assert [page.title for page in proposal.default_pages] == ["Home", "About", "Contact"]

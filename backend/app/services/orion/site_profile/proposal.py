@@ -177,7 +177,7 @@ def propose_site_profile_from_summary(
     summary: OrionSiteProfileSummary,
 ) -> OrionSiteProfileProposal:
     default_profile = get_site_profile_default_profile_context()
-    default_profile_key = str(default_profile.get("profile_key") or "artist_portfolio")
+    default_profile_key = str(default_profile.get("profile_key") or "general_website")
     profile_key = _derived_profile_key(summary, default_profile_key)
     page_titles = summary.suggested_default_pages or get_site_profile_default_page_titles()
     enabled_templates, model_warnings = _sanitize_templates(summary.suggested_templates)

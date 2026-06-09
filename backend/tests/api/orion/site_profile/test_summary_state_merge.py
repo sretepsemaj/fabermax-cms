@@ -49,3 +49,43 @@ def test_merge_preserves_site_type_fields_when_same_card_follow_up_omits_them() 
     assert merged.business_type == "electrician"
     assert merged.primary_work == "electrical services"
     assert merged.audience == "homeowners"
+
+
+def test_merge_preserves_active_card_missing_fields_for_starter_pages() -> None:
+    previous = OrionSiteProfileSummary(
+        admin_message="home and about",
+        model_status="completed",
+        model_input={
+            "card_key": "starter_pages",
+            "card_summary": {
+                "suggested_default_pages": ["Home", "About"],
+                "suggested_templates": ["home"],
+                "missing_fields": ["suggested_templates"],
+            },
+        },
+        suggested_default_pages=["Home", "About"],
+        suggested_templates=["home"],
+        missing_fields=["suggested_templates"],
+    )
+
+    next_summary = OrionSiteProfileSummary(
+        admin_message="use home and content templates",
+        model_status="completed",
+        model_input={
+            "card_key": "starter_pages",
+            "card_summary": {
+                "suggested_default_pages": ["Home", "About"],
+                "suggested_templates": ["home", "content"],
+                "missing_fields": ["suggested_default_pages"],
+            },
+        },
+        suggested_default_pages=["Home", "About"],
+        suggested_templates=["home", "content"],
+        missing_fields=["suggested_default_pages"],
+    )
+
+    merged = merge_site_profile_summary(previous, next_summary)
+
+    assert merged.suggested_default_pages == ["Home", "About"]
+    assert merged.suggested_templates == ["home", "content"]
+    assert merged.missing_fields == ["suggested_default_pages"]

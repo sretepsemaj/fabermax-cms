@@ -27,9 +27,9 @@ OUT_OF_SCOPE = {
     "work": "site_type",
     "audience": "site_type",
     "media roles": "pages",
-    "media collections": "pages",
-    "collections": "pages",
-    "media": "pages",
+    "media collections": "media",
+    "collections": "media",
+    "media": "media",
     "site name": "site_config",
     "logo": "site_config",
     "colors": "site_config",
@@ -94,7 +94,12 @@ def fallback_decision_answer(
     compact = _compact_message(message)
     resolved_topic = _starter_pages_topic_from_message(compact, topic)
 
-    if "media" in compact or "collection" in compact or "image role" in compact:
+    if "media role" in compact or "image role" in compact or "hero image" in compact or "project image" in compact or "service image" in compact:
+        return resolved_topic, target_card_key, (
+            "Image roles belong later in page and template editing. Starter Pages only handles the launch navigation page list and templates."
+        )
+
+    if "collection" in compact or "media collection" in compact or compact == "media":
         return resolved_topic, target_card_key, (
             "Image choices, media organization, and content grouping happen later in page and media editing. Starter Pages only handles the launch navigation page list and templates."
         )

@@ -117,11 +117,15 @@ def _merge_list_field(
     return next_value or string_list(previous_data.get(field_name))
 
 
-def missing_fields_for(summary: OrionSiteProfileSummary) -> list[str]:
-    missing: list[str] = []
-    if not summary.primary_work:
-        missing.append("primary_work")
-    return missing
+def _merge_missing_fields(
+    *,
+    next_summary: OrionSiteProfileSummary,
+    previous_summary: dict[str, object],
+) -> list[str]:
+    next_missing = string_list(next_summary.model_dump().get("missing_fields"))
+    if next_missing:
+        return next_missing
+    return string_list(previous_summary.get("missing_fields"))
 
 
 def merge_site_profile_summary(
@@ -182,7 +186,9 @@ def merge_site_profile_summary(
         ),
         deferred_to_site_config=string_list(next_data.get("deferred_to_site_config"))
         or string_list(previous_summary.get("deferred_to_site_config")),
-        missing_fields=[],
+        missing_fields=_merge_missing_fields(
+            next_summary=next_summary,
+            previous_summary=previous_summary,
+        ),
     )
-    merged.missing_fields = missing_fields_for(merged)
     return merged

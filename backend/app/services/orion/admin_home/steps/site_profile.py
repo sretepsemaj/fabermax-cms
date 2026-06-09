@@ -2,11 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.site_profile._defaults import default_artist_portfolio_profile
-
-
 SITE_PROFILE_TEMPLATES = ["home", "content", "images", "contact"]
-DEFAULT_SITE_PROFILE_PAGE_TITLES = ["Home", "Gallery", "About"]
+DEFAULT_SITE_PROFILE_PAGE_TITLES = ["Home", "About", "Contact"]
 
 
 def get_site_profile_allowed_templates() -> list[str]:
@@ -14,17 +11,29 @@ def get_site_profile_allowed_templates() -> list[str]:
 
 
 def get_site_profile_default_profile_context() -> dict[str, Any]:
-    defaults = default_artist_portfolio_profile()
-    enabled_templates = defaults.get("enabled_templates", SITE_PROFILE_TEMPLATES)
-    default_pages = defaults.get("default_pages", [])
-
     return {
-        "profile_key": defaults.get("profile_key", "artist_portfolio"),
-        "label": defaults.get("label", "Artist Portfolio"),
-        "description": defaults.get("description", ""),
-        "enabled_templates": enabled_templates,
-        "default_pages": default_pages,
-        "template_defaults": defaults.get("template_defaults", {}),
+        "profile_key": "general_website",
+        "label": "General Website",
+        "description": "General website setup.",
+        "enabled_templates": SITE_PROFILE_TEMPLATES.copy(),
+        "default_pages": [
+            {
+                "title": "Home",
+                "path": "/",
+                "template": "home",
+            },
+            {
+                "title": "About",
+                "path": "/about",
+                "template": "content",
+            },
+            {
+                "title": "Contact",
+                "path": "/contact",
+                "template": "contact",
+            },
+        ],
+        "template_defaults": {},
     }
 
 
