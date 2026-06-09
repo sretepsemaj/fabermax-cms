@@ -95,7 +95,7 @@ def fallback_decision_answer(
     resolved_topic = _starter_pages_topic_from_message(compact, topic)
 
     if "media" in compact or "collection" in compact or "image role" in compact:
-        return resolved_topic, "media", (
+        return resolved_topic, target_card_key, (
             "Image choices, media organization, and content grouping happen later in page and media editing. Starter Pages only handles the launch navigation page list and templates."
         )
 

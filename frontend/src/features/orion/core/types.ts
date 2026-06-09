@@ -32,7 +32,6 @@ export type OrionMessageAction = {
 		| 'edit_summary'
 		| 'edit_site_profile_site_type'
 		| 'edit_site_profile_starter_pages'
-		| 'edit_site_profile_media'
 		| 'apply_proposal'
 		| 'switch_to_branding'
 		| 'switch_to_typography'
@@ -88,18 +87,14 @@ export type OrionLabels = {
 	summaryIntro: string;
 	summaryWebsiteSection: string;
 	summaryStructureSection: string;
-	summaryMediaSection: string;
 	summaryLaterSection: string;
 	summaryProfileKey: string;
 	summarySiteType: string;
 	summaryBusinessType: string;
 	summaryWork: string;
 	summaryAudience: string;
-	summaryTone: string;
 	summaryTemplates: string;
 	summaryDefaultPages: string;
-	summaryMediaRoles: string;
-	summaryCollections: string;
 	summaryDeferred: string;
 	summaryMissing: string;
 	summaryEmpty: string;
@@ -111,8 +106,6 @@ export type OrionLabels = {
 	proposalIntro: string;
 	proposalProfileKey: string;
 	proposalDescription: string;
-	proposalMediaRoles: string;
-	proposalCollections: string;
 	proposalTemplates: string;
 	proposalPages: string;
 	proposalNotes: string;

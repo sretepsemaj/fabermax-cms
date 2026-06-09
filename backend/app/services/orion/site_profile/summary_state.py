@@ -13,7 +13,6 @@ CARD_OWNED_FIELDS: dict[str, set[str]] = {
         "business_type",
         "primary_work",
         "audience",
-        "tone",
     },
     "starter_pages": {
         "suggested_templates",
@@ -39,11 +38,6 @@ def compact_site_profile_summary_context(value: Any) -> dict[str, object] | None
             "suggested_default_pages": string_list(value.get("suggested_default_pages")),
         },
     }
-    tone = string_list(value.get("tone"))
-    if tone:
-        site_type_data = compact.get("site_type")
-        if isinstance(site_type_data, dict):
-            site_type_data["tone"] = tone
     return compact
 
 
@@ -174,12 +168,6 @@ def merge_site_profile_summary(
             next_data=next_data,
             previous_data=previous_summary,
         ),
-        tone=_merge_list_field(
-            card_key=card_key,
-            field_name="tone",
-            next_data=next_data,
-            previous_data=previous_summary,
-        ),
         suggested_templates=_merge_list_field(
             card_key=card_key,
             field_name="suggested_templates",
@@ -189,18 +177,6 @@ def merge_site_profile_summary(
         suggested_default_pages=_merge_list_field(
             card_key=card_key,
             field_name="suggested_default_pages",
-            next_data=next_data,
-            previous_data=previous_summary,
-        ),
-        suggested_media_roles=_merge_list_field(
-            card_key=card_key,
-            field_name="suggested_media_roles",
-            next_data=next_data,
-            previous_data=previous_summary,
-        ),
-        suggested_collections=_merge_list_field(
-            card_key=card_key,
-            field_name="suggested_collections",
             next_data=next_data,
             previous_data=previous_summary,
         ),

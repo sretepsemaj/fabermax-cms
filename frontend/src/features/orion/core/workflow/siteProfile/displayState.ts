@@ -35,7 +35,6 @@ function isSiteProfileProposal(value: unknown): value is OrionSiteProfileProposa
 		typeof value.profile_key === 'string' &&
 		typeof value.label === 'string' &&
 		typeof value.description === 'string' &&
-		isRecord(value.media_vocabulary) &&
 		Array.isArray(value.default_pages)
 	);
 }

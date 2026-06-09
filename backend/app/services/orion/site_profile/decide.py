@@ -91,7 +91,7 @@ VALID_MODES = {
     "redirect_domain",
     "off_topic",
 }
-VALID_CARD_KEYS = {"site_type", "starter_pages", "media"}
+VALID_CARD_KEYS = {"site_type", "starter_pages"}
 VALID_DOMAIN_KEYS = {"site_config", "header_nav", "pages", "media", "footer"}
 VALID_CONFIDENCE = {"low", "medium", "high"}
 
@@ -142,10 +142,6 @@ def _fallback_target_from_message(message: str) -> tuple[str | None, str | None]
         "starter pages": "starter_pages",
         "template": "starter_pages",
         "templates": "starter_pages",
-        "media role": "media",
-        "media roles": "media",
-        "collection": "media",
-        "collections": "media",
         "site type": "site_type",
         "business type": "site_type",
         "audience": "site_type",
@@ -170,6 +166,12 @@ def _fallback_target_from_message(message: str) -> tuple[str | None, str | None]
         "menu": "header_nav",
         "page content": "pages",
         "edit page": "pages",
+        "media role": "media",
+        "media roles": "media",
+        "collection": "media",
+        "collections": "media",
+        "image": "media",
+        "images": "media",
         "footer": "footer",
         "bottom": "footer",
     }

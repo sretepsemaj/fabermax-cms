@@ -65,7 +65,7 @@ def card_contract_for_model() -> dict[str, Any]:
         "allowed_modes": ALLOWED_MODES,
         "rules": [
             "Only classify or extract information for allowed_fields.",
-            "Do not treat site name, logo, colors, fonts, tone, SEO, header, footer, or contact details as Site Type fields.",
+            "Do not treat site name, logo, colors, fonts, SEO, header, footer, or contact details as Site Type fields.",
             "primary_work is the most important field. If the admin says what they do or make, extract it.",
             "site_type and business_type may be inferred safely from primary_work when the admin gives enough context.",
             "audience is helpful but optional. Do not mark it missing unless the admin clearly wants audience-specific setup.",
@@ -104,7 +104,7 @@ def fallback_decision_answer(
         )
 
     if "media" in compact or "collection" in compact or "image" in compact:
-        return resolved_topic, "media", (
+        return resolved_topic, target_card_key, (
             "Image choices, media organization, and content grouping happen later in page and media editing. Site Type only handles what kind of site this is and what the business does."
         )
 

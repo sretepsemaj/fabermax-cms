@@ -38,7 +38,6 @@ EXPECTED_SUMMARY_KEYS = {
     "business_type",
     "primary_work",
     "audience",
-    "tone",
     "suggested_templates",
     "suggested_default_pages",
     "deferred_to_site_config",
@@ -52,10 +51,8 @@ EXPECTED_PROPOSAL_KEYS = {
     "description",
     "status",
     "is_active",
-    "media_vocabulary",
     "enabled_templates",
     "default_pages",
-    "setup_questions",
     "agent_notes",
     "metadata",
 }
@@ -165,7 +162,6 @@ def assert_orion_site_profile_summary_contract(summary: dict[str, Any]) -> None:
 
     assert isinstance(summary["model_input"], dict)
     assert isinstance(summary["context"], dict) or summary["context"] is None
-    assert_string_list(summary["tone"], "summary.tone")
     assert_string_list(summary["suggested_templates"], "summary.suggested_templates")
     assert_string_list(summary["suggested_default_pages"], "summary.suggested_default_pages")
     assert_string_list(summary["deferred_to_site_config"], "summary.deferred_to_site_config")
@@ -185,13 +181,8 @@ def assert_orion_site_profile_proposal_contract(proposal: dict[str, Any]) -> Non
     assert isinstance(proposal["is_active"], bool)
     assert isinstance(proposal["enabled_templates"], list)
     assert isinstance(proposal["default_pages"], list)
-    assert isinstance(proposal["setup_questions"], list)
     assert isinstance(proposal["agent_notes"], str)
     assert isinstance(proposal["metadata"], dict)
-
-    media_vocabulary = assert_object(proposal["media_vocabulary"], "proposal.media_vocabulary")
-    assert_string_list(media_vocabulary.get("roles"), "proposal.media_vocabulary.roles")
-    assert_string_list(media_vocabulary.get("collections"), "proposal.media_vocabulary.collections")
 
 
 

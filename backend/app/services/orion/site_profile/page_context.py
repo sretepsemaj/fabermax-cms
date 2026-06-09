@@ -50,15 +50,14 @@ def _save_shape_for_parent(parent: dict[str, Any]) -> dict[str, object]:
         "default_pages": [
             {"title": "string", "path": "string", "template": templates}
         ],
-        "setup_questions": [
-            {"key": "string", "question": "string", "examples": ["string"]}
-        ],
         "agent_notes": "string",
         "metadata": {
             "site_type": "string",
             "business_type": "string",
             "primary_work": "string",
             "audience": "string",
+            "deferred_to_site_config": ["string"],
+            "model_warnings": ["string"],
         },
     }
 

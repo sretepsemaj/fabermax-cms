@@ -15,10 +15,6 @@ def get_site_profile_allowed_templates() -> list[str]:
 
 def get_site_profile_default_profile_context() -> dict[str, Any]:
     defaults = default_artist_portfolio_profile()
-    media_vocabulary = defaults.get("media_vocabulary")
-    if not isinstance(media_vocabulary, dict):
-        media_vocabulary = {}
-
     enabled_templates = defaults.get("enabled_templates", SITE_PROFILE_TEMPLATES)
     default_pages = defaults.get("default_pages", [])
 
@@ -28,12 +24,7 @@ def get_site_profile_default_profile_context() -> dict[str, Any]:
         "description": defaults.get("description", ""),
         "enabled_templates": enabled_templates,
         "default_pages": default_pages,
-        "media_vocabulary": {
-            "roles": media_vocabulary.get("roles", []),
-            "collections": media_vocabulary.get("collections", []),
-        },
         "template_defaults": defaults.get("template_defaults", {}),
-        "setup_questions": defaults.get("setup_questions", []),
     }
 
 

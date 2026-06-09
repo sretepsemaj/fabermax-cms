@@ -35,7 +35,7 @@ const contexts: OrionPageContextSeed[] = [
 		goalKey: 'admin.orion.site_profile.goal',
 		goalFallback: 'Understand what kind of site we are building before any setup work begins.',
 		promptKey: 'admin.orion.site_profile.prompt',
-		promptFallback: 'First, I’ll help choose the website structure.\n\nI need three things:\n1. What kind of work, business, or project this site is for\n2. What starter pages the site should begin with\n3. How your media or images, files, and content should be organized\n\nBasically, what do you do, and what kind of website are we making?',
+		promptFallback: 'First, I’ll help choose the website structure.\n\nI need two things:\n1. What kind of work, business, or project this site is for\n2. Which top-navigation pages the site should launch with\n\nBasically, what do you do, and what kind of website are we making?',
 		allowedActions: ['collect_context', 'summarize_context', 'propose_site_profile_update'],
 	},
 	{

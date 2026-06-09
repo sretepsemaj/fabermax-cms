@@ -89,10 +89,9 @@ function collectingWorkflow(
 
 function editSiteProfileCardKeyFromAction(
 	action: OrionMessageAction['id'],
-): 'site_type' | 'starter_pages' | 'media' | null {
+): 'site_type' | 'starter_pages' | null {
 	if (action === 'edit_site_profile_site_type') return 'site_type';
 	if (action === 'edit_site_profile_starter_pages') return 'starter_pages';
-	if (action === 'edit_site_profile_media') return 'media';
 	return null;
 }
 

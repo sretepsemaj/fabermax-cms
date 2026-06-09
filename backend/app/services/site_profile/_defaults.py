@@ -53,15 +53,9 @@ def default_artist_portfolio_profile() -> dict[str, Any]:
                 },
             },
         },
-        "setup_questions": [
-            {
-                "key": "collections",
-                "question": "What kinds of work should the gallery organize?",
-                "examples": ["paintings", "jewelry", "sculpture"],
-            },
-        ],
+        "setup_questions": [],
         "agent_notes": (
-            "Use this profile to guide page creation, media labeling, and template defaults. "
+            "Use this profile to guide page creation and template defaults. "
             "Business-specific behavior should live in the site profile before template code is changed."
         ),
         "metadata": {},

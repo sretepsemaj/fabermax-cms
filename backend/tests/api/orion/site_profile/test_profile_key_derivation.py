@@ -14,8 +14,6 @@ def test_gallery_business_type_does_not_duplicate_gallery_in_profile_key_or_labe
         audience="customers online",
         suggested_default_pages=["Home", "Gallery", "About", "Contact"],
         suggested_templates=["home", "images", "content", "contact"],
-        suggested_media_roles=["hero_image", "profile_image", "inventory_image"],
-        suggested_collections=["giclee", "original", "pastels"],
     )
 
     proposal = propose_site_profile_from_summary(summary)

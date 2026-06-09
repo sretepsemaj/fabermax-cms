@@ -3,7 +3,7 @@ import type { OrionSummary } from '../../types';
 import type { OrionSiteProfileSiteTypeDraft } from './types';
 import { humanValueOrEmpty } from '../../../shared/display';
 
-export function siteTypeDraftFromSummary(summary: OrionSummary | null): OrionSiteProfileSiteTypeDraft | null {
+function siteTypeReviewDraft(summary: OrionSummary | null): OrionSiteProfileSiteTypeDraft | null {
 	if (!summary) return null;
 
 	return {
@@ -15,7 +15,7 @@ export function siteTypeDraftFromSummary(summary: OrionSummary | null): OrionSit
 }
 
 export function createSiteTypeReviewText(summary: OrionSummary, labels: OrionLabels): string {
-	const draft = siteTypeDraftFromSummary(summary);
+	const draft = siteTypeReviewDraft(summary);
 	if (!draft) return labels.summaryEmpty;
 
 	return [

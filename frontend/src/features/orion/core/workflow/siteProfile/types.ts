@@ -8,11 +8,8 @@ export type OrionSummary = {
 	business_type: string;
 	primary_work: string;
 	audience: string;
-	tone: string[];
 	suggested_templates: string[];
 	suggested_default_pages: string[];
-	suggested_media_roles: string[];
-	suggested_collections: string[];
 	deferred_to_site_config: string[];
 	missing_fields: string[];
 };
@@ -23,12 +20,6 @@ export type OrionDefaultPageDefinition = {
 	template: string;
 };
 
-export type OrionSetupQuestion = {
-	key: string;
-	question: string;
-	examples: string[];
-};
-
 export type OrionSiteProfileProposal = {
 	profile_key: string;
 	profile_version: string;
@@ -36,13 +27,8 @@ export type OrionSiteProfileProposal = {
 	description: string;
 	status: string;
 	is_active: boolean;
-	media_vocabulary: {
-		roles: string[];
-		collections: string[];
-	};
 	enabled_templates: string[];
 	default_pages: OrionDefaultPageDefinition[];
-	setup_questions: OrionSetupQuestion[];
 	agent_notes: string;
 	metadata: Record<string, unknown>;
 };

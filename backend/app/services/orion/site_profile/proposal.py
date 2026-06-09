@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 from app.schemas.orion import OrionSiteProfileProposal, OrionSiteProfileSummary
-from app.schemas.site_profile import DefaultPageDefinition, MediaVocabulary, SetupQuestion
+from app.schemas.site_profile import DefaultPageDefinition
 from app.services.orion.admin_home.steps.site_profile import (
     get_site_profile_allowed_templates,
     get_site_profile_default_page_titles,
     get_site_profile_default_profile_context,
 )
-from app.services.site_profile._vocabulary import sanitize_media_roles
 
 ALLOWED_SITE_PROFILE_TEMPLATES = set(get_site_profile_allowed_templates())
 
@@ -27,19 +26,6 @@ TEMPLATE_ALIASES = {
     "store": "images",
     "storefront": "images",
     "story": "content",
-}
-
-COLLECTION_PAGE_OR_SYSTEM_LABELS = {
-    "about",
-    "contact",
-    "footer",
-    "gallery",
-    "header",
-    "home",
-    "navigation",
-    "page",
-    "pages",
-    "seo",
 }
 
 
@@ -85,48 +71,6 @@ def _sanitize_templates(values: list[str]) -> tuple[list[str], list[str]]:
 
     return sanitized, warnings
 
-
-def _normalize_label(value: str) -> str:
-    return str(value or "").strip().lower().replace("-", "_").replace(" ", "_")
-
-
-def _vocabulary_warnings(
-    summary: OrionSiteProfileSummary,
-    *,
-    media_roles: list[str] | None = None,
-) -> list[str]:
-    warnings: list[str] = []
-    roles = [_normalize_label(role) for role in (media_roles or summary.suggested_media_roles)]
-    collections = [_normalize_label(collection) for collection in summary.suggested_collections]
-    collection_set = set(collections)
-
-    for role in roles:
-        if not role:
-            continue
-        if role in COLLECTION_PAGE_OR_SYSTEM_LABELS:
-            warnings.append(f"Media role looks like a page/system label: {role}")
-        if role in collection_set:
-            warnings.append(f"Media role duplicates a collection label: {role}")
-        if not (role.endswith("_image") or role.endswith("_file")):
-            warnings.append(f"Media role may need a usage suffix such as _image or _file: {role}")
-
-    role_bases = {
-        role.removesuffix("_image").removesuffix("_file")
-        for role in roles
-        if role
-    }
-
-    for collection in collections:
-        if not collection:
-            continue
-        if collection in COLLECTION_PAGE_OR_SYSTEM_LABELS:
-            warnings.append(f"Collection looks like a page/system label: {collection}")
-        if collection.endswith("_image") or collection.endswith("_file"):
-            warnings.append(f"Collection looks like an media role: {collection}")
-        if collection in role_bases:
-            warnings.append(f"Collection duplicates an media role base label: {collection}")
-
-    return warnings
 
 
 def _page_path_for_title(title: str) -> str:
@@ -221,12 +165,11 @@ def _agent_notes_for_summary(summary: OrionSiteProfileSummary) -> str:
         f"Business type: {summary.business_type}" if summary.business_type else "",
         f"Primary work: {summary.primary_work}" if summary.primary_work else "",
         f"Audience: {summary.audience}" if summary.audience else "",
-        f"Tone: {', '.join(summary.tone)}" if summary.tone else "",
     ]
     compact = [part for part in parts if part]
     return (
         "Use this confirmed Orion setup context to guide page creation, "
-        f"media labeling, and template defaults. {'; '.join(compact)}"
+        f"template defaults, and launch navigation choices. {'; '.join(compact)}"
     )
 
 
@@ -238,9 +181,6 @@ def propose_site_profile_from_summary(
     profile_key = _derived_profile_key(summary, default_profile_key)
     page_titles = summary.suggested_default_pages or get_site_profile_default_page_titles()
     enabled_templates, model_warnings = _sanitize_templates(summary.suggested_templates)
-    media_roles, media_role_warnings = sanitize_media_roles(summary.suggested_media_roles)
-    model_warnings.extend(media_role_warnings)
-    model_warnings.extend(_vocabulary_warnings(summary, media_roles=media_roles))
 
     return OrionSiteProfileProposal(
         profile_key=profile_key,
@@ -249,10 +189,6 @@ def propose_site_profile_from_summary(
         description=_description_for_summary(summary),
         status="active",
         is_active=True,
-        media_vocabulary=MediaVocabulary(
-            roles=media_roles,
-            collections=summary.suggested_collections,
-        ),
         enabled_templates=enabled_templates,
         default_pages=[
             DefaultPageDefinition(
@@ -262,16 +198,12 @@ def propose_site_profile_from_summary(
             )
             for title in page_titles
         ],
-        setup_questions=[
-            SetupQuestion(
-                key="collections",
-                question="What kinds of work should the gallery organize?",
-                examples=summary.suggested_collections,
-            )
-        ],
         agent_notes=_agent_notes_for_summary(summary),
         metadata={
-            "orion_summary": summary.model_dump(),
+            "site_type": summary.site_type,
+            "business_type": summary.business_type,
+            "primary_work": summary.primary_work,
+            "audience": summary.audience,
             "deferred_to_site_config": summary.deferred_to_site_config,
             "model_warnings": model_warnings,
         },
