@@ -1,4 +1,4 @@
-# Orion Site Profile re-audit after latest cleanup
+# Orion Site Profile re-audit at current HEAD
 
 Scope audited:
 - `backend/tests/api/orion`
@@ -11,197 +11,136 @@ Branch reviewed: `final-audit-site-profile`
 Commits checked closely:
 - `6ea0e49` `refactor: finalize Orion site profile contract cleanup`
 - `f015e71` `refactor: harden Orion site profile step boundaries`
+- `cc6b6f8` `refactor: finalize Orion site profile review contract`
 
 Execution note:
-- I verified the branch and inspected the current code after those commits.
+- I verified the branch and inspected the current code at HEAD after `cc6b6f8`.
 - I could not run pytest here because this shell does not have pytest installed (`python3 -m pytest` -> `No module named pytest`).
 - The requested `/workspace/repos/joycerobins` path does not exist in this environment; the repo checkout is at `/home/aaron/workspace/repos/joycerobins`, so the report is written there.
 
 ## A. Findings
 
-### High
+### Medium-High
 
-1. Summary merge still conflates “field omitted” with “field intentionally cleared”, so stale Step 01 values can survive card edits.
+1. The assistant flow is now mostly neutral, but the saved-page/manual Site Profile layer still encodes `artist_portfolio` as the canonical default, which drifts from the cleaned Orion Step 01 contract.
    Files:
-   - `backend/app/services/orion/site_profile/summary_state.py:73-117`
-   - `backend/app/services/orion/site_profile/summary_state.py:120-128`
-   - `backend/tests/api/orion/site_profile/test_summary_state_merge.py:7-91`
+   - `backend/app/schemas/site_profile.py:32-36`
+   - `backend/app/services/site_profile/_defaults.py:8-18, 25-42`
+   - `backend/app/services/site_profile/commands.py:12-18, 37-69, 82-85`
+   - `frontend/src/features/siteProfile/core/normalize.ts:51-56`
+   - `frontend/src/features/siteProfile/admin/components/SiteProfileTypeSection.astro:13-18, 39-48`
+   - `frontend/src/features/siteProfile/admin/controllers/displayController.ts:20-22, 60-65, 93-104`
+   - `frontend/src/features/orion/core/workflow/siteProfile/displayView.ts:31-36, 116-133`
 
    What is still wrong:
-   - `_merge_text_field()` preserves the previous value whenever the next value is blank.
-   - `_merge_list_field()` preserves the previous list whenever the next list is empty.
-   - `_merge_missing_fields()` preserves the previous `missing_fields` whenever the next list is empty.
+   - Orion Step 01 proposal/schema now defaults to `general_website` / `General Website`.
+   - But the generic saved Site Profile stack still defaults to `artist_portfolio` / `Artist Portfolio`.
+   - The saved admin page then relabels `artist_portfolio` as “General Website”, instead of using a genuinely aligned neutral key.
+   - The manual select still posts `value="artist_portfolio"` for that “General Website” option.
 
    Why this matters:
-   - After the latest cleanup, the frontend now trusts backend `missing_fields`, so this backend merge behavior is the source of truth.
-   - If an admin intentionally clears an optional field like `audience`, or removes all starter pages/templates during an edit, the merge layer cannot represent that clear; it silently keeps the old value.
-   - If a card becomes complete and returns `missing_fields=[]`, the previous stale `missing_fields` can survive.
+   - End to end, the candidate reference implementation still has two different baseline identities for the same concept.
+   - On a fresh row or any manual-save path, the system can still persist the legacy artist-portfolio key even though the assistant/reference flow now treats the neutral default as `general_website`.
+   - This is the biggest remaining template-readiness problem because it leaves the saved-page/manual layer teaching a different contract than the assistant layer.
 
-   Why the current tests do not catch it:
-   - The new tests cover preservation of prior values and preservation of non-empty active-card `missing_fields`.
-   - They do not cover explicit clearing of text fields, list fields, or clearing `missing_fields` back to `[]`.
-
-2. The canonical proposal schema still advertises old artist-portfolio defaults even though proposal generation was cleaned to neutral Step 01 defaults.
+2. The staged summary overlay on the saved Site Profile page still does not match backend proposal/apply behavior when starter pages or templates are cleared.
    Files:
-   - `backend/app/schemas/orion/site_profile.py:78-82`
-   - `backend/app/services/orion/admin_home/steps/site_profile.py:13-18`
-   - `backend/app/services/orion/site_profile/proposal.py:179-189`
+   - `frontend/src/features/orion/core/workflow/siteProfile/displayView.ts:136-145, 173-190`
+   - `backend/app/services/orion/site_profile/proposal.py:179-209`
+   - `backend/tests/api/orion/site_profile/test_summary_state_merge.py:141-178`
 
    What is still wrong:
-   - `OrionSiteProfileProposal` still defaults to:
-     - `profile_key = "artist_portfolio"`
-     - `label = "Artist Portfolio"`
-   - But the actual Step 01 fallback path now correctly uses neutral defaults from `get_site_profile_default_profile_context()`:
-     - `profile_key = "general_website"`
-     - `label = "General Website"`
+   - After `cc6b6f8`, backend merge now correctly allows clearing `suggested_default_pages`, `suggested_templates`, and `missing_fields`.
+   - But `siteProfileDisplayFromSummary()` still treats empty summary lists as a signal to fall back to saved values:
+     - empty `suggested_default_pages` -> reuse `saved.default_pages`
+     - empty `suggested_templates` -> reuse `base.enabled_templates`
+   - Backend proposal generation does something different:
+     - empty starter pages -> use neutral default titles (`Home`, `About`, `Contact`)
+     - empty templates -> sanitize to the Step 01 default template set
 
    Why this matters:
-   - The code now has two competing “default truths” for the same proposal type.
-   - That is a real contract cleanliness problem for any future domain copying this pattern.
-   - Any fallback/default construction path that instantiates the schema directly can still reintroduce the old artist-specific assumptions.
+   - The saved-page staged overlay can show the old saved starter pages while the eventual proposal/apply will generate a different neutral default set.
+   - That is a real staged-vs-final behavior mismatch in the exact admin page the user called out as important.
+   - It also means the newly fixed backend “clear” semantics are not truthfully reflected by the frontend overlay.
 
 ### Medium
 
-3. The final proposal review still does not match the actual persisted apply payload closely enough for a template domain.
+3. The Site Profile review contract is much better after `cc6b6f8`, but the review/message surface is still partly ad hoc and not yet a clean pattern to copy into the next domain.
    Files:
-   - `frontend/src/features/orion/core/workflow/siteProfile/review.ts:101-123`
-   - `backend/app/services/orion/site_profile/apply.py:22-36`
-   - `backend/app/services/orion/site_profile/proposal.py:185-209`
+   - `frontend/src/features/orion/core/workflow/siteProfile/review.ts:36-45, 60-67, 111-143`
+   - `frontend/src/features/orion/core/workflow/siteProfile/messages.ts:45-47, 57-60`
+   - `frontend/src/features/orion/admin/assistant/labels.ts:31-54`
 
-   What is still wrong:
-   - The final proposal review only shows starter page titles.
-   - But apply persists more than that, including:
-     - `profile_key`
-     - `enabled_templates`
-     - `agent_notes`
-     - `metadata`
+   What is still off:
+   - `cc6b6f8` correctly added proposal review rows for profile key, templates, and optional agent notes.
+   - But review titles/row labels like `Site Setup`, `Pages`, `Navigation pages`, `Edit Site Type`, `Edit Starter Pages`, and `Continue to Site Identity & Theme` are still hardcoded in workflow files instead of coming through the shared label contract.
 
    Why this matters:
-   - The Step 01 confirmation surface is still not a faithful preview of what “Save site profile” will write.
-   - That is acceptable for an internal prototype, but weak for a reference implementation other Orion domains are meant to copy.
+   - This is no longer a correctness bug, but it is still a template-quality issue.
+   - Another Orion domain copying this pattern would still inherit a split between “label-driven workflow UI” and “hardcoded domain strings embedded in review/message builders”.
+   - That makes localization, copy cleanup, and cross-domain standardization more fragile than the rest of the cleaned contract.
 
-4. Some dead Site Profile label/type surface still remains from the older richer review composition.
-   Files:
-   - `frontend/src/features/orion/admin/assistant/labels.ts:31-35`
-   - `frontend/src/features/orion/admin/assistant/labels.ts:50-55`
-   - `frontend/src/features/orion/core/types.ts:87-112`
-   - usage search shows these names only in label/type declarations, not in the current Site Profile renderer
+### Low-Medium
 
-   Still leftover:
-   - `summaryWebsiteSection`
-   - `summaryStructureSection`
-   - `summaryLaterSection`
-   - `summaryProfileKey`
-   - `proposalProfileKey`
-   - `proposalTemplates`
-   - `proposalNotes`
-
-   Why this matters:
-   - This is no longer a runtime bug, but it is still misleading surface area in the exact domain being positioned as the example to copy.
-   - It makes the pattern look more complicated and more stateful than the current implementation really is.
-
-5. A few Site Profile action labels are still hardcoded instead of coming from the shared label system.
-   Files:
-   - `frontend/src/features/orion/core/workflow/siteProfile/messages.ts:45-47`
-   - `frontend/src/features/orion/core/workflow/siteProfile/messages.ts:57-60`
-
-   Still hardcoded:
-   - `Edit Site Type`
-   - `Edit Starter Pages`
-   - `Continue to Site Identity & Theme`
-
-   Why this matters:
-   - This is a smaller issue, but it still means the template is not fully standardized around one label/localization pattern.
-   - If another domain copies this flow, it will likely repeat the same ad hoc exceptions.
-
-### Low
-
-6. The staged overlay pattern remains strong, but final apply still resolves by full page reload rather than explicit in-app reconciliation.
-   Files:
-   - `frontend/src/features/orion/admin/assistant/domainRegistry.ts:57-59`
-   - `frontend/src/features/siteProfile/admin/controllers/displayController.ts:71-120`
-   - `frontend/src/features/orion/core/storage.ts:35-38`
-
-   What is good:
-   - Same-tab live overlay updates are in place.
-   - Cross-tab and focus refresh are covered.
-   - Saved-page DOM hooks are stable `data-*` selectors, not brittle text selectors.
-
-   Remaining weakness:
-   - The final apply path still uses `window.location.reload()`.
-
-   Why this matters:
-   - Not a correctness blocker.
-   - But it is still slightly more ad hoc than the otherwise clean staged overlay pattern.
-
-## Strong patterns that now look good enough to copy
-
-1. Step 01 is genuinely modeled as a two-card flow.
+4. Frontend protection around the newest review/display behavior is still effectively absent.
    Evidence:
-   - `frontend/src/features/orion/admin/assistant/pageContext.ts:30-39`
-   - `backend/app/services/orion/site_profile/page_context.py`
-   - `backend/app/services/orion/site_profile/cards/registry.py`
+   - No frontend test files were found for `frontend/src/features/orion/core/workflow/siteProfile/*` review/display/message behavior.
+   - The latest fixes are covered on the backend merge side (`backend/tests/api/orion/site_profile/test_summary_state_merge.py`) but not on the frontend saved-page/review rendering side.
 
-2. Media ownership is now correctly outside Site Profile apply.
-   Evidence:
-   - `backend/app/services/orion/site_profile/apply.py:29-34`
+   Most important uncovered paths:
+   - saved-page overlay after clearing starter pages/templates
+   - neutral default display for an empty/unsaved Site Profile state
+   - proposal review rendering for profile key/templates/agent notes
+   - manual saved-page select behavior around the `artist_portfolio` vs `general_website` split
+
+   Why this matters:
+   - The highest remaining risk is now frontend drift, not backend card extraction.
+   - The current test suite would not catch a regression where the saved page previews one contract while proposal/apply uses another.
+
+## What now looks strong and worth copying
+
+1. The core Orion Site Profile assistant flow is now genuinely a two-card Step 01.
+   - `site_type`
+   - `starter_pages`
+
+2. Backend merge semantics now preserve active-card ownership properly and allow explicit clearing.
+   - `backend/app/services/orion/site_profile/summary_state.py`
+   - `backend/tests/api/orion/site_profile/test_summary_state_merge.py`
+
+3. Proposal/apply no longer own media vocabulary or setup questions.
+   - `backend/app/services/orion/site_profile/apply.py`
    - `backend/tests/api/orion/site_profile/test_apply_preserves_media_fields.py`
 
-3. Frontend no longer recomputes `missing_fields`.
-   Evidence:
-   - `frontend/src/features/orion/core/workflow/siteProfile/merge.ts:4-7`
+4. The proposal review contract is materially improved after `cc6b6f8`.
+   - `frontend/src/features/orion/core/workflow/siteProfile/review.ts`
 
-4. Neutral Step 01 fallback defaults are in place in the actual proposal generation path.
-   Evidence:
-   - `backend/app/services/orion/admin_home/steps/site_profile.py:13-18`
-   - `backend/tests/api/orion/site_profile/test_profile_key_derivation.py:25-38`
-
-5. Saved-page staged overlay architecture is solid.
-   Evidence:
+5. Same-tab staged overlay wiring is still solid.
    - `frontend/src/features/siteProfile/admin/controllers/displayController.ts`
-   - `frontend/src/features/orion/core/workflow/siteProfile/displayState.ts`
    - `frontend/src/features/orion/core/storage.ts`
-
-## Test and verification gaps that still matter
-
-1. Add merge tests for explicit clearing semantics.
-   Missing coverage:
-   - clearing `audience` or another optional Site Type field
-   - clearing `suggested_default_pages` / `suggested_templates`
-   - clearing `missing_fields` back to `[]`
-
-2. Add a proposal contract regression test for schema defaults.
-   Why:
-   - The actual fallback path is neutral now, but the proposal schema defaults still point to `artist_portfolio`.
-
-3. Add a UI or contract-level check that the proposal review card exposes all materially persisted Site Profile fields.
-   Why:
-   - Current review/apply mismatch is easy to regress because there is no protection around it.
 
 ## B. Template readiness assessment
 
 mostly ready with cleanup
 
 Reason:
-- The big architectural cleanup goals are now substantially achieved.
-- The remaining problems are narrower than before, but they are still meaningful for a domain intended to be copied as the canonical reference:
-  - merge semantics still preserve stale values when a card is trying to clear them
-  - schema defaults still conflict with the cleaned neutral fallback behavior
-  - final proposal review still underspecifies what apply actually persists
+- The assistant/domain contract itself is now in good shape.
+- The remaining blockers are concentrated in the saved-page/manual layer and frontend display drift, not the main backend Step 01 card flow.
+- I would not call it fully “ready” until the neutral default identity is consistent across assistant, saved page, generic site-profile schema/defaults, and staged overlay fallback behavior.
 
 ## C. Final checklist before merge
 
-1. Fix merge semantics so explicit clears are representable.
-   - Distinguish omitted vs intentionally empty values for text, list, and `missing_fields`.
-   - Add tests for clearing fields, not just preserving them.
+1. Unify the neutral default identity across the whole Site Profile stack.
+   - Replace lingering `artist_portfolio` / `Artist Portfolio` defaults in the saved-page/manual/generic site-profile layer where Orion now expects `general_website` / `General Website`.
+   - Make sure the manual saved-profile select does not post a legacy key for the neutral default option.
 
-2. Align the proposal schema defaults with the new neutral Step 01 defaults.
-   - Remove lingering `artist_portfolio` / `Artist Portfolio` defaults from `OrionSiteProfileProposal`.
+2. Make staged summary overlay fallback match backend proposal behavior.
+   - When starter pages/templates are intentionally empty, do not silently fall back to the old saved values if the backend proposal would instead generate neutral Step 01 defaults.
 
-3. Make the final proposal review card match persisted behavior more closely.
-   - At minimum show `profile_key` and enabled templates.
-   - Decide whether `agent_notes` / metadata should also be visible or intentionally hidden.
+3. Finish standardizing Site Profile review/message strings through shared labels.
+   - Remove the last hardcoded review/action strings from `review.ts` and `messages.ts`.
 
-4. Prune the remaining dead Site Profile labels/types and move the last hardcoded action labels into shared labels.
-
-5. Keep the current staged overlay architecture and two-card boundary model as the pattern to copy forward.
+4. Add frontend coverage for the remaining risky paths.
+   - cleared starter-pages summary overlay
+   - neutral default saved-page rendering
+   - proposal review rows added in `cc6b6f8`
+   - manual saved-profile option behavior
