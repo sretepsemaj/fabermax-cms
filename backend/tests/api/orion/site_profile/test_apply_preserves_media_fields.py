@@ -1,10 +1,19 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import cast
 from unittest.mock import patch
 
+from sqlalchemy.orm import Session
+
 from app.schemas.orion import OrionSiteProfileProposal
-from app.schemas.site_profile import DefaultPageDefinition, MediaVocabulary, SetupQuestion, SiteProfileRead
+from app.schemas.site_profile import (
+    DefaultPageDefinition,
+    MediaVocabulary,
+    SetupQuestion,
+    SiteLocalization,
+    SiteProfileRead,
+)
 from app.services.orion.site_profile.apply import apply_site_profile_proposal
 
 
@@ -21,12 +30,12 @@ def test_apply_site_profile_proposal_preserves_existing_media_fields() -> None:
             roles=["hero_image", "inventory_image"],
             collections=["paintings", "sculpture"],
         ),
-        localization={
-            "admin_locale": "en",
-            "fallback_locale": "en",
-            "enabled_locales": ["en"],
-        },
-        enabled_templates=["home", "images", "content"],
+        localization=SiteLocalization(
+            admin_locale="en",
+            fallback_locale="en",
+            enabled_locales=["en"],
+        ),
+        enabled_templates=["home", "images", "content", "contact"],
         default_pages=[
             DefaultPageDefinition(title="Home", path="/", template="home"),
         ],
@@ -61,7 +70,7 @@ def test_apply_site_profile_proposal_preserves_existing_media_fields() -> None:
         metadata={"site_type": "services", "primary_work": "plumbing services"},
     )
 
-    db = object()
+    db = cast(Session, object())
 
     with (
         patch("app.services.orion.site_profile.apply.get_site_profile", return_value=current),

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from app.schemas.orion.site_profile import OrionSiteProfileSummary
+from app.services.orion.site_profile.cards.site_type.summary import _missing_fields
 from app.services.orion.site_profile.proposal import propose_site_profile_from_summary
 
 
@@ -37,3 +38,7 @@ def test_sparse_summary_uses_neutral_step_01_defaults() -> None:
     assert proposal.profile_key == "general_website"
     assert proposal.label == "General Website"
     assert [page.title for page in proposal.default_pages] == ["Home", "About", "Contact"]
+
+
+def test_site_type_missing_fields_drops_primary_work_when_value_is_present() -> None:
+    assert _missing_fields(["primary_work"], "plumbing services") == []

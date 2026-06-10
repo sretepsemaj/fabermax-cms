@@ -225,7 +225,10 @@ def _missing_fields(value: Any, primary_work: str) -> list[str]:
     else:
         fields = []
 
-    if not primary_work and "primary_work" not in fields:
+    if primary_work:
+        return []
+
+    if "primary_work" not in fields:
         fields.append("primary_work")
 
     return fields

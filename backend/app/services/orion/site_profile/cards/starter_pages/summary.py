@@ -42,6 +42,29 @@ STARTER_PAGES_SUMMARY_SCHEMA: dict[str, Any] = {
 
 ALLOWED_TEMPLATES = {"home", "content", "images", "contact"}
 ALLOWED_MISSING_FIELDS = {"suggested_default_pages", "suggested_templates"}
+ADDITIVE_KEYWORDS = (
+    "add",
+    "also add",
+    "include",
+    "plus",
+    "too",
+    "as well",
+)
+IMAGE_PAGE_KEYWORDS = {
+    "gallery",
+    "galleries",
+    "project",
+    "projects",
+    "portfolio",
+    "portfolios",
+    "product",
+    "products",
+    "shop",
+    "store",
+    "storefront",
+}
+CONTACT_PAGE_KEYWORDS = {"contact"}
+HOME_PAGE_KEYWORDS = {"home", "landing", "main"}
 
 
 def summarize_starter_pages_card(
@@ -128,6 +151,21 @@ def _summary_from_starter_pages_output(
     suggested_default_pages = _page_titles(output.get("suggested_default_pages"))
     suggested_templates = _template_list(output.get("suggested_templates"))
     missing_fields = _missing_fields(output.get("missing_fields"))
+    current_card_draft = model_input.get("current_card_draft")
+    draft = _compact_starter_pages_draft(
+        current_card_draft if isinstance(current_card_draft, dict) else None
+    )
+
+    if _wants_additive_merge(admin_message, draft):
+        suggested_default_pages = _merge_page_titles(
+            draft.get("suggested_default_pages"),
+            suggested_default_pages,
+        )
+        suggested_templates = _merge_templates(
+            draft.get("suggested_templates"),
+            suggested_templates,
+            suggested_default_pages,
+        )
 
     return OrionSiteProfileSummary(
         admin_message=admin_message,
@@ -186,3 +224,50 @@ def _missing_fields(value: Any) -> list[str]:
         if compact in ALLOWED_MISSING_FIELDS and compact not in fields:
             fields.append(compact)
     return fields
+
+
+def _wants_additive_merge(admin_message: str, current_card_draft: dict[str, object]) -> bool:
+    if not current_card_draft.get("suggested_default_pages"):
+        return False
+
+    normalized = " ".join(str(admin_message or "").strip().lower().split())
+    if not normalized:
+        return False
+
+    return any(keyword in normalized for keyword in ADDITIVE_KEYWORDS)
+
+
+def _merge_page_titles(existing_value: Any, new_titles: list[str]) -> list[str]:
+    merged = _page_titles(existing_value)
+    for title in new_titles:
+        if title not in merged:
+            merged.append(title)
+    return merged
+
+
+def _merge_templates(existing_value: Any, new_templates: list[str], page_titles: list[str]) -> list[str]:
+    merged = _template_list(existing_value)
+
+    for template in new_templates:
+        if template not in merged:
+            merged.append(template)
+
+    for title in page_titles:
+        template = _template_for_page_title(title)
+        if template not in merged:
+            merged.append(template)
+
+    return merged
+
+
+def _template_for_page_title(title: str) -> str:
+    normalized = " ".join(str(title or "").strip().lower().split())
+    if not normalized:
+        return "content"
+    if normalized in HOME_PAGE_KEYWORDS:
+        return "home"
+    if normalized in CONTACT_PAGE_KEYWORDS:
+        return "contact"
+    if normalized in IMAGE_PAGE_KEYWORDS:
+        return "images"
+    return "content"

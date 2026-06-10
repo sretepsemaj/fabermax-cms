@@ -1,9 +1,40 @@
 import type { OrionSummary } from './types';
 import { listValue, stringValue } from '../shared/text';
 
+const SITE_TYPE_FIELDS = new Set(['suggested_profile_key', 'site_type', 'business_type', 'primary_work', 'audience']);
+const STARTER_PAGE_FIELDS = new Set(['suggested_templates', 'suggested_default_pages']);
+
 function nextMissingFields(value: Record<string, unknown>, previous: Record<string, unknown>): string[] {
 	if ('missing_fields' in value) return listValue(value.missing_fields);
 	return listValue(previous.missing_fields);
+}
+
+function currentCardKey(value: Record<string, unknown>): string {
+	const modelInput = value.model_input as Record<string, unknown> | undefined;
+	return stringValue(modelInput?.card_key);
+}
+
+function nextStringField(
+	field: string,
+	nextSummary: Record<string, unknown>,
+	previousSummary: Record<string, unknown>,
+): string {
+	if (currentCardKey(nextSummary) === 'site_type' && SITE_TYPE_FIELDS.has(field) && field in nextSummary) {
+		return stringValue(nextSummary[field]);
+	}
+	return stringValue(nextSummary[field]) || stringValue(previousSummary[field]);
+}
+
+function nextListField(
+	field: string,
+	nextSummary: Record<string, unknown>,
+	previousSummary: Record<string, unknown>,
+): string[] {
+	if (currentCardKey(nextSummary) === 'starter_pages' && STARTER_PAGE_FIELDS.has(field) && field in nextSummary) {
+		return listValue(nextSummary[field]);
+	}
+	const nextValue = listValue(nextSummary[field]);
+	return nextValue.length ? nextValue : listValue(previousSummary[field]);
 }
 
 export function mergeSiteProfileSummary(previous: OrionSummary | null, next: OrionSummary): OrionSummary {
@@ -25,22 +56,15 @@ export function mergeSiteProfileSummary(previous: OrionSummary | null, next: Ori
 			((nextSummary.model_input as Record<string, unknown>) ?? null) ||
 			((previousSummary.model_input as Record<string, unknown>) ?? null) ||
 			undefined,
-		suggested_profile_key:
-			stringValue(nextSummary.suggested_profile_key) || stringValue(previousSummary.suggested_profile_key),
-		site_type: stringValue(nextSummary.site_type) || stringValue(previousSummary.site_type),
-		business_type: stringValue(nextSummary.business_type) || stringValue(previousSummary.business_type),
+		suggested_profile_key: nextStringField('suggested_profile_key', nextSummary, previousSummary),
+		site_type: nextStringField('site_type', nextSummary, previousSummary),
+		business_type: nextStringField('business_type', nextSummary, previousSummary),
 		primary_work:
-			stringValue(nextSummary.primary_work) ||
-			stringValue(nextSummary.work) ||
-			stringValue(previousSummary.primary_work) ||
-			stringValue(previousSummary.work),
-		audience: stringValue(nextSummary.audience) || stringValue(previousSummary.audience),
-		suggested_templates: listValue(nextSummary.suggested_templates).length
-			? listValue(nextSummary.suggested_templates)
-			: listValue(previousSummary.suggested_templates),
-		suggested_default_pages: listValue(nextSummary.suggested_default_pages).length
-			? listValue(nextSummary.suggested_default_pages)
-			: listValue(previousSummary.suggested_default_pages),
+			nextStringField('primary_work', nextSummary, previousSummary) ||
+			nextStringField('work', nextSummary, previousSummary),
+		audience: nextStringField('audience', nextSummary, previousSummary),
+		suggested_templates: nextListField('suggested_templates', nextSummary, previousSummary),
+		suggested_default_pages: nextListField('suggested_default_pages', nextSummary, previousSummary),
 		deferred_to_site_config: listValue(nextSummary.deferred_to_site_config).length
 			? listValue(nextSummary.deferred_to_site_config)
 			: listValue(previousSummary.deferred_to_site_config),
