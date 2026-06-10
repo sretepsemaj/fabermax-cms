@@ -67,7 +67,7 @@ const pageDescription =
 const canonicalUrl = canonical ?? Astro.url.href;
 
 const resolvedTheme = resolveSiteTheme(siteConfig.theme, siteConfig.theme.primary_font);
-const themeVars = siteThemeStyleVars(resolvedTheme);
+const themeVars = siteThemeStyleVars(resolvedTheme, siteConfig.brand.site_name_font);
 const isAdminPage = Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/admin/auth');
 let orionMessages: Record<string, string> = {};
 

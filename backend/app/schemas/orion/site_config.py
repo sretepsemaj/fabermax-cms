@@ -37,10 +37,21 @@ class OrionSiteSummary(BaseModel):
     site_name: str = ""
     short_description: str = ""
     logo_preference: str = ""
+    logo_path: str = ""
+    site_name_font: str = ""
     style_words: list[str] = Field(default_factory=list)
     color_preferences: list[str] = Field(default_factory=list)
     font_preference: str = ""
+    primary_font: str = ""
+    primary_color: str = ""
+    accent_color: str = ""
+    theme_mode: str = ""
     corner_style: str = "soft"
+    container_width: str = ""
+    content_width: str = ""
+    card_radius: str = ""
+    button_radius: str = ""
+    input_radius: str = ""
     seo_title: str = ""
     seo_description: str = ""
     missing_fields: list[str] = Field(default_factory=list)

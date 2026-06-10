@@ -96,11 +96,14 @@ export function resolveSiteTheme(
 	};
 }
 
-export function siteThemeStyleVars(theme: ResolvedSiteTheme): string {
+export function siteThemeStyleVars(
+	theme: ResolvedSiteTheme,
+	siteNameFont?: string | null,
+): string {
 	return [
 		`--site-font-body: ${theme.fonts.body}`,
 		`--site-font-heading: ${theme.fonts.header}`,
-		`--site-font-siteName: ${theme.fonts.header}`,
+		`--site-font-siteName: ${siteNameFont?.trim() || theme.fonts.header}`,
 		`--site-color-bg: ${theme.colors.bg}`,
 		`--site-color-panel: ${theme.colors.panel}`,
 		`--site-color-text: ${theme.colors.text}`,

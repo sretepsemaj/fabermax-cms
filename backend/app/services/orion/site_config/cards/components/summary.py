@@ -154,6 +154,11 @@ def _summary_from_components_output(
                 "missing_fields": missing_fields,
             },
         },
+        container_width=container_width,
+        content_width=content_width,
+        card_radius=card_radius,
+        button_radius=button_radius,
+        input_radius=input_radius,
         missing_fields=missing_fields,
     )
 

@@ -129,6 +129,7 @@ def _summary_from_typography_output(
             },
         },
         font_preference=primary_font,
+        primary_font=primary_font,
         missing_fields=missing_fields,
     )
 

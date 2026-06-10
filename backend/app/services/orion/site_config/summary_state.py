@@ -5,6 +5,25 @@ from typing import Any
 from app.schemas.orion import OrionSiteSummary
 from app.services.orion.text import string_list, string_value
 
+CARD_OWNED_TEXT_FIELDS: dict[str, tuple[str, ...]] = {
+    "branding": ("site_name", "logo_preference", "logo_path", "site_name_font"),
+    "typography": ("primary_font", "font_preference"),
+    "theme": ("primary_color", "accent_color", "theme_mode", "corner_style"),
+    "components": (
+        "container_width",
+        "content_width",
+        "card_radius",
+        "button_radius",
+        "input_radius",
+        "corner_style",
+    ),
+    "seo": ("seo_title", "seo_description", "short_description"),
+}
+
+CARD_OWNED_LIST_FIELDS: dict[str, tuple[str, ...]] = {
+    "theme": ("color_preferences", "style_words"),
+}
+
 
 def _summary_dict(value: OrionSiteSummary | dict[str, object] | None | Any) -> dict[str, object]:
     if value is None:
@@ -13,6 +32,50 @@ def _summary_dict(value: OrionSiteSummary | dict[str, object] | None | Any) -> d
         dumped = value.model_dump()
         return dumped if isinstance(dumped, dict) else {}
     return value if isinstance(value, dict) else {}
+
+
+def _current_card_key(value: OrionSiteSummary | dict[str, object] | None | Any) -> str:
+    summary_data = _summary_dict(value)
+    model_input = summary_data.get("model_input")
+    if isinstance(model_input, dict):
+        return string_value(model_input.get("card_key"))
+    return ""
+
+
+def _card_owns_text_field(card_key: str, field_name: str) -> bool:
+    return field_name in CARD_OWNED_TEXT_FIELDS.get(card_key, ())
+
+
+def _card_owns_list_field(card_key: str, field_name: str) -> bool:
+    return field_name in CARD_OWNED_LIST_FIELDS.get(card_key, ())
+
+
+def _merge_text_field(
+    previous_data: dict[str, object],
+    next_data: dict[str, object],
+    *,
+    card_key: str,
+    field_name: str,
+    default: str = "",
+) -> str:
+    if _card_owns_text_field(card_key, field_name):
+        return string_value(next_data.get(field_name))
+
+    return string_value(next_data.get(field_name)) or string_value(previous_data.get(field_name)) or default
+
+
+def _merge_list_field(
+    previous_data: dict[str, object],
+    next_data: dict[str, object],
+    *,
+    card_key: str,
+    field_name: str,
+) -> list[str]:
+    if _card_owns_list_field(card_key, field_name):
+        return string_list(next_data.get(field_name))
+
+    next_value = string_list(next_data.get(field_name))
+    return next_value or string_list(previous_data.get(field_name))
 
 
 def compact_site_config_summary_context(
@@ -26,10 +89,21 @@ def compact_site_config_summary_context(
         "site_name": string_value(summary_data.get("site_name")),
         "short_description": string_value(summary_data.get("short_description")),
         "logo_preference": string_value(summary_data.get("logo_preference")),
+        "logo_path": string_value(summary_data.get("logo_path")),
+        "site_name_font": string_value(summary_data.get("site_name_font")),
         "style_words": string_list(summary_data.get("style_words")),
         "color_preferences": string_list(summary_data.get("color_preferences")),
         "font_preference": string_value(summary_data.get("font_preference")),
+        "primary_font": string_value(summary_data.get("primary_font")),
+        "primary_color": string_value(summary_data.get("primary_color")),
+        "accent_color": string_value(summary_data.get("accent_color")),
+        "theme_mode": string_value(summary_data.get("theme_mode")),
         "corner_style": string_value(summary_data.get("corner_style")),
+        "container_width": string_value(summary_data.get("container_width")),
+        "content_width": string_value(summary_data.get("content_width")),
+        "card_radius": string_value(summary_data.get("card_radius")),
+        "button_radius": string_value(summary_data.get("button_radius")),
+        "input_radius": string_value(summary_data.get("input_radius")),
         "seo_title": string_value(summary_data.get("seo_title")),
         "seo_description": string_value(summary_data.get("seo_description")),
         "missing_fields": string_list(summary_data.get("missing_fields")),
@@ -57,10 +131,21 @@ def site_config_summary_from_data(
         site_name=string_value(compact.get("site_name")),
         short_description=string_value(compact.get("short_description")),
         logo_preference=string_value(compact.get("logo_preference")),
+        logo_path=string_value(compact.get("logo_path")),
+        site_name_font=string_value(compact.get("site_name_font")),
         style_words=string_list(compact.get("style_words")),
         color_preferences=string_list(compact.get("color_preferences")),
         font_preference=string_value(compact.get("font_preference")),
+        primary_font=string_value(compact.get("primary_font")),
+        primary_color=string_value(compact.get("primary_color")),
+        accent_color=string_value(compact.get("accent_color")),
+        theme_mode=string_value(compact.get("theme_mode")),
         corner_style=string_value(compact.get("corner_style")) or "soft",
+        container_width=string_value(compact.get("container_width")),
+        content_width=string_value(compact.get("content_width")),
+        card_radius=string_value(compact.get("card_radius")),
+        button_radius=string_value(compact.get("button_radius")),
+        input_radius=string_value(compact.get("input_radius")),
         seo_title=string_value(compact.get("seo_title")),
         seo_description=string_value(compact.get("seo_description")),
         missing_fields=string_list(compact.get("missing_fields")),
@@ -73,26 +158,42 @@ def merge_site_config_summary_data(
 ) -> dict[str, object]:
     previous_data = compact_site_config_summary_context(previous) or {}
     next_data = compact_site_config_summary_context(next_summary) or {}
+    card_key = _current_card_key(next_summary)
 
     return {
-        "site_name": string_value(next_data.get("site_name")) or string_value(previous_data.get("site_name")),
-        "short_description": string_value(next_data.get("short_description"))
-        or string_value(previous_data.get("short_description")),
-        "logo_preference": string_value(next_data.get("logo_preference"))
-        or string_value(previous_data.get("logo_preference")),
-        "style_words": string_list(next_data.get("style_words")) or string_list(previous_data.get("style_words")),
-        "color_preferences": string_list(next_data.get("color_preferences"))
-        or string_list(previous_data.get("color_preferences")),
-        "font_preference": string_value(next_data.get("font_preference"))
-        or string_value(previous_data.get("font_preference")),
-        "corner_style": string_value(next_data.get("corner_style"))
-        or string_value(previous_data.get("corner_style"))
-        or "soft",
-        "seo_title": string_value(next_data.get("seo_title")) or string_value(previous_data.get("seo_title")),
-        "seo_description": string_value(next_data.get("seo_description"))
-        or string_value(previous_data.get("seo_description")),
+        "site_name": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="site_name"),
+        "short_description": _merge_text_field(
+            previous_data,
+            next_data,
+            card_key=card_key,
+            field_name="short_description",
+        ),
+        "logo_preference": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="logo_preference"),
+        "logo_path": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="logo_path"),
+        "site_name_font": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="site_name_font"),
+        "style_words": _merge_list_field(previous_data, next_data, card_key=card_key, field_name="style_words"),
+        "color_preferences": _merge_list_field(
+            previous_data,
+            next_data,
+            card_key=card_key,
+            field_name="color_preferences",
+        ),
+        "font_preference": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="font_preference"),
+        "primary_font": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="primary_font"),
+        "primary_color": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="primary_color"),
+        "accent_color": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="accent_color"),
+        "theme_mode": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="theme_mode"),
+        "corner_style": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="corner_style", default="soft"),
+        "container_width": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="container_width"),
+        "content_width": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="content_width"),
+        "card_radius": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="card_radius"),
+        "button_radius": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="button_radius"),
+        "input_radius": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="input_radius"),
+        "seo_title": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="seo_title"),
+        "seo_description": _merge_text_field(previous_data, next_data, card_key=card_key, field_name="seo_description"),
         "missing_fields": string_list(next_data.get("missing_fields"))
-        or string_list(previous_data.get("missing_fields")),
+        if card_key
+        else string_list(next_data.get("missing_fields")) or string_list(previous_data.get("missing_fields")),
     }
 
 
@@ -109,10 +210,21 @@ def merge_site_config_summary(
         site_name=string_value(merged_data.get("site_name")),
         short_description=string_value(merged_data.get("short_description")),
         logo_preference=string_value(merged_data.get("logo_preference")),
+        logo_path=string_value(merged_data.get("logo_path")),
+        site_name_font=string_value(merged_data.get("site_name_font")),
         style_words=string_list(merged_data.get("style_words")),
         color_preferences=string_list(merged_data.get("color_preferences")),
         font_preference=string_value(merged_data.get("font_preference")),
+        primary_font=string_value(merged_data.get("primary_font")),
+        primary_color=string_value(merged_data.get("primary_color")),
+        accent_color=string_value(merged_data.get("accent_color")),
+        theme_mode=string_value(merged_data.get("theme_mode")),
         corner_style=string_value(merged_data.get("corner_style")) or "soft",
+        container_width=string_value(merged_data.get("container_width")),
+        content_width=string_value(merged_data.get("content_width")),
+        card_radius=string_value(merged_data.get("card_radius")),
+        button_radius=string_value(merged_data.get("button_radius")),
+        input_radius=string_value(merged_data.get("input_radius")),
         seo_title=string_value(merged_data.get("seo_title")),
         seo_description=string_value(merged_data.get("seo_description")),
         missing_fields=string_list(merged_data.get("missing_fields")),

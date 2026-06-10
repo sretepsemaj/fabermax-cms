@@ -66,7 +66,7 @@ export const themeCard: SiteConfigCard = {
 	patchFromSummary: themePatchFromSiteSummary,
 };
 
-function colorsFromThemeDraft(draft: OrionSiteConfigThemeDraft): SiteThemeColors {
+export function colorsFromThemeDraft(draft: OrionSiteConfigThemeDraft): SiteThemeColors {
 	const mode = draft.theme_mode === 'dark' ? 'dark' : 'light';
 	const primary = paletteForColor(draft.primary_color);
 	const accent = draft.accent_color ? paletteForColor(draft.accent_color) : primary;

@@ -134,7 +134,8 @@ def _summary_from_branding_output(
         },
         site_name=site_name,
         logo_preference="has_logo" if logo_path else "no_logo",
-        font_preference=site_name_font,
+        logo_path=logo_path,
+        site_name_font=site_name_font,
         missing_fields=missing_fields,
     )
 

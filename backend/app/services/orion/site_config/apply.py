@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from app.schemas.orion import OrionSitePatchChange, OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary
+from app.schemas.orion import OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary
 from app.schemas.site_config import (
     SiteBrand,
     SiteConfigRead,
@@ -12,8 +12,7 @@ from app.schemas.site_config import (
     SiteTheme,
 )
 from app.services.orion.site_config.patch import patch_site_config_from_proposal
-from app.services.orion.site_config.proposal import site_config_patch_payload
-from app.services.orion.site_config.summary_state import current_site_config_summary_data, site_config_summary_from_data
+from app.services.orion.site_config.summary_state import site_config_summary_from_data
 from app.services.site_config.commands import update_site_config
 from app.services.site_config.queries import get_site_config
 
@@ -22,86 +21,35 @@ def apply_site_config_proposal(
     db: Session,
     proposal: OrionSiteProposal,
 ) -> SiteConfigRead:
-    if proposal.apply_mode == "patch":
-        return _apply_site_config_patch_mode(db, proposal)
-
-    return _apply_site_config_put_mode(db, proposal)
-
-
-def _apply_site_config_put_mode(
-    db: Session,
-    proposal: OrionSiteProposal,
-) -> SiteConfigRead:
     current = get_site_config(db)
+    summary = _summary_from_proposal_metadata(proposal)
     proposed_theme = proposal.theme
 
     payload = SiteConfigUpdate(
         identity=SiteIdentity(
             site_name=proposal.site_name or current.identity.site_name,
-            logo_path=proposal.logo_path
-            if proposal.logo_path is not None
-            else current.identity.logo_path,
+            logo_path=_identity_logo_path(current, proposal, summary),
             logo_alt_text=proposal.site_name
             or current.identity.logo_alt_text
             or current.identity.site_name,
         ),
         brand=SiteBrand(
-            site_name_font=proposal.site_name_font
-            if proposal.site_name_font is not None
-            else current.brand.site_name_font,
+            site_name_font=_brand_site_name_font(current, proposal, summary),
         ),
         theme=SiteTheme(
-            preset_key=proposed_theme.preset_key
-            if proposed_theme is not None
-            else current.theme.preset_key,
-            primary_font=proposal.primary_font
-            if proposal.primary_font is not None
-            else current.theme.primary_font,
-            colors=proposed_theme.colors
-            if proposed_theme is not None and proposed_theme.colors is not None
-            else current.theme.colors,
-            layout=proposed_theme.layout
-            if proposed_theme is not None and proposed_theme.layout is not None
-            else current.theme.layout,
-            radius=proposed_theme.radius
-            if proposed_theme is not None and proposed_theme.radius is not None
-            else current.theme.radius,
+            preset_key=_theme_preset_key(current, proposed_theme, summary),
+            primary_font=_theme_primary_font(current, proposal, summary),
+            colors=_theme_colors(current, proposed_theme, summary),
+            layout=_theme_layout(current, proposed_theme, summary),
+            radius=_theme_radius(current, proposed_theme, summary),
         ),
         seo_defaults=SiteSeoDefaults(
-            title=proposal.default_seo_title
-            if proposal.default_seo_title is not None
-            else current.seo_defaults.title,
-            description=proposal.default_seo_description
-            if proposal.default_seo_description is not None
-            else current.seo_defaults.description,
+            title=_seo_title(current, proposal, summary),
+            description=_seo_description(current, proposal, summary),
         ),
     )
 
     return update_site_config(db, payload)
-
-
-def _apply_site_config_patch_mode(
-    db: Session,
-    proposal: OrionSiteProposal,
-) -> SiteConfigRead:
-    current = get_site_config(db)
-    current_summary_data = current_site_config_summary_data(_summary_from_site_config_read(current))
-    patch_payload = site_config_patch_payload(
-        _proposal_summary_for_patch(proposal, current_summary_data),
-        _patch_changes_for_proposal(proposal, current_summary_data),
-    )
-    return patch_site_config_from_proposal(
-        db,
-        OrionSitePatchProposal(
-            changes=[],
-            agent_notes=proposal.agent_notes,
-            metadata={
-                "site_config_patch": patch_payload,
-                "apply_mode": "patch",
-                "source": "post_proposal_apply",
-            },
-        ),
-    )
 
 
 def apply_site_patch_proposal(
@@ -115,109 +63,110 @@ def apply_site_patch_proposal(
 apply_site_proposal = apply_site_config_proposal
 
 
-def _summary_from_site_config_read(current: SiteConfigRead) -> OrionSiteSummary:
-    return OrionSiteSummary(
-        site_name=current.identity.site_name,
-        logo_preference="has_logo" if current.identity.logo_path else "no_logo",
-        font_preference=current.theme.primary_font or "",
-        seo_title=current.seo_defaults.title or "",
-        seo_description=current.seo_defaults.description or "",
-        color_preferences=[],
-        style_words=[],
-        corner_style="soft",
-    )
+def _summary_from_proposal_metadata(proposal: OrionSiteProposal) -> OrionSiteSummary | None:
+    summary_data = proposal.metadata.get("orion_summary")
+    if not isinstance(summary_data, dict):
+        return None
+    return site_config_summary_from_data(summary_data)
 
 
-def _proposal_summary_for_patch(
-    proposal: OrionSiteProposal,
-    current_summary_data: dict[str, object],
-) -> OrionSiteSummary:
-    merged = dict(current_summary_data)
-    if proposal.site_name:
-        merged["site_name"] = proposal.site_name
-    if proposal.logo_path is None and proposal.metadata.get("active_card_key") == "branding":
-        merged["logo_preference"] = "no_logo"
-    elif proposal.logo_path:
-        merged["logo_preference"] = "has_logo"
-    if proposal.primary_font:
-        merged["font_preference"] = proposal.primary_font
-    if proposal.default_seo_title is not None:
-        merged["seo_title"] = proposal.default_seo_title
-    if proposal.default_seo_description is not None:
-        merged["seo_description"] = proposal.default_seo_description
-    return site_config_summary_from_data(merged)
+
+def _summary_text(summary: OrionSiteSummary | None, field_name: str) -> str:
+    if summary is None:
+        return ""
+    value = getattr(summary, field_name, "")
+    return value.strip() if isinstance(value, str) else ""
 
 
-def _patch_changes_for_proposal(
-    proposal: OrionSiteProposal,
-    current_summary_data: dict[str, object],
-) -> list[OrionSitePatchChange]:
-    changes: list[OrionSitePatchChange] = []
 
-    current_site_name = current_summary_data.get("site_name")
-    current_font_preference = current_summary_data.get("font_preference")
-    current_seo_title = current_summary_data.get("seo_title")
-    current_seo_description = current_summary_data.get("seo_description")
-    current_logo_preference = current_summary_data.get("logo_preference")
+def _summary_list(summary: OrionSiteSummary | None, field_name: str) -> list[str]:
+    if summary is None:
+        return []
+    value = getattr(summary, field_name, [])
+    if not isinstance(value, list):
+        return []
+    return [item.strip() for item in value if isinstance(item, str) and item.strip()]
 
-    site_name_value = current_site_name if isinstance(current_site_name, str) else None
-    font_preference_value = current_font_preference if isinstance(current_font_preference, str) else None
-    seo_title_value = current_seo_title if isinstance(current_seo_title, str) else None
-    seo_description_value = current_seo_description if isinstance(current_seo_description, str) else None
-    logo_preference_value = current_logo_preference if isinstance(current_logo_preference, str) else None
 
-    if proposal.site_name and proposal.site_name != current_site_name:
-        changes.append(
-            OrionSitePatchChange(
-                field="site_name",
-                label="Site name",
-                current_value=site_name_value,
-                suggested_value=proposal.site_name,
-                reason="Apply site name from Orion proposal.",
-            )
-        )
-    if proposal.primary_font and proposal.primary_font != current_font_preference:
-        changes.append(
-            OrionSitePatchChange(
-                field="font_preference",
-                label="Font",
-                current_value=font_preference_value,
-                suggested_value=proposal.primary_font,
-                reason="Apply typography from Orion proposal.",
-            )
-        )
-    if proposal.default_seo_title is not None and proposal.default_seo_title != current_seo_title:
-        changes.append(
-            OrionSitePatchChange(
-                field="seo_title",
-                label="SEO title",
-                current_value=seo_title_value,
-                suggested_value=proposal.default_seo_title,
-                reason="Apply SEO title from Orion proposal.",
-            )
-        )
-    if (
-        proposal.default_seo_description is not None
-        and proposal.default_seo_description != current_seo_description
+
+def _identity_logo_path(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> str | None:
+    if _summary_text(summary, "logo_preference") == "no_logo":
+        return None
+    if proposal.logo_path is not None:
+        return proposal.logo_path
+    return current.identity.logo_path
+
+
+
+def _brand_site_name_font(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> str | None:
+    if proposal.site_name_font is not None:
+        return proposal.site_name_font
+    if _summary_text(summary, "site_name_font"):
+        return _summary_text(summary, "site_name_font")
+    return current.brand.site_name_font
+
+
+
+def _theme_preset_key(current: SiteConfigRead, proposed_theme: SiteTheme | None, summary: OrionSiteSummary | None) -> str | None:
+    if _summary_text(summary, "theme_mode") and proposed_theme is not None:
+        return proposed_theme.preset_key
+    return current.theme.preset_key
+
+
+
+def _theme_primary_font(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> str | None:
+    if proposal.primary_font is not None and (
+        _summary_text(summary, "primary_font") or _summary_text(summary, "font_preference")
     ):
-        changes.append(
-            OrionSitePatchChange(
-                field="seo_description",
-                label="Search description",
-                current_value=seo_description_value,
-                suggested_value=proposal.default_seo_description,
-                reason="Apply SEO description from Orion proposal.",
-            )
-        )
-    if proposal.logo_path is None and proposal.metadata.get("active_card_key") == "branding":
-        changes.append(
-            OrionSitePatchChange(
-                field="logo_preference",
-                label="Logo",
-                current_value=logo_preference_value,
-                suggested_value="no_logo",
-                reason="Apply branding logo preference from Orion proposal.",
-            )
-        )
+        return proposal.primary_font
+    return current.theme.primary_font
 
-    return changes
+
+
+def _theme_colors(current: SiteConfigRead, proposed_theme: SiteTheme | None, summary: OrionSiteSummary | None):
+    if proposed_theme is not None and (
+        _summary_text(summary, "primary_color")
+        or _summary_text(summary, "accent_color")
+        or _summary_text(summary, "theme_mode")
+        or _summary_list(summary, "color_preferences")
+        or _summary_list(summary, "style_words")
+    ):
+        return proposed_theme.colors
+    return current.theme.colors
+
+
+
+def _theme_layout(current: SiteConfigRead, proposed_theme: SiteTheme | None, summary: OrionSiteSummary | None):
+    if proposed_theme is not None and (
+        _summary_text(summary, "container_width") or _summary_text(summary, "content_width")
+    ):
+        return proposed_theme.layout
+    return current.theme.layout
+
+
+
+def _theme_radius(current: SiteConfigRead, proposed_theme: SiteTheme | None, summary: OrionSiteSummary | None):
+    if proposed_theme is not None and (
+        _summary_text(summary, "card_radius")
+        or _summary_text(summary, "button_radius")
+        or _summary_text(summary, "input_radius")
+        or _summary_text(summary, "corner_style")
+    ):
+        return proposed_theme.radius
+    return current.theme.radius
+
+
+
+def _seo_title(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> str | None:
+    if proposal.default_seo_title is not None and _summary_text(summary, "seo_title"):
+        return proposal.default_seo_title
+    return current.seo_defaults.title
+
+
+
+def _seo_description(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> str | None:
+    if proposal.default_seo_description is not None and (
+        _summary_text(summary, "seo_description") or _summary_text(summary, "short_description")
+    ):
+        return proposal.default_seo_description
+    return current.seo_defaults.description
