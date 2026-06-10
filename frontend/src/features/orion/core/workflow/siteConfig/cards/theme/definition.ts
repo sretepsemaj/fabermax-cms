@@ -53,10 +53,10 @@ export function themePatchFromSiteSummary(summary: OrionSiteSummary): Partial<Si
 export const themeCard: SiteConfigCard = {
 	cardKey: SITE_CONFIG_THEME_CARD_KEY,
 	title: 'Theme',
-	saveLabel: 'Save theme',
+	saveLabel: 'Apply theme',
 	entryMessage: 'You’re on Theme. Give me one main color, an optional accent color, and whether you want a light or dark theme.',
 	successMessage: [
-		'Theme saved. Next, let’s set the shared component layout and corner style.',
+		'Theme applied to the draft. Next, let’s set the shared component layout and corner style.',
 		'',
 		'This section controls page width plus card, button, and input corners.',
 	].join('\n'),
@@ -73,6 +73,29 @@ export function colorsFromThemeDraft(draft: OrionSiteConfigThemeDraft): SiteThem
 
 	if (mode === 'dark') {
 		return {
+			page: {
+				bg: '#0f172a',
+				panel: '#111827',
+				text: '#f8fafc',
+				text_muted: '#cbd5e1',
+				border: accent.base,
+			},
+			header: {
+				bg: '#020617',
+				text: '#f8fafc',
+				border: accent.hover,
+			},
+			footer: {
+				bg: '#111827',
+				text: '#e2e8f0',
+				border: accent.base,
+			},
+			button: {
+				bg: primary.base,
+				bg_hover: primary.hover,
+				text: '#ffffff',
+				text_hover: '#ffffff',
+			},
 			bg: '#0f172a',
 			panel: '#111827',
 			text: '#f8fafc',
@@ -87,7 +110,29 @@ export function colorsFromThemeDraft(draft: OrionSiteConfigThemeDraft): SiteThem
 	}
 
 	return {
-		...DEFAULT_SITE_THEME.colors,
+		page: {
+			bg: '#ffffff',
+			panel: '#f8fafc',
+			text: '#0f172a',
+			text_muted: '#475569',
+			border: accent.base,
+		},
+		header: {
+			bg: '#ffffff',
+			text: '#0f172a',
+			border: accent.soft,
+		},
+		footer: {
+			bg: '#e2e8f0',
+			text: '#0f172a',
+			border: accent.soft,
+		},
+		button: {
+			bg: primary.base,
+			bg_hover: primary.hover,
+			text: '#ffffff',
+			text_hover: '#ffffff',
+		},
 		bg: '#ffffff',
 		panel: '#f8fafc',
 		text: '#0f172a',

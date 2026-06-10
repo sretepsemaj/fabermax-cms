@@ -25,13 +25,13 @@ BRANDING_SUMMARY_SCHEMA: dict[str, Any] = {
     "required": [
         "site_name",
         "logo_path",
-        "site_name_font",
+        "logo_alt_text",
         "missing_fields",
     ],
     "properties": {
         "site_name": {"type": ["string", "null"]},
         "logo_path": {"type": ["string", "null"]},
-        "site_name_font": {"type": ["string", "null"]},
+        "logo_alt_text": {"type": ["string", "null"]},
         "missing_fields": {"type": "array", "items": {"type": "string"}},
     },
 }
@@ -53,20 +53,20 @@ def summarize_branding_card(
         "output_shape": {
             "site_name": "string|null",
             "logo_path": "string|null",
-            "site_name_font": "string|null",
-            "missing_fields": ["site_name|logo_path|site_name_font"],
+            "logo_alt_text": "string|null",
+            "missing_fields": ["site_name|logo_path|logo_alt_text"],
         },
         "rules": {
             "card_boundary": [
-                "Extract only site_name, logo_path, and site_name_font.",
-                "Do not extract colors, SEO, body font, typography, buttons, theme, style words, or descriptions.",
+                "Extract only site_name, logo_path, and logo_alt_text.",
+                "Do not extract fonts, colors, SEO, body font, typography, buttons, theme, style words, or descriptions.",
                 "If the admin says they do not have a logo, set logo_path to null.",
-                "If the admin says they do not want or do not have a special font, set site_name_font to null.",
+                "If the admin gives no logo alt text, leave logo_alt_text null.",
                 "Preserve current_card_draft values unless the admin clearly changes or removes them.",
             ],
             "missing_fields": [
                 "Only site_name is required for this card.",
-                "Do not mark logo_path or site_name_font missing when the admin leaves them blank or says they do not have one.",
+                "Do not mark logo_path or logo_alt_text missing when the admin leaves them blank or says they do not have one.",
             ],
         },
         "admin_message": admin_message,
@@ -115,7 +115,7 @@ def _summary_from_branding_output(
 ) -> OrionSiteSummary:
     site_name = string_value(output.get("site_name"))
     logo_path = string_value(output.get("logo_path"))
-    site_name_font = string_value(output.get("site_name_font"))
+    logo_alt_text = string_value(output.get("logo_alt_text"))
     missing_fields = _missing_fields(output.get("missing_fields"), site_name)
 
     return OrionSiteSummary(
@@ -128,14 +128,14 @@ def _summary_from_branding_output(
             "card_summary": {
                 "site_name": site_name,
                 "logo_path": logo_path or None,
-                "site_name_font": site_name_font or None,
+                "logo_alt_text": logo_alt_text or None,
                 "missing_fields": missing_fields,
             },
         },
         site_name=site_name,
         logo_preference="has_logo" if logo_path else "no_logo",
         logo_path=logo_path,
-        site_name_font=site_name_font,
+        logo_alt_text=logo_alt_text,
         missing_fields=missing_fields,
     )
 
@@ -147,7 +147,7 @@ def _compact_branding_draft(value: dict[str, object] | None) -> dict[str, object
 
     draft["site_name"] = string_value(value.get("site_name")) or None
     draft["logo_path"] = string_value(value.get("logo_path")) or None
-    draft["site_name_font"] = string_value(value.get("site_name_font")) or None
+    draft["logo_alt_text"] = string_value(value.get("logo_alt_text")) or None
     return draft
 
 

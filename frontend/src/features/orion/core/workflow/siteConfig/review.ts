@@ -50,11 +50,14 @@ function summaryFromProposal(proposal: OrionSiteProposal): Partial<OrionSiteSumm
 		short_description: stringValue(summary.short_description),
 		logo_preference: stringValue(summary.logo_preference),
 		logo_path: stringValue(summary.logo_path),
+		logo_alt_text: stringValue(summary.logo_alt_text),
 		site_name_font: stringValue(summary.site_name_font),
+		brand_font: stringValue(summary.brand_font),
 		style_words: listFromRecord(summary.style_words),
 		color_preferences: listFromRecord(summary.color_preferences),
 		font_preference: stringValue(summary.font_preference),
 		primary_font: stringValue(summary.primary_font),
+		nav_font: stringValue(summary.nav_font),
 		primary_color: stringValue(summary.primary_color),
 		accent_color: stringValue(summary.accent_color),
 		theme_mode: stringValue(summary.theme_mode),
@@ -121,8 +124,8 @@ export function createSiteConfigReviewCard(
 					value: summaryLogoValue(summary, labels.summaryEmpty),
 				},
 				{
-					label: 'Site name font',
-					value: humanValueOrEmpty(summary.site_name_font, labels.summaryEmpty),
+					label: 'Logo alt text',
+					value: humanValueOrEmpty(summary.logo_alt_text, labels.summaryEmpty),
 				},
 			],
 		},
@@ -231,8 +234,16 @@ export function createSiteConfigProposalReviewCard(
 				title: 'Typography',
 				rows: [
 					{
-						label: labels.siteSummaryFont,
+						label: 'Primary font',
 						value: humanValueOrEmpty(proposal.primary_font, labels.summaryEmpty),
+					},
+					{
+						label: 'Brand font',
+						value: humanValueOrEmpty(proposal.site_name_font, labels.summaryEmpty),
+					},
+					{
+						label: 'Nav font',
+						value: humanValueOrEmpty(proposal.nav_font, labels.summaryEmpty),
 					},
 				],
 			},

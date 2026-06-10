@@ -1,4 +1,36 @@
+export type SiteThemePageColors = {
+	bg?: string | null;
+	panel?: string | null;
+	text?: string | null;
+	text_muted?: string | null;
+	border?: string | null;
+};
+
+export type SiteThemeHeaderColors = {
+	bg?: string | null;
+	text?: string | null;
+	border?: string | null;
+};
+
+export type SiteThemeFooterColors = {
+	bg?: string | null;
+	text?: string | null;
+	border?: string | null;
+};
+
+export type SiteThemeButtonColors = {
+	bg?: string | null;
+	bg_hover?: string | null;
+	text?: string | null;
+	text_hover?: string | null;
+};
+
 export type SiteThemeColors = {
+	page?: SiteThemePageColors | null;
+	header?: SiteThemeHeaderColors | null;
+	footer?: SiteThemeFooterColors | null;
+	button?: SiteThemeButtonColors | null;
+
 	bg?: string | null;
 	panel?: string | null;
 	text?: string | null;
@@ -9,6 +41,12 @@ export type SiteThemeColors = {
 	button_bg_hover?: string | null;
 	button_text?: string | null;
 	button_text_hover?: string | null;
+};
+
+export type SiteThemeFonts = {
+	primary?: string | null;
+	brand?: string | null;
+	nav?: string | null;
 };
 
 export type SiteThemeLayout = {
@@ -24,6 +62,7 @@ export type SiteThemeRadius = {
 
 export type SiteTheme = {
 	preset_key?: string | null;
+	fonts?: SiteThemeFonts | null;
 	primary_font?: string | null;
 	colors?: SiteThemeColors | null;
 	layout?: SiteThemeLayout | null;
@@ -55,10 +94,16 @@ export type SiteConfig = {
 
 export type ResolvedSiteTheme = {
 	fonts: {
-		body: string;
-		header: string;
+		primary: string;
+		brand: string;
+		nav: string;
 	};
-	colors: Required<Record<keyof SiteThemeColors, string>>;
+	colors: {
+		page: Required<Record<keyof SiteThemePageColors, string>>;
+		header: Required<Record<keyof SiteThemeHeaderColors, string>>;
+		footer: Required<Record<keyof SiteThemeFooterColors, string>>;
+		button: Required<Record<keyof SiteThemeButtonColors, string>>;
+	};
 	layout: Required<Record<keyof SiteThemeLayout, string>>;
 	radius: Required<Record<keyof SiteThemeRadius, string>>;
 };

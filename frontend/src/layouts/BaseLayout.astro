@@ -66,8 +66,8 @@ const pageDescription =
 
 const canonicalUrl = canonical ?? Astro.url.href;
 
-const resolvedTheme = resolveSiteTheme(siteConfig.theme, siteConfig.theme.primary_font);
-const themeVars = siteThemeStyleVars(resolvedTheme, siteConfig.brand.site_name_font);
+const resolvedTheme = resolveSiteTheme(siteConfig.theme);
+const themeVars = siteThemeStyleVars(resolvedTheme);
 const isAdminPage = Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/admin/auth');
 let orionMessages: Record<string, string> = {};
 
@@ -124,7 +124,7 @@ if (isAdminPage) {
 	<body>
 		<HeaderNav
 			siteName={siteConfig.identity.site_name}
-			siteNameFont={siteConfig.brand.site_name_font}
+			siteNameFont={siteConfig.theme.fonts?.brand ?? siteConfig.brand.site_name_font}
 			logoPath={siteConfig.identity.logo_path ?? ''}
 			navItems={navItems}
 			headerNav={headerNav}
@@ -136,7 +136,7 @@ if (isAdminPage) {
 
 		<CmsFooter
 			siteName={siteConfig.identity.site_name}
-			siteNameFont={siteConfig.brand.site_name_font}
+			siteNameFont={siteConfig.theme.fonts?.brand ?? siteConfig.brand.site_name_font}
 			logoPath={siteConfig.identity.logo_path ?? ''}
 			navItems={navItems}
 			footer={footer}

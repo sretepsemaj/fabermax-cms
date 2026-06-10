@@ -8,6 +8,8 @@ def test_proposal_uses_explicit_owned_theme_and_component_fields() -> None:
     summary = OrionSiteSummary(
         site_name='Northline Electric',
         primary_font='Inter',
+        brand_font='Playfair Display',
+        nav_font='Montserrat',
         primary_color='blue',
         accent_color='gold',
         theme_mode='dark',
@@ -23,8 +25,13 @@ def test_proposal_uses_explicit_owned_theme_and_component_fields() -> None:
     proposal = propose_site_config_from_summary(summary, active_card_key='theme', card_summary={})
 
     assert proposal.primary_font == 'Inter, system-ui, sans-serif'
+    assert proposal.nav_font == 'Montserrat, system-ui, sans-serif'
     assert proposal.theme is not None
     assert proposal.theme.preset_key == 'dark'
+    assert proposal.theme.fonts is not None
+    assert proposal.theme.fonts.primary == 'Inter, system-ui, sans-serif'
+    assert proposal.theme.fonts.brand == 'Playfair Display, system-ui, sans-serif'
+    assert proposal.theme.fonts.nav == 'Montserrat, system-ui, sans-serif'
     assert proposal.theme.layout is not None
     assert proposal.theme.layout.container_width == '1280px'
     assert proposal.theme.layout.content_width == '780px'
@@ -33,24 +40,38 @@ def test_proposal_uses_explicit_owned_theme_and_component_fields() -> None:
     assert proposal.theme.radius.button == '999px'
     assert proposal.theme.radius.input == '6px'
     assert proposal.theme.colors is not None
-    assert proposal.theme.colors.bg == '#0f172a'
-    assert proposal.theme.colors.button_bg == '#1d4ed8'
+    assert proposal.theme.colors.page is not None
+    assert proposal.theme.colors.page.bg == '#0f172a'
+    assert proposal.theme.colors.header is not None
+    assert proposal.theme.colors.header.text == '#f8fafc'
+    assert proposal.theme.colors.footer is not None
+    assert proposal.theme.colors.footer.bg == '#111827'
+    assert proposal.theme.colors.button is not None
+    assert proposal.theme.colors.button.bg == '#1d4ed8'
     assert proposal.theme.colors.border == '#b45309'
 
 
 def test_proposal_keeps_brand_font_separate_from_primary_font() -> None:
     summary = OrionSiteSummary(
         site_name='Aster Studio',
-        site_name_font='Playfair Display',
+        brand_font='Playfair Display',
         primary_font='Montserrat',
         primary_color='green',
         theme_mode='light',
     )
 
-    proposal = propose_site_config_from_summary(summary, active_card_key='typography', card_summary={'primary_font': 'Montserrat'})
+    proposal = propose_site_config_from_summary(
+        summary,
+        active_card_key='typography',
+        card_summary={'primary_font': 'Montserrat'},
+    )
 
-    assert proposal.site_name_font == 'Playfair Display'
+    assert proposal.site_name_font == 'Playfair Display, system-ui, sans-serif'
     assert proposal.primary_font == 'Montserrat, system-ui, sans-serif'
+    assert proposal.theme is not None
+    assert proposal.theme.fonts is not None
+    assert proposal.theme.fonts.brand == 'Playfair Display, system-ui, sans-serif'
+    assert proposal.theme.fonts.primary == 'Montserrat, system-ui, sans-serif'
 
 
 def test_proposal_includes_orion_summary_metadata_for_review_and_overlay() -> None:

@@ -1,9 +1,29 @@
 import type { OrionSiteSummary } from './types';
 import { listValue, stringValue } from '../shared/text';
 
-const BRANDING_FIELDS = new Set(['site_name', 'logo_preference', 'logo_path', 'site_name_font']);
-const TYPOGRAPHY_FIELDS = new Set(['font_preference', 'primary_font']);
-const THEME_TEXT_FIELDS = new Set(['primary_color', 'accent_color', 'theme_mode', 'corner_style']);
+const BRANDING_FIELDS = new Set(['site_name', 'logo_preference', 'logo_path', 'logo_alt_text']);
+const TYPOGRAPHY_FIELDS = new Set(['font_preference', 'primary_font', 'brand_font', 'nav_font', 'site_name_font']);
+const THEME_TEXT_FIELDS = new Set([
+	'primary_color',
+	'accent_color',
+	'theme_mode',
+	'corner_style',
+	'page_bg',
+	'page_panel',
+	'page_text',
+	'page_text_muted',
+	'page_border',
+	'header_bg',
+	'header_text',
+	'header_border',
+	'footer_bg',
+	'footer_text',
+	'footer_border',
+	'button_bg',
+	'button_bg_hover',
+	'button_text',
+	'button_text_hover',
+]);
 const THEME_LIST_FIELDS = new Set(['color_preferences', 'style_words']);
 const COMPONENT_FIELDS = new Set(['container_width', 'content_width', 'card_radius', 'button_radius', 'input_radius']);
 const SEO_FIELDS = new Set(['seo_title', 'seo_description', 'short_description']);
@@ -89,14 +109,32 @@ export function mergeSiteSummary(previous: OrionSiteSummary | null, next: OrionS
 		short_description: nextTextField('short_description', nextSummary, previousSummary),
 		logo_preference: nextTextField('logo_preference', nextSummary, previousSummary),
 		logo_path: nextTextField('logo_path', nextSummary, previousSummary),
+		logo_alt_text: nextTextField('logo_alt_text', nextSummary, previousSummary),
 		site_name_font: nextTextField('site_name_font', nextSummary, previousSummary),
+		brand_font: nextTextField('brand_font', nextSummary, previousSummary),
 		style_words: nextListField('style_words', nextSummary, previousSummary),
 		color_preferences: nextListField('color_preferences', nextSummary, previousSummary),
 		font_preference: nextTextField('font_preference', nextSummary, previousSummary),
 		primary_font: nextTextField('primary_font', nextSummary, previousSummary),
+		nav_font: nextTextField('nav_font', nextSummary, previousSummary),
 		primary_color: nextTextField('primary_color', nextSummary, previousSummary),
 		accent_color: nextTextField('accent_color', nextSummary, previousSummary),
 		theme_mode: nextTextField('theme_mode', nextSummary, previousSummary),
+		page_bg: nextTextField('page_bg', nextSummary, previousSummary),
+		page_panel: nextTextField('page_panel', nextSummary, previousSummary),
+		page_text: nextTextField('page_text', nextSummary, previousSummary),
+		page_text_muted: nextTextField('page_text_muted', nextSummary, previousSummary),
+		page_border: nextTextField('page_border', nextSummary, previousSummary),
+		header_bg: nextTextField('header_bg', nextSummary, previousSummary),
+		header_text: nextTextField('header_text', nextSummary, previousSummary),
+		header_border: nextTextField('header_border', nextSummary, previousSummary),
+		footer_bg: nextTextField('footer_bg', nextSummary, previousSummary),
+		footer_text: nextTextField('footer_text', nextSummary, previousSummary),
+		footer_border: nextTextField('footer_border', nextSummary, previousSummary),
+		button_bg: nextTextField('button_bg', nextSummary, previousSummary),
+		button_bg_hover: nextTextField('button_bg_hover', nextSummary, previousSummary),
+		button_text: nextTextField('button_text', nextSummary, previousSummary),
+		button_text_hover: nextTextField('button_text_hover', nextSummary, previousSummary),
 		corner_style: nextTextField('corner_style', nextSummary, previousSummary) || 'soft',
 		container_width: nextTextField('container_width', nextSummary, previousSummary),
 		content_width: nextTextField('content_width', nextSummary, previousSummary),

@@ -56,13 +56,13 @@ export function initDisplayController(root: HTMLElement): void {
 
 	const savedDisplay = {
 		site: savedSite,
-		resolvedTheme: resolveSiteTheme(savedSite.theme, savedSite.theme.primary_font),
+		resolvedTheme: resolveSiteTheme(savedSite.theme),
 		themeMode: '',
 	};
 
 	const labels: DisplayLabels = {
 		savedStatus: root.dataset.savedStatus || '',
-		stagedStatus: root.dataset.stagedStatus || 'Draft changes visible here until you save the full Site Identity & Theme.',
+		stagedStatus: root.dataset.stagedStatus || 'Draft theme visible here. Changes are not saved until you apply Site Identity & Theme.',
 		noLogo: root.dataset.noLogo || 'No logo yet',
 		previewDescriptionFallback:
 			root.dataset.previewDescriptionFallback ||
@@ -85,9 +85,11 @@ export function initDisplayController(root: HTMLElement): void {
 	) as HTMLElement | null;
 
 	const siteNameInput = root.querySelector('#site_name') as HTMLInputElement | null;
-	const siteNameFontInput = root.querySelector('#site_name_font') as HTMLInputElement | null;
 	const logoPathInput = root.querySelector('#logo_path') as HTMLInputElement | null;
+	const logoAltTextInput = root.querySelector('#logo_alt_text') as HTMLInputElement | null;
 	const primaryFontInput = root.querySelector('#primary_font') as HTMLInputElement | null;
+	const brandFontInput = root.querySelector('#brand_font') as HTMLInputElement | null;
+	const navFontInput = root.querySelector('#nav_font') as HTMLInputElement | null;
 	const seoTitleInput = root.querySelector('#default_seo_title') as HTMLInputElement | null;
 	const seoDescriptionInput = root.querySelector('#default_seo_description') as HTMLTextAreaElement | null;
 
@@ -106,21 +108,69 @@ export function initDisplayController(root: HTMLElement): void {
 			}
 		}
 
-		root.setAttribute(
-			'style',
-			siteThemeStyleVars(activeDisplay.resolvedTheme, activeDisplay.site.brand.site_name_font),
-		);
+		root.setAttribute('style', siteThemeStyleVars(activeDisplay.resolvedTheme));
 
 		setInputValue(siteNameInput, activeDisplay.site.identity.site_name);
-		setInputValue(siteNameFontInput, activeDisplay.site.brand.site_name_font ?? '');
 		setInputValue(logoPathInput, activeDisplay.site.identity.logo_path ?? '');
-		setInputValue(primaryFontInput, activeDisplay.site.theme.primary_font ?? '');
+		setInputValue(logoAltTextInput, activeDisplay.site.identity.logo_alt_text ?? '');
+		setInputValue(primaryFontInput, activeDisplay.site.theme.fonts?.primary ?? activeDisplay.site.theme.primary_font ?? '');
+		setInputValue(brandFontInput, activeDisplay.site.theme.fonts?.brand ?? activeDisplay.site.brand.site_name_font ?? '');
+		setInputValue(navFontInput, activeDisplay.site.theme.fonts?.nav ?? '');
 		setInputValue(seoTitleInput, activeDisplay.site.seo_defaults.title ?? '');
 		setInputValue(seoDescriptionInput, activeDisplay.site.seo_defaults.description ?? '');
 
 		for (const key of SITE_THEME_COLOR_KEYS) {
 			const input = root.querySelector(`#theme_colors_${key}`) as HTMLInputElement | null;
-			setInputValue(input, activeDisplay.resolvedTheme.colors[key] ?? '');
+			const value = activeDisplay.resolvedTheme.colors.page.bg; // overwritten below
+			switch (key) {
+				case 'page_bg':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.page.bg);
+					break;
+				case 'page_panel':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.page.panel);
+					break;
+				case 'page_text':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.page.text);
+					break;
+				case 'page_text_muted':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.page.text_muted);
+					break;
+				case 'page_border':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.page.border);
+					break;
+				case 'header_bg':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.header.bg);
+					break;
+				case 'header_text':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.header.text);
+					break;
+				case 'header_border':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.header.border);
+					break;
+				case 'footer_bg':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.footer.bg);
+					break;
+				case 'footer_text':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.footer.text);
+					break;
+				case 'footer_border':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.footer.border);
+					break;
+				case 'button_bg':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.button.bg);
+					break;
+				case 'button_bg_hover':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.button.bg_hover);
+					break;
+				case 'button_text':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.button.text);
+					break;
+				case 'button_text_hover':
+					setInputValue(input, activeDisplay.resolvedTheme.colors.button.text_hover);
+					break;
+				default:
+					setInputValue(input, value);
+			}
 		}
 
 		for (const key of SITE_THEME_LAYOUT_KEYS) {

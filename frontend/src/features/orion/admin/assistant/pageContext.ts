@@ -45,9 +45,9 @@ const contexts: OrionPageContextSeed[] = [
 		titleKey: 'admin.orion.site_config.title',
 		titleFallback: 'Site Identity & Theme',
 		goalKey: 'admin.orion.site_config.goal',
-		goalFallback: 'Start with the site name, optional logo, and brand-name font.',
+		goalFallback: 'Start with the site name, optional logo, and shared typography defaults.',
 		promptKey: 'admin.orion.site_config.prompt',
-		promptFallback: 'This page controls your site name, logo, and color theme for the entire site.\n\nFor the first section, give me:\n1. Your site name\n2. Whether you already have a logo file path\n3. Whether you want a special font just for the site name\n\nIf you do not have a logo or special brand font yet, you can leave those blank. The next sections will handle the main site font, colors, and theme.',
+		promptFallback: 'This page controls your site name, logo, typography, and color theme for the entire site.\n\nFor the first section, give me:\n1. Your site name\n2. Whether you already have a logo file path\n3. Optional logo alt text if you already know it\n\nTypography, colors, and shared theme defaults come in the next sections.',
 		allowedActions: ['collect_context', 'summarize_context', 'propose_site_config_update'],
 	},
 	{

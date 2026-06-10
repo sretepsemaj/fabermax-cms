@@ -12,7 +12,7 @@ export function createBrandingCardReview(
 	return {
 		eyebrow: 'Branding',
 		title: valueOrBlank(draft.site_name, labels.summaryEmpty),
-		description: 'This controls the text brand name and optional logo shown across the site.',
+		description: 'This controls the text brand name plus optional logo details shown across the site.',
 		sections: [
 			{
 				title: 'Brand identity',
@@ -26,8 +26,8 @@ export function createBrandingCardReview(
 						value: valueOrBlank(draft.logo_path, labels.summaryEmpty),
 					},
 					{
-						label: 'Site name font',
-						value: valueOrBlank(draft.site_name_font, labels.summaryEmpty),
+						label: 'Logo alt text',
+						value: valueOrBlank(draft.logo_alt_text, labels.summaryEmpty),
 					},
 				],
 			},

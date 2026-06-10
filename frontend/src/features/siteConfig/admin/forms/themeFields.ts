@@ -1,6 +1,21 @@
-import type { ResolvedSiteTheme, SiteThemeColors, SiteThemeLayout, SiteThemeRadius } from '../../core/types';
+import type { ResolvedSiteTheme, SiteThemeLayout, SiteThemeRadius } from '../../core/types';
 
-export type SiteThemeColorKey = keyof SiteThemeColors;
+export type SiteThemeColorKey =
+	| 'page_bg'
+	| 'page_panel'
+	| 'page_text'
+	| 'page_text_muted'
+	| 'page_border'
+	| 'header_bg'
+	| 'header_text'
+	| 'header_border'
+	| 'footer_bg'
+	| 'footer_text'
+	| 'footer_border'
+	| 'button_bg'
+	| 'button_bg_hover'
+	| 'button_text'
+	| 'button_text_hover';
 export type SiteThemeLayoutKey = keyof SiteThemeLayout;
 export type SiteThemeRadiusKey = keyof SiteThemeRadius;
 
@@ -13,12 +28,17 @@ type ThemeField<Key extends string> = {
 };
 
 const COLOR_LABELS: Array<{ key: SiteThemeColorKey; label: string }> = [
-	{ key: 'bg', label: 'Page background' },
-	{ key: 'panel', label: 'Panel background' },
-	{ key: 'text', label: 'Text' },
-	{ key: 'text_muted', label: 'Muted text' },
-	{ key: 'border', label: 'Border' },
-	{ key: 'border_soft', label: 'Soft border' },
+	{ key: 'page_bg', label: 'Page background' },
+	{ key: 'page_panel', label: 'Page panel' },
+	{ key: 'page_text', label: 'Page text' },
+	{ key: 'page_text_muted', label: 'Page muted text' },
+	{ key: 'page_border', label: 'Page border' },
+	{ key: 'header_bg', label: 'Header background' },
+	{ key: 'header_text', label: 'Header text' },
+	{ key: 'header_border', label: 'Header border' },
+	{ key: 'footer_bg', label: 'Footer background' },
+	{ key: 'footer_text', label: 'Footer text' },
+	{ key: 'footer_border', label: 'Footer border' },
 	{ key: 'button_bg', label: 'Button background' },
 	{ key: 'button_bg_hover', label: 'Button hover background' },
 	{ key: 'button_text', label: 'Button text' },
@@ -36,12 +56,49 @@ const RADIUS_LABELS: Array<{ key: SiteThemeRadiusKey; label: string }> = [
 	{ key: 'input', label: 'Input field radius' },
 ];
 
+function colorValue(theme: ResolvedSiteTheme, key: SiteThemeColorKey): string {
+	switch (key) {
+		case 'page_bg':
+			return theme.colors.page.bg;
+		case 'page_panel':
+			return theme.colors.page.panel;
+		case 'page_text':
+			return theme.colors.page.text;
+		case 'page_text_muted':
+			return theme.colors.page.text_muted;
+		case 'page_border':
+			return theme.colors.page.border;
+		case 'header_bg':
+			return theme.colors.header.bg;
+		case 'header_text':
+			return theme.colors.header.text;
+		case 'header_border':
+			return theme.colors.header.border;
+		case 'footer_bg':
+			return theme.colors.footer.bg;
+		case 'footer_text':
+			return theme.colors.footer.text;
+		case 'footer_border':
+			return theme.colors.footer.border;
+		case 'button_bg':
+			return theme.colors.button.bg;
+		case 'button_bg_hover':
+			return theme.colors.button.bg_hover;
+		case 'button_text':
+			return theme.colors.button.text;
+		case 'button_text_hover':
+			return theme.colors.button.text_hover;
+		default:
+			return '';
+	}
+}
+
 export function getSiteThemeColorFields(theme: ResolvedSiteTheme): Array<ThemeField<SiteThemeColorKey>> {
 	return COLOR_LABELS.map((field) => ({
 		...field,
 		name: `theme_colors_${field.key}`,
 		id: `theme_colors_${field.key}`,
-		value: theme.colors[field.key],
+		value: colorValue(theme, field.key),
 	}));
 }
 

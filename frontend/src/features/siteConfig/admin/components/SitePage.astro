@@ -1,6 +1,7 @@
 ---
 import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminActions from '../../../../components/admin/actions/Action.astro';
+import AdminSummaryPanel from '../../../../components/admin/cards/SummaryPanel.astro';
 
 import type { SiteConfig } from '../../core/types';
 import { resolveSiteTheme, siteThemeStyleVars } from '../../core/theme';
@@ -15,14 +16,20 @@ import {
 	getSiteThemeRadiusFields,
 } from '../forms/themeFields';
 
+type SummaryItem = {
+	label: string;
+	value: string;
+};
+
 type Props = {
 	site: SiteConfig;
+	summaryItems: SummaryItem[];
 	t: (key: string, fallback: string) => string;
 };
 
-const { site, t } = Astro.props;
-const resolvedTheme = resolveSiteTheme(site.theme, site.theme.primary_font);
-const themeStyleVars = siteThemeStyleVars(resolvedTheme, site.brand.site_name_font);
+const { site, summaryItems, t } = Astro.props;
+const resolvedTheme = resolveSiteTheme(site.theme);
+const themeStyleVars = siteThemeStyleVars(resolvedTheme);
 const colorFields = getSiteThemeColorFields(resolvedTheme).map((field) => ({
 	...field,
 	label: t(`admin.site.theme.color.${field.key}`, field.label),
@@ -42,7 +49,7 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 	data-site-config-display-root
 	data-saved-site={JSON.stringify(site)}
 	data-saved-status={t('admin.site.saved_status', '')}
-	data-staged-status={t('admin.site.staged_status', 'Draft changes visible here until you save the full Site Identity & Theme.')}
+	data-staged-status={t('admin.site.staged_status', 'Draft theme visible here. Changes are not saved until you apply Site Identity & Theme.')}
 	data-no-logo={t('admin.site.preview.no_logo', 'No logo yet')}
 	data-preview-description-fallback={t('admin.site.preview.description_fallback', 'Global styling here also becomes the inherited default for your header and footer until later steps override it.')}
 	data-theme-mode-light={t('admin.site.preview.theme_mode_light', 'Light theme')}
@@ -52,93 +59,39 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 >
 	<AdminCard>
 		<div class="grid gap-3">
-			<h2 class="text-lg font-semibold text-[var(--admin-color-heading)]">{t('admin.site.saved_heading', 'Saved Site Identity & Theme')}</h2>
-			<p class="text-xs text-[var(--admin-color-field-placeholder)]" data-site-config-display-status hidden></p>
-			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.site.saved_body', 'This page shows the Site Identity & Theme currently saved in the CMS. Orion changes can preview here before final apply.')}</p>
-			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.site.manual_body', 'The manual controls below are a fallback for direct edits. Orion Step 02 remains the primary guided flow for staged identity and theme setup.')}</p>
-		</div>
-	</AdminCard>
-
-	<AdminCard>
-		<div class="grid gap-4">
-			<div class="grid gap-1">
-				<p class="text-xs font-semibold uppercase tracking-wide text-[var(--admin-color-field-placeholder)]">{t('admin.site.preview.eyebrow', 'Live preview')}</p>
-				<h2 class="text-lg font-semibold text-[var(--admin-color-heading)]">{t('admin.site.preview.title', 'Shared site shell')}</h2>
-				<p class="text-sm text-[var(--admin-color-body)]">{t('admin.site.preview.body', 'Theme, typography, and component defaults preview here first. Header and footer will inherit these defaults until their later steps override them.')}</p>
-			</div>
-
-			<div
-				class="overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border)] bg-[var(--site-color-bg)] text-[var(--site-color-text)]"
-				data-site-config-preview-shell
-			>
-				<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] px-4 py-3">
-					<div class="grid gap-1">
-						<div
-							class="text-base font-semibold"
-							data-site-config-preview-site-name
-							style="font-family: var(--site-font-siteName);"
-						>
-							{site.identity.site_name}
-						</div>
-						<p class="text-xs text-[var(--site-color-text-muted)]" data-site-config-preview-logo>
-							{site.identity.logo_path?.trim()
-								? `Logo: ${site.identity.logo_path.trim()}`
-								: t('admin.site.preview.no_logo', 'No logo yet')}
-						</p>
-					</div>
-					<div class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] px-3 py-1 text-xs font-medium text-[var(--site-color-text-muted)]" data-site-config-preview-theme-mode>
-						{t('admin.site.preview.theme_mode_default', 'Inherited site theme')}
-					</div>
-				</div>
-
-				<div class="grid gap-4 px-4 py-4 md:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.9fr)]">
-					<div class="grid gap-3">
-						<div class="flex flex-wrap gap-2 text-xs text-[var(--site-color-text-muted)]">
-							<span class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] px-3 py-1">Home</span>
-							<span class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] px-3 py-1">About</span>
-							<span class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] px-3 py-1">Contact</span>
-						</div>
-
-						<div class="grid gap-2">
-							<h3 class="text-xl font-semibold" style="font-family: var(--site-font-heading);">
-								{t('admin.site.preview.shell_title', 'Theme and type preview')}
-							</h3>
-							<p class="max-w-prose text-sm leading-6 text-[var(--site-color-text-muted)]" data-site-config-preview-description>
-								{site.seo_defaults.description?.trim()
-									|| site.seo_defaults.title?.trim()
-									|| t('admin.site.preview.description_fallback', 'Global styling here also becomes the inherited default for your header and footer until later steps override it.')}
-							</p>
-						</div>
-
-						<div class="flex flex-wrap gap-3">
-							<div class="rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm font-medium text-[var(--site-color-button-text)]">
-								{t('admin.site.preview.primary_cta', 'Primary action')}
-							</div>
-							<div class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] px-4 py-2 text-sm text-[var(--site-color-text)]">
-								{t('admin.site.preview.secondary_cta', 'Secondary link')}
-							</div>
-						</div>
-					</div>
-
-					<div class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4">
-						<p class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">
-							{t('admin.site.preview.footer_eyebrow', 'Footer inheritance')}
-						</p>
-						<p
-							class="mt-2 text-base font-semibold text-[var(--site-color-text)]"
-							data-site-config-preview-site-name
-							style="font-family: var(--site-font-siteName);"
-						>
-							{site.identity.site_name}
-						</p>
-						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
-							{t('admin.site.preview.footer_body', 'Footer content and layout come later. For now, it inherits the same global colors, typography, and component feel shown here.')}
-						</p>
-					</div>
-				</div>
+			<p class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{t('admin.site.saved_heading', 'Saved Site Identity & Theme')}</p>
+			<p class="text-sm text-[var(--site-color-text)]" data-site-config-display-status hidden></p>
+			<h2 class="text-2xl font-semibold text-[var(--site-color-text)]" data-site-config-preview-site-name style="font-family: var(--site-font-siteName);">
+				{site.identity.site_name}
+			</h2>
+			<p class="text-sm text-[var(--site-color-text-muted)]" data-site-config-preview-logo>
+				{site.identity.logo_path?.trim()
+					? `Logo: ${site.identity.logo_path.trim()}`
+					: t('admin.site.preview.no_logo', 'No logo yet')}
+			</p>
+			<p class="max-w-prose text-sm leading-6 text-[var(--site-color-text-muted)]" data-site-config-preview-description>
+				{site.seo_defaults.description?.trim()
+					|| site.seo_defaults.title?.trim()
+					|| t('admin.site.preview.description_fallback', 'Global styling here also becomes the inherited default for your header and footer until later steps override it.')}
+			</p>
+			<div class="flex flex-wrap items-center gap-3 text-xs">
+				<span class="rounded-[var(--site-radius-button)] border border-[var(--site-color-header-border)] bg-[var(--site-color-header-bg)] px-3 py-1 text-[var(--site-color-header-text)]" data-site-config-preview-theme-mode>
+					{t('admin.site.preview.theme_mode_default', 'Inherited site theme')}
+				</span>
+				<span class="rounded-[var(--site-radius-button)] border border-[var(--site-color-header-border)] bg-[var(--site-color-header-bg)] px-3 py-1 text-[var(--site-color-header-text)]" style="font-family: var(--site-font-nav);">
+					Home
+				</span>
+				<span class="rounded-[var(--site-radius-button)] border border-[var(--site-color-header-border)] bg-[var(--site-color-header-bg)] px-3 py-1 text-[var(--site-color-header-text)]" style="font-family: var(--site-font-nav);">
+					About
+				</span>
+				<span class="rounded-[var(--site-radius-button)] border border-[var(--site-color-header-border)] bg-[var(--site-color-header-bg)] px-3 py-1 text-[var(--site-color-header-text)]" style="font-family: var(--site-font-nav);">
+					Contact
+				</span>
 			</div>
 		</div>
 	</AdminCard>
+
+	<AdminSummaryPanel items={summaryItems} />
 
 	<form id="site_form" class="grid gap-6" method="POST" action="/admin/action/site/save">
 		<AdminCard>

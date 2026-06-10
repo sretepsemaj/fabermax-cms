@@ -25,7 +25,67 @@ class SiteBrandPatch(BaseModel):
     site_name_font: str | None = None
 
 
+class SiteThemeFonts(BaseModel):
+    primary: str | None = None
+    brand: str | None = None
+    nav: str | None = None
+
+
+class SiteThemeFontsPatch(SiteThemeFonts):
+    pass
+
+
+class SiteThemePageColors(BaseModel):
+    bg: str | None = None
+    panel: str | None = None
+    text: str | None = None
+    text_muted: str | None = None
+    border: str | None = None
+
+
+class SiteThemePageColorsPatch(SiteThemePageColors):
+    pass
+
+
+class SiteThemeHeaderColors(BaseModel):
+    bg: str | None = None
+    text: str | None = None
+    border: str | None = None
+
+
+class SiteThemeHeaderColorsPatch(SiteThemeHeaderColors):
+    pass
+
+
+class SiteThemeFooterColors(BaseModel):
+    bg: str | None = None
+    text: str | None = None
+    border: str | None = None
+
+
+class SiteThemeFooterColorsPatch(SiteThemeFooterColors):
+    pass
+
+
+class SiteThemeButtonColors(BaseModel):
+    bg: str | None = None
+    bg_hover: str | None = None
+    text: str | None = None
+    text_hover: str | None = None
+
+
+class SiteThemeButtonColorsPatch(SiteThemeButtonColors):
+    pass
+
+
 class SiteThemeColors(BaseModel):
+    page: SiteThemePageColors | None = None
+    header: SiteThemeHeaderColors | None = None
+    footer: SiteThemeFooterColors | None = None
+    button: SiteThemeButtonColors | None = None
+
+    # Legacy flat theme color fields kept during the migration from the old
+    # single-surface theme contract to the new page/header/footer/button shape.
     bg: str | None = None
     panel: str | None = None
     text: str | None = None
@@ -63,6 +123,9 @@ class SiteThemeRadiusPatch(SiteThemeRadius):
 
 class SiteTheme(BaseModel):
     preset_key: str | None = None
+    fonts: SiteThemeFonts | None = None
+
+    # Legacy single-font field kept during the migration to theme.fonts.*.
     primary_font: str | None = None
     colors: SiteThemeColors | None = None
     layout: SiteThemeLayout | None = None
@@ -71,6 +134,9 @@ class SiteTheme(BaseModel):
 
 class SiteThemePatch(BaseModel):
     preset_key: str | None = None
+    fonts: SiteThemeFontsPatch | None = None
+
+    # Legacy single-font field kept during the migration to theme.fonts.*.
     primary_font: str | None = None
     colors: SiteThemeColorsPatch | None = None
     layout: SiteThemeLayoutPatch | None = None

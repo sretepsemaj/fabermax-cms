@@ -6,14 +6,32 @@ export type OrionSiteSummary = {
 	short_description: string;
 	logo_preference: string;
 	logo_path: string;
+	logo_alt_text: string;
 	site_name_font: string;
+	brand_font: string;
 	style_words: string[];
 	color_preferences: string[];
 	font_preference: string;
 	primary_font: string;
+	nav_font: string;
 	primary_color: string;
 	accent_color: string;
 	theme_mode: 'light' | 'dark' | '' | string;
+	page_bg: string;
+	page_panel: string;
+	page_text: string;
+	page_text_muted: string;
+	page_border: string;
+	header_bg: string;
+	header_text: string;
+	header_border: string;
+	footer_bg: string;
+	footer_text: string;
+	footer_border: string;
+	button_bg: string;
+	button_bg_hover: string;
+	button_text: string;
+	button_text_hover: string;
 	corner_style: 'square' | 'soft' | 'rounded' | string;
 	container_width: string;
 	content_width: string;
@@ -27,9 +45,11 @@ export type OrionSiteSummary = {
 
 export type OrionSiteProposal = {
 	site_name: string;
+	logo_alt_text: string | null;
 	site_name_font: string | null;
 	logo_path: string | null;
 	primary_font: string | null;
+	nav_font: string | null;
 	theme: Record<string, unknown> | null;
 	default_seo_title: string | null;
 	default_seo_description: string | null;

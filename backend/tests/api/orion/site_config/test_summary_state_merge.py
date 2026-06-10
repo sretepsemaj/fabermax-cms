@@ -13,14 +13,14 @@ def test_merge_preserves_branding_fields_when_typography_updates() -> None:
             'card_summary': {
                 'site_name': 'Acme Electric',
                 'logo_path': '/logo.svg',
-                'site_name_font': 'Montserrat',
+                'logo_alt_text': 'Acme Electric logo',
                 'missing_fields': [],
             },
         },
         site_name='Acme Electric',
         logo_preference='has_logo',
         logo_path='/logo.svg',
-        site_name_font='Montserrat',
+        logo_alt_text='Acme Electric logo',
         missing_fields=[],
     )
 
@@ -31,11 +31,16 @@ def test_merge_preserves_branding_fields_when_typography_updates() -> None:
             'card_key': 'typography',
             'card_summary': {
                 'primary_font': 'Inter',
+                'brand_font': 'Montserrat',
+                'nav_font': 'Inter',
                 'missing_fields': [],
             },
         },
         font_preference='Inter',
         primary_font='Inter',
+        brand_font='Montserrat',
+        nav_font='Inter',
+        site_name_font='Montserrat',
         missing_fields=[],
     )
 
@@ -43,8 +48,11 @@ def test_merge_preserves_branding_fields_when_typography_updates() -> None:
 
     assert merged.site_name == 'Acme Electric'
     assert merged.logo_path == '/logo.svg'
+    assert merged.logo_alt_text == 'Acme Electric logo'
     assert merged.site_name_font == 'Montserrat'
+    assert merged.brand_font == 'Montserrat'
     assert merged.primary_font == 'Inter'
+    assert merged.nav_font == 'Inter'
 
 
 

@@ -18,19 +18,19 @@ const {
 
 <div class:list={['flex items-baseline justify-between gap-6', compact ? '' : '']}>
 	<div class="min-w-0">
-		<h1 class:list={[compact ? 'text-xl font-semibold text-[var(--site-color-text)]' : 'text-3xl font-semibold tracking-tight text-[var(--site-color-text)]']}>
+		<h1 class:list={[compact ? 'text-xl font-semibold text-slate-950' : 'text-3xl font-semibold tracking-tight text-slate-950']}>
 			{title}
 		</h1>
 
 		{description && (
-			<p class="mt-2 text-sm text-[var(--site-color-text-muted)]">
+			<p class="mt-2 text-sm text-slate-600">
 				{description}
 		    </p>
 		)}
 	</div>
 
 	{backHref && (
-		<a class="shrink-0 text-sm text-[var(--site-color-text)] underline decoration-[var(--site-color-border)] underline-offset-4" href={backHref}>
+		<a class="shrink-0 text-sm text-slate-700 underline decoration-slate-300 underline-offset-4" href={backHref}>
 			{backLabel}
 		</a>
 	)}

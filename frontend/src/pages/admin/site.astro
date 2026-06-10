@@ -8,7 +8,6 @@ import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
-import AdminSummaryPanel from '../../components/admin/cards/SummaryPanel.astro';
 import SiteConfigSection from '../../features/siteConfig/admin/components/SitePage.astro';
 
 const redirect = await requireAdminOrRedirect(Astro);
@@ -28,12 +27,17 @@ const { t } = await loadAdminContext(Astro, [
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 
 const site = await loadAdminSiteConfig(Astro);
+const themeFonts = site.theme.fonts ?? {};
 
 const summary = {
 	site_name: site.identity.site_name || t('admin.site.summary.untitled', 'Untitled'),
-	site_name_font_label: site.brand.site_name_font?.trim() ? site.brand.site_name_font.trim() : t('admin.site.summary.default', 'Default'),
+	brand_font_label: themeFonts.brand?.trim() ? themeFonts.brand.trim() : t('admin.site.summary.default', 'Default'),
+	nav_font_label: themeFonts.nav?.trim() ? themeFonts.nav.trim() : t('admin.site.summary.default', 'Default'),
 	logo_configured: Boolean(site.identity.logo_path && site.identity.logo_path.trim()),
-	primary_font_label: site.theme.primary_font?.trim() ? site.theme.primary_font.trim() : t('admin.site.summary.default', 'Default'),
+	primary_font_label:
+		themeFonts.primary?.trim() || site.theme.primary_font?.trim()
+			? (themeFonts.primary?.trim() || site.theme.primary_font?.trim())
+			: t('admin.site.summary.default', 'Default'),
 	theme_configured: Boolean(site.theme),
 };
 
@@ -41,7 +45,8 @@ const summaryItems = [
 	{ label: t('admin.site.summary.site_name', 'Site name'), value: summary.site_name },
 	{ label: t('admin.site.summary.logo_configured', 'Logo configured'), value: summary.logo_configured ? t('admin.site.summary.yes', 'Yes') : t('admin.site.summary.no', 'No') },
 	{ label: t('admin.site.summary.body_font', 'Body font'), value: summary.primary_font_label },
-	{ label: t('admin.site.summary.site_name_font', 'Site name font'), value: summary.site_name_font_label },
+	{ label: t('admin.site.summary.site_name_font', 'Brand font'), value: summary.brand_font_label },
+	{ label: t('admin.site.summary.nav_font', 'Nav font'), value: summary.nav_font_label },
 	{ label: t('admin.site.summary.theme_configured', 'Theme configured'), value: summary.theme_configured ? t('admin.site.summary.yes', 'Yes') : t('admin.site.summary.no', 'No') },
 ];
 ---
@@ -67,8 +72,6 @@ const summaryItems = [
 			</AdminAlert>
 		)}
 
-		<AdminSummaryPanel items={summaryItems} />
-
-		<SiteConfigSection site={site} t={t} />
+		<SiteConfigSection site={site} summaryItems={summaryItems} t={t} />
 	</main>
 </Layout>

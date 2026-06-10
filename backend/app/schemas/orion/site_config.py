@@ -38,14 +38,32 @@ class OrionSiteSummary(BaseModel):
     short_description: str = ""
     logo_preference: str = ""
     logo_path: str = ""
+    logo_alt_text: str = ""
     site_name_font: str = ""
+    brand_font: str = ""
     style_words: list[str] = Field(default_factory=list)
     color_preferences: list[str] = Field(default_factory=list)
     font_preference: str = ""
     primary_font: str = ""
+    nav_font: str = ""
     primary_color: str = ""
     accent_color: str = ""
     theme_mode: str = ""
+    page_bg: str = ""
+    page_panel: str = ""
+    page_text: str = ""
+    page_text_muted: str = ""
+    page_border: str = ""
+    header_bg: str = ""
+    header_text: str = ""
+    header_border: str = ""
+    footer_bg: str = ""
+    footer_text: str = ""
+    footer_border: str = ""
+    button_bg: str = ""
+    button_bg_hover: str = ""
+    button_text: str = ""
+    button_text_hover: str = ""
     corner_style: str = "soft"
     container_width: str = ""
     content_width: str = ""
@@ -100,9 +118,11 @@ class OrionSiteDecisionData(BaseModel):
 
 class OrionSiteProposal(BaseModel):
     site_name: str = ""
+    logo_alt_text: str | None = None
     site_name_font: str | None = None
     logo_path: str | None = None
     primary_font: str | None = None
+    nav_font: str | None = None
     theme: SiteTheme | None = None
     default_seo_title: str | None = None
     default_seo_description: str | None = None

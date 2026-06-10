@@ -35,7 +35,16 @@ function baseSiteConfig(saved?: SiteConfig | null): SiteConfig {
 function copyTheme(theme: SiteTheme | null | undefined): SiteTheme {
 	return {
 		...(theme ?? {}),
-		colors: theme?.colors ? { ...theme.colors } : undefined,
+		fonts: theme?.fonts ? { ...theme.fonts } : undefined,
+		colors: theme?.colors
+			? {
+				...theme.colors,
+				page: theme.colors.page ? { ...theme.colors.page } : undefined,
+				header: theme.colors.header ? { ...theme.colors.header } : undefined,
+				footer: theme.colors.footer ? { ...theme.colors.footer } : undefined,
+				button: theme.colors.button ? { ...theme.colors.button } : undefined,
+			}
+			: undefined,
 		layout: theme?.layout ? { ...theme.layout } : undefined,
 		radius: theme?.radius ? { ...theme.radius } : undefined,
 	};
@@ -65,28 +74,32 @@ function themeModeFromProposal(proposal: OrionSiteProposal): string {
 
 function mergedThemeFromProposal(proposal: OrionSiteProposal, base: SiteConfig): SiteTheme {
 	const theme = copyTheme(base.theme);
-	const proposalTheme =
-		proposal.theme && typeof proposal.theme === 'object' && !Array.isArray(proposal.theme)
-			? proposal.theme
-			: {};
-	const colors =
-		proposalTheme.colors && typeof proposalTheme.colors === 'object' && !Array.isArray(proposalTheme.colors)
-			? proposalTheme.colors
-			: null;
-	const layout =
-		proposalTheme.layout && typeof proposalTheme.layout === 'object' && !Array.isArray(proposalTheme.layout)
-			? proposalTheme.layout
-			: null;
-	const radius =
-		proposalTheme.radius && typeof proposalTheme.radius === 'object' && !Array.isArray(proposalTheme.radius)
-			? proposalTheme.radius
-			: null;
+	const proposalTheme = isRecord(proposal.theme) ? (proposal.theme as SiteTheme) : {};
+	const fonts = proposalTheme.fonts && isRecord(proposalTheme.fonts) ? proposalTheme.fonts : null;
+	const colors = proposalTheme.colors && isRecord(proposalTheme.colors) ? proposalTheme.colors : null;
+	const layout = proposalTheme.layout && isRecord(proposalTheme.layout) ? proposalTheme.layout : null;
+	const radius = proposalTheme.radius && isRecord(proposalTheme.radius) ? proposalTheme.radius : null;
 
 	return {
 		...theme,
 		...proposalTheme,
-		primary_font: proposal.primary_font ?? theme.primary_font ?? null,
-		colors: colors ? { ...(theme.colors ?? {}), ...colors } : theme.colors,
+		fonts: fonts
+			? {
+				...(theme.fonts ?? {}),
+				...fonts,
+			}
+			: theme.fonts,
+		primary_font: proposal.primary_font ?? proposalTheme.primary_font ?? theme.primary_font ?? null,
+		colors: colors
+			? {
+				...(theme.colors ?? {}),
+				...colors,
+				page: colors.page ? { ...(theme.colors?.page ?? {}), ...colors.page } : theme.colors?.page,
+				header: colors.header ? { ...(theme.colors?.header ?? {}), ...colors.header } : theme.colors?.header,
+				footer: colors.footer ? { ...(theme.colors?.footer ?? {}), ...colors.footer } : theme.colors?.footer,
+				button: colors.button ? { ...(theme.colors?.button ?? {}), ...colors.button } : theme.colors?.button,
+			}
+			: theme.colors,
 		layout: layout ? { ...(theme.layout ?? {}), ...layout } : theme.layout,
 		radius: radius ? { ...(theme.radius ?? {}), ...radius } : theme.radius,
 	};
@@ -96,19 +109,37 @@ function mergedThemeFromSummary(summary: OrionSiteSummary, base: SiteConfig): Si
 	const cardKey = currentSummaryCardKey(summary);
 	const theme = copyTheme(base.theme);
 
-	if (cardKey === 'typography' || hasText(summary.primary_font)) {
-		theme.primary_font = summary.primary_font.trim() || null;
+	if (cardKey === 'typography' || hasAnyText([summary.primary_font, summary.brand_font, summary.nav_font])) {
+		theme.fonts = {
+			...(theme.fonts ?? {}),
+			primary: summary.primary_font.trim() || theme.fonts?.primary || theme.primary_font || null,
+			brand:
+				summary.brand_font.trim() || summary.site_name_font.trim() || theme.fonts?.brand || null,
+			nav: summary.nav_font.trim() || theme.fonts?.nav || null,
+		};
+		theme.primary_font = theme.fonts.primary ?? null;
 	}
 
 	if (
 		cardKey === 'theme' ||
-		hasAnyText([summary.primary_color, summary.accent_color, summary.theme_mode])
+		hasAnyText([
+			summary.primary_color,
+			summary.accent_color,
+			summary.theme_mode,
+			summary.page_bg,
+			summary.header_bg,
+			summary.footer_bg,
+			summary.button_bg,
+		])
 	) {
-		theme.colors = colorsFromThemeDraft({
-			primary_color: summary.primary_color,
-			accent_color: summary.accent_color,
-			theme_mode: summary.theme_mode === 'dark' ? 'dark' : summary.theme_mode === 'light' ? 'light' : '',
-		});
+		theme.colors = {
+			...(theme.colors ?? {}),
+			...colorsFromThemeDraft({
+				primary_color: summary.primary_color,
+				accent_color: summary.accent_color,
+				theme_mode: summary.theme_mode === 'dark' ? 'dark' : summary.theme_mode === 'light' ? 'light' : '',
+			}),
+		};
 	}
 
 	if (
@@ -140,18 +171,21 @@ export function siteConfigDisplayFromProposal(
 	saved?: SiteConfig | null,
 ): SiteConfigDisplay {
 	const base = baseSiteConfig(saved);
+	const theme = mergedThemeFromProposal(proposal, base);
+	const brandFont = theme.fonts?.brand ?? proposal.site_name_font ?? base.brand.site_name_font ?? null;
 	const site: SiteConfig = {
 		...base,
 		identity: {
 			...base.identity,
 			site_name: proposal.site_name || base.identity.site_name,
 			logo_path: proposal.logo_path ?? base.identity.logo_path,
+			logo_alt_text: proposal.logo_alt_text ?? base.identity.logo_alt_text,
 		},
 		brand: {
 			...base.brand,
-			site_name_font: proposal.site_name_font ?? base.brand.site_name_font,
+			site_name_font: brandFont,
 		},
-		theme: mergedThemeFromProposal(proposal, base),
+		theme,
 		seo_defaults: {
 			...base.seo_defaults,
 			title: proposal.default_seo_title ?? base.seo_defaults.title,
@@ -161,7 +195,7 @@ export function siteConfigDisplayFromProposal(
 
 	return {
 		site,
-		resolvedTheme: resolveSiteTheme(site.theme, site.theme.primary_font),
+		resolvedTheme: resolveSiteTheme(site.theme),
 		themeMode: themeModeFromProposal(proposal),
 	};
 }
@@ -172,6 +206,7 @@ export function siteConfigDisplayFromSummary(
 ): SiteConfigDisplay {
 	const base = baseSiteConfig(saved);
 	const cardKey = currentSummaryCardKey(summary);
+	const theme = mergedThemeFromSummary(summary, base);
 	const site: SiteConfig = {
 		...base,
 		identity: {
@@ -184,15 +219,19 @@ export function siteConfigDisplayFromSummary(
 				cardKey === 'branding' || hasText(summary.logo_path)
 					? summary.logo_path.trim() || null
 					: base.identity.logo_path,
+			logo_alt_text:
+				cardKey === 'branding' || hasText(summary.logo_alt_text)
+					? summary.logo_alt_text.trim() || null
+					: base.identity.logo_alt_text,
 		},
 		brand: {
 			...base.brand,
 			site_name_font:
-				cardKey === 'branding' || hasText(summary.site_name_font)
-					? summary.site_name_font.trim() || null
+				cardKey === 'typography' || hasText(summary.brand_font) || hasText(summary.site_name_font)
+					? summary.brand_font.trim() || summary.site_name_font.trim() || null
 					: base.brand.site_name_font,
 		},
-		theme: mergedThemeFromSummary(summary, base),
+		theme,
 		seo_defaults: {
 			...base.seo_defaults,
 			title:
@@ -208,7 +247,7 @@ export function siteConfigDisplayFromSummary(
 
 	return {
 		site,
-		resolvedTheme: resolveSiteTheme(site.theme, site.theme.primary_font),
+		resolvedTheme: resolveSiteTheme(site.theme),
 		themeMode: summaryThemeMode(summary),
 	};
 }

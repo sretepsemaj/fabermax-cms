@@ -4,7 +4,17 @@ import re
 from typing import Any, TypedDict
 
 from app.schemas.orion import OrionSitePatchChange, OrionSiteProposal, OrionSiteSummary
-from app.schemas.site_config import SiteTheme, SiteThemeColors, SiteThemeLayout, SiteThemeRadius
+from app.schemas.site_config import (
+    SiteTheme,
+    SiteThemeButtonColors,
+    SiteThemeColors,
+    SiteThemeFonts,
+    SiteThemeFooterColors,
+    SiteThemeHeaderColors,
+    SiteThemeLayout,
+    SiteThemePageColors,
+    SiteThemeRadius,
+)
 from app.services.orion.text import string_value
 
 
@@ -59,11 +69,9 @@ def _theme_color_value(summary: OrionSiteSummary, field_name: str, fallback_inde
     return fallback_value.strip() if isinstance(fallback_value, str) else ""
 
 
-
 def _theme_mode(summary: OrionSiteSummary) -> str:
     mode = _summary_text(summary, "theme_mode").lower()
     return mode if mode in {"light", "dark"} else "light"
-
 
 
 def _palette_for_color(value: str) -> ThemePalette:
@@ -76,7 +84,6 @@ def _palette_for_color(value: str) -> ThemePalette:
     return COLOR_PALETTES["blue"]
 
 
-
 def _radius_value(summary: OrionSiteSummary, field_name: str, *, fallback_style: str | None = None) -> str | None:
     explicit = _summary_text(summary, field_name)
     if explicit:
@@ -84,7 +91,6 @@ def _radius_value(summary: OrionSiteSummary, field_name: str, *, fallback_style:
     if fallback_style is None:
         return None
     return CORNER_STYLE_RADIUS.get(fallback_style)
-
 
 
 def _layout_for_site_config_summary(summary: OrionSiteSummary) -> SiteThemeLayout:
@@ -96,7 +102,6 @@ def _layout_for_site_config_summary(summary: OrionSiteSummary) -> SiteThemeLayou
     )
 
 
-
 def _radius_for_site_config_summary(summary: OrionSiteSummary) -> SiteThemeRadius:
     fallback_style = _summary_text(summary, "corner_style") or "soft"
     return SiteThemeRadius(
@@ -104,55 +109,6 @@ def _radius_for_site_config_summary(summary: OrionSiteSummary) -> SiteThemeRadiu
         button=_radius_value(summary, "button_radius", fallback_style=fallback_style),
         input=_radius_value(summary, "input_radius", fallback_style=fallback_style),
     )
-
-
-
-def theme_for_site_config_summary(summary: OrionSiteSummary) -> SiteTheme:
-    theme_mode = _theme_mode(summary)
-    primary_color = _theme_color_value(summary, "primary_color", fallback_index=0)
-    accent_color = _theme_color_value(summary, "accent_color", fallback_index=1) or primary_color
-
-    primary = _palette_for_color(primary_color or "blue")
-    accent = _palette_for_color(accent_color or primary_color or "blue")
-
-    if theme_mode == "dark":
-        colors = SiteThemeColors(
-            bg="#0f172a",
-            panel="#111827",
-            text="#f8fafc",
-            text_muted="#cbd5e1",
-            border=accent["base"],
-            border_soft=accent["hover"],
-            button_bg=primary["base"],
-            button_bg_hover=primary["hover"],
-            button_text="#ffffff",
-            button_text_hover="#ffffff",
-        )
-    else:
-        colors = SiteThemeColors(
-            bg="#ffffff",
-            panel="#f8fafc",
-            text="#0f172a",
-            text_muted="#475569",
-            border=accent["base"],
-            border_soft=accent["soft"],
-            button_bg=primary["base"],
-            button_bg_hover=primary["hover"],
-            button_text="#ffffff",
-            button_text_hover="#ffffff",
-        )
-
-    layout = _layout_for_site_config_summary(summary)
-    radius = _radius_for_site_config_summary(summary)
-
-    return SiteTheme(
-        preset_key=theme_mode,
-        primary_font=primary_font_for_site_config_summary(summary),
-        colors=colors,
-        layout=layout,
-        radius=radius,
-    )
-
 
 
 def _resolved_primary_font(font_preference: str) -> str | None:
@@ -171,10 +127,156 @@ def _resolved_primary_font(font_preference: str) -> str | None:
     return None
 
 
+def _resolved_optional_font(font_value: str) -> str | None:
+    value = font_value.strip()
+    if not value or value.lower() in {"unknown", "none", "not sure yet"}:
+        return None
+    return _resolved_primary_font(value)
+
+
 def primary_font_for_site_config_summary(summary: OrionSiteSummary) -> str | None:
     font_preference = _summary_text(summary, "primary_font") or _summary_text(summary, "font_preference")
     return _resolved_primary_font(font_preference)
 
+
+def _brand_font_for_site_config_summary(summary: OrionSiteSummary) -> str | None:
+    explicit = _summary_text(summary, "brand_font") or _summary_text(summary, "site_name_font")
+    return _resolved_optional_font(explicit)
+
+
+def _nav_font_for_site_config_summary(summary: OrionSiteSummary) -> str | None:
+    return _resolved_optional_font(_summary_text(summary, "nav_font"))
+
+
+def _theme_palette_colors(summary: OrionSiteSummary) -> tuple[ThemePalette, ThemePalette, str]:
+    primary_color = _theme_color_value(summary, "primary_color", fallback_index=0)
+    accent_color = _theme_color_value(summary, "accent_color", fallback_index=1) or primary_color
+    primary = _palette_for_color(primary_color or "blue")
+    accent = _palette_for_color(accent_color or primary_color or "blue")
+    return primary, accent, _theme_mode(summary)
+
+
+def _page_colors_for_site_config_summary(summary: OrionSiteSummary) -> SiteThemePageColors:
+    _primary, accent, theme_mode = _theme_palette_colors(summary)
+    defaults = (
+        {
+            "bg": "#0f172a",
+            "panel": "#111827",
+            "text": "#f8fafc",
+            "text_muted": "#cbd5e1",
+            "border": accent["base"],
+        }
+        if theme_mode == "dark"
+        else {
+            "bg": "#ffffff",
+            "panel": "#f8fafc",
+            "text": "#0f172a",
+            "text_muted": "#475569",
+            "border": accent["base"],
+        }
+    )
+    return SiteThemePageColors(
+        bg=_summary_text(summary, "page_bg") or defaults["bg"],
+        panel=_summary_text(summary, "page_panel") or defaults["panel"],
+        text=_summary_text(summary, "page_text") or defaults["text"],
+        text_muted=_summary_text(summary, "page_text_muted") or defaults["text_muted"],
+        border=_summary_text(summary, "page_border") or defaults["border"],
+    )
+
+
+def _header_colors_for_site_config_summary(summary: OrionSiteSummary) -> SiteThemeHeaderColors:
+    _primary, accent, theme_mode = _theme_palette_colors(summary)
+    defaults = (
+        {
+            "bg": "#020617",
+            "text": "#f8fafc",
+            "border": accent["hover"],
+        }
+        if theme_mode == "dark"
+        else {
+            "bg": "#ffffff",
+            "text": "#0f172a",
+            "border": accent["soft"],
+        }
+    )
+    return SiteThemeHeaderColors(
+        bg=_summary_text(summary, "header_bg") or defaults["bg"],
+        text=_summary_text(summary, "header_text") or defaults["text"],
+        border=_summary_text(summary, "header_border") or defaults["border"],
+    )
+
+
+def _footer_colors_for_site_config_summary(summary: OrionSiteSummary) -> SiteThemeFooterColors:
+    _primary, accent, theme_mode = _theme_palette_colors(summary)
+    defaults = (
+        {
+            "bg": "#111827",
+            "text": "#e2e8f0",
+            "border": accent["base"],
+        }
+        if theme_mode == "dark"
+        else {
+            "bg": "#e2e8f0",
+            "text": "#0f172a",
+            "border": accent["soft"],
+        }
+    )
+    return SiteThemeFooterColors(
+        bg=_summary_text(summary, "footer_bg") or defaults["bg"],
+        text=_summary_text(summary, "footer_text") or defaults["text"],
+        border=_summary_text(summary, "footer_border") or defaults["border"],
+    )
+
+
+def _button_colors_for_site_config_summary(summary: OrionSiteSummary) -> SiteThemeButtonColors:
+    primary, _accent, _theme_mode_value = _theme_palette_colors(summary)
+    return SiteThemeButtonColors(
+        bg=_summary_text(summary, "button_bg") or primary["base"],
+        bg_hover=_summary_text(summary, "button_bg_hover") or primary["hover"],
+        text=_summary_text(summary, "button_text") or "#ffffff",
+        text_hover=_summary_text(summary, "button_text_hover") or "#ffffff",
+    )
+
+
+def theme_for_site_config_summary(summary: OrionSiteSummary) -> SiteTheme:
+    theme_mode = _theme_mode(summary)
+    page = _page_colors_for_site_config_summary(summary)
+    header = _header_colors_for_site_config_summary(summary)
+    footer = _footer_colors_for_site_config_summary(summary)
+    button = _button_colors_for_site_config_summary(summary)
+    layout = _layout_for_site_config_summary(summary)
+    radius = _radius_for_site_config_summary(summary)
+    primary_font = primary_font_for_site_config_summary(summary)
+    brand_font = _brand_font_for_site_config_summary(summary) or primary_font
+    nav_font = _nav_font_for_site_config_summary(summary) or primary_font
+
+    return SiteTheme(
+        preset_key=theme_mode,
+        fonts=SiteThemeFonts(
+            primary=primary_font,
+            brand=brand_font,
+            nav=nav_font,
+        ),
+        primary_font=primary_font,
+        colors=SiteThemeColors(
+            page=page,
+            header=header,
+            footer=footer,
+            button=button,
+            bg=page.bg,
+            panel=page.panel,
+            text=page.text,
+            text_muted=page.text_muted,
+            border=page.border,
+            border_soft=header.border or footer.border,
+            button_bg=button.bg,
+            button_bg_hover=button.bg_hover,
+            button_text=button.text,
+            button_text_hover=button.text_hover,
+        ),
+        layout=layout,
+        radius=radius,
+    )
 
 
 def _agent_notes_for_site_config(summary: OrionSiteSummary) -> str:
@@ -183,6 +285,8 @@ def _agent_notes_for_site_config(summary: OrionSiteSummary) -> str:
         f"Primary font: {_summary_text(summary, 'primary_font') or _summary_text(summary, 'font_preference')}"
         if (_summary_text(summary, 'primary_font') or _summary_text(summary, 'font_preference'))
         else "",
+        f"Brand font: {_summary_text(summary, 'brand_font')}" if _summary_text(summary, 'brand_font') else "",
+        f"Nav font: {_summary_text(summary, 'nav_font')}" if _summary_text(summary, 'nav_font') else "",
         f"Theme colors: {', '.join(summary.color_preferences)}" if summary.color_preferences else "",
         f"Theme mode: {_theme_mode(summary)}" if _theme_mode(summary) else "",
     ]
@@ -195,7 +299,6 @@ def _agent_notes_for_site_config(summary: OrionSiteSummary) -> str:
     )
 
 
-
 def propose_site_config_from_summary(
     summary: OrionSiteSummary,
     *,
@@ -204,25 +307,39 @@ def propose_site_config_from_summary(
 ) -> OrionSiteProposal:
     card_data = card_summary or {}
 
-    site_name_font = _summary_text(summary, "site_name_font") or None
-    if active_card_key == "branding":
-        site_name_font = string_value(card_data.get("site_name_font")) or site_name_font
-
     logo_path = _summary_text(summary, "logo_path") or None
+    logo_alt_text = _summary_text(summary, "logo_alt_text") or None
     if active_card_key == "branding":
         logo_path = string_value(card_data.get("logo_path")) or logo_path
+        logo_alt_text = string_value(card_data.get("logo_alt_text")) or logo_alt_text
 
     theme = theme_for_site_config_summary(summary)
     primary_font = theme.primary_font
+    site_name_font = theme.fonts.brand if theme.fonts else None
+    nav_font = theme.fonts.nav if theme.fonts else None
+
     if active_card_key == "typography":
         primary_font = _resolved_primary_font(string_value(card_data.get("primary_font"))) or primary_font
-        theme = theme.model_copy(update={"primary_font": primary_font})
+        site_name_font = _resolved_optional_font(string_value(card_data.get("brand_font"))) or site_name_font or primary_font
+        nav_font = _resolved_optional_font(string_value(card_data.get("nav_font"))) or nav_font or primary_font
+        theme = theme.model_copy(
+            update={
+                "primary_font": primary_font,
+                "fonts": SiteThemeFonts(
+                    primary=primary_font,
+                    brand=site_name_font,
+                    nav=nav_font,
+                ),
+            }
+        )
 
     return OrionSiteProposal(
         site_name=summary.site_name,
+        logo_alt_text=logo_alt_text,
         site_name_font=site_name_font,
         logo_path=logo_path,
         primary_font=primary_font,
+        nav_font=nav_font,
         theme=theme,
         default_seo_title=summary.seo_title or None,
         default_seo_description=(summary.seo_description or summary.short_description) or None,
@@ -236,7 +353,6 @@ def propose_site_config_from_summary(
             "orion_summary": summary.model_dump(mode="python"),
         },
     )
-
 
 
 def site_config_patch_payload(

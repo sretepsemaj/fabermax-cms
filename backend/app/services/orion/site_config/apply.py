@@ -10,6 +10,8 @@ from app.schemas.site_config import (
     SiteIdentity,
     SiteSeoDefaults,
     SiteTheme,
+    SiteThemeColors,
+    SiteThemeFonts,
 )
 from app.services.orion.site_config.patch import patch_site_config_from_proposal
 from app.services.orion.site_config.summary_state import site_config_summary_from_data
@@ -29,15 +31,14 @@ def apply_site_config_proposal(
         identity=SiteIdentity(
             site_name=proposal.site_name or current.identity.site_name,
             logo_path=_identity_logo_path(current, proposal, summary),
-            logo_alt_text=proposal.site_name
-            or current.identity.logo_alt_text
-            or current.identity.site_name,
+            logo_alt_text=_identity_logo_alt_text(current, proposal),
         ),
         brand=SiteBrand(
             site_name_font=_brand_site_name_font(current, proposal, summary),
         ),
         theme=SiteTheme(
             preset_key=_theme_preset_key(current, proposed_theme, summary),
+            fonts=_theme_fonts(current, proposal, summary),
             primary_font=_theme_primary_font(current, proposal, summary),
             colors=_theme_colors(current, proposed_theme, summary),
             layout=_theme_layout(current, proposed_theme, summary),
@@ -98,9 +99,23 @@ def _identity_logo_path(current: SiteConfigRead, proposal: OrionSiteProposal, su
 
 
 
+def _identity_logo_alt_text(current: SiteConfigRead, proposal: OrionSiteProposal) -> str | None:
+    if proposal.logo_alt_text is not None:
+        return proposal.logo_alt_text
+    if proposal.site_name:
+        return proposal.site_name
+    return current.identity.logo_alt_text or current.identity.site_name
+
+
+
 def _brand_site_name_font(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> str | None:
+    proposal_fonts = proposal.theme.fonts if proposal.theme is not None else None
+    if proposal_fonts is not None and proposal_fonts.brand is not None and _typography_changed(summary):
+        return proposal_fonts.brand
     if proposal.site_name_font is not None:
         return proposal.site_name_font
+    if _summary_text(summary, "brand_font"):
+        return current.theme.fonts.brand if current.theme.fonts is not None and current.theme.fonts.brand else _summary_text(summary, "brand_font")
     if _summary_text(summary, "site_name_font"):
         return _summary_text(summary, "site_name_font")
     return current.brand.site_name_font
@@ -108,13 +123,35 @@ def _brand_site_name_font(current: SiteConfigRead, proposal: OrionSiteProposal, 
 
 
 def _theme_preset_key(current: SiteConfigRead, proposed_theme: SiteTheme | None, summary: OrionSiteSummary | None) -> str | None:
-    if _summary_text(summary, "theme_mode") and proposed_theme is not None:
+    if _theme_changed(summary) and proposed_theme is not None:
         return proposed_theme.preset_key
     return current.theme.preset_key
 
 
 
+def _theme_fonts(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> SiteThemeFonts | None:
+    current_fonts = current.theme.fonts or SiteThemeFonts(
+        primary=current.theme.primary_font,
+        brand=current.brand.site_name_font,
+        nav=current.theme.primary_font,
+    )
+    proposal_fonts = proposal.theme.fonts if proposal.theme is not None else None
+
+    if proposal_fonts is not None and _typography_changed(summary):
+        return SiteThemeFonts(
+            primary=proposal_fonts.primary or current_fonts.primary,
+            brand=proposal_fonts.brand or current_fonts.brand or current.brand.site_name_font,
+            nav=proposal_fonts.nav or current_fonts.nav or proposal_fonts.primary or current_fonts.primary,
+        )
+
+    return current_fonts
+
+
+
 def _theme_primary_font(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> str | None:
+    proposal_fonts = proposal.theme.fonts if proposal.theme is not None else None
+    if proposal_fonts is not None and proposal_fonts.primary is not None and _typography_changed(summary):
+        return proposal_fonts.primary
     if proposal.primary_font is not None and (
         _summary_text(summary, "primary_font") or _summary_text(summary, "font_preference")
     ):
@@ -123,14 +160,8 @@ def _theme_primary_font(current: SiteConfigRead, proposal: OrionSiteProposal, su
 
 
 
-def _theme_colors(current: SiteConfigRead, proposed_theme: SiteTheme | None, summary: OrionSiteSummary | None):
-    if proposed_theme is not None and (
-        _summary_text(summary, "primary_color")
-        or _summary_text(summary, "accent_color")
-        or _summary_text(summary, "theme_mode")
-        or _summary_list(summary, "color_preferences")
-        or _summary_list(summary, "style_words")
-    ):
+def _theme_colors(current: SiteConfigRead, proposed_theme: SiteTheme | None, summary: OrionSiteSummary | None) -> SiteThemeColors | None:
+    if proposed_theme is not None and _theme_changed(summary):
         return proposed_theme.colors
     return current.theme.colors
 
@@ -170,3 +201,40 @@ def _seo_description(current: SiteConfigRead, proposal: OrionSiteProposal, summa
     ):
         return proposal.default_seo_description
     return current.seo_defaults.description
+
+
+
+def _typography_changed(summary: OrionSiteSummary | None) -> bool:
+    return bool(
+        _summary_text(summary, "primary_font")
+        or _summary_text(summary, "font_preference")
+        or _summary_text(summary, "brand_font")
+        or _summary_text(summary, "nav_font")
+        or _summary_text(summary, "site_name_font")
+    )
+
+
+
+def _theme_changed(summary: OrionSiteSummary | None) -> bool:
+    return bool(
+        _summary_text(summary, "primary_color")
+        or _summary_text(summary, "accent_color")
+        or _summary_text(summary, "theme_mode")
+        or _summary_text(summary, "page_bg")
+        or _summary_text(summary, "page_panel")
+        or _summary_text(summary, "page_text")
+        or _summary_text(summary, "page_text_muted")
+        or _summary_text(summary, "page_border")
+        or _summary_text(summary, "header_bg")
+        or _summary_text(summary, "header_text")
+        or _summary_text(summary, "header_border")
+        or _summary_text(summary, "footer_bg")
+        or _summary_text(summary, "footer_text")
+        or _summary_text(summary, "footer_border")
+        or _summary_text(summary, "button_bg")
+        or _summary_text(summary, "button_bg_hover")
+        or _summary_text(summary, "button_text")
+        or _summary_text(summary, "button_text_hover")
+        or _summary_list(summary, "color_preferences")
+        or _summary_list(summary, "style_words")
+    )

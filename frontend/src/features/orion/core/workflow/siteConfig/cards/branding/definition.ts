@@ -14,8 +14,8 @@ export function brandingDraftFromSiteSummary(summary: OrionSiteSummary | null): 
 
 	return {
 		site_name: summary.site_name || '',
-		logo_path: null,
-		site_name_font: null,
+		logo_path: summary.logo_path || null,
+		logo_alt_text: summary.logo_alt_text || null,
 	};
 }
 
@@ -37,10 +37,7 @@ export function brandingPatchFromSiteSummary(summary: OrionSiteSummary): Partial
 		identity: {
 			site_name: draft.site_name,
 			logo_path: draft.logo_path || null,
-			logo_alt_text: draft.site_name || null,
-		},
-		brand: {
-			site_name_font: draft.site_name_font || null,
+			logo_alt_text: draft.logo_alt_text || draft.site_name || null,
 		},
 	};
 }
@@ -48,9 +45,9 @@ export function brandingPatchFromSiteSummary(summary: OrionSiteSummary): Partial
 export const brandingCard: SiteConfigCard = {
 	cardKey: SITE_CONFIG_BRANDING_CARD_KEY,
 	title: 'Branding',
-	saveLabel: 'Save branding',
-	entryMessage: 'You’re on Branding. This card controls the site name, optional logo path, and optional site-name font.',
-	successMessage: 'Branding saved. Next, let’s choose the main typography for the site.',
+	saveLabel: 'Apply branding',
+	entryMessage: 'You’re on Branding. This card controls the site name, optional logo path, and optional logo alt text.',
+	successMessage: 'Branding applied to the draft. Next, let’s choose the main typography for the site.',
 	nextCardKey: SITE_CONFIG_TYPOGRAPHY_CARD_KEY,
 	draftFromSummary: brandingDraftFromSiteSummary,
 	isSummary: isBrandingSummary,
@@ -65,7 +62,7 @@ function brandingDraftFromModelInput(value: unknown): OrionSiteConfigBrandingDra
 	return {
 		site_name: stringValue(cardSummary.site_name),
 		logo_path: stringValue(cardSummary.logo_path) || null,
-		site_name_font: stringValue(cardSummary.site_name_font) || null,
+		logo_alt_text: stringValue(cardSummary.logo_alt_text) || null,
 	};
 }
 

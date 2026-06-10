@@ -28,7 +28,7 @@ function brandingDraft(summary: OrionSiteSummary) {
 	return {
 		site_name: stringValue(cardSummary.site_name),
 		logo_path: stringValue(cardSummary.logo_path) || null,
-		site_name_font: stringValue(cardSummary.site_name_font) || null,
+		logo_alt_text: stringValue(cardSummary.logo_alt_text) || null,
 	};
 }
 
@@ -40,6 +40,8 @@ function typographyDraft(summary: OrionSiteSummary) {
 
 	return {
 		primary_font: stringValue(cardSummary.primary_font),
+		brand_font: stringValue(cardSummary.brand_font) || null,
+		nav_font: stringValue(cardSummary.nav_font) || null,
 	};
 }
 
@@ -93,9 +95,7 @@ export function createSiteConfigSummaryMessage(
 			role: 'assistant',
 			text: '',
 			review: createBrandingCardReview(draft, labels),
-			actions: [
-				{ id: 'confirm_summary', label: 'Save branding' },
-			],
+			actions: [{ id: 'confirm_summary', label: 'Apply branding' }],
 		};
 	}
 
@@ -105,9 +105,7 @@ export function createSiteConfigSummaryMessage(
 			role: 'assistant',
 			text: '',
 			review: createTypographyCardReview(typography, labels),
-			actions: [
-				{ id: 'confirm_summary', label: 'Save typography' },
-			],
+			actions: [{ id: 'confirm_summary', label: 'Apply typography' }],
 		};
 	}
 
@@ -117,9 +115,7 @@ export function createSiteConfigSummaryMessage(
 			role: 'assistant',
 			text: '',
 			review: createThemeCardReview(theme, labels),
-			actions: [
-				{ id: 'confirm_summary', label: 'Save theme' },
-			],
+			actions: [{ id: 'confirm_summary', label: 'Apply theme' }],
 		};
 	}
 
@@ -129,9 +125,7 @@ export function createSiteConfigSummaryMessage(
 			role: 'assistant',
 			text: '',
 			review: createComponentsCardReview(components, labels),
-			actions: [
-				{ id: 'confirm_summary', label: 'Save components' },
-			],
+			actions: [{ id: 'confirm_summary', label: 'Apply components' }],
 		};
 	}
 
@@ -141,9 +135,7 @@ export function createSiteConfigSummaryMessage(
 			role: 'assistant',
 			text: '',
 			review: createSeoCardReview(seo, labels),
-			actions: [
-				{ id: 'confirm_summary', label: 'Save SEO' },
-			],
+			actions: [{ id: 'confirm_summary', label: 'Apply SEO' }],
 		};
 	}
 
@@ -174,9 +166,7 @@ export function createSiteConfigProposalMessage(
 			role: 'assistant',
 			text: '',
 			review: createSiteConfigPatchReviewCard(proposal, labels),
-			actions: [
-				{ id: 'apply_proposal', label: labels.siteApplyProposal },
-			],
+			actions: [{ id: 'apply_proposal', label: labels.siteApplyProposal }],
 		};
 	}
 
@@ -184,9 +174,7 @@ export function createSiteConfigProposalMessage(
 		role: 'assistant',
 		text: '',
 		review: createSiteConfigProposalReviewCard(proposal, labels),
-		actions: [
-			{ id: 'apply_proposal', label: labels.siteApplyProposal },
-		],
+		actions: [{ id: 'apply_proposal', label: labels.siteApplyProposal }],
 	};
 }
 
