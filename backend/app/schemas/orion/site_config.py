@@ -36,14 +36,34 @@ class OrionSiteSummary(BaseModel):
     model_input: dict[str, object] = Field(default_factory=dict)
     site_name: str = ""
     short_description: str = ""
-    logo_preference: str = ""
+    logo_preference: str = Field(
+        default="",
+        deprecated=True,
+        description="Legacy branding preference flag. Prefer explicit logo_path/logo_alt_text and card-owned branding inputs.",
+    )
     logo_path: str = ""
     logo_alt_text: str = ""
-    site_name_font: str = ""
+    site_name_font: str = Field(
+        default="",
+        deprecated=True,
+        description="Legacy typography mirror. Prefer brand_font as the Typography card-owned brand font field.",
+    )
     brand_font: str = ""
-    style_words: list[str] = Field(default_factory=list)
-    color_preferences: list[str] = Field(default_factory=list)
-    font_preference: str = ""
+    style_words: list[str] = Field(
+        default_factory=list,
+        deprecated=True,
+        description="Legacy theme guidance list retained for patch-era and migration compatibility.",
+    )
+    color_preferences: list[str] = Field(
+        default_factory=list,
+        deprecated=True,
+        description="Legacy theme color preference list retained for patch-era and migration compatibility.",
+    )
+    font_preference: str = Field(
+        default="",
+        deprecated=True,
+        description="Legacy primary font preference mirror. Prefer primary_font.",
+    )
     primary_font: str = ""
     nav_font: str = ""
     primary_color: str = ""
@@ -64,7 +84,11 @@ class OrionSiteSummary(BaseModel):
     button_bg_hover: str = ""
     button_text: str = ""
     button_text_hover: str = ""
-    corner_style: str = "soft"
+    corner_style: str = Field(
+        default="soft",
+        deprecated=True,
+        description="Legacy component style shorthand retained while radius fields remain the canonical component controls.",
+    )
     container_width: str = ""
     content_width: str = ""
     card_radius: str = ""
@@ -119,15 +143,27 @@ class OrionSiteDecisionData(BaseModel):
 class OrionSiteProposal(BaseModel):
     site_name: str = ""
     logo_alt_text: str | None = None
-    site_name_font: str | None = None
+    site_name_font: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.fonts.brand in proposal responses.",
+    )
     logo_path: str | None = None
-    primary_font: str | None = None
-    nav_font: str | None = None
+    primary_font: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.fonts.primary in proposal responses.",
+    )
+    nav_font: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.fonts.nav in proposal responses.",
+    )
     theme: SiteTheme | None = None
     default_seo_title: str | None = None
     default_seo_description: str | None = None
     agent_notes: str = ""
-    apply_mode: Literal["put", "patch"] = "patch"
+    apply_mode: Literal["put", "patch"] = "put"
     metadata: dict[str, object] = Field(default_factory=dict)
 
 
@@ -178,6 +214,8 @@ class OrionSitePatchProposalRequest(BaseModel):
 
 
 class OrionSitePatchProposal(BaseModel):
+    """Legacy patch-era proposal shape retained for compatibility with older Orion flows."""
+
     changes: list[OrionSitePatchChange] = Field(default_factory=list)
     agent_notes: str = ""
     metadata: dict[str, Any] = Field(default_factory=dict)

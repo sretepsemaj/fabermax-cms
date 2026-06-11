@@ -6,13 +6,12 @@ from app.schemas.orion import OrionSiteSummary
 from app.services.orion.text import string_list, string_value
 
 CARD_OWNED_TEXT_FIELDS: dict[str, tuple[str, ...]] = {
-    "branding": ("site_name", "logo_preference", "logo_path", "logo_alt_text"),
-    "typography": ("primary_font", "font_preference", "brand_font", "nav_font", "site_name_font"),
+    "branding": ("site_name", "logo_path", "logo_alt_text"),
+    "typography": ("primary_font", "brand_font", "nav_font"),
     "theme": (
         "primary_color",
         "accent_color",
         "theme_mode",
-        "corner_style",
         "page_bg",
         "page_panel",
         "page_text",
@@ -105,21 +104,34 @@ def compact_site_config_summary_context(
     if not summary_data:
         return None
 
+    site_name = string_value(summary_data.get("site_name"))
+    short_description = string_value(summary_data.get("short_description"))
+    logo_path = string_value(summary_data.get("logo_path"))
+    logo_alt_text = string_value(summary_data.get("logo_alt_text"))
+    brand_font = string_value(summary_data.get("brand_font")) or string_value(summary_data.get("site_name_font"))
+    primary_font = string_value(summary_data.get("primary_font")) or string_value(summary_data.get("font_preference"))
+    nav_font = string_value(summary_data.get("nav_font"))
+    primary_color = string_value(summary_data.get("primary_color"))
+    accent_color = string_value(summary_data.get("accent_color"))
+    explicit_color_preferences = string_list(summary_data.get("color_preferences"))
+    color_preferences = explicit_color_preferences or [color for color in [primary_color, accent_color] if color]
+    corner_style = string_value(summary_data.get("corner_style"))
+
     return {
-        "site_name": string_value(summary_data.get("site_name")),
-        "short_description": string_value(summary_data.get("short_description")),
-        "logo_preference": string_value(summary_data.get("logo_preference")),
-        "logo_path": string_value(summary_data.get("logo_path")),
-        "logo_alt_text": string_value(summary_data.get("logo_alt_text")),
-        "site_name_font": string_value(summary_data.get("site_name_font")),
-        "brand_font": string_value(summary_data.get("brand_font")),
+        "site_name": site_name,
+        "short_description": short_description,
+        "logo_preference": "has_logo" if logo_path else "no_logo",
+        "logo_path": logo_path,
+        "logo_alt_text": logo_alt_text,
+        "site_name_font": brand_font,
+        "brand_font": brand_font,
         "style_words": string_list(summary_data.get("style_words")),
-        "color_preferences": string_list(summary_data.get("color_preferences")),
-        "font_preference": string_value(summary_data.get("font_preference")),
-        "primary_font": string_value(summary_data.get("primary_font")),
-        "nav_font": string_value(summary_data.get("nav_font")),
-        "primary_color": string_value(summary_data.get("primary_color")),
-        "accent_color": string_value(summary_data.get("accent_color")),
+        "color_preferences": color_preferences,
+        "font_preference": primary_font,
+        "primary_font": primary_font,
+        "nav_font": nav_font,
+        "primary_color": primary_color,
+        "accent_color": accent_color,
         "theme_mode": string_value(summary_data.get("theme_mode")),
         "page_bg": string_value(summary_data.get("page_bg")),
         "page_panel": string_value(summary_data.get("page_panel")),
@@ -136,7 +148,7 @@ def compact_site_config_summary_context(
         "button_bg_hover": string_value(summary_data.get("button_bg_hover")),
         "button_text": string_value(summary_data.get("button_text")),
         "button_text_hover": string_value(summary_data.get("button_text_hover")),
-        "corner_style": string_value(summary_data.get("corner_style")),
+        "corner_style": corner_style,
         "container_width": string_value(summary_data.get("container_width")),
         "content_width": string_value(summary_data.get("content_width")),
         "card_radius": string_value(summary_data.get("card_radius")),
@@ -168,14 +180,14 @@ def site_config_summary_from_data(
         model_input=model_input or {},
         site_name=string_value(compact.get("site_name")),
         short_description=string_value(compact.get("short_description")),
-        logo_preference=string_value(compact.get("logo_preference")),
+        logo_preference="has_logo" if string_value(compact.get("logo_path")) else "no_logo",
         logo_path=string_value(compact.get("logo_path")),
         logo_alt_text=string_value(compact.get("logo_alt_text")),
-        site_name_font=string_value(compact.get("site_name_font")),
+        site_name_font=string_value(compact.get("brand_font")),
         brand_font=string_value(compact.get("brand_font")),
         style_words=string_list(compact.get("style_words")),
         color_preferences=string_list(compact.get("color_preferences")),
-        font_preference=string_value(compact.get("font_preference")),
+        font_preference=string_value(compact.get("primary_font")),
         primary_font=string_value(compact.get("primary_font")),
         nav_font=string_value(compact.get("nav_font")),
         primary_color=string_value(compact.get("primary_color")),
@@ -283,14 +295,14 @@ def merge_site_config_summary(
         model_input=next_summary.model_input,
         site_name=string_value(merged_data.get("site_name")),
         short_description=string_value(merged_data.get("short_description")),
-        logo_preference=string_value(merged_data.get("logo_preference")),
+        logo_preference="has_logo" if string_value(merged_data.get("logo_path")) else "no_logo",
         logo_path=string_value(merged_data.get("logo_path")),
         logo_alt_text=string_value(merged_data.get("logo_alt_text")),
-        site_name_font=string_value(merged_data.get("site_name_font")),
+        site_name_font=string_value(merged_data.get("brand_font")),
         brand_font=string_value(merged_data.get("brand_font")),
         style_words=string_list(merged_data.get("style_words")),
         color_preferences=string_list(merged_data.get("color_preferences")),
-        font_preference=string_value(merged_data.get("font_preference")),
+        font_preference=string_value(merged_data.get("primary_font")),
         primary_font=string_value(merged_data.get("primary_font")),
         nav_font=string_value(merged_data.get("nav_font")),
         primary_color=string_value(merged_data.get("primary_color")),

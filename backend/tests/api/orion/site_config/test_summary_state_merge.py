@@ -45,11 +45,12 @@ def test_merge_preserves_branding_fields_when_typography_updates() -> None:
     )
 
     merged = merge_site_config_summary(previous, next_summary)
+    merged_dump = merged.model_dump(mode='python')
 
     assert merged.site_name == 'Acme Electric'
     assert merged.logo_path == '/logo.svg'
     assert merged.logo_alt_text == 'Acme Electric logo'
-    assert merged.site_name_font == 'Montserrat'
+    assert merged_dump['site_name_font'] == 'Montserrat'
     assert merged.brand_font == 'Montserrat'
     assert merged.primary_font == 'Inter'
     assert merged.nav_font == 'Inter'
@@ -96,11 +97,12 @@ def test_merge_allows_clearing_theme_fields_on_same_card() -> None:
     )
 
     merged = merge_site_config_summary(previous, next_summary)
+    merged_dump = merged.model_dump(mode='python')
 
     assert merged.primary_color == 'blue'
     assert merged.accent_color == ''
     assert merged.theme_mode == 'light'
-    assert merged.color_preferences == ['blue']
+    assert merged_dump['color_preferences'] == ['blue']
 
 
 

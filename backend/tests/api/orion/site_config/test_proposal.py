@@ -48,7 +48,10 @@ def test_proposal_uses_explicit_owned_theme_and_component_fields() -> None:
     assert proposal.theme.colors.footer.bg == '#111827'
     assert proposal.theme.colors.button is not None
     assert proposal.theme.colors.button.bg == '#1d4ed8'
-    assert proposal.theme.colors.border == '#b45309'
+    assert proposal.theme.colors.page.border == '#b45309'
+    dumped_theme = proposal.theme.model_dump(mode='python')
+    assert dumped_theme['primary_font'] is None
+    assert dumped_theme['colors']['border'] is None
 
 
 def test_proposal_keeps_brand_font_separate_from_primary_font() -> None:

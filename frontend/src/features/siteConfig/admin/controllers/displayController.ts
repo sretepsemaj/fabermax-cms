@@ -11,11 +11,6 @@ import {
 type DisplayLabels = {
 	savedStatus: string;
 	stagedStatus: string;
-	noLogo: string;
-	previewDescriptionFallback: string;
-	themeModeLight: string;
-	themeModeDark: string;
-	themeModeDefault: string;
 	yes: string;
 	no: string;
 	defaultValue: string;
@@ -32,20 +27,6 @@ function setInputValue(
 function setTextValue(element: HTMLElement | null, value: string): void {
 	if (!element) return;
 	element.textContent = value;
-}
-
-function themeModeLabel(value: string, labels: DisplayLabels): string {
-	if (value === 'dark') return labels.themeModeDark;
-	if (value === 'light') return labels.themeModeLight;
-	return labels.themeModeDefault;
-}
-
-function previewDescription(site: SiteConfig, labels: DisplayLabels): string {
-	return (
-		site.seo_defaults.description?.trim() ||
-		site.seo_defaults.title?.trim() ||
-		labels.previewDescriptionFallback
-	);
 }
 
 function summaryValueMap(site: SiteConfig, labels: DisplayLabels): Record<string, string> {
@@ -77,28 +58,17 @@ export function initDisplayController(root: HTMLElement): void {
 	const savedDisplay = {
 		site: savedSite,
 		resolvedTheme: resolveSiteTheme(savedSite.theme),
-		themeMode: '',
 	};
 
 	const labels: DisplayLabels = {
 		savedStatus: root.dataset.savedStatus || '',
 		stagedStatus: root.dataset.stagedStatus || 'Draft theme visible here. Changes are not saved until you apply Site Identity & Theme.',
-		noLogo: root.dataset.noLogo || 'No logo yet',
-		previewDescriptionFallback:
-			root.dataset.previewDescriptionFallback ||
-			'Global styling here also becomes the inherited default for your header and footer until later steps override it.',
-		themeModeLight: root.dataset.themeModeLight || 'Light theme',
-		themeModeDark: root.dataset.themeModeDark || 'Dark theme',
-		themeModeDefault: root.dataset.themeModeDefault || 'Inherited site theme',
 		yes: 'Yes',
 		no: 'No',
 		defaultValue: 'Default',
 	};
 
 	const statusEl = root.querySelector('[data-site-config-display-status]') as HTMLElement | null;
-	const previewThemeModeEl = root.querySelector(
-		'[data-site-config-preview-theme-mode]',
-	) as HTMLElement | null;
 	const summaryValueEls = Array.from(
 		root.querySelectorAll<HTMLElement>('[data-site-config-summary-value]'),
 	);
@@ -202,10 +172,6 @@ export function initDisplayController(root: HTMLElement): void {
 			const key = element.dataset.siteConfigSummaryValue;
 			if (!key) continue;
 			setTextValue(element, summaryValues[key] ?? '');
-		}
-
-		if (previewThemeModeEl) {
-			previewThemeModeEl.textContent = themeModeLabel(activeDisplay.themeMode, labels);
 		}
 	};
 

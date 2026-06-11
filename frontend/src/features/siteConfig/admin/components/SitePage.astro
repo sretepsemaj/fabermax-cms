@@ -50,11 +50,6 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 	data-saved-site={JSON.stringify(site)}
 	data-saved-status={t('admin.site.saved_status', '')}
 	data-staged-status={t('admin.site.staged_status', 'Draft theme visible here. Changes are not saved until you apply Site Identity & Theme.')}
-	data-no-logo={t('admin.site.preview.no_logo', 'No logo yet')}
-	data-preview-description-fallback={t('admin.site.preview.description_fallback', 'Global styling here also becomes the inherited default for your header and footer until later steps override it.')}
-	data-theme-mode-light={t('admin.site.preview.theme_mode_light', 'Light theme')}
-	data-theme-mode-dark={t('admin.site.preview.theme_mode_dark', 'Dark theme')}
-	data-theme-mode-default={t('admin.site.preview.theme_mode_default', 'Inherited site theme')}
 >
 	<AdminCard>
 		<div class="grid gap-3">

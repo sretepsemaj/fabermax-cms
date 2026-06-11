@@ -257,22 +257,11 @@ def theme_for_site_config_summary(summary: OrionSiteSummary) -> SiteTheme:
             brand=brand_font,
             nav=nav_font,
         ),
-        primary_font=primary_font,
         colors=SiteThemeColors(
             page=page,
             header=header,
             footer=footer,
             button=button,
-            bg=page.bg,
-            panel=page.panel,
-            text=page.text,
-            text_muted=page.text_muted,
-            border=page.border,
-            border_soft=header.border or footer.border,
-            button_bg=button.bg,
-            button_bg_hover=button.bg_hover,
-            button_text=button.text,
-            button_text_hover=button.text_hover,
         ),
         layout=layout,
         radius=radius,
@@ -314,7 +303,8 @@ def propose_site_config_from_summary(
         logo_alt_text = string_value(card_data.get("logo_alt_text")) or logo_alt_text
 
     theme = theme_for_site_config_summary(summary)
-    primary_font = theme.primary_font
+    theme_fonts = theme.fonts or SiteThemeFonts()
+    primary_font = theme_fonts.primary
     site_name_font = theme.fonts.brand if theme.fonts else None
     nav_font = theme.fonts.nav if theme.fonts else None
 
@@ -324,7 +314,6 @@ def propose_site_config_from_summary(
         nav_font = _resolved_optional_font(string_value(card_data.get("nav_font"))) or nav_font or primary_font
         theme = theme.model_copy(
             update={
-                "primary_font": primary_font,
                 "fonts": SiteThemeFonts(
                     primary=primary_font,
                     brand=site_name_font,

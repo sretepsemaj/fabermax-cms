@@ -26,6 +26,7 @@ def apply_site_config_proposal(
     current = get_site_config(db)
     summary = _summary_from_proposal_metadata(proposal)
     proposed_theme = proposal.theme
+    resolved_theme_fonts = _theme_fonts(current, proposal, summary)
 
     payload = SiteConfigUpdate(
         identity=SiteIdentity(
@@ -34,12 +35,12 @@ def apply_site_config_proposal(
             logo_alt_text=_identity_logo_alt_text(current, proposal),
         ),
         brand=SiteBrand(
-            site_name_font=_brand_site_name_font(current, proposal, summary),
+            site_name_font=_brand_site_name_font(current, proposal, summary, resolved_theme_fonts),
         ),
         theme=SiteTheme(
             preset_key=_theme_preset_key(current, proposed_theme, summary),
-            fonts=_theme_fonts(current, proposal, summary),
-            primary_font=_theme_primary_font(current, proposal, summary),
+            fonts=resolved_theme_fonts,
+            primary_font=_legacy_theme_primary_font(current, resolved_theme_fonts),
             colors=_theme_colors(current, proposed_theme, summary),
             layout=_theme_layout(current, proposed_theme, summary),
             radius=_theme_radius(current, proposed_theme, summary),
@@ -108,10 +109,14 @@ def _identity_logo_alt_text(current: SiteConfigRead, proposal: OrionSiteProposal
 
 
 
-def _brand_site_name_font(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> str | None:
-    proposal_fonts = proposal.theme.fonts if proposal.theme is not None else None
-    if proposal_fonts is not None and proposal_fonts.brand is not None and _typography_changed(summary):
-        return proposal_fonts.brand
+def _brand_site_name_font(
+    current: SiteConfigRead,
+    proposal: OrionSiteProposal,
+    summary: OrionSiteSummary | None,
+    resolved_theme_fonts: SiteThemeFonts | None,
+) -> str | None:
+    if _typography_changed(summary) and resolved_theme_fonts is not None and resolved_theme_fonts.brand is not None:
+        return resolved_theme_fonts.brand
     if proposal.site_name_font is not None:
         return proposal.site_name_font
     if _summary_text(summary, "brand_font"):
@@ -148,14 +153,9 @@ def _theme_fonts(current: SiteConfigRead, proposal: OrionSiteProposal, summary: 
 
 
 
-def _theme_primary_font(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> str | None:
-    proposal_fonts = proposal.theme.fonts if proposal.theme is not None else None
-    if proposal_fonts is not None and proposal_fonts.primary is not None and _typography_changed(summary):
-        return proposal_fonts.primary
-    if proposal.primary_font is not None and (
-        _summary_text(summary, "primary_font") or _summary_text(summary, "font_preference")
-    ):
-        return proposal.primary_font
+def _legacy_theme_primary_font(current: SiteConfigRead, resolved_theme_fonts: SiteThemeFonts | None) -> str | None:
+    if resolved_theme_fonts is not None and resolved_theme_fonts.primary is not None:
+        return resolved_theme_fonts.primary
     return current.theme.primary_font
 
 

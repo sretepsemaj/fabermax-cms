@@ -156,13 +156,15 @@ def test_apply_site_config_proposal_uses_direct_proposal_shape() -> None:
     assert payload.identity.site_name == 'Northline Electric'
     assert payload.identity.logo_path is None
     assert payload.identity.logo_alt_text == 'Northline Electric mark'
-    assert payload.brand.site_name_font == 'Montserrat Display, system-ui, sans-serif'
+    dumped_brand = payload.brand.model_dump(mode='python')
+    assert dumped_brand['site_name_font'] == 'Montserrat Display, system-ui, sans-serif'
     assert payload.theme.preset_key == 'dark'
     assert payload.theme.fonts is not None
     assert payload.theme.fonts.primary == 'Inter, system-ui, sans-serif'
     assert payload.theme.fonts.brand == 'Montserrat Display, system-ui, sans-serif'
     assert payload.theme.fonts.nav == 'Montserrat, system-ui, sans-serif'
-    assert payload.theme.primary_font == 'Inter, system-ui, sans-serif'
+    dumped_theme = payload.theme.model_dump(mode='python')
+    assert dumped_theme['primary_font'] == 'Inter, system-ui, sans-serif'
     assert payload.theme.colors is not None
     assert payload.theme.colors.page is not None
     assert payload.theme.colors.page.bg == '#0f172a'
