@@ -27,22 +27,26 @@ type ThemeField<Key extends string> = {
 	value: string;
 };
 
-const COLOR_LABELS: Array<{ key: SiteThemeColorKey; label: string }> = [
-	{ key: 'page_bg', label: 'Page background' },
-	{ key: 'page_panel', label: 'Page panel' },
-	{ key: 'page_text', label: 'Page text' },
-	{ key: 'page_text_muted', label: 'Page muted text' },
-	{ key: 'page_border', label: 'Page border' },
-	{ key: 'header_bg', label: 'Header background' },
-	{ key: 'header_text', label: 'Header text' },
-	{ key: 'header_border', label: 'Header border' },
-	{ key: 'footer_bg', label: 'Footer background' },
-	{ key: 'footer_text', label: 'Footer text' },
-	{ key: 'footer_border', label: 'Footer border' },
-	{ key: 'button_bg', label: 'Button background' },
-	{ key: 'button_bg_hover', label: 'Button hover background' },
-	{ key: 'button_text', label: 'Button text' },
-	{ key: 'button_text_hover', label: 'Button hover text' },
+type ThemeColorField<Key extends string> = ThemeField<Key> & {
+	section: 'header' | 'main' | 'footer';
+};
+
+const COLOR_LABELS: Array<{ key: SiteThemeColorKey; label: string; section: 'header' | 'main' | 'footer' }> = [
+	{ key: 'header_bg', label: 'Header background', section: 'header' },
+	{ key: 'header_text', label: 'Header text', section: 'header' },
+	{ key: 'header_border', label: 'Header border', section: 'header' },
+	{ key: 'page_bg', label: 'Page background', section: 'main' },
+	{ key: 'page_panel', label: 'Page panel', section: 'main' },
+	{ key: 'page_text', label: 'Page text', section: 'main' },
+	{ key: 'page_text_muted', label: 'Page muted text', section: 'main' },
+	{ key: 'page_border', label: 'Page border', section: 'main' },
+	{ key: 'button_bg', label: 'Button background', section: 'main' },
+	{ key: 'button_bg_hover', label: 'Button hover background', section: 'main' },
+	{ key: 'button_text', label: 'Button text', section: 'main' },
+	{ key: 'button_text_hover', label: 'Button hover text', section: 'main' },
+	{ key: 'footer_bg', label: 'Footer background', section: 'footer' },
+	{ key: 'footer_text', label: 'Footer text', section: 'footer' },
+	{ key: 'footer_border', label: 'Footer border', section: 'footer' },
 ];
 
 const LAYOUT_LABELS: Array<{ key: SiteThemeLayoutKey; label: string }> = [
@@ -93,7 +97,7 @@ function colorValue(theme: ResolvedSiteTheme, key: SiteThemeColorKey): string {
 	}
 }
 
-export function getSiteThemeColorFields(theme: ResolvedSiteTheme): Array<ThemeField<SiteThemeColorKey>> {
+export function getSiteThemeColorFields(theme: ResolvedSiteTheme): Array<ThemeColorField<SiteThemeColorKey>> {
 	return COLOR_LABELS.map((field) => ({
 		...field,
 		name: `theme_colors_${field.key}`,
