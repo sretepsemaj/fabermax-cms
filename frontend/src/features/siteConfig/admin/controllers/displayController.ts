@@ -1,7 +1,7 @@
 import { ORION_STATE_CHANGED_EVENT, loadOrionState } from '../../../orion/core/storage';
 import { getStagedSiteConfigDisplay } from '../../../orion/core/workflow/siteConfig';
 import type { SiteConfig } from '../../core/types';
-import { resolveSiteTheme, siteThemeStyleVars } from '../../core/theme';
+import { resolveSiteTheme } from '../../core/theme';
 import {
 	SITE_THEME_COLOR_KEYS,
 	SITE_THEME_LAYOUT_KEYS,
@@ -16,6 +16,9 @@ type DisplayLabels = {
 	themeModeLight: string;
 	themeModeDark: string;
 	themeModeDefault: string;
+	yes: string;
+	no: string;
+	defaultValue: string;
 };
 
 function setInputValue(
@@ -24,6 +27,11 @@ function setInputValue(
 ): void {
 	if (!element) return;
 	element.value = value;
+}
+
+function setTextValue(element: HTMLElement | null, value: string): void {
+	if (!element) return;
+	element.textContent = value;
 }
 
 function themeModeLabel(value: string, labels: DisplayLabels): string {
@@ -38,6 +46,18 @@ function previewDescription(site: SiteConfig, labels: DisplayLabels): string {
 		site.seo_defaults.title?.trim() ||
 		labels.previewDescriptionFallback
 	);
+}
+
+function summaryValueMap(site: SiteConfig, labels: DisplayLabels): Record<string, string> {
+	const fonts = site.theme.fonts ?? {};
+	return {
+		site_name: site.identity.site_name || 'My Site',
+		logo_configured: site.identity.logo_path?.trim() ? labels.yes : labels.no,
+		body_font: fonts.primary?.trim() || site.theme.primary_font?.trim() || labels.defaultValue,
+		brand_font: fonts.brand?.trim() || site.brand.site_name_font?.trim() || labels.defaultValue,
+		nav_font: fonts.nav?.trim() || labels.defaultValue,
+		theme_configured: site.theme ? labels.yes : labels.no,
+	};
 }
 
 export function initDisplayController(root: HTMLElement): void {
@@ -70,19 +90,18 @@ export function initDisplayController(root: HTMLElement): void {
 		themeModeLight: root.dataset.themeModeLight || 'Light theme',
 		themeModeDark: root.dataset.themeModeDark || 'Dark theme',
 		themeModeDefault: root.dataset.themeModeDefault || 'Inherited site theme',
+		yes: 'Yes',
+		no: 'No',
+		defaultValue: 'Default',
 	};
 
 	const statusEl = root.querySelector('[data-site-config-display-status]') as HTMLElement | null;
-	const previewSiteNameEls = Array.from(
-		root.querySelectorAll('[data-site-config-preview-site-name]'),
-	) as HTMLElement[];
-	const previewDescriptionEl = root.querySelector(
-		'[data-site-config-preview-description]',
-	) as HTMLElement | null;
-	const previewLogoEl = root.querySelector('[data-site-config-preview-logo]') as HTMLElement | null;
 	const previewThemeModeEl = root.querySelector(
 		'[data-site-config-preview-theme-mode]',
 	) as HTMLElement | null;
+	const summaryValueEls = Array.from(
+		root.querySelectorAll<HTMLElement>('[data-site-config-summary-value]'),
+	);
 
 	const siteNameInput = root.querySelector('#site_name') as HTMLInputElement | null;
 	const logoPathInput = root.querySelector('#logo_path') as HTMLInputElement | null;
@@ -108,8 +127,6 @@ export function initDisplayController(root: HTMLElement): void {
 			}
 		}
 
-		root.setAttribute('style', siteThemeStyleVars(activeDisplay.resolvedTheme));
-
 		setInputValue(siteNameInput, activeDisplay.site.identity.site_name);
 		setInputValue(logoPathInput, activeDisplay.site.identity.logo_path ?? '');
 		setInputValue(logoAltTextInput, activeDisplay.site.identity.logo_alt_text ?? '');
@@ -121,7 +138,6 @@ export function initDisplayController(root: HTMLElement): void {
 
 		for (const key of SITE_THEME_COLOR_KEYS) {
 			const input = root.querySelector(`#theme_colors_${key}`) as HTMLInputElement | null;
-			const value = activeDisplay.resolvedTheme.colors.page.bg; // overwritten below
 			switch (key) {
 				case 'page_bg':
 					setInputValue(input, activeDisplay.resolvedTheme.colors.page.bg);
@@ -168,8 +184,6 @@ export function initDisplayController(root: HTMLElement): void {
 				case 'button_text_hover':
 					setInputValue(input, activeDisplay.resolvedTheme.colors.button.text_hover);
 					break;
-				default:
-					setInputValue(input, value);
 			}
 		}
 
@@ -183,18 +197,11 @@ export function initDisplayController(root: HTMLElement): void {
 			setInputValue(input, activeDisplay.resolvedTheme.radius[key] ?? '');
 		}
 
-		for (const element of previewSiteNameEls) {
-			element.textContent = activeDisplay.site.identity.site_name || 'My Site';
-		}
-
-		if (previewDescriptionEl) {
-			previewDescriptionEl.textContent = previewDescription(activeDisplay.site, labels);
-		}
-
-		if (previewLogoEl) {
-			previewLogoEl.textContent = activeDisplay.site.identity.logo_path?.trim()
-				? `Logo: ${activeDisplay.site.identity.logo_path.trim()}`
-				: labels.noLogo;
+		const summaryValues = summaryValueMap(activeDisplay.site, labels);
+		for (const element of summaryValueEls) {
+			const key = element.dataset.siteConfigSummaryValue;
+			if (!key) continue;
+			setTextValue(element, summaryValues[key] ?? '');
 		}
 
 		if (previewThemeModeEl) {

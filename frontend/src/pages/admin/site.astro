@@ -42,12 +42,12 @@ const summary = {
 };
 
 const summaryItems = [
-	{ label: t('admin.site.summary.site_name', 'Site name'), value: summary.site_name },
-	{ label: t('admin.site.summary.logo_configured', 'Logo configured'), value: summary.logo_configured ? t('admin.site.summary.yes', 'Yes') : t('admin.site.summary.no', 'No') },
-	{ label: t('admin.site.summary.body_font', 'Body font'), value: summary.primary_font_label },
-	{ label: t('admin.site.summary.site_name_font', 'Brand font'), value: summary.brand_font_label },
-	{ label: t('admin.site.summary.nav_font', 'Nav font'), value: summary.nav_font_label },
-	{ label: t('admin.site.summary.theme_configured', 'Theme configured'), value: summary.theme_configured ? t('admin.site.summary.yes', 'Yes') : t('admin.site.summary.no', 'No') },
+	{ key: 'site_name', label: t('admin.site.summary.site_name', 'Site name'), value: summary.site_name },
+	{ key: 'logo_configured', label: t('admin.site.summary.logo_configured', 'Logo configured'), value: summary.logo_configured ? t('admin.site.summary.yes', 'Yes') : t('admin.site.summary.no', 'No') },
+	{ key: 'body_font', label: t('admin.site.summary.body_font', 'Body font'), value: summary.primary_font_label },
+	{ key: 'brand_font', label: t('admin.site.summary.site_name_font', 'Brand font'), value: summary.brand_font_label },
+	{ key: 'nav_font', label: t('admin.site.summary.nav_font', 'Nav font'), value: summary.nav_font_label },
+	{ key: 'theme_configured', label: t('admin.site.summary.theme_configured', 'Theme configured'), value: summary.theme_configured ? t('admin.site.summary.yes', 'Yes') : t('admin.site.summary.no', 'No') },
 ];
 ---
 

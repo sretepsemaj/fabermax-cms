@@ -5,7 +5,7 @@ import CmsFooter from '../features/footer/public/components/CmsFooter.astro';
 import OrionAssistant from '../features/orion/admin/components/OrionAssistant.astro';
 import { loadSiteConfig } from './public/ssr';
 import { loadAdminContext } from '../lib/admin/context';
-import { resolveSiteTheme, siteThemeStyleVars } from '../features/siteConfig/core/theme';
+import { DEFAULT_SITE_THEME, resolveSiteTheme, siteThemeStyleVars } from '../features/siteConfig/core/theme';
 import type { SiteConfig } from '../features/siteConfig/core/types';
 import type { NavItem } from '../features/headerNav/core/types';
 import type { HeaderNavSettings } from '../features/headerNav/core/types';
@@ -67,6 +67,7 @@ const pageDescription =
 const canonicalUrl = canonical ?? Astro.url.href;
 
 const resolvedTheme = resolveSiteTheme(siteConfig.theme);
+const defaultThemeVars = siteThemeStyleVars(DEFAULT_SITE_THEME);
 const themeVars = siteThemeStyleVars(resolvedTheme);
 const isAdminPage = Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/admin/auth');
 let orionMessages: Record<string, string> = {};
@@ -89,6 +90,7 @@ if (isAdminPage) {
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
+		<style is:global set:html={`:root { ${defaultThemeVars}; }`}></style>
 
 		<title>{pageTitle}</title>
 		<meta name="description" content={pageDescription} />

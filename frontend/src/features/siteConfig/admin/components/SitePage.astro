@@ -4,7 +4,7 @@ import AdminActions from '../../../../components/admin/actions/Action.astro';
 import AdminSummaryPanel from '../../../../components/admin/cards/SummaryPanel.astro';
 
 import type { SiteConfig } from '../../core/types';
-import { resolveSiteTheme, siteThemeStyleVars } from '../../core/theme';
+import { resolveSiteTheme } from '../../core/theme';
 import SiteBrandingSection from './SiteBrandingSection.astro';
 import SiteTypographySection from './SiteTypographySection.astro';
 import SiteThemeSection from './SiteThemeSection.astro';
@@ -17,6 +17,7 @@ import {
 } from '../forms/themeFields';
 
 type SummaryItem = {
+	key?: string;
 	label: string;
 	value: string;
 };
@@ -29,7 +30,6 @@ type Props = {
 
 const { site, summaryItems, t } = Astro.props;
 const resolvedTheme = resolveSiteTheme(site.theme);
-const themeStyleVars = siteThemeStyleVars(resolvedTheme);
 const colorFields = getSiteThemeColorFields(resolvedTheme).map((field) => ({
 	...field,
 	label: t(`admin.site.theme.color.${field.key}`, field.label),
@@ -55,39 +55,13 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 	data-theme-mode-light={t('admin.site.preview.theme_mode_light', 'Light theme')}
 	data-theme-mode-dark={t('admin.site.preview.theme_mode_dark', 'Dark theme')}
 	data-theme-mode-default={t('admin.site.preview.theme_mode_default', 'Inherited site theme')}
-	style={themeStyleVars}
 >
 	<AdminCard>
 		<div class="grid gap-3">
-			<p class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{t('admin.site.saved_heading', 'Saved Site Identity & Theme')}</p>
 			<p class="text-sm text-[var(--site-color-text)]" data-site-config-display-status hidden></p>
-			<h2 class="text-2xl font-semibold text-[var(--site-color-text)]" data-site-config-preview-site-name style="font-family: var(--site-font-siteName);">
-				{site.identity.site_name}
-			</h2>
-			<p class="text-sm text-[var(--site-color-text-muted)]" data-site-config-preview-logo>
-				{site.identity.logo_path?.trim()
-					? `Logo: ${site.identity.logo_path.trim()}`
-					: t('admin.site.preview.no_logo', 'No logo yet')}
+			<p class="max-w-prose text-sm leading-6 text-[var(--site-color-text-muted)]">
+				{t('admin.site.manual_body', 'The manual controls below are a fallback for direct edits. Orion Step 02 remains the primary guided flow for staged identity and theme setup.')}
 			</p>
-			<p class="max-w-prose text-sm leading-6 text-[var(--site-color-text-muted)]" data-site-config-preview-description>
-				{site.seo_defaults.description?.trim()
-					|| site.seo_defaults.title?.trim()
-					|| t('admin.site.preview.description_fallback', 'Global styling here also becomes the inherited default for your header and footer until later steps override it.')}
-			</p>
-			<div class="flex flex-wrap items-center gap-3 text-xs">
-				<span class="rounded-[var(--site-radius-button)] border border-[var(--site-color-header-border)] bg-[var(--site-color-header-bg)] px-3 py-1 text-[var(--site-color-header-text)]" data-site-config-preview-theme-mode>
-					{t('admin.site.preview.theme_mode_default', 'Inherited site theme')}
-				</span>
-				<span class="rounded-[var(--site-radius-button)] border border-[var(--site-color-header-border)] bg-[var(--site-color-header-bg)] px-3 py-1 text-[var(--site-color-header-text)]" style="font-family: var(--site-font-nav);">
-					Home
-				</span>
-				<span class="rounded-[var(--site-radius-button)] border border-[var(--site-color-header-border)] bg-[var(--site-color-header-bg)] px-3 py-1 text-[var(--site-color-header-text)]" style="font-family: var(--site-font-nav);">
-					About
-				</span>
-				<span class="rounded-[var(--site-radius-button)] border border-[var(--site-color-header-border)] bg-[var(--site-color-header-bg)] px-3 py-1 text-[var(--site-color-header-text)]" style="font-family: var(--site-font-nav);">
-					Contact
-				</span>
-			</div>
 		</div>
 	</AdminCard>
 
