@@ -83,3 +83,12 @@ backend/data/media/media/images/webp/*
 !hermes/
 !hermes/*.md
 !hermes/**/*.md
+
+!docs/orion/orion_flow_architecture.md
+!docs/orion/staged_collection_contract.md
+!docs/engineering/domain_standardization_checklist.md
+!docs/engineering/naming_audit_template.md
+!docs/engineering/naming_conventions.md
+!docs/engineering/naming_standardization_restart_prompt.md
+!docs/engineering/naming_standardization_startup_prompt.md
+!docs/engineering/README.md
