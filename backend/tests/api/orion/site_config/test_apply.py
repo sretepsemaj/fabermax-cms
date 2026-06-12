@@ -22,7 +22,7 @@ from app.schemas.site_config import (
     SiteThemePageColors,
     SiteThemeRadius,
 )
-from app.services.orion.site_config.apply import apply_site_config_proposal
+from app.services.orion.site_config.setup.save_put import apply_site_config_proposal
 
 
 def test_apply_site_config_proposal_uses_direct_proposal_shape() -> None:
@@ -147,8 +147,8 @@ def test_apply_site_config_proposal_uses_direct_proposal_shape() -> None:
     db = cast(Session, object())
 
     with (
-        patch('app.services.orion.site_config.apply.get_site_config', return_value=current),
-        patch('app.services.orion.site_config.apply.update_site_config', return_value=current) as update_mock,
+        patch('app.services.orion.site_config.setup.save_put.get_site_config', return_value=current),
+        patch('app.services.orion.site_config.setup.save_put.update_site_config', return_value=current) as update_mock,
     ):
         apply_site_config_proposal(db, proposal)
 

@@ -54,37 +54,13 @@ export type OrionSiteProposal = {
 	default_seo_title: string | null;
 	default_seo_description: string | null;
 	agent_notes: string;
-	apply_mode: 'put' | 'patch';
+	apply_mode: 'put';
 	metadata: Record<string, unknown>;
 };
 
 export type OrionSitePostProposalResult = {
 	summary: OrionSiteSummary;
 	proposal: OrionSiteProposal;
-};
-
-export type OrionSitePatchChange = {
-	field:
-		| 'site_name'
-		| 'short_description'
-		| 'logo_preference'
-		| 'style_words'
-		| 'color_preferences'
-		| 'font_preference'
-		| 'corner_style'
-		| 'seo_title'
-		| 'seo_description'
-		| string;
-	label: string;
-	current_value: string | string[] | null;
-	suggested_value: string | string[] | null;
-	reason: string;
-};
-
-export type OrionSitePatchProposal = {
-	changes: OrionSitePatchChange[];
-	agent_notes: string;
-	metadata: Record<string, unknown>;
 };
 
 export type OrionSiteDecision = {

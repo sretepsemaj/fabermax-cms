@@ -1,12 +1,7 @@
 import type { OrionLabels, OrionReviewCard } from '../../types';
-import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from './types';
+import type { OrionSiteProposal, OrionSiteSummary } from './types';
 import { humanizeToken, humanValueOrEmpty } from '../shared/display';
 import { listValue, stringValue } from '../shared/text';
-
-function displayPatchValue(value: string | string[] | null, empty: string): string | string[] {
-	if (Array.isArray(value)) return value.length ? value.map(humanizeToken) : [empty];
-	return humanValueOrEmpty(value ? humanizeToken(value) : '', empty);
-}
 
 function listOrEmpty(values: string[], empty: string): string[] {
 	const cleaned = values.map(humanizeToken).filter(Boolean);
@@ -292,41 +287,6 @@ export function createSiteConfigProposalReviewCard(
 						value: humanValueOrEmpty(proposal.default_seo_description, labels.summaryEmpty),
 					},
 				],
-			},
-		],
-	};
-}
-
-export function createSiteConfigPatchReviewCard(
-	patch: OrionSitePatchProposal,
-	labels: OrionLabels,
-): OrionReviewCard {
-	const rows = patch.changes.length
-		? patch.changes.flatMap((change) => [
-				{
-					label: change.label || humanizeToken(change.field),
-					value: displayPatchValue(change.suggested_value, labels.summaryEmpty),
-				},
-				{
-					label: 'Reason',
-					value: humanValueOrEmpty(change.reason, labels.summaryEmpty),
-				},
-			])
-		: [
-				{
-					label: '',
-					value: 'I could not find a specific saved setting to patch.',
-				},
-			];
-
-	return {
-		eyebrow: 'Ready to update Site Identity & Theme',
-		title: patch.changes.length === 1 ? patch.changes[0].label : 'Site Identity & Theme changes',
-		description: 'Orion will apply only the setting changes listed below.',
-		sections: [
-			{
-				title: 'Changes',
-				rows,
 			},
 		],
 	};

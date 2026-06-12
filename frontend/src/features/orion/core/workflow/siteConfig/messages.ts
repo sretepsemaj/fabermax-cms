@@ -1,12 +1,11 @@
 import type { OrionLabels, OrionMessage } from '../../types';
-import type { OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary } from './types';
+import type { OrionSiteProposal, OrionSiteSummary } from './types';
 import { createBrandingCardReview } from './cards/branding';
 import { createComponentsCardReview } from './cards/components';
 import { createSeoCardReview } from './cards/seo';
 import { createThemeCardReview } from './cards/theme';
 import { createTypographyCardReview } from './cards/typography';
 import {
-	createSiteConfigPatchReviewCard,
 	createSiteConfigProposalReviewCard,
 	createSiteConfigReviewCard,
 } from './review';
@@ -158,18 +157,9 @@ export function createSiteConfigConfirmedMessage(labels: OrionLabels): OrionMess
 }
 
 export function createSiteConfigProposalMessage(
-	proposal: OrionSiteProposal | OrionSitePatchProposal,
+	proposal: OrionSiteProposal,
 	labels: OrionLabels,
 ): OrionMessage {
-	if ('changes' in proposal) {
-		return {
-			role: 'assistant',
-			text: '',
-			review: createSiteConfigPatchReviewCard(proposal, labels),
-			actions: [{ id: 'apply_proposal', label: labels.siteApplyProposal }],
-		};
-	}
-
 	return {
 		role: 'assistant',
 		text: '',

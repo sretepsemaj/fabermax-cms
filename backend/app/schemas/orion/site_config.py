@@ -163,7 +163,7 @@ class OrionSiteProposal(BaseModel):
     default_seo_title: str | None = None
     default_seo_description: str | None = None
     agent_notes: str = ""
-    apply_mode: Literal["put", "patch"] = "put"
+    apply_mode: Literal["put"] = "put"
     metadata: dict[str, object] = Field(default_factory=dict)
 
 
@@ -185,45 +185,3 @@ class OrionSitePostProposalData(BaseModel):
 
 class OrionSiteApplyRequest(BaseModel):
     proposal: OrionSiteProposal
-
-
-SitePatchField = Literal[
-    "site_name",
-    "short_description",
-    "logo_preference",
-    "style_words",
-    "color_preferences",
-    "font_preference",
-    "corner_style",
-    "seo_title",
-    "seo_description",
-]
-
-
-class OrionSitePatchChange(BaseModel):
-    field: SitePatchField
-    label: str = ""
-    current_value: str | list[str] | None = None
-    suggested_value: str | list[str] | None = None
-    reason: str = ""
-
-
-class OrionSitePatchProposalRequest(BaseModel):
-    message: str = ""
-    current_summary: OrionSiteSummary | None = None
-
-
-class OrionSitePatchProposal(BaseModel):
-    """Legacy patch-era proposal shape retained for compatibility with older Orion flows."""
-
-    changes: list[OrionSitePatchChange] = Field(default_factory=list)
-    agent_notes: str = ""
-    metadata: dict[str, Any] = Field(default_factory=dict)
-
-
-class OrionSitePatchProposalData(BaseModel):
-    patch: OrionSitePatchProposal
-
-
-class OrionSitePatchApplyRequest(BaseModel):
-    patch: OrionSitePatchProposal

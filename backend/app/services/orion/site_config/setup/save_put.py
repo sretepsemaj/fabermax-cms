@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from app.schemas.orion import OrionSitePatchProposal, OrionSiteProposal, OrionSiteSummary
+from app.schemas.orion import OrionSiteProposal, OrionSiteSummary
 from app.schemas.site_config import (
     SiteBrand,
     SiteConfigRead,
@@ -13,7 +13,6 @@ from app.schemas.site_config import (
     SiteThemeColors,
     SiteThemeFonts,
 )
-from app.services.orion.site_config.patch import patch_site_config_from_proposal
 from app.services.orion.site_config.summary_state import site_config_summary_from_data
 from app.services.site_config.commands import update_site_config
 from app.services.site_config.queries import get_site_config
@@ -54,13 +53,6 @@ def apply_site_config_proposal(
     return update_site_config(db, payload)
 
 
-def apply_site_patch_proposal(
-    db: Session,
-    patch: OrionSitePatchProposal,
-) -> SiteConfigRead:
-    return patch_site_config_from_proposal(db, patch)
-
-
 # Compatibility alias during site_config normalization.
 apply_site_proposal = apply_site_config_proposal
 
@@ -72,13 +64,11 @@ def _summary_from_proposal_metadata(proposal: OrionSiteProposal) -> OrionSiteSum
     return site_config_summary_from_data(summary_data)
 
 
-
 def _summary_text(summary: OrionSiteSummary | None, field_name: str) -> str:
     if summary is None:
         return ""
     value = getattr(summary, field_name, "")
     return value.strip() if isinstance(value, str) else ""
-
 
 
 def _summary_list(summary: OrionSiteSummary | None, field_name: str) -> list[str]:
@@ -90,7 +80,6 @@ def _summary_list(summary: OrionSiteSummary | None, field_name: str) -> list[str
     return [item.strip() for item in value if isinstance(item, str) and item.strip()]
 
 
-
 def _identity_logo_path(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> str | None:
     if _summary_text(summary, "logo_preference") == "no_logo":
         return None
@@ -99,14 +88,12 @@ def _identity_logo_path(current: SiteConfigRead, proposal: OrionSiteProposal, su
     return current.identity.logo_path
 
 
-
 def _identity_logo_alt_text(current: SiteConfigRead, proposal: OrionSiteProposal) -> str | None:
     if proposal.logo_alt_text is not None:
         return proposal.logo_alt_text
     if proposal.site_name:
         return proposal.site_name
     return current.identity.logo_alt_text or current.identity.site_name
-
 
 
 def _brand_site_name_font(
@@ -126,12 +113,10 @@ def _brand_site_name_font(
     return current.brand.site_name_font
 
 
-
 def _theme_preset_key(current: SiteConfigRead, proposed_theme: SiteTheme | None, summary: OrionSiteSummary | None) -> str | None:
     if _theme_changed(summary) and proposed_theme is not None:
         return proposed_theme.preset_key
     return current.theme.preset_key
-
 
 
 def _theme_fonts(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> SiteThemeFonts | None:
@@ -152,12 +137,10 @@ def _theme_fonts(current: SiteConfigRead, proposal: OrionSiteProposal, summary: 
     return current_fonts
 
 
-
 def _legacy_theme_primary_font(current: SiteConfigRead, resolved_theme_fonts: SiteThemeFonts | None) -> str | None:
     if resolved_theme_fonts is not None and resolved_theme_fonts.primary is not None:
         return resolved_theme_fonts.primary
     return current.theme.primary_font
-
 
 
 def _theme_colors(current: SiteConfigRead, proposed_theme: SiteTheme | None, summary: OrionSiteSummary | None) -> SiteThemeColors | None:
@@ -166,14 +149,12 @@ def _theme_colors(current: SiteConfigRead, proposed_theme: SiteTheme | None, sum
     return current.theme.colors
 
 
-
 def _theme_layout(current: SiteConfigRead, proposed_theme: SiteTheme | None, summary: OrionSiteSummary | None):
     if proposed_theme is not None and (
         _summary_text(summary, "container_width") or _summary_text(summary, "content_width")
     ):
         return proposed_theme.layout
     return current.theme.layout
-
 
 
 def _theme_radius(current: SiteConfigRead, proposed_theme: SiteTheme | None, summary: OrionSiteSummary | None):
@@ -187,12 +168,10 @@ def _theme_radius(current: SiteConfigRead, proposed_theme: SiteTheme | None, sum
     return current.theme.radius
 
 
-
 def _seo_title(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> str | None:
     if proposal.default_seo_title is not None and _summary_text(summary, "seo_title"):
         return proposal.default_seo_title
     return current.seo_defaults.title
-
 
 
 def _seo_description(current: SiteConfigRead, proposal: OrionSiteProposal, summary: OrionSiteSummary | None) -> str | None:
@@ -203,7 +182,6 @@ def _seo_description(current: SiteConfigRead, proposal: OrionSiteProposal, summa
     return current.seo_defaults.description
 
 
-
 def _typography_changed(summary: OrionSiteSummary | None) -> bool:
     return bool(
         _summary_text(summary, "primary_font")
@@ -212,7 +190,6 @@ def _typography_changed(summary: OrionSiteSummary | None) -> bool:
         or _summary_text(summary, "nav_font")
         or _summary_text(summary, "site_name_font")
     )
-
 
 
 def _theme_changed(summary: OrionSiteSummary | None) -> bool:

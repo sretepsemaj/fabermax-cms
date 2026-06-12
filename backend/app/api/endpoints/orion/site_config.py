@@ -11,8 +11,6 @@ from app.schemas.orion import (
     OrionSiteContextData,
     OrionSiteDecisionData,
     OrionSiteDecisionRequest,
-    OrionSitePatchProposalData,
-    OrionSitePatchProposalRequest,
     OrionSitePostProposalData,
     OrionSitePostProposalRequest,
 )
@@ -22,7 +20,6 @@ from app.services.orion.site_config import (
     decide_site_config_route,
     get_site_config_context,
     propose_site_config_post,
-    propose_site_config_patch,
 )
 
 router = APIRouter()
@@ -59,21 +56,6 @@ def post_orion_site_decide(
         ok=True,
         data=OrionSiteDecisionData(decision=decision),
         meta=ApiMeta(resource="admin.orion.site_config", action="decide"),
-        error=None,
-    )
-
-
-@router.post("/patch", response_model=ApiResponse[OrionSitePatchProposalData])
-def post_orion_site_patch(
-    payload: OrionSitePatchProposalRequest,
-    _: None = Depends(require_admin),
-) -> ApiResponse[OrionSitePatchProposalData]:
-    patch = propose_site_config_patch(payload.message, current_summary=payload.current_summary)
-
-    return ApiResponse(
-        ok=True,
-        data=OrionSitePatchProposalData(patch=patch),
-        meta=ApiMeta(resource="admin.orion.site_config", action="propose"),
         error=None,
     )
 

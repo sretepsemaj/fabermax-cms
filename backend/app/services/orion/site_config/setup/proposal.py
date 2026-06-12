@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from typing import Any, TypedDict
 
-from app.schemas.orion import OrionSitePatchChange, OrionSiteProposal, OrionSiteSummary
+from app.schemas.orion import OrionSiteProposal, OrionSiteSummary
 from app.schemas.site_config import (
     SiteTheme,
     SiteThemeButtonColors,
@@ -15,6 +15,9 @@ from app.schemas.site_config import (
     SiteThemePageColors,
     SiteThemeRadius,
 )
+from app.services.orion.site_config.cards import summarize_site_config_card
+from app.services.orion.site_config.page_context import get_site_config_context
+from app.services.orion.site_config.summary_state import merge_site_config_summary
 from app.services.orion.text import string_value
 
 
@@ -45,8 +48,38 @@ COLOR_PALETTES: dict[str, ThemePalette] = {
     "grey": {"base": "#475569", "hover": "#334155", "soft": "#e2e8f0"},
 }
 
-DEFAULT_CONTAINER_WIDTH = "1120px"
-DEFAULT_CONTENT_WIDTH = "720px"
+
+def propose_site_config_post(
+    *,
+    admin_message: str,
+    current_summary: OrionSiteSummary | dict[str, object] | None = None,
+    card_key: str | None = None,
+    current_card_draft: dict[str, object] | None = None,
+) -> tuple[OrionSiteSummary, OrionSiteProposal]:
+    context = get_site_config_context()
+    card_summary = summarize_site_config_card(
+        card_key or "branding",
+        admin_message=admin_message,
+        current_card_draft=current_card_draft,
+        context=context,
+    )
+    merged_summary = merge_site_config_summary(current_summary, card_summary)
+    merged_summary.context = context
+    proposal = propose_site_config_from_summary(
+        merged_summary,
+        active_card_key=card_key or "branding",
+        card_summary=_card_summary_data(card_summary),
+    )
+    return merged_summary, proposal
+
+
+def _card_summary_data(card_summary: OrionSiteSummary) -> dict[str, Any]:
+    model_input = card_summary.model_input
+    if isinstance(model_input, dict):
+        data = model_input.get("card_summary")
+        if isinstance(data, dict):
+            return data
+    return {}
 
 
 def _summary_text(summary: OrionSiteSummary, field_name: str) -> str:
@@ -342,28 +375,3 @@ def propose_site_config_from_summary(
             "orion_summary": summary.model_dump(mode="python"),
         },
     )
-
-
-def site_config_patch_payload(
-    summary: OrionSiteSummary,
-    changes: list[OrionSitePatchChange],
-) -> dict[str, object | None]:
-    patch_fields = {change.field for change in changes}
-    payload: dict[str, object | None] = {}
-
-    if "site_name" in patch_fields and summary.site_name:
-        payload["site_name"] = summary.site_name
-    if "font_preference" in patch_fields:
-        primary_font = primary_font_for_site_config_summary(summary)
-        if primary_font is not None:
-            payload["primary_font"] = primary_font
-    if "logo_preference" in patch_fields and summary.logo_preference == "no_logo":
-        payload["logo_path"] = None
-    if patch_fields.intersection({"color_preferences", "style_words", "corner_style"}):
-        payload["theme"] = theme_for_site_config_summary(summary).model_dump(exclude_none=True)
-    if "seo_title" in patch_fields:
-        payload["default_seo_title"] = summary.seo_title
-    if "seo_description" in patch_fields or "short_description" in patch_fields:
-        payload["default_seo_description"] = summary.seo_description or summary.short_description
-
-    return payload
