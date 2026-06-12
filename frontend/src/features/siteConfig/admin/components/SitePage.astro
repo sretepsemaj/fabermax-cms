@@ -1,6 +1,7 @@
 ---
 import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminActions from '../../../../components/admin/actions/Action.astro';
+import AdminSummaryPanel from '../../../../components/admin/cards/SummaryPanel.astro';
 
 import type { SiteConfig } from '../../core/types';
 import { resolveSiteTheme } from '../../core/theme';
@@ -15,13 +16,20 @@ import {
 	getSiteThemeRadiusFields,
 } from '../forms/themeFields';
 
+type SummaryItem = {
+	key?: string;
+	label: string;
+	value: string;
+};
+
 type Props = {
 	site: SiteConfig;
+	summaryItems: SummaryItem[];
 	t: (key: string, fallback: string) => string;
 };
 
-const { site, t } = Astro.props;
-const resolvedTheme = resolveSiteTheme(site.theme, site.theme.primary_font);
+const { site, summaryItems, t } = Astro.props;
+const resolvedTheme = resolveSiteTheme(site.theme);
 const colorFields = getSiteThemeColorFields(resolvedTheme).map((field) => ({
 	...field,
 	label: t(`admin.site.theme.color.${field.key}`, field.label),
@@ -36,28 +44,54 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 }));
 ---
 
-<form id="site_form" class="mt-6 grid gap-6" method="POST" action="/admin/action/site/save">
+<div
+	class="mt-6 grid gap-6"
+	data-site-config-display-root
+	data-saved-site={JSON.stringify(site)}
+	data-saved-status={t('admin.site.saved_status', '')}
+	data-staged-status={t('admin.site.staged_status', 'Draft theme visible here. Changes are not saved until you apply Site Identity & Theme.')}
+>
 	<AdminCard>
-		<SiteBrandingSection site={site} t={t} />
+		<div class="grid gap-3">
+			<p class="text-sm text-[var(--site-color-text)]" data-site-config-display-status hidden></p>
+			<p class="max-w-prose text-sm leading-6 text-[var(--site-color-text-muted)]">
+				{t('admin.site.manual_body', 'The manual controls below are a fallback for direct edits. Orion Step 02 remains the primary guided flow for staged identity and theme setup.')}
+			</p>
+		</div>
 	</AdminCard>
 
-	<AdminCard>
-		<SiteTypographySection site={site} t={t} />
-	</AdminCard>
+	<AdminSummaryPanel items={summaryItems} />
 
-	<AdminCard>
-		<SiteThemeSection colorFields={colorFields} t={t} />
-	</AdminCard>
+	<form id="site_form" class="grid gap-6" method="POST" action="/admin/action/site/save">
+		<AdminCard>
+			<SiteBrandingSection site={site} t={t} />
+		</AdminCard>
 
-	<AdminCard>
-		<SiteComponentsSection layoutFields={layoutFields} radiusFields={radiusFields} t={t} />
-	</AdminCard>
+		<AdminCard>
+			<SiteTypographySection site={site} t={t} />
+		</AdminCard>
 
-	<AdminCard>
-		<SiteSeoSection site={site} t={t} />
-	</AdminCard>
+		<AdminCard>
+			<SiteThemeSection colorFields={colorFields} t={t} />
+		</AdminCard>
 
-	<AdminCard>
-		<AdminActions buttonText={t('admin.site.actions.save', 'Save identity & theme')} statusId="status" />
-	</AdminCard>
-</form>
+		<AdminCard>
+			<SiteComponentsSection layoutFields={layoutFields} radiusFields={radiusFields} t={t} />
+		</AdminCard>
+
+		<AdminCard>
+			<SiteSeoSection site={site} t={t} />
+		</AdminCard>
+
+		<AdminCard>
+			<AdminActions buttonText={t('admin.site.actions.save', 'Save identity & theme')} statusId="status" />
+		</AdminCard>
+	</form>
+</div>
+
+<script>
+	import { initDisplayController } from '../controllers/displayController';
+
+	const root = document.querySelector('[data-site-config-display-root]') as HTMLElement | null;
+	if (root) initDisplayController(root);
+</script>

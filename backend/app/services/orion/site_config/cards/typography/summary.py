@@ -25,10 +25,14 @@ TYPOGRAPHY_SUMMARY_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
     "required": [
         "primary_font",
+        "brand_font",
+        "nav_font",
         "missing_fields",
     ],
     "properties": {
         "primary_font": {"type": ["string", "null"]},
+        "brand_font": {"type": ["string", "null"]},
+        "nav_font": {"type": ["string", "null"]},
         "missing_fields": {"type": "array", "items": {"type": "string"}},
     },
 }
@@ -49,14 +53,17 @@ def summarize_typography_card(
         "current_card_draft": _compact_typography_draft(current_card_draft),
         "output_shape": {
             "primary_font": "string|null",
+            "brand_font": "string|null",
+            "nav_font": "string|null",
             "missing_fields": ["primary_font"],
         },
         "rules": {
             "card_boundary": [
-                "Extract only primary_font.",
-                "Do not extract site name, logo, site name font, colors, SEO, buttons, theme, style words, or descriptions.",
+                "Extract only primary_font, brand_font, and nav_font.",
+                "Do not extract site name, logo, colors, SEO, buttons, theme, style words, or descriptions.",
                 "If the admin gives a broad preference like clean, modern, readable, or professional, map it to a practical font direction.",
                 "If the admin names a specific font, return that exact font name.",
+                "If the admin says the brand font or nav font should inherit or stay normal, leave that field null.",
                 "Preserve current_card_draft values unless the admin clearly changes or removes them.",
             ],
             "font_mapping": [
@@ -67,6 +74,7 @@ def summarize_typography_card(
             "missing_fields": [
                 "Only primary_font is required for this card.",
                 "If the admin asks Orion to choose or suggests a broad style, return a primary_font and do not mark it missing.",
+                "brand_font and nav_font are optional and should not be marked missing when left blank.",
             ],
         },
         "admin_message": admin_message,
@@ -114,6 +122,8 @@ def _summary_from_typography_output(
     model_status: str,
 ) -> OrionSiteSummary:
     primary_font = string_value(output.get("primary_font"))
+    brand_font = string_value(output.get("brand_font"))
+    nav_font = string_value(output.get("nav_font"))
     missing_fields = _missing_fields(output.get("missing_fields"), primary_font)
 
     return OrionSiteSummary(
@@ -125,10 +135,16 @@ def _summary_from_typography_output(
             "card_key": "typography",
             "card_summary": {
                 "primary_font": primary_font or None,
+                "brand_font": brand_font or None,
+                "nav_font": nav_font or None,
                 "missing_fields": missing_fields,
             },
         },
         font_preference=primary_font,
+        primary_font=primary_font,
+        brand_font=brand_font,
+        nav_font=nav_font,
+        site_name_font=brand_font,
         missing_fields=missing_fields,
     )
 
@@ -139,6 +155,8 @@ def _compact_typography_draft(value: dict[str, object] | None) -> dict[str, obje
         return draft
 
     draft["primary_font"] = string_value(value.get("primary_font")) or None
+    draft["brand_font"] = string_value(value.get("brand_font")) or None
+    draft["nav_font"] = string_value(value.get("nav_font")) or None
     return draft
 
 

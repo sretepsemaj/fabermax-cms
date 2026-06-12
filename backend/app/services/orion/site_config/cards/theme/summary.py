@@ -139,6 +139,9 @@ def _summary_from_theme_output(
             },
         },
         color_preferences=color_preferences,
+        primary_color=primary_color,
+        accent_color=accent_color,
+        theme_mode=theme_mode,
         missing_fields=missing_fields,
     )
 

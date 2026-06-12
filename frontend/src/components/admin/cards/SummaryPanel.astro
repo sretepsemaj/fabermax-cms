@@ -1,5 +1,6 @@
 ---
 type SummaryItem = {
+	key?: string;
 	label: string;
 	value: string;
 };
@@ -21,7 +22,7 @@ const { items, class: className = '' } = Astro.props;
 	{items.map((item) => (
 		<div class="grid gap-1">
 			<div class="text-xs font-medium text-[var(--site-color-text-muted)]">{item.label}</div>
-			<div class="font-medium text-[var(--site-color-text)]">{item.value}</div>
+			<div class="font-medium text-[var(--site-color-text)]" data-site-config-summary-value={item.key ?? undefined}>{item.value}</div>
 		</div>
 	))}
 </div>

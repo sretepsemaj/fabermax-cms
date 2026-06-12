@@ -15,7 +15,9 @@ export function typographyDraftFromSiteSummary(
 	if (cardSummary) return cardSummary;
 
 	return {
-		primary_font: summary.font_preference || '',
+		primary_font: summary.primary_font || summary.font_preference || '',
+		brand_font: summary.brand_font || summary.site_name_font || null,
+		nav_font: summary.nav_font || null,
 	};
 }
 
@@ -28,7 +30,15 @@ export function typographyPatchFromSiteSummary(summary: OrionSiteSummary): Parti
 	if (!draft) return {};
 
 	return {
+		brand: {
+			site_name_font: draft.brand_font || null,
+		},
 		theme: {
+			fonts: {
+				primary: draft.primary_font || null,
+				brand: draft.brand_font || null,
+				nav: draft.nav_font || null,
+			},
 			primary_font: draft.primary_font || null,
 		},
 	};
@@ -37,12 +47,12 @@ export function typographyPatchFromSiteSummary(summary: OrionSiteSummary): Parti
 export const typographyCard: SiteConfigCard = {
 	cardKey: SITE_CONFIG_TYPOGRAPHY_CARD_KEY,
 	title: 'Typography',
-	saveLabel: 'Save typography',
-	entryMessage: 'You’re on Typography. This card controls the main font used for most site text.',
+	saveLabel: 'Apply typography',
+	entryMessage: 'You’re on Typography. This card controls the main site font plus optional brand and nav fonts. Brand and nav fonts inherit the primary font when left blank.',
 	successMessage: [
-		'Typography saved. Now let’s choose the site color theme.',
+		'Typography applied to the draft. Now let’s choose the site color theme.',
 		'',
-		'This section controls the main colors for the website, including the page background, text, borders, and button colors.',
+		'This section controls the main colors for the website, including page, header, footer, and button styling.',
 		'',
 		'You only need to give me:',
 		'1. One main color you like',
@@ -64,6 +74,8 @@ function typographyDraftFromModelInput(value: unknown): OrionSiteConfigTypograph
 
 	return {
 		primary_font: stringValue(cardSummary.primary_font),
+		brand_font: stringValue(cardSummary.brand_font) || null,
+		nav_font: stringValue(cardSummary.nav_font) || null,
 	};
 }
 

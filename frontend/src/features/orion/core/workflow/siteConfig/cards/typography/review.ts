@@ -12,14 +12,22 @@ export function createTypographyCardReview(
 	return {
 		eyebrow: 'Typography',
 		title: valueOrBlank(draft.primary_font, labels.summaryEmpty),
-		description: 'This controls the main font used for most site text.',
+		description: 'This controls the primary site font plus optional brand and nav fonts that inherit the primary font when left blank.',
 		sections: [
 			{
-				title: 'Main site font',
+				title: 'Typography defaults',
 				rows: [
 					{
 						label: 'Primary font',
 						value: valueOrBlank(draft.primary_font, labels.summaryEmpty),
+					},
+					{
+						label: 'Brand font',
+						value: valueOrBlank(draft.brand_font, labels.summaryEmpty),
+					},
+					{
+						label: 'Nav font',
+						value: valueOrBlank(draft.nav_font, labels.summaryEmpty),
 					},
 				],
 			},

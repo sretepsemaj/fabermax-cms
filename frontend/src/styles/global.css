@@ -8,24 +8,6 @@
 @import "tailwindcss";
 
 :root {
-	/* Fonts */
-	--site-font-body: Montserrat, Rubik Storm, Namdhinggo, Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-	--site-font-heading: Montserrat, Rubik Storm, Namdhinggo, Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-
-	/* Core colors */
-	--site-color-bg: #ffffff;
-	--site-color-panel: #d9e7f4;
-	--site-color-text: #000000;
-	--site-color-text-muted: #334155;
-	--site-color-border: #838271;
-	--site-color-border-soft: #f0f1e3;
-
-	/* Buttons */
-	--site-color-button-bg: #e1ea875e;
-	--site-color-button-bg-hover: #d4dfec35;
-	--site-color-button-text: #757646;
-	--site-color-button-text-hover: #5c5e62d3;
-
 	/* Protected admin status colors */
 	--admin-color-error-bg: #fef2f2;
 	--admin-color-error-text: #991b1b;
@@ -45,15 +27,6 @@
 	--admin-color-field-text: #111827;
 	--admin-color-field-placeholder: #6b7280;
 	--admin-color-field-border: #d1d5db;
-
-	/* Layout */
-	--site-container-width: 72rem;
-	--site-content-width: 48rem;
-
-	/* Radius */
-	--site-radius-card: 1rem;
-	--site-radius-button: 0.5rem;
-	--site-radius-input: 6px;
 }
 
 html {

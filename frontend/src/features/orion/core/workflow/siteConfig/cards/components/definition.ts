@@ -40,7 +40,7 @@ export function componentsPatchFromSiteSummary(summary: OrionSiteSummary): Parti
 export const componentsCard: SiteConfigCard = {
 	cardKey: SITE_CONFIG_COMPONENTS_CARD_KEY,
 	title: 'Components',
-	saveLabel: 'Save components',
+	saveLabel: 'Apply components',
 	entryMessage: [
 		'You’re on Components. This card controls shared layout width and corner styling.',
 		'',
@@ -50,7 +50,7 @@ export const componentsCard: SiteConfigCard = {
 		'3. Give exact widths or radius values if you already know them',
 	].join('\n'),
 	successMessage: [
-		'Components saved. Last, let’s set the default search title and search description.',
+		'Components applied to the draft. Last, let’s set the default search title and search description.',
 		'',
 		'This section controls the fallback SEO defaults for the whole site.',
 	].join('\n'),

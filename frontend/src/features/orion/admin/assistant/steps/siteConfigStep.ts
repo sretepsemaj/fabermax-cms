@@ -47,6 +47,24 @@ type SiteConfigStepController = OrionStepController<OrionSiteSummary, OrionSiteP
 	handleSubmit: (context: SiteConfigSubmitContext) => Promise<boolean>;
 };
 
+function proposalReadyWorkflow(workflow: OrionWorkflowState): OrionWorkflowState {
+	return {
+		...workflow,
+		step: 'proposal_ready',
+	};
+}
+
+function collectingWorkflow(
+	workflow: OrionWorkflowState,
+	activeCardKey: string,
+): OrionWorkflowState {
+	return {
+		...workflow,
+		step: 'collecting',
+		activeCardKey,
+	};
+}
+
 const SWITCH_ACTION_CARD_KEYS: Partial<Record<OrionMessageAction['id'], string>> = {
 	switch_to_branding: 'branding',
 	switch_to_typography: 'typography',
@@ -72,11 +90,23 @@ async function confirmSiteConfigDraft({
 		return;
 	}
 
-	const confirmedWorkflow: OrionWorkflowState = {
-		...workflow,
-		step: 'proposal_ready',
-	};
-	setWorkflow(confirmedWorkflow);
+	const activeCard = getSiteConfigCard(workflow.activeCardKey);
+	const nextCard = getSiteConfigCardByKey(activeCard.nextCardKey);
+
+	if (nextCard) {
+		setWorkflow(collectingWorkflow(workflow, nextCard.cardKey));
+		appendMessage({
+			role: 'assistant',
+			text: activeCard.successMessage,
+		});
+		appendMessage({
+			role: 'assistant',
+			text: nextCard.entryMessage,
+		});
+		return;
+	}
+
+	setWorkflow(proposalReadyWorkflow(workflow));
 	appendMessage(siteConfigStep.createConfirmedMessage(labels));
 	appendMessage(siteConfigStep.createProposalMessage(workflow.proposal, labels));
 }
@@ -251,10 +281,7 @@ export const siteConfigStep: SiteConfigStepController = {
 		}
 
 		if (action === 'edit_summary') {
-			setWorkflow({
-				...workflow,
-				step: 'collecting',
-			});
+			setWorkflow(collectingWorkflow(workflow, workflow.activeCardKey || getSiteConfigCard(null).cardKey));
 			appendMessage(siteConfigStep.createEditMessage(labels));
 			return true;
 		}
@@ -299,8 +326,7 @@ export const siteConfigStep: SiteConfigStepController = {
 				const targetCard = getSiteConfigCardByKey(decision.target_card_key);
 				if (targetCard) {
 					setWorkflow({
-						...workflow,
-						activeCardKey: targetCard.cardKey,
+						...collectingWorkflow(workflow, targetCard.cardKey),
 					});
 					appendMessage({
 						role: 'assistant',

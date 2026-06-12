@@ -36,11 +36,64 @@ class OrionSiteSummary(BaseModel):
     model_input: dict[str, object] = Field(default_factory=dict)
     site_name: str = ""
     short_description: str = ""
-    logo_preference: str = ""
-    style_words: list[str] = Field(default_factory=list)
-    color_preferences: list[str] = Field(default_factory=list)
-    font_preference: str = ""
-    corner_style: str = "soft"
+    logo_preference: str = Field(
+        default="",
+        deprecated=True,
+        description="Legacy branding preference flag. Prefer explicit logo_path/logo_alt_text and card-owned branding inputs.",
+    )
+    logo_path: str = ""
+    logo_alt_text: str = ""
+    site_name_font: str = Field(
+        default="",
+        deprecated=True,
+        description="Legacy typography mirror. Prefer brand_font as the Typography card-owned brand font field.",
+    )
+    brand_font: str = ""
+    style_words: list[str] = Field(
+        default_factory=list,
+        deprecated=True,
+        description="Legacy theme guidance list retained for patch-era and migration compatibility.",
+    )
+    color_preferences: list[str] = Field(
+        default_factory=list,
+        deprecated=True,
+        description="Legacy theme color preference list retained for patch-era and migration compatibility.",
+    )
+    font_preference: str = Field(
+        default="",
+        deprecated=True,
+        description="Legacy primary font preference mirror. Prefer primary_font.",
+    )
+    primary_font: str = ""
+    nav_font: str = ""
+    primary_color: str = ""
+    accent_color: str = ""
+    theme_mode: str = ""
+    page_bg: str = ""
+    page_panel: str = ""
+    page_text: str = ""
+    page_text_muted: str = ""
+    page_border: str = ""
+    header_bg: str = ""
+    header_text: str = ""
+    header_border: str = ""
+    footer_bg: str = ""
+    footer_text: str = ""
+    footer_border: str = ""
+    button_bg: str = ""
+    button_bg_hover: str = ""
+    button_text: str = ""
+    button_text_hover: str = ""
+    corner_style: str = Field(
+        default="soft",
+        deprecated=True,
+        description="Legacy component style shorthand retained while radius fields remain the canonical component controls.",
+    )
+    container_width: str = ""
+    content_width: str = ""
+    card_radius: str = ""
+    button_radius: str = ""
+    input_radius: str = ""
     seo_title: str = ""
     seo_description: str = ""
     missing_fields: list[str] = Field(default_factory=list)
@@ -89,14 +142,28 @@ class OrionSiteDecisionData(BaseModel):
 
 class OrionSiteProposal(BaseModel):
     site_name: str = ""
-    site_name_font: str | None = None
+    logo_alt_text: str | None = None
+    site_name_font: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.fonts.brand in proposal responses.",
+    )
     logo_path: str | None = None
-    primary_font: str | None = None
+    primary_font: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.fonts.primary in proposal responses.",
+    )
+    nav_font: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.fonts.nav in proposal responses.",
+    )
     theme: SiteTheme | None = None
     default_seo_title: str | None = None
     default_seo_description: str | None = None
     agent_notes: str = ""
-    apply_mode: Literal["put", "patch"] = "patch"
+    apply_mode: Literal["put"] = "put"
     metadata: dict[str, object] = Field(default_factory=dict)
 
 
@@ -118,43 +185,3 @@ class OrionSitePostProposalData(BaseModel):
 
 class OrionSiteApplyRequest(BaseModel):
     proposal: OrionSiteProposal
-
-
-SitePatchField = Literal[
-    "site_name",
-    "short_description",
-    "logo_preference",
-    "style_words",
-    "color_preferences",
-    "font_preference",
-    "corner_style",
-    "seo_title",
-    "seo_description",
-]
-
-
-class OrionSitePatchChange(BaseModel):
-    field: SitePatchField
-    label: str = ""
-    current_value: str | list[str] | None = None
-    suggested_value: str | list[str] | None = None
-    reason: str = ""
-
-
-class OrionSitePatchProposalRequest(BaseModel):
-    message: str = ""
-    current_summary: OrionSiteSummary | None = None
-
-
-class OrionSitePatchProposal(BaseModel):
-    changes: list[OrionSitePatchChange] = Field(default_factory=list)
-    agent_notes: str = ""
-    metadata: dict[str, Any] = Field(default_factory=dict)
-
-
-class OrionSitePatchProposalData(BaseModel):
-    patch: OrionSitePatchProposal
-
-
-class OrionSitePatchApplyRequest(BaseModel):
-    patch: OrionSitePatchProposal

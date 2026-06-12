@@ -18,24 +18,133 @@ class SiteIdentityPatch(BaseModel):
 
 
 class SiteBrand(BaseModel):
-    site_name_font: str | None = None
+    site_name_font: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.fonts.brand. New code should read and write theme.fonts.brand.",
+    )
 
 
 class SiteBrandPatch(BaseModel):
-    site_name_font: str | None = None
+    site_name_font: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.fonts.brand. New code should read and write theme.fonts.brand.",
+    )
 
 
-class SiteThemeColors(BaseModel):
+class SiteThemeFonts(BaseModel):
+    primary: str | None = None
+    brand: str | None = None
+    nav: str | None = None
+
+
+class SiteThemeFontsPatch(SiteThemeFonts):
+    pass
+
+
+class SiteThemePageColors(BaseModel):
     bg: str | None = None
     panel: str | None = None
     text: str | None = None
     text_muted: str | None = None
     border: str | None = None
-    border_soft: str | None = None
-    button_bg: str | None = None
-    button_bg_hover: str | None = None
-    button_text: str | None = None
-    button_text_hover: str | None = None
+
+
+class SiteThemePageColorsPatch(SiteThemePageColors):
+    pass
+
+
+class SiteThemeHeaderColors(BaseModel):
+    bg: str | None = None
+    text: str | None = None
+    border: str | None = None
+
+
+class SiteThemeHeaderColorsPatch(SiteThemeHeaderColors):
+    pass
+
+
+class SiteThemeFooterColors(BaseModel):
+    bg: str | None = None
+    text: str | None = None
+    border: str | None = None
+
+
+class SiteThemeFooterColorsPatch(SiteThemeFooterColors):
+    pass
+
+
+class SiteThemeButtonColors(BaseModel):
+    bg: str | None = None
+    bg_hover: str | None = None
+    text: str | None = None
+    text_hover: str | None = None
+
+
+class SiteThemeButtonColorsPatch(SiteThemeButtonColors):
+    pass
+
+
+class SiteThemeColors(BaseModel):
+    page: SiteThemePageColors | None = None
+    header: SiteThemeHeaderColors | None = None
+    footer: SiteThemeFooterColors | None = None
+    button: SiteThemeButtonColors | None = None
+
+    # Compatibility-only flat theme color fields kept during the migration
+    # from the old single-surface theme contract to the canonical nested
+    # page/header/footer/button token shape above.
+    bg: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.colors.page.bg.",
+    )
+    panel: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.colors.page.panel.",
+    )
+    text: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.colors.page.text.",
+    )
+    text_muted: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.colors.page.text_muted.",
+    )
+    border: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.colors.page.border.",
+    )
+    border_soft: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only fallback derived from header/footer/page borders.",
+    )
+    button_bg: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.colors.button.bg.",
+    )
+    button_bg_hover: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.colors.button.bg_hover.",
+    )
+    button_text: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.colors.button.text.",
+    )
+    button_text_hover: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.colors.button.text_hover.",
+    )
 
 
 class SiteThemeColorsPatch(SiteThemeColors):
@@ -63,7 +172,13 @@ class SiteThemeRadiusPatch(SiteThemeRadius):
 
 class SiteTheme(BaseModel):
     preset_key: str | None = None
-    primary_font: str | None = None
+    fonts: SiteThemeFonts | None = None
+
+    primary_font: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.fonts.primary.",
+    )
     colors: SiteThemeColors | None = None
     layout: SiteThemeLayout | None = None
     radius: SiteThemeRadius | None = None
@@ -71,7 +186,13 @@ class SiteTheme(BaseModel):
 
 class SiteThemePatch(BaseModel):
     preset_key: str | None = None
-    primary_font: str | None = None
+    fonts: SiteThemeFontsPatch | None = None
+
+    primary_font: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="Compatibility-only mirror of theme.fonts.primary.",
+    )
     colors: SiteThemeColorsPatch | None = None
     layout: SiteThemeLayoutPatch | None = None
     radius: SiteThemeRadiusPatch | None = None

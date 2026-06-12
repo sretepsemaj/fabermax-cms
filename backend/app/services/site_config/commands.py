@@ -5,7 +5,11 @@ from sqlalchemy.orm import Session
 from app.models import SiteConfig
 from app.schemas.site_config import SiteConfigPatch, SiteConfigRead, SiteConfigUpdate
 from app.services.site_config._defaults import default_site_config
-from app.services.site_config._serializers import serialize_site_config
+from app.services.site_config._serializers import (
+    normalize_brand_payload,
+    normalize_theme_payload,
+    serialize_site_config,
+)
 
 
 def _merge_patch(current: dict, patch: dict) -> dict:
@@ -53,10 +57,22 @@ def update_site_config(
     payload: SiteConfigUpdate,
 ) -> SiteConfigRead:
     row = ensure_site_config_row(db)
+    defaults = default_site_config()
+
+    normalized_theme = normalize_theme_payload(
+        payload.theme.model_dump(),
+        defaults_theme=defaults["theme"],
+        brand_site_name_font=payload.brand.site_name_font,
+    )
+    normalized_brand = normalize_brand_payload(
+        payload.brand.model_dump(),
+        defaults_brand=defaults["brand"],
+        normalized_theme=normalized_theme,
+    )
 
     row.identity_json = payload.identity.model_dump()
-    row.brand_json = payload.brand.model_dump()
-    row.theme_json = payload.theme.model_dump()
+    row.brand_json = normalized_brand
+    row.theme_json = normalized_theme
     row.seo_defaults_json = payload.seo_defaults.model_dump()
 
     db.commit()
@@ -70,6 +86,7 @@ def patch_site_config(
     payload: SiteConfigPatch,
 ) -> SiteConfigRead:
     row = ensure_site_config_row(db)
+    defaults = default_site_config()
     updates = payload.model_dump(exclude_unset=True)
 
     if "identity" in updates and payload.identity is not None:
@@ -92,6 +109,17 @@ def patch_site_config(
             dict(row.seo_defaults_json or {}),
             payload.seo_defaults.model_dump(exclude_unset=True),
         )
+
+    row.theme_json = normalize_theme_payload(
+        dict(row.theme_json or {}),
+        defaults_theme=defaults["theme"],
+        brand_site_name_font=(dict(row.brand_json or {}).get("site_name_font")),
+    )
+    row.brand_json = normalize_brand_payload(
+        dict(row.brand_json or {}),
+        defaults_brand=defaults["brand"],
+        normalized_theme=row.theme_json,
+    )
 
     db.commit()
     db.refresh(row)

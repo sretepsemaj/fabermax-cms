@@ -34,7 +34,8 @@ def put_admin_header_nav(
     db: Session = Depends(get_db),
     _: None = Depends(require_admin),
 ) -> ApiResponse[dict]:
-    header_nav = update_header_nav(db, payload)
+    update_header_nav(db, payload)
+    header_nav = get_header_nav(db)
 
     return ApiResponse(
         ok=True,

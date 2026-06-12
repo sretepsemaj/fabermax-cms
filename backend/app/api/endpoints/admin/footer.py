@@ -34,7 +34,8 @@ def put_admin_footer(
     db: Session = Depends(get_db),
     _: None = Depends(require_admin),
 ) -> ApiResponse[dict]:
-    footer = update_footer(db, payload)
+    update_footer(db, payload)
+    footer = get_footer(db)
 
     return ApiResponse(
         ok=True,

@@ -11,14 +11,31 @@ type Props = {
 };
 
 const { site, t } = Astro.props;
+const themeFonts = site.theme.fonts ?? {};
 ---
 
-<AdminSection title={t('admin.site.typography.title', 'Typography')} description={t('admin.site.typography.description', 'Optional font overrides. Leave blank to use defaults.')}>
+<AdminSection title={t('admin.site.typography.title', 'Typography')} description={t('admin.site.typography.description', 'Set the primary site font first, then optional brand and nav fonts. Blank brand or nav fonts inherit the primary font.')}> 
 	<AdminField
 		label={t('admin.site.typography.primary_font', 'Primary font (optional)')}
 		forId="primary_font"
 		help={t('admin.site.typography.primary_font_help', 'Used for body text. Example: Montserrat, system-ui, sans-serif')}
 	>
-		<AdminInput id="primary_font" name="primary_font" value={site.theme.primary_font ?? ''} />
+		<AdminInput id="primary_font" name="primary_font" value={themeFonts.primary ?? site.theme.primary_font ?? ''} />
+	</AdminField>
+
+	<AdminField
+		label={t('admin.site.typography.brand_font', 'Brand font (optional)')}
+		forId="brand_font"
+		help={t('admin.site.typography.brand_font_help', 'Used when rendering the site name as text. Leave blank to inherit the primary font.')}
+	>
+		<AdminInput id="brand_font" name="brand_font" value={themeFonts.brand ?? site.brand.site_name_font ?? ''} />
+	</AdminField>
+
+	<AdminField
+		label={t('admin.site.typography.nav_font', 'Nav font (optional)')}
+		forId="nav_font"
+		help={t('admin.site.typography.nav_font_help', 'Used for header nav items. Leave blank to inherit the primary font.')}
+	>
+		<AdminInput id="nav_font" name="nav_font" value={themeFonts.nav ?? ''} />
 	</AdminField>
 </AdminSection>

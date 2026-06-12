@@ -35,18 +35,35 @@ TEST_UPDATE_PAYLOAD = {
     },
     "theme": {
         "preset_key": "agent-test",
-        "primary_font": "system-ui",
+        "fonts": {
+            "primary": "system-ui",
+            "brand": "system-ui",
+            "nav": "system-ui",
+        },
         "colors": {
-            "bg": "#f8fafc",
-            "panel": "#ffffff",
-            "text": "#0f172a",
-            "text_muted": "#475569",
-            "border": "#cbd5e1",
-            "border_soft": "#e2e8f0",
-            "button_bg": "#111827",
-            "button_bg_hover": "#1f2937",
-            "button_text": "#ffffff",
-            "button_text_hover": "#f9fafb",
+            "page": {
+                "bg": "#f8fafc",
+                "panel": "#ffffff",
+                "text": "#0f172a",
+                "text_muted": "#475569",
+                "border": "#cbd5e1",
+            },
+            "header": {
+                "bg": "#ffffff",
+                "text": "#0f172a",
+                "border": "#e2e8f0",
+            },
+            "footer": {
+                "bg": "#e2e8f0",
+                "text": "#0f172a",
+                "border": "#cbd5e1",
+            },
+            "button": {
+                "bg": "#111827",
+                "bg_hover": "#1f2937",
+                "text": "#ffffff",
+                "text_hover": "#f9fafb",
+            },
         },
         "layout": {
             "container_width": "1120px",
