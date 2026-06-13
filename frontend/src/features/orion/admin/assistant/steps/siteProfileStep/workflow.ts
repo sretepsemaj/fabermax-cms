@@ -1,0 +1,183 @@
+import {
+	createSiteProfileApplyErrorMessage,
+	createSiteProfileApplySuccessMessage,
+	createSiteProfileConfirmedMessage,
+	createSiteProfileEditMessage,
+	createSiteProfileProposalErrorMessage,
+	createSiteProfileProposalMessage,
+	createSiteProfileSummaryMessage,
+	getSiteProfileCard,
+	getSiteProfileCardByKey,
+	getSiteProfileCardForSummary,
+	mergeSiteProfileSummary,
+} from '../../../../core/workflow/siteProfile';
+import type {
+	OrionLabels,
+	OrionMessage,
+	OrionMessageAction,
+	OrionWorkflowState,
+	OrionWorkflowSummary,
+} from '../../../../core/types';
+import type {
+	OrionSiteProfileProposal,
+	OrionSummary,
+} from '../../../../core/workflow/siteProfile';
+import type { OrionStepController } from '../types';
+import { isSiteProfileProposal, isSiteProfileSummary } from '../../workflowGuards';
+import { SITE_PROFILE_SITE_TYPE_CARD_KEY } from '../../../../core/workflow/siteProfile/cards/types';
+
+export type SiteProfileActionContext = {
+	action: OrionMessageAction['id'];
+	workflow: OrionWorkflowState;
+	labels: OrionLabels;
+	setWorkflow: (workflow: OrionWorkflowState) => void;
+	appendMessage: (message: OrionMessage) => void;
+	onApplied?: () => void;
+};
+
+export type SiteProfileSummarizeContext = {
+	currentSummary?: OrionSummary | null;
+	cardKey?: string | null;
+	currentCardDraft?: Record<string, unknown> | null;
+};
+
+export type SiteProfileSubmitContext = {
+	text: string;
+	workflow: OrionWorkflowState;
+	labels: OrionLabels;
+	setWorkflow: (workflow: OrionWorkflowState) => void;
+	appendMessage: (message: OrionMessage) => void;
+};
+
+export type SiteProfileStepController = OrionStepController<
+	OrionSummary,
+	OrionSiteProfileProposal,
+	SiteProfileSummarizeContext
+> & {
+	createEditMessage: (labels: OrionLabels) => OrionMessage;
+	handleAction: (context: SiteProfileActionContext) => Promise<boolean>;
+	handleSubmit: (context: SiteProfileSubmitContext) => Promise<boolean>;
+};
+
+export type SiteProfileStepUi = Pick<
+	SiteProfileStepController,
+	| 'createSummaryMessage'
+	| 'createConfirmedMessage'
+	| 'createEditMessage'
+	| 'createProposalMessage'
+	| 'createApplySuccessMessage'
+	| 'createProposalErrorMessage'
+	| 'createApplyErrorMessage'
+	| 'merge'
+	| 'apply'
+>;
+
+export function proposalReadyWorkflow(workflow: OrionWorkflowState): OrionWorkflowState {
+	return {
+		...workflow,
+		step: 'proposal_ready',
+		returnToFinalReview: false,
+	};
+}
+
+export function collectingWorkflow(
+	workflow: OrionWorkflowState,
+	activeCardKey: string,
+	returnToFinalReview: boolean,
+): OrionWorkflowState {
+	return {
+		...workflow,
+		step: 'collecting',
+		activeCardKey,
+		returnToFinalReview,
+	};
+}
+
+export function editSiteProfileCardKeyFromAction(
+	action: OrionMessageAction['id'],
+): 'site_type' | 'starter_pages' | null {
+	if (action === 'edit_site_profile_site_type') return 'site_type';
+	if (action === 'edit_site_profile_starter_pages') return 'starter_pages';
+	return null;
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function currentCardDraftForSummary(
+	summary: OrionSummary | null,
+	cardKey: string | null | undefined,
+): Record<string, unknown> | null {
+	const card = getSiteProfileCardByKey(cardKey);
+	if (!card) return null;
+	const draft = card.draftFromSummary(summary);
+	return isRecord(draft) ? draft : null;
+}
+
+export async function confirmSiteProfileDraft(
+	ui: Pick<
+		SiteProfileStepUi,
+		'createProposalErrorMessage' | 'createProposalMessage' | 'createConfirmedMessage'
+	>,
+	{
+		workflow,
+		labels,
+		setWorkflow,
+		appendMessage,
+	}: {
+		workflow: OrionWorkflowState;
+		labels: OrionLabels;
+		setWorkflow: (workflow: OrionWorkflowState) => void;
+		appendMessage: (message: OrionMessage) => void;
+	},
+): Promise<void> {
+	if (!isSiteProfileSummary(workflow.summary)) return;
+	if (!isSiteProfileProposal(workflow.proposal)) {
+		appendMessage(ui.createProposalErrorMessage(labels));
+		return;
+	}
+
+	const activeCard = getSiteProfileCard(workflow.activeCardKey || SITE_PROFILE_SITE_TYPE_CARD_KEY);
+	const nextCard = getSiteProfileCardByKey(activeCard.nextCardKey);
+
+	if (workflow.returnToFinalReview) {
+		setWorkflow(proposalReadyWorkflow(workflow));
+		appendMessage(ui.createProposalMessage(workflow.proposal, labels));
+		return;
+	}
+
+	if (nextCard) {
+		setWorkflow(collectingWorkflow(workflow, nextCard.cardKey, false));
+		appendMessage({
+			role: 'assistant',
+			text: activeCard.successMessage,
+		});
+		appendMessage({
+			role: 'assistant',
+			text: nextCard.entryMessage,
+		});
+		return;
+	}
+
+	setWorkflow(proposalReadyWorkflow(workflow));
+	appendMessage(ui.createConfirmedMessage(labels));
+	appendMessage(ui.createProposalMessage(workflow.proposal, labels));
+}
+
+export {
+	createSiteProfileApplyErrorMessage,
+	createSiteProfileApplySuccessMessage,
+	createSiteProfileConfirmedMessage,
+	createSiteProfileEditMessage,
+	createSiteProfileProposalErrorMessage,
+	createSiteProfileProposalMessage,
+	createSiteProfileSummaryMessage,
+	getSiteProfileCard,
+	getSiteProfileCardByKey,
+	getSiteProfileCardForSummary,
+	isSiteProfileProposal,
+	isSiteProfileSummary,
+	mergeSiteProfileSummary,
+	SITE_PROFILE_SITE_TYPE_CARD_KEY,
+};

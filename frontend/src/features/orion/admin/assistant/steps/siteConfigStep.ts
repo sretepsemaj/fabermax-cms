@@ -188,7 +188,7 @@ export const siteConfigStep: SiteConfigStepController = {
 		const activeCard = getSiteConfigCard(currentSummary?.model_input?.card_key as string | null | undefined);
 		const result = await postSiteConfigProposal(message, currentSummary, {
 			cardKey: activeCard.cardKey,
-			currentCardDraft: activeCard.draftFromSummary(currentSummary ?? null),
+			currentCardDraft: currentCardDraftForSummary(currentSummary ?? null, activeCard.cardKey),
 		});
 		return result.summary;
 	},
@@ -306,12 +306,15 @@ export const siteConfigStep: SiteConfigStepController = {
 		try {
 			const currentSummary = isSiteSummary(workflow.summary) ? workflow.summary : null;
 			const activeCard = getSiteConfigCard(workflow.activeCardKey);
-			const currentCardDraft = activeCard.draftFromSummary(currentSummary);
+			const currentCardDraft = currentCardDraftForSummary(currentSummary, activeCard.cardKey);
+			const savedCardValues =
+				workflow.step === 'applied'
+					? currentCardDraftForSummary(currentSummary, activeCard.cardKey)
+					: null;
 			const decision = await decideSiteRoute(text, currentSummary, {
 				cardKey: activeCard.cardKey,
 				currentCardDraft,
-				savedCardValues:
-					workflow.step === 'applied' ? activeCard.draftFromSummary(currentSummary) : null,
+				savedCardValues,
 			});
 
 			if (decision.mode === 'answer_question' && decision.answer) {
@@ -358,10 +361,10 @@ export const siteConfigStep: SiteConfigStepController = {
 			}
 
 			const nextCardKey = decision.card_key || activeCard.cardKey;
-			const result = await postSiteConfigProposal(text, currentSummary, {
-				cardKey: nextCardKey,
-				currentCardDraft,
-			});
+				const result = await postSiteConfigProposal(text, currentSummary, {
+					cardKey: nextCardKey,
+					currentCardDraft,
+				});
 			const mergedSummary = siteConfigStep.merge(workflow.summary, result.summary);
 			setWorkflow({
 				domain: workflow.domain,

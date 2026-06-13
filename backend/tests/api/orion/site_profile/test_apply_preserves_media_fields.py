@@ -14,7 +14,7 @@ from app.schemas.site_profile import (
     SiteLocalization,
     SiteProfileRead,
 )
-from app.services.orion.site_profile.apply import apply_site_profile_proposal
+from app.services.orion.site_profile.setup.save_post import apply_site_profile_proposal
 
 
 def test_apply_site_profile_proposal_preserves_existing_media_fields() -> None:
@@ -73,12 +73,12 @@ def test_apply_site_profile_proposal_preserves_existing_media_fields() -> None:
     db = cast(Session, object())
 
     with (
-        patch("app.services.orion.site_profile.apply.get_site_profile", return_value=current),
+        patch("app.services.orion.site_profile.setup.save_post.get_site_profile", return_value=current),
         patch(
-            "app.services.orion.site_profile.apply.ensure_site_profile_default_pages",
+            "app.services.orion.site_profile.setup.save_post.ensure_site_profile_default_pages",
             return_value={"created": [], "warnings": []},
         ),
-        patch("app.services.orion.site_profile.apply.update_site_profile", return_value=current) as update_mock,
+        patch("app.services.orion.site_profile.setup.save_post.update_site_profile", return_value=current) as update_mock,
     ):
         apply_site_profile_proposal(db, proposal)
 

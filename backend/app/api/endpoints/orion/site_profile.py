@@ -7,12 +7,12 @@ from app.api.deps import require_admin
 from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.orion import (
-    OrionSiteProfileApplyRequest,
     OrionSiteProfileContextData,
     OrionSiteProfileDecisionData,
     OrionSiteProfileDecisionRequest,
-    OrionSiteProfilePostProposalData,
-    OrionSiteProfilePostProposalRequest,
+    OrionSiteProfileProposalData,
+    OrionSiteProfileProposalRequest,
+    OrionSiteProfileSavePostRequest,
 )
 from app.schemas.site_profile import SiteProfileRead
 from app.services.orion.site_profile import (
@@ -62,11 +62,11 @@ def post_orion_site_profile_decide(
         error=None,
     )
 
-@router.post("/post-proposal", response_model=ApiResponse[OrionSiteProfilePostProposalData])
-def post_orion_site_profile_post_proposal(
-    payload: OrionSiteProfilePostProposalRequest,
+@router.post("/proposal", response_model=ApiResponse[OrionSiteProfileProposalData])
+def post_orion_site_profile_proposal(
+    payload: OrionSiteProfileProposalRequest,
     _: None = Depends(require_admin),
-) -> ApiResponse[OrionSiteProfilePostProposalData]:
+) -> ApiResponse[OrionSiteProfileProposalData]:
     summary, proposal = propose_site_profile_post(
         admin_message=payload.message,
         current_summary=payload.current_summary,
@@ -76,16 +76,16 @@ def post_orion_site_profile_post_proposal(
 
     return ApiResponse(
         ok=True,
-        data=OrionSiteProfilePostProposalData(summary=summary, proposal=proposal),
+        data=OrionSiteProfileProposalData(summary=summary, proposal=proposal),
         meta=ApiMeta(resource="admin.orion.site_profile", action="propose"),
         error=None,
     )
 
 
 
-@router.post("/apply", response_model=ApiResponse[SiteProfileRead])
-def post_orion_site_profile_apply(
-    payload: OrionSiteProfileApplyRequest,
+@router.post("/save-post", response_model=ApiResponse[SiteProfileRead])
+def post_orion_site_profile_save_post(
+    payload: OrionSiteProfileSavePostRequest,
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> ApiResponse[SiteProfileRead]:

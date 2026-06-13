@@ -88,17 +88,17 @@ class OrionSiteProfileProposal(BaseModel):
     metadata: dict[str, object] = Field(default_factory=dict)
 
 
-class OrionSiteProfilePostProposalRequest(BaseModel):
+class OrionSiteProfileProposalRequest(BaseModel):
     message: str = ""
     current_summary: OrionSiteProfileSummary | dict[str, object] | None = None
     card_key: str | None = None
     current_card_draft: dict[str, object] | None = None
 
 
-class OrionSiteProfilePostProposalData(BaseModel):
+class OrionSiteProfileProposalData(BaseModel):
     summary: OrionSiteProfileSummary
     proposal: OrionSiteProfileProposal
 
 
-class OrionSiteProfileApplyRequest(BaseModel):
+class OrionSiteProfileSavePostRequest(BaseModel):
     proposal: OrionSiteProfileProposal

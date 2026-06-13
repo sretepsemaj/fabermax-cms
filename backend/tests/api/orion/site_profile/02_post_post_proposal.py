@@ -44,12 +44,12 @@ def post_proposal(session, *, message: str, card_key: str, current_summary: dict
         "card_key": card_key,
         "current_card_draft": None,
     }
-    res = session.post(f"{BASE}/api/orion/v1/site-profile/post-proposal", json=payload, timeout=TIMEOUT)
+    res = session.post(f"{BASE}/api/orion/v1/site-profile/proposal", json=payload, timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=ORION_RESOURCE, action="propose")
     data = body["data"]
-    assert isinstance(data, dict), "orion site profile post-proposal response data must be an object"
+    assert isinstance(data, dict), "orion site profile proposal response data must be an object"
 
     summary = data["summary"]
     proposal = data["proposal"]
@@ -87,7 +87,7 @@ def main() -> None:
         assert proposal_2["default_pages"], "proposal.default_pages should not be empty"
     after_profile = get_admin_site_profile(session)
     assert after_profile == original_profile, (
-        "post-proposal must not persist site profile changes before apply"
+        "proposal must not persist site profile changes before save-post"
     )
 
     write_orion_site_profile_state(
@@ -98,10 +98,10 @@ def main() -> None:
         }
     )
 
-    print("AGENT CHECK: post-proposal returns summary and proposal shapes")
-    print("AGENT CHECK: no site profile persistence occurs before apply")
+    print("AGENT CHECK: proposal returns summary and proposal shapes")
+    print("AGENT CHECK: no site profile persistence occurs before save-post")
     print(f"AGENT CHECK: wrote Orion site profile state to {STATE_PATH}")
-    log("ORION SITE PROFILE POST-PROPOSAL PASSED")
+    log("ORION SITE PROFILE PROPOSAL PASSED")
 
 
 if __name__ == "__main__":

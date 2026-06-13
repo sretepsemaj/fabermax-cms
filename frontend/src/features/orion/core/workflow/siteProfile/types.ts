@@ -33,7 +33,7 @@ export type OrionSiteProfileProposal = {
 	metadata: Record<string, unknown>;
 };
 
-export type OrionSiteProfilePostProposalResult = {
+export type OrionSiteProfileProposalResult = {
 	summary: OrionSummary;
 	proposal: OrionSiteProfileProposal;
 };

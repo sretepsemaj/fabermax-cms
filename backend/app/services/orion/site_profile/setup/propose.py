@@ -7,6 +7,9 @@ from app.services.orion.admin_home.steps.site_profile import (
     get_site_profile_default_page_titles,
     get_site_profile_default_profile_context,
 )
+from app.services.orion.site_profile.cards import summarize_site_profile_card
+from app.services.orion.site_profile.page_context import get_site_profile_context
+from app.services.orion.site_profile.summary_state import merge_site_profile_summary
 
 ALLOWED_SITE_PROFILE_TEMPLATES = set(get_site_profile_allowed_templates())
 
@@ -27,6 +30,26 @@ TEMPLATE_ALIASES = {
     "storefront": "images",
     "story": "content",
 }
+
+
+def propose_site_profile_post(
+    *,
+    admin_message: str,
+    current_summary: OrionSiteProfileSummary | dict[str, object] | None = None,
+    card_key: str | None = None,
+    current_card_draft: dict[str, object] | None = None,
+) -> tuple[OrionSiteProfileSummary, OrionSiteProfileProposal]:
+    context = get_site_profile_context()
+    card_summary = summarize_site_profile_card(
+        card_key or "site_type",
+        admin_message=admin_message,
+        current_card_draft=current_card_draft,
+        context=context,
+    )
+    merged_summary = merge_site_profile_summary(current_summary, card_summary)
+    merged_summary.context = context
+    proposal = propose_site_profile_from_summary(merged_summary)
+    return merged_summary, proposal
 
 
 def _page_template_for_title(title: str) -> str:
@@ -70,7 +93,6 @@ def _sanitize_templates(values: list[str]) -> tuple[list[str], list[str]]:
         warnings.append("No supported templates returned; used Step 01 default template set")
 
     return sanitized, warnings
-
 
 
 def _page_path_for_title(title: str) -> str:

@@ -1,7 +1,7 @@
 import { apiFetch } from '../../../../lib/api';
 import type {
 	OrionSiteProfileDecision,
-	OrionSiteProfilePostProposalResult,
+	OrionSiteProfileProposalResult,
 	OrionSiteProfileProposal,
 	OrionSummary,
 } from '../../core/workflow/siteProfile';
@@ -11,7 +11,7 @@ type SiteProfileDecisionData = {
 	decision: OrionSiteProfileDecision;
 };
 
-type SiteProfilePostProposalData = OrionSiteProfilePostProposalResult;
+type SiteProfileProposalData = OrionSiteProfileProposalResult;
 
 type SiteProfileDecisionOptions = {
 	cardKey?: string | null;
@@ -39,12 +39,12 @@ export async function decideSiteProfileRoute(
 	return data.decision;
 }
 
-export async function postSiteProfileProposal(
+export async function fetchSiteProfileProposal(
 	message: string,
 	currentSummary?: OrionSummary | null,
 	options: SiteProfileDecisionOptions = {},
-): Promise<OrionSiteProfilePostProposalResult> {
-	return await apiFetch<SiteProfilePostProposalData>('/orion/v1/site-profile/post-proposal', {
+): Promise<OrionSiteProfileProposalResult> {
+	return await apiFetch<SiteProfileProposalData>('/orion/v1/site-profile/proposal', {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
@@ -58,8 +58,8 @@ export async function postSiteProfileProposal(
 	});
 }
 
-export async function applySiteProfileProposal(proposal: OrionSiteProfileProposal): Promise<SiteProfile> {
-	return await apiFetch<SiteProfile>('/orion/v1/site-profile/apply', {
+export async function savePostedSiteProfileProposal(proposal: OrionSiteProfileProposal): Promise<SiteProfile> {
+	return await apiFetch<SiteProfile>('/orion/v1/site-profile/save-post', {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',

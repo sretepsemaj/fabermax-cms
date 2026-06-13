@@ -63,9 +63,9 @@ def main() -> None:
     restore_payload = site_profile_update_payload(state["original_profile"])
 
     try:
-        log("ORION APPLY SITE PROFILE PROPOSAL")
+        log("ORION SAVE-POST SITE PROFILE PROPOSAL")
         res = session.post(
-            f"{BASE}/api/orion/v1/site-profile/apply",
+            f"{BASE}/api/orion/v1/site-profile/save-post",
             json={"proposal": state["final_proposal"]},
             timeout=TIMEOUT,
         )
@@ -73,7 +73,7 @@ def main() -> None:
 
         body = assert_api_success(res, resource=ORION_RESOURCE, action="apply")
         applied_profile = body["data"]
-        assert isinstance(applied_profile, dict), "orion apply response data must be an object"
+        assert isinstance(applied_profile, dict), "orion save-post response data must be an object"
         assert_orion_site_profile_apply_contract(applied_profile)
 
         admin_profile = get_admin_site_profile(session)
@@ -85,7 +85,7 @@ def main() -> None:
         assert admin_profile["default_pages"], "applied admin site profile should include default pages"
         assert public_profile["default_pages"], "applied public site profile should include default pages"
 
-        print("AGENT CHECK: apply persists the final site profile proposal")
+        print("AGENT CHECK: save-post persists the final site profile proposal")
         print("AGENT CHECK: admin and public site profile reflect the applied proposal")
     finally:
         log("ORION RESTORE ORIGINAL SITE PROFILE AFTER APPLY TEST")
@@ -96,7 +96,7 @@ def main() -> None:
         assert_site_profile_matches_payload(restored_profile, restore_payload)
         clear_orion_site_profile_state()
 
-    log("ORION SITE PROFILE APPLY PASSED")
+    log("ORION SITE PROFILE SAVE-POST PASSED")
 
 
 if __name__ == "__main__":

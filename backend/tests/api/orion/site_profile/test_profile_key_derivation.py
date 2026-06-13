@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from app.schemas.orion.site_profile import OrionSiteProfileSummary
 from app.services.orion.site_profile.cards.site_type.summary import _missing_fields
-from app.services.orion.site_profile.proposal import propose_site_profile_from_summary
+from app.services.orion.site_profile.setup.propose import propose_site_profile_from_summary
 
 
 def test_gallery_business_type_does_not_duplicate_gallery_in_profile_key_or_label() -> None:
