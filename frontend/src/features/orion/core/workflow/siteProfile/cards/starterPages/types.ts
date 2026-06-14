@@ -1,4 +1,4 @@
 export type OrionSiteProfileStarterPagesDraft = {
-	default_pages: string[];
-	templates: string[];
+	suggested_default_pages: string[];
+	suggested_templates: string[];
 };

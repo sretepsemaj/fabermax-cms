@@ -46,15 +46,20 @@ export type OrionSiteProfileDecision = {
 		| 'switch_card'
 		| 'redirect_domain'
 		| 'off_topic';
+	domain_key: string;
 	card_key: string | null;
 	target_card_key: string | null;
 	target_domain_key: string | null;
 	offer_navigation: boolean;
 	topic: string | null;
 	answer: string | null;
+	message: string;
+	proposal_task: string;
 	reason: string | null;
 	should_change_draft: boolean;
 	confidence: 'low' | 'medium' | 'high';
 	model_status: string;
+	request_id?: string | null;
+	workflow_id?: string | null;
 	model_input?: Record<string, unknown>;
 };

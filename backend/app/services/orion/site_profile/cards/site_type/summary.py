@@ -47,38 +47,15 @@ def summarize_site_type_card(
     admin_message: str,
     current_card_draft: dict[str, object] | None = None,
     context: OrionSiteProfileContext | None = None,
+    topic: str | None = None,
+    proposal_task: str | None = None,
 ) -> OrionSiteProfileSummary:
-    card_contract = card_contract_for_model()
-    model_input: dict[str, object] = {
-        "task": "site_profile_site_type_summary",
-        "step": "site_profile",
-        "page_context": site_profile_page_context_for_model(),
-        "active_card": card_contract,
-        "current_card_draft": _compact_site_type_draft(current_card_draft),
-        "output_shape": {
-            "site_type": "string|null",
-            "business_type": "string|null",
-            "primary_work": "string|null",
-            "audience": "string|null",
-            "missing_fields": ["primary_work"],
-        },
-        "rules": {
-            "card_boundary": [
-                "Extract only site_type, business_type, primary_work, and audience.",
-                "Do not extract starter pages, page templates, media roles, media collections, site name, logo, colors, fonts, theme, SEO, header, footer, or contact details.",
-                "primary_work means what the person, business, organization, or project actually does, makes, offers, sells, or shows.",
-                "Keep primary_work clean and generic. Do not include audience phrases like for customers, for clients, for visitors, or for homeowners in primary_work.",
-                "site_type and business_type may be inferred from primary_work when the admin gives enough context.",
-                "If the admin mentions who the site is for, infer audience separately when possible.",
-                "Preserve current_card_draft values unless the admin clearly changes or removes them.",
-            ],
-            "missing_fields": [
-                "Only primary_work is required for this card.",
-                "Do not mark audience missing; it is useful later but optional.",
-            ],
-        },
-        "admin_message": admin_message,
-    }
+    model_input = _site_type_model_input(
+        admin_message=admin_message,
+        current_card_draft=current_card_draft,
+        topic=topic,
+        proposal_task=proposal_task,
+    )
 
     model_result = run_orion_json_model(
         model_input=model_input,
@@ -111,6 +88,70 @@ def summarize_site_type_card(
         output=_compact_site_type_draft(current_card_draft),
         model_status=model_result.status,
     )
+
+
+def _site_type_model_input(
+    *,
+    admin_message: str,
+    current_card_draft: dict[str, object] | None,
+    topic: str | None,
+    proposal_task: str | None,
+) -> dict[str, object]:
+    compact_draft = _compact_site_type_draft(current_card_draft)
+    card_contract = _proposal_card_contract()
+    base_input: dict[str, object] = {
+        "task": proposal_task or "site_profile_site_type_summary",
+        "step": "site_profile",
+        "active_card": card_contract,
+        "current_card_draft": compact_draft,
+        "output_shape": {
+            "site_type": "string|null",
+            "business_type": "string|null",
+            "primary_work": "string|null",
+            "audience": "string|null",
+            "missing_fields": ["primary_work"],
+        },
+        "rules": {
+            "card_boundary": [
+                "Extract only site_type, business_type, primary_work, and audience.",
+                "Do not extract starter pages, page templates, media roles, media collections, site name, logo, colors, fonts, theme, SEO, header, footer, or contact details.",
+                "primary_work means what the person, business, organization, or project actually does, makes, offers, sells, or shows.",
+                "Keep primary_work clean and generic. Do not include audience phrases like for customers, for clients, for visitors, or for homeowners in primary_work.",
+                "site_type and business_type may be inferred from primary_work when the admin gives enough context.",
+                "If the admin mentions who the site is for, infer audience separately when possible.",
+                "Preserve current_card_draft values unless the admin clearly changes or removes them.",
+            ],
+            "missing_fields": [
+                "Only primary_work is required for this card.",
+                "Do not mark audience missing; it is useful later but optional.",
+            ],
+        },
+        "admin_message": admin_message,
+    }
+    if topic:
+        base_input["topic"] = topic
+
+    if proposal_task == "site_profile_site_type_summary":
+        base_input["proposal_handoff"] = {
+            "card_key": "site_type",
+            "required_fields": ["primary_work"],
+            "focus_topic": topic,
+        }
+        return base_input
+
+    return {
+        **base_input,
+        "page_context": site_profile_page_context_for_model(),
+    }
+
+
+def _proposal_card_contract() -> dict[str, object]:
+    card_contract = card_contract_for_model()
+    return {
+        key: value
+        for key, value in card_contract.items()
+        if key != "out_of_scope"
+    }
 
 
 def _summary_from_site_type_output(

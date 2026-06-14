@@ -87,6 +87,8 @@ def summarize_site_profile_card(
     admin_message: str,
     current_card_draft: dict[str, object] | None = None,
     context: object | None = None,
+    topic: str | None = None,
+    proposal_task: str | None = None,
 ) -> OrionSiteProfileSummary:
     item = get_site_profile_card_item(card_key)
     if item.summarize is None:
@@ -95,4 +97,6 @@ def summarize_site_profile_card(
         admin_message=admin_message,
         current_card_draft=current_card_draft,
         context=context,
+        topic=topic,
+        proposal_task=proposal_task,
     )

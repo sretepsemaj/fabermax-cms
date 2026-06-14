@@ -18,9 +18,13 @@ EXPECTED_DECISION_KEYS = {
     "answer",
     "card_key",
     "confidence",
+    "domain_key",
+    "message",
     "mode",
     "offer_navigation",
+    "proposal_task",
     "reason",
+    "request_id",
     "should_change_draft",
     "target_card_key",
     "target_domain_key",
@@ -127,6 +131,15 @@ def assert_orion_site_profile_decide_contract(data: dict[str, Any]) -> dict[str,
 
     card_key = data["card_key"]
     assert card_key is None or isinstance(card_key, str), "card_key must be a string or null"
+    assert data["domain_key"] == "site_profile"
+    assert isinstance(data["message"], str)
+    assert isinstance(data["proposal_task"], str)
+    assert data["proposal_task"] in {
+        "site_profile_site_type_summary",
+        "site_profile_starter_pages_summary",
+    }
+    request_id = data["request_id"]
+    assert request_id is None or isinstance(request_id, str), "request_id must be a string or null"
 
     assert isinstance(data["confidence"], str)
     assert data["confidence"] in {"low", "medium", "high"}

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.core.logging import append_orion_runtime_event
 from app.schemas.orion import OrionSiteProfileDecision, OrionSiteProfileSummary
 from app.services.orion.model import run_orion_json_model
 from app.services.orion.text import string_value
@@ -95,6 +96,111 @@ VALID_CARD_KEYS = {"site_type", "starter_pages"}
 VALID_DOMAIN_KEYS = {"site_config", "header_nav", "pages", "media", "footer"}
 VALID_CONFIDENCE = {"low", "medium", "high"}
 
+PROPOSAL_TASK_BY_CARD_KEY = {
+    "site_type": "site_profile_site_type_summary",
+    "starter_pages": "site_profile_starter_pages_summary",
+}
+
+
+def _log_site_profile_decide_payload(
+    *,
+    message: str,
+    card_key: str | None,
+    current_card_draft: dict[str, object] | None,
+    model_input: dict[str, object],
+    request_id: str | None,
+    workflow_id: str | None,
+) -> None:
+    try:
+        append_orion_runtime_event(
+            domain="site_profile",
+            flow="setup",
+            step="decide",
+            layer="payload",
+            event_type="decide.payload.service",
+            card_key=card_key,
+            request_id=request_id,
+            workflow_id=workflow_id,
+            input_data={
+                "message": message,
+                "card_key": card_key,
+                "current_card_draft": current_card_draft,
+            },
+            context={
+                "task": model_input.get("task"),
+            },
+            output_data={
+                "model_input": model_input,
+            },
+        )
+    except Exception:
+        return
+
+
+def _log_site_profile_decide_event(
+    *,
+    message: str,
+    current_draft: OrionSiteProfileSummary | None,
+    card_key: str | None,
+    current_card_draft: dict[str, object] | None,
+    model_input: dict[str, object],
+    model_result: Any,
+    decision: OrionSiteProfileDecision,
+    request_id: str | None,
+    workflow_id: str | None,
+) -> None:
+    available_cards = model_input.get("available_cards")
+    available_card_keys: list[str] = []
+    if isinstance(available_cards, list):
+        for item in available_cards:
+            if isinstance(item, dict):
+                card_value = string_value(item.get("card_key"))
+                if card_value:
+                    available_card_keys.append(card_value)
+
+    current_location = model_input.get("current_location")
+    compact_location = current_location if isinstance(current_location, dict) else {}
+
+    try:
+        append_orion_runtime_event(
+            domain="site_profile",
+            flow="setup",
+            step="decide",
+            layer="service",
+            event_type="decide.service.response",
+            card_key=decision.card_key,
+            request_id=request_id,
+            workflow_id=workflow_id,
+            input_data={
+                "message": message,
+                "card_key": card_key,
+                "current_card_draft": current_card_draft,
+            },
+            context={
+                "task": model_input.get("task"),
+                "active_card_key": decision.card_key,
+                "available_card_keys": available_card_keys,
+                "current_location": compact_location,
+            },
+            output_data={
+                "decision": decision,
+                "raw_model_output": model_result.output,
+                "model_status": model_result.status,
+            },
+            model={
+                "provider": model_result.provider,
+                "name": model_result.model,
+            },
+            metrics={
+                "input_tokens": model_result.usage.get("input_tokens", 0),
+                "output_tokens": model_result.usage.get("output_tokens", 0),
+                "usage": model_result.usage,
+            },
+            error={"message": model_result.error} if model_result.error else None,
+        )
+    except Exception:
+        return
+
 
 def _site_profile_decision_model_input(
     *,
@@ -128,6 +234,10 @@ def _active_card_key(model_input: dict[str, object]) -> str:
         if card_key in VALID_CARD_KEYS:
             return card_key
     return "site_type"
+
+
+def _proposal_task_for_card(card_key: str | None) -> str:
+    return PROPOSAL_TASK_BY_CARD_KEY.get(card_key or "", PROPOSAL_TASK_BY_CARD_KEY["site_type"])
 
 
 def _compact_message(value: str) -> str:
@@ -232,6 +342,8 @@ def decide_site_profile_route(
     *,
     card_key: str | None = None,
     current_card_draft: dict[str, object] | None = None,
+    request_id: str | None = None,
+    workflow_id: str | None = None,
 ) -> OrionSiteProfileDecision:
     admin_message = str(message or "").strip()
     model_input = _site_profile_decision_model_input(
@@ -239,6 +351,14 @@ def decide_site_profile_route(
         current_draft=current_draft,
         card_key=card_key,
         current_card_draft=current_card_draft,
+    )
+    _log_site_profile_decide_payload(
+        message=admin_message,
+        card_key=card_key,
+        current_card_draft=current_card_draft,
+        model_input=model_input,
+        request_id=request_id,
+        workflow_id=workflow_id,
     )
 
     model_result = run_orion_json_model(
@@ -278,17 +398,33 @@ def decide_site_profile_route(
 
         decision = OrionSiteProfileDecision(
             mode=mode,  # type: ignore[arg-type]
+            domain_key="site_profile",
             card_key=string_value(output.get("card_key")) or active_card_key,
             target_card_key=target_card_key,
             target_domain_key=target_domain_key,
             offer_navigation=offer_navigation,
             topic=topic,
             answer=answer,
+            message=admin_message,
+            proposal_task=_proposal_task_for_card(string_value(output.get("card_key")) or active_card_key),
             reason=string_value(output.get("reason")) or None,
             should_change_draft=should_change_draft,
             confidence=confidence,  # type: ignore[arg-type]
             model_status=model_result.status,
             model_input=None,
+            request_id=request_id,
+            workflow_id=workflow_id,
+        )
+        _log_site_profile_decide_event(
+            message=admin_message,
+            current_draft=current_draft,
+            card_key=card_key,
+            current_card_draft=current_card_draft,
+            model_input=model_input,
+            model_result=model_result,
+            decision=decision,
+            request_id=request_id,
+            workflow_id=workflow_id,
         )
         return decision
 
@@ -304,16 +440,32 @@ def decide_site_profile_route(
 
     decision = OrionSiteProfileDecision(
         mode="answer_question" if answer else "off_topic",
+        domain_key="site_profile",
         card_key=active_card_key,
         target_card_key=target_card_key,
         target_domain_key=target_domain_key,
         offer_navigation=bool(target_card_key or target_domain_key),
         topic=topic,
         answer=answer,
+        message=admin_message,
+        proposal_task=_proposal_task_for_card(active_card_key),
         reason="fallback_without_model_output",
         should_change_draft=False,
         confidence="low",
         model_status=model_result.status,
         model_input=None,
+        request_id=request_id,
+        workflow_id=workflow_id,
+    )
+    _log_site_profile_decide_event(
+        message=admin_message,
+        current_draft=current_draft,
+        card_key=card_key,
+        current_card_draft=current_card_draft,
+        model_input=model_input,
+        model_result=model_result,
+        decision=decision,
+        request_id=request_id,
+        workflow_id=workflow_id,
     )
     return decision

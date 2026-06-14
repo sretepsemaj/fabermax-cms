@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+from uuid import uuid4
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
+from app.core.logging import append_orion_runtime_event
 from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.orion import (
@@ -48,11 +51,33 @@ def post_orion_site_profile_decide(
     payload: OrionSiteProfileDecisionRequest,
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionSiteProfileDecisionData]:
+    request_id = f"req_{uuid4().hex}"
+    append_orion_runtime_event(
+        domain="site_profile",
+        flow="setup",
+        step="decide",
+        layer="endpoint",
+        event_type="decide.endpoint.request",
+        request_id=request_id,
+        card_key=payload.card_key,
+        input_data={
+            "message": payload.message,
+            "card_key": payload.card_key,
+            "current_card_draft": payload.current_card_draft,
+        },
+        context={
+            "route": "/orion/v1/site-profile/decide",
+            "method": "POST",
+        },
+        output_data={},
+    )
     decision = decide_site_profile_route(
         payload.message,
         current_draft=payload.current_draft,
         card_key=payload.card_key,
         current_card_draft=payload.current_card_draft,
+        request_id=request_id,
+        workflow_id=payload.workflow_id,
     )
 
     return ApiResponse(
@@ -67,11 +92,40 @@ def post_orion_site_profile_proposal(
     payload: OrionSiteProfileProposalRequest,
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionSiteProfileProposalData]:
+    request_id = f"req_{uuid4().hex}"
+    append_orion_runtime_event(
+        domain="site_profile",
+        flow="setup",
+        step="proposal",
+        layer="endpoint",
+        event_type="proposal.endpoint.request",
+        request_id=request_id,
+        card_key=payload.card_key,
+        input_data={
+            "message": payload.message,
+            "domain_key": payload.domain_key,
+            "current_summary": payload.current_summary,
+            "card_key": payload.card_key,
+            "topic": payload.topic,
+            "proposal_task": payload.proposal_task,
+            "current_card_draft": payload.current_card_draft,
+        },
+        context={
+            "route": "/orion/v1/site-profile/proposal",
+            "method": "POST",
+        },
+        output_data={},
+    )
     summary, proposal = propose_site_profile_post(
         admin_message=payload.message,
         current_summary=payload.current_summary,
+        domain_key=payload.domain_key,
         card_key=payload.card_key,
+        topic=payload.topic,
+        proposal_task=payload.proposal_task,
         current_card_draft=payload.current_card_draft,
+        request_id=request_id,
+        workflow_id=payload.workflow_id,
     )
 
     return ApiResponse(

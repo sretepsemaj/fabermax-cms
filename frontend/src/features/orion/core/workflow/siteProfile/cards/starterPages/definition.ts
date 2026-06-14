@@ -11,8 +11,8 @@ export function starterPagesDraftFromSummary(summary: OrionSummary | null): Orio
 	if (cardSummary) return cardSummary;
 
 	return {
-		default_pages: stringList(summary.suggested_default_pages),
-		templates: stringList(summary.suggested_templates),
+		suggested_default_pages: stringList(summary.suggested_default_pages),
+		suggested_templates: stringList(summary.suggested_templates),
 	};
 }
 
@@ -38,8 +38,8 @@ function starterPagesDraftFromModelInput(value: unknown): OrionSiteProfileStarte
 	if (!isRecord(cardSummary)) return null;
 
 	return {
-		default_pages: stringList(cardSummary.default_pages ?? cardSummary.suggested_default_pages),
-		templates: stringList(cardSummary.templates ?? cardSummary.suggested_templates),
+		suggested_default_pages: stringList(cardSummary.default_pages ?? cardSummary.suggested_default_pages),
+		suggested_templates: stringList(cardSummary.templates ?? cardSummary.suggested_templates),
 	};
 }
 

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from typing import Any
+
+from app.core.logging import append_orion_runtime_event
 from app.schemas.orion import OrionSiteProfileProposal, OrionSiteProfileSummary
 from app.schemas.site_profile import DefaultPageDefinition
 from app.services.orion.admin_home.steps.site_profile import (
@@ -36,20 +39,162 @@ def propose_site_profile_post(
     *,
     admin_message: str,
     current_summary: OrionSiteProfileSummary | dict[str, object] | None = None,
+    domain_key: str | None = None,
     card_key: str | None = None,
+    topic: str | None = None,
+    proposal_task: str | None = None,
     current_card_draft: dict[str, object] | None = None,
+    request_id: str | None = None,
+    workflow_id: str | None = None,
 ) -> tuple[OrionSiteProfileSummary, OrionSiteProfileProposal]:
     context = get_site_profile_context()
+    resolved_card_key = card_key or "site_type"
     card_summary = summarize_site_profile_card(
-        card_key or "site_type",
+        resolved_card_key,
         admin_message=admin_message,
         current_card_draft=current_card_draft,
         context=context,
+        topic=topic,
+        proposal_task=proposal_task,
+    )
+    _log_site_profile_proposal_payload(
+        admin_message=admin_message,
+        domain_key=domain_key or "site_profile",
+        card_key=resolved_card_key,
+        topic=topic,
+        proposal_task=proposal_task,
+        current_card_draft=current_card_draft,
+        card_summary=card_summary,
+        request_id=request_id,
+        workflow_id=workflow_id,
     )
     merged_summary = merge_site_profile_summary(current_summary, card_summary)
     merged_summary.context = context
     proposal = propose_site_profile_from_summary(merged_summary)
+    _log_site_profile_proposal_event(
+        admin_message=admin_message,
+        current_summary=current_summary,
+        domain_key=domain_key or "site_profile",
+        card_key=resolved_card_key,
+        topic=topic,
+        proposal_task=proposal_task,
+        current_card_draft=current_card_draft,
+        merged_summary=merged_summary,
+        proposal=proposal,
+        request_id=request_id,
+        workflow_id=workflow_id,
+    )
     return merged_summary, proposal
+
+
+def _log_site_profile_proposal_payload(
+    *,
+    admin_message: str,
+    domain_key: str,
+    card_key: str,
+    topic: str | None,
+    proposal_task: str | None,
+    current_card_draft: dict[str, object] | None,
+    card_summary: OrionSiteProfileSummary,
+    request_id: str | None,
+    workflow_id: str | None,
+) -> None:
+    try:
+        model_input = card_summary.model_input if isinstance(card_summary.model_input, dict) else {}
+        append_orion_runtime_event(
+            domain="site_profile",
+            flow="setup",
+            step="proposal",
+            layer="payload",
+            event_type="proposal.payload.service",
+            request_id=request_id,
+            workflow_id=workflow_id,
+            card_key=card_key,
+            input_data={
+                "message": admin_message,
+                "domain_key": domain_key,
+                "card_key": card_key,
+                "topic": topic,
+                "proposal_task": proposal_task,
+                "current_card_draft": current_card_draft,
+            },
+            context={
+                "task": model_input.get("task"),
+            },
+            output_data={
+                "model_input": model_input,
+            },
+        )
+    except Exception:
+        return
+
+
+def _log_site_profile_proposal_event(
+    *,
+    admin_message: str,
+    current_summary: OrionSiteProfileSummary | dict[str, object] | None,
+    domain_key: str,
+    card_key: str,
+    topic: str | None,
+    proposal_task: str | None,
+    current_card_draft: dict[str, object] | None,
+    merged_summary: OrionSiteProfileSummary,
+    proposal: OrionSiteProfileProposal,
+    request_id: str | None,
+    workflow_id: str | None,
+) -> None:
+    try:
+        model_input = merged_summary.model_input if isinstance(merged_summary.model_input, dict) else {}
+        model_meta = model_input.get("model")
+        model = model_meta if isinstance(model_meta, dict) else {}
+        page_context = model_input.get("page_context")
+        compact_location: dict[str, Any] = {}
+        if isinstance(page_context, dict):
+            compact_location = {
+                "domain_key": page_context.get("domain_key"),
+                "page_key": page_context.get("page_key"),
+            }
+        append_orion_runtime_event(
+            domain="site_profile",
+            flow="setup",
+            step="proposal",
+            layer="service",
+            event_type="proposal.service.response",
+            request_id=request_id,
+            workflow_id=workflow_id,
+            card_key=card_key,
+            input_data={
+                "message": admin_message,
+                "domain_key": domain_key,
+                "card_key": card_key,
+                "topic": topic,
+                "proposal_task": proposal_task,
+                "current_card_draft": current_card_draft,
+                "has_current_summary": bool(current_summary),
+            },
+            context={
+                "task": model_input.get("task"),
+                "active_card_key": model_input.get("card_key"),
+                "current_location": compact_location,
+            },
+            output_data={
+                "card_summary": model_input.get("card_summary"),
+                "summary": merged_summary,
+                "proposal": proposal,
+                "model_status": merged_summary.model_status,
+            },
+            model={
+                "provider": model.get("provider"),
+                "name": model.get("name"),
+            },
+            metrics={
+                "input_tokens": model.get("usage", {}).get("input_tokens", 0) if isinstance(model.get("usage"), dict) else 0,
+                "output_tokens": model.get("usage", {}).get("output_tokens", 0) if isinstance(model.get("usage"), dict) else 0,
+                "usage": model.get("usage", {}) if isinstance(model.get("usage"), dict) else {},
+            },
+        )
+    except Exception:
+        return
 
 
 def _page_template_for_title(title: str) -> str:

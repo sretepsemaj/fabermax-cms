@@ -72,40 +72,15 @@ def summarize_starter_pages_card(
     admin_message: str,
     current_card_draft: dict[str, object] | None = None,
     context: OrionSiteProfileContext | None = None,
+    topic: str | None = None,
+    proposal_task: str | None = None,
 ) -> OrionSiteProfileSummary:
-    card_contract = card_contract_for_model()
-    model_input: dict[str, object] = {
-        "task": "site_profile_starter_pages_summary",
-        "step": "site_profile",
-        "page_context": site_profile_page_context_for_model(),
-        "active_card": card_contract,
-        "current_card_draft": _compact_starter_pages_draft(current_card_draft),
-        "output_shape": {
-            "suggested_default_pages": ["string"],
-            "suggested_templates": ["home|content|images|contact"],
-            "missing_fields": ["suggested_default_pages|suggested_templates"],
-        },
-        "rules": {
-            "card_boundary": [
-                "Extract only suggested_default_pages and suggested_templates.",
-                "Do not extract site type, business type, primary work, audience, media roles, media collections, site name, logo, colors, fonts, theme, SEO, header, footer, or contact details.",
-                "Use human page titles for suggested_default_pages, not template names or snake_case values.",
-                "Use only home, content, images, and contact for suggested_templates.",
-                "Preserve current_card_draft values unless the admin clearly changes or removes them.",
-            ],
-            "template_rules": [
-                "If the admin wants a landing or main page, use home.",
-                "If the admin wants general information pages like About, Services, Menu, Story, or FAQ, use content.",
-                "If the admin wants galleries, projects, products, artwork, menus with photos, or visual proof, use images.",
-                "If the admin wants a way for visitors to reach them, use contact.",
-            ],
-            "missing_fields": [
-                "This card can be skipped if the admin has no starter page preferences yet.",
-                "Only mark a field missing when the admin clearly wants starter pages or templates configured but does not provide enough detail and does not ask Orion to choose.",
-            ],
-        },
-        "admin_message": admin_message,
-    }
+    model_input = _starter_pages_model_input(
+        admin_message=admin_message,
+        current_card_draft=current_card_draft,
+        topic=topic,
+        proposal_task=proposal_task,
+    )
 
     model_result = run_orion_json_model(
         model_input=model_input,
@@ -138,6 +113,74 @@ def summarize_starter_pages_card(
         output=_compact_starter_pages_draft(current_card_draft),
         model_status=model_result.status,
     )
+
+
+def _starter_pages_model_input(
+    *,
+    admin_message: str,
+    current_card_draft: dict[str, object] | None,
+    topic: str | None,
+    proposal_task: str | None,
+) -> dict[str, object]:
+    compact_draft = _compact_starter_pages_draft(current_card_draft)
+    card_contract = _proposal_card_contract()
+    base_input: dict[str, object] = {
+        "task": proposal_task or "site_profile_starter_pages_summary",
+        "step": "site_profile",
+        "active_card": card_contract,
+        "current_card_draft": compact_draft,
+        "output_shape": {
+            "suggested_default_pages": ["string"],
+            "suggested_templates": ["home|content|images|contact"],
+            "missing_fields": ["suggested_default_pages|suggested_templates"],
+        },
+        "rules": {
+            "card_boundary": [
+                "Extract only suggested_default_pages and suggested_templates.",
+                "Do not extract site type, business type, primary work, audience, media roles, media collections, site name, logo, colors, fonts, theme, SEO, header, footer, or contact details.",
+                "Use human page titles for suggested_default_pages, not template names or snake_case values.",
+                "Use only home, content, images, and contact for suggested_templates.",
+                "Preserve current_card_draft values unless the admin clearly changes or removes them.",
+                "If the admin explicitly names launch pages, return exactly those pages unless additive merge applies from the current card draft.",
+                "Do not automatically add Home, About, or Contact unless the admin names them or clearly asks Orion to choose default launch pages.",
+            ],
+            "template_rules": [
+                "If the admin wants a landing or main page, use home.",
+                "If the admin wants general information pages like About, Services, Menu, Story, or FAQ, use content.",
+                "If the admin wants galleries, projects, products, artwork, menus with photos, or visual proof, use images.",
+                "If the admin wants a way for visitors to reach them, use contact.",
+            ],
+            "missing_fields": [
+                "This card can be skipped if the admin has no starter page preferences yet.",
+                "Only mark a field missing when the admin clearly wants starter pages or templates configured but does not provide enough detail and does not ask Orion to choose.",
+            ],
+        },
+        "admin_message": admin_message,
+    }
+    if topic:
+        base_input["topic"] = topic
+
+    if proposal_task == "site_profile_starter_pages_summary":
+        base_input["proposal_handoff"] = {
+            "card_key": "starter_pages",
+            "focus_topic": topic,
+            "current_page_count": len(_page_titles(compact_draft.get("suggested_default_pages"))),
+        }
+        return base_input
+
+    return {
+        **base_input,
+        "page_context": site_profile_page_context_for_model(),
+    }
+
+
+def _proposal_card_contract() -> dict[str, object]:
+    card_contract = card_contract_for_model()
+    return {
+        key: value
+        for key, value in card_contract.items()
+        if key != "out_of_scope"
+    }
 
 
 def _summary_from_starter_pages_output(

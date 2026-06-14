@@ -54,21 +54,27 @@ class OrionSiteProfileDecisionRequest(BaseModel):
     current_draft: OrionSiteProfileSummary | None = None
     card_key: str | None = None
     current_card_draft: dict[str, object] | None = None
+    workflow_id: str | None = None
 
 
 class OrionSiteProfileDecision(BaseModel):
     mode: SiteProfileDecisionMode = "off_topic"
+    domain_key: str = "site_profile"
     card_key: str | None = None
     target_card_key: str | None = None
     target_domain_key: str | None = None
     offer_navigation: bool = False
     topic: str | None = None
     answer: str | None = None
+    message: str = ""
+    proposal_task: str = ""
     reason: str | None = None
     should_change_draft: bool = False
     confidence: DecisionConfidence = "low"
     model_status: str = "not_configured"
     model_input: dict[str, object] | None = None
+    request_id: str | None = None
+    workflow_id: str | None = None
 
 
 class OrionSiteProfileDecisionData(BaseModel):
@@ -91,8 +97,12 @@ class OrionSiteProfileProposal(BaseModel):
 class OrionSiteProfileProposalRequest(BaseModel):
     message: str = ""
     current_summary: OrionSiteProfileSummary | dict[str, object] | None = None
+    domain_key: str | None = None
     card_key: str | None = None
+    topic: str | None = None
+    proposal_task: str | None = None
     current_card_draft: dict[str, object] | None = None
+    workflow_id: str | None = None
 
 
 class OrionSiteProfileProposalData(BaseModel):

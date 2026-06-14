@@ -79,9 +79,13 @@ export async function handleSiteProfileSubmit(
 			return true;
 		}
 
-		const result = await fetchSiteProfileProposal(text, currentSummary, {
+		const result = await fetchSiteProfileProposal(decision.message || text, currentSummary, {
+			domainKey: decision.domain_key,
 			cardKey: decision.card_key || activeCard.cardKey,
+			topic: decision.topic,
+			proposalTask: decision.proposal_task,
 			currentCardDraft,
+			workflowId: decision.workflow_id ?? null,
 		});
 		const mergedSummary = ui.merge(workflow.summary, result.summary);
 		setWorkflow({
