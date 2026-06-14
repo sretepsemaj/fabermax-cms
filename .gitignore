@@ -93,3 +93,6 @@ backend/data/media/media/images/webp/*
 !docs/engineering/naming_standardization_restart_prompt.md
 !docs/engineering/naming_standardization_startup_prompt.md
 !docs/engineering/README.md
+
+# domina blueprint
+!orion/workflows/domain-harness-blueprint.md

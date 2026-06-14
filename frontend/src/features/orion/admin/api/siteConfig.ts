@@ -25,16 +25,24 @@ export async function postSiteConfigProposal(
 		body: JSON.stringify({
 			message,
 			current_summary: currentSummary ?? null,
+			domain_key: options.domainKey ?? null,
 			card_key: options.cardKey ?? null,
+			topic: options.topic ?? null,
+			proposal_task: options.proposalTask ?? null,
 			current_card_draft: options.currentCardDraft ?? null,
+			workflow_id: options.workflowId ?? null,
 		}),
 	});
 }
 
 type SiteDecisionOptions = {
+	domainKey?: string | null;
 	cardKey?: string | null;
+	topic?: string | null;
+	proposalTask?: string | null;
 	currentCardDraft?: Record<string, unknown> | null;
 	savedCardValues?: Record<string, unknown> | null;
+	workflowId?: string | null;
 };
 
 export async function decideSiteRoute(
@@ -53,6 +61,7 @@ export async function decideSiteRoute(
 			card_key: options.cardKey ?? null,
 			current_card_draft: options.currentCardDraft ?? null,
 			saved_card_values: options.savedCardValues ?? null,
+			workflow_id: options.workflowId ?? null,
 		}),
 	});
 

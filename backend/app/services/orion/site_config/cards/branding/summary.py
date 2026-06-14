@@ -37,40 +37,24 @@ BRANDING_SUMMARY_SCHEMA: dict[str, Any] = {
 }
 
 
+
 def summarize_branding_card(
     *,
     admin_message: str,
     current_card_draft: dict[str, object] | None = None,
     context: OrionSiteContext | None = None,
+    topic: str | None = None,
+    proposal_task: str | None = None,
 ) -> OrionSiteSummary:
     card_contract = card_contract_for_model()
-    model_input: dict[str, object] = {
-        "task": "site_config_branding_summary",
-        "step": "site_config",
-        "page_context": site_config_page_context_for_model(),
-        "active_card": card_contract,
-        "current_card_draft": _compact_branding_draft(current_card_draft),
-        "output_shape": {
-            "site_name": "string|null",
-            "logo_path": "string|null",
-            "logo_alt_text": "string|null",
-            "missing_fields": ["site_name|logo_path|logo_alt_text"],
-        },
-        "rules": {
-            "card_boundary": [
-                "Extract only site_name, logo_path, and logo_alt_text.",
-                "Do not extract fonts, colors, SEO, body font, typography, buttons, theme, style words, or descriptions.",
-                "If the admin says they do not have a logo, set logo_path to null.",
-                "If the admin gives no logo alt text, leave logo_alt_text null.",
-                "Preserve current_card_draft values unless the admin clearly changes or removes them.",
-            ],
-            "missing_fields": [
-                "Only site_name is required for this card.",
-                "Do not mark logo_path or logo_alt_text missing when the admin leaves them blank or says they do not have one.",
-            ],
-        },
-        "admin_message": admin_message,
-    }
+    compact_draft = _compact_branding_draft(current_card_draft)
+    model_input = _branding_model_input(
+        admin_message=admin_message,
+        current_card_draft=compact_draft,
+        card_contract=card_contract,
+        topic=topic,
+        proposal_task=proposal_task,
+    )
 
     model_result = run_orion_json_model(
         model_input=model_input,
@@ -100,9 +84,70 @@ def summarize_branding_card(
         admin_message=admin_message,
         context=context,
         model_input=model_input,
-        output=_compact_branding_draft(current_card_draft),
+        output=compact_draft,
         model_status=model_result.status,
     )
+
+
+
+def _branding_model_input(
+    *,
+    admin_message: str,
+    current_card_draft: dict[str, object | None],
+    card_contract: dict[str, Any],
+    topic: str | None,
+    proposal_task: str | None,
+) -> dict[str, object]:
+    compact_input = {
+        "task": proposal_task or "site_config_branding_summary",
+        "step": "site_config",
+        "active_card": {
+            "card_key": card_contract.get("card_key"),
+            "title": card_contract.get("title"),
+            "purpose": card_contract.get("purpose"),
+            "allowed_fields": card_contract.get("allowed_fields", []),
+            "field_help": card_contract.get("field_help", {}),
+            "required_fields": card_contract.get("required_fields", []),
+            "rules": card_contract.get("rules", []),
+            "allowed_modes": card_contract.get("allowed_modes", []),
+        },
+        "current_card_draft": current_card_draft,
+        "output_shape": {
+            "site_name": "string|null",
+            "logo_path": "string|null",
+            "logo_alt_text": "string|null",
+            "missing_fields": ["site_name|logo_path|logo_alt_text"],
+        },
+        "proposal_handoff": {
+            "card_key": "branding",
+            "focus_topic": topic,
+            "required_fields": ["site_name"],
+        },
+        "rules": {
+            "card_boundary": [
+                "Extract only site_name, logo_path, and logo_alt_text.",
+                "Do not extract fonts, colors, SEO, body font, typography, buttons, theme, style words, or descriptions.",
+                "If the admin says they do not have a logo, set logo_path to null.",
+                "If the admin gives no logo alt text, leave logo_alt_text null.",
+                "Preserve current_card_draft values unless the admin clearly changes or removes them.",
+            ],
+            "missing_fields": [
+                "Only site_name is required for this card.",
+                "Do not mark logo_path or logo_alt_text missing when the admin leaves them blank or says they do not have one.",
+            ],
+        },
+        "admin_message": admin_message,
+        "topic": topic,
+    }
+
+    if proposal_task == "site_config_branding_summary":
+        return compact_input
+
+    return {
+        **compact_input,
+        "page_context": site_config_page_context_for_model(),
+    }
+
 
 
 def _summary_from_branding_output(
@@ -140,6 +185,7 @@ def _summary_from_branding_output(
     )
 
 
+
 def _compact_branding_draft(value: dict[str, object] | None) -> dict[str, object | None]:
     draft = empty_card_summary()
     if not value:
@@ -149,6 +195,7 @@ def _compact_branding_draft(value: dict[str, object] | None) -> dict[str, object
     draft["logo_path"] = string_value(value.get("logo_path")) or None
     draft["logo_alt_text"] = string_value(value.get("logo_alt_text")) or None
     return draft
+
 
 
 def _missing_fields(value: Any, site_name: str) -> list[str]:

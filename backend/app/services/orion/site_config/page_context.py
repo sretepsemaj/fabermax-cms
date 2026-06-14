@@ -179,11 +179,11 @@ def site_config_page_context_for_model() -> dict[str, Any]:
 
     return {
         "current_location": {
-            "step": parent["step"],
             "domain_key": parent["domain_key"],
             "page_key": parent["page_key"],
             "title": parent["title"],
             "route": parent["route"],
+            "setup_step": f"step_{parent['step']}",
         },
         "site_context": cms_context_for_model(),
         "page_context": {

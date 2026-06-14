@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from app.schemas.orion import OrionSiteSummary
 from app.services.orion.site_config.cards import branding, components, seo, theme, typography
 
 
@@ -12,7 +13,7 @@ class SiteCardRegistryItem:
     card_key: str
     contract_for_model: Callable[[], dict[str, Any]]
     fallback_answer: Callable[..., tuple[str | None, str | None, str | None]]
-    summarize: Callable[..., Any]
+    summarize: Callable[..., OrionSiteSummary]
 
 
 SITE_CARD_REGISTRY: tuple[SiteCardRegistryItem, ...] = (
@@ -53,8 +54,10 @@ def _default_card_item() -> SiteCardRegistryItem:
     return SITE_CARD_REGISTRY[0]
 
 
+
 def get_site_card_registry() -> tuple[SiteCardRegistryItem, ...]:
     return SITE_CARD_REGISTRY
+
 
 
 def get_site_card_item(card_key: str | None) -> SiteCardRegistryItem:
@@ -64,12 +67,15 @@ def get_site_card_item(card_key: str | None) -> SiteCardRegistryItem:
     return _default_card_item()
 
 
+
 def get_site_card_contracts() -> list[dict[str, Any]]:
     return [item.contract_for_model() for item in SITE_CARD_REGISTRY]
 
 
+
 def get_site_card_contract(card_key: str | None) -> dict[str, Any]:
     return get_site_card_item(card_key).contract_for_model()
+
 
 
 def get_next_site_card_key(card_key: str | None) -> str | None:
@@ -80,6 +86,7 @@ def get_next_site_card_key(card_key: str | None) -> str | None:
                 return SITE_CARD_REGISTRY[next_index].card_key
             return None
     return _default_card_item().card_key
+
 
 
 def get_site_card_fallback_answer(
@@ -98,15 +105,20 @@ def get_site_card_fallback_answer(
     )
 
 
+
 def summarize_site_card(
     card_key: str | None,
     *,
     admin_message: str,
     current_card_draft: dict[str, object] | None = None,
     context: Any = None,
-) -> Any:
+    topic: str | None = None,
+    proposal_task: str | None = None,
+) -> OrionSiteSummary:
     return get_site_card_item(card_key).summarize(
         admin_message=admin_message,
         current_card_draft=current_card_draft,
         context=context,
+        topic=topic,
+        proposal_task=proposal_task,
     )

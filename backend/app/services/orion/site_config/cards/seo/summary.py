@@ -40,37 +40,18 @@ def summarize_seo_card(
     admin_message: str,
     current_card_draft: dict[str, object] | None = None,
     context: OrionSiteContext | None = None,
+    topic: str | None = None,
+    proposal_task: str | None = None,
 ) -> OrionSiteSummary:
     card_contract = card_contract_for_model()
-    model_input: dict[str, object] = {
-        "task": "site_config_seo_summary",
-        "step": "site_config",
-        "page_context": site_config_page_context_for_model(),
-        "active_card": card_contract,
-        "current_card_draft": _compact_seo_draft(current_card_draft),
-        "output_shape": {
-            "seo_title": "string|null",
-            "seo_description": "string|null",
-            "missing_fields": ["seo_title|seo_description"],
-        },
-        "rules": {
-            "card_boundary": [
-                "Extract only seo_title and seo_description.",
-                "Do not extract logo, site name, fonts, colors, layout, starter pages, contact details, or per-page content.",
-                "Preserve current_card_draft values unless the admin clearly changes or removes them.",
-            ],
-            "safe_defaults": [
-                "If the admin asks Orion to choose, draft a clear SEO title and concise search description from the admin message and current draft.",
-                "Do not invent claims, locations, services, credentials, or guarantees the admin did not provide.",
-                "Prefer plain language over marketing hype.",
-            ],
-            "missing_fields": [
-                "This card can be skipped if the admin does not care about SEO defaults yet.",
-                "Only mark seo_title or seo_description missing when the admin clearly wants SEO configured but does not provide enough detail and did not ask Orion to choose.",
-            ],
-        },
-        "admin_message": admin_message,
-    }
+    compact_draft = _compact_seo_draft(current_card_draft)
+    model_input = _seo_model_input(
+        admin_message=admin_message,
+        current_card_draft=compact_draft,
+        card_contract=card_contract,
+        topic=topic,
+        proposal_task=proposal_task,
+    )
 
     model_result = run_orion_json_model(
         model_input=model_input,
@@ -99,9 +80,70 @@ def summarize_seo_card(
         admin_message=admin_message,
         context=context,
         model_input=model_input,
-        output=_compact_seo_draft(current_card_draft),
+        output=compact_draft,
         model_status=model_result.status,
     )
+
+
+def _seo_model_input(
+    *,
+    admin_message: str,
+    current_card_draft: dict[str, object | None],
+    card_contract: dict[str, Any],
+    topic: str | None,
+    proposal_task: str | None,
+) -> dict[str, object]:
+    compact_input = {
+        "task": proposal_task or "site_config_seo_summary",
+        "step": "site_config",
+        "active_card": {
+            "card_key": card_contract.get("card_key"),
+            "title": card_contract.get("title"),
+            "purpose": card_contract.get("purpose"),
+            "allowed_fields": card_contract.get("allowed_fields", []),
+            "field_help": card_contract.get("field_help", {}),
+            "required_fields": card_contract.get("required_fields", []),
+            "rules": card_contract.get("rules", []),
+            "allowed_modes": card_contract.get("allowed_modes", []),
+        },
+        "current_card_draft": current_card_draft,
+        "output_shape": {
+            "seo_title": "string|null",
+            "seo_description": "string|null",
+            "missing_fields": ["seo_title|seo_description"],
+        },
+        "proposal_handoff": {
+            "card_key": "seo",
+            "focus_topic": topic,
+            "required_fields": [],
+        },
+        "rules": {
+            "card_boundary": [
+                "Extract only seo_title and seo_description.",
+                "Do not extract logo, site name, fonts, colors, layout, starter pages, contact details, or per-page content.",
+                "Preserve current_card_draft values unless the admin clearly changes or removes them.",
+            ],
+            "safe_defaults": [
+                "If the admin asks Orion to choose, draft a clear SEO title and concise search description from the admin message and current draft.",
+                "Do not invent claims, locations, services, credentials, or guarantees the admin did not provide.",
+                "Prefer plain language over marketing hype.",
+            ],
+            "missing_fields": [
+                "This card can be skipped if the admin does not care about SEO defaults yet.",
+                "Only mark seo_title or seo_description missing when the admin clearly wants SEO configured but does not provide enough detail and did not ask Orion to choose.",
+            ],
+        },
+        "admin_message": admin_message,
+        "topic": topic,
+    }
+
+    if proposal_task == "site_config_seo_summary":
+        return compact_input
+
+    return {
+        **compact_input,
+        "page_context": site_config_page_context_for_model(),
+    }
 
 
 def _summary_from_seo_output(

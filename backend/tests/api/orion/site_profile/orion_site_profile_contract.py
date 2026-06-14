@@ -7,6 +7,7 @@ from tests.api.public.site_profile.contract import assert_site_profile_contract
 
 EXPECTED_CONTEXT_KEYS = {
     "allowed_templates",
+    "field_catalog",
     "goal",
     "proposal_shape",
     "required_summary_fields",
@@ -97,6 +98,9 @@ def assert_orion_site_profile_context_contract(data: dict[str, Any]) -> None:
     allowed_templates = assert_string_list(data["allowed_templates"], "allowed_templates")
     assert allowed_templates, "allowed_templates must not be empty"
 
+    field_catalog = assert_object(data["field_catalog"], "field_catalog")
+    assert "primary_work" in field_catalog
+    assert "suggested_default_pages" in field_catalog
 
     required_summary_fields = assert_string_list(
         data["required_summary_fields"],

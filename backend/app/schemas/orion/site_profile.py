@@ -13,6 +13,7 @@ class OrionSiteProfileContext(BaseModel):
     goal: str = ""
     summary_shape: dict[str, object] = Field(default_factory=dict)
     proposal_shape: dict[str, object] = Field(default_factory=dict)
+    field_catalog: dict[str, object] = Field(default_factory=dict)
     allowed_templates: list[str] = Field(default_factory=list)
     required_summary_fields: list[str] = Field(default_factory=list)
     deferred_to_site_config: list[str] = Field(default_factory=list)

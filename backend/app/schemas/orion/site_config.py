@@ -119,21 +119,27 @@ class OrionSiteDecisionRequest(BaseModel):
     card_key: str | None = None
     current_card_draft: dict[str, object] | None = None
     saved_card_values: dict[str, object] | None = None
+    workflow_id: str | None = None
 
 
 class OrionSiteDecision(BaseModel):
     mode: SiteDecisionMode = "off_topic"
+    domain_key: str = "site_config"
     card_key: str | None = None
     target_card_key: str | None = None
     target_domain_key: str | None = None
     offer_navigation: bool = False
     topic: str | None = None
     answer: str | None = None
+    message: str = ""
+    proposal_task: str = ""
     reason: str | None = None
     should_change_draft: bool = False
     confidence: DecisionConfidence = "low"
     model_status: str = "not_configured"
-    model_input: dict[str, object] = Field(default_factory=dict)
+    model_input: dict[str, object] | None = None
+    request_id: str | None = None
+    workflow_id: str | None = None
 
 
 class OrionSiteDecisionData(BaseModel):
@@ -174,8 +180,12 @@ class OrionSiteProposalData(BaseModel):
 class OrionSitePostProposalRequest(BaseModel):
     message: str = ""
     current_summary: OrionSiteSummary | dict[str, object] | None = None
+    domain_key: str | None = None
     card_key: str | None = None
+    topic: str | None = None
+    proposal_task: str | None = None
     current_card_draft: dict[str, object] | None = None
+    workflow_id: str | None = None
 
 
 class OrionSitePostProposalData(BaseModel):

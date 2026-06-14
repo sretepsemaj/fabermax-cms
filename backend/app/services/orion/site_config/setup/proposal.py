@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from typing import Any, TypedDict
 
+from app.core.logging import append_orion_runtime_event
 from app.schemas.orion import OrionSiteProposal, OrionSiteSummary
 from app.schemas.site_config import (
     SiteTheme,
@@ -18,7 +19,6 @@ from app.schemas.site_config import (
 from app.services.orion.site_config.cards import summarize_site_config_card
 from app.services.orion.site_config.page_context import get_site_config_context
 from app.services.orion.site_config.summary_state import merge_site_config_summary
-from app.services.orion.text import string_value
 
 
 CORNER_STYLE_RADIUS = {
@@ -49,28 +49,170 @@ COLOR_PALETTES: dict[str, ThemePalette] = {
 }
 
 
+
 def propose_site_config_post(
     *,
     admin_message: str,
     current_summary: OrionSiteSummary | dict[str, object] | None = None,
+    domain_key: str | None = None,
     card_key: str | None = None,
+    topic: str | None = None,
+    proposal_task: str | None = None,
     current_card_draft: dict[str, object] | None = None,
+    request_id: str | None = None,
+    workflow_id: str | None = None,
 ) -> tuple[OrionSiteSummary, OrionSiteProposal]:
     context = get_site_config_context()
+    resolved_card_key = card_key or "branding"
     card_summary = summarize_site_config_card(
-        card_key or "branding",
+        resolved_card_key,
         admin_message=admin_message,
         current_card_draft=current_card_draft,
         context=context,
+        topic=topic,
+        proposal_task=proposal_task,
+    )
+    _log_site_config_proposal_payload(
+        admin_message=admin_message,
+        domain_key=domain_key or "site_config",
+        card_key=resolved_card_key,
+        topic=topic,
+        proposal_task=proposal_task,
+        current_card_draft=current_card_draft,
+        card_summary=card_summary,
+        request_id=request_id,
+        workflow_id=workflow_id,
     )
     merged_summary = merge_site_config_summary(current_summary, card_summary)
     merged_summary.context = context
     proposal = propose_site_config_from_summary(
         merged_summary,
-        active_card_key=card_key or "branding",
+        active_card_key=resolved_card_key,
         card_summary=_card_summary_data(card_summary),
     )
+    _log_site_config_proposal_event(
+        admin_message=admin_message,
+        current_summary=current_summary,
+        domain_key=domain_key or "site_config",
+        card_key=resolved_card_key,
+        topic=topic,
+        proposal_task=proposal_task,
+        current_card_draft=current_card_draft,
+        merged_summary=merged_summary,
+        proposal=proposal,
+        request_id=request_id,
+        workflow_id=workflow_id,
+    )
     return merged_summary, proposal
+
+
+
+def _log_site_config_proposal_payload(
+    *,
+    admin_message: str,
+    domain_key: str,
+    card_key: str,
+    topic: str | None,
+    proposal_task: str | None,
+    current_card_draft: dict[str, object] | None,
+    card_summary: OrionSiteSummary,
+    request_id: str | None,
+    workflow_id: str | None,
+) -> None:
+    try:
+        model_input = card_summary.model_input if isinstance(card_summary.model_input, dict) else {}
+        append_orion_runtime_event(
+            domain="site_config",
+            flow="setup",
+            step="proposal",
+            layer="payload",
+            event_type="proposal.payload.service",
+            request_id=request_id,
+            workflow_id=workflow_id,
+            card_key=card_key,
+            input_data={
+                "message": admin_message,
+                "domain_key": domain_key,
+                "card_key": card_key,
+                "topic": topic,
+                "proposal_task": proposal_task,
+                "current_card_draft": current_card_draft,
+            },
+            context={
+                "task": model_input.get("task"),
+            },
+            output_data={
+                "model_input": model_input,
+            },
+        )
+    except Exception:
+        return
+
+
+
+def _log_site_config_proposal_event(
+    *,
+    admin_message: str,
+    current_summary: OrionSiteSummary | dict[str, object] | None,
+    domain_key: str,
+    card_key: str,
+    topic: str | None,
+    proposal_task: str | None,
+    current_card_draft: dict[str, object] | None,
+    merged_summary: OrionSiteSummary,
+    proposal: OrionSiteProposal,
+    request_id: str | None,
+    workflow_id: str | None,
+) -> None:
+    try:
+        model_input = merged_summary.model_input if isinstance(merged_summary.model_input, dict) else {}
+        model_meta = model_input.get("model")
+        model = model_meta if isinstance(model_meta, dict) else {}
+        append_orion_runtime_event(
+            domain="site_config",
+            flow="setup",
+            step="proposal",
+            layer="service",
+            event_type="proposal.service.response",
+            request_id=request_id,
+            workflow_id=workflow_id,
+            card_key=card_key,
+            input_data={
+                "message": admin_message,
+                "domain_key": domain_key,
+                "card_key": card_key,
+                "topic": topic,
+                "proposal_task": proposal_task,
+                "current_card_draft": current_card_draft,
+                "has_current_summary": bool(current_summary),
+            },
+            context={
+                "task": model_input.get("task"),
+                "active_card_key": model_input.get("card_key"),
+                "current_location": {
+                    "domain_key": domain_key,
+                    "page_key": domain_key,
+                },
+            },
+            output_data={
+                "card_summary": model_input.get("card_summary"),
+                "summary": merged_summary,
+                "proposal": proposal,
+                "model_status": merged_summary.model_status,
+            },
+            model={
+                "provider": model.get("provider"),
+                "name": model.get("name"),
+            },
+            metrics={
+                "input_tokens": model.get("usage", {}).get("input_tokens", 0) if isinstance(model.get("usage"), dict) else 0,
+                "output_tokens": model.get("usage", {}).get("output_tokens", 0) if isinstance(model.get("usage"), dict) else 0,
+                "usage": model.get("usage", {}) if isinstance(model.get("usage"), dict) else {},
+            },
+        )
+    except Exception:
+        return
+
 
 
 def _card_summary_data(card_summary: OrionSiteSummary) -> dict[str, Any]:
@@ -80,6 +222,7 @@ def _card_summary_data(card_summary: OrionSiteSummary) -> dict[str, Any]:
         if isinstance(data, dict):
             return data
     return {}
+
 
 
 def _summary_text(summary: OrionSiteSummary, field_name: str) -> str:
@@ -280,8 +423,8 @@ def theme_for_site_config_summary(summary: OrionSiteSummary) -> SiteTheme:
     layout = _layout_for_site_config_summary(summary)
     radius = _radius_for_site_config_summary(summary)
     primary_font = primary_font_for_site_config_summary(summary)
-    brand_font = _brand_font_for_site_config_summary(summary) or primary_font
-    nav_font = _nav_font_for_site_config_summary(summary) or primary_font
+    brand_font = _brand_font_for_site_config_summary(summary)
+    nav_font = _nav_font_for_site_config_summary(summary)
 
     return SiteTheme(
         preset_key=theme_mode,
@@ -290,34 +433,25 @@ def theme_for_site_config_summary(summary: OrionSiteSummary) -> SiteTheme:
             brand=brand_font,
             nav=nav_font,
         ),
+        primary_font=None,
         colors=SiteThemeColors(
             page=page,
             header=header,
             footer=footer,
             button=button,
+            bg=page.bg,
+            panel=page.panel,
+            text=page.text,
+            text_muted=page.text_muted,
+            border=None,
+            border_soft=footer.border,
+            button_bg=button.bg,
+            button_bg_hover=button.bg_hover,
+            button_text=button.text,
+            button_text_hover=button.text_hover,
         ),
         layout=layout,
         radius=radius,
-    )
-
-
-def _agent_notes_for_site_config(summary: OrionSiteSummary) -> str:
-    parts = [
-        f"Site name: {summary.site_name}" if summary.site_name else "",
-        f"Primary font: {_summary_text(summary, 'primary_font') or _summary_text(summary, 'font_preference')}"
-        if (_summary_text(summary, 'primary_font') or _summary_text(summary, 'font_preference'))
-        else "",
-        f"Brand font: {_summary_text(summary, 'brand_font')}" if _summary_text(summary, 'brand_font') else "",
-        f"Nav font: {_summary_text(summary, 'nav_font')}" if _summary_text(summary, 'nav_font') else "",
-        f"Theme colors: {', '.join(summary.color_preferences)}" if summary.color_preferences else "",
-        f"Theme mode: {_theme_mode(summary)}" if _theme_mode(summary) else "",
-    ]
-    compact = [part for part in parts if part]
-    if not compact:
-        return "Use these Site Identity & Theme defaults as the shared baseline for page, header, and footer presentation until later domains override them."
-    return (
-        "Use these Site Identity & Theme defaults as the shared baseline for page, header, and footer presentation until later domains override them. "
-        + "; ".join(compact)
     )
 
 
@@ -327,51 +461,41 @@ def propose_site_config_from_summary(
     active_card_key: str | None = None,
     card_summary: dict[str, Any] | None = None,
 ) -> OrionSiteProposal:
-    card_data = card_summary or {}
-
-    logo_path = _summary_text(summary, "logo_path") or None
-    logo_alt_text = _summary_text(summary, "logo_alt_text") or None
-    if active_card_key == "branding":
-        logo_path = string_value(card_data.get("logo_path")) or logo_path
-        logo_alt_text = string_value(card_data.get("logo_alt_text")) or logo_alt_text
-
     theme = theme_for_site_config_summary(summary)
-    theme_fonts = theme.fonts or SiteThemeFonts()
-    primary_font = theme_fonts.primary
-    site_name_font = theme.fonts.brand if theme.fonts else None
-    nav_font = theme.fonts.nav if theme.fonts else None
+    primary_font = primary_font_for_site_config_summary(summary)
+    brand_font = _brand_font_for_site_config_summary(summary)
+    nav_font = _nav_font_for_site_config_summary(summary)
+    site_name = _summary_text(summary, "site_name")
+    logo_alt_text = _summary_text(summary, "logo_alt_text") or None
+    logo_path = _summary_text(summary, "logo_path") or None
+    seo_title = _summary_text(summary, "seo_title") or None
+    seo_description = _summary_text(summary, "seo_description") or None
 
-    if active_card_key == "typography":
-        primary_font = _resolved_primary_font(string_value(card_data.get("primary_font"))) or primary_font
-        site_name_font = _resolved_optional_font(string_value(card_data.get("brand_font"))) or site_name_font or primary_font
-        nav_font = _resolved_optional_font(string_value(card_data.get("nav_font"))) or nav_font or primary_font
-        theme = theme.model_copy(
-            update={
-                "fonts": SiteThemeFonts(
-                    primary=primary_font,
-                    brand=site_name_font,
-                    nav=nav_font,
-                ),
-            }
-        )
+    summary_notes = [
+        f"Site name: {site_name}" if site_name else "",
+        f"Primary font: {primary_font}" if primary_font else "",
+        f"Theme colors: {', '.join(summary.color_preferences)}" if summary.color_preferences else "",
+    ]
+    agent_notes = "Use these defaults across the site shell."
+    extra = "; ".join(note for note in summary_notes if note)
+    if extra:
+        agent_notes = f"{agent_notes} {extra}"
 
     return OrionSiteProposal(
-        site_name=summary.site_name,
+        site_name=site_name,
         logo_alt_text=logo_alt_text,
-        site_name_font=site_name_font,
+        site_name_font=brand_font,
         logo_path=logo_path,
         primary_font=primary_font,
         nav_font=nav_font,
         theme=theme,
-        default_seo_title=summary.seo_title or None,
-        default_seo_description=(summary.seo_description or summary.short_description) or None,
-        agent_notes=_agent_notes_for_site_config(summary),
+        default_seo_title=seo_title,
+        default_seo_description=seo_description,
+        agent_notes=agent_notes,
         apply_mode="put",
         metadata={
-            "apply_mode": "put",
-            "active_card_key": active_card_key,
-            "card_summary": card_data,
-            "missing_fields": list(summary.missing_fields),
+            "active_card_key": active_card_key or "branding",
+            "card_summary": card_summary or {},
             "orion_summary": summary.model_dump(mode="python"),
         },
     )

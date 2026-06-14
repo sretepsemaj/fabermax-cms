@@ -3,7 +3,11 @@
 	orion-decide-endpoint orion-decide-service orion-decide-payload \
 	orion-decide-endpoint-5 orion-decide-service-5 orion-decide-payload-5 \
 	orion-proposal-endpoint orion-proposal-service orion-proposal-payload \
-	orion-proposal-endpoint-5 orion-proposal-service-5 orion-proposal-payload-5
+	orion-proposal-endpoint-5 orion-proposal-service-5 orion-proposal-payload-5 \
+	orion-site-config-decide-endpoint orion-site-config-decide-service orion-site-config-decide-payload \
+	orion-site-config-decide-endpoint-5 orion-site-config-decide-service-5 orion-site-config-decide-payload-5 \
+	orion-site-config-proposal-endpoint orion-site-config-proposal-service orion-site-config-proposal-payload \
+	orion-site-config-proposal-endpoint-5 orion-site-config-proposal-service-5 orion-site-config-proposal-payload-5
 
 main backend:
 	sh scripts/dev-backend-local.sh
@@ -31,6 +35,18 @@ orion-log-help:
 	@echo "  make orion-proposal-endpoint-5"
 	@echo "  make orion-proposal-service-5"
 	@echo "  make orion-proposal-payload-5"
+	@echo "  make orion-site-config-decide-endpoint"
+	@echo "  make orion-site-config-decide-service"
+	@echo "  make orion-site-config-decide-payload"
+	@echo "  make orion-site-config-decide-endpoint-5"
+	@echo "  make orion-site-config-decide-service-5"
+	@echo "  make orion-site-config-decide-payload-5"
+	@echo "  make orion-site-config-proposal-endpoint"
+	@echo "  make orion-site-config-proposal-service"
+	@echo "  make orion-site-config-proposal-payload"
+	@echo "  make orion-site-config-proposal-endpoint-5"
+	@echo "  make orion-site-config-proposal-service-5"
+	@echo "  make orion-site-config-proposal-payload-5"
 
 orion-decide-endpoint:
 	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_profile/setup/decide/endpoint/$$(date +%F).jsonl --last 1
@@ -69,3 +85,40 @@ orion-proposal-service-5:
 
 orion-proposal-payload-5:
 	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_profile/setup/proposal/payload/$$(date +%F).jsonl --last 5
+
+
+orion-site-config-decide-endpoint:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_config/setup/decide/endpoint/$$(date +%F).jsonl --last 1
+
+orion-site-config-decide-service:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_config/setup/decide/service/$$(date +%F).jsonl --last 1
+
+orion-site-config-decide-payload:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_config/setup/decide/payload/$$(date +%F).jsonl --last 1
+
+orion-site-config-decide-endpoint-5:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_config/setup/decide/endpoint/$$(date +%F).jsonl --last 5
+
+orion-site-config-decide-service-5:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_config/setup/decide/service/$$(date +%F).jsonl --last 5
+
+orion-site-config-decide-payload-5:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_config/setup/decide/payload/$$(date +%F).jsonl --last 5
+
+orion-site-config-proposal-endpoint:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_config/setup/proposal/endpoint/$$(date +%F).jsonl --last 1
+
+orion-site-config-proposal-service:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_config/setup/proposal/service/$$(date +%F).jsonl --last 1
+
+orion-site-config-proposal-payload:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_config/setup/proposal/payload/$$(date +%F).jsonl --last 1
+
+orion-site-config-proposal-endpoint-5:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_config/setup/proposal/endpoint/$$(date +%F).jsonl --last 5
+
+orion-site-config-proposal-service-5:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_config/setup/proposal/service/$$(date +%F).jsonl --last 5
+
+orion-site-config-proposal-payload-5:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/site_config/setup/proposal/payload/$$(date +%F).jsonl --last 5

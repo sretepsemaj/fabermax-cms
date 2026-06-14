@@ -87,6 +87,9 @@ def _cards_for_page_context() -> list[dict[str, object]]:
                 "card_key": card_key,
                 "title": contract.get("title", ""),
                 "order": index + 1,
+                "purpose": contract.get("purpose", ""),
+                "controls": _controls_from_contract(contract),
+                "required_fields": CARD_SEQUENCE_REQUIRED_FIELDS.get(card_key, []),
             }
         )
     return cards
@@ -98,22 +101,25 @@ def _active_card_for_model(card_key: str | None) -> dict[str, Any]:
     return get_site_profile_card_contract(card_key or "site_type")
 
 
-def _page_cards_for_model(value: object) -> list[dict[str, object]]:
-    if not isinstance(value, list):
-        return []
+def _field_catalog_for_page_context() -> dict[str, Any]:
+    from app.services.orion.site_profile.cards import get_site_profile_card_contracts
 
-    cards: list[dict[str, object]] = []
-    for item in value:
-        if not isinstance(item, dict):
-            continue
-        cards.append(
-            {
-                "card_key": item.get("card_key", ""),
-                "title": item.get("title", ""),
-                "description": item.get("description", item.get("summary", "")),
+    catalog: dict[str, Any] = {}
+    for contract in get_site_profile_card_contracts():
+        card_key = str(contract.get("card_key", ""))
+        field_help = contract.get("field_help")
+        if not isinstance(field_help, dict):
+            field_help = {}
+        for field in contract.get("allowed_fields", []):
+            field_key = str(field or "")
+            if not field_key:
+                continue
+            catalog[field_key] = {
+                "card_key": card_key,
+                "label": field_key.replace("_", " ").title(),
+                "description": str(field_help.get(field_key, "")),
             }
-        )
-    return cards
+    return catalog
 
 def _parent_step_context() -> dict[str, Any]:
     step = site_profile_step()
@@ -130,7 +136,14 @@ def _parent_step_context() -> dict[str, Any]:
         "prompt_summary": step.get("prompt_summary", ""),
         "route": step.get("route", "/admin/site-profile"),
         "action_label": step.get("action_label", "Start Step 01"),
-        "assistant_context": assistant_context,
+        "assistant_context": {
+            "purpose": assistant_context.get("purpose", step.get("short_description", "")),
+            "owns": assistant_context.get("owns", []),
+            "why_it_matters": assistant_context.get("why_it_matters", []),
+            "what_admin_can_do": assistant_context.get("what_admin_can_do", []),
+            "next_step_after_save": assistant_context.get("next_step_after_save", ""),
+            "allowed_templates": assistant_context.get("allowed_templates", []),
+        },
     }
 
 
@@ -138,37 +151,32 @@ def site_profile_page_context_for_model() -> dict[str, Any]:
     parent = _parent_step_context()
     assistant_context = parent["assistant_context"]
     assert isinstance(assistant_context, dict)
-    collects = assistant_context.get("collects", assistant_context.get("owns", []))
-    collects_summary = ""
-    if isinstance(collects, list):
-        cleaned = [str(item).strip() for item in collects if str(item).strip()]
-        if cleaned:
-            collects_summary = (
-                "This step collects site type, business/project type, primary work, optional audience, "
-                "and starter pages/templates."
-            )
 
     return {
         "current_location": {
             "domain_key": parent["domain_key"],
             "page_key": parent["page_key"],
             "title": parent["title"],
+            "route": parent["route"],
             "setup_step": f"step_{parent['step']}",
         },
         "site_context": cms_context_for_model(),
         "page_context": {
             "domain_key": parent["domain_key"],
             "page_key": parent["page_key"],
+            "step": parent["domain_key"],
             "title": parent["title"],
             "purpose": assistant_context.get("purpose") or parent["short_description"],
             "prompt_summary": parent["prompt_summary"],
-            "collects": collects_summary,
+            "owns": assistant_context.get("owns", []),
+            "why_it_matters": assistant_context.get("why_it_matters", []),
+            "what_admin_can_do": assistant_context.get("what_admin_can_do", []),
             "allowed_templates": assistant_context.get("allowed_templates", []),
-            "cards": _page_cards_for_model(assistant_context.get("cards", [])),
             "next_step_after_save": assistant_context.get("next_step_after_save", ""),
         },
         "available_cards": _cards_for_page_context(),
-        "routing_rules": [
+        "field_catalog": _field_catalog_for_page_context(),
+        "rules": [
             "Use current_location to know where the admin is now.",
             "Use site_context to recognize when the admin asks about another CMS domain.",
             "Use page_context for Site Profile page-level answers.",
@@ -200,18 +208,21 @@ def site_profile_decide_context_for_model(
     return {
         **page_envelope,
         "task": "site_profile_card_decide",
-        "active_card_key": active_card.get("card_key", card_key or "site_type"),
         "active_card": active_card,
         "current_draft": draft_data,
         "current_card_draft": current_card_draft,
         "admin_message": str(admin_message or "").strip(),
-        "decision_rules": {
-            "update_card": "Admin provided allowed active-card values; should_change_draft true.",
-            "answer_question": "Admin is asking about this page/card/field; answer briefly.",
-            "save_card": "Admin approved or asked to continue/save; should_change_draft false.",
-            "switch_card": "Admin wants another Site Profile card; set target_card_key and offer_navigation true.",
-            "redirect_domain": "Admin wants another CMS domain; set target_domain_key.",
-            "off_topic": "Request is outside the CMS setup assistant.",
+        "decision_shape": {
+            "mode": "update_card|answer_question|save_card|switch_card|redirect_domain|off_topic",
+            "card_key": "site_type|starter_pages|null",
+            "target_card_key": "site_type|starter_pages|null",
+            "target_domain_key": "site_config|header_nav|pages|media|footer|null",
+            "offer_navigation": "boolean",
+            "topic": "string|null",
+            "answer": "string|null",
+            "reason": "string|null",
+            "should_change_draft": "boolean",
+            "confidence": "low|medium|high",
         },
     }
 
@@ -226,6 +237,7 @@ def get_site_profile_context() -> OrionSiteProfileContext:
         goal=str(assistant_context.get("purpose") or parent["short_description"]),
         summary_shape=_summary_shape_for_parent(parent),
         proposal_shape=_save_shape_for_parent(parent),
+        field_catalog=_field_catalog_for_page_context(),
         allowed_templates=_allowed_templates_from_parent(parent),
         required_summary_fields=["primary_work"],
         deferred_to_site_config=["site_name", "logo", "colors", "fonts", "seo"],

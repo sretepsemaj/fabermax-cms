@@ -361,10 +361,14 @@ export const siteConfigStep: SiteConfigStepController = {
 			}
 
 			const nextCardKey = decision.card_key || activeCard.cardKey;
-				const result = await postSiteConfigProposal(text, currentSummary, {
-					cardKey: nextCardKey,
-					currentCardDraft,
-				});
+			const result = await postSiteConfigProposal(decision.message || text, currentSummary, {
+				domainKey: decision.domain_key,
+				cardKey: nextCardKey,
+				topic: decision.topic,
+				proposalTask: decision.proposal_task,
+				currentCardDraft,
+				workflowId: decision.workflow_id ?? null,
+			});
 			const mergedSummary = siteConfigStep.merge(workflow.summary, result.summary);
 			setWorkflow({
 				domain: workflow.domain,

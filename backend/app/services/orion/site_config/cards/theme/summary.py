@@ -42,40 +42,18 @@ def summarize_theme_card(
     admin_message: str,
     current_card_draft: dict[str, object] | None = None,
     context: OrionSiteContext | None = None,
+    topic: str | None = None,
+    proposal_task: str | None = None,
 ) -> OrionSiteSummary:
     card_contract = card_contract_for_model()
-    model_input: dict[str, object] = {
-        "task": "site_config_theme_summary",
-        "step": "site_config",
-        "page_context": site_config_page_context_for_model(),
-        "active_card": card_contract,
-        "current_card_draft": _compact_theme_draft(current_card_draft),
-        "output_shape": {
-            "primary_color": "string|null",
-            "accent_color": "string|null",
-            "theme_mode": "light|dark|null",
-            "missing_fields": ["primary_color", "theme_mode"],
-        },
-        "rules": {
-            "card_boundary": [
-                "Extract only primary_color, accent_color, and theme_mode.",
-                "Do not extract fonts, logo, site name, SEO, buttons, corner radius, layout, style words, or descriptions.",
-                "Preserve current_card_draft values unless the admin clearly changes or removes them.",
-            ],
-            "theme_defaults": [
-                "Use light unless the admin clearly asks for dark.",
-                "If the admin gives one color, use it as primary_color and leave accent_color null.",
-                "If the admin gives two colors, use the first as primary_color and the second as accent_color.",
-                "Do not invent hex values. Return color names or exact color values the admin provided.",
-            ],
-            "missing_fields": [
-                "primary_color is required for this card.",
-                "theme_mode is required, but can be inferred as light unless the admin asks for dark.",
-                "accent_color is optional and should not be marked missing.",
-            ],
-        },
-        "admin_message": admin_message,
-    }
+    compact_draft = _compact_theme_draft(current_card_draft)
+    model_input = _theme_model_input(
+        admin_message=admin_message,
+        current_card_draft=compact_draft,
+        card_contract=card_contract,
+        topic=topic,
+        proposal_task=proposal_task,
+    )
 
     model_result = run_orion_json_model(
         model_input=model_input,
@@ -105,9 +83,73 @@ def summarize_theme_card(
         admin_message=admin_message,
         context=context,
         model_input=model_input,
-        output=_compact_theme_draft(current_card_draft),
+        output=compact_draft,
         model_status=model_result.status,
     )
+
+
+def _theme_model_input(
+    *,
+    admin_message: str,
+    current_card_draft: dict[str, object | None],
+    card_contract: dict[str, Any],
+    topic: str | None,
+    proposal_task: str | None,
+) -> dict[str, object]:
+    compact_input = {
+        "task": proposal_task or "site_config_theme_summary",
+        "step": "site_config",
+        "active_card": {
+            "card_key": card_contract.get("card_key"),
+            "title": card_contract.get("title"),
+            "purpose": card_contract.get("purpose"),
+            "allowed_fields": card_contract.get("allowed_fields", []),
+            "field_help": card_contract.get("field_help", {}),
+            "required_fields": card_contract.get("required_fields", []),
+            "rules": card_contract.get("rules", []),
+            "allowed_modes": card_contract.get("allowed_modes", []),
+        },
+        "current_card_draft": current_card_draft,
+        "output_shape": {
+            "primary_color": "string|null",
+            "accent_color": "string|null",
+            "theme_mode": "light|dark|null",
+            "missing_fields": ["primary_color", "theme_mode"],
+        },
+        "proposal_handoff": {
+            "card_key": "theme",
+            "focus_topic": topic,
+            "required_fields": ["primary_color", "theme_mode"],
+        },
+        "rules": {
+            "card_boundary": [
+                "Extract only primary_color, accent_color, and theme_mode.",
+                "Do not extract fonts, logo, site name, SEO, buttons, corner radius, layout, style words, or descriptions.",
+                "Preserve current_card_draft values unless the admin clearly changes or removes them.",
+            ],
+            "theme_defaults": [
+                "Use light unless the admin clearly asks for dark.",
+                "If the admin gives one color, use it as primary_color and leave accent_color null.",
+                "If the admin gives two colors, use the first as primary_color and the second as accent_color.",
+                "Do not invent hex values. Return color names or exact color values the admin provided.",
+            ],
+            "missing_fields": [
+                "primary_color is required for this card.",
+                "theme_mode is required, but can be inferred as light unless the admin asks for dark.",
+                "accent_color is optional and should not be marked missing.",
+            ],
+        },
+        "admin_message": admin_message,
+        "topic": topic,
+    }
+
+    if proposal_task == "site_config_theme_summary":
+        return compact_input
+
+    return {
+        **compact_input,
+        "page_context": site_config_page_context_for_model(),
+    }
 
 
 def _summary_from_theme_output(
