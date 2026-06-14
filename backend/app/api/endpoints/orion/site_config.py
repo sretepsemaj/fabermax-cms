@@ -91,7 +91,7 @@ def post_orion_site_decide(
     )
 
 
-@router.post("/post-proposal", response_model=ApiResponse[OrionSitePostProposalData])
+@router.post("/proposal", response_model=ApiResponse[OrionSitePostProposalData])
 def post_orion_site_post_proposal(
     payload: OrionSitePostProposalRequest,
     _: None = Depends(require_admin),
@@ -116,7 +116,7 @@ def post_orion_site_post_proposal(
             "current_card_draft": payload.current_card_draft,
         },
         context={
-            "route": "/orion/v1/site-config/post-proposal",
+            "route": "/orion/v1/site-config/proposal",
             "method": "POST",
         },
         output_data={},
@@ -141,7 +141,7 @@ def post_orion_site_post_proposal(
     )
 
 
-@router.post("/apply", response_model=ApiResponse[SiteConfigRead])
+@router.put("/save-put", response_model=ApiResponse[SiteConfigRead])
 def post_orion_site_apply(
     payload: OrionSiteApplyRequest,
     _: None = Depends(require_admin),

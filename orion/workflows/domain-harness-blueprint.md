@@ -52,6 +52,23 @@ This keeps:
 - compact extraction in one place
 - frontend mostly as a forwarding layer
 
+## Route Convention
+
+Recommended Orion domain routes:
+
+- `POST /decide`
+- `POST /proposal`
+- `PUT /save-put` when the Orion save step persists through a PUT-style admin write contract
+- `POST /save-post` when the Orion save step persists through a POST-style admin write contract
+
+For migrations, prefer a compatibility-first rollout:
+
+1. add the new canonical route
+2. keep the legacy route temporarily as an alias
+3. switch frontend to the canonical route
+4. verify logs and production traffic
+5. remove the legacy alias after validation
+
 ## Backend Blueprint
 
 Recommended backend shape for a domain:

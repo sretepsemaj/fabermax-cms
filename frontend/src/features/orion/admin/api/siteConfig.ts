@@ -17,7 +17,7 @@ export async function postSiteConfigProposal(
 	currentSummary?: OrionSiteSummary | null,
 	options: SiteDecisionOptions = {},
 ): Promise<OrionSitePostProposalResult> {
-	return await apiFetch<SitePostProposalData>('/orion/v1/site-config/post-proposal', {
+	return await apiFetch<SitePostProposalData>('/orion/v1/site-config/proposal', {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
@@ -69,8 +69,8 @@ export async function decideSiteRoute(
 }
 
 export async function applySiteProposal(proposal: OrionSiteProposal): Promise<unknown> {
-	return await apiFetch<unknown>('/orion/v1/site-config/apply', {
-		method: 'POST',
+	return await apiFetch<unknown>('/orion/v1/site-config/save-put', {
+		method: 'PUT',
 		headers: {
 			'Content-Type': 'application/json',
 		},

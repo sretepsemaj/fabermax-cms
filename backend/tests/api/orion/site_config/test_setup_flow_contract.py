@@ -13,7 +13,7 @@ def test_setup_flow_endpoint_surface_excludes_patch_route() -> None:
     }
 
     assert "/patch" not in paths
-    assert {"/context", "/decide", "/post-proposal", "/apply"}.issubset(paths)
+    assert {"/context", "/decide", "/proposal", "/save-put"}.issubset(paths)
 
 
 def test_setup_flow_service_exports_exclude_patch_helpers() -> None:
