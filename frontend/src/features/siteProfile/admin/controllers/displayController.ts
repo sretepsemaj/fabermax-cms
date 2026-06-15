@@ -4,6 +4,7 @@ import type { SiteProfile } from '../../core/types';
 
 type DisplayLabels = {
 	savedStatus: string;
+	previewStatus: string;
 	stagedStatus: string;
 	starterPagesEmpty: string;
 	generalWebsiteLabel: string;
@@ -59,6 +60,7 @@ export function initDisplayController(root: HTMLElement): void {
 
 	const labels: DisplayLabels = {
 		savedStatus: root.dataset.savedStatus || '',
+		previewStatus: root.dataset.previewStatus || 'Preview from Orion. Review the suggested changes in the page before applying them.',
 		stagedStatus: root.dataset.stagedStatus || 'Draft changes visible here',
 		starterPagesEmpty: root.dataset.starterPagesEmpty || 'No launch navigation pages yet. Orion will suggest and create the first top-nav pages during Site Profile setup.',
 		generalWebsiteLabel: root.dataset.generalWebsiteLabel || 'General Website',
@@ -67,6 +69,7 @@ export function initDisplayController(root: HTMLElement): void {
 	const statusEl = root.querySelector('[data-site-profile-display-status]') as HTMLElement | null;
 	const typeSelect = root.querySelector('[data-site-profile-type-select]') as HTMLSelectElement | null;
 	const starterPagesList = root.querySelector('[data-site-profile-starter-pages-list]') as HTMLElement | null;
+	const draftProposalInput = root.querySelector('[data-site-profile-draft-proposal]') as HTMLInputElement | null;
 
 	const render = (): void => {
 		const workflow = loadOrionState().workflowsByPath['/admin/site-profile'] ?? null;
@@ -77,12 +80,17 @@ export function initDisplayController(root: HTMLElement): void {
 				statusEl.textContent = labels.savedStatus;
 				statusEl.hidden = !labels.savedStatus;
 			}
+			if (draftProposalInput) {
+				draftProposalInput.value = '';
+			}
 			return;
 		}
 
 		if (statusEl) {
 			statusEl.hidden = false;
-			statusEl.textContent = labels.stagedStatus;
+			statusEl.textContent = staged.source.startsWith('preview_')
+				? labels.previewStatus
+				: labels.stagedStatus;
 		}
 
 		const displayProfile = staged.display.profile;
@@ -110,6 +118,13 @@ export function initDisplayController(root: HTMLElement): void {
 			starterPagesList.innerHTML = pages.length
 				? pages.map((page) => buildStarterPageRow(page.title, page.path, page.template)).join('')
 				: buildStarterPageEmpty(labels.starterPagesEmpty);
+		}
+
+		if (draftProposalInput) {
+			const proposal = workflow?.domain === 'site_profile' && workflow.draftProposal
+				? JSON.stringify(workflow.draftProposal)
+				: '';
+			draftProposalInput.value = proposal;
 		}
 
 	};

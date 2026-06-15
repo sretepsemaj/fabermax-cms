@@ -8,6 +8,8 @@ export function defaultWorkflowState(): OrionWorkflowState {
 		returnToFinalReview: false,
 		summary: null,
 		proposal: null,
+		draftSummary: null,
+		draftProposal: null,
 	};
 }
 
@@ -19,6 +21,8 @@ export function createWorkflowForDomain(domain: OrionWorkflowDomain): OrionWorkf
 		returnToFinalReview: false,
 		summary: null,
 		proposal: null,
+		draftSummary: null,
+		draftProposal: null,
 	};
 }
 

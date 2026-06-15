@@ -102,7 +102,7 @@ def _brand_site_name_font(
     summary: OrionSiteSummary | None,
     resolved_theme_fonts: SiteThemeFonts | None,
 ) -> str | None:
-    if _typography_changed(summary) and resolved_theme_fonts is not None and resolved_theme_fonts.brand is not None:
+    if _typography_changed(summary) and resolved_theme_fonts is not None:
         return resolved_theme_fonts.brand
     if proposal.site_name_font is not None:
         return proposal.site_name_font
@@ -130,8 +130,8 @@ def _theme_fonts(current: SiteConfigRead, proposal: OrionSiteProposal, summary: 
     if proposal_fonts is not None and _typography_changed(summary):
         return SiteThemeFonts(
             primary=proposal_fonts.primary or current_fonts.primary,
-            brand=proposal_fonts.brand or current_fonts.brand or current.brand.site_name_font,
-            nav=proposal_fonts.nav or current_fonts.nav or proposal_fonts.primary or current_fonts.primary,
+            brand=proposal_fonts.brand,
+            nav=proposal_fonts.nav,
         )
 
     return current_fonts

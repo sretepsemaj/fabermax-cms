@@ -10,7 +10,7 @@ export type SiteProfileCardKey =
 export type SiteProfileCard = {
 	cardKey: SiteProfileCardKey;
 	title: string;
-	saveLabel: string;
+	applyLabel: string;
 	entryMessage: string;
 	successMessage: string;
 	nextCardKey: SiteProfileCardKey | null;

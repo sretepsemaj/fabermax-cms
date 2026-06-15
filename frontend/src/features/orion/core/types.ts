@@ -70,6 +70,8 @@ export type OrionWorkflowState = {
 	returnToFinalReview?: boolean;
 	summary: OrionWorkflowSummary | null;
 	proposal: OrionWorkflowProposal | null;
+	draftSummary?: OrionWorkflowSummary | null;
+	draftProposal?: OrionWorkflowProposal | null;
 };
 
 export type OrionAssistantState = {

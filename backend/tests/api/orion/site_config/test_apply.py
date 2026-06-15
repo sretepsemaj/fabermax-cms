@@ -178,3 +178,91 @@ def test_apply_site_config_proposal_uses_direct_proposal_shape() -> None:
     assert payload.theme.radius.button == '999px'
     assert payload.seo_defaults.title == 'Northline Electric'
     assert payload.seo_defaults.description == 'Electrical services for homes and businesses.'
+
+
+def test_apply_site_config_proposal_allows_optional_typography_fonts_to_clear() -> None:
+    current = SiteConfigRead(
+        id=1,
+        updated_at=datetime.now(UTC),
+        identity=SiteIdentity(
+            site_name='Hello World',
+            logo_path=None,
+            logo_alt_text='Hello World',
+        ),
+        brand=SiteBrand(site_name_font='Playfair Display, system-ui, sans-serif'),
+        theme=SiteTheme(
+            preset_key='light',
+            fonts=SiteThemeFonts(
+                primary='Inter, system-ui, sans-serif',
+                brand='Playfair Display, system-ui, sans-serif',
+                nav='Montserrat, system-ui, sans-serif',
+            ),
+            primary_font='Inter, system-ui, sans-serif',
+            colors=SiteThemeColors(
+                page=SiteThemePageColors(bg='#ffffff', panel='#f8fafc', text='#111827', text_muted='#475569', border='#e2e8f0'),
+                header=SiteThemeHeaderColors(bg='#ffffff', text='#111827', border='#e2e8f0'),
+                footer=SiteThemeFooterColors(bg='#e2e8f0', text='#111827', border='#cbd5e1'),
+                button=SiteThemeButtonColors(bg='#2563eb', bg_hover='#1d4ed8', text='#ffffff', text_hover='#ffffff'),
+                bg='#ffffff',
+                panel='#f8fafc',
+                text='#111827',
+                text_muted='#475569',
+                border='#e2e8f0',
+                border_soft='#cbd5e1',
+                button_bg='#2563eb',
+                button_bg_hover='#1d4ed8',
+                button_text='#ffffff',
+                button_text_hover='#ffffff',
+            ),
+            layout=SiteThemeLayout(container_width='960px', content_width='680px'),
+            radius=SiteThemeRadius(card='8px', button='8px', input='6px'),
+        ),
+        seo_defaults=SiteSeoDefaults(title=None, description=None),
+    )
+
+    summary = OrionSiteSummary(
+        primary_font='Inter',
+        brand_font='',
+        nav_font='',
+    )
+
+    proposal = OrionSiteProposal(
+        site_name='Hello World',
+        logo_alt_text='Hello World',
+        site_name_font=None,
+        logo_path=None,
+        primary_font='Inter, system-ui, sans-serif',
+        nav_font=None,
+        theme=SiteTheme(
+            preset_key='light',
+            fonts=SiteThemeFonts(
+                primary='Inter, system-ui, sans-serif',
+                brand=None,
+                nav=None,
+            ),
+            primary_font='Inter, system-ui, sans-serif',
+            colors=current.theme.colors,
+            layout=current.theme.layout,
+            radius=current.theme.radius,
+        ),
+        default_seo_title=None,
+        default_seo_description=None,
+        agent_notes='Use these defaults across the site shell.',
+        apply_mode='put',
+        metadata={'orion_summary': summary.model_dump(mode='python')},
+    )
+
+    db = cast(Session, object())
+
+    with (
+        patch('app.services.orion.site_config.setup.save_put.get_site_config', return_value=current),
+        patch('app.services.orion.site_config.setup.save_put.update_site_config', return_value=current) as update_mock,
+    ):
+        apply_site_config_proposal(db, proposal)
+
+    _, payload = update_mock.call_args.args
+    assert payload.theme.fonts is not None
+    assert payload.theme.fonts.primary == 'Inter, system-ui, sans-serif'
+    assert payload.theme.fonts.brand is None
+    assert payload.theme.fonts.nav is None
+    assert payload.brand.site_name_font is None

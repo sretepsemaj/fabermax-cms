@@ -21,7 +21,8 @@ const { profile, pages, t } = Astro.props;
 	data-site-profile-display-root
 	data-saved-profile={JSON.stringify(profile)}
 	data-saved-status={t('admin.index.site_profile.saved_status', '')}
-	data-staged-status={t('admin.index.site_profile.staged_status', 'Draft changes visible here until you save the full Site Profile.')}
+	data-preview-status={t('admin.index.site_profile.preview_status', 'Preview from Orion. Review the suggested changes in the page before applying them.')}
+	data-staged-status={t('admin.index.site_profile.staged_status', 'Draft changes visible here until you apply the full Site Profile.')}
 	data-starter-pages-empty={t('admin.index.site_profile.starter_pages_empty', 'No launch navigation pages yet. Orion will suggest and create the first top-nav pages during Site Profile setup.')}
 	data-general-website-label={t('admin.index.site_profile.general_website', 'General Website')}
 >
@@ -35,6 +36,7 @@ const { profile, pages, t } = Astro.props;
 	</AdminCard>
 
 	<form id="site_profile_form" class="grid gap-6" method="POST" action="/admin/action/site-profile/save">
+		<input type="hidden" name="orion_draft_proposal" value="" data-site-profile-draft-proposal />
 		<AdminCard>
 			<SiteProfileTypeSection profile={profile} t={t} />
 		</AdminCard>
@@ -45,7 +47,7 @@ const { profile, pages, t } = Astro.props;
 
 
 		<AdminCard>
-			<AdminActions buttonText={t('admin.index.site_profile.save_manual', 'Save manual adjustments')} statusId="status" />
+			<AdminActions buttonText={t('admin.index.site_profile.save_manual', 'SAVE SETTINGS')} statusId="status" />
 		</AdminCard>
 	</form>
 </div>

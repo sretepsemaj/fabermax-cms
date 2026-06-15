@@ -80,6 +80,14 @@ export function proposalReadyWorkflow(workflow: OrionWorkflowState): OrionWorkfl
 	};
 }
 
+export function committedDraftWorkflow(workflow: OrionWorkflowState): OrionWorkflowState {
+	return {
+		...workflow,
+		draftSummary: workflow.summary,
+		draftProposal: workflow.proposal,
+	};
+}
+
 export function collectingWorkflow(
 	workflow: OrionWorkflowState,
 	activeCardKey: string,
@@ -118,7 +126,7 @@ export function currentCardDraftForSummary(
 export async function confirmSiteProfileDraft(
 	ui: Pick<
 		SiteProfileStepUi,
-		'createProposalErrorMessage' | 'createProposalMessage' | 'createConfirmedMessage'
+		'createProposalErrorMessage' | 'createConfirmedMessage'
 	>,
 	{
 		workflow,
@@ -142,13 +150,17 @@ export async function confirmSiteProfileDraft(
 	const nextCard = getSiteProfileCardByKey(activeCard.nextCardKey);
 
 	if (workflow.returnToFinalReview) {
-		setWorkflow(proposalReadyWorkflow(workflow));
-		appendMessage(ui.createProposalMessage(workflow.proposal, labels));
+		setWorkflow({
+			...committedDraftWorkflow(workflow),
+			step: 'confirmed',
+			returnToFinalReview: false,
+		});
+		appendMessage(ui.createConfirmedMessage(labels));
 		return;
 	}
 
 	if (nextCard) {
-		setWorkflow(collectingWorkflow(workflow, nextCard.cardKey, false));
+		setWorkflow(collectingWorkflow(committedDraftWorkflow(workflow), nextCard.cardKey, false));
 		appendMessage({
 			role: 'assistant',
 			text: activeCard.successMessage,
@@ -160,9 +172,12 @@ export async function confirmSiteProfileDraft(
 		return;
 	}
 
-	setWorkflow(proposalReadyWorkflow(workflow));
+	setWorkflow({
+		...committedDraftWorkflow(workflow),
+		step: 'confirmed',
+		returnToFinalReview: false,
+	});
 	appendMessage(ui.createConfirmedMessage(labels));
-	appendMessage(ui.createProposalMessage(workflow.proposal, labels));
 }
 
 export {

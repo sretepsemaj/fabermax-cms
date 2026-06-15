@@ -1,4 +1,4 @@
-import { fetchSiteProfileProposal, savePostedSiteProfileProposal } from '../../../api';
+import { fetchSiteProfileProposal } from '../../../api';
 import type {
 	OrionSiteProfileProposal,
 	OrionSummary,
@@ -61,7 +61,7 @@ export const siteProfileStep: SiteProfileStepController = {
 	},
 
 	async apply(proposal: OrionSiteProfileProposal): Promise<void> {
-		await savePostedSiteProfileProposal(proposal);
+		void proposal;
 	},
 
 	createApplySuccessMessage(labels) {

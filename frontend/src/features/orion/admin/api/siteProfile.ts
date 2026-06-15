@@ -6,6 +6,7 @@ import type {
 	OrionSummary,
 } from '../../core/workflow/siteProfile';
 import type { SiteProfile } from '../../../siteProfile/core/types';
+import type { BaseOptions } from '../../../../lib/types';
 
 type SiteProfileDecisionData = {
 	decision: OrionSiteProfileDecision;
@@ -70,12 +71,17 @@ export async function fetchSiteProfileProposal(
 	});
 }
 
-export async function savePostedSiteProfileProposal(proposal: OrionSiteProfileProposal): Promise<SiteProfile> {
+export async function savePostedSiteProfileProposal(
+	proposal: OrionSiteProfileProposal,
+	options: BaseOptions = {},
+): Promise<SiteProfile> {
 	return await apiFetch<SiteProfile>('/orion/v1/site-profile/save-post', {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
+			...(options.headers ?? {}),
 		},
 		body: JSON.stringify({ proposal }),
+		apiBaseUrl: options.apiBaseUrl,
 	});
 }

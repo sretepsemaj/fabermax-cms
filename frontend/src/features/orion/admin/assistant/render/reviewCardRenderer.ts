@@ -37,10 +37,14 @@ export function renderOrionReviewCard(review: OrionReviewCard): HTMLElement {
 	card.appendChild(title);
 
 	if (review.description) {
+		const descriptionCard = document.createElement('div');
+		descriptionCard.className = 'orion-review-card__description-card';
+
 		const description = document.createElement('p');
 		description.className = 'orion-review-card__description';
 		description.textContent = review.description;
-		card.appendChild(description);
+		descriptionCard.appendChild(description);
+		card.appendChild(descriptionCard);
 	}
 
 	for (const section of review.sections) {

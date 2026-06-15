@@ -1,5 +1,4 @@
 import { decideAdminHomeRoute } from '../api';
-import { renderOrionMessageActions } from './render/actionRenderer';
 import { renderOrionMessage } from './render/messageRenderer';
 import { contextForDomain, updateVisibleContext } from './stepPromptContext';
 import { bindPanelDrag } from './drag';
@@ -67,6 +66,7 @@ export function initOrionAssistant(root: HTMLElement): void {
 	const context = readJson(root.dataset.pageContext, fallbackContext);
 	const labels = readJson(root.dataset.labels, fallbackLabels);
 	const pathname = root.dataset.pathname || window.location.pathname;
+	const searchParams = new URLSearchParams(window.location.search);
 	const elements = getAssistantElements(root);
 	let state = loadOrionState();
 
@@ -122,9 +122,6 @@ export function initOrionAssistant(root: HTMLElement): void {
 		elements.messagesEl.innerHTML = '';
 		for (const message of messages()) {
 			elements.messagesEl.appendChild(renderOrionMessage(message));
-			if (message.actions?.length) {
-				elements.messagesEl.appendChild(renderOrionMessageActions(message.actions));
-			}
 		}
 		elements.messagesEl.scrollTop = elements.messagesEl.scrollHeight;
 	}
@@ -140,6 +137,35 @@ export function initOrionAssistant(root: HTMLElement): void {
 		appendMessageForPath(state, pathname, context, message);
 		saveOrionState(state);
 		renderMessages();
+	}
+
+	function handleSiteProfileSaveCompletion(): void {
+		if (pathname !== '/admin/site-profile') return;
+		if (searchParams.get('orion_site_profile_saved') !== '1') return;
+
+		const currentWorkflow = workflow();
+		if (currentWorkflow.domain !== 'site_profile' || currentWorkflow.step === 'applied') return;
+
+		state.workflowsByPath[pathname] = {
+			...currentWorkflow,
+			step: 'applied',
+			summary: null,
+			proposal: null,
+			draftSummary: null,
+			draftProposal: null,
+		};
+
+		appendMessage({
+			role: 'assistant',
+			text: 'Site Profile saved. Let’s move to Branding and Theme in Step 02.',
+			actions: [
+				{
+					id: 'route_to_step',
+					label: labels.siteProfileContinueToSiteConfig,
+					href: '/admin/site',
+				},
+			],
+		});
 	}
 
 	async function handleAction(action: OrionMessageAction['id']): Promise<void> {
@@ -183,6 +209,8 @@ export function initOrionAssistant(root: HTMLElement): void {
 		elements.input?.focus();
 	});
 
+	handleSiteProfileSaveCompletion();
+
 	elements.collapseButton?.addEventListener('click', () => {
 		state.open = false;
 		applyState();
@@ -224,17 +252,31 @@ export function initOrionAssistant(root: HTMLElement): void {
 			return;
 		}
 
+		if (nextWorkflow.domain === 'site_profile' && nextWorkflow.step === 'confirmed') {
+			if (isConfirmationIntent(text) || isExplicitSiteProfileApplyIntent(text)) {
+				appendMessage({
+					role: 'assistant',
+					text: 'Your Site Profile draft is already loaded into the page. Review the settings below and use Save settings when you’re ready, then we can continue to Site Identity & Theme.',
+				});
+				if (elements.input) elements.input.value = '';
+				return;
+			}
+		}
+
 		if (nextWorkflow.domain === 'site_profile' && nextWorkflow.step === 'proposal_ready' && nextWorkflow.proposal) {
-			if (isExplicitSiteProfileApplyIntent(text)) {
-				await handleAction('apply_proposal');
+			if (isConfirmationIntent(text)) {
+				appendMessage({
+					role: 'assistant',
+					text: 'The Site Profile is ready to review. Use Apply site profile when you want me to apply it, or choose an edit action to change a section first.',
+				});
 				if (elements.input) elements.input.value = '';
 				return;
 			}
 
-			if (isConfirmationIntent(text)) {
+			if (isExplicitSiteProfileApplyIntent(text)) {
 				appendMessage({
 					role: 'assistant',
-					text: 'The Site Profile is ready to review. Use Save site profile when you want me to apply it, or choose an edit action to change a section first.',
+					text: 'The Site Profile is ready. Use Apply site profile when you want me to apply it, or choose an edit action to revise a section first.',
 				});
 				if (elements.input) elements.input.value = '';
 				return;

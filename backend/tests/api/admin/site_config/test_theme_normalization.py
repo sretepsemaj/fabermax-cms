@@ -88,3 +88,39 @@ def test_serialize_site_config_normalizes_legacy_row_shape_for_consumers() -> No
     assert payload.theme.colors.footer is not None
     assert payload.theme.colors.button is not None
     assert payload.theme.colors.button.bg == "#111827"
+
+
+def test_serialize_site_config_keeps_optional_brand_and_nav_fonts_null() -> None:
+    row = cast(SiteConfig, SimpleNamespace(
+        id=1,
+        identity_json={
+            "site_name": "Hello World",
+            "logo_path": None,
+            "logo_alt_text": "Hello World",
+        },
+        brand_json={
+            "site_name_font": None,
+        },
+        theme_json={
+            "preset_key": "light",
+            "fonts": {
+                "primary": "Inter, system-ui, sans-serif",
+                "brand": None,
+                "nav": None,
+            },
+            "primary_font": "Inter, system-ui, sans-serif",
+        },
+        seo_defaults_json={
+            "title": None,
+            "description": None,
+        },
+        updated_at=datetime.now(UTC),
+    ))
+
+    payload = serialize_site_config(row)
+
+    assert payload.theme.fonts is not None
+    assert payload.theme.fonts.primary == "Inter, system-ui, sans-serif"
+    assert payload.theme.fonts.brand is None
+    assert payload.theme.fonts.nav is None
+    assert payload.brand.site_name_font is None

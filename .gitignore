@@ -62,6 +62,8 @@ backend/tests/api/admin/admin_auth/.admin_auth_state.json
 *.md
 !backend/tests/README.md
 !backend/tests/api/admin/**/README.md
+!orion/README.md
+!orion/workflows/*.md
 
 # docker compose files (local only)
 docker-compose.dev.yml

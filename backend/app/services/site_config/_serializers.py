@@ -40,8 +40,8 @@ def normalize_theme_payload(
 
     raw_fonts = _object(raw_theme.get("fonts"), empty)
     primary_font = _string(raw_fonts.get("primary")) or _string(raw_theme.get("primary_font")) or _string(default_fonts.get("primary"))
-    brand_font = _string(raw_fonts.get("brand")) or _string(brand_site_name_font) or _string(default_fonts.get("brand")) or primary_font
-    nav_font = _string(raw_fonts.get("nav")) or _string(default_fonts.get("nav")) or primary_font
+    brand_font = _string(raw_fonts.get("brand")) or _string(brand_site_name_font)
+    nav_font = _string(raw_fonts.get("nav"))
 
     raw_colors = _object(raw_theme.get("colors"), empty)
     raw_page = _object(raw_colors.get("page"), empty)

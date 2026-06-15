@@ -23,10 +23,10 @@ export function isStarterPagesSummary(summary: OrionSummary | null): summary is 
 export const starterPagesCard: SiteProfileCard = {
 	cardKey: SITE_PROFILE_STARTER_PAGES_CARD_KEY,
 	title: 'Starter Pages',
-	saveLabel: 'Save starter pages',
+	applyLabel: 'Apply starter pages',
 	entryMessage:
 		'You’re on Starter Pages. This card chooses the first top-navigation pages the site should launch with and which templates the CMS should prepare for them.',
-	successMessage: 'Starter Pages saved. We now have enough to review the full Site Profile setup.',
+	successMessage: 'Starter Pages applied. We now have enough to review the full Site Profile setup.',
 	nextCardKey: null,
 	draftFromSummary: starterPagesDraftFromSummary,
 	isSummary: isStarterPagesSummary,

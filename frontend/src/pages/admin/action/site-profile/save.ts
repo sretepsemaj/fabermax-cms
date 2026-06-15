@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
 
+import { savePostedSiteProfileProposal } from '../../../../features/orion/admin/api/siteProfile';
 import { getAdminSiteProfile, updateAdminSiteProfile } from '../../../../features/siteProfile/admin/api';
+import type { SiteProfile } from '../../../../features/siteProfile/core/types';
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
 import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
 
@@ -24,13 +26,38 @@ function csvList(value: FormDataEntryValue | null): string[] {
 			if (seen.has(item)) return false;
 			seen.add(item);
 			return true;
-		});
+	});
+}
+
+function readDraftProposal(value: FormDataEntryValue | null): Partial<SiteProfile> | null {
+	const raw = String(value || '').trim();
+	if (!raw) return null;
+
+	try {
+		const parsed = JSON.parse(raw);
+		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+		return parsed as Partial<SiteProfile>;
+	} catch {
+		return null;
+	}
+}
+
+function isDefaultPageDefinition(value: unknown): value is SiteProfile['default_pages'][number] {
+	return Boolean(
+		value
+		&& typeof value === 'object'
+		&& !Array.isArray(value)
+		&& typeof (value as { title?: unknown }).title === 'string'
+		&& typeof (value as { path?: unknown }).path === 'string'
+		&& typeof (value as { template?: unknown }).template === 'string',
+	);
 }
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
 	const profileKey = String(form.get('profile_key') || '').trim();
 	const adminLocale = String(form.get('admin_locale') || '').trim().toLowerCase();
+	const draftProposal = readDraftProposal(form.get('orion_draft_proposal'));
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
 	const headers = { cookie: request.headers.get('cookie') ?? '' };
 
@@ -42,32 +69,74 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		const nextAdminLocale = enabledLocales.includes(adminLocale)
 			? adminLocale
 			: current.localization.admin_locale;
-		const next = {
-			...current,
-			profile_key: profileKey || current.profile_key,
-			label: profileKey === 'general_website' || profileKey === 'artist_portfolio'
-				? 'General Website'
-				: current.label,
-			localization: {
-				...current.localization,
-				admin_locale: nextAdminLocale,
-			},
-			media_vocabulary: {
-				...current.media_vocabulary,
-				collections: csvList(form.get('collections')),
-			},
-		};
+		const draftedProfileKey = String(draftProposal?.profile_key || current.profile_key || '').trim() || current.profile_key;
+		const nextProfileKey = profileKey || draftedProfileKey;
+		const draftedLabel = String(draftProposal?.label || current.label || '').trim() || current.label;
+		const nextCollections = csvList(form.get('collections'));
 
-		await updateAdminSiteProfile(next, { apiBaseUrl, headers });
-		return redirect(redirectWithMessageKey('/admin', 'admin.actions.site_profile.saved'), 303);
+		if (draftProposal) {
+			const savedDraft = await savePostedSiteProfileProposal({
+				profile_key: nextProfileKey,
+				profile_version: String(draftProposal.profile_version || current.profile_version || '').trim() || current.profile_version,
+				label: nextProfileKey === 'general_website' || nextProfileKey === 'artist_portfolio'
+					? 'General Website'
+					: draftedLabel,
+				description: String(draftProposal.description || current.description || '').trim() || current.description,
+				status: String(draftProposal.status || current.status || '').trim() || current.status,
+				is_active: typeof draftProposal.is_active === 'boolean' ? draftProposal.is_active : current.is_active,
+				enabled_templates: Array.isArray(draftProposal.enabled_templates)
+					? draftProposal.enabled_templates.filter((item): item is string => typeof item === 'string')
+					: current.enabled_templates,
+				default_pages: Array.isArray(draftProposal.default_pages)
+					? draftProposal.default_pages.filter(isDefaultPageDefinition)
+					: current.default_pages,
+				agent_notes: typeof draftProposal.agent_notes === 'string' ? draftProposal.agent_notes : current.agent_notes,
+				metadata: draftProposal.metadata && typeof draftProposal.metadata === 'object'
+					? draftProposal.metadata
+					: current.metadata,
+			}, { apiBaseUrl, headers });
+
+			const next = {
+				...savedDraft,
+				localization: {
+					...savedDraft.localization,
+					admin_locale: nextAdminLocale,
+				},
+				media_vocabulary: {
+					...savedDraft.media_vocabulary,
+					collections: nextCollections,
+				},
+			};
+
+			await updateAdminSiteProfile(next, { apiBaseUrl, headers });
+		} else {
+			const next = {
+				...current,
+				profile_key: nextProfileKey,
+				label: nextProfileKey === 'general_website' || nextProfileKey === 'artist_portfolio'
+					? 'General Website'
+					: current.label,
+				localization: {
+					...current.localization,
+					admin_locale: nextAdminLocale,
+				},
+				media_vocabulary: {
+					...current.media_vocabulary,
+					collections: nextCollections,
+				},
+			};
+
+			await updateAdminSiteProfile(next, { apiBaseUrl, headers });
+		}
+		return redirect(`${redirectWithMessageKey('/admin/site-profile', 'admin.actions.site_profile.saved')}&orion_site_profile_saved=1`, 303);
 	} catch (error) {
 		const message = error instanceof Error && error.message.trim()
 			? error.message.trim()
 			: '';
 		return redirect(
 			message
-				? redirectWithErrorText('/admin', message)
-				: redirectWithErrorKey('/admin', 'admin.actions.site_profile.save_failed'),
+				? redirectWithErrorText('/admin/site-profile', message)
+				: redirectWithErrorKey('/admin/site-profile', 'admin.actions.site_profile.save_failed'),
 			303,
 		);
 	}

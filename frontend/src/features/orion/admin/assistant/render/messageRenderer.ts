@@ -1,4 +1,5 @@
 import type { OrionMessage } from '../../../core/types';
+import { renderOrionMessageActions } from './actionRenderer';
 import { renderOrionReviewCard } from './reviewCardRenderer';
 
 export function renderOrionMessage(message: OrionMessage): HTMLElement {
@@ -14,6 +15,10 @@ export function renderOrionMessage(message: OrionMessage): HTMLElement {
 
 	if (message.review) {
 		item.appendChild(renderOrionReviewCard(message.review));
+	}
+
+	if (message.actions?.length) {
+		item.appendChild(renderOrionMessageActions(message.actions));
 	}
 
 	return item;

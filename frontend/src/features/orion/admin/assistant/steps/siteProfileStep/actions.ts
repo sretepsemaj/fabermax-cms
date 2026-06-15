@@ -1,12 +1,12 @@
 import type { SiteProfileActionContext, SiteProfileStepUi } from './workflow';
 import {
+	committedDraftWorkflow,
 	collectingWorkflow,
 	confirmSiteProfileDraft,
 	editSiteProfileCardKeyFromAction,
 	getSiteProfileCard,
 	getSiteProfileCardByKey,
 	getSiteProfileCardForSummary,
-	isSiteProfileProposal,
 	isSiteProfileSummary,
 	SITE_PROFILE_SITE_TYPE_CARD_KEY,
 } from './workflow';
@@ -19,7 +19,6 @@ export async function handleSiteProfileAction(
 		labels,
 		setWorkflow,
 		appendMessage,
-		onApplied,
 	}: SiteProfileActionContext,
 ): Promise<boolean> {
 	if (workflow.domain !== 'site_profile') return false;
@@ -50,19 +49,12 @@ export async function handleSiteProfileAction(
 	}
 
 	if (action === 'apply_proposal') {
-		if (!isSiteProfileProposal(workflow.proposal)) return true;
-		try {
-			await ui.apply(workflow.proposal);
-			setWorkflow({
-				...workflow,
-				step: 'applied',
-			});
-			appendMessage(ui.createApplySuccessMessage(labels));
-			onApplied?.();
-		} catch (error) {
-			console.error('[orion] site_profile apply failed', error);
-			appendMessage(ui.createApplyErrorMessage(labels));
-		}
+		setWorkflow({
+			...committedDraftWorkflow(workflow),
+			step: 'confirmed',
+			returnToFinalReview: false,
+		});
+		appendMessage(ui.createConfirmedMessage(labels));
 		return true;
 	}
 

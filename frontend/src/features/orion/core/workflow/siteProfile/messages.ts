@@ -13,7 +13,7 @@ export function createSiteProfileSummaryMessage(
 		text: '',
 		review: createSiteProfileReviewCard(summary, labels),
 		actions: [
-			{ id: 'confirm_summary', label: card.saveLabel },
+			{ id: 'confirm_summary', label: card.applyLabel },
 			{ id: 'edit_summary', label: labels.editSummary },
 		],
 	};
@@ -22,7 +22,7 @@ export function createSiteProfileSummaryMessage(
 export function createSiteProfileConfirmedMessage(labels: OrionLabels): OrionMessage {
 	return {
 		role: 'assistant',
-		text: 'Here is the full Site Profile I’m ready to save. Review it, or edit any section before applying.',
+		text: 'Your Site Profile draft is now loaded into the admin page. Review it carefully.\n\nIf it looks right, use the SAVE SETTINGS button at the bottom of the page to continue to Step 02.',
 	};
 }
 

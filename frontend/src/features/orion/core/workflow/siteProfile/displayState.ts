@@ -8,7 +8,7 @@ import {
 import type { OrionSiteProfileProposal, OrionSummary } from './types';
 
 export type StagedSiteProfileDisplay = {
-	source: 'staged_proposal' | 'staged_summary';
+	source: 'preview_proposal' | 'preview_summary' | 'staged_proposal' | 'staged_summary';
 	workflowStep: OrionWorkflowState['step'];
 	display: SiteProfileDisplay;
 };
@@ -41,7 +41,12 @@ function isSiteProfileProposal(value: unknown): value is OrionSiteProfileProposa
 
 export function hasStagedSiteProfileDisplay(workflow: OrionWorkflowState | null | undefined): boolean {
 	if (!workflow || workflow.domain !== 'site_profile' || workflow.step === 'applied') return false;
-	return isSiteProfileProposal(workflow.proposal) || isSiteProfileSummary(workflow.summary);
+	return (
+		isSiteProfileProposal(workflow.proposal) ||
+		isSiteProfileSummary(workflow.summary) ||
+		isSiteProfileProposal(workflow.draftProposal) ||
+		isSiteProfileSummary(workflow.draftSummary)
+	);
 }
 
 export function getStagedSiteProfileDisplay(
@@ -52,7 +57,7 @@ export function getStagedSiteProfileDisplay(
 
 	if (isSiteProfileProposal(workflow.proposal)) {
 		return {
-			source: 'staged_proposal',
+			source: 'preview_proposal',
 			workflowStep: workflow.step,
 			display: siteProfileDisplayFromProposal(workflow.proposal, saved),
 		};
@@ -60,9 +65,25 @@ export function getStagedSiteProfileDisplay(
 
 	if (isSiteProfileSummary(workflow.summary)) {
 		return {
-			source: 'staged_summary',
+			source: 'preview_summary',
 			workflowStep: workflow.step,
 			display: siteProfileDisplayFromSummary(workflow.summary, saved),
+		};
+	}
+
+	if (isSiteProfileProposal(workflow.draftProposal)) {
+		return {
+			source: 'staged_proposal',
+			workflowStep: workflow.step,
+			display: siteProfileDisplayFromProposal(workflow.draftProposal, saved),
+		};
+	}
+
+	if (isSiteProfileSummary(workflow.draftSummary)) {
+		return {
+			source: 'staged_summary',
+			workflowStep: workflow.step,
+			display: siteProfileDisplayFromSummary(workflow.draftSummary, saved),
 		};
 	}
 

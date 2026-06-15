@@ -26,10 +26,10 @@ export function isSiteTypeSummary(summary: OrionSummary | null): summary is Orio
 export const siteTypeCard: SiteProfileCard = {
 	cardKey: SITE_PROFILE_SITE_TYPE_CARD_KEY,
 	title: 'Site Type',
-	saveLabel: 'Save site type',
+	applyLabel: 'Apply site type',
 	entryMessage:
 		'You’re on Site Type. This card defines what kind of website this is, what the business or project does, and who it is for.',
-	successMessage: 'Site Type saved. Next, let’s choose the starter pages and templates for the site.',
+	successMessage: 'Site Type applied. Next, let’s choose the starter pages and templates for the site.',
 	nextCardKey: SITE_PROFILE_STARTER_PAGES_CARD_KEY,
 	draftFromSummary: siteTypeDraftFromSummary,
 	isSummary: isSiteTypeSummary,

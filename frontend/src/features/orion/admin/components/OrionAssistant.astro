@@ -251,7 +251,7 @@ const resolvedContext = {
 
 	:global(.orion-review-card) {
 		display: grid;
-		gap: 1rem;
+		gap: 0.875rem;
 		white-space: normal;
 	}
 
@@ -267,6 +267,13 @@ const resolvedContext = {
 		font-weight: 800;
 		line-height: 1.25;
 		margin: 0;
+	}
+
+	:global(.orion-review-card__description-card) {
+		background: #ffffff;
+		border: 1px solid var(--orion-border);
+		border-radius: 10px;
+		padding: 0.875rem 1rem;
 	}
 
 	:global(.orion-review-card__description) {
@@ -333,6 +340,10 @@ const resolvedContext = {
 		gap: 0.5rem;
 	}
 
+	:global(.orion-message--review .orion-message-actions) {
+		margin-top: 0.875rem;
+	}
+
 	:global(.orion-message-action) {
 		background: #ffffff;
 		border: 1px solid var(--orion-border);
@@ -342,7 +353,7 @@ const resolvedContext = {
 		font: inherit;
 		font-size: 0.8125rem;
 		font-weight: 800;
-		padding: 0.5rem 0.625rem;
+		padding: 0.625rem 0.875rem;
 	}
 
 	:global(.orion-message-action:first-child) {
