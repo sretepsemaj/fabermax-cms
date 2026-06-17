@@ -135,6 +135,7 @@ It should:
 - let Orion answer questions from that previous card context
 - let Orion suggest revisions for that previous card
 - optionally scroll the previous admin card into view
+- replace the current handoff card instead of appending a new chat bubble
 
 It should not:
 
@@ -145,6 +146,15 @@ It should not:
 So the rule is:
 
 `Go back` changes assistant context, not persisted truth.
+
+### Current Site Config behavior target
+
+For Site Config card handoffs:
+
+- `Go back` should remove the current handoff card
+- restore one previous-card context message
+- scroll that previous admin card into centered view
+- not append repeated duplicate “You’re on ...” messages
 
 ## Replace behavior
 
@@ -159,6 +169,11 @@ If Branding is applied multiple times:
 
 - replace the existing Branding -> Typography handoff
 - do not append repeated duplicate bubbles
+
+If `Go back` is used:
+
+- replace the handoff with the previous-card context message
+- do not leave the old handoff card in the chat history
 
 ## Rendering behavior
 
@@ -260,6 +275,12 @@ Action:
 
 - `Go back`
 
+Expected `Go back` behavior:
+
+- return assistant context to Typography
+- restore one Typography context message
+- scroll the Typography admin card into view
+
 ### Theme -> Components
 
 Headline:
@@ -324,8 +345,9 @@ Possible homes:
 1. add a reusable `handoff` message shape
 2. add a dedicated handoff renderer
 3. convert Branding -> Typography first
-4. convert the rest of Site Config card transitions
-5. convert step-level save transitions
+4. convert Typography -> Theme next using the exact same rules
+5. convert the rest of Site Config card transitions
+6. convert step-level save transitions
 
 ## Final rule
 

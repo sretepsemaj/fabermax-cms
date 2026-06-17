@@ -29,6 +29,15 @@ For card-owned flow:
 5. the assistant reacts to that state change and advances to the next card
 6. `SAVE SETTINGS` remains the only persistence boundary
 
+### Important current UX rule
+
+For Site Config:
+
+- the admin page is the real working surface
+- `SAVE SETTINGS` should remain available even during preview/staged draft states
+- assistant card apply moves workflow context forward
+- page save persists whatever is currently shown in the admin page
+
 ## Current Branding and Typography flow
 
 Branding and Typography now use this pattern.
@@ -48,6 +57,8 @@ Branding and Typography now use this pattern.
 - the assistant no longer owns `Apply branding`
 - the admin card owns `Apply branding`
 - repeated `Apply branding` clicks refresh the same assistant handoff instead of stacking duplicate messages
+- `Go back` from the Branding -> Typography handoff returns assistant context to Branding and scrolls the Branding card into view
+- `Clear` resets Step 02 back to Branding and scrolls the Branding card into view
 
 ## Source-of-truth split
 
@@ -132,7 +143,7 @@ Responsibilities:
 - collect DOM elements
 - render saved vs preview vs staged state
 - update status text
-- update save button enabled/disabled state
+- keep `SAVE SETTINGS` available as the real page-save boundary
 - push resolved theme vars into the page
 - update summary panel values
 - listen for shared Orion state changes
@@ -160,6 +171,14 @@ Responsibilities:
 - write Typography draft state into shared Orion workflow state
 - replace the assistant Typography -> Theme handoff card in place
 - scroll Theme into view
+
+### `assistantController.ts`
+
+Relevant Site Config responsibilities now include:
+
+- handling `Clear` as a reset-to-Branding action for `/admin/site`
+- dispatching `orion:site-config-focus-card` so the admin page can visually return to Branding or Typography
+- forwarding assistant action clicks into the Site Config domain controller with full shared-state context
 
 ### `display/types.ts`
 
@@ -255,6 +274,8 @@ That means:
 
 - card apply updates staged Orion/page draft state
 - page save persists the full current admin page state
+- `SAVE SETTINGS` stays available even when Orion is previewing or staging values
+- saving mid-flow is allowed and should still produce the Step 03 assistant handoff
 
 The assistant save-completion message:
 
@@ -272,7 +293,21 @@ Specifically, it is triggered by the Site Config save completion handler looking
 
 Branding and Typography are migrated.
 
+<<<<<<< HEAD
 Theme, Components, and SEO do not yet fully use the same admin-owned apply system.
+=======
+Typography is the next intended slice and should follow the same contract as Branding:
+
+- admin Typography card owns `Apply typography`
+- Typography fields are the editable source of truth for that card
+- shared shell/page preview should update on `Apply typography`, not while typing/selecting
+- assistant should show a single Typography -> Theme handoff card
+- `Go back` from that handoff should return assistant context to Typography and scroll the Typography card into view
+- `Change something` from a Typography draft-ready review card should replace that review card with an edit prompt
+- `Clear` should still reset the whole Step 02 flow back to Branding
+
+Typography, Theme, Components, and SEO do not yet fully use the same admin-owned apply system.
+>>>>>>> a8e65f7 (docs: refine typography handoff workflow notes)
 
 So the current flow is intentionally mixed:
 
