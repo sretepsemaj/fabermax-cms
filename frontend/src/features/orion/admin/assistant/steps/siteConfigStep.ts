@@ -211,10 +211,13 @@ function currentCardDraftForSummary(
 }
 
 function isCardOwnedApplyCard(cardKey: string | null | undefined): boolean {
-	return cardKey === 'branding' || cardKey === 'typography' || cardKey === 'theme';
+	return cardKey === 'branding' || cardKey === 'typography' || cardKey === 'theme' || cardKey === 'components';
 }
 
 function cardOwnedApplyReminder(cardKey: string | null | undefined): string {
+	if (cardKey === 'components') {
+		return 'Review the Components card in the admin page, then click Apply components to continue.';
+	}
 	if (cardKey === 'theme') {
 		return 'Review the Theme card in the admin page, then click Apply theme to continue.';
 	}
@@ -228,6 +231,7 @@ function cardEditPrompt(cardKey: string | null | undefined, labels: OrionLabels)
 	if (cardKey === 'branding') return 'Tell me what to change in Branding.';
 	if (cardKey === 'typography') return 'Tell me what to change in Typography.';
 	if (cardKey === 'theme') return 'Tell me what to change in Theme.';
+	if (cardKey === 'components') return 'Tell me what to change in Components.';
 	return labels.editReply;
 }
 
@@ -240,6 +244,9 @@ function cardEntryText(cardKey: string, fallback: string): string {
 	}
 	if (cardKey === 'theme') {
 		return 'We’re back on Theme. This card controls the main site colors, including page, header, footer, and button styling.';
+	}
+	if (cardKey === 'components') {
+		return 'We’re back on Components. This card controls shared layout width and corner styling.';
 	}
 	return fallback;
 }

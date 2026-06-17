@@ -26,6 +26,7 @@ export type BrandingElements = {
 export type DisplayElements = BrandingElements & {
 	typographyApplyButton: HTMLButtonElement | null;
 	themeApplyButton: HTMLButtonElement | null;
+	componentsApplyButton: HTMLButtonElement | null;
 	statusEl: HTMLElement | null;
 	summaryValueEls: HTMLElement[];
 	formEl: HTMLFormElement | null;

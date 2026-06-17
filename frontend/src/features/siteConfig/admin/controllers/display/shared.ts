@@ -151,6 +151,7 @@ export function collectDisplayElements(root: HTMLElement): DisplayElements {
 		brandingApplyButton: root.querySelector('.site-config-branding-apply button'),
 		typographyApplyButton: root.querySelector('.site-config-typography-apply button'),
 		themeApplyButton: root.querySelector('.site-config-theme-apply button'),
+		componentsApplyButton: root.querySelector('.site-config-components-apply button'),
 		siteNameInput: root.querySelector('#site_name'),
 		logoPathInput: root.querySelector('#logo_path'),
 		logoAltTextInput: root.querySelector('#logo_alt_text'),

@@ -1,6 +1,7 @@
 import type { SiteConfig } from '../../../core/types';
 import { resolveSiteTheme } from '../../../core/theme';
 import { bindBrandingCardController } from './brandingCard';
+import { bindComponentsCardController } from './componentsCard';
 import { bindThemeCardController } from './themeCard';
 import { bindTypographyCardController } from './typographyCard';
 import {
@@ -58,5 +59,6 @@ export function initDisplayController(root: HTMLElement): void {
 	bindBrandingCardController(runtime);
 	bindTypographyCardController(runtime);
 	bindThemeCardController(runtime);
+	bindComponentsCardController(runtime);
 	bindRenderListeners(runtime);
 }

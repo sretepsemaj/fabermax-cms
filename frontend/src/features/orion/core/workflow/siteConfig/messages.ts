@@ -12,7 +12,10 @@ export function createSiteConfigSummaryMessage(
 ): OrionMessage {
 	const card = getSiteConfigCardForSummary(summary);
 	const usesCardOwnedApply =
-		card.cardKey === 'branding' || card.cardKey === 'typography' || card.cardKey === 'theme';
+		card.cardKey === 'branding' ||
+		card.cardKey === 'typography' ||
+		card.cardKey === 'theme' ||
+		card.cardKey === 'components';
 	return {
 		role: 'assistant',
 		text: '',

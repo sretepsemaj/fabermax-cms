@@ -2,7 +2,7 @@
 
 This note explains the current Site Identity & Theme card-apply workflow and the split between the admin page UI and the Orion assistant UI.
 
-It documents the system as it exists now, with Branding, Typography, and Theme moved into the card-owned apply pattern.
+It documents the system as it exists now, with Branding, Typography, Theme, and Components moved into the card-owned apply pattern.
 
 Related handoff UI spec:
 
@@ -38,9 +38,9 @@ For Site Config:
 - assistant card apply moves workflow context forward
 - page save persists whatever is currently shown in the admin page
 
-## Current Branding, Typography, and Theme flow
+## Current Branding, Typography, Theme, and Components flow
 
-Branding, Typography, and Theme now use this pattern.
+Branding, Typography, Theme, and Components now use this pattern.
 
 ### User flow
 
@@ -54,7 +54,7 @@ Branding, Typography, and Theme now use this pattern.
 
 ### Important behavior
 
-- the assistant no longer owns `Apply branding`, `Apply typography`, or `Apply theme`
+- the assistant no longer owns `Apply branding`, `Apply typography`, `Apply theme`, or `Apply components`
 - the admin cards own those apply actions
 - repeated card applies refresh the same assistant handoff instead of stacking duplicate messages
 - `Go back` from a handoff returns assistant context to the previous card and scrolls that admin card into view
@@ -97,6 +97,7 @@ Primary files:
 - `frontend/src/features/siteConfig/admin/controllers/display/brandingCard.ts`
 - `frontend/src/features/siteConfig/admin/controllers/display/typographyCard.ts`
 - `frontend/src/features/siteConfig/admin/controllers/display/themeCard.ts`
+- `frontend/src/features/siteConfig/admin/controllers/display/componentsCard.ts`
 
 ### Shared Orion state
 
@@ -186,12 +187,24 @@ Responsibilities:
 - replace the assistant Theme -> Components handoff card in place
 - scroll Components into view
 
+### `display/componentsCard.ts`
+
+Components card-specific logic.
+
+Responsibilities:
+
+- handle admin `Apply components`
+- collect current Components field values
+- write Components draft state into shared Orion workflow state
+- replace the assistant Components -> SEO handoff card in place
+- scroll SEO into view
+
 ### `assistantController.ts`
 
 Relevant Site Config responsibilities now include:
 
 - handling `Clear` as a reset-to-Branding action for `/admin/site`
-- dispatching `orion:site-config-focus-card` so the admin page can visually return to Branding, Typography, or Theme
+- dispatching `orion:site-config-focus-card` so the admin page can visually return to Branding, Typography, Theme, or Components
 - forwarding assistant action clicks into the Site Config domain controller with full shared-state context
 
 ### `display/types.ts`
@@ -270,7 +283,7 @@ The reusable handoff shape is documented in:
 
 ## Preview boundary rule
 
-For Branding, Typography, and Theme, the shared shell now follows the same strategy as the top review/status card:
+For Branding, Typography, Theme, and Components, the shared shell now follows the same strategy as the top review/status card:
 
 - typing into card inputs does not immediately update the shell
 - clicking that card's `Apply` button causes the applied/staged state to render
@@ -303,23 +316,23 @@ Specifically, it is triggered by the Site Config save completion handler looking
 
 ## Current known limitation
 
-Branding, Typography, and Theme are migrated.
+Branding, Typography, Theme, and Components are migrated.
 
-Components and SEO do not yet fully use the same admin-owned apply system.
+SEO does not yet fully use the same admin-owned apply system.
 
 So the current flow is intentionally mixed:
 
 - Branding is card-owned
 - Typography is card-owned
 - Theme is card-owned
+- Components is card-owned
 - later cards still need to be migrated
 
 ## Recommended next migration order
 
-1. Components
-2. SEO
+1. SEO
 
-Components is the best next target because it now sits directly behind the Theme handoff and uses the same shared preview boundary.
+SEO is the best next target because it now sits directly behind the Components handoff and is the last remaining Site Config card still using assistant-owned apply behavior.
 
 ## Rule of thumb going forward
 
@@ -330,4 +343,4 @@ If a card is admin-owned:
 - the shared draft should update on card apply
 - the assistant should advance only after that apply
 
-That is the pattern the Branding, Typography, and Theme implementations now establish for the rest of Site Config.
+That is the pattern the Branding, Typography, Theme, and Components implementations now establish for the rest of Site Config.

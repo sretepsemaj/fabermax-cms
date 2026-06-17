@@ -30,7 +30,7 @@ export function createSiteConfigReviewCard(
 	if (cardKey === 'components') {
 		return {
 			title: 'Components Draft Ready',
-			description: 'Review the Components area in the admin page. If this draft looks right, click Apply components.',
+			description: 'Review or edit the Components area in the admin page. When it looks right, use Apply components on the card to continue.',
 			sections: [],
 		};
 	}
