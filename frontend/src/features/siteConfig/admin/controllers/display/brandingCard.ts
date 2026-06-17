@@ -3,13 +3,12 @@ import { loadOrionState, saveOrionState } from '../../../../orion/core/storage';
 import { createWorkflowHandoffMessage } from '../../../../orion/core/workflow/shared/handoff';
 import { createWorkflowForDomain } from '../../../../orion/core/workflow/state';
 import type { SiteConfigDisplayRuntime } from './types';
-import { emptySiteConfigSummary, isRecord, isSiteConfigSummary } from './shared';
+import { emptySiteConfigSummary, isRecord, isSiteConfigSummary, scrollToSiteConfigCard } from './shared';
 
 export function bindBrandingCardController(runtime: SiteConfigDisplayRuntime): void {
 	const { elements, root } = runtime;
-	const typographyCard = root.querySelector<HTMLElement>('.site-config-typography-card');
 
-	elements.applyButton?.addEventListener('click', () => {
+	elements.brandingApplyButton?.addEventListener('click', () => {
 		const state = loadOrionState();
 		const pathname = '/admin/site';
 		const currentWorkflow = state.workflowsByPath[pathname];
@@ -68,9 +67,6 @@ export function bindBrandingCardController(runtime: SiteConfigDisplayRuntime): v
 		);
 		removeMessageByReplaceKey(state, pathname, 'site-config-card-entry');
 		saveOrionState(state);
-		typographyCard?.scrollIntoView({
-			behavior: 'smooth',
-			block: 'center',
-		});
+		scrollToSiteConfigCard(root, 'typography');
 	});
 }

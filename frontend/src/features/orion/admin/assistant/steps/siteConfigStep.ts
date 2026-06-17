@@ -54,7 +54,7 @@ type SiteConfigSubmitContext = {
 };
 
 type SiteConfigStepController = OrionStepController<OrionSiteSummary, OrionSiteProposal> & {
-	createEditMessage: (labels: OrionLabels) => OrionMessage;
+	createEditMessage: (activeCardKey: string | null | undefined, labels: OrionLabels) => OrionMessage;
 	handleAction: (context: SiteConfigActionContext) => Promise<boolean>;
 	handleSubmit: (context: SiteConfigSubmitContext) => Promise<boolean>;
 };
@@ -202,6 +202,26 @@ function currentCardDraftForSummary(
 	return isRecord(draft) ? draft : null;
 }
 
+function isCardOwnedApplyCard(cardKey: string | null | undefined): boolean {
+	return cardKey === 'branding' || cardKey === 'typography';
+}
+
+function cardEditPrompt(cardKey: string | null | undefined, labels: OrionLabels): string {
+	if (cardKey === 'branding') return 'Tell me what to change in Branding.';
+	if (cardKey === 'typography') return 'Tell me what to change in Typography.';
+	return labels.editReply;
+}
+
+function cardEntryText(cardKey: string, fallback: string): string {
+	if (cardKey === 'branding') {
+		return 'We’re back on Branding. This card controls the site name, optional logo path, and optional logo alt text.';
+	}
+	if (cardKey === 'typography') {
+		return 'We’re back on Typography. This card controls the main site font plus optional brand and nav fonts. Brand and nav fonts inherit the primary font when left blank.';
+	}
+	return fallback;
+}
+
 export const siteConfigStep: SiteConfigStepController = {
 	domain: 'site_config' as const,
 
@@ -230,10 +250,10 @@ export const siteConfigStep: SiteConfigStepController = {
 		return createSiteConfigConfirmedMessage(labels);
 	},
 
-	createEditMessage(labels: OrionLabels): OrionMessage {
+	createEditMessage(activeCardKey: string | null | undefined, labels: OrionLabels): OrionMessage {
 		return {
 			role: 'assistant',
-			text: 'What would you like to change?',
+			text: cardEditPrompt(activeCardKey, labels),
 		};
 	},
 
@@ -296,43 +316,41 @@ export const siteConfigStep: SiteConfigStepController = {
 				proposal: null,
 			});
 
-			if (targetCard.cardKey === 'branding') {
-				removeMessagesAtPath(state, pathname, (message) => message.text === targetCard.entryMessage);
-				replaceLastMessageAtPath(
-					state,
-					pathname,
-					(message) => message.replaceKey === 'site-config-card-handoff',
-					{
-						role: 'assistant',
-						text: 'We’re back on Branding. This card controls the site name, optional logo path, and optional logo alt text.',
-						replaceKey: 'site-config-card-entry',
-					},
-				);
-				removeMessageByReplaceKey(state, pathname, 'site-config-card-handoff');
-			} else {
-				upsertMessageAtPath(state, pathname, {
-					role: 'assistant',
-					text: targetCard.entryMessage,
-					replaceKey: 'site-config-card-entry',
-				});
-			}
+			removeMessagesAtPath(state, pathname, (message) => message.text === targetCard.entryMessage);
+			removeMessageByReplaceKey(state, pathname, 'site-config-card-handoff');
+			upsertMessageAtPath(state, pathname, {
+				role: 'assistant',
+				text: cardEntryText(targetCard.cardKey, targetCard.entryMessage),
+				replaceKey: 'site-config-card-entry',
+			});
 			return true;
 		}
 
 		if (action === 'confirm_summary') {
+			if (isCardOwnedApplyCard(workflow.activeCardKey)) {
+				appendMessage({
+					role: 'assistant',
+					text:
+						workflow.activeCardKey === 'typography'
+							? 'Review the Typography card in the admin page, then click Apply typography to continue.'
+							: 'Review the Branding card in the admin page, then click Apply branding to continue.',
+				});
+				return true;
+			}
 			await confirmSiteConfigDraft({ workflow, labels, setWorkflow, appendMessage });
 			return true;
 		}
 
 		if (action === 'edit_summary') {
-			setWorkflow(collectingWorkflow(workflow, workflow.activeCardKey || getSiteConfigCard(null).cardKey));
+			const activeCardKey = workflow.activeCardKey || getSiteConfigCard(null).cardKey;
+			setWorkflow(collectingWorkflow(workflow, activeCardKey));
 			replaceLastMessageAtPath(
 				state,
 				pathname,
 				(message) =>
 					Boolean(message.review) &&
 					Boolean(message.actions?.some((messageAction) => messageAction.id === 'edit_summary')),
-				siteConfigStep.createEditMessage(labels),
+				siteConfigStep.createEditMessage(activeCardKey, labels),
 			);
 			return true;
 		}

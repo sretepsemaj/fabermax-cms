@@ -17,13 +17,14 @@ export type SavedDisplay = {
 };
 
 export type BrandingElements = {
-	applyButton: HTMLButtonElement | null;
+	brandingApplyButton: HTMLButtonElement | null;
 	siteNameInput: HTMLInputElement | null;
 	logoPathInput: HTMLInputElement | null;
 	logoAltTextInput: HTMLInputElement | null;
 };
 
 export type DisplayElements = BrandingElements & {
+	typographyApplyButton: HTMLButtonElement | null;
 	statusEl: HTMLElement | null;
 	summaryValueEls: HTMLElement[];
 	formEl: HTMLFormElement | null;

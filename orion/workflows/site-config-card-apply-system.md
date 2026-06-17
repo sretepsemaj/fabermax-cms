@@ -2,7 +2,7 @@
 
 This note explains the current Site Identity & Theme card-apply workflow and the split between the admin page UI and the Orion assistant UI.
 
-It documents the system as it exists now, with Branding as the first card fully moved into the card-owned apply pattern.
+It documents the system as it exists now, with Branding and Typography moved into the card-owned apply pattern.
 
 Related handoff UI spec:
 
@@ -29,9 +29,9 @@ For card-owned flow:
 5. the assistant reacts to that state change and advances to the next card
 6. `SAVE SETTINGS` remains the only persistence boundary
 
-## Current Branding flow
+## Current Branding and Typography flow
 
-Branding is the first Site Config card using this pattern.
+Branding and Typography now use this pattern.
 
 ### User flow
 
@@ -257,27 +257,23 @@ Specifically, it is triggered by the Site Config save completion handler looking
 
 ## Current known limitation
 
-Branding is the first migrated card.
+Branding and Typography are migrated.
 
-Typography, Theme, Components, and SEO do not yet fully use the same admin-owned apply system.
+Theme, Components, and SEO do not yet fully use the same admin-owned apply system.
 
 So the current flow is intentionally mixed:
 
 - Branding is card-owned
+- Typography is card-owned
 - later cards still need to be migrated
 
 ## Recommended next migration order
 
-1. Typography
-2. Theme
-3. Components
-4. SEO
+1. Theme
+2. Components
+3. SEO
 
-Typography is the best next target because it already has:
-
-- a clear card boundary
-- visible shared preview effects
-- a direct next-card handoff to Theme
+Theme is the best next target because it now sits directly behind the Typography handoff and uses the same shared preview boundary.
 
 ## Rule of thumb going forward
 

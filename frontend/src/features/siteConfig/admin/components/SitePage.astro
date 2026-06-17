@@ -72,15 +72,15 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 			<SiteTypographySection site={site} t={t} />
 		</AdminCard>
 
-		<AdminCard>
+		<AdminCard class="site-config-theme-card">
 			<SiteThemeSection colorFields={colorFields} t={t} />
 		</AdminCard>
 
-		<AdminCard>
+		<AdminCard class="site-config-components-card">
 			<SiteComponentsSection layoutFields={layoutFields} radiusFields={radiusFields} t={t} />
 		</AdminCard>
 
-		<AdminCard>
+		<AdminCard class="site-config-seo-card">
 			<SiteSeoSection site={site} t={t} />
 		</AdminCard>
 

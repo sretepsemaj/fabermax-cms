@@ -236,6 +236,9 @@ export function initOrionAssistant(root: HTMLElement): void {
 					let cardKey: string | null = null;
 					if (action === 'switch_to_branding') cardKey = 'branding';
 					if (action === 'switch_to_typography') cardKey = 'typography';
+					if (action === 'switch_to_theme') cardKey = 'theme';
+					if (action === 'switch_to_components') cardKey = 'components';
+					if (action === 'switch_to_seo') cardKey = 'seo';
 					if (action === 'edit_summary') {
 						const activeCardKey = workflow().activeCardKey;
 						cardKey = typeof activeCardKey === 'string' ? activeCardKey : null;

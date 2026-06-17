@@ -11,12 +11,12 @@ export function createSiteConfigSummaryMessage(
 	labels: OrionLabels,
 ): OrionMessage {
 	const card = getSiteConfigCardForSummary(summary);
-	const isBrandingCard = card.cardKey === 'branding';
+	const usesCardOwnedApply = card.cardKey === 'branding' || card.cardKey === 'typography';
 	return {
 		role: 'assistant',
 		text: '',
 		review: createSiteConfigReviewCard(summary, labels),
-		actions: isBrandingCard
+		actions: usesCardOwnedApply
 			? [{ id: 'edit_summary', label: labels.editSummary }]
 			: [
 				{ id: 'confirm_summary', label: card.saveLabel },

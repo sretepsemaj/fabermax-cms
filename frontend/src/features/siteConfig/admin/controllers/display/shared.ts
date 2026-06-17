@@ -20,6 +20,14 @@ import type {
 } from './types';
 import type { SiteConfig } from '../../../core/types';
 
+const SITE_CONFIG_CARD_SELECTORS: Record<string, string> = {
+	branding: '.site-config-branding-card',
+	typography: '.site-config-typography-card',
+	theme: '.site-config-theme-card',
+	components: '.site-config-components-card',
+	seo: '.site-config-seo-card',
+};
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -138,7 +146,8 @@ export function collectDisplayElements(root: HTMLElement): DisplayElements {
 		summaryValueEls: Array.from(root.querySelectorAll<HTMLElement>('[data-site-config-summary-value]')),
 		formEl: root.querySelector('form'),
 		saveButton: root.querySelector('form button[type="submit"]'),
-		applyButton: root.querySelector('.site-config-branding-apply button'),
+		brandingApplyButton: root.querySelector('.site-config-branding-apply button'),
+		typographyApplyButton: root.querySelector('.site-config-typography-apply button'),
 		siteNameInput: root.querySelector('#site_name'),
 		logoPathInput: root.querySelector('#logo_path'),
 		logoAltTextInput: root.querySelector('#logo_alt_text'),
@@ -148,6 +157,15 @@ export function collectDisplayElements(root: HTMLElement): DisplayElements {
 		seoTitleInput: root.querySelector('#default_seo_title'),
 		seoDescriptionInput: root.querySelector('#default_seo_description'),
 	};
+}
+
+export function scrollToSiteConfigCard(root: HTMLElement, cardKey: string): void {
+	const selector = SITE_CONFIG_CARD_SELECTORS[cardKey];
+	if (!selector) return;
+	root.querySelector<HTMLElement>(selector)?.scrollIntoView({
+		behavior: 'smooth',
+		block: 'center',
+	});
 }
 
 export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
@@ -273,16 +291,6 @@ export function bindRenderListeners(runtime: SiteConfigDisplayRuntime): void {
 	window.addEventListener('orion:site-config-focus-card', (event) => {
 		const cardKey = (event as CustomEvent<{ cardKey?: string }>).detail?.cardKey;
 		if (!cardKey) return;
-		const selector =
-			cardKey === 'branding'
-				? '.site-config-branding-card'
-				: cardKey === 'typography'
-					? '.site-config-typography-card'
-					: null;
-		if (!selector) return;
-		root.querySelector<HTMLElement>(selector)?.scrollIntoView({
-			behavior: 'smooth',
-			block: 'center',
-		});
+		scrollToSiteConfigCard(root, cardKey);
 	});
 }
