@@ -212,7 +212,7 @@ Current Branding apply flow in `brandingCard.ts`:
 9. replace the assistant handoff message
 10. replace the assistant Typography entry message
 11. save Orion state
-12. scroll the Typography card into centered view
+12. scroll the Typography card into view using the shared fixed top-offset focus helper
 
 ## Why the assistant now updates after admin card apply
 

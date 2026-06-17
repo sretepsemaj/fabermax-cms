@@ -28,6 +28,8 @@ const SITE_CONFIG_CARD_SELECTORS: Record<string, string> = {
 	seo: '.site-config-seo-card',
 };
 
+export const SITE_CONFIG_CARD_FOCUS_OFFSET_PX = 96;
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -162,9 +164,13 @@ export function collectDisplayElements(root: HTMLElement): DisplayElements {
 export function scrollToSiteConfigCard(root: HTMLElement, cardKey: string): void {
 	const selector = SITE_CONFIG_CARD_SELECTORS[cardKey];
 	if (!selector) return;
-	root.querySelector<HTMLElement>(selector)?.scrollIntoView({
+	const card = root.querySelector<HTMLElement>(selector);
+	if (!card) return;
+
+	const targetTop = Math.max(window.scrollY + card.getBoundingClientRect().top - SITE_CONFIG_CARD_FOCUS_OFFSET_PX, 0);
+	window.scrollTo({
+		top: targetTop,
 		behavior: 'smooth',
-		block: 'center',
 	});
 }
 
