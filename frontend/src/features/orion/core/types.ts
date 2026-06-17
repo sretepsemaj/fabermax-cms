@@ -21,7 +21,9 @@ export type OrionMessage = {
 	role: 'assistant' | 'user';
 	text: string;
 	review?: OrionReviewCard;
+	handoff?: OrionWorkflowHandoff;
 	actions?: OrionMessageAction[];
+	replaceKey?: string;
 };
 
 export type OrionMessageAction = {
@@ -57,6 +59,14 @@ export type OrionReviewSection = {
 export type OrionReviewRow = {
 	label: string;
 	value: string | string[];
+};
+
+export type OrionWorkflowHandoff = {
+	kind: 'workflow_handoff';
+	scope: 'card' | 'step';
+	label?: string;
+	headline: string;
+	body: string;
 };
 
 export type OrionWorkflowDomain = 'admin_home' | 'site_profile' | 'site_config' | 'contact_page';
@@ -144,6 +154,7 @@ export type OrionLabels = {
 	siteApplyProposal: string;
 	siteApplySuccess: string;
 	siteApplyError: string;
+	siteConfigContinueToHeaderNav: string;
 	pagesStep: string;
 	pagesTitle: string;
 	pagesGoal: string;

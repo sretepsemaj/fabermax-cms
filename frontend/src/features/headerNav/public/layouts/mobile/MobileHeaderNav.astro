@@ -38,6 +38,7 @@ const {
 				{showLogo ? (
 					<span class="brand-logo-box flex w-full shrink-0 items-center justify-center self-stretch py-1.5">
 						<img
+							data-site-brand-logo
 							src={resolvedLogoPath}
 							alt={resolvedSiteName}
 							style={logoStyle}
@@ -49,7 +50,7 @@ const {
 
 				{showSiteNameText ? (
 					<span class="brand-text-box min-w-0">
-						<span style={brandStyle}>
+						<span data-site-brand-name style={brandStyle}>
 							{resolvedSiteName}
 						</span>
 					</span>

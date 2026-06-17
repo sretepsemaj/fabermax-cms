@@ -8,7 +8,7 @@ import {
 import type { OrionSiteProposal, OrionSiteSummary } from './types';
 
 export type StagedSiteConfigDisplay = {
-	source: 'staged_proposal' | 'staged_summary';
+	source: 'preview_proposal' | 'preview_summary' | 'staged_proposal' | 'staged_summary';
 	workflowStep: OrionWorkflowState['step'];
 	display: SiteConfigDisplay;
 };
@@ -29,7 +29,12 @@ function isSiteConfigProposal(value: unknown): value is OrionSiteProposal {
 
 export function hasStagedSiteConfigDisplay(workflow: OrionWorkflowState | null | undefined): boolean {
 	if (!workflow || workflow.domain !== 'site_config' || workflow.step === 'applied') return false;
-	return isSiteConfigProposal(workflow.proposal) || isSiteConfigSummary(workflow.summary);
+	return (
+		isSiteConfigProposal(workflow.proposal) ||
+		isSiteConfigSummary(workflow.summary) ||
+		isSiteConfigProposal(workflow.draftProposal) ||
+		isSiteConfigSummary(workflow.draftSummary)
+	);
 }
 
 export function getStagedSiteConfigDisplay(
@@ -40,7 +45,7 @@ export function getStagedSiteConfigDisplay(
 
 	if (isSiteConfigProposal(workflow.proposal)) {
 		return {
-			source: 'staged_proposal',
+			source: 'preview_proposal',
 			workflowStep: workflow.step,
 			display: siteConfigDisplayFromProposal(workflow.proposal, saved),
 		};
@@ -48,9 +53,25 @@ export function getStagedSiteConfigDisplay(
 
 	if (isSiteConfigSummary(workflow.summary)) {
 		return {
-			source: 'staged_summary',
+			source: 'preview_summary',
 			workflowStep: workflow.step,
 			display: siteConfigDisplayFromSummary(workflow.summary, saved),
+		};
+	}
+
+	if (isSiteConfigProposal(workflow.draftProposal)) {
+		return {
+			source: 'staged_proposal',
+			workflowStep: workflow.step,
+			display: siteConfigDisplayFromProposal(workflow.draftProposal, saved),
+		};
+	}
+
+	if (isSiteConfigSummary(workflow.draftSummary)) {
+		return {
+			source: 'staged_summary',
+			workflowStep: workflow.step,
+			display: siteConfigDisplayFromSummary(workflow.draftSummary, saved),
 		};
 	}
 

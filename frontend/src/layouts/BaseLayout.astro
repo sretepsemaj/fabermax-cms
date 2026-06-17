@@ -126,7 +126,7 @@ if (isAdminPage) {
 	<body>
 		<HeaderNav
 			siteName={siteConfig.identity.site_name}
-			siteNameFont={siteConfig.theme.fonts?.brand ?? siteConfig.brand.site_name_font}
+			siteNameFont={resolvedTheme.fonts.brand}
 			logoPath={siteConfig.identity.logo_path ?? ''}
 			navItems={navItems}
 			headerNav={headerNav}
@@ -138,7 +138,7 @@ if (isAdminPage) {
 
 		<CmsFooter
 			siteName={siteConfig.identity.site_name}
-			siteNameFont={siteConfig.theme.fonts?.brand ?? siteConfig.brand.site_name_font}
+			siteNameFont={resolvedTheme.fonts.brand}
 			logoPath={siteConfig.identity.logo_path ?? ''}
 			navItems={navItems}
 			footer={footer}

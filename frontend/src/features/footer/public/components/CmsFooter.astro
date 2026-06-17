@@ -75,7 +75,7 @@ const footerStyle = styleString(styles.footerStyle);
 const containerStyle = styleString(styles.containerStyle);
 const brandStyle = styleString({
 	...styles.brandStyle,
-	'font-family': asNonEmptyString(siteNameFont) ?? styles.brandStyle['font-family'],
+	'font-family': 'var(--site-font-siteName)',
 });
 const logoStyle = styleString(styles.logoStyle);
 const linkStyle = styleString(styles.linkStyle);
@@ -94,10 +94,10 @@ const brandLayout = settings?.brand_layout === 'inline' ? 'inline' : 'stacked';
 							brandLayout === 'inline' ? 'items-center' : 'flex-col items-start',
 						]}>
 							{showLogo ? (
-								<img src={resolvedLogoPath} alt={resolvedSiteName} style={logoStyle} class="block" loading="lazy" />
+								<img data-site-brand-logo src={resolvedLogoPath} alt={resolvedSiteName} style={logoStyle} class="block" loading="lazy" />
 							) : null}
 							{showSiteName ? (
-								<div style={brandStyle} class="text-base font-semibold leading-tight">
+								<div data-site-brand-name style={brandStyle} class="text-base font-semibold leading-tight">
 									{resolvedSiteName}
 								</div>
 							) : null}

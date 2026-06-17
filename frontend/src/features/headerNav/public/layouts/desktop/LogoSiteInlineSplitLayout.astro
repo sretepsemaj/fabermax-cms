@@ -32,6 +32,7 @@ const inlineSplitLinkListClasses = 'flex items-center whitespace-nowrap';
 					{
 						showLogo && (
 							<img
+								data-site-brand-logo
 								src={resolvedLogoPath}
 								alt={resolvedSiteName}
 								class="block h-auto w-auto max-w-full shrink-0"
@@ -42,7 +43,7 @@ const inlineSplitLinkListClasses = 'flex items-center whitespace-nowrap';
 
 					{
 						showSiteNameText && (
-							<span class="min-w-0 truncate" style={brandStyle}>
+							<span data-site-brand-name class="min-w-0 truncate" style={brandStyle}>
 								{resolvedSiteName}
 							</span>
 						)

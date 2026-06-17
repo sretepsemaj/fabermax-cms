@@ -1,293 +1,63 @@
 import type { OrionLabels, OrionReviewCard } from '../../types';
 import type { OrionSiteProposal, OrionSiteSummary } from './types';
-import { humanizeToken, humanValueOrEmpty } from '../shared/display';
-import { listValue, stringValue } from '../shared/text';
 
-function listOrEmpty(values: string[], empty: string): string[] {
-	const cleaned = values.map(humanizeToken).filter(Boolean);
-	return cleaned.length ? cleaned : [empty];
-}
-
-function siteSettingFieldLabel(value: string): string {
-	const labels: Record<string, string> = {
-		site_name: 'Site name',
-		short_description: 'Short description',
-		logo_preference: 'Logo',
-		style_words: 'Style words',
-		color_preferences: 'Colors',
-		font_preference: 'Font',
-		corner_style: 'Corner style',
-		seo_title: 'SEO title',
-		seo_description: 'Search description',
-	};
-	return labels[value] || humanizeToken(value);
-}
-
-function missingFieldsOrEmpty(values: string[], empty: string): string[] {
-	const cleaned = values.map(siteSettingFieldLabel).filter(Boolean);
-	return cleaned.length ? cleaned : [empty];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function listFromRecord(value: unknown): string[] {
-	return listValue(value).filter(Boolean);
-}
-
-function summaryFromProposal(proposal: OrionSiteProposal): Partial<OrionSiteSummary> {
-	const summary = proposal.metadata?.orion_summary;
-	if (!isRecord(summary)) return {};
-
-	return {
-		site_name: stringValue(summary.site_name),
-		short_description: stringValue(summary.short_description),
-		logo_preference: stringValue(summary.logo_preference),
-		logo_path: stringValue(summary.logo_path),
-		logo_alt_text: stringValue(summary.logo_alt_text),
-		site_name_font: stringValue(summary.site_name_font),
-		brand_font: stringValue(summary.brand_font),
-		style_words: listFromRecord(summary.style_words),
-		color_preferences: listFromRecord(summary.color_preferences),
-		font_preference: stringValue(summary.font_preference),
-		primary_font: stringValue(summary.primary_font),
-		nav_font: stringValue(summary.nav_font),
-		primary_color: stringValue(summary.primary_color),
-		accent_color: stringValue(summary.accent_color),
-		theme_mode: stringValue(summary.theme_mode),
-		corner_style: stringValue(summary.corner_style),
-		container_width: stringValue(summary.container_width),
-		content_width: stringValue(summary.content_width),
-		card_radius: stringValue(summary.card_radius),
-		button_radius: stringValue(summary.button_radius),
-		input_radius: stringValue(summary.input_radius),
-		seo_title: stringValue(summary.seo_title),
-		seo_description: stringValue(summary.seo_description),
-	};
-}
-
-function siteConfigDescription(summary: OrionSiteSummary, empty: string): string {
-	if (summary.short_description.trim()) return summary.short_description.trim();
-	if (summary.seo_description.trim()) return summary.seo_description.trim();
-
-	const style = summary.style_words.map(humanizeToken).join(', ');
-	if (style && summary.site_name.trim()) return `${summary.site_name.trim()} with a ${style.toLowerCase()} feel.`;
-	if (summary.site_name.trim()) return `${summary.site_name.trim()} site identity.`;
-	return empty;
-}
-
-function summaryLogoValue(summary: OrionSiteSummary, empty: string): string {
-	if (summary.logo_preference === 'no_logo') return 'No logo';
-	if (summary.logo_path.trim()) return summary.logo_path.trim();
-	if (summary.logo_preference.trim()) return humanizeToken(summary.logo_preference);
-	return empty;
-}
-
-function themeModeLabel(value: string, empty: string): string {
-	return humanValueOrEmpty(humanizeToken(value), empty);
-}
-
-function layoutValue(summary: Partial<OrionSiteSummary>, empty: string): string[] {
-	const values = [summary.container_width, summary.content_width].filter(
-		(value): value is string => typeof value === 'string' && Boolean(value.trim()),
-	);
-	return values.length ? values : [empty];
-}
-
-function radiusValue(summary: Partial<OrionSiteSummary>, empty: string): string[] {
-	const values = [summary.card_radius, summary.button_radius, summary.input_radius].filter(
-		(value): value is string => typeof value === 'string' && Boolean(value.trim()),
-	);
-	return values.length ? values : [empty];
+function currentCardKey(summary: OrionSiteSummary): string | null {
+	return typeof summary.model_input?.card_key === 'string' ? summary.model_input.card_key : null;
 }
 
 export function createSiteConfigReviewCard(
 	summary: OrionSiteSummary,
-	labels: OrionLabels,
+	_labels: OrionLabels,
 ): OrionReviewCard {
-	const sections = [
-		{
-			title: 'Branding',
-			rows: [
-				{
-					label: labels.siteSummaryName,
-					value: humanValueOrEmpty(summary.site_name, labels.summaryEmpty),
-				},
-				{
-					label: labels.siteSummaryLogo,
-					value: summaryLogoValue(summary, labels.summaryEmpty),
-				},
-				{
-					label: 'Logo alt text',
-					value: humanValueOrEmpty(summary.logo_alt_text, labels.summaryEmpty),
-				},
-			],
-		},
-		{
-			title: 'Typography',
-			rows: [
-				{
-					label: labels.siteSummaryFont,
-					value: humanValueOrEmpty(summary.primary_font || summary.font_preference, labels.summaryEmpty),
-				},
-			],
-		},
-		{
-			title: labels.siteProposalTheme,
-			rows: [
-				{
-					label: labels.siteSummaryColors,
-					value: listOrEmpty(summary.color_preferences, labels.summaryEmpty),
-				},
-				{
-					label: 'Theme mode',
-					value: themeModeLabel(summary.theme_mode, labels.summaryEmpty),
-				},
-			],
-		},
-		{
-			title: 'Components',
-			rows: [
-				{
-					label: 'Layout widths',
-					value: layoutValue(summary, labels.summaryEmpty),
-				},
-				{
-					label: 'Corner radius',
-					value: radiusValue(summary, labels.summaryEmpty),
-				},
-			],
-		},
-		{
-			title: labels.siteSummarySeoTitle,
-			rows: [
-				{
-					label: labels.siteSummarySeoTitle,
-					value: humanValueOrEmpty(summary.seo_title, labels.summaryEmpty),
-				},
-				{
-					label: labels.siteSummarySeoDescription,
-					value: humanValueOrEmpty(summary.seo_description, labels.summaryEmpty),
-				},
-			],
-		},
-	];
+	const cardKey = currentCardKey(summary);
 
-	if (summary.missing_fields.length) {
-		sections.push({
-			title: labels.summaryMissing,
-			rows: [
-				{
-					label: '',
-					value: missingFieldsOrEmpty(summary.missing_fields, labels.summaryEmpty),
-				},
-			],
-		});
+	if (cardKey === 'typography') {
+		return {
+			title: 'Typography Draft Ready',
+			description: 'Review the Typography area in the admin page. If this matches what you want, click Apply typography.',
+			sections: [],
+		};
+	}
+
+	if (cardKey === 'theme') {
+		return {
+			title: 'Theme Draft Ready',
+			description: 'Review the Theme area in the admin page. If this draft looks right, click Apply theme.',
+			sections: [],
+		};
+	}
+
+	if (cardKey === 'components') {
+		return {
+			title: 'Components Draft Ready',
+			description: 'Review the Components area in the admin page. If this draft looks right, click Apply components.',
+			sections: [],
+		};
+	}
+
+	if (cardKey === 'seo') {
+		return {
+			title: 'SEO Draft Ready',
+			description: 'Review the SEO area in the admin page. If this draft looks right, click Apply SEO.',
+			sections: [],
+		};
 	}
 
 	return {
-		eyebrow: labels.siteSummaryIntro,
-		title: humanValueOrEmpty(summary.site_name, labels.summaryEmpty),
-		description: siteConfigDescription(summary, labels.summaryEmpty),
-		sections,
+		title: 'Branding Draft Ready',
+		description: 'Review or edit the Branding area in the admin page. When it looks right, use Apply branding on the card to continue.',
+		sections: [],
 	};
 }
 
 export function createSiteConfigProposalReviewCard(
-	proposal: OrionSiteProposal,
+	_proposal: OrionSiteProposal,
 	labels: OrionLabels,
 ): OrionReviewCard {
-	const summary = summaryFromProposal(proposal);
-	const theme = isRecord(proposal.theme) ? proposal.theme : {};
-	const layout = isRecord(theme.layout) ? theme.layout : {};
-	const radius = isRecord(theme.radius) ? theme.radius : {};
-
 	return {
 		eyebrow: labels.siteProposalIntro,
-		title: humanValueOrEmpty(proposal.site_name, labels.summaryEmpty),
-		description: humanValueOrEmpty(proposal.default_seo_description || proposal.agent_notes, labels.summaryEmpty),
-		sections: [
-			{
-				title: 'Branding',
-				rows: [
-					{
-						label: labels.siteSummaryName,
-						value: humanValueOrEmpty(proposal.site_name, labels.summaryEmpty),
-					},
-					{
-						label: labels.siteSummaryLogo,
-						value: humanValueOrEmpty(proposal.logo_path || summary.logo_preference || '', labels.summaryEmpty),
-					},
-					{
-						label: 'Site name font',
-						value: humanValueOrEmpty(proposal.site_name_font, labels.summaryEmpty),
-					},
-				],
-			},
-			{
-				title: 'Typography',
-				rows: [
-					{
-						label: 'Primary font',
-						value: humanValueOrEmpty(proposal.primary_font, labels.summaryEmpty),
-					},
-					{
-						label: 'Brand font',
-						value: humanValueOrEmpty(proposal.site_name_font, labels.summaryEmpty),
-					},
-					{
-						label: 'Nav font',
-						value: humanValueOrEmpty(proposal.nav_font, labels.summaryEmpty),
-					},
-				],
-			},
-			{
-				title: labels.siteProposalTheme,
-				rows: [
-					{
-						label: labels.siteSummaryColors,
-						value: listOrEmpty(summary.color_preferences || [], labels.summaryEmpty),
-					},
-					{
-						label: 'Theme mode',
-						value: themeModeLabel(stringValue(summary.theme_mode), labels.summaryEmpty),
-					},
-				],
-			},
-			{
-				title: 'Components',
-				rows: [
-					{
-						label: 'Layout widths',
-						value: [
-							stringValue(layout.container_width) || labels.summaryEmpty,
-							stringValue(layout.content_width) || labels.summaryEmpty,
-						],
-					},
-					{
-						label: 'Corner radius',
-						value: [
-							stringValue(radius.card) || labels.summaryEmpty,
-							stringValue(radius.button) || labels.summaryEmpty,
-							stringValue(radius.input) || labels.summaryEmpty,
-						],
-					},
-				],
-			},
-			{
-				title: labels.siteSummarySeoTitle,
-				rows: [
-					{
-						label: labels.siteSummarySeoTitle,
-						value: humanValueOrEmpty(proposal.default_seo_title, labels.summaryEmpty),
-					},
-					{
-						label: labels.siteSummarySeoDescription,
-						value: humanValueOrEmpty(proposal.default_seo_description, labels.summaryEmpty),
-					},
-				],
-			},
-		],
+		title: 'Site Identity & Theme Draft Ready',
+		description: 'Review the Site Identity & Theme area in the admin page. If this draft looks right, click Apply identity & theme.',
+		sections: [],
 	};
 }

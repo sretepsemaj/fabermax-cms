@@ -53,7 +53,7 @@ const contexts: OrionPageContextSeed[] = [
 	{
 		key: 'pages',
 		stepKey: 'admin.orion.pages.step',
-		stepFallback: 'Step 03',
+		stepFallback: 'Step 04',
 		titleKey: 'admin.orion.pages.title',
 		titleFallback: 'Pages',
 		goalKey: 'admin.orion.pages.goal',
@@ -65,9 +65,9 @@ const contexts: OrionPageContextSeed[] = [
 	{
 		key: 'header_nav',
 		stepKey: 'admin.orion.header_nav.step',
-		stepFallback: 'Step 04',
+		stepFallback: 'Step 03',
 		titleKey: 'admin.orion.header_nav.title',
-		titleFallback: 'Header Navigation',
+		titleFallback: 'Header & Navigation',
 		goalKey: 'admin.orion.header_nav.goal',
 		goalFallback: 'Help configure navigation and header layout using existing settings.',
 		promptKey: 'admin.orion.header_nav.prompt',

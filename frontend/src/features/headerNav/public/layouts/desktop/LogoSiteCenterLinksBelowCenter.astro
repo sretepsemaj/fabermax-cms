@@ -31,6 +31,7 @@ const linkListClasses = 'flex flex-wrap items-center justify-center';
 					aria-label={resolvedSiteName}
 				>
 					<img
+						data-site-brand-logo
 						src={resolvedLogoPath}
 						alt={resolvedSiteName}
 						style={logoStyle}
@@ -42,7 +43,7 @@ const linkListClasses = 'flex flex-wrap items-center justify-center';
 
 			{showSiteNameText ? (
 				<a href="/" class="min-w-0 no-underline">
-					<span style={brandStyle}>
+					<span data-site-brand-name style={brandStyle}>
 						{resolvedSiteName}
 					</span>
 				</a>

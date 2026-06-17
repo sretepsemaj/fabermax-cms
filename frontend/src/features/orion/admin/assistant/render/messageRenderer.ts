@@ -1,10 +1,11 @@
 import type { OrionMessage } from '../../../core/types';
 import { renderOrionMessageActions } from './actionRenderer';
 import { renderOrionReviewCard } from './reviewCardRenderer';
+import { renderWorkflowHandoffCard } from './workflowHandoffRenderer';
 
 export function renderOrionMessage(message: OrionMessage): HTMLElement {
 	const item = document.createElement('div');
-	item.className = `orion-message orion-message--${message.role}${message.review ? ' orion-message--review' : ''}`;
+	item.className = `orion-message orion-message--${message.role}${message.review ? ' orion-message--review' : ''}${message.handoff ? ' orion-message--handoff' : ''}`;
 
 	if (message.text) {
 		const text = document.createElement('div');
@@ -15,6 +16,10 @@ export function renderOrionMessage(message: OrionMessage): HTMLElement {
 
 	if (message.review) {
 		item.appendChild(renderOrionReviewCard(message.review));
+	}
+
+	if (message.handoff) {
+		item.appendChild(renderWorkflowHandoffCard(message.handoff));
 	}
 
 	if (message.actions?.length) {

@@ -7,7 +7,7 @@ import { getAssistantElements } from './elements';
 import { fallbackLabels } from './labels';
 import { appendMessageForPath, createSiteTransitionMessage, messagesForPath, resetMessagesForPath } from './messages';
 import { applyPanelVisibility } from './panel';
-import { loadOrionState, saveOrionState } from '../../core/storage';
+import { ORION_STATE_CHANGED_EVENT, loadOrionState, saveOrionState } from '../../core/storage';
 import type {
 	OrionMessage,
 	OrionMessageAction,
@@ -16,6 +16,7 @@ import type {
 } from '../../core/types';
 import {
 	createWorkflowForDomain,
+	getSiteConfigCardByKey,
 	isConfirmationIntent,
 	isSiteConfigIntent,
 	workflowDomainForPath,
@@ -168,6 +169,35 @@ export function initOrionAssistant(root: HTMLElement): void {
 		});
 	}
 
+	function handleSiteConfigSaveCompletion(): void {
+		if (pathname !== '/admin/site') return;
+		if (searchParams.get('orion_site_config_saved') !== '1') return;
+
+		const currentWorkflow = workflow();
+		if (currentWorkflow.domain !== 'site_config' || currentWorkflow.step === 'applied') return;
+
+		state.workflowsByPath[pathname] = {
+			...currentWorkflow,
+			step: 'applied',
+			summary: null,
+			proposal: null,
+			draftSummary: null,
+			draftProposal: null,
+		};
+
+		appendMessage({
+			role: 'assistant',
+			text: 'Site Identity & Theme saved. Let’s move to Header & Navigation in Step 03.',
+			actions: [
+				{
+					id: 'route_to_step',
+					label: labels.siteConfigContinueToHeaderNav,
+					href: '/admin/headerNav',
+				},
+			],
+		});
+	}
+
 	async function handleAction(action: OrionMessageAction['id']): Promise<void> {
 		if (action === 'start_step_01') {
 			window.location.href = '/admin/site-profile';
@@ -198,8 +228,28 @@ export function initOrionAssistant(root: HTMLElement): void {
 				},
 				appendMessage,
 				updateVisibleWorkflowContext,
+				state,
 			});
-			if (handled) return;
+			if (handled) {
+				applyState();
+				if (pathname === '/admin/site') {
+					let cardKey: string | null = null;
+					if (action === 'switch_to_branding') cardKey = 'branding';
+					if (action === 'switch_to_typography') cardKey = 'typography';
+					if (action === 'edit_summary') {
+						const activeCardKey = workflow().activeCardKey;
+						cardKey = typeof activeCardKey === 'string' ? activeCardKey : null;
+					}
+					if (cardKey) {
+						window.dispatchEvent(
+							new CustomEvent('orion:site-config-focus-card', {
+								detail: { cardKey },
+							}),
+						);
+					}
+				}
+				return;
+			}
 		}
 	}
 
@@ -210,6 +260,7 @@ export function initOrionAssistant(root: HTMLElement): void {
 	});
 
 	handleSiteProfileSaveCompletion();
+	handleSiteConfigSaveCompletion();
 
 	elements.collapseButton?.addEventListener('click', () => {
 		state.open = false;
@@ -227,8 +278,25 @@ export function initOrionAssistant(root: HTMLElement): void {
 	});
 
 	elements.clearButton?.addEventListener('click', () => {
-		resetMessagesForPath(state, pathname, context);
-		state.workflowsByPath[pathname] = createWorkflowForDomain(workflowDomainForPath(pathname));
+		const domain = workflowDomainForPath(pathname);
+		state.workflowsByPath[pathname] = createWorkflowForDomain(domain);
+		if (pathname === '/admin/site') {
+			const brandingCard = getSiteConfigCardByKey('branding');
+			state.messagesByPath[pathname] = [
+				{
+					role: 'assistant',
+					text: brandingCard?.entryMessage || 'We’re back on Branding. This card controls the site name, optional logo path, and optional logo alt text.',
+					replaceKey: 'site-config-card-entry',
+				},
+			];
+			window.dispatchEvent(
+				new CustomEvent('orion:site-config-focus-card', {
+					detail: { cardKey: 'branding' },
+				}),
+			);
+		} else {
+			resetMessagesForPath(state, pathname, context);
+		}
 		if (elements.input) elements.input.value = '';
 		applyState();
 	});
@@ -277,6 +345,17 @@ export function initOrionAssistant(root: HTMLElement): void {
 				appendMessage({
 					role: 'assistant',
 					text: 'The Site Profile is ready. Use Apply site profile when you want me to apply it, or choose an edit action to revise a section first.',
+				});
+				if (elements.input) elements.input.value = '';
+				return;
+			}
+		}
+
+		if (nextWorkflow.domain === 'site_config' && nextWorkflow.step === 'confirmed') {
+			if (isConfirmationIntent(text)) {
+				appendMessage({
+					role: 'assistant',
+					text: 'Your Site Identity & Theme draft is already loaded into the page. Review it carefully, then use the SAVE SETTINGS button at the bottom of the page when you’re ready to continue to Step 03: Header & Navigation.',
 				});
 				if (elements.input) elements.input.value = '';
 				return;
@@ -369,6 +448,17 @@ export function initOrionAssistant(root: HTMLElement): void {
 		},
 		applyState,
 	});
+
+	const syncFromStoredState = (): void => {
+		state = loadOrionState();
+		applyPanelVisibility(elements, state);
+		updateVisibleWorkflowContext();
+		renderMessages();
+	};
+
+	window.addEventListener(ORION_STATE_CHANGED_EVENT, syncFromStoredState);
+	window.addEventListener('storage', syncFromStoredState);
+	window.addEventListener('focus', syncFromStoredState);
 
 	applyState();
 }

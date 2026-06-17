@@ -49,7 +49,8 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 	data-site-config-display-root
 	data-saved-site={JSON.stringify(site)}
 	data-saved-status={t('admin.site.saved_status', '')}
-	data-staged-status={t('admin.site.staged_status', 'Draft theme visible here. Changes are not saved until you apply Site Identity & Theme.')}
+	data-preview-status={t('admin.site.preview_status', 'Preview from Orion. Review the suggested changes in the page before applying them.')}
+	data-staged-status={t('admin.site.staged_status', 'Draft from Orion is loaded here. Changes are not saved until you use the SAVE SETTINGS button.')}
 >
 	<AdminCard>
 		<div class="grid gap-3">
@@ -63,11 +64,11 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 	<AdminSummaryPanel items={summaryItems} />
 
 	<form id="site_form" class="grid gap-6" method="POST" action="/admin/action/site/save">
-		<AdminCard>
+		<AdminCard class="site-config-branding-card">
 			<SiteBrandingSection site={site} t={t} />
 		</AdminCard>
 
-		<AdminCard>
+		<AdminCard class="site-config-typography-card">
 			<SiteTypographySection site={site} t={t} />
 		</AdminCard>
 

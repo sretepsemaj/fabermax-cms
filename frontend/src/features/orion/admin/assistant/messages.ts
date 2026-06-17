@@ -92,6 +92,59 @@ export function appendMessageForPath(
 	state.messagesByPath[pathname] = next;
 }
 
+export function upsertMessageAtPath(
+	state: OrionAssistantState,
+	pathname: string,
+	message: OrionMessage,
+): void {
+	const existing = state.messagesByPath[pathname] ?? [];
+	if (message.replaceKey) {
+		const index = existing.findIndex((entry) => entry.replaceKey === message.replaceKey);
+		if (index >= 0) {
+			existing[index] = message;
+			state.messagesByPath[pathname] = existing;
+			return;
+		}
+	}
+	existing.push(message);
+	state.messagesByPath[pathname] = existing;
+}
+
+export function removeMessageByReplaceKey(
+	state: OrionAssistantState,
+	pathname: string,
+	replaceKey: string,
+): void {
+	const existing = state.messagesByPath[pathname] ?? [];
+	state.messagesByPath[pathname] = existing.filter((entry) => entry.replaceKey !== replaceKey);
+}
+
+export function removeMessagesAtPath(
+	state: OrionAssistantState,
+	pathname: string,
+	predicate: (message: OrionMessage) => boolean,
+): void {
+	const existing = state.messagesByPath[pathname] ?? [];
+	state.messagesByPath[pathname] = existing.filter((entry) => !predicate(entry));
+}
+
+export function replaceLastMessageAtPath(
+	state: OrionAssistantState,
+	pathname: string,
+	predicate: (message: OrionMessage) => boolean,
+	replacement: OrionMessage,
+): void {
+	const existing = state.messagesByPath[pathname] ?? [];
+	for (let index = existing.length - 1; index >= 0; index -= 1) {
+		if (!predicate(existing[index])) continue;
+		existing[index] = replacement;
+		state.messagesByPath[pathname] = existing;
+		return;
+	}
+	existing.push(replacement);
+	state.messagesByPath[pathname] = existing;
+}
+
 export function resetMessagesForPath(
 	state: OrionAssistantState,
 	pathname: string,

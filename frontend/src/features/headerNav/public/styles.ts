@@ -56,6 +56,9 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 	const brandFontColor = asNonEmptyString(settings?.brand_font_color);
 	const borderColor = asNonEmptyString(settings?.border_color);
 	const borderThickness = headerNavBorderThicknessToCssValue(settings?.border_thickness);
+	const resolvedNavFontFamily = navFontFamily
+		? `var(--site-font-nav, ${navFontFamily})`
+		: 'var(--site-font-nav)';
 
 	const navTextTransform =
 		settings?.nav_text_transform === 'uppercase' ? 'uppercase' : undefined;
@@ -103,7 +106,7 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 		},
 
 		navStyle: {
-			'font-family': navFontFamily,
+			'font-family': resolvedNavFontFamily,
 			'min-width': '0',
 		},
 
@@ -118,7 +121,7 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 
 		linkStyle: {
 			color: navFontColor,
-			'font-family': navFontFamily,
+			'font-family': resolvedNavFontFamily,
 			'font-size': navFontSize,
 			'font-weight': navFontWeight,
 			'letter-spacing': navLetterSpacing,

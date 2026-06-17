@@ -2,6 +2,7 @@
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../components/admin/fields/Input.astro';
+import AdminActions from '../../../../components/admin/actions/Action.astro';
 
 import type { SiteConfig } from '../../core/types';
 
@@ -33,4 +34,15 @@ const { site, t } = Astro.props;
 	>
 		<AdminInput id="logo_alt_text" name="logo_alt_text" value={site.identity.logo_alt_text ?? ''} />
 	</AdminField>
+
+	<div class="grid gap-2">
+		<p class="text-sm text-[var(--site-color-text-muted)]">
+			Review the live preview as you edit this card. When the branding looks right, apply this card to continue to Typography.
+		</p>
+		<AdminActions
+			buttonText="Apply branding"
+			buttonType="button"
+			class="site-config-branding-apply"
+		/>
+	</div>
 </AdminSection>

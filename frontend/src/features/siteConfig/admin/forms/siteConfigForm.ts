@@ -84,7 +84,7 @@ function parseThemeColors(colorValues: Partial<Record<SiteThemeColorKey, string>
 }
 
 function parseThemeFonts(form: FormData): SiteThemeFonts | null {
-	const primary = readOptionalString(form, 'primary_font');
+	const primary = readOptionalString(form, 'primary_font') || 'system-sans';
 	const brand = readOptionalString(form, 'brand_font');
 	const nav = readOptionalString(form, 'nav_font');
 	if (!primary && !brand && !nav) return null;

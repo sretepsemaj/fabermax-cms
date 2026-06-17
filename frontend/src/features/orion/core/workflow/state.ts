@@ -1,5 +1,6 @@
 import type { OrionWorkflowDomain, OrionWorkflowState } from '../types';
 import { SITE_PROFILE_SITE_TYPE_CARD_KEY } from './siteProfile/cards/types';
+import { SITE_CONFIG_BRANDING_CARD_KEY } from './siteConfig/cards/types';
 
 export function defaultWorkflowState(): OrionWorkflowState {
 	return {
@@ -17,7 +18,12 @@ export function createWorkflowForDomain(domain: OrionWorkflowDomain): OrionWorkf
 	return {
 		domain,
 		step: 'collecting',
-		activeCardKey: domain === 'site_profile' ? SITE_PROFILE_SITE_TYPE_CARD_KEY : null,
+		activeCardKey:
+			domain === 'site_profile'
+				? SITE_PROFILE_SITE_TYPE_CARD_KEY
+				: domain === 'site_config'
+					? SITE_CONFIG_BRANDING_CARD_KEY
+					: null,
 		returnToFinalReview: false,
 		summary: null,
 		proposal: null,

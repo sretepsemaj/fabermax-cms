@@ -41,7 +41,7 @@ const headerStyle = styleString(styles.headerStyle);
 const containerStyle = styleString(styles.containerStyle);
 const brandStyle = styleString({
 	...styles.brandStyle,
-	'font-family': asNonEmptyString(siteNameFont) ?? styles.brandStyle['font-family'],
+	'font-family': 'var(--site-font-siteName)',
 });
 
 const logoStyle = styleString(styles.logoStyle);

@@ -20,6 +20,10 @@ type DomainActionContext = {
 	pathname: string;
 	setWorkflow: WorkflowSetter;
 	appendMessage: MessageAppender;
+	state: {
+		messagesByPath: Record<string, OrionMessage[]>;
+		workflowsByPath: Record<string, OrionWorkflowState>;
+	};
 	updateVisibleWorkflowContext: () => void;
 };
 
@@ -83,16 +87,20 @@ const siteConfigController: DomainControllerAdapter = {
 		action,
 		workflow,
 		labels,
+		pathname,
 		setWorkflow,
 		appendMessage,
+		state,
 	}): Promise<boolean> {
 		if (workflow.domain !== 'site_config') return false;
 		return await siteConfigStep.handleAction({
 			action,
 			workflow,
 			labels,
+			pathname,
 			setWorkflow,
 			appendMessage,
+			state,
 		});
 	},
 

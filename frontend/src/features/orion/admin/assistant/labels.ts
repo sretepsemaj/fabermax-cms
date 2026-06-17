@@ -9,6 +9,7 @@ type OrionAssistantUiLabels = {
 	placeholder: string;
 	clear: string;
 	continue: string;
+	goBack: string;
 	collapseLabel: string;
 	expandLabel: string;
 	closeLabel: string;
@@ -23,6 +24,7 @@ const labelDefinitions: Record<keyof OrionAssistantLabelPayload, readonly [strin
 	placeholder: ['admin.orion.assistant.placeholder', 'Type naturally. Orion will ask for anything missing.'],
 	clear: ['admin.orion.assistant.clear', 'Clear'],
 	continue: ['admin.orion.assistant.continue', 'Continue'],
+	goBack: ['admin.orion.assistant.go_back', 'Go back'],
 	collapseLabel: ['admin.orion.assistant.collapse_label', 'Collapse assistant'],
 	expandLabel: ['admin.orion.assistant.expand_label', 'Expand assistant'],
 	closeLabel: ['admin.orion.assistant.close_label', 'Close assistant'],
@@ -83,10 +85,11 @@ const labelDefinitions: Record<keyof OrionAssistantLabelPayload, readonly [strin
 	siteProposalSeoDescription: ['admin.orion.assistant.site_proposal_seo_description', 'SEO description'],
 	siteProposalNotes: ['admin.orion.assistant.site_proposal_notes', 'Agent notes'],
 	siteProposalError: ['admin.orion.assistant.site_proposal_error', 'Orion could not prepare the Site Identity & Theme proposal yet. Check the Orion API route and try again.'],
-	siteApplyProposal: ['admin.orion.assistant.site_apply_proposal', 'Save identity & theme'],
-	siteApplySuccess: ['admin.orion.assistant.site_apply_success', 'Site Identity & Theme saved. Next, we can start building the pages using the structure from Step 01.'],
+	siteApplyProposal: ['admin.orion.assistant.site_apply_proposal', 'Apply identity & theme'],
+	siteApplySuccess: ['admin.orion.assistant.site_apply_success', 'Site Identity & Theme saved. Let’s move to Header & Navigation in Step 03.'],
 	siteApplyError: ['admin.orion.assistant.site_apply_error', 'Orion could not save Site Identity & Theme yet. Check the Orion API route and try again.'],
-	pagesStep: ['admin.orion.pages.step', 'Step 03'],
+	siteConfigContinueToHeaderNav: ['admin.orion.assistant.site_config_continue_to_header_nav', 'Continue to Header & Navigation'],
+	pagesStep: ['admin.orion.pages.step', 'Step 04'],
 	pagesTitle: ['admin.orion.pages.title', 'Pages'],
 	pagesGoal: ['admin.orion.pages.goal', 'Help plan and edit pages using the existing CMS page templates.'],
 	pagesPrompt: ['admin.orion.pages.prompt', 'Tell me what this page or section should communicate. I can help turn that into page content using the existing templates.'],

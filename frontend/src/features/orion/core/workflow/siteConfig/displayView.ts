@@ -1,4 +1,8 @@
-import { resolveSiteTheme } from '../../../../siteConfig/core/theme';
+import {
+	DEFAULT_SITE_FONT_KEY,
+	resolveSiteFontKey,
+	resolveSiteTheme,
+} from '../../../../siteConfig/core/theme';
 import type { ResolvedSiteTheme, SiteConfig, SiteTheme } from '../../../../siteConfig/core/types';
 import { colorsFromThemeDraft } from './cards/theme/definition';
 import type { OrionSiteProposal, OrionSiteSummary } from './types';
@@ -80,6 +84,18 @@ function mergedThemeFromProposal(proposal: OrionSiteProposal, base: SiteConfig):
 	const layout = proposalTheme.layout && isRecord(proposalTheme.layout) ? proposalTheme.layout : null;
 	const radius = proposalTheme.radius && isRecord(proposalTheme.radius) ? proposalTheme.radius : null;
 
+	const resolvedPrimaryFont =
+		resolveSiteFontKey(proposal.primary_font ?? proposalTheme.primary_font ?? '') ??
+		resolveSiteFontKey(theme.primary_font ?? '') ??
+		DEFAULT_SITE_FONT_KEY;
+	const resolvedBrandFont =
+		resolveSiteFontKey(proposal.site_name_font ?? '') ??
+		(fonts && typeof fonts.brand === 'string' ? resolveSiteFontKey(fonts.brand) : null) ??
+		(resolveSiteFontKey(theme.fonts?.brand ?? '') ?? null);
+	const resolvedNavFont =
+		(fonts && typeof fonts.nav === 'string' ? resolveSiteFontKey(fonts.nav) : null) ??
+		(resolveSiteFontKey(theme.fonts?.nav ?? '') ?? null);
+
 	return {
 		...theme,
 		...proposalTheme,
@@ -87,9 +103,17 @@ function mergedThemeFromProposal(proposal: OrionSiteProposal, base: SiteConfig):
 			? {
 				...(theme.fonts ?? {}),
 				...fonts,
+				primary: resolvedPrimaryFont,
+				brand: resolvedBrandFont,
+				nav: resolvedNavFont,
 			}
-			: theme.fonts,
-		primary_font: proposal.primary_font ?? proposalTheme.primary_font ?? theme.primary_font ?? null,
+			: {
+				...(theme.fonts ?? {}),
+				primary: resolvedPrimaryFont,
+				brand: resolvedBrandFont,
+				nav: resolvedNavFont,
+			},
+		primary_font: resolvedPrimaryFont,
 		colors: colors
 			? {
 				...(theme.colors ?? {}),
@@ -110,12 +134,21 @@ function mergedThemeFromSummary(summary: OrionSiteSummary, base: SiteConfig): Si
 	const theme = copyTheme(base.theme);
 
 	if (cardKey === 'typography' || hasAnyText([summary.primary_font, summary.brand_font, summary.nav_font])) {
+		const resolvedPrimaryFont =
+			resolveSiteFontKey(summary.primary_font.trim() || summary.font_preference.trim()) ??
+			resolveSiteFontKey(theme.fonts?.primary ?? theme.primary_font ?? '') ??
+			DEFAULT_SITE_FONT_KEY;
+		const resolvedBrandFont =
+			resolveSiteFontKey(summary.brand_font.trim() || summary.site_name_font.trim()) ??
+			(resolveSiteFontKey(theme.fonts?.brand ?? '') ?? null);
+		const resolvedNavFont =
+			resolveSiteFontKey(summary.nav_font.trim()) ??
+			(resolveSiteFontKey(theme.fonts?.nav ?? '') ?? null);
 		theme.fonts = {
 			...(theme.fonts ?? {}),
-			primary: summary.primary_font.trim() || theme.fonts?.primary || theme.primary_font || null,
-			brand:
-				summary.brand_font.trim() || summary.site_name_font.trim() || theme.fonts?.brand || null,
-			nav: summary.nav_font.trim() || theme.fonts?.nav || null,
+			primary: resolvedPrimaryFont,
+			brand: resolvedBrandFont,
+			nav: resolvedNavFont,
 		};
 		theme.primary_font = theme.fonts.primary ?? null;
 	}
@@ -228,7 +261,7 @@ export function siteConfigDisplayFromSummary(
 			...base.brand,
 			site_name_font:
 				cardKey === 'typography' || hasText(summary.brand_font) || hasText(summary.site_name_font)
-					? summary.brand_font.trim() || summary.site_name_font.trim() || null
+					? resolveSiteFontKey(summary.brand_font.trim() || summary.site_name_font.trim()) || null
 					: base.brand.site_name_font,
 		},
 		theme,

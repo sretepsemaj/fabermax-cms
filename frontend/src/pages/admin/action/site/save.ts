@@ -55,5 +55,5 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 	await response.json().then((body) => unwrapApiResponse<unknown>(body, response.status)).catch(() => undefined);
 
-	return redirect(redirectWithMessageKey('/admin/site', 'admin.actions.site.saved'), 303);
+	return redirect(`${redirectWithMessageKey('/admin/site', 'admin.actions.site.saved')}&orion_site_config_saved=1`, 303);
 };
