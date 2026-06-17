@@ -150,6 +150,7 @@ export function collectDisplayElements(root: HTMLElement): DisplayElements {
 		saveButton: root.querySelector('form button[type="submit"]'),
 		brandingApplyButton: root.querySelector('.site-config-branding-apply button'),
 		typographyApplyButton: root.querySelector('.site-config-typography-apply button'),
+		themeApplyButton: root.querySelector('.site-config-theme-apply button'),
 		siteNameInput: root.querySelector('#site_name'),
 		logoPathInput: root.querySelector('#logo_path'),
 		logoAltTextInput: root.querySelector('#logo_alt_text'),

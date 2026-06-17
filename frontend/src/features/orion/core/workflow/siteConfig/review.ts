@@ -22,7 +22,7 @@ export function createSiteConfigReviewCard(
 	if (cardKey === 'theme') {
 		return {
 			title: 'Theme Draft Ready',
-			description: 'Review the Theme area in the admin page. If this draft looks right, click Apply theme.',
+			description: 'Review or edit the Theme area in the admin page. When it looks right, use Apply theme on the card to continue.',
 			sections: [],
 		};
 	}

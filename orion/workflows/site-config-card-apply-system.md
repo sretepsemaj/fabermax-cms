@@ -2,7 +2,7 @@
 
 This note explains the current Site Identity & Theme card-apply workflow and the split between the admin page UI and the Orion assistant UI.
 
-It documents the system as it exists now, with Branding and Typography moved into the card-owned apply pattern.
+It documents the system as it exists now, with Branding, Typography, and Theme moved into the card-owned apply pattern.
 
 Related handoff UI spec:
 
@@ -38,26 +38,26 @@ For Site Config:
 - assistant card apply moves workflow context forward
 - page save persists whatever is currently shown in the admin page
 
-## Current Branding and Typography flow
+## Current Branding, Typography, and Theme flow
 
-Branding and Typography now use this pattern.
+Branding, Typography, and Theme now use this pattern.
 
 ### User flow
 
-1. Orion returns a Branding draft-ready message
-2. the admin reviews or edits the Branding card in `/admin/site`
-3. the header/footer preview does not update while typing
-4. the admin clicks `Apply branding`
-5. the Branding card values are written into shared Orion state
-6. the assistant updates to Typography
-7. the Typography card scrolls into view
+1. Orion returns a card draft-ready message
+2. the admin reviews or edits that card in `/admin/site`
+3. the shared preview does not update while typing
+4. the admin clicks that card's `Apply` button
+5. the card values are written into shared Orion state
+6. the assistant updates to the next card
+7. the next card scrolls into view
 
 ### Important behavior
 
-- the assistant no longer owns `Apply branding`
-- the admin card owns `Apply branding`
-- repeated `Apply branding` clicks refresh the same assistant handoff instead of stacking duplicate messages
-- `Go back` from the Branding -> Typography handoff returns assistant context to Branding and scrolls the Branding card into view
+- the assistant no longer owns `Apply branding`, `Apply typography`, or `Apply theme`
+- the admin cards own those apply actions
+- repeated card applies refresh the same assistant handoff instead of stacking duplicate messages
+- `Go back` from a handoff returns assistant context to the previous card and scrolls that admin card into view
 - `Clear` resets Step 02 back to Branding and scrolls the Branding card into view
 
 ## Source-of-truth split
@@ -96,6 +96,7 @@ Primary files:
 - `frontend/src/features/siteConfig/admin/controllers/display/shared.ts`
 - `frontend/src/features/siteConfig/admin/controllers/display/brandingCard.ts`
 - `frontend/src/features/siteConfig/admin/controllers/display/typographyCard.ts`
+- `frontend/src/features/siteConfig/admin/controllers/display/themeCard.ts`
 
 ### Shared Orion state
 
@@ -147,6 +148,7 @@ Responsibilities:
 - push resolved theme vars into the page
 - update summary panel values
 - listen for shared Orion state changes
+- route Site Config focus events through the shared fixed top-offset card focus helper
 
 ### `display/brandingCard.ts`
 
@@ -172,12 +174,24 @@ Responsibilities:
 - replace the assistant Typography -> Theme handoff card in place
 - scroll Theme into view
 
+### `display/themeCard.ts`
+
+Theme card-specific logic.
+
+Responsibilities:
+
+- handle admin `Apply theme`
+- collect current Theme field values
+- write Theme draft state into shared Orion workflow state
+- replace the assistant Theme -> Components handoff card in place
+- scroll Components into view
+
 ### `assistantController.ts`
 
 Relevant Site Config responsibilities now include:
 
 - handling `Clear` as a reset-to-Branding action for `/admin/site`
-- dispatching `orion:site-config-focus-card` so the admin page can visually return to Branding or Typography
+- dispatching `orion:site-config-focus-card` so the admin page can visually return to Branding, Typography, or Theme
 - forwarding assistant action clicks into the Site Config domain controller with full shared-state context
 
 ### `display/types.ts`
@@ -238,33 +252,31 @@ Without that, the admin card could update state but the assistant UI would remai
 
 Repeated card applies should not stack duplicate assistant messages.
 
-Branding uses replaceable assistant status messages via:
+Card-owned handoffs use replaceable assistant status messages via:
 
 - `replaceKey` on `OrionMessage`
 - `upsertMessageAtPath(...)`
 
-Current replace keys used for Branding -> Typography:
+Current replace keys used for card handoffs:
 
 - `site-config-card-handoff`
 - `site-config-card-entry`
 
-This keeps the assistant calm and avoids repeated:
+This keeps the assistant calm and avoids repeated stacked transition chatter.
 
-- `Branding applied. Next, let’s choose the main typography for the site.`
-
-The long-term replacement for this plain-text handoff is documented in:
+The reusable handoff shape is documented in:
 
 - `orion/workflows/orion-handoff-card-system.md`
 
 ## Preview boundary rule
 
-For Branding, the shared header/footer shell now follows the same strategy as the top review/status card:
+For Branding, Typography, and Theme, the shared shell now follows the same strategy as the top review/status card:
 
-- typing into the Branding inputs does not immediately update the shell
-- clicking `Apply branding` causes the applied/staged state to render
+- typing into card inputs does not immediately update the shell
+- clicking that card's `Apply` button causes the applied/staged state to render
 - the page shell updates at that boundary
 
-This gives `Apply branding` a clear meaning.
+This gives each card-owned `Apply` button a clear meaning.
 
 ## Save boundary rule
 
@@ -291,37 +303,23 @@ Specifically, it is triggered by the Site Config save completion handler looking
 
 ## Current known limitation
 
-Branding and Typography are migrated.
+Branding, Typography, and Theme are migrated.
 
-<<<<<<< HEAD
-Theme, Components, and SEO do not yet fully use the same admin-owned apply system.
-=======
-Typography is the next intended slice and should follow the same contract as Branding:
-
-- admin Typography card owns `Apply typography`
-- Typography fields are the editable source of truth for that card
-- shared shell/page preview should update on `Apply typography`, not while typing/selecting
-- assistant should show a single Typography -> Theme handoff card
-- `Go back` from that handoff should return assistant context to Typography and scroll the Typography card into view
-- `Change something` from a Typography draft-ready review card should replace that review card with an edit prompt
-- `Clear` should still reset the whole Step 02 flow back to Branding
-
-Typography, Theme, Components, and SEO do not yet fully use the same admin-owned apply system.
->>>>>>> a8e65f7 (docs: refine typography handoff workflow notes)
+Components and SEO do not yet fully use the same admin-owned apply system.
 
 So the current flow is intentionally mixed:
 
 - Branding is card-owned
 - Typography is card-owned
+- Theme is card-owned
 - later cards still need to be migrated
 
 ## Recommended next migration order
 
-1. Theme
-2. Components
-3. SEO
+1. Components
+2. SEO
 
-Theme is the best next target because it now sits directly behind the Typography handoff and uses the same shared preview boundary.
+Components is the best next target because it now sits directly behind the Theme handoff and uses the same shared preview boundary.
 
 ## Rule of thumb going forward
 
@@ -332,4 +330,4 @@ If a card is admin-owned:
 - the shared draft should update on card apply
 - the assistant should advance only after that apply
 
-That is the pattern this Branding implementation establishes for the rest of Site Config.
+That is the pattern the Branding, Typography, and Theme implementations now establish for the rest of Site Config.

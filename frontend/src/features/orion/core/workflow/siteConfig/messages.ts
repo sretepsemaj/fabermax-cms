@@ -11,7 +11,8 @@ export function createSiteConfigSummaryMessage(
 	labels: OrionLabels,
 ): OrionMessage {
 	const card = getSiteConfigCardForSummary(summary);
-	const usesCardOwnedApply = card.cardKey === 'branding' || card.cardKey === 'typography';
+	const usesCardOwnedApply =
+		card.cardKey === 'branding' || card.cardKey === 'typography' || card.cardKey === 'theme';
 	return {
 		role: 'assistant',
 		text: '',

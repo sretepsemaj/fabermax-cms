@@ -211,10 +211,13 @@ function currentCardDraftForSummary(
 }
 
 function isCardOwnedApplyCard(cardKey: string | null | undefined): boolean {
-	return cardKey === 'branding' || cardKey === 'typography';
+	return cardKey === 'branding' || cardKey === 'typography' || cardKey === 'theme';
 }
 
 function cardOwnedApplyReminder(cardKey: string | null | undefined): string {
+	if (cardKey === 'theme') {
+		return 'Review the Theme card in the admin page, then click Apply theme to continue.';
+	}
 	if (cardKey === 'typography') {
 		return 'Review the Typography card in the admin page, then click Apply typography to continue.';
 	}
@@ -224,6 +227,7 @@ function cardOwnedApplyReminder(cardKey: string | null | undefined): string {
 function cardEditPrompt(cardKey: string | null | undefined, labels: OrionLabels): string {
 	if (cardKey === 'branding') return 'Tell me what to change in Branding.';
 	if (cardKey === 'typography') return 'Tell me what to change in Typography.';
+	if (cardKey === 'theme') return 'Tell me what to change in Theme.';
 	return labels.editReply;
 }
 
@@ -233,6 +237,9 @@ function cardEntryText(cardKey: string, fallback: string): string {
 	}
 	if (cardKey === 'typography') {
 		return 'We’re back on Typography. This card controls the main site font plus optional brand and nav fonts. Brand and nav fonts inherit the primary font when left blank.';
+	}
+	if (cardKey === 'theme') {
+		return 'We’re back on Theme. This card controls the main site colors, including page, header, footer, and button styling.';
 	}
 	return fallback;
 }

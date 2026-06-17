@@ -153,7 +153,7 @@ For Site Config card handoffs:
 
 - `Go back` should remove the current handoff card
 - restore one previous-card context message
-- scroll that previous admin card into centered view
+- scroll that previous admin card into view using the shared fixed top-offset focus helper
 - not append repeated duplicate “You’re on ...” messages
 
 ## Replace behavior
