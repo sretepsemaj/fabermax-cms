@@ -14,7 +14,7 @@ export function createSiteConfigReviewCard(
 	if (cardKey === 'typography') {
 		return {
 			title: 'Typography Draft Ready',
-			description: 'Review the Typography area in the admin page. If this matches what you want, click Apply typography.',
+			description: 'Review or edit the Typography area in the admin page. When it looks right, use Apply typography on the card to continue.',
 			sections: [],
 		};
 	}

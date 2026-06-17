@@ -84,6 +84,7 @@ Primary files:
 - `frontend/src/features/siteConfig/admin/controllers/display/index.ts`
 - `frontend/src/features/siteConfig/admin/controllers/display/shared.ts`
 - `frontend/src/features/siteConfig/admin/controllers/display/brandingCard.ts`
+- `frontend/src/features/siteConfig/admin/controllers/display/typographyCard.ts`
 
 ### Shared Orion state
 
@@ -147,6 +148,18 @@ Responsibilities:
 - write Branding draft state into shared Orion workflow state
 - replace assistant handoff messages in place
 - scroll Typography into view
+
+### `display/typographyCard.ts`
+
+Typography card-specific logic.
+
+Responsibilities:
+
+- handle admin `Apply typography`
+- collect current Typography field values
+- write Typography draft state into shared Orion workflow state
+- replace the assistant Typography -> Theme handoff card in place
+- scroll Theme into view
 
 ### `display/types.ts`
 

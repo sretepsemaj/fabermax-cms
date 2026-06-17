@@ -114,6 +114,14 @@ async function confirmSiteConfigDraft({
 	const activeCard = getSiteConfigCard(workflow.activeCardKey);
 	const nextCard = getSiteConfigCardByKey(activeCard.nextCardKey);
 
+	if (isCardOwnedApplyCard(activeCard.cardKey)) {
+		appendMessage({
+			role: 'assistant',
+			text: cardOwnedApplyReminder(activeCard.cardKey),
+		});
+		return;
+	}
+
 	if (nextCard) {
 		setWorkflow(collectingWorkflow(committedDraftWorkflow(workflow), nextCard.cardKey));
 		appendMessage({
@@ -204,6 +212,13 @@ function currentCardDraftForSummary(
 
 function isCardOwnedApplyCard(cardKey: string | null | undefined): boolean {
 	return cardKey === 'branding' || cardKey === 'typography';
+}
+
+function cardOwnedApplyReminder(cardKey: string | null | undefined): string {
+	if (cardKey === 'typography') {
+		return 'Review the Typography card in the admin page, then click Apply typography to continue.';
+	}
+	return 'Review the Branding card in the admin page, then click Apply branding to continue.';
 }
 
 function cardEditPrompt(cardKey: string | null | undefined, labels: OrionLabels): string {
@@ -330,10 +345,7 @@ export const siteConfigStep: SiteConfigStepController = {
 			if (isCardOwnedApplyCard(workflow.activeCardKey)) {
 				appendMessage({
 					role: 'assistant',
-					text:
-						workflow.activeCardKey === 'typography'
-							? 'Review the Typography card in the admin page, then click Apply typography to continue.'
-							: 'Review the Branding card in the admin page, then click Apply branding to continue.',
+					text: cardOwnedApplyReminder(workflow.activeCardKey),
 				});
 				return true;
 			}
@@ -412,6 +424,14 @@ export const siteConfigStep: SiteConfigStepController = {
 				(decision.mode === 'redirect_domain' || decision.mode === 'off_topic' || decision.mode === 'save_card')
 				&& !decision.should_change_draft
 			) {
+				if (decision.mode === 'save_card' && isCardOwnedApplyCard(activeCard.cardKey)) {
+					appendMessage({
+						role: 'assistant',
+						text: cardOwnedApplyReminder(activeCard.cardKey),
+					});
+					return true;
+				}
+
 				if (decision.mode === 'save_card' && currentSummary && workflow.proposal) {
 					await confirmSiteConfigDraft({ workflow, labels, setWorkflow, appendMessage });
 					return true;
