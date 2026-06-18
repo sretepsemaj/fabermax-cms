@@ -32,17 +32,19 @@ function resolveContainerPadding(content_width: FooterSettings['content_width'] 
 }
 
 export function deriveFooterStyles(settings: FooterSettings | null): FooterStyleSet {
-	const borderColor = asNonEmptyString(settings?.border_color);
+	const backgroundColor = asNonEmptyString(settings?.background_color) ?? 'var(--site-color-footer-bg)';
+	const textColor = asNonEmptyString(settings?.text_color) ?? 'var(--site-color-footer-text)';
+	const borderColor = asNonEmptyString(settings?.border_color) ?? 'var(--site-color-footer-border)';
 	const borderThickness = footerBorderThicknessToCssValue(settings?.border_thickness);
 	const borderTop =
-		settings?.show_top_border && borderColor && borderThickness !== '0px'
+		settings?.show_top_border && borderThickness !== '0px'
 			? `${borderThickness} solid ${borderColor}`
 			: undefined;
 
 	return {
 		footerStyle: {
-			'background-color': asNonEmptyString(settings?.background_color),
-			color: asNonEmptyString(settings?.text_color),
+			'background-color': backgroundColor,
+			color: textColor,
 			'border-top': borderTop,
 			width: '100%',
 		},
@@ -55,7 +57,7 @@ export function deriveFooterStyles(settings: FooterSettings | null): FooterStyle
 		},
 
 		brandStyle: {
-			color: asNonEmptyString(settings?.text_color),
+			color: textColor,
 		},
 
 		logoStyle: {
@@ -73,7 +75,7 @@ export function deriveFooterStyles(settings: FooterSettings | null): FooterStyle
 		},
 
 		linkStyle: {
-			color: asNonEmptyString(settings?.text_color),
+			color: textColor,
 			'text-decoration': 'none',
 		},
 	};

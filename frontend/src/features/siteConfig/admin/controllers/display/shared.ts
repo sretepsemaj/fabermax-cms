@@ -1,5 +1,10 @@
 import { ORION_STATE_CHANGED_EVENT, loadOrionState } from '../../../../orion/core/storage';
-import { getStagedSiteConfigDisplay } from '../../../../orion/core/workflow/siteConfig';
+import {
+	getStagedSiteConfigDisplay,
+	siteConfigDisplayFromProposal,
+	siteConfigDisplayFromSummary,
+	type OrionSiteProposal,
+} from '../../../../orion/core/workflow/siteConfig';
 import {
 	DEFAULT_SITE_FONT_KEY,
 	resolveSiteFontKey,
@@ -82,12 +87,33 @@ export function emptySiteConfigSummary(): SiteConfigSummary {
 	};
 }
 
+export function committedSiteConfigSummary(
+	summary: SiteConfigSummary | null | undefined,
+): SiteConfigSummary {
+	return isSiteConfigSummary(summary) ? summary : emptySiteConfigSummary();
+}
+
+export function isSiteConfigProposal(value: unknown): value is OrionSiteProposal {
+	return isRecord(value) && typeof value.site_name === 'string' && typeof value.apply_mode === 'string';
+}
+
 export function setInputValue(
 	element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null,
 	value: string,
 ): void {
 	if (!element) return;
 	element.value = value;
+}
+
+export function setColorFieldValue(element: HTMLInputElement | null, value: string): void {
+	if (!element) return;
+	element.value = value;
+
+	const wrapper = element.closest<HTMLElement>('[data-admin-color-field]');
+	const picker = wrapper?.querySelector<HTMLInputElement>('[data-admin-color-picker]');
+	if (picker && /^#[0-9a-fA-F]{6}$/.test(value.trim())) {
+		picker.value = value.trim().toLowerCase();
+	}
 }
 
 export function setTextValue(element: HTMLElement | null, value: string): void {
@@ -180,8 +206,14 @@ export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
 	const { root, savedSite, savedDisplay, labels, elements } = runtime;
 	const workflow = loadOrionState().workflowsByPath['/admin/site'] ?? null;
 	const staged = getStagedSiteConfigDisplay(workflow, savedSite);
-	const activeDisplay = staged?.display ?? savedDisplay;
-	applyThemeVars(siteThemeStyleVars(activeDisplay.resolvedTheme));
+	const formDisplay = staged?.display ?? savedDisplay;
+	const committedDisplay =
+		workflow?.domain === 'site_config' && isSiteConfigSummary(workflow.draftSummary)
+			? siteConfigDisplayFromSummary(workflow.draftSummary, savedSite)
+			: workflow?.domain === 'site_config' && isSiteConfigProposal(workflow.draftProposal)
+				? siteConfigDisplayFromProposal(workflow.draftProposal, savedSite)
+				: savedDisplay;
+	applyThemeVars(siteThemeStyleVars(committedDisplay.resolvedTheme));
 
 	if (elements.statusEl) {
 		if (staged) {
@@ -202,88 +234,88 @@ export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
 		elements.saveButton.classList.remove('opacity-60');
 	}
 
-	setInputValue(elements.siteNameInput, activeDisplay.site.identity.site_name);
-	setInputValue(elements.logoPathInput, activeDisplay.site.identity.logo_path ?? '');
-	setInputValue(elements.logoAltTextInput, activeDisplay.site.identity.logo_alt_text ?? '');
+	setInputValue(elements.siteNameInput, formDisplay.site.identity.site_name);
+	setInputValue(elements.logoPathInput, formDisplay.site.identity.logo_path ?? '');
+	setInputValue(elements.logoAltTextInput, formDisplay.site.identity.logo_alt_text ?? '');
 	updateBrandingPreview(
-		activeDisplay.site.identity.site_name,
-		activeDisplay.site.identity.logo_path ?? '',
-		activeDisplay.site.identity.logo_alt_text ?? '',
+		committedDisplay.site.identity.site_name,
+		committedDisplay.site.identity.logo_path ?? '',
+		committedDisplay.site.identity.logo_alt_text ?? '',
 	);
 	setInputValue(
 		elements.primaryFontInput,
-		primaryFontValue(activeDisplay.site.theme.fonts?.primary ?? activeDisplay.site.theme.primary_font ?? ''),
+		primaryFontValue(formDisplay.site.theme.fonts?.primary ?? formDisplay.site.theme.primary_font ?? ''),
 	);
 	setInputValue(
 		elements.brandFontInput,
-		optionalFontValue(activeDisplay.site.theme.fonts?.brand ?? activeDisplay.site.brand.site_name_font ?? ''),
+		optionalFontValue(formDisplay.site.theme.fonts?.brand ?? formDisplay.site.brand.site_name_font ?? ''),
 	);
-	setInputValue(elements.navFontInput, optionalFontValue(activeDisplay.site.theme.fonts?.nav ?? ''));
-	setInputValue(elements.seoTitleInput, activeDisplay.site.seo_defaults.title ?? '');
-	setInputValue(elements.seoDescriptionInput, activeDisplay.site.seo_defaults.description ?? '');
+	setInputValue(elements.navFontInput, optionalFontValue(formDisplay.site.theme.fonts?.nav ?? ''));
+	setInputValue(elements.seoTitleInput, formDisplay.site.seo_defaults.title ?? '');
+	setInputValue(elements.seoDescriptionInput, formDisplay.site.seo_defaults.description ?? '');
 
 	for (const key of SITE_THEME_COLOR_KEYS) {
 		const input = root.querySelector(`#theme_colors_${key}`) as HTMLInputElement | null;
 		switch (key) {
 			case 'page_bg':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.page.bg);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.page.bg);
 				break;
 			case 'page_panel':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.page.panel);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.page.panel);
 				break;
 			case 'page_text':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.page.text);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.page.text);
 				break;
 			case 'page_text_muted':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.page.text_muted);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.page.text_muted);
 				break;
 			case 'page_border':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.page.border);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.page.border);
 				break;
 			case 'header_bg':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.header.bg);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.header.bg);
 				break;
 			case 'header_text':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.header.text);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.header.text);
 				break;
 			case 'header_border':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.header.border);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.header.border);
 				break;
 			case 'footer_bg':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.footer.bg);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.footer.bg);
 				break;
 			case 'footer_text':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.footer.text);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.footer.text);
 				break;
 			case 'footer_border':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.footer.border);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.footer.border);
 				break;
 			case 'button_bg':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.button.bg);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.button.bg);
 				break;
 			case 'button_bg_hover':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.button.bg_hover);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.button.bg_hover);
 				break;
 			case 'button_text':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.button.text);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.button.text);
 				break;
 			case 'button_text_hover':
-				setInputValue(input, activeDisplay.resolvedTheme.colors.button.text_hover);
+				setColorFieldValue(input, formDisplay.resolvedTheme.colors.button.text_hover);
 				break;
 		}
 	}
 
 	for (const key of SITE_THEME_LAYOUT_KEYS) {
 		const input = root.querySelector(`#theme_layout_${key}`) as HTMLInputElement | null;
-		setInputValue(input, activeDisplay.resolvedTheme.layout[key] ?? '');
+		setInputValue(input, formDisplay.resolvedTheme.layout[key] ?? '');
 	}
 
 	for (const key of SITE_THEME_RADIUS_KEYS) {
 		const input = root.querySelector(`#theme_radius_${key}`) as HTMLInputElement | null;
-		setInputValue(input, activeDisplay.resolvedTheme.radius[key] ?? '');
+		setInputValue(input, formDisplay.resolvedTheme.radius[key] ?? '');
 	}
 
-	const summaryValues = summaryValueMap(activeDisplay.site, labels);
+	const summaryValues = summaryValueMap(committedDisplay.site, labels);
 	for (const element of elements.summaryValueEls) {
 		const key = element.dataset.siteConfigSummaryValue;
 		if (!key) continue;

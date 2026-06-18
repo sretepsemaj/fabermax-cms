@@ -1,9 +1,9 @@
-import { removeMessageByReplaceKey, upsertMessageAtPath } from '../../../../orion/admin/assistant/messages';
+import { removeMessageByReplaceKey, removeMessagesAtPath, upsertMessageAtPath } from '../../../../orion/admin/assistant/messages';
 import { loadOrionState, saveOrionState } from '../../../../orion/core/storage';
 import { createWorkflowHandoffMessage } from '../../../../orion/core/workflow/shared/handoff';
 import { createWorkflowForDomain } from '../../../../orion/core/workflow/state';
 import type { SiteConfigDisplayRuntime } from './types';
-import { emptySiteConfigSummary, isRecord, isSiteConfigSummary, scrollToSiteConfigCard } from './shared';
+import { committedSiteConfigSummary, isRecord, scrollToSiteConfigCard } from './shared';
 
 export function bindTypographyCardController(runtime: SiteConfigDisplayRuntime): void {
 	const { elements, root } = runtime;
@@ -16,10 +16,7 @@ export function bindTypographyCardController(runtime: SiteConfigDisplayRuntime):
 			currentWorkflow?.domain === 'site_config'
 				? currentWorkflow
 				: createWorkflowForDomain('site_config');
-		const baseSummary =
-			(isSiteConfigSummary(workflow.draftSummary) ? workflow.draftSummary : null) ??
-			(isSiteConfigSummary(workflow.summary) ? workflow.summary : null) ??
-			emptySiteConfigSummary();
+		const baseSummary = committedSiteConfigSummary(workflow.draftSummary);
 		const primaryFont = elements.primaryFontInput?.value.trim() || '';
 		const brandFont = elements.brandFontInput?.value.trim() || '';
 		const navFont = elements.navFontInput?.value.trim() || '';
@@ -48,9 +45,16 @@ export function bindTypographyCardController(runtime: SiteConfigDisplayRuntime):
 					},
 				},
 			},
-			draftProposal: workflow.draftProposal ?? null,
+			draftProposal: null,
 		};
 
+		removeMessagesAtPath(
+			state,
+			pathname,
+			(message) =>
+				Boolean(message.review) &&
+				Boolean(message.actions?.some((messageAction) => messageAction.id === 'edit_summary')),
+		);
 		upsertMessageAtPath(
 			state,
 			pathname,
@@ -64,7 +68,7 @@ export function bindTypographyCardController(runtime: SiteConfigDisplayRuntime):
 						label: runtime.labels.goBack,
 					},
 				],
-				replaceKey: 'site-config-card-handoff',
+				replaceKey: 'site-config-typography-handoff',
 			}),
 		);
 		removeMessageByReplaceKey(state, pathname, 'site-config-card-entry');

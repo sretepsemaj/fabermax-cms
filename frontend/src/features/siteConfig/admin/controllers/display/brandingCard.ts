@@ -1,9 +1,9 @@
-import { removeMessageByReplaceKey, upsertMessageAtPath } from '../../../../orion/admin/assistant/messages';
+import { removeMessageByReplaceKey, removeMessagesAtPath, upsertMessageAtPath } from '../../../../orion/admin/assistant/messages';
 import { loadOrionState, saveOrionState } from '../../../../orion/core/storage';
 import { createWorkflowHandoffMessage } from '../../../../orion/core/workflow/shared/handoff';
 import { createWorkflowForDomain } from '../../../../orion/core/workflow/state';
 import type { SiteConfigDisplayRuntime } from './types';
-import { emptySiteConfigSummary, isRecord, isSiteConfigSummary, scrollToSiteConfigCard } from './shared';
+import { committedSiteConfigSummary, isRecord, scrollToSiteConfigCard } from './shared';
 
 export function bindBrandingCardController(runtime: SiteConfigDisplayRuntime): void {
 	const { elements, root } = runtime;
@@ -16,10 +16,7 @@ export function bindBrandingCardController(runtime: SiteConfigDisplayRuntime): v
 			currentWorkflow?.domain === 'site_config'
 				? currentWorkflow
 				: createWorkflowForDomain('site_config');
-		const baseSummary =
-			(isSiteConfigSummary(workflow.draftSummary) ? workflow.draftSummary : null) ??
-			(isSiteConfigSummary(workflow.summary) ? workflow.summary : null) ??
-			emptySiteConfigSummary();
+		const baseSummary = committedSiteConfigSummary(workflow.draftSummary);
 		const siteName = elements.siteNameInput?.value.trim() || 'My Site';
 		const logoPath = elements.logoPathInput?.value.trim() || '';
 		const logoAltText = elements.logoAltTextInput?.value.trim() || '';
@@ -46,9 +43,16 @@ export function bindBrandingCardController(runtime: SiteConfigDisplayRuntime): v
 					},
 				},
 			},
-			draftProposal: workflow.draftProposal ?? null,
+			draftProposal: null,
 		};
 
+		removeMessagesAtPath(
+			state,
+			pathname,
+			(message) =>
+				Boolean(message.review) &&
+				Boolean(message.actions?.some((messageAction) => messageAction.id === 'edit_summary')),
+		);
 		upsertMessageAtPath(
 			state,
 			pathname,
@@ -62,7 +66,7 @@ export function bindBrandingCardController(runtime: SiteConfigDisplayRuntime): v
 						label: runtime.labels.goBack,
 					},
 				],
-				replaceKey: 'site-config-card-handoff',
+				replaceKey: 'site-config-branding-handoff',
 			}),
 		);
 		removeMessageByReplaceKey(state, pathname, 'site-config-card-entry');

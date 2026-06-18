@@ -40,6 +40,7 @@ function resolveContainerPadding(content_width: HeaderNavSettings['content_width
 
 export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): HeaderNavStyleSet {
 	const headerHeight = headerNavHeaderHeightToCssValue(settings?.header_height);
+	const backgroundColor = asNonEmptyString(settings?.background_color) ?? 'var(--site-color-header-bg)';
 
 	const navFontFamily = asNonEmptyString(settings?.nav_font_family);
 	const navFontSize = headerNavFontSizeToCssValue(settings?.nav_font_size);
@@ -52,9 +53,9 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 	const brandGap = headerNavBrandGapToCssValue(settings?.brand_gap);
 	const logoHeight = headerNavLogoHeightToCssValue(settings?.brand_max_logo_height);
 
-	const navFontColor = asNonEmptyString(settings?.nav_font_color);
-	const brandFontColor = asNonEmptyString(settings?.brand_font_color);
-	const borderColor = asNonEmptyString(settings?.border_color);
+	const navFontColor = asNonEmptyString(settings?.nav_font_color) ?? 'var(--site-color-header-text)';
+	const brandFontColor = asNonEmptyString(settings?.brand_font_color) ?? 'var(--site-color-header-text)';
+	const borderColor = asNonEmptyString(settings?.border_color) ?? 'var(--site-color-header-border)';
 	const borderThickness = headerNavBorderThicknessToCssValue(settings?.border_thickness);
 	const resolvedNavFontFamily = navFontFamily
 		? `var(--site-font-nav, ${navFontFamily})`
@@ -64,7 +65,7 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 		settings?.nav_text_transform === 'uppercase' ? 'uppercase' : undefined;
 
 	const borderBottom =
-		settings?.show_bottom_border && borderColor && borderThickness !== '0px'
+		settings?.show_bottom_border && borderThickness !== '0px'
 			? `${borderThickness} solid ${borderColor}`
 			: undefined;
 
@@ -72,7 +73,7 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 		headerStyle: {
 			'--header-nav-height': headerHeight,
 			'--header-nav-brand-gap': brandGap,
-			'background-color': asNonEmptyString(settings?.background_color) ?? '#ffffff',
+			'background-color': backgroundColor,
 			'border-bottom': borderBottom,
 			'min-height': 'var(--header-nav-height)',
 			width: '100%',

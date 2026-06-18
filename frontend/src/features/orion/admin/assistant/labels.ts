@@ -64,7 +64,7 @@ const labelDefinitions: Record<keyof OrionAssistantLabelPayload, readonly [strin
 	siteConfigStep: ['admin.orion.site_config.step', 'Step 02'],
 	siteConfigTitle: ['admin.orion.site_config.title', 'Site Identity & Theme'],
 	siteConfigGoal: ['admin.orion.site_config.goal', 'Start with the site name, optional logo, and shared typography defaults.'],
-	siteConfigPrompt: ['admin.orion.site_config.prompt', 'This page controls your site name, logo, typography, and color theme for the entire site.\n\nFor the first section, give me:\n1. Your site name\n2. Whether you already have a logo file path\n3. Optional logo alt text if you already know it\n\nTypography, colors, and shared theme defaults come in the next sections.'],
+	siteConfigPrompt: ['admin.orion.site_config.prompt', 'This page sets your site name, logo, typography, theme, and default SEO.\n\nFor Branding, tell me your site name and any logo details you already have.'],
 	siteConfigTransition: ['admin.orion.assistant.site_config_transition', 'Great. Site Profile is saved. Now let’s prepare your branding and site theme, starting with the basic brand identity.'],
 	siteSummaryIntro: ['admin.orion.assistant.site_summary_intro', 'Here is what I understood for Site Identity & Theme:'],
 	siteSummaryName: ['admin.orion.assistant.site_summary_name', 'Site name'],

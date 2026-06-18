@@ -66,6 +66,60 @@ function hasAnyText(values: string[]): boolean {
 	return values.some((value) => hasText(value));
 }
 
+function valueOrNull(value: string): string | null {
+	const trimmed = value.trim();
+	return trimmed || null;
+}
+
+function explicitThemeColorsFromSummary(summary: OrionSiteSummary): SiteTheme['colors'] | null {
+	const page = {
+		bg: valueOrNull(summary.page_bg),
+		panel: valueOrNull(summary.page_panel),
+		text: valueOrNull(summary.page_text),
+		text_muted: valueOrNull(summary.page_text_muted),
+		border: valueOrNull(summary.page_border),
+	};
+	const header = {
+		bg: valueOrNull(summary.header_bg),
+		text: valueOrNull(summary.header_text),
+		border: valueOrNull(summary.header_border),
+	};
+	const footer = {
+		bg: valueOrNull(summary.footer_bg),
+		text: valueOrNull(summary.footer_text),
+		border: valueOrNull(summary.footer_border),
+	};
+	const button = {
+		bg: valueOrNull(summary.button_bg),
+		bg_hover: valueOrNull(summary.button_bg_hover),
+		text: valueOrNull(summary.button_text),
+		text_hover: valueOrNull(summary.button_text_hover),
+	};
+
+	const hasPage = Object.values(page).some(Boolean);
+	const hasHeader = Object.values(header).some(Boolean);
+	const hasFooter = Object.values(footer).some(Boolean);
+	const hasButton = Object.values(button).some(Boolean);
+
+	if (!hasPage && !hasHeader && !hasFooter && !hasButton) return null;
+
+	return {
+		page: hasPage ? page : null,
+		header: hasHeader ? header : null,
+		footer: hasFooter ? footer : null,
+		button: hasButton ? button : null,
+		bg: page.bg,
+		panel: page.panel,
+		text: page.text,
+		text_muted: page.text_muted,
+		border: page.border,
+		button_bg: button.bg,
+		button_bg_hover: button.bg_hover,
+		button_text: button.text,
+		button_text_hover: button.text_hover,
+	};
+}
+
 function summaryThemeMode(summary: OrionSiteSummary): string {
 	return summary.theme_mode.trim();
 }
@@ -165,7 +219,7 @@ function mergedThemeFromSummary(summary: OrionSiteSummary, base: SiteConfig): Si
 			summary.button_bg,
 		])
 	) {
-		theme.colors = {
+		const generatedColors = {
 			...(theme.colors ?? {}),
 			...colorsFromThemeDraft({
 				primary_color: summary.primary_color,
@@ -173,6 +227,23 @@ function mergedThemeFromSummary(summary: OrionSiteSummary, base: SiteConfig): Si
 				theme_mode: summary.theme_mode === 'dark' ? 'dark' : summary.theme_mode === 'light' ? 'light' : '',
 			}),
 		};
+		const explicitColors = explicitThemeColorsFromSummary(summary);
+		theme.colors = explicitColors
+			? {
+				...generatedColors,
+				...explicitColors,
+				page: explicitColors.page ? { ...(generatedColors.page ?? {}), ...explicitColors.page } : generatedColors.page,
+				header: explicitColors.header
+					? { ...(generatedColors.header ?? {}), ...explicitColors.header }
+					: generatedColors.header,
+				footer: explicitColors.footer
+					? { ...(generatedColors.footer ?? {}), ...explicitColors.footer }
+					: generatedColors.footer,
+				button: explicitColors.button
+					? { ...(generatedColors.button ?? {}), ...explicitColors.button }
+					: generatedColors.button,
+			}
+			: generatedColors;
 	}
 
 	if (

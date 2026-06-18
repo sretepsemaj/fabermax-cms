@@ -1,6 +1,10 @@
-import type { OrionWorkflowHandoff } from '../../../core/types';
+import type { OrionMessageAction, OrionWorkflowHandoff } from '../../../core/types';
+import { renderOrionMessageActions } from './actionRenderer';
 
-export function renderWorkflowHandoffCard(handoff: OrionWorkflowHandoff): HTMLElement {
+export function renderWorkflowHandoffCard(
+	handoff: OrionWorkflowHandoff,
+	actions?: OrionMessageAction[],
+): HTMLElement {
 	const card = document.createElement('div');
 	card.className = `orion-workflow-handoff orion-workflow-handoff--${handoff.scope}`;
 
@@ -20,6 +24,12 @@ export function renderWorkflowHandoffCard(handoff: OrionWorkflowHandoff): HTMLEl
 	body.className = 'orion-workflow-handoff__body';
 	body.textContent = handoff.body;
 	card.appendChild(body);
+
+	if (actions?.length) {
+		const actionBlock = renderOrionMessageActions(actions);
+		actionBlock.classList.add('orion-workflow-handoff__actions');
+		card.appendChild(actionBlock);
+	}
 
 	return card;
 }

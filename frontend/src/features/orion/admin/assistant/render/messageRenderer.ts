@@ -19,10 +19,10 @@ export function renderOrionMessage(message: OrionMessage): HTMLElement {
 	}
 
 	if (message.handoff) {
-		item.appendChild(renderWorkflowHandoffCard(message.handoff));
+		item.appendChild(renderWorkflowHandoffCard(message.handoff, message.actions));
 	}
 
-	if (message.actions?.length) {
+	if (message.actions?.length && !message.handoff) {
 		item.appendChild(renderOrionMessageActions(message.actions));
 	}
 

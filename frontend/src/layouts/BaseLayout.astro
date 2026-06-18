@@ -70,7 +70,33 @@ const resolvedTheme = resolveSiteTheme(siteConfig.theme);
 const defaultThemeVars = siteThemeStyleVars(DEFAULT_SITE_THEME);
 const themeVars = siteThemeStyleVars(resolvedTheme);
 const isAdminPage = Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/admin/auth');
+const isAdminSiteConfigPage = Astro.url.pathname === '/admin/site';
 let orionMessages: Record<string, string> = {};
+
+function previewHeaderNavSettings(settings: HeaderNavSettings | null): HeaderNavSettings | null {
+	if (!settings || !isAdminSiteConfigPage) return settings;
+	return {
+		...settings,
+		background_color: null,
+		brand_font_color: null,
+		nav_font_color: null,
+		nav_hover_color: null,
+		border_color: null,
+	};
+}
+
+function previewFooterSettings(settings: FooterSettings | null): FooterSettings | null {
+	if (!settings || !isAdminSiteConfigPage) return settings;
+	return {
+		...settings,
+		background_color: null,
+		text_color: null,
+		border_color: null,
+	};
+}
+
+const headerNavPreview = previewHeaderNavSettings(headerNav);
+const footerPreview = previewFooterSettings(footer);
 
 if (isAdminPage) {
 	try {
@@ -129,7 +155,7 @@ if (isAdminPage) {
 			siteNameFont={resolvedTheme.fonts.brand}
 			logoPath={siteConfig.identity.logo_path ?? ''}
 			navItems={navItems}
-			headerNav={headerNav}
+			headerNav={headerNavPreview}
 		/>
 
 		<main>
@@ -141,7 +167,7 @@ if (isAdminPage) {
 			siteNameFont={resolvedTheme.fonts.brand}
 			logoPath={siteConfig.identity.logo_path ?? ''}
 			navItems={navItems}
-			footer={footer}
+			footer={footerPreview}
 		/>
 
 		{isAdminPage ? <OrionAssistant pathname={Astro.url.pathname} messages={orionMessages} /> : null}

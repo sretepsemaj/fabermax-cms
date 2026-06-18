@@ -40,7 +40,7 @@ export function componentsPatchFromSiteSummary(summary: OrionSiteSummary): Parti
 export const componentsCard: SiteConfigCard = {
 	cardKey: SITE_CONFIG_COMPONENTS_CARD_KEY,
 	title: 'Components',
-	saveLabel: 'Apply components',
+	saveLabel: 'APPLY',
 	entryMessage: [
 		'You’re on Components. This card controls shared layout width and corner styling.',
 		'',

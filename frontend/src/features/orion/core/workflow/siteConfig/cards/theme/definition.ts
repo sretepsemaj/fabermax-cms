@@ -23,6 +23,7 @@ const COLOR_PALETTES: Record<string, ThemePalette> = {
 	pink: { base: '#db2777', hover: '#be185d', soft: '#fce7f3' },
 	purple: { base: '#7e22ce', hover: '#6b21a8', soft: '#f3e8ff' },
 	orange: { base: '#ea580c', hover: '#c2410c', soft: '#ffedd5' },
+	white: { base: '#ffffff', hover: '#f8fafc', soft: '#f1f5f9' },
 	black: { base: '#111827', hover: '#030712', soft: '#e5e7eb' },
 	gray: { base: '#475569', hover: '#334155', soft: '#e2e8f0' },
 	grey: { base: '#475569', hover: '#334155', soft: '#e2e8f0' },
@@ -53,7 +54,7 @@ export function themePatchFromSiteSummary(summary: OrionSiteSummary): Partial<Si
 export const themeCard: SiteConfigCard = {
 	cardKey: SITE_CONFIG_THEME_CARD_KEY,
 	title: 'Theme',
-	saveLabel: 'Apply theme',
+	saveLabel: 'APPLY',
 	entryMessage: 'You’re on Theme. Give me one main color, an optional accent color, and whether you want a light or dark theme.',
 	successMessage: [
 		'Theme applied to the draft. Next, let’s set the shared component layout and corner style.',
@@ -68,90 +69,180 @@ export const themeCard: SiteConfigCard = {
 
 export function colorsFromThemeDraft(draft: OrionSiteConfigThemeDraft): SiteThemeColors {
 	const mode = draft.theme_mode === 'dark' ? 'dark' : 'light';
+	const primaryColorName = normalizeThemeColorName(draft.primary_color);
 	const primary = paletteForColor(draft.primary_color);
 	const accent = draft.accent_color ? paletteForColor(draft.accent_color) : primary;
+	const action = draft.accent_color ? accent : primary;
 
 	if (mode === 'dark') {
+		const surfaces = darkSurfaceTheme(primaryColorName);
 		return {
 			page: {
-				bg: '#0f172a',
-				panel: '#111827',
-				text: '#f8fafc',
-				text_muted: '#cbd5e1',
+				bg: surfaces.pageBg,
+				panel: surfaces.pagePanel,
+				text: surfaces.text,
+				text_muted: surfaces.textMuted,
 				border: accent.base,
 			},
 			header: {
-				bg: '#020617',
-				text: '#f8fafc',
+				bg: surfaces.headerBg,
+				text: surfaces.text,
 				border: accent.hover,
 			},
 			footer: {
-				bg: '#111827',
-				text: '#e2e8f0',
+				bg: surfaces.footerBg,
+				text: surfaces.footerText,
 				border: accent.base,
 			},
 			button: {
-				bg: primary.base,
-				bg_hover: primary.hover,
+				bg: action.base,
+				bg_hover: action.hover,
 				text: '#ffffff',
 				text_hover: '#ffffff',
 			},
-			bg: '#0f172a',
-			panel: '#111827',
-			text: '#f8fafc',
-			text_muted: '#cbd5e1',
+			bg: surfaces.pageBg,
+			panel: surfaces.pagePanel,
+			text: surfaces.text,
+			text_muted: surfaces.textMuted,
 			border: accent.base,
 			border_soft: accent.hover,
-			button_bg: primary.base,
-			button_bg_hover: primary.hover,
+			button_bg: action.base,
+			button_bg_hover: action.hover,
 			button_text: '#ffffff',
 			button_text_hover: '#ffffff',
 		};
 	}
 
+	const surfaces = lightSurfaceTheme(primaryColorName);
 	return {
 		page: {
-			bg: '#ffffff',
-			panel: '#f8fafc',
-			text: '#0f172a',
-			text_muted: '#475569',
+			bg: surfaces.pageBg,
+			panel: surfaces.pagePanel,
+			text: surfaces.text,
+			text_muted: surfaces.textMuted,
 			border: accent.base,
 		},
 		header: {
-			bg: '#ffffff',
-			text: '#0f172a',
+			bg: surfaces.headerBg,
+			text: surfaces.text,
 			border: accent.soft,
 		},
 		footer: {
-			bg: '#e2e8f0',
-			text: '#0f172a',
+			bg: surfaces.footerBg,
+			text: surfaces.footerText,
 			border: accent.soft,
 		},
 		button: {
-			bg: primary.base,
-			bg_hover: primary.hover,
+			bg: action.base,
+			bg_hover: action.hover,
 			text: '#ffffff',
 			text_hover: '#ffffff',
 		},
-		bg: '#ffffff',
-		panel: '#f8fafc',
-		text: '#0f172a',
-		text_muted: '#475569',
+		bg: surfaces.pageBg,
+		panel: surfaces.pagePanel,
+		text: surfaces.text,
+		text_muted: surfaces.textMuted,
 		border: accent.base,
 		border_soft: accent.soft,
-		button_bg: primary.base,
-		button_bg_hover: primary.hover,
+		button_bg: action.base,
+		button_bg_hover: action.hover,
 		button_text: '#ffffff',
 		button_text_hover: '#ffffff',
 	};
 }
 
+type SurfaceTheme = {
+	pageBg: string;
+	pagePanel: string;
+	headerBg: string;
+	footerBg: string;
+	text: string;
+	textMuted: string;
+	footerText: string;
+};
+
+function darkSurfaceTheme(primaryColorName: string): SurfaceTheme {
+	if (primaryColorName === 'black') {
+		return {
+			pageBg: '#000000',
+			pagePanel: '#0b0f19',
+			headerBg: '#000000',
+			footerBg: '#000000',
+			text: '#f8fafc',
+			textMuted: '#cbd5e1',
+			footerText: '#e2e8f0',
+		};
+	}
+
+	if (primaryColorName === 'gray' || primaryColorName === 'grey') {
+		return {
+			pageBg: '#111827',
+			pagePanel: '#1f2937',
+			headerBg: '#0f172a',
+			footerBg: '#111827',
+			text: '#f8fafc',
+			textMuted: '#cbd5e1',
+			footerText: '#e2e8f0',
+		};
+	}
+
+	return {
+		pageBg: '#0f172a',
+		pagePanel: '#111827',
+		headerBg: '#020617',
+		footerBg: '#111827',
+		text: '#f8fafc',
+		textMuted: '#cbd5e1',
+		footerText: '#e2e8f0',
+	};
+}
+
+function lightSurfaceTheme(primaryColorName: string): SurfaceTheme {
+	if (primaryColorName === 'white') {
+		return {
+			pageBg: '#ffffff',
+			pagePanel: '#f8fafc',
+			headerBg: '#ffffff',
+			footerBg: '#f1f5f9',
+			text: '#0f172a',
+			textMuted: '#475569',
+			footerText: '#0f172a',
+		};
+	}
+
+	if (primaryColorName === 'gray' || primaryColorName === 'grey') {
+		return {
+			pageBg: '#f8fafc',
+			pagePanel: '#e2e8f0',
+			headerBg: '#f8fafc',
+			footerBg: '#e2e8f0',
+			text: '#0f172a',
+			textMuted: '#475569',
+			footerText: '#0f172a',
+		};
+	}
+
+	return {
+		pageBg: '#ffffff',
+		pagePanel: '#f8fafc',
+		headerBg: '#ffffff',
+		footerBg: '#e2e8f0',
+		text: '#0f172a',
+		textMuted: '#475569',
+		footerText: '#0f172a',
+	};
+}
+
 function paletteForColor(value: string): ThemePalette {
-	const normalized = value.trim().toLowerCase();
+	const normalized = normalizeThemeColorName(value);
 	const direct = COLOR_PALETTES[normalized];
 	if (direct) return direct;
 	if (normalized.startsWith('#')) return { base: normalized, hover: normalized, soft: '#e2e8f0' };
 	return COLOR_PALETTES.blue;
+}
+
+function normalizeThemeColorName(value: string): string {
+	return value.trim().toLowerCase();
 }
 
 function themeDraftFromModelInput(value: unknown): OrionSiteConfigThemeDraft | null {

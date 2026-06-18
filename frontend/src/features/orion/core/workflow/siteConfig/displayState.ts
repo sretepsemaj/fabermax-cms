@@ -37,33 +37,41 @@ export function hasStagedSiteConfigDisplay(workflow: OrionWorkflowState | null |
 	);
 }
 
+function committedPreviewBaseSite(
+	workflow: OrionWorkflowState,
+	saved: SiteConfig,
+): SiteConfig {
+	if (isSiteConfigSummary(workflow.draftSummary)) {
+		return siteConfigDisplayFromSummary(workflow.draftSummary, saved).site;
+	}
+
+	if (isSiteConfigProposal(workflow.draftProposal)) {
+		return siteConfigDisplayFromProposal(workflow.draftProposal, saved).site;
+	}
+
+	return saved;
+}
+
 export function getStagedSiteConfigDisplay(
 	workflow: OrionWorkflowState | null | undefined,
 	saved: SiteConfig,
 ): StagedSiteConfigDisplay | null {
 	if (!workflow || workflow.domain !== 'site_config' || workflow.step === 'applied') return null;
-
-	if (isSiteConfigProposal(workflow.proposal)) {
-		return {
-			source: 'preview_proposal',
-			workflowStep: workflow.step,
-			display: siteConfigDisplayFromProposal(workflow.proposal, saved),
-		};
-	}
+	const previewBase = committedPreviewBaseSite(workflow, saved);
 
 	if (isSiteConfigSummary(workflow.summary)) {
 		return {
 			source: 'preview_summary',
 			workflowStep: workflow.step,
-			display: siteConfigDisplayFromSummary(workflow.summary, saved),
+			display: siteConfigDisplayFromSummary(workflow.summary, previewBase),
 		};
 	}
 
-	if (isSiteConfigProposal(workflow.draftProposal)) {
+	if (isSiteConfigProposal(workflow.proposal)) {
 		return {
-			source: 'staged_proposal',
+			source: 'preview_proposal',
 			workflowStep: workflow.step,
-			display: siteConfigDisplayFromProposal(workflow.draftProposal, saved),
+			display: siteConfigDisplayFromProposal(workflow.proposal, previewBase),
 		};
 	}
 
@@ -72,6 +80,14 @@ export function getStagedSiteConfigDisplay(
 			source: 'staged_summary',
 			workflowStep: workflow.step,
 			display: siteConfigDisplayFromSummary(workflow.draftSummary, saved),
+		};
+	}
+
+	if (isSiteConfigProposal(workflow.draftProposal)) {
+		return {
+			source: 'staged_proposal',
+			workflowStep: workflow.step,
+			display: siteConfigDisplayFromProposal(workflow.draftProposal, saved),
 		};
 	}
 

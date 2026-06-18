@@ -216,15 +216,15 @@ function isCardOwnedApplyCard(cardKey: string | null | undefined): boolean {
 
 function cardOwnedApplyReminder(cardKey: string | null | undefined): string {
 	if (cardKey === 'components') {
-		return 'Review the Components card in the admin page, then click Apply components to continue.';
+		return 'Review the Components card in the admin page, then click APPLY to continue.';
 	}
 	if (cardKey === 'theme') {
-		return 'Review the Theme card in the admin page, then click Apply theme to continue.';
+		return 'Review the Theme card in the admin page, then click APPLY to continue.';
 	}
 	if (cardKey === 'typography') {
-		return 'Review the Typography card in the admin page, then click Apply typography to continue.';
+		return 'Review the Typography card in the admin page, then click APPLY to continue.';
 	}
-	return 'Review the Branding card in the admin page, then click Apply branding to continue.';
+	return 'Review the Branding card in the admin page, then click APPLY to continue.';
 }
 
 function cardEditPrompt(cardKey: string | null | undefined, labels: OrionLabels): string {
@@ -237,16 +237,16 @@ function cardEditPrompt(cardKey: string | null | undefined, labels: OrionLabels)
 
 function cardEntryText(cardKey: string, fallback: string): string {
 	if (cardKey === 'branding') {
-		return 'We’re back on Branding. This card controls the site name, optional logo path, and optional logo alt text.';
+		return 'We’re back on Branding. What would you like me to change?';
 	}
 	if (cardKey === 'typography') {
-		return 'We’re back on Typography. This card controls the main site font plus optional brand and nav fonts. Brand and nav fonts inherit the primary font when left blank.';
+		return 'We’re back on Typography. What would you like me to change?';
 	}
 	if (cardKey === 'theme') {
-		return 'We’re back on Theme. This card controls the main site colors, including page, header, footer, and button styling.';
+		return 'We’re back on Theme. What would you like me to change?';
 	}
 	if (cardKey === 'components') {
-		return 'We’re back on Components. This card controls shared layout width and corner styling.';
+		return 'We’re back on Components. What would you like me to change?';
 	}
 	return fallback;
 }
@@ -346,7 +346,20 @@ export const siteConfigStep: SiteConfigStepController = {
 			});
 
 			removeMessagesAtPath(state, pathname, (message) => message.text === targetCard.entryMessage);
-			removeMessageByReplaceKey(state, pathname, 'site-config-card-handoff');
+			removeMessagesAtPath(
+				state,
+				pathname,
+				(message) =>
+					Boolean(message.review) &&
+					Boolean(message.actions?.some((messageAction) => messageAction.id === 'edit_summary')),
+			);
+			removeMessagesAtPath(
+				state,
+				pathname,
+				(message) =>
+					Boolean(message.handoff) &&
+					Boolean(message.actions?.some((messageAction) => messageAction.id === action)),
+			);
 			upsertMessageAtPath(state, pathname, {
 				role: 'assistant',
 				text: cardEntryText(targetCard.cardKey, targetCard.entryMessage),
