@@ -162,13 +162,22 @@ Handoff cards should use replace keys instead of stacking duplicate messages.
 
 Examples:
 
-- `site-config-card-handoff`
+- `site-config-branding-handoff`
+- `site-config-typography-handoff`
+- `site-config-theme-handoff`
+- `site-config-components-handoff`
 - `site-config-step-handoff`
 
 If Branding is applied multiple times:
 
 - replace the existing Branding -> Typography handoff
 - do not append repeated duplicate bubbles
+
+Each Site Config card should own its own handoff replace key so:
+
+- re-applying Branding refreshes only the Branding handoff
+- re-applying Typography refreshes only the Typography handoff
+- later card handoffs remain in the thread as part of the workflow record
 
 If `Go back` is used:
 

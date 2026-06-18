@@ -22,21 +22,24 @@ The assistant should help the admin use the admin UI, not secretly own the final
 
 For card-owned flow:
 
-1. the admin edits the real admin card fields
-2. shared page preview should only update when the card is applied
-3. the admin clicks the card's `Apply` button
-4. the admin page writes that card state into shared Orion workflow state
-5. the assistant reacts to that state change and advances to the next card
-6. `SAVE SETTINGS` remains the only persistence boundary
+1. Orion suggests values by populating the real admin card fields
+2. the admin reviews or edits those real fields
+3. shared page preview should only update when the card is applied
+4. the admin clicks the card's `APPLY` button
+5. the admin page writes that card state into shared Orion workflow state
+6. the assistant reacts to that state change and advances to the next card
+7. `SAVE SETTINGS` remains the only persistence boundary
 
-### Important current UX rule
+### Important current UX rules
 
 For Site Config:
 
 - the admin page is the real working surface
 - `SAVE SETTINGS` should remain available even during preview/staged draft states
-- assistant card apply moves workflow context forward
+- Orion can populate fields, but Orion does not own the final apply boundary
+- card `APPLY` moves workflow context forward
 - page save persists whatever is currently shown in the admin page
+- `/admin/site` preview should use Site Config as the global theme source for header, main, and footer during Step 02
 
 ## Current Branding, Typography, Theme, and Components flow
 
@@ -45,20 +48,23 @@ Branding, Typography, Theme, and Components now use this pattern.
 ### User flow
 
 1. Orion returns a card draft-ready message
-2. the admin reviews or edits that card in `/admin/site`
-3. the shared preview does not update while typing
-4. the admin clicks that card's `Apply` button
-5. the card values are written into shared Orion state
-6. the assistant updates to the next card
-7. the next card scrolls into view
+2. Orion-populated values appear in the real admin card fields
+3. the admin reviews or edits that card in `/admin/site`
+4. the shared preview does not update while typing
+5. the admin clicks that card's `APPLY` button
+6. the card values are written into shared Orion state
+7. the assistant updates to the next card
+8. the next card scrolls into view
 
 ### Important behavior
 
 - the assistant no longer owns `Apply branding`, `Apply typography`, `Apply theme`, or `Apply components`
 - the admin cards own those apply actions
-- repeated card applies refresh the same assistant handoff instead of stacking duplicate messages
+- repeated applies for the same card refresh that card's handoff instead of stacking duplicates
 - `Go back` from a handoff returns assistant context to the previous card and scrolls that admin card into view
 - `Clear` resets Step 02 back to Branding and scrolls the Branding card into view
+- the assistant draft-ready review card should be replaced by the applied handoff card when `APPLY` is clicked
+- the preview shell should render from committed card state, not the latest assistant suggestion
 
 ## Source-of-truth split
 
@@ -68,6 +74,7 @@ Assistant responsibilities:
 
 - explain the current card
 - tell the admin what information is needed
+- populate the real admin card fields with suggested values
 - react when a card is applied
 - announce the next card
 
@@ -75,6 +82,7 @@ Assistant should not:
 
 - be the only place where apply happens
 - permanently own the editable values for a card
+- directly commit preview state before the admin clicks `APPLY`
 
 Primary file:
 
@@ -144,12 +152,14 @@ Responsibilities:
 
 - collect DOM elements
 - render saved vs preview vs staged state
+- split form-display state from committed preview state
 - update status text
 - keep `SAVE SETTINGS` available as the real page-save boundary
-- push resolved theme vars into the page
+- push committed resolved theme vars into the page
 - update summary panel values
 - listen for shared Orion state changes
 - route Site Config focus events through the shared fixed top-offset card focus helper
+- keep Site Config color-field text inputs and picker swatches in sync
 
 ### `display/brandingCard.ts`
 
@@ -186,6 +196,7 @@ Responsibilities:
 - write Theme draft state into shared Orion workflow state
 - replace the assistant Theme -> Components handoff card in place
 - scroll Components into view
+- use the explicit applied Theme fields as the source of truth when Theme is applied
 
 ### `display/componentsCard.ts`
 
@@ -206,6 +217,7 @@ Relevant Site Config responsibilities now include:
 - handling `Clear` as a reset-to-Branding action for `/admin/site`
 - dispatching `orion:site-config-focus-card` so the admin page can visually return to Branding, Typography, Theme, or Components
 - forwarding assistant action clicks into the Site Config domain controller with full shared-state context
+- rendering handoff-card actions inside the handoff card itself
 
 ### `display/types.ts`
 
@@ -236,10 +248,82 @@ Current Branding apply flow in `brandingCard.ts`:
    - `step = collecting`
    - `activeCardKey = typography`
 8. clear transient `summary` and `proposal`
-9. replace the assistant handoff message
-10. replace the assistant Typography entry message
-11. save Orion state
-12. scroll the Typography card into view using the shared fixed top-offset focus helper
+9. remove the old draft-ready review card for Branding
+10. insert or refresh the Branding -> Typography handoff card
+11. remove the transient card-entry helper if present
+12. save Orion state
+13. scroll the Typography card into view using the shared fixed top-offset focus helper
+
+## Current preview/apply split
+
+Site Config now uses two render layers on `/admin/site`:
+
+### Form display
+
+This layer can reflect the latest assistant suggestion.
+
+It is used to populate:
+
+- Branding inputs
+- Typography inputs
+- Theme inputs
+- Components inputs
+- SEO inputs
+
+### Committed preview
+
+This layer reflects only:
+
+- saved site config
+- or card state that has already been committed by `APPLY`
+
+It is used to drive:
+
+- header preview
+- main site preview
+- footer preview
+- branding text/logo shown in the shell
+- global theme CSS variables
+
+This means:
+
+- Orion can populate fields before apply
+- but the site shell should not change until the admin clicks `APPLY`
+
+## Theme-specific preview rules
+
+Theme required extra rules beyond Branding and Typography.
+
+### Field population
+
+Theme color suggestions should populate:
+
+- the hex text inputs
+- and the visible color picker swatches
+
+at the same time.
+
+### Theme apply
+
+When `APPLY` is clicked on Theme:
+
+- the applied Theme must use the explicit Theme field values
+- not regenerate from older high-level draft values alone
+
+### `/admin/site` header/footer inheritance
+
+During Step 02 preview on `/admin/site`:
+
+- header preview should inherit Site Config theme colors
+- footer preview should inherit Site Config theme colors
+- their own saved color overrides should be ignored on this page only
+
+This keeps Step 02 acting as the global site theme source.
+
+Outside `/admin/site`:
+
+- Header Nav and Footer settings can still own their explicit overrides
+- those overrides remain intact for their own pages and persisted data
 
 ## Why the assistant now updates after admin card apply
 
@@ -272,7 +356,10 @@ Card-owned handoffs use replaceable assistant status messages via:
 
 Current replace keys used for card handoffs:
 
-- `site-config-card-handoff`
+- `site-config-branding-handoff`
+- `site-config-typography-handoff`
+- `site-config-theme-handoff`
+- `site-config-components-handoff`
 - `site-config-card-entry`
 
 This keeps the assistant calm and avoids repeated stacked transition chatter.
@@ -318,21 +405,15 @@ Specifically, it is triggered by the Site Config save completion handler looking
 
 Branding, Typography, Theme, and Components are migrated.
 
-SEO does not yet fully use the same admin-owned apply system.
+SEO intentionally does not fully use the same admin-owned apply system.
 
-So the current flow is intentionally mixed:
+That is by design for the current MVP:
 
 - Branding is card-owned
 - Typography is card-owned
 - Theme is card-owned
 - Components is card-owned
-- later cards still need to be migrated
-
-## Recommended next migration order
-
-1. SEO
-
-SEO is the best next target because it now sits directly behind the Components handoff and is the last remaining Site Config card still using assistant-owned apply behavior.
+- SEO is the final direct-edit card before `SAVE SETTINGS`
 
 ## Rule of thumb going forward
 

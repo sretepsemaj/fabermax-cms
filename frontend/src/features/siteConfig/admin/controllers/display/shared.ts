@@ -88,7 +88,7 @@ export function emptySiteConfigSummary(): SiteConfigSummary {
 }
 
 export function committedSiteConfigSummary(
-	summary: SiteConfigSummary | null | undefined,
+	summary: unknown,
 ): SiteConfigSummary {
 	return isSiteConfigSummary(summary) ? summary : emptySiteConfigSummary();
 }

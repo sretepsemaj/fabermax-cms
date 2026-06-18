@@ -24,9 +24,27 @@ const COLOR_PALETTES: Record<string, ThemePalette> = {
 	purple: { base: '#7e22ce', hover: '#6b21a8', soft: '#f3e8ff' },
 	orange: { base: '#ea580c', hover: '#c2410c', soft: '#ffedd5' },
 	white: { base: '#ffffff', hover: '#f8fafc', soft: '#f1f5f9' },
+	'light-gray': { base: '#d1d5db', hover: '#9ca3af', soft: '#f3f4f6' },
+	'light-grey': { base: '#d1d5db', hover: '#9ca3af', soft: '#f3f4f6' },
 	black: { base: '#111827', hover: '#030712', soft: '#e5e7eb' },
 	gray: { base: '#475569', hover: '#334155', soft: '#e2e8f0' },
 	grey: { base: '#475569', hover: '#334155', soft: '#e2e8f0' },
+};
+
+const COLOR_ALIASES: Record<string, string> = {
+	'light gray': 'light-gray',
+	'light grey': 'light-grey',
+	'very light gray': 'light-gray',
+	'very light grey': 'light-grey',
+	'pale gray': 'light-gray',
+	'pale grey': 'light-grey',
+	'soft gray': 'light-gray',
+	'soft grey': 'light-grey',
+	'cool gray': 'gray',
+	'cool grey': 'grey',
+	'charcoal': 'black',
+	'off white': 'white',
+	'off-white': 'white',
 };
 
 export function themeDraftFromSiteSummary(
@@ -186,6 +204,18 @@ function darkSurfaceTheme(primaryColorName: string): SurfaceTheme {
 		};
 	}
 
+	if (primaryColorName === 'light-gray' || primaryColorName === 'light-grey') {
+		return {
+			pageBg: '#111827',
+			pagePanel: '#1f2937',
+			headerBg: '#0f172a',
+			footerBg: '#111827',
+			text: '#f8fafc',
+			textMuted: '#cbd5e1',
+			footerText: '#e2e8f0',
+		};
+	}
+
 	return {
 		pageBg: '#0f172a',
 		pagePanel: '#111827',
@@ -222,6 +252,18 @@ function lightSurfaceTheme(primaryColorName: string): SurfaceTheme {
 		};
 	}
 
+	if (primaryColorName === 'light-gray' || primaryColorName === 'light-grey') {
+		return {
+			pageBg: '#ffffff',
+			pagePanel: '#f3f4f6',
+			headerBg: '#ffffff',
+			footerBg: '#f3f4f6',
+			text: '#0f172a',
+			textMuted: '#475569',
+			footerText: '#0f172a',
+		};
+	}
+
 	return {
 		pageBg: '#ffffff',
 		pagePanel: '#f8fafc',
@@ -242,7 +284,8 @@ function paletteForColor(value: string): ThemePalette {
 }
 
 function normalizeThemeColorName(value: string): string {
-	return value.trim().toLowerCase();
+	const normalized = value.trim().toLowerCase().replace(/\s+/g, ' ');
+	return COLOR_ALIASES[normalized] ?? normalized;
 }
 
 function themeDraftFromModelInput(value: unknown): OrionSiteConfigThemeDraft | null {
