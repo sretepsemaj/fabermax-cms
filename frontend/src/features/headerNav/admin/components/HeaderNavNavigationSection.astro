@@ -3,7 +3,6 @@ import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../components/admin/fields/Input.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
-import AdminColorField from '../../../../components/admin/fields/ColorField.astro';
 
 import type { HeaderNavSettings } from '../../core/types';
 import {
@@ -82,12 +81,6 @@ function optionLabel(group: string, value: string, fallback: string): string {
 					))}
 				</AdminSelect>
 			</AdminField>
-		</div>
-
-		<div class="grid gap-4 sm:grid-cols-2">
-			<AdminColorField label={t('admin.header_nav.navigation.nav_color', 'Nav color')} id="nav_font_color" name="nav_font_color" value={headerNav.nav_font_color ?? ''} />
-
-			<AdminColorField label={t('admin.header_nav.navigation.nav_hover_color', 'Nav hover color')} id="nav_hover_color" name="nav_hover_color" value={headerNav.nav_hover_color ?? ''} />
 		</div>
 	</div>
 </AdminSection>

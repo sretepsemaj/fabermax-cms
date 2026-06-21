@@ -2,7 +2,6 @@
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
-import AdminColorField from '../../../../components/admin/fields/ColorField.astro';
 
 import type { HeaderNavSettings } from '../../core/types';
 import { booleanOptions, borderThicknessOptions } from '../forms/headerNavFields';
@@ -39,10 +38,6 @@ function optionLabel(group: string, value: string, fallback: string): string {
 					))}
 				</AdminSelect>
 			</AdminField>
-		</div>
-
-		<div class="grid gap-4 sm:grid-cols-2">
-			<AdminColorField label={t('admin.header_nav.border.border_color', 'Border color')} id="border_color" name="border_color" value={headerNav.border_color ?? ''} />
 		</div>
 	</div>
 </AdminSection>
