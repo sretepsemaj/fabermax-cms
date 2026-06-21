@@ -1,4 +1,6 @@
 import type { OrionAssistantState, OrionLabels, OrionMessage, OrionPageContext } from '../../core/types';
+
+type AssistantMessageState = Pick<OrionAssistantState, 'messagesByPath'>;
 import { siteTypeCard } from '../../core/workflow/siteProfile/cards/siteType';
 
 export function createSeedMessage(context: OrionPageContext): OrionMessage {
@@ -53,7 +55,7 @@ ${labels.pagesPrompt}`,
 }
 
 export function messagesForPath(
-	state: OrionAssistantState,
+	state: AssistantMessageState,
 	pathname: string,
 	context: OrionPageContext,
 ): OrionMessage[] {
@@ -82,7 +84,7 @@ export function messagesForPath(
 }
 
 export function appendMessageForPath(
-	state: OrionAssistantState,
+	state: AssistantMessageState,
 	pathname: string,
 	context: OrionPageContext,
 	message: OrionMessage,
@@ -93,7 +95,7 @@ export function appendMessageForPath(
 }
 
 export function upsertMessageAtPath(
-	state: OrionAssistantState,
+	state: AssistantMessageState,
 	pathname: string,
 	message: OrionMessage,
 ): void {
@@ -111,7 +113,7 @@ export function upsertMessageAtPath(
 }
 
 export function removeMessageByReplaceKey(
-	state: OrionAssistantState,
+	state: AssistantMessageState,
 	pathname: string,
 	replaceKey: string,
 ): void {
@@ -120,7 +122,7 @@ export function removeMessageByReplaceKey(
 }
 
 export function removeMessagesAtPath(
-	state: OrionAssistantState,
+	state: AssistantMessageState,
 	pathname: string,
 	predicate: (message: OrionMessage) => boolean,
 ): void {
@@ -129,7 +131,7 @@ export function removeMessagesAtPath(
 }
 
 export function replaceLastMessageAtPath(
-	state: OrionAssistantState,
+	state: AssistantMessageState,
 	pathname: string,
 	predicate: (message: OrionMessage) => boolean,
 	replacement: OrionMessage,
@@ -146,7 +148,7 @@ export function replaceLastMessageAtPath(
 }
 
 export function resetMessagesForPath(
-	state: OrionAssistantState,
+	state: AssistantMessageState,
 	pathname: string,
 	context: OrionPageContext,
 ): void {
