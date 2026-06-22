@@ -1,16 +1,16 @@
-import { contextForDomain, updateVisibleContext } from '../context/pageContext';
-import { appendMessageForPath, messagesForPath } from '../shared/messages';
-import { renderOrionMessage } from '../shared/render/messageRenderer';
-import { ORION_STATE_CHANGED_EVENT, loadOrionState, saveOrionState } from '../shared/storage/orionState';
-import { applyPanelVisibility } from '../shared/ui/panel';
+import { applyVisibleContext, getVisiblePageContext } from '../context/pageContext';
+import { appendMessageForPath, messagesForPath } from '../../state/messages';
+import { renderOrionMessage } from '../render/messageRenderer';
+import { ORION_STATE_CHANGED_EVENT, loadOrionState, saveOrionState } from '../storage/orionState';
+import { applyPanelVisibility } from '../ui/panel';
 import type {
 	OrionAssistantState,
 	OrionLabels,
 	OrionMessage,
 	OrionPageContext,
 	OrionWorkflowState,
-} from '../../../core/types';
-import { createWorkflowForDomain, workflowDomainForPath } from '../../../core/workflow';
+} from '../../../../core/types';
+import { createWorkflowForDomain, workflowDomainForPath } from '../../../../core/workflow';
 import type { AssistantElements } from '../ui/elements';
 
 type LegacyWorkflowState = Omit<OrionWorkflowState, 'domain'> & {
@@ -96,7 +96,7 @@ export function createAssistantControllerStore({
 	}
 
 	function updateVisibleWorkflowContext(): void {
-		updateVisibleContext(root, contextForDomain(workflow().domain, context, labels));
+		applyVisibleContext(root, getVisiblePageContext(workflow().domain, context, labels));
 	}
 
 	function messages(): OrionMessage[] {

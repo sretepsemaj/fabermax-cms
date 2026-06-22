@@ -1,4 +1,4 @@
-import type { OrionLabels } from '../../../core/types';
+import type { OrionLabels } from '../../../../core/types';
 
 type Translate = (key: string, fallback: string) => string;
 

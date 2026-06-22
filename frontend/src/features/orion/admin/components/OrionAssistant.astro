@@ -1,6 +1,6 @@
 ---
-import { buildOrionAssistantLabels } from '../assistant/context/labels';
-import { getAssistantPageContext } from '../assistant/context/pageContext';
+import { buildOrionAssistantLabels } from '../assistant/shared/context/labels';
+import { getAssistantPageContext } from '../assistant/shared/context/pageContext';
 
 interface Props {
 	pathname: string;
@@ -491,7 +491,7 @@ const resolvedContext = {
 </style>
 
 <script>
-	import { initOrionAssistant } from '../assistant/assistantController';
+	import { initOrionAssistant } from '../assistant/shared/controller';
 
 	const root = document.getElementById('orion-assistant');
 	if (root) initOrionAssistant(root);

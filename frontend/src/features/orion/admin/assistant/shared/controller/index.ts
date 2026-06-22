@@ -1,12 +1,12 @@
 import { fallbackLabels } from '../context/labels';
-import { readJson } from '../shared/helpers/json';
-import { isSupportedMessageAction } from '../shared/helpers/messageActions';
-import { resetMessagesForPath } from '../shared/messages';
-import { bindPanelDrag } from '../shared/ui/drag';
-import { getAssistantElements } from '../shared/ui/elements';
-import type { OrionPageContext } from '../../../core/types';
-import { createWorkflowForDomain, workflowDomainForPath } from '../../../core/workflow';
-import { getDomainController } from '../state/registry';
+import { assistantFallbackPageContext } from '../context/pageContext';
+import { readJson } from '../helpers/json';
+import { isSupportedMessageAction } from '../helpers/messageActions';
+import { resetMessagesForPath } from '../../state/messages';
+import { bindPanelDrag } from '../ui/drag';
+import { getAssistantElements } from '../ui/elements';
+import { createWorkflowForDomain, workflowDomainForPath } from '../../../../core/workflow';
+import { getDomainController } from '../../state/registry';
 import { handleSaveCompletions } from './completion';
 import { handleAssistantAction, handleAssistantSubmit } from './dispatch';
 import {
@@ -15,16 +15,8 @@ import {
 	saveOrionState,
 } from './state';
 
-const fallbackContext: OrionPageContext = {
-	key: 'site_profile',
-	step: 'Step 01',
-	title: 'Site Profile',
-	goal: 'Understand what kind of site we are building.',
-	prompt: 'Tell me what kind of site we are building.',
-	allowedActions: [],
-};
 export function initOrionAssistant(root: HTMLElement): void {
-	const context = readJson(root.dataset.pageContext, fallbackContext);
+	const context = readJson(root.dataset.pageContext, assistantFallbackPageContext);
 	const labels = readJson(root.dataset.labels, fallbackLabels);
 	const pathname = root.dataset.pathname || window.location.pathname;
 	const searchParams = new URLSearchParams(window.location.search);

@@ -1,7 +1,7 @@
-import { decideAdminHomeRoute } from '../../api';
-import { getDomainController } from '../state/registry';
-import type { OrionMessageAction } from '../../../core/types';
-import { isConfirmationIntent } from '../../../core/workflow';
+import { decideAdminHomeRoute } from '../../../api';
+import { getDomainController } from '../../state/registry';
+import type { OrionMessageAction } from '../../../../core/types';
+import { isConfirmationIntent } from '../../../../core/workflow';
 import type { AssistantControllerStore } from './state';
 
 export async function handleAssistantAction(
