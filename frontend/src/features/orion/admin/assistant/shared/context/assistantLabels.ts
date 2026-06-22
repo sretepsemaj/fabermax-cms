@@ -2,32 +2,32 @@ import {
 	buildSharedAssistantLabels,
 	fallbackSharedLabels,
 	type OrionAssistantUiLabels,
-} from '../shared/context/labels';
+} from './labels';
 import {
 	buildAdminHomeAssistantLabels,
 	fallbackAdminHomeLabels,
 	type OrionAdminHomeLabels,
-} from '../adminHome/context/labels';
+} from '../../adminHome/context/labels';
 import {
 	buildSiteProfileAssistantLabels,
 	fallbackSiteProfileLabels,
 	type OrionSiteProfileLabels,
-} from '../siteProfile/context/labels';
+} from '../../siteProfile/context/labels';
 import {
 	buildSiteConfigAssistantLabels,
 	fallbackSiteConfigLabels,
 	type OrionSiteConfigLabels,
-} from '../siteConfig/context/labels';
+} from '../../siteConfig/context/labels';
 import {
 	buildSiteProfileWorkflowLabels,
 	fallbackSiteProfileWorkflowLabels,
 	type OrionSiteProfileWorkflowLabels,
-} from '../../../core/workflow/siteProfile/labels';
+} from '../../../../core/workflow/siteProfile/labels';
 import {
 	buildSiteConfigWorkflowLabels,
 	fallbackSiteConfigWorkflowLabels,
 	type OrionSiteConfigWorkflowLabels,
-} from '../../../core/workflow/siteConfig/labels';
+} from '../../../../core/workflow/siteConfig/labels';
 
 type Translate = (key: string, fallback: string) => string;
 

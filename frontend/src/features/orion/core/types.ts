@@ -7,7 +7,7 @@ import type {
 	OrionWorkflowProposal,
 	OrionWorkflowSummary,
 } from './workflow/shared/types';
-import type { OrionAssistantLabelPayload } from '../admin/assistant/context/labels';
+import type { OrionAssistantLabelPayload } from '../admin/assistant/shared/context/assistantLabels';
 import type { OrionSiteConfigLabels } from '../admin/assistant/siteConfig/context/labels';
 import type { OrionSiteProfileLabels } from '../admin/assistant/siteProfile/context/labels';
 import type { OrionSiteConfigWorkflowLabels } from './workflow/siteConfig/labels';
