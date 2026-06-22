@@ -40,15 +40,6 @@ ${labels.siteConfigPrompt}`,
 	};
 }
 
-export function createPagesSeedMessage(labels: OrionLabels): OrionMessage {
-	return {
-		role: 'assistant',
-		text: `${labels.pagesStep}: ${labels.pagesTitle}
-
-${labels.pagesPrompt}`,
-	};
-}
-
 export function messagesForPath(
 	state: AssistantMessageState,
 	pathname: string,

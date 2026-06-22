@@ -20,7 +20,7 @@ type LegacyWorkflowState = Omit<OrionWorkflowState, 'domain'> & {
 function isCurrentWorkflowDomain(
 	domain: LegacyWorkflowState['domain'],
 ): domain is OrionWorkflowState['domain'] {
-	return domain === 'admin_home' || domain === 'site_profile' || domain === 'site_config' || domain === 'contact_page';
+	return domain === 'admin_home' || domain === 'site_profile' || domain === 'site_config';
 }
 
 function normalizeWorkflow(existing: LegacyWorkflowState | undefined): OrionWorkflowState | null {

@@ -5,7 +5,6 @@ import {
 	siteConfigPageContext,
 } from '../siteConfig/context/pageContext';
 import type { OrionPageContextSeed } from '../shared/types/pageContext';
-import { contactPageContext, contactPageContextForLabels } from './contactPage';
 import { headerNavPageContext } from './headerNav';
 
 const adminHomePageContext: OrionPageContextSeed = {
@@ -54,7 +53,6 @@ export function getAssistantPageContext(pathname: string): OrionPageContextSeed 
 	if (pathname === '/admin' || pathname === '/admin/') return adminHomePageContext;
 	if (pathname.startsWith('/admin/site-profile')) return siteProfilePageContext;
 	if (pathname.startsWith('/admin/site')) return siteConfigPageContext;
-	if (pathname.startsWith('/admin/pages')) return contactPageContext;
 	if (pathname.startsWith('/admin/headerNav')) return headerNavPageContext;
 	if (pathname.startsWith('/admin/footer')) return footerPageContext;
 	if (pathname.startsWith('/admin/media')) return mediaPageContext;
@@ -68,9 +66,6 @@ export function contextForDomain(
 ): OrionPageContext {
 	if (domain === 'site_config') {
 		return siteConfigContextForLabels(labels);
-	}
-	if (domain === 'contact_page') {
-		return contactPageContextForLabels(labels);
 	}
 	return baseContext;
 }

@@ -69,7 +69,7 @@ export type OrionWorkflowHandoff = {
 	body: string;
 };
 
-export type OrionWorkflowDomain = 'admin_home' | 'site_profile' | 'site_config' | 'contact_page';
+export type OrionWorkflowDomain = 'admin_home' | 'site_profile' | 'site_config';
 
 export type OrionWorkflowStep = 'collecting' | 'summary_ready' | 'confirmed' | 'proposal_ready' | 'applied';
 
@@ -155,22 +155,4 @@ export type OrionLabels = {
 	siteApplySuccess: string;
 	siteApplyError: string;
 	siteConfigContinueToHeaderNav: string;
-	pagesStep: string;
-	pagesTitle: string;
-	pagesGoal: string;
-	pagesPrompt: string;
-	contactContextIntro: string;
-	contactSummaryIntro: string;
-	contactSummaryBlocks: string;
-	contactSummaryLayouts: string;
-	contactSummaryModelStatus: string;
-	contactConfirmedReply: string;
-	contactProposalIntro: string;
-	contactProposalHeader: string;
-	contactProposalSections: string;
-	contactProposalNotes: string;
-	contactProposalError: string;
-	contactApplyProposal: string;
-	contactApplySuccess: string;
-	contactApplyError: string;
 };

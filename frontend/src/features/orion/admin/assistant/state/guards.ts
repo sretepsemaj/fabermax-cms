@@ -2,7 +2,6 @@ import type {
 	OrionWorkflowState,
 	OrionWorkflowSummary,
 } from '../../../core/types';
-import type { OrionContactProposal, OrionContactSummary } from '../../../core/workflow/contactPage';
 import type { OrionSiteProposal, OrionSiteSummary } from '../../../core/workflow/siteConfig';
 import type { OrionSiteProfileProposal, OrionSummary } from '../../../core/workflow/siteProfile';
 
@@ -20,12 +19,4 @@ export function isSiteSummary(summary: OrionWorkflowSummary | null): summary is 
 
 export function isSiteProposal(proposal: OrionWorkflowState['proposal']): proposal is OrionSiteProposal {
 	return Boolean(proposal && 'default_seo_title' in proposal);
-}
-
-export function isContactSummary(summary: OrionWorkflowSummary | null): summary is OrionContactSummary {
-	return Boolean(summary && 'context' in summary && (summary as OrionContactSummary).template === 'contact');
-}
-
-export function isContactProposal(proposal: OrionWorkflowState['proposal']): proposal is OrionContactProposal {
-	return Boolean(proposal && 'content' in proposal && (proposal as OrionContactProposal).template === 'contact');
 }

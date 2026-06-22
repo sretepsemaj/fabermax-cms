@@ -36,6 +36,5 @@ export function workflowDomainForPath(pathname: string): OrionWorkflowDomain {
 	if (pathname === '/admin' || pathname === '/admin/') return 'admin_home';
 	if (pathname.startsWith('/admin/site-profile')) return 'site_profile';
 	if (pathname.startsWith('/admin/site')) return 'site_config';
-	if (/^\/admin\/pages\/\d+\/?$/.test(pathname)) return 'contact_page';
 	return 'site_profile';
 }

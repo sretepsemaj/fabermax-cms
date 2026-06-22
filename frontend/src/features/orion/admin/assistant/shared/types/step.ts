@@ -28,12 +28,3 @@ export type OrionStepController<
 	createProposalErrorMessage: (labels: OrionLabels) => OrionMessage;
 	createApplyErrorMessage: (labels: OrionLabels) => OrionMessage;
 };
-
-export type ContactPageStepContext = {
-	pageId: number | null;
-	currentContent?: Record<string, unknown> | null;
-};
-
-export type ContactPageApplyContext = {
-	pageId: number;
-};
