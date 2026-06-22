@@ -68,7 +68,7 @@ export function initOrionAssistant(root: HTMLElement): void {
 			state,
 		});
 		if (!resetHandled) {
-			resetMessagesForPath(state, pathname, context);
+			resetMessagesForPath(state, pathname, context, labels);
 		}
 		if (elements.input) elements.input.value = '';
 		store.applyState();

@@ -1,20 +1,24 @@
-import type { OrionAssistantState, OrionLabels, OrionMessage, OrionPageContext } from '../../../core/types';
+import type {
+	OrionAssistantLabels,
+	OrionAssistantState,
+	OrionLabels,
+	OrionMessage,
+	OrionPageContext,
+} from '../../../core/types';
+import {
+	createAdminHomeSeedMessage,
+	shouldReseedAdminHomeMessages,
+} from '../adminHome/workflow';
 import { createSiteProfileSeedMessage } from '../siteProfile/messages/bootstrap';
 
 type AssistantMessageState = Pick<OrionAssistantState, 'messagesByPath'>;
 
-export function createSeedMessage(context: OrionPageContext): OrionMessage {
+export function createSeedMessage(
+	context: OrionPageContext,
+	labels: OrionAssistantLabels,
+): OrionMessage {
 	if (context.key === 'admin_home') {
-		return {
-			role: 'assistant',
-			text: context.prompt,
-			actions: [
-				{
-					id: 'start_step_01',
-					label: 'Start Step 01',
-				},
-			],
-		};
+		return createAdminHomeSeedMessage(context, labels);
 	}
 
 	if (context.key === 'site_profile') {
@@ -44,27 +48,23 @@ export function messagesForPath(
 	state: AssistantMessageState,
 	pathname: string,
 	context: OrionPageContext,
+	labels: OrionAssistantLabels,
 ): OrionMessage[] {
 	const existing = state.messagesByPath[pathname];
 	if (existing?.length) {
-		if (
-			context.key === 'admin_home' &&
-			existing.length === 1 &&
-			existing[0]?.role === 'assistant' &&
-			!existing[0]?.actions?.some((action) => action.id === 'start_step_01')
-		) {
-			const seeded = [createSeedMessage(context)];
+		if (context.key === 'admin_home' && shouldReseedAdminHomeMessages(existing)) {
+			const seeded = [createSeedMessage(context, labels)];
 			state.messagesByPath[pathname] = seeded;
 			return seeded;
 		}
 		if (existing.length === 1 && existing[0]?.role === 'assistant' && !existing[0]?.actions?.length) {
-			const seeded = [createSeedMessage(context)];
+			const seeded = [createSeedMessage(context, labels)];
 			state.messagesByPath[pathname] = seeded;
 			return seeded;
 		}
 		return existing;
 	}
-	const seeded = [createSeedMessage(context)];
+	const seeded = [createSeedMessage(context, labels)];
 	state.messagesByPath[pathname] = seeded;
 	return seeded;
 }
@@ -73,9 +73,10 @@ export function appendMessageForPath(
 	state: AssistantMessageState,
 	pathname: string,
 	context: OrionPageContext,
+	labels: OrionAssistantLabels,
 	message: OrionMessage,
 ): void {
-	const next = messagesForPath(state, pathname, context);
+	const next = messagesForPath(state, pathname, context, labels);
 	next.push(message);
 	state.messagesByPath[pathname] = next;
 }
@@ -137,6 +138,7 @@ export function resetMessagesForPath(
 	state: AssistantMessageState,
 	pathname: string,
 	context: OrionPageContext,
+	labels: OrionAssistantLabels,
 ): void {
-	state.messagesByPath[pathname] = [createSeedMessage(context)];
+	state.messagesByPath[pathname] = [createSeedMessage(context, labels)];
 }

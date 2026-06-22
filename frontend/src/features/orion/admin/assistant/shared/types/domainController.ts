@@ -53,4 +53,4 @@ export type DomainControllerAdapter = {
 	resetState?: (context: DomainResetContext) => boolean;
 };
 
-export type SupportedWorkflowDomain = Exclude<OrionWorkflowDomain, 'admin_home'>;
+export type SupportedWorkflowDomain = OrionWorkflowDomain;

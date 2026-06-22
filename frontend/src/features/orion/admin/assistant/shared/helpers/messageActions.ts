@@ -1,6 +1,8 @@
 import type { OrionMessageAction } from '../../../../core/types';
+import { ADMIN_HOME_ACTIONS } from '../../adminHome/workflow';
 
-const SHELL_ACTIONS: OrionMessageAction['id'][] = ['start_step_01', 'route_to_step'];
+const SHELL_ACTIONS: OrionMessageAction['id'][] = ['route_to_step'];
+const ADMIN_HOME_MESSAGE_ACTIONS: OrionMessageAction['id'][] = [...ADMIN_HOME_ACTIONS];
 
 const SITE_PROFILE_ACTIONS: OrionMessageAction['id'][] = [
 	'confirm_summary',
@@ -23,6 +25,7 @@ const SITE_CONFIG_ACTIONS: OrionMessageAction['id'][] = [
 
 const SUPPORTED_MESSAGE_ACTIONS = new Set<OrionMessageAction['id']>([
 	...SHELL_ACTIONS,
+	...ADMIN_HOME_MESSAGE_ACTIONS,
 	...SITE_PROFILE_ACTIONS,
 	...SITE_CONFIG_ACTIONS,
 ]);

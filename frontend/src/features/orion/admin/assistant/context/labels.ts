@@ -4,6 +4,11 @@ import {
 	type OrionAssistantUiLabels,
 } from '../shared/context/labels';
 import {
+	buildAdminHomeAssistantLabels,
+	fallbackAdminHomeLabels,
+	type OrionAdminHomeLabels,
+} from '../adminHome/context/labels';
+import {
 	buildSiteProfileAssistantLabels,
 	fallbackSiteProfileLabels,
 	type OrionSiteProfileLabels,
@@ -28,6 +33,7 @@ type Translate = (key: string, fallback: string) => string;
 
 export type OrionAssistantLabelPayload =
 	& OrionAssistantUiLabels
+	& OrionAdminHomeLabels
 	& OrionSiteProfileLabels
 	& OrionSiteConfigLabels
 	& OrionSiteProfileWorkflowLabels
@@ -36,6 +42,7 @@ export type OrionAssistantLabelPayload =
 export function buildOrionAssistantLabels(t: Translate): OrionAssistantLabelPayload {
 	return {
 		...buildSharedAssistantLabels(t),
+		...buildAdminHomeAssistantLabels(t),
 		...buildSiteProfileAssistantLabels(t),
 		...buildSiteConfigAssistantLabels(t),
 		...buildSiteProfileWorkflowLabels(t),
@@ -45,6 +52,7 @@ export function buildOrionAssistantLabels(t: Translate): OrionAssistantLabelPayl
 
 export const fallbackLabels: OrionAssistantLabelPayload = {
 	...fallbackSharedLabels,
+	...fallbackAdminHomeLabels,
 	...fallbackSiteProfileLabels,
 	...fallbackSiteConfigLabels,
 	...fallbackSiteProfileWorkflowLabels,

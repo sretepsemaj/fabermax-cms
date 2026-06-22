@@ -100,7 +100,7 @@ export function createAssistantControllerStore({
 	}
 
 	function messages(): OrionMessage[] {
-		return messagesForPath(state, pathname, context);
+		return messagesForPath(state, pathname, context, labels);
 	}
 
 	function renderMessages(): void {
@@ -120,7 +120,7 @@ export function createAssistantControllerStore({
 	}
 
 	function appendMessage(message: OrionMessage): void {
-		appendMessageForPath(state, pathname, context, message);
+		appendMessageForPath(state, pathname, context, labels, message);
 		saveOrionState(state);
 		renderMessages();
 	}

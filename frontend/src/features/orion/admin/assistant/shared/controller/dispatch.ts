@@ -1,4 +1,3 @@
-import { decideAdminHomeRoute } from '../../../api';
 import { getDomainController } from '../../state/registry';
 import type { OrionMessageAction } from '../../../../core/types';
 import { isConfirmationIntent } from '../../../../core/workflow';
@@ -8,11 +7,6 @@ export async function handleAssistantAction(
 	store: AssistantControllerStore,
 	action: OrionMessageAction['id'],
 ): Promise<void> {
-	if (action === 'start_step_01') {
-		window.location.href = '/admin/site-profile';
-		return;
-	}
-
 	if (action === 'route_to_step') {
 		const latestRouteAction = [...store.messages()]
 			.reverse()
@@ -77,35 +71,17 @@ export async function handleAssistantSubmit(
 	}
 
 	const activeWorkflow = store.workflow();
-		if (activeWorkflow.domain === 'admin_home') {
-			const decision = await decideAdminHomeRoute(text);
-			store.appendMessage({
-				role: 'assistant',
-				text: decision.answer || 'I can help explain the setup steps, or we can start with Step 01: Site Profile.',
-				actions: decision.offer_navigation && decision.route
-					? [
-						{
-							id: 'route_to_step',
-							label: decision.action_label || 'Open step',
-							href: decision.route,
-						},
-					]
-					: undefined,
-			});
-			return;
-		}
+	const controller = getDomainController(activeWorkflow.domain);
+	if (!controller) return;
 
-		const controller = getDomainController(activeWorkflow.domain);
-		if (!controller) return;
-
-		await controller.handleSubmit({
-			text,
-			workflow: activeWorkflow,
-			labels: store.labels,
-			pathname: store.pathname,
-			setWorkflow(next) {
-				store.setWorkflow(next);
-			},
-			appendMessage: store.appendMessage,
-		});
+	await controller.handleSubmit({
+		text,
+		workflow: activeWorkflow,
+		labels: store.labels,
+		pathname: store.pathname,
+		setWorkflow(next) {
+			store.setWorkflow(next);
+		},
+		appendMessage: store.appendMessage,
+	});
 }
