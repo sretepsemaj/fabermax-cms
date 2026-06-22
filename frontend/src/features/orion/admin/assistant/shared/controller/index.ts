@@ -1,4 +1,4 @@
-import { fallbackLabels } from '../context/labels';
+import { fallbackLabels } from '../../context/labels';
 import { assistantFallbackPageContext } from '../context/pageContext';
 import { readJson } from '../helpers/json';
 import { isSupportedMessageAction } from '../helpers/messageActions';

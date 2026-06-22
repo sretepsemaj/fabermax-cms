@@ -76,8 +76,7 @@ export async function handleAssistantSubmit(
 		}
 	}
 
-	try {
-		const activeWorkflow = store.workflow();
+	const activeWorkflow = store.workflow();
 		if (activeWorkflow.domain === 'admin_home') {
 			const decision = await decideAdminHomeRoute(text);
 			store.appendMessage({
@@ -109,12 +108,4 @@ export async function handleAssistantSubmit(
 			},
 			appendMessage: store.appendMessage,
 		});
-	} catch (error) {
-		const activeWorkflow = store.workflow();
-		console.error(`[orion] ${activeWorkflow.domain} summary failed`, error);
-		store.appendMessage({
-			role: 'assistant',
-			text: store.labels.summaryError,
-		});
-	}
 }

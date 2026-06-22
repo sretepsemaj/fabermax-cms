@@ -4,8 +4,8 @@ import { renderOrionMessage } from '../render/messageRenderer';
 import { ORION_STATE_CHANGED_EVENT, loadOrionState, saveOrionState } from '../storage/orionState';
 import { applyPanelVisibility } from '../ui/panel';
 import type {
+	OrionAssistantLabels,
 	OrionAssistantState,
-	OrionLabels,
 	OrionMessage,
 	OrionPageContext,
 	OrionWorkflowState,
@@ -47,7 +47,7 @@ function normalizeWorkflow(existing: LegacyWorkflowState | undefined): OrionWork
 export type AssistantControllerStore = {
 	pathname: string;
 	context: OrionPageContext;
-	labels: OrionLabels;
+	labels: OrionAssistantLabels;
 	elements: AssistantElements;
 	root: HTMLElement;
 	getState: () => OrionAssistantState;
@@ -73,7 +73,7 @@ export function createAssistantControllerStore({
 	elements: AssistantElements;
 	pathname: string;
 	context: OrionPageContext;
-	labels: OrionLabels;
+	labels: OrionAssistantLabels;
 }): AssistantControllerStore {
 	let state = loadOrionState();
 

@@ -12,7 +12,7 @@ import {
 	mergeSiteProfileSummary,
 } from '../../../../core/workflow/siteProfile';
 import type {
-	OrionLabels,
+	OrionAssistantLabels,
 	OrionMessage,
 	OrionMessageAction,
 	OrionWorkflowState,
@@ -23,13 +23,14 @@ import type {
 	OrionSummary,
 } from '../../../../core/workflow/siteProfile';
 import type { OrionStepController } from '../../shared/types/step';
+import type { OrionSiteProfileLabels } from '../context/labels';
 import { isSiteProfileProposal, isSiteProfileSummary } from '../../state/guards';
 import { SITE_PROFILE_SITE_TYPE_CARD_KEY } from '../../../../core/workflow/siteProfile/cards/types';
 
 export type SiteProfileActionContext = {
 	action: OrionMessageAction['id'];
 	workflow: OrionWorkflowState;
-	labels: OrionLabels;
+	labels: OrionAssistantLabels;
 	setWorkflow: (workflow: OrionWorkflowState) => void;
 	appendMessage: (message: OrionMessage) => void;
 	onApplied?: () => void;
@@ -44,7 +45,7 @@ export type SiteProfileSummarizeContext = {
 export type SiteProfileSubmitContext = {
 	text: string;
 	workflow: OrionWorkflowState;
-	labels: OrionLabels;
+	labels: OrionAssistantLabels;
 	pathname: string;
 	setWorkflow: (workflow: OrionWorkflowState) => void;
 	appendMessage: (message: OrionMessage) => void;
@@ -55,7 +56,7 @@ export type SiteProfileStepController = OrionStepController<
 	OrionSiteProfileProposal,
 	SiteProfileSummarizeContext
 > & {
-	createEditMessage: (labels: OrionLabels) => OrionMessage;
+	createEditMessage: (labels: OrionSiteProfileLabels) => OrionMessage;
 	handleAction: (context: SiteProfileActionContext) => Promise<boolean>;
 	handleSubmit: (context: SiteProfileSubmitContext) => Promise<boolean>;
 };
@@ -136,7 +137,7 @@ export async function confirmSiteProfileDraft(
 		appendMessage,
 	}: {
 		workflow: OrionWorkflowState;
-		labels: OrionLabels;
+		labels: OrionAssistantLabels;
 		setWorkflow: (workflow: OrionWorkflowState) => void;
 		appendMessage: (message: OrionMessage) => void;
 	},

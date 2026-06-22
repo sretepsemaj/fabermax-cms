@@ -8,8 +8,8 @@ import {
 	mergeSiteSummary,
 } from '../../../../core/workflow/siteConfig';
 import type {
+	OrionAssistantLabels,
 	OrionAssistantState,
-	OrionLabels,
 	OrionMessage,
 	OrionMessageAction,
 	OrionWorkflowState,
@@ -20,6 +20,7 @@ import type {
 	OrionSiteSummary,
 } from '../../../../core/workflow/siteConfig';
 import type { OrionStepController } from '../../shared/types/step';
+import type { OrionSiteConfigLabels } from '../context/labels';
 import { isSiteProposal, isSiteSummary } from '../../state/guards';
 
 export type SiteConfigAssistantState = Pick<
@@ -30,7 +31,7 @@ export type SiteConfigAssistantState = Pick<
 export type SiteConfigActionContext = {
 	action: OrionMessageAction['id'];
 	workflow: OrionWorkflowState;
-	labels: OrionLabels;
+	labels: OrionAssistantLabels;
 	pathname: string;
 	setWorkflow: (workflow: OrionWorkflowState) => void;
 	appendMessage: (message: OrionMessage) => void;
@@ -40,7 +41,7 @@ export type SiteConfigActionContext = {
 export type SiteConfigSubmitContext = {
 	text: string;
 	workflow: OrionWorkflowState;
-	labels: OrionLabels;
+	labels: OrionAssistantLabels;
 	pathname: string;
 	setWorkflow: (workflow: OrionWorkflowState) => void;
 	appendMessage: (message: OrionMessage) => void;
@@ -53,7 +54,7 @@ export type SiteConfigStepController = OrionStepController<
 > & {
 	createEditMessage: (
 		activeCardKey: string | null | undefined,
-		labels: OrionLabels,
+		labels: OrionSiteConfigLabels,
 	) => OrionMessage;
 	handleAction: (context: SiteConfigActionContext) => Promise<boolean>;
 	handleSubmit: (context: SiteConfigSubmitContext) => Promise<boolean>;
@@ -162,7 +163,7 @@ export function cardOwnedApplyReminder(
 
 function cardEditPrompt(
 	cardKey: string | null | undefined,
-	labels: OrionLabels,
+	labels: OrionSiteConfigLabels,
 ): string {
 	if (cardKey === 'branding') return 'Tell me what to change in Branding.';
 	if (cardKey === 'typography') return 'Tell me what to change in Typography.';
@@ -199,7 +200,7 @@ export async function confirmSiteConfigDraft(
 		appendMessage,
 	}: {
 		workflow: OrionWorkflowState;
-		labels: OrionLabels;
+		labels: OrionAssistantLabels;
 		setWorkflow: (workflow: OrionWorkflowState) => void;
 		appendMessage: (message: OrionMessage) => void;
 	},
@@ -253,7 +254,7 @@ export async function applyReadySiteConfigProposal(
 		appendMessage,
 	}: {
 		workflow: OrionWorkflowState;
-		labels: OrionLabels;
+		labels: OrionAssistantLabels;
 		setWorkflow: (workflow: OrionWorkflowState) => void;
 		appendMessage: (message: OrionMessage) => void;
 	},
@@ -310,7 +311,7 @@ export function appendDecisionAnswer(
 
 export function createSiteConfigEditMessage(
 	activeCardKey: string | null | undefined,
-	labels: OrionLabels,
+	labels: OrionSiteConfigLabels,
 ): OrionMessage {
 	return {
 		role: 'assistant',

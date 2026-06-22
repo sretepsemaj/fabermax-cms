@@ -1,8 +1,6 @@
-import type { OrionLabels } from '../../../../core/types';
-
 type Translate = (key: string, fallback: string) => string;
 
-type OrionAssistantUiLabels = {
+export type OrionAssistantUiLabels = {
 	launcher: string;
 	assistantTitle: string;
 	answerLabel: string;
@@ -15,9 +13,7 @@ type OrionAssistantUiLabels = {
 	closeLabel: string;
 };
 
-export type OrionAssistantLabelPayload = OrionLabels & OrionAssistantUiLabels;
-
-const labelDefinitions: Record<keyof OrionAssistantLabelPayload, readonly [string, string]> = {
+const labelDefinitions: Record<keyof OrionAssistantUiLabels, readonly [string, string]> = {
 	launcher: ['admin.orion.assistant.launcher', 'Orion'],
 	assistantTitle: ['admin.orion.assistant.title', 'Orion Assistant'],
 	answerLabel: ['admin.orion.assistant.answer_label', 'Your answer'],
@@ -28,73 +24,12 @@ const labelDefinitions: Record<keyof OrionAssistantLabelPayload, readonly [strin
 	collapseLabel: ['admin.orion.assistant.collapse_label', 'Collapse assistant'],
 	expandLabel: ['admin.orion.assistant.expand_label', 'Expand assistant'],
 	closeLabel: ['admin.orion.assistant.close_label', 'Close assistant'],
-	shortReply: ['admin.orion.assistant.short_reply', 'I have this note. For the next step, add a little more context: the site name, what kind of work this is, who it is for, and the feeling you want.'],
-	heldReply: ['admin.orion.assistant.held_reply', 'Got it. I am holding that as context for {title}.\n\nNext Orion step: turn this message into structured fields, show you a plain-language summary, and ask before anything is saved.'],
-	summaryIntro: ['admin.orion.assistant.summary_intro', 'Here is what I understood:'],
-	summarySiteType: ['admin.orion.assistant.summary_site_type', 'Site type'],
-	summaryBusinessType: ['admin.orion.assistant.summary_business_type', 'Business type'],
-	summaryWork: ['admin.orion.assistant.summary_work', 'Work'],
-	summaryAudience: ['admin.orion.assistant.summary_audience', 'Audience'],
-	summaryTemplates: ['admin.orion.assistant.summary_templates', 'Templates'],
-	summaryDefaultPages: ['admin.orion.assistant.summary_default_pages', 'Starter pages'],
-	summaryDeferred: ['admin.orion.assistant.summary_deferred', 'Later in Site Identity & Theme'],
-	summaryMissing: ['admin.orion.assistant.summary_missing', 'Still missing'],
-	summaryEmpty: ['admin.orion.assistant.summary_empty', 'Not sure yet'],
-	confirmSummary: ['admin.orion.assistant.confirm_summary', 'Continue'],
-	editSummary: ['admin.orion.assistant.edit_summary', 'Change something'],
-	confirmedReply: ['admin.orion.assistant.confirmed_reply', 'Great. I will treat this as confirmed context. The next step will be preparing a site profile proposal, and I will ask before saving anything.'],
-	editReply: ['admin.orion.assistant.edit_reply', 'No problem. Tell me what to change or add.'],
-	summaryError: ['admin.orion.assistant.summary_error', 'Orion could not summarize that yet. Check the Orion API route and try again.'],
-	proposalIntro: ['admin.orion.assistant.proposal_intro', 'Ready to apply this Site Profile'],
-	proposalProfileKey: ['admin.orion.assistant.proposal_profile_key', 'Profile key'],
-	proposalDescription: ['admin.orion.assistant.proposal_description', 'Description'],
-	proposalTemplates: ['admin.orion.assistant.proposal_templates', 'Templates'],
-	proposalPages: ['admin.orion.assistant.proposal_pages', 'Starter pages'],
-	proposalNotes: ['admin.orion.assistant.proposal_notes', 'Agent notes'],
-	siteProfileSetupSection: ['admin.orion.assistant.site_profile_setup_section', 'Site Setup'],
-	siteProfilePagesSection: ['admin.orion.assistant.site_profile_pages_section', 'Pages'],
-	siteProfileNavigationPages: ['admin.orion.assistant.site_profile_navigation_pages', 'Navigation pages'],
-	siteProfileEditSiteType: ['admin.orion.assistant.site_profile_edit_site_type', 'Edit Site Type'],
-	siteProfileEditStarterPages: ['admin.orion.assistant.site_profile_edit_starter_pages', 'Edit Starter Pages'],
-	siteProfileContinueToSiteConfig: ['admin.orion.assistant.site_profile_continue_to_site_config', 'Continue to Site Identity & Theme'],
-	proposalError: ['admin.orion.assistant.proposal_error', 'Orion could not prepare the site profile proposal yet. Check the Orion API route and try again.'],
-	applyProposal: ['admin.orion.assistant.apply_proposal', 'Apply site profile'],
-	applySuccess: ['admin.orion.assistant.apply_success', 'Site profile applied. Next, we can continue with Site Identity & Theme.'],
-	applyError: ['admin.orion.assistant.apply_error', 'Orion could not save the site profile yet. Check the Orion API route and try again.'],
-	siteConfigStep: ['admin.orion.site_config.step', 'Step 02'],
-	siteConfigTitle: ['admin.orion.site_config.title', 'Site Identity & Theme'],
-	siteConfigGoal: ['admin.orion.site_config.goal', 'Start with the site name, optional logo, and shared typography defaults.'],
-	siteConfigPrompt: ['admin.orion.site_config.prompt', 'This page sets your site name, logo, typography, theme, and default SEO.\n\nFor Branding, tell me your site name and any logo details you already have.'],
-	siteConfigTransition: ['admin.orion.assistant.site_config_transition', 'Great. Site Profile is saved. Now let’s prepare your branding and site theme, starting with the basic brand identity.'],
-	siteSummaryIntro: ['admin.orion.assistant.site_summary_intro', 'Here is what I understood for Site Identity & Theme:'],
-	siteSummaryName: ['admin.orion.assistant.site_summary_name', 'Site name'],
-	siteSummaryDescription: ['admin.orion.assistant.site_summary_description', 'Short description'],
-	siteSummaryLogo: ['admin.orion.assistant.site_summary_logo', 'Logo'],
-	siteSummaryStyle: ['admin.orion.assistant.site_summary_style', 'Style words'],
-	siteSummaryColors: ['admin.orion.assistant.site_summary_colors', 'Colors'],
-	siteSummaryFont: ['admin.orion.assistant.site_summary_font', 'Font'],
-	siteSummarySeoTitle: ['admin.orion.assistant.site_summary_seo_title', 'SEO title'],
-	siteSummarySeoDescription: ['admin.orion.assistant.site_summary_seo_description', 'SEO description'],
-	siteSeoDescriptionHelp: ['admin.orion.assistant.site_seo_description_help', 'A search description is the short text Google or link previews may show under your site name. For this site, we can turn your words into a simple one-sentence description.'],
-	siteConfirmedReply: ['admin.orion.assistant.site_confirmed_reply', 'Great. I will prepare a Site Identity & Theme proposal and ask before saving anything.'],
-	siteProposalIntro: ['admin.orion.assistant.site_proposal_intro', 'Ready to save Site Identity & Theme'],
-	siteProposalName: ['admin.orion.assistant.site_proposal_name', 'Site name'],
-	siteProposalFont: ['admin.orion.assistant.site_proposal_font', 'Font'],
-	siteProposalTheme: ['admin.orion.assistant.site_proposal_theme', 'Theme'],
-	siteProposalSeoTitle: ['admin.orion.assistant.site_proposal_seo_title', 'SEO title'],
-	siteProposalSeoDescription: ['admin.orion.assistant.site_proposal_seo_description', 'SEO description'],
-	siteProposalNotes: ['admin.orion.assistant.site_proposal_notes', 'Agent notes'],
-	siteProposalError: ['admin.orion.assistant.site_proposal_error', 'Orion could not prepare the Site Identity & Theme proposal yet. Check the Orion API route and try again.'],
-	siteApplyProposal: ['admin.orion.assistant.site_apply_proposal', 'Apply identity & theme'],
-	siteApplySuccess: ['admin.orion.assistant.site_apply_success', 'Site Identity & Theme saved. Let’s move to Header & Navigation in Step 03.'],
-	siteApplyError: ['admin.orion.assistant.site_apply_error', 'Orion could not save Site Identity & Theme yet. Check the Orion API route and try again.'],
-	siteConfigContinueToHeaderNav: ['admin.orion.assistant.site_config_continue_to_header_nav', 'Continue to Header & Navigation'],
 };
 
-export function buildOrionAssistantLabels(t: Translate): OrionAssistantLabelPayload {
+export function buildSharedAssistantLabels(t: Translate): OrionAssistantUiLabels {
 	return Object.fromEntries(
 		Object.entries(labelDefinitions).map(([name, [key, fallback]]) => [name, t(key, fallback)]),
-	) as OrionAssistantLabelPayload;
+	) as OrionAssistantUiLabels;
 }
 
-export const fallbackLabels = buildOrionAssistantLabels((_key, fallback) => fallback);
+export const fallbackSharedLabels = buildSharedAssistantLabels((_key, fallback) => fallback);

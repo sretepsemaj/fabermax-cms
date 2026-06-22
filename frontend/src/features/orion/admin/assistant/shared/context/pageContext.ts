@@ -1,4 +1,5 @@
-import type { OrionLabels, OrionPageContext, OrionWorkflowDomain } from '../../../../core/types';
+import type { OrionPageContext, OrionWorkflowDomain } from '../../../../core/types';
+import type { OrionSiteConfigLabels } from '../../siteConfig/context/labels';
 import type { OrionPageContextSeed } from '../types/pageContext';
 import { siteConfigContextForLabels, siteConfigPageContext } from '../../siteConfig/context/pageContext';
 import { siteProfilePageContext } from '../../siteProfile/context/pageContext';
@@ -36,7 +37,7 @@ export function getAssistantPageContext(pathname: string): OrionPageContextSeed 
 export function getVisiblePageContext(
 	domain: OrionWorkflowDomain,
 	baseContext: OrionPageContext,
-	labels: OrionLabels,
+	labels: OrionSiteConfigLabels,
 ): OrionPageContext {
 	if (domain === 'site_config') {
 		return siteConfigContextForLabels(labels);

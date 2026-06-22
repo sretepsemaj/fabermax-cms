@@ -1,4 +1,5 @@
-import type { OrionLabels, OrionPageContext } from '../../../../core/types';
+import type { OrionPageContext } from '../../../../core/types';
+import type { OrionSiteConfigLabels } from './labels';
 import type { OrionPageContextSeed } from '../../shared/types/pageContext';
 
 export const siteConfigPageContext: OrionPageContextSeed = {
@@ -15,7 +16,7 @@ export const siteConfigPageContext: OrionPageContextSeed = {
 	allowedActions: ['collect_context', 'summarize_context', 'propose_site_config_update'],
 };
 
-export function siteConfigContextForLabels(labels: OrionLabels): OrionPageContext {
+export function siteConfigContextForLabels(labels: OrionSiteConfigLabels): OrionPageContext {
 	return {
 		key: 'site_config',
 		step: labels.siteConfigStep,

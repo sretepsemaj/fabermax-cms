@@ -1,4 +1,5 @@
-import type { OrionLabels, OrionReviewCard } from '../../../../types';
+import type { OrionReviewCard } from '../../../../types';
+import type { OrionSiteConfigWorkflowLabels } from '../../labels';
 import type { OrionSiteConfigBrandingDraft } from './types';
 
 function valueOrBlank(value: string | null | undefined, empty: string): string {
@@ -7,7 +8,7 @@ function valueOrBlank(value: string | null | undefined, empty: string): string {
 
 export function createBrandingCardReview(
 	draft: OrionSiteConfigBrandingDraft,
-	labels: OrionLabels,
+	labels: OrionSiteConfigWorkflowLabels,
 ): OrionReviewCard {
 	return {
 		eyebrow: 'Branding',

@@ -1,5 +1,5 @@
 import type {
-	OrionLabels,
+	OrionAssistantLabels,
 	OrionMessage,
 	OrionMessageAction,
 	OrionPageContext,
@@ -17,7 +17,7 @@ export type AssistantPathState = {
 export type DomainActionContext = {
 	action: OrionMessageAction['id'];
 	workflow: OrionWorkflowState;
-	labels: OrionLabels;
+	labels: OrionAssistantLabels;
 	pathname: string;
 	setWorkflow: WorkflowSetter;
 	appendMessage: MessageAppender;
@@ -28,7 +28,7 @@ export type DomainActionContext = {
 export type DomainSubmitContext = {
 	text: string;
 	workflow: OrionWorkflowState;
-	labels: OrionLabels;
+	labels: OrionAssistantLabels;
 	pathname: string;
 	setWorkflow: WorkflowSetter;
 	appendMessage: MessageAppender;
@@ -42,7 +42,7 @@ export type DomainTextIntentContext = DomainSubmitContext & {
 export type DomainResetContext = {
 	pathname: string;
 	context: OrionPageContext;
-	labels: OrionLabels;
+	labels: OrionAssistantLabels;
 	state: AssistantPathState;
 };
 

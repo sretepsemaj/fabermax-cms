@@ -1,4 +1,5 @@
-import type { OrionLabels, OrionReviewCard } from '../../types';
+import type { OrionReviewCard } from '../../types';
+import type { OrionSiteProfileWorkflowLabels } from './labels';
 import type { OrionSiteProfileProposal, OrionSummary } from './types';
 
 function currentCardKey(summary: OrionSummary): string | null {
@@ -7,7 +8,7 @@ function currentCardKey(summary: OrionSummary): string | null {
 
 export function createSiteProfileReviewCard(
 	summary: OrionSummary,
-	_labels: OrionLabels,
+	_labels: OrionSiteProfileWorkflowLabels,
 ): OrionReviewCard {
 	const cardKey = currentCardKey(summary);
 
@@ -28,7 +29,7 @@ export function createSiteProfileReviewCard(
 
 export function createSiteProfileProposalReviewCard(
 	_proposal: OrionSiteProfileProposal,
-	labels: OrionLabels,
+	labels: OrionSiteProfileWorkflowLabels,
 ): OrionReviewCard {
 	return {
 		eyebrow: labels.proposalIntro,

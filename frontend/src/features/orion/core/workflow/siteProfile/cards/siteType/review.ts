@@ -1,4 +1,4 @@
-import type { OrionLabels } from '../../../../types';
+import type { OrionSiteProfileWorkflowLabels } from '../../labels';
 import type { OrionSummary } from '../../types';
 import type { OrionSiteProfileSiteTypeDraft } from './types';
 import { humanValueOrEmpty } from '../../../shared/display';
@@ -14,7 +14,7 @@ function siteTypeReviewDraft(summary: OrionSummary | null): OrionSiteProfileSite
 	};
 }
 
-export function createSiteTypeReviewText(summary: OrionSummary, labels: OrionLabels): string {
+export function createSiteTypeReviewText(summary: OrionSummary, labels: OrionSiteProfileWorkflowLabels): string {
 	const draft = siteTypeReviewDraft(summary);
 	if (!draft) return labels.summaryEmpty;
 

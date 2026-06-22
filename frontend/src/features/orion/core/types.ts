@@ -7,6 +7,11 @@ import type {
 	OrionWorkflowProposal,
 	OrionWorkflowSummary,
 } from './workflow/shared/types';
+import type { OrionAssistantLabelPayload } from '../admin/assistant/context/labels';
+import type { OrionSiteConfigLabels } from '../admin/assistant/siteConfig/context/labels';
+import type { OrionSiteProfileLabels } from '../admin/assistant/siteProfile/context/labels';
+import type { OrionSiteConfigWorkflowLabels } from './workflow/siteConfig/labels';
+import type { OrionSiteProfileWorkflowLabels } from './workflow/siteProfile/labels';
 
 export type OrionPageContext = {
 	key: string;
@@ -93,66 +98,8 @@ export type OrionAssistantState = {
 	workflowsByPath: Record<string, OrionWorkflowState>;
 };
 
-export type OrionLabels = {
-	shortReply: string;
-	heldReply: string;
-	summaryIntro: string;
-	summarySiteType: string;
-	summaryBusinessType: string;
-	summaryWork: string;
-	summaryAudience: string;
-	summaryTemplates: string;
-	summaryDefaultPages: string;
-	summaryDeferred: string;
-	summaryMissing: string;
-	summaryEmpty: string;
-	confirmSummary: string;
-	editSummary: string;
-	confirmedReply: string;
-	editReply: string;
-	summaryError: string;
-	proposalIntro: string;
-	proposalProfileKey: string;
-	proposalDescription: string;
-	proposalTemplates: string;
-	proposalPages: string;
-	proposalNotes: string;
-	siteProfileSetupSection: string;
-	siteProfilePagesSection: string;
-	siteProfileNavigationPages: string;
-	siteProfileEditSiteType: string;
-	siteProfileEditStarterPages: string;
-	siteProfileContinueToSiteConfig: string;
-	proposalError: string;
-	applyProposal: string;
-	applySuccess: string;
-	applyError: string;
-	siteConfigStep: string;
-	siteConfigTitle: string;
-	siteConfigGoal: string;
-	siteConfigPrompt: string;
-	siteConfigTransition: string;
-	siteSummaryIntro: string;
-	siteSummaryName: string;
-	siteSummaryDescription: string;
-	siteSummaryLogo: string;
-	siteSummaryStyle: string;
-	siteSummaryColors: string;
-	siteSummaryFont: string;
-	siteSummarySeoTitle: string;
-	siteSummarySeoDescription: string;
-	siteSeoDescriptionHelp: string;
-	siteConfirmedReply: string;
-	siteProposalIntro: string;
-	siteProposalName: string;
-	siteProposalFont: string;
-	siteProposalTheme: string;
-	siteProposalSeoTitle: string;
-	siteProposalSeoDescription: string;
-	siteProposalNotes: string;
-	siteProposalError: string;
-	siteApplyProposal: string;
-	siteApplySuccess: string;
-	siteApplyError: string;
-	siteConfigContinueToHeaderNav: string;
-};
+export type OrionLabels = OrionSiteProfileLabels & OrionSiteConfigLabels;
+
+export type OrionWorkflowLabels = OrionSiteProfileWorkflowLabels & OrionSiteConfigWorkflowLabels;
+
+export type OrionAssistantLabels = OrionAssistantLabelPayload;

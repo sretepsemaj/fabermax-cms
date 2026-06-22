@@ -1,4 +1,5 @@
-import type { OrionLabels, OrionReviewCard } from '../../../../types';
+import type { OrionReviewCard } from '../../../../types';
+import type { OrionSiteConfigWorkflowLabels } from '../../labels';
 import type { OrionSiteConfigThemeDraft } from './types';
 
 function valueOrBlank(value: string | null | undefined, empty: string): string {
@@ -13,7 +14,7 @@ function themeModeLabel(value: string | null | undefined, empty: string): string
 
 export function createThemeCardReview(
 	draft: OrionSiteConfigThemeDraft,
-	labels: OrionLabels,
+	labels: OrionSiteConfigWorkflowLabels,
 ): OrionReviewCard {
 	return {
 		eyebrow: 'Theme',

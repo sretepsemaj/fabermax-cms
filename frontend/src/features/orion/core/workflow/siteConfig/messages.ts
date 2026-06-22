@@ -1,4 +1,6 @@
-import type { OrionLabels, OrionMessage } from '../../types';
+import type { OrionMessage } from '../../types';
+import type { OrionSiteConfigLabels } from '../../../admin/assistant/siteConfig/context/labels';
+import type { OrionSiteConfigWorkflowLabels } from './labels';
 import type { OrionSiteProposal, OrionSiteSummary } from './types';
 import { getSiteConfigCardForSummary } from './cards';
 import {
@@ -8,7 +10,7 @@ import {
 
 export function createSiteConfigSummaryMessage(
 	summary: OrionSiteSummary,
-	labels: OrionLabels,
+	labels: OrionSiteConfigLabels & OrionSiteConfigWorkflowLabels,
 ): OrionMessage {
 	const card = getSiteConfigCardForSummary(summary);
 	const usesCardOwnedApply =
@@ -29,7 +31,7 @@ export function createSiteConfigSummaryMessage(
 	};
 }
 
-export function createSiteConfigConfirmedMessage(_labels: OrionLabels): OrionMessage {
+export function createSiteConfigConfirmedMessage(_labels: OrionSiteConfigLabels): OrionMessage {
 	return {
 		role: 'assistant',
 		text: 'Your Site Identity & Theme draft is now loaded into the admin page. Review it carefully.\n\nIf it looks right, use the SAVE SETTINGS button at the bottom of the page to continue to Step 03: Header & Navigation.',
@@ -38,7 +40,7 @@ export function createSiteConfigConfirmedMessage(_labels: OrionLabels): OrionMes
 
 export function createSiteConfigProposalMessage(
 	proposal: OrionSiteProposal,
-	labels: OrionLabels,
+	labels: OrionSiteConfigLabels & OrionSiteConfigWorkflowLabels,
 ): OrionMessage {
 	return {
 		role: 'assistant',
@@ -48,7 +50,7 @@ export function createSiteConfigProposalMessage(
 	};
 }
 
-export function createSiteConfigApplySuccessMessage(labels: OrionLabels): OrionMessage {
+export function createSiteConfigApplySuccessMessage(labels: OrionSiteConfigLabels): OrionMessage {
 	return {
 		role: 'assistant',
 		text: labels.siteApplySuccess,

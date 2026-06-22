@@ -1,11 +1,13 @@
-import type { OrionLabels, OrionMessage } from '../../types';
+import type { OrionMessage } from '../../types';
+import type { OrionSiteProfileLabels } from '../../../admin/assistant/siteProfile/context/labels';
+import type { OrionSiteProfileWorkflowLabels } from './labels';
 import type { OrionSiteProfileProposal, OrionSummary } from './types';
 import { getSiteProfileCardForSummary } from './cards';
 import { createSiteProfileProposalReviewCard, createSiteProfileReviewCard } from './review';
 
 export function createSiteProfileSummaryMessage(
 	summary: OrionSummary,
-	labels: OrionLabels,
+	labels: OrionSiteProfileLabels & OrionSiteProfileWorkflowLabels,
 ): OrionMessage {
 	const card = getSiteProfileCardForSummary(summary);
 	return {
@@ -19,14 +21,14 @@ export function createSiteProfileSummaryMessage(
 	};
 }
 
-export function createSiteProfileConfirmedMessage(labels: OrionLabels): OrionMessage {
+export function createSiteProfileConfirmedMessage(labels: OrionSiteProfileLabels): OrionMessage {
 	return {
 		role: 'assistant',
 		text: 'Your Site Profile draft is now loaded into the admin page. Review it carefully.\n\nIf it looks right, use the SAVE SETTINGS button at the bottom of the page to continue to Step 02.',
 	};
 }
 
-export function createSiteProfileEditMessage(labels: OrionLabels): OrionMessage {
+export function createSiteProfileEditMessage(labels: OrionSiteProfileLabels): OrionMessage {
 	return {
 		role: 'assistant',
 		text: labels.editReply,
@@ -35,7 +37,7 @@ export function createSiteProfileEditMessage(labels: OrionLabels): OrionMessage 
 
 export function createSiteProfileProposalMessage(
 	proposal: OrionSiteProfileProposal,
-	labels: OrionLabels,
+	labels: OrionSiteProfileLabels & OrionSiteProfileWorkflowLabels,
 ): OrionMessage {
 	return {
 		role: 'assistant',
@@ -49,7 +51,7 @@ export function createSiteProfileProposalMessage(
 	};
 }
 
-export function createSiteProfileApplySuccessMessage(labels: OrionLabels): OrionMessage {
+export function createSiteProfileApplySuccessMessage(labels: OrionSiteProfileLabels): OrionMessage {
 	return {
 		role: 'assistant',
 		text: labels.applySuccess,
@@ -63,14 +65,14 @@ export function createSiteProfileApplySuccessMessage(labels: OrionLabels): Orion
 	};
 }
 
-export function createSiteProfileProposalErrorMessage(labels: OrionLabels): OrionMessage {
+export function createSiteProfileProposalErrorMessage(labels: OrionSiteProfileLabels): OrionMessage {
 	return {
 		role: 'assistant',
 		text: labels.proposalError,
 	};
 }
 
-export function createSiteProfileApplyErrorMessage(labels: OrionLabels): OrionMessage {
+export function createSiteProfileApplyErrorMessage(labels: OrionSiteProfileLabels): OrionMessage {
 	return {
 		role: 'assistant',
 		text: labels.applyError,

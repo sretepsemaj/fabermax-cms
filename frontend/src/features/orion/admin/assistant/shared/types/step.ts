@@ -1,5 +1,5 @@
 import type {
-	OrionLabels,
+	OrionAssistantLabels,
 	OrionMessage,
 	OrionWorkflowDomain,
 	OrionWorkflowProposal,
@@ -17,14 +17,14 @@ export type OrionStepController<
 		? (message: string) => Promise<TSummary>
 		: (message: string, context: TSummarizeContext) => Promise<TSummary>;
 	merge: (existing: OrionWorkflowSummary | null, next: TSummary) => TSummary;
-	createSummaryMessage: (summary: TSummary, labels: OrionLabels) => OrionMessage;
-	createConfirmedMessage: (labels: OrionLabels) => OrionMessage;
+	createSummaryMessage: (summary: TSummary, labels: OrionAssistantLabels) => OrionMessage;
+	createConfirmedMessage: (labels: OrionAssistantLabels) => OrionMessage;
 	propose: (summary: TSummary) => Promise<TProposal>;
-	createProposalMessage: (proposal: TProposal, labels: OrionLabels) => OrionMessage;
+	createProposalMessage: (proposal: TProposal, labels: OrionAssistantLabels) => OrionMessage;
 	apply: TApplyContext extends void
 		? (proposal: TProposal) => Promise<void>
 		: (context: TApplyContext, proposal: TProposal) => Promise<void>;
-	createApplySuccessMessage: (labels: OrionLabels) => OrionMessage;
-	createProposalErrorMessage: (labels: OrionLabels) => OrionMessage;
-	createApplyErrorMessage: (labels: OrionLabels) => OrionMessage;
+	createApplySuccessMessage: (labels: OrionAssistantLabels) => OrionMessage;
+	createProposalErrorMessage: (labels: OrionAssistantLabels) => OrionMessage;
+	createApplyErrorMessage: (labels: OrionAssistantLabels) => OrionMessage;
 };
