@@ -2,7 +2,7 @@ import {
 	removeMessagesAtPath,
 	replaceLastMessageAtPath,
 	upsertMessageAtPath,
-} from '../../messages';
+} from '../../state/messages';
 import type { SiteConfigActionContext, SiteConfigStepUi } from './workflow';
 import {
 	SWITCH_ACTION_CARD_KEYS,

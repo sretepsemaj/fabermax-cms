@@ -1,5 +1,5 @@
 import type { AssistantElements } from './elements';
-import type { OrionAssistantState } from '../../core/types';
+import type { OrionAssistantState } from '../../../core/types';
 
 export function clampPanelPosition(
 	elements: AssistantElements,

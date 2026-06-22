@@ -1,7 +1,7 @@
-import type { OrionAssistantState, OrionLabels, OrionMessage, OrionPageContext } from '../../core/types';
+import type { OrionAssistantState, OrionLabels, OrionMessage, OrionPageContext } from '../../../core/types';
+import { siteTypeCard } from '../../../core/workflow/siteProfile/cards/siteType';
 
 type AssistantMessageState = Pick<OrionAssistantState, 'messagesByPath'>;
-import { siteTypeCard } from '../../core/workflow/siteProfile/cards/siteType';
 
 export function createSeedMessage(context: OrionPageContext): OrionMessage {
 	if (context.key === 'admin_home') {

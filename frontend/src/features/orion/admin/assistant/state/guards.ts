@@ -1,10 +1,10 @@
 import type {
 	OrionWorkflowState,
 	OrionWorkflowSummary,
-} from '../../core/types';
-import type { OrionContactProposal, OrionContactSummary } from '../../core/workflow/contactPage';
-import type { OrionSiteProposal, OrionSiteSummary } from '../../core/workflow/siteConfig';
-import type { OrionSiteProfileProposal, OrionSummary } from '../../core/workflow/siteProfile';
+} from '../../../core/types';
+import type { OrionContactProposal, OrionContactSummary } from '../../../core/workflow/contactPage';
+import type { OrionSiteProposal, OrionSiteSummary } from '../../../core/workflow/siteConfig';
+import type { OrionSiteProfileProposal, OrionSummary } from '../../../core/workflow/siteProfile';
 
 export function isSiteProfileSummary(summary: OrionWorkflowSummary | null): summary is OrionSummary {
 	return Boolean(summary && 'suggested_profile_key' in summary);

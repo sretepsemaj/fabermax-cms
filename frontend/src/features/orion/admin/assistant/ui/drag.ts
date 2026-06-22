@@ -1,15 +1,15 @@
-import type { OrionAssistantState } from '../../core/types';
+import type { OrionAssistantState } from '../../../core/types';
 import type { AssistantElements } from './elements';
 import { clampPanelPosition } from './panel';
 
 type DragOptions = {
 	elements: AssistantElements;
-	state: OrionAssistantState;
+	getState: () => OrionAssistantState;
 	saveState: () => void;
 	applyState: () => void;
 };
 
-export function bindPanelDrag({ elements, state, saveState, applyState }: DragOptions): void {
+export function bindPanelDrag({ elements, getState, saveState, applyState }: DragOptions): void {
 	let dragging = false;
 	let dragOffset = { x: 0, y: 0 };
 
@@ -28,6 +28,7 @@ export function bindPanelDrag({ elements, state, saveState, applyState }: DragOp
 
 	elements.header?.addEventListener('pointermove', (event) => {
 		if (!dragging || !elements.panel) return;
+		const state = getState();
 		const next = clampPanelPosition(elements, event.clientX - dragOffset.x, event.clientY - dragOffset.y);
 		state.position = next;
 		elements.panel.style.left = `${next.left}px`;
@@ -44,6 +45,7 @@ export function bindPanelDrag({ elements, state, saveState, applyState }: DragOp
 	});
 
 	window.addEventListener('resize', () => {
+		const state = getState();
 		if (state.position && elements.panel && window.innerWidth > 640) {
 			state.position = clampPanelPosition(elements, state.position.left, state.position.top);
 		}

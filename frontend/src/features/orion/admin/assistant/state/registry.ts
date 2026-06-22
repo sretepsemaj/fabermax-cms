@@ -4,11 +4,11 @@ import type {
 	OrionMessageAction,
 	OrionWorkflowDomain,
 	OrionWorkflowState,
-} from '../../core/types';
-import { loadContactPageContext, readPageIdFromPathname } from './cmsPageContext';
-import { contactPageStep } from './steps/contactPageStep';
-import { siteConfigStep } from './steps/siteConfigStep';
-import { siteProfileStep } from './steps/siteProfileStep';
+} from '../../../core/types';
+import { loadContactPageContext, readPageIdFromPathname } from '../context/contactPage';
+import { contactPageStep } from '../steps/contactPageStep';
+import { siteConfigStep } from '../steps/siteConfigStep';
+import { siteProfileStep } from '../steps/siteProfileStep';
 
 type WorkflowSetter = (workflow: OrionWorkflowState) => void;
 type MessageAppender = (message: OrionMessage) => void;

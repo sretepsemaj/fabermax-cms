@@ -18,7 +18,7 @@ import {
 	summarizeContactPageContext,
 } from '../../api';
 import type { ContactPageApplyContext, ContactPageStepContext, OrionStepController } from './types';
-import { isContactProposal, isContactSummary } from '../workflowGuards';
+import { isContactProposal, isContactSummary } from '../state/guards';
 
 type ContactPageActionContext = {
 	action: OrionMessageAction['id'];

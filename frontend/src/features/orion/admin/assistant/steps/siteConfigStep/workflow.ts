@@ -20,7 +20,7 @@ import type {
 	OrionSiteSummary,
 } from '../../../../core/workflow/siteConfig';
 import type { OrionStepController } from '../types';
-import { isSiteProposal, isSiteSummary } from '../../workflowGuards';
+import { isSiteProposal, isSiteSummary } from '../../state/guards';
 
 export type SiteConfigAssistantState = Pick<
 	OrionAssistantState,

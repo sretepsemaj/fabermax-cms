@@ -23,7 +23,7 @@ import type {
 	OrionSummary,
 } from '../../../../core/workflow/siteProfile';
 import type { OrionStepController } from '../types';
-import { isSiteProfileProposal, isSiteProfileSummary } from '../../workflowGuards';
+import { isSiteProfileProposal, isSiteProfileSummary } from '../../state/guards';
 import { SITE_PROFILE_SITE_TYPE_CARD_KEY } from '../../../../core/workflow/siteProfile/cards/types';
 
 export type SiteProfileActionContext = {
