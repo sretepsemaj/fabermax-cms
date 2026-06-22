@@ -1,126 +1,21 @@
 import type {
 	OrionLabels,
 	OrionMessage,
-	OrionMessageAction,
 	OrionWorkflowDomain,
 	OrionWorkflowState,
 } from '../../../core/types';
+import { siteConfigDomainController } from '../siteConfig/controller';
+import { siteProfileDomainController } from '../siteProfile/controller';
+import type {
+	DomainActionContext,
+	DomainControllerAdapter,
+	DomainSubmitContext,
+	MessageAppender,
+	SupportedWorkflowDomain,
+	WorkflowSetter,
+} from '../shared/types/domainController';
 import { loadContactPageContext, readPageIdFromPathname } from '../context/contactPage';
 import { contactPageStep } from '../steps/contactPageStep';
-import { siteConfigStep } from '../steps/siteConfigStep';
-import { siteProfileStep } from '../steps/siteProfileStep';
-
-type WorkflowSetter = (workflow: OrionWorkflowState) => void;
-type MessageAppender = (message: OrionMessage) => void;
-
-type DomainActionContext = {
-	action: OrionMessageAction['id'];
-	workflow: OrionWorkflowState;
-	labels: OrionLabels;
-	pathname: string;
-	setWorkflow: WorkflowSetter;
-	appendMessage: MessageAppender;
-	state: {
-		messagesByPath: Record<string, OrionMessage[]>;
-		workflowsByPath: Record<string, OrionWorkflowState>;
-	};
-	updateVisibleWorkflowContext: () => void;
-};
-
-type DomainSubmitContext = {
-	text: string;
-	workflow: OrionWorkflowState;
-	labels: OrionLabels;
-	pathname: string;
-	setWorkflow: WorkflowSetter;
-	appendMessage: MessageAppender;
-};
-
-type DomainControllerAdapter = {
-	handleAction: (context: DomainActionContext) => Promise<boolean>;
-	handleSubmit: (context: DomainSubmitContext) => Promise<boolean>;
-};
-
-type SupportedWorkflowDomain = Exclude<OrionWorkflowDomain, 'admin_home'>;
-
-const siteProfileController: DomainControllerAdapter = {
-	async handleAction({
-		action,
-		workflow,
-		labels,
-		setWorkflow,
-		appendMessage,
-	}): Promise<boolean> {
-		if (workflow.domain !== 'site_profile') return false;
-		return await siteProfileStep.handleAction({
-			action,
-			workflow,
-			labels,
-			setWorkflow,
-			appendMessage,
-			onApplied() {
-				window.location.reload();
-			},
-		});
-	},
-
-	async handleSubmit({
-		text,
-		workflow,
-		labels,
-		setWorkflow,
-		appendMessage,
-	}): Promise<boolean> {
-		if (workflow.domain !== 'site_profile') return false;
-		return await siteProfileStep.handleSubmit({
-			text,
-			workflow,
-			labels,
-			setWorkflow,
-			appendMessage,
-		});
-	},
-};
-
-const siteConfigController: DomainControllerAdapter = {
-	async handleAction({
-		action,
-		workflow,
-		labels,
-		pathname,
-		setWorkflow,
-		appendMessage,
-		state,
-	}): Promise<boolean> {
-		if (workflow.domain !== 'site_config') return false;
-		return await siteConfigStep.handleAction({
-			action,
-			workflow,
-			labels,
-			pathname,
-			setWorkflow,
-			appendMessage,
-			state,
-		});
-	},
-
-	async handleSubmit({
-		text,
-		workflow,
-		labels,
-		setWorkflow,
-		appendMessage,
-	}): Promise<boolean> {
-		if (workflow.domain !== 'site_config') return false;
-		return await siteConfigStep.handleSubmit({
-			text,
-			workflow,
-			labels,
-			setWorkflow,
-			appendMessage,
-		});
-	},
-};
 
 const contactPageController: DomainControllerAdapter = {
 	async handleAction({
@@ -163,8 +58,8 @@ const contactPageController: DomainControllerAdapter = {
 };
 
 const DOMAIN_CONTROLLERS: Record<SupportedWorkflowDomain, DomainControllerAdapter> = {
-	site_profile: siteProfileController,
-	site_config: siteConfigController,
+	site_profile: siteProfileDomainController,
+	site_config: siteConfigDomainController,
 	contact_page: contactPageController,
 };
 

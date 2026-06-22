@@ -1,21 +1,12 @@
 import type { OrionLabels, OrionPageContext, OrionWorkflowDomain } from '../../../core/types';
+import { siteProfilePageContext } from '../siteProfile/context/pageContext';
+import {
+	siteConfigContextForLabels,
+	siteConfigPageContext,
+} from '../siteConfig/context/pageContext';
+import type { OrionPageContextSeed } from '../shared/types/pageContext';
 import { contactPageContext, contactPageContextForLabels } from './contactPage';
 import { headerNavPageContext } from './headerNav';
-import { siteConfigContextForLabels, siteConfigPageContext } from './siteConfig';
-import { siteProfilePageContext } from './siteProfile';
-
-export type OrionPageContextSeed = {
-	key: string;
-	stepKey: string;
-	stepFallback: string;
-	titleKey: string;
-	titleFallback: string;
-	goalKey: string;
-	goalFallback: string;
-	promptKey: string;
-	promptFallback: string;
-	allowedActions: string[];
-};
 
 const adminHomePageContext: OrionPageContextSeed = {
 	key: 'admin_home',

@@ -1,8 +1,8 @@
 import { contextForDomain, updateVisibleContext } from '../context/pageContext';
-import { appendMessageForPath, messagesForPath } from '../state/messages';
-import { applyPanelVisibility } from '../ui/panel';
-import { renderOrionMessage } from '../render/messageRenderer';
-import { ORION_STATE_CHANGED_EVENT, loadOrionState, saveOrionState } from '../../../core/storage';
+import { appendMessageForPath, messagesForPath } from '../shared/messages';
+import { renderOrionMessage } from '../shared/render/messageRenderer';
+import { ORION_STATE_CHANGED_EVENT, loadOrionState, saveOrionState } from '../shared/storage/orionState';
+import { applyPanelVisibility } from '../shared/ui/panel';
 import type {
 	OrionAssistantState,
 	OrionLabels,

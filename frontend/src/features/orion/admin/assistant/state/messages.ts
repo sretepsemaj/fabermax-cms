@@ -1,5 +1,5 @@
 import type { OrionAssistantState, OrionLabels, OrionMessage, OrionPageContext } from '../../../core/types';
-import { siteTypeCard } from '../../../core/workflow/siteProfile/cards/siteType';
+import { createSiteProfileSeedMessage } from '../siteProfile/messages/bootstrap';
 
 type AssistantMessageState = Pick<OrionAssistantState, 'messagesByPath'>;
 
@@ -18,12 +18,7 @@ export function createSeedMessage(context: OrionPageContext): OrionMessage {
 	}
 
 	if (context.key === 'site_profile') {
-		return {
-			role: 'assistant',
-			text: `${context.step}: ${context.title}
-
-${siteTypeCard.entryMessage}`,
-		};
+		return createSiteProfileSeedMessage(context);
 	}
 
 	return {

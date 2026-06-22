@@ -1,49 +1,8 @@
 import { decideAdminHomeRoute } from '../../api';
 import { getDomainController } from '../state/registry';
 import type { OrionMessageAction } from '../../../core/types';
-import {
-	createWorkflowForDomain,
-	isConfirmationIntent,
-	isSiteConfigIntent,
-} from '../../../core/workflow';
-import { normalizeIntentText } from '../../../core/workflow/shared/text';
+import { isConfirmationIntent } from '../../../core/workflow';
 import type { AssistantControllerStore } from './state';
-
-function isExplicitSiteProfileApplyIntent(text: string): boolean {
-	const normalized = normalizeIntentText(text);
-	if (!normalized) return false;
-
-	return [
-		'save site profile',
-		'save the site profile',
-		'apply site profile',
-		'apply the site profile',
-	].includes(normalized);
-}
-
-function focusSiteConfigCard(cardKey: string): void {
-	window.dispatchEvent(
-		new CustomEvent('orion:site-config-focus-card', {
-			detail: { cardKey },
-		}),
-	);
-}
-
-function cardKeyForAction(
-	store: AssistantControllerStore,
-	action: OrionMessageAction['id'],
-): string | null {
-	if (action === 'switch_to_branding') return 'branding';
-	if (action === 'switch_to_typography') return 'typography';
-	if (action === 'switch_to_theme') return 'theme';
-	if (action === 'switch_to_components') return 'components';
-	if (action === 'switch_to_seo') return 'seo';
-	if (action === 'edit_summary') {
-		const activeCardKey = store.workflow().activeCardKey;
-		return typeof activeCardKey === 'string' ? activeCardKey : null;
-	}
-	return null;
-}
 
 export async function handleAssistantAction(
 	store: AssistantControllerStore,
@@ -84,12 +43,6 @@ export async function handleAssistantAction(
 	if (!handled) return;
 
 	store.applyState();
-	if (store.pathname !== '/admin/site') return;
-
-	const cardKey = cardKeyForAction(store, action);
-	if (cardKey) {
-		focusSiteConfigCard(cardKey);
-	}
 }
 
 export async function handleAssistantSubmit(
@@ -99,60 +52,21 @@ export async function handleAssistantSubmit(
 	store.appendMessage({ role: 'user', text });
 
 	const nextWorkflow = store.workflow();
-	if (
-		nextWorkflow.domain === 'site_profile' &&
-		nextWorkflow.step === 'applied' &&
-		isSiteConfigIntent(text)
-	) {
-		store.setWorkflow(createWorkflowForDomain('site_config'));
-		store.appendMessage({
-			role: 'assistant',
-			text: `${store.labels.siteConfigStep}: ${store.labels.siteConfigTitle}
-
-${store.labels.siteConfigTransition}
-
-${store.labels.siteConfigPrompt}`,
+	const nextController = getDomainController(nextWorkflow.domain);
+	if (nextController?.handleTextIntent) {
+		const handled = await nextController.handleTextIntent({
+			text,
+			workflow: nextWorkflow,
+			labels: store.labels,
+			pathname: store.pathname,
+			setWorkflow(next) {
+				store.setWorkflow(next);
+			},
+			appendMessage: store.appendMessage,
+			state: store.getState(),
+			updateVisibleWorkflowContext: store.updateVisibleWorkflowContext,
 		});
-		store.updateVisibleWorkflowContext();
-		return;
-	}
-
-	if (nextWorkflow.domain === 'site_profile' && nextWorkflow.step === 'confirmed') {
-		if (isConfirmationIntent(text) || isExplicitSiteProfileApplyIntent(text)) {
-			store.appendMessage({
-				role: 'assistant',
-				text: 'Your Site Profile draft is already loaded into the page. Review the settings below and use Save settings when you’re ready, then we can continue to Site Identity & Theme.',
-			});
-			return;
-		}
-	}
-
-	if (nextWorkflow.domain === 'site_profile' && nextWorkflow.step === 'proposal_ready' && nextWorkflow.proposal) {
-		if (isConfirmationIntent(text)) {
-			store.appendMessage({
-				role: 'assistant',
-				text: 'The Site Profile is ready to review. Use Apply site profile when you want me to apply it, or choose an edit action to change a section first.',
-			});
-			return;
-		}
-
-		if (isExplicitSiteProfileApplyIntent(text)) {
-			store.appendMessage({
-				role: 'assistant',
-				text: 'The Site Profile is ready. Use Apply site profile when you want me to apply it, or choose an edit action to revise a section first.',
-			});
-			return;
-		}
-	}
-
-	if (nextWorkflow.domain === 'site_config' && nextWorkflow.step === 'confirmed') {
-		if (isConfirmationIntent(text)) {
-			store.appendMessage({
-				role: 'assistant',
-				text: 'Your Site Identity & Theme draft is already loaded into the page. Review it carefully, then use the SAVE SETTINGS button at the bottom of the page when you’re ready to continue to Step 03: Header & Navigation.',
-			});
-			return;
-		}
+		if (handled) return;
 	}
 
 	if (isConfirmationIntent(text)) {
