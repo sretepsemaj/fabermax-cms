@@ -4,7 +4,7 @@ import { createWorkflowHandoffMessage } from '../../../../orion/core/workflow/sh
 import { createWorkflowForDomain } from '../../../../orion/core/workflow/state';
 import { SITE_THEME_COLOR_KEYS } from '../../forms/themeFields';
 import type { SiteConfigDisplayRuntime } from './types';
-import { committedSiteConfigSummary, isRecord, scrollToSiteConfigCard } from './shared';
+import { committedSiteConfigSummary, isRecord, scrollToSiteConfigCard, siteConfigSummaryFromSite } from './shared';
 
 export function bindThemeCardController(runtime: SiteConfigDisplayRuntime): void {
 	const { elements, root } = runtime;
@@ -17,7 +17,10 @@ export function bindThemeCardController(runtime: SiteConfigDisplayRuntime): void
 			currentWorkflow?.domain === 'site_config'
 				? currentWorkflow
 				: createWorkflowForDomain('site_config');
-		const baseSummary = committedSiteConfigSummary(workflow.draftSummary);
+		const baseSummary =
+			currentWorkflow?.domain === 'site_config' && currentWorkflow.draftSummary
+				? committedSiteConfigSummary(currentWorkflow.draftSummary)
+				: siteConfigSummaryFromSite(runtime.savedSite);
 		const themeSummary = Object.fromEntries(
 			SITE_THEME_COLOR_KEYS.map((key) => [
 				key,

@@ -70,11 +70,10 @@ const resolvedTheme = resolveSiteTheme(siteConfig.theme);
 const defaultThemeVars = siteThemeStyleVars(DEFAULT_SITE_THEME);
 const themeVars = siteThemeStyleVars(resolvedTheme);
 const isAdminPage = Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/admin/auth');
-const isAdminSiteConfigPage = Astro.url.pathname === '/admin/site';
 let orionMessages: Record<string, string> = {};
 
-function previewHeaderNavSettings(settings: HeaderNavSettings | null): HeaderNavSettings | null {
-	if (!settings || !isAdminSiteConfigPage) return settings;
+function inheritSiteThemeHeaderNavSettings(settings: HeaderNavSettings | null): HeaderNavSettings | null {
+	if (!settings) return settings;
 	return {
 		...settings,
 		background_color: null,
@@ -85,8 +84,8 @@ function previewHeaderNavSettings(settings: HeaderNavSettings | null): HeaderNav
 	};
 }
 
-function previewFooterSettings(settings: FooterSettings | null): FooterSettings | null {
-	if (!settings || !isAdminSiteConfigPage) return settings;
+function inheritSiteThemeFooterSettings(settings: FooterSettings | null): FooterSettings | null {
+	if (!settings) return settings;
 	return {
 		...settings,
 		background_color: null,
@@ -95,8 +94,8 @@ function previewFooterSettings(settings: FooterSettings | null): FooterSettings 
 	};
 }
 
-const headerNavPreview = previewHeaderNavSettings(headerNav);
-const footerPreview = previewFooterSettings(footer);
+const headerNavPreview = inheritSiteThemeHeaderNavSettings(headerNav);
+const footerPreview = inheritSiteThemeFooterSettings(footer);
 
 if (isAdminPage) {
 	try {

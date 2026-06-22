@@ -3,7 +3,7 @@ import { loadOrionState, saveOrionState } from '../../../../orion/core/storage';
 import { createWorkflowHandoffMessage } from '../../../../orion/core/workflow/shared/handoff';
 import { createWorkflowForDomain } from '../../../../orion/core/workflow/state';
 import type { SiteConfigDisplayRuntime } from './types';
-import { committedSiteConfigSummary, isRecord, scrollToSiteConfigCard } from './shared';
+import { committedSiteConfigSummary, isRecord, scrollToSiteConfigCard, siteConfigSummaryFromSite } from './shared';
 
 export function bindComponentsCardController(runtime: SiteConfigDisplayRuntime): void {
 	const { elements, root } = runtime;
@@ -16,7 +16,10 @@ export function bindComponentsCardController(runtime: SiteConfigDisplayRuntime):
 			currentWorkflow?.domain === 'site_config'
 				? currentWorkflow
 				: createWorkflowForDomain('site_config');
-		const baseSummary = committedSiteConfigSummary(workflow.draftSummary);
+		const baseSummary =
+			currentWorkflow?.domain === 'site_config' && currentWorkflow.draftSummary
+				? committedSiteConfigSummary(currentWorkflow.draftSummary)
+				: siteConfigSummaryFromSite(runtime.savedSite);
 		const componentsSummary = {
 			container_width: (root.querySelector<HTMLInputElement>('#theme_layout_container_width')?.value ?? '').trim(),
 			content_width: (root.querySelector<HTMLInputElement>('#theme_layout_content_width')?.value ?? '').trim(),

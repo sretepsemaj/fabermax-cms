@@ -3,7 +3,7 @@ import { loadOrionState, saveOrionState } from '../../../../orion/core/storage';
 import { createWorkflowHandoffMessage } from '../../../../orion/core/workflow/shared/handoff';
 import { createWorkflowForDomain } from '../../../../orion/core/workflow/state';
 import type { SiteConfigDisplayRuntime } from './types';
-import { committedSiteConfigSummary, isRecord, scrollToSiteConfigCard } from './shared';
+import { committedSiteConfigSummary, isRecord, scrollToSiteConfigCard, siteConfigSummaryFromSite } from './shared';
 
 export function bindTypographyCardController(runtime: SiteConfigDisplayRuntime): void {
 	const { elements, root } = runtime;
@@ -16,7 +16,10 @@ export function bindTypographyCardController(runtime: SiteConfigDisplayRuntime):
 			currentWorkflow?.domain === 'site_config'
 				? currentWorkflow
 				: createWorkflowForDomain('site_config');
-		const baseSummary = committedSiteConfigSummary(workflow.draftSummary);
+		const baseSummary =
+			currentWorkflow?.domain === 'site_config' && currentWorkflow.draftSummary
+				? committedSiteConfigSummary(currentWorkflow.draftSummary)
+				: siteConfigSummaryFromSite(runtime.savedSite);
 		const primaryFont = elements.primaryFontInput?.value.trim() || '';
 		const brandFont = elements.brandFontInput?.value.trim() || '';
 		const navFont = elements.navFontInput?.value.trim() || '';
