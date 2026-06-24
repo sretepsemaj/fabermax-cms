@@ -1,4 +1,3 @@
-export * from './router';
 export * from './shared/confirmation';
 export * from './shared/text';
 export * from './shared/types';
