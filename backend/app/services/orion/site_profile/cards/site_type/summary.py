@@ -3,16 +3,16 @@ from __future__ import annotations
 from typing import Any
 
 from app.schemas.orion import OrionSiteProfileContext, OrionSiteProfileSummary
+from app.services.site_profile.starter_categories import (
+    STARTER_CATEGORY_DEFINITIONS,
+    infer_starter_category_key,
+)
 from app.services.orion.model import run_orion_json_model
 from app.services.orion.site_profile.cards.site_type.contract import (
     card_contract_for_model,
     empty_card_summary,
 )
 from app.services.orion.site_profile.page_context import site_profile_page_context_for_model
-from app.services.orion.site_profile.starter_categories import (
-    STARTER_CATEGORY_DEFINITIONS,
-    infer_starter_category_key,
-)
 from app.services.orion.text import string_value
 
 

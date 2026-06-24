@@ -5,19 +5,19 @@ from typing import Any
 from app.core.logging import append_orion_runtime_event
 from app.schemas.orion import OrionSiteProfileProposal, OrionSiteProfileSummary
 from app.schemas.site_profile import DefaultPageDefinition
-from app.services.orion.admin_home.steps.site_profile import (
+from app.services.site_profile.defaults import (
     get_site_profile_allowed_templates,
     get_site_profile_default_page_titles,
     get_site_profile_default_profile_context,
 )
-from app.services.orion.site_profile.cards import summarize_site_profile_card
-from app.services.orion.site_profile.page_context import get_site_profile_context
-from app.services.orion.site_profile.starter_categories import (
+from app.services.site_profile.starter_categories import (
     get_starter_category_label,
     infer_starter_category_key,
     starter_category_pages,
     starter_category_templates,
 )
+from app.services.orion.site_profile.cards import summarize_site_profile_card
+from app.services.orion.site_profile.page_context import get_site_profile_context
 from app.services.orion.site_profile.summary_state import merge_site_profile_summary
 
 ALLOWED_SITE_PROFILE_TEMPLATES = set(get_site_profile_allowed_templates())

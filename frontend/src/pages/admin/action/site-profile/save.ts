@@ -1,7 +1,10 @@
 import type { APIRoute } from 'astro';
 
-import { savePostedSiteProfileProposal } from '../../../../features/orion/admin/api/siteProfile';
-import { getStarterCategoryDefinition } from '../../../../features/orion/core/workflow/siteProfile';
+import {
+	getStarterCategoryDefinition,
+	starterPagesForCategory,
+	starterTemplatesForPages,
+} from '../../../../features/orion/core/workflow/siteProfile';
 import { getAdminSiteProfile, updateAdminSiteProfile } from '../../../../features/siteProfile/admin/api';
 import type { SiteProfile } from '../../../../features/siteProfile/core/types';
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
@@ -54,6 +57,12 @@ function isDefaultPageDefinition(value: unknown): value is SiteProfile['default_
 	);
 }
 
+function metadataStringValue(metadata: unknown, key: string): string {
+	if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return '';
+	const value = (metadata as Record<string, unknown>)[key];
+	return typeof value === 'string' ? value : '';
+}
+
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
 	const profileKey = String(form.get('profile_key') || '').trim();
@@ -80,65 +89,52 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			...(current.metadata && typeof current.metadata === 'object' ? current.metadata : {}),
 			...(draftProposal?.metadata && typeof draftProposal.metadata === 'object' ? draftProposal.metadata : {}),
 		};
+		const categoryDefaultPages = starterCategoryKey ? starterPagesForCategory(starterCategoryKey) : [];
+		const categoryTemplates = categoryDefaultPages.length ? starterTemplatesForPages(categoryDefaultPages) : [];
+		const draftStarterCategoryKey = metadataStringValue(draftProposal?.metadata, 'starter_category_key');
 		if (starterCategoryKey) {
 			nextMetadata.starter_category_key = starterCategoryKey;
 		} else {
 			delete nextMetadata.starter_category_key;
 		}
 
-		if (draftProposal) {
-			const savedDraft = await savePostedSiteProfileProposal({
-				profile_key: nextProfileKey,
-				profile_version: String(draftProposal.profile_version || current.profile_version || '').trim() || current.profile_version,
-				label: nextProfileKey === 'general_website' || nextProfileKey === 'artist_portfolio'
-					? 'General Website'
-					: draftedLabel,
-				description: String(draftProposal.description || current.description || '').trim() || current.description,
-				status: String(draftProposal.status || current.status || '').trim() || current.status,
-				is_active: typeof draftProposal.is_active === 'boolean' ? draftProposal.is_active : current.is_active,
-				enabled_templates: Array.isArray(draftProposal.enabled_templates)
+		const next = {
+			...current,
+			profile_key: nextProfileKey,
+			profile_version: String(draftProposal?.profile_version || current.profile_version || '').trim() || current.profile_version,
+			label: nextProfileKey === 'general_website' || nextProfileKey === 'artist_portfolio'
+				? 'General Website'
+				: draftedLabel,
+			description: String(draftProposal?.description || current.description || '').trim() || current.description,
+			status: String(draftProposal?.status || current.status || '').trim() || current.status,
+			is_active: typeof draftProposal?.is_active === 'boolean' ? draftProposal.is_active : current.is_active,
+			localization: {
+				...current.localization,
+				admin_locale: nextAdminLocale,
+			},
+			media_vocabulary: {
+				...current.media_vocabulary,
+				collections: nextCollections,
+			},
+			enabled_templates: starterCategoryKey && starterCategoryKey !== draftStarterCategoryKey && categoryTemplates.length
+				? categoryTemplates
+				: Array.isArray(draftProposal?.enabled_templates)
 					? draftProposal.enabled_templates.filter((item): item is string => typeof item === 'string')
-					: current.enabled_templates,
-				default_pages: Array.isArray(draftProposal.default_pages)
+					: categoryTemplates.length
+						? categoryTemplates
+						: current.enabled_templates,
+			default_pages: starterCategoryKey && starterCategoryKey !== draftStarterCategoryKey && categoryDefaultPages.length
+				? categoryDefaultPages
+				: Array.isArray(draftProposal?.default_pages)
 					? draftProposal.default_pages.filter(isDefaultPageDefinition)
-					: current.default_pages,
-				agent_notes: typeof draftProposal.agent_notes === 'string' ? draftProposal.agent_notes : current.agent_notes,
-				metadata: nextMetadata,
-			}, { apiBaseUrl, headers });
+					: categoryDefaultPages.length
+						? categoryDefaultPages
+						: current.default_pages,
+			agent_notes: typeof draftProposal?.agent_notes === 'string' ? draftProposal.agent_notes : current.agent_notes,
+			metadata: nextMetadata,
+		};
 
-			const next = {
-				...savedDraft,
-				localization: {
-					...savedDraft.localization,
-					admin_locale: nextAdminLocale,
-				},
-				media_vocabulary: {
-					...savedDraft.media_vocabulary,
-					collections: nextCollections,
-				},
-			};
-
-			await updateAdminSiteProfile(next, { apiBaseUrl, headers });
-		} else {
-			const next = {
-				...current,
-				profile_key: nextProfileKey,
-				label: nextProfileKey === 'general_website' || nextProfileKey === 'artist_portfolio'
-					? 'General Website'
-					: current.label,
-				localization: {
-					...current.localization,
-					admin_locale: nextAdminLocale,
-				},
-				media_vocabulary: {
-					...current.media_vocabulary,
-					collections: nextCollections,
-				},
-				metadata: nextMetadata,
-			};
-
-			await updateAdminSiteProfile(next, { apiBaseUrl, headers });
-		}
+		await updateAdminSiteProfile(next, { apiBaseUrl, headers });
 		return redirect(`${redirectWithMessageKey('/admin/site-profile', 'admin.actions.site_profile.saved')}&orion_site_profile_saved=1`, 303);
 	} catch (error) {
 		const message = error instanceof Error && error.message.trim()

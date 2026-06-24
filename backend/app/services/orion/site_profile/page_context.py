@@ -3,17 +3,21 @@ from __future__ import annotations
 from typing import Any
 
 from app.schemas.orion import OrionSiteProfileContext
+from app.services.site_profile.defaults import get_site_profile_allowed_templates
 from app.services.orion.admin_home.steps.site_profile import site_profile_step
 from app.services.orion.site_context import cms_context_for_model
 from app.services.orion.site_profile.summary_state import compact_site_profile_summary_context
 
 
+def _assistant_context_from_step(step: dict[str, Any]) -> dict[str, Any]:
+    assistant_context = step.get("assistant_context")
+    return assistant_context if isinstance(assistant_context, dict) else {}
+
+
 def _allowed_templates_from_parent(parent: dict[str, Any]) -> list[str]:
-    assistant_context = parent.get("assistant_context")
-    if not isinstance(assistant_context, dict):
-        return ["home", "content", "images", "contact"]
+    assistant_context = _assistant_context_from_step(parent)
     value = assistant_context.get("allowed_templates")
-    return [str(item) for item in value] if isinstance(value, list) else ["home", "content", "images", "contact"]
+    return [str(item) for item in value] if isinstance(value, list) else get_site_profile_allowed_templates()
 
 
 
@@ -125,55 +129,35 @@ def _field_catalog_for_page_context() -> dict[str, Any]:
 
 def _parent_step_context() -> dict[str, Any]:
     step = site_profile_step()
-    assistant_context = step.get("assistant_context")
-    if not isinstance(assistant_context, dict):
-        assistant_context = {}
-
-    return {
-        "step": step.get("step", ""),
-        "domain_key": step.get("domain_key", "site_profile"),
-        "page_key": step.get("page_key", "site_profile"),
-        "title": step.get("title", "Site Profile"),
-        "short_description": step.get("short_description", ""),
-        "prompt_summary": step.get("prompt_summary", ""),
-        "route": step.get("route", "/admin/site-profile"),
-        "action_label": step.get("action_label", "Start Step 01"),
-        "assistant_context": {
-            "purpose": assistant_context.get("purpose", step.get("short_description", "")),
-            "owns": assistant_context.get("owns", []),
-            "why_it_matters": assistant_context.get("why_it_matters", []),
-            "what_admin_can_do": assistant_context.get("what_admin_can_do", []),
-            "next_step_after_save": assistant_context.get("next_step_after_save", ""),
-            "allowed_templates": assistant_context.get("allowed_templates", []),
-        },
-    }
+    if not isinstance(step.get("assistant_context"), dict):
+        step["assistant_context"] = {}
+    return step
 
 
 def site_profile_page_context_for_model() -> dict[str, Any]:
     parent = _parent_step_context()
-    assistant_context = parent["assistant_context"]
-    assert isinstance(assistant_context, dict)
+    assistant_context = _assistant_context_from_step(parent)
 
     return {
         "current_location": {
-            "domain_key": parent["domain_key"],
-            "page_key": parent["page_key"],
-            "title": parent["title"],
-            "route": parent["route"],
-            "setup_step": f"step_{parent['step']}",
+            "domain_key": str(parent.get("domain_key", "site_profile")),
+            "page_key": str(parent.get("page_key", "site_profile")),
+            "title": str(parent.get("title", "Site Profile")),
+            "route": str(parent.get("route", "/admin/site-profile")),
+            "setup_step": f"step_{parent.get('step', '')}",
         },
         "site_context": cms_context_for_model(),
         "page_context": {
-            "domain_key": parent["domain_key"],
-            "page_key": parent["page_key"],
-            "step": parent["domain_key"],
-            "title": parent["title"],
-            "purpose": assistant_context.get("purpose") or parent["short_description"],
-            "prompt_summary": parent["prompt_summary"],
+            "domain_key": str(parent.get("domain_key", "site_profile")),
+            "page_key": str(parent.get("page_key", "site_profile")),
+            "step": str(parent.get("domain_key", "site_profile")),
+            "title": str(parent.get("title", "Site Profile")),
+            "purpose": assistant_context.get("purpose") or str(parent.get("short_description", "")),
+            "prompt_summary": str(parent.get("prompt_summary", "")),
             "owns": assistant_context.get("owns", []),
             "why_it_matters": assistant_context.get("why_it_matters", []),
             "what_admin_can_do": assistant_context.get("what_admin_can_do", []),
-            "allowed_templates": assistant_context.get("allowed_templates", []),
+            "allowed_templates": _allowed_templates_from_parent(parent),
             "next_step_after_save": assistant_context.get("next_step_after_save", ""),
         },
         "available_cards": _cards_for_page_context(),
@@ -231,12 +215,11 @@ def site_profile_decide_context_for_model(
 
 def get_site_profile_context() -> OrionSiteProfileContext:
     parent = _parent_step_context()
-    assistant_context = parent["assistant_context"]
-    assert isinstance(assistant_context, dict)
+    assistant_context = _assistant_context_from_step(parent)
 
     return OrionSiteProfileContext(
         task="site_profile_setup",
-        goal=str(assistant_context.get("purpose") or parent["short_description"]),
+        goal=str(assistant_context.get("purpose") or parent.get("short_description", "")),
         summary_shape=_summary_shape_for_parent(parent),
         proposal_shape=_save_shape_for_parent(parent),
         field_catalog=_field_catalog_for_page_context(),

@@ -2,6 +2,7 @@ import { ORION_STATE_CHANGED_EVENT, loadOrionState } from '../../../orion/core/s
 import {
 	SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS,
 	getStagedSiteProfileDisplay,
+	starterPagesForCategory,
 } from '../../../orion/core/workflow/siteProfile';
 import type { SiteProfile } from '../../core/types';
 
@@ -51,6 +52,17 @@ function buildStarterPageEmpty(emptyText: string): string {
 	`;
 }
 
+function renderStarterPagesList(
+	container: HTMLElement | null,
+	pages: Array<{ title: string; path: string; template: string }>,
+	emptyText: string,
+): void {
+	if (!container) return;
+	container.innerHTML = pages.length
+		? pages.map((page) => buildStarterPageRow(page.title, page.path, page.template)).join('')
+		: buildStarterPageEmpty(emptyText);
+}
+
 export function initDisplayController(root: HTMLElement): void {
 	if (root.dataset.siteProfileDisplayInitialized === 'true') return;
 	root.dataset.siteProfileDisplayInitialized = 'true';
@@ -78,6 +90,16 @@ export function initDisplayController(root: HTMLElement): void {
 	const categorySelect = root.querySelector('[data-site-profile-starter-category-select]') as HTMLSelectElement | null;
 	const starterPagesList = root.querySelector('[data-site-profile-starter-pages-list]') as HTMLElement | null;
 	const draftProposalInput = root.querySelector('[data-site-profile-draft-proposal]') as HTMLInputElement | null;
+
+	const renderPagesForSelectedCategory = (): void => {
+		if (!categorySelect) return;
+		const categoryPages = starterPagesForCategory(categorySelect.value);
+		renderStarterPagesList(
+			starterPagesList,
+			categoryPages.length ? categoryPages : savedProfile.default_pages,
+			labels.starterPagesEmpty,
+		);
+	};
 
 	const render = (): void => {
 		const workflow = loadOrionState().workflowsByPath['/admin/site-profile'] ?? null;
@@ -129,10 +151,7 @@ export function initDisplayController(root: HTMLElement): void {
 		}
 
 		if (starterPagesList) {
-			const pages = staged.display.starterPages;
-			starterPagesList.innerHTML = pages.length
-				? pages.map((page) => buildStarterPageRow(page.title, page.path, page.template)).join('')
-				: buildStarterPageEmpty(labels.starterPagesEmpty);
+			renderStarterPagesList(starterPagesList, staged.display.starterPages, labels.starterPagesEmpty);
 		}
 
 		if (draftProposalInput) {
@@ -147,4 +166,5 @@ export function initDisplayController(root: HTMLElement): void {
 	window.addEventListener(ORION_STATE_CHANGED_EVENT, render);
 	window.addEventListener('storage', render);
 	window.addEventListener('focus', render);
+	categorySelect?.addEventListener('change', renderPagesForSelectedCategory);
 }

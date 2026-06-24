@@ -110,7 +110,3 @@ class OrionSiteProfileProposalRequest(BaseModel):
 class OrionSiteProfileProposalData(BaseModel):
     summary: OrionSiteProfileSummary
     proposal: OrionSiteProfileProposal
-
-
-class OrionSiteProfileSavePostRequest(BaseModel):
-    proposal: OrionSiteProfileProposal

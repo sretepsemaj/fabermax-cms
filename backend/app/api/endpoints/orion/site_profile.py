@@ -3,11 +3,9 @@ from __future__ import annotations
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
 from app.core.logging import append_orion_runtime_event
-from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.orion import (
     OrionSiteProfileContextData,
@@ -15,11 +13,8 @@ from app.schemas.orion import (
     OrionSiteProfileDecisionRequest,
     OrionSiteProfileProposalData,
     OrionSiteProfileProposalRequest,
-    OrionSiteProfileSavePostRequest,
 )
-from app.schemas.site_profile import SiteProfileRead
 from app.services.orion.site_profile import (
-    apply_site_profile_proposal,
     decide_site_profile_route,
     get_site_profile_context,
     propose_site_profile_post,
@@ -132,22 +127,5 @@ def post_orion_site_profile_proposal(
         ok=True,
         data=OrionSiteProfileProposalData(summary=summary, proposal=proposal),
         meta=ApiMeta(resource="admin.orion.site_profile", action="propose"),
-        error=None,
-    )
-
-
-
-@router.post("/save-post", response_model=ApiResponse[SiteProfileRead])
-def post_orion_site_profile_save_post(
-    payload: OrionSiteProfileSavePostRequest,
-    _: None = Depends(require_admin),
-    db: Session = Depends(get_db),
-) -> ApiResponse[SiteProfileRead]:
-    profile = apply_site_profile_proposal(db, payload.proposal)
-
-    return ApiResponse(
-        ok=True,
-        data=profile,
-        meta=ApiMeta(resource="admin.orion.site_profile", action="apply"),
         error=None,
     )

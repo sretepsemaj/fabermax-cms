@@ -1,56 +1,5 @@
 from __future__ import annotations
 
-from typing import Any
-
-SITE_PROFILE_TEMPLATES = ["home", "content", "images", "contact"]
-DEFAULT_SITE_PROFILE_PAGE_TITLES = ["Home", "About", "Contact"]
-
-
-def get_site_profile_allowed_templates() -> list[str]:
-    return SITE_PROFILE_TEMPLATES.copy()
-
-
-def get_site_profile_default_profile_context() -> dict[str, Any]:
-    return {
-        "profile_key": "general_website",
-        "label": "General Website",
-        "description": "General website setup.",
-        "enabled_templates": SITE_PROFILE_TEMPLATES.copy(),
-        "default_pages": [
-            {
-                "title": "Home",
-                "path": "/",
-                "template": "home",
-            },
-            {
-                "title": "About",
-                "path": "/about",
-                "template": "content",
-            },
-            {
-                "title": "Contact",
-                "path": "/contact",
-                "template": "contact",
-            },
-        ],
-        "template_defaults": {},
-    }
-
-
-def get_site_profile_default_page_titles() -> list[str]:
-    default_profile = get_site_profile_default_profile_context()
-    default_pages = default_profile.get("default_pages")
-    if isinstance(default_pages, list):
-        titles = [
-            str(page.get("title", "")).strip()
-            for page in default_pages
-            if isinstance(page, dict) and str(page.get("title", "")).strip()
-        ]
-        if titles:
-            return titles
-    return DEFAULT_SITE_PROFILE_PAGE_TITLES.copy()
-
-
 def site_profile_step() -> dict[str, object]:
     collects = [
         "site type, such as portfolio, gallery, services, restaurant, shop, or brochure site",
@@ -75,8 +24,6 @@ def site_profile_step() -> dict[str, object]:
             "purpose": "Teach the CMS what kind of website is being built before visual setup or page editing begins.",
             "owns": collects,
             "collects": collects,
-            "allowed_templates": get_site_profile_allowed_templates(),
-            "default_profile": get_site_profile_default_profile_context(),
             "cards": [
                 {
                     "card_key": "site_type",
