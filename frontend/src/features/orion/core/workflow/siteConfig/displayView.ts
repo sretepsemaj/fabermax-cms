@@ -193,11 +193,15 @@ function mergedThemeFromSummary(summary: OrionSiteSummary, base: SiteConfig): Si
 			resolveSiteFontKey(theme.fonts?.primary ?? theme.primary_font ?? '') ??
 			DEFAULT_SITE_FONT_KEY;
 		const resolvedBrandFont =
-			resolveSiteFontKey(summary.brand_font.trim() || summary.site_name_font.trim()) ??
-			(resolveSiteFontKey(theme.fonts?.brand ?? '') ?? null);
+			cardKey === 'typography'
+				? resolveSiteFontKey(summary.brand_font.trim() || summary.site_name_font.trim()) || null
+				: resolveSiteFontKey(summary.brand_font.trim() || summary.site_name_font.trim()) ??
+					(resolveSiteFontKey(theme.fonts?.brand ?? '') ?? null);
 		const resolvedNavFont =
-			resolveSiteFontKey(summary.nav_font.trim()) ??
-			(resolveSiteFontKey(theme.fonts?.nav ?? '') ?? null);
+			cardKey === 'typography'
+				? resolveSiteFontKey(summary.nav_font.trim()) || null
+				: resolveSiteFontKey(summary.nav_font.trim()) ??
+					(resolveSiteFontKey(theme.fonts?.nav ?? '') ?? null);
 		theme.fonts = {
 			...(theme.fonts ?? {}),
 			primary: resolvedPrimaryFont,

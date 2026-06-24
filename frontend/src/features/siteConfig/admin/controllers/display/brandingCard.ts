@@ -56,6 +56,7 @@ export function bindBrandingCardController(runtime: SiteConfigDisplayRuntime): v
 				Boolean(message.review) &&
 				Boolean(message.actions?.some((messageAction) => messageAction.id === 'edit_summary')),
 		);
+		removeMessageByReplaceKey(state, pathname, 'site-config-branding-handoff');
 		upsertMessageAtPath(
 			state,
 			pathname,

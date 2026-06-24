@@ -58,6 +58,7 @@ export function bindTypographyCardController(runtime: SiteConfigDisplayRuntime):
 				Boolean(message.review) &&
 				Boolean(message.actions?.some((messageAction) => messageAction.id === 'edit_summary')),
 		);
+		removeMessageByReplaceKey(state, pathname, 'site-config-typography-handoff');
 		upsertMessageAtPath(
 			state,
 			pathname,

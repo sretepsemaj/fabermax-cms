@@ -59,6 +59,7 @@ export function bindThemeCardController(runtime: SiteConfigDisplayRuntime): void
 				Boolean(message.review) &&
 				Boolean(message.actions?.some((messageAction) => messageAction.id === 'edit_summary')),
 		);
+		removeMessageByReplaceKey(state, pathname, 'site-config-theme-handoff');
 		upsertMessageAtPath(
 			state,
 			pathname,
