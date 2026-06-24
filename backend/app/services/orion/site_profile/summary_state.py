@@ -9,6 +9,7 @@ from app.services.orion.text import string_list, string_value
 CARD_OWNED_FIELDS: dict[str, set[str]] = {
     "site_type": {
         "suggested_profile_key",
+        "starter_category_key",
         "site_type",
         "business_type",
         "primary_work",
@@ -28,6 +29,7 @@ def compact_site_profile_summary_context(value: Any) -> dict[str, object] | None
     compact: dict[str, object] = {
         "site_type": {
             "suggested_profile_key": string_value(value.get("suggested_profile_key")),
+            "starter_category_key": string_value(value.get("starter_category_key")),
             "site_type": string_value(value.get("site_type")),
             "business_type": string_value(value.get("business_type")),
             "primary_work": string_value(value.get("primary_work")) or string_value(value.get("work")),
@@ -136,6 +138,12 @@ def merge_site_profile_summary(
         suggested_profile_key=_merge_text_field(
             card_key=card_key,
             field_name="suggested_profile_key",
+            next_data=next_data,
+            previous_data=previous_summary,
+        ),
+        starter_category_key=_merge_text_field(
+            card_key=card_key,
+            field_name="starter_category_key",
             next_data=next_data,
             previous_data=previous_summary,
         ),

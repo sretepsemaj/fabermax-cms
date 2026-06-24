@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { savePostedSiteProfileProposal } from '../../../../features/orion/admin/api/siteProfile';
+import { getStarterCategoryDefinition } from '../../../../features/orion/core/workflow/siteProfile';
 import { getAdminSiteProfile, updateAdminSiteProfile } from '../../../../features/siteProfile/admin/api';
 import type { SiteProfile } from '../../../../features/siteProfile/core/types';
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
@@ -56,6 +57,8 @@ function isDefaultPageDefinition(value: unknown): value is SiteProfile['default_
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
 	const profileKey = String(form.get('profile_key') || '').trim();
+	const starterCategoryKeyValue = String(form.get('starter_category_key') || '').trim();
+	const starterCategoryKey = getStarterCategoryDefinition(starterCategoryKeyValue)?.key || '';
 	const adminLocale = String(form.get('admin_locale') || '').trim().toLowerCase();
 	const draftProposal = readDraftProposal(form.get('orion_draft_proposal'));
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
@@ -73,6 +76,15 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		const nextProfileKey = profileKey || draftedProfileKey;
 		const draftedLabel = String(draftProposal?.label || current.label || '').trim() || current.label;
 		const nextCollections = csvList(form.get('collections'));
+		const nextMetadata = {
+			...(current.metadata && typeof current.metadata === 'object' ? current.metadata : {}),
+			...(draftProposal?.metadata && typeof draftProposal.metadata === 'object' ? draftProposal.metadata : {}),
+		};
+		if (starterCategoryKey) {
+			nextMetadata.starter_category_key = starterCategoryKey;
+		} else {
+			delete nextMetadata.starter_category_key;
+		}
 
 		if (draftProposal) {
 			const savedDraft = await savePostedSiteProfileProposal({
@@ -91,9 +103,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 					? draftProposal.default_pages.filter(isDefaultPageDefinition)
 					: current.default_pages,
 				agent_notes: typeof draftProposal.agent_notes === 'string' ? draftProposal.agent_notes : current.agent_notes,
-				metadata: draftProposal.metadata && typeof draftProposal.metadata === 'object'
-					? draftProposal.metadata
-					: current.metadata,
+				metadata: nextMetadata,
 			}, { apiBaseUrl, headers });
 
 			const next = {
@@ -124,6 +134,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 					...current.media_vocabulary,
 					collections: nextCollections,
 				},
+				metadata: nextMetadata,
 			};
 
 			await updateAdminSiteProfile(next, { apiBaseUrl, headers });

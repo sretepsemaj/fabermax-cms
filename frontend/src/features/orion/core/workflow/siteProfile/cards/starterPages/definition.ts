@@ -25,8 +25,8 @@ export const starterPagesCard: SiteProfileCard = {
 	title: 'Starter Pages',
 	applyLabel: 'Apply starter pages',
 	entryMessage:
-		'You’re on Starter Pages. This card chooses the first top-navigation pages the site should launch with and which templates the CMS should prepare for them.',
-	successMessage: 'Starter Pages applied. We now have enough to review the full Site Profile setup.',
+		'You’re on Starter Pages. This card confirms the starting pages and templates Orion should use for launch navigation. This is only the initial structure, and you can change, rename, add, or remove pages later in Pages.',
+	successMessage: 'Starter Pages applied. We now have enough to review the full Site Profile starter setup.',
 	nextCardKey: null,
 	draftFromSummary: starterPagesDraftFromSummary,
 	isSummary: isStarterPagesSummary,

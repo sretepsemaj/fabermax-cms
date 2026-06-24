@@ -4,6 +4,13 @@ import type {
 	OrionSiteProfileProposal,
 	OrionSummary,
 } from './types';
+import {
+	buildStarterPageDefinitions,
+	inferStarterCategoryKey,
+	starterCategoryLabel,
+	starterPagesForCategory,
+	starterTemplatesForPages,
+} from './starterSetup';
 
 export type SiteProfileDisplay = {
 	profile: SiteProfile;
@@ -31,6 +38,10 @@ function tokenizeValue(value: string): string {
 	return compact.split(' ').filter(Boolean).join('_');
 }
 
+function stringMetadataValue(metadata: Record<string, unknown> | null | undefined, key: string): string {
+	return typeof metadata?.[key] === 'string' ? metadata[key] : '';
+}
+
 function baseSiteProfile(saved?: SiteProfile | null): SiteProfile {
 	return saved ?? {
 		id: 1,
@@ -54,20 +65,6 @@ function baseSiteProfile(saved?: SiteProfile | null): SiteProfile {
 		created_at: null,
 		updated_at: null,
 	};
-}
-
-function pagePathForTitle(title: string): string {
-	const normalized = title.trim().toLowerCase();
-	if (normalized === 'home') return '/';
-	return `/${normalized.replace(/\s+/g, '-')}`;
-}
-
-function pageTemplateForTitle(title: string): string {
-	const normalized = title.trim().toLowerCase();
-	if (normalized === 'home') return 'home';
-	if (normalized === 'gallery') return 'images';
-	if (normalized === 'contact') return 'contact';
-	return 'content';
 }
 
 function cleanSiteTypePhrase(value: string): string {
@@ -140,17 +137,39 @@ function currentSummaryCardKey(summary: OrionSummary): string | null {
 	return typeof summary.model_input?.card_key === 'string' ? summary.model_input.card_key : null;
 }
 
+function summaryStarterCategoryKey(summary: OrionSummary, saved?: SiteProfile | null): string {
+	return summary.starter_category_key
+		|| inferStarterCategoryKey(summary.admin_message, summary.site_type, summary.business_type, summary.primary_work)
+		|| stringMetadataValue(saved?.metadata as Record<string, unknown> | undefined, 'starter_category_key');
+}
+
 function starterPagesFromSummary(summary: OrionSummary, saved?: SiteProfile | null): OrionDefaultPageDefinition[] {
 	const cardKey = currentSummaryCardKey(summary);
-	const titles = cardKey === 'starter_pages'
-		? (summary.suggested_default_pages.length ? summary.suggested_default_pages : [...DEFAULT_SITE_PROFILE_PAGE_TITLES])
-		: saved?.default_pages.map((page) => page.title) ?? [];
+	const starterCategoryKey = summaryStarterCategoryKey(summary, saved);
+	const categoryPages = starterPagesForCategory(starterCategoryKey);
 
-	return titles.map((title) => ({
-		title,
-		path: pagePathForTitle(title),
-		template: pageTemplateForTitle(title),
-	}));
+	if (cardKey === 'starter_pages') {
+		if (summary.suggested_default_pages.length) return buildStarterPageDefinitions(summary.suggested_default_pages);
+		if (categoryPages.length) return categoryPages;
+		return buildStarterPageDefinitions(DEFAULT_SITE_PROFILE_PAGE_TITLES);
+	}
+
+	if (cardKey === 'site_type' && categoryPages.length) return categoryPages;
+
+	if (saved?.default_pages.length) return saved.default_pages;
+	if (categoryPages.length) return categoryPages;
+	return buildStarterPageDefinitions(DEFAULT_SITE_PROFILE_PAGE_TITLES);
+}
+
+function starterPagesFromProposal(proposal: OrionSiteProfileProposal, saved?: SiteProfile | null): OrionDefaultPageDefinition[] {
+	if (proposal.default_pages.length) return proposal.default_pages;
+	const proposalMetadata = proposal.metadata as Record<string, unknown> | undefined;
+	const starterCategoryKey = stringMetadataValue(proposalMetadata, 'starter_category_key')
+		|| stringMetadataValue(saved?.metadata as Record<string, unknown> | undefined, 'starter_category_key');
+	const categoryPages = starterPagesForCategory(starterCategoryKey);
+	if (categoryPages.length) return categoryPages;
+	if (saved?.default_pages.length) return saved.default_pages;
+	return buildStarterPageDefinitions(DEFAULT_SITE_PROFILE_PAGE_TITLES);
 }
 
 export function siteProfileDisplayFromProposal(
@@ -158,7 +177,10 @@ export function siteProfileDisplayFromProposal(
 	saved?: SiteProfile | null,
 ): SiteProfileDisplay {
 	const base = baseSiteProfile(saved);
-	const starterPages = proposal.default_pages.length ? proposal.default_pages : base.default_pages;
+	const starterPages = starterPagesFromProposal(proposal, saved);
+	const proposalMetadata = proposal.metadata as Record<string, unknown> | undefined;
+	const starterCategoryKey = stringMetadataValue(proposalMetadata, 'starter_category_key')
+		|| stringMetadataValue(base.metadata as Record<string, unknown>, 'starter_category_key');
 
 	return {
 		profile: {
@@ -169,10 +191,15 @@ export function siteProfileDisplayFromProposal(
 			description: proposal.description || base.description,
 			status: proposal.status || base.status,
 			is_active: proposal.is_active,
-			enabled_templates: proposal.enabled_templates,
+			enabled_templates: proposal.enabled_templates.length ? proposal.enabled_templates : starterTemplatesForPages(starterPages),
 			default_pages: starterPages,
 			agent_notes: proposal.agent_notes,
-			metadata: proposal.metadata,
+			metadata: {
+				...base.metadata,
+				...proposal.metadata,
+				starter_category_key: starterCategoryKey,
+				starter_category_label: starterCategoryLabel(starterCategoryKey),
+			},
 		},
 		starterPages,
 	};
@@ -185,11 +212,14 @@ export function siteProfileDisplayFromSummary(
 	const base = baseSiteProfile(saved);
 	const cardKey = currentSummaryCardKey(summary);
 	const profileKey = derivedProfileKey(summary, saved);
+	const starterCategoryKey = summaryStarterCategoryKey(summary, saved);
 	const starterPages = starterPagesFromSummary(summary, saved);
 	const siteTypePhrase = cleanSiteTypePhrase(summary.site_type);
 	const enabledTemplates = cardKey === 'starter_pages'
-		? (summary.suggested_templates.length ? summary.suggested_templates : [...DEFAULT_SITE_PROFILE_TEMPLATES])
-		: base.enabled_templates;
+		? (summary.suggested_templates.length ? summary.suggested_templates : starterTemplatesForPages(starterPages))
+		: cardKey === 'site_type' && starterPages.length
+			? starterTemplatesForPages(starterPages)
+		: (base.enabled_templates.length ? base.enabled_templates : [...DEFAULT_SITE_PROFILE_TEMPLATES]);
 
 	return {
 		profile: {
@@ -201,11 +231,18 @@ export function siteProfileDisplayFromSummary(
 			enabled_templates: enabledTemplates,
 			default_pages: cardKey === 'starter_pages' ? starterPages : (starterPages.length ? starterPages : base.default_pages),
 			agent_notes: [
+				starterCategoryLabel(starterCategoryKey) ? `Starter setup: ${starterCategoryLabel(starterCategoryKey)}` : '',
 				siteTypePhrase ? `Site type: ${siteTypePhrase}` : '',
 				summary.business_type ? `Business type: ${summary.business_type}` : '',
 				summary.primary_work ? `Primary work: ${summary.primary_work}` : '',
 				summary.audience ? `Audience: ${summary.audience}` : '',
+				'Starter pages and navigation can be changed later in Pages.',
 			].filter(Boolean).join('; ') || base.agent_notes,
+			metadata: {
+				...base.metadata,
+				starter_category_key: starterCategoryKey,
+				starter_category_label: starterCategoryLabel(starterCategoryKey),
+			},
 		},
 		starterPages,
 	};

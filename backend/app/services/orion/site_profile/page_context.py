@@ -24,6 +24,7 @@ def _summary_shape_for_parent(parent: dict[str, Any]) -> dict[str, object]:
         "card_summary": {
             "site_type": {
                 "site_type": "string|null",
+                "starter_category_key": "string|null",
                 "business_type": "string|null",
                 "primary_work": "string|null",
                 "audience": "string|null",
@@ -53,6 +54,7 @@ def _save_shape_for_parent(parent: dict[str, Any]) -> dict[str, object]:
         "agent_notes": "string",
         "metadata": {
             "site_type": "string",
+            "starter_category_key": "string",
             "business_type": "string",
             "primary_work": "string",
             "audience": "string",
@@ -244,6 +246,7 @@ def get_site_profile_context() -> OrionSiteProfileContext:
         model_instruction=(
             "Use site_profile_page_context_for_model as the source of page context. "
             "Use the active_card contract as the source of truth for field changes. "
+            "Treat starter_category_key as the normalized starter setup choice that drives only the initial pages and navigation structure. "
             "Keep JSON keys, card keys, and template values in English. "
             "Use only allowed template values. Put only active-card field names in missing_fields."
         ),

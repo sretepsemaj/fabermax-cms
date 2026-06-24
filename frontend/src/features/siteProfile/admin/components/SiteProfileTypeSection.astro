@@ -2,6 +2,10 @@
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
 
+import {
+	SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS,
+	starterCategoryLabel,
+} from '../../../orion/core/workflow/siteProfile';
 import type { SiteProfile } from '../../core/types';
 
 type Props = {
@@ -11,6 +15,9 @@ type Props = {
 
 const { profile, t } = Astro.props;
 const profileKey = profile.profile_key ?? 'general_website';
+const starterCategoryKey = typeof profile.metadata?.starter_category_key === 'string'
+	? profile.metadata.starter_category_key
+	: '';
 
 function humanProfileLabel(key: string, fallback = ''): string {
 	const cleanFallback = fallback.trim();
@@ -33,6 +40,7 @@ function humanProfileLabel(key: string, fallback = ''): string {
 }
 
 const currentProfileLabel = humanProfileLabel(profileKey, profile.label ?? '');
+const currentStarterCategoryLabel = starterCategoryLabel(starterCategoryKey);
 ---
 
 <div class="grid gap-4" data-site-profile-type-section>
@@ -47,5 +55,26 @@ const currentProfileLabel = humanProfileLabel(profileKey, profile.label ?? '');
 				</option>
 			) : null}
 		</AdminSelect>
+	</AdminField>
+
+	<AdminField
+		label={t('admin.index.site_profile.starter_setup_category', 'Starter setup category')}
+		forId="starter_category_key"
+		help={t(
+			'admin.index.site_profile.starter_setup_category_help',
+			'This starter category gives Orion an initial set of pages and navigation. You can change, rename, add, or remove pages later in Pages.',
+		)}
+	>
+		<AdminSelect id="starter_category_key" name="starter_category_key" data-site-profile-starter-category-select>
+			<option value="">{t('admin.index.site_profile.starter_setup_category_empty', 'Choose a starter setup category')}</option>
+			{SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS.map((definition) => (
+				<option value={definition.key} selected={definition.key === starterCategoryKey}>
+					{definition.label}
+				</option>
+			))}
+		</AdminSelect>
+		{currentStarterCategoryLabel ? (
+			<p class="text-xs text-[var(--admin-color-muted)]">{currentStarterCategoryLabel}</p>
+		) : null}
 	</AdminField>
 </div>

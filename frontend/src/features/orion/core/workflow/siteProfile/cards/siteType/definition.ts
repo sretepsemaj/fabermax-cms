@@ -1,4 +1,5 @@
 import type { OrionSummary } from '../../types';
+import { starterCategoryLabel } from '../../starterSetup';
 import {
 	SITE_PROFILE_SITE_TYPE_CARD_KEY,
 	SITE_PROFILE_STARTER_PAGES_CARD_KEY,
@@ -13,6 +14,7 @@ export function siteTypeDraftFromSummary(summary: OrionSummary | null): OrionSit
 
 	return {
 		site_type: summary.site_type || '',
+		starter_category_key: summary.starter_category_key || '',
 		business_type: summary.business_type || '',
 		primary_work: summary.primary_work || '',
 		audience: summary.audience || '',
@@ -28,8 +30,8 @@ export const siteTypeCard: SiteProfileCard = {
 	title: 'Site Type',
 	applyLabel: 'Apply site type',
 	entryMessage:
-		'You’re on Site Type. This card defines what kind of website this is, what the business or project does, and who it is for.',
-	successMessage: 'Site Type applied. Next, let’s choose the starter pages and templates for the site.',
+		'Tell me what kind of business you run, and I’ll suggest the best starter setup for your site. This gives us a starting set of pages and navigation, and we can change, rename, add, or remove anything later when we get to Pages.',
+	successMessage: 'Site Type applied. Next, let’s confirm the starter pages and templates that this starter setup should launch with.',
 	nextCardKey: SITE_PROFILE_STARTER_PAGES_CARD_KEY,
 	draftFromSummary: siteTypeDraftFromSummary,
 	isSummary: isSiteTypeSummary,
@@ -42,6 +44,7 @@ function siteTypeDraftFromModelInput(value: unknown): OrionSiteProfileSiteTypeDr
 
 	return {
 		site_type: stringValue(cardSummary.site_type),
+		starter_category_key: stringValue(cardSummary.starter_category_key),
 		business_type: stringValue(cardSummary.business_type),
 		primary_work: stringValue(cardSummary.primary_work) || stringValue(cardSummary.work),
 		audience: stringValue(cardSummary.audience),
@@ -54,4 +57,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function stringValue(value: unknown): string {
 	return typeof value === 'string' ? value : '';
+}
+
+export function siteTypeStarterCategoryText(starterCategoryKey: string): string {
+	return starterCategoryLabel(starterCategoryKey) || '';
 }

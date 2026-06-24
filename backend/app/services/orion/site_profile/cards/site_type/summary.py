@@ -4,12 +4,16 @@ from typing import Any
 
 from app.schemas.orion import OrionSiteProfileContext, OrionSiteProfileSummary
 from app.services.orion.model import run_orion_json_model
-from app.services.orion.text import string_value
 from app.services.orion.site_profile.cards.site_type.contract import (
     card_contract_for_model,
     empty_card_summary,
 )
 from app.services.orion.site_profile.page_context import site_profile_page_context_for_model
+from app.services.orion.site_profile.starter_categories import (
+    STARTER_CATEGORY_DEFINITIONS,
+    infer_starter_category_key,
+)
+from app.services.orion.text import string_value
 
 
 SITE_TYPE_SUMMARY_SYSTEM_PROMPT = (
@@ -19,6 +23,7 @@ SITE_TYPE_SUMMARY_SYSTEM_PROMPT = (
     "Keep primary_work focused on what the business does, makes, offers, sells, or shows. "
     "Do not mix audience phrases like customers, clients, visitors, couples, homeowners, or students into primary_work. "
     "If the admin mentions who the site is for, put that in audience instead. "
+    "Choose the best normalized starter_category_key for the business description when possible. "
     "Return JSON only. Keep JSON keys in English."
 )
 
@@ -27,6 +32,7 @@ SITE_TYPE_SUMMARY_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
     "required": [
         "site_type",
+        "starter_category_key",
         "business_type",
         "primary_work",
         "audience",
@@ -34,6 +40,7 @@ SITE_TYPE_SUMMARY_SCHEMA: dict[str, Any] = {
     ],
     "properties": {
         "site_type": {"type": ["string", "null"]},
+        "starter_category_key": {"type": ["string", "null"]},
         "business_type": {"type": ["string", "null"]},
         "primary_work": {"type": ["string", "null"]},
         "audience": {"type": ["string", "null"]},
@@ -106,18 +113,24 @@ def _site_type_model_input(
         "current_card_draft": compact_draft,
         "output_shape": {
             "site_type": "string|null",
+            "starter_category_key": "string|null",
             "business_type": "string|null",
             "primary_work": "string|null",
             "audience": "string|null",
             "missing_fields": ["primary_work"],
         },
+        "starter_category_options": [
+            {"key": definition["key"], "label": definition["label"]}
+            for definition in STARTER_CATEGORY_DEFINITIONS
+        ],
         "rules": {
             "card_boundary": [
-                "Extract only site_type, business_type, primary_work, and audience.",
+                "Extract only site_type, starter_category_key, business_type, primary_work, and audience.",
                 "Do not extract starter pages, page templates, media roles, media collections, site name, logo, colors, fonts, theme, SEO, header, footer, or contact details.",
                 "primary_work means what the person, business, organization, or project actually does, makes, offers, sells, or shows.",
                 "Keep primary_work clean and generic. Do not include audience phrases like for customers, for clients, for visitors, or for homeowners in primary_work.",
                 "site_type and business_type may be inferred from primary_work when the admin gives enough context.",
+                "Choose starter_category_key from the provided normalized category keys when the business description is specific enough.",
                 "If the admin mentions who the site is for, infer audience separately when possible.",
                 "Preserve current_card_draft values unless the admin clearly changes or removes them.",
             ],
@@ -163,6 +176,7 @@ def _summary_from_site_type_output(
     model_status: str,
 ) -> OrionSiteProfileSummary:
     site_type = string_value(output.get("site_type"))
+    starter_category_key = string_value(output.get("starter_category_key"))
     business_type = string_value(output.get("business_type"))
     primary_work = string_value(output.get("primary_work"))
     audience = string_value(output.get("audience"))
@@ -170,6 +184,13 @@ def _summary_from_site_type_output(
         admin_message=admin_message,
         primary_work=primary_work,
         audience=audience,
+    )
+    starter_category_key = _resolved_starter_category_key(
+        starter_category_key=starter_category_key,
+        admin_message=admin_message,
+        site_type=site_type,
+        business_type=business_type,
+        primary_work=primary_work,
     )
     missing_fields = _missing_fields(output.get("missing_fields"), primary_work)
 
@@ -182,6 +203,7 @@ def _summary_from_site_type_output(
             "card_key": "site_type",
             "card_summary": {
                 "site_type": site_type or None,
+                "starter_category_key": starter_category_key or None,
                 "business_type": business_type or None,
                 "primary_work": primary_work or None,
                 "audience": audience or None,
@@ -189,6 +211,7 @@ def _summary_from_site_type_output(
             },
         },
         site_type=site_type,
+        starter_category_key=starter_category_key,
         business_type=business_type,
         primary_work=primary_work,
         audience=audience,
@@ -202,6 +225,7 @@ def _compact_site_type_draft(value: dict[str, object] | None) -> dict[str, objec
         return draft
 
     draft["site_type"] = string_value(value.get("site_type")) or None
+    draft["starter_category_key"] = string_value(value.get("starter_category_key")) or None
     draft["business_type"] = string_value(value.get("business_type")) or None
     draft["primary_work"] = string_value(value.get("primary_work")) or string_value(value.get("work")) or None
     draft["audience"] = string_value(value.get("audience")) or None
@@ -260,16 +284,24 @@ def _normalize_site_type_fields(
     return work_part.strip(), inferred_audience
 
 
+def _resolved_starter_category_key(
+    *,
+    starter_category_key: str,
+    admin_message: str,
+    site_type: str,
+    business_type: str,
+    primary_work: str,
+) -> str:
+    explicit = string_value(starter_category_key)
+    if explicit and any(definition["key"] == explicit for definition in STARTER_CATEGORY_DEFINITIONS):
+        return explicit
+    return infer_starter_category_key(admin_message, site_type, business_type, primary_work)
+
+
 def _missing_fields(value: Any, primary_work: str) -> list[str]:
+    if not primary_work.strip():
+        return ["primary_work"]
+
     if isinstance(value, list):
-        fields = [field for field in value if isinstance(field, str) and field in {"primary_work"}]
-    else:
-        fields = []
-
-    if primary_work:
-        return []
-
-    if "primary_work" not in fields:
-        fields.append("primary_work")
-
-    return fields
+        return [str(item).strip() for item in value if str(item).strip() == "primary_work"]
+    return []

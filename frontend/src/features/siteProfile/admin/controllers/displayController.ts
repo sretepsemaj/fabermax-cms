@@ -1,5 +1,8 @@
 import { ORION_STATE_CHANGED_EVENT, loadOrionState } from '../../../orion/core/storage';
-import { getStagedSiteProfileDisplay } from '../../../orion/core/workflow/siteProfile';
+import {
+	SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS,
+	getStagedSiteProfileDisplay,
+} from '../../../orion/core/workflow/siteProfile';
 import type { SiteProfile } from '../../core/types';
 
 type DisplayLabels = {
@@ -23,6 +26,11 @@ function labelForProfileOption(profile: SiteProfile, generalWebsiteLabel: string
 	return profile.label?.trim() || humanizeToken(profile.profile_key);
 }
 
+function stringMetadataValue(profile: SiteProfile, key: string): string {
+	const value = profile.metadata?.[key];
+	return typeof value === 'string' ? value : '';
+}
+
 function buildStarterPageRow(title: string, path: string, template: string): string {
 	return `
 		<div class="grid gap-1 rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)] md:grid-cols-[1fr_auto] md:items-center">
@@ -42,7 +50,6 @@ function buildStarterPageEmpty(emptyText: string): string {
 		</div>
 	`;
 }
-
 
 export function initDisplayController(root: HTMLElement): void {
 	if (root.dataset.siteProfileDisplayInitialized === 'true') return;
@@ -68,6 +75,7 @@ export function initDisplayController(root: HTMLElement): void {
 
 	const statusEl = root.querySelector('[data-site-profile-display-status]') as HTMLElement | null;
 	const typeSelect = root.querySelector('[data-site-profile-type-select]') as HTMLSelectElement | null;
+	const categorySelect = root.querySelector('[data-site-profile-starter-category-select]') as HTMLSelectElement | null;
 	const starterPagesList = root.querySelector('[data-site-profile-starter-pages-list]') as HTMLElement | null;
 	const draftProposalInput = root.querySelector('[data-site-profile-draft-proposal]') as HTMLInputElement | null;
 
@@ -113,6 +121,13 @@ export function initDisplayController(root: HTMLElement): void {
 			}
 		}
 
+		if (categorySelect) {
+			const starterCategoryKey = stringMetadataValue(displayProfile, 'starter_category_key');
+			if (starterCategoryKey && SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS.some((definition) => definition.key === starterCategoryKey)) {
+				categorySelect.value = starterCategoryKey;
+			}
+		}
+
 		if (starterPagesList) {
 			const pages = staged.display.starterPages;
 			starterPagesList.innerHTML = pages.length
@@ -126,7 +141,6 @@ export function initDisplayController(root: HTMLElement): void {
 				: '';
 			draftProposalInput.value = proposal;
 		}
-
 	};
 
 	render();

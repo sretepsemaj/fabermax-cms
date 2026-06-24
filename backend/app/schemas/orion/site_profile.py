@@ -30,6 +30,7 @@ class OrionSiteProfileSummary(BaseModel):
     model_status: str = "not_configured"
     model_input: dict[str, object] = Field(default_factory=dict)
     suggested_profile_key: str = ""
+    starter_category_key: str = ""
     site_type: str = ""
     business_type: str = ""
     primary_work: str = Field(default="", validation_alias=AliasChoices("primary_work", "work"))

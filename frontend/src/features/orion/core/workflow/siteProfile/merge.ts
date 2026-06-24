@@ -1,7 +1,7 @@
 import type { OrionSummary } from './types';
 import { listValue, stringValue } from '../shared/text';
 
-const SITE_TYPE_FIELDS = new Set(['suggested_profile_key', 'site_type', 'business_type', 'primary_work', 'audience']);
+const SITE_TYPE_FIELDS = new Set(['suggested_profile_key', 'starter_category_key', 'site_type', 'business_type', 'primary_work', 'audience']);
 const STARTER_PAGE_FIELDS = new Set(['suggested_templates', 'suggested_default_pages']);
 
 function nextMissingFields(value: Record<string, unknown>, previous: Record<string, unknown>): string[] {
@@ -57,6 +57,7 @@ export function mergeSiteProfileSummary(previous: OrionSummary | null, next: Ori
 			((previousSummary.model_input as Record<string, unknown>) ?? null) ||
 			undefined,
 		suggested_profile_key: nextStringField('suggested_profile_key', nextSummary, previousSummary),
+		starter_category_key: nextStringField('starter_category_key', nextSummary, previousSummary),
 		site_type: nextStringField('site_type', nextSummary, previousSummary),
 		business_type: nextStringField('business_type', nextSummary, previousSummary),
 		primary_work:

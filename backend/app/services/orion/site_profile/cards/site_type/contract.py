@@ -7,6 +7,7 @@ CARD_KEY = "site_type"
 
 ALLOWED_FIELDS = [
     "site_type",
+    "starter_category_key",
     "business_type",
     "primary_work",
     "audience",
@@ -50,13 +51,15 @@ def card_contract_for_model() -> dict[str, Any]:
         "card_key": CARD_KEY,
         "title": "Site Type",
         "purpose": (
-            "Understand what kind of site we are building and what the person or business does. "
+            "Understand what kind of site we are building, what the person or business does, "
+            "and which normalized starter setup category best fits as the initial page/navigation structure. "
             "This card collects structural setup context, not branding or visual style."
         ),
         "allowed_fields": ALLOWED_FIELDS,
         "required_fields": REQUIRED_FIELDS,
         "field_help": {
             "site_type": "The broad website type, such as portfolio, gallery, services, restaurant, shop, or brochure site.",
+            "starter_category_key": "The normalized starter setup category Orion should use as the initial page and navigation starting point.",
             "business_type": "The kind of person, business, organization, or project the site represents.",
             "primary_work": "What the person or business actually does, makes, offers, sells, or shows.",
             "audience": "Who the site is mainly for. This is useful later for page wording and SEO, but can be left blank.",
@@ -68,6 +71,7 @@ def card_contract_for_model() -> dict[str, Any]:
             "Do not treat site name, logo, colors, fonts, SEO, header, footer, or contact details as Site Type fields.",
             "primary_work is the most important field. If the admin says what they do or make, extract it.",
             "site_type and business_type may be inferred safely from primary_work when the admin gives enough context.",
+            "Use starter_category_key for the best normalized starter setup fit. This is only the initial page and navigation structure, not a permanent limitation.",
             "audience is helpful but optional. Do not mark it missing unless the admin clearly wants audience-specific setup.",
             "If the admin asks about this card or a field, use answer_question.",
             "If the admin provides or changes an allowed field, use update_card.",
@@ -82,6 +86,7 @@ def card_contract_for_model() -> dict[str, Any]:
 def empty_card_summary() -> dict[str, object | None]:
     return {
         "site_type": None,
+        "starter_category_key": None,
         "business_type": None,
         "primary_work": None,
         "audience": None,
@@ -100,7 +105,7 @@ def fallback_decision_answer(
 
     if "page" in compact or "template" in compact:
         return resolved_topic, "starter_pages", (
-            "Starter pages and templates belong to the Starter Pages card. Site Type only handles what kind of site this is and what the business does."
+            "Starter pages and templates belong to the Starter Pages card. Site Type only handles what kind of site this is, what the business does, and the best starter setup category."
         )
 
     if "media" in compact or "collection" in compact or "image" in compact:
@@ -115,12 +120,12 @@ def fallback_decision_answer(
 
     if mode == "answer_question":
         return resolved_topic, target_card_key, (
-            "Site Type captures what kind of website this is, what the business or project does, and optionally who the audience is."
+            "Site Type captures what kind of website this is, what the business or project does, who the audience is if useful, and which starter setup category is the best initial fit."
         )
 
     if mode in {"redirect_domain", "off_topic"}:
         return resolved_topic, target_card_key, (
-            "That belongs outside Site Type. This card only handles the site type, business type, primary work, and optional audience."
+            "That belongs outside Site Type. This card only handles the site type, starter setup category, business type, primary work, and optional audience."
         )
 
     return resolved_topic, target_card_key, None
@@ -135,6 +140,8 @@ def _site_type_topic_from_message(message: str, topic: str | None = None) -> str
 
     if normalized_topic in {"site type", "site_type", "website type", "kind of site"}:
         return "site_type"
+    if normalized_topic in {"starter category", "starter setup", "starter_category_key", "category"}:
+        return "starter_category_key"
     if normalized_topic in {"business type", "business_type", "project type"}:
         return "business_type"
     if normalized_topic in {"work", "primary work", "primary_work", "what they do", "what i do"}:
@@ -142,6 +149,8 @@ def _site_type_topic_from_message(message: str, topic: str | None = None) -> str
     if normalized_topic in {"audience", "customers", "clients", "visitors"}:
         return "audience"
 
+    if "starter" in message and "category" in message:
+        return "starter_category_key"
     if "audience" in message or "customers" in message or "clients" in message or "visitors" in message:
         return "audience"
     if "business" in message or "artist" in message or "gallery" in message or "service" in message:
