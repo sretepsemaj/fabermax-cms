@@ -18,5 +18,5 @@ def test_default_general_website_profile_matches_step_01_launch_shape() -> None:
     assert profile["profile_key"] == "general_website"
     assert profile["label"] == "General Website"
     assert profile["description"] == "General website setup."
-    assert profile["enabled_templates"] == ["home", "content", "images", "contact"]
-    assert [page["title"] for page in profile["default_pages"]] == ["Home", "About", "Contact"]
+    assert profile["template_defaults"]["media"]["source"]["media_role"] == "media_image"
+    assert profile["localization"]["admin_locale"] == "en"

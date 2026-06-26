@@ -31,8 +31,6 @@ export type SiteProfile = {
 	is_active: boolean;
 	media_vocabulary: MediaVocabulary;
 	localization: SiteLocalization;
-	enabled_templates: string[];
-	default_pages: DefaultPageDefinition[];
 	template_defaults: Record<string, unknown>;
 	setup_questions: SetupQuestion[];
 	agent_notes: string;

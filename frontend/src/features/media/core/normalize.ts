@@ -19,7 +19,7 @@ export function normalizeMediaItem(input: unknown): MediaItem {
 		file_key: asString(data.file_key),
 
 		media_type: asString(data.media_type) || 'image',
-		media_role: asString(data.media_role) || 'inventory_image',
+		media_role: asString(data.media_role) || 'media_image',
 		status: asString(data.status) || 'draft',
 		is_featured: asBoolean(data.is_featured, false),
 

@@ -83,7 +83,7 @@ def save_admin_media_db(
 
     media_role = (
         patch_string(patch, "media_role", current.get("media_role"))
-        or "inventory_image"
+        or "media_image"
     )
 
     price = patch_string(patch, "price", current.get("price"))

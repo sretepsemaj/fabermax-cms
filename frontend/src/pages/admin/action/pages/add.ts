@@ -40,8 +40,8 @@ function defaultTitle(template: string): string {
 			return 'Contact';
 		case 'story':
 			return 'Story';
-		case 'images':
-			return 'Images';
+		case 'media':
+			return 'Media';
 		case 'photos':
 			return 'Photos';
 		default:
@@ -70,8 +70,8 @@ function defaultPath(template: string, title: string): string {
 			return '/contact';
 		case 'story':
 			return '/story';
-		case 'images':
-			return '/images';
+		case 'media':
+			return '/media';
 		case 'photos':
 			return '/photos-page';
 		default:

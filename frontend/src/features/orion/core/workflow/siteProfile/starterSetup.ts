@@ -120,7 +120,7 @@ export const SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS = [
 export type SiteProfileStarterCategoryDefinition = (typeof SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS)[number];
 export type SiteProfileStarterCategoryKey = SiteProfileStarterCategoryDefinition['key'];
 
-type StarterPageTemplate = 'home' | 'content' | 'images' | 'contact';
+type StarterPageTemplate = 'home' | 'content' | 'media' | 'contact';
 
 const IMAGE_PAGE_TITLES = new Set(['Gallery', 'Listings', 'Portfolio', 'Shop', 'Stay', 'Work']);
 
@@ -132,7 +132,7 @@ export function starterTemplateForPageTitle(title: string): StarterPageTemplate 
 	const normalized = title.trim();
 	if (normalized === 'Home') return 'home';
 	if (normalized === 'Contact') return 'contact';
-	if (IMAGE_PAGE_TITLES.has(normalized)) return 'images';
+	if (IMAGE_PAGE_TITLES.has(normalized)) return 'media';
 	return 'content';
 }
 

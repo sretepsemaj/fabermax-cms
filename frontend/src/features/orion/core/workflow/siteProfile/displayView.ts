@@ -25,7 +25,7 @@ function defaultLocalization(): SiteLocalization {
 	};
 }
 
-const DEFAULT_SITE_PROFILE_TEMPLATES = ['home', 'content', 'images', 'contact'] as const;
+const DEFAULT_SITE_PROFILE_TEMPLATES = ['home', 'content', 'media', 'contact'] as const;
 const DEFAULT_SITE_PROFILE_PAGE_TITLES = ['Home', 'About', 'Contact'] as const;
 
 function tokenizeValue(value: string): string {

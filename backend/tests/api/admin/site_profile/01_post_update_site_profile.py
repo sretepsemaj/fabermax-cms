@@ -32,7 +32,7 @@ TEST_UPDATE_PAYLOAD = {
     "status": "active",
     "is_active": True,
     "media_vocabulary": {
-        "roles": ["hero_image", "profile_image", "service_image", "project_image"],
+        "roles": ["home_image", "content_image", "contact_image", "media_image"],
         "collections": ["projects", "services"],
     },
     "localization": {
@@ -40,7 +40,7 @@ TEST_UPDATE_PAYLOAD = {
         "fallback_locale": "en",
         "enabled_locales": ["en"],
     },
-    "enabled_templates": ["home", "content", "images", "contact"],
+    "enabled_templates": ["home", "content", "media", "contact"],
     "default_pages": [
         {"title": "Home", "path": "/", "template": "home"},
         {"title": "About", "path": "/about", "template": "content"},
@@ -49,8 +49,8 @@ TEST_UPDATE_PAYLOAD = {
         {"title": "Contact", "path": "/contact", "template": "contact"},
     ],
     "template_defaults": {
-        "images": {
-            "source": {"mode": "all", "media_role": "project_image"},
+        "media": {
+            "source": {"mode": "all", "media_role": "media_image"},
             "display": {"layout": "grid", "show_title": True},
         }
     },

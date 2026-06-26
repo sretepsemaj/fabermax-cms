@@ -33,7 +33,7 @@ try {
 		for (const categoryCandidate of categoryCandidates(category)) {
 			const media = await getMedia({
 				apiBaseUrl,
-				media_role: 'inventory_image',
+				media_role: 'media_image',
 				collection,
 				category: categoryCandidate,
 				limit: 100,

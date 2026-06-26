@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from . import contact, content, home, images
+from . import contact, content, home, media
 from ._types import PageTemplateDefinition, PageTemplateMetadata
 
 
@@ -9,7 +9,7 @@ def list_template_definitions() -> list[PageTemplateDefinition]:
         home.get_template_definition(),
         contact.get_template_definition(),
         content.get_template_definition(),
-        images.get_template_definition(),
+        media.get_template_definition(),
     ]
 
 

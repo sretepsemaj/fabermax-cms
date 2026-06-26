@@ -39,7 +39,7 @@ SITE_PROFILE_DECISION_SCHEMA: dict[str, Any] = {
         },
         "card_key": {
             "type": ["string", "null"],
-            "description": "The active Site Profile card key: site_type or starter_pages.",
+            "description": "The active Site Profile card key: site_type.",
         },
         "target_card_key": {
             "type": ["string", "null"],
@@ -84,13 +84,12 @@ VALID_MODES = {
     "redirect_domain",
     "off_topic",
 }
-VALID_CARD_KEYS = {"site_type", "starter_pages"}
+VALID_CARD_KEYS = {"site_type"}
 VALID_DOMAIN_KEYS = {"site_config", "header_nav", "pages", "media", "footer"}
 VALID_CONFIDENCE = {"low", "medium", "high"}
 
 PROPOSAL_TASK_BY_CARD_KEY = {
     "site_type": "site_profile_site_type_summary",
-    "starter_pages": "site_profile_starter_pages_summary",
 }
 
 

@@ -5,7 +5,7 @@ from typing import Any
 
 from ._types import PageTemplateDefinition, PageTemplateMetadata
 
-TEMPLATE_VALUE = "images"
+TEMPLATE_VALUE = "media"
 
 SOURCE_MODES = {"all", "filtered"}
 LAYOUT_VARIANTS = {"grid"}
@@ -19,7 +19,7 @@ DEFAULT_CONTENT: dict[str, Any] = {
     },
     "source": {
         "mode": "all",
-        "media_role": "inventory_image",
+        "media_role": "media_image",
         "collection": "",
     },
     "display": {
@@ -84,8 +84,8 @@ def _normalize_link(value: Any) -> dict[str, str] | None:
 def get_template_metadata() -> PageTemplateMetadata:
     return {
         "value": TEMPLATE_VALUE,
-        "label": "Images",
-        "description": "Gallery page powered by media role, collection, display settings, and related page links.",
+        "label": "Media",
+        "description": "Media page powered by media role, collection, display settings, and related page links.",
         "structured_fields": [],
     }
 

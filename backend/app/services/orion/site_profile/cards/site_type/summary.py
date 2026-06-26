@@ -3,9 +3,11 @@ from __future__ import annotations
 from typing import Any
 
 from app.schemas.orion import OrionSiteProfileContext, OrionSiteProfileSummary
-from app.services.site_profile.starter_categories import (
+from app.services.site_profile._starter_categories import (
     STARTER_CATEGORY_DEFINITIONS,
     infer_starter_category_key,
+    starter_category_page_titles,
+    starter_category_templates,
 )
 from app.services.orion.model import run_orion_json_model
 from app.services.orion.site_profile.cards.site_type.contract import (
@@ -17,13 +19,14 @@ from app.services.orion.text import string_value
 
 
 SITE_TYPE_SUMMARY_SYSTEM_PROMPT = (
-    "You are an Orion card summary assistant for Step 01 Site Type. "
+    "You are an Orion card summary assistant for Step 01 Site Profile Type. "
     "Your job is to extract only the fields allowed by the active card. "
-    "Do not answer questions. Do not save data. Do not include starter pages, media organization, branding, visual style, SEO, header, or footer fields. "
+    "Do not answer questions. Do not save data. Do not include media organization, branding, visual style, SEO, header, or footer fields. "
     "Keep primary_work focused on what the business does, makes, offers, sells, or shows. "
     "Do not mix audience phrases like customers, clients, visitors, couples, homeowners, or students into primary_work. "
     "If the admin mentions who the site is for, put that in audience instead. "
     "Choose the best normalized starter_category_key for the business description when possible. "
+    "Starter pages and starter templates should follow from that setup; do not ask the model to invent a separate page-planning step. "
     "Return JSON only. Keep JSON keys in English."
 )
 
@@ -117,6 +120,8 @@ def _site_type_model_input(
             "business_type": "string|null",
             "primary_work": "string|null",
             "audience": "string|null",
+            "suggested_default_pages": ["string"],
+            "suggested_templates": ["home|content|media|contact"],
             "missing_fields": ["primary_work"],
         },
         "starter_category_options": [
@@ -126,7 +131,8 @@ def _site_type_model_input(
         "rules": {
             "card_boundary": [
                 "Extract only site_type, starter_category_key, business_type, primary_work, and audience.",
-                "Do not extract starter pages, page templates, media roles, media collections, site name, logo, colors, fonts, theme, SEO, header, footer, or contact details.",
+                "Starter pages and starter templates are derived from the chosen setup and should stay consistent with that setup.",
+                "Do not extract media roles, media collections, site name, logo, colors, fonts, theme, SEO, header, footer, or contact details.",
                 "primary_work means what the person, business, organization, or project actually does, makes, offers, sells, or shows.",
                 "Keep primary_work clean and generic. Do not include audience phrases like for customers, for clients, for visitors, or for homeowners in primary_work.",
                 "site_type and business_type may be inferred from primary_work when the admin gives enough context.",
@@ -193,6 +199,8 @@ def _summary_from_site_type_output(
         primary_work=primary_work,
     )
     missing_fields = _missing_fields(output.get("missing_fields"), primary_work)
+    suggested_default_pages = starter_category_page_titles(starter_category_key)
+    suggested_templates = starter_category_templates(starter_category_key)
 
     return OrionSiteProfileSummary(
         admin_message=admin_message,
@@ -207,6 +215,8 @@ def _summary_from_site_type_output(
                 "business_type": business_type or None,
                 "primary_work": primary_work or None,
                 "audience": audience or None,
+                "suggested_default_pages": suggested_default_pages,
+                "suggested_templates": suggested_templates,
                 "missing_fields": missing_fields,
             },
         },
@@ -215,6 +225,8 @@ def _summary_from_site_type_output(
         business_type=business_type,
         primary_work=primary_work,
         audience=audience,
+        suggested_default_pages=suggested_default_pages,
+        suggested_templates=suggested_templates,
         missing_fields=missing_fields,
     )
 
@@ -229,6 +241,8 @@ def _compact_site_type_draft(value: dict[str, object] | None) -> dict[str, objec
     draft["business_type"] = string_value(value.get("business_type")) or None
     draft["primary_work"] = string_value(value.get("primary_work")) or string_value(value.get("work")) or None
     draft["audience"] = string_value(value.get("audience")) or None
+    draft["suggested_default_pages"] = value.get("suggested_default_pages") if isinstance(value.get("suggested_default_pages"), list) else []
+    draft["suggested_templates"] = value.get("suggested_templates") if isinstance(value.get("suggested_templates"), list) else []
     return draft
 
 

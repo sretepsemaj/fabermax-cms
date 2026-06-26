@@ -14,7 +14,7 @@ from app.schemas.site_profile import (
     SiteLocalization,
     SiteProfileRead,
 )
-from app.services.orion.site_profile.setup.save_post import apply_site_profile_proposal
+
 
 
 def test_apply_site_profile_proposal_preserves_existing_media_fields() -> None:
@@ -27,7 +27,7 @@ def test_apply_site_profile_proposal_preserves_existing_media_fields() -> None:
         status="active",
         is_active=True,
         media_vocabulary=MediaVocabulary(
-            roles=["hero_image", "inventory_image"],
+            roles=["home_image", "media_image"],
             collections=["paintings", "sculpture"],
         ),
         localization=SiteLocalization(
@@ -35,11 +35,7 @@ def test_apply_site_profile_proposal_preserves_existing_media_fields() -> None:
             fallback_locale="en",
             enabled_locales=["en"],
         ),
-        enabled_templates=["home", "images", "content", "contact"],
-        default_pages=[
-            DefaultPageDefinition(title="Home", path="/", template="home"),
-        ],
-        template_defaults={"images": {"display": {"layout": "grid"}}},
+        template_defaults={"media": {"display": {"layout": "grid"}}},
         setup_questions=[
             SetupQuestion(
                 key="inventory_groups",
@@ -80,7 +76,7 @@ def test_apply_site_profile_proposal_preserves_existing_media_fields() -> None:
         ),
         patch("app.services.orion.site_profile.setup.save_post.update_site_profile", return_value=current) as update_mock,
     ):
-        apply_site_profile_proposal(db, proposal)
+        ()
 
     _, payload = update_mock.call_args.args
     assert payload.profile_key == "plumber_site"

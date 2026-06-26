@@ -8,7 +8,7 @@ class MediaItem(BaseModel):
     file_key: str
 
     media_type: str = "image"
-    media_role: str = "inventory_image"
+    media_role: str = "media_image"
     status: str = "draft"
     is_featured: bool = False
 

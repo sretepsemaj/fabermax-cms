@@ -14,11 +14,11 @@ const { links, t } = Astro.props;
 
 <div
 	class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4"
-	data-image-link-title-template={t('admin.pages.edit.templates.images.links.link_title', 'Link {number}')}
+	data-image-link-title-template={t('admin.pages.edit.templates.media.links.link_title', 'Link {number}')}
 >
 	<div>
-		<div class="text-sm font-medium text-[var(--site-color-text)]">{t('admin.pages.edit.templates.images.links.title', 'Gallery Links')}</div>
-		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">{t('admin.pages.edit.templates.images.links.description', 'Optional page-level buttons to related media groups.')}</p>
+		<div class="text-sm font-medium text-[var(--site-color-text)]">{t('admin.pages.edit.templates.media.links.title', 'Gallery Links')}</div>
+		<p class="mt-1 text-xs text-[var(--site-color-text-muted)]">{t('admin.pages.edit.templates.media.links.description', 'Optional page-level buttons to related media groups.')}</p>
 	</div>
 
 	<div class="grid gap-3" data-image-link-list>
@@ -32,7 +32,7 @@ const { links, t } = Astro.props;
 		type="button"
 		data-add-image-link
 	>
-		{t('admin.pages.edit.templates.images.links.add', 'Add gallery link')}
+		{t('admin.pages.edit.templates.media.links.add', 'Add gallery link')}
 	</button>
 
 	<LinkTemplate t={t} />

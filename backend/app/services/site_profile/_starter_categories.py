@@ -160,7 +160,7 @@ def page_template_for_title(title: str) -> str:
     if normalized == "Contact":
         return "contact"
     if normalized in IMAGE_PAGE_TITLES:
-        return "images"
+        return "media"
     return "content"
 
 

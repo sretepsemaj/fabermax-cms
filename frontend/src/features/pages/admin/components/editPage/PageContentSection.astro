@@ -5,7 +5,7 @@ import CmsStructuredField from '../../../templates/admin/components/CmsStructure
 import ContactTemplateEditor from '../../../templates/contact/admin/templateEditor.astro';
 import ContentTemplateEditor from '../../../templates/content/admin/templateEditor.astro';
 import HomeTemplateEditor from '../../../templates/home/admin/templateEditor.astro';
-import ImageTemplateEditor from '../../../templates/images/admin/templateEditor.astro';
+import ImageTemplateEditor from '../../../templates/media/admin/templateEditor.astro';
 
 import type { AdminMediaImageItem } from '../../../../media/core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
@@ -38,7 +38,7 @@ const sectionDescription = page.template === 'home'
 		<ContentTemplateEditor page={page} images={images} t={t} />
 	) : page.template === 'home' ? (
 		<HomeTemplateEditor page={page} t={t} />
-	) : page.template === 'images' ? (
+	) : page.template === 'media' ? (
 		<ImageTemplateEditor page={page} siteProfile={siteProfile} t={t} />
 	) : page.template === 'contact' ? (
 		<ContactTemplateEditor page={page} t={t} />

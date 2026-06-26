@@ -84,7 +84,7 @@ const publishedPages = pages.filter((page) => page.published).length;
 const draftPages = Math.max(0, pages.length - publishedPages);
 const publishedMedia = media.filter((media) => media.status === 'published').length;
 const draftMedia = media.filter((media) => media.status === 'draft').length;
-const inventoryMedia = media.filter((media) => media.media_role === 'inventory_image').length;
+const inventoryMedia = media.filter((media) => media.media_role === 'media_image').length;
 const hasTheme = true;
 
 function cardAction({ href, label }: AdminCardLink) {

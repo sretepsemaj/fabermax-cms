@@ -11,8 +11,8 @@ import ContactPageHeaderEditor from '../../../templates/contact/admin/pageHeader
 import ContactSeoEditor from '../../../templates/contact/admin/seoEditor.astro';
 import HomePageHeaderEditor from '../../../templates/home/admin/pageHeaderEditor.astro';
 import HomeSeoEditor from '../../../templates/home/admin/seoEditor.astro';
-import ImagesPageHeaderEditor from '../../../templates/images/admin/pageHeaderEditor.astro';
-import ImagesSeoEditor from '../../../templates/images/admin/seoEditor.astro';
+import ImagesPageHeaderEditor from '../../../templates/media/admin/pageHeaderEditor.astro';
+import ImagesSeoEditor from '../../../templates/media/admin/seoEditor.astro';
 
 import type { AdminMediaImageItem } from '../../../../media/core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
@@ -69,7 +69,7 @@ const {
 	data-home-template-editor={page.template === 'home' ? '' : undefined}
 	data-content-template-editor={page.template === 'content' ? '' : undefined}
 	data-contact-template-editor={page.template === 'contact' ? '' : undefined}
-	data-image-template-editor={page.template === 'images' ? '' : undefined}
+	data-image-template-editor={page.template === 'media' ? '' : undefined}
 >
 	<input type="hidden" name="id" value={page.id} />
 
@@ -94,7 +94,7 @@ const {
 		<AdminCard>
 			<ContactPageHeaderEditor page={page} t={t} />
 		</AdminCard>
-	) : page.template === 'images' ? (
+	) : page.template === 'media' ? (
 		<AdminCard>
 			<ImagesPageHeaderEditor page={page} t={t} />
 		</AdminCard>
@@ -118,7 +118,7 @@ const {
 			<ContentSeoEditor page={page} t={t} />
 		) : page.template === 'contact' ? (
 			<ContactSeoEditor page={page} t={t} />
-		) : page.template === 'images' ? (
+		) : page.template === 'media' ? (
 			<ImagesSeoEditor page={page} t={t} />
 		) : (
 			<PageSeoSection page={page} t={t} />

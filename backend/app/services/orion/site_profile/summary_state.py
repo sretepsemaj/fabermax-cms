@@ -14,8 +14,6 @@ CARD_OWNED_FIELDS: dict[str, set[str]] = {
         "business_type",
         "primary_work",
         "audience",
-    },
-    "starter_pages": {
         "suggested_templates",
         "suggested_default_pages",
     },
@@ -34,8 +32,6 @@ def compact_site_profile_summary_context(value: Any) -> dict[str, object] | None
             "business_type": string_value(value.get("business_type")),
             "primary_work": string_value(value.get("primary_work")) or string_value(value.get("work")),
             "audience": string_value(value.get("audience")),
-        },
-        "starter_pages": {
             "suggested_templates": string_list(value.get("suggested_templates")),
             "suggested_default_pages": string_list(value.get("suggested_default_pages")),
         },

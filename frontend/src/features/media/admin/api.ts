@@ -271,7 +271,7 @@ export async function uploadAdminContentMedia(
 ): Promise<AdminContentMediaUploadResponse> {
 	const media = await uploadAdminMedia(file, {
 		media_type: 'image',
-		media_role: 'inventory_image',
+		media_role: 'media_image',
 		status: 'published',
 		title: typeof input.title === 'string' && input.title.trim()
 			? input.title.trim()

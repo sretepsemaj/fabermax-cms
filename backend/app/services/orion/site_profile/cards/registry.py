@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.schemas.orion import OrionSiteProfileSummary
-from app.services.orion.site_profile.cards import site_type, starter_pages
+from app.services.orion.site_profile.cards import site_type
 
 
 @dataclass(frozen=True)
@@ -22,12 +22,6 @@ SITE_PROFILE_CARD_REGISTRY: tuple[SiteProfileCardRegistryItem, ...] = (
         contract_for_model=site_type.card_contract_for_model,
         fallback_answer=site_type.fallback_decision_answer,
         summarize=site_type.summarize_site_type_card,
-    ),
-    SiteProfileCardRegistryItem(
-        card_key=starter_pages.CARD_KEY,
-        contract_for_model=starter_pages.card_contract_for_model,
-        fallback_answer=starter_pages.fallback_decision_answer,
-        summarize=starter_pages.summarize_starter_pages_card,
     ),
 )
 

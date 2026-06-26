@@ -13,15 +13,15 @@ type Props = {
 const { value = 'grid', t } = Astro.props;
 const layoutOptions = IMAGE_GALLERY_LAYOUT_OPTIONS.map((option) => ({
 	...option,
-	label: t(`admin.pages.edit.templates.images.layout.${option.value}`, option.label),
-	description: t(`admin.pages.edit.templates.images.layout.${option.value}_description`, option.description),
+	label: t(`admin.pages.edit.templates.media.layout.${option.value}`, option.label),
+	description: t(`admin.pages.edit.templates.media.layout.${option.value}_description`, option.description),
 }));
 ---
 
 <AdminField
-	label={t('admin.pages.edit.templates.images.layout.label', 'Gallery layout')}
+	label={t('admin.pages.edit.templates.media.layout.label', 'Gallery layout')}
 	forId="images-display-layout"
-	help={t('admin.pages.edit.templates.images.layout.help', 'Choose how the selected media should be arranged.')}
+	help={t('admin.pages.edit.templates.media.layout.help', 'Choose how the selected media should be arranged.')}
 >
 	<LayoutCardSelect
 		fieldName="images-display-layout_variant"

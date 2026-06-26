@@ -138,7 +138,7 @@ async def upload_image_media_admin(
     materials: str | None = Form(None),
     status: str | None = Form("draft"),
     is_featured: str | None = Form(None),
-    media_role: str | None = Form("inventory_image"),
+    media_role: str | None = Form("media_image"),
 ) -> ApiResponse[MediaData[dict[str, Any]]]:
     raw = await file.read()
 
@@ -163,7 +163,7 @@ async def upload_image_media_admin(
             materials=materials,
             status=status or "draft",
             is_featured=parsed_is_featured,
-            media_role=media_role or "inventory_image",
+            media_role=media_role or "media_image",
         )
     except HTTPException as exc:
         raise media_api_exception(exc, "create")

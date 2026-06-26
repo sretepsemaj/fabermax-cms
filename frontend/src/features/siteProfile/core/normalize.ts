@@ -1,5 +1,5 @@
 import { asBoolean, asNumber, asObject, asString } from '../../../lib/normalize';
-import type { MediaVocabulary, DefaultPageDefinition, SetupQuestion, SiteLocalization, SiteProfile } from './types';
+import type { MediaVocabulary, SetupQuestion, SiteLocalization, SiteProfile } from './types';
 
 function asStringArray(value: unknown): string[] {
 	if (!Array.isArray(value)) return [];
@@ -22,15 +22,6 @@ function normalizeSiteLocalization(value: unknown): SiteLocalization {
 		fallback_locale: asString(data.fallback_locale) || 'en',
 		enabled_locales: enabled.length ? enabled : ['en'],
 	};
-}
-
-function normalizeDefaultPage(value: unknown): DefaultPageDefinition | null {
-	const data = asObject(value);
-	const title = asString(data.title);
-	const path = asString(data.path);
-	const template = asString(data.template);
-	if (!title || !path || !template) return null;
-	return { title, path, template };
 }
 
 function normalizeSetupQuestion(value: unknown): SetupQuestion | null {
@@ -58,10 +49,6 @@ export function normalizeSiteProfile(input: unknown): SiteProfile {
 		is_active: asBoolean(data.is_active, true),
 		media_vocabulary: normalizeMediaVocabulary(data.media_vocabulary),
 		localization: normalizeSiteLocalization(data.localization),
-		enabled_templates: asStringArray(data.enabled_templates),
-		default_pages: Array.isArray(data.default_pages)
-			? data.default_pages.map(normalizeDefaultPage).filter((page): page is DefaultPageDefinition => Boolean(page))
-			: [],
 		template_defaults: asObject(data.template_defaults),
 		setup_questions: Array.isArray(data.setup_questions)
 			? data.setup_questions.map(normalizeSetupQuestion).filter((question): question is SetupQuestion => Boolean(question))

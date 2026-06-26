@@ -31,7 +31,7 @@ const { t } = await loadAdminContext(Astro, [
 ]);
 const pages = await loadAdminPages(Astro);
 const templatesFromDb: CmsPageTemplateMetadata[] = await loadAdminPageTemplates(Astro);
-const visiblePageTypes = ['home', 'content', 'images', 'contact'];
+const visiblePageTypes = ['home', 'content', 'media', 'contact'];
 
 const templates: CmsTemplateCardDefinition[] = templatesFromDb.filter((templateMeta) => {
 	const value = String(templateMeta.value || '').trim().toLowerCase();

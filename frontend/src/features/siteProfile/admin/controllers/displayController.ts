@@ -94,9 +94,10 @@ export function initDisplayController(root: HTMLElement): void {
 	const renderPagesForSelectedCategory = (): void => {
 		if (!categorySelect) return;
 		const categoryPages = starterPagesForCategory(categorySelect.value);
+		const savedCategoryPages = starterPagesForCategory(stringMetadataValue(savedProfile, 'starter_category_key'));
 		renderStarterPagesList(
 			starterPagesList,
-			categoryPages.length ? categoryPages : savedProfile.default_pages,
+			categoryPages.length ? categoryPages : savedCategoryPages,
 			labels.starterPagesEmpty,
 		);
 	};

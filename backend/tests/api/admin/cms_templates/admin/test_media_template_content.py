@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.cms.templates.images import get_default_content, normalize_content
+from app.cms.templates.media import get_default_content, normalize_content
 
 
 def assert_images_content_contract(content: dict) -> None:

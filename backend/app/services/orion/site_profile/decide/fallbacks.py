@@ -13,11 +13,12 @@ def fallback_target_from_message(message: str) -> tuple[str | None, str | None]:
     compact = _compact_message(message)
 
     card_aliases = {
-        "starter page": "starter_pages",
-        "starter pages": "starter_pages",
-        "template": "starter_pages",
-        "templates": "starter_pages",
         "site type": "site_type",
+        "site profile type": "site_type",
+        "starter page": "site_type",
+        "starter pages": "site_type",
+        "template": "site_type",
+        "templates": "site_type",
         "business type": "site_type",
         "audience": "site_type",
         "what i do": "site_type",
@@ -90,7 +91,7 @@ def fallback_answer(
     if final_domain and not final_answer:
         final_answer = (
             f"That belongs to {final_domain.replace('_', ' ').title()}, not Site Profile. "
-            "Site Profile handles site type and launch navigation starter pages."
+            "Site Profile handles the site profile type and the initial starter page structure."
         )
     if final_card and not final_answer and final_card != active_card_key:
         final_answer = (

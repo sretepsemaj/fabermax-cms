@@ -5,7 +5,6 @@ from typing import Any
 from app.models import SiteProfile
 from app.schemas.site_profile import (
     MediaVocabulary,
-    DefaultPageDefinition,
     SetupQuestion,
     SiteLocalization,
     SiteProfileRead,
@@ -18,18 +17,6 @@ def _as_dict(value: Any) -> dict[str, Any]:
 
 def _as_list(value: Any) -> list[Any]:
     return value if isinstance(value, list) else []
-
-
-def _default_pages(value: Any) -> list[DefaultPageDefinition]:
-    pages: list[DefaultPageDefinition] = []
-    for item in _as_list(value):
-        if not isinstance(item, dict):
-            continue
-        try:
-            pages.append(DefaultPageDefinition(**item))
-        except Exception:
-            continue
-    return pages
 
 
 def _setup_questions(value: Any) -> list[SetupQuestion]:
@@ -55,8 +42,6 @@ def serialize_site_profile(row: SiteProfile) -> SiteProfileRead:
         is_active=bool(row.is_active),
         media_vocabulary=MediaVocabulary(**_as_dict(row.media_vocabulary_json)),
         localization=SiteLocalization(**_as_dict(row.localization_json)),
-        enabled_templates=[str(item) for item in _as_list(row.enabled_templates_json)],
-        default_pages=_default_pages(row.default_pages_json),
         template_defaults=_as_dict(row.template_defaults_json),
         setup_questions=_setup_questions(row.setup_questions_json),
         agent_notes=row.agent_notes or "",

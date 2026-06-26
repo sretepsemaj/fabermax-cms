@@ -211,9 +211,9 @@ def list_public_featured_media_db(
 def get_public_media_labels_db(
     db: Session,
     *,
-    media_role: str = "inventory_image",
+    media_role: str = "media_image",
 ) -> dict[str, list[dict[str, Any]]]:
-    normalized_role = str(media_role or "inventory_image").strip().lower()
+    normalized_role = str(media_role or "media_image").strip().lower()
     base_filters: list[ColumnElement[bool]] = [
         Media.is_deleted.is_(False),
         Media.status == "published",

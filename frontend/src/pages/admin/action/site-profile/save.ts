@@ -2,8 +2,6 @@ import type { APIRoute } from 'astro';
 
 import {
 	getStarterCategoryDefinition,
-	starterPagesForCategory,
-	starterTemplatesForPages,
 } from '../../../../features/orion/core/workflow/siteProfile';
 import { getAdminSiteProfile, updateAdminSiteProfile } from '../../../../features/siteProfile/admin/api';
 import type { SiteProfile } from '../../../../features/siteProfile/core/types';
@@ -46,17 +44,6 @@ function readDraftProposal(value: FormDataEntryValue | null): Partial<SiteProfil
 	}
 }
 
-function isDefaultPageDefinition(value: unknown): value is SiteProfile['default_pages'][number] {
-	return Boolean(
-		value
-		&& typeof value === 'object'
-		&& !Array.isArray(value)
-		&& typeof (value as { title?: unknown }).title === 'string'
-		&& typeof (value as { path?: unknown }).path === 'string'
-		&& typeof (value as { template?: unknown }).template === 'string',
-	);
-}
-
 function metadataStringValue(metadata: unknown, key: string): string {
 	if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return '';
 	const value = (metadata as Record<string, unknown>)[key];
@@ -89,13 +76,14 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			...(current.metadata && typeof current.metadata === 'object' ? current.metadata : {}),
 			...(draftProposal?.metadata && typeof draftProposal.metadata === 'object' ? draftProposal.metadata : {}),
 		};
-		const categoryDefaultPages = starterCategoryKey ? starterPagesForCategory(starterCategoryKey) : [];
-		const categoryTemplates = categoryDefaultPages.length ? starterTemplatesForPages(categoryDefaultPages) : [];
-		const draftStarterCategoryKey = metadataStringValue(draftProposal?.metadata, 'starter_category_key');
 		if (starterCategoryKey) {
 			nextMetadata.starter_category_key = starterCategoryKey;
 		} else {
 			delete nextMetadata.starter_category_key;
+		}
+		const draftStarterCategoryKey = metadataStringValue(draftProposal?.metadata, 'starter_category_key');
+		if (starterCategoryKey && starterCategoryKey !== draftStarterCategoryKey) {
+			delete nextMetadata.starter_page_paths;
 		}
 
 		const next = {
@@ -116,20 +104,6 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 				...current.media_vocabulary,
 				collections: nextCollections,
 			},
-			enabled_templates: starterCategoryKey && starterCategoryKey !== draftStarterCategoryKey && categoryTemplates.length
-				? categoryTemplates
-				: Array.isArray(draftProposal?.enabled_templates)
-					? draftProposal.enabled_templates.filter((item): item is string => typeof item === 'string')
-					: categoryTemplates.length
-						? categoryTemplates
-						: current.enabled_templates,
-			default_pages: starterCategoryKey && starterCategoryKey !== draftStarterCategoryKey && categoryDefaultPages.length
-				? categoryDefaultPages
-				: Array.isArray(draftProposal?.default_pages)
-					? draftProposal.default_pages.filter(isDefaultPageDefinition)
-					: categoryDefaultPages.length
-						? categoryDefaultPages
-						: current.default_pages,
 			agent_notes: typeof draftProposal?.agent_notes === 'string' ? draftProposal.agent_notes : current.agent_notes,
 			metadata: nextMetadata,
 		};

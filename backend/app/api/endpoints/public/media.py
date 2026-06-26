@@ -55,7 +55,7 @@ def list_public_media(
 
 @router.get("/labels", response_model=ApiResponse[MediaLabels])
 def get_public_media_labels(
-    media_role: str = Query("inventory_image"),
+    media_role: str = Query("media_image"),
     db: Session = Depends(get_db),
 ) -> ApiResponse[dict[str, Any]]:
     labels = get_public_media_labels_db(db, media_role=media_role)

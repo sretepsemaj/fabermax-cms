@@ -14,7 +14,7 @@ def test_gallery_business_type_does_not_duplicate_gallery_in_profile_key_or_labe
         primary_work="showcases and exhibits artwork online",
         audience="customers online",
         suggested_default_pages=["Home", "Gallery", "About", "Contact"],
-        suggested_templates=["home", "images", "content", "contact"],
+        suggested_templates=["home", "media", "content", "contact"],
     )
 
     proposal = propose_site_profile_from_summary(summary)

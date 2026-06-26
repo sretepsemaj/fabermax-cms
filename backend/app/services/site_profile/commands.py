@@ -6,6 +6,7 @@ from app.models import SiteProfile
 from app.schemas.site_profile import SiteProfileRead, SiteProfileUpdate
 from app.services.site_profile._serializers import serialize_site_profile
 from app.services.site_profile._defaults import default_general_website_profile
+from app.services.site_profile._starter_pages import sync_starter_pages_for_category
 from app.services.site_profile._vocabulary import sanitize_media_roles
 
 
@@ -21,8 +22,6 @@ def create_default_site_profile_row(db: Session) -> SiteProfile:
         is_active=data["is_active"],
         media_vocabulary_json=data["media_vocabulary"],
         localization_json=data["localization"],
-        enabled_templates_json=data["enabled_templates"],
-        default_pages_json=data["default_pages"],
         template_defaults_json=data["template_defaults"],
         setup_questions_json=data["setup_questions"],
         agent_notes=data["agent_notes"],
@@ -39,13 +38,6 @@ def ensure_site_profile_row(db: Session) -> SiteProfile:
     if row is not None:
         defaults = default_general_website_profile()
         changed = False
-
-        enabled_templates = list(row.enabled_templates_json or [])
-        for template in defaults["enabled_templates"]:
-            if template not in enabled_templates:
-                enabled_templates.append(template)
-                changed = True
-        row.enabled_templates_json = enabled_templates
 
         localization = dict(row.localization_json or {})
         for key, value in defaults["localization"].items():
@@ -88,12 +80,20 @@ def update_site_profile(
     row.media_vocabulary_json = media_vocabulary
     if "localization" in payload_fields:
         row.localization_json = payload.localization.model_dump()
-    row.enabled_templates_json = payload.enabled_templates
-    row.default_pages_json = [page.model_dump() for page in payload.default_pages]
     row.template_defaults_json = payload.template_defaults
     row.setup_questions_json = [question.model_dump() for question in payload.setup_questions]
     row.agent_notes = payload.agent_notes
-    row.metadata_json = payload.metadata
+    metadata = dict(payload.metadata or {})
+
+    starter_category_key = metadata.get("starter_category_key")
+    starter_page_paths = metadata.get("starter_page_paths")
+    sync_result = sync_starter_pages_for_category(
+        db,
+        starter_category_key=str(starter_category_key) if isinstance(starter_category_key, str) else None,
+        managed_paths=starter_page_paths if isinstance(starter_page_paths, list) else None,
+    )
+    metadata["starter_page_paths"] = sync_result.get("managed_paths", [])
+    row.metadata_json = metadata
 
     db.commit()
     db.refresh(row)

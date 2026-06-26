@@ -39,8 +39,6 @@ class SiteProfileBase(BaseModel):
 
     media_vocabulary: MediaVocabulary = Field(default_factory=MediaVocabulary)
     localization: SiteLocalization = Field(default_factory=SiteLocalization)
-    enabled_templates: list[str] = Field(default_factory=list)
-    default_pages: list[DefaultPageDefinition] = Field(default_factory=list)
     template_defaults: dict[str, Any] = Field(default_factory=dict)
     setup_questions: list[SetupQuestion] = Field(default_factory=list)
 

@@ -20,8 +20,6 @@ class SiteProfile(Base, TimestampMixin):
 
     media_vocabulary_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     localization_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
-    enabled_templates_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
-    default_pages_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     template_defaults_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     setup_questions_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
 

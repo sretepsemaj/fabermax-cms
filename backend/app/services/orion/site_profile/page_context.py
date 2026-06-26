@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.schemas.orion import OrionSiteProfileContext
-from app.services.site_profile.defaults import get_site_profile_allowed_templates
+from app.services.site_profile._defaults import get_site_profile_allowed_templates
 from app.services.orion.admin_home.steps.site_profile import site_profile_step
 from app.services.orion.site_context import cms_context_for_model
 from app.services.orion.site_profile.summary_state import compact_site_profile_summary_context
@@ -24,7 +24,7 @@ def _allowed_templates_from_parent(parent: dict[str, Any]) -> list[str]:
 def _summary_shape_for_parent(parent: dict[str, Any]) -> dict[str, object]:
     templates = "|".join(_allowed_templates_from_parent(parent))
     return {
-        "card_key": "site_type|starter_pages",
+        "card_key": "site_type",
         "card_summary": {
             "site_type": {
                 "site_type": "string|null",
@@ -32,8 +32,6 @@ def _summary_shape_for_parent(parent: dict[str, Any]) -> dict[str, object]:
                 "business_type": "string|null",
                 "primary_work": "string|null",
                 "audience": "string|null",
-            },
-            "starter_pages": {
                 "suggested_default_pages": ["string"],
                 "suggested_templates": [templates],
             },
@@ -69,7 +67,6 @@ def _save_shape_for_parent(parent: dict[str, Any]) -> dict[str, object]:
 
 CARD_SEQUENCE_REQUIRED_FIELDS: dict[str, list[str]] = {
     "site_type": ["primary_work"],
-    "starter_pages": [],
 }
 
 
@@ -167,7 +164,7 @@ def site_profile_page_context_for_model() -> dict[str, Any]:
             "Use site_context to recognize when the admin asks about another CMS domain.",
             "Use page_context for Site Profile page-level answers.",
             "Use active_card for field changes. Only the active card may update data.",
-            "Use card_key values only for cards on this page: site_type, starter_pages.",
+            "Use card_key values only for cards on this page: site_type.",
             "Use target_card_key only when the target is another Site Profile card.",
             "Use target_domain_key when the target belongs to another CMS domain.",
         ],
@@ -200,8 +197,8 @@ def site_profile_decide_context_for_model(
         "admin_message": str(admin_message or "").strip(),
         "decision_shape": {
             "mode": "update_card|answer_question|save_card|switch_card|redirect_domain|off_topic",
-            "card_key": "site_type|starter_pages|null",
-            "target_card_key": "site_type|starter_pages|null",
+            "card_key": "site_type|null",
+            "target_card_key": "site_type|null",
             "target_domain_key": "site_config|header_nav|pages|media|footer|null",
             "offer_navigation": "boolean",
             "topic": "string|null",
@@ -229,7 +226,7 @@ def get_site_profile_context() -> OrionSiteProfileContext:
         model_instruction=(
             "Use site_profile_page_context_for_model as the source of page context. "
             "Use the active_card contract as the source of truth for field changes. "
-            "Treat starter_category_key as the normalized starter setup choice that drives only the initial pages and navigation structure. "
+            "Treat starter_category_key as the normalized setup choice carried by Site Profile Type that drives the initial pages and navigation structure. "
             "Keep JSON keys, card keys, and template values in English. "
             "Use only allowed template values. Put only active-card field names in missing_fields."
         ),

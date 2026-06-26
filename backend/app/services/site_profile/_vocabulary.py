@@ -2,44 +2,52 @@ from __future__ import annotations
 
 
 ALLOWED_SITE_PROFILE_MEDIA_ROLES = [
-    "hero_image",
-    "profile_image",
-    "inventory_image",
-    "service_image",
+    "home_image",
+    "content_image",
     "contact_image",
-    "project_image"
+    "media_image",
 ]
 
 MEDIA_ROLE_ALIASES = {
-    "about_image": "profile_image",
-    "about_portrait": "profile_image",
-    "artist_image": "profile_image",
-    "owner_image": "profile_image",
-    "portrait_image": "profile_image",
-    "profile_photo": "profile_image",
-    "staff_image": "team_image",
-    "team_photo": "team_image",
+    "hero": "home_image",
+    "hero_image": "home_image",
+    "hero_photo": "home_image",
+    "banner_image": "home_image",
+    "home": "home_image",
+    "home_photo": "home_image",
+    "about_image": "content_image",
+    "about_portrait": "content_image",
+    "artist_image": "content_image",
+    "content": "content_image",
+    "owner_image": "content_image",
+    "portrait_image": "content_image",
+    "profile_image": "content_image",
+    "profile_photo": "content_image",
     "contact_banner_image": "contact_image",
     "contact_photo": "contact_image",
-    "before_after_image": "service_image",
-    "service_photo": "service_image",
-    "artwork_image": "inventory_image",
-    "catalog_image": "inventory_image",
-    "content_image": "inventory_image",
-    "dry_good_image": "inventory_image",
-    "featured_baked_item_photo": "inventory_image",
-    "featured_piece": "inventory_image",
-    "featured_piece_image": "inventory_image",
-    "gallery_image": "inventory_image",
-    "inventory_photo": "inventory_image",
-    "plant_image": "inventory_image",
-    "product_image": "inventory_image",
-    "product_photo": "inventory_image",
-    "project_image": "project_image",
+    "artwork_image": "media_image",
+    "before_after_image": "media_image",
+    "catalog_image": "media_image",
+    "dry_good_image": "media_image",
+    "featured_baked_item_photo": "media_image",
+    "featured_piece": "media_image",
+    "featured_piece_image": "media_image",
+    "gallery_image": "media_image",
+    "images_image": "media_image",
+    "inventory_image": "media_image",
+    "inventory_photo": "media_image",
+    "media": "media_image",
+    "plant_image": "media_image",
+    "product_image": "media_image",
+    "product_photo": "media_image",
+    "project_image": "media_image",
+    "project_photo": "media_image",
+    "service_image": "content_image",
+    "service_photo": "content_image",
 }
 
 
-def normalize_Media_role(value: str) -> str:
+def normalize_media_role(value: str) -> str:
     normalized = str(value or "").strip().lower().replace("-", "_").replace(" ", "_")
     return MEDIA_ROLE_ALIASES.get(normalized, normalized)
 
@@ -54,7 +62,7 @@ def sanitize_media_roles(values: list[str]) -> tuple[list[str], list[str]]:
         if not original:
             continue
 
-        normalized = normalize_Media_role(original)
+        normalized = normalize_media_role(original)
         if normalized not in allowed:
             warnings.append(f"Removed unsupported media role: {original}")
             continue

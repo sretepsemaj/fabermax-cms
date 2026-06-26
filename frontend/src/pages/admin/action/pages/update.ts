@@ -108,7 +108,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			seo_description: String(form.get('seo_description') || '').trim() || null,
 		};
 
-		if (template === 'content' || template === 'images' || template === 'home' || template === 'contact') {
+		if (template === 'content' || template === 'media' || template === 'home' || template === 'contact') {
 			const rawJson = String(form.get('content_json') ?? '').trim();
 			const candidate = rawJson ? rawJson : '{}';
 

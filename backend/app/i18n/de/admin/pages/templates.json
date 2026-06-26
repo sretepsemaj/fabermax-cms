@@ -1,10 +1,10 @@
 {
   "admin.pages.templates.home.label": "Startseite",
   "admin.pages.templates.content.label": "Inhalt",
-  "admin.pages.templates.images.label": "Bilder",
+  "admin.pages.templates.media.label": "Media",
   "admin.pages.templates.contact.label": "Kontakt",
   "admin.pages.templates.home.description": "Startseiten-Vorlage mit geordneten Abschnitten, beginnend mit einem Hero-Abschnitt.",
   "admin.pages.templates.content.description": "Inhaltsseiten-Vorlage mit Seitenkopf und wiederverwendbaren Inhaltsabschnitten.",
-  "admin.pages.templates.images.description": "Galerieseite, gesteuert durch Media-Rolle, Sammlung, Anzeigeeinstellungen und verwandte Seitenlinks.",
+  "admin.pages.templates.media.description": "Media-Seite, gesteuert durch Media-Rolle, Sammlung, Anzeigeeinstellungen und verwandte Seitenlinks.",
   "admin.pages.templates.contact.description": "Kontaktseiten-Vorlage mit Seitenkopf und wiederverwendbaren Kontaktdetail-Abschnitten."
 }

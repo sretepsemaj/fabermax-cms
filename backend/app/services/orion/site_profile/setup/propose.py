@@ -5,12 +5,12 @@ from typing import Any
 from app.core.logging import append_orion_runtime_event
 from app.schemas.orion import OrionSiteProfileProposal, OrionSiteProfileSummary
 from app.schemas.site_profile import DefaultPageDefinition
-from app.services.site_profile.defaults import (
+from app.services.site_profile._defaults import (
     get_site_profile_allowed_templates,
     get_site_profile_default_page_titles,
     get_site_profile_default_profile_context,
 )
-from app.services.site_profile.starter_categories import (
+from app.services.site_profile._starter_categories import (
     get_starter_category_label,
     infer_starter_category_key,
     starter_category_pages,
@@ -26,17 +26,17 @@ TEMPLATE_ALIASES = {
     "about": "content",
     "article": "content",
     "blog": "content",
-    "gallery": "images",
+    "gallery": "media",
     "landing": "home",
     "main": "home",
     "menu": "content",
-    "minimal storefront": "images",
-    "portfolio": "images",
+    "minimal storefront": "media",
+    "portfolio": "media",
     "service": "content",
     "services": "content",
-    "shop": "images",
-    "store": "images",
-    "storefront": "images",
+    "shop": "media",
+    "store": "media",
+    "storefront": "media",
     "story": "content",
 }
 
@@ -206,7 +206,7 @@ def _log_site_profile_proposal_event(
 def _page_template_for_title(title: str) -> str:
     normalized = title.strip().lower()
     if normalized in {"gallery", "listings", "portfolio", "shop", "stay", "work"}:
-        return "images"
+        return "media"
     if normalized == "home":
         return "home"
     if normalized == "contact":

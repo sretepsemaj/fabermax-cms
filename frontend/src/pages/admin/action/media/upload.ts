@@ -30,7 +30,7 @@ function readMaterials(form: FormData): string | undefined {
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
 	const file = form.get('file');
-	const mediaRole = readTrimmed(form, 'media_role') ?? 'inventory_image';
+	const mediaRole = readTrimmed(form, 'media_role') ?? 'media_image';
 
 	if (!(file instanceof File)) return redirect('/admin/media/images', 303);
 
