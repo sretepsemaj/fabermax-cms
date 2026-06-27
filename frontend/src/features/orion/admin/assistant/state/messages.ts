@@ -22,7 +22,7 @@ export function createSeedMessage(
 	}
 
 	if (context.key === 'site_profile') {
-		return createSiteProfileSeedMessage(context);
+		return createSiteProfileSeedMessage(context, labels);
 	}
 
 	return {

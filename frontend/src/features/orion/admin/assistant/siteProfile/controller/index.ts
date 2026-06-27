@@ -44,7 +44,7 @@ async function handleSiteProfileTextIntent({
 		if (isConfirmationIntent(text) || isExplicitSiteProfileApplyIntent(text)) {
 			appendMessage({
 				role: 'assistant',
-				text: 'Your Site Profile draft is already loaded into the page. Review the settings below and use Save settings when you’re ready, then we can continue to Site Identity & Theme.',
+				text: labels.confirmedReview,
 			});
 			return true;
 		}
@@ -54,7 +54,7 @@ async function handleSiteProfileTextIntent({
 		if (isConfirmationIntent(text)) {
 			appendMessage({
 				role: 'assistant',
-				text: 'The Site Profile is ready to review. Use Apply site profile when you want me to apply it, or choose an edit action to change a section first.',
+				text: labels.readyReview,
 			});
 			return true;
 		}
@@ -62,7 +62,7 @@ async function handleSiteProfileTextIntent({
 		if (isExplicitSiteProfileApplyIntent(text)) {
 			appendMessage({
 				role: 'assistant',
-				text: 'The Site Profile is ready. Use Apply site profile when you want me to apply it, or choose an edit action to revise a section first.',
+				text: labels.saveSettingsHint,
 			});
 			return true;
 		}

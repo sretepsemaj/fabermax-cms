@@ -1,8 +1,6 @@
 import type { SiteProfileActionContext, SiteProfileStepUi } from '../workflow';
 import {
-	committedDraftWorkflow,
 	collectingWorkflow,
-	confirmSiteProfileDraft,
 	editSiteProfileCardKeyFromAction,
 	getSiteProfileCard,
 	getSiteProfileCardByKey,
@@ -23,8 +21,13 @@ export async function handleSiteProfileAction(
 ): Promise<boolean> {
 	if (workflow.domain !== 'site_profile') return false;
 
-	if (action === 'confirm_summary') {
-		await confirmSiteProfileDraft(ui, { workflow, labels, setWorkflow, appendMessage });
+	if (action === 'confirm_summary' || action === 'apply_proposal') {
+		setWorkflow({
+			...workflow,
+			draftSummary: workflow.summary,
+			draftProposal: workflow.proposal,
+		});
+		appendMessage(ui.createConfirmedMessage(labels));
 		return true;
 	}
 
@@ -45,16 +48,6 @@ export async function handleSiteProfileAction(
 		if (!targetCard) return true;
 		setWorkflow(collectingWorkflow(workflow, targetCard.cardKey, true));
 		appendMessage(ui.createEditMessage(labels));
-		return true;
-	}
-
-	if (action === 'apply_proposal') {
-		setWorkflow({
-			...committedDraftWorkflow(workflow),
-			step: 'confirmed',
-			returnToFinalReview: false,
-		});
-		appendMessage(ui.createConfirmedMessage(labels));
 		return true;
 	}
 

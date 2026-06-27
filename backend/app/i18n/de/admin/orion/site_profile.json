@@ -1,0 +1,15 @@
+{
+  "admin.orion.site_profile.preview.site_type.title": "Vorschau für den Profiltyp ist bereit",
+  "admin.orion.site_profile.preview.site_type.description": "Prüfe den Profiltyp und die Startseiten auf dieser Seite. Wenn alles passt, nutze unten auf der Seite den Button SAVE SETTINGS.",
+  "admin.orion.site_profile.preview.starter_pages.title": "Vorschau der Startseiten ist bereit",
+  "admin.orion.site_profile.preview.starter_pages.description": "Prüfe die Startseiten auf dieser Seite. Wenn die Liste passt, nutze unten auf der Seite den Button SAVE SETTINGS.",
+  "admin.orion.site_profile.preview.proposal_title": "Website-Profil-Vorschau ist bereit",
+  "admin.orion.site_profile.preview.proposal_description": "Prüfe das Website-Profil auf dieser Seite. Wenn alles passt, nutze unten auf der Seite den Button SAVE SETTINGS.",
+  "admin.orion.site_profile.card.site_type.entry": "Sag mir, für welches Unternehmen, Projekt oder welche kreative Arbeit diese Website gedacht ist. Dann schlage ich den passenden Website-Profiltyp vor. Dadurch bekommen wir erste Seiten und eine Navigation als Startpunkt. Später können wir in Pages alles ändern, umbenennen, hinzufügen oder entfernen.",
+  "admin.orion.site_profile.card.site_type.success": "Der Website-Profiltyp wird jetzt auf der Seite angezeigt. Prüfe den Website-Profiltyp und die Startseiten und nutze dann SAVE SETTINGS, wenn alles passt.",
+  "admin.orion.site_profile.confirmed_review": "Dein Website-Profil-Entwurf ist jetzt in die Admin-Seite geladen. Prüfe ihn sorgfältig.\n\nWenn alles passt, nutze unten auf der Seite den Button SAVE SETTINGS, um mit Schritt 02 fortzufahren.",
+  "admin.orion.site_profile.ready_review": "Die Website-Profil-Vorschau ist in die Seite geladen. Prüfe den Profiltyp und die Startseiten und nutze dann unten auf der Seite den Button SAVE SETTINGS, wenn alles passt.",
+  "admin.orion.site_profile.save_settings_hint": "Nutze unten auf der Website-Profil-Seite den Button SAVE SETTINGS, um diese Einrichtung zu speichern. Dadurch werden die Startseiten erstellt oder aktualisiert und du kannst anschließend mit Website-Identität & Theme weitermachen.",
+  "admin.orion.site_profile.transfer.site_config.message": "Website-Profil gespeichert. Weiter geht es mit Website-Identität & Theme in Schritt 02.",
+  "admin.orion.site_profile.transfer.site_config.label": "Weiter zu Website-Identität & Theme"
+}

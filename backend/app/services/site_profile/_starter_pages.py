@@ -14,8 +14,9 @@ def sync_starter_pages_for_site_profile_type(
     *,
     site_profile_type_key: str | None,
     managed_paths: list[str] | None = None,
+    i18n_messages: dict[str, str] | None = None,
 ) -> dict[str, object]:
-    target_pages = site_profile_type_pages(site_profile_type_key)
+    target_pages = site_profile_type_pages(site_profile_type_key, i18n_messages=i18n_messages)
     target_paths = [page.path for page in target_pages]
     previous_paths = [path for path in (managed_paths or []) if isinstance(path, str) and path.strip()]
     lookup_paths = sorted({*target_paths, *previous_paths})

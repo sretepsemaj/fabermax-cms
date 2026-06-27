@@ -5,6 +5,12 @@ import SiteProfileStarterPagesSection from './SiteProfileStarterPagesSection.ast
 import SiteProfileTypeSection from './SiteProfileTypeSection.astro';
 
 import type { CmsPage } from '../../../pages/core/types';
+import {
+	STARTER_PAGE_FALLBACK_LABELS,
+	STARTER_PAGE_FALLBACK_SLUGS,
+	starterPageLabelKey,
+	starterPageSlugKey,
+} from '../../../orion/core/workflow/siteProfile';
 import type { SiteProfile } from '../../core/types';
 
 type Props = {
@@ -14,6 +20,24 @@ type Props = {
 };
 
 const { profile, pages, t } = Astro.props;
+const starterPageLabels = Object.fromEntries(
+	Object.entries(STARTER_PAGE_FALLBACK_LABELS).map(([key, fallback]) => [
+		key,
+		t(starterPageLabelKey(key), fallback),
+	]),
+);
+const starterPageSlugs = Object.fromEntries(
+	Object.entries(STARTER_PAGE_FALLBACK_SLUGS).map(([key, fallback]) => [
+		key,
+		t(starterPageSlugKey(key), fallback),
+	]),
+);
+const templateLabels = Object.fromEntries(
+	['home', 'content', 'media', 'contact'].map((template) => [
+		template,
+		t(`admin.pages.templates.${template}.label`, template.toUpperCase()),
+	]),
+);
 ---
 
 <div
@@ -24,14 +48,15 @@ const { profile, pages, t } = Astro.props;
 	data-preview-status={t('admin.index.site_profile.preview_status', 'Preview from Orion. Review the suggested changes in the page before applying them.')}
 	data-staged-status={t('admin.index.site_profile.staged_status', 'Draft changes visible here until you apply the full Site Profile.')}
 	data-starter-pages-empty={t('admin.index.site_profile.starter_pages_empty', 'No launch navigation pages yet. Orion will suggest and create the first top-nav pages during Site Profile setup.')}
-	data-general-website-label={t('admin.index.site_profile.general_website', 'General Website')}
+	data-starter-page-labels={JSON.stringify(starterPageLabels)}
+	data-starter-page-slugs={JSON.stringify(starterPageSlugs)}
+	data-template-labels={JSON.stringify(templateLabels)}
 >
 	<AdminCard>
 		<div class="grid gap-3">
-			<h2 class="text-lg font-semibold text-[var(--admin-color-heading)]">{t('admin.index.site_profile.saved_heading', 'Saved Site Profile')}</h2>
+			<h2 class="text-lg font-semibold text-[var(--admin-color-heading)]">{t('admin.index.site_profile.setup_heading', 'Site Profile Setup')}</h2>
 			<p class="text-xs text-[var(--admin-color-field-placeholder)]" data-site-profile-display-status hidden></p>
-			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.index.site_profile.saved_body', 'This page reflects the Site Profile currently saved in the CMS. Orion changes can preview here before final apply.')}</p>
-			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.index.site_profile.manual_body', 'The manual controls below are a fallback for small adjustments to profile type. Starter pages and the broader setup are best reviewed through the Orion assistant flow.')}</p>
+			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.index.site_profile.setup_body', 'Choose the starter setup for this site. Orion uses this to prepare the first pages and navigation. You can update, rename, add, or remove pages later.')}</p>
 		</div>
 	</AdminCard>
 
@@ -42,7 +67,7 @@ const { profile, pages, t } = Astro.props;
 		</AdminCard>
 
 		<AdminCard>
-			<SiteProfileStarterPagesSection pages={pages} t={t} />
+			<SiteProfileStarterPagesSection pages={pages} starterPageLabels={starterPageLabels} t={t} />
 		</AdminCard>
 
 

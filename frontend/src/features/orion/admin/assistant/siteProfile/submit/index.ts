@@ -1,11 +1,11 @@
 import { decideSiteProfileRoute, fetchSiteProfileProposal } from '../../../api';
 import type { SiteProfileStepUi, SiteProfileSubmitContext } from '../workflow';
 import {
-	confirmSiteProfileDraft,
 	currentCardDraftForSummary,
 	getSiteProfileCard,
 	getSiteProfileCardByKey,
 	isSiteProfileSummary,
+	siteProfileCardEntryMessage,
 } from '../workflow';
 
 export async function handleSiteProfileSubmit(
@@ -47,7 +47,7 @@ export async function handleSiteProfileSubmit(
 				});
 				appendMessage({
 					role: 'assistant',
-					text: decision.answer || targetCard.entryMessage,
+					text: decision.answer || siteProfileCardEntryMessage(targetCard, labels),
 				});
 				return true;
 			}
@@ -60,7 +60,12 @@ export async function handleSiteProfileSubmit(
 			!decision.should_change_draft
 		) {
 			if (decision.mode === 'save_card' && currentSummary && workflow.proposal) {
-				await confirmSiteProfileDraft(ui, { workflow, labels, setWorkflow, appendMessage });
+				setWorkflow({
+					...workflow,
+					draftSummary: workflow.summary,
+					draftProposal: workflow.proposal,
+				});
+				appendMessage(ui.createConfirmedMessage(labels));
 				return true;
 			}
 

@@ -25,7 +25,7 @@ export function handleSiteProfileSaveCompletion(
 	markWorkflowApplied(store);
 	store.appendMessage({
 		role: 'assistant',
-		text: 'Site Profile saved. Let’s move to Branding and Theme in Step 02.',
+		text: store.labels.siteProfileTransferToSiteConfig,
 		actions: [
 			{
 				id: 'route_to_step',

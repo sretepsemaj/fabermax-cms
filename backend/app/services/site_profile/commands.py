@@ -8,6 +8,7 @@ from app.services.site_profile._serializers import serialize_site_profile
 from app.services.site_profile._defaults import default_general_website_profile
 from app.services.site_profile._starter_pages import sync_starter_pages_for_site_profile_type
 from app.services.site_profile._vocabulary import sanitize_media_roles
+from app.services.i18n.loader import load_i18n_messages
 
 
 def create_default_site_profile_row(db: Session) -> SiteProfile:
@@ -87,10 +88,16 @@ def update_site_profile(
 
     site_profile_type_key = metadata.get("site_profile_type_key") or metadata.get("starter_category_key")
     starter_page_paths = metadata.get("starter_page_paths")
+    i18n_messages = load_i18n_messages(
+        locale=payload.localization.admin_locale,
+        fallback_locale=payload.localization.fallback_locale,
+        namespaces=["admin/site_profile/starter_setup"],
+    )
     sync_result = sync_starter_pages_for_site_profile_type(
         db,
         site_profile_type_key=str(site_profile_type_key) if isinstance(site_profile_type_key, str) else None,
         managed_paths=starter_page_paths if isinstance(starter_page_paths, list) else None,
+        i18n_messages=i18n_messages,
     )
     if isinstance(site_profile_type_key, str) and site_profile_type_key:
         metadata["site_profile_type_key"] = site_profile_type_key

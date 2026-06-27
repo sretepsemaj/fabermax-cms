@@ -1,11 +1,13 @@
-import type { OrionMessage, OrionPageContext } from '../../../../core/types';
-import { siteTypeCard } from '../../../../core/workflow/siteProfile/cards/siteType';
+import type { OrionAssistantLabels, OrionMessage, OrionPageContext } from '../../../../core/types';
 
-export function createSiteProfileSeedMessage(context: OrionPageContext): OrionMessage {
+export function createSiteProfileSeedMessage(
+	context: OrionPageContext,
+	labels: OrionAssistantLabels,
+): OrionMessage {
 	return {
 		role: 'assistant',
 		text: `${context.step}: ${context.title}
 
-${siteTypeCard.entryMessage}`,
+${labels.siteProfileTypeEntryMessage}`,
 	};
 }

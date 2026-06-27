@@ -23,6 +23,8 @@ const {
 } = await loadAdminContext(Astro, [
 	'admin/actions',
 	'admin/index/site_profile',
+	'admin/pages/templates',
+	'admin/site_profile/starter_setup',
 ]);
 
 try {
@@ -56,12 +58,7 @@ const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice
 		) : null}
 
 		{profile ? (
-			<>
-				<AdminAlert variant="warning">
-					{t('admin.index.site_profile.orion_guidance', 'Orion Step 01 is the primary way to build or revise Site Profile. This page shows the saved result and offers limited manual fallback edits.') }
-				</AdminAlert>
-				<SiteProfilePage profile={profile} pages={pages} t={t} />
-			</>
+			<SiteProfilePage profile={profile} pages={pages} t={t} />
 		) : null}
 	</main>
 </Layout>

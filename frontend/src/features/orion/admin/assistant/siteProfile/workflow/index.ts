@@ -26,6 +26,7 @@ import type { OrionStepController } from '../../shared/types/step';
 import type { OrionSiteProfileLabels } from '../context/labels';
 import { isSiteProfileProposal, isSiteProfileSummary } from '../../state/guards';
 import { SITE_PROFILE_SITE_TYPE_CARD_KEY } from '../../../../core/workflow/siteProfile/cards/types';
+import type { SiteProfileCard } from '../../../../core/workflow/siteProfile/cards/types';
 
 export type SiteProfileActionContext = {
 	action: OrionMessageAction['id'];
@@ -125,6 +126,22 @@ export function currentCardDraftForSummary(
 	return isRecord(draft) ? draft : null;
 }
 
+export function siteProfileCardEntryMessage(
+	card: SiteProfileCard,
+	labels: OrionAssistantLabels,
+): string {
+	if (card.cardKey === SITE_PROFILE_SITE_TYPE_CARD_KEY) return labels.siteProfileTypeEntryMessage;
+	return card.entryMessage;
+}
+
+export function siteProfileCardSuccessMessage(
+	card: SiteProfileCard,
+	labels: OrionAssistantLabels,
+): string {
+	if (card.cardKey === SITE_PROFILE_SITE_TYPE_CARD_KEY) return labels.siteProfileTypeSuccessMessage;
+	return card.successMessage;
+}
+
 export async function confirmSiteProfileDraft(
 	ui: Pick<
 		SiteProfileStepUi,
@@ -165,11 +182,11 @@ export async function confirmSiteProfileDraft(
 		setWorkflow(collectingWorkflow(committedDraftWorkflow(workflow), nextCard.cardKey, false));
 		appendMessage({
 			role: 'assistant',
-			text: activeCard.successMessage,
+			text: siteProfileCardSuccessMessage(activeCard, labels),
 		});
 		appendMessage({
 			role: 'assistant',
-			text: nextCard.entryMessage,
+			text: siteProfileCardEntryMessage(nextCard, labels),
 		});
 		return;
 	}

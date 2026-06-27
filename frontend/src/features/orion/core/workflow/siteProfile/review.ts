@@ -8,21 +8,21 @@ function currentCardKey(summary: OrionSummary): string | null {
 
 export function createSiteProfileReviewCard(
 	summary: OrionSummary,
-	_labels: OrionSiteProfileWorkflowLabels,
+	labels: OrionSiteProfileWorkflowLabels,
 ): OrionReviewCard {
 	const cardKey = currentCardKey(summary);
 
 	if (cardKey === 'starter_pages') {
 		return {
-			title: 'Starter Pages Draft Ready',
-			description: 'Review the Starter Pages area in the admin page. If this draft looks right, click Apply starter pages.',
+			title: labels.previewStarterPagesTitle,
+			description: labels.previewStarterPagesDescription,
 			sections: [],
 		};
 	}
 
 	return {
-		title: 'Site Profile Type Draft Ready',
-		description: 'Review the Site Profile Type area in the admin page. If this matches what you want, click Apply site type.',
+		title: labels.previewSiteTypeTitle,
+		description: labels.previewSiteTypeDescription,
 		sections: [],
 	};
 }
@@ -33,8 +33,8 @@ export function createSiteProfileProposalReviewCard(
 ): OrionReviewCard {
 	return {
 		eyebrow: labels.proposalIntro,
-		title: 'Site Profile Draft Ready',
-		description: 'Review the Site Profile area in the admin page. If this draft looks right, click Apply site profile.',
+		title: labels.previewProposalTitle,
+		description: labels.previewProposalDescription,
 		sections: [],
 	};
 }

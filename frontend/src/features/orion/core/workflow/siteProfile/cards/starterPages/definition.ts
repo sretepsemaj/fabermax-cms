@@ -23,10 +23,10 @@ export function isStarterPagesSummary(summary: OrionSummary | null): summary is 
 export const starterPagesCard: SiteProfileCard = {
 	cardKey: SITE_PROFILE_STARTER_PAGES_CARD_KEY,
 	title: 'Starter Pages',
-	applyLabel: 'Apply starter pages',
+	applyLabel: 'Review on page',
 	entryMessage:
 		'You’re on Starter Pages. This card confirms the starting pages and templates Orion should use for launch navigation. This is only the initial structure, and you can change, rename, add, or remove pages later in Pages.',
-	successMessage: 'Starter Pages applied. We now have enough to review the full Site Profile starter setup.',
+	successMessage: 'Starter pages are previewed on the page. Review them, then use SAVE SETTINGS when they look right.',
 	nextCardKey: null,
 	draftFromSummary: starterPagesDraftFromSummary,
 	isSummary: isStarterPagesSummary,

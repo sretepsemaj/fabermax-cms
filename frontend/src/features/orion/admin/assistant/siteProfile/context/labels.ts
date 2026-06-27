@@ -9,6 +9,9 @@ export type OrionSiteProfileLabels = {
 	editReply: string;
 	siteProfileEditSiteType: string;
 	siteProfileEditStarterPages: string;
+	siteProfileTypeEntryMessage: string;
+	siteProfileTypeSuccessMessage: string;
+	siteProfileTransferToSiteConfig: string;
 	siteProfileContinueToSiteConfig: string;
 	proposalError: string;
 	applyProposal: string;
@@ -25,10 +28,13 @@ const labelDefinitions: Record<keyof OrionSiteProfileLabels, readonly [string, s
 	editReply: ['admin.orion.assistant.edit_reply', 'No problem. Tell me what to change or add.'],
 	siteProfileEditSiteType: ['admin.orion.assistant.site_profile_edit_site_type', 'Edit Site Type'],
 	siteProfileEditStarterPages: ['admin.orion.assistant.site_profile_edit_starter_pages', 'Edit Starter Pages'],
-	siteProfileContinueToSiteConfig: ['admin.orion.assistant.site_profile_continue_to_site_config', 'Continue to Site Identity & Theme'],
+	siteProfileTypeEntryMessage: ['admin.orion.site_profile.card.site_type.entry', 'Tell me what kind of business, project, or creative work this site is for, and I’ll suggest the best site profile type. This gives us a starting set of pages and navigation, and we can change, rename, add, or remove anything later when we get to Pages.'],
+	siteProfileTypeSuccessMessage: ['admin.orion.site_profile.card.site_type.success', 'The Site Profile Type is previewed on the page. Review the Site Profile Type and Starter Pages areas, then use SAVE SETTINGS when they look right.'],
+	siteProfileTransferToSiteConfig: ['admin.orion.site_profile.transfer.site_config.message', 'Site Profile saved. Let’s move to Site Identity & Theme in Step 02.'],
+	siteProfileContinueToSiteConfig: ['admin.orion.site_profile.transfer.site_config.label', 'Continue to Site Identity & Theme'],
 	proposalError: ['admin.orion.assistant.proposal_error', 'Orion could not prepare the site profile proposal yet. Check the Orion API route and try again.'],
 	applyProposal: ['admin.orion.assistant.apply_proposal', 'Apply site profile'],
-	applySuccess: ['admin.orion.assistant.apply_success', 'Site profile applied. Next, we can continue with Site Identity & Theme.'],
+	applySuccess: ['admin.orion.site_profile.transfer.site_config.message', 'Site Profile saved. Let’s move to Site Identity & Theme in Step 02.'],
 	applyError: ['admin.orion.assistant.apply_error', 'Orion could not save the site profile yet. Check the Orion API route and try again.'],
 };
 

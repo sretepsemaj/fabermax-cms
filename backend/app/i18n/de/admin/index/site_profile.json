@@ -7,6 +7,9 @@
   "admin.index.site_profile.body": "Lege fest, welche Art von Website dies ist und welche Begriffe das CMS verwenden soll.",
   "admin.index.site_profile.logout": "Abmelden",
   "admin.index.site_profile.site_profile_type": "Profiltyp",
+  "admin.index.site_profile.site_profile_type_setup": "Website-Profiltyp",
+  "admin.index.site_profile.site_profile_type_setup_help": "Dieser Profiltyp gibt Orion eine erste Struktur für Seiten und Navigation. Du kannst Seiten später in Pages ändern, umbenennen, hinzufügen oder entfernen.",
+  "admin.index.site_profile.site_profile_type_setup_empty": "Website-Profiltyp auswählen",
   "admin.index.site_profile.general_website": "Allgemeine Website",
   "admin.index.site_profile.artist_portfolio": "Allgemeine Website",
   "admin.index.site_profile.admin_language": "Admin-Sprache",
@@ -15,7 +18,7 @@
   "admin.index.site_profile.save": "Profil speichern",
   "admin.index.site_profile.save_language": "Sprache speichern",
   "admin.index.site_profile.starter_pages": "Startseiten",
-  "admin.index.site_profile.starter_pages_help": "Veröffentlichte Seiten, die in der Navigation angezeigt werden. Orion erstellt diese aus dem Startseitenplan, wenn die Website-Profil-Einrichtung angewendet wird.",
+  "admin.index.site_profile.starter_pages_help": "Dies sind die ersten Seiten, die Orion für die Website-Navigation vorbereitet. Du kannst Seiten später aktualisieren, umbenennen, hinzufügen oder entfernen.",
   "admin.index.site_profile.starter_pages_empty": "Noch keine veröffentlichten Navigationsseiten. Orion schlägt sie während der Website-Profil-Einrichtung vor und erstellt sie.",
   "admin.index.site_profile.media_roles": "Media-Rollen",
   "admin.index.site_profile.media_roles_status": "Media-Rollen",
@@ -24,5 +27,7 @@
   "admin.index.site_profile.collections": "Sammlungen",
   "admin.index.site_profile.collections_status": "Sammlungen",
   "admin.index.site_profile.action": "Website-Profil bearbeiten",
-  "admin.index.site_profile.collections_help": "Oberste Inventar-, Service- oder Inhaltsgruppen. Trenne Namen mit Kommas."
+  "admin.index.site_profile.collections_help": "Oberste Inventar-, Service- oder Inhaltsgruppen. Trenne Namen mit Kommas.",
+  "admin.index.site_profile.setup_heading": "Website-Profil einrichten",
+  "admin.index.site_profile.setup_body": "Wähle die Starteinrichtung für diese Website. Orion nutzt sie, um die ersten Seiten und die Navigation vorzubereiten. Du kannst Seiten später aktualisieren, umbenennen, hinzufügen oder entfernen."
 }

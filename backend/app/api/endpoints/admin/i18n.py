@@ -10,7 +10,8 @@ from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.i18n import AdminLanguageUpdate, I18nMessagesData
 from app.schemas.site_profile import SiteProfileRead
-from app.services.i18n import get_admin_i18n_message_data, update_admin_language
+from app.services.i18n.commands import update_admin_language
+from app.services.i18n.queries import get_admin_i18n_message_data
 
 router = APIRouter()
 

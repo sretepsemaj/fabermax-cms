@@ -5,6 +5,7 @@ import AdminSelect from '../../../../components/admin/fields/Select.astro';
 import {
 	SITE_PROFILE_TYPE_DEFINITIONS,
 	siteProfileTypeLabel,
+	siteProfileTypeLabelKey,
 } from '../../../orion/core/workflow/siteProfile';
 import type { SiteProfile } from '../../core/types';
 
@@ -35,12 +36,12 @@ const currentSiteProfileTypeLabel = siteProfileTypeLabel(siteProfileTypeKey);
 			<option value="">{t('admin.index.site_profile.site_profile_type_setup_empty', 'Choose a site profile type')}</option>
 			{SITE_PROFILE_TYPE_DEFINITIONS.map((definition) => (
 				<option value={definition.key} selected={definition.key === siteProfileTypeKey}>
-					{definition.label}
+					{t(siteProfileTypeLabelKey(definition.key), definition.label)}
 				</option>
 			))}
 		</AdminSelect>
 		{currentSiteProfileTypeLabel ? (
-			<p class="text-xs text-[var(--admin-color-muted)]">{currentSiteProfileTypeLabel}</p>
+			<p class="text-xs text-[var(--admin-color-muted)]">{t(siteProfileTypeLabelKey(siteProfileTypeKey), currentSiteProfileTypeLabel)}</p>
 		) : null}
 	</AdminField>
 </div>
