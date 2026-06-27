@@ -23,7 +23,7 @@
   "admin.index.site_profile.preview_status": "Vorschau von Orion. Prüfe die vorgeschlagenen Änderungen auf der Seite, bevor du sie übernimmst.",
   "admin.index.site_profile.staged_status": "Entwurfsänderungen sind hier sichtbar, bis du das vollständige Website-Profil übernimmst.",
   "admin.index.site_profile.saved_status": "Gespeichertes Website-Profil",
-  "admin.index.site_profile.save_manual": "EINSTELLUNGEN SPEICHERN",
+  "admin.index.site_profile.save_manual": "SPEICHERN",
   "admin.index.site_profile.media_roles": "Media-Rollen",
   "admin.index.site_profile.media_roles_status": "Media-Rollen",
   "admin.index.site_profile.media_roles_help": "Systemdefinierte Bildverwendungen, die von Orion und den Vorlagen ausgewählt werden.",

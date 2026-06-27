@@ -65,7 +65,7 @@
   "admin.orion.assistant.site_proposal_seo_description": "SEO-Beschreibung",
   "admin.orion.assistant.site_proposal_notes": "Agent-Notizen",
   "admin.orion.assistant.site_proposal_error": "Orion konnte den Vorschlag für die Website-Einstellungen noch nicht vorbereiten. Prüfe die Orion-API-Route und versuche es erneut.",
-  "admin.orion.assistant.site_apply_proposal": "Website-Einstellungen speichern",
+  "admin.orion.assistant.site_apply_proposal": "SPEICHERN",
   "admin.orion.assistant.site_apply_success": "Website-Einstellungen gespeichert. Diese zweistufige Orion-Einrichtung ist vorerst abgeschlossen.",
   "admin.orion.assistant.site_apply_error": "Orion konnte die Website-Einstellungen noch nicht speichern. Prüfe die Orion-API-Route und versuche es erneut.",
   "admin.orion.activation.label": "Orion-Assistent",
