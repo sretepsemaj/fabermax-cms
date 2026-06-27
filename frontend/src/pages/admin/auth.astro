@@ -6,7 +6,6 @@ import { loadAdminContext } from '../../lib/admin/context';
 export const prerender = false;
 
 const { t } = await loadAdminContext(Astro, [
-	'admin/actions',
 	'admin/auth',
 ]);
 const { errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);

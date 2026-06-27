@@ -2,7 +2,7 @@
 
 Use this checklist when cleaning up translations for an Orion assistant domain.
 
-The goal is to make each domain work in another admin language without scattering copy across unrelated namespaces. Site Profile is the current reference implementation.
+The goal is to make each domain work in another admin language without scattering copy across unrelated namespaces. Site Profile and Admin Home are the current reference implementations.
 
 ## Ownership Rule
 
@@ -78,6 +78,56 @@ admin.orion.site_profile.transfer.site_config.message
 admin.orion.site_profile.transfer.site_config.label
 ```
 
+Admin page action/notice copy should live with the page or domain that owns the form action.
+
+Use per-page or per-domain action files instead of growing one global action file forever.
+
+Examples:
+
+```text
+backend/app/i18n/{locale}/admin/index/actions.json
+backend/app/i18n/{locale}/admin/auth.json
+backend/app/i18n/{locale}/admin/site_profile/starter_setup.json
+backend/app/i18n/{locale}/admin/{domain}/actions.json
+```
+
+Good ownership examples:
+
+- Admin Home language save notices belong to `admin/index/actions.json`.
+- Auth login failure belongs to `admin/auth.json`.
+- Site Profile starter setup save notices belong to `admin/site_profile/starter_setup.json`.
+- Site Config save notices should eventually belong to a Site Config action namespace.
+- Pages create/update/delete notices should eventually belong to a Pages action namespace.
+
+The old shared file can shrink over time:
+
+```text
+backend/app/i18n/{locale}/admin/actions.json
+```
+
+Do not move every key at once. Move one action group when touching that domain, update the redirect key, update namespace loading, then remove the old key.
+
+Route button labels on a hub page should also live with that hub page.
+
+For Admin Home dashboard cards and Admin Home Orion route-offer buttons, use:
+
+```text
+backend/app/i18n/{locale}/admin/index/actions.json
+```
+
+Example route label keys:
+
+```text
+admin.index.actions.route.site_profile
+admin.index.actions.route.site_config
+admin.index.actions.route.header_nav
+admin.index.actions.route.pages
+admin.index.actions.route.media
+admin.index.actions.route.footer
+```
+
+This avoids trusting backend/model-provided English labels such as `Start Step 01` or `Edit Header Navigation` when the UI is in another language.
+
 ## Files To Inspect For Each Domain
 
 Replace `{domain}` with the domain folder name, such as `siteProfile` or `siteConfig`.
@@ -115,7 +165,10 @@ backend/app/i18n/{locale}/admin/index/actions.json
 backend/app/i18n/{locale}/admin/index/site_profile.json
 backend/app/i18n/{locale}/admin/site_profile/starter_setup.json
 backend/app/i18n/{locale}/admin/auth.json
+backend/app/i18n/{locale}/admin/{domain}/actions.json
 ```
+
+Use these for POST/redirect notice messages and route button labels that belong to that page/domain.
 
 Do not keep adding domain-specific save notices to the old global action namespace forever:
 
@@ -235,11 +288,13 @@ frontend/src/layouts/BaseLayout.astro
 
 Make sure the domain namespace is loaded for admin pages.
 
-Current Site Profile example:
+Current Site Profile/Admin Home example:
 
 ```ts
 const adminContext = await loadAdminContext(Astro, [
+  'admin/index/actions',
   'admin/orion/assistant',
+  'admin/orion/admin_home',
   'admin/orion/site_profile',
   'admin/site_profile/starter_setup',
 ]);
@@ -247,12 +302,71 @@ const adminContext = await loadAdminContext(Astro, [
 
 When adding another domain namespace, add it here unless the layout is refactored to load namespaces by route.
 
+If Orion route buttons use page-owned action labels, load that page action namespace here too. For example, Admin Home route labels use `admin/index/actions`.
+
 If the assistant may display or derive labels from a non-Orion admin namespace, load that supporting namespace here too.
 
 Example:
 
 - Site Profile Orion copy comes from `admin/orion/site_profile`.
 - Site Profile setup type/page labels and action notices come from `admin/site_profile/starter_setup`.
+
+### Admin Page Namespace Loading
+
+Each Astro admin page declares the page namespaces it needs through:
+
+```text
+frontend/src/lib/admin/context.ts
+```
+
+Typical page usage:
+
+```ts
+const { messages, t, tf } = await loadAdminContext(Astro, [
+  'admin/index/header',
+  'admin/index/actions',
+  'admin/orion/assistant',
+  'admin/orion/admin_home',
+]);
+```
+
+When moving an action key into a page/domain namespace, make sure the page that resolves the redirect notice loads that namespace.
+
+Examples:
+
+- `/admin/action/language/save` redirects to `/admin?message_key=admin.index.actions.language.saved`.
+- `/admin/index.astro` must load `admin/index/actions`.
+- `/admin/action/site-profile/save` redirects to `/admin/site-profile?message_key=admin.site_profile.starter_setup.actions.saved`.
+- `/admin/site-profile.astro` must load `admin/site_profile/starter_setup`.
+
+Auth example:
+
+- `/admin/action/auth/login` redirects to `/admin/auth?error_key=admin.auth.failed`.
+- `/admin/auth.astro` must load `admin/auth`.
+- It does not need to load `admin/actions` if no remaining notice key comes from there.
+
+### Redirect Notice Keys
+
+POST routes usually return notice keys through:
+
+```text
+frontend/src/lib/admin/actionMessages.ts
+```
+
+Look for:
+
+```ts
+redirectWithMessageKey(path, key)
+redirectWithErrorKey(path, key)
+```
+
+When migrating language keys:
+
+1. Add the new key to the domain/page namespace.
+2. Update the POST route to use the new key.
+3. Ensure the destination page loads the namespace.
+4. Search for the old key.
+5. Remove the old key from the shared namespace only after no references remain.
 
 ## Suggested Key Groups
 
@@ -280,6 +394,28 @@ admin.orion.{domain}.transfer.{next_domain}.message
 admin.orion.{domain}.transfer.{next_domain}.label
 ```
 
+For page/domain action files, prefer grouped keys like this:
+
+```text
+admin.{page_or_domain}.actions.{thing}.saved
+admin.{page_or_domain}.actions.{thing}.save_failed
+admin.{page_or_domain}.actions.route.{target_domain}
+admin.{page_or_domain}.actions.create.failed
+admin.{page_or_domain}.actions.update.saved
+admin.{page_or_domain}.actions.delete.failed
+```
+
+Examples:
+
+```text
+admin.index.actions.language.saved
+admin.index.actions.language.save_failed
+admin.index.actions.route.site_profile
+admin.site_profile.starter_setup.actions.saved
+admin.site_profile.starter_setup.actions.save_failed
+admin.auth.failed
+```
+
 Only add keys that are actively used. Do not create a huge catalog ahead of the implementation.
 
 ## Domain Versus Admin Page Copy
@@ -293,6 +429,7 @@ backend/app/i18n/{locale}/admin/index/site_profile.json
 backend/app/i18n/{locale}/admin/site/branding.json
 backend/app/i18n/{locale}/admin/site_profile/starter_setup.json
 backend/app/i18n/{locale}/admin/index/actions.json
+backend/app/i18n/{locale}/admin/{domain}/actions.json
 ```
 
 Orion assistant/domain flow copy belongs under:
@@ -306,6 +443,22 @@ Example distinction:
 - The page heading `Website-Profil einrichten` belongs to `admin/index/site_profile.json`.
 - The assistant card message `Sag mir, für welches Unternehmen...` belongs to `admin/orion/site_profile.json`.
 - The Site Profile save notice belongs to `admin/site_profile/starter_setup.json`.
+- The Admin Home language save notice `Sprache gespeichert.` belongs to `admin/index/actions.json`.
+- The auth login error `Anmeldung fehlgeschlagen.` belongs to `admin/auth.json`.
+- The Admin Home route button `Schritt 01 starten` belongs to `admin/index/actions.json`.
+
+Shared assistant shell copy belongs under:
+
+```text
+backend/app/i18n/{locale}/admin/orion/assistant.json
+```
+
+Example:
+
+- `Orion Assistant`
+- `Your answer`
+- `Activate Orion`
+- `Assistant is active`
 
 ## Validation Checklist
 
@@ -328,7 +481,7 @@ print('orion domain i18n smoke passed')
 PY
 ```
 
-3. Smoke test page/domain support namespaces when the page has translated dropdown labels, starter previews, save notices, or redirect messages.
+3. Smoke test page/domain support namespaces when the page has translated dropdown labels, starter previews, save notices, route labels, or redirect messages.
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=backend python3 - <<'PY'
@@ -340,16 +493,34 @@ print('domain support i18n smoke passed')
 PY
 ```
 
-4. Compare page `t(...)` keys against the JSON namespaces loaded by that page. If a key is missing, the fallback may quietly leak English in another language.
+4. Smoke test page/domain action namespaces if route or notice keys moved.
 
-5. Run the frontend build.
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=backend python3 - <<'PY'
+from app.services.i18n.loader import load_i18n_messages
+messages = load_i18n_messages(locale='de', fallback_locale='en', namespaces=['admin/index/actions'])
+assert messages['admin.index.actions.route.site_profile']
+assert messages['admin.index.actions.language.saved']
+print('admin page actions i18n smoke passed')
+PY
+```
+
+5. Compare page `t(...)` keys against the JSON namespaces loaded by that page. If a key is missing, the fallback may quietly leak English in another language.
+
+6. Search for old shared action keys after migrating them.
+
+```bash
+rg "admin\\.actions\\.(language|auth|site_profile)" frontend/src backend/app/i18n
+```
+
+7. Run the frontend build.
 
 ```bash
 cd frontend
 npm run build
 ```
 
-6. Manual browser check in the admin UI.
+8. Manual browser check in the admin UI.
 
 Check at least:
 
@@ -360,6 +531,10 @@ Check at least:
 - save/confirmed guidance
 - transfer card message and button
 - admin page card labels and helper text
+- POST/redirect success and error notices
+- hub/dashboard route buttons
+- Orion route-offer buttons
+- auth/login errors if auth keys moved
 
 ## Site Profile Reference
 
@@ -393,3 +568,91 @@ admin.site_profile.starter_setup.pages.about.slug
 ```
 
 Use this as the pattern for Site Config next.
+
+## Admin Home Reference
+
+Admin Home now uses this split:
+
+```text
+backend/app/i18n/{locale}/admin/index/*.json
+backend/app/i18n/{locale}/admin/index/actions.json
+backend/app/i18n/{locale}/admin/orion/admin_home.json
+backend/app/i18n/{locale}/admin/orion/assistant.json
+```
+
+Admin Home dashboard/page copy lives in:
+
+```text
+backend/app/i18n/{locale}/admin/index/header.json
+backend/app/i18n/{locale}/admin/index/site_profile.json
+backend/app/i18n/{locale}/admin/index/site.json
+backend/app/i18n/{locale}/admin/index/navigation.json
+backend/app/i18n/{locale}/admin/index/pages.json
+backend/app/i18n/{locale}/admin/index/media.json
+backend/app/i18n/{locale}/admin/index/footer.json
+backend/app/i18n/{locale}/admin/index/launch.json
+```
+
+Admin Home action and route button copy lives in:
+
+```text
+backend/app/i18n/{locale}/admin/index/actions.json
+```
+
+Important Admin Home action examples:
+
+```text
+admin.index.actions.language.saved
+admin.index.actions.language.save_failed
+admin.index.actions.route.site_profile
+admin.index.actions.route.site_config
+admin.index.actions.route.header_nav
+admin.index.actions.route.pages
+admin.index.actions.route.media
+admin.index.actions.route.footer
+```
+
+Admin Home Orion assistant copy lives in:
+
+```text
+backend/app/i18n/{locale}/admin/orion/admin_home.json
+```
+
+Important Admin Home Orion examples:
+
+```text
+admin.orion.admin_home.step
+admin.orion.admin_home.title
+admin.orion.admin_home.goal
+admin.orion.admin_home.prompt
+admin.orion.admin_home.start_step_01
+admin.orion.admin_home.open_step
+admin.orion.admin_home.fallback_answer
+```
+
+Shared Orion activation UI stays in:
+
+```text
+backend/app/i18n/{locale}/admin/orion/assistant.json
+```
+
+Examples:
+
+```text
+admin.orion.activation.label
+admin.orion.activation.activate
+admin.orion.activation.deactivate
+admin.orion.activation.status_active
+```
+
+Auth page copy and auth action notices live in:
+
+```text
+backend/app/i18n/{locale}/admin/auth.json
+```
+
+Example:
+
+```text
+admin.auth.failed
+```

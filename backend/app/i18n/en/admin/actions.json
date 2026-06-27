@@ -1,7 +1,4 @@
 {
-  "admin.actions.auth.failed": "Sign in failed.",
-  "admin.actions.language.saved": "Language saved.",
-  "admin.actions.language.save_failed": "Language could not be saved.",
   "admin.actions.header_nav.saved": "Nav theme saved.",
   "admin.actions.header_nav.save_failed": "Nav theme could not be saved right now. Please try again.",
   "admin.actions.footer.saved": "Footer settings saved.",

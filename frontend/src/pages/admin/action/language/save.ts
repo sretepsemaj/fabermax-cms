@@ -22,7 +22,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 	try {
 		await updateAdminLanguage(adminLocale, { apiBaseUrl, headers });
-		return redirect(redirectWithMessageKey('/admin', 'admin.actions.language.saved'), 303);
+		return redirect(redirectWithMessageKey('/admin', 'admin.index.actions.language.saved'), 303);
 	} catch (error) {
 		const message = error instanceof Error && error.message.trim()
 			? error.message.trim()
@@ -30,7 +30,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		return redirect(
 			message
 				? redirectWithErrorText('/admin', message)
-				: redirectWithErrorKey('/admin', 'admin.actions.language.save_failed'),
+				: redirectWithErrorKey('/admin', 'admin.index.actions.language.save_failed'),
 			303,
 		);
 	}

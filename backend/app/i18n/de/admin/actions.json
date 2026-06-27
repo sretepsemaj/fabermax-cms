@@ -1,7 +1,4 @@
 {
-  "admin.actions.auth.failed": "Anmeldung fehlgeschlagen.",
-  "admin.actions.language.saved": "Sprache gespeichert.",
-  "admin.actions.language.save_failed": "Sprache konnte nicht gespeichert werden.",
   "admin.actions.header_nav.saved": "Navigationstheme gespeichert.",
   "admin.actions.header_nav.save_failed": "Navigationstheme konnte gerade nicht gespeichert werden. Bitte versuche es erneut.",
   "admin.actions.footer.saved": "Footer-Einstellungen gespeichert.",

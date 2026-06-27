@@ -44,7 +44,9 @@ const {
 	'admin/index/navigation',
 	'admin/index/footer',
 	'admin/index/launch',
+	'admin/index/actions',
 	'admin/orion/assistant',
+	'admin/orion/admin_home',
 ]);
 
 try {
@@ -106,7 +108,7 @@ const navCards = [
 		title: t('admin.index.site_profile.title', 'Site Profile'),
 		body: t('admin.index.site_profile.body', 'Define what kind of site this is and the words the CMS should use. These labels guide media, templates, URLs, and future agent workflows.'),
 		status: `${currentProfileLabel} · ${vocabulary.collections.length} ${t('admin.index.site_profile.collections_status', 'collections')} · ${vocabulary.roles.length} ${t('admin.index.site_profile.media_roles_status', 'media roles')}`,
-		action: cardAction({ href: '/admin/site-profile', label: t('admin.index.site_profile.action', 'Edit site profile') }),
+		action: cardAction({ href: '/admin/site-profile', label: t('admin.index.actions.route.site_profile', 'Start Step 01') }),
 	},
 	{
 		step: t('admin.index.site.step', 'Step 02'),
@@ -115,7 +117,7 @@ const navCards = [
 		status: hasTheme
 			? t('admin.index.site.status_available', 'Theme controls available')
 			: t('admin.index.site.status_missing', 'Theme not configured'),
-		action: cardAction({ href: '/admin/site', label: t('admin.index.site.action', 'Edit identity & theme') }),
+		action: cardAction({ href: '/admin/site', label: t('admin.index.actions.route.site_config', 'Edit identity & theme') }),
 	},
 	{
 		step: t('admin.index.navigation.step', 'Step 03'),
@@ -124,7 +126,7 @@ const navCards = [
 		status: pages.some((page) => page.show_in_nav)
 			? t('admin.index.navigation.status_has_links', 'Navigation has page links')
 			: t('admin.index.navigation.status_empty', 'No page links selected yet'),
-		action: cardAction({ href: '/admin/headerNav', label: t('admin.index.navigation.action', 'Edit navigation') }),
+		action: cardAction({ href: '/admin/headerNav', label: t('admin.index.actions.route.header_nav', 'Edit header') }),
 	},
 	{
 		step: t('admin.index.pages.step', 'Step 04'),
@@ -135,7 +137,7 @@ const navCards = [
 			published: publishedPages,
 			drafts: draftPages,
 		}),
-		action: cardAction({ href: '/admin/pages', label: t('admin.index.pages.action', 'Manage pages') }),
+		action: cardAction({ href: '/admin/pages', label: t('admin.index.actions.route.pages', 'Manage pages') }),
 	},
 	{
 		step: t('admin.index.media.step', 'Step 05'),
@@ -147,14 +149,14 @@ const navCards = [
 			drafts: draftMedia,
 			inventory: inventoryMedia,
 		}),
-		action: cardAction({ href: '/admin/media', label: t('admin.index.media.action', 'Manage media') }),
+		action: cardAction({ href: '/admin/media', label: t('admin.index.actions.route.media', 'Manage media') }),
 	},
 	{
 		step: t('admin.index.footer.step', 'Step 06'),
 		title: t('admin.index.footer.title', 'Footer'),
 		body: t('admin.index.footer.body', 'Set the closing section of the site: brand display, footer links, social links, copyright, and border.'),
 		status: t('admin.index.footer.status_available', 'Footer controls available'),
-		action: cardAction({ href: '/admin/footer', label: t('admin.index.footer.action', 'Edit footer') }),
+		action: cardAction({ href: '/admin/footer', label: t('admin.index.actions.route.footer', 'Edit footer') }),
 	},
 ];
 ---
