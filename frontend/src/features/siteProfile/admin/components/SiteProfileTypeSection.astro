@@ -3,8 +3,8 @@ import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
 
 import {
-	SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS,
-	starterCategoryLabel,
+	SITE_PROFILE_TYPE_DEFINITIONS,
+	siteProfileTypeLabel,
 } from '../../../orion/core/workflow/siteProfile';
 import type { SiteProfile } from '../../core/types';
 
@@ -14,67 +14,33 @@ type Props = {
 };
 
 const { profile, t } = Astro.props;
-const profileKey = profile.profile_key ?? 'general_website';
-const starterCategoryKey = typeof profile.metadata?.starter_category_key === 'string'
-	? profile.metadata.starter_category_key
+const siteProfileTypeKey = typeof profile.metadata?.site_profile_type_key === 'string'
+	? profile.metadata.site_profile_type_key
+	: typeof profile.metadata?.starter_category_key === 'string'
+		? profile.metadata.starter_category_key
 	: '';
-
-function humanProfileLabel(key: string, fallback = ''): string {
-	const cleanFallback = fallback.trim();
-	if (key === 'general_website' || key === 'artist_portfolio') return t('admin.index.site_profile.general_website', 'General Website');
-	if (cleanFallback && !['Artist Portfolio', 'General Website', key].includes(cleanFallback)) return cleanFallback;
-
-	const compact = key.trim().replace(/[_-]+/g, ' ');
-	if (!compact) return cleanFallback || key;
-
-	const words = compact
-		.split(/\s+/)
-		.filter(Boolean)
-		.map((part) => {
-			if (part.toLowerCase() === 'site') return 'Site';
-			if (part.toLowerCase() === 'services') return 'Services';
-			return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
-		});
-
-	return words.join(' ') || cleanFallback || key;
-}
-
-const currentProfileLabel = humanProfileLabel(profileKey, profile.label ?? '');
-const currentStarterCategoryLabel = starterCategoryLabel(starterCategoryKey);
+const currentSiteProfileTypeLabel = siteProfileTypeLabel(siteProfileTypeKey);
 ---
 
 <div class="grid gap-4" data-site-profile-type-section>
-	<AdminField label={t('admin.index.site_profile.site_profile_type', 'Saved profile')} forId="profile_key">
-		<AdminSelect id="profile_key" name="profile_key" data-site-profile-type-select>
-			<option value="general_website" selected={profileKey === 'general_website' || profileKey === 'artist_portfolio'}>
-				{t('admin.index.site_profile.general_website', 'General Website')}
-			</option>
-			{!['general_website', 'artist_portfolio'].includes(profileKey) ? (
-				<option value={profileKey} selected>
-					{currentProfileLabel}
-				</option>
-			) : null}
-		</AdminSelect>
-	</AdminField>
-
 	<AdminField
-		label={t('admin.index.site_profile.starter_setup_category', 'Starter setup category')}
-		forId="starter_category_key"
+		label={t('admin.index.site_profile.site_profile_type_setup', 'Site profile type')}
+		forId="site_profile_type_key"
 		help={t(
-			'admin.index.site_profile.starter_setup_category_help',
-			'This starter category gives Orion an initial set of pages and navigation. You can change, rename, add, or remove pages later in Pages.',
+			'admin.index.site_profile.site_profile_type_setup_help',
+			'This profile type gives Orion an initial set of pages and navigation. You can change, rename, add, or remove pages later in Pages.',
 		)}
 	>
-		<AdminSelect id="starter_category_key" name="starter_category_key" data-site-profile-starter-category-select>
-			<option value="">{t('admin.index.site_profile.starter_setup_category_empty', 'Choose a starter setup category')}</option>
-			{SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS.map((definition) => (
-				<option value={definition.key} selected={definition.key === starterCategoryKey}>
+		<AdminSelect id="site_profile_type_key" name="site_profile_type_key" data-site-profile-type-key-select>
+			<option value="">{t('admin.index.site_profile.site_profile_type_setup_empty', 'Choose a site profile type')}</option>
+			{SITE_PROFILE_TYPE_DEFINITIONS.map((definition) => (
+				<option value={definition.key} selected={definition.key === siteProfileTypeKey}>
 					{definition.label}
 				</option>
 			))}
 		</AdminSelect>
-		{currentStarterCategoryLabel ? (
-			<p class="text-xs text-[var(--admin-color-muted)]">{currentStarterCategoryLabel}</p>
+		{currentSiteProfileTypeLabel ? (
+			<p class="text-xs text-[var(--admin-color-muted)]">{currentSiteProfileTypeLabel}</p>
 		) : null}
 	</AdminField>
 </div>

@@ -57,16 +57,5 @@ def apply_contact_page_proposal(
             message="Orion contact proposals can only be applied to contact pages",
         )
 
-    payload = CmsPageUpdate(
-        title=None,
-        path=None,
-        template=None,
-        published=None,
-        show_in_nav=None,
-        nav_label=None,
-        nav_order=None,
-        seo_title=None,
-        seo_description=None,
-        content=proposal.content,
-    )
+    payload = CmsPageUpdate(content=proposal.content)
     return update_admin_page_db(db, page, payload)

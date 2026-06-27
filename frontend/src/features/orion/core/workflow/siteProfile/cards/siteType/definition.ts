@@ -1,5 +1,5 @@
 import type { OrionSummary } from '../../types';
-import { starterCategoryLabel } from '../../starterSetup';
+import { siteProfileTypeLabel } from '../../siteProfileTypes';
 import {
 	SITE_PROFILE_SITE_TYPE_CARD_KEY,
 	SITE_PROFILE_STARTER_PAGES_CARD_KEY,
@@ -14,7 +14,7 @@ export function siteTypeDraftFromSummary(summary: OrionSummary | null): OrionSit
 
 	return {
 		site_type: summary.site_type || '',
-		starter_category_key: summary.starter_category_key || '',
+		site_profile_type_key: summary.site_profile_type_key || '',
 		business_type: summary.business_type || '',
 		primary_work: summary.primary_work || '',
 		audience: summary.audience || '',
@@ -44,7 +44,7 @@ function siteTypeDraftFromModelInput(value: unknown): OrionSiteProfileSiteTypeDr
 
 	return {
 		site_type: stringValue(cardSummary.site_type),
-		starter_category_key: stringValue(cardSummary.starter_category_key),
+		site_profile_type_key: stringValue(cardSummary.site_profile_type_key) || stringValue(cardSummary.starter_category_key),
 		business_type: stringValue(cardSummary.business_type),
 		primary_work: stringValue(cardSummary.primary_work) || stringValue(cardSummary.work),
 		audience: stringValue(cardSummary.audience),
@@ -59,6 +59,6 @@ function stringValue(value: unknown): string {
 	return typeof value === 'string' ? value : '';
 }
 
-export function siteTypeStarterCategoryText(starterCategoryKey: string): string {
-	return starterCategoryLabel(starterCategoryKey) || '';
+export function siteTypeSiteProfileTypeText(siteProfileTypeKey: string): string {
+	return siteProfileTypeLabel(siteProfileTypeKey) || '';
 }

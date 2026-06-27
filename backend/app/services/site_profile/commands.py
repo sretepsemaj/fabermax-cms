@@ -6,7 +6,7 @@ from app.models import SiteProfile
 from app.schemas.site_profile import SiteProfileRead, SiteProfileUpdate
 from app.services.site_profile._serializers import serialize_site_profile
 from app.services.site_profile._defaults import default_general_website_profile
-from app.services.site_profile._starter_pages import sync_starter_pages_for_category
+from app.services.site_profile._starter_pages import sync_starter_pages_for_site_profile_type
 from app.services.site_profile._vocabulary import sanitize_media_roles
 
 
@@ -85,13 +85,18 @@ def update_site_profile(
     row.agent_notes = payload.agent_notes
     metadata = dict(payload.metadata or {})
 
-    starter_category_key = metadata.get("starter_category_key")
+    site_profile_type_key = metadata.get("site_profile_type_key") or metadata.get("starter_category_key")
     starter_page_paths = metadata.get("starter_page_paths")
-    sync_result = sync_starter_pages_for_category(
+    sync_result = sync_starter_pages_for_site_profile_type(
         db,
-        starter_category_key=str(starter_category_key) if isinstance(starter_category_key, str) else None,
+        site_profile_type_key=str(site_profile_type_key) if isinstance(site_profile_type_key, str) else None,
         managed_paths=starter_page_paths if isinstance(starter_page_paths, list) else None,
     )
+    if isinstance(site_profile_type_key, str) and site_profile_type_key:
+        metadata["site_profile_type_key"] = site_profile_type_key
+    else:
+        metadata.pop("site_profile_type_key", None)
+    metadata.pop("starter_category_key", None)
     metadata["starter_page_paths"] = sync_result.get("managed_paths", [])
     row.metadata_json = metadata
 

@@ -5,14 +5,14 @@ from typing import TypedDict
 from app.schemas.site_profile import DefaultPageDefinition
 
 
-class StarterCategoryDefinition(TypedDict):
+class SiteProfileTypeDefinition(TypedDict):
     key: str
     label: str
     starter_pages: list[str]
     keywords: list[str]
 
 
-STARTER_CATEGORY_DEFINITIONS: tuple[StarterCategoryDefinition, ...] = (
+SITE_PROFILE_TYPE_DEFINITIONS: tuple[SiteProfileTypeDefinition, ...] = (
     {
         "key": "home_service",
         "label": "Home Service",
@@ -136,20 +136,20 @@ def _normalize_text(value: str) -> str:
     return " ".join("".join(char if char.isalnum() else " " for char in str(value or "").lower()).split())
 
 
-def get_starter_category_definition(key: str | None) -> StarterCategoryDefinition | None:
-    for definition in STARTER_CATEGORY_DEFINITIONS:
+def get_site_profile_type_definition(key: str | None) -> SiteProfileTypeDefinition | None:
+    for definition in SITE_PROFILE_TYPE_DEFINITIONS:
         if definition["key"] == key:
             return definition
     return None
 
 
-def get_starter_category_label(key: str | None) -> str:
-    definition = get_starter_category_definition(key)
+def get_site_profile_type_label(key: str | None) -> str:
+    definition = get_site_profile_type_definition(key)
     return definition["label"] if definition else ""
 
 
-def starter_category_page_titles(key: str | None) -> list[str]:
-    definition = get_starter_category_definition(key)
+def site_profile_type_page_titles(key: str | None) -> list[str]:
+    definition = get_site_profile_type_definition(key)
     return list(definition["starter_pages"]) if definition else []
 
 
@@ -171,33 +171,33 @@ def page_path_for_title(title: str) -> str:
     return f"/{normalized}"
 
 
-def starter_category_pages(key: str | None) -> list[DefaultPageDefinition]:
+def site_profile_type_pages(key: str | None) -> list[DefaultPageDefinition]:
     return [
         DefaultPageDefinition(
             title=title,
             path=page_path_for_title(title),
             template=page_template_for_title(title),
         )
-        for title in starter_category_page_titles(key)
+        for title in site_profile_type_page_titles(key)
     ]
 
 
-def starter_category_templates(key: str | None) -> list[str]:
+def site_profile_type_templates(key: str | None) -> list[str]:
     templates: list[str] = []
-    for page in starter_category_pages(key):
+    for page in site_profile_type_pages(key):
         if page.template not in templates:
             templates.append(page.template)
     return templates
 
 
-def infer_starter_category_key(*values: str | None) -> str:
+def infer_site_profile_type_key(*values: str | None) -> str:
     haystack = _normalize_text(" ".join(value for value in values if value))
     if not haystack:
         return ""
 
     best_key = ""
     best_score = 0
-    for definition in STARTER_CATEGORY_DEFINITIONS:
+    for definition in SITE_PROFILE_TYPE_DEFINITIONS:
         score = 0
         for keyword in definition["keywords"]:
             normalized_keyword = _normalize_text(keyword)

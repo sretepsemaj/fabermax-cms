@@ -1,8 +1,8 @@
 import { ORION_STATE_CHANGED_EVENT, loadOrionState } from '../../../orion/core/storage';
 import {
-	SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS,
+	SITE_PROFILE_TYPE_DEFINITIONS,
 	getStagedSiteProfileDisplay,
-	starterPagesForCategory,
+	starterPagesForSiteProfileType,
 } from '../../../orion/core/workflow/siteProfile';
 import type { SiteProfile } from '../../core/types';
 
@@ -11,25 +11,15 @@ type DisplayLabels = {
 	previewStatus: string;
 	stagedStatus: string;
 	starterPagesEmpty: string;
-	generalWebsiteLabel: string;
 };
-
-function humanizeToken(value: string): string {
-	return value
-		.split(/[_-]+/g)
-		.filter(Boolean)
-		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-		.join(' ');
-}
-
-function labelForProfileOption(profile: SiteProfile, generalWebsiteLabel: string): string {
-	if (profile.profile_key === 'general_website' || profile.profile_key === 'artist_portfolio') return generalWebsiteLabel;
-	return profile.label?.trim() || humanizeToken(profile.profile_key);
-}
 
 function stringMetadataValue(profile: SiteProfile, key: string): string {
 	const value = profile.metadata?.[key];
 	return typeof value === 'string' ? value : '';
+}
+
+function siteProfileTypeMetadataValue(profile: SiteProfile): string {
+	return stringMetadataValue(profile, 'site_profile_type_key') || stringMetadataValue(profile, 'starter_category_key');
 }
 
 function buildStarterPageRow(title: string, path: string, template: string): string {
@@ -82,22 +72,20 @@ export function initDisplayController(root: HTMLElement): void {
 		previewStatus: root.dataset.previewStatus || 'Preview from Orion. Review the suggested changes in the page before applying them.',
 		stagedStatus: root.dataset.stagedStatus || 'Draft changes visible here',
 		starterPagesEmpty: root.dataset.starterPagesEmpty || 'No launch navigation pages yet. Orion will suggest and create the first top-nav pages during Site Profile setup.',
-		generalWebsiteLabel: root.dataset.generalWebsiteLabel || 'General Website',
 	};
 
 	const statusEl = root.querySelector('[data-site-profile-display-status]') as HTMLElement | null;
-	const typeSelect = root.querySelector('[data-site-profile-type-select]') as HTMLSelectElement | null;
-	const categorySelect = root.querySelector('[data-site-profile-starter-category-select]') as HTMLSelectElement | null;
+	const siteProfileTypeSelect = root.querySelector('[data-site-profile-type-key-select]') as HTMLSelectElement | null;
 	const starterPagesList = root.querySelector('[data-site-profile-starter-pages-list]') as HTMLElement | null;
 	const draftProposalInput = root.querySelector('[data-site-profile-draft-proposal]') as HTMLInputElement | null;
 
-	const renderPagesForSelectedCategory = (): void => {
-		if (!categorySelect) return;
-		const categoryPages = starterPagesForCategory(categorySelect.value);
-		const savedCategoryPages = starterPagesForCategory(stringMetadataValue(savedProfile, 'starter_category_key'));
+	const renderPagesForSelectedSiteProfileType = (): void => {
+		if (!siteProfileTypeSelect) return;
+		const siteProfileTypePages = starterPagesForSiteProfileType(siteProfileTypeSelect.value);
+		const savedSiteProfileTypePages = starterPagesForSiteProfileType(siteProfileTypeMetadataValue(savedProfile));
 		renderStarterPagesList(
 			starterPagesList,
-			categoryPages.length ? categoryPages : savedCategoryPages,
+			siteProfileTypePages.length ? siteProfileTypePages : savedSiteProfileTypePages,
 			labels.starterPagesEmpty,
 		);
 	};
@@ -126,28 +114,10 @@ export function initDisplayController(root: HTMLElement): void {
 
 		const displayProfile = staged.display.profile;
 
-		if (typeSelect) {
-			typeSelect.innerHTML = '';
-
-			const defaultOption = document.createElement('option');
-			defaultOption.value = 'general_website';
-			defaultOption.textContent = labels.generalWebsiteLabel;
-			defaultOption.selected = displayProfile.profile_key === 'general_website' || displayProfile.profile_key === 'artist_portfolio';
-			typeSelect.appendChild(defaultOption);
-
-			if (!['general_website', 'artist_portfolio'].includes(displayProfile.profile_key)) {
-				const option = document.createElement('option');
-				option.value = displayProfile.profile_key;
-				option.textContent = labelForProfileOption(displayProfile, labels.generalWebsiteLabel);
-				option.selected = true;
-				typeSelect.appendChild(option);
-			}
-		}
-
-		if (categorySelect) {
-			const starterCategoryKey = stringMetadataValue(displayProfile, 'starter_category_key');
-			if (starterCategoryKey && SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS.some((definition) => definition.key === starterCategoryKey)) {
-				categorySelect.value = starterCategoryKey;
+		if (siteProfileTypeSelect) {
+			const siteProfileTypeKey = siteProfileTypeMetadataValue(displayProfile);
+			if (siteProfileTypeKey && SITE_PROFILE_TYPE_DEFINITIONS.some((definition) => definition.key === siteProfileTypeKey)) {
+				siteProfileTypeSelect.value = siteProfileTypeKey;
 			}
 		}
 
@@ -167,5 +137,5 @@ export function initDisplayController(root: HTMLElement): void {
 	window.addEventListener(ORION_STATE_CHANGED_EVENT, render);
 	window.addEventListener('storage', render);
 	window.addEventListener('focus', render);
-	categorySelect?.addEventListener('change', renderPagesForSelectedCategory);
+	siteProfileTypeSelect?.addEventListener('change', renderPagesForSelectedSiteProfileType);
 }

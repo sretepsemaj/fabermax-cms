@@ -4,7 +4,7 @@ export type OrionSummary = {
 	model_status?: string;
 	model_input?: Record<string, unknown>;
 	suggested_profile_key: string;
-	starter_category_key: string;
+	site_profile_type_key: string;
 	site_type: string;
 	business_type: string;
 	primary_work: string;

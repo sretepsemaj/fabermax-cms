@@ -10,11 +10,11 @@ from app.services.site_profile._defaults import (
     get_site_profile_default_page_titles,
     get_site_profile_default_profile_context,
 )
-from app.services.site_profile._starter_categories import (
-    get_starter_category_label,
-    infer_starter_category_key,
-    starter_category_pages,
-    starter_category_templates,
+from app.services.site_profile._site_profile_types import (
+    get_site_profile_type_label,
+    infer_site_profile_type_key,
+    site_profile_type_pages,
+    site_profile_type_templates,
 )
 from app.services.orion.site_profile.cards import summarize_site_profile_card
 from app.services.orion.site_profile.page_context import get_site_profile_context
@@ -332,9 +332,9 @@ def _description_for_summary(summary: OrionSiteProfileSummary) -> str:
     return "General website setup."
 
 
-def _agent_notes_for_summary(summary: OrionSiteProfileSummary, starter_category_label: str) -> str:
+def _agent_notes_for_summary(summary: OrionSiteProfileSummary, site_profile_type_label: str) -> str:
     parts = [
-        f"Starter setup: {starter_category_label}" if starter_category_label else "",
+        f"Starter setup: {site_profile_type_label}" if site_profile_type_label else "",
         f"Site type: {summary.site_type}" if summary.site_type else "",
         f"Business type: {summary.business_type}" if summary.business_type else "",
         f"Primary work: {summary.primary_work}" if summary.primary_work else "",
@@ -353,13 +353,13 @@ def propose_site_profile_from_summary(
     default_profile = get_site_profile_default_profile_context()
     default_profile_key = str(default_profile.get("profile_key") or "general_website")
     profile_key = _derived_profile_key(summary, default_profile_key)
-    starter_category_key = summary.starter_category_key or infer_starter_category_key(
+    site_profile_type_key = summary.site_profile_type_key or infer_site_profile_type_key(
         summary.admin_message,
         summary.site_type,
         summary.business_type,
         summary.primary_work,
     )
-    starter_category_label = get_starter_category_label(starter_category_key)
+    site_profile_type_label = get_site_profile_type_label(site_profile_type_key)
 
     if summary.suggested_default_pages:
         default_pages = [
@@ -371,7 +371,7 @@ def propose_site_profile_from_summary(
             for title in summary.suggested_default_pages
         ]
     else:
-        default_pages = starter_category_pages(starter_category_key)
+        default_pages = site_profile_type_pages(site_profile_type_key)
     if not default_pages:
         page_titles = get_site_profile_default_page_titles()
         default_pages = [
@@ -383,7 +383,7 @@ def propose_site_profile_from_summary(
             for title in page_titles
         ]
 
-    requested_templates = summary.suggested_templates or starter_category_templates(starter_category_key)
+    requested_templates = summary.suggested_templates or site_profile_type_templates(site_profile_type_key)
     if not requested_templates:
         requested_templates = [page.template for page in default_pages]
     enabled_templates, model_warnings = _sanitize_templates(requested_templates)
@@ -397,10 +397,10 @@ def propose_site_profile_from_summary(
         is_active=True,
         enabled_templates=enabled_templates,
         default_pages=default_pages,
-        agent_notes=_agent_notes_for_summary(summary, starter_category_label),
+        agent_notes=_agent_notes_for_summary(summary, site_profile_type_label),
         metadata={
-            "starter_category_key": starter_category_key,
-            "starter_category_label": starter_category_label,
+            "site_profile_type_key": site_profile_type_key,
+            "site_profile_type_label": site_profile_type_label,
             "site_type": summary.site_type,
             "business_type": summary.business_type,
             "primary_work": summary.primary_work,

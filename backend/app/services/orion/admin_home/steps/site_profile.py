@@ -3,7 +3,7 @@ from __future__ import annotations
 def site_profile_step() -> dict[str, object]:
     collects = [
         "site type, such as portfolio, gallery, services, restaurant, shop, or brochure site",
-        "normalized starter setup category based on the business description",
+        "normalized site profile type based on the business description",
         "business or project type",
         "primary work, products, services, or content the site should focus on",
         "optional audience context for later page wording and SEO help",
@@ -17,7 +17,7 @@ def site_profile_step() -> dict[str, object]:
         "page_key": "site_profile",
         "title": "Site Profile",
         "short_description": "Define what kind of website this is, which starter setup fits best, and which top-navigation pages it should launch with.",
-        "prompt_summary": "Step 01 defines the site type, starter setup category, and the first top-navigation pages for the site.",
+        "prompt_summary": "Step 01 defines the site type, site profile type, and the first top-navigation pages for the site.",
         "route": "/admin/site-profile",
         "action_label": "Start Step 01",
         "assistant_context": {
@@ -28,7 +28,7 @@ def site_profile_step() -> dict[str, object]:
                 {
                     "card_key": "site_type",
                     "title": "Site Type",
-                    "description": "Collect the site type, business/project type, primary work, optional audience, and the best starter setup category.",
+                    "description": "Collect the site type, business/project type, primary work, optional audience, and the best site profile type.",
                 },
                 {
                     "card_key": "starter_pages",

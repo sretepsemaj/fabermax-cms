@@ -30,18 +30,18 @@ class CmsPageCreate(CmsPageBase):
 
 
 class CmsPageUpdate(BaseModel):
-    title: str | None = Field(None, min_length=1, max_length=255)
-    path: str | None = Field(None, min_length=1, max_length=255)
-    template: str | None = Field(None, min_length=1, max_length=100)
+    title: str | None = Field(default=None, min_length=1, max_length=255)
+    path: str | None = Field(default=None, min_length=1, max_length=255)
+    template: str | None = Field(default=None, min_length=1, max_length=100)
 
     published: bool | None = None
 
     show_in_nav: bool | None = None
-    nav_label: str | None = Field(None, max_length=255)
+    nav_label: str | None = Field(default=None, max_length=255)
     nav_order: int | None = None
 
-    seo_title: str | None = Field(None, max_length=70)
-    seo_description: str | None = Field(None, max_length=180)
+    seo_title: str | None = Field(default=None, max_length=70)
+    seo_description: str | None = Field(default=None, max_length=180)
 
     content: dict[str, Any] | None = None
 

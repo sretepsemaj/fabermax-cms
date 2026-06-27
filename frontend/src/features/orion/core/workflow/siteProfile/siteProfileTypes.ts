@@ -1,6 +1,6 @@
 import type { OrionDefaultPageDefinition } from './types';
 
-export const SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS = [
+export const SITE_PROFILE_TYPE_DEFINITIONS = [
 	{
 		key: 'home_service',
 		label: 'Home Service',
@@ -117,8 +117,8 @@ export const SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS = [
 	},
 ] as const;
 
-export type SiteProfileStarterCategoryDefinition = (typeof SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS)[number];
-export type SiteProfileStarterCategoryKey = SiteProfileStarterCategoryDefinition['key'];
+export type SiteProfileTypeDefinition = (typeof SITE_PROFILE_TYPE_DEFINITIONS)[number];
+export type SiteProfileTypeKey = SiteProfileTypeDefinition['key'];
 
 type StarterPageTemplate = 'home' | 'content' | 'media' | 'contact';
 
@@ -150,19 +150,19 @@ export function buildStarterPageDefinitions(titles: readonly string[]): OrionDef
 	}));
 }
 
-export function getStarterCategoryDefinition(
+export function getSiteProfileTypeDefinition(
 	key: string | null | undefined,
-): SiteProfileStarterCategoryDefinition | null {
+): SiteProfileTypeDefinition | null {
 	if (!key) return null;
-	return SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS.find((definition) => definition.key === key) ?? null;
+	return SITE_PROFILE_TYPE_DEFINITIONS.find((definition) => definition.key === key) ?? null;
 }
 
-export function starterCategoryLabel(key: string | null | undefined): string {
-	return getStarterCategoryDefinition(key)?.label ?? '';
+export function siteProfileTypeLabel(key: string | null | undefined): string {
+	return getSiteProfileTypeDefinition(key)?.label ?? '';
 }
 
-export function starterPagesForCategory(key: string | null | undefined): OrionDefaultPageDefinition[] {
-	const definition = getStarterCategoryDefinition(key);
+export function starterPagesForSiteProfileType(key: string | null | undefined): OrionDefaultPageDefinition[] {
+	const definition = getSiteProfileTypeDefinition(key);
 	return definition ? buildStarterPageDefinitions(definition.starterPages) : [];
 }
 
@@ -174,14 +174,14 @@ export function starterTemplatesForPages(pages: readonly OrionDefaultPageDefinit
 	return templates;
 }
 
-export function inferStarterCategoryKey(...values: Array<string | null | undefined>): SiteProfileStarterCategoryKey | '' {
+export function inferSiteProfileTypeKey(...values: Array<string | null | undefined>): SiteProfileTypeKey | '' {
 	const haystack = normalizeText(values.filter(Boolean).join(' '));
 	if (!haystack) return '';
 
-	let bestKey: SiteProfileStarterCategoryKey | '' = '';
+	let bestKey: SiteProfileTypeKey | '' = '';
 	let bestScore = 0;
 
-	for (const definition of SITE_PROFILE_STARTER_CATEGORY_DEFINITIONS) {
+	for (const definition of SITE_PROFILE_TYPE_DEFINITIONS) {
 		let score = 0;
 		for (const keyword of definition.keywords) {
 			if (haystack.includes(normalizeText(keyword))) score += keyword.includes(' ') ? 3 : 1;

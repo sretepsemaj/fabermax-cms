@@ -1,7 +1,7 @@
 import type { OrionSummary } from './types';
 import { listValue, stringValue } from '../shared/text';
 
-const SITE_TYPE_FIELDS = new Set(['suggested_profile_key', 'starter_category_key', 'site_type', 'business_type', 'primary_work', 'audience']);
+const SITE_TYPE_FIELDS = new Set(['suggested_profile_key', 'site_profile_type_key', 'site_type', 'business_type', 'primary_work', 'audience']);
 const STARTER_PAGE_FIELDS = new Set(['suggested_templates', 'suggested_default_pages']);
 
 function nextMissingFields(value: Record<string, unknown>, previous: Record<string, unknown>): string[] {
@@ -18,11 +18,21 @@ function nextStringField(
 	field: string,
 	nextSummary: Record<string, unknown>,
 	previousSummary: Record<string, unknown>,
+	aliases: string[] = [],
 ): string {
+	const lookupFields = [field, ...aliases];
 	if (currentCardKey(nextSummary) === 'site_type' && SITE_TYPE_FIELDS.has(field) && field in nextSummary) {
 		return stringValue(nextSummary[field]);
 	}
-	return stringValue(nextSummary[field]) || stringValue(previousSummary[field]);
+	for (const lookupField of lookupFields) {
+		const nextValue = stringValue(nextSummary[lookupField]);
+		if (nextValue) return nextValue;
+	}
+	for (const lookupField of lookupFields) {
+		const previousValue = stringValue(previousSummary[lookupField]);
+		if (previousValue) return previousValue;
+	}
+	return '';
 }
 
 function nextListField(
@@ -57,7 +67,7 @@ export function mergeSiteProfileSummary(previous: OrionSummary | null, next: Ori
 			((previousSummary.model_input as Record<string, unknown>) ?? null) ||
 			undefined,
 		suggested_profile_key: nextStringField('suggested_profile_key', nextSummary, previousSummary),
-		starter_category_key: nextStringField('starter_category_key', nextSummary, previousSummary),
+		site_profile_type_key: nextStringField('site_profile_type_key', nextSummary, previousSummary, ['starter_category_key']),
 		site_type: nextStringField('site_type', nextSummary, previousSummary),
 		business_type: nextStringField('business_type', nextSummary, previousSummary),
 		primary_work:

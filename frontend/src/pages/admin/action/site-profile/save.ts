@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import {
-	getStarterCategoryDefinition,
+	getSiteProfileTypeDefinition,
 } from '../../../../features/orion/core/workflow/siteProfile';
 import { getAdminSiteProfile, updateAdminSiteProfile } from '../../../../features/siteProfile/admin/api';
 import type { SiteProfile } from '../../../../features/siteProfile/core/types';
@@ -50,11 +50,14 @@ function metadataStringValue(metadata: unknown, key: string): string {
 	return typeof value === 'string' ? value : '';
 }
 
+function siteProfileTypeMetadataValue(metadata: unknown): string {
+	return metadataStringValue(metadata, 'site_profile_type_key') || metadataStringValue(metadata, 'starter_category_key');
+}
+
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const form = await request.formData();
-	const profileKey = String(form.get('profile_key') || '').trim();
-	const starterCategoryKeyValue = String(form.get('starter_category_key') || '').trim();
-	const starterCategoryKey = getStarterCategoryDefinition(starterCategoryKeyValue)?.key || '';
+	const siteProfileTypeKeyValue = String(form.get('site_profile_type_key') || '').trim();
+	const siteProfileTypeKey = getSiteProfileTypeDefinition(siteProfileTypeKeyValue)?.key || '';
 	const adminLocale = String(form.get('admin_locale') || '').trim().toLowerCase();
 	const draftProposal = readDraftProposal(form.get('orion_draft_proposal'));
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
@@ -69,20 +72,21 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			? adminLocale
 			: current.localization.admin_locale;
 		const draftedProfileKey = String(draftProposal?.profile_key || current.profile_key || '').trim() || current.profile_key;
-		const nextProfileKey = profileKey || draftedProfileKey;
+		const nextProfileKey = draftedProfileKey;
 		const draftedLabel = String(draftProposal?.label || current.label || '').trim() || current.label;
 		const nextCollections = csvList(form.get('collections'));
 		const nextMetadata = {
 			...(current.metadata && typeof current.metadata === 'object' ? current.metadata : {}),
 			...(draftProposal?.metadata && typeof draftProposal.metadata === 'object' ? draftProposal.metadata : {}),
 		};
-		if (starterCategoryKey) {
-			nextMetadata.starter_category_key = starterCategoryKey;
+		if (siteProfileTypeKey) {
+			nextMetadata.site_profile_type_key = siteProfileTypeKey;
 		} else {
-			delete nextMetadata.starter_category_key;
+			delete nextMetadata.site_profile_type_key;
 		}
-		const draftStarterCategoryKey = metadataStringValue(draftProposal?.metadata, 'starter_category_key');
-		if (starterCategoryKey && starterCategoryKey !== draftStarterCategoryKey) {
+		delete nextMetadata.starter_category_key;
+		const draftSiteProfileTypeKey = siteProfileTypeMetadataValue(draftProposal?.metadata);
+		if (siteProfileTypeKey && siteProfileTypeKey !== draftSiteProfileTypeKey) {
 			delete nextMetadata.starter_page_paths;
 		}
 

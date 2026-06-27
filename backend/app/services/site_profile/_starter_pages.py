@@ -6,16 +6,16 @@ from sqlalchemy.orm import Session
 from app.models import CmsPage
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.services.cms_pages.commands import create_admin_page_db, update_admin_page_db
-from app.services.site_profile._starter_categories import starter_category_pages
+from app.services.site_profile._site_profile_types import site_profile_type_pages
 
 
-def sync_starter_pages_for_category(
+def sync_starter_pages_for_site_profile_type(
     db: Session,
     *,
-    starter_category_key: str | None,
+    site_profile_type_key: str | None,
     managed_paths: list[str] | None = None,
 ) -> dict[str, object]:
-    target_pages = starter_category_pages(starter_category_key)
+    target_pages = site_profile_type_pages(site_profile_type_key)
     target_paths = [page.path for page in target_pages]
     previous_paths = [path for path in (managed_paths or []) if isinstance(path, str) and path.strip()]
     lookup_paths = sorted({*target_paths, *previous_paths})
@@ -57,15 +57,11 @@ def sync_starter_pages_for_category(
                 existing,
                 CmsPageUpdate(
                     title=page.title,
-                    path=None,
                     template=page.template,
                     published=True,
                     show_in_nav=True,
                     nav_label=page.title,
                     nav_order=index,
-                    seo_title=None,
-                    seo_description=None,
-                    content=None,
                 ),
             )
         )
@@ -80,16 +76,8 @@ def sync_starter_pages_for_category(
                 db,
                 existing,
                 CmsPageUpdate(
-                    title=None,
-                    path=None,
-                    template=None,
-                    published=None,
                     show_in_nav=False,
-                    nav_label=None,
                     nav_order=None,
-                    seo_title=None,
-                    seo_description=None,
-                    content=None,
                 ),
             )
         )
