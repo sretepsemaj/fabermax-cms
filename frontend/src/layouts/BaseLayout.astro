@@ -100,7 +100,9 @@ const footerPreview = inheritSiteThemeFooterSettings(footer);
 if (isAdminPage) {
 	try {
 		const adminContext = await loadAdminContext(Astro, [
+			'admin/index/actions',
 			'admin/orion/assistant',
+			'admin/orion/admin_home',
 			'admin/orion/site_profile',
 		]);
 		orionMessages = adminContext.messages;

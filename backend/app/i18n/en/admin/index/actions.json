@@ -1,0 +1,10 @@
+{
+  "admin.index.actions.language.saved": "Language saved.",
+  "admin.index.actions.language.save_failed": "Language could not be saved.",
+  "admin.index.actions.route.site_profile": "Start Step 01",
+  "admin.index.actions.route.site_config": "Edit identity & theme",
+  "admin.index.actions.route.header_nav": "Edit header",
+  "admin.index.actions.route.pages": "Manage pages",
+  "admin.index.actions.route.media": "Manage media",
+  "admin.index.actions.route.footer": "Edit footer"
+}

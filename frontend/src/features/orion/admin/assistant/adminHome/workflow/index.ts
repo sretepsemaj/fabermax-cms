@@ -4,6 +4,25 @@ import type { OrionAdminHomeLabels } from '../context/labels';
 
 export const ADMIN_HOME_ACTIONS = ['start_step_01'] as const;
 
+function routeActionLabel(route: string | null | undefined, labels: OrionAdminHomeLabels): string | null {
+	switch (route) {
+		case '/admin/site-profile':
+			return labels.routeSiteProfile;
+		case '/admin/site':
+			return labels.routeSiteConfig;
+		case '/admin/headerNav':
+			return labels.routeHeaderNav;
+		case '/admin/pages':
+			return labels.routePages;
+		case '/admin/media':
+			return labels.routeMedia;
+		case '/admin/footer':
+			return labels.routeFooter;
+		default:
+			return null;
+	}
+}
+
 export function createAdminHomeSeedMessage(
 	context: OrionPageContext,
 	labels: OrionAdminHomeLabels,
@@ -24,6 +43,10 @@ export function createAdminHomeDecisionMessage(
 	decision: OrionAdminHomeDecision,
 	labels: OrionAdminHomeLabels,
 ): OrionMessage {
+	const actionLabel = routeActionLabel(decision.route, labels)
+		|| decision.action_label
+		|| labels.openStep;
+
 	return {
 		role: 'assistant',
 		text: decision.answer || labels.adminHomeFallbackAnswer,
@@ -32,7 +55,7 @@ export function createAdminHomeDecisionMessage(
 				? [
 					{
 						id: 'route_to_step',
-						label: decision.action_label || labels.openStep,
+						label: actionLabel,
 						href: decision.route,
 					},
 				]

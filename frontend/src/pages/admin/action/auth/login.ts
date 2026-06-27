@@ -41,7 +41,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 		return new Response(null, {
 			status: 303,
 			headers: {
-				Location: redirectWithErrorKey('/admin/auth', 'admin.actions.auth.failed'),
+				Location: redirectWithErrorKey('/admin/auth', 'admin.auth.failed'),
 			},
 		});
 	}

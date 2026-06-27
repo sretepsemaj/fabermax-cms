@@ -1,0 +1,10 @@
+{
+  "admin.index.actions.language.saved": "Sprache gespeichert.",
+  "admin.index.actions.language.save_failed": "Sprache konnte nicht gespeichert werden.",
+  "admin.index.actions.route.site_profile": "Schritt 01 starten",
+  "admin.index.actions.route.site_config": "Website-Einstellungen bearbeiten",
+  "admin.index.actions.route.header_nav": "Header bearbeiten",
+  "admin.index.actions.route.pages": "Seiten verwalten",
+  "admin.index.actions.route.media": "Media verwalten",
+  "admin.index.actions.route.footer": "Footer bearbeiten"
+}

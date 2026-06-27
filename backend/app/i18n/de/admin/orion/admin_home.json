@@ -1,0 +1,9 @@
+{
+  "admin.orion.admin_home.step": "",
+  "admin.orion.admin_home.title": "Admin-Startseite",
+  "admin.orion.admin_home.goal": "Den Einrichtungsablauf erklären und beim Start des ersten Schritts helfen.",
+  "admin.orion.admin_home.prompt": "Willkommen! Ich bin Orion. Ich kann dir helfen, diese Website Schritt für Schritt einzurichten.\n\nDiese Admin-Startseite zeigt die wichtigsten Schritte, mit denen wir die Website vorbereiten. Ich kann Fragen zu jedem Schritt beantworten, oder wir können jetzt beginnen.",
+  "admin.orion.admin_home.start_step_01": "Schritt 01 starten",
+  "admin.orion.admin_home.open_step": "Schritt öffnen",
+  "admin.orion.admin_home.fallback_answer": "Ich kann die Einrichtungsschritte erklären, oder wir starten mit Schritt 01: Website-Profil."
+}
