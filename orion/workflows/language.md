@@ -106,6 +106,25 @@ site_config.json
 header_nav.json
 ```
 
+Check page/domain-owned admin UI and action namespaces too. These are not Orion chat copy, but Orion cards/pages often depend on them for buttons, saved notices, setup dropdown labels, and starter previews.
+
+Examples:
+
+```text
+backend/app/i18n/{locale}/admin/index/actions.json
+backend/app/i18n/{locale}/admin/index/site_profile.json
+backend/app/i18n/{locale}/admin/site_profile/starter_setup.json
+backend/app/i18n/{locale}/admin/auth.json
+```
+
+Do not keep adding domain-specific save notices to the old global action namespace forever:
+
+```text
+backend/app/i18n/{locale}/admin/actions.json
+```
+
+Move action keys into the page/domain namespace when touching that domain.
+
 ### Assistant label builders
 
 Shared assistant shell labels live here:
@@ -222,10 +241,18 @@ Current Site Profile example:
 const adminContext = await loadAdminContext(Astro, [
   'admin/orion/assistant',
   'admin/orion/site_profile',
+  'admin/site_profile/starter_setup',
 ]);
 ```
 
 When adding another domain namespace, add it here unless the layout is refactored to load namespaces by route.
+
+If the assistant may display or derive labels from a non-Orion admin namespace, load that supporting namespace here too.
+
+Example:
+
+- Site Profile Orion copy comes from `admin/orion/site_profile`.
+- Site Profile setup type/page labels and action notices come from `admin/site_profile/starter_setup`.
 
 ## Suggested Key Groups
 
@@ -264,7 +291,8 @@ Admin page UI copy belongs under page namespaces such as:
 ```text
 backend/app/i18n/{locale}/admin/index/site_profile.json
 backend/app/i18n/{locale}/admin/site/branding.json
-backend/app/i18n/{locale}/admin/actions.json
+backend/app/i18n/{locale}/admin/site_profile/starter_setup.json
+backend/app/i18n/{locale}/admin/index/actions.json
 ```
 
 Orion assistant/domain flow copy belongs under:
@@ -277,6 +305,7 @@ Example distinction:
 
 - The page heading `Website-Profil einrichten` belongs to `admin/index/site_profile.json`.
 - The assistant card message `Sag mir, für welches Unternehmen...` belongs to `admin/orion/site_profile.json`.
+- The Site Profile save notice belongs to `admin/site_profile/starter_setup.json`.
 
 ## Validation Checklist
 
@@ -299,14 +328,28 @@ print('orion domain i18n smoke passed')
 PY
 ```
 
-3. Run the frontend build.
+3. Smoke test page/domain support namespaces when the page has translated dropdown labels, starter previews, save notices, or redirect messages.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=backend python3 - <<'PY'
+from app.services.i18n.loader import load_i18n_messages
+messages = load_i18n_messages(locale='de', fallback_locale='en', namespaces=['admin/site_profile/starter_setup'])
+assert messages['admin.site_profile.starter_setup.actions.saved']
+assert messages['admin.site_profile.starter_setup.types.service_portfolio.label']
+print('domain support i18n smoke passed')
+PY
+```
+
+4. Compare page `t(...)` keys against the JSON namespaces loaded by that page. If a key is missing, the fallback may quietly leak English in another language.
+
+5. Run the frontend build.
 
 ```bash
 cd frontend
 npm run build
 ```
 
-4. Manual browser check in the admin UI.
+6. Manual browser check in the admin UI.
 
 Check at least:
 
@@ -324,6 +367,8 @@ Site Profile uses this split now:
 
 ```text
 backend/app/i18n/{locale}/admin/orion/site_profile.json
+backend/app/i18n/{locale}/admin/index/site_profile.json
+backend/app/i18n/{locale}/admin/site_profile/starter_setup.json
 frontend/src/features/orion/admin/assistant/siteProfile/context/labels.ts
 frontend/src/features/orion/admin/assistant/siteProfile/messages/bootstrap.ts
 frontend/src/features/orion/admin/assistant/siteProfile/controller/completion.ts
@@ -341,6 +386,10 @@ admin.orion.site_profile.preview.site_type.title
 admin.orion.site_profile.preview.site_type.description
 admin.orion.site_profile.transfer.site_config.message
 admin.orion.site_profile.transfer.site_config.label
+admin.site_profile.starter_setup.actions.saved
+admin.site_profile.starter_setup.actions.save_failed
+admin.site_profile.starter_setup.types.service_portfolio.label
+admin.site_profile.starter_setup.pages.about.slug
 ```
 
 Use this as the pattern for Site Config next.

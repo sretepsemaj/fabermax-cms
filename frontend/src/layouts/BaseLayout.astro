@@ -102,6 +102,7 @@ if (isAdminPage) {
 		const adminContext = await loadAdminContext(Astro, [
 			'admin/orion/assistant',
 			'admin/orion/site_profile',
+			'admin/site_profile/starter_setup',
 		]);
 		orionMessages = adminContext.messages;
 	} catch {

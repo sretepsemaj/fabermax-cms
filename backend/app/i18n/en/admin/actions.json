@@ -1,7 +1,5 @@
 {
   "admin.actions.auth.failed": "Sign in failed.",
-  "admin.actions.site_profile.saved": "Site profile saved.",
-  "admin.actions.site_profile.save_failed": "Site profile could not be saved.",
   "admin.actions.language.saved": "Language saved.",
   "admin.actions.language.save_failed": "Language could not be saved.",
   "admin.actions.header_nav.saved": "Nav theme saved.",

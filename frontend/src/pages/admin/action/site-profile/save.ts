@@ -113,7 +113,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		};
 
 		await updateAdminSiteProfile(next, { apiBaseUrl, headers });
-		return redirect(`${redirectWithMessageKey('/admin/site-profile', 'admin.actions.site_profile.saved')}&orion_site_profile_saved=1`, 303);
+		return redirect(`${redirectWithMessageKey('/admin/site-profile', 'admin.site_profile.starter_setup.actions.saved')}&orion_site_profile_saved=1`, 303);
 	} catch (error) {
 		const message = error instanceof Error && error.message.trim()
 			? error.message.trim()
@@ -121,7 +121,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		return redirect(
 			message
 				? redirectWithErrorText('/admin/site-profile', message)
-				: redirectWithErrorKey('/admin/site-profile', 'admin.actions.site_profile.save_failed'),
+				: redirectWithErrorKey('/admin/site-profile', 'admin.site_profile.starter_setup.actions.save_failed'),
 			303,
 		);
 	}

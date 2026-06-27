@@ -57,5 +57,7 @@
   "admin.site_profile.starter_setup.pages.portfolio.slug": "portfolio",
   "admin.site_profile.starter_setup.pages.packages.slug": "pakete",
   "admin.site_profile.starter_setup.pages.get_involved.slug": "mitmachen",
-  "admin.site_profile.starter_setup.pages.shop.slug": "shop"
+  "admin.site_profile.starter_setup.pages.shop.slug": "shop",
+  "admin.site_profile.starter_setup.actions.saved": "Site-Profil gespeichert.",
+  "admin.site_profile.starter_setup.actions.save_failed": "Site-Profil konnte nicht gespeichert werden."
 }

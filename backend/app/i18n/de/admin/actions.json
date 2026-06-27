@@ -1,7 +1,5 @@
 {
   "admin.actions.auth.failed": "Anmeldung fehlgeschlagen.",
-  "admin.actions.site_profile.saved": "Site-Profil gespeichert.",
-  "admin.actions.site_profile.save_failed": "Site-Profil konnte nicht gespeichert werden.",
   "admin.actions.language.saved": "Sprache gespeichert.",
   "admin.actions.language.save_failed": "Sprache konnte nicht gespeichert werden.",
   "admin.actions.header_nav.saved": "Navigationstheme gespeichert.",
