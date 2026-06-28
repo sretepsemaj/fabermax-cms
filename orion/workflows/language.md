@@ -47,6 +47,10 @@ Domain-specific copy includes:
 - domain starter/bootstrap prompt
 - card entry messages
 - card success messages
+- card reminder messages that tell the admin to review/apply in the page UI
+- card edit prompts
+- card return prompts after switching back to a card
+- card switch/route-offer button labels
 - review card titles and descriptions
 - save/confirmed/review guidance
 - transfer/handoff messages to the next setup step
@@ -277,6 +281,10 @@ Common hardcoded copy to move:
 - route button label
 - card entry after switching card
 - card success after apply/confirm
+- card reminder after an assistant-side confirm/save attempt
+- card edit prompt after `Change something`
+- card return prompt after switching cards
+- model route-offer/switch button labels
 
 ### Layout namespace loading
 
@@ -380,6 +388,10 @@ admin.orion.{domain}.prompt
 
 admin.orion.{domain}.card.{card_key}.entry
 admin.orion.{domain}.card.{card_key}.success
+admin.orion.{domain}.card.{card_key}.reminder
+admin.orion.{domain}.card.{card_key}.edit_prompt
+admin.orion.{domain}.card.{card_key}.return_prompt
+admin.orion.{domain}.card.{card_key}.switch_label
 
 admin.orion.{domain}.preview.{card_key}.title
 admin.orion.{domain}.preview.{card_key}.description
@@ -567,7 +579,54 @@ admin.site_profile.starter_setup.types.service_portfolio.label
 admin.site_profile.starter_setup.pages.about.slug
 ```
 
-Use this as the pattern for Site Config next.
+Use this as the pattern for domains with a compact setup flow.
+
+## Site Config Reference
+
+Site Config uses this split now:
+
+```text
+backend/app/i18n/{locale}/admin/orion/site_config.json
+backend/app/i18n/{locale}/admin/site_config/*.json
+frontend/src/features/orion/admin/assistant/siteConfig/context/labels.ts
+frontend/src/features/orion/admin/assistant/siteConfig/messages/bootstrap.ts
+frontend/src/features/orion/admin/assistant/siteConfig/controller/index.ts
+frontend/src/features/orion/admin/assistant/siteConfig/controller/completion.ts
+frontend/src/features/orion/admin/assistant/siteConfig/workflow/index.ts
+frontend/src/features/orion/admin/assistant/siteConfig/actions/index.ts
+frontend/src/features/orion/admin/assistant/siteConfig/submit/index.ts
+frontend/src/features/orion/core/workflow/siteConfig/labels.ts
+frontend/src/features/orion/core/workflow/siteConfig/review.ts
+frontend/src/features/orion/core/workflow/siteConfig/messages.ts
+```
+
+Important Site Config Orion examples:
+
+```text
+admin.orion.site_config.step
+admin.orion.site_config.title
+admin.orion.site_config.prompt
+admin.orion.site_config.card.branding.entry
+admin.orion.site_config.card.branding.success
+admin.orion.site_config.card.branding.reminder
+admin.orion.site_config.card.branding.edit_prompt
+admin.orion.site_config.card.branding.return_prompt
+admin.orion.site_config.card.branding.switch_label
+admin.orion.site_config.preview.branding.title
+admin.orion.site_config.preview.branding.description
+admin.orion.site_config.confirmed.loaded
+admin.orion.site_config.confirmed.already_loaded
+admin.orion.site_config.apply_success
+admin.orion.site_config.transfer.header_nav.label
+```
+
+Site Config has one extra trap worth remembering: the static card definitions still carry structural fallback strings in:
+
+```text
+frontend/src/features/orion/core/workflow/siteConfig/cards/**/definition.ts
+```
+
+Those constants are acceptable as inactive/fallback metadata only. Active assistant messages should be emitted through translated labels from `admin/orion/site_config.json`.
 
 ## Admin Home Reference
 

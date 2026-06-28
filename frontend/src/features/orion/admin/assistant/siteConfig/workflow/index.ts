@@ -149,50 +149,81 @@ export function isCardOwnedApplyCard(
 
 export function cardOwnedApplyReminder(
 	cardKey: string | null | undefined,
+	labels: OrionSiteConfigLabels,
 ): string {
 	if (cardKey === 'seo') {
-		return 'Review the SEO area in the admin page, then use SAVE SETTINGS to continue.';
+		return labels.siteConfigReminderSeo;
 	}
 	if (cardKey === 'components') {
-		return 'Review the Components card in the admin page, then click APPLY to continue.';
+		return labels.siteConfigReminderComponents;
 	}
 	if (cardKey === 'theme') {
-		return 'Review the Theme card in the admin page, then click APPLY to continue.';
+		return labels.siteConfigReminderTheme;
 	}
 	if (cardKey === 'typography') {
-		return 'Review the Typography card in the admin page, then click APPLY to continue.';
+		return labels.siteConfigReminderTypography;
 	}
-	return 'Review the Branding card in the admin page, then click APPLY to continue.';
+	return labels.siteConfigReminderBranding;
 }
 
 function cardEditPrompt(
 	cardKey: string | null | undefined,
 	labels: OrionSiteConfigLabels,
 ): string {
-	if (cardKey === 'branding') return 'Tell me what to change in Branding.';
-	if (cardKey === 'typography') return 'Tell me what to change in Typography.';
-	if (cardKey === 'theme') return 'Tell me what to change in Theme.';
-	if (cardKey === 'components') return 'Tell me what to change in Components.';
-	if (cardKey === 'seo') return 'Tell me what to change in SEO.';
+	if (cardKey === 'branding') return labels.siteConfigEditBranding;
+	if (cardKey === 'typography') return labels.siteConfigEditTypography;
+	if (cardKey === 'theme') return labels.siteConfigEditTheme;
+	if (cardKey === 'components') return labels.siteConfigEditComponents;
+	if (cardKey === 'seo') return labels.siteConfigEditSeo;
 	return labels.editReply;
 }
 
-export function cardEntryText(cardKey: string, fallback: string): string {
+export function cardEntryText(
+	cardKey: string,
+	labels: OrionSiteConfigLabels,
+	fallback: string,
+): string {
+	if (cardKey === 'branding') return labels.siteConfigEntryBranding;
+	if (cardKey === 'typography') return labels.siteConfigEntryTypography;
+	if (cardKey === 'theme') return labels.siteConfigEntryTheme;
+	if (cardKey === 'components') return labels.siteConfigEntryComponents;
+	if (cardKey === 'seo') return labels.siteConfigEntrySeo;
+	return fallback;
+}
+
+export function cardReturnText(
+	cardKey: string,
+	labels: OrionSiteConfigLabels,
+	fallback: string,
+): string {
 	if (cardKey === 'branding') {
-		return 'We’re back on Branding. What would you like me to change?';
+		return labels.siteConfigReturnBranding;
 	}
 	if (cardKey === 'typography') {
-		return 'We’re back on Typography. What would you like me to change?';
+		return labels.siteConfigReturnTypography;
 	}
 	if (cardKey === 'theme') {
-		return 'We’re back on Theme. What would you like me to change?';
+		return labels.siteConfigReturnTheme;
 	}
 	if (cardKey === 'components') {
-		return 'We’re back on Components. What would you like me to change?';
+		return labels.siteConfigReturnComponents;
 	}
 	if (cardKey === 'seo') {
-		return 'We’re back on SEO. What would you like me to change?';
+		return labels.siteConfigReturnSeo;
 	}
+	return fallback;
+}
+
+export function cardSuccessText(
+	cardKey: string,
+	labels: OrionSiteConfigLabels,
+	fallback: string,
+): string {
+	if (cardKey === 'branding') return labels.siteConfigSuccessBranding;
+	if (cardKey === 'typography') return labels.siteConfigSuccessTypography;
+	if (cardKey === 'theme') return labels.siteConfigSuccessTheme;
+	if (cardKey === 'components') return labels.siteConfigSuccessComponents;
+	if (cardKey === 'seo') return labels.siteConfigSuccessSeo;
 	return fallback;
 }
 
@@ -225,7 +256,7 @@ export async function confirmSiteConfigDraft(
 	if (isCardOwnedApplyCard(activeCard.cardKey)) {
 		appendMessage({
 			role: 'assistant',
-			text: cardOwnedApplyReminder(activeCard.cardKey),
+			text: cardOwnedApplyReminder(activeCard.cardKey, labels),
 		});
 		return;
 	}
@@ -234,11 +265,11 @@ export async function confirmSiteConfigDraft(
 		setWorkflow(collectingWorkflow(committedDraftWorkflow(workflow), nextCard.cardKey));
 		appendMessage({
 			role: 'assistant',
-			text: activeCard.successMessage,
+			text: cardSuccessText(activeCard.cardKey, labels, activeCard.successMessage),
 		});
 		appendMessage({
 			role: 'assistant',
-			text: nextCard.entryMessage,
+			text: cardEntryText(nextCard.cardKey, labels, nextCard.entryMessage),
 		});
 		return;
 	}
@@ -286,7 +317,7 @@ export async function applyReadySiteConfigProposal(
 function switchActionForDecision(decision: {
 	offer_navigation?: boolean;
 	target_card_key?: string | null;
-}): OrionMessageAction | null {
+}, labels: OrionSiteConfigLabels): OrionMessageAction | null {
 	if (!decision.offer_navigation) return null;
 	const targetCard = getSiteConfigCardByKey(decision.target_card_key);
 	if (!targetCard) return null;
@@ -296,8 +327,20 @@ function switchActionForDecision(decision: {
 
 	return {
 		id: actionId,
-		label: `Switch to ${targetCard.title}`,
+		label: switchLabelForCard(targetCard.cardKey, labels),
 	};
+}
+
+function switchLabelForCard(
+	cardKey: string,
+	labels: OrionSiteConfigLabels,
+): string {
+	if (cardKey === 'branding') return labels.siteConfigSwitchBranding;
+	if (cardKey === 'typography') return labels.siteConfigSwitchTypography;
+	if (cardKey === 'theme') return labels.siteConfigSwitchTheme;
+	if (cardKey === 'components') return labels.siteConfigSwitchComponents;
+	if (cardKey === 'seo') return labels.siteConfigSwitchSeo;
+	return labels.editSummary;
 }
 
 export function appendDecisionAnswer(
@@ -308,8 +351,9 @@ export function appendDecisionAnswer(
 	},
 	appendMessage: (message: OrionMessage) => void,
 	fallbackText: string,
+	labels: OrionSiteConfigLabels,
 ): void {
-	const switchAction = switchActionForDecision(decision);
+	const switchAction = switchActionForDecision(decision, labels);
 	appendMessage({
 		role: 'assistant',
 		text: decision.answer || fallbackText,

@@ -1,5 +1,6 @@
 import type { OrionLabels, OrionMessage } from '../../../../core/types';
 import { getSiteConfigCardByKey } from '../../../../core/workflow/siteConfig';
+import { cardEntryText } from '../workflow';
 
 export function createSiteConfigTransitionMessage(labels: OrionLabels): OrionMessage {
 	return {
@@ -12,13 +13,14 @@ ${labels.siteConfigPrompt}`,
 	};
 }
 
-export function createSiteConfigResetMessage(): OrionMessage {
+export function createSiteConfigResetMessage(labels: OrionLabels): OrionMessage {
 	const brandingCard = getSiteConfigCardByKey('branding');
 	return {
 		role: 'assistant',
 		text:
-			brandingCard?.entryMessage ||
-			'We’re back on Branding. This card controls the site name, optional logo path, and optional logo alt text.',
+			brandingCard
+				? cardEntryText(brandingCard.cardKey, labels, brandingCard.entryMessage)
+				: labels.siteConfigEntryBranding,
 		replaceKey: 'site-config-card-entry',
 	};
 }

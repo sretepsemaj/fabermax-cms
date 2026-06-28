@@ -25,7 +25,7 @@ export function handleSiteConfigSaveCompletion(
 	markWorkflowApplied(store);
 	store.appendMessage({
 		role: 'assistant',
-		text: 'Site Identity & Theme saved. Let’s move to Header & Navigation in Step 03.',
+		text: store.labels.siteApplySuccess,
 		actions: [
 			{
 				id: 'route_to_step',

@@ -35,7 +35,7 @@ export function createSiteConfigSummaryMessage(
 export function createSiteConfigConfirmedMessage(_labels: OrionSiteConfigLabels): OrionMessage {
 	return {
 		role: 'assistant',
-		text: 'Your Site Identity & Theme draft is now loaded into the admin page. Review it carefully.\n\nIf it looks right, use the SAVE SETTINGS button at the bottom of the page to continue to Step 03: Header & Navigation.',
+		text: _labels.siteConfigConfirmedLoaded,
 	};
 }
 

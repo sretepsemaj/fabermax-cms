@@ -20,6 +20,7 @@ function cardKeyForSiteConfigAction(action: string, activeCardKey: string | null
 async function handleSiteConfigTextIntent({
 	text,
 	workflow,
+	labels,
 	appendMessage,
 }: DomainTextIntentContext): Promise<boolean> {
 	if (workflow.domain !== 'site_config' || workflow.step !== 'confirmed') return false;
@@ -27,7 +28,7 @@ async function handleSiteConfigTextIntent({
 
 	appendMessage({
 		role: 'assistant',
-		text: 'Your Site Identity & Theme draft is already loaded into the page. Review it carefully, then use the SAVE SETTINGS button at the bottom of the page when you’re ready to continue to Step 03: Header & Navigation.',
+		text: labels.siteConfigAlreadyLoaded,
 	});
 	return true;
 }

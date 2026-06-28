@@ -3,6 +3,7 @@ import type { SiteConfigStepUi, SiteConfigSubmitContext } from '../workflow';
 import {
 	appendDecisionAnswer,
 	confirmSiteConfigDraft,
+	cardEntryText,
 	currentCardDraftForSummary,
 	currentSiteConfigSummary,
 	getSiteConfigCard,
@@ -55,7 +56,7 @@ export async function handleSiteConfigSubmit(
 				setWorkflow(collectingWorkflow(workflow, targetCard.cardKey));
 				appendMessage({
 					role: 'assistant',
-					text: decision.answer || targetCard.entryMessage,
+					text: decision.answer || cardEntryText(targetCard.cardKey, labels, targetCard.entryMessage),
 				});
 				return true;
 			}
@@ -73,7 +74,7 @@ export async function handleSiteConfigSubmit(
 			) {
 				appendMessage({
 					role: 'assistant',
-					text: cardOwnedApplyReminder(activeCard.cardKey),
+					text: cardOwnedApplyReminder(activeCard.cardKey, labels),
 				});
 				return true;
 			}
@@ -96,7 +97,7 @@ export async function handleSiteConfigSubmit(
 		}
 
 		if (!decision.should_change_draft) {
-			appendDecisionAnswer(decision, appendMessage, labels.editReply);
+			appendDecisionAnswer(decision, appendMessage, labels.editReply, labels);
 			return true;
 		}
 

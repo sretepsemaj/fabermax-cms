@@ -8,6 +8,7 @@ import {
 	SWITCH_ACTION_CARD_KEYS,
 	applyReadySiteConfigProposal,
 	cardEntryText,
+	cardReturnText,
 	cardOwnedApplyReminder,
 	collectingWorkflow,
 	confirmSiteConfigDraft,
@@ -46,7 +47,9 @@ export async function handleSiteConfigAction(
 		removeMessagesAtPath(
 			state,
 			pathname,
-			(message) => message.text === targetCard.entryMessage,
+			(message) =>
+				message.text === targetCard.entryMessage ||
+				message.text === cardEntryText(targetCard.cardKey, labels, targetCard.entryMessage),
 		);
 		removeMessagesAtPath(
 			state,
@@ -70,7 +73,7 @@ export async function handleSiteConfigAction(
 		);
 		upsertMessageAtPath(state, pathname, {
 			role: 'assistant',
-			text: cardEntryText(targetCard.cardKey, targetCard.entryMessage),
+			text: cardReturnText(targetCard.cardKey, labels, targetCard.entryMessage),
 			replaceKey: 'site-config-card-entry',
 		});
 		return true;
@@ -80,7 +83,7 @@ export async function handleSiteConfigAction(
 		if (isCardOwnedApplyCard(workflow.activeCardKey)) {
 			appendMessage({
 				role: 'assistant',
-				text: cardOwnedApplyReminder(workflow.activeCardKey),
+				text: cardOwnedApplyReminder(workflow.activeCardKey, labels),
 			});
 			return true;
 		}
