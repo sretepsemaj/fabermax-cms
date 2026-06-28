@@ -17,7 +17,8 @@ export function createSiteConfigSummaryMessage(
 		card.cardKey === 'branding' ||
 		card.cardKey === 'typography' ||
 		card.cardKey === 'theme' ||
-		card.cardKey === 'components';
+		card.cardKey === 'components' ||
+		card.cardKey === 'seo';
 	return {
 		role: 'assistant',
 		text: '',

@@ -1,9 +1,0 @@
-{
-  "admin.site.branding.title": "Branding",
-  "admin.site.branding.description": "Grundlegende Identität und Marken-Media.",
-  "admin.site.branding.site_name": "Website-Name",
-  "admin.site.branding.site_name_font": "Schrift für Website-Namen (optional)",
-  "admin.site.branding.site_name_font_help": "Wird verwendet, wenn der Website-Name als Text gerendert wird, zum Beispiel wenn kein Logo gesetzt ist.",
-  "admin.site.branding.logo_path": "Logo-Pfad (optional)",
-  "admin.site.branding.logo_path_help": "Nutze einen Pfad unter /public, zum Beispiel /logo.svg."
-}

@@ -24,8 +24,8 @@ const { layoutFields, radiusFields, t } = Astro.props;
 ---
 
 <AdminSection
-	title={t('admin.site.components.title', 'Components')}
-	description={t('admin.site.components.description', 'Control shared component sizing and corner radius for cards, buttons, and form fields.')}
+	title={t('admin.site_config.components.title', 'Components')}
+	description={t('admin.site_config.components.description', 'Control shared component sizing and corner radius for cards, buttons, and form fields.')}
 >
 	<div class="grid gap-4 sm:grid-cols-2">
 		{layoutFields.map((field) => (

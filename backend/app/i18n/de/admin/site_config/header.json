@@ -1,0 +1,10 @@
+{
+  "admin.site_config.header.page_title": "Website-Einstellungen",
+  "admin.site_config.header.title": "Admin: Website-Einstellungen",
+  "admin.site_config.header.description": "Bearbeite globale Website-Einstellungen wie Branding, Schriften, Design-Standards und SEO-Standards.",
+  "admin.site_config.header.back": "Zurück",
+  "admin.site_config.preview_status": "Vorschau von Orion. Prüfe die vorgeschlagenen Änderungen auf der Seite, bevor du sie übernimmst.",
+  "admin.site_config.staged_status": "Ein Orion-Entwurf ist hier geladen. Änderungen werden erst gespeichert, wenn du den Button SPEICHERN nutzt.",
+  "admin.site_config.saved_status": "Gespeicherte Website-Einstellungen",
+  "admin.site_config.manual_body": "Die manuellen Felder unten sind eine Fallback-Option für direkte Änderungen. Orion Schritt 02 bleibt der geführte Hauptablauf für Website-Identität und Theme."
+}

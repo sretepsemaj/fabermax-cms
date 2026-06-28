@@ -1,0 +1,11 @@
+{
+  "admin.site_config.branding.title": "Branding",
+  "admin.site_config.branding.description": "Grundlegende Identität und Marken-Media.",
+  "admin.site_config.branding.site_name": "Website-Name",
+  "admin.site_config.branding.site_name_font": "Schrift für Website-Namen (optional)",
+  "admin.site_config.branding.site_name_font_help": "Wird verwendet, wenn der Website-Name als Text gerendert wird, zum Beispiel wenn kein Logo gesetzt ist.",
+  "admin.site_config.branding.logo_path": "Logo-Pfad (optional)",
+  "admin.site_config.branding.logo_path_help": "Nutze einen Pfad unter /public, zum Beispiel /logo.svg.",
+  "admin.site_config.branding.logo_alt_text": "Logo-Alternativtext (optional)",
+  "admin.site_config.branding.logo_alt_text_help": "Kurzer Text für Screenreader, wenn das Logo angezeigt wird."
+}

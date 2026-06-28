@@ -28,11 +28,11 @@ function optionalFontValue(value: string | null | undefined): string {
 }
 ---
 
-<AdminSection title={t('admin.site.typography.title', 'Typography')} description={t('admin.site.typography.description', 'Set the primary site font first, then optional brand and nav fonts. Blank brand or nav fonts inherit the primary font.')}> 
+<AdminSection title={t('admin.site_config.typography.title', 'Typography')} description={t('admin.site_config.typography.description', 'Set the primary site font first, then optional brand and nav fonts. Blank brand or nav fonts inherit the primary font.')}> 
 	<AdminField
-		label={t('admin.site.typography.primary_font', 'Primary font')}
+		label={t('admin.site_config.typography.primary_font', 'Primary font')}
 		forId="primary_font"
-		help={t('admin.site.typography.primary_font_help', 'Used for body text and headings across the site.')}
+		help={t('admin.site_config.typography.primary_font_help', 'Used for body text and headings across the site.')}
 	>
 		<AdminSelect id="primary_font" name="primary_font">
 			{SITE_FONT_OPTIONS.map((option) => (
@@ -44,13 +44,13 @@ function optionalFontValue(value: string | null | undefined): string {
 	</AdminField>
 
 	<AdminField
-		label={t('admin.site.typography.brand_font', 'Brand font (optional)')}
+		label={t('admin.site_config.typography.brand_font', 'Brand font (optional)')}
 		forId="brand_font"
-		help={t('admin.site.typography.brand_font_help', 'Used when rendering the site name as text. Leave blank to inherit the primary font.')}
+		help={t('admin.site_config.typography.brand_font_help', 'Used when rendering the site name as text. Leave blank to inherit the primary font.')}
 	>
 		<AdminSelect id="brand_font" name="brand_font">
 			<option value="" selected={optionalFontValue(themeFonts.brand ?? site.brand.site_name_font ?? '') === ''}>
-				{t('admin.site.typography.inherit_primary', 'Inherit primary')}
+				{t('admin.site_config.typography.inherit_primary', 'Inherit primary')}
 			</option>
 			{SITE_FONT_OPTIONS.map((option) => (
 				<option value={option.key} selected={optionalFontValue(themeFonts.brand ?? site.brand.site_name_font ?? '') === option.key}>
@@ -61,13 +61,13 @@ function optionalFontValue(value: string | null | undefined): string {
 	</AdminField>
 
 	<AdminField
-		label={t('admin.site.typography.nav_font', 'Nav font (optional)')}
+		label={t('admin.site_config.typography.nav_font', 'Nav font (optional)')}
 		forId="nav_font"
-		help={t('admin.site.typography.nav_font_help', 'Used for header nav items. Leave blank to inherit the primary font.')}
+		help={t('admin.site_config.typography.nav_font_help', 'Used for header nav items. Leave blank to inherit the primary font.')}
 	>
 		<AdminSelect id="nav_font" name="nav_font">
 			<option value="" selected={optionalFontValue(themeFonts.nav ?? '') === ''}>
-				{t('admin.site.typography.inherit_primary', 'Inherit primary')}
+				{t('admin.site_config.typography.inherit_primary', 'Inherit primary')}
 			</option>
 			{SITE_FONT_OPTIONS.map((option) => (
 				<option value={option.key} selected={optionalFontValue(themeFonts.nav ?? '') === option.key}>

@@ -426,7 +426,7 @@ Admin page UI copy belongs under page namespaces such as:
 
 ```text
 backend/app/i18n/{locale}/admin/index/site_profile.json
-backend/app/i18n/{locale}/admin/site/branding.json
+backend/app/i18n/{locale}/admin/site_config/branding.json
 backend/app/i18n/{locale}/admin/site_profile/starter_setup.json
 backend/app/i18n/{locale}/admin/index/actions.json
 backend/app/i18n/{locale}/admin/{domain}/actions.json

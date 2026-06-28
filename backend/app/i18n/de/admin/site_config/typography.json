@@ -1,0 +1,11 @@
+{
+  "admin.site_config.typography.title": "Typografie",
+  "admin.site_config.typography.description": "Wähle zuerst die primäre Schrift und dann optionale Overrides für Marke und Navigation.",
+  "admin.site_config.typography.primary_font": "Primäre Schrift",
+  "admin.site_config.typography.primary_font_help": "Wird für Fließtext und Überschriften auf der ganzen Seite verwendet.",
+  "admin.site_config.typography.brand_font": "Markenschrift (optional)",
+  "admin.site_config.typography.brand_font_help": "Wird verwendet, wenn der Website-Name als Text angezeigt wird. Leer lassen, um die primäre Schrift zu erben.",
+  "admin.site_config.typography.nav_font": "Navigationsschrift (optional)",
+  "admin.site_config.typography.nav_font_help": "Wird für Header-Navigationslinks verwendet. Leer lassen, um die primäre Schrift zu erben.",
+  "admin.site_config.typography.inherit_primary": "Primäre Schrift erben"
+}

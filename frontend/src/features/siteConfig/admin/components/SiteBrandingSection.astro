@@ -14,23 +14,23 @@ type Props = {
 const { site, t } = Astro.props;
 ---
 
-<AdminSection title={t('admin.site.branding.title', 'Branding')} description={t('admin.site.branding.description', 'Basic identity and brand media.')}> 
-	<AdminField label={t('admin.site.branding.site_name', 'Site name')} forId="site_name">
+<AdminSection title={t('admin.site_config.branding.title', 'Branding')} description={t('admin.site_config.branding.description', 'Basic identity and brand media.')}> 
+	<AdminField label={t('admin.site_config.branding.site_name', 'Site name')} forId="site_name">
 		<AdminInput id="site_name" name="site_name" value={site.identity.site_name} />
 	</AdminField>
 
 	<AdminField
-		label={t('admin.site.branding.logo_path', 'Logo path (optional)')}
+		label={t('admin.site_config.branding.logo_path', 'Logo path (optional)')}
 		forId="logo_path"
-		help={t('admin.site.branding.logo_path_help', 'Use a path under /public, like /logo.svg.')}
+		help={t('admin.site_config.branding.logo_path_help', 'Use a path under /public, like /logo.svg.')}
 	>
 		<AdminInput id="logo_path" name="logo_path" placeholder="/logo.svg" value={site.identity.logo_path ?? ''} />
 	</AdminField>
 
 	<AdminField
-		label={t('admin.site.branding.logo_alt_text', 'Logo alt text (optional)')}
+		label={t('admin.site_config.branding.logo_alt_text', 'Logo alt text (optional)')}
 		forId="logo_alt_text"
-		help={t('admin.site.branding.logo_alt_text_help', 'Plain text used for screen readers when the logo is shown.')}
+		help={t('admin.site_config.branding.logo_alt_text_help', 'Plain text used for screen readers when the logo is shown.')}
 	>
 		<AdminInput id="logo_alt_text" name="logo_alt_text" value={site.identity.logo_alt_text ?? ''} />
 	</AdminField>

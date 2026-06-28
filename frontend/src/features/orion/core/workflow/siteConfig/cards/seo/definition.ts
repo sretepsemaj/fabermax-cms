@@ -38,7 +38,7 @@ export function seoPatchFromSiteSummary(summary: OrionSiteSummary): Partial<Site
 export const seoCard: SiteConfigCard = {
 	cardKey: SITE_CONFIG_SEO_CARD_KEY,
 	title: 'SEO',
-	saveLabel: 'Apply SEO',
+	saveLabel: 'SAVE SETTINGS',
 	entryMessage: [
 		'You’re on SEO. This card controls the default search title and search description for the whole site.',
 		'',

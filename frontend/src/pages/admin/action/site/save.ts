@@ -48,12 +48,12 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		return redirect(
 			message
 				? redirectWithErrorText('/admin/site', message)
-				: redirectWithErrorKey('/admin/site', 'admin.actions.site.save_failed'),
+				: redirectWithErrorKey('/admin/site', 'admin.site_config.actions.save_failed'),
 			303,
 		);
 	}
 
 	await response.json().then((body) => unwrapApiResponse<unknown>(body, response.status)).catch(() => undefined);
 
-	return redirect(`${redirectWithMessageKey('/admin/site', 'admin.actions.site.saved')}&orion_site_config_saved=1`, 303);
+	return redirect(`${redirectWithMessageKey('/admin/site', 'admin.site_config.actions.saved')}&orion_site_config_saved=1`, 303);
 };

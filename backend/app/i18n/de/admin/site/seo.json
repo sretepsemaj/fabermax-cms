@@ -1,8 +1,0 @@
-{
-  "admin.site.seo.title": "SEO-Standards",
-  "admin.site.seo.description": "Wird verwendet, wenn eine Seite keine eigenen SEO-Metadaten definiert.",
-  "admin.site.seo.default_title": "Standard-SEO-Titel (optional)",
-  "admin.site.seo.default_title_help": "Wird verwendet, wenn eine Seite keinen eigenen SEO-Titel definiert.",
-  "admin.site.seo.default_description": "Standard-SEO-Beschreibung (optional)",
-  "admin.site.seo.default_description_help": "Wird verwendet, wenn eine Seite keine eigene SEO-Beschreibung definiert."
-}

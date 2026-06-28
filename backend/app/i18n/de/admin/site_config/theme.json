@@ -1,0 +1,20 @@
+{
+  "admin.site_config.theme.title": "Design",
+  "admin.site_config.theme.description": "Lege die Farbpalette für Hintergründe, Text, Rahmen und Buttons fest.",
+  "admin.site_config.theme.section.header_title": "Header-Design",
+  "admin.site_config.theme.section.header_description": "Steuert die Header-Fläche, Textfarbe und Rahmen-Standards, die von der Header-Navigation geerbt werden.",
+  "admin.site_config.theme.section.main_title": "Hauptdesign",
+  "admin.site_config.theme.section.main_description": "Steuert die Hauptflächen, gemeinsamen Textfarben, Rahmen und Button-Stile der Website.",
+  "admin.site_config.theme.section.footer_title": "Footer-Design",
+  "admin.site_config.theme.section.footer_description": "Steuert die Footer-Fläche, Textfarbe und Rahmen-Standards, die vom Footer geerbt werden.",
+  "admin.site_config.theme.color.bg": "Seitenhintergrund",
+  "admin.site_config.theme.color.panel": "Panel-Hintergrund",
+  "admin.site_config.theme.color.text": "Text",
+  "admin.site_config.theme.color.text_muted": "Gedämpfter Text",
+  "admin.site_config.theme.color.border": "Rahmen",
+  "admin.site_config.theme.color.border_soft": "Weicher Rahmen",
+  "admin.site_config.theme.color.button_bg": "Button-Hintergrund",
+  "admin.site_config.theme.color.button_bg_hover": "Button-Hintergrund beim Hover",
+  "admin.site_config.theme.color.button_text": "Button-Text",
+  "admin.site_config.theme.color.button_text_hover": "Button-Text beim Hover"
+}

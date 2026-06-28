@@ -3,8 +3,6 @@
   "admin.actions.header_nav.save_failed": "Navigationstheme konnte gerade nicht gespeichert werden. Bitte versuche es erneut.",
   "admin.actions.footer.saved": "Footer-Einstellungen gespeichert.",
   "admin.actions.footer.save_failed": "Footer-Einstellungen konnten gerade nicht gespeichert werden. Bitte versuche es erneut.",
-  "admin.actions.site.saved": "Site-Einstellungen gespeichert.",
-  "admin.actions.site.save_failed": "Site-Einstellungen konnten gerade nicht gespeichert werden. Bitte versuche es erneut.",
   "admin.actions.pages.create.select_template": "Bitte wähle eine Vorlage aus.",
   "admin.actions.pages.create.failed": "Neue Seite konnte gerade nicht erstellt werden. Bitte versuche es erneut.",
   "admin.actions.pages.create.missing_id": "Die Seite wurde erstellt, aber es wurde keine gültige Seiten-ID zurückgegeben.",

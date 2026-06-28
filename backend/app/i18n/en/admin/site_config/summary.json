@@ -1,0 +1,12 @@
+{
+  "admin.site_config.summary.untitled": "Untitled",
+  "admin.site_config.summary.default": "Default",
+  "admin.site_config.summary.yes": "Yes",
+  "admin.site_config.summary.no": "No",
+  "admin.site_config.summary.site_name": "Site name",
+  "admin.site_config.summary.logo_configured": "Logo configured",
+  "admin.site_config.summary.body_font": "Body font",
+  "admin.site_config.summary.site_name_font": "Site name font",
+  "admin.site_config.summary.nav_font": "Nav font",
+  "admin.site_config.summary.theme_configured": "Theme configured"
+}

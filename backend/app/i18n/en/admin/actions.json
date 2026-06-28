@@ -3,8 +3,6 @@
   "admin.actions.header_nav.save_failed": "Nav theme could not be saved right now. Please try again.",
   "admin.actions.footer.saved": "Footer settings saved.",
   "admin.actions.footer.save_failed": "Footer settings could not be saved right now. Please try again.",
-  "admin.actions.site.saved": "Site settings saved.",
-  "admin.actions.site.save_failed": "Site settings could not be saved right now. Please try again.",
   "admin.actions.pages.create.select_template": "Please select a template.",
   "admin.actions.pages.create.failed": "Could not create a new page right now. Please try again.",
   "admin.actions.pages.create.missing_id": "Page was created but no valid page id was returned.",

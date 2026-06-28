@@ -1,0 +1,9 @@
+{
+  "admin.site_config.components.title": "Components",
+  "admin.site_config.components.description": "Control shared component sizing and corner radius for cards, buttons, and form fields.",
+  "admin.site_config.components.layout.container_width": "Container width",
+  "admin.site_config.components.layout.content_width": "Content width",
+  "admin.site_config.components.radius.card": "Card radius",
+  "admin.site_config.components.radius.button": "Button radius",
+  "admin.site_config.components.radius.input": "Input field radius"
+}

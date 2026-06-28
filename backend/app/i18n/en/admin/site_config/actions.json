@@ -1,0 +1,5 @@
+{
+  "admin.site_config.actions.save": "Save identity & theme",
+  "admin.site_config.actions.saved": "Site settings saved.",
+  "admin.site_config.actions.save_failed": "Site settings could not be saved right now. Please try again."
+}

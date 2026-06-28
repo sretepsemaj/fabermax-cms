@@ -1,0 +1,11 @@
+{
+  "admin.site_config.typography.title": "Typography",
+  "admin.site_config.typography.description": "Choose a primary site font, then optional brand and nav overrides.",
+  "admin.site_config.typography.primary_font": "Primary font",
+  "admin.site_config.typography.primary_font_help": "Used for body text and headings across the site.",
+  "admin.site_config.typography.brand_font": "Brand font (optional)",
+  "admin.site_config.typography.brand_font_help": "Used when rendering the site name as text. Leave blank to inherit the primary font.",
+  "admin.site_config.typography.nav_font": "Nav font (optional)",
+  "admin.site_config.typography.nav_font_help": "Used for header nav items. Leave blank to inherit the primary font.",
+  "admin.site_config.typography.inherit_primary": "Inherit primary"
+}

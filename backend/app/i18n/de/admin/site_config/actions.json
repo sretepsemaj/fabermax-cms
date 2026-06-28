@@ -1,0 +1,5 @@
+{
+  "admin.site_config.actions.save": "SPEICHERN",
+  "admin.site_config.actions.saved": "Website-Einstellungen gespeichert.",
+  "admin.site_config.actions.save_failed": "Website-Einstellungen konnten gerade nicht gespeichert werden. Bitte versuche es erneut."
+}

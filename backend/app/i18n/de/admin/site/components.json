@@ -1,9 +1,0 @@
-{
-  "admin.site.components.title": "Komponenten",
-  "admin.site.components.description": "Steuere gemeinsame Komponentengrößen und Rundungen für Karten, Buttons und Formularfelder.",
-  "admin.site.components.layout.container_width": "Container-Breite",
-  "admin.site.components.layout.content_width": "Inhaltsbreite",
-  "admin.site.components.radius.card": "Karten-Rundung",
-  "admin.site.components.radius.button": "Button-Rundung",
-  "admin.site.components.radius.input": "Eingabefeld-Rundung"
-}

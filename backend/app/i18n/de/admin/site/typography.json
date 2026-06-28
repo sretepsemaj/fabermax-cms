@@ -1,7 +1,0 @@
-{
-  "admin.site.typography.title": "Typografie",
-  "admin.site.typography.description": "Wähle zuerst die primäre Schrift und dann optionale Overrides für Marke und Navigation.",
-  "admin.site.typography.primary_font": "Primäre Schrift",
-  "admin.site.typography.primary_font_help": "Wird für Fließtext und Überschriften auf der ganzen Seite verwendet.",
-  "admin.site.typography.inherit_primary": "Primäre Schrift erben"
-}

@@ -1,0 +1,10 @@
+{
+  "admin.site_config.header.page_title": "Admin Site Identity & Theme",
+  "admin.site_config.header.title": "Admin: Site Identity & Theme",
+  "admin.site_config.header.description": "Edit the public identity, logo, branding, theme defaults, and SEO defaults.",
+  "admin.site_config.header.back": "Back",
+  "admin.site_config.preview_status": "Preview from Orion. Review the suggested changes in the page before applying them.",
+  "admin.site_config.staged_status": "Draft from Orion is loaded here. Changes are not saved until you use the SAVE SETTINGS button.",
+  "admin.site_config.saved_status": "Saved Site Identity & Theme",
+  "admin.site_config.manual_body": "The manual controls below are a fallback for direct edits. Orion Step 02 remains the primary guided flow for staged identity and theme setup."
+}

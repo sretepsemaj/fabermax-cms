@@ -142,13 +142,17 @@ export function isCardOwnedApplyCard(
 		cardKey === 'branding' ||
 		cardKey === 'typography' ||
 		cardKey === 'theme' ||
-		cardKey === 'components'
+		cardKey === 'components' ||
+		cardKey === 'seo'
 	);
 }
 
 export function cardOwnedApplyReminder(
 	cardKey: string | null | undefined,
 ): string {
+	if (cardKey === 'seo') {
+		return 'Review the SEO area in the admin page, then use SAVE SETTINGS to continue.';
+	}
 	if (cardKey === 'components') {
 		return 'Review the Components card in the admin page, then click APPLY to continue.';
 	}
@@ -169,6 +173,7 @@ function cardEditPrompt(
 	if (cardKey === 'typography') return 'Tell me what to change in Typography.';
 	if (cardKey === 'theme') return 'Tell me what to change in Theme.';
 	if (cardKey === 'components') return 'Tell me what to change in Components.';
+	if (cardKey === 'seo') return 'Tell me what to change in SEO.';
 	return labels.editReply;
 }
 
@@ -184,6 +189,9 @@ export function cardEntryText(cardKey: string, fallback: string): string {
 	}
 	if (cardKey === 'components') {
 		return 'We’re back on Components. What would you like me to change?';
+	}
+	if (cardKey === 'seo') {
+		return 'We’re back on SEO. What would you like me to change?';
 	}
 	return fallback;
 }

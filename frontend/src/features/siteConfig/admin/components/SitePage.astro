@@ -32,15 +32,15 @@ const { site, summaryItems, t } = Astro.props;
 const resolvedTheme = resolveSiteTheme(site.theme);
 const colorFields = getSiteThemeColorFields(resolvedTheme).map((field) => ({
 	...field,
-	label: t(`admin.site.theme.color.${field.key}`, field.label),
+	label: t(`admin.site_config.theme.color.${field.key}`, field.label),
 }));
 const layoutFields = getSiteThemeLayoutFields(resolvedTheme).map((field) => ({
 	...field,
-	label: t(`admin.site.components.layout.${field.key}`, field.label),
+	label: t(`admin.site_config.components.layout.${field.key}`, field.label),
 }));
 const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 	...field,
-	label: t(`admin.site.components.radius.${field.key}`, field.label),
+	label: t(`admin.site_config.components.radius.${field.key}`, field.label),
 }));
 ---
 
@@ -48,15 +48,15 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 	class="mt-6 grid gap-6"
 	data-site-config-display-root
 	data-saved-site={JSON.stringify(site)}
-	data-saved-status={t('admin.site.saved_status', '')}
-	data-preview-status={t('admin.site.preview_status', 'Preview from Orion. Review the suggested changes in the page before applying them.')}
-	data-staged-status={t('admin.site.staged_status', 'Draft from Orion is loaded here. Changes are not saved until you use the SAVE SETTINGS button.')}
+	data-saved-status={t('admin.site_config.saved_status', '')}
+	data-preview-status={t('admin.site_config.preview_status', 'Preview from Orion. Review the suggested changes in the page before applying them.')}
+	data-staged-status={t('admin.site_config.staged_status', 'Draft from Orion is loaded here. Changes are not saved until you use the SAVE SETTINGS button.')}
 >
 	<AdminCard>
 		<div class="grid gap-3">
 			<p class="text-sm text-[var(--site-color-text)]" data-site-config-display-status hidden></p>
 			<p class="max-w-prose text-sm leading-6 text-[var(--site-color-text-muted)]">
-				{t('admin.site.manual_body', 'The manual controls below are a fallback for direct edits. Orion Step 02 remains the primary guided flow for staged identity and theme setup.')}
+				{t('admin.site_config.manual_body', 'The manual controls below are a fallback for direct edits. Orion Step 02 remains the primary guided flow for staged identity and theme setup.')}
 			</p>
 		</div>
 	</AdminCard>
@@ -85,7 +85,7 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 		</AdminCard>
 
 		<AdminCard>
-			<AdminActions buttonText={t('admin.site.actions.save', 'Save identity & theme')} statusId="status" />
+			<AdminActions buttonText={t('admin.site_config.actions.save', 'Save identity & theme')} statusId="status" />
 		</AdminCard>
 	</form>
 </div>
