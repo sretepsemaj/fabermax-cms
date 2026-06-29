@@ -3,7 +3,8 @@ import '../styles/global.css';
 import HeaderNav from '../features/pages/public/components/CmsHeaderNav.astro';
 import CmsFooter from '../features/footer/public/components/CmsFooter.astro';
 import OrionAssistant from '../features/orion/admin/components/OrionAssistant.astro';
-import { loadSiteConfig } from './public/ssr';
+import { loadAdminLayoutConfig } from './admin/ssr';
+import { loadSiteConfig as loadPublicLayoutConfig } from './public/ssr';
 import { loadAdminContext } from '../lib/admin/context';
 import { DEFAULT_SITE_THEME, resolveSiteTheme, siteThemeStyleVars } from '../features/siteConfig/core/theme';
 import type { SiteConfig } from '../features/siteConfig/core/types';
@@ -40,9 +41,12 @@ let siteConfig: SiteConfig = defaultSiteConfig;
 let navItems: NavItem[] = [];
 let headerNav: HeaderNavSettings | null = null;
 let footer: FooterSettings | null = null;
+const isAdminPage = Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/admin/auth');
 
 try {
-	const composed = await loadSiteConfig(Astro);
+	const composed = isAdminPage
+		? await loadAdminLayoutConfig(Astro)
+		: await loadPublicLayoutConfig(Astro);
 	siteConfig = composed.site;
 	headerNav = composed.headerNav;
 	footer = composed.footer;
@@ -69,7 +73,6 @@ const canonicalUrl = canonical ?? Astro.url.href;
 const resolvedTheme = resolveSiteTheme(siteConfig.theme);
 const defaultThemeVars = siteThemeStyleVars(DEFAULT_SITE_THEME);
 const themeVars = siteThemeStyleVars(resolvedTheme);
-const isAdminPage = Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/admin/auth');
 let orionMessages: Record<string, string> = {};
 
 function inheritSiteThemeHeaderNavSettings(settings: HeaderNavSettings | null): HeaderNavSettings | null {

@@ -39,21 +39,6 @@ export function componentsPatchFromSiteSummary(summary: OrionSiteSummary): Parti
 
 export const componentsCard: SiteConfigCard = {
 	cardKey: SITE_CONFIG_COMPONENTS_CARD_KEY,
-	title: 'Components',
-	saveLabel: 'APPLY',
-	entryMessage: [
-		'You’re on Components. This card controls shared layout width and corner styling.',
-		'',
-		'You can tell me things like:',
-		'1. Use a normal, wide, or narrow layout',
-		'2. Make cards, buttons, and inputs sharp, soft, rounded, or pill-shaped',
-		'3. Give exact widths or radius values if you already know them',
-	].join('\n'),
-	successMessage: [
-		'Components applied to the draft. Last, let’s set the default search title and search description.',
-		'',
-		'This section controls the fallback SEO defaults for the whole site.',
-	].join('\n'),
 	nextCardKey: SITE_CONFIG_SEO_CARD_KEY,
 	draftFromSummary: componentsDraftFromSiteSummary,
 	isSummary: isComponentsSummary,

@@ -492,7 +492,6 @@ def propose_site_config_from_summary(
         default_seo_title=seo_title,
         default_seo_description=seo_description,
         agent_notes=agent_notes,
-        apply_mode="put",
         metadata={
             "active_card_key": active_card_key or "branding",
             "card_summary": card_summary or {},

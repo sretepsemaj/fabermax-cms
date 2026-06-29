@@ -2,7 +2,6 @@ import type { OrionMessage } from '../../types';
 import type { OrionSiteConfigLabels } from '../../../admin/assistant/siteConfig/context/labels';
 import type { OrionSiteConfigWorkflowLabels } from './labels';
 import type { OrionSiteProposal, OrionSiteSummary } from './types';
-import { getSiteConfigCardForSummary } from './cards';
 import {
 	createSiteConfigProposalReviewCard,
 	createSiteConfigReviewCard,
@@ -12,23 +11,11 @@ export function createSiteConfigSummaryMessage(
 	summary: OrionSiteSummary,
 	labels: OrionSiteConfigLabels & OrionSiteConfigWorkflowLabels,
 ): OrionMessage {
-	const card = getSiteConfigCardForSummary(summary);
-	const usesCardOwnedApply =
-		card.cardKey === 'branding' ||
-		card.cardKey === 'typography' ||
-		card.cardKey === 'theme' ||
-		card.cardKey === 'components' ||
-		card.cardKey === 'seo';
 	return {
 		role: 'assistant',
 		text: '',
 		review: createSiteConfigReviewCard(summary, labels),
-		actions: usesCardOwnedApply
-			? [{ id: 'edit_summary', label: labels.editSummary }]
-			: [
-				{ id: 'confirm_summary', label: card.saveLabel },
-				{ id: 'edit_summary', label: labels.editSummary },
-			],
+		actions: [{ id: 'edit_summary', label: labels.editSummary }],
 	};
 }
 

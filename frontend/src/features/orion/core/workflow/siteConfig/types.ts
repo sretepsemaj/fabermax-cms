@@ -54,7 +54,6 @@ export type OrionSiteProposal = {
 	default_seo_title: string | null;
 	default_seo_description: string | null;
 	agent_notes: string;
-	apply_mode: 'put';
 	metadata: Record<string, unknown>;
 };
 

@@ -181,20 +181,18 @@ function cardEditPrompt(
 export function cardEntryText(
 	cardKey: string,
 	labels: OrionSiteConfigLabels,
-	fallback: string,
 ): string {
 	if (cardKey === 'branding') return labels.siteConfigEntryBranding;
 	if (cardKey === 'typography') return labels.siteConfigEntryTypography;
 	if (cardKey === 'theme') return labels.siteConfigEntryTheme;
 	if (cardKey === 'components') return labels.siteConfigEntryComponents;
 	if (cardKey === 'seo') return labels.siteConfigEntrySeo;
-	return fallback;
+	return labels.siteConfigEntryBranding;
 }
 
 export function cardReturnText(
 	cardKey: string,
 	labels: OrionSiteConfigLabels,
-	fallback: string,
 ): string {
 	if (cardKey === 'branding') {
 		return labels.siteConfigReturnBranding;
@@ -211,20 +209,19 @@ export function cardReturnText(
 	if (cardKey === 'seo') {
 		return labels.siteConfigReturnSeo;
 	}
-	return fallback;
+	return labels.siteConfigReturnBranding;
 }
 
 export function cardSuccessText(
 	cardKey: string,
 	labels: OrionSiteConfigLabels,
-	fallback: string,
 ): string {
 	if (cardKey === 'branding') return labels.siteConfigSuccessBranding;
 	if (cardKey === 'typography') return labels.siteConfigSuccessTypography;
 	if (cardKey === 'theme') return labels.siteConfigSuccessTheme;
 	if (cardKey === 'components') return labels.siteConfigSuccessComponents;
 	if (cardKey === 'seo') return labels.siteConfigSuccessSeo;
-	return fallback;
+	return labels.siteConfigSuccessBranding;
 }
 
 export async function confirmSiteConfigDraft(
@@ -265,11 +262,11 @@ export async function confirmSiteConfigDraft(
 		setWorkflow(collectingWorkflow(committedDraftWorkflow(workflow), nextCard.cardKey));
 		appendMessage({
 			role: 'assistant',
-			text: cardSuccessText(activeCard.cardKey, labels, activeCard.successMessage),
+			text: cardSuccessText(activeCard.cardKey, labels),
 		});
 		appendMessage({
 			role: 'assistant',
-			text: cardEntryText(nextCard.cardKey, labels, nextCard.entryMessage),
+			text: cardEntryText(nextCard.cardKey, labels),
 		});
 		return;
 	}

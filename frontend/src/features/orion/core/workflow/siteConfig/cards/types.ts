@@ -16,10 +16,6 @@ export type SiteConfigCardKey =
 
 export type SiteConfigCard = {
 	cardKey: SiteConfigCardKey;
-	title: string;
-	saveLabel: string;
-	entryMessage: string;
-	successMessage: string;
 	nextCardKey: SiteConfigCardKey | null;
 	draftFromSummary: (summary: OrionSiteSummary | null) => unknown | null;
 	isSummary: (summary: OrionSiteSummary | null) => summary is OrionSiteSummary;

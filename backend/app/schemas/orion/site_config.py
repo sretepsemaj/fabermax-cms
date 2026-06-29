@@ -169,7 +169,6 @@ class OrionSiteProposal(BaseModel):
     default_seo_title: str | None = None
     default_seo_description: str | None = None
     agent_notes: str = ""
-    apply_mode: Literal["put"] = "put"
     metadata: dict[str, object] = Field(default_factory=dict)
 
 
@@ -190,8 +189,4 @@ class OrionSitePostProposalRequest(BaseModel):
 
 class OrionSitePostProposalData(BaseModel):
     summary: OrionSiteSummary
-    proposal: OrionSiteProposal
-
-
-class OrionSiteApplyRequest(BaseModel):
     proposal: OrionSiteProposal

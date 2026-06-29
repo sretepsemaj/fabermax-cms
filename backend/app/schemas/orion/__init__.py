@@ -23,7 +23,6 @@ from .pages.contact import (
 )
 from .shared import DecisionConfidence
 from .site_config import (
-    OrionSiteApplyRequest,
     OrionSiteContext,
     OrionSiteContextData,
     OrionSiteDecision,
@@ -70,7 +69,6 @@ __all__ = [
     "OrionContactSummary",
     "OrionContactSummaryData",
     "OrionContactSummaryRequest",
-    "OrionSiteApplyRequest",
     "OrionSiteContext",
     "OrionSiteContextData",
     "OrionSiteDecision",

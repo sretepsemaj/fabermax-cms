@@ -1,4 +1,4 @@
-import { applySiteProposal, postSiteConfigProposal } from '../../api';
+import { postSiteConfigProposal } from '../../api';
 import type {
 	OrionSiteProposal,
 	OrionSiteSummary,
@@ -65,7 +65,7 @@ export const siteConfigAssistant: SiteConfigStepController = {
 	},
 
 	async apply(proposal): Promise<void> {
-		await applySiteProposal(proposal);
+		void proposal;
 	},
 
 	createApplySuccessMessage(labels) {

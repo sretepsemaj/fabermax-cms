@@ -46,21 +46,6 @@ export function typographyPatchFromSiteSummary(summary: OrionSiteSummary): Parti
 
 export const typographyCard: SiteConfigCard = {
 	cardKey: SITE_CONFIG_TYPOGRAPHY_CARD_KEY,
-	title: 'Typography',
-	saveLabel: 'APPLY',
-	entryMessage: 'You’re on Typography. This card controls the main site font plus optional brand and nav fonts. Brand and nav fonts inherit the primary font when left blank.',
-	successMessage: [
-		'Typography applied to the draft. Now let’s choose the site color theme.',
-		'',
-		'This section controls the main colors for the website, including page, header, footer, and button styling.',
-		'',
-		'You only need to give me:',
-		'1. One main color you like',
-		'2. An optional accent color, if you want one',
-		'3. Whether you want a light or dark theme',
-		'',
-		'I’ll use the site defaults to create a balanced color theme you can adjust before saving.',
-	].join('\n'),
 	nextCardKey: SITE_CONFIG_THEME_CARD_KEY,
 	draftFromSummary: typographyDraftFromSiteSummary,
 	isSummary: isTypographySummary,

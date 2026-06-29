@@ -143,7 +143,7 @@ export function siteConfigSummaryFromSite(site: SiteConfig): SiteConfigSummary {
 }
 
 export function isSiteConfigProposal(value: unknown): value is OrionSiteProposal {
-	return isRecord(value) && typeof value.site_name === 'string' && typeof value.apply_mode === 'string';
+	return isRecord(value) && typeof value.site_name === 'string' && 'metadata' in value;
 }
 
 export function setInputValue(

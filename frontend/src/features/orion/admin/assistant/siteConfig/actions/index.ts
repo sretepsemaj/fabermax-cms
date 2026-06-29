@@ -47,9 +47,7 @@ export async function handleSiteConfigAction(
 		removeMessagesAtPath(
 			state,
 			pathname,
-			(message) =>
-				message.text === targetCard.entryMessage ||
-				message.text === cardEntryText(targetCard.cardKey, labels, targetCard.entryMessage),
+			(message) => message.text === cardEntryText(targetCard.cardKey, labels),
 		);
 		removeMessagesAtPath(
 			state,
@@ -73,7 +71,7 @@ export async function handleSiteConfigAction(
 		);
 		upsertMessageAtPath(state, pathname, {
 			role: 'assistant',
-			text: cardReturnText(targetCard.cardKey, labels, targetCard.entryMessage),
+			text: cardReturnText(targetCard.cardKey, labels),
 			replaceKey: 'site-config-card-entry',
 		});
 		return true;

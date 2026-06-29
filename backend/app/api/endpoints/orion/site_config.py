@@ -3,23 +3,18 @@ from __future__ import annotations
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
 from app.core.logging import append_orion_runtime_event
-from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.orion import (
-    OrionSiteApplyRequest,
     OrionSiteContextData,
     OrionSiteDecisionData,
     OrionSiteDecisionRequest,
     OrionSitePostProposalData,
     OrionSitePostProposalRequest,
 )
-from app.schemas.site_config import SiteConfigRead
 from app.services.orion.site_config import (
-    apply_site_config_proposal,
     decide_site_config_route,
     get_site_config_context,
     propose_site_config_post,
@@ -140,18 +135,3 @@ def post_orion_site_post_proposal(
         error=None,
     )
 
-
-@router.put("/save-put", response_model=ApiResponse[SiteConfigRead])
-def post_orion_site_apply(
-    payload: OrionSiteApplyRequest,
-    _: None = Depends(require_admin),
-    db: Session = Depends(get_db),
-) -> ApiResponse[SiteConfigRead]:
-    site = apply_site_config_proposal(db, payload.proposal)
-
-    return ApiResponse(
-        ok=True,
-        data=site,
-        meta=ApiMeta(resource="admin.orion.site_config", action="apply"),
-        error=None,
-    )

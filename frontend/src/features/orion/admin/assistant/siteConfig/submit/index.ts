@@ -56,7 +56,7 @@ export async function handleSiteConfigSubmit(
 				setWorkflow(collectingWorkflow(workflow, targetCard.cardKey));
 				appendMessage({
 					role: 'assistant',
-					text: decision.answer || cardEntryText(targetCard.cardKey, labels, targetCard.entryMessage),
+					text: decision.answer || cardEntryText(targetCard.cardKey, labels),
 				});
 				return true;
 			}

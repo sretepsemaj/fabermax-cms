@@ -19,7 +19,7 @@ export function createSiteConfigResetMessage(labels: OrionLabels): OrionMessage 
 		role: 'assistant',
 		text:
 			brandingCard
-				? cardEntryText(brandingCard.cardKey, labels, brandingCard.entryMessage)
+				? cardEntryText(brandingCard.cardKey, labels)
 				: labels.siteConfigEntryBranding,
 		replaceKey: 'site-config-card-entry',
 	};

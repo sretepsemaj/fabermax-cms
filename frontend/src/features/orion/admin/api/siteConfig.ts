@@ -2,7 +2,6 @@ import { apiFetch } from '../../../../lib/api';
 import type {
 	OrionSiteDecision,
 	OrionSitePostProposalResult,
-	OrionSiteProposal,
 	OrionSiteSummary,
 } from '../../core/workflow/siteConfig';
 
@@ -66,14 +65,4 @@ export async function decideSiteRoute(
 	});
 
 	return data.decision;
-}
-
-export async function applySiteProposal(proposal: OrionSiteProposal): Promise<unknown> {
-	return await apiFetch<unknown>('/orion/v1/site-config/save-put', {
-		method: 'PUT',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({ proposal }),
-	});
 }

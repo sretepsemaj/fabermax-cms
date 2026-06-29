@@ -24,7 +24,7 @@ function isSiteConfigSummary(value: unknown): value is OrionSiteSummary {
 
 function isSiteConfigProposal(value: unknown): value is OrionSiteProposal {
 	if (!isRecord(value)) return false;
-	return typeof value.site_name === 'string' && typeof value.apply_mode === 'string';
+	return typeof value.site_name === 'string' && 'metadata' in value;
 }
 
 export function hasStagedSiteConfigDisplay(workflow: OrionWorkflowState | null | undefined): boolean {

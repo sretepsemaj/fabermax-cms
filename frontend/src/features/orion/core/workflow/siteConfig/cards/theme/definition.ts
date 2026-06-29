@@ -71,14 +71,6 @@ export function themePatchFromSiteSummary(summary: OrionSiteSummary): Partial<Si
 
 export const themeCard: SiteConfigCard = {
 	cardKey: SITE_CONFIG_THEME_CARD_KEY,
-	title: 'Theme',
-	saveLabel: 'APPLY',
-	entryMessage: 'You’re on Theme. Give me one main color, an optional accent color, and whether you want a light or dark theme.',
-	successMessage: [
-		'Theme applied to the draft. Next, let’s set the shared component layout and corner style.',
-		'',
-		'This section controls page width plus card, button, and input corners.',
-	].join('\n'),
 	nextCardKey: SITE_CONFIG_COMPONENTS_CARD_KEY,
 	draftFromSummary: themeDraftFromSiteSummary,
 	isSummary: isThemeSummary,
