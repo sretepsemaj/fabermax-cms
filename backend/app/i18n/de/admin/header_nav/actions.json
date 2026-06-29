@@ -1,3 +1,5 @@
 {
-  "admin.header_nav.actions.save": "SPEICHERN"
+  "admin.header_nav.actions.save": "SPEICHERN",
+  "admin.header_nav.actions.saved": "Header-Navigation gespeichert.",
+  "admin.header_nav.actions.save_failed": "Header-Navigation konnte gerade nicht gespeichert werden. Bitte versuche es erneut."
 }

@@ -1,0 +1,14 @@
+{
+  "admin.orion.header_nav.step": "Schritt 03",
+  "admin.orion.header_nav.title": "Header & Navigation",
+  "admin.orion.header_nav.goal": "Lege Header, Markenanzeige, Navigationslinks und Menü-Stil fest.",
+  "admin.orion.header_nav.prompt": "Diese Seite steuert den oberen Bereich der Website: Layout, Logo/Website-Name, Navigationsstil und Rahmen. Die eigentlichen Seiteninhalte und Sichtbarkeit der Seiten bleiben im Bereich Seiten.",
+  "admin.orion.header_nav.entry": "Du bist bei Header & Navigation. Prüfe die Bereiche Layout, Marke, Navigation und Rahmen auf dieser Seite. Ich kann erklären, wofür jeder Bereich da ist, aber nutze die Seitenfelder und SAVE SETTINGS, um Änderungen zu speichern.",
+  "admin.orion.header_nav.layout.help": "Layout steuert die gesamte Header-Anordnung: wo Logo/Website-Name sitzen, wo Links erscheinen, Breite, Sticky-Verhalten, Richtung und Höhe.",
+  "admin.orion.header_nav.brand.help": "Marke steuert, wie deine gespeicherte Website-Identität im Header angezeigt wird, inklusive ob der Website-Name mit dem Logo erscheint und wie groß das Logo sein darf.",
+  "admin.orion.header_nav.navigation.help": "Navigation steuert Schrift, Abstand und Farben der Links. Die eigentlichen Seiten gehören weiterhin zu Seiten; Header & Navigation steuert, wie diese Links angezeigt werden.",
+  "admin.orion.header_nav.border.help": "Rahmen steuert die optionale Linie unter dem Header. Sie kann helfen, den Header vom Seiteninhalt zu trennen, besonders bei hellen Themes.",
+  "admin.orion.header_nav.save_hint": "Prüfe die Header-&-Navigation-Seite. Wenn alles passt, nutze SAVE SETTINGS unten auf der Seite.",
+  "admin.orion.header_nav.apply_success": "Header & Navigation gespeichert. Als Nächstes gehen wir zu Seiten, damit du die Website-Seiten prüfen und bearbeiten kannst.",
+  "admin.orion.header_nav.transfer.pages.label": "Weiter zu Seiten"
+}

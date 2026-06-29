@@ -19,6 +19,11 @@ import {
 	type OrionSiteConfigLabels,
 } from '../../siteConfig/context/labels';
 import {
+	buildHeaderNavAssistantLabels,
+	fallbackHeaderNavLabels,
+	type OrionHeaderNavLabels,
+} from '../../headerNav/context/labels';
+import {
 	buildSiteProfileWorkflowLabels,
 	fallbackSiteProfileWorkflowLabels,
 	type OrionSiteProfileWorkflowLabels,
@@ -36,6 +41,7 @@ export type OrionAssistantLabelPayload =
 	& OrionAdminHomeLabels
 	& OrionSiteProfileLabels
 	& OrionSiteConfigLabels
+	& OrionHeaderNavLabels
 	& OrionSiteProfileWorkflowLabels
 	& OrionSiteConfigWorkflowLabels;
 
@@ -45,6 +51,7 @@ export function buildOrionAssistantLabels(t: Translate): OrionAssistantLabelPayl
 		...buildAdminHomeAssistantLabels(t),
 		...buildSiteProfileAssistantLabels(t),
 		...buildSiteConfigAssistantLabels(t),
+		...buildHeaderNavAssistantLabels(t),
 		...buildSiteProfileWorkflowLabels(t),
 		...buildSiteConfigWorkflowLabels(t),
 	};
@@ -55,6 +62,7 @@ export const fallbackLabels: OrionAssistantLabelPayload = {
 	...fallbackAdminHomeLabels,
 	...fallbackSiteProfileLabels,
 	...fallbackSiteConfigLabels,
+	...fallbackHeaderNavLabels,
 	...fallbackSiteProfileWorkflowLabels,
 	...fallbackSiteConfigWorkflowLabels,
 };

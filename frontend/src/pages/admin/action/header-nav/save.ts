@@ -30,7 +30,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			},
 		});
 
-		return redirect(redirectWithMessageKey(target, 'admin.actions.header_nav.saved'), 303);
+		return redirect(`${redirectWithMessageKey(target, 'admin.header_nav.actions.saved')}&orion_header_nav_saved=1`, 303);
 	} catch (error) {
 		const message = error instanceof Error && error.message.trim()
 			? error.message.trim()
@@ -38,7 +38,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		return redirect(
 			message
 				? redirectWithErrorText(target, message)
-				: redirectWithErrorKey(target, 'admin.actions.header_nav.save_failed'),
+				: redirectWithErrorKey(target, 'admin.header_nav.actions.save_failed'),
 			303,
 		);
 	}

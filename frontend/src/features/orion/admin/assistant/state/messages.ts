@@ -9,6 +9,7 @@ import {
 	createAdminHomeSeedMessage,
 	shouldReseedAdminHomeMessages,
 } from '../adminHome/workflow';
+import { createHeaderNavSeedMessage } from '../headerNav/messages/bootstrap';
 import { createSiteProfileSeedMessage } from '../siteProfile/messages/bootstrap';
 
 type AssistantMessageState = Pick<OrionAssistantState, 'messagesByPath'>;
@@ -23,6 +24,10 @@ export function createSeedMessage(
 
 	if (context.key === 'site_profile') {
 		return createSiteProfileSeedMessage(context, labels);
+	}
+
+	if (context.key === 'header_nav') {
+		return createHeaderNavSeedMessage(context, labels);
 	}
 
 	return {

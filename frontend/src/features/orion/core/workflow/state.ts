@@ -1,5 +1,6 @@
 import type { OrionWorkflowDomain, OrionWorkflowState } from '../types';
 import { SITE_PROFILE_SITE_TYPE_CARD_KEY } from './siteProfile/cards/types';
+import { HEADER_NAV_LAYOUT_CARD_KEY } from './headerNav';
 import { SITE_CONFIG_BRANDING_CARD_KEY } from './siteConfig/cards/types';
 
 export function defaultWorkflowState(): OrionWorkflowState {
@@ -23,7 +24,9 @@ export function createWorkflowForDomain(domain: OrionWorkflowDomain): OrionWorkf
 				? SITE_PROFILE_SITE_TYPE_CARD_KEY
 				: domain === 'site_config'
 					? SITE_CONFIG_BRANDING_CARD_KEY
-					: null,
+					: domain === 'header_nav'
+						? HEADER_NAV_LAYOUT_CARD_KEY
+						: null,
 		returnToFinalReview: false,
 		summary: null,
 		proposal: null,
@@ -36,5 +39,6 @@ export function workflowDomainForPath(pathname: string): OrionWorkflowDomain {
 	if (pathname === '/admin' || pathname === '/admin/') return 'admin_home';
 	if (pathname.startsWith('/admin/site-profile')) return 'site_profile';
 	if (pathname.startsWith('/admin/site')) return 'site_config';
+	if (pathname.startsWith('/admin/headerNav')) return 'header_nav';
 	return 'site_profile';
 }

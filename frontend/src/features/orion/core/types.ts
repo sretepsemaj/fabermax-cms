@@ -8,6 +8,7 @@ import type {
 	OrionWorkflowSummary,
 } from './workflow/shared/types';
 import type { OrionAssistantLabelPayload } from '../admin/assistant/shared/context/assistantLabels';
+import type { OrionHeaderNavLabels } from '../admin/assistant/headerNav/context/labels';
 import type { OrionSiteConfigLabels } from '../admin/assistant/siteConfig/context/labels';
 import type { OrionSiteProfileLabels } from '../admin/assistant/siteProfile/context/labels';
 import type { OrionSiteConfigWorkflowLabels } from './workflow/siteConfig/labels';
@@ -74,7 +75,7 @@ export type OrionWorkflowHandoff = {
 	body: string;
 };
 
-export type OrionWorkflowDomain = 'admin_home' | 'site_profile' | 'site_config';
+export type OrionWorkflowDomain = 'admin_home' | 'site_profile' | 'site_config' | 'header_nav';
 
 export type OrionWorkflowStep = 'collecting' | 'summary_ready' | 'confirmed' | 'proposal_ready' | 'applied';
 
@@ -98,7 +99,7 @@ export type OrionAssistantState = {
 	workflowsByPath: Record<string, OrionWorkflowState>;
 };
 
-export type OrionLabels = OrionSiteProfileLabels & OrionSiteConfigLabels;
+export type OrionLabels = OrionSiteProfileLabels & OrionSiteConfigLabels & OrionHeaderNavLabels;
 
 export type OrionWorkflowLabels = OrionSiteProfileWorkflowLabels & OrionSiteConfigWorkflowLabels;
 

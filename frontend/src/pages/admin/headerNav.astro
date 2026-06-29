@@ -17,7 +17,6 @@ const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const { t } = await loadAdminContext(Astro, [
-	'admin/actions',
 	'admin/header_nav/header',
 	'admin/header_nav/summary',
 	'admin/header_nav/options',
