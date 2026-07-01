@@ -1,0 +1,19 @@
+---
+import { normalizePageSectionsContent } from '../core/normalize';
+import type { PageSectionRegistry } from '../core/types';
+import HeroSection from '../../templates/home/sections/public/HeroSection.astro';
+import ImageLinkTextSection from '../../templates/home/sections/public/ImageLinkTextSection.astro';
+
+type Props = { content: unknown; registry: PageSectionRegistry; template: string };
+const { content } = Astro.props as Props;
+const normalized = normalizePageSectionsContent(content);
+---
+<div class="grid gap-8">
+	{normalized.sections.map((section) => (
+		section.type === 'hero' ? (
+			<HeroSection section={section} />
+		) : section.type === 'image_link_text' ? (
+			<ImageLinkTextSection section={section} />
+		) : null
+	))}
+</div>

@@ -6,6 +6,9 @@ import ContactTemplateEditor from '../../../templates/contact/admin/templateEdit
 import ContentTemplateEditor from '../../../templates/content/admin/templateEditor.astro';
 import HomeTemplateEditor from '../../../templates/home/admin/templateEditor.astro';
 import ImageTemplateEditor from '../../../templates/media/admin/templateEditor.astro';
+import PageSectionsEditor from '../../../sections/admin/PageSectionsEditor.astro';
+import { isPageSectionsContent } from '../../../sections/core/normalize';
+import { homeSectionRegistry } from '../../../templates/home/sections/registry';
 
 import type { AdminMediaImageItem } from '../../../../media/core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
@@ -21,6 +24,7 @@ type Props = {
 };
 
 const { page, templateMeta, selectedContent, images, siteProfile, t } = Astro.props;
+const usesHomeSectionsV1 = page.template === 'home' && isPageSectionsContent(page.content);
 const sectionTitle = page.template === 'home' || page.template === 'content' || page.template === 'contact'
 	? t('admin.pages.edit.content.sections_title', 'Sections')
 	: t('admin.pages.edit.content.content_title', 'Content');
@@ -34,7 +38,9 @@ const sectionDescription = page.template === 'home'
 ---
 
 <AdminSection title={sectionTitle} description={sectionDescription}>
-	{page.template === 'content' ? (
+	{usesHomeSectionsV1 ? (
+		<PageSectionsEditor content={page.content} registry={homeSectionRegistry} template="home" />
+	) : page.template === 'content' ? (
 		<ContentTemplateEditor page={page} images={images} t={t} />
 	) : page.template === 'home' ? (
 		<HomeTemplateEditor page={page} t={t} />

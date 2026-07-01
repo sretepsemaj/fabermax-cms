@@ -1,0 +1,20 @@
+---
+import { resolveCmsImageSrc } from '../../../../../media/images/core/paths';
+import type { PageSection } from '../../../../sections/core/types';
+
+type Props = { section: PageSection };
+const { section } = Astro.props as Props;
+const content = (section.content || {}) as Record<string, any>;
+const image = (content.image && typeof content.image === 'object') ? content.image as Record<string, any> : {};
+const action = (content.action && typeof content.action === 'object') ? content.action as Record<string, any> : {};
+const imageSrc = resolveCmsImageSrc(String(image.path || ''));
+const imageRight = section.layout === 'image_link_text.image_right';
+---
+<section class="grid gap-6 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white/80 p-6 md:grid-cols-2 md:items-center md:p-8">
+	{imageSrc ? <img src={imageSrc} alt={image.alt || content.heading || ''} loading="lazy" class:list={['w-full rounded-[var(--site-radius-card)] border object-cover', imageRight ? 'md:order-2' : '']} /> : null}
+	<div class="grid gap-4">
+		{content.heading ? <h2 class="text-2xl font-semibold tracking-tight">{content.heading}</h2> : null}
+		{content.body ? <p class="text-base leading-7 text-[var(--site-color-text-muted)]">{content.body}</p> : null}
+		{action.label && action.href ? <a class="w-fit rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm font-medium text-[var(--site-color-button-text)]" href={action.href}>{action.label}</a> : null}
+	</div>
+</section>
