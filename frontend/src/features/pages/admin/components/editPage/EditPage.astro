@@ -102,7 +102,7 @@ const usesHomeSectionsV1 = page.template === 'home' && isPageSectionsContent(pag
 		</AdminCard>
 	) : null}
 
-	<AdminCard>
+	{usesHomeSectionsV1 ? (
 		<PageContentSection
 			page={page}
 			templateMeta={templateMeta}
@@ -111,7 +111,18 @@ const usesHomeSectionsV1 = page.template === 'home' && isPageSectionsContent(pag
 			siteProfile={siteProfile}
 			t={t}
 		/>
-	</AdminCard>
+	) : (
+		<AdminCard>
+			<PageContentSection
+				page={page}
+				templateMeta={templateMeta}
+				selectedContent={selectedContent}
+				images={images}
+				siteProfile={siteProfile}
+				t={t}
+			/>
+		</AdminCard>
+	)}
 
 	<AdminCard>
 		{page.template === 'home' ? (

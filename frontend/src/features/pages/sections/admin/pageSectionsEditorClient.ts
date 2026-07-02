@@ -10,7 +10,7 @@ type RegistryEntry = {
 	description: string;
 	defaultLayout: string;
 	layouts: RegistryLayout[];
-	defaultContent: Record<string, unknown>;
+	defaultContent: Record<string, any>;
 };
 
 function sectionId(): string {
@@ -33,7 +33,7 @@ function inputValue(el: Element | null): string {
 function actionLabel(action: unknown): string {
 	if (!action || typeof action !== 'object') return '';
 	const raw = action as Record<string, unknown>;
-	return [raw.label, raw.href].every(Boolean) ? String(raw.label || '') : '';
+	return raw.label && raw.href ? String(raw.label) : '';
 }
 
 function readAction(root: Element): Record<string, unknown> {
@@ -74,11 +74,12 @@ function readSections(editor: HTMLElement): Array<Record<string, unknown>> {
 	}));
 }
 
-function sync(editor: HTMLElement): void {
-	const hidden = editor.querySelector('#contentJson') as HTMLTextAreaElement | null;
-	if (!hidden) return;
-	hidden.value = JSON.stringify({ schema: 'page.sections.v1', sections: readSections(editor) }, null, 2);
-	refreshSummaries(editor);
+function registryData(editor: HTMLElement): Record<string, RegistryEntry> {
+	return JSON.parse(editor.dataset.sectionRegistry || '{}') as Record<string, RegistryEntry>;
+}
+
+function matchingEditor(editor: HTMLElement, id: string): HTMLElement | null {
+	return editor.querySelector(`[data-section-editor-card][data-section-id="${CSS.escape(id)}"]`);
 }
 
 function layoutLabel(entry: RegistryEntry | undefined, key: string): string {
@@ -88,9 +89,7 @@ function layoutLabel(entry: RegistryEntry | undefined, key: string): string {
 function sectionSummary(card: Element): string {
 	const type = (card as HTMLElement).dataset.sectionType || '';
 	const content = readContent(card);
-	if (type === 'image_link_text') {
-		return String(content.heading || content.body || 'Image, link, and text section');
-	}
+	if (type === 'image_link_text') return String(content.heading || content.body || 'Image, link, and text section');
 	return String(content.headline || content.body || 'Hero section');
 }
 
@@ -105,14 +104,6 @@ function sectionActionStatus(card: Element): string {
 	return labels.length ? `${labels.length} link${labels.length === 1 ? '' : 's'}` : 'No link';
 }
 
-function matchingEditor(editor: HTMLElement, id: string): HTMLElement | null {
-	return editor.querySelector(`[data-section-editor-card][data-section-id="${CSS.escape(id)}"]`);
-}
-
-function matchingSummary(editor: HTMLElement, id: string): HTMLElement | null {
-	return editor.querySelector(`[data-page-section][data-section-id="${CSS.escape(id)}"]`);
-}
-
 function refreshSummaries(editor: HTMLElement): void {
 	const registry = registryData(editor);
 	const items = Array.from(editor.querySelectorAll('[data-page-section]')) as HTMLElement[];
@@ -120,8 +111,9 @@ function refreshSummaries(editor: HTMLElement): void {
 		const card = matchingEditor(editor, item.dataset.sectionId || '');
 		const type = item.dataset.sectionType || card?.dataset.sectionType || '';
 		const layout = inputValue(card?.querySelector('[data-section-layout-select]') || null) || item.dataset.sectionLayout || '';
-		item.dataset.sectionLayout = layout;
 		const entry = registry[type];
+		item.dataset.sectionLayout = layout;
+		if (card) card.dataset.sectionLayout = layout;
 		item.querySelector('[data-section-number]')!.textContent = String(index + 1);
 		item.querySelector('[data-section-label]')!.textContent = entry?.label || type;
 		item.querySelector('[data-section-layout-label]')!.textContent = layoutLabel(entry, layout);
@@ -133,6 +125,13 @@ function refreshSummaries(editor: HTMLElement): void {
 	});
 }
 
+function sync(editor: HTMLElement): void {
+	const hidden = editor.querySelector('#contentJson') as HTMLTextAreaElement | null;
+	if (!hidden) return;
+	hidden.value = JSON.stringify({ schema: 'page.sections.v1', sections: readSections(editor) }, null, 2);
+	refreshSummaries(editor);
+}
+
 function updateMoveButtons(editor: HTMLElement): void {
 	const items = Array.from(editor.querySelectorAll('[data-page-section]'));
 	items.forEach((item, index) => {
@@ -142,7 +141,7 @@ function updateMoveButtons(editor: HTMLElement): void {
 }
 
 function setEmptyState(editor: HTMLElement): void {
-	const hasSections = Boolean(editor.querySelector('[data-section-editor-card]'));
+	const hasSections = Boolean(editor.querySelector('[data-page-section]'));
 	(editor.querySelector('[data-section-empty-state]') as HTMLElement | null)?.classList.toggle('hidden', hasSections);
 }
 
@@ -162,27 +161,20 @@ function selectSection(editor: HTMLElement, id: string): void {
 	setEmptyState(editor);
 }
 
-function registryData(editor: HTMLElement): Record<string, RegistryEntry> {
-	return JSON.parse(editor.dataset.sectionRegistry || '{}') as Record<string, RegistryEntry>;
-}
-
 function selectedPickerType(editor: HTMLElement): string {
 	return inputValue(editor.querySelector('[data-section-type-select]')) || 'hero';
 }
 
 function selectedPickerLayout(editor: HTMLElement): string {
-	return inputValue(editor.querySelector('[data-section-layout-select]'));
+	return inputValue(editor.querySelector('[data-section-picker-card] [data-section-layout-select]'));
 }
 
 function updatePicker(editor: HTMLElement): void {
 	const registry = registryData(editor);
-	const type = selectedPickerType(editor);
-	const entry = registry[type];
+	const entry = registry[selectedPickerType(editor)];
 	const layoutSelect = editor.querySelector('[data-section-picker-card] [data-section-layout-select]') as HTMLSelectElement | null;
 	if (!entry || !layoutSelect) return;
-	layoutSelect.innerHTML = entry.layouts
-		.map((layout) => `<option value="${escapeHtml(layout.key)}">${escapeHtml(layout.label)}</option>`)
-		.join('');
+	layoutSelect.innerHTML = entry.layouts.map((layout) => `<option value="${escapeHtml(layout.key)}">${escapeHtml(layout.label)}</option>`).join('');
 	layoutSelect.value = entry.defaultLayout;
 	(editor.querySelector('[data-section-description]') as HTMLElement | null)!.textContent = entry.description;
 	updateLayoutPreview(editor);
@@ -190,9 +182,8 @@ function updatePicker(editor: HTMLElement): void {
 
 function updateLayoutPreview(editor: HTMLElement): void {
 	const registry = registryData(editor);
-	const type = selectedPickerType(editor);
+	const entry = registry[selectedPickerType(editor)];
 	const layoutKey = selectedPickerLayout(editor);
-	const entry = registry[type];
 	const layout = entry?.layouts.find((candidate) => candidate.key === layoutKey);
 	const description = editor.querySelector('[data-layout-description]') as HTMLElement | null;
 	if (description) description.textContent = layout?.description || '';
@@ -205,26 +196,6 @@ function updateLayoutPreview(editor: HTMLElement): void {
 		return;
 	}
 	art.innerHTML = `<div class="grid w-full max-w-44 gap-2 text-center"><div class="mx-auto h-3 w-16 rounded bg-[var(--site-color-border-soft)]"></div><div class="h-4 rounded bg-[var(--site-color-text)] opacity-20"></div><div class="mx-auto h-3 w-24 rounded bg-[var(--site-color-border-soft)]"></div><div class="mx-auto h-7 w-20 rounded bg-[var(--site-color-button-bg)] opacity-60"></div></div>`;
-}
-
-function summaryCard(section: Record<string, any>, registry: Record<string, RegistryEntry>): HTMLElement {
-	const entry = registry[section.type];
-	const item = document.createElement('div');
-	item.className = 'grid gap-2 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4 text-left transition';
-	item.setAttribute('role', 'button');
-	item.tabIndex = 0;
-	item.dataset.pageSection = '';
-	item.dataset.sectionId = section.id;
-	item.dataset.sectionType = section.type;
-	item.dataset.sectionLayout = section.layout;
-	item.dataset.active = 'false';
-	item.innerHTML = `<div class="flex flex-wrap items-start justify-between gap-3"><div><div class="text-sm font-semibold"><span data-section-number></span>. <span data-section-label>${escapeHtml(entry?.label || section.type)}</span></div><div class="text-xs text-[var(--site-color-text-muted)]" data-section-layout-label>${escapeHtml(layoutLabel(entry, section.layout))}</div></div><div class="flex flex-wrap gap-2"><button type="button" class="rounded border px-2 py-1 text-xs" data-section-move="up">Move up</button><button type="button" class="rounded border px-2 py-1 text-xs" data-section-move="down">Move down</button><button type="button" class="rounded border border-red-200 px-2 py-1 text-xs text-red-700" data-section-delete>Delete</button></div></div><div class="text-sm text-[var(--site-color-text-muted)]" data-section-summary>New section</div><div class="flex flex-wrap gap-2 text-xs text-[var(--site-color-text-muted)]"><span class="rounded-full border border-[var(--site-color-border-soft)] px-2 py-1" data-section-image-status>No image</span><span class="rounded-full border border-[var(--site-color-border-soft)] px-2 py-1" data-section-action-status>No link</span></div>`;
-	return item;
-}
-
-function optionsHtml(section: Record<string, any>, registry: Record<string, RegistryEntry>): string {
-	const layouts = registry[section.type]?.layouts || [{ key: section.layout, label: section.layout }];
-	return layouts.map((layout) => `<option value="${escapeHtml(layout.key)}" ${layout.key === section.layout ? 'selected' : ''}>${escapeHtml(layout.label)}</option>`).join('');
 }
 
 function actionFields(key: string, label: string, action: Record<string, unknown> = {}): string {
@@ -240,19 +211,38 @@ function editorCard(section: Record<string, any>, registry: Record<string, Regis
 	const content = section.content || {};
 	const image = content.image || {};
 	const card = document.createElement('div');
-	card.className = 'grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4 hidden';
+	card.className = 'grid gap-4 border-t border-[var(--site-color-border-soft)] pt-4 hidden';
 	card.dataset.sectionEditorCard = '';
 	card.dataset.sectionId = section.id;
 	card.dataset.sectionType = section.type;
 	card.dataset.sectionLayout = section.layout;
 	card.dataset.active = 'false';
-	const header = `<div class="grid gap-2 md:grid-cols-[1fr_14rem] md:items-end"><div><div class="text-sm font-semibold">Edit ${escapeHtml(entry?.label || section.type)}</div><div class="text-xs text-[var(--site-color-text-muted)]">Section ID: ${escapeHtml(section.id)}</div></div><label class="grid gap-1 text-sm">Layout<select class="rounded border px-3 py-2" data-section-layout-select>${optionsHtml(section, registry)}</select></label></div>`;
+	const options = (entry?.layouts || [{ key: section.layout, label: section.layout }])
+		.map((layout) => `<option value="${escapeHtml(layout.key)}" ${layout.key === section.layout ? 'selected' : ''}>${escapeHtml(layout.label)}</option>`)
+		.join('');
+	const header = `<div class="grid gap-2 md:grid-cols-[1fr_14rem] md:items-end"><div><div class="text-sm font-semibold">Edit ${escapeHtml(entry?.label || section.type)}</div><div class="text-xs text-[var(--site-color-text-muted)]">Section ID: ${escapeHtml(section.id)}</div></div><label class="grid gap-1 text-sm">Layout<select class="rounded border px-3 py-2" data-section-layout-select>${options}</select></label></div>`;
 	if (section.type === 'image_link_text') {
 		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="image_link_text"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image)}${actionFields('action', 'Action', content.action)}</div>`;
 		return card;
 	}
 	card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="hero"><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Headline<input class="rounded border px-3 py-2" data-section-field="headline" value="${escapeHtml(content.headline)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image)}<div class="grid gap-3 md:grid-cols-2">${actionFields('primary_action', 'Primary action', content.primary_action)}${actionFields('secondary_action', 'Secondary action', content.secondary_action)}</div></div>`;
 	return card;
+}
+
+function sectionItem(section: Record<string, any>, registry: Record<string, RegistryEntry>): HTMLElement {
+	const entry = registry[section.type];
+	const item = document.createElement('div');
+	item.className = 'grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4 text-left transition';
+	item.setAttribute('role', 'button');
+	item.tabIndex = 0;
+	item.dataset.pageSection = '';
+	item.dataset.sectionId = section.id;
+	item.dataset.sectionType = section.type;
+	item.dataset.sectionLayout = section.layout;
+	item.dataset.active = 'false';
+	item.innerHTML = `<div class="grid gap-2" data-section-summary-panel><div class="flex flex-wrap items-start justify-between gap-3"><div><div class="text-sm font-semibold"><span data-section-number></span>. <span data-section-label>${escapeHtml(entry?.label || section.type)}</span></div><div class="text-xs text-[var(--site-color-text-muted)]" data-section-layout-label>${escapeHtml(layoutLabel(entry, section.layout))}</div></div><div class="flex flex-wrap gap-2"><button type="button" class="rounded border px-2 py-1 text-xs" data-section-move="up">Move up</button><button type="button" class="rounded border px-2 py-1 text-xs" data-section-move="down">Move down</button><button type="button" class="rounded border border-red-200 px-2 py-1 text-xs text-red-700" data-section-delete>Delete</button></div></div><div class="text-sm text-[var(--site-color-text-muted)]" data-section-summary>New section</div><div class="flex flex-wrap gap-2 text-xs text-[var(--site-color-text-muted)]"><span class="rounded-full border border-[var(--site-color-border-soft)] px-2 py-1" data-section-image-status>No image</span><span class="rounded-full border border-[var(--site-color-border-soft)] px-2 py-1" data-section-action-status>No link</span></div></div>`;
+	item.appendChild(editorCard(section, registry));
+	return item;
 }
 
 export function initPageSectionsEditor(root: ParentNode | null = document): void {
@@ -263,10 +253,9 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		const registry = registryData(editor);
 		const form = editor.closest('form');
 		const list = editor.querySelector('[data-page-section-list]') as HTMLElement | null;
-		const editors = editor.querySelector('[data-page-section-editors]') as HTMLElement | null;
 		const typeSelect = editor.querySelector('[data-section-type-select]');
 		const pickerLayoutSelect = editor.querySelector('[data-section-picker-card] [data-section-layout-select]');
-		if (!list || !editors) return;
+		if (!list) return;
 
 		typeSelect?.addEventListener('change', () => updatePicker(editor));
 		pickerLayoutSelect?.addEventListener('change', () => updateLayoutPreview(editor));
@@ -278,16 +267,9 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			const target = event.target as HTMLElement | null;
 			if (!target) return;
 			if (target.closest('[data-add-page-section]')) {
-				const type = selectedPickerType(editor);
-				const entry = registry[type] || registry.hero;
-				const section = {
-					id: sectionId(),
-					type: entry.type,
-					layout: selectedPickerLayout(editor) || entry.defaultLayout,
-					content: entry.defaultContent || {},
-				};
-				list.appendChild(summaryCard(section, registry));
-				editors.appendChild(editorCard(section, registry));
+				const entry = registry[selectedPickerType(editor)] || registry.hero;
+				const section = { id: sectionId(), type: entry.type, layout: selectedPickerLayout(editor) || entry.defaultLayout, content: entry.defaultContent || {} };
+				list.appendChild(sectionItem(section, registry));
 				updateMoveButtons(editor);
 				refreshSummaries(editor);
 				selectSection(editor, section.id);
@@ -298,11 +280,9 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			const item = target.closest('[data-page-section]') as HTMLElement | null;
 			if (!item) return;
 			const id = item.dataset.sectionId || '';
-			const card = matchingEditor(editor, id);
 			if (target.closest('[data-section-delete]')) {
 				const next = item.nextElementSibling || item.previousElementSibling;
 				item.remove();
-				card?.remove();
 				updateMoveButtons(editor);
 				if (next instanceof HTMLElement) selectSection(editor, next.dataset.sectionId || '');
 				else setEmptyState(editor);
@@ -310,14 +290,9 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 				return;
 			}
 			const move = target.closest('[data-section-move]') as HTMLElement | null;
-			if (move && card) {
-				if (move.dataset.sectionMove === 'up') {
-					item.previousElementSibling?.before(item);
-					card.previousElementSibling?.before(card);
-				} else {
-					item.nextElementSibling?.after(item);
-					card.nextElementSibling?.after(card);
-				}
+			if (move) {
+				if (move.dataset.sectionMove === 'up') item.previousElementSibling?.before(item);
+				else item.nextElementSibling?.after(item);
 				updateMoveButtons(editor);
 				refreshSummaries(editor);
 				selectSection(editor, id);

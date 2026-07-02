@@ -37,10 +37,11 @@ const sectionDescription = page.template === 'home'
 		: templateMeta.description;
 ---
 
+{usesHomeSectionsV1 ? (
+	<PageSectionsEditor content={page.content} registry={homeSectionRegistry} template="home" />
+) : (
 <AdminSection title={sectionTitle} description={sectionDescription}>
-	{usesHomeSectionsV1 ? (
-		<PageSectionsEditor content={page.content} registry={homeSectionRegistry} template="home" />
-	) : page.template === 'content' ? (
+	{page.template === 'content' ? (
 		<ContentTemplateEditor page={page} images={images} t={t} />
 	) : page.template === 'home' ? (
 		<HomeTemplateEditor page={page} t={t} />
@@ -78,3 +79,4 @@ const sectionDescription = page.template === 'home'
 		</div>
 	)}
 </AdminSection>
+)}
