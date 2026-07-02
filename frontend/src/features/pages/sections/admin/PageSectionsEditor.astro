@@ -1,7 +1,6 @@
 ---
 import { normalizePageSectionsContent } from '../core/normalize';
 import type { PageSectionRegistry } from '../core/types';
-import SectionListViewer from './SectionListViewer.astro';
 import SectionLibraryShell from './SectionLibraryShell.astro';
 import SectionEditorShell from './SectionEditorShell.astro';
 
@@ -10,6 +9,8 @@ const { content, registry, template } = Astro.props as Props;
 const normalized = normalizePageSectionsContent(content);
 const registryForClient = Object.fromEntries(Object.values(registry).map((definition) => [definition.type, {
 	type: definition.type,
+	label: definition.label,
+	description: definition.description,
 	defaultLayout: definition.defaultLayout,
 	layouts: definition.layouts,
 	defaultContent: definition.defaultContent(),
@@ -17,7 +18,6 @@ const registryForClient = Object.fromEntries(Object.values(registry).map((defini
 ---
 <div class="grid gap-6" data-page-sections-editor data-section-registry={JSON.stringify(registryForClient)}>
 	<textarea class="hidden" id="contentJson" name="content_json">{JSON.stringify(normalized, null, 2)}</textarea>
-	<SectionListViewer sections={normalized.sections} registry={registry} />
 	<SectionLibraryShell registry={registry} />
 	<SectionEditorShell sections={normalized.sections} registry={registry} template={template} />
 </div>

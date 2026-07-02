@@ -1,34 +1,52 @@
 ---
 import type { PageSection, PageSectionRegistry } from '../core/types';
+import SectionListViewer from './SectionListViewer.astro';
 import HeroSectionEditor from '../../templates/home/sections/admin/HeroSectionEditor.astro';
 import ImageLinkTextEditor from '../../templates/home/sections/admin/ImageLinkTextEditor.astro';
 
 type Props = { sections: PageSection[]; registry: PageSectionRegistry; template: string };
 const { sections, registry } = Astro.props as Props;
 ---
-<div class="grid gap-4" data-page-section-editors>
-	{sections.map((section, index) => (
-		<div class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4" data-section-editor-card data-section-id={section.id} data-section-type={section.type} data-section-layout={section.layout}>
-			<div class="grid gap-2 md:grid-cols-[1fr_14rem] md:items-end">
-				<div>
-					<div class="text-sm font-semibold">Edit {registry[section.type]?.label || section.type}</div>
-					<div class="text-xs text-[var(--site-color-text-muted)]">Section ID: {section.id}</div>
-				</div>
-				<label class="grid gap-1 text-sm">Layout
-					<select class="rounded border px-3 py-2" data-section-layout-select>
-						{(registry[section.type]?.layouts || [{ key: section.layout, label: section.layout }]).map((layout) => (
-							<option value={layout.key} selected={layout.key === section.layout}>{layout.label}</option>
-						))}
-					</select>
-				</label>
+<section class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4" data-section-editor-card-shell>
+	<div>
+		<div class="text-sm font-semibold">Section editor</div>
+		<p class="text-xs text-[var(--site-color-text-muted)]">Manage existing sections. Select a summary card to edit one section at a time.</p>
+	</div>
+
+	<div class="grid gap-4 lg:grid-cols-[minmax(16rem,22rem)_1fr]">
+		<SectionListViewer sections={sections} registry={registry} />
+
+		<div class="grid gap-4">
+			<div class:list={['rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-[var(--site-color-bg-soft)] p-6 text-sm text-[var(--site-color-text-muted)]', sections.length > 0 ? 'hidden' : '']} data-section-empty-state>
+				Select a section from the list to edit it. Add a section first if this home page does not have any sections yet.
 			</div>
-			{section.type === 'hero' ? (
-				<HeroSectionEditor section={section} index={index} />
-			) : section.type === 'image_link_text' ? (
-				<ImageLinkTextEditor section={section} index={index} />
-			) : (
-				<div class="rounded border border-dashed p-3 text-sm text-[var(--site-color-text-muted)]">No editor for {section.type}.</div>
-			)}
+
+			<div class="grid gap-4" data-page-section-editors>
+				{sections.map((section, index) => (
+					<div class:list={['grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4', index === 0 ? '' : 'hidden']} data-section-editor-card data-section-id={section.id} data-section-type={section.type} data-section-layout={section.layout} data-active={index === 0 ? 'true' : 'false'}>
+						<div class="grid gap-2 md:grid-cols-[1fr_14rem] md:items-end">
+							<div>
+								<div class="text-sm font-semibold">Edit {registry[section.type]?.label || section.type}</div>
+								<div class="text-xs text-[var(--site-color-text-muted)]">Section ID: {section.id}</div>
+							</div>
+							<label class="grid gap-1 text-sm">Layout
+								<select class="rounded border px-3 py-2" data-section-layout-select>
+									{(registry[section.type]?.layouts || [{ key: section.layout, label: section.layout }]).map((layout) => (
+										<option value={layout.key} selected={layout.key === section.layout}>{layout.label}</option>
+									))}
+								</select>
+							</label>
+						</div>
+						{section.type === 'hero' ? (
+							<HeroSectionEditor section={section} index={index} />
+						) : section.type === 'image_link_text' ? (
+							<ImageLinkTextEditor section={section} index={index} />
+						) : (
+							<div class="rounded border border-dashed p-3 text-sm text-[var(--site-color-text-muted)]">No editor for {section.type}.</div>
+						)}
+					</div>
+				))}
+			</div>
 		</div>
-	))}
-</div>
+	</div>
+</section>
