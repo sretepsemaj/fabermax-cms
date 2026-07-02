@@ -1,0 +1,26 @@
+---
+import { resolveCmsImageSrc } from '../../../../../media/images/core/paths';
+import type { PageSection } from '../../../../sections/core/types';
+
+type Props = { section: PageSection };
+const { section } = Astro.props as Props;
+const content = (section.content || {}) as Record<string, any>;
+const image = (content.image && typeof content.image === 'object') ? content.image as Record<string, any> : {};
+const primary = (content.primary_action && typeof content.primary_action === 'object') ? content.primary_action as Record<string, any> : {};
+const secondary = (content.secondary_action && typeof content.secondary_action === 'object') ? content.secondary_action as Record<string, any> : {};
+const imageSrc = resolveCmsImageSrc(String(image.path || ''));
+const hasImage = Boolean(imageSrc);
+const imageRight = section.layout === 'hero.image_right';
+---
+<section class:list={['grid gap-8 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white/80 p-6 md:p-8', imageRight && hasImage ? 'md:grid-cols-[1fr_22rem] md:items-center' : 'justify-items-center text-center']}>
+	<div class="grid max-w-3xl gap-4">
+		{content.eyebrow ? <div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{content.eyebrow}</div> : null}
+		{content.headline ? <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">{content.headline}</h1> : null}
+		{content.body ? <p class="text-base leading-7 text-[var(--site-color-text-muted)]">{content.body}</p> : null}
+		<div class:list={['flex flex-wrap gap-3', !imageRight ? 'justify-center' : '']}>
+			{primary.label && primary.href ? <a class="rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm font-medium text-[var(--site-color-button-text)]" href={primary.href}>{primary.label}</a> : null}
+			{secondary.label && secondary.href ? <a class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] px-4 py-2 text-sm font-medium" href={secondary.href}>{secondary.label}</a> : null}
+		</div>
+	</div>
+	{hasImage ? <img src={imageSrc} alt={image.alt || content.headline || ''} loading="lazy" class="w-full rounded-[var(--site-radius-card)] border object-cover" /> : null}
+</section>

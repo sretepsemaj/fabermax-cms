@@ -1,0 +1,24 @@
+---
+import type { PageSectionRegistry } from '../core/types';
+type Props = { registry: PageSectionRegistry };
+const { registry } = Astro.props as Props;
+const definitions = Object.values(registry);
+---
+<div class="grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
+	<div>
+		<div class="text-sm font-semibold">Add section</div>
+		<p class="text-xs text-[var(--site-color-text-muted)]">Choose one of the home section types for this first pass.</p>
+	</div>
+	<div class="grid gap-3 md:grid-cols-2">
+		{definitions.map((definition) => (
+			<div class="grid gap-2 rounded border border-[var(--site-color-border-soft)] p-3">
+				<div class="text-sm font-semibold">{definition.label}</div>
+				<p class="text-xs text-[var(--site-color-text-muted)]">{definition.description}</p>
+				<select class="rounded border px-2 py-1 text-sm" data-add-section-layout={definition.type}>
+					{definition.layouts.map((layout) => <option value={layout.key}>{layout.label}</option>)}
+				</select>
+				<button type="button" class="rounded-[var(--site-radius-button)] border px-3 py-2 text-sm" data-add-page-section={definition.type}>Add {definition.label}</button>
+			</div>
+		))}
+	</div>
+</div>

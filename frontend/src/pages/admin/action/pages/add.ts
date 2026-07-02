@@ -5,6 +5,7 @@ import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } f
 import { normalizeCmsPagePath } from '../../../../features/pages/core/pagePaths';
 import { createAdminPage } from '../../../../features/pages/admin/api';
 import { getAdminPageTemplate } from '../../../../features/pages/templates/admin/api';
+import { createDefaultHomeSectionsContent } from '../../../../features/pages/templates/home/sections/defaults';
 
 type TemplateField = {
 	name: string;
@@ -159,7 +160,9 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const title = rawTitle || defaultTitle(template);
 	const path = normalizeCmsPagePath(rawPath || defaultPath(template, title));
 	let content: Record<string, unknown> | null = null;
-	if (template === 'content') {
+	if (template === 'home') {
+		content = createDefaultHomeSectionsContent();
+	} else if (template === 'content') {
 		content = {};
 	} else {
 		try {
