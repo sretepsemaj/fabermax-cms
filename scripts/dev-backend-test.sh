@@ -1,7 +1,10 @@
 #!/usr/bin/env sh
 set -eu
+umask 0002
 
 cd "$(dirname "$0")/.."
+
+. ./scripts/load-local-env.sh
 
 TEST_DATA_DIR="$(pwd)/backend/data/test"
 TEST_DB_PATH="$TEST_DATA_DIR/test.db"
