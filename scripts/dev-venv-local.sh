@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 0002
 
 cd "$(dirname "$0")/.."
+
+. ./scripts/load-local-env.sh
 
 if [ ! -x .venv/bin/python ] || ! .venv/bin/python -m pip --version >/dev/null 2>&1; then
   echo "Missing usable .venv. Run: sh scripts/setup-venv-local.sh" >&2
@@ -33,6 +36,28 @@ export ASTRO_CHECK_ORIGIN="${ASTRO_CHECK_ORIGIN:-false}"
 
 mkdir -p "$DATA_DIR/media/media/images/thumbs" "$DATA_DIR/media/media/images/webp"
 
+check_port_available() {
+  local host="$1"
+  local port="$2"
+  local name="$3"
+  .venv/bin/python - "$host" "$port" "$name" <<'PY'
+import socket
+import sys
+
+host, port, name = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        sock.bind((host, port))
+    except OSError:
+        print(f"{name} port {port} is already busy on {host}. Stop the process using it or set a different {name.upper()}_PORT.", file=sys.stderr)
+        raise SystemExit(1)
+PY
+}
+
+check_port_available "$BACKEND_HOST" "$BACKEND_PORT" "backend"
+check_port_available "$FRONTEND_HOST" "$FRONTEND_PORT" "frontend"
+
 if [ "${SKIP_SEED:-false}" != "true" ]; then
   .venv/bin/python backend/app/utils/scripts/create_admin_user.py
 fi
@@ -48,7 +73,7 @@ BACKEND_PID=$!
 
 (
   cd frontend
-  ./node_modules/.bin/astro dev --host "$FRONTEND_HOST" --port "$FRONTEND_PORT"
+  ./node_modules/.bin/astro dev --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --strictPort
 ) &
 FRONTEND_PID=$!
 
@@ -58,10 +83,10 @@ CMS dev stack is starting.
 Frontend: http://localhost:$FRONTEND_PORT
 Backend:  http://localhost:$BACKEND_PORT/health
 Admin:    http://localhost:$FRONTEND_PORT/admin/auth
-Login:    $ADMIN_USERNAME / $ADMIN_PASSWORD
+Login:    $ADMIN_USERNAME / <password from .env.keys or .env.local>
 
 For laptop access over SSH:
-  ssh -N -L 3000:127.0.0.1:$FRONTEND_PORT <user>@<vps-host>
+  ssh -N -L 3000:127.0.0.1:$FRONTEND_PORT aaron@fabermax
 Then open on your laptop: http://localhost:3000
 
 Press Ctrl+C to stop both servers.

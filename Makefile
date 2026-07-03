@@ -1,4 +1,4 @@
-.PHONY: setup main seed seed-admin stop backend test-main test-backend hermes-human-test hermes-human-test-down \
+.PHONY: setup main seed seed-admin stop backend frontend test-main test-backend hermes-human-test hermes-human-test-down \
 	orion-log-help \
 	orion-decide-endpoint orion-decide-service orion-decide-payload \
 	orion-decide-endpoint-5 orion-decide-service-5 orion-decide-payload-5 \
@@ -13,9 +13,11 @@ setup:
 	sh scripts/setup-venv-local.sh
 
 seed seed-admin: setup
-	DATA_DIR="$$(pwd)/backend/data/dev" \
-	DB_PATH="$$(pwd)/backend/data/dev/app.db" \
-	DATABASE_URL="sqlite:///$$(pwd)/backend/data/dev/app.db" \
+	. ./scripts/load-local-env.sh; \
+	DATA_DIR="$${DATA_DIR:-$$(pwd)/backend/data/dev}"; \
+	DB_PATH="$${DB_PATH:-$$DATA_DIR/app.db}"; \
+	DATABASE_URL="$${DATABASE_URL:-sqlite:///$$DB_PATH}"; \
+	export DATA_DIR DB_PATH DATABASE_URL; \
 	ADMIN_USERNAME="$${ADMIN_USERNAME:-admin}" \
 	ADMIN_PASSWORD="$${ADMIN_PASSWORD:-password}" \
 	PYTHONPATH=backend \
@@ -29,8 +31,11 @@ stop:
 	-pkill -f "\.venv/bin/uvicorn app.main:app --host" 2>/dev/null || true
 	-pkill -f "$$(pwd)/frontend/node_modules/.bin/astro dev" 2>/dev/null || true
 
-backend:
+backend: setup
 	sh scripts/dev-backend-local.sh
+
+frontend: setup
+	bash scripts/dev-frontend-local.sh
 
 test-main test-backend:
 	sh scripts/dev-backend-test.sh
