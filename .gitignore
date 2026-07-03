@@ -44,6 +44,7 @@ backend/data/media/thumb/*
 backend/data/media/webp/*
 backend/data/*.db
 backend/data/test/
+backend/data/dev/
 backend/data/media/about/portraits/*
 
 # test folder json state filess
@@ -98,3 +99,5 @@ backend/data/media/media/images/webp/*
 
 # domina blueprint
 !orion/workflows/domain-harness-blueprint.md
+!fabel5/components-system-implementation-plan.md
+!components-system.md

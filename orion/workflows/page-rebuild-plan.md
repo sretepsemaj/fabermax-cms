@@ -815,3 +815,398 @@ Before building too far, decide:
 - Should contact forms be a section type or remain contact-template-only for MVP?
 - Should media gallery be a page section type immediately or after basic hero/text works?
 - Should Pages own nav visibility/order exactly as now, or should Header Nav eventually own nav ordering separately?
+
+## Hermes Checklist
+
+Use this checklist when handing the first home-page rebuild pass to Hermes or another agent.
+
+The main safety rule:
+
+- do not delete the current template-specific section system first
+- build the new system beside it
+- bridge the home page onto the new system
+- remove old home-specific section logic only after the new path works end to end
+
+### Keep As-Is For Now
+
+Do not remove these first. They are the working fallback path.
+
+Home/public fallback:
+
+- `frontend/src/pages/index.astro`
+- `frontend/src/features/pages/templates/home/public/template.astro`
+- `frontend/src/features/pages/templates/home/schema/content.ts`
+- `frontend/src/features/pages/templates/home/admin/templateEditor.ts`
+- `frontend/src/features/pages/templates/home/admin/sections/*`
+
+Shared page editor flow:
+
+- `frontend/src/pages/admin/pages/[id].astro`
+- `frontend/src/features/pages/admin/components/editPage/EditPage.astro`
+- `frontend/src/features/pages/admin/pageEditView.ts`
+- `frontend/src/features/pages/admin/pagesEditor.ts`
+- `frontend/src/pages/admin/action/pages/add.ts`
+- `frontend/src/pages/admin/action/pages/update.ts`
+
+Backend page persistence:
+
+- `backend/app/models/cms_pages.py`
+- `backend/app/schemas/cms_pages.py`
+- `backend/app/services/cms_pages/commands.py`
+- `backend/app/services/cms_pages/queries.py`
+
+These files should remain intact while the new home-section path is built.
+
+### Freeze, Do Not Extend
+
+Do not add new feature work to the old home-specific section files unless needed for compatibility.
+
+That means:
+
+- do not keep expanding `templates/home/admin/sections/*`
+- do not add new layout logic to the old home template path if the same work belongs in the new system
+- treat the old home section files as bridge/fallback code
+
+### Add New Files
+
+Hermes should create the new shared engine first.
+
+Shared engine:
+
+- `frontend/src/features/pages/sections/core/types.ts`
+- `frontend/src/features/pages/sections/core/normalize.ts`
+- `frontend/src/features/pages/sections/admin/PageSectionsEditor.astro`
+- `frontend/src/features/pages/sections/admin/SectionListViewer.astro`
+- `frontend/src/features/pages/sections/admin/SectionLibraryShell.astro`
+- `frontend/src/features/pages/sections/admin/SectionEditorShell.astro`
+- `frontend/src/features/pages/sections/admin/SectionActions.astro`
+- `frontend/src/features/pages/sections/public/PageSectionsRenderer.astro`
+
+Home template-owned section logic:
+
+- `frontend/src/features/pages/templates/home/sections/types.ts`
+- `frontend/src/features/pages/templates/home/sections/registry.ts`
+- `frontend/src/features/pages/templates/home/sections/defaults.ts`
+- `frontend/src/features/pages/templates/home/sections/admin/HeroSectionEditor.astro`
+- `frontend/src/features/pages/templates/home/sections/admin/ImageLinkTextEditor.astro`
+- `frontend/src/features/pages/templates/home/sections/public/HeroSection.astro`
+- `frontend/src/features/pages/templates/home/sections/public/ImageLinkTextSection.astro`
+
+### Bridge Files To Update
+
+These files should be updated to recognize the new home section schema.
+
+Public/home bridge:
+
+- `frontend/src/pages/index.astro`
+- `frontend/src/features/pages/public/components/CmsPageRenderer.astro`
+- `frontend/src/features/pages/public/registry.ts`
+- `frontend/src/features/pages/templates/home/public/template.astro`
+
+Admin edit bridge:
+
+- `frontend/src/features/pages/admin/components/editPage/EditPage.astro`
+- `frontend/src/features/pages/admin/pageEditView.ts`
+- `frontend/src/features/pages/admin/pagesEditor.ts`
+
+Page creation/update bridge:
+
+- `frontend/src/pages/admin/action/pages/add.ts`
+- `frontend/src/pages/admin/action/pages/update.ts`
+
+### First Scope Only
+
+Hermes should limit the first pass to:
+
+- home page
+- `page.sections.v1`
+- `hero`
+- `image_link_text`
+
+Do not rebuild:
+
+- content template sections
+- contact template sections
+- media template sections
+- global Orion Pages helper flow
+- media-gallery source filtering
+
+Not yet.
+
+### Home Rendering Rule
+
+For the first pass, the home page should follow this rule:
+
+- if CMS home content uses `page.sections.v1`, use the new home section renderer
+- otherwise keep the current fallback behavior
+
+This keeps the site working while the new system is proven.
+
+### Linking Rule
+
+For the first pass, section actions should support:
+
+- `cms_page`
+- `external_url`
+
+Use page-aware linking where possible:
+
+```json
+{
+  "label": "View Gallery",
+  "target_type": "cms_page",
+  "page_id": 9,
+  "href": "/gallery"
+}
+```
+
+Do not make Hermes solve every link type on the first pass.
+
+### Image Rule
+
+For the first pass, direct section images can use a simple image reference:
+
+```json
+{
+  "source": "path",
+  "path": "/uploads/example.jpg",
+  "alt": "Example image"
+}
+```
+
+Do not force full media-library relationship modeling in pass one unless it is already easy to support.
+
+### What Hermes Should Not Remove Yet
+
+Do not delete:
+
+- `frontend/src/pages/index.astro`
+- `frontend/src/features/pages/templates/home/admin/sections/*`
+- `frontend/src/features/pages/templates/home/public/template.astro`
+- old home schema normalization
+
+Only remove old home-specific section files after:
+
+- admin home page editing works
+- public home rendering works
+- save/update works
+- build passes
+
+### Definition Of Done For Hermes Pass One
+
+Hermes is done with pass one when:
+
+1. A home page can use `page.sections.v1`.
+2. The home page supports `hero` and `image_link_text`.
+3. `/admin/pages/{id}` can view, add, edit, reorder, and delete those sections.
+4. The public home page renders those sections correctly.
+5. Existing fallback behavior still works for legacy home content.
+6. The existing page save/update path still persists the new JSON.
+7. `npm run build` passes.
+
+## Home Section Editor UX Pass
+
+After the first pass works end to end, the next pass should improve the admin UX without changing the underlying `page.sections.v1` contract.
+
+This pass is about organizing the editor, not redesigning the data model.
+
+The current first-pass structure is useful proof that the home section system works:
+
+- section list/viewer
+- add section library
+- full section editor forms
+
+But all three are currently stacked on one page, which will become too heavy once pages have more than a few sections.
+
+The next step should separate:
+
+- section creation
+- section management
+- section editing
+
+### UX Goal
+
+The admin should understand:
+
+- what section types are available
+- what layout they are about to add
+- what sections already exist on the page
+- which section they are currently editing
+
+The page should feel like:
+
+1. page setup
+2. section selection
+3. focused section editing
+4. SEO
+5. save
+
+### Recommended Card Order
+
+For the home page editor, use this order:
+
+1. info/summary card
+2. page settings card
+3. section picker card
+4. section editor card
+5. SEO card
+6. save controls
+
+This keeps the page calm and makes the section flow easier to understand.
+
+### Section Picker Card
+
+This card should be for creating sections only.
+
+It should not also try to be the full section editor.
+
+The section picker card should include:
+
+- section type selector
+- layout selector for the selected section type
+- a small visual preview/wireframe of the selected layout
+- one-sentence explanation of what the section is for
+- `Add section` button
+
+Important naming:
+
+- use `section type`
+- use `layout`
+- avoid calling these inner choices `templates`
+
+Reason:
+
+- the page itself already belongs to a page template family, such as `home`
+- inside the editor, the admin is choosing section types and section layouts
+
+### Section Preview Requirement
+
+Before a section is added, the admin should be able to see what they are choosing.
+
+For now, this preview can be simple:
+
+- a wireframe block
+- or a small static visual mockup
+- or layout metadata rendered visually
+
+The first goal is not perfect art direction.
+
+The first goal is giving the admin enough confidence to understand:
+
+- centered hero
+- image left
+- image right
+
+This preview belongs in the section picker card, below the selectors and above the add button.
+
+### Section Editor Card
+
+This card should manage existing sections only.
+
+It should include:
+
+- current section list
+- section summaries
+- click-to-edit behavior
+- move up/down controls
+- delete controls
+- one expanded/active section at a time
+
+Recommended behavior:
+
+- all existing sections appear as summary cards
+- only one section can be active at a time
+- clicking a section card selects it
+- the selected section expands to show its edit fields
+- all other section cards stay collapsed
+
+This gives the admin page structure and focused editing at the same time.
+
+### Section Summary Requirements
+
+Collapsed section cards should show better summaries than only type and layout.
+
+Each collapsed section should show:
+
+- section number
+- section label
+- layout label
+- short content summary
+- image status if relevant
+- link/action status if relevant
+
+Examples:
+
+- `1. Hero`
+  - `Image right`
+  - `Headline: Welcome`
+  - `Primary action: View Gallery`
+
+- `2. Image + Link + Text`
+  - `Image left`
+  - `Heading: About the Artist`
+  - `Action: Contact`
+
+This summary layer is what helps the admin understand page structure without opening every form.
+
+### Auto-Selection Rule
+
+When a new section is added:
+
+- the section should appear in the section list immediately
+- it should become the active section automatically
+- its editor should open automatically
+
+This makes the add flow feel direct and avoids making the admin hunt for the new section.
+
+### Empty State Rule
+
+If no section is currently selected, the section editor card should show a friendly empty state such as:
+
+- `Choose a section to edit`
+- or `Add a section to start building this page`
+
+This is especially useful if the last section is deleted or the page starts empty.
+
+### Keep The Existing Boundaries
+
+This UX pass should preserve the good boundaries already established in pass one:
+
+- `page.sections.v1` stays the saved contract
+- home stays the only page family in scope
+- `hero` and `image_link_text` stay the only section types in scope
+- the existing page update action remains the persistence boundary
+- the public renderer remains the output target
+
+This is a UI organization pass, not a model rewrite.
+
+### Hermes Scope For This UX Pass
+
+Hermes should improve the current first-pass files rather than rebuild the feature from scratch.
+
+Most of the work will likely center on:
+
+- `frontend/src/features/pages/sections/admin/PageSectionsEditor.astro`
+- `frontend/src/features/pages/sections/admin/SectionListViewer.astro`
+- `frontend/src/features/pages/sections/admin/SectionLibraryShell.astro`
+- `frontend/src/features/pages/sections/admin/SectionEditorShell.astro`
+- `frontend/src/features/pages/sections/admin/pageSectionsEditorClient.ts`
+
+Hermes should preserve the existing bridge into:
+
+- `frontend/src/features/pages/admin/components/editPage/PageContentSection.astro`
+- `frontend/src/features/pages/admin/components/editPage/EditPage.astro`
+
+### Definition Of Done For Hermes UX Pass
+
+Hermes is done with this UX pass when:
+
+1. The home page editor shows page settings, section picker, section editor, SEO, and save in a clearer order.
+2. The section picker is creation-focused and includes a layout preview.
+3. Existing sections are shown as selectable summary cards.
+4. Only one section editor is expanded/active at a time.
+5. Adding a section auto-selects and opens it.
+6. Moving and deleting sections still works.
+7. The saved `content_json` contract does not change shape unexpectedly.
+8. The public home rendering still works.
+9. `npm run build` passes.

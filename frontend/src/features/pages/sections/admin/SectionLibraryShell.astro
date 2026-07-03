@@ -1,0 +1,50 @@
+---
+import type { PageSectionRegistry } from '../core/types';
+type Props = { registry: PageSectionRegistry };
+const { registry } = Astro.props as Props;
+const definitions = Object.values(registry);
+const firstDefinition = definitions[0];
+---
+<section class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4" data-section-picker-card>
+	<div>
+		<div class="text-sm font-semibold">Section picker</div>
+		<p class="text-xs text-[var(--site-color-text-muted)]">Create a new home-page section. Choose a section type, then choose a layout.</p>
+	</div>
+
+	<div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)]">
+		<div class="grid gap-4">
+			<label class="grid gap-1 text-sm font-medium">Section type
+				<select class="rounded border px-3 py-2" data-section-type-select>
+					{definitions.map((definition) => <option value={definition.type}>{definition.label}</option>)}
+				</select>
+			</label>
+
+			<label class="grid gap-1 text-sm font-medium">Layout
+				<select class="rounded border px-3 py-2" data-section-layout-select>
+					{firstDefinition?.layouts.map((layout) => <option value={layout.key}>{layout.label}</option>)}
+				</select>
+			</label>
+
+			<div class="rounded border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg-soft)] p-3 text-sm text-[var(--site-color-text-muted)]" data-section-description>
+				{firstDefinition?.description || 'Choose a section type.'}
+			</div>
+
+			<button type="button" class="w-fit rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm font-medium text-[var(--site-color-button-text)]" data-add-page-section>
+				Add section
+			</button>
+		</div>
+
+		<div class="grid gap-2 rounded border border-dashed border-[var(--site-color-border-soft)] p-3" data-layout-preview>
+			<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Layout preview</div>
+			<div class="grid min-h-32 place-items-center rounded bg-[var(--site-color-bg-soft)] p-4" data-layout-preview-art aria-hidden="true">
+				<div class="grid w-full max-w-44 gap-2 text-center">
+					<div class="mx-auto h-3 w-16 rounded bg-[var(--site-color-border-soft)]"></div>
+					<div class="h-4 rounded bg-[var(--site-color-text)] opacity-20"></div>
+					<div class="mx-auto h-3 w-24 rounded bg-[var(--site-color-border-soft)]"></div>
+					<div class="mx-auto h-7 w-20 rounded bg-[var(--site-color-button-bg)] opacity-60"></div>
+				</div>
+			</div>
+			<div class="text-xs text-[var(--site-color-text-muted)]" data-layout-description>{firstDefinition?.layouts[0]?.description || ''}</div>
+		</div>
+	</div>
+</section>

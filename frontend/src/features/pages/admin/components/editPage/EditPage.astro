@@ -13,6 +13,7 @@ import HomePageHeaderEditor from '../../../templates/home/admin/pageHeaderEditor
 import HomeSeoEditor from '../../../templates/home/admin/seoEditor.astro';
 import ImagesPageHeaderEditor from '../../../templates/media/admin/pageHeaderEditor.astro';
 import ImagesSeoEditor from '../../../templates/media/admin/seoEditor.astro';
+import { isPageSectionsContent } from '../../../sections/core/normalize';
 
 import type { AdminMediaImageItem } from '../../../../media/core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
@@ -45,6 +46,7 @@ const {
 	errorMessage = '',
 	t,
 } = Astro.props;
+const usesHomeSectionsV1 = page.template === 'home' && isPageSectionsContent(page.content);
 
 ---
 
@@ -66,7 +68,7 @@ const {
 	class="mt-6 grid gap-6"
 	method="POST"
 	action="/admin/action/pages/update"
-	data-home-template-editor={page.template === 'home' ? '' : undefined}
+	data-home-template-editor={page.template === 'home' && !usesHomeSectionsV1 ? '' : undefined}
 	data-content-template-editor={page.template === 'content' ? '' : undefined}
 	data-contact-template-editor={page.template === 'contact' ? '' : undefined}
 	data-image-template-editor={page.template === 'media' ? '' : undefined}
@@ -82,7 +84,7 @@ const {
 		/>
 	</AdminCard>
 
-	{page.template === 'home' ? (
+	{page.template === 'home' && !usesHomeSectionsV1 ? (
 		<AdminCard>
 			<HomePageHeaderEditor page={page} t={t} />
 		</AdminCard>
@@ -100,7 +102,7 @@ const {
 		</AdminCard>
 	) : null}
 
-	<AdminCard>
+	{usesHomeSectionsV1 ? (
 		<PageContentSection
 			page={page}
 			templateMeta={templateMeta}
@@ -109,7 +111,18 @@ const {
 			siteProfile={siteProfile}
 			t={t}
 		/>
-	</AdminCard>
+	) : (
+		<AdminCard>
+			<PageContentSection
+				page={page}
+				templateMeta={templateMeta}
+				selectedContent={selectedContent}
+				images={images}
+				siteProfile={siteProfile}
+				t={t}
+			/>
+		</AdminCard>
+	)}
 
 	<AdminCard>
 		{page.template === 'home' ? (
