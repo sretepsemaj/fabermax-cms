@@ -2,7 +2,7 @@ import { PAGE_SECTIONS_SCHEMA, type PageSection, type PageSectionAction, type Pa
 import { createPageSectionId } from '../../../sections/core/normalize';
 
 export function defaultSectionImage(): PageSectionImage {
-	return { source: 'path', path: '', alt: '' };
+	return { source: 'path', path: '', alt: '', link: defaultSectionAction('', '') };
 }
 
 export function defaultSectionAction(label = '', href = ''): PageSectionAction {
@@ -25,7 +25,6 @@ export function defaultImageLinkTextContent(): Record<string, unknown> {
 		heading: '',
 		body: '',
 		image: defaultSectionImage(),
-		action: defaultSectionAction('Learn more', ''),
 	};
 }
 

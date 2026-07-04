@@ -4,6 +4,7 @@ export type PageSectionImage = {
 	source: 'path';
 	path: string;
 	alt?: string;
+	link?: PageSectionAction;
 };
 
 export type PageSectionAction = {

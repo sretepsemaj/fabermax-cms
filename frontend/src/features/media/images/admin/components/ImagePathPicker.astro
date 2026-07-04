@@ -6,9 +6,10 @@ type Props = {
 	fieldValue: string;
 	images?: AdminMediaImageItem[];
 	t?: (key: string, fallback: string) => string;
+	sectionImageField?: string;
 };
 
-const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback } = Astro.props;
+const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback, sectionImageField } = Astro.props;
 ---
 
 <div
@@ -35,7 +36,7 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback 
 		</div>
 
 		<div class="grid gap-2">
-			<input type="hidden" name={fieldName} value={fieldValue} data-image-path-input data-section-image />
+			<input type="hidden" name={fieldName} value={fieldValue} data-image-path-input data-section-image data-section-image-field={sectionImageField} />
 
 			<div class="flex flex-wrap items-center gap-2">
 				<input
