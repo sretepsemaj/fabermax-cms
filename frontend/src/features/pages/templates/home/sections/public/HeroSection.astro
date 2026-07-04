@@ -16,7 +16,7 @@ const imageRight = section.layout === 'hero.image_right';
 	<div class:list={['mx-auto grid w-full max-w-[var(--site-container-width)] gap-12', imageRight && hasImage ? 'md:grid-cols-[minmax(0,1fr)_minmax(18rem,28rem)] md:items-center' : 'justify-items-center text-center']}>
 		<div class:list={['grid max-w-3xl gap-5', imageRight && hasImage ? '' : 'justify-items-center']}>
 			{content.eyebrow ? <div class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--site-color-text-muted)]">{content.eyebrow}</div> : null}
-			{content.headline ? <h1 class="max-w-4xl text-4xl font-semibold tracking-tight md:text-6xl">{content.headline}</h1> : null}
+			{content.headline ? <h1 class="max-w-2xl text-4xl font-semibold tracking-tight md:text-4xl">{content.headline}</h1> : null}
 			{content.body ? <p class="max-w-2xl text-base leading-8 text-[var(--site-color-text-muted)] md:text-lg">{content.body}</p> : null}
 			<div class:list={['flex flex-wrap gap-3 pt-2', !imageRight ? 'justify-center' : '']}>
 				{primary.label && primary.href ? <a class="rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-5 py-2.5 text-sm font-medium text-[var(--site-color-button-text)] transition-colors hover:bg-[var(--site-color-button-bg-hover)] hover:text-[var(--site-color-button-text-hover)]" href={primary.href}>{primary.label}</a> : null}
