@@ -36,6 +36,12 @@ function actionLabel(action: unknown): string {
 	return raw.label && raw.href ? String(raw.label) : '';
 }
 
+function linkHref(link: unknown): string {
+	if (!link || typeof link !== 'object') return '';
+	const raw = link as Record<string, unknown>;
+	return raw.href ? String(raw.href) : '';
+}
+
 function readAction(root: Element): Record<string, unknown> {
 	const pageIdRaw = inputValue(root.querySelector('[data-section-action-field="page_id"]'));
 	const pageId = pageIdRaw ? Number(pageIdRaw) : null;
@@ -56,7 +62,10 @@ function readContent(card: Element): Record<string, unknown> {
 	const imagePath = inputValue(card.querySelector('[data-section-image-field="path"]'));
 	const imageAlt = inputValue(card.querySelector('[data-section-image-field="alt"]'));
 	if (card.querySelector('[data-section-image-field]')) {
-		content.image = { source: 'path', path: imagePath, alt: imageAlt };
+		const image: Record<string, unknown> = { source: 'path', path: imagePath, alt: imageAlt };
+		const imageLinkRoot = card.querySelector('[data-section-image-link]');
+		if (imageLinkRoot) image.link = readAction(imageLinkRoot);
+		content.image = image;
 	}
 	card.querySelectorAll('[data-section-action]').forEach((actionRoot) => {
 		const key = (actionRoot as HTMLElement).dataset.sectionAction || '';
@@ -100,7 +109,8 @@ function sectionImageStatus(card: Element): string {
 
 function sectionActionStatus(card: Element): string {
 	const content = readContent(card);
-	const labels = [actionLabel(content.primary_action), actionLabel(content.secondary_action), actionLabel(content.action)].filter(Boolean);
+	const image = content.image && typeof content.image === 'object' ? content.image as Record<string, unknown> : {};
+	const labels = [actionLabel(content.primary_action), actionLabel(content.secondary_action), linkHref(image.link)].filter(Boolean);
 	return labels.length ? `${labels.length} link${labels.length === 1 ? '' : 's'}` : 'No link';
 }
 
@@ -203,7 +213,44 @@ function actionFields(key: string, label: string, action: Record<string, unknown
 }
 
 function imageFields(image: Record<string, unknown> = {}): string {
-	return `<div class="grid gap-2 rounded border p-3"><div class="text-sm font-semibold">Image</div><label class="grid gap-1 text-sm">Path<input class="rounded border px-3 py-2" data-section-image-field="path" value="${escapeHtml(image.path)}" /></label><label class="grid gap-1 text-sm">Alt text<input class="rounded border px-3 py-2" data-section-image-field="alt" value="${escapeHtml(image.alt)}" /></label></div>`;
+	const link = image.link && typeof image.link === 'object' ? image.link as Record<string, unknown> : {};
+	return `<div class="grid gap-2 rounded border p-3">
+		<div class="text-sm font-semibold">Image</div>
+		<div class="grid gap-3" data-image-path-picker data-image-picker-loading="Loading..." data-image-picker-failed-to-load="Failed to load" data-image-picker-uploading="Uploading..." data-image-picker-upload-failed="Upload failed">
+			<div class="grid gap-3 sm:grid-cols-[180px_1fr] sm:items-start">
+				<div class="overflow-hidden rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)]" style="aspect-ratio: 1 / 1;" data-image-preview-wrap>
+					<img class="h-full w-full object-cover hidden" alt="Selected image" loading="lazy" data-image-preview />
+					<div class="h-full w-full flex items-center justify-center text-xs text-[var(--site-color-text-muted)]" data-image-preview-empty>No image selected</div>
+				</div>
+				<div class="grid gap-2">
+					<input type="hidden" name="section-image-path" value="${escapeHtml(image.path)}" data-image-path-input data-section-image data-section-image-field="path" />
+					<div class="flex flex-wrap items-center gap-2">
+						<input class="hidden" type="file" accept="image/jpeg,image/png,image/webp" data-image-file-input />
+						<button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]" type="button" data-image-upload>Upload image</button>
+						<button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]" type="button" data-image-choose>Choose existing</button>
+						<button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]" type="button" data-image-clear>Clear</button>
+						<div class="text-xs text-[var(--site-color-text-muted)]" data-image-status></div>
+					</div>
+				</div>
+			</div>
+			<div class="hidden" data-image-library>
+				<div class="mt-2 flex flex-col gap-3 overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-3">
+					<div class="flex items-center justify-between gap-2">
+						<div class="text-sm font-medium text-[var(--site-color-text)]">Content media</div>
+						<button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-2 py-1 text-xs text-[var(--site-color-text)]" type="button" data-image-library-close>Close</button>
+					</div>
+					<div class="grid max-h-[32rem] gap-3 overflow-y-auto pb-1 pr-1 sm:grid-cols-2 lg:grid-cols-3" data-image-library-grid></div>
+				</div>
+			</div>
+		</div>
+		<label class="grid gap-1 text-sm">Alt text<input class="rounded border px-3 py-2" data-section-image-field="alt" value="${escapeHtml(image.alt)}" /></label>
+		<div class="grid gap-2 rounded border border-[var(--site-color-border-soft)] p-3" data-section-image-link>
+			<div class="text-sm font-semibold">Image click target</div>
+			<label class="grid gap-1 text-sm">Target<select class="rounded border px-3 py-2" data-section-action-field="target_type"><option value="external_url" ${link.target_type !== 'cms_page' ? 'selected' : ''}>External URL</option><option value="cms_page" ${link.target_type === 'cms_page' ? 'selected' : ''}>CMS page</option></select></label>
+			<label class="grid gap-1 text-sm">CMS page ID<input class="rounded border px-3 py-2" type="number" data-section-action-field="page_id" value="${escapeHtml(link.page_id)}" /></label>
+			<label class="grid gap-1 text-sm">Href<input class="rounded border px-3 py-2" data-section-action-field="href" value="${escapeHtml(link.href)}" placeholder="/gallery" /></label>
+		</div>
+	</div>`;
 }
 
 function editorCard(section: Record<string, any>, registry: Record<string, RegistryEntry>): HTMLElement {
@@ -222,7 +269,7 @@ function editorCard(section: Record<string, any>, registry: Record<string, Regis
 		.join('');
 	const header = `<div class="grid gap-2 md:grid-cols-[1fr_14rem] md:items-end"><div><div class="text-sm font-semibold">Edit ${escapeHtml(entry?.label || section.type)}</div><div class="text-xs text-[var(--site-color-text-muted)]">Section ID: ${escapeHtml(section.id)}</div></div><label class="grid gap-1 text-sm">Layout<select class="rounded border px-3 py-2" data-section-layout-select>${options}</select></label></div>`;
 	if (section.type === 'image_link_text') {
-		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="image_link_text"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image)}${actionFields('action', 'Action', content.action)}</div>`;
+		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="image_link_text"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image)}</div>`;
 		return card;
 	}
 	card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="hero"><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Headline<input class="rounded border px-3 py-2" data-section-field="headline" value="${escapeHtml(content.headline)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image)}<div class="grid gap-3 md:grid-cols-2">${actionFields('primary_action', 'Primary action', content.primary_action)}${actionFields('secondary_action', 'Secondary action', content.secondary_action)}</div></div>`;
@@ -270,6 +317,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 				const entry = registry[selectedPickerType(editor)] || registry.hero;
 				const section = { id: sectionId(), type: entry.type, layout: selectedPickerLayout(editor) || entry.defaultLayout, content: entry.defaultContent || {} };
 				list.appendChild(sectionItem(section, registry));
+				(window as any).initImagePathPickers?.(list);
 				updateMoveButtons(editor);
 				refreshSummaries(editor);
 				selectSection(editor, section.id);

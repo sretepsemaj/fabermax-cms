@@ -6,21 +6,35 @@ type Props = { section: PageSection };
 const { section } = Astro.props as Props;
 const content = (section.content || {}) as Record<string, any>;
 const image = (content.image && typeof content.image === 'object') ? content.image as Record<string, any> : {};
+const imageLink = (image.link && typeof image.link === 'object') ? image.link as Record<string, any> : {};
 const primary = (content.primary_action && typeof content.primary_action === 'object') ? content.primary_action as Record<string, any> : {};
 const secondary = (content.secondary_action && typeof content.secondary_action === 'object') ? content.secondary_action as Record<string, any> : {};
 const imageSrc = resolveCmsImageSrc(String(image.path || ''));
 const hasImage = Boolean(imageSrc);
+const imageHref = typeof imageLink.href === 'string' ? imageLink.href.trim() : '';
 const imageRight = section.layout === 'hero.image_right';
 ---
-<section class:list={['grid gap-8 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white/80 p-6 md:p-8', imageRight && hasImage ? 'md:grid-cols-[1fr_22rem] md:items-center' : 'justify-items-center text-center']}>
-	<div class="grid max-w-3xl gap-4">
-		{content.eyebrow ? <div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{content.eyebrow}</div> : null}
-		{content.headline ? <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">{content.headline}</h1> : null}
-		{content.body ? <p class="text-base leading-7 text-[var(--site-color-text-muted)]">{content.body}</p> : null}
-		<div class:list={['flex flex-wrap gap-3', !imageRight ? 'justify-center' : '']}>
-			{primary.label && primary.href ? <a class="rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm font-medium text-[var(--site-color-button-text)]" href={primary.href}>{primary.label}</a> : null}
-			{secondary.label && secondary.href ? <a class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] px-4 py-2 text-sm font-medium" href={secondary.href}>{secondary.label}</a> : null}
+<section class="w-full px-6 py-20 md:py-28">
+	<div class:list={['mx-auto grid w-full max-w-[var(--site-container-width)] gap-12', imageRight && hasImage ? 'md:grid-cols-[minmax(0,1fr)_minmax(18rem,28rem)] md:items-center' : 'justify-items-center text-center']}>
+		<div class:list={['grid max-w-3xl gap-5', imageRight && hasImage ? '' : 'justify-items-center']}>
+			{content.eyebrow ? <div class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--site-color-text-muted)]">{content.eyebrow}</div> : null}
+			{content.headline ? <h1 class="max-w-2xl text-4xl font-semibold tracking-tight md:text-4xl">{content.headline}</h1> : null}
+			{content.body ? <p class="max-w-2xl text-base leading-8 text-[var(--site-color-text-muted)] md:text-lg">{content.body}</p> : null}
+			<div class:list={['flex flex-wrap gap-3 pt-2', !imageRight ? 'justify-center' : '']}>
+				{primary.label && primary.href ? <a class="rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-5 py-2.5 text-sm font-medium text-[var(--site-color-button-text)] transition-colors hover:bg-[var(--site-color-button-bg-hover)] hover:text-[var(--site-color-button-text-hover)]" href={primary.href}>{primary.label}</a> : null}
+				{secondary.label && secondary.href ? <a class="rounded-[var(--site-radius-button)] px-5 py-2.5 text-sm font-medium text-[var(--site-color-text)] underline-offset-4 transition-colors hover:text-[var(--site-color-text-muted)] hover:underline" href={secondary.href}>{secondary.label}</a> : null}
+			</div>
 		</div>
+		{hasImage ? (
+			<figure class="mx-auto w-full max-w-[28rem]">
+				{imageHref ? (
+					<a href={imageHref} class="block" aria-label={image.alt || content.headline || 'View image link'}>
+						<img src={imageSrc} alt={image.alt || content.headline || ''} loading="lazy" class="aspect-square w-full object-cover" />
+					</a>
+				) : (
+					<img src={imageSrc} alt={image.alt || content.headline || ''} loading="lazy" class="aspect-square w-full object-cover" />
+				)}
+			</figure>
+		) : null}
 	</div>
-	{hasImage ? <img src={imageSrc} alt={image.alt || content.headline || ''} loading="lazy" class="w-full rounded-[var(--site-radius-card)] border object-cover" /> : null}
 </section>

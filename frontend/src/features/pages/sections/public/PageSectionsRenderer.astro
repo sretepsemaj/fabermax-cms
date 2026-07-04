@@ -8,7 +8,7 @@ type Props = { content: unknown; registry: PageSectionRegistry; template: string
 const { content } = Astro.props as Props;
 const normalized = normalizePageSectionsContent(content);
 ---
-<div class="grid gap-8">
+<div class="home-page-sections grid w-full">
 	{normalized.sections.map((section) => (
 		section.type === 'hero' ? (
 			<HeroSection section={section} />
@@ -17,3 +17,9 @@ const normalized = normalizePageSectionsContent(content);
 		) : null
 	))}
 </div>
+
+<style>
+	:global(.home-page-sections > section:nth-child(even)) {
+		background: color-mix(in srgb, var(--site-color-panel) 42%, transparent);
+	}
+</style>

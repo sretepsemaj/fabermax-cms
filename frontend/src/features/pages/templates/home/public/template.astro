@@ -18,7 +18,7 @@ const pageHeader = content?.page_header;
 const pageHeaderHeading = pageHeader?.heading || 'Welcome';
 ---
 
-<main class="mx-auto w-full max-w-[var(--site-container-width)] px-6 py-14 text-[var(--site-color-text)]">
+<main class:list={['w-full text-[var(--site-color-text)]', usesSectionsV1 ? '' : 'mx-auto max-w-[var(--site-container-width)] px-6 py-14']}>
 	{usesSectionsV1 ? (
 		<PageSectionsRenderer content={page.content} registry={homeSectionRegistry} template="home" />
 	) : content ? (
