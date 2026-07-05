@@ -98,6 +98,8 @@ function layoutLabel(entry: RegistryEntry | undefined, key: string): string {
 function sectionSummary(card: Element): string {
 	const type = (card as HTMLElement).dataset.sectionType || '';
 	const content = readContent(card);
+	if (type === 'rich_text') return String(content.heading || content.body || 'Rich text section');
+	if (type === 'content_hero') return String(content.headline || content.body || 'Content hero section');
 	if (type === 'image_link_text') return String(content.heading || content.body || 'Image, link, and text section');
 	return String(content.headline || content.body || 'Hero section');
 }
@@ -268,6 +270,14 @@ function editorCard(section: Record<string, any>, registry: Record<string, Regis
 		.map((layout) => `<option value="${escapeHtml(layout.key)}" ${layout.key === section.layout ? 'selected' : ''}>${escapeHtml(layout.label)}</option>`)
 		.join('');
 	const header = `<div class="grid gap-2 md:grid-cols-[1fr_14rem] md:items-end"><div><div class="text-sm font-semibold">Edit ${escapeHtml(entry?.label || section.type)}</div><div class="text-xs text-[var(--site-color-text-muted)]">Section ID: ${escapeHtml(section.id)}</div></div><label class="grid gap-1 text-sm">Layout<select class="rounded border px-3 py-2" data-section-layout-select>${options}</select></label></div>`;
+	if (section.type === 'rich_text') {
+		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="rich_text"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="8" data-section-field="body">${escapeHtml(content.body)}</textarea></label></div>`;
+		return card;
+	}
+	if (section.type === 'content_hero') {
+		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="content_hero"><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Headline<input class="rounded border px-3 py-2" data-section-field="headline" value="${escapeHtml(content.headline)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image)}${actionFields('primary_action', 'Primary action', content.primary_action)}</div>`;
+		return card;
+	}
 	if (section.type === 'image_link_text') {
 		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="image_link_text"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image)}</div>`;
 		return card;
@@ -314,7 +324,8 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			const target = event.target as HTMLElement | null;
 			if (!target) return;
 			if (target.closest('[data-add-page-section]')) {
-				const entry = registry[selectedPickerType(editor)] || registry.hero;
+				const entry = registry[selectedPickerType(editor)] || Object.values(registry)[0];
+				if (!entry) return;
 				const section = { id: sectionId(), type: entry.type, layout: selectedPickerLayout(editor) || entry.defaultLayout, content: entry.defaultContent || {} };
 				list.appendChild(sectionItem(section, registry));
 				(window as any).initImagePathPickers?.(list);

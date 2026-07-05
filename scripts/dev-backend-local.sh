@@ -31,4 +31,4 @@ mkdir -p "$DATA_DIR/media/media/images/webp"
 
 .venv/bin/python backend/app/utils/scripts/create_admin_user.py
 
-.venv/bin/uvicorn app.main:app --reload --host "$BACKEND_HOST" --port "$BACKEND_PORT"
+.venv/bin/python -m uvicorn app.main:app --reload --host "$BACKEND_HOST" --port "$BACKEND_PORT"

@@ -56,4 +56,4 @@ Press Ctrl+C to stop the frontend.
 MSG
 
 cd frontend
-./node_modules/.bin/astro dev --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --strictPort
+node ./node_modules/astro/astro.js dev --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --strictPort

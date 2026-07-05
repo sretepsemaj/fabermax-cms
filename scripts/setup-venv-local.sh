@@ -51,4 +51,11 @@ if [ ! -d frontend/node_modules ]; then
   (cd frontend && npm ci)
 fi
 
+# Shared-repo permission repair: chmod sweeps can strip execute bits from
+# package binaries. Astro/Vite needs esbuild's native binary to be executable.
+if [ -d frontend/node_modules ]; then
+  find frontend/node_modules -path '*/@esbuild/*/bin/esbuild' -type f -exec chmod ug+x {} + 2>/dev/null || true
+  find frontend/node_modules -path '*/esbuild/bin/esbuild' -type f -exec chmod ug+x {} + 2>/dev/null || true
+fi
+
 echo "Ready. Start with: make main"
