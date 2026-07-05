@@ -6,6 +6,9 @@ import ImageLinkTextEditor from '../../templates/home/sections/admin/ImageLinkTe
 import ContentHeroSectionEditor from '../../templates/content/sections/admin/ContentHeroSectionEditor.astro';
 import RichTextSectionEditor from '../../templates/content/sections/admin/RichTextSectionEditor.astro';
 import ContentImageLinkTextEditor from '../../templates/content/sections/admin/ImageLinkTextSectionEditor.astro';
+import ContactIntroSectionEditor from '../../templates/contact/sections/admin/ContactIntroSectionEditor.astro';
+import ContactDetailsSectionEditor from '../../templates/contact/sections/admin/ContactDetailsSectionEditor.astro';
+import ContactFormBlockSectionEditor from '../../templates/contact/sections/admin/ContactFormBlockSectionEditor.astro';
 
 type Props = { sections: PageSection[]; registry: PageSectionRegistry; template: string };
 const { sections, registry, template } = Astro.props as Props;
@@ -81,6 +84,12 @@ function actionStatus(section: PageSection): string {
 						<RichTextSectionEditor section={section} index={index} />
 					) : template === 'content' && section.type === 'image_link_text' ? (
 						<ContentImageLinkTextEditor section={section} index={index} />
+					) : template === 'contact' && section.type === 'contact_intro' ? (
+						<ContactIntroSectionEditor section={section} index={index} />
+					) : template === 'contact' && section.type === 'contact_details' ? (
+						<ContactDetailsSectionEditor section={section} index={index} />
+					) : template === 'contact' && section.type === 'contact_form_block' ? (
+						<ContactFormBlockSectionEditor section={section} index={index} />
 					) : section.type === 'hero' ? (
 						<HeroSectionEditor section={section} index={index} />
 					) : section.type === 'image_link_text' ? (

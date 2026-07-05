@@ -6,6 +6,9 @@ import ImageLinkTextSection from '../../templates/home/sections/public/ImageLink
 import ContentHeroSection from '../../templates/content/sections/public/ContentHeroSection.astro';
 import RichTextSection from '../../templates/content/sections/public/RichTextSection.astro';
 import ContentImageLinkTextSection from '../../templates/content/sections/public/ImageLinkTextSection.astro';
+import ContactIntroSection from '../../templates/contact/sections/public/ContactIntroSection.astro';
+import ContactDetailsSection from '../../templates/contact/sections/public/ContactDetailsSection.astro';
+import ContactFormBlockSection from '../../templates/contact/sections/public/ContactFormBlockSection.astro';
 
 type Props = { content: unknown; registry: PageSectionRegistry; template: string };
 const { content, template } = Astro.props as Props;
@@ -19,6 +22,12 @@ const normalized = normalizePageSectionsContent(content);
 			<RichTextSection section={section} />
 		) : template === 'content' && section.type === 'image_link_text' ? (
 			<ContentImageLinkTextSection section={section} />
+		) : template === 'contact' && section.type === 'contact_intro' ? (
+			<ContactIntroSection section={section} />
+		) : template === 'contact' && section.type === 'contact_details' ? (
+			<ContactDetailsSection section={section} />
+		) : template === 'contact' && section.type === 'contact_form_block' ? (
+			<ContactFormBlockSection section={section} />
 		) : section.type === 'hero' ? (
 			<HeroSection section={section} />
 		) : section.type === 'image_link_text' ? (

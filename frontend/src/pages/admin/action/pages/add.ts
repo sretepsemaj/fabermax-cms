@@ -5,6 +5,7 @@ import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } f
 import { normalizeCmsPagePath } from '../../../../features/pages/core/pagePaths';
 import { createAdminPage } from '../../../../features/pages/admin/api';
 import { getAdminPageTemplate } from '../../../../features/pages/templates/admin/api';
+import { createDefaultContactSectionsContent } from '../../../../features/pages/templates/contact/sections/defaults';
 import { createDefaultContentSectionsContent } from '../../../../features/pages/templates/content/sections/defaults';
 import { createDefaultHomeSectionsContent } from '../../../../features/pages/templates/home/sections/defaults';
 
@@ -165,6 +166,8 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		content = createDefaultHomeSectionsContent();
 	} else if (template === 'content') {
 		content = createDefaultContentSectionsContent();
+	} else if (template === 'contact') {
+		content = createDefaultContactSectionsContent();
 	} else {
 		try {
 			const templateMeta = await loadTemplateMetadata(apiBaseUrl, cookie, template);

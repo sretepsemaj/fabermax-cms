@@ -98,6 +98,9 @@ function layoutLabel(entry: RegistryEntry | undefined, key: string): string {
 function sectionSummary(card: Element): string {
 	const type = (card as HTMLElement).dataset.sectionType || '';
 	const content = readContent(card);
+	if (type === 'contact_details') return String(content.email || content.phone || content.location || 'Contact details section');
+	if (type === 'contact_form_block') return String(content.heading || content.body || 'Contact form block');
+	if (type === 'contact_intro') return String(content.heading || content.body || 'Contact intro section');
 	if (type === 'rich_text') return String(content.heading || content.body || 'Rich text section');
 	if (type === 'content_hero') return String(content.headline || content.body || 'Content hero section');
 	if (type === 'image_link_text') return String(content.heading || content.body || 'Image, link, and text section');
@@ -270,6 +273,18 @@ function editorCard(section: Record<string, any>, registry: Record<string, Regis
 		.map((layout) => `<option value="${escapeHtml(layout.key)}" ${layout.key === section.layout ? 'selected' : ''}>${escapeHtml(layout.label)}</option>`)
 		.join('');
 	const header = `<div class="grid gap-2 md:grid-cols-[1fr_14rem] md:items-end"><div><div class="text-sm font-semibold">Edit ${escapeHtml(entry?.label || section.type)}</div><div class="text-xs text-[var(--site-color-text-muted)]">Section ID: ${escapeHtml(section.id)}</div></div><label class="grid gap-1 text-sm">Layout<select class="rounded border px-3 py-2" data-section-layout-select>${options}</select></label></div>`;
+	if (section.type === 'contact_intro') {
+		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="contact_intro"><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label></div>`;
+		return card;
+	}
+	if (section.type === 'contact_details') {
+		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="contact_details"><label class="grid gap-1 text-sm font-medium">Email<input class="rounded border px-3 py-2" type="email" data-section-field="email" value="${escapeHtml(content.email)}" /></label><label class="grid gap-1 text-sm font-medium">Phone<input class="rounded border px-3 py-2" data-section-field="phone" value="${escapeHtml(content.phone)}" /></label><label class="grid gap-1 text-sm font-medium">Location<textarea class="rounded border px-3 py-2" rows="3" data-section-field="location">${escapeHtml(content.location)}</textarea></label></div>`;
+		return card;
+	}
+	if (section.type === 'contact_form_block') {
+		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="contact_form_block"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label><label class="grid gap-1 text-sm font-medium">Submit label<input class="rounded border px-3 py-2" data-section-field="submit_label" value="${escapeHtml(content.submit_label)}" /></label></div>`;
+		return card;
+	}
 	if (section.type === 'rich_text') {
 		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="rich_text"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="8" data-section-field="body">${escapeHtml(content.body)}</textarea></label></div>`;
 		return card;
