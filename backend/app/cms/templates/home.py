@@ -6,26 +6,43 @@ from typing import Any
 from ._types import PageTemplateDefinition, PageTemplateMetadata
 
 TEMPLATE_VALUE = "home"
+PAGE_SECTIONS_SCHEMA = "page.sections.v1"
 
 DEFAULT_CONTENT: dict[str, Any] = {
-    "show_page_header": True,
-    "page_header": {
-        "eyebrow": "",
-        "heading": "",
-        "intro": "",
-    },
+    "schema": PAGE_SECTIONS_SCHEMA,
     "sections": [
         {
+            "id": "sec_home_hero",
             "type": "hero",
-            "layout_variant": "center",
-            "show_card_header": True,
-            "heading": "",
-            "intro": "",
-            "image_path": "",
-            "primary_label": "View gallery",
-            "primary_url": "/gallery",
-            "secondary_label": "",
-            "secondary_url": "",
+            "layout": "hero.centered",
+            "content": {
+                "eyebrow": "",
+                "headline": "Welcome",
+                "body": "",
+                "image": {
+                    "source": "path",
+                    "path": "",
+                    "alt": "",
+                    "link": {
+                        "label": "",
+                        "target_type": "external_url",
+                        "page_id": None,
+                        "href": "",
+                    },
+                },
+                "primary_action": {
+                    "label": "View gallery",
+                    "target_type": "external_url",
+                    "page_id": None,
+                    "href": "/gallery",
+                },
+                "secondary_action": {
+                    "label": "",
+                    "target_type": "external_url",
+                    "page_id": None,
+                    "href": "",
+                },
+            },
         }
     ],
 }

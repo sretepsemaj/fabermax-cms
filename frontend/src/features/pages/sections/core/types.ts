@@ -1,5 +1,6 @@
 export const PAGE_SECTIONS_SCHEMA = 'page.sections.v1';
 
+// Section types are template-scoped: `image_link_text` in Home and Content are distinct `(template, type)` pairs.
 export type PageSectionImage = {
 	source: 'path';
 	path: string;

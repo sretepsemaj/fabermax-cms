@@ -6,32 +6,50 @@ from typing import Any
 from ._types import PageTemplateDefinition, PageTemplateMetadata
 
 TEMPLATE_VALUE = "contact"
+PAGE_SECTIONS_SCHEMA = "page.sections.v1"
 
 DEFAULT_CONTENT: dict[str, Any] = {
-    "show_page_header": True,
-    "page_header": {
-        "eyebrow": "",
-        "heading": "Contact",
-        "intro": "",
-    },
+    "schema": PAGE_SECTIONS_SCHEMA,
     "sections": [
         {
-            "type": "contact",
-            "layout_variant": "center",
-            "show_card_header": False,
-            "email": "",
-            "phone": "",
-            "location": "",
-        }
+            "id": "sec_contact_intro",
+            "type": "contact_intro",
+            "layout": "contact_intro.center",
+            "content": {
+                "eyebrow": "",
+                "heading": "Contact",
+                "body": "",
+            },
+        },
+        {
+            "id": "sec_contact_details",
+            "type": "contact_details",
+            "layout": "contact_details.center",
+            "content": {
+                "email": "",
+                "phone": "",
+                "location": "",
+            },
+        },
+        {
+            "id": "sec_contact_form",
+            "type": "contact_form_block",
+            "layout": "contact_form_block.center",
+            "content": {
+                "heading": "Send a message",
+                "body": "",
+                "submit_label": "Send message",
+            },
+        },
     ],
 }
 
 
 def get_template_metadata() -> PageTemplateMetadata:
     return {
-        "value": "contact",
+        "value": TEMPLATE_VALUE,
         "label": "Contact",
-        "description": "Contact page with a page header and ordered contact sections.",
+        "description": "Contact page with ordered contact sections.",
         "structured_fields": [],
     }
 

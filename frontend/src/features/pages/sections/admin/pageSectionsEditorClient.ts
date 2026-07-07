@@ -217,7 +217,14 @@ function actionFields(key: string, label: string, action: Record<string, unknown
 	return `<div class="grid gap-2 rounded border p-3" data-section-action="${key}"><div class="text-sm font-semibold">${label}</div><label class="grid gap-1 text-sm">Label<input class="rounded border px-3 py-2" data-section-action-field="label" value="${escapeHtml(action.label)}" /></label><label class="grid gap-1 text-sm">Target<select class="rounded border px-3 py-2" data-section-action-field="target_type"><option value="external_url" ${action.target_type !== 'cms_page' ? 'selected' : ''}>External URL</option><option value="cms_page" ${action.target_type === 'cms_page' ? 'selected' : ''}>CMS page</option></select></label><label class="grid gap-1 text-sm">CMS page ID<input class="rounded border px-3 py-2" type="number" data-section-action-field="page_id" value="${escapeHtml(action.page_id)}" /></label><label class="grid gap-1 text-sm">Href<input class="rounded border px-3 py-2" data-section-action-field="href" value="${escapeHtml(action.href)}" /></label></div>`;
 }
 
-function imageFields(image: Record<string, unknown> = {}): string {
+function mediaLabel(template: string): string {
+	if (template === 'home') return 'Home media';
+	if (template === 'content') return 'Content media';
+	if (template === 'contact') return 'Contact media';
+	return 'Page media';
+}
+
+function imageFields(image: Record<string, unknown> = {}, libraryLabel = 'Page media'): string {
 	const link = image.link && typeof image.link === 'object' ? image.link as Record<string, unknown> : {};
 	return `<div class="grid gap-2 rounded border p-3">
 		<div class="text-sm font-semibold">Image</div>
@@ -241,7 +248,7 @@ function imageFields(image: Record<string, unknown> = {}): string {
 			<div class="hidden" data-image-library>
 				<div class="mt-2 flex flex-col gap-3 overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-3">
 					<div class="flex items-center justify-between gap-2">
-						<div class="text-sm font-medium text-[var(--site-color-text)]">Content media</div>
+						<div class="text-sm font-medium text-[var(--site-color-text)]">${escapeHtml(libraryLabel)}</div>
 						<button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-2 py-1 text-xs text-[var(--site-color-text)]" type="button" data-image-library-close>Close</button>
 					</div>
 					<div class="grid max-h-[32rem] gap-3 overflow-y-auto pb-1 pr-1 sm:grid-cols-2 lg:grid-cols-3" data-image-library-grid></div>
@@ -258,10 +265,11 @@ function imageFields(image: Record<string, unknown> = {}): string {
 	</div>`;
 }
 
-function editorCard(section: Record<string, any>, registry: Record<string, RegistryEntry>): HTMLElement {
+function editorCard(section: Record<string, any>, registry: Record<string, RegistryEntry>, template: string): HTMLElement {
 	const entry = registry[section.type];
 	const content = section.content || {};
 	const image = content.image || {};
+	const libraryLabel = mediaLabel(template);
 	const card = document.createElement('div');
 	card.className = 'grid gap-4 border-t border-[var(--site-color-border-soft)] pt-4 hidden';
 	card.dataset.sectionEditorCard = '';
@@ -290,18 +298,18 @@ function editorCard(section: Record<string, any>, registry: Record<string, Regis
 		return card;
 	}
 	if (section.type === 'content_hero') {
-		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="content_hero"><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Headline<input class="rounded border px-3 py-2" data-section-field="headline" value="${escapeHtml(content.headline)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image)}${actionFields('primary_action', 'Primary action', content.primary_action)}</div>`;
+		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="content_hero"><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Headline<input class="rounded border px-3 py-2" data-section-field="headline" value="${escapeHtml(content.headline)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image, libraryLabel)}${actionFields('primary_action', 'Primary action', content.primary_action)}</div>`;
 		return card;
 	}
 	if (section.type === 'image_link_text') {
-		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="image_link_text"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image)}</div>`;
+		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="image_link_text"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image, libraryLabel)}</div>`;
 		return card;
 	}
-	card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="hero"><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Headline<input class="rounded border px-3 py-2" data-section-field="headline" value="${escapeHtml(content.headline)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image)}<div class="grid gap-3 md:grid-cols-2">${actionFields('primary_action', 'Primary action', content.primary_action)}${actionFields('secondary_action', 'Secondary action', content.secondary_action)}</div></div>`;
+	card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="hero"><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Headline<input class="rounded border px-3 py-2" data-section-field="headline" value="${escapeHtml(content.headline)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image, libraryLabel)}<div class="grid gap-3 md:grid-cols-2">${actionFields('primary_action', 'Primary action', content.primary_action)}${actionFields('secondary_action', 'Secondary action', content.secondary_action)}</div></div>`;
 	return card;
 }
 
-function sectionItem(section: Record<string, any>, registry: Record<string, RegistryEntry>): HTMLElement {
+function sectionItem(section: Record<string, any>, registry: Record<string, RegistryEntry>, template: string): HTMLElement {
 	const entry = registry[section.type];
 	const item = document.createElement('div');
 	item.className = 'grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4 text-left transition';
@@ -313,7 +321,7 @@ function sectionItem(section: Record<string, any>, registry: Record<string, Regi
 	item.dataset.sectionLayout = section.layout;
 	item.dataset.active = 'false';
 	item.innerHTML = `<div class="grid gap-2" data-section-summary-panel><div class="flex flex-wrap items-start justify-between gap-3"><div><div class="text-sm font-semibold"><span data-section-number></span>. <span data-section-label>${escapeHtml(entry?.label || section.type)}</span></div><div class="text-xs text-[var(--site-color-text-muted)]" data-section-layout-label>${escapeHtml(layoutLabel(entry, section.layout))}</div></div><div class="flex flex-wrap gap-2"><button type="button" class="rounded border px-2 py-1 text-xs" data-section-move="up">Move up</button><button type="button" class="rounded border px-2 py-1 text-xs" data-section-move="down">Move down</button><button type="button" class="rounded border border-red-200 px-2 py-1 text-xs text-red-700" data-section-delete>Delete</button></div></div><div class="text-sm text-[var(--site-color-text-muted)]" data-section-summary>New section</div><div class="flex flex-wrap gap-2 text-xs text-[var(--site-color-text-muted)]"><span class="rounded-full border border-[var(--site-color-border-soft)] px-2 py-1" data-section-image-status>No image</span><span class="rounded-full border border-[var(--site-color-border-soft)] px-2 py-1" data-section-action-status>No link</span></div></div>`;
-	item.appendChild(editorCard(section, registry));
+	item.appendChild(editorCard(section, registry, template));
 	return item;
 }
 
@@ -323,6 +331,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		if (editor.dataset.initialized === 'true') return;
 		editor.dataset.initialized = 'true';
 		const registry = registryData(editor);
+		const template = editor.dataset.sectionTemplate || '';
 		const form = editor.closest('form');
 		const list = editor.querySelector('[data-page-section-list]') as HTMLElement | null;
 		const typeSelect = editor.querySelector('[data-section-type-select]');
@@ -342,7 +351,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 				const entry = registry[selectedPickerType(editor)] || Object.values(registry)[0];
 				if (!entry) return;
 				const section = { id: sectionId(), type: entry.type, layout: selectedPickerLayout(editor) || entry.defaultLayout, content: entry.defaultContent || {} };
-				list.appendChild(sectionItem(section, registry));
+				list.appendChild(sectionItem(section, registry, template));
 				(window as any).initImagePathPickers?.(list);
 				updateMoveButtons(editor);
 				refreshSummaries(editor);

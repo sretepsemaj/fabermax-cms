@@ -17,7 +17,7 @@ const registryForClient = Object.fromEntries(Object.values(registry).map((defini
 	defaultContent: definition.defaultContent(),
 }])) as Record<string, unknown>;
 ---
-<div class="grid gap-6" data-page-sections-editor data-section-registry={JSON.stringify(registryForClient)}>
+<div class="grid gap-6" data-page-sections-editor data-section-template={template} data-section-registry={JSON.stringify(registryForClient)}>
 	<textarea class="hidden" id="contentJson" name="content_json">{JSON.stringify(normalized, null, 2)}</textarea>
 	<div class="hidden" aria-hidden="true">
 		<ImagePathPicker fieldName="__unused_section_image_picker" fieldValue="" />
