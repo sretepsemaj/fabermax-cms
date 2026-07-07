@@ -1,0 +1,35 @@
+---
+import { resolveCmsImageSrc } from '../../../../../media/images/core/paths';
+import type { PageSection } from '../../../../sections/core/types';
+
+type Props = { section: PageSection };
+const { section } = Astro.props as Props;
+const content = (section.content || {}) as Record<string, any>;
+const image = (content.image && typeof content.image === 'object') ? content.image as Record<string, any> : {};
+const imageLink = (image.link && typeof image.link === 'object') ? image.link as Record<string, any> : {};
+const action = (content.primary_action && typeof content.primary_action === 'object') ? content.primary_action as Record<string, any> : {};
+const imageSrc = resolveCmsImageSrc(String(image.path || ''));
+const imageHref = typeof imageLink.href === 'string' ? imageLink.href.trim() : '';
+const imageRight = section.layout === 'content_hero.image_right';
+---
+<section class="w-full px-6 py-16 md:py-24">
+	<div class="mx-auto grid w-full max-w-[var(--site-container-width)] gap-10 md:grid-cols-2 md:items-center md:gap-14">
+		<div class:list={['grid max-w-2xl gap-5', imageRight ? '' : 'md:order-2']}>
+			{content.eyebrow ? <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--site-color-text-muted)]">{content.eyebrow}</p> : null}
+			{content.headline ? <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">{content.headline}</h1> : null}
+			{content.body ? <p class="text-base leading-8 text-[var(--site-color-text-muted)]">{content.body}</p> : null}
+			{action.label && action.href ? <a class="w-fit rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-5 py-2.5 text-sm font-medium text-[var(--site-color-button-text)] transition-colors hover:bg-[var(--site-color-button-bg-hover)] hover:text-[var(--site-color-button-text-hover)]" href={action.href}>{action.label}</a> : null}
+		</div>
+		{imageSrc ? (
+			<figure class="mx-auto w-full max-w-[30rem]">
+				{imageHref ? (
+					<a href={imageHref} class="block" aria-label={image.alt || content.headline || 'View image link'}>
+						<img src={imageSrc} alt={image.alt || content.headline || ''} loading="lazy" class="aspect-square w-full object-cover" />
+					</a>
+				) : (
+					<img src={imageSrc} alt={image.alt || content.headline || ''} loading="lazy" class="aspect-square w-full object-cover" />
+				)}
+			</figure>
+		) : null}
+	</div>
+</section>

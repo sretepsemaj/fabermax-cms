@@ -68,12 +68,12 @@ cleanup() {
 }
 trap cleanup INT TERM EXIT
 
-.venv/bin/uvicorn app.main:app --host "$BACKEND_HOST" --port "$BACKEND_PORT" &
+.venv/bin/python -m uvicorn app.main:app --host "$BACKEND_HOST" --port "$BACKEND_PORT" &
 BACKEND_PID=$!
 
 (
   cd frontend
-  ./node_modules/.bin/astro dev --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --strictPort
+  node ./node_modules/astro/astro.js dev --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --strictPort
 ) &
 FRONTEND_PID=$!
 

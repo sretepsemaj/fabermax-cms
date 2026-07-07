@@ -3,14 +3,32 @@ import { normalizePageSectionsContent } from '../core/normalize';
 import type { PageSectionRegistry } from '../core/types';
 import HeroSection from '../../templates/home/sections/public/HeroSection.astro';
 import ImageLinkTextSection from '../../templates/home/sections/public/ImageLinkTextSection.astro';
+import ContentHeroSection from '../../templates/content/sections/public/ContentHeroSection.astro';
+import RichTextSection from '../../templates/content/sections/public/RichTextSection.astro';
+import ContentImageLinkTextSection from '../../templates/content/sections/public/ImageLinkTextSection.astro';
+import ContactIntroSection from '../../templates/contact/sections/public/ContactIntroSection.astro';
+import ContactDetailsSection from '../../templates/contact/sections/public/ContactDetailsSection.astro';
+import ContactFormBlockSection from '../../templates/contact/sections/public/ContactFormBlockSection.astro';
 
 type Props = { content: unknown; registry: PageSectionRegistry; template: string };
-const { content } = Astro.props as Props;
+const { content, template } = Astro.props as Props;
 const normalized = normalizePageSectionsContent(content);
 ---
-<div class="home-page-sections grid w-full">
+<div class="page-sections-v1 grid w-full">
 	{normalized.sections.map((section) => (
-		section.type === 'hero' ? (
+		template === 'content' && section.type === 'content_hero' ? (
+			<ContentHeroSection section={section} />
+		) : template === 'content' && section.type === 'rich_text' ? (
+			<RichTextSection section={section} />
+		) : template === 'content' && section.type === 'image_link_text' ? (
+			<ContentImageLinkTextSection section={section} />
+		) : template === 'contact' && section.type === 'contact_intro' ? (
+			<ContactIntroSection section={section} />
+		) : template === 'contact' && section.type === 'contact_details' ? (
+			<ContactDetailsSection section={section} />
+		) : template === 'contact' && section.type === 'contact_form_block' ? (
+			<ContactFormBlockSection section={section} />
+		) : section.type === 'hero' ? (
 			<HeroSection section={section} />
 		) : section.type === 'image_link_text' ? (
 			<ImageLinkTextSection section={section} />
@@ -19,7 +37,7 @@ const normalized = normalizePageSectionsContent(content);
 </div>
 
 <style>
-	:global(.home-page-sections > section:nth-child(even)) {
+	:global(.page-sections-v1 > section:nth-child(even)) {
 		background: color-mix(in srgb, var(--site-color-panel) 42%, transparent);
 	}
 </style>

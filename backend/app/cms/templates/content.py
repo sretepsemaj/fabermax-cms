@@ -6,35 +6,56 @@ from typing import Any
 from ._types import PageTemplateDefinition, PageTemplateMetadata
 
 TEMPLATE_VALUE = "content"
+PAGE_SECTIONS_SCHEMA = "page.sections.v1"
 
 DEFAULT_CONTENT: dict[str, Any] = {
-    "show_page_header": True,
-    "page_header": {
-        "eyebrow": "",
-        "heading": "",
-        "intro": "",
-    },
+    "schema": PAGE_SECTIONS_SCHEMA,
     "sections": [
         {
-            "type": "content",
-            "layout_variant": "centered",
-            "show_card_header": True,
-            "heading": "",
-            "intro": "",
-            "body": "",
-            "image_path": "",
-            "primary_label": "",
-            "primary_url": "",
-        }
+            "id": "sec_content_hero",
+            "type": "content_hero",
+            "layout": "content_hero.centered",
+            "content": {
+                "eyebrow": "",
+                "headline": "Page heading",
+                "body": "",
+                "image": {
+                    "source": "path",
+                    "path": "",
+                    "alt": "",
+                    "link": {
+                        "label": "",
+                        "target_type": "external_url",
+                        "page_id": None,
+                        "href": "",
+                    },
+                },
+                "primary_action": {
+                    "label": "",
+                    "target_type": "external_url",
+                    "page_id": None,
+                    "href": "",
+                },
+            },
+        },
+        {
+            "id": "sec_content_rich_text",
+            "type": "rich_text",
+            "layout": "rich_text.default",
+            "content": {
+                "heading": "",
+                "body": "",
+            },
+        },
     ],
 }
 
 
 def get_template_metadata() -> PageTemplateMetadata:
     return {
-        "value": "content",
+        "value": TEMPLATE_VALUE,
         "label": "Content",
-        "description": "Flexible content page with a page header and ordered content sections.",
+        "description": "Flexible content page with ordered page sections.",
         "structured_fields": [],
     }
 

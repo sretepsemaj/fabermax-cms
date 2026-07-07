@@ -5,15 +5,8 @@ import PageSettingsSection from './PageSettingsSection.astro';
 import PageSeoSection from './PageSeoSection.astro';
 import PageContentSection from './PageContentSection.astro';
 import PageEditorActions from './PageEditorActions.astro';
-import ContentPageHeaderEditor from '../../../templates/content/admin/pageHeaderEditor.astro';
-import ContentSeoEditor from '../../../templates/content/admin/seoEditor.astro';
-import ContactPageHeaderEditor from '../../../templates/contact/admin/pageHeaderEditor.astro';
-import ContactSeoEditor from '../../../templates/contact/admin/seoEditor.astro';
-import HomePageHeaderEditor from '../../../templates/home/admin/pageHeaderEditor.astro';
-import HomeSeoEditor from '../../../templates/home/admin/seoEditor.astro';
 import ImagesPageHeaderEditor from '../../../templates/media/admin/pageHeaderEditor.astro';
 import ImagesSeoEditor from '../../../templates/media/admin/seoEditor.astro';
-import { isPageSectionsContent } from '../../../sections/core/normalize';
 
 import type { AdminMediaImageItem } from '../../../../media/core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
@@ -46,7 +39,7 @@ const {
 	errorMessage = '',
 	t,
 } = Astro.props;
-const usesHomeSectionsV1 = page.template === 'home' && isPageSectionsContent(page.content);
+const usesPageSectionsTemplate = page.template === 'home' || page.template === 'content' || page.template === 'contact';
 
 ---
 
@@ -68,9 +61,6 @@ const usesHomeSectionsV1 = page.template === 'home' && isPageSectionsContent(pag
 	class="mt-6 grid gap-6"
 	method="POST"
 	action="/admin/action/pages/update"
-	data-home-template-editor={page.template === 'home' && !usesHomeSectionsV1 ? '' : undefined}
-	data-content-template-editor={page.template === 'content' ? '' : undefined}
-	data-contact-template-editor={page.template === 'contact' ? '' : undefined}
 	data-image-template-editor={page.template === 'media' ? '' : undefined}
 >
 	<input type="hidden" name="id" value={page.id} />
@@ -84,25 +74,13 @@ const usesHomeSectionsV1 = page.template === 'home' && isPageSectionsContent(pag
 		/>
 	</AdminCard>
 
-	{page.template === 'home' && !usesHomeSectionsV1 ? (
-		<AdminCard>
-			<HomePageHeaderEditor page={page} t={t} />
-		</AdminCard>
-	) : page.template === 'content' ? (
-		<AdminCard>
-			<ContentPageHeaderEditor page={page} t={t} />
-		</AdminCard>
-	) : page.template === 'contact' ? (
-		<AdminCard>
-			<ContactPageHeaderEditor page={page} t={t} />
-		</AdminCard>
-	) : page.template === 'media' ? (
+	{page.template === 'media' ? (
 		<AdminCard>
 			<ImagesPageHeaderEditor page={page} t={t} />
 		</AdminCard>
 	) : null}
 
-	{usesHomeSectionsV1 ? (
+	{usesPageSectionsTemplate ? (
 		<PageContentSection
 			page={page}
 			templateMeta={templateMeta}
@@ -125,13 +103,7 @@ const usesHomeSectionsV1 = page.template === 'home' && isPageSectionsContent(pag
 	)}
 
 	<AdminCard>
-		{page.template === 'home' ? (
-			<HomeSeoEditor page={page} t={t} />
-		) : page.template === 'content' ? (
-			<ContentSeoEditor page={page} t={t} />
-		) : page.template === 'contact' ? (
-			<ContactSeoEditor page={page} t={t} />
-		) : page.template === 'media' ? (
+		{page.template === 'media' ? (
 			<ImagesSeoEditor page={page} t={t} />
 		) : (
 			<PageSeoSection page={page} t={t} />

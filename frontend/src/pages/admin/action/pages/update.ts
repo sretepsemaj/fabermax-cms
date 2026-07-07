@@ -5,7 +5,7 @@ import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } f
 import { getAdminPage, updateAdminPage } from '../../../../features/pages/admin/api';
 import { getAdminPageTemplate } from '../../../../features/pages/templates/admin/api';
 import { getCmsPathReasonForTemplate, normalizeCmsPagePath } from '../../../../features/pages/core/pagePaths';
-import { isPageSectionsContent, normalizePageSectionsContent } from '../../../../features/pages/sections/core/normalize';
+import { normalizePageSectionsContent } from '../../../../features/pages/sections/core/normalize';
 
 function resolveSsrApiBaseUrl(origin: string): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -115,9 +115,9 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 			try {
 				const parsedContent = JSON.parse(candidate);
-				payload.content = isPageSectionsContent(parsedContent)
-					? normalizePageSectionsContent(parsedContent)
-					: parsedContent;
+				payload.content = template === 'media'
+					? parsedContent
+					: normalizePageSectionsContent(parsedContent);
 			} catch {
 				return redirect(redirectWithErrorKey(target, 'admin.actions.pages.update.content_json'), 303);
 			}

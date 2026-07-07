@@ -2,12 +2,10 @@
 import AdminSection from '../../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../../components/admin/fields/Field.astro';
 import CmsStructuredField from '../../../templates/admin/components/CmsStructuredField.astro';
-import ContactTemplateEditor from '../../../templates/contact/admin/templateEditor.astro';
-import ContentTemplateEditor from '../../../templates/content/admin/templateEditor.astro';
-import HomeTemplateEditor from '../../../templates/home/admin/templateEditor.astro';
 import ImageTemplateEditor from '../../../templates/media/admin/templateEditor.astro';
 import PageSectionsEditor from '../../../sections/admin/PageSectionsEditor.astro';
-import { isPageSectionsContent } from '../../../sections/core/normalize';
+import { contactSectionRegistry } from '../../../templates/contact/sections/registry';
+import { contentSectionRegistry } from '../../../templates/content/sections/registry';
 import { homeSectionRegistry } from '../../../templates/home/sections/registry';
 
 import type { AdminMediaImageItem } from '../../../../media/core/types';
@@ -24,59 +22,48 @@ type Props = {
 };
 
 const { page, templateMeta, selectedContent, images, siteProfile, t } = Astro.props;
-const usesHomeSectionsV1 = page.template === 'home' && isPageSectionsContent(page.content);
-const sectionTitle = page.template === 'home' || page.template === 'content' || page.template === 'contact'
-	? t('admin.pages.edit.content.sections_title', 'Sections')
-	: t('admin.pages.edit.content.content_title', 'Content');
-const sectionDescription = page.template === 'home'
-	? t('admin.pages.edit.content.home_description', 'Build the Home page cards that appear below the page header.')
-	: page.template === 'content'
-		? t('admin.pages.edit.content.content_description', 'Build the Content page sections that appear below the page header.')
-		: page.template === 'contact'
-			? t('admin.pages.edit.content.contact_description', 'Build the Contact details that appear below the page header.')
-		: templateMeta.description;
+const sectionTitle = t('admin.pages.edit.content.content_title', 'Content');
+const sectionDescription = templateMeta.description;
 ---
 
-{usesHomeSectionsV1 ? (
+{page.template === 'home' ? (
 	<PageSectionsEditor content={page.content} registry={homeSectionRegistry} template="home" />
+) : page.template === 'content' ? (
+	<PageSectionsEditor content={page.content} registry={contentSectionRegistry} template="content" />
+) : page.template === 'contact' ? (
+	<PageSectionsEditor content={page.content} registry={contactSectionRegistry} template="contact" />
 ) : (
-<AdminSection title={sectionTitle} description={sectionDescription}>
-	{page.template === 'content' ? (
-		<ContentTemplateEditor page={page} images={images} t={t} />
-	) : page.template === 'home' ? (
-		<HomeTemplateEditor page={page} t={t} />
-	) : page.template === 'media' ? (
-		<ImageTemplateEditor page={page} siteProfile={siteProfile} t={t} />
-	) : page.template === 'contact' ? (
-		<ContactTemplateEditor page={page} t={t} />
-	) : templateMeta.structured_fields.length > 0 ? (
-		<div class="grid gap-4">
-			{templateMeta.structured_fields.map((field: CmsTemplateField) => {
-				const fieldValue =
-					typeof selectedContent[field.name] === 'string'
-						? String(selectedContent[field.name])
-						: '';
+	<AdminSection title={sectionTitle} description={sectionDescription}>
+		{page.template === 'media' ? (
+			<ImageTemplateEditor page={page} siteProfile={siteProfile} t={t} />
+		) : templateMeta.structured_fields.length > 0 ? (
+			<div class="grid gap-4">
+				{templateMeta.structured_fields.map((field: CmsTemplateField) => {
+					const fieldValue =
+						typeof selectedContent[field.name] === 'string'
+							? String(selectedContent[field.name])
+							: '';
 
-				return (
-					<AdminField label={field.label} forId={`content-${page.template}-${field.name}`}>
-						<CmsStructuredField
-							field={field}
-							fieldValue={fieldValue}
-							inputId={`content-${page.template}-${field.name}`}
-							fieldName={`content.${field.name}`}
-							images={images}
-							t={t}
-						/>
-					</AdminField>
-				);
-			})}
-		</div>
-	) : (
-		<div
-			class="rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-4 text-sm text-[var(--site-color-text-muted)]"
-		>
-			{t('admin.pages.edit.content.no_fields', 'This template has no structured fields.')}
-		</div>
-	)}
-</AdminSection>
+					return (
+						<AdminField label={field.label} forId={`content-${page.template}-${field.name}`}>
+							<CmsStructuredField
+								field={field}
+								fieldValue={fieldValue}
+								inputId={`content-${page.template}-${field.name}`}
+								fieldName={`content.${field.name}`}
+								images={images}
+								t={t}
+							/>
+						</AdminField>
+					);
+				})}
+			</div>
+		) : (
+			<div
+				class="rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-4 text-sm text-[var(--site-color-text-muted)]"
+			>
+				{t('admin.pages.edit.content.no_fields', 'This template has no structured fields.')}
+			</div>
+		)}
+	</AdminSection>
 )}

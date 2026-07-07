@@ -1,0 +1,13 @@
+---
+import type { PageSection } from '../../../../sections/core/types';
+
+type Props = { section: PageSection };
+const { section } = Astro.props as Props;
+const content = (section.content || {}) as Record<string, any>;
+---
+<section class="w-full px-6 py-14 md:py-20">
+	<div class="mx-auto grid w-full max-w-[var(--site-content-width)] gap-5">
+		{content.heading ? <h2 class="text-3xl font-semibold tracking-tight md:text-4xl">{content.heading}</h2> : null}
+		{content.body ? <div class="whitespace-pre-line text-base leading-8 text-[var(--site-color-text-muted)]">{content.body}</div> : null}
+	</div>
+</section>

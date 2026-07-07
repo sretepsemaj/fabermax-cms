@@ -1,9 +1,5 @@
 ---
 import type { CmsPage } from '../../../core/types';
-import { normalizeHomeTemplateContent } from '../schema/content';
-import { homeLayoutRegistry } from './layouts/registry';
-import { resolveCmsImageSrc } from '../../../../media/images/core/paths';
-import { isPageSectionsContent } from '../../../sections/core/normalize';
 import PageSectionsRenderer from '../../../sections/public/PageSectionsRenderer.astro';
 import { homeSectionRegistry } from '../sections/registry';
 
@@ -12,50 +8,8 @@ interface Props {
 }
 
 const { page } = Astro.props as Props;
-const usesSectionsV1 = isPageSectionsContent(page.content);
-const content = usesSectionsV1 ? null : normalizeHomeTemplateContent(page.content);
-const pageHeader = content?.page_header;
-const pageHeaderHeading = pageHeader?.heading || 'Welcome';
 ---
 
-<main class:list={['w-full text-[var(--site-color-text)]', usesSectionsV1 ? '' : 'mx-auto max-w-[var(--site-container-width)] px-6 py-14']}>
-	{usesSectionsV1 ? (
-		<PageSectionsRenderer content={page.content} registry={homeSectionRegistry} template="home" />
-	) : content ? (
-		<>
-	{content.show_page_header ? (
-		<header class="mx-auto mb-10 grid w-full max-w-[var(--site-content-width)] justify-items-center gap-3 text-center">
-			{pageHeader.eyebrow ? (
-				<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{pageHeader.eyebrow}</div>
-			) : null}
-			{pageHeaderHeading ? (
-				<h1 class="text-3xl font-semibold tracking-tight md:text-3xl">{pageHeaderHeading}</h1>
-			) : null}
-			{pageHeader.intro ? (
-				<p class="max-w-2xl text-base leading-7 text-[var(--site-color-text-muted)]">{pageHeader.intro}</p>
-			) : null}
-		</header>
-	) : null}
-
-	{content.sections.map((section) => {
-		const LayoutComponent = homeLayoutRegistry[section.layout_variant] ?? homeLayoutRegistry.center;
-		const heading = section.heading;
-		const imageSrc = resolveCmsImageSrc(section.image_path);
-
-		return (
-			<LayoutComponent
-				showCardHeader={section.show_card_header}
-				heading={heading}
-				intro={section.intro}
-				imageSrc={imageSrc}
-				imageAlt={heading}
-				primaryLabel={section.primary_label}
-				primaryUrl={section.primary_url}
-				secondaryLabel={section.secondary_label}
-				secondaryUrl={section.secondary_url}
-			/>
-		);
-	})}
-		</>
-	) : null}
+<main class="w-full text-[var(--site-color-text)]">
+	<PageSectionsRenderer content={page.content} registry={homeSectionRegistry} template="home" />
 </main>

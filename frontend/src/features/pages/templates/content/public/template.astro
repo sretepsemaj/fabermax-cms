@@ -2,10 +2,8 @@
 import type { CmsPage } from '../../../core/types';
 import type { SiteConfig } from '../../../../siteConfig/core/types';
 
-import { normalizeContentTemplateContent } from '../schema/content';
-import { resolveSectionLayout } from '../layouts';
-import { contentSectionLayoutRegistry } from './layouts/registry';
-import { resolveCmsImageSrc } from '../../../../media/images/core/paths';
+import PageSectionsRenderer from '../../../sections/public/PageSectionsRenderer.astro';
+import { contentSectionRegistry } from '../sections/registry';
 
 interface Props {
 	page: CmsPage;
@@ -13,50 +11,8 @@ interface Props {
 }
 
 const { page } = Astro.props as Props;
-const content = normalizeContentTemplateContent(page.content);
-const pageHeader = content.page_header;
-const pageHeaderHeading = pageHeader.heading || page.title || 'Page';
-const showPageHeader = content.show_page_header;
 ---
 
-<main class="mx-auto w-full max-w-[var(--site-container-width)] p-6">
-	{showPageHeader ? (
-		<header class="mx-auto w-full max-w-[var(--site-content-width)]">
-			{pageHeader.eyebrow ? (
-				<p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--site-color-text-muted)]">{pageHeader.eyebrow}</p>
-			) : null}
-			<h1 class="text-2xl font-semibold tracking-wide text-[var(--site-color-text)]">{pageHeaderHeading}</h1>
-			{pageHeader.intro ? (
-				<p class="mt-3 max-w-prose text-sm leading-6 text-[var(--site-color-text-muted)]">{pageHeader.intro}</p>
-			) : null}
-		</header>
-	) : null}
-
-	<div class={showPageHeader ? 'mt-6 grid gap-10' : 'grid gap-10'}>
-		{content.sections.map((section) => {
-			const sectionLayout = resolveSectionLayout(section.layout_variant);
-			const LayoutComponent = contentSectionLayoutRegistry[sectionLayout] ?? contentSectionLayoutRegistry.centered;
-			const sectionImageSrc = resolveCmsImageSrc(section.image_path.trim());
-			const sectionHeading = section.heading.trim();
-
-			return (
-				<section class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4 md:p-6">
-					<div class="mx-auto w-full max-w-[var(--site-content-width)]">
-						<LayoutComponent
-							showCardHeader={section.show_card_header}
-							heading={sectionHeading}
-							intro={section.intro}
-							body={section.body}
-							imageSrc={sectionImageSrc}
-							imageAlt={sectionHeading || pageHeaderHeading}
-							primaryLabel={section.primary_label}
-							primaryUrl={section.primary_url}
-							wrapperClass=""
-							placeholderClass={!section.body.trim() ? 'mt-4' : ''}
-						/>
-					</div>
-				</section>
-			);
-		})}
-	</div>
+<main class="w-full text-[var(--site-color-text)]">
+	<PageSectionsRenderer content={page.content} registry={contentSectionRegistry} template="content" />
 </main>
