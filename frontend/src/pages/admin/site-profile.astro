@@ -7,6 +7,7 @@ import type { CmsPage } from '../../features/pages/core/types';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
 
 let pages: CmsPage[] = [];
@@ -36,7 +37,7 @@ const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice
 ---
 
 <Layout title={t('admin.index.site_profile.page_title', 'Admin Site Profile')}>
-	<main class="mx-auto max-w-4xl p-6">
+	<AdminPageShell width="content">
 		<AdminPageHeader
 			title={t('admin.index.site_profile.header_title', 'Step 01: Site Profile')}
 			backHref="/admin"
@@ -59,5 +60,5 @@ const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice
 		{profile ? (
 			<SiteProfilePage profile={profile} pages={pages} t={t} />
 		) : null}
-	</main>
+	</AdminPageShell>
 </Layout>

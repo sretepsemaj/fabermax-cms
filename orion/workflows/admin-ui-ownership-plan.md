@@ -603,7 +603,8 @@ Recommended order after this planning pass:
 5. Migrate Site Profile
    - Keep feature assemblies in `features/siteProfile/*`.
    - Normalize any missing admin token references, such as `--admin-color-heading` and `--admin-color-body`, to known tokens.
-   - Replace old action wrapper with `ActionRow` / `SaveBar`.
+   - Site Profile now uses `AdminPageShell width="content"` for the shared page frame and keeps its domain display-controller hooks in `features/siteProfile/*`.
+   - Until a shared `ActionRow` / `SaveBar` exists, use the primitive `Button` plus the existing status span rather than the old `actions/Action.astro` wrapper.
 
 6. Migrate Site Config
    - Rebase form controls and cards after earlier pages prove the model.

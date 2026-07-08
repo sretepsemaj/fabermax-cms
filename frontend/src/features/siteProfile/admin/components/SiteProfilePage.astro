@@ -1,6 +1,6 @@
 ---
 import AdminCard from '../../../../components/admin/cards/Card.astro';
-import AdminActions from '../../../../components/admin/actions/Action.astro';
+import Button from '../../../../components/ui/Button.astro';
 import SiteProfileStarterPagesSection from './SiteProfileStarterPagesSection.astro';
 import SiteProfileTypeSection from './SiteProfileTypeSection.astro';
 
@@ -41,7 +41,7 @@ const templateLabels = Object.fromEntries(
 ---
 
 <div
-	class="mt-6 grid gap-6"
+	class="grid gap-6"
 	data-site-profile-display-root
 	data-saved-profile={JSON.stringify(profile)}
 	data-saved-status={t('admin.index.site_profile.saved_status', '')}
@@ -54,9 +54,9 @@ const templateLabels = Object.fromEntries(
 >
 	<AdminCard>
 		<div class="grid gap-3">
-			<h2 class="text-lg font-semibold text-[var(--admin-color-heading)]">{t('admin.index.site_profile.setup_heading', 'Site Profile Setup')}</h2>
+			<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.index.site_profile.setup_heading', 'Site Profile Setup')}</h2>
 			<p class="text-xs text-[var(--admin-color-field-placeholder)]" data-site-profile-display-status hidden></p>
-			<p class="text-sm text-[var(--admin-color-body)]">{t('admin.index.site_profile.setup_body', 'Choose the starter setup for this site. Orion uses this to prepare the first pages and navigation. You can update, rename, add, or remove pages later.')}</p>
+			<p class="text-sm text-[var(--site-color-text-muted)]">{t('admin.index.site_profile.setup_body', 'Choose the starter setup for this site. Orion uses this to prepare the first pages and navigation. You can update, rename, add, or remove pages later.')}</p>
 		</div>
 	</AdminCard>
 
@@ -72,7 +72,12 @@ const templateLabels = Object.fromEntries(
 
 
 		<AdminCard>
-			<AdminActions buttonText={t('admin.index.site_profile.save_manual', 'SAVE SETTINGS')} statusId="status" />
+			<div class="flex items-center gap-3">
+				<Button type="submit">
+					{t('admin.index.site_profile.save_manual', 'SAVE SETTINGS')}
+				</Button>
+				<span id="status" class="text-sm text-[var(--site-color-text-muted)]"></span>
+			</div>
 		</AdminCard>
 	</form>
 </div>

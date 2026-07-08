@@ -1,8 +1,11 @@
 ---
+import UiSelect from '../../ui/Select.astro';
+
 interface Props {
 	id: string;
 	name?: string;
 	required?: boolean;
+	disabled?: boolean;
 	density?: 'default' | 'compact';
 	class?: string;
 	style?: string;
@@ -12,26 +15,27 @@ const {
 	id,
 	name = id,
 	required = false,
+	disabled = false,
 	density = 'default',
 	class: className = '',
 	style,
 	...rest
 } = Astro.props;
 
-const resolvedStyle = ['border-radius: var(--site-radius-input)', style].filter(Boolean).join('; ');
+const densityStyle = density === 'compact'
+	? '--site-input-padding-y: 0.375rem; --site-input-padding-x: 0.5rem'
+	: '';
+const resolvedStyle = [densityStyle, style].filter(Boolean).join('; ');
 ---
 
-<select
-	class:list={[
-		'block w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] text-sm text-[var(--admin-color-field-text)]',
-		density === 'compact' ? 'px-2 py-1.5' : 'p-2',
-		className,
-	]}
+<UiSelect
+	class={className}
+	style={resolvedStyle || undefined}
 	id={id}
 	name={name}
 	required={required}
-	style={resolvedStyle}
+	disabled={disabled}
 	{...rest}
 >
 	<slot />
-</select>
+</UiSelect>
