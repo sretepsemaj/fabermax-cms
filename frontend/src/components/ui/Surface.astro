@@ -10,6 +10,7 @@ interface Props {
 	radius?: SurfaceRadius;
 	bordered?: boolean;
 	class?: string;
+	style?: string;
 }
 
 const {
@@ -19,6 +20,7 @@ const {
 	radius = 'card',
 	bordered = true,
 	class: className = '',
+	style,
 	...rest
 } = Astro.props;
 
@@ -28,6 +30,7 @@ const classes = ['ui-surface', className].filter(Boolean).join(' ');
 
 <Tag
 	class={classes}
+	style={style}
 	data-tone={tone}
 	data-padding={padding}
 	data-radius={radius}
@@ -39,21 +42,21 @@ const classes = ['ui-surface', className].filter(Boolean).join(' ');
 
 <style>
 	.ui-surface {
-		background: var(--site-color-panel);
+		background: var(--ui-surface-bg, var(--site-color-panel));
 		box-sizing: border-box;
-		color: var(--site-color-text);
+		color: var(--ui-surface-color, var(--site-color-text));
 	}
 
 	.ui-surface[data-tone='soft'] {
-		background: var(--site-color-surface-soft, var(--site-color-bg-soft));
+		background: var(--ui-surface-bg, var(--site-color-surface-soft, var(--site-color-bg-soft)));
 	}
 
 	.ui-surface[data-tone='plain'] {
-		background: transparent;
+		background: var(--ui-surface-bg, transparent);
 	}
 
 	.ui-surface[data-bordered='true'] {
-		border: 1px solid var(--site-color-border-soft);
+		border: 1px solid var(--ui-surface-border, var(--site-color-border-soft));
 	}
 
 	.ui-surface[data-radius='panel'] {

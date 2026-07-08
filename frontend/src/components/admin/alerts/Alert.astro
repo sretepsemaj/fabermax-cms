@@ -1,4 +1,6 @@
 ---
+import Surface from '../../ui/Surface.astro';
+
 type Variant = 'error' | 'success' | 'warning';
 
 interface Props {
@@ -8,13 +10,21 @@ interface Props {
 
 const { variant = 'error', class: className = '' } = Astro.props;
 
-const variantClass = {
-	error: 'border-[var(--admin-color-error-border)] bg-[var(--admin-color-error-bg)] text-[var(--admin-color-error-text)]',
-	success: 'border-[var(--admin-color-success-border)] bg-[var(--admin-color-success-bg)] text-[var(--admin-color-success-text)]',
-	warning: 'border-[var(--admin-color-warning-border)] bg-[var(--admin-color-warning-bg)] text-[var(--admin-color-warning-text)]',
+const variantVars = {
+	error: '--ui-surface-bg: var(--admin-color-error-bg); --ui-surface-color: var(--admin-color-error-text); --ui-surface-border: var(--admin-color-error-border);',
+	success: '--ui-surface-bg: var(--admin-color-success-bg); --ui-surface-color: var(--admin-color-success-text); --ui-surface-border: var(--admin-color-success-border);',
+	warning: '--ui-surface-bg: var(--admin-color-warning-bg); --ui-surface-color: var(--admin-color-warning-text); --ui-surface-border: var(--admin-color-warning-border);',
 }[variant];
 ---
 
-<div class:list={['mt-6 rounded-[var(--site-radius-card)] border px-4 py-3 text-sm', variantClass, className]}>
+<Surface
+	class={['text-sm', className].filter(Boolean).join(' ')}
+	style={variantVars}
+	tone="surface"
+	padding="md"
+	radius="card"
+	bordered
+	role={variant === 'error' ? 'alert' : 'status'}
+>
 	<slot />
-</div>
+</Surface>

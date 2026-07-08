@@ -1,4 +1,6 @@
 ---
+import UiInput from '../../ui/Input.astro';
+
 interface Props {
 	id: string;
 	name?: string;
@@ -6,6 +8,8 @@ interface Props {
 	value?: string | number | null;
 	placeholder?: string;
 	required?: boolean;
+	disabled?: boolean;
+	readonly?: boolean;
 	class?: string;
 	'data-template'?: string;
 }
@@ -17,21 +21,22 @@ const {
 	value = '',
 	placeholder,
 	required = false,
+	disabled = false,
+	readonly = false,
 	class: className = '',
 	...rest
 } = Astro.props;
 ---
 
-<input
-	class:list={[
-		'block w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-2 text-sm text-[var(--admin-color-field-text)] placeholder:text-[var(--admin-color-field-placeholder)]',
-		className,
-	]}
+<UiInput
+	class={className}
 	type={type}
 	id={id}
 	name={name}
-	value={value ?? ''}
+	value={value}
 	placeholder={placeholder}
 	required={required}
+	disabled={disabled}
+	readonly={readonly}
 	{...rest}
 />
