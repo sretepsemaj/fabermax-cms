@@ -399,8 +399,17 @@ The first actual build pass after this planning phase should be:
 - Input
 - Select
 - Textarea
-- Panel or Surface
+- Surface
 - Container
+
+Primitive API decisions from the first primitive pass:
+
+- `Button.astro` supports `variant`, `tone`, `disabled`, and button-or-link rendering via `href`.
+- `Button.astro` consumes `--site-button-hover-decoration` so hover underline stays token-compatible.
+- `Input.astro`, `Select.astro`, and `Textarea.astro` consume the `--site-input-*` token variables.
+- `Surface.astro` is a generic block wrapper with `tone`, `padding`, `radius`, and `bordered` props; it is not admin- or section-specific.
+- `Panel.astro` is compatibility-only and delegates to `Surface.astro`; do not treat it as a second long-term surface primitive.
+- `Container.astro` is a centered width wrapper with `width` and `padding` props; it has no section spacing opinion.
 
 ### C. Base admin patterns
 

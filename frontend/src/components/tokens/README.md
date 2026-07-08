@@ -54,4 +54,4 @@ Hover underline is represented as button behavior tokens, not as a one-off compo
 - `--site-button-hover-style: underline`
 - `--site-button-hover-decoration: underline`
 
-Future button primitives should consume those tokens when deciding hover presentation.
+The shared `components/ui/Button.astro` primitive consumes `--site-button-hover-decoration` for hover decoration so admin and public patterns can inherit the same behavior without hardcoding public-only styling.
