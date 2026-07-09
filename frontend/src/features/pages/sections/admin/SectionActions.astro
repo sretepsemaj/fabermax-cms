@@ -1,9 +1,11 @@
 ---
+import Button from '../../../../components/ui/Button.astro';
+
 type Props = { index: number; isFirst: boolean; isLast: boolean };
 const { index, isFirst, isLast } = Astro.props as Props;
 ---
 <div class="flex flex-wrap gap-2">
-	<button type="button" class="rounded border px-2 py-1 text-xs" data-section-move="up" disabled={isFirst}>Move up</button>
-	<button type="button" class="rounded border px-2 py-1 text-xs" data-section-move="down" disabled={isLast}>Move down</button>
-	<button type="button" class="rounded border border-red-200 px-2 py-1 text-xs text-red-700" data-section-delete>Delete</button>
+	<Button type="button" variant="outline" tone="neutral" class="px-2 py-1 text-xs" data-section-move="up" disabled={isFirst}>Move up</Button>
+	<Button type="button" variant="outline" tone="neutral" class="px-2 py-1 text-xs" data-section-move="down" disabled={isLast}>Move down</Button>
+	<Button type="button" variant="outline" tone="danger" class="px-2 py-1 text-xs text-[var(--site-color-danger)]" data-section-delete>Delete</Button>
 </div>

@@ -4,6 +4,7 @@ import UiSelect from '../../ui/Select.astro';
 interface Props {
 	id: string;
 	name?: string;
+	includeName?: boolean;
 	required?: boolean;
 	disabled?: boolean;
 	density?: 'default' | 'compact';
@@ -14,6 +15,7 @@ interface Props {
 const {
 	id,
 	name = id,
+	includeName = true,
 	required = false,
 	disabled = false,
 	density = 'default',
@@ -32,7 +34,7 @@ const resolvedStyle = [densityStyle, style].filter(Boolean).join('; ');
 	class={className}
 	style={resolvedStyle || undefined}
 	id={id}
-	name={name}
+	name={includeName ? name : undefined}
 	required={required}
 	disabled={disabled}
 	{...rest}

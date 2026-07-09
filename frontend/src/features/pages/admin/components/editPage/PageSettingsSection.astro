@@ -2,6 +2,7 @@
 import AdminSection from '../../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import ToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
 
 import type { CmsPage } from '../../../core/types';
 
@@ -77,29 +78,27 @@ const isHomePage = page.template === 'home';
 		)}
 
 		<div class="grid gap-3 pt-6">
-			<div class="grid gap-1">
-				<label class="text-sm text-[var(--site-color-text)]">
-					<input type="checkbox" name="published" value="true" checked={page.published} />
-					{t('admin.pages.edit.settings.published', 'Published')}
-				</label>
-				<p class="text-xs text-[var(--site-color-text-muted)]">
-					{t('admin.pages.edit.settings.published_help', 'Published pages can appear on the public site. Draft pages stay in the admin.')}
-				</p>
-			</div>
+			<ToggleRow
+				id="published"
+				name="published"
+				label={t('admin.pages.edit.settings.published', 'Published')}
+				help={t('admin.pages.edit.settings.published_help', 'Published pages can appear on the public site. Draft pages stay in the admin.')}
+				checked={page.published}
+				hiddenFalse={false}
+			/>
 			{isHomePage ? (
 				<p class="text-sm text-[var(--site-color-text-muted)]">
 					{t('admin.pages.edit.settings.home_nav_note', 'Home does not appear in navigation. The site title and logo link to it automatically.')}
 				</p>
 			) : (
-				<div class="grid gap-1">
-					<label class="text-sm text-[var(--site-color-text)]">
-						<input type="checkbox" name="show_in_nav" value="true" checked={page.show_in_nav} />
-						{t('admin.pages.edit.settings.show_in_nav', 'Show in navigation')}
-					</label>
-					<p class="text-xs text-[var(--site-color-text-muted)]">
-						{t('admin.pages.edit.settings.show_in_nav_help', 'Adds this page to the site navigation using the nav label or title.')}
-					</p>
-				</div>
+				<ToggleRow
+					id="show_in_nav"
+					name="show_in_nav"
+					label={t('admin.pages.edit.settings.show_in_nav', 'Show in navigation')}
+					help={t('admin.pages.edit.settings.show_in_nav_help', 'Adds this page to the site navigation using the nav label or title.')}
+					checked={page.show_in_nav}
+					hiddenFalse={false}
+				/>
 			)}
 		</div>
 	</div>

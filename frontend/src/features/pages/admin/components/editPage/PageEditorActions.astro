@@ -8,15 +8,13 @@ type Props = {
 const { t } = Astro.props;
 ---
 
-<div class="flex justify-between">
-	<AdminActionRow buttonText={t('admin.pages.edit.actions.save', 'Save')} statusId="pagesStatus" />
-
+<AdminActionRow buttonText={t('admin.pages.edit.actions.save', 'Save')} statusId="pagesStatus" class="justify-between">
 	<button
-		class="text-sm underline"
+		class="text-sm text-[var(--site-color-danger)] underline"
 		type="submit"
 		formaction="/admin/action/pages/delete"
 		formmethod="POST"
 	>
 		{t('admin.pages.edit.actions.delete', 'Delete')}
 	</button>
-</div>
+</AdminActionRow>

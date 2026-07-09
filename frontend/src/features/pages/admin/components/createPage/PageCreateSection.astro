@@ -60,12 +60,11 @@ const { templates, openCreate, t } = Astro.props;
 				<AdminInput id="path" name="path" type="text" placeholder="/about" />
 			</AdminField>
 
-			<div class="flex items-center gap-3">
-				<AdminActionRow buttonText={t('admin.pages.create.action', 'Create and continue')} statusId="createPageStatus" />
+			<AdminActionRow buttonText={t('admin.pages.create.action', 'Create and continue')} statusId="createPageStatus">
 				<a href="/admin/pages" class="text-sm text-[var(--admin-color-field-placeholder)] underline">
 					{t('admin.pages.create.cancel', 'Cancel')}
 				</a>
-			</div>
+			</AdminActionRow>
 		</form>
 	</details>
 </AdminSection>

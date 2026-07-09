@@ -1,4 +1,6 @@
 ---
+import AdminAlert from '../../../../../components/admin/alerts/Alert.astro';
+
 type Props = {
 	statusMessage?: string;
 	errorMessage?: string;
@@ -8,13 +10,13 @@ const { statusMessage = '', errorMessage = '' } = Astro.props;
 ---
 
 {errorMessage && (
-	<div class="mt-6 rounded-[var(--site-radius-card)] border border-[var(--admin-color-error-border)] bg-[var(--admin-color-error-bg)] px-4 py-3 text-sm text-[var(--admin-color-error-text)]">
+	<AdminAlert variant="error">
 		{errorMessage}
-	</div>
+	</AdminAlert>
 )}
 
 {!errorMessage && statusMessage && (
-	<div class="mt-6 rounded-[var(--site-radius-card)] border border-[var(--admin-color-success-border)] bg-[var(--admin-color-success-bg)] px-4 py-3 text-sm text-[var(--admin-color-success-text)]">
+	<AdminAlert variant="success">
 		{statusMessage}
-	</div>
+	</AdminAlert>
 )}

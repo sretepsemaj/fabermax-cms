@@ -13,6 +13,7 @@ import {
 } from '../../features/pages/core/templates';
 import type { CmsPageTemplateMetadata } from '../../features/pages/core/types';
 
+import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import CreatePage from '../../features/pages/admin/components/createPage/CreatePage.astro';
 
@@ -52,7 +53,7 @@ const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParam
 ---
 
 <Layout title={t('admin.pages.index.page_title', 'Admin Pages')}>
-	<main class="mx-auto max-w-4xl p-6">
+	<AdminPageShell width="content">
 		<AdminPageHeader
 			title={t('admin.pages.index.header.title', 'Admin: Pages')}
 			backHref="/admin"
@@ -68,5 +69,5 @@ const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParam
 			errorMessage={errorMessage}
 			t={t}
 		/>
-	</main>
+	</AdminPageShell>
 </Layout>
