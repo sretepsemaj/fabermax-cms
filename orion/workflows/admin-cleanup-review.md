@@ -54,7 +54,7 @@ The stable admin system is now visible enough to treat as a real baseline:
 
 | Component | Classification | What it currently does | Why / recommendation | Should Pages/Media depend on it? |
 | --- | --- | --- | --- | --- |
-| `ui/Button.astro` | stable, keep | Button/link primitive with variants, tones, disabled handling, token hover decoration. | Proven across auth, admin home, Site Profile, Site Config, Header Nav, Footer. | Yes. Use for primary actions and button-like links. |
+| `ui/Button.astro` | stable, keep | Button/link primitive with variants, tones, disabled handling, token hover decoration, and `variant="text" tone="danger"` for destructive text actions. | Proven across auth, admin home, Site Profile, Site Config, Header Nav, Footer. Use destructive text actions for delete/remove controls that should not look like primary saves. | Yes. Use for primary actions and button-like links. |
 | `ui/Input.astro` | stable, keep | Token-driven native input wrapper. | Good primitive base for admin and public consumers. | Yes, usually through `AdminInput` for admin. |
 | `ui/Select.astro` | stable, keep | Token-driven native select wrapper with style passthrough. | Good primitive base; admin density currently lives in `AdminSelect`. | Yes, usually through `AdminSelect` for admin. |
 | `ui/Textarea.astro` | stable, keep | Token-driven native textarea wrapper. | Good primitive base. | Yes, usually through `AdminTextarea` for admin. |

@@ -96,6 +96,20 @@ const classes = ['ui-button', className].filter(Boolean).join(' ');
 		color: var(--site-color-button-text);
 	}
 
+	.ui-button[data-tone='danger'][data-variant='outline'] {
+		border-color: color-mix(in srgb, var(--site-color-danger) 45%, transparent);
+		color: var(--site-color-danger);
+	}
+
+	.ui-button[data-tone='danger'][data-variant='ghost'],
+	.ui-button[data-tone='danger'][data-variant='text'] {
+		color: var(--site-color-danger);
+	}
+
+	.ui-button[data-variant='text'] {
+		padding-inline: 0;
+	}
+
 	.ui-button:hover:not(:disabled):not([aria-disabled='true']) {
 		text-decoration: var(--site-button-hover-decoration, none);
 	}
@@ -111,9 +125,22 @@ const classes = ['ui-button', className].filter(Boolean).join(' ');
 		color: var(--site-color-text-muted);
 	}
 
+	.ui-button[data-tone='danger'][data-variant='outline']:hover:not(:disabled):not([aria-disabled='true']),
+	.ui-button[data-tone='danger'][data-variant='ghost']:hover:not(:disabled):not([aria-disabled='true']),
+	.ui-button[data-tone='danger'][data-variant='text']:hover:not(:disabled):not([aria-disabled='true']) {
+		color: var(--site-color-danger);
+		text-decoration: underline;
+		text-decoration-thickness: 0.08em;
+		text-underline-offset: 0.18em;
+	}
+
 	.ui-button:focus-visible {
 		outline: 2px solid var(--site-button-focus-ring, currentColor);
 		outline-offset: 2px;
+	}
+
+	.ui-button[data-tone='danger']:focus-visible {
+		outline-color: var(--site-color-danger);
 	}
 
 	.ui-button:disabled,
