@@ -1,8 +1,8 @@
 ---
 import AdminSection from '../../../../components/admin/layout/Section.astro';
-import AdminActions from '../../../../components/admin/actions/Action.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
+import Button from '../../../../components/ui/Button.astro';
 
 import type { SiteConfig } from '../../core/types';
 import {
@@ -81,10 +81,8 @@ function optionalFontValue(value: string | null | undefined): string {
 		<p class="text-sm text-[var(--site-color-text-muted)]">
 			Review the card. If it looks right, click APPLY to continue to Theme.
 		</p>
-		<AdminActions
-			buttonText="APPLY"
-			buttonType="button"
-			class="site-config-typography-apply"
-		/>
+		<div class="site-config-typography-apply flex items-center gap-3">
+			<Button type="button">APPLY</Button>
+		</div>
 	</div>
 </AdminSection>

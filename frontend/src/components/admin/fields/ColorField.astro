@@ -1,5 +1,6 @@
 ---
 import AdminField from './Field.astro';
+import AdminInput from './Input.astro';
 import { colorInputValue, normalizeHexColor } from '../../../lib/cssColor';
 
 interface Props {
@@ -24,8 +25,8 @@ const pickerValue = colorInputValue(value);
 			aria-label={`${label} color picker`}
 			data-admin-color-picker
 		/>
-		<input
-			class="block w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-2 font-mono text-sm text-[var(--admin-color-field-text)] placeholder:text-[var(--admin-color-field-placeholder)]"
+		<AdminInput
+			class="font-mono"
 			type="text"
 			id={id}
 			name={name}

@@ -608,7 +608,9 @@ Recommended order after this planning pass:
 
 6. Migrate Site Config
    - Rebase form controls and cards after earlier pages prove the model.
-   - Untangle `SummaryPanel` so generic summary layout and Site Config-specific data attributes are separated.
+   - Site Config now uses `AdminPageShell width="content"` for the shared page frame.
+   - `SummaryPanel` remains compatibility-safe but now delegates its surface to `Surface`; its `data-site-config-summary-value` hooks remain Site Config-owned.
+   - `ColorField` keeps its native color-picker sync hooks and delegates the text input to `AdminInput`.
    - Preserve display-controller behavior and data attributes.
 
 7. Continue with broader admin domains

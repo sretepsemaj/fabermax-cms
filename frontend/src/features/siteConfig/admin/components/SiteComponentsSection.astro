@@ -1,8 +1,8 @@
 ---
 import AdminSection from '../../../../components/admin/layout/Section.astro';
-import AdminActions from '../../../../components/admin/actions/Action.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../components/admin/fields/Input.astro';
+import Button from '../../../../components/ui/Button.astro';
 
 import type { SiteThemeLayoutKey, SiteThemeRadiusKey } from '../forms/themeFields';
 
@@ -44,10 +44,8 @@ const { layoutFields, radiusFields, t } = Astro.props;
 		<p class="text-sm text-[var(--site-color-text-muted)]">
 			Review the card. If it looks right, click APPLY to continue to SEO.
 		</p>
-		<AdminActions
-			buttonText="APPLY"
-			buttonType="button"
-			class="site-config-components-apply"
-		/>
+		<div class="site-config-components-apply flex items-center gap-3">
+			<Button type="button">APPLY</Button>
+		</div>
 	</div>
 </AdminSection>

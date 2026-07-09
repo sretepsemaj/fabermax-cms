@@ -1,7 +1,7 @@
 ---
 import AdminCard from '../../../../components/admin/cards/Card.astro';
-import AdminActions from '../../../../components/admin/actions/Action.astro';
 import AdminSummaryPanel from '../../../../components/admin/cards/SummaryPanel.astro';
+import Button from '../../../../components/ui/Button.astro';
 
 import type { SiteConfig } from '../../core/types';
 import { resolveSiteTheme } from '../../core/theme';
@@ -45,7 +45,7 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 ---
 
 <div
-	class="mt-6 grid gap-6"
+	class="grid gap-6"
 	data-site-config-display-root
 	data-saved-site={JSON.stringify(site)}
 	data-saved-status={t('admin.site_config.saved_status', '')}
@@ -85,7 +85,12 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 		</AdminCard>
 
 		<AdminCard>
-			<AdminActions buttonText={t('admin.site_config.actions.save', 'Save identity & theme')} statusId="status" />
+			<div class="flex items-center gap-3">
+				<Button type="submit">
+					{t('admin.site_config.actions.save', 'Save identity & theme')}
+				</Button>
+				<span id="status" class="text-sm text-[var(--site-color-text-muted)]"></span>
+			</div>
 		</AdminCard>
 	</form>
 </div>
