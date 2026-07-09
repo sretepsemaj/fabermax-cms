@@ -1,6 +1,6 @@
 ---
 import AdminCard from '../../../../components/admin/cards/Card.astro';
-import AdminActions from '../../../../components/admin/actions/Action.astro';
+import Button from '../../../../components/ui/Button.astro';
 
 import type { HeaderNavSettings } from '../../core/types';
 import HeaderNavLayoutSection from './HeaderNavLayoutSection.astro';
@@ -16,7 +16,7 @@ type Props = {
 const { headerNav, t } = Astro.props;
 ---
 
-<form id="header_nav_form" class="mt-6 grid gap-6" method="POST" action="/admin/action/header-nav/save">
+<form id="header_nav_form" class="grid gap-6" method="POST" action="/admin/action/header-nav/save">
 	<AdminCard>
 		<HeaderNavLayoutSection headerNav={headerNav} t={t} />
 	</AdminCard>
@@ -34,6 +34,11 @@ const { headerNav, t } = Astro.props;
 	</AdminCard>
 
 	<AdminCard>
-		<AdminActions buttonText={t('admin.header_nav.actions.save', 'Save header settings')} statusId="status" />
+		<div class="flex items-center gap-3">
+			<Button type="submit">
+				{t('admin.header_nav.actions.save', 'Save header settings')}
+			</Button>
+			<span id="status" class="text-sm text-[var(--site-color-text-muted)]"></span>
+		</div>
 	</AdminCard>
 </form>

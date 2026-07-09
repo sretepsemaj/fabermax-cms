@@ -614,7 +614,7 @@ Recommended order after this planning pass:
    - Preserve display-controller behavior and data attributes.
 
 7. Continue with broader admin domains
-   - Header Nav
+   - Header Nav now uses `AdminPageShell width="content"`, keeps its editor assembly in `features/headerNav/*`, and replaces the old `actions/Action.astro` save row with primitive `Button` plus the existing `#status` hook.
    - Footer
    - Media
    - Pages section editor

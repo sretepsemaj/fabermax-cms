@@ -8,6 +8,7 @@ import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
 import AdminSummaryPanel from '../../components/admin/cards/SummaryPanel.astro';
 
@@ -41,13 +42,13 @@ const summaryItems = [
 ---
 
 <Layout title={t('admin.header_nav.header.page_title', 'Admin Header Navigation')}>
-	<main class="mx-auto max-w-4xl p-6">
+	<AdminPageShell width="content">
 		<AdminPageHeader
 			title={t('admin.header_nav.header.title', 'Admin: Header & Navigation')}
 			backHref="/admin"
 			backLabel={t('admin.header_nav.header.back', 'Back')}
 			description={t('admin.header_nav.header.description', 'Controls header layout, brand display, navigation styling, and border. Pages remain the source of navigation structure.')}
-		/>	
+		/>
 
 		{errorMessage && (
 			<AdminAlert variant="error">
@@ -64,5 +65,5 @@ const summaryItems = [
 		<AdminSummaryPanel items={summaryItems} />
 
 		<HeaderNavSettingsSection headerNav={headerNav} t={t} />
-	</main>
+	</AdminPageShell>
 </Layout>
