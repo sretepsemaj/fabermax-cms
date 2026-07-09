@@ -8,6 +8,7 @@ import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
 import AdminSummaryPanel from '../../components/admin/cards/SummaryPanel.astro';
 
@@ -42,7 +43,7 @@ const summaryItems = [
 ---
 
 <Layout title={t('admin.footer.header.page_title', 'Admin Footer')}>
-	<main class="mx-auto max-w-4xl p-6">
+	<AdminPageShell width="content">
 		<AdminPageHeader
 			title={t('admin.footer.header.title', 'Admin: Footer')}
 			backHref="/admin"
@@ -65,5 +66,5 @@ const summaryItems = [
 		<AdminSummaryPanel items={summaryItems} />
 
 		<FooterSettingsSection footer={footer} t={t} />
-	</main>
+	</AdminPageShell>
 </Layout>

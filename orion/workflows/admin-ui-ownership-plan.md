@@ -615,7 +615,7 @@ Recommended order after this planning pass:
 
 7. Continue with broader admin domains
    - Header Nav now uses `AdminPageShell width="content"`, keeps its editor assembly in `features/headerNav/*`, and replaces the old `actions/Action.astro` save row with primitive `Button` plus the existing `#status` hook.
-   - Footer
+   - Footer now uses `AdminPageShell width="content"`, keeps its editor assembly in `features/footer/*`, and replaces the old `actions/Action.astro` save row with primitive `Button` plus the existing `#status` hook.
    - Media
    - Pages section editor
 
