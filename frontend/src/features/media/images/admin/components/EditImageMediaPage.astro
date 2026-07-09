@@ -6,7 +6,7 @@ import AdminInput from '../../../../../components/admin/fields/Input.astro';
 import AdminSelect from '../../../../../components/admin/fields/Select.astro';
 import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
 import AdminToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
-import AdminActions from '../../../../../components/admin/actions/Action.astro';
+import AdminActionRow from '../../../../../components/admin/actions/ActionRow.astro';
 
 import type { AdminMediaImageItem } from '../../../core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
@@ -173,7 +173,7 @@ const collectionOptions = uniqueOptions(
 					</AdminField>
 
 					<div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-						<AdminActions buttonText={t('admin.media.image_edit.save', 'Save')} statusId="mediaStatus" />
+						<AdminActionRow buttonText={t('admin.media.image_edit.save', 'Save')} statusId="mediaStatus" />
 					</div>
 				</div>
 			</form>

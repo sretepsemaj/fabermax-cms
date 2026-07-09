@@ -1,15 +1,24 @@
 ---
+import Surface from '../../ui/Surface.astro';
+
 interface Props {
 	class?: string;
 	sticky?: boolean;
 }
 
-const { class: className = '', sticky = false } = Astro.props;
+const { class: className = '', sticky = false, ...rest } = Astro.props;
 ---
 
-<div class:list={['rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-3 text-[var(--site-color-text)]', sticky && 'admin-toolbar-sticky', className]}>
+<Surface
+	class={['admin-toolbar', sticky && 'admin-toolbar-sticky', className].filter(Boolean).join(' ')}
+	tone="surface"
+	padding="sm"
+	radius="card"
+	bordered
+	{...rest}
+>
 	<slot />
-</div>
+</Surface>
 
 <style>
 	.admin-toolbar-sticky {

@@ -6,7 +6,7 @@ import AdminField from '../../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../../components/admin/fields/Input.astro';
 import AdminSelect from '../../../../../components/admin/fields/Select.astro';
 import AdminToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
-import AdminActions from '../../../../../components/admin/actions/Action.astro';
+import AdminActionRow from '../../../../../components/admin/actions/ActionRow.astro';
 import AdminToolbar from '../../../../../components/admin/layout/Toolbar.astro';
 
 import type { AdminMediaImageItem } from '../../../core/types';
@@ -167,7 +167,7 @@ const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collection
 				/>
 			</AdminSection>
 
-			<AdminActions buttonText={t('admin.media.images.upload_action', 'Upload')} statusId="uploadStatus" />
+			<AdminActionRow buttonText={t('admin.media.images.upload_action', 'Upload')} statusId="uploadStatus" />
 		</form>
 	</AdminCard>
 
