@@ -1,5 +1,6 @@
 ---
 import AdminPageHeader from '../../../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../../../components/admin/layout/PageShell.astro';
 import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import MediaTypeCard from './MediaTypeCard.astro';
@@ -11,7 +12,7 @@ type Props = {
 const { t } = Astro.props;
 ---
 
-<main class="mx-auto max-w-4xl p-6">
+<AdminPageShell width="content">
 	<AdminPageHeader
 		title={t('admin.media.index.header.title', 'Admin: Media')}
 		backHref="/admin"
@@ -19,7 +20,7 @@ const { t } = Astro.props;
 		description={t('admin.media.index.header.description', 'Choose which kind of media inventory to manage.')}
 	/>
 
-	<AdminCard class="mt-6">
+	<AdminCard>
 		<AdminSection title={t('admin.media.index.types.title', 'Media Types')} description={t('admin.media.index.types.description', 'Each media type can own its upload, edit, and public display workflow.')}>
 			<div class="grid gap-4 md:grid-cols-2">
 				<MediaTypeCard
@@ -43,4 +44,4 @@ const { t } = Astro.props;
 			</div>
 		</AdminSection>
 	</AdminCard>
-</main>
+</AdminPageShell>

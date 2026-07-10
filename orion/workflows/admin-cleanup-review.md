@@ -173,20 +173,20 @@ During Pages migration:
 
 ### Media admin readiness
 
-Recommendation: Media can proceed after the Pages migration, but it still needs careful page-level migration.
+Recommendation: Media has now completed its page-frame/shared-wrapper migration and should get only follow-up visual review or deeper feature-specific cleanup.
 
-The shared blockers have been cleared:
+The shared blockers have been cleared and exercised:
 
-- Media active save/upload rows now use `ActionRow`.
-- `AdminToggleRow` is stable enough for boolean settings.
-- `AdminToolbar` is rebased onto `Surface`.
+- Media active save/upload rows use `ActionRow`.
+- `AdminToggleRow` is used for boolean settings.
+- `AdminToolbar` is used for browse filters.
+- Media index, image browse/upload, and image edit views use `AdminPageShell width="content"`.
 
-Media still has page-specific work that belongs in the Media migration itself:
+Media still has feature-specific follow-up candidates that do not block the shared admin system:
 
-- raw file inputs
-- raw search input
-- hand-coded search/clear/edit buttons and links
-- wider page frames (`max-w-5xl`, `max-w-3xl`) that need deliberate `AdminPageShell` width choices
+- raw file inputs remain native for upload behavior, with admin-safe styling
+- image library row layout remains feature-owned
+- image path picker remains a separate feature-owned picker component
 
 ## 6. Naming and ownership cleanup
 

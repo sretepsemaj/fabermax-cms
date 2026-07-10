@@ -616,7 +616,7 @@ Recommended order after this planning pass:
 7. Continue with broader admin domains
    - Header Nav now uses `AdminPageShell width="content"`, keeps its editor assembly in `features/headerNav/*`, and replaces the old `actions/Action.astro` save row with primitive `Button` plus the existing `#status` hook.
    - Footer now uses `AdminPageShell width="content"`, keeps its editor assembly in `features/footer/*`, and replaces the old `actions/Action.astro` save row with primitive `Button` plus the existing `#status` hook.
-   - Media
+   - Media now uses `AdminPageShell width="content"` for the media index, image browse/upload, and image edit views. Media keeps upload/search/edit/delete behavior in `features/media/images/*`, uses `ActionRow` for upload/save rows, `Toolbar` for browse filters, `ToggleRow` for booleans, and shared `Button` for search/clear/edit/delete controls.
    - Pages section editor
 
 This order improves the shared system while avoiding a big-bang admin rewrite.

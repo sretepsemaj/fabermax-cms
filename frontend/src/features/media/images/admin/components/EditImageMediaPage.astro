@@ -1,5 +1,6 @@
 ---
 import AdminPageHeader from '../../../../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../../../../components/admin/layout/PageShell.astro';
 import AdminCard from '../../../../../components/admin/cards/Card.astro';
 import AdminField from '../../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../../components/admin/fields/Input.astro';
@@ -7,6 +8,7 @@ import AdminSelect from '../../../../../components/admin/fields/Select.astro';
 import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
 import AdminToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
 import AdminActionRow from '../../../../../components/admin/actions/ActionRow.astro';
+import Button from '../../../../../components/ui/Button.astro';
 
 import type { AdminMediaImageItem } from '../../../core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
@@ -48,7 +50,7 @@ const collectionOptions = uniqueOptions(
 );
 ---
 
-<main class="mx-auto max-w-3xl p-6">
+<AdminPageShell width="content">
 	<AdminPageHeader
 		title={t('admin.media.image_edit.header.title', 'Admin: Edit Image Media')}
 		backHref="/admin/media/images"
@@ -57,7 +59,7 @@ const collectionOptions = uniqueOptions(
 	/>
 
 	{item ? (
-		<AdminCard class="mt-6" as="section">
+		<AdminCard as="section">
 			<form method="POST" enctype="multipart/form-data" action="/admin/action/media/save" class="grid gap-6 md:grid-cols-[1fr_1fr]">
 				<input type="hidden" name="file_key" value={fileKey} />
 
@@ -76,7 +78,7 @@ const collectionOptions = uniqueOptions(
 
 						<AdminField label={t('admin.media.image_edit.replace_image', 'Replace image')} forId="replace_file" help={t('admin.media.image_edit.replace_image_help', 'Max upload size: 10MB')}>
 							<input
-								class="block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 text-sm text-black"
+								class="block w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-2 text-sm text-[var(--admin-color-field-text)] file:mr-3 file:rounded-[var(--site-radius-button)] file:border-0 file:bg-[var(--site-color-button-bg)] file:px-3 file:py-1.5 file:text-sm file:text-[var(--site-color-button-text)]"
 								id="replace_file"
 								name="file"
 								type="file"
@@ -180,10 +182,12 @@ const collectionOptions = uniqueOptions(
 
 			<form method="POST" action="/admin/action/media/delete" onsubmit={`return confirm(${JSON.stringify(t('admin.media.image_edit.delete_confirm', 'Delete this media?'))});`}>
 				<input type="hidden" name="file_key" value={fileKey} />
-				<button class="text-sm text-[var(--site-color-text)] underline decoration-[var(--site-color-border)] underline-offset-4" type="submit">{t('admin.media.image_edit.delete', 'Delete media')}</button>
+				<Button variant="text" tone="danger" type="submit">
+					{t('admin.media.image_edit.delete', 'Delete media')}
+				</Button>
 			</form>
 		</AdminCard>
 	) : (
-		<p class="mt-4 text-sm text-[var(--site-color-text-muted)]">{t('admin.media.image_edit.not_found', 'Not found.')}</p>
+		<p class="text-sm text-[var(--site-color-text-muted)]">{t('admin.media.image_edit.not_found', 'Not found.')}</p>
 	)}
-</main>
+</AdminPageShell>
