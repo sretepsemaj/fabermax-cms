@@ -1,4 +1,9 @@
 ---
+import ActionGroup from '../../../../../../components/public/ActionGroup.astro';
+import MediaFigure from '../../../../../../components/public/MediaFigure.astro';
+import PageContainer from '../../../../../../components/public/PageContainer.astro';
+import SectionHeading from '../../../../../../components/public/SectionHeading.astro';
+import SectionShell from '../../../../../../components/public/SectionShell.astro';
 import { resolveCmsImageSrc } from '../../../../../media/images/core/paths';
 import type { PageSection } from '../../../../sections/core/types';
 
@@ -13,28 +18,27 @@ const imageSrc = resolveCmsImageSrc(String(image.path || ''));
 const hasImage = Boolean(imageSrc);
 const imageHref = typeof imageLink.href === 'string' ? imageLink.href.trim() : '';
 const imageRight = section.layout === 'hero.image_right';
+const centered = !(imageRight && hasImage);
 ---
-<section class="w-full px-6 py-20 md:py-28">
-	<div class:list={['mx-auto grid w-full max-w-[var(--site-container-width)] gap-12', imageRight && hasImage ? 'md:grid-cols-[minmax(0,1fr)_minmax(18rem,28rem)] md:items-center' : 'justify-items-center text-center']}>
-		<div class:list={['grid max-w-3xl gap-5', imageRight && hasImage ? '' : 'justify-items-center']}>
-			{content.eyebrow ? <div class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--site-color-text-muted)]">{content.eyebrow}</div> : null}
-			{content.headline ? <h1 class="max-w-2xl text-4xl font-semibold tracking-tight md:text-4xl">{content.headline}</h1> : null}
-			{content.body ? <p class="max-w-2xl text-base leading-8 text-[var(--site-color-text-muted)] md:text-lg">{content.body}</p> : null}
-			<div class:list={['flex flex-wrap gap-3 pt-2', !imageRight ? 'justify-center' : '']}>
-				{primary.label && primary.href ? <a class="rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-5 py-2.5 text-sm font-medium text-[var(--site-color-button-text)] transition-colors hover:bg-[var(--site-color-button-bg-hover)] hover:text-[var(--site-color-button-text-hover)]" href={primary.href}>{primary.label}</a> : null}
-				{secondary.label && secondary.href ? <a class="rounded-[var(--site-radius-button)] px-5 py-2.5 text-sm font-medium text-[var(--site-color-text)] underline-offset-4 transition-colors hover:text-[var(--site-color-text-muted)] hover:underline" href={secondary.href}>{secondary.label}</a> : null}
-			</div>
+<SectionShell spacing="hero">
+	<PageContainer class:list={['grid gap-12', !centered ? 'md:grid-cols-[minmax(0,1fr)_minmax(18rem,28rem)] md:items-center' : 'justify-items-center text-center']}>
+		<div class:list={['grid max-w-3xl gap-5', centered ? 'justify-items-center' : '']}>
+			<SectionHeading
+				eyebrow={content.eyebrow}
+				heading={content.headline}
+				body={content.body}
+				as="h1"
+				size="hero"
+				align={centered ? 'center' : 'left'}
+			/>
+			<ActionGroup primary={primary} secondary={secondary} align={!imageRight ? 'center' : 'left'} />
 		</div>
-		{hasImage ? (
-			<figure class="mx-auto w-full max-w-[28rem]">
-				{imageHref ? (
-					<a href={imageHref} class="block" aria-label={image.alt || content.headline || 'View image link'}>
-						<img src={imageSrc} alt={image.alt || content.headline || ''} loading="lazy" class="aspect-square w-full object-cover" />
-					</a>
-				) : (
-					<img src={imageSrc} alt={image.alt || content.headline || ''} loading="lazy" class="aspect-square w-full object-cover" />
-				)}
-			</figure>
-		) : null}
-	</div>
-</section>
+		<MediaFigure
+			src={imageSrc}
+			alt={image.alt || content.headline || ''}
+			href={imageHref}
+			labelFallback={content.headline || 'View image link'}
+			width="hero"
+		/>
+	</PageContainer>
+</SectionShell>
