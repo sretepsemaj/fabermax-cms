@@ -242,7 +242,7 @@ export async function deleteAdminMedia(file_key: string, options: BaseOptions = 
 }
 
 export async function listAdminContentMedia(
-	input: { limit?: number; offset?: number; q?: string } = {},
+	input: { limit?: number; offset?: number; q?: string; media_role?: string } = {},
 	options: BaseOptions = {},
 ): Promise<AdminContentMediaListItem[]> {
 	const limit = Number.isFinite(input.limit as number) ? Number(input.limit) : 24;
@@ -255,6 +255,9 @@ export async function listAdminContentMedia(
 	if (typeof input.q === 'string' && input.q.trim()) {
 		params.set('q', input.q.trim());
 	}
+	if (typeof input.media_role === 'string' && input.media_role.trim()) {
+		params.set('media_role', input.media_role.trim());
+	}
 
 	const data = await apiFetch<{ items?: unknown[] }>(`/admin/v1/media?${params.toString()}`, {
 		apiBaseUrl: options.apiBaseUrl,
@@ -266,16 +269,20 @@ export async function listAdminContentMedia(
 
 export async function uploadAdminContentMedia(
 	file: File,
-	input: { title?: string } = {},
+	input: { title?: string; media_role?: string; collection?: string; category?: string } = {},
 	options: BaseOptions = {},
 ): Promise<AdminContentMediaUploadResponse> {
 	const media = await uploadAdminMedia(file, {
 		media_type: 'image',
-		media_role: 'media_image',
+		media_role: typeof input.media_role === 'string' && input.media_role.trim()
+			? input.media_role.trim()
+			: 'media_image',
 		status: 'published',
 		title: typeof input.title === 'string' && input.title.trim()
 			? input.title.trim()
 			: file.name.replace(/\.[^.]+$/, ''),
+		collection: typeof input.collection === 'string' ? input.collection : undefined,
+		category: typeof input.category === 'string' ? input.category : undefined,
 	}, options);
 
 	return mediaToContentMediaItem(media);

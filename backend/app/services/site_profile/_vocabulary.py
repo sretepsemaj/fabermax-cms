@@ -6,6 +6,7 @@ ALLOWED_SITE_PROFILE_MEDIA_ROLES = [
     "content_image",
     "contact_image",
     "media_image",
+    "site_logo",
 ]
 
 MEDIA_ROLE_ALIASES = {
@@ -37,6 +38,10 @@ MEDIA_ROLE_ALIASES = {
     "inventory_image": "media_image",
     "inventory_photo": "media_image",
     "media": "media_image",
+    "brand_logo": "site_logo",
+    "branding_logo": "site_logo",
+    "logo": "site_logo",
+    "site_logo": "site_logo",
     "plant_image": "media_image",
     "product_image": "media_image",
     "product_photo": "media_image",

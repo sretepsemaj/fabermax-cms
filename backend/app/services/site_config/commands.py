@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import SiteConfig
+from app.models import Media, SiteConfig
 from app.schemas.site_config import SiteConfigPatch, SiteConfigRead, SiteConfigUpdate
 from app.services.site_config._defaults import default_site_config
 from app.services.site_config._serializers import (
@@ -23,6 +24,24 @@ def _merge_patch(current: dict, patch: dict) -> dict:
         else:
             next_value[key] = value
     return next_value
+
+
+def logo_media_resolver(db: Session):
+    def resolve(file_key: str) -> dict | None:
+        row = db.execute(
+            select(Media).where(
+                Media.file_key == str(file_key).strip(),
+                Media.is_deleted.is_(False),
+            )
+        ).scalar_one_or_none()
+        if row is None:
+            return None
+        return {
+            "file_path": row.file_path,
+            "thumb_path": row.thumb_path,
+        }
+
+    return resolve
 
 
 def get_site_config_row(db: Session) -> SiteConfig | None:
@@ -78,7 +97,7 @@ def update_site_config(
     db.commit()
     db.refresh(row)
 
-    return serialize_site_config(row)
+    return serialize_site_config(row, logo_media_resolver=logo_media_resolver(db))
 
 
 def patch_site_config(
@@ -124,4 +143,4 @@ def patch_site_config(
     db.commit()
     db.refresh(row)
 
-    return serialize_site_config(row)
+    return serialize_site_config(row, logo_media_resolver=logo_media_resolver(db))

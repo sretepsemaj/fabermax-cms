@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from app.models import SiteConfig
@@ -19,6 +20,30 @@ def _object(value: Any, fallback: dict[str, Any]) -> dict[str, Any]:
 
 def _string(value: Any) -> str | None:
     return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+LogoMediaResolver = Callable[[str], Mapping[str, Any] | None]
+
+
+def _resolve_identity_payload(
+    identity_data: dict[str, Any],
+    *,
+    logo_media_resolver: LogoMediaResolver | None = None,
+) -> dict[str, Any]:
+    identity = dict(identity_data)
+    logo_media_key = _string(identity.get("logo_media_key"))
+
+    if logo_media_key and logo_media_resolver is not None:
+        media = logo_media_resolver(logo_media_key)
+        if media is not None:
+            logo_path = _string(media.get("file_path"))
+            logo_thumb_path = _string(media.get("thumb_path"))
+            if logo_path:
+                identity["logo_path"] = logo_path
+            if logo_thumb_path:
+                identity["logo_thumb_path"] = logo_thumb_path
+
+    return identity
 
 
 def normalize_theme_payload(
@@ -139,7 +164,11 @@ def normalize_brand_payload(
     }
 
 
-def serialize_site_config(row: SiteConfig) -> SiteConfigRead:
+def serialize_site_config(
+    row: SiteConfig,
+    *,
+    logo_media_resolver: LogoMediaResolver | None = None,
+) -> SiteConfigRead:
     defaults = default_site_config()
     normalized_theme = normalize_theme_payload(
         _object(row.theme_json, defaults["theme"]),
@@ -155,7 +184,10 @@ def serialize_site_config(row: SiteConfig) -> SiteConfigRead:
     return SiteConfigRead(
         id=row.id,
         identity=SiteIdentity.model_validate(
-            _object(row.identity_json, defaults["identity"])
+            _resolve_identity_payload(
+                _object(row.identity_json, defaults["identity"]),
+                logo_media_resolver=logo_media_resolver,
+            )
         ),
         brand=SiteBrand.model_validate(normalized_brand),
         theme=SiteTheme.model_validate(normalized_theme),

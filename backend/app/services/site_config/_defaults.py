@@ -8,6 +8,8 @@ def default_site_config() -> dict[str, Any]:
         "identity": {
             "site_name": "My Site",
             "logo_path": None,
+            "logo_media_key": None,
+            "logo_thumb_path": None,
             "logo_alt_text": None,
         },
         "brand": {
