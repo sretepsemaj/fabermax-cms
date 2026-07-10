@@ -69,6 +69,7 @@ const useDesktopStackedCenteredLayout =
 	preset.value === 'stacked-centered';
 
 const headerClasses = [
+	'header-nav-root',
 	'w-full',
 	sticky ? 'sticky top-0 z-40' : '',
 ];
@@ -152,3 +153,13 @@ const containerClasses = [
 		)}
 	</div>
 </header>
+
+<style>
+	:global(.header-nav-root nav a) {
+		cursor: pointer;
+	}
+
+	:global(.header-nav-root nav a:hover) {
+		text-decoration: underline !important;
+	}
+</style>
