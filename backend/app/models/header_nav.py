@@ -16,7 +16,7 @@ class HeaderNavSettings(Base, TimestampMixin):
     layout_preset: Mapped[str] = mapped_column(
         String(64), nullable=False, default="logo-site-inline-split"
     )
-    sticky: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    sticky: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     header_height: Mapped[str] = mapped_column(
         String(16), nullable=False, default="standard"
     )

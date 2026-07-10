@@ -105,7 +105,7 @@ BorderThickness = Literal[
 
 class HeaderNavBase(BaseModel):
     layout_preset: LayoutPreset = "logo-site-inline-split"
-    sticky: bool = False
+    sticky: bool = True
     header_height: HeaderHeight = "standard"
     background_color: str | None = None
     content_width: ContentWidth = "site"

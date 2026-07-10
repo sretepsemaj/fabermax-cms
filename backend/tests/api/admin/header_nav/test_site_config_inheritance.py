@@ -47,7 +47,7 @@ def build_header_settings() -> HeaderNavSettings:
     return HeaderNavSettings(
         id=1,
         layout_preset="logo-site-inline-split",
-        sticky=False,
+        sticky=True,
         header_height="standard",
         background_color=None,
         content_width="site",

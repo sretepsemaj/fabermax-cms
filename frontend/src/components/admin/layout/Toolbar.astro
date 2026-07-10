@@ -6,7 +6,7 @@ interface Props {
 	sticky?: boolean;
 }
 
-const { class: className = '', sticky = false, ...rest } = Astro.props;
+const { class: className = '', sticky = true, ...rest } = Astro.props;
 ---
 
 <Surface

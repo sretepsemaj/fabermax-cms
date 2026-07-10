@@ -1,3 +1,4 @@
+import { HEADER_NAV_CONTENT_WIDTHS, HEADER_NAV_RENDER_DEFAULTS } from '../core/defaults';
 import type { HeaderNavSettings } from '../core/types';
 import {
 	headerNavBorderThicknessToCssValue,
@@ -28,19 +29,16 @@ export type HeaderNavStyleSet = {
 };
 
 function resolveContainerMaxWidth(content_width: HeaderNavSettings['content_width'] | undefined): string {
-	if (content_width === 'full') return '100%';
-	if (content_width === 'wide') return '90rem';
-	return '72rem';
+	return HEADER_NAV_CONTENT_WIDTHS[content_width ?? 'site']?.maxWidth ?? HEADER_NAV_CONTENT_WIDTHS.site.maxWidth;
 }
 
 function resolveContainerPadding(content_width: HeaderNavSettings['content_width'] | undefined): string {
-	if (content_width === 'full') return '0 1.5rem';
-	return '0 1rem';
+	return HEADER_NAV_CONTENT_WIDTHS[content_width ?? 'site']?.padding ?? HEADER_NAV_CONTENT_WIDTHS.site.padding;
 }
 
 export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): HeaderNavStyleSet {
 	const headerHeight = headerNavHeaderHeightToCssValue(settings?.header_height);
-	const backgroundColor = asNonEmptyString(settings?.background_color) ?? 'var(--site-color-header-bg)';
+	const backgroundColor = asNonEmptyString(settings?.background_color) ?? HEADER_NAV_RENDER_DEFAULTS.headerBackground;
 
 	const navFontFamily = asNonEmptyString(settings?.nav_font_family);
 	const navFontSize = headerNavFontSizeToCssValue(settings?.nav_font_size);
@@ -53,13 +51,13 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 	const brandGap = headerNavBrandGapToCssValue(settings?.brand_gap);
 	const logoHeight = headerNavLogoHeightToCssValue(settings?.brand_max_logo_height);
 
-	const navFontColor = asNonEmptyString(settings?.nav_font_color) ?? 'var(--site-color-header-text)';
-	const brandFontColor = asNonEmptyString(settings?.brand_font_color) ?? 'var(--site-color-header-text)';
-	const borderColor = asNonEmptyString(settings?.border_color) ?? 'var(--site-color-header-border)';
+	const navFontColor = asNonEmptyString(settings?.nav_font_color) ?? HEADER_NAV_RENDER_DEFAULTS.headerText;
+	const brandFontColor = asNonEmptyString(settings?.brand_font_color) ?? HEADER_NAV_RENDER_DEFAULTS.headerText;
+	const borderColor = asNonEmptyString(settings?.border_color) ?? HEADER_NAV_RENDER_DEFAULTS.headerBorder;
 	const borderThickness = headerNavBorderThicknessToCssValue(settings?.border_thickness);
 	const resolvedNavFontFamily = navFontFamily
 		? `var(--site-font-nav, ${navFontFamily})`
-		: 'var(--site-font-nav)';
+		: HEADER_NAV_RENDER_DEFAULTS.navFontFamily;
 
 	const navTextTransform =
 		settings?.nav_text_transform === 'uppercase' ? 'uppercase' : undefined;
@@ -97,7 +95,7 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 			'font-size': brandFontSize,
 			'font-weight': brandFontWeight,
 			'letter-spacing': brandLetterSpacing,
-			'line-height': '1.1',
+			'line-height': HEADER_NAV_RENDER_DEFAULTS.brandLineHeight,
 		},
 
 		logoStyle: {

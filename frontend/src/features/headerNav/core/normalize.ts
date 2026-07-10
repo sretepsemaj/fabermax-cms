@@ -127,7 +127,7 @@ export function normalizeHeaderNavSettings(input: unknown): HeaderNavSettings {
 	return {
 		id: asNumber(data.id) ?? 1,
 		layout_preset: asLayoutPreset(data.layout_preset),
-		sticky: asBoolean(data.sticky, false),
+		sticky: asBoolean(data.sticky, true),
 		header_height: asHeaderHeight(data.header_height),
 		background_color: nullableString(data.background_color),
 		content_width: asContentWidth(data.content_width),

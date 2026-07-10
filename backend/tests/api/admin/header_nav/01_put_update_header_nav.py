@@ -23,7 +23,7 @@ TIMEOUT = 10
 ADMIN_RESOURCE = "admin.header_nav"
 TEST_UPDATE_PAYLOAD = {
     "layout_preset": "logo-site-inline-split",
-    "sticky": False,
+    "sticky": True,
     "header_height": "compact",
     "background_color": "#f8fafc",
     "content_width": "site",
