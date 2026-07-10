@@ -84,6 +84,7 @@ export const HEADER_NAV_LOGO_HEIGHTS = {
 	sm: '28px',
 	md: '36px',
 	lg: '48px',
+	xl: '64px',
 } as const;
 
 export const HEADER_NAV_BORDER_THICKNESSES = {
@@ -118,7 +119,7 @@ export const HEADER_NAV_RENDER_DEFAULTS = {
 	brandLineHeight: '1.1',
 	headerHeightCssVar: '--header-nav-height',
 	brandGapCssVar: '--header-nav-brand-gap',
-	mobileLogoColumnWidth: '6rem',
+	mobileLogoColumnWidth: '9rem',
 	mobileMenuIconWidth: '24px',
 	mobileMenuIconHeight: '20px',
 	mobileMenuIconBarHeight: '2px',

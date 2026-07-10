@@ -63,6 +63,7 @@ BrandLogoHeight = Literal[
     "sm",
     "md",
     "lg",
+    "xl",
 ]
 
 NavFontSize = Literal[
