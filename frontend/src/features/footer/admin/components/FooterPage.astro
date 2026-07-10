@@ -1,6 +1,6 @@
 ---
 import AdminCard from '../../../../components/admin/cards/Card.astro';
-import AdminActions from '../../../../components/admin/actions/Action.astro';
+import Button from '../../../../components/ui/Button.astro';
 
 import type { FooterSettings } from '../../core/types';
 import FooterLayoutSection from './FooterLayoutSection.astro';
@@ -17,7 +17,7 @@ type Props = {
 const { footer, t } = Astro.props;
 ---
 
-<form id="footer_form" class="mt-6 grid gap-6" method="POST" action="/admin/action/footer/save">
+<form id="footer_form" class="grid gap-6" method="POST" action="/admin/action/footer/save">
 	<AdminCard>
 		<FooterLayoutSection footer={footer} t={t} />
 	</AdminCard>
@@ -39,6 +39,11 @@ const { footer, t } = Astro.props;
 	</AdminCard>
 
 	<AdminCard>
-		<AdminActions buttonText={t('admin.footer.actions.save', 'Save footer settings')} statusId="status" />
+		<div class="flex items-center gap-3">
+			<Button type="submit">
+				{t('admin.footer.actions.save', 'Save footer settings')}
+			</Button>
+			<span id="status" class="text-sm text-[var(--site-color-text-muted)]"></span>
+		</div>
 	</AdminCard>
 </form>

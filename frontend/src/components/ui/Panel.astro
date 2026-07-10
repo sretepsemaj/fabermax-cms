@@ -1,8 +1,9 @@
 ---
-const { class: className } = Astro.props;
-const resolvedClass = ['rounded-[var(--site-radius-card)] border bg-[var(--panel)] text-[var(--txt)] border-[var(--bd)]', className].filter(Boolean).join(' ');
+import Surface from './Surface.astro';
+
+const { class: className = '', ...rest } = Astro.props;
 ---
 
-<div class={resolvedClass}>
+<Surface class={className} {...rest}>
 	<slot />
-</div>
+</Surface>

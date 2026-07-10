@@ -1,4 +1,6 @@
 ---
+import Surface from '../../ui/Surface.astro';
+
 type SummaryItem = {
 	key?: string;
 	label: string;
@@ -13,16 +15,11 @@ interface Props {
 const { items, class: className = '' } = Astro.props;
 ---
 
-<div
-	class:list={[
-		'mt-6 grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4 text-sm text-[var(--site-color-text)] sm:grid-cols-2',
-		className,
-	]}
->
+<Surface class={['grid gap-3 text-sm sm:grid-cols-2', className].filter(Boolean).join(' ')} tone="surface" padding="md" radius="card" bordered>
 	{items.map((item) => (
 		<div class="grid gap-1">
 			<div class="text-xs font-medium text-[var(--site-color-text-muted)]">{item.label}</div>
 			<div class="font-medium text-[var(--site-color-text)]" data-site-config-summary-value={item.key ?? undefined}>{item.value}</div>
 		</div>
 	))}
-</div>
+</Surface>

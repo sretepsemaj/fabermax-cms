@@ -1,13 +1,15 @@
 ---
+import Surface from '../../ui/Surface.astro';
+
 interface Props {
 	class?: string;
 	as?: string;
 }
 
-const { class: className = '', as = 'div' } = Astro.props;
-const Tag = as;
+const { class: className = '', as = 'div', ...rest } = Astro.props;
+const classes = ['w-full', className].filter(Boolean).join(' ');
 ---
 
-<Tag class:list={['rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4 text-[var(--site-color-text)]', className]}>
+<Surface as={as} class={classes} tone="surface" padding="md" radius="card" bordered {...rest}>
 	<slot />
-</Tag>
+</Surface>

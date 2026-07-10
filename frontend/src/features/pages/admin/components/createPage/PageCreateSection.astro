@@ -2,7 +2,7 @@
 import AdminSection from '../../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../../components/admin/fields/Input.astro';
-import AdminActions from '../../../../../components/admin/actions/Action.astro';
+import AdminActionRow from '../../../../../components/admin/actions/ActionRow.astro';
 import TemplateCardSelect from './TemplateCardSelect.astro';
 
 import type { CmsTemplateCardDefinition } from '../../../core/templates';
@@ -60,12 +60,11 @@ const { templates, openCreate, t } = Astro.props;
 				<AdminInput id="path" name="path" type="text" placeholder="/about" />
 			</AdminField>
 
-			<div class="flex items-center gap-3">
-				<AdminActions buttonText={t('admin.pages.create.action', 'Create and continue')} statusId="createPageStatus" />
+			<AdminActionRow buttonText={t('admin.pages.create.action', 'Create and continue')} statusId="createPageStatus">
 				<a href="/admin/pages" class="text-sm text-[var(--admin-color-field-placeholder)] underline">
 					{t('admin.pages.create.cancel', 'Cancel')}
 				</a>
-			</div>
+			</AdminActionRow>
 		</form>
 	</details>
 </AdminSection>

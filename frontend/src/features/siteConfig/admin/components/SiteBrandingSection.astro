@@ -2,7 +2,7 @@
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../components/admin/fields/Input.astro';
-import AdminActions from '../../../../components/admin/actions/Action.astro';
+import Button from '../../../../components/ui/Button.astro';
 
 import type { SiteConfig } from '../../core/types';
 
@@ -39,10 +39,8 @@ const { site, t } = Astro.props;
 		<p class="text-sm text-[var(--site-color-text-muted)]">
 			Review the card. If it looks right, click APPLY to continue to Typography.
 		</p>
-		<AdminActions
-			buttonText="APPLY"
-			buttonType="button"
-			class="site-config-branding-apply"
-		/>
+		<div class="site-config-branding-apply flex items-center gap-3">
+			<Button type="button">APPLY</Button>
+		</div>
 	</div>
 </AdminSection>

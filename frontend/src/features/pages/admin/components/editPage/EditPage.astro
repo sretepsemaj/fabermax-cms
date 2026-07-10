@@ -1,4 +1,5 @@
 ---
+import AdminAlert from '../../../../../components/admin/alerts/Alert.astro';
 import AdminCard from '../../../../../components/admin/cards/Card.astro';
 import PageEditorSummary from './PageEditorSummary.astro';
 import PageSettingsSection from './PageSettingsSection.astro';
@@ -44,21 +45,23 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 ---
 
 {errorMessage && (
-	<div class="mt-6 rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+	<AdminAlert variant="error">
 		{errorMessage}
-	</div>
+	</AdminAlert>
 )}
 
 {!errorMessage && statusMessage && (
-	<div class="mt-6 rounded border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800">
+	<AdminAlert variant="success">
 		{statusMessage}
-	</div>
+	</AdminAlert>
 )}
 
-<PageEditorSummary page={page} templateLabel={templateLabel} t={t} />
+<AdminCard>
+	<PageEditorSummary page={page} templateLabel={templateLabel} t={t} />
+</AdminCard>
 
 <form
-	class="mt-6 grid gap-6"
+	class="grid gap-6"
 	method="POST"
 	action="/admin/action/pages/update"
 	data-image-template-editor={page.template === 'media' ? '' : undefined}

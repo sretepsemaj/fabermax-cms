@@ -1,5 +1,6 @@
 ---
-import AdminActions from '../../../../../components/admin/actions/Action.astro';
+import AdminActionRow from '../../../../../components/admin/actions/ActionRow.astro';
+import Button from '../../../../../components/ui/Button.astro';
 
 type Props = {
 	t: (key: string, fallback: string) => string;
@@ -8,15 +9,14 @@ type Props = {
 const { t } = Astro.props;
 ---
 
-<div class="flex justify-between">
-	<AdminActions buttonText={t('admin.pages.edit.actions.save', 'Save')} statusId="pagesStatus" />
-
-	<button
-		class="text-sm underline"
+<AdminActionRow buttonText={t('admin.pages.edit.actions.save', 'Save')} statusId="pagesStatus" class="justify-between">
+	<Button
 		type="submit"
+		variant="text"
+		tone="danger"
 		formaction="/admin/action/pages/delete"
 		formmethod="POST"
 	>
 		{t('admin.pages.edit.actions.delete', 'Delete')}
-	</button>
-</div>
+	</Button>
+</AdminActionRow>

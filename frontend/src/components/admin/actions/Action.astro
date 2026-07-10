@@ -1,4 +1,6 @@
 ---
+import ActionRow from './ActionRow.astro';
+
 interface Props {
 	buttonText?: string;
 	statusId?: string;
@@ -6,17 +8,13 @@ interface Props {
 	class?: string;
 }
 
-const {
-	buttonText = 'Save',
-	statusId = 'status',
-	buttonType = 'submit',
-	class: className = '',
-} = Astro.props;
+const { buttonText, statusId, buttonType, class: className = '', ...rest } = Astro.props;
 ---
 
-<div class:list={['flex items-center gap-3', className]}>
-	<button class="rounded-md bg-slate-950 px-4 py-2 text-sm text-white transition-colors hover:bg-slate-800" type={buttonType}>
-		{buttonText}
-	</button>
-	<span id={statusId} class="text-sm text-slate-600"></span>
-</div>
+<ActionRow
+	buttonText={buttonText}
+	statusId={statusId}
+	buttonType={buttonType}
+	class={className}
+	{...rest}
+/>

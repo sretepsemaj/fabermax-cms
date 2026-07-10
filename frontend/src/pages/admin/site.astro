@@ -7,6 +7,7 @@ import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
 import SiteConfigSection from '../../features/siteConfig/admin/components/SitePage.astro';
 import { siteFontLabelForValue } from '../../features/siteConfig/core/theme';
@@ -52,7 +53,7 @@ const summaryItems = [
 ---
 
 <Layout title={t('admin.site_config.header.page_title', 'Admin Site Identity & Theme')}>
-	<main class="mx-auto max-w-4xl p-6">
+	<AdminPageShell width="content">
 		<AdminPageHeader
 			title={t('admin.site_config.header.title', 'Admin: Site Identity & Theme')}
 			backHref="/admin"
@@ -73,5 +74,5 @@ const summaryItems = [
 		)}
 
 		<SiteConfigSection site={site} summaryItems={summaryItems} t={t} />
-	</main>
+	</AdminPageShell>
 </Layout>

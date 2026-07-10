@@ -1,13 +1,15 @@
 ---
 import AdminPageHeader from '../../../../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../../../../components/admin/layout/PageShell.astro';
 import AdminCard from '../../../../../components/admin/cards/Card.astro';
 import AdminSection from '../../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../../components/admin/fields/Input.astro';
 import AdminSelect from '../../../../../components/admin/fields/Select.astro';
 import AdminToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
-import AdminActions from '../../../../../components/admin/actions/Action.astro';
+import AdminActionRow from '../../../../../components/admin/actions/ActionRow.astro';
 import AdminToolbar from '../../../../../components/admin/layout/Toolbar.astro';
+import Button from '../../../../../components/ui/Button.astro';
 
 import type { AdminMediaImageItem } from '../../../core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
@@ -48,7 +50,7 @@ const mediaRoleOptions = uniqueOptions(
 const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collections ?? []);
 ---
 
-<main class="mx-auto max-w-5xl p-6">
+<AdminPageShell width="content">
 	<AdminPageHeader
 		title={t('admin.media.images.header.title', 'Admin: Image Media')}
 		backHref="/admin"
@@ -56,7 +58,7 @@ const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collection
 		description={t('admin.media.images.header.description', 'Upload images, review thumbnails, and manage the gallery image inventory.')}
 	/>
 
-	<AdminCard class="mt-6">
+	<AdminCard>
 		<form
 			id="uploadForm"
 			class="grid gap-6"
@@ -67,7 +69,7 @@ const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collection
 			<AdminSection title={t('admin.media.images.upload.title', 'Image upload')}>
 				<AdminField label={t('admin.media.images.upload.image', 'Image')} forId="file">
 					<input
-						class="block w-full rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2 text-sm text-black"
+						class="block w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-2 text-sm text-[var(--admin-color-field-text)] file:mr-3 file:rounded-[var(--site-radius-button)] file:border-0 file:bg-[var(--site-color-button-bg)] file:px-3 file:py-1.5 file:text-sm file:text-[var(--site-color-button-text)]"
 						type="file"
 						id="file"
 						name="file"
@@ -167,14 +169,14 @@ const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collection
 				/>
 			</AdminSection>
 
-			<AdminActions buttonText={t('admin.media.images.upload_action', 'Upload')} statusId="uploadStatus" />
+			<AdminActionRow buttonText={t('admin.media.images.upload_action', 'Upload')} statusId="uploadStatus" />
 		</form>
 	</AdminCard>
 
-	<section class="mt-10">
+	<section class="grid gap-4">
 		<AdminPageHeader title={t('admin.media.images.library.title', 'Library')} compact />
 
-		<AdminToolbar class="mt-4" sticky={true}>
+		<AdminToolbar sticky={true}>
 			<form method="GET" class="grid gap-3">
 				<div class="flex flex-wrap items-center gap-2">
 					<AdminSelect id="media_role_filter" name="media_role" density="compact" class="w-auto min-w-44">
@@ -184,25 +186,20 @@ const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collection
 							</option>
 						))}
 					</AdminSelect>
-					<input
+					<AdminInput
+						id="q"
 						name="q"
 						type="text"
 						value={searchQuery}
-						class="w-full max-w-md rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-black"
+						class="w-full max-w-md"
 						placeholder={t('admin.media.images.search_placeholder', 'Search...')}
 					/>
-					<button
-						type="submit"
-						class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]"
-					>
+					<Button type="submit">
 						{t('admin.media.images.search', 'Search')}
-					</button>
-					<a
-						href="/admin/media/images"
-						class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]"
-					>
+					</Button>
+					<Button href="/admin/media/images" variant="outline" tone="neutral">
 						{t('admin.media.images.clear', 'Clear')}
-					</a>
+					</Button>
 				</div>
 				<div class="text-xs text-[var(--site-color-text-muted)]">
 					{tf('admin.media.images.showing', 'Showing {shown} of {total}', { shown: items.length, total: initialItems.length })}
@@ -226,15 +223,17 @@ const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collection
 					</div>
 					<div class="ml-auto flex flex-col items-end justify-center p-4 text-center">
 						<div class="truncate p-1 text-sm font-medium" title={item.price ?? ''}>{item.price ?? ''}</div>
-						<a
-							class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-2 py-1 text-xs text-[var(--site-color-text)]"
+						<Button
+							class="text-xs"
 							href={`/admin/media/images/edit?file_key=${encodeURIComponent(String(item.file || '').replace(/\.[^.]+$/, ''))}`}
+							variant="outline"
+							tone="neutral"
 						>
 							{t('admin.media.images.edit', 'Edit')}
-						</a>
+						</Button>
 					</div>
 				</div>
 			))}
 		</div>
 	</section>
-</main>
+</AdminPageShell>

@@ -16,21 +16,24 @@ const {
 } = Astro.props;
 ---
 
-<div class:list={['flex items-baseline justify-between gap-6', compact ? '' : '']}>
+<div class="flex items-baseline justify-between gap-6">
 	<div class="min-w-0">
-		<h1 class:list={[compact ? 'text-xl font-semibold text-slate-950' : 'text-3xl font-semibold tracking-tight text-slate-950']}>
+		<h1 class:list={[
+			'font-semibold text-[var(--site-color-text)]',
+			compact ? 'text-xl' : 'text-3xl tracking-tight',
+		]}>
 			{title}
 		</h1>
 
 		{description && (
-			<p class="mt-2 text-sm text-slate-600">
+			<p class="mt-2 text-sm text-[var(--site-color-text-muted)]">
 				{description}
-		    </p>
+			</p>
 		)}
 	</div>
 
 	{backHref && (
-		<a class="shrink-0 text-sm text-slate-700 underline decoration-slate-300 underline-offset-4" href={backHref}>
+		<a class="shrink-0 text-sm text-[var(--site-color-text-muted)] underline decoration-[var(--site-color-border)] underline-offset-4 hover:text-[var(--site-color-text)]" href={backHref}>
 			{backLabel}
 		</a>
 	)}

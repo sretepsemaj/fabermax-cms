@@ -1,4 +1,6 @@
 ---
+import UiTextarea from '../../ui/Textarea.astro';
+
 interface Props {
 	id: string;
 	name?: string;
@@ -6,6 +8,8 @@ interface Props {
 	value?: string | null;
 	placeholder?: string;
 	required?: boolean;
+	disabled?: boolean;
+	readonly?: boolean;
 	class?: string;
 }
 
@@ -16,20 +20,22 @@ const {
 	value = '',
 	placeholder,
 	required = false,
+	disabled = false,
+	readonly = false,
 	class: className = '',
 	...rest
 } = Astro.props;
 ---
 
-<textarea
-	class:list={[
-		'block w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-2 text-sm text-[var(--admin-color-field-text)] placeholder:text-[var(--admin-color-field-placeholder)]',
-		className,
-	]}
+<UiTextarea
+	class={className}
 	id={id}
 	name={name}
 	rows={rows}
+	value={value}
 	placeholder={placeholder}
 	required={required}
+	disabled={disabled}
+	readonly={readonly}
 	{...rest}
->{value ?? ''}</textarea>
+/>

@@ -1,7 +1,7 @@
 ---
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminColorField from '../../../../components/admin/fields/ColorField.astro';
-import AdminActions from '../../../../components/admin/actions/Action.astro';
+import Button from '../../../../components/ui/Button.astro';
 
 import type { SiteThemeColorKey } from '../forms/themeFields';
 
@@ -76,11 +76,9 @@ const sections: Array<{
 			<p class="text-sm text-[var(--site-color-text-muted)]">
 				Review the card. If it looks right, click APPLY to continue to Components.
 			</p>
-			<AdminActions
-				buttonText="APPLY"
-				buttonType="button"
-				class="site-config-theme-apply"
-			/>
+			<div class="site-config-theme-apply flex items-center gap-3">
+				<Button type="button">APPLY</Button>
+			</div>
 		</div>
 	</div>
 </AdminSection>

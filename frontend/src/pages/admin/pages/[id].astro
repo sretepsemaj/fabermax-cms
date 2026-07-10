@@ -14,6 +14,7 @@ import type { AdminMediaImageItem } from '../../../features/media/core/types';
 
 import { getAdminPageEditView } from '../../../features/pages/admin/pageEditView';
 
+import AdminPageShell from '../../../components/admin/layout/PageShell.astro';
 import AdminPageHeader from '../../../components/admin/layout/PageHeader.astro';
 import EditPage from '../../../features/pages/admin/components/editPage/EditPage.astro';
 
@@ -63,7 +64,7 @@ const editorTitle = tf('admin.pages.edit.header.title', 'Edit {template} page', 
 ---
 
 <Layout title={tf('admin.pages.edit.header.page_title', 'Admin Page: {title}', { title: editorTitle })}>
-	<main class="mx-auto max-w-4xl p-6">
+	<AdminPageShell width="content">
 		<AdminPageHeader
 			title={editorTitle}
 			backHref="/admin/pages"
@@ -84,7 +85,7 @@ const editorTitle = tf('admin.pages.edit.header.title', 'Edit {template} page', 
 			errorMessage={errorMessage}
 			t={t}
 		/>
-	</main>
+	</AdminPageShell>
 
 	<script>
 		import { initAdminPagesEditor } from '../../../features/pages/admin/pagesEditor';
