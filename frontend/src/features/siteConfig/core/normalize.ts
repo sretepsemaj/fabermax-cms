@@ -23,6 +23,8 @@ export function normalizeSiteConfig(input: unknown): SiteConfig {
 		identity: {
 			site_name: (hasGroupedShape ? asString(identity.site_name) : asString(data.site_name)).trim() || 'My Site',
 			logo_path: hasGroupedShape ? asString(identity.logo_path) || null : asString(data.logo_path) || null,
+			logo_media_key: hasGroupedShape ? asString(identity.logo_media_key) || null : asString(data.logo_media_key) || null,
+			logo_thumb_path: hasGroupedShape ? asString(identity.logo_thumb_path) || null : asString(data.logo_thumb_path) || null,
 			logo_alt_text: hasGroupedShape ? asString(identity.logo_alt_text) || null : null,
 		},
 		brand: {

@@ -72,6 +72,8 @@ export type SiteTheme = {
 export type SiteIdentity = {
 	site_name: string;
 	logo_path?: string | null;
+	logo_media_key?: string | null;
+	logo_thumb_path?: string | null;
 	logo_alt_text?: string | null;
 };
 

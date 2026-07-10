@@ -8,12 +8,16 @@ from pydantic import BaseModel, Field
 class SiteIdentity(BaseModel):
     site_name: str = "My Site"
     logo_path: str | None = None
+    logo_media_key: str | None = None
+    logo_thumb_path: str | None = None
     logo_alt_text: str | None = None
 
 
 class SiteIdentityPatch(BaseModel):
     site_name: str | None = None
     logo_path: str | None = None
+    logo_media_key: str | None = None
+    logo_thumb_path: str | None = None
     logo_alt_text: str | None = None
 
 

@@ -121,6 +121,8 @@ export function parseSiteConfigForm(form: FormData): SiteConfig {
 		identity: {
 			site_name: siteName,
 			logo_path: readOptionalString(form, 'logo_path'),
+			logo_media_key: readOptionalString(form, 'logo_media_key'),
+			logo_thumb_path: readOptionalString(form, 'logo_thumb_path'),
 			logo_alt_text: readOptionalString(form, 'logo_alt_text') || siteName,
 		},
 		brand: {
