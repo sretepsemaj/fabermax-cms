@@ -13,7 +13,7 @@ export type HeaderNavBrandFontSize = 'sm' | 'md' | 'lg' | 'xl';
 export type HeaderNavBrandFontWeight = 'normal' | 'medium' | 'semibold' | 'bold';
 export type HeaderNavBrandLetterSpacing = 'narrow' | 'normal' | 'wide';
 export type HeaderNavBrandGap = 'tight' | 'normal' | 'wide';
-export type HeaderNavBrandLogoHeight = 'sm' | 'md' | 'lg';
+export type HeaderNavBrandLogoHeight = 'sm' | 'md' | 'lg' | 'xl';
 
 export type HeaderNavFontSize = 'sm' | 'md' | 'lg';
 export type HeaderNavFontWeight = 'normal' | 'medium' | 'semibold' | 'bold';

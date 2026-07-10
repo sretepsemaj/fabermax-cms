@@ -81,7 +81,7 @@ function asBrandGap(value: unknown): HeaderNavBrandGap {
 
 function asBrandLogoHeight(value: unknown): HeaderNavBrandLogoHeight {
 	const v = asString(value).trim();
-	if (v === 'sm' || v === 'md' || v === 'lg') return v;
+	if (v === 'sm' || v === 'md' || v === 'lg' || v === 'xl') return v;
 	return 'md';
 }
 

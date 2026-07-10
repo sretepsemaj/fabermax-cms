@@ -16,7 +16,7 @@ export type HeaderNavUpdatePayload = {
 	brand_letter_spacing: 'narrow' | 'normal' | 'wide';
 	brand_font_color: string | null;
 	brand_gap: 'tight' | 'normal' | 'wide';
-	brand_max_logo_height: 'sm' | 'md' | 'lg';
+	brand_max_logo_height: 'sm' | 'md' | 'lg' | 'xl';
 
 	nav_font_family: string | null;
 	nav_font_size: 'sm' | 'md' | 'lg';
@@ -106,7 +106,7 @@ export function parseHeaderNavSettingsForm(form: FormData): HeaderNavUpdatePaylo
 
 	const brand_max_logo_height = assertOneOf(
 		readTrimmed(form, 'brand_max_logo_height'),
-		['sm', 'md', 'lg'] as const,
+		['sm', 'md', 'lg', 'xl'] as const,
 		'Brand max logo height',
 	);
 
