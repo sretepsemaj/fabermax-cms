@@ -6,6 +6,7 @@ import ImageLinkTextSection from '../../templates/home/sections/public/ImageLink
 import ContentHeroSection from '../../templates/content/sections/public/ContentHeroSection.astro';
 import RichTextSection from '../../templates/content/sections/public/RichTextSection.astro';
 import ContentImageLinkTextSection from '../../templates/content/sections/public/ImageLinkTextSection.astro';
+import ThumbnailGridSection from '../../templates/content/sections/public/ThumbnailGridSection.astro';
 import ContactIntroSection from '../../templates/contact/sections/public/ContactIntroSection.astro';
 import ContactDetailsSection from '../../templates/contact/sections/public/ContactDetailsSection.astro';
 import ContactFormBlockSection from '../../templates/contact/sections/public/ContactFormBlockSection.astro';
@@ -22,6 +23,8 @@ const normalized = normalizePageSectionsContent(content);
 			<RichTextSection section={section} />
 		) : template === 'content' && section.type === 'image_link_text' ? (
 			<ContentImageLinkTextSection section={section} />
+		) : template === 'content' && section.type === 'thumbnail_grid' ? (
+			<ThumbnailGridSection section={section} />
 		) : template === 'contact' && section.type === 'contact_intro' ? (
 			<ContactIntroSection section={section} />
 		) : template === 'contact' && section.type === 'contact_details' ? (

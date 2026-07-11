@@ -69,6 +69,17 @@ function readContent(card: Element): Record<string, unknown> {
 		if (imageLinkRoot) image.link = readAction(imageLinkRoot);
 		content.image = image;
 	}
+	if (card.querySelector('[data-section-thumbnails]')) {
+		content.thumbnails = Array.from(card.querySelectorAll('[data-section-thumbnail-item]')).slice(0, 10).map((item) => {
+			const imagePath = inputValue(item.querySelector('[data-image-path-input]'));
+			const imageAlt = inputValue(item.querySelector('[data-thumbnail-image-field="alt"]'));
+			const linkRoot = item.querySelector('[data-thumbnail-link]');
+			return {
+				image: { source: 'path', path: imagePath, alt: imageAlt, shape: 'square' },
+				link: linkRoot ? readAction(linkRoot) : { label: '', target_type: 'external_url', page_id: null, href: '' },
+			};
+		});
+	}
 	card.querySelectorAll('[data-section-action]').forEach((actionRoot) => {
 		const key = (actionRoot as HTMLElement).dataset.sectionAction || '';
 		if (key) content[key] = readAction(actionRoot);
@@ -105,20 +116,45 @@ function sectionSummary(card: Element): string {
 	if (type === 'contact_intro') return String(content.heading || content.body || 'Contact intro section');
 	if (type === 'rich_text') return String(content.heading || content.body || 'Rich text section');
 	if (type === 'content_hero') return String(content.headline || content.body || 'Content hero section');
+	if (type === 'thumbnail_grid') {
+		const thumbnails = Array.isArray(content.thumbnails) ? content.thumbnails : [];
+		const count = thumbnails.filter((item) => {
+			const raw = item && typeof item === 'object' ? item as Record<string, unknown> : {};
+			const image = raw.image && typeof raw.image === 'object' ? raw.image as Record<string, unknown> : {};
+			return Boolean(image.path);
+		}).length;
+		return String(content.heading || `${count || 'No'} thumbnail${count === 1 ? '' : 's'}`);
+	}
 	if (type === 'image_link_text') return String(content.heading || content.body || 'Image, link, and text section');
 	return String(content.headline || content.body || 'Hero section');
 }
 
 function sectionImageStatus(card: Element): string {
-	const image = readContent(card).image as Record<string, unknown> | undefined;
+	const content = readContent(card);
+	const thumbnails = Array.isArray(content.thumbnails) ? content.thumbnails : [];
+	if (thumbnails.length) {
+		const count = thumbnails.filter((item) => {
+			const raw = item && typeof item === 'object' ? item as Record<string, unknown> : {};
+			const image = raw.image && typeof raw.image === 'object' ? raw.image as Record<string, unknown> : {};
+			return Boolean(image.path);
+		}).length;
+		return count ? `${count} thumbnail${count === 1 ? '' : 's'}` : 'No thumbnails';
+	}
+	const image = content.image as Record<string, unknown> | undefined;
 	return image?.path ? 'Image set' : 'No image';
 }
 
 function sectionActionStatus(card: Element): string {
 	const content = readContent(card);
 	const image = content.image && typeof content.image === 'object' ? content.image as Record<string, unknown> : {};
+	const thumbnailLinks = Array.isArray(content.thumbnails) ? content.thumbnails.filter((item) => {
+		const raw = item && typeof item === 'object' ? item as Record<string, unknown> : {};
+		const link = raw.link && typeof raw.link === 'object' ? raw.link as Record<string, unknown> : {};
+		return Boolean(link.href);
+	}).length : 0;
 	const labels = [actionLabel(content.primary_action), actionLabel(content.secondary_action), linkHref(image.link)].filter(Boolean);
-	return labels.length ? `${labels.length} link${labels.length === 1 ? '' : 's'}` : 'No link';
+	const count = labels.length + thumbnailLinks;
+	return count ? `${count} link${count === 1 ? '' : 's'}` : 'No link';
 }
 
 function refreshSummaries(editor: HTMLElement): void {
@@ -154,6 +190,18 @@ function updateMoveButtons(editor: HTMLElement): void {
 	items.forEach((item, index) => {
 		(item.querySelector('[data-section-move="up"]') as HTMLButtonElement | null)?.toggleAttribute('disabled', index === 0);
 		(item.querySelector('[data-section-move="down"]') as HTMLButtonElement | null)?.toggleAttribute('disabled', index === items.length - 1);
+	});
+}
+
+function updateThumbnailControls(root: ParentNode): void {
+	root.querySelectorAll?.('[data-section-thumbnails]').forEach((group) => {
+		const items = Array.from(group.querySelectorAll('[data-section-thumbnail-item]')) as HTMLElement[];
+		items.forEach((item, index) => {
+			item.dataset.thumbnailIndex = String(index);
+			(item.querySelector('[data-thumbnail-number]') as HTMLElement | null)!.textContent = String(index + 1);
+			(item.querySelector('[data-thumbnail-move="up"]') as HTMLButtonElement | null)?.toggleAttribute('disabled', index === 0);
+			(item.querySelector('[data-thumbnail-move="down"]') as HTMLButtonElement | null)?.toggleAttribute('disabled', index === items.length - 1);
+		});
 	});
 }
 
@@ -270,6 +318,32 @@ function imageFields(image: Record<string, unknown> = {}, libraryLabel = 'Page m
 	</div>`;
 }
 
+function thumbnailFields(thumbnails: Array<Record<string, unknown>> = [], libraryLabel = 'Page media'): string {
+	const items = Array.from({ length: 10 }, (_, index) => {
+		const item = thumbnails[index] && typeof thumbnails[index] === 'object' ? thumbnails[index] as Record<string, unknown> : {};
+		const image = item.image && typeof item.image === 'object' ? item.image as Record<string, unknown> : {};
+		const link = item.link && typeof item.link === 'object' ? item.link as Record<string, unknown> : {};
+		return `<div class="grid gap-3 rounded border border-[var(--site-color-border-soft)] p-3" data-section-thumbnail-item data-thumbnail-index="${index}">
+			<div class="flex flex-wrap items-center justify-between gap-2"><div class="text-sm font-semibold">Thumbnail <span data-thumbnail-number>${index + 1}</span></div><div class="flex flex-wrap gap-2"><button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="up">Move up</button><button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="down">Move down</button></div></div>
+			<div class="grid gap-3" data-image-path-picker data-image-picker-loading="Loading..." data-image-picker-failed-to-load="Failed to load" data-image-picker-uploading="Uploading..." data-image-picker-upload-failed="Upload failed">
+				<div class="grid gap-3 sm:grid-cols-[180px_1fr] sm:items-start">
+					<div class="overflow-hidden rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)]" style="aspect-ratio: 1 / 1;" data-image-preview-wrap><img class="h-full w-full object-cover hidden" alt="Selected image" loading="lazy" data-image-preview /><div class="h-full w-full flex items-center justify-center text-xs text-[var(--site-color-text-muted)]" data-image-preview-empty>No image selected</div></div>
+					<div class="grid gap-2"><input type="hidden" name="section-thumbnail-${index}-path" value="${escapeHtml(image.path)}" data-image-path-input /><div class="flex flex-wrap items-center gap-2"><input class="hidden" type="file" accept="image/jpeg,image/png,image/webp" data-image-file-input /><button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]" type="button" data-image-upload>Upload image</button><button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]" type="button" data-image-choose>Choose existing</button><button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]" type="button" data-image-clear>Clear</button><div class="text-xs text-[var(--site-color-text-muted)]" data-image-status></div></div></div>
+				</div>
+				<div class="hidden" data-image-library><div class="mt-2 flex flex-col gap-3 overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-3"><div class="flex items-center justify-between gap-2"><div class="text-sm font-medium text-[var(--site-color-text)]">${escapeHtml(libraryLabel)}</div><button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-2 py-1 text-xs text-[var(--site-color-text)]" type="button" data-image-library-close>Close</button></div><div class="grid max-h-[32rem] gap-3 overflow-y-auto pb-1 pr-1 sm:grid-cols-2 lg:grid-cols-3" data-image-library-grid></div></div></div>
+			</div>
+			<label class="grid gap-1 text-sm">Alt text<input class="rounded border px-3 py-2" data-thumbnail-image-field="alt" value="${escapeHtml(image.alt)}" /></label>
+			<div class="grid gap-2 rounded border border-[var(--site-color-border-soft)] p-3" data-thumbnail-link>
+				<div class="text-sm font-semibold">Thumbnail link</div>
+				<label class="grid gap-1 text-sm">Target<select class="rounded border px-3 py-2" data-section-action-field="target_type"><option value="external_url" ${link.target_type !== 'cms_page' ? 'selected' : ''}>External URL</option><option value="cms_page" ${link.target_type === 'cms_page' ? 'selected' : ''}>CMS page</option></select></label>
+				<label class="grid gap-1 text-sm">CMS page ID<input class="rounded border px-3 py-2" type="number" data-section-action-field="page_id" value="${escapeHtml(link.page_id)}" /></label>
+				<label class="grid gap-1 text-sm">Href<input class="rounded border px-3 py-2" data-section-action-field="href" value="${escapeHtml(link.href)}" placeholder="/gallery" /></label>
+			</div>
+		</div>`;
+	}).join('');
+	return `<div class="grid gap-3 rounded border p-3" data-section-thumbnails><div><div class="text-sm font-semibold">Thumbnails</div><p class="text-xs text-[var(--site-color-text-muted)]">Add up to ten linked thumbnails. Empty thumbnail slots will not render publicly.</p></div>${items}</div>`;
+}
+
 function editorCard(section: Record<string, any>, registry: Record<string, RegistryEntry>, template: string): HTMLElement {
 	const entry = registry[section.type];
 	const content = section.content || {};
@@ -308,6 +382,13 @@ function editorCard(section: Record<string, any>, registry: Record<string, Regis
 	}
 	if (section.type === 'image_link_text') {
 		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="image_link_text"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image, libraryLabel, true)}</div>`;
+		return card;
+	}
+	if (section.type === 'thumbnail_grid') {
+		const thumbnails = Array.isArray(content.thumbnails) ? content.thumbnails as Array<Record<string, unknown>> : [];
+		const thumbnailShape = ['natural', 'square', 'wide'].includes(String(content.thumbnail_shape)) ? String(content.thumbnail_shape) : 'square';
+		const shapeField = `<label class="grid gap-1 text-sm font-medium">Thumbnail shape<select class="rounded border px-3 py-2" data-section-field="thumbnail_shape"><option value="natural" ${thumbnailShape === 'natural' ? 'selected' : ''}>Natural image shape</option><option value="square" ${thumbnailShape === 'square' ? 'selected' : ''}>Square crop</option><option value="wide" ${thumbnailShape === 'wide' ? 'selected' : ''}>Wide crop</option></select></label>`;
+		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="thumbnail_grid"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="3" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${shapeField}${thumbnailFields(thumbnails, libraryLabel)}</div>`;
 		return card;
 	}
 	card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="hero"><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Headline<input class="rounded border px-3 py-2" data-section-field="headline" value="${escapeHtml(content.headline)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image, libraryLabel, true)}<div class="grid gap-3 md:grid-cols-2">${actionFields('primary_action', 'Primary action', content.primary_action)}${actionFields('secondary_action', 'Secondary action', content.secondary_action)}</div></div>`;
@@ -359,6 +440,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 				list.appendChild(sectionItem(section, registry, template));
 				(window as any).initImagePathPickers?.(list);
 				updateMoveButtons(editor);
+				updateThumbnailControls(editor);
 				refreshSummaries(editor);
 				selectSection(editor, section.id);
 				sync(editor);
@@ -368,6 +450,17 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			const item = target.closest('[data-page-section]') as HTMLElement | null;
 			if (!item) return;
 			const id = item.dataset.sectionId || '';
+			const thumbnailMove = target.closest('[data-thumbnail-move]') as HTMLElement | null;
+			if (thumbnailMove) {
+				const thumbnail = thumbnailMove.closest('[data-section-thumbnail-item]') as HTMLElement | null;
+				if (!thumbnail) return;
+				if (thumbnailMove.dataset.thumbnailMove === 'up') thumbnail.previousElementSibling?.before(thumbnail);
+				else thumbnail.nextElementSibling?.after(thumbnail);
+				updateThumbnailControls(item);
+				refreshSummaries(editor);
+				sync(editor);
+				return;
+			}
 			if (target.closest('[data-section-delete]')) {
 				const next = item.nextElementSibling || item.previousElementSibling;
 				item.remove();
@@ -402,6 +495,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 
 		updatePicker(editor);
 		updateMoveButtons(editor);
+		updateThumbnailControls(editor);
 		refreshSummaries(editor);
 		const first = editor.querySelector('[data-page-section]') as HTMLElement | null;
 		if (first) selectSection(editor, first.dataset.sectionId || '');

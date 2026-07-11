@@ -1,5 +1,5 @@
 import type { PageSection, PageSectionRegistry } from '../../../sections/core/types';
-import { defaultContentHeroContent, defaultContentImageLinkTextContent, defaultRichTextContent } from './defaults';
+import { defaultContentHeroContent, defaultContentImageLinkTextContent, defaultRichTextContent, defaultThumbnailGridContent } from './defaults';
 
 function text(value: unknown): string {
 	return typeof value === 'string' ? value.trim() : '';
@@ -45,6 +45,25 @@ export const contentSectionRegistry: PageSectionRegistry = {
 		defaultContent: defaultContentImageLinkTextContent,
 		summarize(section: PageSection): string {
 			return text(section.content.heading) || text(section.content.body) || 'Image, link, and text section';
+		},
+	},
+	thumbnail_grid: {
+		type: 'thumbnail_grid',
+		label: 'Thumbnail Grid',
+		description: 'A block of up to ten linked thumbnails.',
+		defaultLayout: 'thumbnail_grid.grid',
+		layouts: [
+			{ key: 'thumbnail_grid.grid', label: 'Grid', description: 'Responsive thumbnail grid.' },
+		],
+		defaultContent: defaultThumbnailGridContent,
+		summarize(section: PageSection): string {
+			const thumbnails = Array.isArray(section.content.thumbnails) ? section.content.thumbnails : [];
+			const count = thumbnails.filter((item) => {
+				const raw = item && typeof item === 'object' ? item as Record<string, unknown> : {};
+				const image = raw.image && typeof raw.image === 'object' ? raw.image as Record<string, unknown> : {};
+				return Boolean(image.path);
+			}).length;
+			return text(section.content.heading) || `${count || 'No'} thumbnail${count === 1 ? '' : 's'}`;
 		},
 	},
 };

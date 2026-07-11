@@ -1,4 +1,4 @@
-import { PAGE_SECTIONS_SCHEMA, type PageSection, type PageSectionAction, type PageSectionImage, type PageSectionsContent } from '../../../sections/core/types';
+import { PAGE_SECTIONS_SCHEMA, type PageSection, type PageSectionAction, type PageSectionImage, type PageSectionThumbnail, type PageSectionsContent } from '../../../sections/core/types';
 import { createPageSectionId } from '../../../sections/core/normalize';
 
 export function defaultContentSectionAction(label = '', href = ''): PageSectionAction {
@@ -34,6 +34,22 @@ export function defaultContentImageLinkTextContent(): Record<string, unknown> {
 	};
 }
 
+export function defaultContentThumbnail(): PageSectionThumbnail {
+	return {
+		image: { source: 'path', path: '', alt: '', shape: 'square' },
+		link: defaultContentSectionAction('', ''),
+	};
+}
+
+export function defaultThumbnailGridContent(): Record<string, unknown> {
+	return {
+		heading: '',
+		body: '',
+		thumbnail_shape: 'square',
+		thumbnails: Array.from({ length: 4 }, () => defaultContentThumbnail()),
+	};
+}
+
 export function createDefaultContentSection(type = 'rich_text', layout?: string): PageSection {
 	if (type === 'content_hero') {
 		return {
@@ -50,6 +66,15 @@ export function createDefaultContentSection(type = 'rich_text', layout?: string)
 			type: 'image_link_text',
 			layout: layout || 'image_link_text.image_left',
 			content: defaultContentImageLinkTextContent(),
+		};
+	}
+
+	if (type === 'thumbnail_grid') {
+		return {
+			id: createPageSectionId(),
+			type: 'thumbnail_grid',
+			layout: layout || 'thumbnail_grid.grid',
+			content: defaultThumbnailGridContent(),
 		};
 	}
 

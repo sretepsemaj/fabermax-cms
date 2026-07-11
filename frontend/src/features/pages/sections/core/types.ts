@@ -11,6 +11,11 @@ export type PageSectionImage = {
 	link?: PageSectionAction;
 };
 
+export type PageSectionThumbnail = {
+	image: PageSectionImage;
+	link?: PageSectionAction;
+};
+
 export type PageSectionAction = {
 	label: string;
 	target_type: 'cms_page' | 'external_url';
