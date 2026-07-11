@@ -7,9 +7,10 @@ type Props = {
 	images?: AdminMediaImageItem[];
 	t?: (key: string, fallback: string) => string;
 	sectionImageField?: string;
+	mediaRole?: string;
 };
 
-const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback, sectionImageField } = Astro.props;
+const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback, sectionImageField, mediaRole = '' } = Astro.props;
 ---
 
 <div
@@ -19,6 +20,7 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 	data-image-picker-failed-to-load={t('admin.media.image_picker.failed_to_load', 'Failed to load')}
 	data-image-picker-uploading={t('admin.media.image_picker.uploading', 'Uploading...')}
 	data-image-picker-upload-failed={t('admin.media.image_picker.upload_failed', 'Upload failed')}
+	data-image-media-role={mediaRole}
 >
 	<div class="grid gap-3 sm:grid-cols-[180px_1fr] sm:items-start">
 		<div
@@ -175,8 +177,12 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 		});
 	}
 
-	async function uploadFile(file: File): Promise<AdminContentMediaUploadResponse> {
-		return await uploadAdminContentMedia(file, { title: file.name.replace(/\.[^.]+$/, '') });
+	async function uploadFile(root: HTMLElement, file: File): Promise<AdminContentMediaUploadResponse> {
+		const mediaRole = root.dataset.imageMediaRole?.trim();
+		return await uploadAdminContentMedia(file, {
+			title: file.name.replace(/\.[^.]+$/, ''),
+			media_role: mediaRole || undefined,
+		});
 	}
 
 	function initImagePathPickers(root: ParentNode | null = document): void {
@@ -232,7 +238,7 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 				if (!file) return;
 				setStatus(pickerRoot, uploadingMessage);
 				try {
-					const uploaded = await uploadFile(file);
+					const uploaded = await uploadFile(pickerRoot, file);
 					setValue(pickerRoot, uploaded.webp_path);
 					syncPreview(pickerRoot);
 					setStatus(pickerRoot, '');

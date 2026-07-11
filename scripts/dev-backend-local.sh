@@ -26,8 +26,7 @@ export DATA_DIR DB_PATH DATABASE_URL
 export PYTHONPATH=backend
 
 mkdir -p "$(dirname "$DB_PATH")"
-mkdir -p "$DATA_DIR/media/media/images/thumbs"
-mkdir -p "$DATA_DIR/media/media/images/webp"
+mkdir -p "$DATA_DIR/media"
 
 .venv/bin/python backend/app/utils/scripts/create_admin_user.py
 

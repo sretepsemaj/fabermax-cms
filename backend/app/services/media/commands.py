@@ -10,7 +10,6 @@ from app.core.config import (
     ALLOWED_IMAGE_FILE_TYPES,
     IMAGE_THUMB_WIDTH,
     MAX_UPLOAD_SIZE_MB,
-    MEDIA_URL_PREFIX,
 )
 from app.models import Media
 from app.services.media._normalizers import (
@@ -22,13 +21,10 @@ from app.services.media._normalizers import (
 from app.services.media._paths import ensure_unique_slug_db, normalize_file_key
 from app.services.media._policies import enforce_featured_limit_db
 from app.services.media._serializers import row_to_media_item
-from app.services.media._storage import delete_media_file, get_media_media_dirs
+from app.services.media._storage import delete_media_file, get_image_media_storage_for_role
 from app.services.media._strings import csv_or_list
 from app.services.media.images._processing import open_uploaded_image, save_webp
 from app.utils.time import utc_now
-
-
-FILE_DIR, THUMB_DIR = get_media_media_dirs("images")
 
 
 def save_admin_media_db(
@@ -46,6 +42,11 @@ def save_admin_media_db(
         raise HTTPException(404, "Media not found")
 
     patch = dict(payload or {})
+    target_media_role = (
+        patch_string(patch, "media_role", row.media_role)
+        or row.media_role
+        or "media_image"
+    )
 
     replacing_file = raw is not None or content_type is not None
 
@@ -63,14 +64,15 @@ def save_admin_media_db(
 
         img = open_uploaded_image(raw)
 
-        file_path = FILE_DIR / f"{key}.webp"
-        thumb_path = THUMB_DIR / f"{key}.webp"
+        file_dir, thumb_dir, url_base = get_image_media_storage_for_role(target_media_role)
+        file_path = file_dir / f"{key}.webp"
+        thumb_path = thumb_dir / f"{key}.webp"
 
         save_webp(img, file_path)
         save_webp(img, thumb_path, max_w=IMAGE_THUMB_WIDTH)
 
-        row.file_path = f"{MEDIA_URL_PREFIX}/media/images/webp/{key}.webp"
-        row.thumb_path = f"{MEDIA_URL_PREFIX}/media/images/thumbs/{key}.webp"
+        row.file_path = f"{url_base}/webp/{key}.webp"
+        row.thumb_path = f"{url_base}/thumbs/{key}.webp"
 
     # --- PATCH VALUES ---
     current = row_to_media_item(row)
