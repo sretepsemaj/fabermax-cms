@@ -1,18 +1,29 @@
 ---
+import PageContainer from '../../../../../../components/public/PageContainer.astro';
+import SectionHeading from '../../../../../../components/public/SectionHeading.astro';
+import SectionShell from '../../../../../../components/public/SectionShell.astro';
 import type { PageSection } from '../../../../sections/core/types';
 
 type Props = { section: PageSection };
 const { section } = Astro.props as Props;
 const content = (section.content || {}) as Record<string, any>;
 const alignment = section.layout.endsWith('.left') ? 'left' : section.layout.endsWith('.right') ? 'right' : 'center';
-const alignmentClass = alignment === 'left'
-	? 'mr-auto text-left'
+const positionClass = alignment === 'left'
+	? 'mr-auto'
 	: alignment === 'right'
-		? 'ml-auto text-right'
-		: 'mx-auto text-center';
+		? 'ml-auto'
+		: 'mx-auto';
 ---
-<section class={`grid w-full max-w-[var(--site-content-width)] gap-3 ${alignmentClass}`}>
-	{content.eyebrow ? <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--site-color-text-muted)]">{content.eyebrow}</p> : null}
-	{content.heading ? <h1 class="text-4xl font-semibold tracking-tight">{content.heading}</h1> : null}
-	{content.body ? <p class="text-base leading-7 text-[var(--site-color-text-muted)]">{content.body}</p> : null}
-</section>
+<SectionShell spacing="default">
+	<PageContainer width="site">
+		<SectionHeading
+			eyebrow={content.eyebrow}
+			heading={content.heading}
+			body={content.body}
+			as="h1"
+			size="hero"
+			align={alignment}
+			class={positionClass}
+		/>
+	</PageContainer>
+</SectionShell>

@@ -1,4 +1,11 @@
 ---
+import Button from '../../../../../../components/ui/Button.astro';
+import Input from '../../../../../../components/ui/Input.astro';
+import Textarea from '../../../../../../components/ui/Textarea.astro';
+import PageContainer from '../../../../../../components/public/PageContainer.astro';
+import PublicPanel from '../../../../../../components/public/PublicPanel.astro';
+import SectionHeading from '../../../../../../components/public/SectionHeading.astro';
+import SectionShell from '../../../../../../components/public/SectionShell.astro';
 import type { PageSection } from '../../../../sections/core/types';
 
 type Props = { section: PageSection };
@@ -12,18 +19,19 @@ const alignmentClass = alignment === 'left'
 		? 'ml-auto'
 		: 'mx-auto';
 ---
-<section class={`grid w-full max-w-[var(--site-content-width)] gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-5 ${alignmentClass}`}>
-	{content.heading || content.body ? (
-		<header class="grid gap-2">
-			{content.heading ? <h2 class="text-2xl font-semibold tracking-tight">{content.heading}</h2> : null}
-			{content.body ? <p class="text-sm leading-6 text-[var(--site-color-text-muted)]">{content.body}</p> : null}
-		</header>
-	) : null}
+<SectionShell spacing="compact">
+	<PageContainer width="site">
+		<PublicPanel class:list={['grid w-full max-w-[var(--site-content-width)] gap-4', alignmentClass]}>
+			{content.heading || content.body ? (
+				<SectionHeading heading={content.heading} body={content.body} as="h2" size="compact" />
+			) : null}
 
-	<form class="grid gap-3">
-		<label class="grid gap-1 text-sm font-medium">Name<input class="rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] px-3 py-2 font-normal" type="text" name="name" /></label>
-		<label class="grid gap-1 text-sm font-medium">Email<input class="rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] px-3 py-2 font-normal" type="email" name="email" /></label>
-		<label class="grid gap-1 text-sm font-medium">Message<textarea class="min-h-32 rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] px-3 py-2 font-normal" name="message"></textarea></label>
-		<button class="justify-self-start rounded-[var(--site-radius-button)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm font-semibold text-[var(--site-color-button-text)]" type="button">{submitLabel}</button>
-	</form>
-</section>
+			<form class="grid gap-3">
+				<label class="grid gap-1 text-sm font-medium">Name<Input type="text" name="name" /></label>
+				<label class="grid gap-1 text-sm font-medium">Email<Input type="email" name="email" /></label>
+				<label class="grid gap-1 text-sm font-medium">Message<Textarea class="min-h-32" name="message" /></label>
+				<Button class="justify-self-start" type="button">{submitLabel}</Button>
+			</form>
+		</PublicPanel>
+	</PageContainer>
+</SectionShell>
