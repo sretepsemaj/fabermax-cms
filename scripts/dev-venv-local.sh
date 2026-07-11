@@ -34,7 +34,7 @@ export PUBLIC_API_BASE_URL="${PUBLIC_API_BASE_URL:-/api}"
 export ASTRO_ALLOWED_HOSTS="${ASTRO_ALLOWED_HOSTS:-localhost,127.0.0.1}"
 export ASTRO_CHECK_ORIGIN="${ASTRO_CHECK_ORIGIN:-false}"
 
-mkdir -p "$DATA_DIR/media/media/images/thumbs" "$DATA_DIR/media/media/images/webp"
+mkdir -p "$DATA_DIR/media"
 
 check_port_available() {
   local host="$1"

@@ -7,18 +7,15 @@ from typing import Any
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.core.config import IMAGE_THUMB_WIDTH, MAX_UPLOAD_SIZE_MB, MEDIA_URL_PREFIX, ALLOWED_IMAGE_FILE_TYPES
+from app.core.config import IMAGE_THUMB_WIDTH, MAX_UPLOAD_SIZE_MB, ALLOWED_IMAGE_FILE_TYPES
 from app.models import Media
 from app.services.media._normalizers import normalize_status
 from app.services.media._paths import ensure_unique_slug_db
 from app.services.media._policies import enforce_featured_limit_db
 from app.services.media._serializers import row_to_media_item
-from app.services.media._storage import get_media_media_dirs
+from app.services.media._storage import get_image_media_storage_for_role
 from app.services.media._strings import slugify, split_csv 
 from app.services.media.images._processing import open_uploaded_image, save_webp
-
-
-FILE_DIR, THUMB_DIR = get_media_media_dirs("images")
 
 
 def new_file_base(title: str | None) -> str:
@@ -63,8 +60,9 @@ def process_upload_db(
         title or file_base,
     )
 
-    file_path = FILE_DIR / f"{file_base}.webp"
-    thumb_path = THUMB_DIR / f"{file_base}.webp"
+    file_dir, thumb_dir, url_base = get_image_media_storage_for_role(media_role)
+    file_path = file_dir / f"{file_base}.webp"
+    thumb_path = thumb_dir / f"{file_base}.webp"
 
     save_webp(img, file_path)
     save_webp(img, thumb_path, max_w=IMAGE_THUMB_WIDTH)
@@ -83,8 +81,8 @@ def process_upload_db(
         media_role=media_role or "media_image",
         status=normalized_status,
         is_featured=normalized_is_featured,
-        file_path=f"{MEDIA_URL_PREFIX}/media/images/webp/{file_path.name}",
-        thumb_path=f"{MEDIA_URL_PREFIX}/media/images/thumbs/{thumb_path.name}",
+        file_path=f"{url_base}/webp/{file_path.name}",
+        thumb_path=f"{url_base}/thumbs/{thumb_path.name}",
         collection=normalized_collection,
         category=normalized_category,
         slug=slug,

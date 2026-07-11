@@ -22,7 +22,7 @@ const secondary = (content.secondary_action && typeof content.secondary_action =
 	</label>
 	<div class="grid gap-2 rounded border border-[var(--site-color-border-soft)] p-3">
 		<div class="text-sm font-semibold">Image</div>
-		<ImagePathPicker fieldName={`section-${section.id}-image-path`} fieldValue={String(image.path || '')} sectionImageField="path" />
+		<ImagePathPicker fieldName={`section-${section.id}-image-path`} fieldValue={String(image.path || '')} sectionImageField="path" mediaRole="home_image" />
 		<label class="grid gap-1 text-sm">Alt text
 			<input class="rounded border px-3 py-2" data-section-image-field="alt" value={image.alt || ''} />
 		</label>

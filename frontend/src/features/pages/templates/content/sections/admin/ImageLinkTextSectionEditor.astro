@@ -17,7 +17,7 @@ const imageLink = (image.link && typeof image.link === 'object') ? image.link as
 	</label>
 	<div class="grid gap-2 rounded border border-[var(--site-color-border-soft)] p-3">
 		<div class="text-sm font-semibold">Image</div>
-		<ImagePathPicker fieldName={`section-${section.id}-image-path`} fieldValue={String(image.path || '')} sectionImageField="path" />
+		<ImagePathPicker fieldName={`section-${section.id}-image-path`} fieldValue={String(image.path || '')} sectionImageField="path" mediaRole="content_image" />
 		<label class="grid gap-1 text-sm">Alt text<input class="rounded border px-3 py-2" data-section-image-field="alt" value={image.alt || ''} /></label>
 		<div class="grid gap-2 rounded border border-[var(--site-color-border-soft)] p-3" data-section-image-link>
 			<div class="text-sm font-semibold">Image click target</div>
