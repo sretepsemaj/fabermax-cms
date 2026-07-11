@@ -15,6 +15,7 @@ const imageLink = (image.link && typeof image.link === 'object') ? image.link as
 const primary = (content.primary_action && typeof content.primary_action === 'object') ? content.primary_action as Record<string, any> : {};
 const secondary = (content.secondary_action && typeof content.secondary_action === 'object') ? content.secondary_action as Record<string, any> : {};
 const imageSrc = resolveCmsImageSrc(String(image.path || ''));
+const imageShape = (['natural', 'square', 'wide'].includes(String(image.shape)) ? String(image.shape) : 'natural') as 'natural' | 'square' | 'wide';
 const hasImage = Boolean(imageSrc);
 const imageHref = typeof imageLink.href === 'string' ? imageLink.href.trim() : '';
 const imageRight = section.layout === 'hero.image_right';
@@ -39,6 +40,7 @@ const centered = !(imageRight && hasImage);
 			href={imageHref}
 			labelFallback={content.headline || 'View image link'}
 			width="hero"
+			shape={imageShape}
 		/>
 	</PageContainer>
 </SectionShell>

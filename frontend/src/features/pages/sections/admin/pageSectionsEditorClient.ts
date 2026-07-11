@@ -61,8 +61,10 @@ function readContent(card: Element): Record<string, unknown> {
 	});
 	const imagePath = inputValue(card.querySelector('[data-section-image-field="path"]'));
 	const imageAlt = inputValue(card.querySelector('[data-section-image-field="alt"]'));
+	const imageShape = inputValue(card.querySelector('[data-section-image-field="shape"]'));
 	if (card.querySelector('[data-section-image-field]')) {
 		const image: Record<string, unknown> = { source: 'path', path: imagePath, alt: imageAlt };
+		if (['natural', 'square', 'wide'].includes(imageShape)) image.shape = imageShape;
 		const imageLinkRoot = card.querySelector('[data-section-image-link]');
 		if (imageLinkRoot) image.link = readAction(imageLinkRoot);
 		content.image = image;
@@ -224,8 +226,10 @@ function mediaLabel(template: string): string {
 	return 'Page media';
 }
 
-function imageFields(image: Record<string, unknown> = {}, libraryLabel = 'Page media'): string {
+function imageFields(image: Record<string, unknown> = {}, libraryLabel = 'Page media', includeShape = false): string {
 	const link = image.link && typeof image.link === 'object' ? image.link as Record<string, unknown> : {};
+	const shape = ['natural', 'square', 'wide'].includes(String(image.shape)) ? String(image.shape) : 'natural';
+	const shapeField = includeShape ? `<label class="grid gap-1 text-sm">Image shape<select class="rounded border px-3 py-2" data-section-image-field="shape"><option value="natural" ${shape === 'natural' ? 'selected' : ''}>Natural image shape</option><option value="square" ${shape === 'square' ? 'selected' : ''}>Square crop</option><option value="wide" ${shape === 'wide' ? 'selected' : ''}>Wide crop</option></select></label>` : '';
 	return `<div class="grid gap-2 rounded border p-3">
 		<div class="text-sm font-semibold">Image</div>
 		<div class="grid gap-3" data-image-path-picker data-image-picker-loading="Loading..." data-image-picker-failed-to-load="Failed to load" data-image-picker-uploading="Uploading..." data-image-picker-upload-failed="Upload failed">
@@ -256,6 +260,7 @@ function imageFields(image: Record<string, unknown> = {}, libraryLabel = 'Page m
 			</div>
 		</div>
 		<label class="grid gap-1 text-sm">Alt text<input class="rounded border px-3 py-2" data-section-image-field="alt" value="${escapeHtml(image.alt)}" /></label>
+		${shapeField}
 		<div class="grid gap-2 rounded border border-[var(--site-color-border-soft)] p-3" data-section-image-link>
 			<div class="text-sm font-semibold">Image click target</div>
 			<label class="grid gap-1 text-sm">Target<select class="rounded border px-3 py-2" data-section-action-field="target_type"><option value="external_url" ${link.target_type !== 'cms_page' ? 'selected' : ''}>External URL</option><option value="cms_page" ${link.target_type === 'cms_page' ? 'selected' : ''}>CMS page</option></select></label>
@@ -305,7 +310,7 @@ function editorCard(section: Record<string, any>, registry: Record<string, Regis
 		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="image_link_text"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image, libraryLabel)}</div>`;
 		return card;
 	}
-	card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="hero"><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Headline<input class="rounded border px-3 py-2" data-section-field="headline" value="${escapeHtml(content.headline)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image, libraryLabel)}<div class="grid gap-3 md:grid-cols-2">${actionFields('primary_action', 'Primary action', content.primary_action)}${actionFields('secondary_action', 'Secondary action', content.secondary_action)}</div></div>`;
+	card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="hero"><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Headline<input class="rounded border px-3 py-2" data-section-field="headline" value="${escapeHtml(content.headline)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image, libraryLabel, true)}<div class="grid gap-3 md:grid-cols-2">${actionFields('primary_action', 'Primary action', content.primary_action)}${actionFields('secondary_action', 'Secondary action', content.secondary_action)}</div></div>`;
 	return card;
 }
 
@@ -387,7 +392,9 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 
 		list.addEventListener('keydown', (event) => {
 			if (event.key !== 'Enter' && event.key !== ' ') return;
-			const item = (event.target as HTMLElement | null)?.closest('[data-page-section]') as HTMLElement | null;
+			const target = event.target as HTMLElement | null;
+			if (!target || target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return;
+			const item = target.closest('[data-page-section]') as HTMLElement | null;
 			if (!item) return;
 			event.preventDefault();
 			selectSection(editor, item.dataset.sectionId || '');
