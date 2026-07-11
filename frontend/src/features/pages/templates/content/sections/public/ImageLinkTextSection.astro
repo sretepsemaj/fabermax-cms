@@ -1,4 +1,8 @@
 ---
+import MediaFigure from '../../../../../../components/public/MediaFigure.astro';
+import PageContainer from '../../../../../../components/public/PageContainer.astro';
+import SectionHeading from '../../../../../../components/public/SectionHeading.astro';
+import SectionShell from '../../../../../../components/public/SectionShell.astro';
 import { resolveCmsImageSrc } from '../../../../../media/images/core/paths';
 import type { PageSection } from '../../../../sections/core/types';
 
@@ -8,25 +12,21 @@ const content = (section.content || {}) as Record<string, any>;
 const image = (content.image && typeof content.image === 'object') ? content.image as Record<string, any> : {};
 const imageLink = (image.link && typeof image.link === 'object') ? image.link as Record<string, any> : {};
 const imageSrc = resolveCmsImageSrc(String(image.path || ''));
+const imageShape = (['natural', 'square', 'wide'].includes(String(image.shape)) ? String(image.shape) : 'natural') as 'natural' | 'square' | 'wide';
 const imageHref = typeof imageLink.href === 'string' ? imageLink.href.trim() : '';
 const imageRight = section.layout === 'image_link_text.image_right';
 ---
-<section class="w-full px-6 py-14 md:py-20">
-	<div class="mx-auto grid w-full max-w-[var(--site-container-width)] gap-10 md:grid-cols-2 md:items-center md:gap-14">
-		{imageSrc ? (
-			<figure class:list={['mx-auto w-full max-w-[30rem]', imageRight ? 'md:order-2' : '']}>
-				{imageHref ? (
-					<a href={imageHref} class="block" aria-label={image.alt || content.heading || 'View image link'}>
-						<img src={imageSrc} alt={image.alt || content.heading || ''} loading="lazy" class="aspect-square w-full object-cover" />
-					</a>
-				) : (
-					<img src={imageSrc} alt={image.alt || content.heading || ''} loading="lazy" class="aspect-square w-full object-cover" />
-				)}
-			</figure>
-		) : null}
-		<div class="grid max-w-xl gap-5">
-			{content.heading ? <h2 class="text-3xl font-semibold tracking-tight md:text-4xl">{content.heading}</h2> : null}
-			{content.body ? <p class="text-base leading-8 text-[var(--site-color-text-muted)]">{content.body}</p> : null}
-		</div>
-	</div>
-</section>
+<SectionShell spacing="compact">
+	<PageContainer class="grid gap-10 md:grid-cols-2 md:items-center md:gap-14">
+		<MediaFigure
+			src={imageSrc}
+			alt={image.alt || content.heading || ''}
+			href={imageHref}
+			labelFallback={content.heading || 'View image link'}
+			shape={imageShape}
+			width="default"
+			class:list={[imageRight ? 'md:order-2' : '']}
+		/>
+		<SectionHeading heading={content.heading} body={content.body} as="h2" size="section" />
+	</PageContainer>
+</SectionShell>

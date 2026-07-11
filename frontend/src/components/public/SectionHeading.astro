@@ -1,6 +1,6 @@
 ---
 type HeadingAlign = 'left' | 'center' | 'right';
-type HeadingSize = 'hero' | 'section' | 'compact';
+type HeadingSize = 'display' | 'hero' | 'section' | 'compact';
 type HeadingTag = 'h1' | 'h2' | 'h3';
 
 interface Props {
@@ -45,6 +45,10 @@ const classes = ['public-section-heading', className].filter(Boolean).join(' ');
 		max-width: 48rem;
 	}
 
+	.public-section-heading[data-size='display'] {
+		max-width: 48rem;
+	}
+
 	.public-section-heading[data-align='center'] {
 		justify-items: center;
 		margin-inline: auto;
@@ -79,6 +83,11 @@ const classes = ['public-section-heading', className].filter(Boolean).join(' ');
 		max-width: 42rem;
 	}
 
+	.public-section-heading[data-size='display'] .public-section-heading__title {
+		font-size: 2.25rem;
+		max-width: 42rem;
+	}
+
 	.public-section-heading[data-size='compact'] .public-section-heading__title {
 		font-size: 1.5rem;
 	}
@@ -102,6 +111,10 @@ const classes = ['public-section-heading', className].filter(Boolean).join(' ');
 
 		.public-section-heading[data-size='hero'] .public-section-heading__title {
 			font-size: 2.25rem;
+		}
+
+		.public-section-heading[data-size='display'] .public-section-heading__title {
+			font-size: 3rem;
 		}
 
 		.public-section-heading[data-size='hero'] .public-section-heading__body {

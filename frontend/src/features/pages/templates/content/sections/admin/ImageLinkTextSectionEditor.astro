@@ -7,6 +7,7 @@ const { section } = Astro.props as Props;
 const content = (section.content || {}) as Record<string, any>;
 const image = (content.image && typeof content.image === 'object') ? content.image as Record<string, any> : {};
 const imageLink = (image.link && typeof image.link === 'object') ? image.link as Record<string, any> : {};
+const imageShape = ['natural', 'square', 'wide'].includes(String(image.shape)) ? String(image.shape) : 'natural';
 ---
 <div class="grid gap-4" data-section-editor data-section-id={section.id} data-section-type="image_link_text">
 	<label class="grid gap-1 text-sm font-medium">Heading
@@ -19,6 +20,13 @@ const imageLink = (image.link && typeof image.link === 'object') ? image.link as
 		<div class="text-sm font-semibold">Image</div>
 		<ImagePathPicker fieldName={`section-${section.id}-image-path`} fieldValue={String(image.path || '')} sectionImageField="path" />
 		<label class="grid gap-1 text-sm">Alt text<input class="rounded border px-3 py-2" data-section-image-field="alt" value={image.alt || ''} /></label>
+		<label class="grid gap-1 text-sm">Image shape
+			<select class="rounded border px-3 py-2" data-section-image-field="shape">
+				<option value="natural" selected={imageShape === 'natural'}>Natural image shape</option>
+				<option value="square" selected={imageShape === 'square'}>Square crop</option>
+				<option value="wide" selected={imageShape === 'wide'}>Wide crop</option>
+			</select>
+		</label>
 		<div class="grid gap-2 rounded border border-[var(--site-color-border-soft)] p-3" data-section-image-link>
 			<div class="text-sm font-semibold">Image click target</div>
 			<label class="grid gap-1 text-sm">Target

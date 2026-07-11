@@ -6,7 +6,7 @@ export function defaultContentSectionAction(label = '', href = ''): PageSectionA
 }
 
 export function defaultContentSectionImage(): PageSectionImage {
-	return { source: 'path', path: '', alt: '', link: defaultContentSectionAction('', '') };
+	return { source: 'path', path: '', alt: '', shape: 'natural', link: defaultContentSectionAction('', '') };
 }
 
 export function defaultContentHeroContent(): Record<string, unknown> {
