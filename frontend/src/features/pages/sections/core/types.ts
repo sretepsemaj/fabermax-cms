@@ -1,10 +1,18 @@
 export const PAGE_SECTIONS_SCHEMA = 'page.sections.v1';
 
 // Section types are template-scoped: `image_link_text` in Home and Content are distinct `(template, type)` pairs.
+export type PageSectionImageShape = 'natural' | 'square' | 'wide';
+
 export type PageSectionImage = {
 	source: 'path';
 	path: string;
 	alt?: string;
+	shape?: PageSectionImageShape;
+	link?: PageSectionAction;
+};
+
+export type PageSectionThumbnail = {
+	image: PageSectionImage;
 	link?: PageSectionAction;
 };
 
