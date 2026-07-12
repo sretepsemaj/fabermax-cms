@@ -38,8 +38,8 @@ __pycache__/
 .idea/
 
 # backend generated content/media (runtime data)
-backend/data/content/*.json
-backend/data/media/meta/*.json
+backend/data/media/images/content/
+backend/data/media/images/
 backend/data/media/thumb/*
 backend/data/media/webp/*
 backend/data/*.db
