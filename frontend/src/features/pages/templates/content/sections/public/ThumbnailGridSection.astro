@@ -1,6 +1,5 @@
 ---
 import PageContainer from '../../../../../../components/public/PageContainer.astro';
-import SectionHeading from '../../../../../../components/public/SectionHeading.astro';
 import SectionShell from '../../../../../../components/public/SectionShell.astro';
 import { resolveCmsImageSrc } from '../../../../../media/images/core/paths';
 import type { PageSection } from '../../../../sections/core/types';
@@ -23,7 +22,12 @@ const thumbnails = rawThumbnails.slice(0, 10).map((item: unknown) => {
 ---
 <SectionShell spacing="compact">
 	<PageContainer width="site" class="grid gap-8">
-		<SectionHeading heading={content.heading} body={content.body} as="h2" size="section" />
+		{content.heading || content.body ? (
+			<div class="thumbnail-grid__heading">
+				{content.heading ? <h2 class="thumbnail-grid__title">{content.heading}</h2> : null}
+				{content.body ? <p class="thumbnail-grid__body">{content.body}</p> : null}
+			</div>
+		) : null}
 		{thumbnails.length ? (
 			<div class="thumbnail-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" data-thumbnail-shape={thumbnailShape}>
 				{thumbnails.map((thumbnail) => (
@@ -41,13 +45,40 @@ const thumbnails = rawThumbnails.slice(0, 10).map((item: unknown) => {
 </SectionShell>
 
 <style>
-	.thumbnail-grid__image {
-		display: block;
+	.thumbnail-grid__heading {
+		display: grid;
+		gap: 1.25rem;
+		max-width: none;
 		width: 100%;
 	}
 
+	.thumbnail-grid__title {
+		font-size: 1.875rem;
+		font-weight: var(--site-font-weight-semibold, 600);
+		letter-spacing: -0.025em;
+		margin: 0;
+		max-width: none;
+	}
+
+	.thumbnail-grid__body {
+		color: var(--site-color-text-muted);
+		font-size: 1rem;
+		line-height: 2;
+		margin: 0;
+		max-width: none;
+		width: 100%;
+	}
+
+	.thumbnail-grid__image {
+		display: block;
+		width: 100%;
+		background: color-mix(in srgb, var(--site-color-panel) 72%, transparent);
+	}
+
 	.thumbnail-grid[data-thumbnail-shape='natural'] .thumbnail-grid__image {
+		aspect-ratio: 1 / 1;
 		height: auto;
+		object-fit: contain;
 	}
 
 	.thumbnail-grid[data-thumbnail-shape='square'] .thumbnail-grid__image {
