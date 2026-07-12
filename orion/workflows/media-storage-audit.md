@@ -1,66 +1,84 @@
-# Media Storage Audit
+# Media Storage + Thumbnail Grid Audit
 
-Branch: `media-storage-audit`
+Branch: `public-section-components`
 
-This is an audit/planning pass only. No backend/frontend refactor, file migration, commit, or push was performed.
+This is an audit/planning pass only. No backend refactor, frontend behavior change, media file migration, commit, or push was performed.
 
 ## Read-first context
 
-Requested docs inspected:
+Inspected/requested docs:
 
 - `orion/workflows/component-system-plan.md`
 - `orion/workflows/site-config-logo-media-audit.md`
 - `orion/workflows/header-nav-logo-investigation.md`
 
-Requested but not present in this checkout:
+Also checked the current source after the recent media path purpose-routing merge on `main`.
 
-- `orion/workflows/public-section-component-audit.md`
+Important context:
 
-Relevant guidance carried forward:
+- Shared systems should own reusable mechanics.
+- Feature/template domains should own active references and render decisions.
+- Media owns upload processing, generated variants, stored paths, metadata, and delete mechanics.
+- Site Config owns active logo selection; Header/Footer consume resolved render paths only.
+- Page sections own their section payloads and should not need to know filesystem details beyond selected media paths.
 
-- Shared systems should own reusable mechanics, not domain decisions.
-- Home/Content/Contact sections should remain template/domain-owned feature assemblies.
-- Site Config owns active branding/logo identity; Header Nav/Footer consume resolved render paths only.
-- Media owns upload processing, storage paths, metadata, deletion, and library/gallery asset management.
-- Existing `/media/media/images/...` paths are a real stored/public contract and should not be broken during cleanup.
+## Current answer: why Thumbnail Grid still renders webp paths
 
-## Current system summary
-
-The current image media system has one shared backend upload/processing path. All image uploads, regardless of caller or role, are written into the same image folders:
+The backend and picker already create/receive both a full webp and a thumb:
 
 ```text
-backend/data/media/media/images/webp/<file_key>.webp
-backend/data/media/media/images/thumbs/<file_key>.webp
+Media.file_path  -> /media/images/<purpose>/webp/<file_key>.webp
+Media.thumb_path -> /media/images/<purpose>/thumbs/<file_key>.webp
 ```
 
-With `MEDIA_URL_PREFIX = /media`, those become public/stored paths:
+But the shared `ImagePathPicker` still stores only the selected/uploaded `webp_path` into its hidden input:
 
 ```text
-/media/media/images/webp/<file_key>.webp
-/media/media/images/thumbs/<file_key>.webp
+frontend/src/features/media/images/admin/components/ImagePathPicker.astro
+- choose existing: setValue(root, item.webp_path)
+- upload: setValue(pickerRoot, uploaded.webp_path)
 ```
 
-The doubled `media/media` is not produced by the frontend. It comes from:
+The Thumbnail Grid section then serializes only that one path:
 
-- the static mount URL prefix `/media`
-- plus an inner storage namespace `media/images/...` created by backend media storage code
+```text
+frontend/src/features/pages/sections/admin/pageSectionsEditorClient.ts
+- content.thumbnails[].image.path = input value from data-image-path-input
+```
 
-Current uploads already carry classification fields:
+And the public Thumbnail Grid renderer uses only that saved path:
 
-- `media_type`
-- `media_role`
-- `collection`
-- `category`
-- `status`
-- `is_featured`
-- `tags`
-- `materials`
+```text
+frontend/src/features/pages/templates/content/sections/public/ThumbnailGridSection.astro
+- src = resolveCmsImageSrc(String(image.path || ''))
+```
 
-However, these fields classify DB rows and API filtering only. They do not currently drive folder selection.
+So the issue is not that the backend fails to generate thumbnails. It is that section payloads currently do not retain `thumb_path`, and Thumbnail Grid cannot render a thumb it never saved.
 
-## 1. Backend storage ownership chain
+Recommended fix direction for the next coding pass:
 
-### Config and static mount
+- keep the picker as the shared upload/select engine
+- extend picker/section serialization so thumbnail grid stores both:
+
+```json
+{
+  "image": {
+    "source": "path",
+    "path": "/media/images/content/webp/example.webp",
+    "thumb_path": "/media/images/content/thumbs/example.webp",
+    "alt": "..."
+  }
+}
+```
+
+- public Thumbnail Grid should render `image.thumb_path || image.path`
+- larger public sections should continue rendering `image.path`
+
+This gives the exact behavior we want: one upload creates both variants, and the public component chooses the right variant for its display context.
+
+## Current backend storage ownership chain
+
+### Config/static mount
 
 Files:
 
@@ -73,11 +91,13 @@ backend/app/services/media/_storage.py
 Ownership:
 
 - `MEDIA_DIR` is the filesystem root for media files.
-- `MEDIA_URL_PREFIX` is the public/static URL mount prefix, defaulting to `/media`.
+- `MEDIA_URL_PREFIX` is the public/static URL prefix, defaulting to `/media`.
 - FastAPI mounts `MEDIA_URL_PREFIX` to `MEDIA_DIR`.
-- `media_url_to_path()` maps any stored `/media/...` URL back under `MEDIA_DIR` safely and is already broad enough to support both old and future path shapes under the same static root.
+- `media_url_to_path()` maps stored `/media/...` URLs back under `MEDIA_DIR` safely.
 
-### Where `media/media/images/...` is created
+### Current purpose-aware storage helper
+
+Current code has already moved beyond the old one-folder-only model.
 
 File:
 
@@ -85,69 +105,70 @@ File:
 backend/app/services/media/_storage.py
 ```
 
-Current code:
-
-```python
-def get_media_media_dirs(media_type: str) -> tuple[Path, Path]:
-    media_root = get_media_root()
-    media_root = ensure_dir(media_root / "media" / media_type)
-    webp_root = ensure_dir(media_root / "webp")
-    thumb_root = ensure_dir(media_root / "thumbs")
-```
-
-For `media_type = "images"`, this creates:
+Current allowed image purposes:
 
 ```text
-MEDIA_DIR/media/images/webp
-MEDIA_DIR/media/images/thumbs
+logo
+home
+content
+contact
+library
+general
 ```
 
-File:
+Current filesystem target shape:
+
+```text
+backend/data/media/images/<purpose>/webp/<file_key>.webp
+backend/data/media/images/<purpose>/thumbs/<file_key>.webp
+```
+
+Current public URL shape:
+
+```text
+/media/images/<purpose>/webp/<file_key>.webp
+/media/images/<purpose>/thumbs/<file_key>.webp
+```
+
+Role-to-purpose mapping currently lives in `get_image_media_storage_for_role()`:
+
+```text
+site_logo     -> images/logo
+home_image    -> images/home
+content_image -> images/content
+contact_image -> images/contact
+media_image   -> images/library
+fallback      -> images/general
+```
+
+This is the preferred direction. The old `/media/media/images/...` shape should remain readable for existing rows, but new uploads can now use the cleaner purpose paths.
+
+### Where file_path/thumb_path are decided
+
+New uploads:
 
 ```text
 backend/app/services/media/images/uploads.py
 ```
 
-Current code stores paths as:
+- validates content type/size
+- opens image with Pillow
+- derives `file_base`
+- calls `get_image_media_storage_for_role(media_role)`
+- saves full webp
+- saves generated thumb
+- writes `Media.file_path`
+- writes `Media.thumb_path`
 
-```python
-file_path=f"{MEDIA_URL_PREFIX}/media/images/webp/{file_path.name}"
-thumb_path=f"{MEDIA_URL_PREFIX}/media/images/thumbs/{thumb_path.name}"
-```
-
-With `MEDIA_URL_PREFIX = /media`, this writes:
-
-```text
-/media/media/images/webp/<file_key>.webp
-/media/media/images/thumbs/<file_key>.webp
-```
-
-### Who decides `file_path` and `thumb_path`
-
-Upload creation:
-
-```text
-backend/app/services/media/images/uploads.py
-```
-
-- module-level `FILE_DIR, THUMB_DIR = get_media_media_dirs("images")`
-- `new_file_base(title)` creates `<slugified-title>-<uuidhex>`
-- `process_upload_db()` writes full webp and thumb files
-- `process_upload_db()` creates the `Media` row
-- `process_upload_db()` sets `row.file_path` and `row.thumb_path`
-
-Replacement/edit save:
+Replacement uploads:
 
 ```text
 backend/app/services/media/commands.py
 ```
 
-- module-level `FILE_DIR, THUMB_DIR = get_media_media_dirs("images")`
-- `save_admin_media_db()` reuses the existing `file_key`
-- when replacing a file, it overwrites:
-  - `FILE_DIR / f"{key}.webp"`
-  - `THUMB_DIR / f"{key}.webp"`
-- it resets `row.file_path` and `row.thumb_path` to the same `/media/media/images/...` shape
+- reads target/current `media_role`
+- when replacing a file, calls `get_image_media_storage_for_role(target_media_role)`
+- rewrites `row.file_path` and `row.thumb_path`
 
 Serialization:
 
@@ -155,8 +176,8 @@ Serialization:
 backend/app/services/media/_serializers.py
 ```
 
-- `row_to_media_item()` returns stored `row.file_path` and `row.thumb_path` directly.
-- It does not derive or reinterpret storage paths.
+- returns stored `file_path` and `thumb_path` directly
+- does not derive paths during serialization
 
 Delete:
 
@@ -165,34 +186,29 @@ backend/app/services/media/commands.py
 backend/app/services/media/_storage.py
 ```
 
-- `delete_admin_media_db()` deletes `row.file_path` and `row.thumb_path` via `delete_media_file()`.
-- `delete_media_file()` uses `media_url_to_path()`, which maps any URL under `MEDIA_URL_PREFIX` to a filesystem path under `MEDIA_DIR`.
-- This is useful for compatibility because deletion does not require the old hardcoded `media/images` shape.
+- delete uses stored `row.file_path` and `row.thumb_path`
+- `media_url_to_path()` is path-shape agnostic under the `/media` static root, so old and new shapes can coexist.
 
-### Media role / collection / category strength
+## Current classification strength
 
-Current model/schema fields:
-
-```text
-backend/app/models/media.py
-backend/app/schemas/media.py
-```
-
-The fields are strong enough for classification and filtering:
-
-- `Media.media_type` defaults to `image`
-- `Media.media_role` defaults to `media_image`
-- `Media.collection` and `Media.category` are nullable string fields
-- admin/public list queries filter by `media_role`
-- public list queries can filter by `media_role`, `collection`, and `category`
-
-Vocabulary support:
+The `Media` model already has useful classification fields:
 
 ```text
-backend/app/services/site_profile/_vocabulary.py
+media_type
+media_role
+status
+is_featured
+file_path
+thumb_path
+preview_path
+collection
+category
+tags_json
+sort_order
+metadata_json
 ```
 
-Allowed/default media roles now include:
+The strongest field for folder routing right now is `media_role`, because it already maps to intended usage:
 
 ```text
 home_image
@@ -202,13 +218,17 @@ media_image
 site_logo
 ```
 
-Conclusion: `media_role`, `collection`, and `category` are strong enough to be DB/API classification sources. They are not yet strong enough by themselves to drive storage folders because callers are inconsistent and the backend upload service does not currently translate them into a storage purpose.
+`collection` and `category` are still useful for gallery/library organization and public inventory routing, but they should not be the primary folder strategy unless constrained. They are more user/content-facing and can change over time.
 
-The future folder selection should use an explicit normalized storage purpose, probably derived from caller input with backend validation, not from arbitrary free-form `collection` or `category` alone.
+Recommendation:
 
-## 2. Frontend upload caller ownership
+- keep `media_role` as the role/purpose routing input for now
+- keep DB fields as source of truth for classification
+- treat folder paths as operational storage organization, not canonical taxonomy
 
-### Shared path picker for page/template sections
+## Current frontend upload caller ownership
+
+### Shared image picker
 
 File:
 
@@ -218,575 +238,471 @@ frontend/src/features/media/images/admin/components/ImagePathPicker.astro
 
 Current behavior:
 
-- used by page/template section editors
-- stores selected image as a path string, not a media id/key
-- selects `item.webp_path`
-- uploads through `uploadAdminContentMedia(file, { title })`
-- does not pass `media_role`, `collection`, `category`, or purpose
-- lists library images with `listAdminContentMedia({ limit: 24, offset: 0 })` and no role filter
+- accepts optional `mediaRole`
+- sets `data-image-media-role`
+- passes that role to `uploadAdminContentMedia()`
+- uses `thumb_path || webp_path` for picker library previews
+- stores only `webp_path` into the hidden selected value
 
-Current effective upload metadata:
+This is the right shared engine for section uploads, but it needs a second selected-value channel if a consumer needs both full and thumb paths.
+
+### Frontend API helper
+
+File:
 
 ```text
-media_type = image
-media_role = media_image
-status = published
-title = file basename
-collection = undefined
-category = undefined
+frontend/src/features/media/admin/api.ts
 ```
 
-Backend then normalizes missing collection/category to `general` for slug generation, while the DB fields can remain `None` or normalized values depending on the service path.
+Relevant functions:
 
-### Home upload callers
+- `uploadAdminContentMedia(file, { title, media_role, collection, category })`
+- returns simplified item with:
+  - `file_key`
+  - `webp_path`
+  - `thumb_path`
+- defaults path-picker uploads to `media_image` if no role is provided
 
-Files:
+### Home section upload callers
+
+Current Home section editor calls pass:
+
+```text
+mediaRole="home_image"
+```
+
+Example:
 
 ```text
 frontend/src/features/pages/templates/home/sections/admin/HeroSectionEditor.astro
-frontend/src/features/pages/templates/home/sections/admin/ImageLinkTextEditor.astro
+```
+
+Dynamic section insertion also maps template `home` to `home_image` in:
+
+```text
 frontend/src/features/pages/sections/admin/pageSectionsEditorClient.ts
 ```
 
-Current behavior:
+New Home picker uploads should route to:
 
-- Home section editors use `ImagePathPicker`.
-- Section content stores image data under `content.image` with `source: 'path'`, `path`, `alt`, and optional link fields.
-- Home callers do not pass `home`, `home_image`, `collection`, or `category` to the media upload helper.
+```text
+/media/images/home/webp/...
+/media/images/home/thumbs/...
+```
 
-Future need:
+### Content section upload callers
 
-- Home callers should pass a purpose such as `home` or a role such as `home_image`.
-- Best small contract: `ImagePathPicker` accepts props/data attributes for purpose/role, and Home section editors pass `purpose="home"` or `mediaRole="home_image"`.
+Current Content section editors pass:
 
-### Content upload callers
+```text
+mediaRole="content_image"
+```
 
-Files:
+Examples:
 
 ```text
 frontend/src/features/pages/templates/content/sections/admin/ContentHeroSectionEditor.astro
 frontend/src/features/pages/templates/content/sections/admin/ImageLinkTextSectionEditor.astro
-frontend/src/features/pages/sections/admin/pageSectionsEditorClient.ts
+frontend/src/features/pages/templates/content/sections/admin/ThumbnailGridSectionEditor.astro
 ```
 
-Current behavior:
+Dynamic section insertion also maps template `content` to `content_image`.
 
-- Content section editors use `ImagePathPicker`.
-- They store path-based section image references in page section JSON.
-- They do not pass `content`, `content_image`, `collection`, or `category` to the upload helper.
-
-Future need:
-
-- Content callers should pass `purpose="content"` or `mediaRole="content_image"`.
-- If a content page later has finer collections/categories, those should remain DB metadata, not become arbitrary folder names by default.
-
-### Contact upload callers
-
-Files inspected:
+New Content picker uploads, including Thumbnail Grid uploads, should route to:
 
 ```text
-frontend/src/features/pages/templates/contact/sections/*
+/media/images/content/webp/...
+/media/images/content/thumbs/...
 ```
 
-Current behavior:
+### Contact section upload callers
 
-- Current Contact section registry/editors do not use `ImagePathPicker` and do not appear to have active image upload fields.
-- There is a `contact_image` media role in vocabulary, but no current Contact section upload caller uses it.
+Current Contact template sections audited here do not have image upload fields yet. The backend already supports:
 
-Future need:
+```text
+contact_image -> /media/images/contact/...
+```
 
-- If Contact gains image sections or branding/contact-photo upload fields, those callers should pass `purpose="contact"` or `mediaRole="contact_image"` from the start.
-- The absence of a current caller means Contact can be introduced cleanly without old path-picker behavior, but any generic structured-field route should still support `contact` where appropriate.
+When Contact image sections are added, callers should pass:
 
-### Site Config logo upload/select flow
+```text
+mediaRole="contact_image"
+```
 
-Files:
+### Site Config logo caller
+
+File:
 
 ```text
 frontend/src/features/siteConfig/admin/components/SiteBrandingSection.astro
-frontend/src/features/siteConfig/admin/forms/siteConfigForm.ts
-frontend/src/features/siteConfig/core/types.ts
-backend/app/schemas/site_config.py
-backend/app/services/site_config/_serializers.py
 ```
 
 Current behavior:
 
-- Site Config now supports media-backed logo fields:
-  - `logo_path`
+- uploads via `uploadAdminContentMedia()` with:
+  - `media_role: site_logo`
+  - `collection: branding`
+  - `category: logo`
+- stores active Site Config fields:
   - `logo_media_key`
-  - `logo_thumb_path`
-  - `logo_alt_text`
-- Branding upload uses `uploadAdminContentMedia()` with explicit metadata:
-  - `media_role: 'site_logo'`
-  - `collection: 'branding'`
-  - `category: 'logo'`
-- Choose-existing first lists `media_role: 'site_logo'`, then falls back to all media if none are found.
-- Site Config stores the active logo identity/path; Header Nav/Footer should only consume resolved `logo_path`.
+  - `logo_path` / full webp path
+  - `logo_thumb_path` / thumb path for admin preview
+- picker preview uses thumb path when available
 
-Future need:
+New logo uploads should route to:
 
-- Logo is the clearest first caller for a purpose-routed folder because it already passes strong purpose metadata.
-- It should route to `images/logo`, not be treated as generic gallery/library inventory.
+```text
+/media/images/logo/webp/...
+/media/images/logo/thumbs/...
+```
 
-### Media/gallery/library upload flow
+### Media/gallery/library caller
 
 Files:
 
 ```text
-frontend/src/pages/admin/media/images/index.astro
 frontend/src/features/media/images/admin/components/ImageMediaPage.astro
 frontend/src/pages/admin/action/media/upload.ts
-frontend/src/features/media/admin/api.ts
 ```
 
 Current behavior:
 
-- The image library page owns gallery/inventory uploads.
-- The upload form lets admins select `media_role`, `collection`, and `category`.
-- Role options come from Site Profile vocabulary, defaulting to known roles if profile data is absent.
-- The route posts to the same shared backend `/admin/v1/media/upload` endpoint.
+- media manager exposes `media_role`, `collection`, `category`, and inventory-ish metadata
+- default role is `media_image`
+- `media_image` routes to `images/library`
 
-Future need:
-
-- Library/gallery-owned uploads should default to `purpose="library"` and `media_role="media_image"`.
-- Collection/category should continue to represent business taxonomy such as paintings/jewelry/sculpture, not filesystem ownership.
-
-## 3. Proposed storage model
-
-### Option A: keep one folder + better names
-
-Shape:
+New gallery/library uploads should route to:
 
 ```text
-/media/media/images/webp/<purpose>-<slug>-<uuid>.webp
-/media/media/images/thumbs/<purpose>-<slug>-<uuid>.webp
+/media/images/library/webp/...
+/media/images/library/thumbs/...
+```
+
+## Proposed storage model
+
+### Option A: one folder plus better names
+
+Example:
+
+```text
+/media/images/webp/home-<file_key>.webp
+/media/images/thumbs/home-<file_key>.webp
 ```
 
 Pros:
 
-- smallest code change
-- no new folder routing logic
-- easiest to keep old delete/preview assumptions
+- smallest conceptual change
+- easy to query with one folder
 
 Cons:
 
-- keeps the confusing doubled `/media/media` public shape
-- ownership is only embedded in names, not directory structure
-- harder to scan/debug by domain
-- does not extend cleanly to videos/files
-- library/gallery and domain-managed assets remain physically mixed
+- folder remains crowded
+- purpose is embedded in filenames
+- future videos/files become messier
+- domain ownership is harder to see in storage
 
-Assessment: acceptable as an interim naming improvement, but not the preferred target.
+Assessment: not recommended.
 
 ### Option B: image purpose folders
 
-Shape:
+Example:
 
 ```text
-/media/images/home/webp/<file_key>.webp
-/media/images/home/thumbs/<file_key>.webp
-/media/images/content/webp/<file_key>.webp
-/media/images/content/thumbs/<file_key>.webp
-/media/images/contact/webp/<file_key>.webp
-/media/images/contact/thumbs/<file_key>.webp
-/media/images/logo/webp/<file_key>.webp
-/media/images/logo/thumbs/<file_key>.webp
-/media/images/library/webp/<file_key>.webp
-/media/images/library/thumbs/<file_key>.webp
-```
-
-Filesystem under the existing static root:
-
-```text
-backend/data/media/images/<purpose>/webp/<file_key>.webp
-backend/data/media/images/<purpose>/thumbs/<file_key>.webp
+/media/images/home/webp/...
+/media/images/home/thumbs/...
+/media/images/content/webp/...
+/media/images/content/thumbs/...
 ```
 
 Pros:
 
-- simple to understand
-- removes the extra `media` namespace for new uploads
-- easy to debug by domain
-- lets different callers route assets intentionally
-- low migration risk if old paths remain valid
+- clean for the immediate image problem
+- matches current backend direction
+- easy to debug
+- keeps webp/thumb pairs grouped by domain
 
 Cons:
 
-- image-specific if implemented literally
-- needs explicit backend path strategy support
-- callers need to start passing purpose/role intentionally
+- only addresses images unless generalized carefully
 
-Assessment: good next step for images, as long as it is implemented through a type-first abstraction rather than hardcoded only for images.
+Assessment: good immediate shape.
 
 ### Option C: type-first extensible model
 
-Conceptual shape:
+General form:
 
 ```text
 /media/<media_type>/<purpose>/<variant>/<file_key>.<ext>
 ```
 
-Image examples:
+Image implementation:
 
 ```text
-/media/images/home/webp/<file_key>.webp
-/media/images/home/thumbs/<file_key>.webp
-/media/images/logo/webp/<file_key>.webp
-/media/images/logo/thumbs/<file_key>.webp
-/media/images/library/webp/<file_key>.webp
-/media/images/library/thumbs/<file_key>.webp
+/media/images/home/webp/...
+/media/images/home/thumbs/...
+/media/images/content/webp/...
+/media/images/content/thumbs/...
+/media/images/contact/webp/...
+/media/images/contact/thumbs/...
+/media/images/logo/webp/...
+/media/images/logo/thumbs/...
+/media/images/library/webp/...
+/media/images/library/thumbs/...
 ```
 
-Future video/file examples:
+Future examples:
 
 ```text
 /media/videos/library/original/<file_key>.mp4
 /media/videos/library/posters/<file_key>.webp
-/media/files/library/original/<file_key>.pdf
 /media/files/content/original/<file_key>.pdf
 ```
 
-Pros:
+Recommendation: Option C, implemented first as Option B for images.
 
-- keeps media type first, which matches future images/videos/files requirements
-- preserves domain ownership through purpose
-- works for image variants now and future variants later
-- easy to reason about and inspect on disk
-- does not force gallery/library ownership over domain-managed uploads
+This gives the right future shape without overbuilding videos/files now.
 
-Cons:
-
-- requires a small path strategy layer now
-- requires deciding allowed purposes and variants
-- requires old-path compatibility indefinitely or until migration is complete
-
-Recommendation: choose Option C, implemented first for images only.
-
-Practical first implementation should expose image paths exactly like Option B, but the helper names/data model should be type-first so videos/files can be added later without another storage rethink.
-
-Recommended first allowed image purposes:
-
-```text
-home
-content
-contact
-logo
-library
-general   # fallback only, not preferred for intentional callers
-```
-
-Recommended first image variants:
-
-```text
-webp
-thumbs
-```
-
-## 4. Proposed ownership model
+## Proposed ownership model
 
 ### Shared upload engine owns
 
 - content-type validation
-- file size validation
-- image processing
+- max upload size
+- image opening/normalization
 - webp generation
-- thumb generation
-- file naming
-- safe filesystem path creation
-- `file_path` / `thumb_path` persistence
-- old/new path compatibility
-- delete-by-stored-path behavior
-- normalized allowed storage purposes
-
-The shared engine should accept caller intent, but it should not infer broad product ownership from arbitrary text fields.
-
-Recommended backend upload input extension:
-
-```text
-media_type = image
-media_role = site_logo | home_image | content_image | contact_image | media_image
-storage_purpose = logo | home | content | contact | library | general
-collection = business taxonomy / optional grouping
-category = business taxonomy / optional grouping
-```
-
-If `storage_purpose` is not supplied, backend can map known roles:
-
-```text
-site_logo     -> logo
-home_image    -> home
-content_image -> content
-contact_image -> contact
-media_image   -> library
-```
-
-But explicit caller purpose is cleaner for new code.
+- thumbnail generation
+- path strategy
+- `file_path` and `thumb_path` persistence
+- media deletion by stored paths
+- backward-compatible path support
 
 ### Template/domain-managed assets own
 
-Home, Content, Contact, and Logo should own the domain references that make assets active in those domains:
+Home, Content, Contact, and Logo decide which asset is active in that domain.
 
-- Home owns which image path/media key appears in a Home section.
-- Content owns which image path/media key appears in a Content section.
-- Contact owns which image path/media key appears in a Contact section when those fields exist.
-- Site Config owns which logo media key/path is the active site logo.
+They should not own processing or path construction. They should pass intent into the shared picker/upload engine:
 
-These domains can use the shared upload engine, but media library UI should not become the source of truth for whether an asset is active in Home/Content/Contact/Logo.
+```text
+Home    -> home_image
+Content -> content_image
+Contact -> contact_image
+Logo    -> site_logo
+```
 
-### Gallery/library-managed assets own
+### Gallery/library owns
 
-The media manager should primarily own reusable gallery/library/inventory assets:
+The media manager should primarily own reusable gallery/inventory/library assets:
 
-- upload inventory/gallery images
-- edit media metadata
-- classify by collection/category/tags/materials
-- publish/draft/feature library assets
-- delete/soft-delete library assets
+```text
+media_image -> library
+```
 
-The library can still display domain-managed assets if useful, but it should not imply ownership over active domain references.
+Library assets are the main thing that should appear in the media manager by default.
 
-### Should Home/Content/Contact/Logo appear in media library by default?
+### Should domain assets appear in the media library by default?
 
-Recommendation: not as the default main library inventory view.
+Recommendation: no, not in the default inventory/gallery view.
 
-Better behavior:
+Reason:
 
-- Default media manager view: `media_role = media_image` / `purpose = library`.
-- Provide filters/tabs for domain roles if needed:
-  - Home images
-  - Content images
-  - Contact images
-  - Logo/branding assets
-- Logo/branding assets should be visible when filtering/searching, but not mixed into gallery inventory by default.
-- Domain-managed assets should not be public gallery inventory unless intentionally copied/tagged/changed to library ownership.
-
-### Should library assets be the main thing the media manager owns?
-
-Yes. The media manager should primarily own reusable library/gallery/inventory assets. It should be able to inspect and maintain all media rows eventually, but its core product ownership is library inventory, not every template/domain reference.
+- Home/Content/Contact/Logo uploads are domain-managed support assets.
+- They may be useful to inspect/filter, but they should not clutter the gallery/library inventory by default.
+- The media manager should still allow role filters/tabs so admins can find domain assets if needed.
 
 ### True source of classification
 
-Folders improve debugging and operational clarity, but DB fields remain canonical:
+The DB row remains canonical:
 
-- `Media.media_type` is the canonical media type.
-- `Media.media_role` is the canonical domain/library role.
-- `Media.collection` and `Media.category` are canonical business taxonomy fields.
-- Site Config `identity.logo_media_key` is canonical for the active logo when media-backed.
-- Page section JSON is canonical for which section image is active today.
-- Future section media keys, if added, should become canonical over bare paths.
+```text
+media_type
+media_role
+collection
+category
+status
+file_key
+file_path
+thumb_path
+```
 
-Do not make folder names the only source of classification. Folders are storage organization, not product truth.
+Folders should mirror role/purpose for operational clarity, but should not replace DB metadata.
 
-## 5. Backward compatibility and migration
+## Thumbnail Grid-specific recommendation
 
-### Old path validity
+Use the same shared ImagePathPicker engine.
 
-Old paths must remain valid:
+Do not create a separate upload mechanism for Thumbnail Grid.
+
+Instead, extend the picker/section contract so a consumer can preserve both selected paths:
+
+```text
+selected webp_path
+selected thumb_path
+selected file_key, optionally
+```
+
+For Thumbnail Grid section content, recommended stored shape:
+
+```json
+{
+  "thumbnails": [
+    {
+      "image": {
+        "source": "path",
+        "path": "/media/images/content/webp/example.webp",
+        "thumb_path": "/media/images/content/thumbs/example.webp",
+        "alt": "Example"
+      },
+      "link": {
+        "target_type": "external_url",
+        "href": "/gallery"
+      }
+    }
+  ]
+}
+```
+
+Render rule:
+
+```text
+Thumbnail Grid public src = image.thumb_path || image.path
+```
+
+Admin picker preview rule:
+
+```text
+preview src = thumb_path || webp_path
+```
+
+Large public section render rule:
+
+```text
+Hero/Image sections src = image.path
+```
+
+This avoids storing thumb as the only canonical path and keeps enough data for future lightbox/detail uses.
+
+## Backward compatibility / migration
+
+### Old paths must remain valid
+
+Existing rows and saved page JSON may still contain:
 
 ```text
 /media/media/images/webp/...
 /media/media/images/thumbs/...
 ```
 
-Reasons:
+Those paths should remain valid. Do not break them.
 
-- Existing `Media.file_path` and `Media.thumb_path` rows point there.
-- Existing Site Config logo paths can point there.
-- Existing page section JSON can store those paths directly.
-- Frontend preview helpers understand `/media/media/images/...` and should keep doing so.
+### Support both path shapes
 
-### Support both old and new shapes
-
-Yes. During transition, the system should support both:
-
-Old:
+The current static mount and `media_url_to_path()` can support both:
 
 ```text
-/media/media/images/webp/<file_key>.webp
-/media/media/images/thumbs/<file_key>.webp
+/media/media/images/...
+/media/images/<purpose>/...
 ```
 
-New:
+as long as old files remain on disk and new files stay under `MEDIA_DIR`.
+
+### Migration strategy
+
+Recommended migration stance now: no migration yet.
+
+Smallest safe approach:
+
+1. Preserve old paths.
+2. Route new uploads by `media_role` using the current purpose-aware backend helper.
+3. Update consumers like Thumbnail Grid to store/use `thumb_path` where appropriate.
+4. Only later consider a reference-aware migration.
+
+Avoid one-time file migration until there is a scanner for:
+
+- Media rows
+- Site Config JSON
+- page section JSON
+- header/footer/logo references
+- any public content references
+
+A lazy migration could be considered later when editing/replacing media, but should not be mixed into the Thumbnail Grid fix.
+
+## Recommended implementation order
+
+### Pass 1: Thumbnail Grid full/thumb contract
+
+Goal:
+
+- keep shared upload engine
+- keep picker generating webp/thumb through backend
+- make Thumbnail Grid store and render thumb paths
+
+Likely changes:
+
+- `ImagePathPicker.astro`: expose selected `thumb_path`, probably through optional hidden input/data attributes or a richer custom event
+- `ThumbnailGridSectionEditor.astro`: include the thumb value for each thumbnail slot
+- `pageSectionsEditorClient.ts`: serialize `image.thumb_path`
+- `ThumbnailGridSection.astro`: render `image.thumb_path || image.path`
+- `PageSectionImage` type: optionally add `thumb_path?: string`
+
+Verification:
+
+- upload/select image in Thumbnail Grid
+- saved section JSON contains both paths
+- public page requests `/thumbs/` for Thumbnail Grid images
+- Hero/Image sections still request `/webp/`
+
+### Pass 2: role-filter picker library
+
+Goal:
+
+- when picker has `mediaRole`, default `Choose existing` to that role
+- Content picker shows content images first
+- Home picker shows home images first
+- Logo picker already prefers `site_logo`
+
+Keep fallback to broader library if a role has no items.
+
+### Pass 3: Contact image callers when needed
+
+When Contact gains image sections, pass:
 
 ```text
-/media/images/<purpose>/webp/<file_key>.webp
-/media/images/<purpose>/thumbs/<file_key>.webp
+mediaRole="contact_image"
 ```
 
-The current `media_url_to_path()` already supports any URL under `/media/...` mapping to `MEDIA_DIR/...`, so delete/file resolution can remain path-driven instead of hardcoding either shape.
+### Pass 4: media manager default-library ownership
 
-### Migration recommendation
-
-Recommended now: no migration yet.
-
-Reasons:
-
-- The current cleanup goal can be achieved for new uploads first.
-- Existing path strings are spread across media rows, Site Config, and page section JSON.
-- Some paths are path-only references, not media-key references.
-- A one-time migration would need reference scanning and rollback coverage.
-
-Recommended transition strategy:
-
-1. Add backend support for new path strategy.
-2. Keep writing old shape unless caller purpose is supplied or role mapping is enabled.
-3. Switch one low-risk caller to the new path shape.
-4. Preserve old paths indefinitely during rollout.
-5. Consider lazy or scripted migration only after new uploads are stable.
-
-Migration options:
-
-- None yet: recommended first step.
-- Lazy migration: possible later when a media row is edited/replaced, but avoid surprising path changes for path-only consumers.
-- One-time script: only after reference scanning exists for Media rows, Site Config, and page section JSON.
-- Alias-based: useful if public URL cleanup is desired without moving files; keep it as a safety net, not the first implementation.
-
-Smallest safe rollout:
-
-- Add new image storage helper and path strategy.
-- Make only new `site_logo` uploads write to `/media/images/logo/...`.
-- Keep all existing `/media/media/images/...` paths valid.
-- Do not migrate old files or update existing DB rows in the first pass.
-
-## 6. Recommended implementation order
-
-### Pass 1: backend path strategy support
-
-Goal: enable old and new path shapes without changing caller behavior by default.
-
-Likely files:
+Make the default media manager view emphasize:
 
 ```text
-backend/app/services/media/_storage.py
-backend/app/services/media/images/uploads.py
-backend/app/services/media/commands.py
-backend/app/services/media/_serializers.py if exposing path metadata becomes useful
-backend/app/schemas/media.py if adding upload fields/contracts
-backend/app/api/endpoints/admin/media.py if accepting storage_purpose
+media_image / library
 ```
 
-Work:
+Keep role filters for domain assets.
 
-- Add a helper like `get_media_dirs(media_type, purpose, variants)`.
-- Keep `get_media_media_dirs()` or a compatibility wrapper for old shape.
-- Add allowed image storage purposes: `home`, `content`, `contact`, `logo`, `library`, `general`.
-- Add a deterministic role-to-purpose map.
-- Accept optional `storage_purpose` in upload request, or derive from `media_role` for known roles.
-- Keep delete using stored paths through `media_url_to_path()`.
-- Do not migrate old files.
+### Pass 5: optional reference-aware migration
 
-### Pass 2: logo uploader uses `images/logo`
+Only after stable path strategy and reference scanning exist:
 
-Goal: prove the new path strategy with the most explicit domain caller.
-
-Work:
-
-- Site Config Branding already sends `media_role = site_logo`, `collection = branding`, `category = logo`.
-- Route `site_logo` uploads to `media/images/logo/webp` and `media/images/logo/thumbs`.
-- Keep Site Config storing `logo_media_key` and resolved `logo_path`.
-- Header Nav/Footer remain unchanged.
-
-### Pass 3: Home uploader uses `images/home`
-
-Goal: make Home section uploads domain-managed.
-
-Work:
-
-- Extend `ImagePathPicker` to accept purpose/role props.
-- Home section editors pass `purpose="home"` or `mediaRole="home_image"`.
-- Uploads route to `media/images/home/...`.
-- Existing Home image paths remain untouched.
-
-### Pass 4: Content and Contact
-
-Goal: move other template/domain upload callers.
-
-Work:
-
-- Content section editors pass `content` / `content_image`.
-- Contact image callers should pass `contact` / `contact_image` when they exist.
-- If Contact still has no image upload fields, document that the route is ready but unused.
-
-### Pass 5: library/gallery path cleanup
-
-Goal: make media manager uploads use the library folder by default.
-
-Work:
-
-- Media image library uploads with `media_role = media_image` route to `media/images/library/...`.
-- Collection/category remain metadata/taxonomy, not folder names.
-- Default media manager view stays focused on `media_image` / library assets.
-
-### Pass 6: optional old-path migration
-
-Only after new uploads are stable.
-
-Possible work:
-
-- read-only report of old-path rows and references
-- one-time script for selected rows
-- update `Media.file_path` / `thumb_path`
-- update Site Config logo references where `logo_media_key` proves ownership
-- update page section JSON only when a reliable media key/reference can be established
-- keep old URL aliases or files until confidence is high
+- migrate selected old rows to new `/media/images/<purpose>/...` paths
+- update `Media.file_path` and `Media.thumb_path`
+- update Site Config/page JSON references if needed
+- or keep old paths indefinitely if migration risk is not worth it
 
 ## Risks / things to avoid
 
-1. Do not break existing `/media/media/images/...` URLs.
-2. Do not migrate files in the same pass as adding path strategy.
-3. Do not derive folder names from arbitrary user-entered `collection` or `category`.
-4. Do not make the media library the owner of active Home/Content/Contact/Logo references.
-5. Do not hide domain-specific ownership in generic shared components.
-6. Do not teach Header Nav/Footer media storage rules; they should consume resolved paths only.
-7. Do not delete domain-managed assets from the media manager without reference checks/warnings.
-8. Do not store thumbnails as canonical public paths for logo/domain rendering.
-9. Do not let role vocabulary drift between Site Profile, frontend options, and backend behavior.
-10. Do not overbuild video/file support now; design the path helper so those types fit later.
+- Do not store only `thumb_path` as Thumbnail Grid canonical image path; keep full `path` too.
+- Do not make Header Nav/Footer know storage rules.
+- Do not derive storage folders from arbitrary `collection`/`category` without validation.
+- Do not migrate existing `/media/media/images/...` files in the same pass as picker/Thumbnail Grid changes.
+- Do not make all domain assets appear in the gallery inventory by default.
+- Do not break existing saved section JSON that only has `image.path`.
+- Do not create a one-off Thumbnail Grid uploader separate from `ImagePathPicker`.
 
-## Final recommendation summary
+## Final recommendation
 
-Recommended folder structure for new image uploads:
+The uploader should continue using the shared image picker and backend media upload engine.
 
-```text
-/media/images/home/webp/<file_key>.webp
-/media/images/home/thumbs/<file_key>.webp
-/media/images/content/webp/<file_key>.webp
-/media/images/content/thumbs/<file_key>.webp
-/media/images/contact/webp/<file_key>.webp
-/media/images/contact/thumbs/<file_key>.webp
-/media/images/logo/webp/<file_key>.webp
-/media/images/logo/thumbs/<file_key>.webp
-/media/images/library/webp/<file_key>.webp
-/media/images/library/thumbs/<file_key>.webp
-```
+The backend already generates both full webp and thumb variants and now routes new files by role/purpose.
 
-Recommended conceptual model:
-
-```text
-/media/<media_type>/<purpose>/<variant>/<file_key>.<ext>
-```
-
-Recommended ownership split:
-
-- Shared upload engine owns processing, path strategy, stored paths, deletion mechanics, and compatibility.
-- Home/Content/Contact/Site Config own active domain references.
-- Media manager owns reusable library/gallery/inventory assets by default.
-- DB fields remain the canonical classification source; folders are operational organization.
-
-Smallest safe rollout path:
-
-1. Add backend path strategy support while preserving old behavior.
-2. Route only new `site_logo` uploads to `/media/images/logo/...`.
-3. Route Home uploads to `/media/images/home/...` after `ImagePathPicker` accepts purpose/role props.
-4. Route Content/Contact uploads similarly.
-5. Route media manager uploads to `/media/images/library/...`.
-6. Consider optional migration only after reference scanning and rollback planning.
-
-## Verification
-
-Run after this doc was created:
-
-```text
-cd /opt/fabermax/repos/cms && git diff --check
-```
+For Thumbnail Grid specifically, the missing contract is saving the returned `thumb_path` alongside `webp_path`. Once that is stored, the public Thumbnail Grid can simply render `thumb_path || path`, while larger image sections continue rendering the full webp path.

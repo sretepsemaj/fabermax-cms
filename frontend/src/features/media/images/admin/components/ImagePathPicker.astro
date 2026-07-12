@@ -8,9 +8,11 @@ type Props = {
 	t?: (key: string, fallback: string) => string;
 	sectionImageField?: string;
 	mediaRole?: string;
+	thumbFieldName?: string;
+	thumbFieldValue?: string;
 };
 
-const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback, sectionImageField, mediaRole = '' } = Astro.props;
+const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback, sectionImageField, mediaRole = '', thumbFieldName, thumbFieldValue = '' } = Astro.props;
 ---
 
 <div
@@ -39,6 +41,7 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 
 		<div class="grid gap-2">
 			<input type="hidden" name={fieldName} value={fieldValue} data-image-path-input data-section-image data-section-image-field={sectionImageField} />
+			{thumbFieldName ? <input type="hidden" name={thumbFieldName} value={thumbFieldValue} data-image-thumb-path-input /> : null}
 
 			<div class="flex flex-wrap items-center gap-2">
 				<input
@@ -108,11 +111,14 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 		if (status) status.textContent = message;
 	}
 
-	function setValue(root: HTMLElement, value: string): void {
+	function setValue(root: HTMLElement, value: string, thumbValue = ''): void {
 		const input = root.querySelector('[data-image-path-input]') as HTMLInputElement | null;
+		const thumbInput = root.querySelector('[data-image-thumb-path-input]') as HTMLInputElement | null;
 		if (!input) return;
 		input.value = value;
+		if (thumbInput) thumbInput.value = thumbValue;
 		input.dispatchEvent(new Event('input', { bubbles: true }));
+		thumbInput?.dispatchEvent(new Event('input', { bubbles: true }));
 	}
 
 	function syncPreview(root: HTMLElement): void {
@@ -120,7 +126,8 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 		const img = root.querySelector('[data-image-preview]') as HTMLImageElement | null;
 		const empty = root.querySelector('[data-image-preview-empty]') as HTMLElement | null;
 		if (!input || !img || !empty) return;
-		const src = resolvePreviewSrc(input.value);
+		const thumbInput = root.querySelector('[data-image-thumb-path-input]') as HTMLInputElement | null;
+		const src = resolvePreviewSrc(thumbInput?.value || input.value);
 		if (src) {
 			img.src = src;
 			img.classList.remove('hidden');
@@ -142,7 +149,7 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 		button.className =
 			'flex h-full min-h-0 flex-col gap-2 overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-3 text-left text-[var(--site-color-text)] transition hover:border-[var(--site-color-border)]';
 		button.addEventListener('click', () => {
-			setValue(root, item.webp_path);
+			setValue(root, item.webp_path, item.thumb_path || '');
 			syncPreview(root);
 			const panel = root.querySelector('[data-image-library]') as HTMLElement | null;
 			if (panel) panel.classList.add('hidden');
@@ -208,7 +215,7 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 			input?.addEventListener('input', () => syncPreview(pickerRoot));
 
 			clearBtn?.addEventListener('click', () => {
-				setValue(pickerRoot, '');
+				setValue(pickerRoot, '', '');
 				syncPreview(pickerRoot);
 			});
 
@@ -239,7 +246,7 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 				setStatus(pickerRoot, uploadingMessage);
 				try {
 					const uploaded = await uploadFile(pickerRoot, file);
-					setValue(pickerRoot, uploaded.webp_path);
+					setValue(pickerRoot, uploaded.webp_path, uploaded.thumb_path || '');
 					syncPreview(pickerRoot);
 					setStatus(pickerRoot, '');
 					if (panel && !panel.classList.contains('hidden')) {
