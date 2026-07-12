@@ -41,7 +41,7 @@ const thumbnailShape = ['natural', 'square', 'wide'].includes(String(content.thu
 					<button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="down">Move down</button>
 				</div>
 			</div>
-			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-0-path`} fieldValue={String(thumbnailItems[0]?.image?.path || '')} />
+			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-0-path`} fieldValue={String(thumbnailItems[0]?.image?.path || '')} thumbFieldName={`section-${section.id}-thumbnail-0-thumb-path`} thumbFieldValue={String(thumbnailItems[0]?.image?.thumb_path || '')} mediaRole="content_image" />
 			<label class="grid gap-1 text-sm">Alt text
 				<input class="rounded border px-3 py-2" data-thumbnail-image-field="alt" value={thumbnailItems[0]?.image?.alt || ''} />
 			</label>
@@ -65,7 +65,7 @@ const thumbnailShape = ['natural', 'square', 'wide'].includes(String(content.thu
 					<button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="down">Move down</button>
 				</div>
 			</div>
-			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-1-path`} fieldValue={String(thumbnailItems[1]?.image?.path || '')} />
+			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-1-path`} fieldValue={String(thumbnailItems[1]?.image?.path || '')} thumbFieldName={`section-${section.id}-thumbnail-1-thumb-path`} thumbFieldValue={String(thumbnailItems[1]?.image?.thumb_path || '')} mediaRole="content_image" />
 			<label class="grid gap-1 text-sm">Alt text
 				<input class="rounded border px-3 py-2" data-thumbnail-image-field="alt" value={thumbnailItems[1]?.image?.alt || ''} />
 			</label>
@@ -89,7 +89,7 @@ const thumbnailShape = ['natural', 'square', 'wide'].includes(String(content.thu
 					<button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="down">Move down</button>
 				</div>
 			</div>
-			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-2-path`} fieldValue={String(thumbnailItems[2]?.image?.path || '')} />
+			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-2-path`} fieldValue={String(thumbnailItems[2]?.image?.path || '')} thumbFieldName={`section-${section.id}-thumbnail-2-thumb-path`} thumbFieldValue={String(thumbnailItems[2]?.image?.thumb_path || '')} mediaRole="content_image" />
 			<label class="grid gap-1 text-sm">Alt text
 				<input class="rounded border px-3 py-2" data-thumbnail-image-field="alt" value={thumbnailItems[2]?.image?.alt || ''} />
 			</label>
@@ -113,7 +113,7 @@ const thumbnailShape = ['natural', 'square', 'wide'].includes(String(content.thu
 					<button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="down">Move down</button>
 				</div>
 			</div>
-			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-3-path`} fieldValue={String(thumbnailItems[3]?.image?.path || '')} />
+			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-3-path`} fieldValue={String(thumbnailItems[3]?.image?.path || '')} thumbFieldName={`section-${section.id}-thumbnail-3-thumb-path`} thumbFieldValue={String(thumbnailItems[3]?.image?.thumb_path || '')} mediaRole="content_image" />
 			<label class="grid gap-1 text-sm">Alt text
 				<input class="rounded border px-3 py-2" data-thumbnail-image-field="alt" value={thumbnailItems[3]?.image?.alt || ''} />
 			</label>
@@ -137,7 +137,7 @@ const thumbnailShape = ['natural', 'square', 'wide'].includes(String(content.thu
 					<button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="down">Move down</button>
 				</div>
 			</div>
-			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-4-path`} fieldValue={String(thumbnailItems[4]?.image?.path || '')} />
+			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-4-path`} fieldValue={String(thumbnailItems[4]?.image?.path || '')} thumbFieldName={`section-${section.id}-thumbnail-4-thumb-path`} thumbFieldValue={String(thumbnailItems[4]?.image?.thumb_path || '')} mediaRole="content_image" />
 			<label class="grid gap-1 text-sm">Alt text
 				<input class="rounded border px-3 py-2" data-thumbnail-image-field="alt" value={thumbnailItems[4]?.image?.alt || ''} />
 			</label>
@@ -161,7 +161,7 @@ const thumbnailShape = ['natural', 'square', 'wide'].includes(String(content.thu
 					<button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="down">Move down</button>
 				</div>
 			</div>
-			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-5-path`} fieldValue={String(thumbnailItems[5]?.image?.path || '')} />
+			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-5-path`} fieldValue={String(thumbnailItems[5]?.image?.path || '')} thumbFieldName={`section-${section.id}-thumbnail-5-thumb-path`} thumbFieldValue={String(thumbnailItems[5]?.image?.thumb_path || '')} mediaRole="content_image" />
 			<label class="grid gap-1 text-sm">Alt text
 				<input class="rounded border px-3 py-2" data-thumbnail-image-field="alt" value={thumbnailItems[5]?.image?.alt || ''} />
 			</label>
@@ -185,7 +185,7 @@ const thumbnailShape = ['natural', 'square', 'wide'].includes(String(content.thu
 					<button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="down">Move down</button>
 				</div>
 			</div>
-			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-6-path`} fieldValue={String(thumbnailItems[6]?.image?.path || '')} />
+			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-6-path`} fieldValue={String(thumbnailItems[6]?.image?.path || '')} thumbFieldName={`section-${section.id}-thumbnail-6-thumb-path`} thumbFieldValue={String(thumbnailItems[6]?.image?.thumb_path || '')} mediaRole="content_image" />
 			<label class="grid gap-1 text-sm">Alt text
 				<input class="rounded border px-3 py-2" data-thumbnail-image-field="alt" value={thumbnailItems[6]?.image?.alt || ''} />
 			</label>
@@ -209,7 +209,7 @@ const thumbnailShape = ['natural', 'square', 'wide'].includes(String(content.thu
 					<button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="down">Move down</button>
 				</div>
 			</div>
-			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-7-path`} fieldValue={String(thumbnailItems[7]?.image?.path || '')} />
+			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-7-path`} fieldValue={String(thumbnailItems[7]?.image?.path || '')} thumbFieldName={`section-${section.id}-thumbnail-7-thumb-path`} thumbFieldValue={String(thumbnailItems[7]?.image?.thumb_path || '')} mediaRole="content_image" />
 			<label class="grid gap-1 text-sm">Alt text
 				<input class="rounded border px-3 py-2" data-thumbnail-image-field="alt" value={thumbnailItems[7]?.image?.alt || ''} />
 			</label>
@@ -233,7 +233,7 @@ const thumbnailShape = ['natural', 'square', 'wide'].includes(String(content.thu
 					<button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="down">Move down</button>
 				</div>
 			</div>
-			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-8-path`} fieldValue={String(thumbnailItems[8]?.image?.path || '')} />
+			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-8-path`} fieldValue={String(thumbnailItems[8]?.image?.path || '')} thumbFieldName={`section-${section.id}-thumbnail-8-thumb-path`} thumbFieldValue={String(thumbnailItems[8]?.image?.thumb_path || '')} mediaRole="content_image" />
 			<label class="grid gap-1 text-sm">Alt text
 				<input class="rounded border px-3 py-2" data-thumbnail-image-field="alt" value={thumbnailItems[8]?.image?.alt || ''} />
 			</label>
@@ -257,7 +257,7 @@ const thumbnailShape = ['natural', 'square', 'wide'].includes(String(content.thu
 					<button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="down">Move down</button>
 				</div>
 			</div>
-			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-9-path`} fieldValue={String(thumbnailItems[9]?.image?.path || '')} />
+			<ImagePathPicker fieldName={`section-${section.id}-thumbnail-9-path`} fieldValue={String(thumbnailItems[9]?.image?.path || '')} thumbFieldName={`section-${section.id}-thumbnail-9-thumb-path`} thumbFieldValue={String(thumbnailItems[9]?.image?.thumb_path || '')} mediaRole="content_image" />
 			<label class="grid gap-1 text-sm">Alt text
 				<input class="rounded border px-3 py-2" data-thumbnail-image-field="alt" value={thumbnailItems[9]?.image?.alt || ''} />
 			</label>

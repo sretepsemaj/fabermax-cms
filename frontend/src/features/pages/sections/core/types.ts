@@ -6,6 +6,7 @@ export type PageSectionImageShape = 'natural' | 'square' | 'wide';
 export type PageSectionImage = {
 	source: 'path';
 	path: string;
+	thumb_path?: string;
 	alt?: string;
 	shape?: PageSectionImageShape;
 	link?: PageSectionAction;

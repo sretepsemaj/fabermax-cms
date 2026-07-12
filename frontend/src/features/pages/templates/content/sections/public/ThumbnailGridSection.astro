@@ -15,7 +15,7 @@ const thumbnails = rawThumbnails.slice(0, 10).map((item: unknown) => {
 	const image = raw.image && typeof raw.image === 'object' ? raw.image as Record<string, any> : {};
 	const link = raw.link && typeof raw.link === 'object' ? raw.link as Record<string, any> : {};
 	return {
-		src: resolveCmsImageSrc(String(image.path || '')),
+		src: resolveCmsImageSrc(String(image.thumb_path || image.path || '')),
 		alt: String(image.alt || content.heading || ''),
 		href: typeof link.href === 'string' ? link.href.trim() : '',
 	};
