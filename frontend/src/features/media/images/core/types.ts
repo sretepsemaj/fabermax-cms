@@ -15,7 +15,7 @@ export type ImageMediaViewItem = {
 	materials: string[];
 };
 
-export type ImageMediaSourceItem = MediaItem & { Media_type: 'image' | string };
+export type ImageMediaSourceItem = MediaItem & { media_type: 'image' | string };
 
 export type ImageMediaItem = {
 	id: string;

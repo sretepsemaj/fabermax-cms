@@ -12,7 +12,7 @@ if (redirect) return redirect;
 const searchQuery = Astro.url.searchParams.get('q')?.trim() ?? '';
 const requestedMediaRole = Astro.url.searchParams.get('media_role')?.trim() ?? '';
 const { profile: siteProfile, t, tf } = await loadAdminContext(Astro, ['admin/media/images']);
-const defaultMediaRole = siteProfile?.media_vocabulary.roles[0] || 'media_image';
+const defaultMediaRole = 'media_image';
 const mediaRole = requestedMediaRole || defaultMediaRole;
 const initialItems = await loadAdminImages(Astro, { media_role: mediaRole });
 const q = searchQuery.toLowerCase();
@@ -41,7 +41,7 @@ const items = q
 		initialItems={initialItems}
 		searchQuery={searchQuery}
 		mediaRole={mediaRole}
-		siteProfile={siteProfile}
+		siteProfile={siteProfile ?? undefined}
 		t={t}
 		tf={tf}
 	/>

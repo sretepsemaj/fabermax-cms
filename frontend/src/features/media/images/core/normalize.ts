@@ -3,7 +3,7 @@ import type { ImageMediaViewItem } from './types';
 import { imageMediaPublicHref } from './paths';
 
 function isImageMedia(item: MediaItem | null | undefined): item is MediaItem {
-	return Boolean(item && item.Media_type === 'image');
+	return Boolean(item && item.media_type === 'image');
 }
 
 export function toImageMediaViewItem(item: MediaItem): ImageMediaViewItem | null {
