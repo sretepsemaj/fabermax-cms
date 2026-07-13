@@ -1,6 +1,7 @@
 ---
 import DisplayEditor from './display/displayEditor.astro';
 import LinksEditor from './links/linksEditor.astro';
+import PageHeaderEditor from './pageHeaderEditor.astro';
 import SourceEditor from './source/sourceEditor.astro';
 
 import { normalizeImageTemplateContent } from '../schema/content';
@@ -21,6 +22,7 @@ const contentJsonInitialValue = JSON.stringify(content, null, 2);
 <div class="grid gap-6">
 	<textarea class="hidden" id="contentJson" name="content_json">{contentJsonInitialValue}</textarea>
 
+	<PageHeaderEditor page={page} t={t} />
 	<SourceEditor source={content.source} siteProfile={siteProfile} t={t} />
 	<DisplayEditor display={content.display} t={t} />
 	<LinksEditor links={content.links} t={t} />
