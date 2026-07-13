@@ -2,6 +2,10 @@
 import type { CmsPage } from '../../../core/types';
 import type { SiteConfig } from '../../../../siteConfig/core/types';
 
+import PageContainer from '../../../../../components/public/PageContainer.astro';
+import SectionHeading from '../../../../../components/public/SectionHeading.astro';
+import SectionShell from '../../../../../components/public/SectionShell.astro';
+import Button from '../../../../../components/ui/Button.astro';
 import { getMedia } from '../../../../media/public/api';
 import { toImageMediaViewItems } from '../../../../media/images/core/normalize';
 
@@ -33,30 +37,28 @@ const items = toImageMediaViewItems(media);
 const LayoutComponent = imageGalleryLayoutRegistry[content.display.layout_variant] ?? imageGalleryLayoutRegistry.grid;
 ---
 
-<section class="mx-auto w-full max-w-[var(--site-container-width)] p-6">
-	{content.show_page_header ? (
-		<header class="mx-auto w-full max-w-[var(--site-content-width)]">
-			{pageHeader.eyebrow ? (
-				<p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--site-color-text-muted)]">{pageHeader.eyebrow}</p>
-			) : null}
-			<h1 class="text-2xl font-semibold tracking-wide text-[var(--site-color-text)]">{pageHeaderHeading}</h1>
-			{pageHeader.intro ? (
-				<p class="mt-3 text-sm leading-6 text-[var(--site-color-text-muted)]">{pageHeader.intro}</p>
-			) : null}
-		</header>
-	) : null}
+<SectionShell spacing="compact">
+	<PageContainer width="site" class="grid gap-8">
+		{content.show_page_header ? (
+			<SectionHeading
+				eyebrow={pageHeader.eyebrow}
+				heading={pageHeaderHeading}
+				body={pageHeader.intro}
+				as="h1"
+				size="section"
+			/>
+		) : null}
 
-	{content.links.length > 0 ? (
-		<nav class="mx-auto mt-5 flex w-full max-w-[var(--site-content-width)] flex-wrap gap-2" aria-label="Gallery links">
-			{content.links.map((link) => (
-				<a class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]" href={link.url}>
-					{link.label}
-				</a>
-			))}
-		</nav>
-	) : null}
+		{content.links.length > 0 ? (
+			<nav class="flex w-full flex-wrap gap-2" aria-label="Gallery links">
+				{content.links.map((link) => (
+					<Button href={link.url} variant="outline" tone="neutral" class="text-sm">
+						{link.label}
+					</Button>
+				))}
+			</nav>
+		) : null}
 
-	<div class="mt-6">
 		<LayoutComponent items={items} display={content.display} />
-	</div>
-</section>
+	</PageContainer>
+</SectionShell>
