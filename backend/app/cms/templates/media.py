@@ -18,7 +18,7 @@ DEFAULT_CONTENT: dict[str, Any] = {
         "intro": "",
     },
     "source": {
-        "mode": "all",
+        "mode": "filtered",
         "media_role": "media_image",
         "collection": "",
     },

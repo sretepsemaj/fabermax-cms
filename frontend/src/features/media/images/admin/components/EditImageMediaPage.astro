@@ -10,6 +10,7 @@ import AdminToggleRow from '../../../../../components/admin/fields/ToggleRow.ast
 import AdminActionRow from '../../../../../components/admin/actions/ActionRow.astro';
 import Button from '../../../../../components/ui/Button.astro';
 
+import type { MediaCollectionOption } from '../../../core/collections';
 import type { AdminMediaImageItem } from '../../../core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
 
@@ -17,11 +18,12 @@ type Props = {
 	item: AdminMediaImageItem | null;
 	fileKey: string;
 	cacheBust?: string;
+	collectionOptions?: MediaCollectionOption[];
 	siteProfile?: SiteProfile;
 	t: (key: string, fallback: string) => string;
 };
 
-const { item, fileKey, cacheBust = '', siteProfile, t } = Astro.props;
+const { item, fileKey, cacheBust = '', collectionOptions = [], siteProfile, t } = Astro.props;
 
 function uniqueOptions(values: string[], currentValue = ''): string[] {
 	const seen = new Set<string>();
@@ -44,10 +46,13 @@ const mediaRoleOptions = uniqueOptions(
 	profileMediaRoles.length ? profileMediaRoles : ['home_image', 'content_image', 'contact_image', 'media_image'],
 	item?.media_role ?? '',
 );
-const collectionOptions = uniqueOptions(
-	siteProfile?.media_vocabulary.collections ?? [],
-	item?.collection ?? item?.section ?? '',
-);
+const currentCollection = item?.collection ?? item?.section ?? '';
+const collectionChoices = collectionOptions.length
+	? uniqueOptions(collectionOptions.map((option) => option.value), currentCollection).map((value) => {
+		const option = collectionOptions.find((candidate) => candidate.value === value);
+		return option ?? { value, label: labelize(value), path: '' };
+	})
+	: uniqueOptions(siteProfile?.media_vocabulary.collections ?? [], currentCollection).map((value) => ({ value, label: labelize(value), path: '' }));
 ---
 
 <AdminPageShell width="content">
@@ -100,12 +105,12 @@ const collectionOptions = uniqueOptions(
 							</AdminSelect>
 						</AdminField>
 
-						<AdminField label={t('admin.media.image_edit.collection', 'Collection')} forId="collection">
+						<AdminField label={t('admin.media.image_edit.collection', 'Gallery page')} forId="collection" help={t('admin.media.image_edit.collection_help', 'Choose the Media page where this image appears.')}>
 							<AdminSelect id="collection" name="collection">
 								<option value="" selected={!item.collection && !item.section}>{t('admin.media.image_edit.no_collection', 'No collection')}</option>
-								{collectionOptions.map((value) => (
-									<option value={value} selected={(item.collection ?? item.section) === value}>
-										{labelize(value)}
+								{collectionChoices.map((option) => (
+									<option value={option.value} selected={(item.collection ?? item.section) === option.value}>
+										{option.label}
 									</option>
 								))}
 							</AdminSelect>

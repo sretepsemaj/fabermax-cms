@@ -1,8 +1,9 @@
 ---
 import Layout from '../../../../layouts/BaseLayout.astro';
 
+import { mediaCollectionOptionsFromPages } from '../../../../features/media/core/collections';
 import { loadAdminImages } from '../../../../features/media/images/admin/ssr';
-import { requireAdminOrRedirect } from '../../../../features/pages/admin/ssr';
+import { loadAdminPages, requireAdminOrRedirect } from '../../../../features/pages/admin/ssr';
 import ImageMediaPage from '../../../../features/media/images/admin/components/ImageMediaPage.astro';
 import { loadAdminContext } from '../../../../lib/admin/context';
 
@@ -14,6 +15,8 @@ const requestedMediaRole = Astro.url.searchParams.get('media_role')?.trim() ?? '
 const { profile: siteProfile, t, tf } = await loadAdminContext(Astro, ['admin/media/images']);
 const defaultMediaRole = 'media_image';
 const mediaRole = requestedMediaRole || defaultMediaRole;
+const pages = await loadAdminPages(Astro);
+const collectionOptions = mediaCollectionOptionsFromPages(pages);
 const initialItems = await loadAdminImages(Astro, { media_role: mediaRole });
 const q = searchQuery.toLowerCase();
 const items = q
@@ -41,6 +44,7 @@ const items = q
 		initialItems={initialItems}
 		searchQuery={searchQuery}
 		mediaRole={mediaRole}
+		collectionOptions={collectionOptions}
 		siteProfile={siteProfile ?? undefined}
 		t={t}
 		tf={tf}

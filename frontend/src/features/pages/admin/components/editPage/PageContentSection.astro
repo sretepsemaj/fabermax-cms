@@ -9,6 +9,7 @@ import { contentSectionRegistry } from '../../../templates/content/sections/regi
 import { homeSectionRegistry } from '../../../templates/home/sections/registry';
 
 import type { AdminMediaImageItem } from '../../../../media/core/types';
+import type { MediaCollectionOption } from '../../../../media/core/collections';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
 import type { CmsPage, CmsPageTemplateMetadata, CmsTemplateField } from '../../../core/types';
 
@@ -17,11 +18,12 @@ type Props = {
 	templateMeta: CmsPageTemplateMetadata;
 	selectedContent: Record<string, unknown>;
 	images: AdminMediaImageItem[];
+	collectionOptions?: MediaCollectionOption[];
 	siteProfile?: SiteProfile;
 	t: (key: string, fallback: string) => string;
 };
 
-const { page, templateMeta, selectedContent, images, siteProfile, t } = Astro.props;
+const { page, templateMeta, selectedContent, images, collectionOptions = [], siteProfile, t } = Astro.props;
 const sectionTitle = t('admin.pages.edit.content.content_title', 'Content');
 const sectionDescription = templateMeta.description;
 ---
@@ -35,7 +37,7 @@ const sectionDescription = templateMeta.description;
 ) : (
 	<AdminSection title={sectionTitle} description={sectionDescription}>
 		{page.template === 'media' ? (
-			<ImageTemplateEditor page={page} siteProfile={siteProfile} t={t} />
+			<ImageTemplateEditor page={page} collectionOptions={collectionOptions} siteProfile={siteProfile} t={t} />
 		) : templateMeta.structured_fields.length > 0 ? (
 			<div class="grid gap-4">
 				{templateMeta.structured_fields.map((field: CmsTemplateField) => {
