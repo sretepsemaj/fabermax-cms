@@ -9,12 +9,21 @@ const { section } = Astro.props as Props;
 const content = (section.content || {}) as Record<string, any>;
 const thumbnailShape = (['natural', 'square', 'wide'].includes(String(content.thumbnail_shape)) ? String(content.thumbnail_shape) : 'square') as 'natural' | 'square' | 'wide';
 const rawThumbnails = Array.isArray(content.thumbnails) ? content.thumbnails : [];
+
+function derivedThumbPath(path: string): string {
+	const value = String(path || '').trim();
+	if (!value || value.includes('/thumbs/') || !value.includes('/webp/')) return '';
+	return value.replace('/webp/', '/thumbs/').replace(/\.webp$/, '-thumb.webp');
+}
+
 const thumbnails = rawThumbnails.slice(0, 10).map((item: unknown) => {
 	const raw = item && typeof item === 'object' ? item as Record<string, any> : {};
 	const image = raw.image && typeof raw.image === 'object' ? raw.image as Record<string, any> : {};
 	const link = raw.link && typeof raw.link === 'object' ? raw.link as Record<string, any> : {};
+	const path = String(image.path || '');
+	const thumbPath = String(image.thumb_path || derivedThumbPath(path));
 	return {
-		src: resolveCmsImageSrc(String(image.thumb_path || image.path || '')),
+		src: resolveCmsImageSrc(thumbPath || path),
 		alt: String(image.alt || content.heading || ''),
 		href: typeof link.href === 'string' ? link.href.trim() : '',
 	};

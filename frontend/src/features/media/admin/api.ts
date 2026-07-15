@@ -31,6 +31,9 @@ function mediaToAdminImageItem(input: unknown): AdminMediaImageItem {
 		collection: media.collection,
 		category,
 		media_role: media.media_role,
+		width: media.width,
+		height: media.height,
+		mime_type: media.mime_type,
 		canonical_path: section && category && slug
 			? `/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`
 			: null,

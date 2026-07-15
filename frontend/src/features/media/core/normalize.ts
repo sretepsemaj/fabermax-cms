@@ -25,6 +25,10 @@ export function normalizeMediaItem(input: unknown): MediaItem {
 
 		file_path: asString(data.file_path),
 		thumb_path: asNullableString(data.thumb_path),
+		mime_type: asNullableString(data.mime_type),
+		file_size: asNumber(data.file_size),
+		width: asNumber(data.width),
+		height: asNumber(data.height),
 
 		collection: asNullableString(data.collection),
 		category: asNullableString(data.category),

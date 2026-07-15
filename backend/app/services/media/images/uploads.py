@@ -18,9 +18,18 @@ from app.services.media._strings import slugify, split_csv
 from app.services.media.images._processing import open_uploaded_image, save_webp
 
 
-def new_file_base(title: str | None) -> str:
-    safe_title = slugify(title or "media")
-    return f"{safe_title}-{uuid.uuid4().hex}"
+def new_file_base(
+    *,
+    collection: str | None,
+    category: str | None,
+    title: str | None,
+) -> str:
+    parts = [
+        slugify(collection or "general"),
+        slugify(category or "general"),
+        slugify(title or "media"),
+    ]
+    return f"{'-'.join(parts)}-{uuid.uuid4().hex}"
 
 
 def process_upload_db(
@@ -48,10 +57,13 @@ def process_upload_db(
 
     img = open_uploaded_image(raw)
 
-    file_base = new_file_base(title)
-
     normalized_collection = slugify(collection or "general")
     normalized_category = slugify(category or "general")
+    file_base = new_file_base(
+        collection=normalized_collection,
+        category=normalized_category,
+        title=title,
+    )
 
     slug = ensure_unique_slug_db(
         db,
@@ -62,7 +74,7 @@ def process_upload_db(
 
     file_dir, thumb_dir, url_base = get_image_media_storage_for_role(media_role)
     file_path = file_dir / f"{file_base}.webp"
-    thumb_path = thumb_dir / f"{file_base}.webp"
+    thumb_path = thumb_dir / f"{file_base}-thumb.webp"
 
     save_webp(img, file_path)
     save_webp(img, thumb_path, max_w=IMAGE_THUMB_WIDTH)
@@ -83,6 +95,10 @@ def process_upload_db(
         is_featured=normalized_is_featured,
         file_path=f"{url_base}/webp/{file_path.name}",
         thumb_path=f"{url_base}/thumbs/{thumb_path.name}",
+        mime_type="image/webp",
+        file_size=len(raw),
+        width=int(img.width),
+        height=int(img.height),
         collection=normalized_collection,
         category=normalized_category,
         slug=slug,

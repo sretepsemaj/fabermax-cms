@@ -24,6 +24,10 @@ def row_to_media_item(row: Media) -> dict:
 
         "file_path": row.file_path,
         "thumb_path": row.thumb_path,
+        "mime_type": row.mime_type,
+        "file_size": row.file_size,
+        "width": row.width,
+        "height": row.height,
 
         "slug": row.slug or None,
         "title": row.title or "",

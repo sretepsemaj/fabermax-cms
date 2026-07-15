@@ -41,6 +41,21 @@ function labelize(value: string): string {
 	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
+function displayValue(value: string | number | null | undefined): string {
+	const str = String(value ?? '').trim();
+	return str || '—';
+}
+
+function resolutionLabel(item: AdminMediaImageItem): string {
+	const width = Number(item.width || 0);
+	const height = Number(item.height || 0);
+	return width > 0 && height > 0 ? `${width} x ${height}` : '—';
+}
+
+function variantLabel(item: AdminMediaImageItem): string {
+	return item.thumb && item.thumb !== item.webp ? 'Main + thumbnail' : 'Main image';
+}
+
 const profileMediaRoles = siteProfile?.media_vocabulary.roles ?? [];
 const mediaRoleOptions = uniqueOptions(
 	profileMediaRoles.length ? profileMediaRoles : ['home_image', 'content_image', 'contact_image', 'media_image'],
@@ -48,11 +63,11 @@ const mediaRoleOptions = uniqueOptions(
 );
 const currentCollection = item?.collection ?? item?.section ?? '';
 const collectionChoices = collectionOptions.length
-	? uniqueOptions(collectionOptions.map((option) => option.value), currentCollection).map((value) => {
-		const option = collectionOptions.find((candidate) => candidate.value === value);
+	? uniqueOptions(collectionOptions.map((option: MediaCollectionOption) => option.value), currentCollection).map((value: string) => {
+		const option = collectionOptions.find((candidate: MediaCollectionOption) => candidate.value === value);
 		return option ?? { value, label: labelize(value), path: '' };
 	})
-	: uniqueOptions(siteProfile?.media_vocabulary.collections ?? [], currentCollection).map((value) => ({ value, label: labelize(value), path: '' }));
+	: uniqueOptions(siteProfile?.media_vocabulary.collections ?? [], currentCollection).map((value: string) => ({ value, label: labelize(value), path: '' }));
 ---
 
 <AdminPageShell width="content">
@@ -80,6 +95,14 @@ const collectionChoices = collectionOptions.length
 					<div class="grid gap-2">
 						<div class="text-xs text-[var(--site-color-text-muted)]">{item.file || ''}</div>
 						<div class="text-sm font-medium text-[var(--site-color-text)]">{item.title || ''}</div>
+						<div class="grid gap-1 rounded-[var(--site-radius-input)] bg-[var(--site-color-panel)] p-3 text-xs text-[var(--site-color-text-muted)] sm:grid-cols-2">
+							<div><span class="font-medium text-[var(--site-color-text)]">Title:</span> {displayValue(item.title)}</div>
+							<div><span class="font-medium text-[var(--site-color-text)]">Role:</span> {displayValue(item.media_role ? labelize(item.media_role) : '')}</div>
+							<div><span class="font-medium text-[var(--site-color-text)]">Collection:</span> {displayValue(item.collection)}</div>
+							<div><span class="font-medium text-[var(--site-color-text)]">Category:</span> {displayValue(item.category)}</div>
+							<div><span class="font-medium text-[var(--site-color-text)]">Variant:</span> {variantLabel(item)}</div>
+							<div><span class="font-medium text-[var(--site-color-text)]">Resolution:</span> {resolutionLabel(item)}</div>
+						</div>
 
 						<AdminField label={t('admin.media.image_edit.replace_image', 'Replace image')} forId="replace_file" help={t('admin.media.image_edit.replace_image_help', 'Max upload size: 10MB')}>
 							<input

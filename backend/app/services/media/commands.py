@@ -66,13 +66,24 @@ def save_admin_media_db(
 
         file_dir, thumb_dir, url_base = get_image_media_storage_for_role(target_media_role)
         file_path = file_dir / f"{key}.webp"
-        thumb_path = thumb_dir / f"{key}.webp"
+        thumb_path = thumb_dir / f"{key}-thumb.webp"
+        previous_file_path = row.file_path
+        previous_thumb_path = row.thumb_path
 
         save_webp(img, file_path)
         save_webp(img, thumb_path, max_w=IMAGE_THUMB_WIDTH)
 
         row.file_path = f"{url_base}/webp/{key}.webp"
-        row.thumb_path = f"{url_base}/thumbs/{key}.webp"
+        row.thumb_path = f"{url_base}/thumbs/{key}-thumb.webp"
+        row.mime_type = "image/webp"
+        row.file_size = len(raw)
+        row.width = int(img.width)
+        row.height = int(img.height)
+
+        if previous_file_path and previous_file_path != row.file_path:
+            delete_media_file(previous_file_path)
+        if previous_thumb_path and previous_thumb_path != row.thumb_path:
+            delete_media_file(previous_thumb_path)
 
     # --- PATCH VALUES ---
     current = row_to_media_item(row)
