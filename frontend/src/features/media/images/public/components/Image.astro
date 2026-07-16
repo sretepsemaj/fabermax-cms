@@ -30,6 +30,14 @@ const wrapperClass = layout === 'list'
 	: layout === 'featured-grid'
 		? `grid grid-cols-1 gap-4 sm:grid-cols-2 ${gridColumnsClass}`
 		: `grid grid-cols-2 gap-4 ${gridColumnsClass}`;
+
+function thumbnailImageClass(item: ImageMediaViewItem): string {
+	const base = 'transition group-hover:opacity-90';
+	if (layout === 'list') return `h-40 w-full object-cover sm:h-full ${base}`;
+	if (item.detail_display_preset === 'vertical') return `mx-auto h-full max-w-[62%] object-contain ${base}`;
+	if (item.detail_display_preset === 'horizontal') return `mx-auto max-h-[62%] w-full object-contain ${base}`;
+	return `h-full w-full object-cover ${base}`;
+}
 ---
 
 <div class={wrapperClass}>
@@ -42,14 +50,16 @@ const wrapperClass = layout === 'list'
 				layout === 'featured-grid' && index === 0 && 'sm:col-span-2',
 			]}
 		>
-			<img
-				src={item.thumb_path ?? item.file_path}
-				alt={item.title ?? ''}
-				class:list={[
-					'w-full bg-[var(--site-color-bg)] object-cover transition group-hover:opacity-90',
-					layout === 'list' ? 'h-40 sm:h-full' : 'aspect-square h-auto',
-				]}
-			/>
+			<div class:list={[
+				'flex w-full items-center justify-center bg-[var(--site-color-bg)]',
+				layout === 'list' ? 'h-40 sm:h-full' : 'aspect-square',
+			]}>
+				<img
+					src={item.thumb_path ?? item.file_path}
+					alt={item.title ?? ''}
+					class={thumbnailImageClass(item)}
+				/>
+			</div>
 			{showTitle || showDescription || showPrice ? (
 				<div class="grid gap-1 p-3">
 					{showTitle && item.title ? (

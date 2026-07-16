@@ -51,6 +51,16 @@ const collectionLabel = labelize(collection);
 const categoryLabel = labelize(category);
 const pageTitle = [collectionLabel, categoryLabel].filter(Boolean).join(' / ') || 'Gallery';
 const backHref = collection ? `/${collection}` : '/';
+
+function thumbnailImageClass(item): string {
+	if (item.detail_display_preset === 'vertical') {
+		return 'mx-auto h-full max-w-[62%] object-contain transition group-hover:opacity-90';
+	}
+	if (item.detail_display_preset === 'horizontal') {
+		return 'mx-auto max-h-[62%] w-full object-contain transition group-hover:opacity-90';
+	}
+	return 'h-full w-full object-cover transition group-hover:opacity-90';
+}
 ---
 
 <Layout title={pageTitle} description={pageTitle} canonical={Astro.url.toString()}>
@@ -74,11 +84,13 @@ const backHref = collection ? `/${collection}` : '/';
 						href={item.public_href ?? '#'}
 						class="group block overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] text-[var(--site-color-text)]"
 					>
-						<img
-							src={item.thumb_path ?? item.file_path}
-							alt={item.title ?? ''}
-							class="aspect-square h-auto w-full bg-[var(--site-color-bg)] object-cover transition group-hover:opacity-90"
-						/>
+						<div class="flex aspect-square w-full items-center justify-center bg-[var(--site-color-bg)]">
+							<img
+								src={item.thumb_path ?? item.file_path}
+								alt={item.title ?? ''}
+								class={thumbnailImageClass(item)}
+							/>
+						</div>
 						{item.title || item.price ? (
 							<div class="grid gap-1 p-3">
 								{item.title ? <div class="text-sm font-medium">{item.title}</div> : null}

@@ -139,6 +139,7 @@ async def upload_image_media_admin(
     status: str | None = Form("draft"),
     is_featured: str | None = Form(None),
     media_role: str | None = Form("media_image"),
+    detail_display_preset: str | None = Form("square"),
 ) -> ApiResponse[MediaData[dict[str, Any]]]:
     raw = await file.read()
 
@@ -164,6 +165,7 @@ async def upload_image_media_admin(
             status=status or "draft",
             is_featured=parsed_is_featured,
             media_role=media_role or "media_image",
+            detail_display_preset=detail_display_preset,
         )
     except HTTPException as exc:
         raise media_api_exception(exc, "create")
@@ -194,6 +196,7 @@ async def save_image_media_admin(
     status: str | None = Form(None),
     is_featured: str | None = Form(None),
     media_role: str | None = Form(None),
+    detail_display_preset: str | None = Form(None),
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> ApiResponse[MediaData[dict[str, Any]]]:
@@ -235,6 +238,9 @@ async def save_image_media_admin(
 
     if media_role is not None:
         payload["media_role"] = media_role
+
+    if detail_display_preset is not None:
+        payload["detail_display_preset"] = detail_display_preset
 
     try:
         media = save_admin_media_db(

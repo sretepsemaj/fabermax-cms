@@ -22,6 +22,7 @@ export type MediaItem = {
 	title: string | null;
 	description: string | null;
 	price: string | null;
+	detail_display_preset: 'vertical' | 'horizontal' | 'square';
 
 	tags: string[];
 	materials: string[];
@@ -65,6 +66,7 @@ export type AdminMediaImageItem = {
 	title?: string | null;
 	description?: string | null;
 	price?: string | null;
+	detail_display_preset?: 'vertical' | 'horizontal' | 'square';
 	tags?: string[];
 	materials?: string[];
 	is_published?: boolean;

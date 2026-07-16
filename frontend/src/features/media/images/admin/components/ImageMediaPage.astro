@@ -67,6 +67,11 @@ const mediaRoleOptions = uniqueOptions(
 const collectionChoices = collectionOptions.length
 	? collectionOptions
 	: uniqueOptions(siteProfile?.media_vocabulary.collections ?? []).map((value) => ({ value, label: labelize(value), path: '' }));
+const detailDisplayPresets = [
+	{ value: 'square', label: 'Square', help: 'Balanced/default detail layout' },
+	{ value: 'vertical', label: 'Vertical', help: 'Image emphasized with details to the right' },
+	{ value: 'horizontal', label: 'Horizontal', help: 'Wide image with details below' },
+];
 ---
 
 <AdminPageShell width="content">
@@ -124,10 +129,19 @@ const collectionChoices = collectionOptions.length
 							<AdminInput id="category" name="category" type="text" />
 						</AdminField>
 					</div>
-					<div>
+					<div class="grid gap-4">
 						<AdminField label={t('admin.media.images.title', 'Title')} forId="title">
 							<AdminInput id="title" name="title" type="text" />
 						</AdminField>
+						{mediaRole === 'media_image' ? (
+							<AdminField label={t('admin.media.images.detail_display_preset', 'Detail page layout')} forId="detail_display_preset" help={t('admin.media.images.detail_display_preset_help', 'Applies to flexible media library detail pages.')}>
+								<AdminSelect id="detail_display_preset" name="detail_display_preset">
+									{detailDisplayPresets.map((preset) => (
+										<option value={preset.value} selected={preset.value === 'square'}>{preset.label} — {preset.help}</option>
+									))}
+								</AdminSelect>
+							</AdminField>
+						) : null}
 					</div>
 				</div>
 				<div class="text-xs text-[var(--site-color-text-muted)]">

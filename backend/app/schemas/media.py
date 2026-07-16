@@ -22,6 +22,7 @@ class MediaItem(BaseModel):
     title: str | None = None
     description: str | None = None
     price: str | None = None
+    detail_display_preset: str = "square"
 
     collection: str | None = None
     category: str | None = None

@@ -108,6 +108,11 @@ const collectionChoices = collectionOptions.length
 const mediaRole = item?.media_role ?? '';
 const isMediaLibraryAsset = mediaRole === 'media_image';
 const isConstrainedAsset = Boolean(item) && !isMediaLibraryAsset;
+const detailDisplayPresets = [
+	{ value: 'square', label: 'Square', help: 'Balanced/default detail layout' },
+	{ value: 'vertical', label: 'Vertical', help: 'Image emphasized with details to the right' },
+	{ value: 'horizontal', label: 'Horizontal', help: 'Wide image with details below' },
+];
 ---
 
 <AdminPageShell width="content">
@@ -216,6 +221,14 @@ const isConstrainedAsset = Boolean(item) && !isMediaLibraryAsset;
 									<AdminInput type="text" id="title" name="title" value={item.title ?? ''} />
 								</AdminField>
 							</div>
+
+							<AdminField label={t('admin.media.image_edit.detail_display_preset', 'Detail page layout')} forId="detail_display_preset" help={t('admin.media.image_edit.detail_display_preset_help', 'Controls the public detail page layout for this media library item.')}>
+								<AdminSelect id="detail_display_preset" name="detail_display_preset">
+									{detailDisplayPresets.map((preset) => (
+										<option value={preset.value} selected={(item.detail_display_preset ?? 'square') === preset.value}>{preset.label} — {preset.help}</option>
+									))}
+								</AdminSelect>
+							</AdminField>
 
 							<AdminField label={t('admin.media.image_edit.description', 'Description')} forId="description">
 								<AdminTextarea

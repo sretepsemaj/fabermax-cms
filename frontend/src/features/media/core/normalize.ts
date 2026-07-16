@@ -11,6 +11,11 @@ function asStringArray(value: unknown): string[] {
 	return value.map((item) => asString(item)).filter(Boolean);
 }
 
+function asDetailDisplayPreset(value: unknown): 'vertical' | 'horizontal' | 'square' {
+	const preset = asString(value).toLowerCase();
+	return preset === 'vertical' || preset === 'horizontal' || preset === 'square' ? preset : 'square';
+}
+
 export function normalizeMediaItem(input: unknown): MediaItem {
 	const data = asObject(input);
 
@@ -38,6 +43,7 @@ export function normalizeMediaItem(input: unknown): MediaItem {
 		title: asNullableString(data.title),
 		description: asNullableString(data.description),
 		price: asNullableString(data.price),
+		detail_display_preset: asDetailDisplayPreset(data.detail_display_preset),
 
 		tags: asStringArray(data.tags),
 		materials: asStringArray(data.materials),

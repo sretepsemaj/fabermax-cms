@@ -12,7 +12,7 @@ from app.models import Media
 from app.services.media._normalizers import normalize_status
 from app.services.media._paths import ensure_unique_slug_db
 from app.services.media._policies import enforce_featured_limit_db
-from app.services.media._serializers import row_to_media_item
+from app.services.media._serializers import row_to_media_item, normalize_detail_display_preset
 from app.services.media._storage import get_image_media_storage_for_role
 from app.services.media._strings import slugify, split_csv 
 from app.services.media.images._processing import open_uploaded_image, save_webp
@@ -47,6 +47,7 @@ def process_upload_db(
     status: str = "draft",
     is_featured: bool = False,
     media_role: str = "media_image",
+    detail_display_preset: str | None = None,
 ) -> dict[str, Any]:
     if content_type not in ALLOWED_IMAGE_FILE_TYPES:
         raise HTTPException(400, "Only JPEG, PNG, and WEBP images are supported")
@@ -105,6 +106,9 @@ def process_upload_db(
         title=str(title or ""),
         description=str(description or ""),
         price=None if price is None else str(price).strip() or None,
+        metadata_json=json.dumps({
+            "detail_display_preset": normalize_detail_display_preset(detail_display_preset),
+        }, ensure_ascii=False),
         tags_json=json.dumps(split_csv(tags), ensure_ascii=False),
         materials_json=json.dumps(split_csv(materials), ensure_ascii=False),
     )

@@ -5,6 +5,7 @@ export type ImageMediaViewItem = {
 	title: string | null;
 	description: string | null;
 	price: string | null;
+	detail_display_preset: 'vertical' | 'horizontal' | 'square';
 	collection: string | null;
 	category: string | null;
 	slug: string | null;
@@ -31,6 +32,7 @@ export type ImageMediaItem = {
 	title?: string | null;
 	description?: string | null;
 	price?: string | null;
+	detail_display_preset?: 'vertical' | 'horizontal' | 'square';
 	tags?: string[];
 	materials?: string[];
 	is_published?: boolean;
