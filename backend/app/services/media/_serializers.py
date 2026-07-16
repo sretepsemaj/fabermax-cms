@@ -13,7 +13,21 @@ def _safe_json_list(value: str | None) -> list:
         return []
 
 
+def _safe_json_dict(value: str | None) -> dict:
+    try:
+        parsed = json.loads(value or "{}")
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
+def normalize_detail_display_preset(value: str | None) -> str:
+    normalized = str(value or "").strip().lower().replace("-", "_").replace(" ", "_")
+    return normalized if normalized in {"vertical", "horizontal", "square"} else "square"
+
+
 def row_to_media_item(row: Media) -> dict:
+    metadata = _safe_json_dict(row.metadata_json)
     return {
         "id": str(row.id),
         "file_key": row.file_key,
@@ -24,6 +38,10 @@ def row_to_media_item(row: Media) -> dict:
 
         "file_path": row.file_path,
         "thumb_path": row.thumb_path,
+        "mime_type": row.mime_type,
+        "file_size": row.file_size,
+        "width": row.width,
+        "height": row.height,
 
         "slug": row.slug or None,
         "title": row.title or "",
@@ -34,6 +52,7 @@ def row_to_media_item(row: Media) -> dict:
         "sort_order": row.sort_order,
 
         "price": row.price,
+        "detail_display_preset": normalize_detail_display_preset(metadata.get("detail_display_preset")),
 
         "tags": _safe_json_list(row.tags_json),
         "materials": _safe_json_list(row.materials_json),

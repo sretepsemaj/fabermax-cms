@@ -11,6 +11,7 @@ import AdminActionRow from '../../../../../components/admin/actions/ActionRow.as
 import AdminToolbar from '../../../../../components/admin/layout/Toolbar.astro';
 import Button from '../../../../../components/ui/Button.astro';
 
+import type { MediaCollectionOption } from '../../../core/collections';
 import type { AdminMediaImageItem } from '../../../core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
 
@@ -19,12 +20,13 @@ type Props = {
 	initialItems: AdminMediaImageItem[];
 	searchQuery?: string;
 	mediaRole?: string;
+	collectionOptions?: MediaCollectionOption[];
 	siteProfile?: SiteProfile;
 	t: (key: string, fallback: string) => string;
 	tf: (key: string, fallback: string, values: Record<string, string | number>) => string;
 };
 
-const { items, initialItems, searchQuery = '', mediaRole = 'media_image', siteProfile, t, tf } = Astro.props;
+const { items, initialItems, searchQuery = '', mediaRole = 'media_image', collectionOptions = [], siteProfile, t, tf } = Astro.props;
 
 function uniqueOptions(values: string[], currentValue = ''): string[] {
 	const seen = new Set<string>();
@@ -42,12 +44,34 @@ function labelize(value: string): string {
 	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
+function displayValue(value: string | number | null | undefined): string {
+	const str = String(value ?? '').trim();
+	return str || '—';
+}
+
+function resolutionLabel(item: AdminMediaImageItem): string {
+	const width = Number(item.width || 0);
+	const height = Number(item.height || 0);
+	return width > 0 && height > 0 ? `${width} x ${height}` : '—';
+}
+
+function variantLabel(item: AdminMediaImageItem): string {
+	return item.thumb && item.thumb !== item.webp ? 'Main + thumbnail' : 'Main image';
+}
+
 const profileMediaRoles = siteProfile?.media_vocabulary.roles ?? [];
 const mediaRoleOptions = uniqueOptions(
 	profileMediaRoles.length ? profileMediaRoles : ['home_image', 'content_image', 'contact_image', 'media_image'],
 	mediaRole,
 );
-const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collections ?? []);
+const collectionChoices = collectionOptions.length
+	? collectionOptions
+	: uniqueOptions(siteProfile?.media_vocabulary.collections ?? []).map((value) => ({ value, label: labelize(value), path: '' }));
+const detailDisplayPresets = [
+	{ value: 'square', label: 'Square', help: 'Balanced/default detail layout' },
+	{ value: 'vertical', label: 'Vertical', help: 'Image emphasized with details to the right' },
+	{ value: 'horizontal', label: 'Horizontal', help: 'Wide image with details below' },
+];
 ---
 
 <AdminPageShell width="content">
@@ -92,11 +116,11 @@ const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collection
 							</AdminSelect>
 						</AdminField>
 
-						<AdminField label={t('admin.media.images.collection', 'Collection')} forId="collection">
+						<AdminField label={t('admin.media.images.collection', 'Gallery page')} forId="collection" help={t('admin.media.images.collection_help', 'Choose the Media page where this image should appear.')}>
 							<AdminSelect id="collection" name="collection">
-								<option value="">{t('admin.media.images.no_collection', 'No collection')}</option>
-								{collectionOptions.map((value) => (
-									<option value={value}>{labelize(value)}</option>
+								<option value="">{t('admin.media.images.no_collection', 'Choose a gallery page')}</option>
+								{collectionChoices.map((option) => (
+									<option value={option.value}>{option.label}</option>
 								))}
 							</AdminSelect>
 						</AdminField>
@@ -105,10 +129,19 @@ const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collection
 							<AdminInput id="category" name="category" type="text" />
 						</AdminField>
 					</div>
-					<div>
+					<div class="grid gap-4">
 						<AdminField label={t('admin.media.images.title', 'Title')} forId="title">
 							<AdminInput id="title" name="title" type="text" />
 						</AdminField>
+						{mediaRole === 'media_image' ? (
+							<AdminField label={t('admin.media.images.detail_display_preset', 'Detail page layout')} forId="detail_display_preset" help={t('admin.media.images.detail_display_preset_help', 'Applies to flexible media library detail pages.')}>
+								<AdminSelect id="detail_display_preset" name="detail_display_preset">
+									{detailDisplayPresets.map((preset) => (
+										<option value={preset.value} selected={preset.value === 'square'}>{preset.label} — {preset.help}</option>
+									))}
+								</AdminSelect>
+							</AdminField>
+						) : null}
 					</div>
 				</div>
 				<div class="text-xs text-[var(--site-color-text-muted)]">
@@ -209,16 +242,24 @@ const collectionOptions = uniqueOptions(siteProfile?.media_vocabulary.collection
 
 		<div class="mt-4 flex flex-col gap-3">
 			{items.map((item) => (
-				<div class="flex items-center overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] text-[var(--site-color-text)]">
+				<div class="flex items-start overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] text-[var(--site-color-text)]">
 					<div class="pr-3">
 						<img class="h-[100px] w-[100px] shrink-0 object-cover" src={item.thumb} alt={item.title ?? item.file} width="100" height="100" loading="lazy" />
 					</div>
-					<div class="flex min-w-0 flex-1 flex-col">
+					<div class="flex min-w-0 flex-1 flex-col gap-2 py-3">
 						<div class="truncate text-sm font-medium text-[var(--site-color-text)] md:text-lg" title={item.title ?? item.file}>
 							{item.title ?? item.file}
 						</div>
 						<div class="line-clamp-2 text-xs text-[var(--site-color-text-muted)] md:text-sm" title={item.description ?? ''}>
 							{item.description ?? ''}
+						</div>
+						<div class="grid gap-1 text-xs text-[var(--site-color-text-muted)] sm:grid-cols-2 lg:grid-cols-3">
+							<div><span class="font-medium text-[var(--site-color-text)]">Title:</span> {displayValue(item.title)}</div>
+							<div><span class="font-medium text-[var(--site-color-text)]">Role:</span> {displayValue(item.media_role ? labelize(item.media_role) : '')}</div>
+							<div><span class="font-medium text-[var(--site-color-text)]">Collection:</span> {displayValue(item.collection)}</div>
+							<div><span class="font-medium text-[var(--site-color-text)]">Category:</span> {displayValue(item.category)}</div>
+							<div><span class="font-medium text-[var(--site-color-text)]">Variant:</span> {variantLabel(item)}</div>
+							<div><span class="font-medium text-[var(--site-color-text)]">Resolution:</span> {resolutionLabel(item)}</div>
 						</div>
 					</div>
 					<div class="ml-auto flex flex-col items-end justify-center p-4 text-center">

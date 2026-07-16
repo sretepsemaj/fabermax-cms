@@ -2,7 +2,7 @@ import { resolveImageGalleryLayout } from '../layouts';
 import type { ImageGalleryDisplay, ImageGalleryLink, ImageGallerySource, ImagePageHeader, ImageTemplateContent } from './types';
 
 export const DEFAULT_IMAGE_GALLERY_SOURCE: ImageGallerySource = {
-	mode: 'all',
+	mode: 'filtered',
 	media_role: 'media_image',
 	collection: '',
 };

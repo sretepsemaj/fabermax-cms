@@ -8,11 +8,13 @@ type Props = {
 	t?: (key: string, fallback: string) => string;
 	sectionImageField?: string;
 	mediaRole?: string;
+	uploadCollection?: string;
+	uploadCategory?: string;
 	thumbFieldName?: string;
 	thumbFieldValue?: string;
 };
 
-const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback, sectionImageField, mediaRole = '', thumbFieldName, thumbFieldValue = '' } = Astro.props;
+const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback, sectionImageField, mediaRole = '', uploadCollection = '', uploadCategory = '', thumbFieldName, thumbFieldValue = '' } = Astro.props;
 ---
 
 <div
@@ -23,6 +25,8 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 	data-image-picker-uploading={t('admin.media.image_picker.uploading', 'Uploading...')}
 	data-image-picker-upload-failed={t('admin.media.image_picker.upload_failed', 'Upload failed')}
 	data-image-media-role={mediaRole}
+	data-image-upload-collection={uploadCollection}
+	data-image-upload-category={uploadCategory}
 >
 	<div class="grid gap-3 sm:grid-cols-[180px_1fr] sm:items-start">
 		<div
@@ -186,9 +190,13 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 
 	async function uploadFile(root: HTMLElement, file: File): Promise<AdminContentMediaUploadResponse> {
 		const mediaRole = root.dataset.imageMediaRole?.trim();
+		const collection = root.dataset.imageUploadCollection?.trim();
+		const category = root.dataset.imageUploadCategory?.trim();
 		return await uploadAdminContentMedia(file, {
 			title: file.name.replace(/\.[^.]+$/, ''),
 			media_role: mediaRole || undefined,
+			collection: collection || undefined,
+			category: category || undefined,
 		});
 	}
 

@@ -3,10 +3,12 @@ import Layout from '../../../layouts/BaseLayout.astro';
 
 import {
 	loadAdminPage,
+	loadAdminPages,
 	loadAdminPageTemplate,
 	requireAdminOrRedirect,
 } from '../../../features/pages/admin/ssr';
 import { loadAdminImages } from '../../../features/media/images/admin/ssr';
+import { mediaCollectionOptionsFromPages } from '../../../features/media/core/collections';
 import { loadAdminContext } from '../../../lib/admin/context';
 import { resolveAdminNotice } from '../../../lib/admin/actionMessages';
 
@@ -46,6 +48,8 @@ const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParam
 
 const images = (await loadAdminImages(Astro)) as AdminMediaImageItem[];
 const page = await loadAdminPage(Astro, id);
+const pages = await loadAdminPages(Astro);
+const collectionOptions = mediaCollectionOptionsFromPages(pages);
 const templateMeta = await loadAdminPageTemplate(Astro, page.template);
 
 const { templateLabel, selectedContent, normalizedPath, reservedPathReason } =
@@ -80,6 +84,7 @@ const editorTitle = tf('admin.pages.edit.header.title', 'Edit {template} page', 
 			normalizedPath={normalizedPath}
 			reservedPathReason={reservedPathReason ?? undefined}
 			images={images}
+			collectionOptions={collectionOptions}
 			siteProfile={siteProfile ?? undefined}
 			statusMessage={statusMessage}
 			errorMessage={errorMessage}

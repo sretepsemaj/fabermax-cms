@@ -11,6 +11,11 @@ function asStringArray(value: unknown): string[] {
 	return value.map((item) => asString(item)).filter(Boolean);
 }
 
+function asDetailDisplayPreset(value: unknown): 'vertical' | 'horizontal' | 'square' {
+	const preset = asString(value).toLowerCase();
+	return preset === 'vertical' || preset === 'horizontal' || preset === 'square' ? preset : 'square';
+}
+
 export function normalizeMediaItem(input: unknown): MediaItem {
 	const data = asObject(input);
 
@@ -25,6 +30,10 @@ export function normalizeMediaItem(input: unknown): MediaItem {
 
 		file_path: asString(data.file_path),
 		thumb_path: asNullableString(data.thumb_path),
+		mime_type: asNullableString(data.mime_type),
+		file_size: asNumber(data.file_size),
+		width: asNumber(data.width),
+		height: asNumber(data.height),
 
 		collection: asNullableString(data.collection),
 		category: asNullableString(data.category),
@@ -34,6 +43,7 @@ export function normalizeMediaItem(input: unknown): MediaItem {
 		title: asNullableString(data.title),
 		description: asNullableString(data.description),
 		price: asNullableString(data.price),
+		detail_display_preset: asDetailDisplayPreset(data.detail_display_preset),
 
 		tags: asStringArray(data.tags),
 		materials: asStringArray(data.materials),

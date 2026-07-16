@@ -20,7 +20,7 @@ from app.services.media._normalizers import (
 )
 from app.services.media._paths import ensure_unique_slug_db, normalize_file_key
 from app.services.media._policies import enforce_featured_limit_db
-from app.services.media._serializers import row_to_media_item
+from app.services.media._serializers import row_to_media_item, normalize_detail_display_preset
 from app.services.media._storage import delete_media_file, get_image_media_storage_for_role
 from app.services.media._strings import csv_or_list
 from app.services.media.images._processing import open_uploaded_image, save_webp
@@ -66,13 +66,24 @@ def save_admin_media_db(
 
         file_dir, thumb_dir, url_base = get_image_media_storage_for_role(target_media_role)
         file_path = file_dir / f"{key}.webp"
-        thumb_path = thumb_dir / f"{key}.webp"
+        thumb_path = thumb_dir / f"{key}-thumb.webp"
+        previous_file_path = row.file_path
+        previous_thumb_path = row.thumb_path
 
         save_webp(img, file_path)
         save_webp(img, thumb_path, max_w=IMAGE_THUMB_WIDTH)
 
         row.file_path = f"{url_base}/webp/{key}.webp"
-        row.thumb_path = f"{url_base}/thumbs/{key}.webp"
+        row.thumb_path = f"{url_base}/thumbs/{key}-thumb.webp"
+        row.mime_type = "image/webp"
+        row.file_size = len(raw)
+        row.width = int(img.width)
+        row.height = int(img.height)
+
+        if previous_file_path and previous_file_path != row.file_path:
+            delete_media_file(previous_file_path)
+        if previous_thumb_path and previous_thumb_path != row.thumb_path:
+            delete_media_file(previous_thumb_path)
 
     # --- PATCH VALUES ---
     current = row_to_media_item(row)
@@ -91,6 +102,17 @@ def save_admin_media_db(
     price = patch_string(patch, "price", current.get("price"))
     if price == "":
         price = None
+
+    metadata = {}
+    try:
+        parsed_metadata = json.loads(row.metadata_json or "{}")
+        if isinstance(parsed_metadata, dict):
+            metadata = parsed_metadata
+    except Exception:
+        metadata = {}
+    metadata["detail_display_preset"] = normalize_detail_display_preset(
+        patch.get("detail_display_preset", current.get("detail_display_preset"))
+    )
 
     status = normalize_status(
         patch.get("status")
@@ -133,6 +155,7 @@ def save_admin_media_db(
         row.slug = ensure_unique_slug_db(db, collection or "", category or "", title)
 
     row.price = price
+    row.metadata_json = json.dumps(metadata, ensure_ascii=False)
     row.tags_json = json.dumps(tags, ensure_ascii=False)
     row.materials_json = json.dumps(materials, ensure_ascii=False)
 

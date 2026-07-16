@@ -9,6 +9,10 @@ export type MediaItem = {
 
 	file_path: string;
 	thumb_path: string | null;
+	mime_type: string | null;
+	file_size: number | null;
+	width: number | null;
+	height: number | null;
 
 	collection: string | null;
 	category: string | null;
@@ -18,6 +22,7 @@ export type MediaItem = {
 	title: string | null;
 	description: string | null;
 	price: string | null;
+	detail_display_preset: 'vertical' | 'horizontal' | 'square';
 
 	tags: string[];
 	materials: string[];
@@ -54,10 +59,14 @@ export type AdminMediaImageItem = {
 	category?: string | null;
 	canonical_path?: string | null;
 	media_role?: string | null;
+	width?: number | null;
+	height?: number | null;
+	mime_type?: string | null;
 	updated_at?: string | null;
 	title?: string | null;
 	description?: string | null;
 	price?: string | null;
+	detail_display_preset?: 'vertical' | 'horizontal' | 'square';
 	tags?: string[];
 	materials?: string[];
 	is_published?: boolean;

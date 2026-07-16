@@ -6,6 +6,7 @@ import PageContainer from '../../../../../components/public/PageContainer.astro'
 import SectionHeading from '../../../../../components/public/SectionHeading.astro';
 import SectionShell from '../../../../../components/public/SectionShell.astro';
 import Button from '../../../../../components/ui/Button.astro';
+import { mediaCollectionKeyFromPath } from '../../../../media/core/collections';
 import { getMedia } from '../../../../media/public/api';
 import { toImageMediaViewItems } from '../../../../media/images/core/normalize';
 
@@ -23,7 +24,7 @@ const content = normalizeImageTemplateContent(page.content);
 const source = content.source;
 const pageHeader = content.page_header;
 const pageHeaderHeading = pageHeader.heading || page.title || 'Gallery';
-const collection = source.mode === 'filtered' && source.collection ? source.collection : undefined;
+const collection = mediaCollectionKeyFromPath(page.path) || source.collection;
 
 const media = await getMedia({
 	apiBaseUrl,

@@ -21,6 +21,23 @@ try {
 
 const pageTitle = item?.title ? String(item.title) : 'Photo';
 const pageDescription = item?.description ? String(item.description) : '';
+const detailPreset = item?.detail_display_preset === 'vertical' || item?.detail_display_preset === 'horizontal'
+	? item.detail_display_preset
+	: 'square';
+const shellClass = detailPreset === 'vertical'
+	? 'mt-6 grid gap-8 lg:grid-cols-2 lg:items-start'
+	: detailPreset === 'horizontal'
+		? 'mt-6 grid gap-6'
+		: 'mt-6 grid gap-6 md:grid-cols-2';
+const imageWrapClass = detailPreset === 'vertical'
+	? 'aspect-[3/5] w-full max-w-[50vw] overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] max-lg:max-w-none'
+	: '';
+const imageClass = detailPreset === 'horizontal'
+	? 'max-h-[70vh] w-full rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] object-contain'
+	: detailPreset === 'vertical'
+		? 'h-full w-full object-contain'
+		: 'w-full rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)]';
+const detailClass = detailPreset === 'horizontal' ? 'max-w-[var(--site-content-width)]' : '';
 ---
 
 <Layout title={pageTitle} description={pageDescription} canonical={Astro.url.toString()}>
@@ -33,15 +50,15 @@ const pageDescription = item?.description ? String(item.description) : '';
 		</a>
 
 		{item ? (
-			<div class="mt-6 grid gap-6 md:grid-cols-2">
-				<div>
+			<div class={shellClass} data-detail-display-preset={detailPreset}>
+				<div class={imageWrapClass}>
 					<img
 						src={item?.webp || item?.thumb || ''}
-						class="w-full rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)]"
+						class={imageClass}
 						alt={item?.title || item?.file || ''}
 					/>
 				</div>
-				<div>
+				<div class={detailClass}>
 					<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">{item?.title || item?.file || ''}</h1>
 					{item?.description ? (
 						<p class="mt-4 text-sm leading-6 text-[var(--site-color-text-muted)]">{item.description}</p>

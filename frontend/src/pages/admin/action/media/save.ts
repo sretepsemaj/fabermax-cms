@@ -24,17 +24,19 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	if (!fileKey) return redirect('/admin/media/images', 303);
 
 	const replacement = form.get('file');
+	const mediaRole = readTrimmed(form, 'media_role') ?? 'media_image';
 
 	await saveAdminImageMedia(
 		fileKey,
 		{
 			media_type: 'image',
-			media_role: readTrimmed(form, 'media_role') ?? 'media_image',
+			media_role: mediaRole,
 			status: form.has('is_published') ? 'published' : 'draft',
 			is_featured: form.has('is_featured'),
 			title: readTrimmed(form, 'title'),
 			description: readTrimmed(form, 'description'),
 			price: readTrimmed(form, 'price'),
+			detail_display_preset: mediaRole === 'media_image' ? (readTrimmed(form, 'detail_display_preset') ?? 'square') : undefined,
 			collection: readTrimmed(form, 'collection') ?? readTrimmed(form, 'section'),
 			category: readTrimmed(form, 'category'),
 			tags: readTrimmed(form, 'tags'),

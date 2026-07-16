@@ -14,10 +14,15 @@ class MediaItem(BaseModel):
 
     file_path: str
     thumb_path: str | None = None
+    mime_type: str | None = None
+    file_size: int | None = None
+    width: int | None = None
+    height: int | None = None
 
     title: str | None = None
     description: str | None = None
     price: str | None = None
+    detail_display_preset: str = "square"
 
     collection: str | None = None
     category: str | None = None

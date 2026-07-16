@@ -31,6 +31,9 @@ function mediaToAdminImageItem(input: unknown): AdminMediaImageItem {
 		collection: media.collection,
 		category,
 		media_role: media.media_role,
+		width: media.width,
+		height: media.height,
+		mime_type: media.mime_type,
 		canonical_path: section && category && slug
 			? `/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`
 			: null,
@@ -38,6 +41,7 @@ function mediaToAdminImageItem(input: unknown): AdminMediaImageItem {
 		title: media.title,
 		description: media.description,
 		price: media.price,
+		detail_display_preset: media.detail_display_preset,
 		tags: media.tags,
 		materials: media.materials,
 		is_published: media.status === 'published',
@@ -147,6 +151,7 @@ export async function uploadAdminMedia(
 		category?: string;
 		slug?: string;
 		price?: string;
+		detail_display_preset?: string;
 		tags?: string;
 		materials?: string;
 		is_featured?: boolean;
@@ -166,6 +171,7 @@ export async function uploadAdminMedia(
 	if (typeof input.category === 'string') form.append('category', input.category);
 	if (typeof input.slug === 'string') form.append('slug', input.slug);
 	if (typeof input.price === 'string') form.append('price', input.price);
+	if (typeof input.detail_display_preset === 'string') form.append('detail_display_preset', input.detail_display_preset);
 	if (typeof input.tags === 'string') form.append('tags', input.tags);
 	if (typeof input.materials === 'string') form.append('materials', input.materials);
 	if (typeof input.is_featured === 'boolean') form.append('is_featured', String(input.is_featured));
@@ -192,6 +198,7 @@ export async function saveAdminMedia(
 		title?: string;
 		description?: string;
 		price?: string;
+		detail_display_preset?: string;
 		collection?: string;
 		category?: string;
 		slug?: string;
@@ -211,6 +218,7 @@ export async function saveAdminMedia(
 	if (typeof input.title === 'string') form.append('title', input.title);
 	if (typeof input.description === 'string') form.append('description', input.description);
 	if (typeof input.price === 'string') form.append('price', input.price);
+	if (typeof input.detail_display_preset === 'string') form.append('detail_display_preset', input.detail_display_preset);
 	if (typeof input.collection === 'string') form.append('collection', input.collection);
 	if (typeof input.category === 'string') form.append('category', input.category);
 	if (typeof input.slug === 'string') form.append('slug', input.slug);
