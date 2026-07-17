@@ -1,0 +1,186 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+
+import AdminCard from '../../components/admin/cards/Card.astro';
+import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../components/admin/layout/PageShell.astro';
+import Button from '../../components/ui/Button.astro';
+import { getAdminExportStatus, type ExportIssue, type ExportStatus } from '../../features/export/admin/api';
+import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
+import { loadAdminContext } from '../../lib/admin/context';
+
+const redirect = await requireAdminOrRedirect(Astro);
+if (redirect) return redirect;
+
+const { apiBaseUrl, headers, t } = await loadAdminContext(Astro, [
+	'admin/export',
+	'admin/actions',
+]);
+
+let exportStatus: ExportStatus | null = null;
+let exportStatusError = '';
+try {
+	exportStatus = await getAdminExportStatus({ apiBaseUrl, headers });
+} catch (error) {
+	exportStatusError = error instanceof Error ? error.message : 'Could not load export status.';
+}
+
+const preflight = exportStatus?.preflight ?? null;
+const summary = preflight?.summary ?? null;
+const warnings: ExportIssue[] = preflight?.warnings ?? [];
+const errors: ExportIssue[] = preflight?.errors ?? [];
+const latestRun = exportStatus?.latest_run ?? null;
+const readinessLabel = preflight?.ready
+	? t('admin.export.status.ready', 'Ready for export preflight')
+	: t('admin.export.status.needs_review', 'Needs review before export');
+
+function formatBytes(value: number | undefined): string {
+	const bytes = Number(value || 0);
+	if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(2)} GB`;
+	if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(2)} MB`;
+	if (bytes >= 1_000) return `${(bytes / 1_000).toFixed(2)} KB`;
+	return `${bytes} B`;
+}
+---
+
+<Layout title={t('admin.export.page_title', 'Admin Export')}>
+	<AdminPageShell width="content">
+		<AdminPageHeader
+			title={t('admin.export.header.title', 'Step 07: Export & Deploy')}
+			backHref="/admin"
+			backLabel={t('admin.export.header.back', 'Back')}
+			description={t('admin.export.header.description', 'Build a static site artifact from published CMS data, shape it into a deployable repo, and prepare for GitHub Pages.')}
+		/>
+
+		<div class="mt-6 grid gap-5">
+			<AdminCard>
+				<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
+					<div class="max-w-3xl">
+						<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">
+							{t('admin.export.card.eyebrow', 'Step 07')}
+						</div>
+						<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">
+							{t('admin.export.card.title', 'Export & Deploy')}
+						</h2>
+						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+							{t('admin.export.card.body', 'The first implementation phase will snapshot CMS data and media, build static HTML/CSS/JS with Astro, and package the result as a GitHub Pages-ready repo. GitHub sync comes later.')}
+						</p>
+					</div>
+					<div class="grid gap-3 md:min-w-64">
+						<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
+							{exportStatusError || readinessLabel}
+						</div>
+						<div class="flex flex-wrap gap-2">
+							<Button type="button" data-export-action="preflight">
+								{t('admin.export.actions.preflight', 'Run preflight')}
+							</Button>
+							<Button type="button" variant="outline" data-export-action="build">
+								{t('admin.export.actions.build', 'Create build run')}
+							</Button>
+						</div>
+						<span id="export-action-status" class="text-sm text-[var(--site-color-text-muted)]"></span>
+					</div>
+				</div>
+			</AdminCard>
+
+			<AdminCard>
+				<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.preflight.title', 'Export preflight')}</h2>
+				<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+					{t('admin.export.preflight.body', 'Checks the currently published CMS state for static export readiness. This does not push to GitHub or build the public static site yet.')}
+				</p>
+
+				{summary ? (
+					<div class="mt-4 grid gap-3 md:grid-cols-3">
+						<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm">
+							<div class="text-[var(--site-color-text-muted)]">{t('admin.export.summary.pages', 'Published pages')}</div>
+							<div class="text-lg font-semibold text-[var(--site-color-text)]">{summary.published_page_count}</div>
+						</div>
+						<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm">
+							<div class="text-[var(--site-color-text-muted)]">{t('admin.export.summary.media', 'Published media')}</div>
+							<div class="text-lg font-semibold text-[var(--site-color-text)]">{summary.published_media_count}</div>
+						</div>
+						<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm">
+							<div class="text-[var(--site-color-text-muted)]">{t('admin.export.summary.media_size', 'Estimated media size')}</div>
+							<div class="text-lg font-semibold text-[var(--site-color-text)]">{formatBytes(summary.estimated_media_bytes)}</div>
+						</div>
+					</div>
+				) : null}
+
+				<div class="mt-4 grid gap-3 md:grid-cols-3">
+					<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
+						{t('admin.export.summary.missing_media', 'Missing media')}: {summary?.missing_media_count ?? 0}
+					</div>
+					<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
+						{t('admin.export.summary.unsupported_templates', 'Unsupported templates')}: {summary?.unsupported_template_count ?? 0}
+					</div>
+					<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
+						{t('admin.export.summary.route_issues', 'Route issues')}: {summary?.route_issue_count ?? 0}
+					</div>
+				</div>
+			</AdminCard>
+
+			{errors.length > 0 || warnings.length > 0 ? (
+				<AdminCard>
+					<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.issues.title', 'Warnings and errors')}</h2>
+					<div class="mt-4 grid gap-3">
+						{errors.map((issue) => (
+							<div class="rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+								<div class="font-semibold">{issue.code}</div>
+								<div>{issue.message}</div>
+								{issue.location ? <div class="mt-1 text-xs">{issue.location}</div> : null}
+							</div>
+						))}
+						{warnings.map((issue) => (
+							<div class="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+								<div class="font-semibold">{issue.code}</div>
+								<div>{issue.message}</div>
+								{issue.location ? <div class="mt-1 text-xs">{issue.location}</div> : null}
+							</div>
+						))}
+					</div>
+				</AdminCard>
+			) : null}
+
+			{latestRun ? (
+				<AdminCard>
+					<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.latest_run.title', 'Latest export run')}</h2>
+					<div class="mt-3 grid gap-2 text-sm text-[var(--site-color-text-muted)]">
+						<div>{latestRun.id}</div>
+						<div>{latestRun.status} · {latestRun.stage}</div>
+						<div>{latestRun.created_at}</div>
+					</div>
+				</AdminCard>
+			) : null}
+		</div>
+	</AdminPageShell>
+</Layout>
+
+<script>
+	const status = document.getElementById('export-action-status');
+	const buttons = document.querySelectorAll('[data-export-action]');
+
+	async function runExportAction(action: string): Promise<void> {
+		const endpoint = action === 'build' ? '/api/admin/v1/export/build' : '/api/admin/v1/export/preflight';
+		if (status) status.textContent = action === 'build' ? 'Creating build run...' : 'Running preflight...';
+		const res = await fetch(endpoint, {
+			method: 'POST',
+			credentials: 'include',
+			headers: action === 'build' ? { 'Content-Type': 'application/json' } : {},
+			body: action === 'build' ? '{}' : undefined,
+		});
+		if (!res.ok) throw new Error(`Request failed (${res.status})`);
+		if (status) status.textContent = 'Done. Refreshing...';
+		window.location.reload();
+	}
+
+	buttons.forEach((button) => {
+		button.addEventListener('click', async () => {
+			const action = button instanceof HTMLElement ? button.dataset.exportAction || 'preflight' : 'preflight';
+			try {
+				await runExportAction(action);
+			} catch (error) {
+				if (status) status.textContent = error instanceof Error ? error.message : 'Export action failed.';
+			}
+		});
+	});
+</script>

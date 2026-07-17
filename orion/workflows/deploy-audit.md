@@ -366,7 +366,7 @@ Contact form caveat:
 Recommended route:
 
 ```text
-frontend/src/pages/admin/deploy.astro
+frontend/src/pages/admin/export.astro
 ```
 
 Recommended backend endpoints for the later full MVP:
@@ -645,7 +645,7 @@ Need decisions before full implementation:
     - Add `backend/app/services/orion/admin_home/steps/deploy.py`.
     - Update `backend/app/services/orion/admin_home/steps/registry.py`.
 14. Add admin Step 07 page.
-    - Add `frontend/src/pages/admin/deploy.astro`.
+    - Add `frontend/src/pages/admin/export.astro`.
     - Optionally add `frontend/src/features/export/admin/components/ExportPage.astro` later.
     - Use existing admin shell/cards/actions components.
 15. Add tests/ad-hoc verification.

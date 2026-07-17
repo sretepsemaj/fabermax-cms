@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.endpoints.admin import (
     admin_auth,
+    export,
     media,
     cms_pages,
     footer,
@@ -59,4 +60,10 @@ api_router_admin.include_router(
     media.router,
     prefix="/media",
     tags=["admin:media"],
+)
+
+api_router_admin.include_router(
+    export.router,
+    prefix="/export",
+    tags=["admin:export"],
 )

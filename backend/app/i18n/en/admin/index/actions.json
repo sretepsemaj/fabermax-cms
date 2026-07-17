@@ -7,5 +7,5 @@
   "admin.index.actions.route.pages": "Manage pages",
   "admin.index.actions.route.media": "Manage media",
   "admin.index.actions.route.footer": "Edit footer",
-  "admin.index.actions.route.deploy": "Open Deploy"
+  "admin.index.actions.route.export": "Open Export"
 }

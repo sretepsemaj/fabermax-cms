@@ -1,16 +1,16 @@
 from __future__ import annotations
 
 
-def deploy_step() -> dict[str, object]:
+def export_step() -> dict[str, object]:
     return {
         "step": "07",
-        "domain_key": "deploy",
-        "page_key": "deploy",
+        "domain_key": "export",
+        "page_key": "export",
         "title": "Export & Deploy",
         "short_description": "Export the published CMS site as a static deployable artifact.",
         "prompt_summary": "Step 07 snapshots CMS data and media, builds a static site artifact, shapes it into a deployable repo, and prepares for GitHub Pages. GitHub automation comes later after export is deterministic.",
-        "route": "/admin/deploy",
-        "action_label": "Open Deploy",
+        "route": "/admin/export",
+        "action_label": "Open Export",
         "assistant_context": {
             "purpose": "Create a static website artifact from the current published CMS data so the public site can be hosted outside the CMS backend.",
             "owns": [

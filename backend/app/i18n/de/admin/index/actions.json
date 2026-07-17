@@ -7,5 +7,5 @@
   "admin.index.actions.route.pages": "Seiten verwalten",
   "admin.index.actions.route.media": "Media verwalten",
   "admin.index.actions.route.footer": "Footer bearbeiten",
-  "admin.index.actions.route.deploy": "Deploy öffnen"
+  "admin.index.actions.route.export": "Export öffnen"
 }
