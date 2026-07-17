@@ -1,0 +1,55 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+
+import AdminCard from '../../components/admin/cards/Card.astro';
+import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../components/admin/layout/PageShell.astro';
+import Button from '../../components/ui/Button.astro';
+import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
+import { loadAdminContext } from '../../lib/admin/context';
+
+const redirect = await requireAdminOrRedirect(Astro);
+if (redirect) return redirect;
+
+const { t } = await loadAdminContext(Astro, [
+	'admin/deploy',
+	'admin/actions',
+]);
+---
+
+<Layout title={t('admin.deploy.page_title', 'Admin Deploy')}>
+	<AdminPageShell width="content">
+		<AdminPageHeader
+			title={t('admin.deploy.header.title', 'Step 07: Export & Deploy')}
+			backHref="/admin"
+			backLabel={t('admin.deploy.header.back', 'Back')}
+			description={t('admin.deploy.header.description', 'Build a static site artifact from published CMS data, shape it into a deployable repo, and prepare for GitHub Pages.')}
+		/>
+
+		<div class="mt-6 grid gap-5">
+			<AdminCard>
+				<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
+					<div class="max-w-3xl">
+						<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">
+							{t('admin.deploy.card.eyebrow', 'Step 07')}
+						</div>
+						<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">
+							{t('admin.deploy.card.title', 'Export & Deploy')}
+						</h2>
+						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+							{t('admin.deploy.card.body', 'The first implementation phase will snapshot CMS data and media, build static HTML/CSS/JS with Astro, and package the result as a GitHub Pages-ready repo. GitHub sync comes later.')}
+						</p>
+					</div>
+					<div class="grid gap-3 md:min-w-64">
+						<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
+							{t('admin.deploy.card.status', 'Export pipeline not implemented yet')}
+						</div>
+						<Button href="/admin">
+							{t('admin.deploy.card.action', 'Back to Admin')}
+						</Button>
+					</div>
+				</div>
+			</AdminCard>
+		</div>
+	</AdminPageShell>
+</Layout>

@@ -6,5 +6,6 @@
   "admin.index.actions.route.header_nav": "Edit header",
   "admin.index.actions.route.pages": "Manage pages",
   "admin.index.actions.route.media": "Manage media",
-  "admin.index.actions.route.footer": "Edit footer"
+  "admin.index.actions.route.footer": "Edit footer",
+  "admin.index.actions.route.deploy": "Open Deploy"
 }

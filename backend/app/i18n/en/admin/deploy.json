@@ -1,0 +1,11 @@
+{
+  "admin.deploy.page_title": "Admin Deploy",
+  "admin.deploy.header.title": "Step 07: Export & Deploy",
+  "admin.deploy.header.back": "Back",
+  "admin.deploy.header.description": "Build a static site artifact from published CMS data, shape it into a deployable repo, and prepare for GitHub Pages.",
+  "admin.deploy.card.eyebrow": "Step 07",
+  "admin.deploy.card.title": "Export & Deploy",
+  "admin.deploy.card.body": "The first implementation phase will snapshot CMS data and media, build static HTML/CSS/JS with Astro, and package the result as a GitHub Pages-ready repo. GitHub sync comes later.",
+  "admin.deploy.card.status": "Export pipeline not implemented yet",
+  "admin.deploy.card.action": "Back to Admin"
+}
