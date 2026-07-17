@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import json
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import CmsPage, Media
+from app.schemas.export import ExportPreflightResult, ExportSettings
 from app.services.cms_pages._serializers import serialize_page_row
 from app.services.footer.queries import get_footer
 from app.services.header_nav.queries import get_header_nav
@@ -59,3 +63,59 @@ def build_export_snapshot_db(db: Session) -> dict[str, Any]:
         "pages": list_export_pages_db(db),
         "media": list_export_media_db(db),
     }
+
+
+def write_export_snapshot_files(
+    *,
+    snapshot: dict[str, Any],
+    snapshot_dir: Path,
+    run_id: str,
+    settings: ExportSettings,
+    preflight: ExportPreflightResult,
+) -> dict[str, Any]:
+    snapshot_dir.mkdir(parents=True, exist_ok=True)
+    site = {
+        "site_profile": snapshot.get("site_profile") or {},
+        "site_config": snapshot.get("site_config") or {},
+        "header_nav": snapshot.get("header_nav") or {},
+        "footer": snapshot.get("footer") or {},
+    }
+    pages = list(snapshot.get("pages") or [])
+    media = list(snapshot.get("media") or [])
+    manifest = {
+        "run_id": run_id,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "phase": "snapshot_and_media_copy",
+        "settings": _model_to_json(settings),
+        "counts": {
+            "published_pages": len(pages),
+            "published_media": len(media),
+            "warnings": len(preflight.warnings),
+            "errors": len(preflight.errors),
+        },
+        "preflight": _model_to_json(preflight),
+        "files": {
+            "site": "site.json",
+            "pages": "pages.json",
+            "media": "media.json",
+            "manifest": "manifest.json",
+        },
+    }
+
+    _write_json(snapshot_dir / "site.json", site)
+    _write_json(snapshot_dir / "pages.json", {"items": pages})
+    _write_json(snapshot_dir / "media.json", {"items": media})
+    _write_json(snapshot_dir / "manifest.json", manifest)
+    return manifest
+
+
+def _write_json(path: Path, data: Any) -> None:
+    path.write_text(json.dumps(data, indent=2, sort_keys=True, default=str), encoding="utf-8")
+
+
+def _model_to_json(model: Any) -> Any:
+    if hasattr(model, "model_dump"):
+        return model.model_dump(mode="json")
+    if hasattr(model, "dict"):
+        return model.dict()
+    return model

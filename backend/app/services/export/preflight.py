@@ -13,7 +13,7 @@ from app.schemas.export import (
     MissingMediaFile,
 )
 from app.services.export.media import existing_media_size, iter_media_urls, media_url_to_export_path
-from app.services.export.snapshot import list_export_media_db, list_export_pages_db
+from app.services.export.snapshot import build_export_snapshot_db
 from app.services.export.types import (
     GITHUB_PAGES_WARNING_BYTES,
     RESERVED_EXACT_PATHS,
@@ -27,6 +27,7 @@ def analyze_export_state(
     pages: list[dict[str, Any]],
     media: list[dict[str, Any]],
     media_root: Path = MEDIA_DIR,
+    extra_data: Any = None,
 ) -> ExportPreflightResult:
     warnings: list[ExportIssue] = []
     errors: list[ExportIssue] = []
@@ -109,6 +110,8 @@ def analyze_export_state(
             if isinstance(value, str) and value.startswith("/media/"):
                 media_urls.add(value)
 
+    media_urls.update(iter_media_urls(extra_data))
+
     existing_bytes = existing_media_size(media_urls, media_root=media_root)
 
     for url in sorted(media_urls):
@@ -160,10 +163,17 @@ def analyze_export_state(
 
 
 def run_export_preflight_db(db: Session) -> ExportPreflightResult:
+    snapshot = build_export_snapshot_db(db)
     return analyze_export_state(
-        pages=list_export_pages_db(db),
-        media=list_export_media_db(db),
+        pages=list(snapshot.get("pages") or []),
+        media=list(snapshot.get("media") or []),
         media_root=MEDIA_DIR,
+        extra_data={
+            "site_profile": snapshot.get("site_profile") or {},
+            "site_config": snapshot.get("site_config") or {},
+            "header_nav": snapshot.get("header_nav") or {},
+            "footer": snapshot.get("footer") or {},
+        },
     )
 
 

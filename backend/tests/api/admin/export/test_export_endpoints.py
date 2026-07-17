@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 from pathlib import Path
@@ -68,6 +69,27 @@ def main() -> None:
         assert build_response.data is not None
         assert build_response.data.run.status == "blocked"
         assert build_response.data.run.stage == "static_build_not_implemented"
+        assert build_response.data.run.output_path
+
+        workspace = Path(build_response.data.run.output_path)
+        assert (workspace / "snapshot" / "site.json").is_file()
+        assert (workspace / "snapshot" / "pages.json").is_file()
+        assert (workspace / "snapshot" / "media.json").is_file()
+        assert (workspace / "snapshot" / "manifest.json").is_file()
+        assert (workspace / "work" / "public" / "media" / "images" / "library" / "webp" / "endpoint.webp").read_bytes() == b"endpoint"
+
+        site_snapshot = json.loads((workspace / "snapshot" / "site.json").read_text())
+        pages_snapshot = json.loads((workspace / "snapshot" / "pages.json").read_text())
+        media_snapshot = json.loads((workspace / "snapshot" / "media.json").read_text())
+        manifest_snapshot = json.loads((workspace / "snapshot" / "manifest.json").read_text())
+        assert "site_profile" in site_snapshot
+        assert "site_config" in site_snapshot
+        assert "header_nav" in site_snapshot
+        assert "footer" in site_snapshot
+        assert pages_snapshot["items"][0]["path"] == "/"
+        assert media_snapshot["items"][0]["file_path"] == "/media/images/library/webp/endpoint.webp"
+        assert manifest_snapshot["run_id"] == build_response.data.run.id
+        assert manifest_snapshot["phase"] == "snapshot_and_media_copy"
 
     runs_response = get_export_runs(None)
     assert runs_response.ok is True

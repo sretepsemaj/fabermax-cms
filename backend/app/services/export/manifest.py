@@ -16,6 +16,14 @@ def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def make_export_run_id() -> str:
+    return f"export-{utc_now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
+
+
+def export_workspace_path(run_id: str) -> Path:
+    return EXPORT_ROOT / run_id
+
+
 def list_export_runs(limit: int = 20) -> list[ExportRun]:
     rows = _read_run_rows()
     runs = [ExportRun(**row) for row in rows]
@@ -42,9 +50,10 @@ def create_export_run(
     warnings: list[ExportIssue] | None = None,
     errors: list[ExportIssue] | None = None,
     output_path: str | None = None,
+    run_id: str | None = None,
 ) -> ExportRun:
     run = ExportRun(
-        id=f"export-{utc_now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}",
+        id=run_id or make_export_run_id(),
         created_at=utc_now(),
         status=status,
         stage=stage,
@@ -53,10 +62,14 @@ def create_export_run(
         errors=errors or [],
         output_path=output_path,
     )
+    append_export_run(run)
+    return run
+
+
+def append_export_run(run: ExportRun) -> None:
     rows = _read_run_rows()
     rows.append(_model_to_json(run))
     _write_run_rows(rows[-100:])
-    return run
 
 
 def _read_run_rows() -> list[dict]:

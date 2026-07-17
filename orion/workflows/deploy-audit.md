@@ -4,6 +4,8 @@
 
 Step 07 should be built as a backend-owned export orchestrator that snapshots CMS data and media, asks Astro to build the public site from that snapshot, then shapes the output into a GitHub Pages-ready static repo. Do not start with GitHub automation. Phase 1 should produce a deterministic export/package artifact; Phase 2 can add GitHub sync and deployment automation after the export pipeline is proven.
 
+Product publishing model reference: `orion/workflows/deploy-publish-model.md` defines the durable operating model: one persistent customer-owned GitHub repo per website, CMS database as editable source of truth, customer repo as published-site target.
+
 ## Current Architecture
 
 - CMS backend is FastAPI + SQLAlchemy under `backend/app/`.
