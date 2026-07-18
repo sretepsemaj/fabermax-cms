@@ -3,18 +3,26 @@ import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
 
+const isExportBuild = Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR);
 const allowedHosts = (process.env.ASTRO_ALLOWED_HOSTS || 'localhost,127.0.0.1,aaronmac.local,jrserver,jrserver.local,joycerobins.jrserver,marysilverwood.jrserver,satslist.jrserver')
   .split(',')
   .map((host) => host.trim())
   .filter(Boolean);
 const checkOrigin = process.env.ASTRO_CHECK_ORIGIN !== 'false';
+/** @type {'static' | 'server'} */
+const output = isExportBuild ? 'static' : 'server';
 
-// https://astro.build/config
-export default defineConfig({
-  output: "server",
-  adapter: node({
-    mode: "standalone"
+/** @satisfies {Parameters<typeof defineConfig>[0]} */
+const config = {
+  output,
+  ...(isExportBuild ? {} : {
+    adapter: node({
+      mode: "standalone"
+    }),
   }),
+  ...(process.env.CMS_EXPORT_OUT_DIR ? { outDir: process.env.CMS_EXPORT_OUT_DIR } : {}),
+  ...(process.env.CMS_EXPORT_PUBLIC_DIR ? { publicDir: process.env.CMS_EXPORT_PUBLIC_DIR } : {}),
+  ...(process.env.CMS_EXPORT_SRC_DIR ? { srcDir: process.env.CMS_EXPORT_SRC_DIR } : {}),
   security: {
     checkOrigin,
     allowedDomains: allowedHosts.map((hostname) => ({ hostname })),
@@ -54,4 +62,7 @@ export default defineConfig({
       },
     },
   }
-});
+};
+
+// https://astro.build/config
+export default defineConfig(config);

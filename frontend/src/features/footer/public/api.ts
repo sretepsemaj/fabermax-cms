@@ -1,6 +1,7 @@
 import { apiFetch } from '../../../lib/api';
 import type { BaseOptions } from '../../../lib/types';
 
+import { getExportFooter, isExportSnapshotMode } from '../../export/data';
 import { normalizeFooterSettings } from '../core/normalize';
 import type { FooterSettings } from '../core/types';
 
@@ -46,6 +47,8 @@ export function getDefaultFooterSettings(): FooterSettings {
 }
 
 export async function getFooterSettings(options: BaseOptions = {}): Promise<FooterSettings> {
+	if (isExportSnapshotMode()) return getExportFooter();
+
 	const data = await apiFetch<unknown>('/public/v1/footer', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,

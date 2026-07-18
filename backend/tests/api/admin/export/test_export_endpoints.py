@@ -68,7 +68,7 @@ def main() -> None:
         assert build_response.meta.action == "build"
         assert build_response.data is not None
         assert build_response.data.run.status == "blocked"
-        assert build_response.data.run.stage == "static_build_not_implemented"
+        assert build_response.data.run.stage == "repo_shape_not_implemented"
         assert build_response.data.run.output_path
 
         workspace = Path(build_response.data.run.output_path)
@@ -77,6 +77,8 @@ def main() -> None:
         assert (workspace / "snapshot" / "media.json").is_file()
         assert (workspace / "snapshot" / "manifest.json").is_file()
         assert (workspace / "work" / "public" / "media" / "images" / "library" / "webp" / "endpoint.webp").read_bytes() == b"endpoint"
+        assert (workspace / "dist" / "index.html").is_file()
+        assert (workspace / "dist" / "index.html").read_text(encoding="utf-8")
 
         site_snapshot = json.loads((workspace / "snapshot" / "site.json").read_text())
         pages_snapshot = json.loads((workspace / "snapshot" / "pages.json").read_text())

@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
 from sqlalchemy.orm import Session
 
 from app.core.config import MEDIA_DIR
@@ -8,6 +13,9 @@ from app.services.export.manifest import create_export_run, export_workspace_pat
 from app.services.export.media import copy_media_urls, iter_media_urls
 from app.services.export.preflight import analyze_export_state
 from app.services.export.snapshot import build_export_snapshot_db, write_export_snapshot_files
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+FRONTEND_ROOT = REPO_ROOT / "frontend"
 
 
 def create_static_build_placeholder_db(
@@ -40,7 +48,8 @@ def create_static_build_placeholder_db(
     run_id = make_export_run_id()
     workspace = export_workspace_path(run_id)
     snapshot_dir = workspace / "snapshot"
-    public_root = workspace / "work" / "public"
+    work_public_root = workspace / "work" / "public"
+    dist_dir = workspace / "dist"
 
     try:
         write_export_snapshot_files(
@@ -52,7 +61,7 @@ def create_static_build_placeholder_db(
         )
         copy_errors = copy_media_urls(
             iter_media_urls(snapshot),
-            public_root=public_root,
+            public_root=work_public_root,
             media_root=MEDIA_DIR,
         )
     except Exception as exc:
@@ -84,23 +93,127 @@ def create_static_build_placeholder_db(
             output_path=str(workspace),
         )
 
+    try:
+        build_static_astro_export(
+            snapshot_dir=snapshot_dir,
+            public_dir=work_public_root,
+            dist_dir=dist_dir,
+            workspace=workspace,
+        )
+    except Exception as exc:
+        return create_export_run(
+            run_id=run_id,
+            status="failed",
+            stage="static_export_build",
+            settings=export_settings,
+            warnings=preflight.warnings,
+            errors=[
+                ExportIssue(
+                    code="EXPORT_STATIC_BUILD_FAILED",
+                    severity="error",
+                    message="Static Astro export build failed.",
+                    details={"error": str(exc), "dist_path": str(dist_dir)},
+                )
+            ],
+            output_path=str(workspace),
+        )
+
     return create_export_run(
         run_id=run_id,
         status="blocked",
-        stage="static_build_not_implemented",
+        stage="repo_shape_not_implemented",
         settings=export_settings,
         warnings=[
             *preflight.warnings,
             ExportIssue(
-                code="EXPORT_BUILD_NOT_IMPLEMENTED",
+                code="EXPORT_REPO_SHAPE_NOT_IMPLEMENTED",
                 severity="warning",
-                message="Snapshot and media workspace were written. Static Astro export and repo shaping are not implemented yet.",
+                message="Static export build completed. Repo shaping and GitHub publishing are not implemented yet.",
                 details={
                     "snapshot_path": str(snapshot_dir),
-                    "media_public_path": str(public_root / "media"),
+                    "media_public_path": str(work_public_root / "media"),
+                    "dist_path": str(dist_dir),
                 },
             ),
         ],
         errors=[],
         output_path=str(workspace),
     )
+
+
+def build_static_astro_export(*, snapshot_dir: Path, public_dir: Path, dist_dir: Path, workspace: Path) -> None:
+    if dist_dir.exists():
+        shutil.rmtree(dist_dir)
+    dist_dir.parent.mkdir(parents=True, exist_ok=True)
+    public_dir.mkdir(parents=True, exist_ok=True)
+    export_src_dir = prepare_static_export_src(workspace)
+
+    env = {
+        **os.environ,
+        "CMS_EXPORT_SNAPSHOT_DIR": str(snapshot_dir),
+        "CMS_EXPORT_PUBLIC_DIR": str(public_dir),
+        "CMS_EXPORT_OUT_DIR": str(dist_dir),
+        "CMS_EXPORT_SRC_DIR": str(export_src_dir),
+        "ASTRO_CHECK_ORIGIN": "false",
+    }
+    result = subprocess.run(
+        ["npm", "run", "build"],
+        cwd=FRONTEND_ROOT,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=120,
+        check=False,
+    )
+    if export_src_dir.exists():
+        shutil.rmtree(export_src_dir)
+    if result.returncode != 0:
+        output = "\n".join(part for part in [result.stdout, result.stderr] if part).strip()
+        raise RuntimeError(output[-4000:] or f"Astro build exited with {result.returncode}")
+
+
+def prepare_static_export_src(workspace: Path) -> Path:
+    export_src_dir = FRONTEND_ROOT / ".astro" / "export-src" / workspace.name
+    if export_src_dir.exists():
+        shutil.rmtree(export_src_dir)
+    shutil.copytree(FRONTEND_ROOT / "src", export_src_dir, ignore=_ignore_static_export_src)
+    _patch_static_export_pages(export_src_dir)
+    admin_pages = export_src_dir / "pages" / "admin"
+    if admin_pages.exists():
+        shutil.rmtree(admin_pages)
+    return export_src_dir
+
+
+def _ignore_static_export_src(directory: str, names: list[str]) -> set[str]:
+    if Path(directory) == FRONTEND_ROOT / "src" / "pages":
+        return {"admin"} & set(names)
+    return set()
+
+
+def _patch_static_export_pages(export_src_dir: Path) -> None:
+    replacements = {
+        export_src_dir / "pages" / "[...path].astro": (
+            "import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';",
+            "import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';\n"
+            "import { getExportPageStaticPaths } from '../features/export/routes';\n\n"
+            "export const prerender = true;\n\n"
+            "export function getStaticPaths() {\n\treturn getExportPageStaticPaths();\n}"
+        ),
+        export_src_dir / "pages" / "[collection]" / "[category]" / "index.astro": (
+            "export const prerender = false;",
+            "import { getExportMediaCategoryStaticPaths } from '../../../features/export/routes';\n\n"
+            "export const prerender = true;\n\n"
+            "export function getStaticPaths() {\n\treturn getExportMediaCategoryStaticPaths();\n}"
+        ),
+        export_src_dir / "pages" / "[collection]" / "[category]" / "[slug].astro": (
+            "export const prerender = false;",
+            "import { getExportMediaDetailStaticPaths } from '../../../features/export/routes';\n\n"
+            "export const prerender = true;\n\n"
+            "export function getStaticPaths() {\n\treturn getExportMediaDetailStaticPaths();\n}"
+        ),
+    }
+    for path, (old, new) in replacements.items():
+        text = path.read_text(encoding="utf-8")
+        if old not in text:
+            raise RuntimeError(f"Could not patch static export page: {path}")
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
