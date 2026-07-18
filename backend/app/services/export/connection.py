@@ -19,9 +19,9 @@ def get_repo_connection_status() -> ExportRepoConnection:
     fingerprint = deploy_public_key_fingerprint(public_path) if public_key else None
     configured = private_path.is_file() and public_path.is_file() and bool(public_key)
     return ExportRepoConnection(
-        owner=DEFAULT_OWNER,
-        repo=DEFAULT_REPO,
-        remote_url=DEFAULT_REMOTE_URL,
+        owner=repo_owner(),
+        repo=repo_name(),
+        remote_url=repo_remote_url(),
         branch="main",
         pages_source="root",
         deploy_key=ExportDeployKeyStatus(
@@ -47,7 +47,7 @@ def ensure_deploy_key() -> ExportRepoConnection:
                 "-t",
                 "ed25519",
                 "-C",
-                f"fabermax-deploy:{DEFAULT_OWNER}/{DEFAULT_REPO}",
+                f"fabermax-deploy:{repo_owner()}/{repo_name()}",
                 "-f",
                 str(private_path),
                 "-N",
@@ -67,7 +67,19 @@ def ensure_deploy_key() -> ExportRepoConnection:
 
 
 def deploy_private_key_path() -> Path:
-    return deploy_key_root() / DEFAULT_REPO / "id_ed25519"
+    return deploy_key_root() / repo_name() / "id_ed25519"
+
+
+def repo_owner() -> str:
+    return os.environ.get("FABERMAX_EXPORT_REPO_OWNER", DEFAULT_OWNER)
+
+
+def repo_name() -> str:
+    return os.environ.get("FABERMAX_EXPORT_REPO_NAME", DEFAULT_REPO)
+
+
+def repo_remote_url() -> str:
+    return os.environ.get("FABERMAX_EXPORT_REMOTE_URL", DEFAULT_REMOTE_URL)
 
 
 def deploy_public_key_path() -> Path:

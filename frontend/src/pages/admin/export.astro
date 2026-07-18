@@ -36,6 +36,13 @@ const publicKey = deployKey?.public_key || '';
 const readinessLabel = preflight?.ready
 	? t('admin.export.status.ready', 'Ready for export preflight')
 	: t('admin.export.status.needs_review', 'Needs review before export');
+const deployBlockers: string[] = [];
+if (!latestRun?.output_path) deployBlockers.push(t('admin.export.deploy.missing_build', 'Export not built yet'));
+if (latestRun && latestRun.status !== 'repo_shaped') deployBlockers.push(t('admin.export.deploy.missing_repo', 'Repo shaping not completed'));
+if (!deployKey?.configured) deployBlockers.push(t('admin.export.deploy.missing_key', 'SSH deploy key missing'));
+if (!repoConnection?.remote_url) deployBlockers.push(t('admin.export.deploy.missing_remote', 'Git remote not configured'));
+if (repoConnection && !repoConnection.ready_for_push) deployBlockers.push(t('admin.export.deploy.not_ready', 'Repo not ready for push'));
+const canDeploy = deployBlockers.length === 0;
 
 function formatBytes(value: number | undefined): string {
 	const bytes = Number(value || 0);
@@ -126,6 +133,39 @@ function formatBytes(value: number | undefined): string {
 			) : null}
 
 			<AdminCard>
+				<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
+					<div>
+						<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.title', 'Deploy to GitHub Pages')}</h2>
+						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+							{t('admin.export.deploy.body', 'Publish the latest shaped export into the customer repo root on main. GitHub Pages renders from that branch root.')}
+						</p>
+						<div class="mt-4 grid gap-2 text-sm text-[var(--site-color-text-muted)]">
+							<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.target', 'Target')}:</span> {repoConnection ? `${repoConnection.owner}/${repoConnection.repo}` : t('admin.export.deploy.no_target', 'No repo configured')}</div>
+							<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.latest', 'Latest export')}:</span> {latestRun ? `${latestRun.status} · ${latestRun.stage}` : t('admin.export.deploy.no_export', 'Export not built yet')}</div>
+							<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.readiness', 'Readiness')}:</span> {canDeploy ? t('admin.export.deploy.ready', 'Ready to deploy') : deployBlockers[0]}</div>
+						</div>
+						{deployBlockers.length > 0 ? (
+							<ul class="mt-3 grid gap-1 text-sm text-amber-800">
+								{deployBlockers.map((blocker) => <li>• {blocker}</li>)}
+							</ul>
+						) : null}
+						<p class="mt-3 text-xs leading-5 text-[var(--site-color-text-muted)]">
+							{t('admin.export.deploy.note', 'Deploy replaces the generated contents of the customer repo. The CMS database remains the editable source of truth.')}
+						</p>
+					</div>
+					<div class="grid gap-2 md:min-w-48">
+						<Button type="button" data-export-action="publish" disabled={!canDeploy}>
+							{t('admin.export.deploy.button', 'Deploy Now')}
+						</Button>
+						<span class="text-xs text-[var(--site-color-text-muted)]">{canDeploy ? t('admin.export.deploy.button_ready', 'Pushes latest repo/ to main.') : t('admin.export.deploy.button_blocked', 'Resolve missing items first.')}</span>
+						<div id="export-deploy-status" class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]" aria-live="polite">
+							{canDeploy ? t('admin.export.deploy.status_idle', 'Ready when you are.') : deployBlockers[0]}
+						</div>
+					</div>
+				</div>
+			</AdminCard>
+
+			<AdminCard>
 				<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.preflight.title', 'Export preflight')}</h2>
 				<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
 					{t('admin.export.preflight.body', 'Checks the currently published CMS state for static export readiness. This does not push to GitHub or build the public static site yet.')}
@@ -200,6 +240,7 @@ function formatBytes(value: number | undefined): string {
 
 <script>
 	const status = document.getElementById('export-action-status');
+	const deployStatus = document.getElementById('export-deploy-status');
 	const buttons = document.querySelectorAll('[data-export-action]');
 
 	async function runExportAction(action: string): Promise<void> {
@@ -207,14 +248,19 @@ function formatBytes(value: number | undefined): string {
 			? '/api/admin/v1/export/build'
 			: action === 'deploy-key'
 				? '/api/admin/v1/export/deploy-key'
-				: '/api/admin/v1/export/preflight';
+				: action === 'publish'
+					? '/api/admin/v1/export/publish'
+					: '/api/admin/v1/export/preflight';
 		if (status) {
 			status.textContent = action === 'build'
 				? 'Creating build run...'
 				: action === 'deploy-key'
 					? 'Preparing deploy key...'
-					: 'Running preflight...';
+					: action === 'publish'
+						? 'Deploying to GitHub Pages...'
+						: 'Running preflight...';
 		}
+		if (action === 'publish' && deployStatus) deployStatus.textContent = 'Deploying to GitHub Pages...';
 		const res = await fetch(endpoint, {
 			method: 'POST',
 			credentials: 'include',
@@ -222,6 +268,20 @@ function formatBytes(value: number | undefined): string {
 			body: action === 'build' ? '{}' : undefined,
 		});
 		if (!res.ok) throw new Error(`Request failed (${res.status})`);
+		if (action === 'publish') {
+			const payload = await res.json();
+			const result = payload?.data?.result;
+			if (result?.status === 'blocked' || result?.status === 'failed') {
+				const message = result.message || 'Deploy blocked.';
+				if (status) status.textContent = message;
+				if (deployStatus) deployStatus.textContent = message;
+				return;
+			}
+			const message = result?.message || 'Deploy finished.';
+			if (status) status.textContent = message;
+			if (deployStatus) deployStatus.textContent = message;
+			return;
+		}
 		if (status) status.textContent = 'Done. Refreshing...';
 		window.location.reload();
 	}
@@ -232,7 +292,9 @@ function formatBytes(value: number | undefined): string {
 			try {
 				await runExportAction(action);
 			} catch (error) {
-				if (status) status.textContent = error instanceof Error ? error.message : 'Export action failed.';
+				const message = error instanceof Error ? error.message : 'Export action failed.';
+				if (status) status.textContent = message;
+				if (action === 'publish' && deployStatus) deployStatus.textContent = message;
 			}
 		});
 	});

@@ -19,6 +19,7 @@ def main() -> None:
         post_export_build,
         post_export_deploy_key,
         post_export_preflight,
+        post_export_publish,
     )
     from app.db import SessionLocal, init_db
     from app.models import CmsPage, Media
@@ -65,6 +66,13 @@ def main() -> None:
         assert status_response.data.repo_connection.deploy_key.private_key_path.endswith("/wendyfostercreative-site/id_ed25519")
         assert status_response.data.repo_connection.deploy_key.public_key is None
         assert status_response.data.repo_connection.ready_for_push is False
+
+        blocked_publish = post_export_publish(None)
+        assert blocked_publish.ok is True
+        assert blocked_publish.meta.action == "publish"
+        assert blocked_publish.data is not None
+        assert blocked_publish.data.result.status == "blocked"
+        assert blocked_publish.data.result.message == "Export not built yet"
 
         key_response = post_export_deploy_key(None)
         assert key_response.ok is True

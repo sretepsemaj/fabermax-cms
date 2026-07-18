@@ -88,6 +88,21 @@ class ExportRepoConnectionData(BaseModel):
     connection: ExportRepoConnection
 
 
+class ExportPublishResult(BaseModel):
+    status: Literal["blocked", "published", "unchanged", "failed"]
+    message: str
+    blockers: list[str] = Field(default_factory=list)
+    run_id: str | None = None
+    repo_path: str | None = None
+    remote_url: str | None = None
+    branch: str = "main"
+    commit: str | None = None
+
+
+class ExportPublishData(BaseModel):
+    result: ExportPublishResult
+
+
 class ExportRunsData(BaseModel):
     items: list[ExportRun] = Field(default_factory=list)
 

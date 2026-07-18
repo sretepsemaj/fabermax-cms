@@ -50,6 +50,17 @@ export type ExportRepoConnection = {
 	ready_for_push: boolean;
 };
 
+export type ExportPublishResult = {
+	status: 'blocked' | 'published' | 'unchanged' | 'failed';
+	message: string;
+	blockers: string[];
+	run_id?: string | null;
+	repo_path?: string | null;
+	remote_url?: string | null;
+	branch: string;
+	commit?: string | null;
+};
+
 export type ExportRun = {
 	id: string;
 	created_at: string;
@@ -92,6 +103,16 @@ export async function createAdminExportDeployKey(options: BaseOptions = {}): Pro
 	});
 	if (!data.connection) throw new Error('Export deploy key connection was not returned.');
 	return data.connection;
+}
+
+export async function publishAdminExport(options: BaseOptions = {}): Promise<ExportPublishResult> {
+	const data = await apiFetch<{ result?: ExportPublishResult }>('/admin/v1/export/publish', {
+		method: 'POST',
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+	if (!data.result) throw new Error('Export publish result was not returned.');
+	return data.result;
 }
 
 export async function createAdminExportBuild(options: BaseOptions = {}): Promise<ExportRun> {

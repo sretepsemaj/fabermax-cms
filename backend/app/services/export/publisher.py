@@ -1,0 +1,121 @@
+from __future__ import annotations
+
+import os
+import shlex
+import shutil
+import subprocess
+from pathlib import Path
+
+from app.schemas.export import ExportPublishResult, ExportRun
+from app.services.export.connection import get_repo_connection_status
+from app.services.export.manifest import latest_export_run
+
+
+def publish_latest_export() -> ExportPublishResult:
+    run = latest_export_run()
+    connection = get_repo_connection_status()
+    blockers = deploy_blockers(run, connection)
+    repo_path = Path(run.output_path) / "repo" if run and run.output_path else None
+    if blockers:
+        return ExportPublishResult(
+            status="blocked",
+            message=blockers[0],
+            blockers=blockers,
+            run_id=run.id if run else None,
+            repo_path=str(repo_path) if repo_path else None,
+            remote_url=connection.remote_url,
+            branch=connection.branch,
+        )
+    assert run is not None and repo_path is not None
+    return push_repo_to_remote(run=run, repo_path=repo_path, remote_url=connection.remote_url, private_key_path=Path(connection.deploy_key.private_key_path), branch=connection.branch)
+
+
+def deploy_blockers(run: ExportRun | None, connection) -> list[str]:
+    blockers: list[str] = []
+    if run is None or not run.output_path:
+        return ["Export not built yet"]
+    workspace = Path(run.output_path)
+    if not (workspace / "dist" / "index.html").is_file():
+        blockers.append("Export not built yet")
+    if run.status != "repo_shaped" or run.stage not in {"github_publish_not_implemented", "published"}:
+        blockers.append("Repo shaping not completed")
+    repo_path = workspace / "repo"
+    if not (repo_path / "index.html").is_file():
+        blockers.append("Repo shaping not completed")
+    if not connection.deploy_key.configured or not Path(connection.deploy_key.private_key_path).is_file():
+        blockers.append("SSH deploy key missing")
+    if not connection.remote_url:
+        blockers.append("Git remote not configured")
+    if not connection.ready_for_push:
+        blockers.append("Repo not ready for push")
+    elif connection.remote_url and not remote_is_reachable(
+        remote_url=connection.remote_url,
+        private_key_path=Path(connection.deploy_key.private_key_path),
+    ):
+        blockers.append("Repo not ready for push")
+    return blockers
+
+
+def remote_is_reachable(*, remote_url: str, private_key_path: Path) -> bool:
+    result = subprocess.run(
+        ["git", "ls-remote", remote_url, "HEAD", "refs/heads/main"],
+        env=_git_env(private_key_path),
+        text=True,
+        capture_output=True,
+        check=False,
+        timeout=30,
+    )
+    return result.returncode == 0
+
+
+def push_repo_to_remote(*, run: ExportRun, repo_path: Path, remote_url: str, private_key_path: Path, branch: str) -> ExportPublishResult:
+    publish_root = Path(run.output_path or "") / "work" / "publish-repo"
+    if publish_root.exists():
+        shutil.rmtree(publish_root)
+    publish_root.parent.mkdir(parents=True, exist_ok=True)
+    env = _git_env(private_key_path)
+    _run_git(["git", "clone", remote_url, str(publish_root)], cwd=repo_path, env=env)
+    _run_git(["git", "checkout", "-B", branch], cwd=publish_root, env=env)
+    _replace_tree(repo_path, publish_root)
+    _run_git(["git", "add", "-A"], cwd=publish_root, env=env)
+    changed = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=publish_root, env=env, check=False).returncode != 0
+    if not changed:
+        return ExportPublishResult(status="unchanged", message="Customer repo already matches latest export.", blockers=[], run_id=run.id, repo_path=str(repo_path), remote_url=remote_url, branch=branch)
+    _run_git(["git", "-c", "user.name=FaberMax Deploy", "-c", "user.email=deploy@fabermax.local", "commit", "-m", f"Publish CMS export {run.id}"], cwd=publish_root, env=env)
+    commit = _run_git(["git", "rev-parse", "HEAD"], cwd=publish_root, env=env).strip()
+    _run_git(["git", "push", "origin", branch], cwd=publish_root, env=env)
+    return ExportPublishResult(status="published", message="Published latest export to GitHub Pages repo.", blockers=[], run_id=run.id, repo_path=str(repo_path), remote_url=remote_url, branch=branch, commit=commit)
+
+
+def _replace_tree(source: Path, target: Path) -> None:
+    for child in target.iterdir():
+        if child.name == ".git":
+            continue
+        if child.is_dir():
+            shutil.rmtree(child)
+        else:
+            child.unlink()
+    for child in source.iterdir():
+        if child.name == ".git":
+            continue
+        destination = target / child.name
+        if child.is_dir():
+            shutil.copytree(child, destination)
+        else:
+            shutil.copy2(child, destination)
+
+
+def _git_env(private_key_path: Path) -> dict[str, str]:
+    if private_key_path.is_file():
+        key = shlex.quote(str(private_key_path))
+        known_hosts = shlex.quote(str(private_key_path.parent / "known_hosts"))
+        return {**os.environ, "GIT_SSH_COMMAND": f"ssh -i {key} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile={known_hosts}"}
+    return dict(os.environ)
+
+
+def _run_git(command: list[str], *, cwd: Path, env: dict[str, str]) -> str:
+    result = subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True, check=False, timeout=120)
+    if result.returncode != 0:
+        output = "\n".join(part for part in [result.stdout, result.stderr] if part).strip()
+        raise RuntimeError(output or f"Command failed: {' '.join(command)}")
+    return result.stdout.strip()

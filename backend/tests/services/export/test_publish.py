@@ -1,0 +1,87 @@
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+
+def run(command: list[str], *, cwd: Path) -> None:
+    result = subprocess.run(command, cwd=cwd, text=True, capture_output=True, check=False)
+    if result.returncode != 0:
+        raise AssertionError(result.stdout + result.stderr)
+
+
+def main() -> None:
+    root = Path(tempfile.mkdtemp(prefix="cms-export-publish-"))
+    data_dir = root / "data"
+    remote = root / "customer.git"
+    os.environ["DATA_DIR"] = str(data_dir)
+    os.environ["DB_PATH"] = str(data_dir / "app.db")
+    os.environ["DATABASE_URL"] = f"sqlite:///{data_dir / 'app.db'}"
+    os.environ["FABERMAX_DEPLOY_KEY_ROOT"] = str(root / "secrets" / "ssh")
+    os.environ["FABERMAX_EXPORT_REMOTE_URL"] = str(remote)
+
+    from app.api.endpoints.admin.export import post_export_build, post_export_deploy_key, post_export_publish
+    from app.db import SessionLocal, init_db
+    from app.models import CmsPage, Media
+
+    run(["git", "init", "--bare", str(remote)], cwd=root)
+    media_file = data_dir / "media" / "images" / "library" / "webp" / "publish.webp"
+    media_file.parent.mkdir(parents=True)
+    media_file.write_bytes(b"publish-media")
+
+    init_db()
+    with SessionLocal() as db:
+        blocked = post_export_publish(None)
+        assert blocked.ok is True
+        assert blocked.data is not None
+        assert blocked.data.result.status == "blocked"
+        assert "Export not built yet" in blocked.data.result.message
+
+        db.add(CmsPage(title="Home", path="/", template="home", published=True, show_in_nav=True, content_json={"schema": "page.sections.v1", "sections": []}))
+        db.add(Media(file_key="publish", media_type="image", media_role="media_image", status="published", file_path="/media/images/library/webp/publish.webp", slug="publish", title="Publish"))
+        db.commit()
+        post_export_deploy_key(None)
+        build = post_export_build(None, None, db)
+        assert build.data is not None
+        workspace = Path(build.data.run.output_path or "")
+        assert (workspace / "repo" / "index.html").is_file()
+
+        os.environ["FABERMAX_EXPORT_REMOTE_URL"] = str(root / "missing.git")
+        remote_blocked = post_export_publish(None)
+        assert remote_blocked.data is not None
+        assert remote_blocked.data.result.status == "blocked"
+        assert "Repo not ready for push" in remote_blocked.data.result.blockers
+
+        os.environ["FABERMAX_EXPORT_REMOTE_URL"] = str(remote)
+        published = post_export_publish(None)
+        assert published.ok is True
+        assert published.data is not None
+        result = published.data.result
+        assert result.status in {"published", "unchanged"}
+        assert result.run_id == build.data.run.id
+        assert result.remote_url == str(remote)
+        assert result.branch == "main"
+        assert result.repo_path == str(workspace / "repo")
+        assert not result.blockers
+
+    checkout = root / "checkout"
+    run(["git", "clone", str(remote), str(checkout)], cwd=root)
+    run(["git", "checkout", "main"], cwd=checkout)
+    assert (checkout / "index.html").is_file()
+    assert (checkout / ".nojekyll").is_file()
+    assert (checkout / "export-manifest.json").is_file()
+    assert (checkout / "media" / "images" / "library" / "webp" / "publish.webp").read_bytes() == b"publish-media"
+    for forbidden in ["backend", "frontend", "src", "app", "node_modules", "export-src"]:
+        assert not (checkout / forbidden).exists(), forbidden
+    manifest = json.loads((checkout / "export-manifest.json").read_text())
+    assert manifest["phase"] == "repo_shaped"
+    shutil.rmtree(root)
+    print("export publish tests passed")
+
+
+if __name__ == "__main__":
+    main()

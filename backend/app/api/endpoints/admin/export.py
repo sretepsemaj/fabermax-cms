@@ -9,6 +9,8 @@ from app.db import get_db
 from app.schemas.api_response import ApiAction, ApiListData, ApiMeta, ApiResponse
 from app.schemas.export import (
     ExportPreflightResult,
+    ExportPublishData,
+    ExportPublishResult,
     ExportRepoConnectionData,
     ExportRun,
     ExportRunData,
@@ -20,6 +22,7 @@ from app.services.export.builder import create_static_build_placeholder_db
 from app.services.export.connection import ensure_deploy_key
 from app.services.export.manifest import get_export_run, list_export_runs
 from app.services.export.preflight import run_export_preflight_db
+from app.services.export.publisher import publish_latest_export
 
 router = APIRouter()
 
@@ -79,6 +82,26 @@ def post_export_deploy_key(
         ok=True,
         data=ExportRepoConnectionData(connection=connection),
         meta=export_meta("create"),
+        error=None,
+    )
+
+
+@router.post(
+    "/publish",
+    response_model=ApiResponse[ExportPublishData],
+    summary="Publish latest shaped export to customer repo",
+)
+def post_export_publish(
+    _: None = Depends(require_admin),
+) -> ApiResponse[ExportPublishData]:
+    try:
+        result = publish_latest_export()
+    except Exception as exc:
+        result = ExportPublishResult(status="failed", message=str(exc), blockers=[str(exc)])
+    return ApiResponse(
+        ok=True,
+        data=ExportPublishData(result=result),
+        meta=export_meta("publish"),
         error=None,
     )
 
