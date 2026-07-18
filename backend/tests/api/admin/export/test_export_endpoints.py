@@ -11,11 +11,13 @@ def main() -> None:
     os.environ["DATA_DIR"] = str(data_dir)
     os.environ["DB_PATH"] = str(data_dir / "app.db")
     os.environ["DATABASE_URL"] = f"sqlite:///{data_dir / 'app.db'}"
+    os.environ["FABERMAX_DEPLOY_KEY_ROOT"] = str(data_dir / "secrets" / "ssh")
 
     from app.api.endpoints.admin.export import (
         get_export_runs,
         get_export_status,
         post_export_build,
+        post_export_deploy_key,
         post_export_preflight,
     )
     from app.db import SessionLocal, init_db
@@ -56,6 +58,34 @@ def main() -> None:
         assert status_response.meta.action == "status"
         assert status_response.data is not None
         assert status_response.data.preflight.ready is True
+        assert status_response.data.repo_connection.owner == "wendyfostercreative"
+        assert status_response.data.repo_connection.repo == "wendyfostercreative-site"
+        assert status_response.data.repo_connection.remote_url == "git@github.com:wendyfostercreative/wendyfostercreative-site.git"
+        assert status_response.data.repo_connection.deploy_key.configured is False
+        assert status_response.data.repo_connection.deploy_key.private_key_path.endswith("/wendyfostercreative-site/id_ed25519")
+        assert status_response.data.repo_connection.deploy_key.public_key is None
+        assert status_response.data.repo_connection.ready_for_push is False
+
+        key_response = post_export_deploy_key(None)
+        assert key_response.ok is True
+        assert key_response.meta.action == "create"
+        assert key_response.data is not None
+        connection = key_response.data.connection
+        assert connection.deploy_key.configured is True
+        assert connection.deploy_key.public_key
+        assert connection.deploy_key.public_key.startswith("ssh-ed25519 ")
+        assert connection.deploy_key.fingerprint
+        assert connection.ready_for_push is True
+        assert Path(connection.deploy_key.private_key_path).is_file()
+        assert Path(connection.deploy_key.public_key_path).is_file()
+        assert oct(Path(connection.deploy_key.private_key_path).stat().st_mode & 0o777) == "0o600"
+        assert oct(Path(connection.deploy_key.private_key_path).parent.stat().st_mode & 0o777) == "0o700"
+
+        refreshed_status = get_export_status(None, db)
+        assert refreshed_status.data is not None
+        assert refreshed_status.data.repo_connection.deploy_key.configured is True
+        assert refreshed_status.data.repo_connection.deploy_key.public_key == connection.deploy_key.public_key
+        assert "PRIVATE KEY" not in refreshed_status.data.repo_connection.deploy_key.public_key
 
         preflight_response = post_export_preflight(None, db)
         assert preflight_response.ok is True

@@ -57,12 +57,35 @@ class ExportRun(BaseModel):
     output_path: str | None = None
 
 
+class ExportDeployKeyStatus(BaseModel):
+    configured: bool = False
+    private_key_path: str
+    public_key_path: str
+    public_key: str | None = None
+    fingerprint: str | None = None
+
+
+class ExportRepoConnection(BaseModel):
+    owner: str
+    repo: str
+    remote_url: str
+    branch: str = "main"
+    pages_source: str = "root"
+    deploy_key: ExportDeployKeyStatus
+    ready_for_push: bool = False
+
+
 class ExportStatus(BaseModel):
     phase: str = "phase_1_export_package"
     build_available: bool = False
     github_available: bool = False
     preflight: ExportPreflightResult
     latest_run: ExportRun | None = None
+    repo_connection: ExportRepoConnection
+
+
+class ExportRepoConnectionData(BaseModel):
+    connection: ExportRepoConnection
 
 
 class ExportRunsData(BaseModel):

@@ -9,6 +9,7 @@ from app.db import get_db
 from app.schemas.api_response import ApiAction, ApiListData, ApiMeta, ApiResponse
 from app.schemas.export import (
     ExportPreflightResult,
+    ExportRepoConnectionData,
     ExportRun,
     ExportRunData,
     ExportSettings,
@@ -16,6 +17,7 @@ from app.schemas.export import (
 )
 from app.services.export import get_export_status_db
 from app.services.export.builder import create_static_build_placeholder_db
+from app.services.export.connection import ensure_deploy_key
 from app.services.export.manifest import get_export_run, list_export_runs
 from app.services.export.preflight import run_export_preflight_db
 
@@ -60,6 +62,23 @@ def post_export_preflight(
         ok=True,
         data=result,
         meta=export_meta("preflight"),
+        error=None,
+    )
+
+
+@router.post(
+    "/deploy-key",
+    response_model=ApiResponse[ExportRepoConnectionData],
+    summary="Create or read the export deploy key",
+)
+def post_export_deploy_key(
+    _: None = Depends(require_admin),
+) -> ApiResponse[ExportRepoConnectionData]:
+    connection = ensure_deploy_key()
+    return ApiResponse(
+        ok=True,
+        data=ExportRepoConnectionData(connection=connection),
+        meta=export_meta("create"),
         error=None,
     )
 

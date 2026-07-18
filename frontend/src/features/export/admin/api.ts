@@ -32,6 +32,24 @@ export type ExportPreflightResult = {
 	missing_media: MissingMediaFile[];
 };
 
+export type ExportRepoDeployKey = {
+	configured: boolean;
+	private_key_path: string;
+	public_key_path: string;
+	public_key?: string | null;
+	fingerprint?: string | null;
+};
+
+export type ExportRepoConnection = {
+	owner: string;
+	repo: string;
+	remote_url: string;
+	branch: string;
+	pages_source: string;
+	deploy_key: ExportRepoDeployKey;
+	ready_for_push: boolean;
+};
+
 export type ExportRun = {
 	id: string;
 	created_at: string;
@@ -47,6 +65,7 @@ export type ExportStatus = {
 	build_available: boolean;
 	github_available: boolean;
 	preflight: ExportPreflightResult;
+	repo_connection: ExportRepoConnection;
 	latest_run?: ExportRun | null;
 };
 
@@ -63,6 +82,16 @@ export async function runAdminExportPreflight(options: BaseOptions = {}): Promis
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
+}
+
+export async function createAdminExportDeployKey(options: BaseOptions = {}): Promise<ExportRepoConnection> {
+	const data = await apiFetch<{ connection?: ExportRepoConnection }>('/admin/v1/export/deploy-key', {
+		method: 'POST',
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+	if (!data.connection) throw new Error('Export deploy key connection was not returned.');
+	return data.connection;
 }
 
 export async function createAdminExportBuild(options: BaseOptions = {}): Promise<ExportRun> {
