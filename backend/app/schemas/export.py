@@ -6,7 +6,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 ExportIssueSeverity = Literal["warning", "error"]
-ExportRunStatus = Literal["created", "preflight_failed", "blocked", "complete", "failed"]
+ExportRunStatus = Literal["created", "preflight_failed", "blocked", "repo_shaped", "complete", "failed"]
 
 
 class ExportSettings(BaseModel):

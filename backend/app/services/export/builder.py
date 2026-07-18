@@ -12,6 +12,7 @@ from app.schemas.export import ExportIssue, ExportRun, ExportSettings
 from app.services.export.manifest import create_export_run, export_workspace_path, make_export_run_id
 from app.services.export.media import copy_media_urls, iter_media_urls
 from app.services.export.preflight import analyze_export_state
+from app.services.export.repo import shape_static_export_repo
 from app.services.export.snapshot import build_export_snapshot_db, write_export_snapshot_files
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -118,21 +119,42 @@ def create_static_build_placeholder_db(
             output_path=str(workspace),
         )
 
+    try:
+        repo_dir = shape_static_export_repo(workspace=workspace, run_id=run_id)
+    except Exception as exc:
+        return create_export_run(
+            run_id=run_id,
+            status="failed",
+            stage="repo_shape",
+            settings=export_settings,
+            warnings=preflight.warnings,
+            errors=[
+                ExportIssue(
+                    code="EXPORT_REPO_SHAPE_FAILED",
+                    severity="error",
+                    message="Static export could not be shaped into a publish-ready repo root.",
+                    details={"error": str(exc), "repo_path": str(workspace / "repo")},
+                )
+            ],
+            output_path=str(workspace),
+        )
+
     return create_export_run(
         run_id=run_id,
-        status="blocked",
-        stage="repo_shape_not_implemented",
+        status="repo_shaped",
+        stage="github_publish_not_implemented",
         settings=export_settings,
         warnings=[
             *preflight.warnings,
             ExportIssue(
-                code="EXPORT_REPO_SHAPE_NOT_IMPLEMENTED",
+                code="EXPORT_GITHUB_PUBLISH_NOT_IMPLEMENTED",
                 severity="warning",
-                message="Static export build completed. Repo shaping and GitHub publishing are not implemented yet.",
+                message="Publish-ready repo root was shaped. GitHub customer repo sync is not implemented yet.",
                 details={
                     "snapshot_path": str(snapshot_dir),
                     "media_public_path": str(work_public_root / "media"),
                     "dist_path": str(dist_dir),
+                    "repo_path": str(repo_dir),
                 },
             ),
         ],

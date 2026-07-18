@@ -67,8 +67,8 @@ def main() -> None:
         assert build_response.ok is True
         assert build_response.meta.action == "build"
         assert build_response.data is not None
-        assert build_response.data.run.status == "blocked"
-        assert build_response.data.run.stage == "repo_shape_not_implemented"
+        assert build_response.data.run.status == "repo_shaped"
+        assert build_response.data.run.stage == "github_publish_not_implemented"
         assert build_response.data.run.output_path
 
         workspace = Path(build_response.data.run.output_path)
@@ -79,6 +79,22 @@ def main() -> None:
         assert (workspace / "work" / "public" / "media" / "images" / "library" / "webp" / "endpoint.webp").read_bytes() == b"endpoint"
         assert (workspace / "dist" / "index.html").is_file()
         assert (workspace / "dist" / "index.html").read_text(encoding="utf-8")
+        assert (workspace / "repo" / "index.html").is_file()
+        assert (workspace / "repo" / ".nojekyll").is_file()
+        assert (workspace / "repo" / "404.html").is_file()
+        assert (workspace / "repo" / "export-manifest.json").is_file()
+        assert (workspace / "repo" / "README.md").is_file()
+        assert not (workspace / "repo" / "src").exists()
+        assert not (workspace / "repo" / "backend").exists()
+        assert not (workspace / "repo" / "frontend").exists()
+        assert not (workspace / "repo" / "export-src").exists()
+
+        repo_manifest = json.loads((workspace / "repo" / "export-manifest.json").read_text())
+        assert repo_manifest["run_id"] == build_response.data.run.id
+        assert repo_manifest["phase"] == "repo_shaped"
+        assert repo_manifest["publish_model"]["branch"] == "main"
+        assert repo_manifest["publish_model"]["github_pages_source"] == "root"
+        assert repo_manifest["publish_model"]["customer_repo_is_source_of_truth"] is False
 
         site_snapshot = json.loads((workspace / "snapshot" / "site.json").read_text())
         pages_snapshot = json.loads((workspace / "snapshot" / "pages.json").read_text())
