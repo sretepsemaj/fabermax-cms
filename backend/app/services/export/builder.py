@@ -100,6 +100,7 @@ def create_static_build_placeholder_db(
             public_dir=work_public_root,
             dist_dir=dist_dir,
             workspace=workspace,
+            base_path=export_settings.base_path,
         )
     except Exception as exc:
         return create_export_run(
@@ -163,7 +164,7 @@ def create_static_build_placeholder_db(
     )
 
 
-def build_static_astro_export(*, snapshot_dir: Path, public_dir: Path, dist_dir: Path, workspace: Path) -> None:
+def build_static_astro_export(*, snapshot_dir: Path, public_dir: Path, dist_dir: Path, workspace: Path, base_path: str = "/") -> None:
     if dist_dir.exists():
         shutil.rmtree(dist_dir)
     dist_dir.parent.mkdir(parents=True, exist_ok=True)
@@ -176,6 +177,7 @@ def build_static_astro_export(*, snapshot_dir: Path, public_dir: Path, dist_dir:
         "CMS_EXPORT_PUBLIC_DIR": str(public_dir),
         "CMS_EXPORT_OUT_DIR": str(dist_dir),
         "CMS_EXPORT_SRC_DIR": str(export_src_dir),
+        "CMS_EXPORT_BASE_PATH": base_path or "/",
         "ASTRO_CHECK_ORIGIN": "false",
     }
     result = subprocess.run(

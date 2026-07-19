@@ -1,6 +1,7 @@
 ---
 import Layout from '../../../layouts/BaseLayout.astro';
 
+import { withBasePath } from '../../../lib/publicPath';
 import { getMedia } from '../../../features/media/public/api';
 import { toImageMediaViewItems } from '../../../features/media/images/core/normalize';
 
@@ -50,7 +51,7 @@ try {
 const collectionLabel = labelize(collection);
 const categoryLabel = labelize(category);
 const pageTitle = [collectionLabel, categoryLabel].filter(Boolean).join(' / ') || 'Gallery';
-const backHref = collection ? `/${collection}` : '/';
+const backHref = withBasePath(collection ? `/${collection}` : '/');
 
 function thumbnailImageClass(item): string {
 	if (item.detail_display_preset === 'vertical') {
@@ -86,7 +87,7 @@ function thumbnailImageClass(item): string {
 					>
 						<div class="flex aspect-square w-full items-center justify-center bg-[var(--site-color-bg)]">
 							<img
-								src={item.thumb_path ?? item.file_path}
+								src={withBasePath(item.thumb_path ?? item.file_path)}
 								alt={item.title ?? ''}
 								class={thumbnailImageClass(item)}
 							/>

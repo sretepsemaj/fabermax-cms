@@ -49,6 +49,9 @@ def build_repo_manifest(*, workspace: Path, run_id: str) -> dict[str, Any]:
     site_profile = site_snapshot.get("site_profile") if isinstance(site_snapshot, dict) else {}
     site_slug = _first_string(site_profile, ["slug", "site_slug", "key"]) or "site"
     site_name = _first_string(site_profile, ["name", "site_name", "title"]) or site_slug
+    settings_data = snapshot_manifest.get("settings")
+    settings = settings_data if isinstance(settings_data, dict) else {}
+    base_path = settings.get("base_path") if isinstance(settings.get("base_path"), str) else "/"
     return {
         "run_id": run_id,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -67,6 +70,7 @@ def build_repo_manifest(*, workspace: Path, run_id: str) -> dict[str, Any]:
             "repo_scope": "one_persistent_repo_per_customer_website",
             "branch": "main",
             "github_pages_source": "root",
+            "github_pages_base_path": base_path,
             "customer_repo_is_source_of_truth": False,
             "cms_database_is_source_of_truth": True,
             "replace_previous_generated_contents": True,

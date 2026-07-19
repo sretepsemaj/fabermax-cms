@@ -1,4 +1,5 @@
 ---
+import { withBasePath } from '../../../../../lib/publicPath';
 import type { DesktopHeaderLayoutProps } from './types';
 
 type Props = DesktopHeaderLayoutProps;
@@ -28,7 +29,7 @@ const inlineSplitLinkListClasses = 'flex items-center whitespace-nowrap';
 	<div class="min-w-0 flex items-center">
 		{
 			showBrand && (
-				<a href="/" class="flex min-w-0 items-center gap-3">
+				<a href={withBasePath('/')} class="flex min-w-0 items-center gap-3">
 					{
 						showLogo && (
 							<img

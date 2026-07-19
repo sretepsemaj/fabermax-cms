@@ -1,5 +1,6 @@
 ---
 import type { ImageMediaViewItem } from '../../../../../media/images/core/types';
+import { withBasePath } from '../../../../../../lib/publicPath';
 import type { ImageGalleryDisplay } from '../../schema/types';
 
 type Props = {
@@ -28,7 +29,7 @@ function thumbnailImageClass(item: ImageMediaViewItem): string {
 		>
 			<div class="flex aspect-square w-full items-center justify-center bg-[var(--site-color-bg)]">
 				<img
-					src={item.thumb_path ?? item.file_path}
+					src={withBasePath(item.thumb_path ?? item.file_path)}
 					alt={item.title ?? ''}
 					class={thumbnailImageClass(item)}
 				/>

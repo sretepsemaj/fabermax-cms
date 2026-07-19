@@ -1,4 +1,5 @@
 ---
+import { withBasePath } from '../../../../../lib/publicPath';
 import type { DesktopHeaderLayoutProps } from './types';
 
 type Props = DesktopHeaderLayoutProps;
@@ -31,7 +32,7 @@ const linkListClasses = 'flex flex-wrap items-center';
 	*/}
 	{showLogo ? (
 		<a
-			href="/"
+			href={withBasePath('/')}
 			class="flex h-full w-full items-center justify-center self-stretch py-1.5"
 			aria-label={resolvedSiteName}
 		>
@@ -60,7 +61,7 @@ const linkListClasses = 'flex flex-wrap items-center';
 	*/}
 	<div class="min-w-0 flex h-full flex-col justify-center gap-2 py-1.5">
 		{showSiteNameText ? (
-			<a href="/" class="min-w-0 no-underline">
+			<a href={withBasePath('/')} class="min-w-0 no-underline">
 				<span data-site-brand-name style={brandStyle}>
 					{resolvedSiteName}
 				</span>

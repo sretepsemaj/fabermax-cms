@@ -37,6 +37,34 @@ def main() -> None:
                 template="home",
                 published=True,
                 show_in_nav=True,
+                content_json={
+                    "schema": "page.sections.v1",
+                    "sections": [
+                        {
+                            "id": "hero-test",
+                            "type": "hero",
+                            "layout": "hero.centered",
+                            "content": {
+                                "headline": "Home",
+                                "image": {
+                                    "source": "path",
+                                    "path": "/media/images/library/webp/endpoint.webp",
+                                    "alt": "Endpoint",
+                                    "link": {"href": "/about"},
+                                },
+                            },
+                        }
+                    ],
+                },
+            )
+        )
+        db.add(
+            CmsPage(
+                title="About",
+                path="/about",
+                template="content",
+                published=True,
+                show_in_nav=True,
                 content_json={"schema": "page.sections.v1", "sections": []},
             )
         )
@@ -99,7 +127,7 @@ def main() -> None:
         assert preflight_response.ok is True
         assert preflight_response.meta.action == "preflight"
         assert preflight_response.data is not None
-        assert preflight_response.data.summary.published_page_count == 1
+        assert preflight_response.data.summary.published_page_count == 2
 
         build_response = post_export_build(None, None, db)
         assert build_response.ok is True
@@ -122,6 +150,11 @@ def main() -> None:
         assert (workspace / "repo" / "404.html").is_file()
         assert (workspace / "repo" / "export-manifest.json").is_file()
         assert (workspace / "repo" / "README.md").is_file()
+        repo_index = (workspace / "repo" / "index.html").read_text(encoding="utf-8")
+        assert 'href="/wendyfostercreative-site/about' in repo_index
+        assert 'src="/wendyfostercreative-site/media/images/library/webp/endpoint.webp"' in repo_index
+        assert '/wendyfostercreative-site/_astro/' in repo_index
+        assert (workspace / "repo" / "about" / "index.html").is_file()
         assert not (workspace / "repo" / "src").exists()
         assert not (workspace / "repo" / "backend").exists()
         assert not (workspace / "repo" / "frontend").exists()

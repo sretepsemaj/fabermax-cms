@@ -11,10 +11,12 @@ const allowedHosts = (process.env.ASTRO_ALLOWED_HOSTS || 'localhost,127.0.0.1,aa
 const checkOrigin = process.env.ASTRO_CHECK_ORIGIN !== 'false';
 /** @type {'static' | 'server'} */
 const output = isExportBuild ? 'static' : 'server';
+const exportBasePath = process.env.CMS_EXPORT_BASE_PATH || '/';
 
 /** @satisfies {Parameters<typeof defineConfig>[0]} */
 const config = {
   output,
+  ...(isExportBuild ? { base: exportBasePath } : {}),
   ...(isExportBuild ? {} : {
     adapter: node({
       mode: "standalone"

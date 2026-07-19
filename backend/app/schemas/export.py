@@ -11,7 +11,7 @@ ExportRunStatus = Literal["created", "preflight_failed", "blocked", "repo_shaped
 
 class ExportSettings(BaseModel):
     public_site_url: str | None = None
-    base_path: str = "/"
+    base_path: str = "/wendyfostercreative-site"
     target: str = "github_pages"
 
 

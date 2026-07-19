@@ -6,6 +6,7 @@ import BtnLk from '../components/ui/BtnLk.astro';
 
 import { loadFeaturedImages } from '../features/media/images/public/ssr';
 import { mediaPublicHref } from '../features/media/core/mediaPaths';
+import { withBasePath } from '../lib/publicPath';
 import type { ImageMediaItem } from '../features/media/images/core/types';
 import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';
 import { getCmsPageByPath } from '../features/pages/public/api';
@@ -39,7 +40,7 @@ function featuredHref(item: ImageMediaItem): string {
 	  <Container class="pb-1">
 	    <div class="flex flex-col items-left">
 	      <div>
-	        <BtnLk href="/jewelry">Joyce Robins Jewelry</BtnLk>
+	        <BtnLk href={withBasePath('/jewelry')}>Joyce Robins Jewelry</BtnLk>
 	      </div>
 
 	      <div>
@@ -50,7 +51,7 @@ function featuredHref(item: ImageMediaItem): string {
 						class="block shrink-0"
 					>
 						<img
-							src={item?.thumb || item?.webp || ''}
+							src={withBasePath(item?.thumb || item?.webp || '')}
 							alt={item?.title || item?.file || 'Featured item'}
 							loading="lazy"
 							class="h-64 w-64 rounded-[var(--site-radius-card)] border bg-gray-100 object-cover"
@@ -64,7 +65,7 @@ function featuredHref(item: ImageMediaItem): string {
 	  <Container class="pt-0">
 	    <div class="flex flex-col items-left gap-6">
 	      <div>
-	        <BtnLk href="/jewelry">Mary Silverwood Pastels</BtnLk>
+	        <BtnLk href={withBasePath('/jewelry')}>Mary Silverwood Pastels</BtnLk>
 	      </div>
 
 	      <div>
@@ -75,7 +76,7 @@ function featuredHref(item: ImageMediaItem): string {
 	              class="block shrink-0"
 	            >
 	              <img
-	                src={item?.thumb || item?.webp || ''}
+	                src={withBasePath(item?.thumb || item?.webp || '')}
 	                alt={item?.title || item?.file || 'Featured item'}
 	                loading="lazy"
 	                class="h-64 w-64 rounded-[var(--site-radius-card)] border bg-gray-100 object-cover"
