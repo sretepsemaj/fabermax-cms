@@ -43,6 +43,7 @@ const {
 	'admin/index/media',
 	'admin/index/navigation',
 	'admin/index/footer',
+	'admin/index/export',
 	'admin/index/launch',
 	'admin/index/actions',
 	'admin/orion/assistant',
@@ -157,6 +158,13 @@ const navCards = [
 		body: t('admin.index.footer.body', 'Set the closing section of the site: brand display, footer links, social links, copyright, and border.'),
 		status: t('admin.index.footer.status_available', 'Footer controls available'),
 		action: cardAction({ href: '/admin/footer', label: t('admin.index.actions.route.footer', 'Edit footer') }),
+	},
+	{
+		step: t('admin.index.export.step', 'Step 07'),
+		title: t('admin.index.export.title', 'Export & Deploy'),
+		body: t('admin.index.export.body', 'Build a static site artifact from published CMS data, shape it into a deployable repo, and prepare for GitHub Pages.'),
+		status: t('admin.index.export.status_planned', 'Export pipeline planned; GitHub automation later'),
+		action: cardAction({ href: '/admin/export', label: t('admin.index.actions.route.export', 'Open Export') }),
 	},
 ];
 ---

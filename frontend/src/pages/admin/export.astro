@@ -1,0 +1,314 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+
+import AdminCard from '../../components/admin/cards/Card.astro';
+import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../components/admin/layout/PageShell.astro';
+import Button from '../../components/ui/Button.astro';
+import { getAdminExportStatus, type ExportIssue, type ExportStatus } from '../../features/export/admin/api';
+import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
+import { loadAdminContext } from '../../lib/admin/context';
+
+const redirect = await requireAdminOrRedirect(Astro);
+if (redirect) return redirect;
+
+const { apiBaseUrl, headers, t } = await loadAdminContext(Astro, [
+	'admin/export',
+	'admin/actions',
+]);
+
+let exportStatus: ExportStatus | null = null;
+let exportStatusError = '';
+try {
+	exportStatus = await getAdminExportStatus({ apiBaseUrl, headers });
+} catch (error) {
+	exportStatusError = error instanceof Error ? error.message : 'Could not load export status.';
+}
+
+const preflight = exportStatus?.preflight ?? null;
+const summary = preflight?.summary ?? null;
+const warnings: ExportIssue[] = preflight?.warnings ?? [];
+const errors: ExportIssue[] = preflight?.errors ?? [];
+const latestRun = exportStatus?.latest_run ?? null;
+const repoConnection = exportStatus?.repo_connection ?? null;
+const deployKey = repoConnection?.deploy_key ?? null;
+const publicKey = deployKey?.public_key || '';
+const readinessLabel = preflight?.ready
+	? t('admin.export.status.ready', 'Ready for export preflight')
+	: t('admin.export.status.needs_review', 'Needs review before export');
+const deployBlockers: string[] = [];
+if (!latestRun?.output_path) deployBlockers.push(t('admin.export.deploy.missing_build', 'Export not built yet'));
+if (latestRun && latestRun.status !== 'repo_shaped') deployBlockers.push(t('admin.export.deploy.missing_repo', 'Repo shaping not completed'));
+if (!deployKey?.configured) deployBlockers.push(t('admin.export.deploy.missing_key', 'SSH deploy key missing'));
+if (!repoConnection?.remote_url) deployBlockers.push(t('admin.export.deploy.missing_remote', 'Git remote not configured'));
+if (repoConnection && !repoConnection.ready_for_push) deployBlockers.push(t('admin.export.deploy.not_ready', 'Repo not ready for push'));
+const canDeploy = deployBlockers.length === 0;
+
+function formatBytes(value: number | undefined): string {
+	const bytes = Number(value || 0);
+	if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(2)} GB`;
+	if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(2)} MB`;
+	if (bytes >= 1_000) return `${(bytes / 1_000).toFixed(2)} KB`;
+	return `${bytes} B`;
+}
+---
+
+<Layout title={t('admin.export.page_title', 'Admin Export')}>
+	<AdminPageShell width="content">
+		<AdminPageHeader
+			title={t('admin.export.header.title', 'Step 07: Export & Deploy')}
+			backHref="/admin"
+			backLabel={t('admin.export.header.back', 'Back')}
+			description={t('admin.export.header.description', 'Build a static site artifact from published CMS data, shape it into a deployable repo, and prepare for GitHub Pages.')}
+		/>
+
+		<div class="mt-6 grid gap-5">
+			<AdminCard>
+				<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
+					<div class="max-w-3xl">
+						<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">
+							{t('admin.export.card.eyebrow', 'Step 07')}
+						</div>
+						<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">
+							{t('admin.export.card.title', 'Export & Deploy')}
+						</h2>
+						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+							{t('admin.export.card.body', 'The first implementation phase will snapshot CMS data and media, build static HTML/CSS/JS with Astro, and package the result as a GitHub Pages-ready repo. GitHub sync comes later.')}
+						</p>
+					</div>
+					<div class="grid gap-3 md:min-w-64">
+						<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
+							{exportStatusError || readinessLabel}
+						</div>
+						<div class="flex flex-wrap gap-2">
+							<Button type="button" data-export-action="preflight">
+								{t('admin.export.actions.preflight', 'Run preflight')}
+							</Button>
+							<Button type="button" variant="outline" data-export-action="build">
+								{t('admin.export.actions.build', 'Create build run')}
+							</Button>
+						</div>
+						<span id="export-action-status" class="text-sm text-[var(--site-color-text-muted)]"></span>
+					</div>
+				</div>
+			</AdminCard>
+
+			{repoConnection ? (
+				<AdminCard>
+					<div class="grid gap-4 lg:grid-cols-[1fr_1.2fr] lg:items-start">
+						<div>
+							<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.title', 'Customer repo connection')}</h2>
+							<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+								{t('admin.export.repo.body', 'Use one customer GitHub repo as the published website target. The CMS remains the editable source of truth.')}
+							</p>
+							<div class="mt-4 grid gap-2 text-sm text-[var(--site-color-text-muted)]">
+								<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.owner', 'Owner')}:</span> {repoConnection.owner}</div>
+								<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.repo', 'Repo')}:</span> {repoConnection.repo}</div>
+								<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.remote', 'Remote')}:</span> <code>{repoConnection.remote_url}</code></div>
+								<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.pages', 'Pages')}:</span> {repoConnection.branch} / {repoConnection.pages_source}</div>
+								<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.status', 'Status')}:</span> {repoConnection.ready_for_push ? t('admin.export.repo.ready', 'Ready for push test') : t('admin.export.repo.not_ready', 'Needs deploy key in GitHub')}</div>
+								<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.fingerprint', 'Key fingerprint')}:</span> {deployKey?.fingerprint || t('admin.export.repo.no_fingerprint', 'Not created yet')}</div>
+								<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.private_path', 'Private key path')}:</span> <code>{deployKey?.private_key_path}</code></div>
+							</div>
+							<p class="mt-3 text-xs leading-5 text-[var(--site-color-text-muted)]">
+								{t('admin.export.repo.private_note', 'The private key stays on the VPS. Only copy the public key into GitHub Deploy keys with write access.')}
+							</p>
+						</div>
+						<div class="grid gap-3">
+							<div class="flex flex-wrap items-center gap-2">
+								<Button type="button" variant="outline" data-export-action="deploy-key">
+									{deployKey?.configured ? t('admin.export.repo.refresh_key', 'Refresh deploy key') : t('admin.export.repo.create_key', 'Create deploy key')}
+								</Button>
+								<Button type="button" variant="outline" data-copy-public-key disabled={!publicKey}>
+									{t('admin.export.repo.copy_key', 'Copy public key')}
+								</Button>
+							</div>
+							<label class="grid gap-2 text-sm font-semibold text-[var(--site-color-text)]" for="export-public-key">
+								{t('admin.export.repo.public_key', 'Public deploy key')}
+								<textarea id="export-public-key" readonly rows="5" class="w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 font-mono text-xs text-[var(--admin-color-field-text)]" placeholder={t('admin.export.repo.public_key_empty', 'Create the deploy key, then copy the public key into GitHub Deploy keys.')}>{publicKey}</textarea>
+							</label>
+						</div>
+					</div>
+				</AdminCard>
+			) : null}
+
+			<AdminCard>
+				<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
+					<div>
+						<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.title', 'Deploy to GitHub Pages')}</h2>
+						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+							{t('admin.export.deploy.body', 'Publish the latest shaped export into the customer repo root on main. GitHub Pages renders from that branch root.')}
+						</p>
+						<div class="mt-4 grid gap-2 text-sm text-[var(--site-color-text-muted)]">
+							<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.target', 'Target')}:</span> {repoConnection ? `${repoConnection.owner}/${repoConnection.repo}` : t('admin.export.deploy.no_target', 'No repo configured')}</div>
+							<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.latest', 'Latest export')}:</span> {latestRun ? `${latestRun.status} · ${latestRun.stage}` : t('admin.export.deploy.no_export', 'Export not built yet')}</div>
+							<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.readiness', 'Readiness')}:</span> {canDeploy ? t('admin.export.deploy.ready', 'Ready to deploy') : deployBlockers[0]}</div>
+						</div>
+						{deployBlockers.length > 0 ? (
+							<ul class="mt-3 grid gap-1 text-sm text-amber-800">
+								{deployBlockers.map((blocker) => <li>• {blocker}</li>)}
+							</ul>
+						) : null}
+						<p class="mt-3 text-xs leading-5 text-[var(--site-color-text-muted)]">
+							{t('admin.export.deploy.note', 'Deploy replaces the generated contents of the customer repo. The CMS database remains the editable source of truth.')}
+						</p>
+					</div>
+					<div class="grid gap-2 md:min-w-48">
+						<Button type="button" data-export-action="publish" disabled={!canDeploy}>
+							{t('admin.export.deploy.button', 'Deploy Now')}
+						</Button>
+						<span class="text-xs text-[var(--site-color-text-muted)]">{canDeploy ? t('admin.export.deploy.button_ready', 'Pushes latest repo/ to main.') : t('admin.export.deploy.button_blocked', 'Resolve missing items first.')}</span>
+						<div id="export-deploy-status" class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]" aria-live="polite">
+							{canDeploy ? t('admin.export.deploy.status_idle', 'Ready when you are.') : deployBlockers[0]}
+						</div>
+					</div>
+				</div>
+			</AdminCard>
+
+			<AdminCard>
+				<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.preflight.title', 'Export preflight')}</h2>
+				<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+					{t('admin.export.preflight.body', 'Checks the currently published CMS state for static export readiness. This does not push to GitHub or build the public static site yet.')}
+				</p>
+
+				{summary ? (
+					<div class="mt-4 grid gap-3 md:grid-cols-3">
+						<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm">
+							<div class="text-[var(--site-color-text-muted)]">{t('admin.export.summary.pages', 'Published pages')}</div>
+							<div class="text-lg font-semibold text-[var(--site-color-text)]">{summary.published_page_count}</div>
+						</div>
+						<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm">
+							<div class="text-[var(--site-color-text-muted)]">{t('admin.export.summary.media', 'Published media')}</div>
+							<div class="text-lg font-semibold text-[var(--site-color-text)]">{summary.published_media_count}</div>
+						</div>
+						<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm">
+							<div class="text-[var(--site-color-text-muted)]">{t('admin.export.summary.media_size', 'Estimated media size')}</div>
+							<div class="text-lg font-semibold text-[var(--site-color-text)]">{formatBytes(summary.estimated_media_bytes)}</div>
+						</div>
+					</div>
+				) : null}
+
+				<div class="mt-4 grid gap-3 md:grid-cols-3">
+					<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
+						{t('admin.export.summary.missing_media', 'Missing media')}: {summary?.missing_media_count ?? 0}
+					</div>
+					<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
+						{t('admin.export.summary.unsupported_templates', 'Unsupported templates')}: {summary?.unsupported_template_count ?? 0}
+					</div>
+					<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
+						{t('admin.export.summary.route_issues', 'Route issues')}: {summary?.route_issue_count ?? 0}
+					</div>
+				</div>
+			</AdminCard>
+
+			{errors.length > 0 || warnings.length > 0 ? (
+				<AdminCard>
+					<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.issues.title', 'Warnings and errors')}</h2>
+					<div class="mt-4 grid gap-3">
+						{errors.map((issue) => (
+							<div class="rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+								<div class="font-semibold">{issue.code}</div>
+								<div>{issue.message}</div>
+								{issue.location ? <div class="mt-1 text-xs">{issue.location}</div> : null}
+							</div>
+						))}
+						{warnings.map((issue) => (
+							<div class="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+								<div class="font-semibold">{issue.code}</div>
+								<div>{issue.message}</div>
+								{issue.location ? <div class="mt-1 text-xs">{issue.location}</div> : null}
+							</div>
+						))}
+					</div>
+				</AdminCard>
+			) : null}
+
+			{latestRun ? (
+				<AdminCard>
+					<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.latest_run.title', 'Latest export run')}</h2>
+					<div class="mt-3 grid gap-2 text-sm text-[var(--site-color-text-muted)]">
+						<div>{latestRun.id}</div>
+						<div>{latestRun.status} · {latestRun.stage}</div>
+						{latestRun.output_path ? <div>{latestRun.output_path}</div> : null}
+						<div>{latestRun.created_at}</div>
+					</div>
+				</AdminCard>
+			) : null}
+		</div>
+	</AdminPageShell>
+</Layout>
+
+<script>
+	const status = document.getElementById('export-action-status');
+	const deployStatus = document.getElementById('export-deploy-status');
+	const buttons = document.querySelectorAll('[data-export-action]');
+
+	async function runExportAction(action: string): Promise<void> {
+		const endpoint = action === 'build'
+			? '/api/admin/v1/export/build'
+			: action === 'deploy-key'
+				? '/api/admin/v1/export/deploy-key'
+				: action === 'publish'
+					? '/api/admin/v1/export/publish'
+					: '/api/admin/v1/export/preflight';
+		if (status) {
+			status.textContent = action === 'build'
+				? 'Creating build run...'
+				: action === 'deploy-key'
+					? 'Preparing deploy key...'
+					: action === 'publish'
+						? 'Deploying to GitHub Pages...'
+						: 'Running preflight...';
+		}
+		if (action === 'publish' && deployStatus) deployStatus.textContent = 'Deploying to GitHub Pages...';
+		const res = await fetch(endpoint, {
+			method: 'POST',
+			credentials: 'include',
+			headers: action === 'build' ? { 'Content-Type': 'application/json' } : {},
+			body: action === 'build' ? '{}' : undefined,
+		});
+		if (!res.ok) throw new Error(`Request failed (${res.status})`);
+		if (action === 'publish') {
+			const payload = await res.json();
+			const result = payload?.data?.result;
+			if (result?.status === 'blocked' || result?.status === 'failed') {
+				const message = result.message || 'Deploy blocked.';
+				if (status) status.textContent = message;
+				if (deployStatus) deployStatus.textContent = message;
+				return;
+			}
+			const message = result?.message || 'Deploy finished.';
+			if (status) status.textContent = message;
+			if (deployStatus) deployStatus.textContent = message;
+			return;
+		}
+		if (status) status.textContent = 'Done. Refreshing...';
+		window.location.reload();
+	}
+
+	buttons.forEach((button) => {
+		button.addEventListener('click', async () => {
+			const action = button instanceof HTMLElement ? button.dataset.exportAction || 'preflight' : 'preflight';
+			try {
+				await runExportAction(action);
+			} catch (error) {
+				const message = error instanceof Error ? error.message : 'Export action failed.';
+				if (status) status.textContent = message;
+				if (action === 'publish' && deployStatus) deployStatus.textContent = message;
+			}
+		});
+	});
+
+	document.querySelector('[data-copy-public-key]')?.addEventListener('click', async () => {
+		const field = document.getElementById('export-public-key');
+		const value = field instanceof HTMLTextAreaElement ? field.value.trim() : '';
+		if (!value) return;
+		try {
+			await navigator.clipboard.writeText(value);
+			if (status) status.textContent = 'Public key copied. Add it to GitHub Deploy keys with write access.';
+		} catch {
+			if (field instanceof HTMLTextAreaElement) field.select();
+			if (status) status.textContent = 'Copy failed. Select the public key text and copy it manually.';
+		}
+	});
+</script>

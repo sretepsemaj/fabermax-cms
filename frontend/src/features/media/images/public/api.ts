@@ -1,6 +1,7 @@
 import { apiFetch } from '../../../../lib/api';
 import type { BaseOptions } from '../../../../lib/types';
 
+import { getExportMedia, isExportSnapshotMode } from '../../../export/data';
 import { normalizeMediaItem } from '../../core/normalize';
 import type { ImageMediaItem, ImageMediaResponse } from '../core/types';
 
@@ -46,6 +47,15 @@ export function mediaToImageMediaItem(input: unknown): ImageMediaItem {
 }
 
 export async function getFeaturedImages(options: GetFeaturedImagesOptions = {}): Promise<ImageMediaResponse> {
+	if (isExportSnapshotMode()) {
+		const limit = typeof options.limit === 'number' ? options.limit : undefined;
+		const items = getExportMedia()
+			.filter((item) => item.media_type === 'image' && item.is_featured)
+			.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+			.map(mediaToImageMediaItem);
+		return typeof limit === 'number' ? items.slice(0, limit) : items;
+	}
+
 	const limit = typeof options.limit === 'number' ? options.limit : undefined;
 	const qs = typeof limit === 'number' ? `?limit=${encodeURIComponent(String(limit))}` : '';
 
@@ -58,6 +68,13 @@ export async function getFeaturedImages(options: GetFeaturedImagesOptions = {}):
 }
 
 export async function getImages(options: BaseOptions = {}): Promise<ImageMediaResponse> {
+	if (isExportSnapshotMode()) {
+		return getExportMedia()
+			.filter((item) => item.media_type === 'image')
+			.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+			.map(mediaToImageMediaItem);
+	}
+
 	const data = await apiFetch<{ items?: unknown[] }>('/public/v1/media', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,

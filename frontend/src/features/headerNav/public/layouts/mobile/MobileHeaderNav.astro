@@ -1,4 +1,5 @@
 ---
+import { withBasePath } from '../../../../../lib/publicPath';
 import { HEADER_NAV_RENDER_DEFAULTS } from '../../../core/defaults';
 import type { NavItem } from '../../../core/types';
 
@@ -34,7 +35,7 @@ const mobileBrandGridStyle = `grid-template-columns: ${HEADER_NAV_RENDER_DEFAULT
 	>
 		<div class="flex items-center justify-between gap-4">
 			<a
-				href="/"
+				href={withBasePath('/')}
 				class="min-w-0 grid items-stretch no-underline"
 				style={mobileBrandGridStyle}
 			>

@@ -7,6 +7,7 @@ import { loadAdminLayoutConfig } from './admin/ssr';
 import { loadSiteConfig as loadPublicLayoutConfig } from './public/ssr';
 import { loadAdminContext } from '../lib/admin/context';
 import { DEFAULT_SITE_THEME, resolveSiteTheme, siteThemeStyleVars } from '../features/siteConfig/core/theme';
+import { withBasePath } from '../lib/publicPath';
 import type { SiteConfig } from '../features/siteConfig/core/types';
 import type { NavItem } from '../features/headerNav/core/types';
 import type { HeaderNavSettings } from '../features/headerNav/core/types';
@@ -101,6 +102,11 @@ function inheritSiteThemeFooterSettings(settings: FooterSettings | null): Footer
 
 const headerNavPreview = inheritSiteThemeHeaderNavSettings(headerNav);
 const footerPreview = inheritSiteThemeFooterSettings(footer);
+const publicLogoPath = withBasePath(siteConfig.identity.logo_path ?? '');
+const publicNavItems = navItems.map((item) => ({
+	...item,
+	href: withBasePath(item.href),
+}));
 
 if (isAdminPage) {
 	try {
@@ -125,8 +131,8 @@ if (isAdminPage) {
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<link rel="icon" type="image/svg+xml" href={withBasePath('/favicon.svg')} />
+		<link rel="icon" href={withBasePath('/favicon.ico')} />
 		<meta name="generator" content={Astro.generator} />
 		<style is:global set:html={`:root { ${defaultThemeVars}; }`}></style>
 
@@ -165,8 +171,8 @@ if (isAdminPage) {
 		<HeaderNav
 			siteName={siteConfig.identity.site_name}
 			siteNameFont={resolvedTheme.fonts.brand}
-			logoPath={siteConfig.identity.logo_path ?? ''}
-			navItems={navItems}
+			logoPath={publicLogoPath}
+			navItems={publicNavItems}
 			headerNav={headerNavPreview}
 		/>
 
@@ -177,8 +183,8 @@ if (isAdminPage) {
 		<CmsFooter
 			siteName={siteConfig.identity.site_name}
 			siteNameFont={resolvedTheme.fonts.brand}
-			logoPath={siteConfig.identity.logo_path ?? ''}
-			navItems={navItems}
+			logoPath={publicLogoPath}
+			navItems={publicNavItems}
 			footer={footerPreview}
 		/>
 

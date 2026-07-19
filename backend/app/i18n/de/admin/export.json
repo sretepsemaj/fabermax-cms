@@ -1,0 +1,23 @@
+{
+  "admin.export.page_title": "Admin Export",
+  "admin.export.header.title": "Schritt 07: Export & Deploy",
+  "admin.export.header.back": "Zurück",
+  "admin.export.header.description": "Erstellt ein statisches Website-Artefakt aus veröffentlichten CMS-Daten, formt es zu einem deploybaren Repo und bereitet GitHub Pages vor.",
+  "admin.export.card.eyebrow": "Schritt 07",
+  "admin.export.card.title": "Export & Deploy",
+  "admin.export.card.body": "Die erste Implementierungsphase wird CMS-Daten und Medien snapshotten, statisches HTML/CSS/JS mit Astro bauen und das Ergebnis als GitHub-Pages-fähiges Repo paketieren. GitHub-Sync kommt später.",
+  "admin.export.status.ready": "Bereit für Export-Preflight",
+  "admin.export.status.needs_review": "Vor dem Export prüfen",
+  "admin.export.actions.preflight": "Preflight ausführen",
+  "admin.export.actions.build": "Build-Lauf erstellen",
+  "admin.export.preflight.title": "Export-Preflight",
+  "admin.export.preflight.body": "Prüft den aktuell veröffentlichten CMS-Stand auf Bereitschaft für den statischen Export. Das pusht nicht zu GitHub und baut die öffentliche statische Site noch nicht.",
+  "admin.export.summary.pages": "Veröffentlichte Seiten",
+  "admin.export.summary.media": "Veröffentlichte Medien",
+  "admin.export.summary.media_size": "Geschätzte Mediengröße",
+  "admin.export.summary.missing_media": "Fehlende Medien",
+  "admin.export.summary.unsupported_templates": "Nicht unterstützte Templates",
+  "admin.export.summary.route_issues": "Routenprobleme",
+  "admin.export.issues.title": "Warnungen und Fehler",
+  "admin.export.latest_run.title": "Letzter Export-Lauf"
+}

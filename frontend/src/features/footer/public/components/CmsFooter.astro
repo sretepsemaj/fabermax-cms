@@ -2,6 +2,7 @@
 import type { NavItem } from '../../../headerNav/core/types';
 import type { FooterCustomLink, FooterSettings, FooterSocialLink } from '../../core/types';
 import { deriveFooterStyles } from '../styles';
+import { withBasePath } from '../../../../lib/publicPath';
 
 interface Props {
 	siteName: string;
@@ -139,7 +140,7 @@ const brandLayout = settings?.brand_layout === 'inline' ? 'inline' : 'stacked';
 									{customLinks.map((link) => (
 										<li>
 											<a
-												href={link.href}
+												href={withBasePath(link.href)}
 												target={linkTarget(link.target)}
 												rel={linkRel(link.target)}
 												style={linkStyle}

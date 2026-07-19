@@ -1,0 +1,23 @@
+{
+  "admin.export.page_title": "Admin Export",
+  "admin.export.header.title": "Step 07: Export & Deploy",
+  "admin.export.header.back": "Back",
+  "admin.export.header.description": "Build a static site artifact from published CMS data, shape it into a deployable repo, and prepare for GitHub Pages.",
+  "admin.export.card.eyebrow": "Step 07",
+  "admin.export.card.title": "Export & Deploy",
+  "admin.export.card.body": "The first implementation phase will snapshot CMS data and media, build static HTML/CSS/JS with Astro, and package the result as a GitHub Pages-ready repo. GitHub sync comes later.",
+  "admin.export.status.ready": "Ready for export preflight",
+  "admin.export.status.needs_review": "Needs review before export",
+  "admin.export.actions.preflight": "Run preflight",
+  "admin.export.actions.build": "Create build run",
+  "admin.export.preflight.title": "Export preflight",
+  "admin.export.preflight.body": "Checks the currently published CMS state for static export readiness. This does not push to GitHub or build the public static site yet.",
+  "admin.export.summary.pages": "Published pages",
+  "admin.export.summary.media": "Published media",
+  "admin.export.summary.media_size": "Estimated media size",
+  "admin.export.summary.missing_media": "Missing media",
+  "admin.export.summary.unsupported_templates": "Unsupported templates",
+  "admin.export.summary.route_issues": "Route issues",
+  "admin.export.issues.title": "Warnings and errors",
+  "admin.export.latest_run.title": "Latest export run"
+}

@@ -1,0 +1,6 @@
+{
+  "admin.index.export.step": "Step 07",
+  "admin.index.export.title": "Export & Deploy",
+  "admin.index.export.body": "Build a static site artifact from published CMS data, shape it into a deployable repo, and prepare for GitHub Pages.",
+  "admin.index.export.status_planned": "Export pipeline planned; GitHub automation later"
+}

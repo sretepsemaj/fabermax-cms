@@ -1,3 +1,4 @@
+import { withBasePath } from '../../../../lib/publicPath';
 import type { MediaItem } from '../../core/types';
 
 const IMAGE_MEDIA_PREFIX = '/media/media/images/';
@@ -28,13 +29,13 @@ export function imageMediaPublicHref(
 	const slug = typeof item.slug === 'string' ? item.slug.trim() : '';
 
 	if (!collection || !category || !slug) return null;
-	return `/${safeSegment(collection)}/${safeSegment(category)}/${safeSegment(slug)}`;
+	return withBasePath(`/${safeSegment(collection)}/${safeSegment(category)}/${safeSegment(slug)}`);
 }
 
 export function resolvePreviewSrc(path: string): string {
-	return normalizeImageMediaPath(path);
+	return withBasePath(normalizeImageMediaPath(path));
 }
 
 export function resolveCmsImageSrc(path: string): string {
-	return normalizeImageMediaPath(path);
+	return withBasePath(normalizeImageMediaPath(path));
 }

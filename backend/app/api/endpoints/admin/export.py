@@ -1,0 +1,169 @@
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
+
+from app.api.deps import require_admin
+from app.api.errors import ApiException
+from app.db import get_db
+from app.schemas.api_response import ApiAction, ApiListData, ApiMeta, ApiResponse
+from app.schemas.export import (
+    ExportPreflightResult,
+    ExportPublishData,
+    ExportPublishResult,
+    ExportRepoConnectionData,
+    ExportRun,
+    ExportRunData,
+    ExportSettings,
+    ExportStatus,
+)
+from app.services.export import get_export_status_db
+from app.services.export.builder import create_static_build_placeholder_db
+from app.services.export.connection import ensure_deploy_key
+from app.services.export.manifest import get_export_run, list_export_runs
+from app.services.export.preflight import run_export_preflight_db
+from app.services.export.publisher import publish_latest_export
+
+router = APIRouter()
+
+RESOURCE = "admin.export"
+
+
+def export_meta(action: ApiAction, count: int | None = None) -> ApiMeta:
+    return ApiMeta(resource=RESOURCE, action=action, count=count)
+
+
+@router.get(
+    "/status",
+    response_model=ApiResponse[ExportStatus],
+    summary="Get export status",
+)
+def get_export_status(
+    _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> ApiResponse[ExportStatus]:
+    status_data = get_export_status_db(db)
+    return ApiResponse(
+        ok=True,
+        data=status_data,
+        meta=export_meta("status"),
+        error=None,
+    )
+
+
+@router.post(
+    "/preflight",
+    response_model=ApiResponse[ExportPreflightResult],
+    summary="Run export preflight",
+)
+def post_export_preflight(
+    _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> ApiResponse[ExportPreflightResult]:
+    result = run_export_preflight_db(db)
+    return ApiResponse(
+        ok=True,
+        data=result,
+        meta=export_meta("preflight"),
+        error=None,
+    )
+
+
+@router.post(
+    "/deploy-key",
+    response_model=ApiResponse[ExportRepoConnectionData],
+    summary="Create or read the export deploy key",
+)
+def post_export_deploy_key(
+    _: None = Depends(require_admin),
+) -> ApiResponse[ExportRepoConnectionData]:
+    connection = ensure_deploy_key()
+    return ApiResponse(
+        ok=True,
+        data=ExportRepoConnectionData(connection=connection),
+        meta=export_meta("create"),
+        error=None,
+    )
+
+
+@router.post(
+    "/publish",
+    response_model=ApiResponse[ExportPublishData],
+    summary="Publish latest shaped export to customer repo",
+)
+def post_export_publish(
+    _: None = Depends(require_admin),
+) -> ApiResponse[ExportPublishData]:
+    try:
+        result = publish_latest_export()
+    except Exception as exc:
+        result = ExportPublishResult(status="failed", message=str(exc), blockers=[str(exc)])
+    return ApiResponse(
+        ok=True,
+        data=ExportPublishData(result=result),
+        meta=export_meta("publish"),
+        error=None,
+    )
+
+
+@router.post(
+    "/build",
+    response_model=ApiResponse[ExportRunData],
+    summary="Create export build run placeholder",
+)
+def post_export_build(
+    settings: ExportSettings | None = None,
+    _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> ApiResponse[ExportRunData]:
+    run = create_static_build_placeholder_db(db, settings=settings)
+    return ApiResponse(
+        ok=True,
+        data=ExportRunData(run=run),
+        meta=export_meta("build"),
+        error=None,
+    )
+
+
+@router.get(
+    "/runs",
+    response_model=ApiResponse[ApiListData[ExportRun]],
+    summary="List export runs",
+)
+def get_export_runs(
+    _: None = Depends(require_admin),
+) -> ApiResponse[ApiListData[ExportRun]]:
+    runs = list_export_runs()
+    return ApiResponse(
+        ok=True,
+        data=ApiListData(items=runs),
+        meta=export_meta("list", count=len(runs)),
+        error=None,
+    )
+
+
+@router.get(
+    "/runs/{run_id}",
+    response_model=ApiResponse[ExportRunData],
+    summary="Get export run",
+)
+def get_export_run_by_id(
+    run_id: str,
+    _: None = Depends(require_admin),
+) -> ApiResponse[ExportRunData]:
+    run = get_export_run(run_id)
+    if run is None:
+        raise ApiException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            resource=RESOURCE,
+            action="get",
+            code="ADMIN_EXPORT_RUN_NOT_FOUND",
+            message="Export run not found",
+        )
+
+    return ApiResponse(
+        ok=True,
+        data=ExportRunData(run=run),
+        meta=export_meta("get"),
+        error=None,
+    )

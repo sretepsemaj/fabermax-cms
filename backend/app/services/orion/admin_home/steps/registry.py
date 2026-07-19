@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from app.services.orion.admin_home.steps.export import export_step
 from app.services.orion.admin_home.steps.media import media_step
 from app.services.orion.admin_home.steps.footer import footer_step
 from app.services.orion.admin_home.steps.header_nav import header_nav_step
@@ -16,6 +17,7 @@ def get_admin_home_steps() -> list[dict[str, object]]:
         pages_step(),
         media_step(),
         footer_step(),
+        export_step(),
     ]
 
 

@@ -26,6 +26,7 @@ ApiResource = Literal[
     "admin.i18n",
     "admin.header_nav",
     "admin.footer",
+    "admin.export",
     "admin.orion.site_profile",
     "admin.orion.admin_home",
     "admin.orion.site_config",
@@ -49,6 +50,10 @@ ApiAction = Literal[
     "context",
     "decide",
     "intent",
+    "status",
+    "preflight",
+    "build",
+    "publish",
 ]
 
 
