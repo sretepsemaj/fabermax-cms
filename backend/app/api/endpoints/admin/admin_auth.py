@@ -66,7 +66,7 @@ def _auth_success_response(data: dict[str, Any], action: str) -> JSONResponse:
 def login(
     response: Response,
     result: tuple[AdminUser, str] = Depends(perform_admin_login),
-) -> ApiResponse[dict[str, Any]]:
+) -> JSONResponse:
     user, raw_token = result
 
     auth_response = _auth_success_response(
@@ -98,7 +98,7 @@ def login(
 def signup(
     response: Response,
     result: tuple[AdminUser, str] = Depends(perform_admin_signup),
-) -> ApiResponse[dict[str, Any]]:
+) -> JSONResponse:
     user, raw_token = result
 
     auth_response = _auth_success_response(
@@ -154,5 +154,5 @@ def logout(
     ),
     response_description="The current admin user wrapped in the standard API envelope.",
 )
-def me(user: AdminUser = Depends(require_admin_user)) -> ApiResponse[dict[str, Any]]:
+def me(user: AdminUser = Depends(require_admin_user)) -> JSONResponse:
     return _auth_success_response({"user": _admin_user_response(user)}, "get")
