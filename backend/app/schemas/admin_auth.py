@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class AdminLoginRequest(BaseModel):
@@ -10,7 +10,7 @@ class AdminLoginRequest(BaseModel):
 class AdminUserResponse(BaseModel):
     id: int
     username: str
-    email: str | None = Field(default=None, exclude=True)
+    email: str | None = None
     is_active: bool
     last_login_at: str | None = None
 

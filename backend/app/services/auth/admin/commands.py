@@ -9,8 +9,13 @@ from sqlalchemy.orm import Session
 from app.models.admin_session import AdminSession
 from app.models.admin_user import AdminUser
 from app.services.auth._config import admin_session_ttl_days
-from app.services.auth._passwords import verify_password
+from app.services.auth._passwords import make_password_hash, verify_password
 from app.services.auth._tokens import generate_session_token, hash_session_token
+from app.services.auth.admin.invites import (
+    get_valid_invite_for_signup,
+    normalize_email,
+    validate_password_for_signup,
+)
 
 
 def _now_utc() -> datetime:
@@ -37,16 +42,76 @@ def create_admin_session(db: Session, user: AdminUser) -> tuple[str, AdminSessio
 
 def authenticate_admin_and_create_session(
     db: Session,
-    username: str,
     password: str,
+    username: str | None = None,
+    email: str | None = None,
 ) -> tuple[AdminUser, str]:
-    stmt = select(AdminUser).where(AdminUser.username == username)
-    user = db.execute(stmt).scalar_one_or_none()
+    user: AdminUser | None = None
+
+    if email:
+        try:
+            normalized_email = normalize_email(email)
+        except HTTPException:
+            raise HTTPException(401, "Unauthorized")
+        user = db.execute(
+            select(AdminUser).where(AdminUser.email == normalized_email)
+        ).scalar_one_or_none()
+        if not user:
+            user = db.execute(
+                select(AdminUser).where(AdminUser.username == normalized_email)
+            ).scalar_one_or_none()
+    elif username:
+        user = db.execute(
+            select(AdminUser).where(AdminUser.username == username)
+        ).scalar_one_or_none()
+
     if not user or not user.is_active:
         raise HTTPException(401, "Unauthorized")
 
     if not verify_password(password=password, stored_hash=user.password_hash):
         raise HTTPException(401, "Unauthorized")
+
+    raw_token, _ = create_admin_session(db, user=user)
+    return user, raw_token
+
+
+def signup_admin_and_create_session(
+    db: Session,
+    email: str,
+    password: str,
+    invite_token: str,
+) -> tuple[AdminUser, str]:
+    normalized_email = normalize_email(email)
+    invite = get_valid_invite_for_signup(
+        db, email=normalized_email, raw_token=invite_token
+    )
+
+    existing = db.execute(
+        select(AdminUser).where(
+            (AdminUser.email == normalized_email)
+            | (AdminUser.username == normalized_email)
+        )
+    ).scalar_one_or_none()
+    if existing:
+        raise HTTPException(409, "ADMIN_SIGNUP_ACCOUNT_EXISTS")
+
+    validate_password_for_signup(password)
+    now = _now_utc()
+
+    user = AdminUser(
+        username=normalized_email,
+        email=normalized_email,
+        password_hash=make_password_hash(password),
+        is_active=True,
+        signup_completed_at=now,
+    )
+    db.add(user)
+    db.flush()
+
+    invite.accepted_at = now
+    invite.accepted_user_id = user.id
+    db.commit()
+    db.refresh(user)
 
     raw_token, _ = create_admin_session(db, user=user)
     return user, raw_token
