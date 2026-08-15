@@ -47,5 +47,12 @@ def admin_session_token_pepper() -> bytes:
     return pepper.encode("utf-8")
 
 
+def admin_invite_token_pepper() -> bytes:
+    pepper = os.getenv("ADMIN_INVITE_PEPPER", "")
+    if not pepper:
+        pepper = os.getenv("ADMIN_SESSION_PEPPER", "")
+    return pepper.encode("utf-8")
+
+
 def admin_cookie_max_age_seconds() -> int:
     return admin_session_ttl_days() * 24 * 60 * 60

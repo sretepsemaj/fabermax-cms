@@ -44,6 +44,7 @@ ApiAction = Literal[
     "apply",
     "login",
     "logout",
+    "signup",
     "propose",
     "summarize",
     "context",
