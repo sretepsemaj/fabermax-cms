@@ -1,5 +1,5 @@
 import { apiFetch } from '../api';
-import type { AdminMe, AdminLoginResponse, AdminLogoutResponse } from './type'
+import type { AdminMe, AdminLoginResponse, AdminLogoutResponse, AdminSignupResponse } from './type'
 
 
 export function redirectToAdminAuth(): void {
@@ -19,10 +19,23 @@ export async function getAdminMe(
 }
 
 export async function adminLogin(
-	payload: { username: string; password: string },
+	payload: { email: string; password: string },
 	options: { apiBaseUrl?: string } = {},
 ): Promise<AdminLoginResponse> {
 	return await apiFetch<AdminLoginResponse>('/admin/v1/auth/login', {
+		apiBaseUrl: options.apiBaseUrl,
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(payload),
+		parseAs: 'json',
+	});
+}
+
+export async function adminSignup(
+	payload: { email: string; password: string; invite_token: string },
+	options: { apiBaseUrl?: string } = {},
+): Promise<AdminSignupResponse> {
+	return await apiFetch<AdminSignupResponse>('/admin/v1/auth/signup', {
 		apiBaseUrl: options.apiBaseUrl,
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },

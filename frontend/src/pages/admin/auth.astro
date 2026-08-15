@@ -35,12 +35,12 @@ const { errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 
 		<form autocomplete="off" method="POST" action="/admin/action/auth/login">
 			<AdminCard class="grid gap-4">
-				<AdminField label={t('admin.auth.username', 'Username')} forId="username">
+				<AdminField label={t('admin.auth.email', 'Email')} forId="email">
 					<AdminInput
-						type="text"
-						id="username"
-						name="username"
-						placeholder={t('admin.auth.username_placeholder', 'Enter username')}
+						type="email"
+						id="email"
+						name="email"
+						placeholder={t('admin.auth.email_placeholder', 'Enter email')}
 						required
 					/>
 				</AdminField>
@@ -55,9 +55,15 @@ const { errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 					/>
 				</AdminField>
 
-				<div class="flex items-center gap-3">
+				<div class="flex flex-wrap items-center gap-3">
 					<Button type="submit">
 						{t('admin.auth.sign_in', 'Sign in')}
+					</Button>
+					<span class="text-sm text-[var(--site-color-text-muted)]">
+						{t('admin.auth.no_account', 'Have an invite?')}
+					</span>
+					<Button href="/admin/signup" variant="text" tone="neutral">
+						{t('admin.auth.signup_link', 'Create invited account')}
 					</Button>
 				</div>
 			</AdminCard>

@@ -21,7 +21,7 @@ function resolveSsrApiBaseUrl(origin: string): string {
 
 export const POST: APIRoute = async ({ request, url }) => {
 	const form = await request.formData();
-	const username = String(form.get('username') || '').trim();
+	const email = String(form.get('email') || '').trim();
 	const password = String(form.get('password') || '').trim();
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
@@ -33,7 +33,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 			'Content-Type': 'application/json',
 			cookie: request.headers.get('cookie') ?? '',
 		},
-		body: JSON.stringify({ username, password }),
+		body: JSON.stringify({ email, password }),
 		credentials: 'include',
 	});
 
