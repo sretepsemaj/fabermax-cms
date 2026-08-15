@@ -43,6 +43,21 @@ def parse_args() -> argparse.Namespace:
         default=os.getenv("ADMIN_PASSWORD", "test-password"),
         help="Admin password to seed in the test database.",
     )
+    parser.add_argument(
+        "--signup-email",
+        default=os.getenv("SIGNUP_EMAIL", "signup@example.com"),
+        help="Signup test email to seed an invite for.",
+    )
+    parser.add_argument(
+        "--signup-password",
+        default=os.getenv("SIGNUP_PASSWORD", "test-signup-password1"),
+        help="Signup test password used by signup flow tests.",
+    )
+    parser.add_argument(
+        "--signup-invite-token",
+        default=os.getenv("SIGNUP_INVITE_TOKEN", "test-signup-invite-token"),
+        help="Signup test invite token to seed.",
+    )
     return parser.parse_args()
 
 
@@ -53,6 +68,79 @@ def configure_test_env(data_dir: Path, db_path: Path) -> None:
 
     if str(BACKEND_ROOT) not in sys.path:
         sys.path.insert(0, str(BACKEND_ROOT))
+
+
+def seed_invite_fixtures(
+    *,
+    signup_email: str,
+    signup_password: str,
+    signup_invite_token: str,
+) -> None:
+    from datetime import datetime, timedelta, timezone
+
+    from sqlalchemy import delete, select
+
+    from app.db import SessionLocal, init_db
+    from app.models import AdminInvite, AdminUser
+    from app.services.auth.admin.invites import hash_invite_token, normalize_email
+    from app.utils.scripts.create_admin_user import make_password_hash
+
+    init_db()
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    expires_at = now + timedelta(days=14)
+    fixtures = [
+        (signup_email, signup_invite_token),
+        ("mismatch@example.com", "test-mismatch-token"),
+        ("duplicate@example.com", "test-duplicate-token"),
+        ("weak@example.com", "test-weak-token"),
+        ("reuse@example.com", "test-reuse-token"),
+    ]
+    fixture_emails = [normalize_email(email) for email, _token in fixtures]
+
+    with SessionLocal() as db:
+        db.execute(delete(AdminInvite).where(AdminInvite.email.in_(fixture_emails)))
+
+        db.execute(
+            delete(AdminUser).where(
+                AdminUser.username.in_(
+                    [
+                        normalize_email(signup_email),
+                        normalize_email("weak@example.com"),
+                        normalize_email("reuse@example.com"),
+                    ]
+                )
+            )
+        )
+
+        duplicate_email = normalize_email("duplicate@example.com")
+        duplicate_user = db.execute(
+            select(AdminUser).where(AdminUser.username == duplicate_email)
+        ).scalar_one_or_none()
+        if duplicate_user:
+            duplicate_user.email = duplicate_email
+            duplicate_user.password_hash = make_password_hash(signup_password)
+            duplicate_user.is_active = True
+        else:
+            db.add(
+                AdminUser(
+                    username=duplicate_email,
+                    email=duplicate_email,
+                    password_hash=make_password_hash(signup_password),
+                    is_active=True,
+                )
+            )
+
+        for email, token in fixtures:
+            db.add(
+                AdminInvite(
+                    email=normalize_email(email),
+                    invite_token_hash=hash_invite_token(token),
+                    expires_at=expires_at,
+                )
+            )
+
+        db.commit()
 
 
 def seed_admin(username: str, password: str) -> str:
@@ -111,6 +199,11 @@ def main() -> int:
         username=args.admin_username.strip(),
         password=args.admin_password,
     )
+    seed_invite_fixtures(
+        signup_email=args.signup_email,
+        signup_password=args.signup_password,
+        signup_invite_token=args.signup_invite_token,
+    )
 
     print(f"Prepared backend test database: {db_path}")
     print(f"DATA_DIR={data_dir}")
@@ -121,6 +214,8 @@ def main() -> int:
         print("Default test admin password: password")
     else:
         print("Test admin password: supplied by env or CLI")
+    print(f"Seeded signup invite: {args.signup_email.strip()}")
+    print("Seeded signup invite token: supplied by env or CLI")
     return 0
 
 
