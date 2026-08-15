@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime, timezone
+from typing import NoReturn
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -15,21 +16,21 @@ def _now_utc() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-def _invalid_email() -> None:
+def _invalid_email() -> NoReturn:
     raise HTTPException(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         detail="ADMIN_SIGNUP_INVALID_EMAIL",
     )
 
 
-def _weak_password() -> None:
+def _weak_password() -> NoReturn:
     raise HTTPException(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         detail="ADMIN_SIGNUP_WEAK_PASSWORD",
     )
 
 
-def _invalid_invite() -> None:
+def _invalid_invite() -> NoReturn:
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="ADMIN_SIGNUP_INVITE_INVALID",
