@@ -24,7 +24,11 @@ def main() -> None:
     os.environ["FABERMAX_DEPLOY_KEY_ROOT"] = str(root / "secrets" / "ssh")
     os.environ["FABERMAX_EXPORT_REMOTE_URL"] = str(remote)
 
-    from app.api.endpoints.admin.export import post_export_build, post_export_deploy_key, post_export_publish
+    from app.api.endpoints.admin.export import (
+        post_export_build,
+        post_export_deploy_key,
+        post_export_publish,
+    )
     from app.db import SessionLocal, init_db
     from app.models import CmsPage, Media
     from app.schemas.export import ExportBuildSettings

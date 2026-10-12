@@ -11,7 +11,6 @@ from tests.api.orion.site_profile.orion_site_profile_contract import (
     assert_orion_site_profile_context_contract,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.orion.site_profile.00_get_context
 

@@ -5,7 +5,6 @@ from app.services.orion.site_config.cards import get_site_config_card_fallback_a
 from .contract import VALID_CARD_KEYS, VALID_DOMAIN_KEYS, safe_nullable_choice
 
 
-
 def _compact_message(value: str) -> str:
     return " ".join(str(value or "").strip().lower().replace("-", " ").replace("_", " ").split())
 

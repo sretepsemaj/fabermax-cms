@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from app.services.orion.admin_home.context_select import select_admin_home_context
-from app.services.orion.admin_home.steps import compact_admin_home_steps_for_model, get_admin_home_steps
+from app.services.orion.admin_home.steps import (
+    compact_admin_home_steps_for_model,
+    get_admin_home_steps,
+)
 from app.services.orion.site_context import cms_context_for_model
-
 
 ADMIN_HOME_LOCATION: dict[str, object] = {
     "page_key": "admin_home",

@@ -5,7 +5,6 @@ from importlib import import_module
 from tests.api._helpers import log
 from tests.api.public.footer import footer_public_flow
 
-
 # From backend, run:
 # python3 -m tests.api.admin.footer.footer_flow
 

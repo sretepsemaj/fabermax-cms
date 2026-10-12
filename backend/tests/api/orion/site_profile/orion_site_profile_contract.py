@@ -4,7 +4,6 @@ from typing import Any
 
 from tests.api.public.site_profile.contract import assert_site_profile_contract
 
-
 EXPECTED_CONTEXT_KEYS = {
     "allowed_templates",
     "field_catalog",

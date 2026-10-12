@@ -13,7 +13,6 @@ from tests.api.admin.cms_templates.cms_templates_contract import (
     assert_page_template_data,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.cms_templates.01_get_page_template
 

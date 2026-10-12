@@ -13,7 +13,6 @@ from tests.api.admin.footer.footer_state import (
     read_footer_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.footer.03_restore_footer
 

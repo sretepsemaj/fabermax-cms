@@ -5,7 +5,6 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-
 FooterLayoutPreset = Literal[
     "minimal",
     "brand-links-copyright",

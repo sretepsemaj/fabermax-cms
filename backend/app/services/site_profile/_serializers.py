@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from pydantic import ValidationError
+
 from app.models import SiteProfile
 from app.schemas.site_profile import (
     MediaVocabulary,
@@ -26,7 +28,8 @@ def _setup_questions(value: Any) -> list[SetupQuestion]:
             continue
         try:
             questions.append(SetupQuestion(**item))
-        except Exception:
+        except ValidationError:
+            # Historical invalid questions are omitted; unrelated bugs propagate.
             continue
     return questions
 

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 EXPECTED_SITE_CONFIG_KEYS = {
     "id",
     "identity",

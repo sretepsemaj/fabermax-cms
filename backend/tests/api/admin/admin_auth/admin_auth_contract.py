@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 EXPECTED_ADMIN_USER_KEYS = {"id", "username", "is_active", "last_login_at"}
 EXPECTED_ADMIN_SIGNUP_USER_KEYS = {"id", "username", "email", "is_active", "last_login_at"}
 

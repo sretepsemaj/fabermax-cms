@@ -1,16 +1,16 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-import os
-
-from app.api.routers.public import api_router_public
-from app.api.routers.public_v2 import api_router_public_v2
+from app.api.errors import ApiException
+from app.api.exception_handlers import api_exception_handler
 from app.api.routers.admin import api_router_admin
 from app.api.routers.admin_v2 import api_router_admin_v2
 from app.api.routers.orion import api_router_orion
-from app.api.errors import ApiException
-from app.api.exception_handlers import api_exception_handler
+from app.api.routers.public import api_router_public
+from app.api.routers.public_v2 import api_router_public_v2
 from app.core.config import MEDIA_DIR, MEDIA_URL_PREFIX
 from app.db import init_db
 

@@ -7,7 +7,6 @@ from sqlalchemy.orm import Session
 from app.models import CmsPage
 from app.utils.paths import normalize_page_path
 
-
 RESERVED_PATHS = {
     "/media",
 }

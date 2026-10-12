@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 
 from app.schemas.i18n import AdminLanguageUpdate
 from app.schemas.site_profile import SiteProfileRead
-from app.services.site_profile.commands import ensure_site_profile_row
 from app.services.site_profile._serializers import serialize_site_profile
+from app.services.site_profile.commands import ensure_site_profile_row
 
 
 def update_admin_language(

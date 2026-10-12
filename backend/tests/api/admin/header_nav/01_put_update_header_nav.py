@@ -14,7 +14,6 @@ from tests.api.admin.header_nav.header_nav_state import (
     write_header_nav_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.header_nav.01_put_update_header_nav
 

@@ -3,10 +3,11 @@ from __future__ import annotations
 import requests
 
 from tests.api._helpers import assert_api_success, get_base_url, log, print_body
-from tests.api.admin.site_config.site_config_contract import assert_site_config_matches_payload
+from tests.api.admin.site_config.site_config_contract import (
+    assert_site_config_matches_payload,
+)
 from tests.api.admin.site_config.site_config_state import read_site_config_state
 from tests.api.public.site_config.contract import assert_site_config_contract
-
 
 # Requires admin/site_config/01_post_update_site_config.py first.
 # From backend, run:

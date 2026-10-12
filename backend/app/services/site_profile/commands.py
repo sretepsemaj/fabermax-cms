@@ -4,11 +4,13 @@ from sqlalchemy.orm import Session
 
 from app.models import SiteProfile
 from app.schemas.site_profile import SiteProfileRead, SiteProfileUpdate
-from app.services.site_profile._serializers import serialize_site_profile
-from app.services.site_profile._defaults import default_general_website_profile
-from app.services.site_profile._starter_pages import sync_starter_pages_for_site_profile_type
-from app.services.site_profile._vocabulary import sanitize_media_roles
 from app.services.i18n.loader import load_i18n_messages
+from app.services.site_profile._defaults import default_general_website_profile
+from app.services.site_profile._serializers import serialize_site_profile
+from app.services.site_profile._starter_pages import (
+    sync_starter_pages_for_site_profile_type,
+)
+from app.services.site_profile._vocabulary import sanitize_media_roles
 
 
 def create_default_site_profile_row(db: Session) -> SiteProfile:

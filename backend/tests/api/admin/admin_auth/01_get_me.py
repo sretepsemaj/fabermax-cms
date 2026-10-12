@@ -4,8 +4,10 @@ from importlib import import_module
 
 from tests.api._helpers import assert_api_success, get_base_url, log, print_body
 from tests.api.admin.admin_auth.admin_auth_contract import assert_admin_auth_user_data
-from tests.api.admin.admin_auth.admin_auth_state import build_session_from_state, read_admin_auth_state
-
+from tests.api.admin.admin_auth.admin_auth_state import (
+    build_session_from_state,
+    read_admin_auth_state,
+)
 
 # From backend, run:
 # python3 -m tests.api.admin.admin_auth.01_get_me

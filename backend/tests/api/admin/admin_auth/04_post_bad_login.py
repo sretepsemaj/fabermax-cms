@@ -10,7 +10,6 @@ from tests.api._helpers import (
     print_body,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.admin_auth.04_post_bad_login
 

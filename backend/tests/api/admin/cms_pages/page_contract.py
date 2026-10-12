@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 EXPECTED_PAGE_KEYS = {
     "id",
     "title",

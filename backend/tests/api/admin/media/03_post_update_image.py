@@ -8,8 +8,11 @@ from tests.api._helpers import (
     print_body,
 )
 from tests.api.admin.media.media_contract import assert_media_data
-from tests.api.admin.media.media_state import STATE_PATH, read_media_state, write_media_state
-
+from tests.api.admin.media.media_state import (
+    STATE_PATH,
+    read_media_state,
+    write_media_state,
+)
 
 # From backend, run:
 # python3 -m tests.api.admin.media.03_post_update_image

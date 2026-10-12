@@ -122,7 +122,9 @@ def main() -> None:
         assert refreshed_status.data is not None
         assert refreshed_status.data.repo_connection.deploy_key.configured is True
         assert refreshed_status.data.repo_connection.deploy_key.public_key == connection.deploy_key.public_key
-        assert "PRIVATE KEY" not in refreshed_status.data.repo_connection.deploy_key.public_key
+        public_key = refreshed_status.data.repo_connection.deploy_key.public_key
+        assert public_key is not None
+        assert "PRIVATE KEY" not in public_key
 
         preflight_response = post_export_preflight(None, db)
         assert preflight_response.ok is True

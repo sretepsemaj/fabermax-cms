@@ -8,9 +8,10 @@ from app.services.orion.site_config.cards.theme.contract import (
     card_contract_for_model,
     empty_card_summary,
 )
-from app.services.orion.site_config.page_context import site_config_page_context_for_model
+from app.services.orion.site_config.page_context import (
+    site_config_page_context_for_model,
+)
 from app.services.orion.text import string_value
-
 
 THEME_SUMMARY_SYSTEM_PROMPT = (
     "You are an Orion card summary assistant for Step 02 Theme. "

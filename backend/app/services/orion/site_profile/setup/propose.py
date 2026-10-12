@@ -5,6 +5,9 @@ from typing import Any
 from app.core.logging import append_orion_runtime_event
 from app.schemas.orion import OrionSiteProfileProposal, OrionSiteProfileSummary
 from app.schemas.site_profile import DefaultPageDefinition
+from app.services.orion.site_profile.cards import summarize_site_profile_card
+from app.services.orion.site_profile.page_context import get_site_profile_context
+from app.services.orion.site_profile.summary_state import merge_site_profile_summary
 from app.services.site_profile._defaults import (
     get_site_profile_allowed_templates,
     get_site_profile_default_page_titles,
@@ -16,9 +19,6 @@ from app.services.site_profile._site_profile_types import (
     site_profile_type_pages,
     site_profile_type_templates,
 )
-from app.services.orion.site_profile.cards import summarize_site_profile_card
-from app.services.orion.site_profile.page_context import get_site_profile_context
-from app.services.orion.site_profile.summary_state import merge_site_profile_summary
 
 ALLOWED_SITE_PROFILE_TEMPLATES = set(get_site_profile_allowed_templates())
 
@@ -131,7 +131,7 @@ def _log_site_profile_proposal_payload(
                 "model_input": model_input,
             },
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - best-effort telemetry must not interrupt a request.
         return
 
 
@@ -199,7 +199,7 @@ def _log_site_profile_proposal_event(
                 "usage": model.get("usage", {}) if isinstance(model.get("usage"), dict) else {},
             },
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - do not recursively report through a failed log sink.
         return
 
 

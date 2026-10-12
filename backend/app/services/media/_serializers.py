@@ -9,7 +9,7 @@ def _safe_json_list(value: str | None) -> list:
     try:
         parsed = json.loads(value or "[]")
         return parsed if isinstance(parsed, list) else []
-    except Exception:
+    except (TypeError, json.JSONDecodeError):
         return []
 
 
@@ -17,7 +17,7 @@ def _safe_json_dict(value: str | None) -> dict:
     try:
         parsed = json.loads(value or "{}")
         return parsed if isinstance(parsed, dict) else {}
-    except Exception:
+    except (TypeError, json.JSONDecodeError):
         return {}
 
 

@@ -45,6 +45,7 @@ def back_link(text: str) -> str:
 
 def fixtures(root: Path, frontend: Path) -> None:
     from PIL import Image
+
     from app.db import SessionLocal, init_db
     from app.models import CmsPage, Media, SiteConfig
     from app.schemas.export import ExportBuildSettings
@@ -55,20 +56,20 @@ def fixtures(root: Path, frontend: Path) -> None:
     # Asset roles carry complete route fields deliberately: metadata alone must
     # not make a logo/section image an artwork. Shadow precedes Blue in queries.
     records = [
-        dict(file_key='blue', collection='art', category='painting', slug='blue', title='Artwork Blue'),
-        dict(file_key='red', collection='art', category='painting', slug='red', title='Artwork Red'),
-        dict(file_key='statue', collection='sculpture', category='bronze', slug='statue', title='Artwork Statue'),
-        dict(file_key='corner', collection='photography', category='street', slug='corner', title='Artwork Corner'),
-        dict(file_key='logo', media_role='site_logo', collection='branding', category='logos', slug='logo'),
-        dict(file_key='home', media_role='home_image', collection='home-section', category='hero', slug='home'),
-        dict(file_key='portrait', media_role='content_image', collection='content-section', category='about', slug='portrait'),
-        dict(file_key='contact', media_role='contact_image', collection='contact-section', category='details', slug='contact'),
-        dict(file_key='shadow', media_role='content_image', collection='art', category='painting', slug='blue', sort_order=-1, title='Not artwork'),
-        dict(file_key='incomplete', collection='art', category='painting', slug=''),
-        dict(file_key='uncategorized', collection='art', category='', slug='uncategorized'),
-        dict(file_key='video', media_type='video', collection='art', category='video', slug='clip'),
-        dict(file_key='draft', status='draft', collection='draft', category='private', slug='draft'),
-        dict(file_key='deleted', is_deleted=True, collection='deleted', category='private', slug='deleted'),
+        {'file_key': 'blue', 'collection': 'art', 'category': 'painting', 'slug': 'blue', 'title': 'Artwork Blue'},
+        {'file_key': 'red', 'collection': 'art', 'category': 'painting', 'slug': 'red', 'title': 'Artwork Red'},
+        {'file_key': 'statue', 'collection': 'sculpture', 'category': 'bronze', 'slug': 'statue', 'title': 'Artwork Statue'},
+        {'file_key': 'corner', 'collection': 'photography', 'category': 'street', 'slug': 'corner', 'title': 'Artwork Corner'},
+        {'file_key': 'logo', 'media_role': 'site_logo', 'collection': 'branding', 'category': 'logos', 'slug': 'logo'},
+        {'file_key': 'home', 'media_role': 'home_image', 'collection': 'home-section', 'category': 'hero', 'slug': 'home'},
+        {'file_key': 'portrait', 'media_role': 'content_image', 'collection': 'content-section', 'category': 'about', 'slug': 'portrait'},
+        {'file_key': 'contact', 'media_role': 'contact_image', 'collection': 'contact-section', 'category': 'details', 'slug': 'contact'},
+        {'file_key': 'shadow', 'media_role': 'content_image', 'collection': 'art', 'category': 'painting', 'slug': 'blue', 'sort_order': -1, 'title': 'Not artwork'},
+        {'file_key': 'incomplete', 'collection': 'art', 'category': 'painting', 'slug': ''},
+        {'file_key': 'uncategorized', 'collection': 'art', 'category': '', 'slug': 'uncategorized'},
+        {'file_key': 'video', 'media_type': 'video', 'collection': 'art', 'category': 'video', 'slug': 'clip'},
+        {'file_key': 'draft', 'status': 'draft', 'collection': 'draft', 'category': 'private', 'slug': 'draft'},
+        {'file_key': 'deleted', 'is_deleted': True, 'collection': 'deleted', 'category': 'private', 'slug': 'deleted'},
     ]
     paths: dict[str, str] = {}
     for item in records:
@@ -99,8 +100,8 @@ def fixtures(root: Path, frontend: Path) -> None:
         for path in ('/sculpture', '/photography'):
             db.add(CmsPage(title='Draft gallery', path=path, template='media', published=False, content_json={}))
         for item in records:
-            values = dict(media_type='image', media_role='media_image', status='published', is_featured=True,
-                          file_path=paths[item['file_key']])
+            values = {'media_type': 'image', 'media_role': 'media_image', 'status': 'published', 'is_featured': True,
+                          'file_path': paths[item['file_key']]}
             values.update(item)
             db.add(Media(**values))
         db.commit()
@@ -116,6 +117,7 @@ def fixtures(root: Path, frontend: Path) -> None:
                              ('https://example.github.io', '/about'), ('https://example.github.io', '/art')]:
             result = builder.create_static_build_placeholder_db(db, settings=ExportBuildSettings(public_site_url=origin, base_path=base))
             assert result.status == 'repo_shaped', result.model_dump()
+            assert result.output_path is not None
             workspace = Path(result.output_path)
             repo = workspace / 'repo'
             actual_html = {p.relative_to(repo).as_posix() for p in repo.rglob('*.html')}

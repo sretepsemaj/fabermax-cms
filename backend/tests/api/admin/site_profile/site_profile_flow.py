@@ -5,7 +5,6 @@ from importlib import import_module
 from tests.api._helpers import log
 from tests.api.public.site_profile import site_profile_public_flow
 
-
 # From backend, run:
 # python3 -m tests.api.admin.site_profile.site_profile_flow
 

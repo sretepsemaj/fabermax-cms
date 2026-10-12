@@ -8,8 +8,10 @@ from tests.api._helpers import (
     print_body,
 )
 from tests.api.admin.site_profile.site_profile_contract import assert_site_profile_data
-from tests.api.admin.site_profile.site_profile_state import STATE_PATH, write_site_profile_state
-
+from tests.api.admin.site_profile.site_profile_state import (
+    STATE_PATH,
+    write_site_profile_state,
+)
 
 # From backend, run:
 # python3 -m tests.api.admin.site_profile.00_get_site_profile

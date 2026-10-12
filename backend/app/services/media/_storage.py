@@ -4,7 +4,6 @@ from pathlib import Path
 
 from app.core.config import DATA_DIR, MEDIA_DIR, MEDIA_URL_PREFIX
 
-
 ALLOWED_IMAGE_MEDIA_PURPOSES = {
     "logo",
     "home",

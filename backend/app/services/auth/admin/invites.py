@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import NoReturn
 
 from fastapi import HTTPException, status
@@ -13,7 +13,7 @@ from app.services.auth._config import admin_invite_token_pepper
 
 
 def _now_utc() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def _invalid_email() -> NoReturn:

@@ -5,7 +5,6 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-
 LayoutPreset = Literal[
     "logo-site-inline-split",
     "logo-left-links-below-site-left",

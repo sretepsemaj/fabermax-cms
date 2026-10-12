@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from app.schemas.orion.site_config import OrionSiteSummary
-from app.services.orion.site_config.setup.proposal import propose_site_config_from_summary
+from app.services.orion.site_config.setup.proposal import (
+    propose_site_config_from_summary,
+)
 
 
 def test_proposal_uses_explicit_owned_theme_and_component_fields() -> None:
@@ -24,7 +26,8 @@ def test_proposal_uses_explicit_owned_theme_and_component_fields() -> None:
 
     proposal = propose_site_config_from_summary(summary, active_card_key='theme', card_summary={})
 
-    assert proposal.apply_mode == 'put'
+    # Orion proposes only; persistence belongs to the normal admin save endpoint.
+    assert 'apply_mode' not in proposal.model_dump()
     assert proposal.primary_font == 'Inter, system-ui, sans-serif'
     assert proposal.nav_font == 'Montserrat, system-ui, sans-serif'
     assert proposal.theme is not None

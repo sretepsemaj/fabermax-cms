@@ -4,8 +4,8 @@ import argparse
 import os
 import shutil
 import sys
+from datetime import UTC
 from pathlib import Path
-
 
 # From backend, run:
 # python3 tests/scripts/prepare_test_db.py --reset
@@ -76,7 +76,7 @@ def seed_invite_fixtures(
     signup_password: str,
     signup_invite_token: str,
 ) -> None:
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     from sqlalchemy import delete, select
 
@@ -87,7 +87,7 @@ def seed_invite_fixtures(
 
     init_db()
 
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    now = datetime.now(UTC).replace(tzinfo=None)
     expires_at = now + timedelta(days=14)
     fixtures = [
         (signup_email, signup_invite_token),

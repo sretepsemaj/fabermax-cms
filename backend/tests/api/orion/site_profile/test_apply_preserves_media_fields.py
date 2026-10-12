@@ -1,85 +1,70 @@
+"""Save a reviewed profile draft via the existing Admin API using synthetic data."""
 from __future__ import annotations
 
-from datetime import UTC, datetime
-from typing import cast
-from unittest.mock import patch
-
+from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from app.api.endpoints.admin.site_profile import post_admin_site_profile
+from app.db import Base
 from app.schemas.orion import OrionSiteProfileProposal
 from app.schemas.site_profile import (
-    DefaultPageDefinition,
     MediaVocabulary,
     SetupQuestion,
     SiteLocalization,
-    SiteProfileRead,
+    SiteProfileUpdate,
 )
+from app.services.site_profile.queries import get_site_profile
+from tests.api.admin.site_profile.site_profile_contract import (
+    site_profile_update_payload,
+)
+from tests.api.public.site_profile.contract import assert_site_profile_contract
 
 
-
-def test_apply_site_profile_proposal_preserves_existing_media_fields() -> None:
-    current = SiteProfileRead(
-        id=1,
-        profile_key="general_website",
-        profile_version="1",
-        label="General Website",
-        description="General website setup.",
-        status="active",
-        is_active=True,
-        media_vocabulary=MediaVocabulary(
-            roles=["home_image", "media_image"],
-            collections=["paintings", "sculpture"],
-        ),
-        localization=SiteLocalization(
-            admin_locale="en",
-            fallback_locale="en",
-            enabled_locales=["en"],
-        ),
-        template_defaults={"media": {"display": {"layout": "grid"}}},
-        setup_questions=[
-            SetupQuestion(
-                key="inventory_groups",
-                question="How should the inventory be grouped?",
-                examples=["paintings", "sculpture"],
+def test_admin_save_of_proposed_profile_preserves_existing_media_fields() -> None:
+    engine = create_engine("sqlite:///:memory:")
+    try:
+        Base.metadata.create_all(engine)
+        with Session(engine) as db:
+            initial = SiteProfileUpdate(
+                profile_key="general_website",
+                media_vocabulary=MediaVocabulary(roles=["home_image", "media_image"], collections=["paintings", "sculpture"]),
+                localization=SiteLocalization(admin_locale="en", fallback_locale="en", enabled_locales=["en"]),
+                template_defaults={"media": {"display": {"layout": "grid"}}},
+                setup_questions=[SetupQuestion(key="inventory_groups", question="How should inventory be grouped?", examples=["paintings", "sculpture"])],
+                metadata={"source": "existing"},
             )
-        ],
-        agent_notes="Existing site profile notes.",
-        metadata={"source": "existing"},
-        created_at=datetime.now(UTC),
-        updated_at=datetime.now(UTC),
-    )
-
-    proposal = OrionSiteProfileProposal(
-        profile_key="plumber_site",
-        profile_version="1",
-        label="Plumber",
-        description="Website for a Plumber focused on plumbing services.",
-        status="active",
-        is_active=True,
-        enabled_templates=["home", "content", "contact"],
-        default_pages=[
-            DefaultPageDefinition(title="Home", path="/", template="home"),
-            DefaultPageDefinition(title="Services", path="/services", template="content"),
-            DefaultPageDefinition(title="Contact", path="/contact", template="contact"),
-        ],
-        agent_notes="Use this confirmed Orion setup context to guide page creation.",
-        metadata={"site_type": "services", "primary_work": "plumbing services"},
-    )
-
-    db = cast(Session, object())
-
-    with (
-        patch("app.services.orion.site_profile.setup.save_post.get_site_profile", return_value=current),
-        patch(
-            "app.services.orion.site_profile.setup.save_post.ensure_site_profile_default_pages",
-            return_value={"created": [], "warnings": []},
-        ),
-        patch("app.services.orion.site_profile.setup.save_post.update_site_profile", return_value=current) as update_mock,
-    ):
-        ()
-
-    _, payload = update_mock.call_args.args
-    assert payload.profile_key == "plumber_site"
-    assert payload.default_pages == proposal.default_pages
-    assert payload.media_vocabulary == current.media_vocabulary
-    assert payload.setup_questions == current.setup_questions
+            post_admin_site_profile(initial, None, db)
+            current = get_site_profile(db)
+            proposal = OrionSiteProfileProposal(
+                profile_key="plumber_site", profile_version="1", label="Plumber",
+                description="Plumbing services.", status="active", is_active=True,
+                agent_notes="Reviewed setup draft.", metadata={"primary_work": "plumbing services"},
+            )
+            # Like the normal save form, overlay owned draft fields on the current
+            # profile. The proposal is not a replacement for media/localization data.
+            current_data = current.model_dump(mode="json")
+            assert_site_profile_contract(current_data)
+            payload = site_profile_update_payload(current_data)
+            payload.update(proposal.model_dump(include={
+                "profile_key", "profile_version", "label", "description",
+                "status", "is_active", "agent_notes",
+            }))
+            payload["metadata"] = {**current.metadata, **proposal.metadata}
+            response = post_admin_site_profile(SiteProfileUpdate.model_validate(payload), None, db)
+            assert response.ok and response.meta.action == "update"
+            assert response.data is not None
+            saved = get_site_profile(db)
+            assert saved == response.data
+            assert_site_profile_contract(saved.model_dump(mode="json"))
+            assert saved.profile_key == proposal.profile_key
+            assert saved.label == proposal.label
+            assert saved.description == proposal.description
+            assert saved.agent_notes == proposal.agent_notes
+            assert saved.media_vocabulary == current.media_vocabulary
+            assert saved.setup_questions == current.setup_questions
+            assert saved.template_defaults == current.template_defaults
+            assert saved.localization == current.localization
+            assert saved.metadata["source"] == "existing"
+            assert saved.metadata["primary_work"] == "plumbing services"
+    finally:
+        engine.dispose()

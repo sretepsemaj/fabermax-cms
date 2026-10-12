@@ -8,8 +8,9 @@ from tests.api._helpers import (
     login_admin,
     print_body,
 )
-from tests.api.admin.cms_templates.cms_templates_contract import assert_page_template_contract
-
+from tests.api.admin.cms_templates.cms_templates_contract import (
+    assert_page_template_contract,
+)
 
 # From backend, run:
 # python3 -m tests.api.admin.cms_templates.00_get_list_page_templates

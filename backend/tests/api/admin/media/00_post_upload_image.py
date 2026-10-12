@@ -12,7 +12,6 @@ from tests.api._helpers import (
 from tests.api.admin.media.media_contract import assert_media_data
 from tests.api.admin.media.media_state import STATE_PATH, write_media_state
 
-
 # From backend, run:
 # python3 -m tests.api.admin.media.00_post_upload_image
 

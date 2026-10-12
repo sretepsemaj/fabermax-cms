@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
@@ -8,13 +10,13 @@ from app.api.errors import ApiException
 from app.db import get_db
 from app.schemas.api_response import ApiAction, ApiListData, ApiMeta, ApiResponse
 from app.schemas.export import (
+    ExportBuildSettings,
     ExportPreflightResult,
     ExportPublishData,
     ExportPublishResult,
     ExportRepoConnectionData,
     ExportRun,
     ExportRunData,
-    ExportBuildSettings,
     ExportStatus,
 )
 from app.services.export import get_export_status_db
@@ -24,6 +26,7 @@ from app.services.export.manifest import get_export_run, list_export_runs
 from app.services.export.preflight import run_export_preflight_db
 from app.services.export.publisher import publish_latest_export
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 RESOURCE = "admin.export"
@@ -97,6 +100,8 @@ def post_export_publish(
     try:
         result = publish_latest_export()
     except Exception as exc:
+        # Preserve the publish-result contract, but retain diagnostics for unexpected failures.
+        logger.exception("Export publication failed")
         result = ExportPublishResult(status="failed", message=str(exc), blockers=[str(exc)])
     return ApiResponse(
         ok=True,

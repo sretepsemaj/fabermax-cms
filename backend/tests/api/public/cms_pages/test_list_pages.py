@@ -13,7 +13,6 @@ from tests.api._helpers import (
 )
 from tests.api.public.cms_pages.contract import assert_page_contract
 
-
 # From backend, run:
 # python3 -m tests.api.public.cms_pages.test_list_pages
 

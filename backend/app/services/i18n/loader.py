@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-
 I18N_ROOT = Path(__file__).resolve().parents[2] / "i18n"
 
 

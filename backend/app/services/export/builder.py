@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import subprocess
@@ -8,12 +9,26 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.core.config import MEDIA_DIR
-from app.schemas.export import ExportBuildSettings, ExportIssue, ExportRun, ExportSettings
-from app.services.export.manifest import create_export_run, export_workspace_path, make_export_run_id
+from app.schemas.export import (
+    ExportBuildSettings,
+    ExportIssue,
+    ExportRun,
+    ExportSettings,
+)
+from app.services.export.manifest import (
+    create_export_run,
+    export_workspace_path,
+    make_export_run_id,
+)
 from app.services.export.media import copy_media_urls, iter_media_urls
 from app.services.export.preflight import analyze_export_state
 from app.services.export.repo import shape_static_export_repo
-from app.services.export.snapshot import build_export_snapshot_db, write_export_snapshot_files
+from app.services.export.snapshot import (
+    build_export_snapshot_db,
+    write_export_snapshot_files,
+)
+
+logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 FRONTEND_ROOT = REPO_ROOT / "frontend"
@@ -66,6 +81,7 @@ def create_static_build_placeholder_db(
             media_root=MEDIA_DIR,
         )
     except Exception as exc:
+        logger.exception("Export snapshot/media preparation failed")
         return create_export_run(
             run_id=run_id,
             status="failed",
@@ -104,6 +120,7 @@ def create_static_build_placeholder_db(
             public_site_url=export_settings.public_site_url,
         )
     except Exception as exc:
+        logger.exception("Static export build failed")
         return create_export_run(
             run_id=run_id,
             status="failed",
@@ -124,6 +141,7 @@ def create_static_build_placeholder_db(
     try:
         repo_dir = shape_static_export_repo(workspace=workspace, run_id=run_id)
     except Exception as exc:
+        logger.exception("Export repository shaping failed")
         return create_export_run(
             run_id=run_id,
             status="failed",
@@ -229,22 +247,28 @@ def _patch_static_export_pages(export_src_dir: Path) -> None:
     replacements = {
         export_src_dir / "pages" / "[...path].astro": (
             "import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';",
-            "import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';\n"
-            "import { getExportPageStaticPaths } from '../features/export/routes';\n\n"
-            "export const prerender = true;\n\n"
-            "export function getStaticPaths() {\n\treturn getExportPageStaticPaths();\n}"
+            (
+                "import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';\n"
+                "import { getExportPageStaticPaths } from '../features/export/routes';\n\n"
+                "export const prerender = true;\n\n"
+                "export function getStaticPaths() {\n\treturn getExportPageStaticPaths();\n}"
+            )
         ),
         export_src_dir / "pages" / "[collection]" / "[category]" / "index.astro": (
             "export const prerender = false;",
-            "import { getExportMediaCategoryStaticPaths } from '../../../features/export/routes';\n\n"
-            "export const prerender = true;\n\n"
-            "export function getStaticPaths() {\n\treturn getExportMediaCategoryStaticPaths();\n}"
+            (
+                "import { getExportMediaCategoryStaticPaths } from '../../../features/export/routes';\n\n"
+                "export const prerender = true;\n\n"
+                "export function getStaticPaths() {\n\treturn getExportMediaCategoryStaticPaths();\n}"
+            )
         ),
         export_src_dir / "pages" / "[collection]" / "[category]" / "[slug].astro": (
             "export const prerender = false;",
-            "import { getExportMediaDetailStaticPaths } from '../../../features/export/routes';\n\n"
-            "export const prerender = true;\n\n"
-            "export function getStaticPaths() {\n\treturn getExportMediaDetailStaticPaths();\n}"
+            (
+                "import { getExportMediaDetailStaticPaths } from '../../../features/export/routes';\n\n"
+                "export const prerender = true;\n\n"
+                "export function getStaticPaths() {\n\treturn getExportMediaDetailStaticPaths();\n}"
+            )
         ),
     }
     for path, (old, new) in replacements.items():

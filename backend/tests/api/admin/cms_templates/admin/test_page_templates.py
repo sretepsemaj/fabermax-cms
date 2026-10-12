@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from typing import Any
-
 import os
+from typing import Any
 
 import requests
 
@@ -13,7 +12,6 @@ from tests.api._helpers import (
     log,
     print_body,
 )
-
 
 # From backend, run:
 # python3 -m tests.api.admin.test_page_templates

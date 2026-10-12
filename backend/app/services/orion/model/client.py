@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import urllib.error
 import urllib.request
 from typing import Any
@@ -9,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.core import config
 
+logger = logging.getLogger(__name__)
 OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses"
 
 
@@ -196,6 +198,7 @@ def run_orion_json_model(
             error=f"OpenAI request failed with HTTP {exc.code}",
         )
     except Exception as exc:
+        logger.exception("Orion model request failed")
         return OrionModelResult(
             provider=config.ORION_MODEL_PROVIDER,
             model=config.ORION_MODEL_NAME,

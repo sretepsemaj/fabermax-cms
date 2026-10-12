@@ -17,7 +17,6 @@ from tests.api.admin.site_config.site_config_state import (
     write_site_config_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.site_config.01_post_update_site_config
 

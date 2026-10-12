@@ -6,7 +6,6 @@ from tests.api._helpers import assert_api_success, get_base_url, log, print_body
 from tests.api.admin.footer.footer_state import read_footer_state
 from tests.api.public.footer.contract import assert_footer_contract
 
-
 # Requires admin/footer/01_put_update_footer.py first.
 # From backend, run:
 # python3 -m tests.api.public.footer.test_get_footer

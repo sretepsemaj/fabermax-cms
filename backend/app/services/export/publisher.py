@@ -46,9 +46,7 @@ def deploy_blockers(run: ExportRun | None, connection) -> list[str]:
         blockers.append("SSH deploy key missing")
     if not connection.remote_url:
         blockers.append("Git remote not configured")
-    if not connection.ready_for_push:
-        blockers.append("Repo not ready for push")
-    elif connection.remote_url and not remote_is_reachable(
+    if not connection.ready_for_push or connection.remote_url and not remote_is_reachable(
         remote_url=connection.remote_url,
         private_key_path=Path(connection.deploy_key.private_key_path),
     ):
@@ -91,9 +89,9 @@ def _replace_tree(source: Path, target: Path) -> None:
     source_cname = source / "CNAME"
     target_cname = target / "CNAME"
     # Check before deleting anything, and compare bytes without domain normalization.
-    if source_cname.exists() and target_cname.exists():
-        if source_cname.read_bytes() != target_cname.read_bytes():
-            raise RuntimeError("CNAME conflict: generated output differs from destination; destination left unchanged.")
+    if (source_cname.exists() and target_cname.exists()
+            and source_cname.read_bytes() != target_cname.read_bytes()):
+        raise RuntimeError("CNAME conflict: generated output differs from destination; destination left unchanged.")
     preserve_cname = target_cname.exists() and not source_cname.exists()
 
     for child in target.iterdir():

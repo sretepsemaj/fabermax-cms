@@ -15,7 +15,6 @@ from tests.api._helpers import (
 )
 from tests.api.public.cms_pages.contract import assert_page_contract
 
-
 # From backend, run:
 # TEST_PUBLIC_CMS_PAGE_PATH=/agent-test-cms-public python3 -m tests.api.public.cms_pages.test_get_page
 

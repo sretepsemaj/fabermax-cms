@@ -17,7 +17,6 @@ from app.services.orion.site_context import (
     normalize_context_token,
 )
 
-
 DOMAIN_ALIASES: dict[str, str] = {
     "identity": SITE_CONFIG,
     "site identity": SITE_CONFIG,

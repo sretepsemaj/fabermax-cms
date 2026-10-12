@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+
+from pydantic import ValidationError
 
 from app.core.config import DATA_DIR
 from app.schemas.export import ExportIssue, ExportRun, ExportRunStatus, ExportSettings
@@ -12,8 +14,12 @@ EXPORT_ROOT = DATA_DIR / "exports"
 RUNS_PATH = EXPORT_ROOT / "runs.json"
 
 
+class ExportHistoryError(RuntimeError):
+    """Existing export history cannot safely be read or updated."""
+
+
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def make_export_run_id() -> str:
@@ -73,13 +79,20 @@ def append_export_run(run: ExportRun) -> None:
 
 
 def _read_run_rows() -> list[dict]:
-    if not RUNS_PATH.exists():
-        return []
     try:
         data = json.loads(RUNS_PATH.read_text(encoding="utf-8"))
-    except Exception:
+    except FileNotFoundError:
         return []
-    return data if isinstance(data, list) else []
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ExportHistoryError("Export history could not be read; existing history was not changed.") from exc
+    if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+        raise ExportHistoryError("Export history must contain a list of run records; existing history was not changed.")
+    try:
+        for row in data:
+            ExportRun.model_validate(row)
+    except ValidationError as exc:
+        raise ExportHistoryError("Export history contains an invalid run record; existing history was not changed.") from exc
+    return data
 
 
 def _write_run_rows(rows: list[dict]) -> None:

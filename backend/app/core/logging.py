@@ -8,7 +8,6 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RUNTIME_LOG_ROOT = REPO_ROOT / "logs" / "runtime"
 

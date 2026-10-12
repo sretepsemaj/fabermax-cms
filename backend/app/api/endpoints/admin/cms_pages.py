@@ -19,6 +19,7 @@ from app.schemas.api_response import (
     PageData,
 )
 from app.schemas.cms_pages import CmsPageCreate, CmsPageRead, CmsPageUpdate
+from app.services.cms_pages._serializers import serialize_page_row
 from app.services.cms_pages.commands import (
     create_admin_page_db,
     delete_admin_page_db,
@@ -28,7 +29,6 @@ from app.services.cms_pages.queries import (
     get_admin_page_by_id_db,
     list_admin_pages_db,
 )
-from app.services.cms_pages._serializers import serialize_page_row
 
 router = APIRouter()
 

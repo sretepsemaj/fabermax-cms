@@ -7,14 +7,21 @@ from typing import Any
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.core.config import IMAGE_THUMB_WIDTH, MAX_UPLOAD_SIZE_MB, ALLOWED_IMAGE_FILE_TYPES
+from app.core.config import (
+    ALLOWED_IMAGE_FILE_TYPES,
+    IMAGE_THUMB_WIDTH,
+    MAX_UPLOAD_SIZE_MB,
+)
 from app.models import Media
 from app.services.media._normalizers import normalize_status
 from app.services.media._paths import ensure_unique_slug_db
 from app.services.media._policies import enforce_featured_limit_db
-from app.services.media._serializers import row_to_media_item, normalize_detail_display_preset
+from app.services.media._serializers import (
+    normalize_detail_display_preset,
+    row_to_media_item,
+)
 from app.services.media._storage import get_image_media_storage_for_role
-from app.services.media._strings import slugify, split_csv 
+from app.services.media._strings import slugify, split_csv
 from app.services.media.images._processing import open_uploaded_image, save_webp
 
 

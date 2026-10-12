@@ -12,7 +12,7 @@ def test_setup_flow_endpoint_surface_matches_site_profile_workflow() -> None:
         if isinstance(path, str)
     }
 
-    assert {"/context", "/decide", "/proposal", "/save-post"}.issubset(paths)
+    assert paths == {"/context", "/decide", "/proposal"}
 
 
 def test_setup_flow_service_exports_match_setup_owned_operations() -> None:
@@ -20,4 +20,4 @@ def test_setup_flow_service_exports_match_setup_owned_operations() -> None:
     assert hasattr(site_profile_service, "get_site_profile_context")
     assert hasattr(site_profile_service, "propose_site_profile_post")
     assert hasattr(site_profile_service, "propose_site_profile_from_summary")
-    assert hasattr(site_profile_service, "apply_site_profile_proposal")
+    assert not hasattr(site_profile_service, "apply_site_profile_proposal")

@@ -3,7 +3,6 @@ from __future__ import annotations
 from tests.api._helpers import log
 from tests.api.public.media import test_get_featured_images, test_get_list_images
 
-
 # From backend, run:
 # python3 -m tests.api.public.media.media_public_flow
 

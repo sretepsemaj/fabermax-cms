@@ -11,7 +11,7 @@ from app.services.media._strings import slugify
 def normalize_file_key(file_key: str) -> str:
     key = str(file_key or "").strip()
 
-    if key.endswith(".json") or key.endswith(".webp"):
+    if key.endswith((".json", ".webp")):
         key = key.rsplit(".", 1)[0]
 
     if "/" in key or "\\" in key:

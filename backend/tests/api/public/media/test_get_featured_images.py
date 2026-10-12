@@ -12,7 +12,6 @@ from tests.api._helpers import (
 from tests.api.admin.media.media_state import read_media_state
 from tests.api.public.media.contract import assert_media_contract
 
-
 # Requires admin/media/03_post_update_image.py first.
 # From backend, run:
 # python3 -m tests.api.public.media.test_get_featured_images

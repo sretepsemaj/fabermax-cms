@@ -17,7 +17,6 @@ from tests.api.admin.site_profile.site_profile_state import (
     read_site_profile_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.site_profile.03_restore_site_profile
 

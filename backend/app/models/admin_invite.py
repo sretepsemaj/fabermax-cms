@@ -31,6 +31,6 @@ class AdminInvite(Base):
         DateTime, default=utc_now, nullable=False
     )
 
-    accepted_user: Mapped["AdminUser | None"] = relationship(
+    accepted_user: Mapped[AdminUser | None] = relationship(
         back_populates="accepted_invites"
     )

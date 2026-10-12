@@ -20,7 +20,6 @@ from app.services.orion.site_config.cards import summarize_site_config_card
 from app.services.orion.site_config.page_context import get_site_config_context
 from app.services.orion.site_config.summary_state import merge_site_config_summary
 
-
 CORNER_STYLE_RADIUS = {
     "square": "0px",
     "soft": "8px",
@@ -145,7 +144,7 @@ def _log_site_config_proposal_payload(
                 "model_input": model_input,
             },
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - best-effort telemetry must not interrupt a request.
         return
 
 
@@ -210,7 +209,7 @@ def _log_site_config_proposal_event(
                 "usage": model.get("usage", {}) if isinstance(model.get("usage"), dict) else {},
             },
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - do not recursively report through a failed log sink.
         return
 
 

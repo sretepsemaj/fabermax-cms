@@ -19,7 +19,6 @@ from .fallbacks import fallback_answer
 from .logging import log_site_config_decide_event, log_site_config_decide_payload
 from .payload import active_card_key, build_site_config_decision_model_input
 
-
 """Run the Site Config router.
 
 Build the broad decide payload, call the model, normalize the result, apply

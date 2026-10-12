@@ -8,8 +8,10 @@ from tests.api._helpers import (
     print_body,
 )
 from tests.api.admin.header_nav.header_nav_contract import assert_header_nav_data
-from tests.api.admin.header_nav.header_nav_state import STATE_PATH, write_header_nav_state
-
+from tests.api.admin.header_nav.header_nav_state import (
+    STATE_PATH,
+    write_header_nav_state,
+)
 
 # From backend, run:
 # python3 -m tests.api.admin.header_nav.00_get_header_nav

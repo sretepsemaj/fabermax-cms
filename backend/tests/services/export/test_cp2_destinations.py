@@ -19,14 +19,14 @@ import tempfile
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import create_autospec, patch
 from urllib.parse import unquote, urljoin, urlsplit
 
 REPO = Path(__file__).resolve().parents[4]
 
 
 def run(command: list[str], cwd: Path) -> None:
-    result = subprocess.run(command, cwd=cwd, text=True, capture_output=True, timeout=240)
+    result = subprocess.run(command, cwd=cwd, text=True, capture_output=True, timeout=240, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
     print(result.stdout.strip())
 
@@ -110,10 +110,10 @@ def audit(repo: Path, origin: str, base: str) -> None:
         assert parsed.og == [expected], (file, parsed.og, expected)
         for kind, value in parsed.refs:
             resolve(value, expected, kind)
-        for style in re.findall(r'<style[^>]*>(.*?)</style>', text, re.S):
+        for style in re.findall(r'<style[^>]*>(.*?)</style>', text, re.DOTALL):
             for value in css_refs(style):
                 resolve(value, expected, 'inline-css')
-        for script in re.findall(r'<script[^>]*>(.*?)</script>', text, re.S):
+        for script in re.findall(r'<script[^>]*>(.*?)</script>', text, re.DOTALL):
             for value in js_refs(script):
                 resolve(value, expected, 'inline-js')
     for file in repo.rglob('*'):
@@ -141,6 +141,8 @@ def js_refs(text: str) -> list[str]:
 
 def checks(root: Path) -> None:
     from pydantic import ValidationError
+    from sqlalchemy.orm import Session
+
     from app.schemas.export import ExportBuildSettings, ExportSettings
     from app.services.export import builder, manifest
 
@@ -151,19 +153,19 @@ def checks(root: Path) -> None:
         value = ExportBuildSettings(public_site_url=origin, base_path=base)
         assert (value.public_site_url, value.base_path) == (expected_origin, expected_base)
     assert ExportBuildSettings(public_site_url='https://example.test').base_path == '/'
-    invalid = [{}, {'public_site_url': None}] + [dict(public_site_url=value) for value in (
+    invalid = [{}, {'public_site_url': None}] + [{'public_site_url': value} for value in (
         '', 'example.test', '//example.test', 'ftp://example.test', 'https://user:pass@example.test',
         'https://user@example.test', 'https://example.test/path', 'https://example.test/?x',
         'https://example.test/#x', 'https://example.test?', 'https://example.test#',
         'https://exa mple.test', 'https://example.test\\other', 'https://example.test:bad', 'https://[::1]junk', 'https://bad^host', 'https:///')]
-    invalid += [dict(public_site_url='https://example.test', base_path=value) for value in (
+    invalid += [{'public_site_url': 'https://example.test', 'base_path': value} for value in (
         'https://other.test/path', '//other.test/path', '../path', '/a/../b', '/a/./b',
         '/a\\b', '/a?q', '/a#f', '/%2e%2e/x', '/%252e%252e/x', '/a%5cb', '/a%3fb', '/bad%escape', 'x:y')]
     with patch.object(builder, 'build_export_snapshot_db', side_effect=AssertionError('snapshot accessed before validation')), \
          patch.object(builder, 'create_export_run', side_effect=AssertionError('run written before validation')):
         for value in invalid:
             try:
-                builder.create_static_build_placeholder_db(None, settings=ExportSettings(**value))
+                builder.create_static_build_placeholder_db(create_autospec(Session, instance=True), settings=ExportSettings(**value))
             except ValidationError:
                 pass
             else:
@@ -184,15 +186,16 @@ def checks(root: Path) -> None:
     # Read actual historical run storage; strict new input must not migrate/reject it.
     manifest.RUNS_PATH.parent.mkdir(parents=True)
     manifest.RUNS_PATH.write_text(json.dumps([
-        dict(id='legacy', created_at='2025-01-01T00:00:00Z', status='complete', stage='old', settings={'base_path': '/old-project'}),
-        dict(id='old-defaults', created_at='2024-01-01T00:00:00Z', status='created', stage='old')]))
+        {'id': 'legacy', 'created_at': '2025-01-01T00:00:00Z', 'status': 'complete', 'stage': 'old', 'settings': {'base_path': '/old-project'}},
+        {'id': 'old-defaults', 'created_at': '2024-01-01T00:00:00Z', 'status': 'created', 'stage': 'old'}]))
     runs = manifest.list_export_runs()
     assert runs[0].settings.public_site_url is None and runs[0].settings.base_path == '/old-project'
     assert runs[1].settings.public_site_url is None
     # FastAPI uses the strict request schema, not the historical record schema.
     from fastapi import FastAPI
-    from app.api.endpoints.admin import export as endpoint
+
     from app.api.deps import require_admin
+    from app.api.endpoints.admin import export as endpoint
     from app.db import get_db
     app = FastAPI()
     app.include_router(endpoint.router)
@@ -223,11 +226,12 @@ def checks(root: Path) -> None:
 
 def fixtures(root: Path, frontend: Path) -> None:
     from PIL import Image
+
+    from app.api.endpoints.admin.export import post_export_build
     from app.db import SessionLocal, init_db
-    from app.models import CmsPage, Media, FooterSettings, SiteConfig
+    from app.models import CmsPage, FooterSettings, Media, SiteConfig
     from app.schemas.export import ExportBuildSettings
     from app.services.export import builder
-    from app.api.endpoints.admin.export import post_export_build
 
     builder.FRONTEND_ROOT = frontend
     init_db()
@@ -262,9 +266,11 @@ def fixtures(root: Path, frontend: Path) -> None:
                              ('https://example.github.io', '/about')]:
             settings = ExportBuildSettings(public_site_url=origin + '/', base_path=base)
             response = post_export_build(settings, None, db)
+            assert response.data is not None
             result = response.data.run
             assert result.status == 'repo_shaped', result.model_dump()
             assert result.settings == settings
+            assert result.output_path is not None
             workspace = Path(result.output_path)
             for file in (workspace / 'snapshot/manifest.json', workspace / 'repo/export-manifest.json'):
                 assert json.loads(file.read_text())['settings'] == settings.model_dump()
@@ -281,7 +287,7 @@ def fixtures(root: Path, frontend: Path) -> None:
             assert f'href="{prefix}/about/nested?from=image#part"' in home
             assert f'href="{prefix}/about/nested#part"' in nested
             for tag in ('header', 'footer'):
-                region = re.search(fr'<{tag}\b[^>]*>(.*?)</{tag}>', home, re.S)
+                region = re.search(fr'<{tag}\b[^>]*>(.*?)</{tag}>', home, re.DOTALL)
                 assert region and f'href="{prefix}/about/nested"' in region[1], (base, tag)
             assert f'src="{prefix}{original}?v=1#image"' in home
             for image in (explicit, original):

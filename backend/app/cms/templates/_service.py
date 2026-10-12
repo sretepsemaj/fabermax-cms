@@ -3,7 +3,6 @@ from __future__ import annotations
 from app.cms.templates import _registry as template_registry
 from app.cms.templates._types import PageTemplateMetadata
 
-
 _CUSTOM_TEMPLATE: PageTemplateMetadata = {
     "value": "custom",
     "label": "Custom",

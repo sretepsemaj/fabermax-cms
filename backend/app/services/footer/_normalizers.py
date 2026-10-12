@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from pydantic import BaseModel
-
 from typing import Any
 
+from pydantic import BaseModel
 
 DEFAULT_COPYRIGHT_TEXT = "© {year} {site_name}"
 

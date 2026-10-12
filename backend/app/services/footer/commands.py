@@ -6,9 +6,12 @@ from sqlalchemy.orm import Session
 
 from app.models.footer import FooterSettings
 from app.schemas.footer import FooterUpdate
-from app.services.footer._normalizers import blank_to_none, normalize_footer_content, to_plain_dict
+from app.services.footer._normalizers import (
+    blank_to_none,
+    normalize_footer_content,
+    to_plain_dict,
+)
 from app.services.footer._serializers import serialize_footer
-
 
 
 def get_footer_row(db: Session) -> FooterSettings | None:

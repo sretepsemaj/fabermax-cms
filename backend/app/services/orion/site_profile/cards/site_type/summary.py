@@ -3,20 +3,21 @@ from __future__ import annotations
 from typing import Any
 
 from app.schemas.orion import OrionSiteProfileContext, OrionSiteProfileSummary
+from app.services.orion.model import run_orion_json_model
+from app.services.orion.site_profile.cards.site_type.contract import (
+    card_contract_for_model,
+    empty_card_summary,
+)
+from app.services.orion.site_profile.page_context import (
+    site_profile_page_context_for_model,
+)
+from app.services.orion.text import string_value
 from app.services.site_profile._site_profile_types import (
     SITE_PROFILE_TYPE_DEFINITIONS,
     infer_site_profile_type_key,
     site_profile_type_page_titles,
     site_profile_type_templates,
 )
-from app.services.orion.model import run_orion_json_model
-from app.services.orion.site_profile.cards.site_type.contract import (
-    card_contract_for_model,
-    empty_card_summary,
-)
-from app.services.orion.site_profile.page_context import site_profile_page_context_for_model
-from app.services.orion.text import string_value
-
 
 SITE_TYPE_SUMMARY_SYSTEM_PROMPT = (
     "You are an Orion card summary assistant for Step 01 Site Profile Type. "

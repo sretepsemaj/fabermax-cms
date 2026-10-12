@@ -13,7 +13,6 @@ from tests.api.admin.site_config.site_config_contract import (
 )
 from tests.api.admin.site_config.site_config_state import read_site_config_state
 
-
 # From backend, run:
 # python3 -m tests.api.admin.site_config.02_get_site_config_after_update
 

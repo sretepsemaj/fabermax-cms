@@ -4,8 +4,8 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.services.footer.commands import ensure_footer_row
 from app.services.footer._serializers import serialize_footer_with_site_defaults
+from app.services.footer.commands import ensure_footer_row
 from app.services.site_config.queries import get_site_config
 
 

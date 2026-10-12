@@ -4,7 +4,7 @@ import argparse
 import os
 import secrets
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
@@ -24,7 +24,7 @@ from app.services.auth.admin.invites import (  # noqa: E402
 
 
 def _now_utc() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def _env_bool(name: str, default: bool = False) -> bool:

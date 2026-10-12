@@ -17,7 +17,6 @@ from tests.api.admin.site_profile.site_profile_state import (
     write_site_profile_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.site_profile.01_post_update_site_profile
 
@@ -40,14 +39,6 @@ TEST_UPDATE_PAYLOAD = {
         "fallback_locale": "en",
         "enabled_locales": ["en"],
     },
-    "enabled_templates": ["home", "content", "media", "contact"],
-    "default_pages": [
-        {"title": "Home", "path": "/", "template": "home"},
-        {"title": "About", "path": "/about", "template": "content"},
-        {"title": "Services", "path": "/services", "template": "content"},
-        {"title": "Projects", "path": "/projects", "template": "content"},
-        {"title": "Contact", "path": "/contact", "template": "contact"},
-    ],
     "template_defaults": {
         "media": {
             "source": {"mode": "all", "media_role": "media_image"},

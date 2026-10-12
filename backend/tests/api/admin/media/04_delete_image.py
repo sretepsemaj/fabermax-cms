@@ -11,7 +11,6 @@ from tests.api._helpers import (
 from tests.api.admin.media.media_contract import assert_media_contract
 from tests.api.admin.media.media_state import clear_media_state, read_media_state
 
-
 # From backend, run:
 # python3 -m tests.api.admin.media.04_delete_image
 

@@ -10,7 +10,6 @@ from app.services.orion.site_config.summary_state import (
 )
 from app.services.orion.site_context import cms_context_for_model
 
-
 CARD_SUMMARY_SHAPES: dict[str, dict[str, str]] = {
     "branding": {
         "site_name": "string|null",

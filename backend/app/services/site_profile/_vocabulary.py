@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 ALLOWED_SITE_PROFILE_MEDIA_ROLES = [
     "home_image",
     "content_image",

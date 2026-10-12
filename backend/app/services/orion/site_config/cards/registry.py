@@ -5,7 +5,13 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.schemas.orion import OrionSiteSummary
-from app.services.orion.site_config.cards import branding, components, seo, theme, typography
+from app.services.orion.site_config.cards import (
+    branding,
+    components,
+    seo,
+    theme,
+    typography,
+)
 
 
 @dataclass(frozen=True)

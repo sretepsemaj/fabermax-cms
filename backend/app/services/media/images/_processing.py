@@ -1,12 +1,15 @@
 from __future__ import annotations
 
-from pathlib import Path
 import io
+import logging
+from pathlib import Path
 
 from fastapi import HTTPException
 from PIL import Image, ImageOps
 
 from app.core.config import IMAGE_MAX_WIDTH, IMAGE_WEBP_QUALITY
+
+logger = logging.getLogger(__name__)
 
 
 def open_uploaded_image(raw: bytes, *, exif_transpose: bool = False) -> Image.Image:
@@ -16,8 +19,10 @@ def open_uploaded_image(raw: bytes, *, exif_transpose: bool = False) -> Image.Im
         if exif_transpose:
             img = ImageOps.exif_transpose(img)
         return img.convert("RGB")
-    except Exception:
-        raise HTTPException(400, "Invalid image")
+    except Exception as exc:
+        # Decoder plugins may raise different errors; preserve the upload boundary.
+        logger.exception("Uploaded image could not be decoded")
+        raise HTTPException(400, "Invalid image") from exc
 
 
 def save_webp(

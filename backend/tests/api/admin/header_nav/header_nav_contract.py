@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 EXPECTED_HEADER_NAV_KEYS = {
     "id",
     "layout_preset",

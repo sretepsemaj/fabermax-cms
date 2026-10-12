@@ -4,8 +4,8 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.services.header_nav.commands import ensure_header_nav_row
 from app.services.header_nav._serializers import serialize_header_nav_with_site_defaults
+from app.services.header_nav.commands import ensure_header_nav_row
 from app.services.site_config.queries import get_site_config
 
 

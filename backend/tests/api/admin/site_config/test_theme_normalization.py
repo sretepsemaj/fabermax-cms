@@ -6,7 +6,10 @@ from typing import cast
 
 from app.models import SiteConfig
 from app.services.site_config._defaults import default_site_config
-from app.services.site_config._serializers import normalize_theme_payload, serialize_site_config
+from app.services.site_config._serializers import (
+    normalize_theme_payload,
+    serialize_site_config,
+)
 
 
 def test_normalize_theme_payload_rehydrates_nested_surfaces_from_flat_compatibility_fields() -> None:

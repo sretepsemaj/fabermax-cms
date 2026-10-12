@@ -2,12 +2,12 @@ from fastapi import APIRouter
 
 from app.api.endpoints.admin import (
     admin_auth,
-    export,
-    media,
     cms_pages,
+    export,
     footer,
     header_nav,
     i18n,
+    media,
     page_templates,
     site_profile,
 )

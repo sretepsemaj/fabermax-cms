@@ -118,10 +118,10 @@ def normalize_update_page_payload(
             detail=f"Unknown page template: {template or 'empty'}",
         )
 
-    content = data["content"] if "content" in data else current_content
+    content = data.get("content", current_content)
 
     data["template"] = template
     data["content"] = normalize_template_content(template, content)
 
     return CmsPageUpdate(**data)
-    
+

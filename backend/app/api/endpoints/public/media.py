@@ -10,8 +10,8 @@ from app.schemas.api_response import ApiAction, ApiListData, ApiMeta, ApiRespons
 from app.schemas.media import MediaItem, MediaLabels
 from app.services.media.queries import (
     get_public_media_labels_db,
-    list_public_media_db,
     list_public_featured_media_db,
+    list_public_media_db,
 )
 
 router = APIRouter()

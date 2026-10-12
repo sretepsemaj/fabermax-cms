@@ -7,7 +7,6 @@ from app.schemas.orion import OrionSiteDecision
 from app.services.orion.text import string_value
 
 
-
 def log_site_config_decide_payload(
     *,
     message: str,
@@ -41,7 +40,7 @@ def log_site_config_decide_payload(
                 "model_input": model_input,
             },
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - best-effort telemetry must not interrupt a request.
         return
 
 
@@ -108,5 +107,5 @@ def log_site_config_decide_event(
             },
             error={"message": model_result.error} if model_result.error else None,
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - do not recursively report through a failed log sink.
         return

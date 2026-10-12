@@ -48,7 +48,6 @@ ApiAction = Literal[
     "propose",
     "summarize",
     "context",
-    "context",
     "decide",
     "intent",
     "status",

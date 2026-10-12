@@ -8,8 +8,10 @@ from tests.api._helpers import (
     print_body,
 )
 from tests.api.admin.site_config.site_config_contract import assert_site_config_data
-from tests.api.admin.site_config.site_config_state import STATE_PATH, write_site_config_state
-
+from tests.api.admin.site_config.site_config_state import (
+    STATE_PATH,
+    write_site_config_state,
+)
 
 # From backend, run:
 # python3 -m tests.api.admin.site_config.00_get_site_config

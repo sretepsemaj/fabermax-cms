@@ -15,7 +15,6 @@ from app.services.orion.admin_home import (
     decide_admin_home_route,
 )
 
-
 router = APIRouter()
 
 

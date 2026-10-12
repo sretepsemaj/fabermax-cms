@@ -1,0 +1,20 @@
+# The application package lives at backend/app, not at the repository root.
+# Classify app.* imports as first-party throughout the project.
+src = ["backend"]
+target-version = "py312"
+# Keep the default rule baseline reproducible instead of drifting with upgrades.
+required-version = "==0.17.0"
+
+[lint]
+# Retain the pinned defaults and check deliberate import bootstrapping explicitly.
+extend-select = ["E402"]
+
+[lint.flake8-bugbear]
+# FastAPI evaluates these declarative route markers at definition time, by design.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File"]
+
+[lint.per-file-ignores]
+# The documented API-flow runners load numbered steps via importlib.import_module.
+"backend/tests/api/**/[0-9][0-9]_*.py" = ["N999"]
+# Keep established runtime-inspected Pydantic generics; PEP 695 migration is separate.
+"backend/app/schemas/api_response.py" = ["UP046"]

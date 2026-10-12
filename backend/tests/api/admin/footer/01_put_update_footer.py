@@ -14,7 +14,6 @@ from tests.api.admin.footer.footer_state import (
     write_footer_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.footer.01_put_update_footer
 

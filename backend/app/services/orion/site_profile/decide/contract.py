@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 SITE_PROFILE_DECISION_SYSTEM_PROMPT = (
     "You are an Orion decision router for Step 01 Site Profile setup. "
     "Your job is to classify the admin message using the provided Site Profile context. "

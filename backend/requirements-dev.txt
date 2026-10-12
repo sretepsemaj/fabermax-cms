@@ -1,0 +1,6 @@
+-r app/requirements.txt
+
+# Reproducible lint/type tools and dependencies for synthetic/unit and API tests.
+ruff==0.17.0
+pyright==1.1.414
+requests==2.34.2

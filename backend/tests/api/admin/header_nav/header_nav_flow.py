@@ -5,7 +5,6 @@ from importlib import import_module
 from tests.api._helpers import log
 from tests.api.public.header_nav import header_nav_public_flow
 
-
 # From backend, run:
 # python3 -m tests.api.admin.header_nav.header_nav_flow
 

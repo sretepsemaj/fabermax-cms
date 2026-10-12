@@ -35,15 +35,14 @@ def verify_password(password: str, stored_hash: str) -> bool:
         _, iter_s, salt_b64, hash_b64 = parts
         try:
             iterations = int(iter_s)
-        except ValueError:
-            return False
-
-        try:
+            if iterations <= 0:
+                return False
             salt = base64.urlsafe_b64decode(salt_b64 + "==")
-        except Exception:
+            calc = pbkdf2_sha256_hash(password, salt=salt, iterations=iterations)
+        except (ValueError, OverflowError):
+            # Invalid Base64 (including binascii.Error), iteration counts or text
+            # must fail closed. Never log the password or stored hash here.
             return False
-
-        calc = pbkdf2_sha256_hash(password, salt=salt, iterations=iterations)
         return constant_time_equals(calc, hash_b64)
 
     if stored_hash.startswith("sha256$"):

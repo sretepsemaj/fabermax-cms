@@ -3,10 +3,11 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from app.db import Base
-from app.utils.time import utc_now
 from sqlalchemy import DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db import Base
+from app.utils.time import utc_now
 
 if TYPE_CHECKING:
     from app.models.admin_user import AdminUser
@@ -28,4 +29,4 @@ class AdminSession(Base):
         DateTime, default=utc_now, nullable=False
     )
 
-    user: Mapped["AdminUser"] = relationship(back_populates="sessions")
+    user: Mapped[AdminUser] = relationship(back_populates="sessions")

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Any, Callable, Literal, NotRequired, Required, TypedDict
+from collections.abc import Callable
+from typing import Any, Literal, NotRequired, Required, TypedDict
 
 
 class PageTemplateFieldOption(TypedDict):

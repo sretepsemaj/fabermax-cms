@@ -20,8 +20,14 @@ from app.services.media._normalizers import (
 )
 from app.services.media._paths import ensure_unique_slug_db, normalize_file_key
 from app.services.media._policies import enforce_featured_limit_db
-from app.services.media._serializers import row_to_media_item, normalize_detail_display_preset
-from app.services.media._storage import delete_media_file, get_image_media_storage_for_role
+from app.services.media._serializers import (
+    normalize_detail_display_preset,
+    row_to_media_item,
+)
+from app.services.media._storage import (
+    delete_media_file,
+    get_image_media_storage_for_role,
+)
 from app.services.media._strings import csv_or_list
 from app.services.media.images._processing import open_uploaded_image, save_webp
 from app.utils.time import utc_now
@@ -108,7 +114,7 @@ def save_admin_media_db(
         parsed_metadata = json.loads(row.metadata_json or "{}")
         if isinstance(parsed_metadata, dict):
             metadata = parsed_metadata
-    except Exception:
+    except (TypeError, json.JSONDecodeError):
         metadata = {}
     metadata["detail_display_preset"] = normalize_detail_display_preset(
         patch.get("detail_display_preset", current.get("detail_display_preset"))

@@ -17,7 +17,6 @@ from tests.api.admin.site_config.site_config_state import (
     read_site_config_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.site_config.03_restore_site_config
 

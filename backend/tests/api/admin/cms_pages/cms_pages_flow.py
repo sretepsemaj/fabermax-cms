@@ -5,7 +5,6 @@ from importlib import import_module
 from tests.api._helpers import log
 from tests.api.public.cms_pages import cms_pages_public_flow
 
-
 # From backend, run:
 # python3 -m tests.api.admin.cms_pages.cms_pages_flow
 

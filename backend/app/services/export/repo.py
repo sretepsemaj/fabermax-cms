@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import shutil
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -54,7 +54,7 @@ def build_repo_manifest(*, workspace: Path, run_id: str) -> dict[str, Any]:
     base_path = settings.get("base_path") if isinstance(settings.get("base_path"), str) else "/"
     return {
         "run_id": run_id,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(UTC).isoformat(),
         "phase": "repo_shaped",
         "source_phase": snapshot_manifest.get("phase"),
         "site": {

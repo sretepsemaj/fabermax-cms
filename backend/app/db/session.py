@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import DATA_DIR, DATABASE_URL
 
-
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 engine = create_engine(

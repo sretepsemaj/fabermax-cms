@@ -13,7 +13,6 @@ from tests.api.admin.header_nav.header_nav_state import (
     read_header_nav_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.header_nav.03_restore_header_nav
 

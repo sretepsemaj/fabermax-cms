@@ -20,7 +20,7 @@ class ExportSettings(BaseModel):
 class ExportBuildSettings(ExportSettings):
     """Strict new-build input; ExportSettings remains readable for historical runs."""
 
-    public_site_url: str
+    public_site_url: str = Field(...)
 
     @field_validator("public_site_url")
     @classmethod
@@ -51,7 +51,7 @@ class ExportBuildSettings(ExportSettings):
             if expanded == decoded:
                 break
             decoded = expanded
-        if (decoded.startswith("//") or re.match(r"^[a-z][a-z0-9+.-]*:", decoded, re.I)
+        if (decoded.startswith("//") or re.match(r"^[a-z][a-z0-9+.-]*:", decoded, re.IGNORECASE)
                 or any(char in decoded for char in "\\?#:")
                 or any(char.isspace() or ord(char) < 32 for char in decoded)
                 or any(part in {".", ".."} for part in decoded.split("/"))

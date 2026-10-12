@@ -32,9 +32,9 @@ class AdminUser(Base, TimestampMixin):
     )
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
-    sessions: Mapped[list["AdminSession"]] = relationship(
+    sessions: Mapped[list[AdminSession]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
-    accepted_invites: Mapped[list["AdminInvite"]] = relationship(
+    accepted_invites: Mapped[list[AdminInvite]] = relationship(
         back_populates="accepted_user"
     )

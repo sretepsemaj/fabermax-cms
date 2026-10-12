@@ -1,12 +1,12 @@
 from fastapi import APIRouter
 
 from app.api.endpoints.public import (
-    media,
-    footer,
-    header_nav,
-    site_profile,
     cms_pages,
     # manifest,
+    footer,
+    header_nav,
+    media,
+    site_profile,
 )
 
 api_router_public = APIRouter(prefix="/public/v1")
