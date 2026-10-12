@@ -14,9 +14,11 @@ export const homeSectionRegistry: PageSectionRegistry = {
 		layouts: [
 			{ key: 'hero.centered', label: 'Centered', description: 'Centered text with optional image.' },
 			{ key: 'hero.image_right', label: 'Image right', description: 'Text on the left, image on the right.' },
+			{ key: 'hero.statement', label: 'Statement', description: 'An italic quotation, attribution, two paragraphs, and quiet text links.' },
 		],
 		defaultContent: defaultHeroContent,
 		summarize(section: PageSection): string {
+			if (section.layout === 'hero.statement') return text(section.content.quote) || 'Statement section';
 			return text(section.content.headline) || text(section.content.body) || 'Hero section';
 		},
 	},

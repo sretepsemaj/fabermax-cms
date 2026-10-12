@@ -199,3 +199,56 @@ files locally does not publish there. Automated HTML checks are not browser or
 visual approval. Customer-content application and deployment remain separate,
 explicitly authorized steps. The proposal is never automatically applied to a
 customer database by this module.
+
+## CP5: Homepage Statement and Quiet Links
+
+`content-proposals/cp5/home.update.json` is an **unapplied**, content-only request
+body for `PATCH /api/admin/v1/pages/{id}`. Resolve the Home page by `/`; do not
+assume a database ID. The proposal prepends the approved quotation, attribution,
+and two paragraphs before the two existing image-bearing heroes. Their IDs,
+content, and image references are retained. Art points to the existing `/gallery`
+route, not a new `/art` page; Writing points to CP4's `/writing` destination.
+
+The opt-in Home hero layout `hero.statement` adds an italic quotation, attribution,
+two independently editable paragraphs, and text-style actions. Ordinary hero
+layouts and default action presentation remain unchanged. In the CMS editor,
+choose Home Hero → Statement. Its four text fields preserve punctuation and
+whitespace; switching layouts keeps both sets of fields available. Site-specific
+wording lives only in CMS content/proposals, not application defaults or renderers.
+
+**Important:** the page API replaces the entire `content` object. Before applying
+this proposal, compare the current Home content with the proposal minus its first
+statement section. Stop if they differ, including if the statement already exists;
+do not overwrite newer edits. Re-review/regenerate the proposal as needed. For a
+combined review preview, create CP4's Writing draft and publish it only in the
+isolated staging copy before applying CP5. Original customer content remains
+unchanged until separately authorized. About's statement and portrait are not part
+of either update.
+
+From `backend/`, with application Python dependencies installed and Node/npm ready:
+
+```bash
+python -B -m tests.services.export.test_cp5_home_statement
+```
+
+The module uses CP4's private in-process page API and CP2's offline export audit.
+It generates synthetic pixels for the proposal's existing image paths; it does
+not read the customer database or media. It installs frontend packages using
+`npm ci` in a temporary copy and **jsdom@26.1.0 only in a separate temporary test
+directory** (`--ignore-scripts`, no project dependency/lockfile changes). The
+Astro-rendered section editor is tested with its real client code in that DOM:
+initial serialization, edits, layout switches, and newly added statement sections.
+This is DOM-level coverage, not a browser or visual approval claim. No pytest is
+required.
+
+Checks cover exact approved text and paragraph structure, italic quotation,
+text-style Art/Writing links, legacy hero/editor compatibility, unchanged About
+markup/styles (normalizing generated Astro scope/asset identities), and root,
+`/portfolio`, `/gallery`, and `/writing` deployment bases. Existing page records,
+media, and other snapshot data must remain unchanged except the proposed Home
+update and newly staged Writing page. Admin-editor fixtures are temporary and
+excluded from the output audit; they must never be included in customer previews.
+
+The test runner does not start servers, apply customer updates, or deploy. A
+real-content-copy preview is a separate local review artifact, not a live CMS
+editor. Final typography, spacing, and wider site design remain CP6 work.

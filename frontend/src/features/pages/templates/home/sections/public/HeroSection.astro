@@ -6,6 +6,7 @@ import SectionHeading from '../../../../../../components/public/SectionHeading.a
 import SectionShell from '../../../../../../components/public/SectionShell.astro';
 import { resolveCmsImageSrc } from '../../../../../media/images/core/paths';
 import type { PageSection } from '../../../../sections/core/types';
+import StatementHeroSection from './StatementHeroSection.astro';
 
 type Props = { section: PageSection };
 const { section } = Astro.props as Props;
@@ -21,6 +22,9 @@ const imageHref = typeof imageLink.href === 'string' ? imageLink.href.trim() : '
 const imageRight = section.layout === 'hero.image_right';
 const centered = !(imageRight && hasImage);
 ---
+{section.layout === 'hero.statement' ? (
+	<StatementHeroSection section={section} />
+) : (
 <SectionShell spacing="hero">
 	<PageContainer class:list={['grid gap-12', !centered ? 'md:grid-cols-[minmax(0,1fr)_minmax(18rem,28rem)] md:items-center' : 'justify-items-center text-center']}>
 		<div class:list={['grid max-w-3xl gap-5', centered ? 'justify-items-center' : '']}>
@@ -44,3 +48,4 @@ const centered = !(imageRight && hasImage);
 		/>
 	</PageContainer>
 </SectionShell>
+)}

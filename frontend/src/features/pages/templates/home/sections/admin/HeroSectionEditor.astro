@@ -1,6 +1,7 @@
 ---
 import type { PageSection } from '../../../../sections/core/types';
 import ImagePathPicker from '../../../../../media/images/admin/components/ImagePathPicker.astro';
+import { HOME_STATEMENT_FIELDS } from '../statement';
 
 type Props = { section: PageSection; index: number };
 const { section, index } = Astro.props as Props;
@@ -12,6 +13,14 @@ const secondary = (content.secondary_action && typeof content.secondary_action =
 const imageShape = ['natural', 'square', 'wide'].includes(String(image.shape)) ? String(image.shape) : 'natural';
 ---
 <div class="grid gap-4" data-section-editor data-section-id={section.id} data-section-type="hero">
+	<div class:list={['grid gap-4', section.layout !== 'hero.statement' ? 'hidden' : '']} data-hero-statement-fields>
+		{HOME_STATEMENT_FIELDS.map((field) => (
+			<label class="grid gap-1 text-sm font-medium">{field.label}
+				<textarea class="rounded border px-3 py-2" rows={field.rows} data-section-field={field.key} data-preserve-text>{content[field.key] || ''}</textarea>
+			</label>
+		))}
+	</div>
+	<div class:list={['grid gap-4', section.layout === 'hero.statement' ? 'hidden' : '']} data-hero-standard-fields>
 	<label class="grid gap-1 text-sm font-medium">Eyebrow
 		<input class="rounded border px-3 py-2" data-section-field="eyebrow" value={content.eyebrow || ''} />
 	</label>
@@ -45,6 +54,7 @@ const imageShape = ['natural', 'square', 'wide'].includes(String(image.shape)) ?
 			<label class="grid gap-1 text-sm">CMS page ID<input class="rounded border px-3 py-2" type="number" data-section-action-field="page_id" value={imageLink.page_id ?? ''} /></label>
 			<label class="grid gap-1 text-sm">Href<input class="rounded border px-3 py-2" data-section-action-field="href" value={imageLink.href || ''} placeholder="/gallery" /></label>
 		</div>
+	</div>
 	</div>
 	<div class="grid gap-3 md:grid-cols-2">
 		<div class="grid gap-2 rounded border border-[var(--site-color-border-soft)] p-3" data-section-action="primary_action">

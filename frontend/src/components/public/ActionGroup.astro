@@ -12,6 +12,7 @@ interface Props {
 	primary?: Action | null;
 	secondary?: Action | null;
 	align?: ActionAlign;
+	presentation?: 'buttons' | 'text';
 	class?: string;
 }
 
@@ -19,6 +20,7 @@ const {
 	primary,
 	secondary,
 	align = 'left',
+	presentation = 'buttons',
 	class: className = '',
 	...rest
 } = Astro.props;
@@ -32,9 +34,9 @@ const classes = ['public-action-group', className].filter(Boolean).join(' ');
 ---
 
 {hasActions ? (
-	<div class={classes} data-align={align} {...rest}>
+	<div class={classes} data-align={align} data-presentation={presentation} {...rest}>
 		{primaryHref && primaryLabel ? (
-			<Button href={fromSitePath(primaryHref)} variant="solid" class="public-action-group__button">
+			<Button href={fromSitePath(primaryHref)} variant={presentation === 'text' ? 'text' : 'solid'} class="public-action-group__button">
 				{primaryLabel}
 			</Button>
 		) : null}
@@ -65,6 +67,13 @@ const classes = ['public-action-group', className].filter(Boolean).join(' ');
 	.public-action-group :global(.public-action-group__button) {
 		font-size: 0.875rem;
 		padding: 0.625rem 1.25rem;
+	}
+
+	.public-action-group[data-presentation='text'] :global(.public-action-group__button) {
+		padding: 0.25rem 0;
+		border-radius: 0;
+		text-decoration: underline;
+		text-underline-offset: 0.25rem;
 	}
 
 	.public-action-group :global(.public-action-group__button--secondary) {

@@ -1,3 +1,5 @@
+import { HOME_STATEMENT_FIELDS } from '../../templates/home/sections/statement';
+
 type RegistryLayout = {
 	key: string;
 	label: string;
@@ -26,7 +28,9 @@ function escapeHtml(value: unknown): string {
 }
 
 function inputValue(el: Element | null): string {
-	if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return el.value.trim();
+	if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) {
+		return el.hasAttribute('data-preserve-text') ? el.value : el.value.trim();
+	}
 	return '';
 }
 
@@ -57,7 +61,10 @@ function readContent(card: Element): Record<string, unknown> {
 	const content: Record<string, unknown> = {};
 	card.querySelectorAll('[data-section-field]').forEach((field) => {
 		const key = (field as HTMLElement).dataset.sectionField || '';
-		if (key) content[key] = inputValue(field);
+		const value = inputValue(field);
+		// Avoid adding empty statement fields to existing ordinary heroes.
+		if (field.closest('[data-hero-statement-fields]') && !value && inputValue(card.querySelector('[data-section-layout-select]')) !== 'hero.statement') return;
+		if (key) content[key] = value;
 	});
 	const imagePath = inputValue(card.querySelector('[data-section-image-field="path"]'));
 	const imageAlt = inputValue(card.querySelector('[data-section-image-field="alt"]'));
@@ -114,6 +121,7 @@ function layoutLabel(entry: RegistryEntry | undefined, key: string): string {
 function sectionSummary(card: Element): string {
 	const type = (card as HTMLElement).dataset.sectionType || '';
 	const content = readContent(card);
+	if (type === 'hero' && (card as HTMLElement).dataset.sectionLayout === 'hero.statement') return String(content.quote || 'Statement section');
 	if (type === 'contact_details') return String(content.email || content.phone || content.location || 'Contact details section');
 	if (type === 'contact_form_block') return String(content.heading || content.body || 'Contact form block');
 	if (type === 'contact_intro') return String(content.heading || content.body || 'Contact intro section');
@@ -182,6 +190,13 @@ function refreshSummaries(editor: HTMLElement): void {
 }
 
 function sync(editor: HTMLElement): void {
+	// Keep both sets of fields in the DOM so switching layouts does not discard
+	// unsaved text or an existing image. Only the active layout is displayed.
+	editor.querySelectorAll<HTMLElement>('[data-section-editor-card][data-section-type="hero"]').forEach((card) => {
+		const statement = inputValue(card.querySelector('[data-section-layout-select]')) === 'hero.statement';
+		card.querySelector('[data-hero-statement-fields]')?.classList.toggle('hidden', !statement);
+		card.querySelector('[data-hero-standard-fields]')?.classList.toggle('hidden', statement);
+	});
 	const hidden = editor.querySelector('#contentJson') as HTMLTextAreaElement | null;
 	if (!hidden) return;
 	hidden.value = JSON.stringify({ schema: 'page.sections.v1', sections: readSections(editor) }, null, 2);
@@ -361,6 +376,10 @@ function thumbnailFields(thumbnails: Array<Record<string, unknown>> = [], librar
 	return `<div class="grid gap-3 rounded border p-3" data-section-thumbnails><div><div class="text-sm font-semibold">Thumbnails</div><p class="text-xs text-[var(--site-color-text-muted)]">Add up to ten linked thumbnails. Empty thumbnail slots will not render publicly.</p></div>${items}</div>`;
 }
 
+function statementFields(content: Record<string, unknown>, layout: string): string {
+	return `<div class="grid gap-4 ${layout === 'hero.statement' ? '' : 'hidden'}" data-hero-statement-fields>${HOME_STATEMENT_FIELDS.map((field) => `<label class="grid gap-1 text-sm font-medium">${field.label}<textarea class="rounded border px-3 py-2" rows="${field.rows}" data-section-field="${field.key}" data-preserve-text>${escapeHtml(content[field.key])}</textarea></label>`).join('')}</div>`;
+}
+
 function editorCard(section: Record<string, any>, registry: Record<string, RegistryEntry>, template: string): HTMLElement {
 	const entry = registry[section.type];
 	const content = section.content || {};
@@ -410,7 +429,7 @@ function editorCard(section: Record<string, any>, registry: Record<string, Regis
 		card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="thumbnail_grid"><label class="grid gap-1 text-sm font-medium">Heading<input class="rounded border px-3 py-2" data-section-field="heading" value="${escapeHtml(content.heading)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="3" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${shapeField}${thumbnailFields(thumbnails, libraryLabel, mediaRole, collection, section.type)}</div>`;
 		return card;
 	}
-	card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="hero"><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Headline<input class="rounded border px-3 py-2" data-section-field="headline" value="${escapeHtml(content.headline)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image, libraryLabel, mediaRole, collection, section.type, true)}<div class="grid gap-3 md:grid-cols-2">${actionFields('primary_action', 'Primary action', content.primary_action)}${actionFields('secondary_action', 'Secondary action', content.secondary_action)}</div></div>`;
+	card.innerHTML = `${header}<div class="grid gap-4" data-section-editor data-section-id="${escapeHtml(section.id)}" data-section-type="hero">${statementFields(content, section.layout)}<div class="grid gap-4 ${section.layout === 'hero.statement' ? 'hidden' : ''}" data-hero-standard-fields><label class="grid gap-1 text-sm font-medium">Eyebrow<input class="rounded border px-3 py-2" data-section-field="eyebrow" value="${escapeHtml(content.eyebrow)}" /></label><label class="grid gap-1 text-sm font-medium">Headline<input class="rounded border px-3 py-2" data-section-field="headline" value="${escapeHtml(content.headline)}" /></label><label class="grid gap-1 text-sm font-medium">Body<textarea class="rounded border px-3 py-2" rows="4" data-section-field="body">${escapeHtml(content.body)}</textarea></label>${imageFields(image, libraryLabel, mediaRole, collection, section.type, true)}</div><div class="grid gap-3 md:grid-cols-2">${actionFields('primary_action', 'Primary action', content.primary_action)}${actionFields('secondary_action', 'Secondary action', content.secondary_action)}</div></div>`;
 	return card;
 }
 

@@ -1,0 +1,37 @@
+---
+import ActionGroup from '../../../../../../components/public/ActionGroup.astro';
+import PageContainer from '../../../../../../components/public/PageContainer.astro';
+import SectionShell from '../../../../../../components/public/SectionShell.astro';
+import type { PageSection } from '../../../../sections/core/types';
+
+type Props = { section: PageSection };
+const { section } = Astro.props as Props;
+const content = section.content;
+// Preserve authored wording and punctuation; render as escaped text, not HTML.
+const text = (value: unknown): string => typeof value === 'string' ? value : '';
+const quote = text(content.quote);
+const attribution = text(content.attribution);
+const paragraphs = [text(content.paragraph_one), text(content.paragraph_two)];
+const action = (value: unknown) => {
+	const raw = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+	return { label: text(raw.label), href: text(raw.href) };
+};
+const primary = action(content.primary_action);
+const secondary = action(content.secondary_action);
+---
+<SectionShell spacing="hero" data-home-statement>
+	<PageContainer width="content" class="grid gap-8">
+		{quote ? (
+			<figure class="m-0 grid gap-4">
+				<blockquote class="m-0 text-2xl leading-relaxed md:text-3xl">
+					<p class="m-0 whitespace-pre-line"><em class="italic">{quote}</em></p>
+				</blockquote>
+				{attribution ? <figcaption class="whitespace-pre-line text-sm text-[var(--site-color-text-muted)]">{attribution}</figcaption> : null}
+			</figure>
+		) : null}
+		<div class="grid gap-5 text-base leading-8">
+			{paragraphs.map((paragraph) => paragraph ? <p class="m-0 whitespace-pre-line" data-statement-paragraph>{paragraph}</p> : null)}
+		</div>
+		<ActionGroup primary={primary} secondary={secondary} presentation="text" />
+	</PageContainer>
+</SectionShell>
