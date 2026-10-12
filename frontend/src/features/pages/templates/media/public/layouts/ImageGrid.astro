@@ -22,9 +22,10 @@ function thumbnailImageClass(item: ImageMediaViewItem): string {
 ---
 
 <div class="grid grid-cols-2 gap-4 md:grid-cols-3">
-	{items.map((item) => (
-		<a
-			href={item.public_href ?? '#'}
+	{items.map((item) => {
+		const Tag = item.public_href ? 'a' : 'div';
+		return <Tag
+			href={item.public_href ?? undefined}
 			class="group block overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] text-[var(--site-color-text)]"
 		>
 			<div class="flex aspect-square w-full items-center justify-center bg-[var(--site-color-bg)]">
@@ -45,6 +46,6 @@ function thumbnailImageClass(item: ImageMediaViewItem): string {
 					) : null}
 				</div>
 			) : null}
-		</a>
-	))}
+		</Tag>;
+	})}
 </div>

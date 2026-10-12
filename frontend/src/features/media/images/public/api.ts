@@ -3,6 +3,7 @@ import type { BaseOptions } from '../../../../lib/types';
 
 import { getExportMedia, isExportSnapshotMode } from '../../../export/data';
 import { normalizeMediaItem } from '../../core/normalize';
+import { artworkRoute } from '../../core/publicRoutes';
 import type { ImageMediaItem, ImageMediaResponse } from '../core/types';
 
 
@@ -18,9 +19,10 @@ function imagePathFileName(path: string): string {
 export function mediaToImageMediaItem(input: unknown): ImageMediaItem {
 	const media = normalizeMediaItem(input);
 	const file = media.file_key || imagePathFileName(media.file_path);
-	const collection = media.collection || null;
-	const slug = media.slug || null;
-	const category = media.category || null;
+	const route = artworkRoute(media);
+	const collection = route?.collection ?? media.collection;
+	const slug = route?.slug ?? media.slug;
+	const category = route?.category ?? media.category;
 
 	return {
 		id: media.id || media.file_key,
@@ -31,8 +33,8 @@ export function mediaToImageMediaItem(input: unknown): ImageMediaItem {
 		section: collection,
 		collection,
 		category,
-		canonical_path: collection && category && slug
-			? `/${encodeURIComponent(collection)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`
+		canonical_path: route
+			? `/${encodeURIComponent(route.collection)}/${encodeURIComponent(route.category)}/${encodeURIComponent(route.slug)}`
 			: null,
 		updated_at: media.updated_at,
 		title: media.title,
@@ -50,7 +52,7 @@ export async function getFeaturedImages(options: GetFeaturedImagesOptions = {}):
 	if (isExportSnapshotMode()) {
 		const limit = typeof options.limit === 'number' ? options.limit : undefined;
 		const items = getExportMedia()
-			.filter((item) => item.media_type === 'image' && item.is_featured)
+			.filter((item) => artworkRoute(item) !== null && item.is_featured)
 			.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
 			.map(mediaToImageMediaItem);
 		return typeof limit === 'number' ? items.slice(0, limit) : items;
@@ -64,13 +66,15 @@ export async function getFeaturedImages(options: GetFeaturedImagesOptions = {}):
 		headers: options.headers,
 	});
 
-	return Array.isArray(data.items) ? data.items.map(mediaToImageMediaItem) : [];
+	return Array.isArray(data.items)
+		? data.items.map(normalizeMediaItem).filter((item) => artworkRoute(item) !== null).map(mediaToImageMediaItem)
+		: [];
 }
 
 export async function getImages(options: BaseOptions = {}): Promise<ImageMediaResponse> {
 	if (isExportSnapshotMode()) {
 		return getExportMedia()
-			.filter((item) => item.media_type === 'image')
+			.filter((item) => artworkRoute(item) !== null)
 			.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
 			.map(mediaToImageMediaItem);
 	}
@@ -80,7 +84,9 @@ export async function getImages(options: BaseOptions = {}): Promise<ImageMediaRe
 		headers: options.headers,
 	});
 
-	return Array.isArray(data.items) ? data.items.map(mediaToImageMediaItem) : [];
+	return Array.isArray(data.items)
+		? data.items.map(normalizeMediaItem).filter((item) => artworkRoute(item) !== null).map(mediaToImageMediaItem)
+		: [];
 }
 
 type GetImageByPathOptions = BaseOptions & {

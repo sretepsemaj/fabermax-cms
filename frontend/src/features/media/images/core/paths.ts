@@ -1,4 +1,5 @@
-import { withBasePath } from '../../../../lib/publicPath';
+import { fromSitePath, withBasePath } from '../../../../lib/publicPath';
+import { artworkRoute } from '../../core/publicRoutes';
 import type { MediaItem } from '../../core/types';
 
 const IMAGE_MEDIA_PREFIX = '/media/media/images/';
@@ -22,14 +23,12 @@ function normalizeImageMediaPath(path: string): string {
 }
 
 export function imageMediaPublicHref(
-	item: Pick<MediaItem, 'collection' | 'category' | 'slug'>,
+	item: MediaItem,
 ): string | null {
-	const collection = typeof item.collection === 'string' ? item.collection.trim() : '';
-	const category = typeof item.category === 'string' ? item.category.trim() : '';
-	const slug = typeof item.slug === 'string' ? item.slug.trim() : '';
-
-	if (!collection || !category || !slug) return null;
-	return withBasePath(`/${safeSegment(collection)}/${safeSegment(category)}/${safeSegment(slug)}`);
+	const route = artworkRoute(item);
+	if (!route) return null;
+	const { collection, category, slug } = route;
+	return fromSitePath(`/${safeSegment(collection)}/${safeSegment(category)}/${safeSegment(slug)}`);
 }
 
 export function resolvePreviewSrc(path: string): string {
