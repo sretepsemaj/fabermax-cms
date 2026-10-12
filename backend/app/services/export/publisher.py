@@ -78,11 +78,11 @@ def push_repo_to_remote(*, run: ExportRun, repo_path: Path, remote_url: str, pri
     _run_git(["git", "add", "-A"], cwd=publish_root, env=env)
     changed = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=publish_root, env=env, check=False).returncode != 0
     if not changed:
-        return ExportPublishResult(status="unchanged", message="Customer repo already matches latest export.", blockers=[], run_id=run.id, repo_path=str(repo_path), remote_url=remote_url, branch=branch)
+        return ExportPublishResult(status="unchanged", message="GitHub repository already matches the latest export. No new commit was pushed. Check GitHub Pages for deployment status.", blockers=[], run_id=run.id, repo_path=str(repo_path), remote_url=remote_url, branch=branch)
     _run_git(["git", "-c", "user.name=FaberMax Deploy", "-c", "user.email=deploy@fabermax.local", "commit", "-m", f"Publish CMS export {run.id}"], cwd=publish_root, env=env)
     commit = _run_git(["git", "rev-parse", "HEAD"], cwd=publish_root, env=env).strip()
     _run_git(["git", "push", "origin", branch], cwd=publish_root, env=env)
-    return ExportPublishResult(status="published", message="Published latest export to GitHub Pages repo.", blockers=[], run_id=run.id, repo_path=str(repo_path), remote_url=remote_url, branch=branch, commit=commit)
+    return ExportPublishResult(status="published", message="Export pushed to GitHub. Check GitHub Pages for deployment status.", blockers=[], run_id=run.id, repo_path=str(repo_path), remote_url=remote_url, branch=branch, commit=commit)
 
 
 def _replace_tree(source: Path, target: Path) -> None:

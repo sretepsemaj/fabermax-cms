@@ -1,7 +1,8 @@
 ---
 import Layout from '../../../layouts/BaseLayout.astro';
 
-import { fromSitePath, withBasePath } from '../../../lib/publicPath';
+import { fromSitePath } from '../../../lib/publicPath';
+import ImageGrid from '../../../features/pages/templates/media/public/layouts/ImageGrid.astro';
 import { collectionPagePath } from '../../../features/media/core/publicRoutes';
 import { getCmsPages } from '../../../features/pages/public/api';
 import { getMedia } from '../../../features/media/public/api';
@@ -61,22 +62,15 @@ try {
 }
 const backHref = fromSitePath(backPath);
 
-function thumbnailImageClass(item): string {
-	if (item.detail_display_preset === 'vertical') {
-		return 'mx-auto h-full max-w-[62%] object-contain transition group-hover:opacity-90';
-	}
-	if (item.detail_display_preset === 'horizontal') {
-		return 'mx-auto max-h-[62%] w-full object-contain transition group-hover:opacity-90';
-	}
-	return 'h-full w-full object-cover transition group-hover:opacity-90';
-}
+const display = { layout_variant: 'grid' as const, show_title: true, show_price: true,
+	show_description: false, show_collection: false, show_materials: false };
 ---
 
 <Layout title={pageTitle} description={pageTitle} canonical={Astro.url.toString()}>
-	<section class="mx-auto w-full max-w-[var(--site-container-width)] p-6 text-[var(--site-color-text)]">
+	<section class="public-art-page">
 		<a
 			href={backHref}
-			class="inline-flex rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm font-medium text-[var(--site-color-button-text)] transition-colors hover:bg-[var(--site-color-button-bg-hover)] hover:text-[var(--site-color-button-text-hover)]"
+			class="public-back-link"
 		>
 			Back
 		</a>
@@ -87,29 +81,7 @@ function thumbnailImageClass(item): string {
 		</header>
 
 		{items.length > 0 ? (
-			<div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3">
-				{items.map((item) => {
-					const Tag = item.public_href ? 'a' : 'div';
-					return <Tag
-						href={item.public_href ?? undefined}
-						class="group block overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] text-[var(--site-color-text)]"
-					>
-						<div class="flex aspect-square w-full items-center justify-center bg-[var(--site-color-bg)]">
-							<img
-								src={withBasePath(item.thumb_path ?? item.file_path)}
-								alt={item.title ?? ''}
-								class={thumbnailImageClass(item)}
-							/>
-						</div>
-						{item.title || item.price ? (
-							<div class="grid gap-1 p-3">
-								{item.title ? <div class="text-sm font-medium">{item.title}</div> : null}
-								{item.price ? <div class="text-sm text-[var(--site-color-text-muted)]">{item.price}</div> : null}
-							</div>
-						) : null}
-					</Tag>;
-				})}
-			</div>
+			<div class="mt-8"><ImageGrid items={items} display={display} /></div>
 		) : (
 			<p class="mt-8 text-sm text-[var(--site-color-text-muted)]">No images found.</p>
 		)}

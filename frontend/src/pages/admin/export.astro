@@ -56,10 +56,10 @@ function formatBytes(value: number | undefined): string {
 <Layout title={t('admin.export.page_title', 'Admin Export')}>
 	<AdminPageShell width="content">
 		<AdminPageHeader
-			title={t('admin.export.header.title', 'Step 07: Export & Deploy')}
+			title={t('admin.export.header.title', 'Step 07: Export to GitHub')}
 			backHref="/admin"
 			backLabel={t('admin.export.header.back', 'Back')}
-			description={t('admin.export.header.description', 'Build a static site artifact from published CMS data, shape it into a deployable repo, and prepare for GitHub Pages.')}
+			description={t('admin.export.header.description', 'Build the published CMS site, then export it to GitHub. Your GitHub Pages setup handles deployment.')}
 		/>
 
 		<div class="mt-6 grid gap-5">
@@ -70,10 +70,10 @@ function formatBytes(value: number | undefined): string {
 							{t('admin.export.card.eyebrow', 'Step 07')}
 						</div>
 						<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">
-							{t('admin.export.card.title', 'Export & Deploy')}
+							{t('admin.export.card.title', 'Build static site')}
 						</h2>
 						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
-							{t('admin.export.card.body', 'The first implementation phase will snapshot CMS data and media, build static HTML/CSS/JS with Astro, and package the result as a GitHub Pages-ready repo. GitHub sync comes later.')}
+							{t('admin.export.card.body', 'Build HTML, CSS, JavaScript, and media from published CMS content. After changing content or settings, create a new build before exporting to GitHub.')}
 						</p>
 					</div>
 					<div class="grid gap-3 md:min-w-64">
@@ -143,14 +143,14 @@ function formatBytes(value: number | undefined): string {
 			<AdminCard>
 				<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
 					<div>
-						<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.title', 'Deploy to GitHub Pages')}</h2>
+						<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.title', 'Export to GitHub')}</h2>
 						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
-							{t('admin.export.deploy.body', 'Publish the latest shaped export into the customer repo root on main. GitHub Pages renders from that branch root.')}
+							{t('admin.export.deploy.body', 'Commit and push the latest built site to the configured GitHub repository. Your existing GitHub Pages setup handles deployment after the push.')}
 						</p>
 						<div class="mt-4 grid gap-2 text-sm text-[var(--site-color-text-muted)]">
 							<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.target', 'Target')}:</span> {repoConnection ? `${repoConnection.owner}/${repoConnection.repo}` : t('admin.export.deploy.no_target', 'No repo configured')}</div>
 							<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.latest', 'Latest export')}:</span> {latestRun ? `${latestRun.status} · ${latestRun.stage}` : t('admin.export.deploy.no_export', 'Export not built yet')}</div>
-							<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.readiness', 'Readiness')}:</span> {canDeploy ? t('admin.export.deploy.ready', 'Ready to deploy') : deployBlockers[0]}</div>
+							<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.readiness', 'Readiness')}:</span> {canDeploy ? t('admin.export.deploy.ready', 'Ready to export to GitHub') : deployBlockers[0]}</div>
 						</div>
 						{deployBlockers.length > 0 ? (
 							<ul class="mt-3 grid gap-1 text-sm text-amber-800">
@@ -158,14 +158,14 @@ function formatBytes(value: number | undefined): string {
 							</ul>
 						) : null}
 						<p class="mt-3 text-xs leading-5 text-[var(--site-color-text-muted)]">
-							{t('admin.export.deploy.note', 'Deploy replaces the generated contents of the customer repo. The CMS database remains the editable source of truth.')}
+							{t('admin.export.deploy.note', 'Export replaces the generated repository contents using the latest build; it does not rebuild the site or confirm that the website is live. The CMS remains the editable source of truth.')}
 						</p>
 					</div>
 					<div class="grid gap-2 md:min-w-48">
 						<Button type="button" data-export-action="publish" disabled={!canDeploy}>
-							{t('admin.export.deploy.button', 'Deploy Now')}
+							{t('admin.export.deploy.button', 'Export to GitHub')}
 						</Button>
-						<span class="text-xs text-[var(--site-color-text-muted)]">{canDeploy ? t('admin.export.deploy.button_ready', 'Pushes latest repo/ to main.') : t('admin.export.deploy.button_blocked', 'Resolve missing items first.')}</span>
+						<span class="text-xs text-[var(--site-color-text-muted)]">{canDeploy ? t('admin.export.deploy.button_ready', 'Pushes the latest build. Check GitHub Pages for deployment status.') : t('admin.export.deploy.button_blocked', 'Resolve missing items first.')}</span>
 						<div id="export-deploy-status" class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]" aria-live="polite">
 							{canDeploy ? t('admin.export.deploy.status_idle', 'Ready when you are.') : deployBlockers[0]}
 						</div>
@@ -273,10 +273,10 @@ function formatBytes(value: number | undefined): string {
 				: action === 'deploy-key'
 					? 'Preparing deploy key...'
 					: action === 'publish'
-						? 'Deploying to GitHub Pages...'
+						? 'Exporting to GitHub...'
 						: 'Running preflight...';
 		}
-		if (action === 'publish' && deployStatus) deployStatus.textContent = 'Deploying to GitHub Pages...';
+		if (action === 'publish' && deployStatus) deployStatus.textContent = 'Exporting to GitHub...';
 		const res = await fetch(endpoint, {
 			method: 'POST',
 			credentials: 'include',
@@ -293,12 +293,12 @@ function formatBytes(value: number | undefined): string {
 			const payload = await res.json();
 			const result = payload?.data?.result;
 			if (result?.status === 'blocked' || result?.status === 'failed') {
-				const message = result.message || 'Deploy blocked.';
+				const message = result.message || 'Export to GitHub blocked or failed.';
 				if (status) status.textContent = message;
 				if (deployStatus) deployStatus.textContent = message;
 				return;
 			}
-			const message = result?.message || 'Deploy finished.';
+			const message = result?.message || 'Export request finished. Check GitHub for repository and deployment status.';
 			if (status) status.textContent = message;
 			if (deployStatus) deployStatus.textContent = message;
 			return;

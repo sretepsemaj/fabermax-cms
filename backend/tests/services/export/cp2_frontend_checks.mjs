@@ -71,7 +71,9 @@ const button = new HTMLElement();
 button.dataset = { exportAction: 'build' };
 button.addEventListener = (_event, callback) => { click = callback; };
 const fields = { 'export-site-url': { value: settings.public_site_url, reportValidity: () => true }, 'export-base-path': { value: settings.base_path } };
-evaluate(page.split('<script>')[1].split('</script>')[0], {
+fields['export-action-status'] = { textContent: '' };
+fields['export-deploy-status'] = { textContent: '' };
+const adminClient = evaluate(page.split('<script>')[1].split('</script>')[0], {
   require: () => api, HTMLElement,
   document: { getElementById: (id) => fields[id], querySelectorAll: () => [button], querySelector: () => null },
   fetch: async (...args) => { request = args; return { ok: true }; },
@@ -84,6 +86,31 @@ request = undefined;
 fields['export-site-url'].reportValidity = () => false;
 await click();
 assert.equal(request, undefined, 'missing origin must not submit a build');
+
+// Renaming the UI must retain the publish API contract and report push results,
+// not claim that GitHub Pages has finished deploying. All requests are doubles.
+assert.match(page, /t\('admin.export.deploy.button', 'Export to GitHub'\)/);
+assert.doesNotMatch(page, /Deploy Now|Deploying to GitHub Pages|Deploy finished/);
+button.dataset.exportAction = 'publish';
+for (const result of [
+  { status: 'published', message: 'Export pushed to GitHub. Check GitHub Pages for deployment status.' },
+  { status: 'unchanged', message: 'GitHub repository already matches the latest export. No new commit was pushed. Check GitHub Pages for deployment status.' },
+  { status: 'blocked', message: 'Export not built yet' },
+  { status: 'failed', message: 'Synthetic Git failure' },
+]) {
+  adminClient.fetch = async (...args) => {
+    request = args;
+    assert.equal(fields['export-deploy-status'].textContent, 'Exporting to GitHub...');
+    return { ok: true, json: async () => ({ data: { result } }) };
+  };
+  await click();
+  assert.equal(request[0], '/api/admin/v1/export/publish');
+  assert.equal(request[1].method, 'POST');
+  assert.equal(request[1].credentials, 'include');
+  assert.equal(request[1].body, undefined, 'Export must not rebuild implicitly');
+  assert.equal(fields['export-action-status'].textContent, result.message);
+  assert.equal(fields['export-deploy-status'].textContent, result.message);
+}
 
 const configUrl = pathToFileURL(join(frontend, 'astro.config.mjs')).href;
 const normal = (await import(configUrl + '?server')).default;

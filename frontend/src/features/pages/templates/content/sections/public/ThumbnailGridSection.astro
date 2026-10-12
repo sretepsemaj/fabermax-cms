@@ -36,11 +36,11 @@ const thumbnails = rawThumbnails.slice(0, 10).map((item: unknown) => {
 			<div class="thumbnail-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" data-thumbnail-shape={thumbnailShape}>
 				{thumbnails.map((thumbnail) => (
 					thumbnail.href ? (
-						<a class="group block" href={thumbnail.href} aria-label={thumbnail.alt || content.heading || 'View thumbnail link'}>
+						<a class="thumbnail-grid__item group block" href={thumbnail.href} aria-label={thumbnail.alt || content.heading || 'View thumbnail link'}>
 							<img class="thumbnail-grid__image transition duration-200 group-hover:opacity-85" src={thumbnail.src} alt={thumbnail.alt} loading="lazy" />
 						</a>
 					) : (
-						<img class="thumbnail-grid__image" src={thumbnail.src} alt={thumbnail.alt} loading="lazy" />
+						<div class="thumbnail-grid__item"><img class="thumbnail-grid__image" src={thumbnail.src} alt={thumbnail.alt} loading="lazy" /></div>
 					)
 				))}
 			</div>
@@ -57,8 +57,8 @@ const thumbnails = rawThumbnails.slice(0, 10).map((item: unknown) => {
 	}
 
 	.thumbnail-grid__title {
-		font-size: 1.875rem;
-		font-weight: var(--site-font-weight-semibold, 600);
+		font-size: var(--public-title-size, 1.875rem);
+		font-weight: var(--public-heading-weight, var(--site-font-weight-semibold, 600));
 		letter-spacing: -0.025em;
 		margin: 0;
 		max-width: none;
@@ -66,10 +66,10 @@ const thumbnails = rawThumbnails.slice(0, 10).map((item: unknown) => {
 
 	.thumbnail-grid__body {
 		color: var(--site-color-text-muted);
-		font-size: 1rem;
-		line-height: 2;
+		font-size: var(--public-body-size, 1rem);
+		line-height: var(--public-body-leading, 2);
 		margin: 0;
-		max-width: none;
+		max-width: var(--public-reading-width, none);
 		width: 100%;
 	}
 
@@ -80,7 +80,7 @@ const thumbnails = rawThumbnails.slice(0, 10).map((item: unknown) => {
 	}
 
 	.thumbnail-grid[data-thumbnail-shape='natural'] .thumbnail-grid__image {
-		aspect-ratio: 1 / 1;
+		aspect-ratio: var(--public-natural-thumbnail-ratio, 1 / 1);
 		height: auto;
 		object-fit: contain;
 	}

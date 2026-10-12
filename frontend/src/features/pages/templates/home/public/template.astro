@@ -10,6 +10,6 @@ interface Props {
 const { page } = Astro.props as Props;
 ---
 
-<main class="w-full text-[var(--site-color-text)]">
+<div class="w-full text-[var(--site-color-text)]">
 	<PageSectionsRenderer content={page.content} registry={homeSectionRegistry} template="home" />
-</main>
+</div>

@@ -322,7 +322,7 @@ import image from './probe.svg?url&no-inline';
 </script>
 """)
     layout = frontend / 'src/layouts/BaseLayout.astro'
-    layout.write_text(layout.read_text().replace("import '../styles/global.css';", "import '../styles/global.css';\nimport AssetProbe from '../cp2-probe/AssetProbe.astro';").replace('<main>', '<AssetProbe /><main>'))
+    layout.write_text(layout.read_text().replace("import '../styles/global.css';", "import '../styles/global.css';\nimport AssetProbe from '../cp2-probe/AssetProbe.astro';").replace('<main id="main-content" tabindex="-1">', '<AssetProbe /><main id="main-content" tabindex="-1">'))
 
 
 def main() -> None:

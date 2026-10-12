@@ -32,15 +32,15 @@ const classes = ['public-section-shell', className].filter(Boolean).join(' ');
 	}
 
 	.public-section-shell[data-spacing='hero'] {
-		padding-block: 5rem;
+		padding-block: var(--public-space-hero, 5rem);
 	}
 
 	.public-section-shell[data-spacing='default'] {
-		padding-block: 4rem;
+		padding-block: var(--public-space-section, 4rem);
 	}
 
 	.public-section-shell[data-spacing='compact'] {
-		padding-block: 3.5rem;
+		padding-block: var(--public-space-compact, 3.5rem);
 	}
 
 	.public-section-shell[data-spacing='none'] {
@@ -57,15 +57,15 @@ const classes = ['public-section-shell', className].filter(Boolean).join(' ');
 
 	@media (min-width: 768px) {
 		.public-section-shell[data-spacing='hero'] {
-			padding-block: 7rem;
+			padding-block: var(--public-space-hero, 7rem);
 		}
 
 		.public-section-shell[data-spacing='default'] {
-			padding-block: 6rem;
+			padding-block: var(--public-space-section, 6rem);
 		}
 
 		.public-section-shell[data-spacing='compact'] {
-			padding-block: 5rem;
+			padding-block: var(--public-space-compact, 5rem);
 		}
 	}
 </style>

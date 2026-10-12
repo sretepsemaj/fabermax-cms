@@ -1,6 +1,6 @@
 {
   "admin.index.export.step": "Schritt 07",
-  "admin.index.export.title": "Export & Deploy",
-  "admin.index.export.body": "Erstellt ein statisches Website-Artefakt aus veröffentlichten CMS-Daten, formt es zu einem deploybaren Repo und bereitet GitHub Pages vor.",
-  "admin.index.export.status_planned": "Export-Pipeline geplant; GitHub-Automation später"
+  "admin.index.export.title": "Nach GitHub exportieren",
+  "admin.index.export.body": "Die veröffentlichte CMS-Website bauen und nach GitHub exportieren. Die Bereitstellung übernimmt die GitHub-Pages-Konfiguration.",
+  "admin.index.export.status_planned": "Build- und GitHub-Exportfunktionen verfügbar"
 }

@@ -4,6 +4,7 @@ import { HEADER_NAV_RENDER_DEFAULTS } from '../../core/defaults';
 import { deriveHeaderNavStyles } from '../styles';
 import { getHeaderNavLayoutPreset } from '../../core/layoutPresets';
 import MobileHeaderNav from '../layouts/mobile/MobileHeaderNav.astro';
+import PublicMobileNav from '../layouts/mobile/PublicMobileNav.astro';
 import LogoLeftLinksBelowSiteLeft from '../layouts/desktop/LogoLeftLinksBelowSiteLeft.astro';
 import LogoSiteCenterLinksBelowCenter from '../layouts/desktop/LogoSiteCenterLinksBelowCenter.astro';
 import LogoSiteInlineSplitLayout from '../layouts/desktop/LogoSiteInlineSplitLayout.astro';
@@ -15,9 +16,11 @@ interface Props {
 	logoPath: string;
 	navItems: NavItem[];
 	headerNav?: HeaderNavSettings | null;
+	publicSite?: boolean;
 }
 
-const { siteName, siteNameFont, logoPath, navItems, headerNav } = Astro.props as Props;
+const { siteName, siteNameFont, logoPath, navItems, headerNav, publicSite = false } = Astro.props as Props;
+const MobileComponent = publicSite ? PublicMobileNav : MobileHeaderNav;
 
 function asNonEmptyString(v: unknown): string | undefined {
 	if (typeof v !== 'string') return undefined;
@@ -86,7 +89,7 @@ const containerClasses = [
 <header dir={textDirection} style={headerStyle} class:list={headerClasses}>
 	<div style={containerStyle} class:list={containerClasses}>
 		<!-- Mobile layout -->
-		<MobileHeaderNav
+		<MobileComponent
 			resolvedSiteName={resolvedSiteName}
 			resolvedLogoPath={resolvedLogoPath}
 			showLogo={showLogo}

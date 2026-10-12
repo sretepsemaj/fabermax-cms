@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/public.css';
 import HeaderNav from '../features/headerNav/public/components/HeaderNav.astro';
 import CmsFooter from '../features/footer/public/components/CmsFooter.astro';
 import OrionAssistant from '../features/orion/admin/components/OrionAssistant.astro';
@@ -9,6 +10,7 @@ import { loadAdminContext } from '../lib/admin/context';
 import { DEFAULT_SITE_THEME, resolveSiteTheme, siteThemeStyleVars } from '../features/siteConfig/core/theme';
 import { fromSitePath, withBasePath, withoutBasePath } from '../lib/publicPath';
 import type { SiteConfig } from '../features/siteConfig/core/types';
+import { selectedWebFontStylesheets } from '../features/siteConfig/core/theme/webFonts';
 import type { NavItem } from '../features/headerNav/core/types';
 import type { HeaderNavSettings } from '../features/headerNav/core/types';
 import type { FooterSettings } from '../features/footer/core/types';
@@ -44,6 +46,7 @@ let siteConfig: SiteConfig = defaultSiteConfig;
 let navItems: NavItem[] = [];
 let headerNav: HeaderNavSettings | null = null;
 let footer: FooterSettings | null = null;
+const isPublicSite = !/^\/admin(?:\/|$)/.test(withoutBasePath(Astro.url.pathname));
 const isAdminPage = Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/admin/auth');
 
 try {
@@ -136,6 +139,7 @@ if (isAdminPage) {
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
+		{selectedWebFontStylesheets(resolvedTheme.fonts).map((href) => <link rel="stylesheet" href={href} />)}
 		<style is:global set:html={`:root { ${defaultThemeVars}; }`}></style>
 
 		<title>{pageTitle}</title>
@@ -154,8 +158,10 @@ if (isAdminPage) {
 		<slot name="head" />
 	</head>
 
-	<body>
+	<body data-site-surface={isPublicSite ? 'public' : 'admin'}>
+		{isPublicSite ? <a class="public-skip-link" href="#main-content">Skip to content</a> : null}
 		<HeaderNav
+			publicSite={isPublicSite}
 			siteName={siteConfig.identity.site_name}
 			siteNameFont={resolvedTheme.fonts.brand}
 			logoPath={publicLogoPath}
@@ -163,7 +169,7 @@ if (isAdminPage) {
 			headerNav={headerNavPreview}
 		/>
 
-		<main>
+		<main id="main-content" tabindex="-1">
 			<slot />
 		</main>
 
