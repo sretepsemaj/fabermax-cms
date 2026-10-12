@@ -23,6 +23,7 @@ def main() -> None:
     )
     from app.db import SessionLocal, init_db
     from app.models import CmsPage, Media
+    from app.schemas.export import ExportBuildSettings
 
     init_db()
     media_file = data_dir / "media" / "images" / "library" / "webp" / "endpoint.webp"
@@ -129,7 +130,7 @@ def main() -> None:
         assert preflight_response.data is not None
         assert preflight_response.data.summary.published_page_count == 2
 
-        build_response = post_export_build(None, None, db)
+        build_response = post_export_build(ExportBuildSettings(public_site_url="https://example.github.io", base_path="/portfolio"), None, db)
         assert build_response.ok is True
         assert build_response.meta.action == "build"
         assert build_response.data is not None
@@ -151,9 +152,9 @@ def main() -> None:
         assert (workspace / "repo" / "export-manifest.json").is_file()
         assert (workspace / "repo" / "README.md").is_file()
         repo_index = (workspace / "repo" / "index.html").read_text(encoding="utf-8")
-        assert 'href="/wendyfostercreative-site/about' in repo_index
-        assert 'src="/wendyfostercreative-site/media/images/library/webp/endpoint.webp"' in repo_index
-        assert '/wendyfostercreative-site/_astro/' in repo_index
+        assert 'href="/portfolio/about' in repo_index
+        assert 'src="/portfolio/media/images/library/webp/endpoint.webp"' in repo_index
+        assert '/portfolio/_astro/' in repo_index
         assert (workspace / "repo" / "about" / "index.html").is_file()
         assert not (workspace / "repo" / "src").exists()
         assert not (workspace / "repo" / "backend").exists()

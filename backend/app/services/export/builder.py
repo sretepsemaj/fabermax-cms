@@ -8,7 +8,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.core.config import MEDIA_DIR
-from app.schemas.export import ExportIssue, ExportRun, ExportSettings
+from app.schemas.export import ExportBuildSettings, ExportIssue, ExportRun, ExportSettings
 from app.services.export.manifest import create_export_run, export_workspace_path, make_export_run_id
 from app.services.export.media import copy_media_urls, iter_media_urls
 from app.services.export.preflight import analyze_export_state
@@ -24,7 +24,7 @@ def create_static_build_placeholder_db(
     *,
     settings: ExportSettings | None = None,
 ) -> ExportRun:
-    export_settings = settings or ExportSettings()
+    export_settings = ExportBuildSettings.model_validate((settings or ExportSettings()).model_dump())
     snapshot = build_export_snapshot_db(db)
     preflight = analyze_export_state(
         pages=list(snapshot.get("pages") or []),
@@ -101,6 +101,7 @@ def create_static_build_placeholder_db(
             dist_dir=dist_dir,
             workspace=workspace,
             base_path=export_settings.base_path,
+            public_site_url=export_settings.public_site_url,
         )
     except Exception as exc:
         return create_export_run(
@@ -164,7 +165,16 @@ def create_static_build_placeholder_db(
     )
 
 
-def build_static_astro_export(*, snapshot_dir: Path, public_dir: Path, dist_dir: Path, workspace: Path, base_path: str = "/") -> None:
+def build_static_astro_export(
+    *,
+    snapshot_dir: Path,
+    public_dir: Path,
+    dist_dir: Path,
+    workspace: Path,
+    public_site_url: str,
+    base_path: str = "/",
+) -> None:
+    destination = ExportBuildSettings(public_site_url=public_site_url, base_path=base_path)
     if dist_dir.exists():
         shutil.rmtree(dist_dir)
     dist_dir.parent.mkdir(parents=True, exist_ok=True)
@@ -177,7 +187,8 @@ def build_static_astro_export(*, snapshot_dir: Path, public_dir: Path, dist_dir:
         "CMS_EXPORT_PUBLIC_DIR": str(public_dir),
         "CMS_EXPORT_OUT_DIR": str(dist_dir),
         "CMS_EXPORT_SRC_DIR": str(export_src_dir),
-        "CMS_EXPORT_BASE_PATH": base_path or "/",
+        "CMS_EXPORT_BASE_PATH": destination.base_path,
+        "CMS_EXPORT_SITE_URL": destination.public_site_url,
         "ASTRO_CHECK_ORIGIN": "false",
     }
     result = subprocess.run(

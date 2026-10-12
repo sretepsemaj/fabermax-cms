@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from typing import Any, Literal
+from urllib.parse import unquote, urlsplit
 
-from pydantic import BaseModel, Field
+from pydantic import AnyHttpUrl, BaseModel, Field, field_validator
 
 ExportIssueSeverity = Literal["warning", "error"]
 ExportRunStatus = Literal["created", "preflight_failed", "blocked", "repo_shaped", "complete", "failed"]
@@ -11,8 +13,51 @@ ExportRunStatus = Literal["created", "preflight_failed", "blocked", "repo_shaped
 
 class ExportSettings(BaseModel):
     public_site_url: str | None = None
-    base_path: str = "/wendyfostercreative-site"
+    base_path: str = "/"
     target: str = "github_pages"
+
+
+class ExportBuildSettings(ExportSettings):
+    """Strict new-build input; ExportSettings remains readable for historical runs."""
+
+    public_site_url: str
+
+    @field_validator("public_site_url")
+    @classmethod
+    def validate_origin(cls, value: str) -> str:
+        value = value.strip()
+        message = "public_site_url must be an absolute HTTP(S) origin without credentials, path, query, or fragment"
+        try:
+            url = urlsplit(value)
+            _ = url.port  # Validate malformed or out-of-range ports.
+        except ValueError as exc:
+            raise ValueError(message) from exc
+        if (url.scheme not in {"http", "https"} or not url.hostname
+                or url.username is not None or url.password is not None
+                or url.path not in {"", "/"} or "?" in value or "#" in value
+                or "\\" in value or "%" in url.netloc
+                or any(char.isspace() or ord(char) < 32 for char in value)):
+            raise ValueError(message)
+        return str(AnyHttpUrl(value)).rstrip("/")
+
+    @field_validator("base_path")
+    @classmethod
+    def validate_base(cls, value: str) -> str:
+        value = value.strip()
+        decoded = value
+        # Reject encoded separators/traversal too, including nested encoding.
+        while True:
+            expanded = unquote(decoded)
+            if expanded == decoded:
+                break
+            decoded = expanded
+        if (decoded.startswith("//") or re.match(r"^[a-z][a-z0-9+.-]*:", decoded, re.I)
+                or any(char in decoded for char in "\\?#:")
+                or any(char.isspace() or ord(char) < 32 for char in decoded)
+                or any(part in {".", ".."} for part in decoded.split("/"))
+                or "%" in value):
+            raise ValueError("base_path must be a deployment path without URL, traversal, backslash, query, or fragment")
+        return "/" + "/".join(part for part in value.split("/") if part)
 
 
 class ExportIssue(BaseModel):

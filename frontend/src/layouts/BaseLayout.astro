@@ -7,7 +7,7 @@ import { loadAdminLayoutConfig } from './admin/ssr';
 import { loadSiteConfig as loadPublicLayoutConfig } from './public/ssr';
 import { loadAdminContext } from '../lib/admin/context';
 import { DEFAULT_SITE_THEME, resolveSiteTheme, siteThemeStyleVars } from '../features/siteConfig/core/theme';
-import { withBasePath } from '../lib/publicPath';
+import { withBasePath, withoutBasePath } from '../lib/publicPath';
 import type { SiteConfig } from '../features/siteConfig/core/types';
 import type { NavItem } from '../features/headerNav/core/types';
 import type { HeaderNavSettings } from '../features/headerNav/core/types';
@@ -71,7 +71,10 @@ const pageDescription =
 	siteConfig.seo_defaults.description ||
 	siteConfig.identity.site_name;
 
-const canonicalUrl = canonical ?? Astro.url.href;
+// Astro.site is configured only for exports. Do not inherit the build server origin.
+const canonicalUrl = Astro.site
+	? new URL(withBasePath(withoutBasePath(Astro.url.pathname)), Astro.site).href
+	: canonical ?? Astro.url.href;
 
 const resolvedTheme = resolveSiteTheme(siteConfig.theme);
 const defaultThemeVars = siteThemeStyleVars(DEFAULT_SITE_THEME);
@@ -131,8 +134,6 @@ if (isAdminPage) {
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="icon" type="image/svg+xml" href={withBasePath('/favicon.svg')} />
-		<link rel="icon" href={withBasePath('/favicon.ico')} />
 		<meta name="generator" content={Astro.generator} />
 		<style is:global set:html={`:root { ${defaultThemeVars}; }`}></style>
 
@@ -148,21 +149,6 @@ if (isAdminPage) {
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={pageTitle} />
 		<meta name="twitter:description" content={pageDescription} />
-
-		<script type="application/ld+json">
-			{JSON.stringify({
-				'@context': 'https://schema.org',
-				'@type': 'LocalBusiness',
-				name: siteConfig.identity.site_name,
-				url: Astro.url.origin,
-				address: {
-					'@type': 'PostalAddress',
-					addressLocality: 'Austin',
-					addressRegion: 'TX',
-					addressCountry: 'US',
-				},
-			})}
-		</script>
 
 		<slot name="head" />
 	</head>

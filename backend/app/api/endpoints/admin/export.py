@@ -14,7 +14,7 @@ from app.schemas.export import (
     ExportRepoConnectionData,
     ExportRun,
     ExportRunData,
-    ExportSettings,
+    ExportBuildSettings,
     ExportStatus,
 )
 from app.services.export import get_export_status_db
@@ -112,7 +112,7 @@ def post_export_publish(
     summary="Create export build run placeholder",
 )
 def post_export_build(
-    settings: ExportSettings | None = None,
+    settings: ExportBuildSettings,
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> ApiResponse[ExportRunData]:

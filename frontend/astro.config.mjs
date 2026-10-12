@@ -12,11 +12,15 @@ const checkOrigin = process.env.ASTRO_CHECK_ORIGIN !== 'false';
 /** @type {'static' | 'server'} */
 const output = isExportBuild ? 'static' : 'server';
 const exportBasePath = process.env.CMS_EXPORT_BASE_PATH || '/';
+const exportSite = process.env.CMS_EXPORT_SITE_URL;
+if (isExportBuild && !exportSite) {
+  throw new Error('CMS_EXPORT_SITE_URL is required for static export builds.');
+}
 
 /** @satisfies {Parameters<typeof defineConfig>[0]} */
 const config = {
   output,
-  ...(isExportBuild ? { base: exportBasePath } : {}),
+  ...(isExportBuild ? { base: exportBasePath, site: exportSite } : {}),
   ...(isExportBuild ? {} : {
     adapter: node({
       mode: "standalone"

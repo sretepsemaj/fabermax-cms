@@ -61,7 +61,20 @@ export type ExportPublishResult = {
 	commit?: string | null;
 };
 
+export type ExportBuildSettings = {
+	public_site_url: string;
+	base_path: string;
+};
+
+export function serializeExportBuildSettings(settings: ExportBuildSettings): string {
+	return JSON.stringify({
+		public_site_url: settings.public_site_url.trim(),
+		base_path: settings.base_path.trim() || '/',
+	});
+}
+
 export type ExportRun = {
+	settings?: { public_site_url?: string | null; base_path?: string };
 	id: string;
 	created_at: string;
 	status: string;
@@ -115,7 +128,7 @@ export async function publishAdminExport(options: BaseOptions = {}): Promise<Exp
 	return data.result;
 }
 
-export async function createAdminExportBuild(options: BaseOptions = {}): Promise<ExportRun> {
+export async function createAdminExportBuild(settings: ExportBuildSettings, options: BaseOptions = {}): Promise<ExportRun> {
 	const data = await apiFetch<{ run?: ExportRun }>('/admin/v1/export/build', {
 		method: 'POST',
 		apiBaseUrl: options.apiBaseUrl,
@@ -123,7 +136,7 @@ export async function createAdminExportBuild(options: BaseOptions = {}): Promise
 			'Content-Type': 'application/json',
 			...(options.headers || {}),
 		},
-		body: JSON.stringify({}),
+		body: serializeExportBuildSettings(settings),
 	});
 	if (!data.run) throw new Error('Export run was not returned.');
 	return data.run;
