@@ -7,7 +7,7 @@ import { loadAdminLayoutConfig } from './admin/ssr';
 import { loadSiteConfig as loadPublicLayoutConfig } from './public/ssr';
 import { loadAdminContext } from '../lib/admin/context';
 import { DEFAULT_SITE_THEME, resolveSiteTheme, siteThemeStyleVars } from '../features/siteConfig/core/theme';
-import { withBasePath, withoutBasePath } from '../lib/publicPath';
+import { fromSitePath, withBasePath, withoutBasePath } from '../lib/publicPath';
 import type { SiteConfig } from '../features/siteConfig/core/types';
 import type { NavItem } from '../features/headerNav/core/types';
 import type { HeaderNavSettings } from '../features/headerNav/core/types';
@@ -72,8 +72,9 @@ const pageDescription =
 	siteConfig.identity.site_name;
 
 // Astro.site is configured only for exports. Do not inherit the build server origin.
+// Astro's pathname includes the base; normalize it to a site path before prefixing.
 const canonicalUrl = Astro.site
-	? new URL(withBasePath(withoutBasePath(Astro.url.pathname)), Astro.site).href
+	? new URL(fromSitePath(withoutBasePath(Astro.url.pathname)), Astro.site).href
 	: canonical ?? Astro.url.href;
 
 const resolvedTheme = resolveSiteTheme(siteConfig.theme);
@@ -108,7 +109,7 @@ const footerPreview = inheritSiteThemeFooterSettings(footer);
 const publicLogoPath = withBasePath(siteConfig.identity.logo_path ?? '');
 const publicNavItems = navItems.map((item) => ({
 	...item,
-	href: withBasePath(item.href),
+	href: fromSitePath(item.href),
 }));
 
 if (isAdminPage) {

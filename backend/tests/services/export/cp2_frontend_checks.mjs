@@ -14,19 +14,29 @@ function evaluate(source, extra = {}) {
   vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, context);
   return context;
 }
-for (const base of ['/', '/portfolio', '/unrelated/project']) {
+for (const base of ['/', '/portfolio', '/about', '/unrelated/project']) {
   const { exports: paths } = evaluate(read('src/lib/publicPath.ts').replace('import.meta.env.BASE_URL', JSON.stringify(base)));
   const prefix = base === '/' ? '' : base;
   for (const value of ['', 'https://other.test/a?b#c', 'http://other.test', '//cdn.test/a', 'mailto:a@b.test', 'tel:+123', 'data:image/png;base64,AA', 'custom+app:thing', '#part', '?q=1#part']) {
     assert.equal(paths.withBasePath(value), value);
+    assert.equal(paths.fromSitePath(value), value);
   }
   for (const path of ['/', '/nested/page', '/nested/page?q=1#part', '/media/image.webp#view']) {
     const expected = `${prefix}${path}`;
+    assert.equal(paths.fromSitePath(path), expected);
     assert.equal(paths.withBasePath(path), expected);
     assert.equal(paths.withBasePath(expected), expected);
     assert.equal(paths.withoutBasePath(expected), path);
   }
   assert.equal(paths.withBasePath('nested?q#f'), prefix + '/nested?q#f');
+  assert.equal(paths.fromSitePath('nested?q#f'), prefix + '/nested?q#f');
+  for (const suffix of ['', '/', '?from=cta#part', '#part']) {
+    const sitePath = '/about/nested' + suffix;
+    assert.equal(paths.fromSitePath(sitePath), prefix + sitePath);
+    assert.equal(paths.withBasePath(paths.fromSitePath(sitePath)), prefix + sitePath);
+    assert.equal(paths.withoutBasePath(paths.fromSitePath(sitePath)), sitePath);
+    assert.equal(paths.fromSitePath(prefix + suffix), prefix + prefix + suffix);
+  }
   if (prefix) {
     for (const suffix of ['', '?q=1', '#part', '?q=1#part']) {
       assert.equal(paths.withBasePath(prefix + suffix), prefix + suffix);

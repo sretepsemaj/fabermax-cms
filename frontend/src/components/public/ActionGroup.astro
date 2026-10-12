@@ -1,5 +1,5 @@
 ---
-import { withBasePath } from '../../lib/publicPath';
+import { fromSitePath } from '../../lib/publicPath';
 import Button from '../ui/Button.astro';
 
 type ActionAlign = 'left' | 'center' | 'right';
@@ -34,12 +34,12 @@ const classes = ['public-action-group', className].filter(Boolean).join(' ');
 {hasActions ? (
 	<div class={classes} data-align={align} {...rest}>
 		{primaryHref && primaryLabel ? (
-			<Button href={withBasePath(primaryHref)} variant="solid" class="public-action-group__button">
+			<Button href={fromSitePath(primaryHref)} variant="solid" class="public-action-group__button">
 				{primaryLabel}
 			</Button>
 		) : null}
 		{secondaryHref && secondaryLabel ? (
-			<Button href={withBasePath(secondaryHref)} variant="text" class="public-action-group__button public-action-group__button--secondary">
+			<Button href={fromSitePath(secondaryHref)} variant="text" class="public-action-group__button public-action-group__button--secondary">
 				{secondaryLabel}
 			</Button>
 		) : null}

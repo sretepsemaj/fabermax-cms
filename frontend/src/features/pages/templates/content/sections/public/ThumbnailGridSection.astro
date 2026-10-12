@@ -1,7 +1,7 @@
 ---
 import PageContainer from '../../../../../../components/public/PageContainer.astro';
 import SectionShell from '../../../../../../components/public/SectionShell.astro';
-import { withBasePath } from '../../../../../../lib/publicPath';
+import { fromSitePath } from '../../../../../../lib/publicPath';
 import { resolveCmsImageSrc } from '../../../../../media/images/core/paths';
 import type { PageSection } from '../../../../sections/core/types';
 
@@ -20,7 +20,7 @@ const thumbnails = rawThumbnails.slice(0, 10).map((item: unknown) => {
 	return {
 		src: resolveCmsImageSrc(thumbPath || path),
 		alt: String(image.alt || content.heading || ''),
-		href: withBasePath(typeof link.href === 'string' ? link.href.trim() : ''),
+		href: fromSitePath(typeof link.href === 'string' ? link.href.trim() : ''),
 	};
 }).filter((item) => item.src);
 ---

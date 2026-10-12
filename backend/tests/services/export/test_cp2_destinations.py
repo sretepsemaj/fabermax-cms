@@ -90,7 +90,8 @@ def audit(repo: Path, origin: str, base: str) -> None:
         path = unquote(url.path)
         assert not prefix or path == prefix or path.startswith(prefix + '/'), (kind, owner_url, value, 'missing prefix')
         local = path[len(prefix):] if prefix else path
-        assert not prefix or not (local == prefix or local.startswith(prefix + '/')), ('doubled prefix', value)
+        # A CMS route may itself begin with the base (e.g. /about/about/nested).
+        # Strip exactly one deployment prefix and resolve the remaining site path.
         target = repo / local.lstrip('/')
         assert target.is_file() or (target / 'index.html').is_file(), (kind, owner_url, value, target)
         counts[kind] += 1
@@ -123,8 +124,9 @@ def audit(repo: Path, origin: str, base: str) -> None:
             resolve(value, owner, file.suffix + '-dependency')
     assert all(counts[kind] for kind in ('img:src', 'a:href', 'link:href', 'script:src', 'srcset', '.css-dependency', '.js-dependency')), counts
     assert (repo / '.nojekyll').is_file()
+    assert (repo / 'index.html').is_file()
     if prefix:
-        assert not (repo / base.strip('/')).exists()
+        assert not (repo / base.strip('/') / 'export-manifest.json').exists()
     assert not any((repo / name).exists() for name in ('src', 'backend', 'frontend', 'export-src', 'node_modules'))
     print(f'PASS offline audit {origin}{base}: {len(html_files)} HTML files; {dict(counts)}; {len(external)} distinct external references classified, not fetched')
 
@@ -239,12 +241,12 @@ def fixtures(root: Path, frontend: Path) -> None:
         return {'schema': 'page.sections.v1', 'sections': list(sections)}
     with SessionLocal() as db:
         db.add(SiteConfig(id=1, identity_json={'site_name': 'Synthetic CP2', 'logo_path': original}, seo_defaults_json={}))
-        db.add(FooterSettings(id=1, show_custom_links=True, show_social_links=True, content_json={
+        db.add(FooterSettings(id=1, show_page_links=True, show_custom_links=True, show_social_links=True, content_json={
             'custom_links': [{'id': 'nested', 'label': 'Footer nested', 'href': '/about/nested?q=footer#part'},
                              {'id': 'external', 'label': 'External', 'href': '//example.net/resource'}],
             'social_links': [{'platform': 'other', 'label': 'Mail', 'href': 'mailto:synthetic@example.net'}]}))
         hero = {'id': 'hero', 'type': 'hero', 'layout': 'hero.image_right', 'content': {
-            'headline': 'Synthetic home', 'image': {'path': original + '?v=1#image', 'alt': 'Synthetic original', 'link': {'href': '/art/painting/blue'}},
+            'headline': 'Synthetic home', 'image': {'path': original + '?v=1#image', 'alt': 'Synthetic original', 'link': {'href': '/about/nested?from=image#part'}},
             'primary_action': {'label': 'Nested CTA', 'href': '/about/nested?from=cta#part'},
             'secondary_action': {'label': 'Email', 'href': 'mailto:synthetic@example.net'}}}
         grid = {'id': 'grid', 'type': 'thumbnail_grid', 'layout': 'thumbnail_grid.grid', 'content': {'heading': 'Synthetic thumbnails', 'thumbnails': [
@@ -256,7 +258,8 @@ def fixtures(root: Path, frontend: Path) -> None:
         db.add(Media(file_key='synthetic', media_type='image', media_role='media_image', status='published',
                      file_path=original, thumb_path=explicit, collection='art', category='painting', slug='blue', title='Synthetic blue'))
         db.commit()
-        for origin, base in [('https://wendyfostercreative.com', '/'), ('https://example.github.io', '/portfolio')]:
+        for origin, base in [('https://wendyfostercreative.com', '/'), ('https://example.github.io', '/portfolio'),
+                             ('https://example.github.io', '/about')]:
             settings = ExportBuildSettings(public_site_url=origin + '/', base_path=base)
             response = post_export_build(settings, None, db)
             result = response.data.run
@@ -275,6 +278,11 @@ def fixtures(root: Path, frontend: Path) -> None:
             nested = (repo / 'about/nested/index.html').read_text()
             assert f'href="{prefix}/about/nested?from=cta#part"' in home
             assert f'href="{prefix}/about/nested?q=footer#part"' in home
+            assert f'href="{prefix}/about/nested?from=image#part"' in home
+            assert f'href="{prefix}/about/nested#part"' in nested
+            for tag in ('header', 'footer'):
+                region = re.search(fr'<{tag}\b[^>]*>(.*?)</{tag}>', home, re.S)
+                assert region and f'href="{prefix}/about/nested"' in region[1], (base, tag)
             assert f'src="{prefix}{original}?v=1#image"' in home
             for image in (explicit, original):
                 assert f'src="{prefix}{image}"' in nested

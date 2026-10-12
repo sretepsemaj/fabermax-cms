@@ -1,5 +1,5 @@
 ---
-import { withBasePath } from '../../lib/publicPath';
+import { fromSitePath, withBasePath } from '../../lib/publicPath';
 
 type MediaShape = 'square' | 'wide' | 'natural';
 type MediaWidth = 'hero' | 'default' | 'full';
@@ -28,7 +28,7 @@ const {
 } = Astro.props;
 
 const imageSrc = withBasePath(typeof src === 'string' ? src.trim() : '');
-const imageHref = withBasePath(typeof href === 'string' ? href.trim() : '');
+const imageHref = fromSitePath(typeof href === 'string' ? href.trim() : '');
 const imageAlt = typeof alt === 'string' ? alt : '';
 const accessibleLabel = imageAlt || labelFallback || 'View image link';
 const classes = ['public-media-figure', className].filter(Boolean).join(' ');
