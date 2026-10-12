@@ -88,8 +88,16 @@ def push_repo_to_remote(*, run: ExportRun, repo_path: Path, remote_url: str, pri
 
 
 def _replace_tree(source: Path, target: Path) -> None:
+    source_cname = source / "CNAME"
+    target_cname = target / "CNAME"
+    # Check before deleting anything, and compare bytes without domain normalization.
+    if source_cname.exists() and target_cname.exists():
+        if source_cname.read_bytes() != target_cname.read_bytes():
+            raise RuntimeError("CNAME conflict: generated output differs from destination; destination left unchanged.")
+    preserve_cname = target_cname.exists() and not source_cname.exists()
+
     for child in target.iterdir():
-        if child.name == ".git":
+        if child.name == ".git" or (child.name == "CNAME" and preserve_cname):
             continue
         if child.is_dir():
             shutil.rmtree(child)
