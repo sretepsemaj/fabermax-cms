@@ -1,0 +1,98 @@
+{
+  "content": {
+    "schema": "page.sections.v1",
+    "sections": [
+      {
+        "id": "sec_home_statement",
+        "type": "hero",
+        "layout": "hero.statement",
+        "content": {
+          "quote": "If you have one foot in the canoe and one foot in the boat, you will end up in the river.",
+          "attribution": "– Native proverb",
+          "paragraph_one": "I have always been driven by two passions: visual art and creative writing. For years, I saw them as separate forms of creativity. But after meeting artists who painted and worked with clay, and writers who created advertising copy and poetry, I realized that my writing and art are one creative practice expressed in two forms.",
+          "paragraph_two": "I am a writer and I am an artist and like a good relationship, the two endeavors feed and nurture each other giving one space when they need it and balance the strength of the other.",
+          "primary_action": {
+            "label": "Art",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": "/gallery"
+          },
+          "secondary_action": {
+            "label": "Writing",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": "/writing"
+          }
+        }
+      },
+      {
+        "id": "sec_25j9e7kn",
+        "type": "hero",
+        "layout": "hero.image_right",
+        "content": {
+          "eyebrow": "",
+          "headline": "Wendy Foster Art",
+          "body": "",
+          "image": {
+            "source": "path",
+            "path": "/media/images/home/webp/home-section-hero-wendyfosterbosquemixedmedia30x60-37f24b347d55419b8b93d959f9a52f96.webp",
+            "alt": "",
+            "shape": "natural",
+            "link": {
+              "label": "",
+              "target_type": "external_url",
+              "page_id": null,
+              "href": "/gallery"
+            }
+          },
+          "primary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          },
+          "secondary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          }
+        }
+      },
+      {
+        "id": "sec_9gaa288k",
+        "type": "hero",
+        "layout": "hero.image_right",
+        "content": {
+          "eyebrow": "",
+          "headline": "Wendy Foster Writing",
+          "body": "",
+          "image": {
+            "source": "path",
+            "path": "/media/images/home/webp/home-section-hero-wendyfosterbosquemixedmedia30x60-bd5dd427ddb043f38ab4de584297f82e.webp",
+            "alt": "",
+            "shape": "natural",
+            "link": {
+              "label": "",
+              "target_type": "external_url",
+              "page_id": null,
+              "href": ""
+            }
+          },
+          "primary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          },
+          "secondary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          }
+        }
+      }
+    ]
+  }
+}

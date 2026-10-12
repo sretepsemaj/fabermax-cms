@@ -1,6 +1,10 @@
 import type { PageSectionAction, PageSectionImage } from '../../../sections/core/types';
 
 export type HomeHeroSectionContent = {
+	quote?: string;
+	attribution?: string;
+	paragraph_one?: string;
+	paragraph_two?: string;
 	eyebrow: string;
 	headline: string;
 	body: string;
