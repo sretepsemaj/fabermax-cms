@@ -149,3 +149,53 @@ python3 tests/scripts/prepare_test_db.py --reset
 
 If you run the prepare script by itself, the backend will not use that DB unless
 Uvicorn is started with matching `DATA_DIR`, `DB_PATH`, and `DATABASE_URL`.
+
+## CP4: Minimal Writing Page
+
+The proposed request body is `content-proposals/cp4/writing.create.json` at the
+repository root. It uses the existing Content template and a single centered
+Content Hero: a Writing heading and a short placeholder message. No samples,
+biography, images, special template, or site synchronization service is needed.
+The CMS database remains authoritative; this file is an unapplied proposal, not
+an alternative content source consumed by the public frontend.
+
+The payload creates a **draft**, with navigation enabled for eventual publication.
+Its blank navigation order sorts after explicitly ordered pages. Contact access
+uses the existing Contact navigation item. Before any separately approved customer
+application, confirm `/writing` is unused and the actual Contact destination is
+published and present in navigation. Do not silently overwrite an existing page.
+Future edits belong in the CMS page editor (Content Hero headline/body fields).
+
+Run the module from `backend/` with the application requirements installed in an
+isolated Python environment, and Node/npm available:
+
+```bash
+python -B -m tests.services.export.test_cp4_writing
+# Optionally retain a synthetic preview in a NEW directory outside the checkout:
+python -B -m tests.services.export.test_cp4_writing --preview-dir /tmp/cms-cp4-preview
+```
+
+This module does not use pytest or the live API-flow server. It excludes inherited
+configuration, uses temporary database/media/key paths, and calls the real page
+routers in-process with test-only authentication overrides. It proves draft
+exclusion and editing, then publishes **only the disposable staging record** via
+the normal update API. Existing staging content/media must remain unchanged.
+Frontend dependencies are installed with `npm ci` in a disposable source copy;
+static builds reject API fetches. Root, `/portfolio`, and `/writing` deployment
+bases exercise routes, navigation, canonical/assets, the text-only hero, and
+unchanged image-bearing layouts. CP2's shared offline audit checks every discovered
+reference without inserting its visible asset-probe fixture into this preview.
+
+The optional retained directory contains a synthetic site, not Wendy's existing
+website. To review it locally (root-base output):
+
+```bash
+python3 -m http.server 8080 --bind 127.0.0.1 --directory /tmp/cms-cp4-preview
+# Open http://127.0.0.1:8080/writing/
+```
+
+The exported canonical URLs retain the selected public destination; serving the
+files locally does not publish there. Automated HTML checks are not browser or
+visual approval. Customer-content application and deployment remain separate,
+explicitly authorized steps. The proposal is never automatically applied to a
+customer database by this module.
