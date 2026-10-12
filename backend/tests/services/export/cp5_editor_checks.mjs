@@ -62,6 +62,33 @@ changed(layout);
 for (const { key } of fields.HOME_STATEMENT_FIELDS) assert.equal(saved().sections[0].content[key], expected[key]);
 assert.deepEqual(saved().sections.slice(1), payload.content.sections.slice(1));
 
+// Linked-heading layout reuses the ordinary headline/primary-action controls.
+// Switching layouts must preserve both the target and any stored image fields.
+const hero = editor.querySelector(`[data-section-editor-card][data-section-id="${payload.content.sections[1].id}"]`);
+const heroLayout = hero.querySelector('[data-section-layout-select]');
+assert(heroLayout.querySelector('option[value="hero.link"]'));
+const headline = hero.querySelector('[data-section-field="headline"]');
+const target = hero.querySelector('[data-section-action="primary_action"] [data-section-action-field="href"]');
+const originalHeadline = headline.value, originalTarget = target.value, originalLayout = heroLayout.value;
+heroLayout.value = 'hero.link';
+headline.value = 'Editable linked heading';
+target.value = '/writing';
+changed(heroLayout);
+submitted();
+assert.equal(saved().sections[1].layout, 'hero.link');
+assert.equal(saved().sections[1].content.headline, headline.value);
+assert.equal(saved().sections[1].content.primary_action.href, '/writing');
+heroLayout.value = 'hero.image_right';
+changed(heroLayout);
+assert.equal(saved().sections[1].content.primary_action.href, '/writing');
+assert.deepEqual(saved().sections[1].content.image, payload.content.sections[1].content.image);
+heroLayout.value = originalLayout;
+headline.value = originalHeadline;
+target.value = originalTarget;
+changed(heroLayout);
+submitted();
+assert.deepEqual(saved().sections.slice(1), payload.content.sections.slice(1));
+
 // Exercise the actual Add Section click path, not just the server-rendered form.
 const type = editor.querySelector('[data-section-type-select]');
 type.value = 'hero';
@@ -84,4 +111,4 @@ assert.equal(saved().sections[3].layout, 'hero.statement');
 for (const { key } of fields.HOME_STATEMENT_FIELDS) assert.equal(saved().sections[3].content[key], expected[key]);
 assert.deepEqual(saved().sections.slice(1, 3), payload.content.sections.slice(1));
 dom.window.close();
-console.log('PASS CP5 editor: initial save, verbatim editing, layout switching, dynamic addition, legacy sections preserved (DOM-level, not browser)');
+console.log('PASS CP5 editor: initial save, verbatim editing, layout switching, dynamic addition, legacy sections preserved, linked-heading controls round-trip (DOM-level, not browser)');

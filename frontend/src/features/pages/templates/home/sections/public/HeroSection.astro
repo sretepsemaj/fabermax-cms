@@ -24,8 +24,14 @@ const centered = !(imageRight && hasImage);
 ---
 {section.layout === 'hero.statement' ? (
 	<StatementHeroSection section={section} />
+) : section.layout === 'hero.link' ? (
+	<SectionShell spacing="compact" data-home-hero={section.layout}>
+		<PageContainer width="content">
+			<SectionHeading eyebrow={content.eyebrow} heading={content.headline} headingHref={primary.href} body={content.body} as="h2" size="section" />
+		</PageContainer>
+	</SectionShell>
 ) : (
-<SectionShell spacing="hero">
+<SectionShell spacing="hero" data-home-hero={section.layout} data-has-image={hasImage ? 'true' : 'false'}>
 	<PageContainer class:list={['grid gap-12', !centered ? 'md:grid-cols-[minmax(0,1fr)_minmax(18rem,28rem)] md:items-center' : 'justify-items-center text-center']}>
 		<div class:list={['grid max-w-3xl gap-5', centered ? 'justify-items-center' : '']}>
 			<SectionHeading

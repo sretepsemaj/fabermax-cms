@@ -1,4 +1,6 @@
 ---
+import { fromSitePath } from '../../lib/publicPath';
+
 type HeadingAlign = 'left' | 'center' | 'right';
 type HeadingSize = 'display' | 'hero' | 'section' | 'compact';
 type HeadingTag = 'h1' | 'h2' | 'h3';
@@ -6,6 +8,7 @@ type HeadingTag = 'h1' | 'h2' | 'h3';
 interface Props {
 	eyebrow?: string | null;
 	heading?: string | null;
+	headingHref?: string | null;
 	body?: string | null;
 	as?: HeadingTag;
 	align?: HeadingAlign;
@@ -16,6 +19,7 @@ interface Props {
 const {
 	eyebrow,
 	heading,
+	headingHref,
 	body,
 	as = 'h2',
 	align = 'left',
@@ -30,7 +34,7 @@ const classes = ['public-section-heading', className].filter(Boolean).join(' ');
 
 <div class={classes} data-align={align} data-size={size} {...rest}>
 	{eyebrow ? <p class="public-section-heading__eyebrow">{eyebrow}</p> : null}
-	{heading ? <Heading class="public-section-heading__title">{heading}</Heading> : null}
+	{heading ? <Heading class="public-section-heading__title">{headingHref?.trim() ? <a class="public-section-heading__link" href={fromSitePath(headingHref.trim())}>{heading}</a> : heading}</Heading> : null}
 	{body ? <p class="public-section-heading__body">{body}</p> : null}
 </div>
 
@@ -72,19 +76,19 @@ const classes = ['public-section-heading', className].filter(Boolean).join(' ');
 	}
 
 	.public-section-heading__title {
-		font-size: 1.875rem;
-		font-weight: var(--site-font-weight-semibold, 600);
+		font-size: var(--public-title-size, 1.875rem);
+		font-weight: var(--public-heading-weight, var(--site-font-weight-semibold, 600));
 		letter-spacing: -0.025em;
 		margin: 0;
 	}
 
 	.public-section-heading[data-size='hero'] .public-section-heading__title {
-		font-size: 2.25rem;
+		font-size: var(--public-title-large, 2.25rem);
 		max-width: 42rem;
 	}
 
 	.public-section-heading[data-size='display'] .public-section-heading__title {
-		font-size: 2.25rem;
+		font-size: var(--public-title-large, 2.25rem);
 		max-width: 42rem;
 	}
 
@@ -92,10 +96,21 @@ const classes = ['public-section-heading', className].filter(Boolean).join(' ');
 		font-size: 1.5rem;
 	}
 
+	.public-section-heading__link {
+		display: inline-block;
+		min-height: 44px;
+		color: inherit;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+	}
+
+	.public-section-heading__link:hover { color: var(--site-color-text-muted); }
+
 	.public-section-heading__body {
 		color: var(--site-color-text-muted);
-		font-size: 1rem;
-		line-height: 2;
+		font-size: var(--public-body-size, 1rem);
+		line-height: var(--public-body-leading, 2);
 		margin: 0;
 		max-width: 42rem;
 	}
@@ -106,24 +121,24 @@ const classes = ['public-section-heading', className].filter(Boolean).join(' ');
 	}
 
 	.public-section-heading[data-size='hero'] .public-section-heading__body {
-		font-size: 1rem;
+		font-size: var(--public-body-size, 1rem);
 	}
 
 	@media (min-width: 768px) {
 		.public-section-heading__title {
-			font-size: 2.25rem;
+			font-size: var(--public-title-size, 2.25rem);
 		}
 
 		.public-section-heading[data-size='hero'] .public-section-heading__title {
-			font-size: 2.25rem;
+			font-size: var(--public-title-large, 2.25rem);
 		}
 
 		.public-section-heading[data-size='display'] .public-section-heading__title {
-			font-size: 3rem;
+			font-size: var(--public-title-large, 3rem);
 		}
 
 		.public-section-heading[data-size='hero'] .public-section-heading__body {
-			font-size: 1.125rem;
+			font-size: var(--public-body-size, 1.125rem);
 		}
 	}
 </style>

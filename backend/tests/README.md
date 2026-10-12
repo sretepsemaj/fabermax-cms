@@ -252,3 +252,92 @@ excluded from the output audit; they must never be included in customer previews
 The test runner does not start servers, apply customer updates, or deploy. A
 real-content-copy preview is a separate local review artifact, not a live CMS
 editor. Final typography, spacing, and wider site design remain CP6 work.
+
+## CP6: Public Editorial Polish
+
+This package changes public presentation plus the explicitly requested homepage
+link/image revision following the first visual review. Proposed
+site-specific settings remain unapplied in `content-proposals/cp6/`:
+
+- `site-theme.patch.json`: `PATCH /api/admin/v1/site-config`, existing theme fields
+  only (matching Georgia page/brand/navigation type, neutral colors, widths,
+  and radii). Identity, logo, and SEO values are retained by the existing API.
+- `header.update.json`: a **full** `PUT /api/admin/v1/header-nav` settings body.
+  Compare with current header settings before application; this is not a partial
+  patch and must not silently replace newer choices.
+
+- `home.update.json`: content-only `PATCH /api/admin/v1/pages/{home_id}` after
+  CP5. This is a full content replacement, guarded against anything other than the
+  exact CP5 baseline. It removes the statement's small action links and clears the
+  two supporting images, retaining section IDs/order and exact statement/headline
+  wording. The two headings link to `/gallery` and `/writing`. Do not reapply over
+  newer edits. CP5's original proposal remains unchanged as the preceding baseline.
+
+Preview settings are applied only after staging CP4/CP5 and this authorized home
+revision. Other page records, About text/portrait, Series links, Contact details,
+and all media records/files remain unchanged. Removing homepage image references
+is not deletion of their media files. Sparse Contact content remains unchanged.
+The reusable opt-in `hero.link` layout uses existing Headline and Primary action
+target controls; no new section type or hidden renderer-only fields are introduced.
+Images and secondary actions are not displayed in that layout, but remain editable
+and survive layout switches. Missing targets render plain headings, not dead links.
+
+Public sizing/spacing/reading styles are scoped under `data-site-surface="public"`
+in `frontend/src/styles/public.css`; the admin surface retains the component
+fallbacks and protected admin tokens. Existing CMS theme inheritance still applies
+as before. The public mobile menu is separate from the old admin-header menu;
+it uses native details/summary, an independent home link, keyboard activation,
+and Escape-to-close. The layout owns the single main landmark and skip target.
+
+Gallery and category routes reuse the same ImageGrid. Images use their full file
+rather than potentially cropped thumbnail derivatives, fitting within balanced
+image areas without stretching or cropping. Captions/prices remain controlled by
+the existing gallery settings. Natural Series thumbnails also fit without cropping;
+explicit square/wide thumbnail choices are retained. Detail pages retain orientation
+presets and route/Back-link logic. Known legacy web fonts load only when selected;
+the proposed web-safe font stacks require no third-party font requests.
+
+From `backend/`, using isolated application dependencies and Node/npm:
+
+```bash
+python -B -m tests.services.export.test_cp6_editorial
+```
+
+That performs synthetic API/export, content-preservation, theme contrast, font
+selection and linked-heading checks, including real editor DOM round-trips using
+**jsdom@26.1.0 in a temporary directory**. Test-only editor routes are removed before
+public export audits and browser checks. Browser validation is **not** implied unless explicitly enabled.
+Install Playwright 1.58.2 and its Chromium headless shell in disposable directories,
+not the application's frontend dependency tree (no project lockfile changes):
+
+```bash
+npm install --prefix /tmp/cp6-browser-tools --no-save --package-lock=false --ignore-scripts playwright@1.58.2
+PLAYWRIGHT_BROWSERS_PATH=/tmp/cp6-browser-cache node /tmp/cp6-browser-tools/node_modules/playwright/cli.js install chromium --only-shell
+python -B -m tests.services.export.test_cp6_editorial --browser-tools /tmp/cp6-browser-tools --browser-cache /tmp/cp6-browser-cache --reports /tmp/cp6-browser-reports
+```
+
+Browser checks cover every generated index page at 320, 375, 768, 1024, and 1440px,
+200% text enlargement, matching header/footer/body fonts, both homepage link
+navigations, image aspect ratios, mobile touch targets, keyboard menu
+activation/Escape, skip navigation, visible link focus, local resources and public
+CSS isolation from the admin surface. Screenshots are retained at 375 and 1440px.
+An ephemeral **127.0.0.1-only** server is closed in `finally`; no persistent preview
+server or public deployment is started. External browser requests are blocked.
+Tests use reduced motion; this is Chromium coverage, not certification across all
+browsers/devices or assistive technologies. Final visual approval remains human.
+
+### GitHub export wording
+
+The admin action is labelled **Export to GitHub**, not Deploy. It still calls
+`POST /api/admin/v1/export/publish` and retains the existing result status values
+for API compatibility. Build first: this action pushes the latest built export;
+it does not rebuild changed CMS content, change Pages settings, or verify the live
+site. Push success and unchanged results explicitly direct users to check GitHub
+Pages deployment status. Dashboard, English/German labels, and Orion step guidance
+use the same distinction.
+
+`python -B -m tests.services.export.test_publish_endpoint` checks endpoint contracts,
+messages and translations with all Git operations mocked. CP2's module runner also
+executes the actual admin client script against DOM/fetch doubles for published,
+unchanged, blocked and failed responses, verifying the existing request contract
+and progress/result wording. Neither check exports to a real GitHub repository.

@@ -3,47 +3,29 @@ import type { ImageMediaViewItem } from '../../../../../media/images/core/types'
 import { withBasePath } from '../../../../../../lib/publicPath';
 import type { ImageGalleryDisplay } from '../../schema/types';
 
-type Props = {
-	items: ImageMediaViewItem[];
-	display: ImageGalleryDisplay;
-};
-
+type Props = { items: ImageMediaViewItem[]; display: ImageGalleryDisplay };
 const { items, display } = Astro.props as Props;
-
-function thumbnailImageClass(item: ImageMediaViewItem): string {
-	if (item.detail_display_preset === 'vertical') {
-		return 'mx-auto h-full max-w-[62%] object-contain transition group-hover:opacity-90';
-	}
-	if (item.detail_display_preset === 'horizontal') {
-		return 'mx-auto max-h-[62%] w-full object-contain transition group-hover:opacity-90';
-	}
-	return 'h-full w-full object-cover transition group-hover:opacity-90';
-}
 ---
-
-<div class="grid grid-cols-2 gap-4 md:grid-cols-3">
+<div class="public-art-grid">
 	{items.map((item) => {
 		const Tag = item.public_href ? 'a' : 'div';
-		return <Tag
-			href={item.public_href ?? undefined}
-			class="group block overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] text-[var(--site-color-text)]"
-		>
-			<div class="flex aspect-square w-full items-center justify-center bg-[var(--site-color-bg)]">
-				<img
-					src={withBasePath(item.thumb_path ?? item.file_path)}
-					alt={item.title ?? ''}
-					class={thumbnailImageClass(item)}
-				/>
+		return <Tag href={item.public_href ?? undefined} class="public-art-card">
+			<div class="public-art-stage">
+			<img
+				src={withBasePath(item.file_path || item.thumb_path || '')}
+				alt={item.title ?? ''}
+				class="public-art-image"
+				loading="lazy"
+				decoding="async"
+			/>
 			</div>
 			{display.show_title || display.show_description || display.show_price || display.show_collection || display.show_materials ? (
-				<div class="grid gap-1 p-3">
-					{display.show_title && item.title ? <div class="text-sm font-medium">{item.title}</div> : null}
-					{display.show_description && item.description ? <p class="text-sm text-[var(--site-color-text-muted)]">{item.description}</p> : null}
-					{display.show_price && item.price ? <div class="text-sm text-[var(--site-color-text)]">{item.price}</div> : null}
-					{display.show_collection && item.collection ? <div class="text-xs uppercase tracking-wide text-[var(--site-color-text-muted)]">{item.collection}</div> : null}
-					{display.show_materials && item.materials.length > 0 ? (
-						<div class="text-xs text-[var(--site-color-text-muted)]">{item.materials.join(', ')}</div>
-					) : null}
+				<div class="public-art-caption">
+					{display.show_title && item.title ? <div class="public-art-title">{item.title}</div> : null}
+					{display.show_description && item.description ? <p class="public-art-meta">{item.description}</p> : null}
+					{display.show_price && item.price ? <div class="public-art-meta">{item.price}</div> : null}
+					{display.show_collection && item.collection ? <div class="public-art-meta">{item.collection}</div> : null}
+					{display.show_materials && item.materials.length > 0 ? <div class="public-art-meta">{item.materials.join(', ')}</div> : null}
 				</div>
 			) : null}
 		</Tag>;

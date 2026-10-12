@@ -1,14 +1,16 @@
-"""Publish endpoint contract/logging only; the publisher is always mocked.
+"""Export endpoint contract, logging, and wording; Git operations are always mocked.
 
 Run: PYTHONPATH=backend python -B backend/tests/services/export/test_publish_endpoint.py
 No credentials, network, Git operations or actual publishing are used.
 """
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import tempfile
 import unittest
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -75,6 +77,44 @@ class PublishEndpointTests(unittest.TestCase):
                 assert record.exc_info is not None
                 self.assertIs(record.exc_info[1], error)
                 self.assertIsNotNone(record.exc_info[2])
+
+    def test_push_messages_do_not_claim_pages_deployment(self) -> None:
+        from app.services.export import publisher
+
+        root = Path(os.environ['DATA_DIR']) / 'synthetic-build'
+        run = publisher.ExportRun(id='synthetic', created_at=datetime.now(UTC), status='repo_shaped',
+                                  stage='github_publish_not_implemented', output_path=str(root))
+        for changed in (False, True):
+            with self.subTest(changed=changed), \
+                 patch.object(publisher, '_git_env', return_value={}), \
+                 patch.object(publisher, '_replace_tree'), \
+                 patch.object(publisher, '_run_git', return_value='synthetic-commit') as git, \
+                 patch.object(publisher.subprocess, 'run', return_value=subprocess.CompletedProcess([], int(changed))):
+                result = publisher.push_repo_to_remote(run=run, repo_path=root / 'repo',
+                                                       remote_url='/synthetic/customer.git',
+                                                       private_key_path=root / 'unused-key', branch='main')
+                self.assertEqual(result.status, 'published' if changed else 'unchanged')
+                self.assertIn('Check GitHub Pages for deployment status.', result.message)
+                self.assertNotIn('deployed', result.message.lower())
+                pushed = any(call.args[0] == ['git', 'push', 'origin', 'main'] for call in git.call_args_list)
+                self.assertEqual(pushed, changed)
+                if not changed:
+                    self.assertIn('No new commit was pushed.', result.message)
+
+    def test_export_labels_and_translations_match_the_push_boundary(self) -> None:
+        repo = Path(__file__).resolve().parents[4]
+        i18n = repo / 'backend/app/i18n'
+        english = json.loads((i18n / 'en/admin/export.json').read_text())
+        german = json.loads((i18n / 'de/admin/export.json').read_text())
+        self.assertEqual(english.keys(), german.keys())
+        page = (repo / 'frontend/src/pages/admin/export.astro').read_text()
+        for key, value in english.items():
+            self.assertIn(f"t('{key}', '{value}')", page, key)
+        self.assertEqual(english['admin.export.deploy.button'], 'Export to GitHub')
+        for locale in ('en', 'de'):
+            dashboard = json.loads((i18n / locale / 'admin/index/export.json').read_text())
+            self.assertNotIn('Export & Deploy', dashboard.values())
+        self.assertIn('does not rebuild the site', english['admin.export.deploy.note'])
 
     def test_process_control_exceptions_are_not_swallowed(self) -> None:
         for error in (KeyboardInterrupt(), SystemExit(1)):
