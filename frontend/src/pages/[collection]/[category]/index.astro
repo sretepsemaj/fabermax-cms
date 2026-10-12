@@ -1,7 +1,9 @@
 ---
 import Layout from '../../../layouts/BaseLayout.astro';
 
-import { withBasePath } from '../../../lib/publicPath';
+import { fromSitePath, withBasePath } from '../../../lib/publicPath';
+import { collectionPagePath } from '../../../features/media/core/publicRoutes';
+import { getCmsPages } from '../../../features/pages/public/api';
 import { getMedia } from '../../../features/media/public/api';
 import { toImageMediaViewItems } from '../../../features/media/images/core/normalize';
 
@@ -51,7 +53,13 @@ try {
 const collectionLabel = labelize(collection);
 const categoryLabel = labelize(category);
 const pageTitle = [collectionLabel, categoryLabel].filter(Boolean).join(' / ') || 'Gallery';
-const backHref = withBasePath(collection ? `/${collection}` : '/');
+let backPath = '/';
+try {
+	backPath = collectionPagePath(collection, await getCmsPages({ apiBaseUrl }));
+} catch {
+	// The home route remains available if the published page list cannot be loaded.
+}
+const backHref = fromSitePath(backPath);
 
 function thumbnailImageClass(item): string {
 	if (item.detail_display_preset === 'vertical') {
@@ -80,9 +88,10 @@ function thumbnailImageClass(item): string {
 
 		{items.length > 0 ? (
 			<div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3">
-				{items.map((item) => (
-					<a
-						href={item.public_href ?? '#'}
+				{items.map((item) => {
+					const Tag = item.public_href ? 'a' : 'div';
+					return <Tag
+						href={item.public_href ?? undefined}
 						class="group block overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] text-[var(--site-color-text)]"
 					>
 						<div class="flex aspect-square w-full items-center justify-center bg-[var(--site-color-bg)]">
@@ -98,8 +107,8 @@ function thumbnailImageClass(item): string {
 								{item.price ? <div class="text-sm text-[var(--site-color-text-muted)]">{item.price}</div> : null}
 							</div>
 						) : null}
-					</a>
-				))}
+					</Tag>;
+				})}
 			</div>
 		) : (
 			<p class="mt-8 text-sm text-[var(--site-color-text-muted)]">No images found.</p>

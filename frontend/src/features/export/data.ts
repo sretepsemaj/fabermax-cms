@@ -1,4 +1,5 @@
 import { normalizeMediaItem } from '../media/core/normalize';
+import { artworkRoute } from '../media/core/publicRoutes';
 import type { MediaItem } from '../media/core/types';
 import { normalizeCmsPagePath } from '../pages/core/pagePaths';
 import { normalizeCmsPage } from '../pages/core/normalize';
@@ -81,9 +82,9 @@ export function getExportMediaCategoryRoutes(): Array<{ collection: string; cate
 	const seen = new Set<string>();
 	const routes: Array<{ collection: string; category: string }> = [];
 	for (const item of getExportMedia()) {
-		const collection = String(item.collection || '').trim();
-		const category = String(item.category || '').trim();
-		if (!collection || !category) continue;
+		const route = artworkRoute(item);
+		if (!route) continue;
+		const { collection, category } = route;
 		const key = `${collection}\n${category}`;
 		if (seen.has(key)) continue;
 		seen.add(key);
@@ -96,10 +97,9 @@ export function getExportMediaDetailRoutes(): Array<{ collection: string; catego
 	const seen = new Set<string>();
 	const routes: Array<{ collection: string; category: string; slug: string }> = [];
 	for (const item of getExportMedia()) {
-		const collection = String(item.collection || '').trim();
-		const category = String(item.category || '').trim();
-		const slug = String(item.slug || '').trim();
-		if (!collection || !category || !slug) continue;
+		const route = artworkRoute(item);
+		if (!route) continue;
+		const { collection, category, slug } = route;
 		const key = `${collection}\n${category}\n${slug}`;
 		if (seen.has(key)) continue;
 		seen.add(key);

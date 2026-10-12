@@ -7,7 +7,7 @@ import SectionHeading from '../../../../../components/public/SectionHeading.astr
 import SectionShell from '../../../../../components/public/SectionShell.astro';
 import Button from '../../../../../components/ui/Button.astro';
 import { mediaCollectionKeyFromPath } from '../../../../media/core/collections';
-import { withBasePath } from '../../../../../lib/publicPath';
+import { fromSitePath } from '../../../../../lib/publicPath';
 import { getMedia } from '../../../../media/public/api';
 import { toImageMediaViewItems } from '../../../../media/images/core/normalize';
 
@@ -54,7 +54,7 @@ const LayoutComponent = imageGalleryLayoutRegistry[content.display.layout_varian
 		{content.links.length > 0 ? (
 			<nav class="flex w-full flex-wrap gap-2" aria-label="Gallery links">
 				{content.links.map((link) => (
-					<Button href={withBasePath(link.url)} variant="outline" tone="neutral" class="text-sm">
+					<Button href={fromSitePath(link.url)} variant="outline" tone="neutral" class="text-sm">
 						{link.label}
 					</Button>
 				))}

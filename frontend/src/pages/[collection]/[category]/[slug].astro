@@ -1,7 +1,7 @@
 ---
 import Layout from '../../../layouts/BaseLayout.astro';
 
-import { withBasePath } from '../../../lib/publicPath';
+import { fromSitePath, withBasePath } from '../../../lib/publicPath';
 import { loadImageByPath } from '../../../features/media/images/public/ssr';
 import type { ImageMediaItem } from '../../../features/media/images/core/types';
 
@@ -44,7 +44,7 @@ const detailClass = detailPreset === 'horizontal' ? 'max-w-[var(--site-content-w
 <Layout title={pageTitle} description={pageDescription} canonical={Astro.url.toString()}>
 	<main class="mx-auto max-w-[var(--site-container-width)] p-6 text-[var(--site-color-text)]">
 		<a
-			href={withBasePath(`/${collection}`)}
+			href={fromSitePath(item ? `/${encodeURIComponent(collection)}/${encodeURIComponent(category)}` : '/')}
 			class="inline-flex rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-4 py-2 text-sm font-medium text-[var(--site-color-button-text)] transition-colors hover:bg-[var(--site-color-button-bg-hover)] hover:text-[var(--site-color-button-text-hover)]"
 		>
 			Back
