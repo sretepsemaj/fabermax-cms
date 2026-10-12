@@ -70,7 +70,7 @@ def css_refs(text: str) -> list[str]:
     return [match[1] for match in re.findall(r'url\(\s*([\"\']?)(.*?)\1\s*\)', text)] + re.findall(r'@import\s+[\"\']([^\"\']+)', text)
 
 
-def audit(repo: Path, origin: str, base: str) -> None:
+def audit(repo: Path, origin: str, base: str, *, require_asset_probe: bool = True) -> None:
     prefix = '' if base == '/' else base
     counts: Counter = Counter()
     external: set[str] = set()
@@ -122,7 +122,12 @@ def audit(repo: Path, origin: str, base: str) -> None:
         owner = origin + prefix + '/' + file.relative_to(repo).as_posix()
         for value in css_refs(file.read_text()) if file.suffix == '.css' else js_refs(file.read_text()):
             resolve(value, owner, file.suffix + '-dependency')
-    assert all(counts[kind] for kind in ('img:src', 'a:href', 'link:href', 'script:src', 'srcset', '.css-dependency', '.js-dependency')), counts
+    required_kinds = ('img:src', 'a:href', 'link:href')
+    if require_asset_probe:
+        required_kinds += ('script:src', 'srcset', '.css-dependency', '.js-dependency')
+    # Minimal previews need not inject CP2's visible synthetic asset probe.
+    # All discovered references are still resolved above in either mode.
+    assert all(counts[kind] for kind in required_kinds), counts
     assert (repo / '.nojekyll').is_file()
     assert (repo / 'index.html').is_file()
     if prefix:
