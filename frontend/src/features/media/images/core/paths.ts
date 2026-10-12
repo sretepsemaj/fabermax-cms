@@ -8,7 +8,7 @@ function safeSegment(value: string): string {
 }
 
 function isAbsoluteUrl(value: string): boolean {
-	return value.startsWith('http://') || value.startsWith('https://');
+	return /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(value);
 }
 
 function normalizeImageMediaPath(path: string): string {

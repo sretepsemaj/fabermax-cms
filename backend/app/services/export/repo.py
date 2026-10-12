@@ -66,6 +66,7 @@ def build_repo_manifest(*, workspace: Path, run_id: str) -> dict[str, Any]:
             "snapshot": "../snapshot",
             "repo": ".",
         },
+        "settings": settings,
         "publish_model": {
             "repo_scope": "one_persistent_repo_per_customer_website",
             "branch": "main",

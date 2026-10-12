@@ -27,6 +27,7 @@ def main() -> None:
     from app.api.endpoints.admin.export import post_export_build, post_export_deploy_key, post_export_publish
     from app.db import SessionLocal, init_db
     from app.models import CmsPage, Media
+    from app.schemas.export import ExportBuildSettings
 
     run(["git", "init", "--bare", str(remote)], cwd=root)
     media_file = data_dir / "media" / "images" / "library" / "webp" / "publish.webp"
@@ -45,7 +46,7 @@ def main() -> None:
         db.add(Media(file_key="publish", media_type="image", media_role="media_image", status="published", file_path="/media/images/library/webp/publish.webp", slug="publish", title="Publish"))
         db.commit()
         post_export_deploy_key(None)
-        build = post_export_build(None, None, db)
+        build = post_export_build(ExportBuildSettings(public_site_url="https://example.test"), None, db)
         assert build.data is not None
         workspace = Path(build.data.run.output_path or "")
         assert (workspace / "repo" / "index.html").is_file()
