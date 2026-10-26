@@ -3,6 +3,13 @@
 Usage, from the repository root:
   .venv/bin/python backend/app/utils/scripts/admin_access.py operator <email-or-username> [--off]
   .venv/bin/python backend/app/utils/scripts/admin_access.py deactivate <email-or-username>
+  .venv/bin/python backend/app/utils/scripts/admin_access.py create-user <email>
+  .venv/bin/python backend/app/utils/scripts/admin_access.py set-password <email-or-username>
+  .venv/bin/python backend/app/utils/scripts/admin_access.py add-member <email-or-username> <site-slug> [--role owner|editor]
+
+create-user and set-password take the password from ADMIN_NEW_PASSWORD; without
+it they generate one and print it once. Passwords are never command arguments,
+so they stay out of shell history and process lists.
 
 The database comes from DATABASE_URL (see app/core/config.py). It is migrated
 to the latest revision first, like starting the backend. Back up real data
@@ -12,6 +19,8 @@ before running this against it.
 from __future__ import annotations
 
 import argparse
+import os
+import secrets
 import sys
 from pathlib import Path
 
@@ -21,10 +30,21 @@ if str(BACKEND_ROOT) not in sys.path:
 
 from app.db import SessionLocal, init_db  # noqa: E402
 from app.services.auth.admin.access import (  # noqa: E402
+    SITE_ROLES,
     AdminAccessError,
+    add_site_member,
+    create_admin_user,
     deactivate_admin_user,
+    set_admin_password,
     set_platform_operator,
 )
+
+
+def _new_password() -> tuple[str, bool]:
+    supplied = os.environ.get("ADMIN_NEW_PASSWORD", "")
+    if supplied:
+        return supplied, False
+    return secrets.token_urlsafe(12), True
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -35,6 +55,14 @@ def main(argv: list[str] | None = None) -> int:
     operator.add_argument("--off", action="store_true", help="remove operator access")
     deactivate = commands.add_parser("deactivate", help="block an account and end its sessions")
     deactivate.add_argument("login", help="email or username")
+    create = commands.add_parser("create-user", help="create an account that logs in with its email")
+    create.add_argument("email")
+    password = commands.add_parser("set-password", help="set a new password and end open sessions")
+    password.add_argument("login", help="email or username")
+    member = commands.add_parser("add-member", help="give an account a role on a site")
+    member.add_argument("login", help="email or username")
+    member.add_argument("site", help="site slug")
+    member.add_argument("--role", choices=SITE_ROLES, default="owner")
     args = parser.parse_args(argv)
 
     init_db()
@@ -44,9 +72,22 @@ def main(argv: list[str] | None = None) -> int:
                 user = set_platform_operator(db, args.login, enabled=not args.off)
                 state = "is" if user.is_platform_operator else "is no longer"
                 print(f"{user.email or user.username} {state} a platform operator")
-            else:
+            elif args.command == "deactivate":
                 user = deactivate_admin_user(db, args.login)
                 print(f"Deactivated {user.email or user.username} and ended its sessions")
+            elif args.command in {"create-user", "set-password"}:
+                new_password, generated = _new_password()
+                if args.command == "create-user":
+                    user = create_admin_user(db, args.email, new_password)
+                    print(f"Created {user.email}")
+                else:
+                    user = set_admin_password(db, args.login, new_password)
+                    print(f"Set a new password for {user.email or user.username} and ended its sessions")
+                if generated:
+                    print(f"Generated password (shown once): {new_password}")
+            else:
+                add_site_member(db, args.login, args.site, role=args.role)
+                print(f"{args.login} is now {args.role} of site {args.site}")
         except AdminAccessError as exc:
             print(exc, file=sys.stderr)
             return 1
