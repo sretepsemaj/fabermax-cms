@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+from typing import Any
+
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.support.api import assert_api_success
 from tests.support.contracts.header_nav import assert_header_nav_contract
-from tests.support.payloads.header_nav import HEADER_NAV_UPDATE
+from tests.support.payloads.header_nav import (
+    HEADER_NAV_INHERITED_FIELDS,
+    HEADER_NAV_UPDATE,
+)
 
 URL = "/api/public/v1/header-nav"
 RESOURCE = "public.header_nav"
@@ -43,3 +49,23 @@ def test_get_public_header_nav_inherits_site_config_header_colors(
 
     header_nav = assert_api_success(res, resource=RESOURCE, action="get")["data"]
     assert header_nav["background_color"] == "#123456"
+
+
+@pytest.mark.parametrize(("field", "theme_path"), HEADER_NAV_INHERITED_FIELDS)
+def test_get_public_header_nav_uses_theme_value_for_blank_field(
+    admin_client: TestClient,
+    field: str,
+    theme_path: tuple[str, ...],
+) -> None:
+    blank = {**HEADER_NAV_UPDATE, **{name: None for name, _ in HEADER_NAV_INHERITED_FIELDS}}
+    admin_client.put("/api/admin/v1/header-nav", json=blank)
+    theme = admin_client.get("/api/admin/v2/site-config").json()["data"]["theme"]
+    expected: Any = theme
+    for key in theme_path:
+        expected = expected[key]
+
+    res = admin_client.get(URL)
+
+    header_nav = assert_api_success(res, resource=RESOURCE, action="get")["data"]
+    assert expected is not None
+    assert header_nav[field] == expected

@@ -1,6 +1,8 @@
 import { asBoolean, asNumber, asObject, asString } from '../../../lib/normalize';
 
+import { HEADER_NAV_INHERITED_FIELDS } from './inheritance';
 import type {
+	AdminHeaderNavSettings,
 	HeaderNavBorderThickness,
 	HeaderNavBrandFontSize,
 	HeaderNavBrandFontWeight,
@@ -11,6 +13,7 @@ import type {
 	HeaderNavFontSize,
 	HeaderNavFontWeight,
 	HeaderNavHeaderHeight,
+	HeaderNavInherited,
 	HeaderNavLayoutPreset,
 	HeaderNavLetterSpacing,
 	HeaderNavLinkSpacing,
@@ -155,5 +158,17 @@ export function normalizeHeaderNavSettings(input: unknown): HeaderNavSettings {
 		border_thickness: asBorderThickness(data.border_thickness),
 
 		updated_at: nullableString(data.updated_at) ?? undefined,
+	};
+}
+
+export function normalizeAdminHeaderNavSettings(input: unknown): AdminHeaderNavSettings {
+	const data = asObject(input);
+	const inherited = asObject(data.inherited);
+
+	return {
+		...normalizeHeaderNavSettings(data),
+		inherited: Object.fromEntries(
+			HEADER_NAV_INHERITED_FIELDS.map((field) => [field, nullableString(inherited[field])]),
+		) as HeaderNavInherited,
 	};
 }

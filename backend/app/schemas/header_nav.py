@@ -144,3 +144,24 @@ class HeaderNavRead(HeaderNavBase):
 
     class Config:
         from_attributes = True
+
+
+class HeaderNavInherited(BaseModel):
+    """Site theme values the header uses wherever its own field is empty."""
+
+    background_color: str | None = None
+    brand_font_color: str | None = None
+    nav_font_family: str | None = None
+    nav_font_color: str | None = None
+    nav_hover_color: str | None = None
+    border_color: str | None = None
+
+
+class HeaderNavAdminRead(HeaderNavRead):
+    """Admin view: the header's own values, with theme fallbacks kept separate.
+
+    Own fields are null when they inherit, so saving the form back unchanged
+    never turns an inherited theme value into a local override.
+    """
+
+    inherited: HeaderNavInherited

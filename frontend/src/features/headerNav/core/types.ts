@@ -62,3 +62,19 @@ export interface NavItem {
 	href: string;
 	enabled: boolean;
 }
+
+export type HeaderNavInheritedField =
+	| 'background_color'
+	| 'brand_font_color'
+	| 'nav_font_family'
+	| 'nav_font_color'
+	| 'nav_hover_color'
+	| 'border_color';
+
+/** Site theme values the header uses wherever its own field is empty. */
+export type HeaderNavInherited = Record<HeaderNavInheritedField, string | null>;
+
+/** Admin view: own values stay empty when inheriting; theme fallbacks are separate. */
+export type AdminHeaderNavSettings = HeaderNavSettings & {
+	inherited: HeaderNavInherited;
+};

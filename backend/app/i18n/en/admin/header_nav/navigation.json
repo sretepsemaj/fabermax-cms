@@ -8,5 +8,6 @@
   "admin.header_nav.navigation.letter_spacing": "Nav letter spacing",
   "admin.header_nav.navigation.link_spacing": "Link spacing",
   "admin.header_nav.navigation.nav_color": "Nav color",
-  "admin.header_nav.navigation.nav_hover_color": "Nav hover color"
+  "admin.header_nav.navigation.nav_hover_color": "Nav hover color",
+  "admin.header_nav.navigation.inherited_from_theme": "From site theme"
 }

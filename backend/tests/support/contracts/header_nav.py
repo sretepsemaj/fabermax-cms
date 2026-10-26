@@ -60,8 +60,27 @@ HEADER_NAV_OPTIONAL_STR_KEYS = {
 
 
 def assert_header_nav_contract(header_nav: Any) -> None:
-    """A header nav object as returned by the admin and public header nav endpoints."""
+    """Effective header nav values, as returned by the public endpoint."""
     assert isinstance(header_nav, dict), "header nav must be an object"
+    _assert_header_nav_fields(header_nav)
+
+
+def assert_admin_header_nav_contract(header_nav: Any) -> None:
+    """Own header nav values plus the separate inherited theme block (admin endpoints)."""
+    assert isinstance(header_nav, dict), "header nav must be an object"
+    fields = {key: value for key, value in header_nav.items() if key != "inherited"}
+    _assert_header_nav_fields(fields)
+
+    inherited = header_nav.get("inherited")
+    assert isinstance(inherited, dict), "admin header nav must include an inherited object"
+    assert set(inherited.keys()) == HEADER_NAV_OPTIONAL_STR_KEYS, (
+        f"inherited keys mismatch: {set(inherited.keys())}"
+    )
+    for key, value in inherited.items():
+        assert value is None or isinstance(value, str), f"inherited.{key} must be a string or null"
+
+
+def _assert_header_nav_fields(header_nav: dict[str, Any]) -> None:
     assert set(header_nav.keys()) == HEADER_NAV_KEYS, (
         f"header nav keys mismatch: missing {HEADER_NAV_KEYS - set(header_nav)}, "
         f"extra {set(header_nav) - HEADER_NAV_KEYS}"

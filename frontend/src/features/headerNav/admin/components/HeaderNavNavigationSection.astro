@@ -4,7 +4,7 @@ import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../components/admin/fields/Input.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
 
-import type { HeaderNavSettings } from '../../core/types';
+import type { AdminHeaderNavSettings } from '../../core/types';
 import {
 	fontSizeOptions,
 	fontWeightOptions,
@@ -14,7 +14,7 @@ import {
 } from '../forms/headerNavFields';
 
 type Props = {
-	headerNav: HeaderNavSettings;
+	headerNav: AdminHeaderNavSettings;
 	t: (key: string, fallback: string) => string;
 };
 
@@ -27,7 +27,14 @@ function optionLabel(group: string, value: string, fallback: string): string {
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-2">
 			<AdminField label={t('admin.header_nav.navigation.font_family', 'Font family')} forId="nav_font_family">
-				<AdminInput id="nav_font_family" name="nav_font_family" value={headerNav.nav_font_family ?? ''} />
+				<AdminInput
+					id="nav_font_family"
+					name="nav_font_family"
+					value={headerNav.nav_font_family ?? ''}
+					placeholder={headerNav.inherited.nav_font_family
+						? `${t('admin.header_nav.navigation.inherited_from_theme', 'From site theme')}: ${headerNav.inherited.nav_font_family}`
+						: undefined}
+				/>
 			</AdminField>
 		</div>
 

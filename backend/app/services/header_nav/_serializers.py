@@ -44,12 +44,8 @@ def _non_empty_string(value: object) -> str | None:
     return normalized or None
 
 
-def serialize_header_nav_with_site_defaults(
-    settings: HeaderNavSettings,
-    site_config: SiteConfigRead,
-) -> dict[str, Any]:
-    payload = serialize_header_nav(settings)
-
+def inherited_header_values(site_config: SiteConfigRead) -> dict[str, str | None]:
+    """Theme values for each header field that can be left empty to inherit."""
     theme = site_config.theme
     theme_fonts = theme.fonts
     theme_colors = theme.colors
@@ -61,11 +57,38 @@ def serialize_header_nav_with_site_defaults(
     header_text = _non_empty_string(header_colors.text if header_colors else None)
     header_border = _non_empty_string(header_colors.border if header_colors else None)
 
-    payload["background_color"] = _non_empty_string(payload.get("background_color")) or header_bg
-    payload["nav_font_family"] = _non_empty_string(payload.get("nav_font_family")) or nav_font
-    payload["nav_font_color"] = _non_empty_string(payload.get("nav_font_color")) or header_text
-    payload["brand_font_color"] = _non_empty_string(payload.get("brand_font_color")) or header_text
-    payload["nav_hover_color"] = _non_empty_string(payload.get("nav_hover_color")) or header_text
-    payload["border_color"] = _non_empty_string(payload.get("border_color")) or header_border
+    return {
+        "background_color": header_bg,
+        "brand_font_color": header_text,
+        "nav_font_family": nav_font,
+        "nav_font_color": header_text,
+        "nav_hover_color": header_text,
+        "border_color": header_border,
+    }
 
+
+def serialize_header_nav_with_site_defaults(
+    settings: HeaderNavSettings,
+    site_config: SiteConfigRead,
+) -> dict[str, Any]:
+    """Effective header values for rendering: own value, else the theme value."""
+    payload = serialize_header_nav(settings)
+
+    for key, inherited in inherited_header_values(site_config).items():
+        payload[key] = _non_empty_string(payload.get(key)) or inherited
+
+    return payload
+
+
+def serialize_admin_header_nav(
+    settings: HeaderNavSettings,
+    site_config: SiteConfigRead,
+) -> dict[str, Any]:
+    """Own header values for editing, with theme fallbacks kept separate."""
+    payload = serialize_header_nav(settings)
+
+    for key in inherited_header_values(site_config):
+        payload[key] = _non_empty_string(payload.get(key))
+
+    payload["inherited"] = inherited_header_values(site_config)
     return payload

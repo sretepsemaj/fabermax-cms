@@ -8,5 +8,6 @@
   "admin.header_nav.navigation.letter_spacing": "Buchstabenabstand der Navigation",
   "admin.header_nav.navigation.link_spacing": "Link-Abstand",
   "admin.header_nav.navigation.nav_color": "Navigationsfarbe",
-  "admin.header_nav.navigation.nav_hover_color": "Navigationsfarbe beim Hover"
+  "admin.header_nav.navigation.nav_hover_color": "Navigationsfarbe beim Hover",
+  "admin.header_nav.navigation.inherited_from_theme": "Aus dem Website-Theme"
 }

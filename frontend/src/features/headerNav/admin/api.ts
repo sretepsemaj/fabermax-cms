@@ -1,25 +1,25 @@
 import { apiFetch } from '../../../lib/api';
 import type { BaseOptions } from '../../../lib/types';
 
-import { normalizeHeaderNavSettings } from '../core/normalize';
-import type { HeaderNavSettings } from '../core/types';
+import { normalizeAdminHeaderNavSettings } from '../core/normalize';
+import type { AdminHeaderNavSettings } from '../core/types';
 import type { HeaderNavUpdatePayload } from './forms/headerNavForm';
 
 export async function getAdminHeaderNavSettings(
 	options: BaseOptions = {},
-): Promise<HeaderNavSettings> {
+): Promise<AdminHeaderNavSettings> {
 	const data = await apiFetch<unknown>('/admin/v1/header-nav', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
 
-	return normalizeHeaderNavSettings(data);
+	return normalizeAdminHeaderNavSettings(data);
 }
 
 export async function updateAdminHeaderNavSettings(
 	payload: HeaderNavUpdatePayload,
 	options: BaseOptions = {},
-): Promise<HeaderNavSettings> {
+): Promise<AdminHeaderNavSettings> {
 	const data = await apiFetch<unknown>('/admin/v1/header-nav', {
 		method: 'PUT',
 		body: JSON.stringify(payload),
@@ -30,5 +30,5 @@ export async function updateAdminHeaderNavSettings(
 		apiBaseUrl: options.apiBaseUrl,
 	});
 
-	return normalizeHeaderNavSettings(data);
+	return normalizeAdminHeaderNavSettings(data);
 }

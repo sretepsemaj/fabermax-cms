@@ -30,12 +30,16 @@ const { t } = await loadAdminContext(Astro, [
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 const site = await loadAdminSiteConfig(Astro);
 const headerNav = await loadAdminHeaderNavSettings(Astro);
+const siteDefaultLabel = t('admin.header_nav.summary.site_default', 'Site default');
+const inheritedNavFont = headerNav.inherited.nav_font_family;
+const navFontSummary = headerNav.nav_font_family
+	|| (inheritedNavFont ? `${inheritedNavFont} (${siteDefaultLabel})` : siteDefaultLabel);
 const summaryItems = [
 	{ label: t('admin.header_nav.summary.site', 'Site'), value: site.identity.site_name || t('admin.header_nav.summary.untitled', 'Untitled') },
 	{ label: t('admin.header_nav.summary.header_layout', 'Header layout'), value: t(`admin.header_nav.options.layout_preset.${headerNav.layout_preset}`, headerNav.layout_preset) },
 	{ label: t('admin.header_nav.summary.sticky', 'Sticky'), value: headerNav.sticky ? t('admin.header_nav.summary.yes', 'Yes') : t('admin.header_nav.summary.no', 'No') },
 	{ label: t('admin.header_nav.summary.show_site_name', 'Show site name'), value: headerNav.show_site_name_with_logo ? t('admin.header_nav.summary.with_logo', 'With logo') : t('admin.header_nav.summary.logo_only', 'Logo only') },
-	{ label: t('admin.header_nav.summary.font_family', 'Font family'), value: headerNav.nav_font_family || t('admin.header_nav.summary.site_default', 'Site default') },
+	{ label: t('admin.header_nav.summary.font_family', 'Font family'), value: navFontSummary },
 	{ label: t('admin.header_nav.summary.border', 'Border'), value: headerNav.show_bottom_border ? t('admin.header_nav.summary.shown', 'Shown') : t('admin.header_nav.summary.hidden', 'Hidden') },
 ];
 
