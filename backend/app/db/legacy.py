@@ -1,21 +1,43 @@
 from __future__ import annotations
 
-from importlib import import_module
-
 from sqlalchemy import inspect, text
 
-from app.db.base import Base
 from app.db.session import engine
 
 # Brings a database created before Alembic to the baseline schema (revision
-# 0001), exactly as startup used to: create missing tables, then add columns
-# that were added by hand. app.db.migrate then stamps it. Remove this module
-# once every deployed database carries an alembic_version table.
+# 0001) by adding the columns that used to be added by hand at startup;
+# app.db.migrate then stamps it. Remove this module once every deployed
+# database carries an alembic_version table.
+
+# Tables of revision 0001. Every pre-Alembic database the app created has all
+# of them; creating a missing one from today's models would not match 0001.
+BASELINE_TABLES = frozenset(
+    {
+        "admin_invites",
+        "admin_sessions",
+        "admin_users",
+        "cms_pages",
+        "footer",
+        "header_nav",
+        "media",
+        "site_config",
+        "site_profiles",
+    }
+)
+
+
+class PreAlembicDatabaseError(RuntimeError):
+    """A database without alembic_version that cannot be adopted safely."""
 
 
 def adopt_pre_alembic_database() -> None:
-    import_module("app.models")
-    Base.metadata.create_all(bind=engine)
+    missing = BASELINE_TABLES - set(inspect(engine).get_table_names())
+    if missing:
+        raise PreAlembicDatabaseError(
+            "Cannot adopt this database: it has no alembic_version table and is missing "
+            f"{', '.join(sorted(missing))}. It was left unchanged; restore it from a backup "
+            "or start from an empty database."
+        )
 
     if engine.dialect.name != "sqlite":
         return

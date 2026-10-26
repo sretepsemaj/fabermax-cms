@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
@@ -7,6 +8,7 @@ from alembic.migration import MigrationContext
 from sqlalchemy import inspect, text
 
 from app.db import Base, engine
+from app.db.legacy import PreAlembicDatabaseError
 from app.db.migrate import BASELINE_REVISION, MIGRATIONS_DIR, migrate_to_head
 
 
@@ -60,3 +62,20 @@ def test_pre_alembic_database_is_adopted(fresh_db: None) -> None:
     assert _schema_differences() == []
     with engine.connect() as connection:
         assert connection.execute(text("select count(*) from cms_pages")).scalar() == 1
+
+
+def test_pre_alembic_database_missing_a_table_is_refused_unchanged(fresh_db: None) -> None:
+    config = Config()
+    config.set_main_option("script_location", str(MIGRATIONS_DIR))
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.downgrade(config, BASELINE_REVISION)
+    with engine.begin() as connection:
+        connection.execute(text("drop table alembic_version"))
+        connection.execute(text("drop table admin_invites"))
+    tables_before = set(inspect(engine).get_table_names())
+
+    with pytest.raises(PreAlembicDatabaseError, match="admin_invites"):
+        migrate_to_head()
+
+    assert set(inspect(engine).get_table_names()) == tables_before
