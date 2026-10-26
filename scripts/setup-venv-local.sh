@@ -45,7 +45,7 @@ if [ "$node_major" -lt 18 ] || { [ "$node_major" -eq 18 ] && { [ "$node_minor" -
   exit 1
 fi
 
-.venv/bin/python -m pip install -r backend/app/requirements.txt
+.venv/bin/python -m pip install -r backend/requirements-dev.txt
 
 if [ ! -d frontend/node_modules ]; then
   (cd frontend && npm ci)
