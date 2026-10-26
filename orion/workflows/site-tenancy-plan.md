@@ -108,7 +108,7 @@ Each has a recommendation. Approve or change before the phase that needs it.
 | D1 | User table naming | **Decided:** keep `admin_users`, `admin_sessions`, `admin_invites`. Every account uses the admin dashboard, so the name is accurate. Being an admin user no longer means access to every site; memberships (D2) decide which sites. Add `admin_users.is_platform_operator` for you. |
 | D2 | Roles | `site_memberships(site_id, admin_user_id, role)` with `owner`, `editor`. Operator access comes from the user flag, not a membership row. |
 | D3 | How an admin request knows its site | Store `active_site_id` on the session row. Switching sites updates it. No site id in every URL. |
-| D4 | How the public preview knows its site | `site_domains(site_id, hostname)` lookup by `Host` header. A `CMS_DEFAULT_SITE` env setting keeps local dev and Wendy's preview working. |
+| D4 | How the site pages served by the CMS know their site | `site_domains(site_id, hostname)` lookup by `Host` header. A `CMS_DEFAULT_SITE` env setting keeps local dev and Wendy's site pages working. |
 | D5 | Storage layout | `DATA_DIR/sites/<public_id>/media/...` and `DATA_DIR/sites/<public_id>/exports/...` |
 | D6 | Publish target and keys | `site_publish_targets(site_id, provider, owner, repo, branch, ...)` row; deploy keys under `/opt/fabermax/secrets/ssh/sites/<public_id>/`. |
 | D7 | Test framework | Standardize on pytest and FastAPI `TestClient` with an in-process temporary database. Keep the numbered flow scripts as manual end-to-end checks. Tests mirror `app/` paths. |
@@ -253,6 +253,79 @@ Only after Phases 3 to 6 pass.
 
 Exit: production runs on Postgres; SQLite remains for local dev and tests.
 
+### Phase 8: Customizable section templates (L)
+
+Only after Phase 5, because every override belongs to a site.
+
+Goal: page sections such as about, contact and content ship with default
+layouts, and each site can have the AI rewrite a section's layout to match
+what the owner describes. The owner keeps editing the words and images in the
+admin; undo is always one click.
+
+Scope:
+
+- **Customizable:** page sections in `page.sections.v1`, for example about,
+  contact, content, hero.
+- **Stays standard:** header, footer, site shell and base layout. These remain
+  structured settings, customized through their JSON fields only.
+- **Stays standard:** media templates and the media pages.
+
+Model:
+
+1. **Default templates live in code.** Each section type has a default layout
+   with named slots bound to its JSON content, for example `{{headline}}`,
+   `{{body}}`, `{{image}}`. Improving a default reaches every site that has not
+   overridden it.
+2. **Overrides are per site.** A `section_template_overrides` table holds
+   `site_id`, `section_type`, `layout`, the override markup, and who or what
+   created it. With no override, the default is used.
+3. **Content stays JSON.** The AI changes the layout, not the content. The
+   owner can still change text and images in the admin, and switching back to
+   the default keeps the content.
+4. **Slots are escaped.** Slot values are inserted as escaped text, or as
+   validated URLs for links and images. A slot can never inject markup.
+5. **Markup is sanitized on save** with an allowlist, using `nh3`: structural
+   and text tags, `img`, `a`, `figure`, lists. Removed: `script`, `iframe`,
+   `style`, `on*` attributes, `javascript:` URLs. Enforced in the backend, so
+   it holds whatever the AI sends.
+6. **Theme-aware styling only.** Overrides may use theme variables such as
+   `var(--site-...)` and an approved class list. Theme changes still apply.
+7. **Versioned with undo.** Every save keeps the previous version in
+   `section_template_override_versions`. Actions: undo to the previous
+   version, restore any version, reset to default.
+8. **No preview mode.** The pages the CMS serves are the site, exactly as
+   it will be exported. The admin header links to them and the owner returns
+   with the browser back button. Because those pages share the admin's
+   address and login cookie, the save-time sanitizer is the required
+   protection: no script may reach the database. Later, with real customer
+   domains, site pages can be served from a separate address so the admin
+   cookie is never sent there. The flow for the owner does not change.
+9. **What the CMS shows is what gets exported.** Site pages served by the CMS
+   and the static export render overrides through the same renderer, and
+   tests compare the two.
+
+Prerequisite from Phase 3: strict per-section-type validation of section
+content, replacing the templates that accept any JSON today.
+
+Steps:
+
+1. Slot contract: for each section type, list its slots and their kinds:
+   text, rich text, url, image, list.
+2. Default templates rewritten as slot templates, rendering identically to
+   today. Verify by comparing Wendy's export before and after.
+3. Override table, version table, sanitizer, and admin and Orion endpoints:
+   propose, apply, undo, restore, reset.
+4. Renderer support in Astro for overrides, used by the site pages served
+   by the CMS and by the static export.
+5. Orion workflow: the owner describes the change, Orion proposes an
+   override, the owner approves it as with existing content proposals, then
+   views the real page and uses undo if they do not like it.
+
+Exit: on a test site, Orion rewrites the about section's layout from a plain
+description; the owner edits its text in the admin; undo restores the
+previous layout; reset returns to the default; a `<script>` in an override is
+removed on save; Wendy's site is unchanged.
+
 ## Parallel Work Map
 
 | Phase | Mode | Why |
@@ -273,6 +346,8 @@ Exit: production runs on Postgres; SQLite remains for local dev and tests.
 | Renames break the frontend or stored content proposals | Phase 1 audit lists every reader of each field; frontend changes ship in the same batch |
 | Orion silently drops fields once schemas are strict | That is the point of S2, but run every content proposal in `content-proposals/` through the new schemas in Phase 3a |
 | Future cache use leaks across sites | `CLAUDE.md` rule: cache keys include `site_id` |
+| AI-written section markup carries scripts that act as the logged-in owner | Backend allowlist sanitizer on save; escaped slots; later, a separate address for site pages |
+| Overridden sites drift from improved defaults | Overrides are per section, not per page; reset to default is always available |
 
 ## Rollback
 
