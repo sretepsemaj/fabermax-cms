@@ -1,0 +1,149 @@
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from tests.support.api import assert_api_success
+from tests.support.contracts.cms_pages import (
+    assert_page_data,
+)
+from tests.support.contracts.page_templates import (
+    TEMPLATE_VALUES,
+    assert_default_content_contract,
+)
+from tests.support.helpers.cms_pages import (
+    MISSING_ID,
+    RESOURCE,
+    assert_page_not_found,
+    page_url,
+)
+from tests.support.payloads.cms_pages import (
+    PAGE_HIDE_UPDATE,
+    create_page,
+    page_payload,
+)
+
+
+def test_patch_page_returns_updated_page(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/hidden"))
+
+    res = admin_client.patch(page_url(created["id"]), json=PAGE_HIDE_UPDATE)
+
+    body = assert_api_success(res, resource=RESOURCE, action="update")
+    page = assert_page_data(body["data"])
+    assert page["id"] == created["id"]
+    for key, expected in PAGE_HIDE_UPDATE.items():
+        assert page[key] == expected, key
+
+
+def test_patch_page_keeps_fields_not_sent(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.patch(page_url(created["id"]), json={"title": "Renamed"})
+
+    page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]
+    unchanged = {k: v for k, v in created.items() if k not in {"title", "updated_at"}}
+    assert {k: page[k] for k in unchanged} == unchanged
+
+
+def test_patch_page_persists(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/about"))
+    admin_client.patch(page_url(created["id"]), json=PAGE_HIDE_UPDATE)
+
+    res = admin_client.get(page_url(created["id"]))
+
+    page = assert_api_success(res, resource=RESOURCE, action="get")["data"]["page"]
+    for key, expected in PAGE_HIDE_UPDATE.items():
+        assert page[key] == expected, key
+
+
+def test_patch_page_normalizes_new_path(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.patch(page_url(created["id"]), json={"path": "team/"})
+
+    page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]
+    assert page["path"] == "/team"
+
+
+def test_patch_page_to_its_own_path_succeeds(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.patch(page_url(created["id"]), json={"path": "/about"})
+
+    assert_api_success(res, resource=RESOURCE, action="update")
+
+
+def test_patch_page_to_another_pages_path_returns_400(admin_client: TestClient) -> None:
+    create_page(admin_client, page_payload("/taken"))
+    created = create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.patch(page_url(created["id"]), json={"path": "/taken"})
+
+    assert res.status_code == 400, res.text
+
+
+def test_patch_page_to_reserved_path_returns_400(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.patch(page_url(created["id"]), json={"path": "/admin"})
+
+    assert res.status_code == 400, res.text
+
+
+def test_patch_non_home_page_to_root_returns_400(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.patch(page_url(created["id"]), json={"path": "/"})
+
+    assert res.status_code == 400, res.text
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="Root rule is only checked when path is sent: changing template alone leaves a non-home page at /",
+)
+def test_patch_root_page_to_non_home_template_returns_400(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/", template="home"))
+
+    res = admin_client.patch(page_url(created["id"]), json={"template": "content"})
+
+    assert res.status_code == 400, res.text
+
+
+def test_patch_page_with_unknown_template_returns_400(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.patch(page_url(created["id"]), json={"template": "nope"})
+
+    assert res.status_code == 400, res.text
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="CmsPageUpdate allows null for NOT NULL columns; PATCH title=null hits an IntegrityError (500)",
+)
+def test_patch_page_with_null_title_returns_422(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.patch(page_url(created["id"]), json={"title": None})
+
+    assert res.status_code == 422, res.text
+
+
+@pytest.mark.parametrize("template", sorted(TEMPLATE_VALUES))
+def test_patch_page_with_null_content_resets_to_template_default(
+    admin_client: TestClient, template: str
+) -> None:
+    created = create_page(admin_client, page_payload("/page", template=template))
+
+    res = admin_client.patch(page_url(created["id"]), json={"content": None})
+
+    page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]
+    assert_default_content_contract(template, page["content"])
+
+
+def test_patch_unknown_page_returns_404(admin_client: TestClient) -> None:
+    res = admin_client.patch(page_url(MISSING_ID), json={"title": "Nope"})
+
+    assert_page_not_found(res, "update")

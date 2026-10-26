@@ -1,0 +1,192 @@
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+from tests.support.api import assert_api_success
+from tests.support.contracts.cms_pages import (
+    assert_page_data,
+    assert_page_list_data,
+)
+from tests.support.contracts.page_templates import (
+    TEMPLATE_VALUES,
+    assert_default_content_contract,
+)
+from tests.support.helpers.cms_pages import (
+    RESOURCE,
+    URL,
+    page_url,
+)
+from tests.support.payloads.cms_pages import (
+    create_page,
+    page_payload,
+)
+
+
+def test_anonymous_create_page_stores_nothing(admin_client: TestClient) -> None:
+    TestClient(app).post(URL, json=page_payload("/anon"))
+
+    res = admin_client.get(URL)
+
+    assert assert_page_list_data(res.json()) == []
+
+
+def test_create_page_returns_201_with_page(admin_client: TestClient) -> None:
+    payload = page_payload("/about", title="About")
+
+    res = admin_client.post(URL, json=payload)
+
+    body = assert_api_success(res, resource=RESOURCE, action="create", status_code=201)
+    page = assert_page_data(body["data"])
+    for key, expected in payload.items():
+        assert page[key] == expected, key
+
+
+def test_create_page_persists(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.get(page_url(created["id"]))
+
+    page = assert_page_data(assert_api_success(res, resource=RESOURCE, action="get")["data"])
+    assert page == created
+
+
+def test_create_page_defaults_to_unpublished(admin_client: TestClient) -> None:
+    res = admin_client.post(URL, json={"title": "Draft", "path": "/draft", "template": "content"})
+
+    page = assert_api_success(res, resource=RESOURCE, action="create", status_code=201)
+    assert page["data"]["page"]["published"] is False
+    assert page["data"]["page"]["show_in_nav"] is False
+
+
+@pytest.mark.parametrize(
+    ("raw_path", "stored_path"),
+    [
+        pytest.param("about", "/about", id="adds-leading-slash"),
+        pytest.param("/about/", "/about", id="drops-trailing-slash"),
+        pytest.param("//team///people/", "/team/people", id="collapses-slashes"),
+        pytest.param("  /about  ", "/about", id="strips-spaces"),
+    ],
+)
+def test_create_page_normalizes_path(
+    admin_client: TestClient, raw_path: str, stored_path: str
+) -> None:
+    page = create_page(admin_client, page_payload(raw_path))
+
+    assert page["path"] == stored_path
+
+
+def test_create_page_lowercases_template(admin_client: TestClient) -> None:
+    page = create_page(admin_client, page_payload("/about", template="  Content "))
+
+    assert page["template"] == "content"
+
+
+@pytest.mark.parametrize("template", sorted(TEMPLATE_VALUES))
+def test_create_page_accepts_every_listed_template(
+    admin_client: TestClient, template: str
+) -> None:
+    res = admin_client.post(URL, json=page_payload("/page", template=template))
+
+    assert_api_success(res, resource=RESOURCE, action="create", status_code=201)
+
+
+def test_create_page_with_unknown_template_returns_400(admin_client: TestClient) -> None:
+    res = admin_client.post(URL, json=page_payload("/about", template="not-a-template"))
+
+    assert res.status_code == 400, res.text
+
+
+def test_create_page_with_duplicate_path_returns_400(admin_client: TestClient) -> None:
+    create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.post(URL, json=page_payload("/about"))
+
+    assert res.status_code == 400, res.text
+
+
+def test_create_page_with_duplicate_path_after_normalizing_returns_400(
+    admin_client: TestClient,
+) -> None:
+    create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.post(URL, json=page_payload("about/"))
+
+    assert res.status_code == 400, res.text
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/media", "/admin", "/admin/pages", "/api", "/api/public/v1/pages"],
+)
+def test_create_page_on_reserved_path_returns_400(admin_client: TestClient, path: str) -> None:
+    res = admin_client.post(URL, json=page_payload(path))
+
+    assert res.status_code == 400, res.text
+
+
+def test_create_page_on_path_sharing_reserved_prefix_text_succeeds(
+    admin_client: TestClient,
+) -> None:
+    res = admin_client.post(URL, json=page_payload("/administration"))
+
+    assert_api_success(res, resource=RESOURCE, action="create", status_code=201)
+
+
+def test_create_non_home_page_at_root_returns_400(admin_client: TestClient) -> None:
+    res = admin_client.post(URL, json=page_payload("/", template="content"))
+
+    assert res.status_code == 400, res.text
+
+
+def test_create_home_page_at_root_succeeds(admin_client: TestClient) -> None:
+    page = create_page(admin_client, page_payload("/", template="home"))
+
+    assert page["path"] == "/"
+
+
+def test_create_page_without_title_returns_422(admin_client: TestClient) -> None:
+    payload = page_payload("/about")
+    del payload["title"]
+
+    res = admin_client.post(URL, json=payload)
+
+    assert res.status_code == 422, res.text
+
+
+def test_create_page_with_empty_title_returns_422(admin_client: TestClient) -> None:
+    res = admin_client.post(URL, json=page_payload("/about", title=""))
+
+    assert res.status_code == 422, res.text
+
+
+def test_create_page_with_too_long_seo_title_returns_422(admin_client: TestClient) -> None:
+    payload = {**page_payload("/about"), "seo_title": "x" * 71}
+
+    res = admin_client.post(URL, json=payload)
+
+    assert res.status_code == 422, res.text
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="Path and template errors raise a bare HTTPException: FastAPI detail body, no envelope",
+)
+def test_create_page_path_error_uses_envelope(admin_client: TestClient) -> None:
+    create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.post(URL, json=page_payload("/about"))
+
+    body = res.json()
+    assert set(body.keys()) == {"ok", "data", "meta", "error"}
+    assert body["meta"]["resource"] == RESOURCE
+    assert body["error"]["code"]
+
+
+def test_create_media_page_fills_default_content(admin_client: TestClient) -> None:
+    payload = {**page_payload("/gallery", template="media"), "content": {}}
+
+    page = create_page(admin_client, payload)
+
+    assert_default_content_contract("media", page["content"])

@@ -1,0 +1,45 @@
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from tests.support.api import assert_api_success
+from tests.support.contracts.header_nav import assert_header_nav_contract
+from tests.support.payloads.header_nav import HEADER_NAV_UPDATE
+
+URL = "/api/public/v1/header-nav"
+RESOURCE = "public.header_nav"
+
+
+def test_get_public_header_nav_needs_no_login(client: TestClient) -> None:
+    res = client.get(URL)
+
+    body = assert_api_success(res, resource=RESOURCE, action="get")
+    assert_header_nav_contract(body["data"])
+
+
+def test_get_public_header_nav_reflects_admin_update(admin_client: TestClient) -> None:
+    admin_client.put("/api/admin/v1/header-nav", json=HEADER_NAV_UPDATE)
+
+    res = admin_client.get(URL)
+
+    header_nav = assert_api_success(res, resource=RESOURCE, action="get")["data"]
+    for key, expected in HEADER_NAV_UPDATE.items():
+        assert header_nav[key] == expected, key
+
+
+def test_get_public_header_nav_inherits_site_config_header_colors(
+    admin_client: TestClient,
+) -> None:
+    admin_client.put(
+        "/api/admin/v1/header-nav",
+        json={**HEADER_NAV_UPDATE, "background_color": None},
+    )
+    admin_client.patch(
+        "/api/admin/v2/site-config",
+        json={"theme": {"colors": {"header": {"bg": "#123456"}}}},
+    )
+
+    res = admin_client.get(URL)
+
+    header_nav = assert_api_success(res, resource=RESOURCE, action="get")["data"]
+    assert header_nav["background_color"] == "#123456"

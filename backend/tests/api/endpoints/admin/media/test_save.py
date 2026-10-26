@@ -1,0 +1,152 @@
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from tests.support.api import assert_api_success
+from tests.support.contracts.media import (
+    assert_media_data,
+)
+from tests.support.helpers.media import (
+    RESOURCE,
+    UNKNOWN_KEY,
+    URL,
+    assert_media_error,
+    media_file,
+    save_media,
+)
+from tests.support.payloads.media import (
+    FIXTURE_PDF,
+    MEDIA_SAVE_EXPECTED,
+    MEDIA_SAVE_FORM,
+    MEDIA_UPLOAD_FORM,
+    small_image_bytes,
+    upload_media_item,
+)
+
+
+def test_save_media_returns_updated_values(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client, **MEDIA_UPLOAD_FORM)
+
+    res = save_media(admin_client, created["file_key"], **MEDIA_SAVE_FORM)
+
+    media = assert_media_data(assert_api_success(res, resource=RESOURCE, action="update")["data"])
+    assert media["file_key"] == created["file_key"]
+    for key, expected in MEDIA_SAVE_EXPECTED.items():
+        assert media[key] == expected, key
+
+
+def test_save_media_persists(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client, **MEDIA_UPLOAD_FORM)
+    save_media(admin_client, created["file_key"], **MEDIA_SAVE_FORM)
+
+    res = admin_client.get(f"{URL}/{created['file_key']}")
+
+    media = assert_api_success(res, resource=RESOURCE, action="get")["data"]["media"]
+    for key, expected in MEDIA_SAVE_EXPECTED.items():
+        assert media[key] == expected, key
+
+
+def test_save_media_keeps_fields_not_sent(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client, **MEDIA_UPLOAD_FORM)
+
+    res = save_media(admin_client, created["file_key"], title="Only Title")
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert media["title"] == "Only Title"
+    for key in ("description", "collection", "category", "tags", "materials", "media_role"):
+        assert media[key] == created[key], key
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="FastAPI turns an empty form field into None, so the endpoint drops it "
+    "and patch_string's 'empty string clears the field' path is unreachable",
+)
+def test_save_media_empty_price_clears_it(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client, price="42")
+
+    res = save_media(admin_client, created["file_key"], price="")
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert media["price"] is None
+
+
+def test_save_media_unfeatures_when_unpublished(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client, status="published", is_featured="true")
+
+    res = save_media(admin_client, created["file_key"], status="draft")
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert media["status"] == "draft"
+    assert media["is_featured"] is False
+
+
+def test_save_media_replaces_image_file(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+
+    res = admin_client.post(
+        f"{URL}/{created['file_key']}/save",
+        files={"file": ("new.png", small_image_bytes(50, 10), "image/png")},
+    )
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert (media["width"], media["height"]) == (50, 10)
+    assert media_file(media["file_path"]).is_file()
+
+
+def test_save_media_rejects_wrong_file_type(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+
+    res = admin_client.post(
+        f"{URL}/{created['file_key']}/save",
+        files={"file": ("test_image.pdf", FIXTURE_PDF.read_bytes(), "application/pdf")},
+    )
+
+    assert_media_error(
+        res, action="update", code="ADMIN_MEDIA_INVALID_REQUEST", status_code=400
+    )
+
+
+def test_save_media_rejects_invalid_status(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+
+    res = save_media(admin_client, created["file_key"], status="live")
+
+    assert_media_error(
+        res, action="update", code="ADMIN_MEDIA_INVALID_REQUEST", status_code=400
+    )
+
+
+def test_save_media_rejects_featured_over_limit(
+    admin_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.services.media._policies.MAX_FEATURED_MEDIA", 1)
+    upload_media_item(admin_client, status="published", is_featured="true")
+    other = upload_media_item(admin_client, status="published")
+
+    res = save_media(admin_client, other["file_key"], is_featured="true")
+
+    assert_media_error(
+        res, action="update", code="ADMIN_MEDIA_INVALID_REQUEST", status_code=400
+    )
+
+
+def test_save_unknown_media_returns_404(admin_client: TestClient) -> None:
+    res = save_media(admin_client, UNKNOWN_KEY, title="Ghost")
+
+    assert_media_error(res, action="update", code="ADMIN_MEDIA_NOT_FOUND", status_code=404)
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="save_admin_media_db does not check is_deleted, so a soft-deleted "
+    "item can still be edited (and republished) while get returns 404",
+)
+def test_save_deleted_media_returns_404(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+    admin_client.delete(f"{URL}/{created['file_key']}")
+
+    res = save_media(admin_client, created["file_key"], status="published")
+
+    assert_media_error(res, action="update", code="ADMIN_MEDIA_NOT_FOUND", status_code=404)

@@ -33,7 +33,13 @@ Run from the repo root unless noted.
   scripts are being replaced domain by domain; do not add new ones.
 - Test paths mirror `app/` paths: `app/api/endpoints/admin/footer.py` is
   tested in `tests/api/endpoints/admin/test_footer.py`.
-- Shared test helpers live in `tests/support/`, never copied between tests.
+- When a module's tests outgrow one file, the file becomes a folder named
+  after the module, with one file per route: `app/api/endpoints/admin/media.py`
+  is tested in `tests/api/endpoints/admin/media/test_upload.py`,
+  `test_read.py`, `test_save.py`, `test_delete.py`.
+- Shared test helpers live in `tests/support/`, never copied between tests:
+  `contracts/` for response shapes, `payloads/` for request data and seeding,
+  `helpers/` for URLs and small functions shared by a split folder.
 - Every test gets a fresh temporary database from `tests/conftest.py`. Tests
   never touch `backend/data/app.db`.
 - Each test checks one behavior and is named for it, for example
