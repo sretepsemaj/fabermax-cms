@@ -1,13 +1,10 @@
 from __future__ import annotations
 
-import re
+from app.utils.slug import slugify as _slugify
 
 
 def slugify(value: str) -> str:
-    value = value.strip().lower()
-    value = re.sub(r"[^a-z0-9]+", "-", value)
-    value = re.sub(r"-+", "-", value).strip("-")
-    return value or "media"
+    return _slugify(value, fallback="media")
 
 
 def split_csv(value: str | None) -> list[str]:

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import DATA_DIR
+from app.utils.slug import slugify
 
 
 def default_export_repo_root(run_id: str) -> Path:
@@ -46,9 +47,11 @@ def _ignore_dist_for_repo(directory: str, names: list[str]) -> set[str]:
 def build_repo_manifest(*, workspace: Path, run_id: str) -> dict[str, Any]:
     snapshot_manifest = _read_json(workspace / "snapshot" / "manifest.json")
     site_snapshot = _read_json(workspace / "snapshot" / "site.json")
-    site_profile = site_snapshot.get("site_profile") if isinstance(site_snapshot, dict) else {}
-    site_slug = _first_string(site_profile, ["slug", "site_slug", "key"]) or "site"
-    site_name = _first_string(site_profile, ["name", "site_name", "title"]) or site_slug
+    # The site's name lives in site config; site profile describes the kind of site.
+    site_config = site_snapshot.get("site_config") if isinstance(site_snapshot, dict) else {}
+    identity = site_config.get("identity") if isinstance(site_config, dict) else {}
+    site_name = _first_string(identity, ["site_name"]) or "site"
+    site_slug = slugify(site_name, fallback="site")
     settings_data = snapshot_manifest.get("settings")
     settings = settings_data if isinstance(settings_data, dict) else {}
     base_path = settings.get("base_path") if isinstance(settings.get("base_path"), str) else "/"
