@@ -12,8 +12,15 @@ import tempfile
 import unittest
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
 
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
+
+# The endpoint only passes the session through to the mocked publisher.
+FAKE_DB = cast("Session", object())
 
 class PublishEndpointTests(unittest.TestCase):
     @classmethod
@@ -44,8 +51,8 @@ class PublishEndpointTests(unittest.TestCase):
                 result = ExportPublishResult(status=status, message="Synthetic result")
                 with patch.object(self.endpoint, "publish_latest_export", return_value=result) as publish, \
                      patch.object(self.endpoint.logger, "exception") as log:
-                    response = self.endpoint.post_export_publish(None)
-                publish.assert_called_once_with()
+                    response = self.endpoint.post_export_publish(None, FAKE_DB)
+                publish.assert_called_once_with(FAKE_DB)
                 log.assert_not_called()
                 self.assertTrue(response.ok)
                 self.assertIsNone(response.error)
@@ -70,8 +77,8 @@ class PublishEndpointTests(unittest.TestCase):
                 with patch.object(self.endpoint, "publish_latest_export", side_effect=error) as publish, \
                      self.assertLogs(self.endpoint.logger, level="ERROR") as logs, \
                      self.assertRaises(ApiException) as raised:
-                    self.endpoint.post_export_publish(None)
-                publish.assert_called_once_with()
+                    self.endpoint.post_export_publish(None, FAKE_DB)
+                publish.assert_called_once_with(FAKE_DB)
                 self.assertEqual(raised.exception.status_code, status_code)
                 response = raised.exception.response
                 self.assertFalse(response.ok)
@@ -133,7 +140,7 @@ class PublishEndpointTests(unittest.TestCase):
                     patch.object(self.endpoint.logger, "exception") as log,
                     self.assertRaises(type(error)),
                 ):
-                    self.endpoint.post_export_publish(None)
+                    self.endpoint.post_export_publish(None, FAKE_DB)
                 log.assert_not_called()
 
 

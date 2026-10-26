@@ -24,6 +24,7 @@ from app.services.export.connection import ensure_deploy_key
 from app.services.export.manifest import get_export_run, list_export_runs
 from app.services.export.preflight import run_export_preflight_db
 from app.services.export.publisher import ExportPublishError, publish_latest_export
+from app.services.export.targets import get_publish_target
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -81,8 +82,9 @@ def post_export_preflight(
 )
 def post_export_deploy_key(
     _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
 ) -> ApiResponse[ExportRepoConnectionData]:
-    connection = ensure_deploy_key()
+    connection = ensure_deploy_key(get_publish_target(db))
     return ApiResponse(
         ok=True,
         data=ExportRepoConnectionData(connection=connection),
@@ -99,9 +101,10 @@ def post_export_deploy_key(
 )
 def post_export_publish(
     _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
 ) -> ApiResponse[ExportPublishData]:
     try:
-        result = publish_latest_export()
+        result = publish_latest_export(db)
     except ExportPublishError as exc:
         logger.exception("Export publication failed")
         raise ApiException(

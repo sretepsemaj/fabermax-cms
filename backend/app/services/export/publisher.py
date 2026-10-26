@@ -6,9 +6,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from sqlalchemy.orm import Session
+
 from app.schemas.export import ExportPublishResult, ExportRun
 from app.services.export.connection import get_repo_connection_status
 from app.services.export.manifest import latest_export_run
+from app.services.export.targets import get_publish_target
 
 
 class ExportPublishError(RuntimeError):
@@ -23,9 +26,9 @@ class ExportPublishError(RuntimeError):
         self.public_message = public_message
 
 
-def publish_latest_export() -> ExportPublishResult:
+def publish_latest_export(db: Session) -> ExportPublishResult:
     run = latest_export_run()
-    connection = get_repo_connection_status()
+    connection = get_repo_connection_status(get_publish_target(db))
     blockers = deploy_blockers(run, connection)
     repo_path = Path(run.output_path) / "repo" if run and run.output_path else None
     if blockers:

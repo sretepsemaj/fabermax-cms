@@ -22,7 +22,6 @@ def main() -> None:
     os.environ["DB_PATH"] = str(data_dir / "app.db")
     os.environ["DATABASE_URL"] = f"sqlite:///{data_dir / 'app.db'}"
     os.environ["FABERMAX_DEPLOY_KEY_ROOT"] = str(root / "secrets" / "ssh")
-    os.environ["FABERMAX_EXPORT_REMOTE_URL"] = str(remote)
 
     from app.api.endpoints.admin.export import (
         post_export_build,
@@ -30,7 +29,7 @@ def main() -> None:
         post_export_publish,
     )
     from app.db import SessionLocal, init_db
-    from app.models import CmsPage, Media
+    from app.models import CmsPage, Media, SitePublishTarget
     from app.schemas.export import ExportBuildSettings
     from app.services.sites.context import active_site_id
 
@@ -41,7 +40,7 @@ def main() -> None:
 
     init_db()
     with SessionLocal() as db:
-        blocked = post_export_publish(None)
+        blocked = post_export_publish(None, db)
         assert blocked.ok is True
         assert blocked.data is not None
         assert blocked.data.result.status == "blocked"
@@ -49,21 +48,26 @@ def main() -> None:
 
         db.add(CmsPage(site_id=active_site_id(db), title="Home", path="/", template="home", published=True, show_in_nav=True, content_json={"schema": "page.sections.v1", "sections": []}))
         db.add(Media(site_id=active_site_id(db), file_key="publish", media_type="image", media_role="media_image", status="published", file_path="/media/images/library/webp/publish.webp", slug="publish", title="Publish"))
+        # Each site publishes to its own target, stored in the database.
+        target = SitePublishTarget(
+            site_id=active_site_id(db), owner="synthetic", repo="publish-site", remote_url=str(root / "missing.git")
+        )
+        db.add(target)
         db.commit()
-        post_export_deploy_key(None)
+        post_export_deploy_key(None, db)
         build = post_export_build(ExportBuildSettings(public_site_url="https://example.test"), None, db)
         assert build.data is not None
         workspace = Path(build.data.run.output_path or "")
         assert (workspace / "repo" / "index.html").is_file()
 
-        os.environ["FABERMAX_EXPORT_REMOTE_URL"] = str(root / "missing.git")
-        remote_blocked = post_export_publish(None)
+        remote_blocked = post_export_publish(None, db)
         assert remote_blocked.data is not None
         assert remote_blocked.data.result.status == "blocked"
         assert "Repo not ready for push" in remote_blocked.data.result.blockers
 
-        os.environ["FABERMAX_EXPORT_REMOTE_URL"] = str(remote)
-        published = post_export_publish(None)
+        target.remote_url = str(remote)
+        db.commit()
+        published = post_export_publish(None, db)
         assert published.ok is True
         assert published.data is not None
         result = published.data.result

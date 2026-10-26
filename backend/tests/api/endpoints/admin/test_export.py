@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
+from app.models import SitePublishTarget
 from app.schemas.export import ExportPublishResult
 from app.services.export.publisher import ExportPublishError
+from app.services.sites.context import active_site_id
 from tests.support.api import assert_api_error, assert_api_success
 
 PUBLISH_URL = "/api/admin/v1/export/publish"
@@ -19,7 +22,7 @@ RAW_GIT_FAILURE = (
 
 
 def _raise(error: Exception):
-    def publish() -> ExportPublishResult:
+    def publish(_db: object) -> ExportPublishResult:
         raise error
 
     return publish
@@ -38,7 +41,7 @@ def test_publish_returns_result_for_completed_attempt(
     admin_client: TestClient, monkeypatch: pytest.MonkeyPatch, status: str
 ) -> None:
     result = ExportPublishResult(status=status, message="Synthetic result")  # type: ignore[arg-type]
-    monkeypatch.setattr(PUBLISH, lambda: result)
+    monkeypatch.setattr(PUBLISH, lambda _db: result)
 
     res = admin_client.post(PUBLISH_URL)
 
@@ -86,3 +89,43 @@ def test_known_publish_failure_returns_safe_message(
     )
     assert body["error"]["message"] == "GitHub publish failed during `git push`."
     assert "/opt/fabermax" not in res.text
+
+
+def _set_publish_target(db: Session, *, owner: str, repo: str) -> None:
+    db.add(
+        SitePublishTarget(
+            site_id=active_site_id(db),
+            owner=owner,
+            repo=repo,
+            remote_url=f"git@github.com:{owner}/{repo}.git",
+        )
+    )
+    db.commit()
+
+
+def test_status_without_publish_target_is_not_configured(admin_client: TestClient) -> None:
+    res = admin_client.get("/api/admin/v1/export/status")
+
+    connection = assert_api_success(res, resource=RESOURCE, action="status")["data"]["repo_connection"]
+    assert (connection["repo"], connection["remote_url"], connection["ready_for_push"]) == ("", "", False)
+
+
+def test_deploy_key_without_publish_target_returns_409(admin_client: TestClient) -> None:
+    res = admin_client.post("/api/admin/v1/export/deploy-key")
+
+    assert_api_error(
+        res, resource=RESOURCE, action="create", code="ADMIN_EXPORT_TARGET_MISSING", status_code=409
+    )
+
+
+def test_status_reports_the_sites_own_publish_target(admin_client: TestClient, db: Session) -> None:
+    _set_publish_target(db, owner="studio", repo="studio-site")
+
+    res = admin_client.get("/api/admin/v1/export/status")
+
+    connection = assert_api_success(res, resource=RESOURCE, action="status")["data"]["repo_connection"]
+    assert (connection["owner"], connection["repo"], connection["remote_url"]) == (
+        "studio",
+        "studio-site",
+        "git@github.com:studio/studio-site.git",
+    )
