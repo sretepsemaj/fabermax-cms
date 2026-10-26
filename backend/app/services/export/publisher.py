@@ -11,6 +11,18 @@ from app.services.export.connection import get_repo_connection_status
 from app.services.export.manifest import latest_export_run
 
 
+class ExportPublishError(RuntimeError):
+    """A publish failure with a message that is safe to show the user.
+
+    str(error) keeps the full diagnostic for the server log; `public_message`
+    leaves out command output, remote URLs and server paths.
+    """
+
+    def __init__(self, public_message: str, *, detail: str | None = None) -> None:
+        super().__init__(detail or public_message)
+        self.public_message = public_message
+
+
 def publish_latest_export() -> ExportPublishResult:
     run = latest_export_run()
     connection = get_repo_connection_status()
@@ -91,7 +103,7 @@ def _replace_tree(source: Path, target: Path) -> None:
     # Check before deleting anything, and compare bytes without domain normalization.
     if (source_cname.exists() and target_cname.exists()
             and source_cname.read_bytes() != target_cname.read_bytes()):
-        raise RuntimeError("CNAME conflict: generated output differs from destination; destination left unchanged.")
+        raise ExportPublishError("CNAME conflict: generated output differs from destination; destination left unchanged.")
     preserve_cname = target_cname.exists() and not source_cname.exists()
 
     for child in target.iterdir():
@@ -123,5 +135,20 @@ def _run_git(command: list[str], *, cwd: Path, env: dict[str, str]) -> str:
     result = subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True, check=False, timeout=120)
     if result.returncode != 0:
         output = "\n".join(part for part in [result.stdout, result.stderr] if part).strip()
-        raise RuntimeError(output or f"Command failed: {' '.join(command)}")
+        raise ExportPublishError(
+            f"GitHub publish failed during `git {_git_step(command)}`.",
+            detail=output or f"Command failed: {' '.join(command)}",
+        )
     return result.stdout.strip()
+
+
+def _git_step(command: list[str]) -> str:
+    """The git subcommand, skipping options such as `-c user.name=...`."""
+    args = iter(command[1:])
+    for arg in args:
+        if arg == "-c":
+            next(args, None)
+            continue
+        if not arg.startswith("-"):
+            return arg
+    return "command"

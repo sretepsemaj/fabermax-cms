@@ -13,7 +13,6 @@ from app.schemas.export import (
     ExportBuildSettings,
     ExportPreflightResult,
     ExportPublishData,
-    ExportPublishResult,
     ExportRepoConnectionData,
     ExportRun,
     ExportRunData,
@@ -24,7 +23,7 @@ from app.services.export.builder import create_static_build_placeholder_db
 from app.services.export.connection import ensure_deploy_key
 from app.services.export.manifest import get_export_run, list_export_runs
 from app.services.export.preflight import run_export_preflight_db
-from app.services.export.publisher import publish_latest_export
+from app.services.export.publisher import ExportPublishError, publish_latest_export
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -99,10 +98,25 @@ def post_export_publish(
 ) -> ApiResponse[ExportPublishData]:
     try:
         result = publish_latest_export()
-    except Exception as exc:
-        # Preserve the publish-result contract, but retain diagnostics for unexpected failures.
+    except ExportPublishError as exc:
         logger.exception("Export publication failed")
-        result = ExportPublishResult(status="failed", message=str(exc), blockers=[str(exc)])
+        raise ApiException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            resource=RESOURCE,
+            action="publish",
+            code="ADMIN_EXPORT_PUBLISH_FAILED",
+            message=exc.public_message,
+        ) from exc
+    except Exception as exc:
+        # Raw errors can carry git output, remote URLs and server paths: log only.
+        logger.exception("Export publication failed")
+        raise ApiException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            resource=RESOURCE,
+            action="publish",
+            code="ADMIN_EXPORT_PUBLISH_FAILED",
+            message="Publishing to GitHub failed. The details are in the server log.",
+        ) from exc
     return ApiResponse(
         ok=True,
         data=ExportPublishData(result=result),

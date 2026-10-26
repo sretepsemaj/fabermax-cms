@@ -37,9 +37,11 @@ class PublishEndpointTests(unittest.TestCase):
         cls.endpoint = endpoint
 
     def test_returned_results_keep_the_existing_envelope(self) -> None:
-        for status in ("blocked", "published", "unchanged", "failed"):
+        from app.schemas.export import ExportPublishResult
+
+        for status in ("blocked", "published", "unchanged"):
             with self.subTest(status=status):
-                result = self.endpoint.ExportPublishResult(status=status, message="Synthetic result")
+                result = ExportPublishResult(status=status, message="Synthetic result")
                 with patch.object(self.endpoint, "publish_latest_export", return_value=result) as publish, \
                      patch.object(self.endpoint.logger, "exception") as log:
                     response = self.endpoint.post_export_publish(None)
@@ -53,24 +55,31 @@ class PublishEndpointTests(unittest.TestCase):
                 self.assertEqual(response.meta.action, "publish")
 
     def test_operational_and_unexpected_failures_are_logged_with_tracebacks(self) -> None:
+        from app.api.errors import ApiException
+        from app.services.export.publisher import ExportPublishError
+
         errors = (
-            RuntimeError("Synthetic Git failure"),
-            subprocess.TimeoutExpired(["git", "push"], timeout=1),
-            PermissionError("Synthetic permission failure"),
-            ValueError("Synthetic unexpected failure"),
+            (ExportPublishError("Safe publish message", detail="Synthetic Git failure"), 502, "Safe publish message"),
+            (RuntimeError("Synthetic Git failure"), 500, None),
+            (subprocess.TimeoutExpired(["git", "push"], timeout=1), 500, None),
+            (PermissionError("Synthetic permission failure"), 500, None),
+            (ValueError("Synthetic unexpected failure"), 500, None),
         )
-        for error in errors:
+        for error, status_code, public_message in errors:
             with self.subTest(error=type(error).__name__):
                 with patch.object(self.endpoint, "publish_latest_export", side_effect=error) as publish, \
-                     self.assertLogs(self.endpoint.logger, level="ERROR") as logs:
-                    response = self.endpoint.post_export_publish(None)
+                     self.assertLogs(self.endpoint.logger, level="ERROR") as logs, \
+                     self.assertRaises(ApiException) as raised:
+                    self.endpoint.post_export_publish(None)
                 publish.assert_called_once_with()
-                self.assertTrue(response.ok)
-                self.assertIsNone(response.error)
-                assert response.data is not None
-                self.assertEqual(response.data.result.status, "failed")
-                self.assertEqual(response.data.result.message, str(error))
-                self.assertEqual(response.data.result.blockers, [str(error)])
+                self.assertEqual(raised.exception.status_code, status_code)
+                response = raised.exception.response
+                self.assertFalse(response.ok)
+                assert response.error is not None
+                self.assertEqual(response.error.code, "ADMIN_EXPORT_PUBLISH_FAILED")
+                self.assertNotIn("Synthetic", response.error.message.replace("Safe publish message", ""))
+                if public_message is not None:
+                    self.assertEqual(response.error.message, public_message)
                 self.assertEqual(len(logs.records), 1)
                 record = logs.records[0]
                 self.assertEqual(record.getMessage(), "Export publication failed")
