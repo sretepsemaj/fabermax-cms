@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -87,14 +85,7 @@ def save_admin_media_db(
     if price == "":
         price = None
 
-    metadata = {}
-    try:
-        parsed_metadata = json.loads(row.metadata_json or "{}")
-        if isinstance(parsed_metadata, dict):
-            metadata = parsed_metadata
-    except (TypeError, json.JSONDecodeError):
-        metadata = {}
-    metadata["detail_display_preset"] = normalize_detail_display_preset(
+    detail_display_preset = normalize_detail_display_preset(
         patch.get("detail_display_preset", current.get("detail_display_preset"))
     )
 
@@ -144,9 +135,9 @@ def save_admin_media_db(
         )
 
     row.price = price
-    row.metadata_json = json.dumps(metadata, ensure_ascii=False)
-    row.tags_json = json.dumps(tags, ensure_ascii=False)
-    row.materials_json = json.dumps(materials, ensure_ascii=False)
+    row.detail_display_preset = detail_display_preset
+    row.tags_json = tags
+    row.materials_json = materials
 
     staged: StagedImage | None = None
     previous_file_path = row.file_path

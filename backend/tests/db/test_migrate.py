@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from alembic import command
 from alembic.autogenerate import compare_metadata
+from alembic.config import Config
 from alembic.migration import MigrationContext
 from sqlalchemy import inspect, text
 
 from app.db import Base, engine
-from app.db.migrate import BASELINE_REVISION, migrate_to_head
+from app.db.migrate import BASELINE_REVISION, MIGRATIONS_DIR, migrate_to_head
 
 
 def _schema_differences() -> list[object]:
@@ -34,13 +36,17 @@ def test_migrating_again_changes_nothing(fresh_db: None) -> None:
 
 
 def test_pre_alembic_database_is_adopted(fresh_db: None) -> None:
-    # Rebuild the database the way the app did before Alembic, missing a
-    # column that used to be added by hand and with no alembic_version table.
-    Base.metadata.drop_all(bind=engine)
+    # Rebuild the database the way the app did before Alembic: the baseline
+    # schema, missing a column that used to be added by hand and with no
+    # alembic_version table. Later revisions change existing tables, so the
+    # current models would not be a pre-Alembic shape.
+    config = Config()
+    config.set_main_option("script_location", str(MIGRATIONS_DIR))
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.downgrade(config, BASELINE_REVISION)
     with engine.begin() as connection:
         connection.execute(text("drop table alembic_version"))
-    Base.metadata.create_all(bind=engine)
-    with engine.begin() as connection:
         connection.execute(text("drop index ix_admin_users_email"))
         connection.execute(text("alter table admin_users drop column email"))
         connection.execute(text("insert into cms_pages (title, path, template, published, show_in_nav, created_at, updated_at) values ('Home', '/', 'home', 1, 0, '2026-01-01', '2026-01-01')"))

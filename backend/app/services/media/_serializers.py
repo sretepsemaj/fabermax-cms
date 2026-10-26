@@ -1,24 +1,6 @@
 from __future__ import annotations
 
-import json
-
 from app.models import Media
-
-
-def _safe_json_list(value: str | None) -> list:
-    try:
-        parsed = json.loads(value or "[]")
-        return parsed if isinstance(parsed, list) else []
-    except (TypeError, json.JSONDecodeError):
-        return []
-
-
-def _safe_json_dict(value: str | None) -> dict:
-    try:
-        parsed = json.loads(value or "{}")
-        return parsed if isinstance(parsed, dict) else {}
-    except (TypeError, json.JSONDecodeError):
-        return {}
 
 
 def normalize_detail_display_preset(value: str | None) -> str:
@@ -27,7 +9,6 @@ def normalize_detail_display_preset(value: str | None) -> str:
 
 
 def row_to_media_item(row: Media) -> dict:
-    metadata = _safe_json_dict(row.metadata_json)
     return {
         "id": str(row.id),
         "file_key": row.file_key,
@@ -52,10 +33,10 @@ def row_to_media_item(row: Media) -> dict:
         "sort_order": row.sort_order,
 
         "price": row.price,
-        "detail_display_preset": normalize_detail_display_preset(metadata.get("detail_display_preset")),
+        "detail_display_preset": row.detail_display_preset,
 
-        "tags": _safe_json_list(row.tags_json),
-        "materials": _safe_json_list(row.materials_json),
+        "tags": list(row.tags_json),
+        "materials": list(row.materials_json),
 
         "is_deleted": bool(row.is_deleted),
 

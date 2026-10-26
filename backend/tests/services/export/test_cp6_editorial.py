@@ -144,7 +144,7 @@ def fixtures(root: Path, frontend: Path, browser_tools: Path | None, reports: Pa
             Image.new('RGB', (64, 64), 'blue').save(root / 'data' / thumb.lstrip('/'), 'WEBP')
             db.add(Media(file_key='art-' + name, media_type='image', media_role='media_image', status='published',
                          collection='gallery', category='test-artworks', slug=name, title=name.title(),
-                         file_path=path, thumb_path=thumb, metadata_json=json.dumps({'detail_display_preset': preset})))
+                         file_path=path, thumb_path=thumb, detail_display_preset=preset))
         db.commit()
     apply_staged_proposals(api)
     with SessionLocal() as db:

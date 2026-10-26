@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import uuid
 from typing import Any
 
@@ -110,11 +109,9 @@ def process_upload_db(
         title=str(title or ""),
         description=str(description or ""),
         price=None if price is None else str(price).strip() or None,
-        metadata_json=json.dumps({
-            "detail_display_preset": normalize_detail_display_preset(detail_display_preset),
-        }, ensure_ascii=False),
-        tags_json=json.dumps(split_csv(tags), ensure_ascii=False),
-        materials_json=json.dumps(split_csv(materials), ensure_ascii=False),
+        detail_display_preset=normalize_detail_display_preset(detail_display_preset),
+        tags_json=split_csv(tags),
+        materials_json=split_csv(materials),
     )
 
     db.add(row)

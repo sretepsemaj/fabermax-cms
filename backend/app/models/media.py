@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, Integer, String, Text
+from sqlalchemy import JSON, Boolean, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -20,7 +20,7 @@ class Media(Base, TimestampMixin):
         String(255), unique=True, index=True, nullable=False
     )
 
-    # Controlled vocabulary
+    # Controlled vocabulary; the values are defined in app.schemas.media_vocabulary
     media_type: Mapped[str] = mapped_column(String(64), nullable=False, default="image")
     media_role: Mapped[str] = mapped_column(
         String(100), nullable=False, default="media_image"
@@ -31,14 +31,12 @@ class Media(Base, TimestampMixin):
     # File paths
     file_path: Mapped[str] = mapped_column(Text, nullable=False, default="")
     thumb_path: Mapped[str | None] = mapped_column(Text, nullable=True)
-    preview_path: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # File metadata
     mime_type: Mapped[str | None] = mapped_column(String(255), nullable=True)
     file_size: Mapped[int | None] = mapped_column(Integer, nullable=True)
     width: Mapped[int | None] = mapped_column(Integer, nullable=True)
     height: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    duration_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     # Public URL identity
     slug: Mapped[str] = mapped_column(
@@ -49,22 +47,21 @@ class Media(Base, TimestampMixin):
     title: Mapped[str] = mapped_column(String(255), nullable=False, default="")
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     alt_text: Mapped[str] = mapped_column(Text, nullable=False, default="")
-    caption: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    detail_display_preset: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="square"
+    )
 
     # Organization / filtering
     collection: Mapped[str | None] = mapped_column(String(255), nullable=True)
     category: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    tags_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    tags_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
-    # Optional inventory/display fields, not ecommerce
+    # Optional display fields, not ecommerce. `price` is free display text such
+    # as "$120" or "on request", never parsed as a number.
     price: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    sku: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    materials_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    materials_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
 
     # Soft delete
     is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
-
-    # Future escape hatch
-    metadata_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
