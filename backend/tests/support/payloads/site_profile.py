@@ -2,14 +2,13 @@ from __future__ import annotations
 
 from typing import Any
 
-# A valid POST /site-profile body that differs from the defaults in every field.
-SITE_PROFILE_UPDATE: dict[str, Any] = {
+# A valid PUT /site-profile body that differs from the defaults in every field.
+SITE_PROFILE_REPLACE: dict[str, Any] = {
     "profile_key": "electrician_services_site",
     "profile_version": "2",
     "label": "Electrician Services Site",
     "description": "Services site for an electrician serving potential customers.",
     "status": "draft",
-    "is_active": False,
     "media_vocabulary": {
         "roles": ["home_image", "content_image", "contact_image", "media_image"],
         "collections": ["projects", "services"],
@@ -36,9 +35,9 @@ SITE_PROFILE_UPDATE: dict[str, Any] = {
     "metadata": {"source": "pytest"},
 }
 
-# What the API returns for SITE_PROFILE_UPDATE: the starter-page sync always
+# What the API returns for SITE_PROFILE_REPLACE: the starter-page sync always
 # records the paths it manages in metadata (none, without a profile type).
-SITE_PROFILE_UPDATE_RESULT: dict[str, Any] = {
-    **SITE_PROFILE_UPDATE,
+SITE_PROFILE_REPLACE_RESULT: dict[str, Any] = {
+    **SITE_PROFILE_REPLACE,
     "metadata": {"source": "pytest", "starter_page_paths": []},
 }

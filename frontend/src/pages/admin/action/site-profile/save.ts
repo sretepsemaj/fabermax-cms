@@ -3,8 +3,8 @@ import type { APIRoute } from 'astro';
 import {
 	getSiteProfileTypeDefinition,
 } from '../../../../features/orion/core/workflow/siteProfile';
-import { getAdminSiteProfile, updateAdminSiteProfile } from '../../../../features/siteProfile/admin/api';
-import type { SiteProfile } from '../../../../features/siteProfile/core/types';
+import { getAdminSiteProfile, replaceAdminSiteProfile } from '../../../../features/siteProfile/admin/api';
+import type { SiteProfile, SiteProfileReplacePayload, SiteProfileStatus } from '../../../../features/siteProfile/core/types';
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
 import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
 
@@ -31,17 +31,30 @@ function csvList(value: FormDataEntryValue | null): string[] {
 	});
 }
 
-function readDraftProposal(value: FormDataEntryValue | null): Partial<SiteProfile> | null {
+function readDraftProposal(value: FormDataEntryValue | null): (Partial<SiteProfile> & Record<string, unknown>) | null {
 	const raw = String(value || '').trim();
 	if (!raw) return null;
 
 	try {
 		const parsed = JSON.parse(raw);
 		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
-		return parsed as Partial<SiteProfile>;
+		return parsed as Partial<SiteProfile> & Record<string, unknown>;
 	} catch {
 		return null;
 	}
+}
+
+function asSiteProfileStatus(value: unknown): SiteProfileStatus | null {
+	return value === 'active' || value === 'draft' ? value : null;
+}
+
+// An Orion draft proposal still carries is_active next to status; an inactive
+// draft means a draft profile. Any other status value keeps the current one.
+function draftProposalStatus(draftProposal: Record<string, unknown> | null, current: string): SiteProfileStatus {
+	const currentStatus = asSiteProfileStatus(current) ?? 'active';
+	if (!draftProposal) return currentStatus;
+	if (draftProposal.is_active === false) return 'draft';
+	return asSiteProfileStatus(draftProposal.status) ?? currentStatus;
 }
 
 function metadataStringValue(metadata: unknown, key: string): string {
@@ -90,9 +103,9 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			delete nextMetadata.starter_page_paths;
 		}
 
-		// The update body takes every field except the read-only ones.
+		// The PUT body replaces the whole profile: every field except the read-only ones.
 		const { id: _id, created_at: _createdAt, updated_at: _updatedAt, ...editable } = current;
-		const next = {
+		const next: SiteProfileReplacePayload = {
 			...editable,
 			profile_key: nextProfileKey,
 			profile_version: String(draftProposal?.profile_version || current.profile_version || '').trim() || current.profile_version,
@@ -100,8 +113,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 				? 'General Website'
 				: draftedLabel,
 			description: String(draftProposal?.description || current.description || '').trim() || current.description,
-			status: String(draftProposal?.status || current.status || '').trim() || current.status,
-			is_active: typeof draftProposal?.is_active === 'boolean' ? draftProposal.is_active : current.is_active,
+			status: draftProposalStatus(draftProposal, current.status),
 			localization: {
 				...current.localization,
 				admin_locale: nextAdminLocale,
@@ -114,7 +126,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			metadata: nextMetadata,
 		};
 
-		await updateAdminSiteProfile(next, { apiBaseUrl, headers });
+		await replaceAdminSiteProfile(next, { apiBaseUrl, headers });
 		return redirect(`${redirectWithMessageKey('/admin/site-profile', 'admin.site_profile.starter_setup.actions.saved')}&orion_site_profile_saved=1`, 303);
 	} catch (error) {
 		const message = error instanceof Error && error.message.trim()

@@ -1,4 +1,4 @@
-import { asBoolean, asNumber, asObject, asString } from '../../../lib/normalize';
+import { asNumber, asObject, asString } from '../../../lib/normalize';
 import type { MediaVocabulary, SetupQuestion, SiteLocalization, SiteProfile } from './types';
 
 function asStringArray(value: unknown): string[] {
@@ -46,7 +46,6 @@ export function normalizeSiteProfile(input: unknown): SiteProfile {
 		label: asString(data.label) || 'General Website',
 		description: asString(data.description) || 'General website setup.',
 		status: asString(data.status) || 'active',
-		is_active: asBoolean(data.is_active, true),
 		media_vocabulary: normalizeMediaVocabulary(data.media_vocabulary),
 		localization: normalizeSiteLocalization(data.localization),
 		template_defaults: asObject(data.template_defaults),

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from pydantic import ValidationError
 
@@ -10,6 +10,7 @@ from app.schemas.site_profile import (
     SetupQuestion,
     SiteLocalization,
     SiteProfileRead,
+    SiteProfileStatus,
 )
 
 
@@ -41,8 +42,8 @@ def serialize_site_profile(row: SiteProfile) -> SiteProfileRead:
         profile_version=row.profile_version,
         label=row.label,
         description=row.description,
-        status=row.status,
-        is_active=bool(row.is_active),
+        # Revision 0005 limited stored values to the Literal; Pydantic still checks it.
+        status=cast(SiteProfileStatus, row.status),
         media_vocabulary=MediaVocabulary(**_as_dict(row.media_vocabulary_json)),
         localization=SiteLocalization(**_as_dict(row.localization_json)),
         template_defaults=_as_dict(row.template_defaults_json),

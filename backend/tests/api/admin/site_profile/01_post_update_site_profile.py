@@ -29,7 +29,6 @@ TEST_UPDATE_PAYLOAD = {
     "label": "Electrician Services Site",
     "description": "Services site for an electrician serving potential customers.",
     "status": "active",
-    "is_active": True,
     "media_vocabulary": {
         "roles": ["home_image", "content_image", "contact_image", "media_image"],
         "collections": ["projects", "services"],
@@ -67,8 +66,8 @@ def main() -> None:
 
     session = login_admin(base=BASE, timeout=TIMEOUT)
 
-    log("ADMIN POST UPDATE SITE PROFILE")
-    res = session.post(f"{BASE}/api/admin/v1/site-profile", json=TEST_UPDATE_PAYLOAD, timeout=TIMEOUT)
+    log("ADMIN PUT REPLACE SITE PROFILE")
+    res = session.put(f"{BASE}/api/admin/v1/site-profile", json=TEST_UPDATE_PAYLOAD, timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=ADMIN_RESOURCE, action="update")

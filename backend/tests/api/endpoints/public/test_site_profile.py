@@ -5,8 +5,8 @@ from fastapi.testclient import TestClient
 from tests.support.api import assert_api_success
 from tests.support.contracts.site_profile import assert_site_profile_contract
 from tests.support.payloads.site_profile import (
-    SITE_PROFILE_UPDATE,
-    SITE_PROFILE_UPDATE_RESULT,
+    SITE_PROFILE_REPLACE,
+    SITE_PROFILE_REPLACE_RESULT,
 )
 
 URL = "/api/public/v1/site-profile"
@@ -21,10 +21,10 @@ def test_get_public_site_profile_needs_no_login(client: TestClient) -> None:
 
 
 def test_get_public_site_profile_reflects_admin_update(admin_client: TestClient) -> None:
-    admin_client.post("/api/admin/v1/site-profile", json=SITE_PROFILE_UPDATE)
+    admin_client.put("/api/admin/v1/site-profile", json=SITE_PROFILE_REPLACE)
 
     res = admin_client.get(URL)
 
     site_profile = assert_api_success(res, resource=RESOURCE, action="get")["data"]
-    for key, expected in SITE_PROFILE_UPDATE_RESULT.items():
+    for key, expected in SITE_PROFILE_REPLACE_RESULT.items():
         assert site_profile[key] == expected, key
