@@ -35,8 +35,6 @@ def main() -> None:
         "enabled": original_footer["enabled"],
         "layout_preset": original_footer["layout_preset"],
         "content_width": original_footer["content_width"],
-        "background_color": original_footer["background_color"],
-        "text_color": original_footer["text_color"],
         "text_direction": original_footer["text_direction"],
         "show_logo": original_footer["show_logo"],
         "show_site_name": original_footer["show_site_name"],
@@ -49,9 +47,8 @@ def main() -> None:
         "show_social_links": original_footer["show_social_links"],
         "show_copyright": original_footer["show_copyright"],
         "show_top_border": original_footer["show_top_border"],
-        "border_color": original_footer["border_color"],
         "border_thickness": original_footer["border_thickness"],
-        "content_json": original_footer["content_json"],
+        "content": original_footer["content"],
     }
 
     try:

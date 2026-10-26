@@ -1,4 +1,4 @@
-export type HeaderNavUpdatePayload = {
+export type HeaderNavReplacePayload = {
 	layout_preset:
 		| 'logo-site-inline-split'
 		| 'logo-left-links-below-site-left'
@@ -6,7 +6,6 @@ export type HeaderNavUpdatePayload = {
 		| 'stacked-centered';
 	sticky: boolean;
 	header_height: 'compact' | 'standard' | 'tall' | 'xtall';
-	background_color: string | null;
 	content_width: 'site' | 'wide' | 'full';
 	text_direction: 'ltr' | 'rtl';
 
@@ -14,21 +13,16 @@ export type HeaderNavUpdatePayload = {
 	brand_font_size: 'sm' | 'md' | 'lg' | 'xl';
 	brand_font_weight: 'normal' | 'medium' | 'semibold' | 'bold';
 	brand_letter_spacing: 'narrow' | 'normal' | 'wide';
-	brand_font_color: string | null;
 	brand_gap: 'tight' | 'normal' | 'wide';
 	brand_max_logo_height: 'sm' | 'md' | 'lg' | 'xl';
 
-	nav_font_family: string | null;
 	nav_font_size: 'sm' | 'md' | 'lg';
 	nav_font_weight: 'normal' | 'medium' | 'semibold' | 'bold';
 	nav_text_transform: 'none' | 'uppercase';
 	nav_letter_spacing: 'narrow' | 'normal' | 'wide';
 	link_spacing: 'tight' | 'normal' | 'wide';
-	nav_font_color: string | null;
-	nav_hover_color: string | null;
 
 	show_bottom_border: boolean;
-	border_color: string | null;
 	border_thickness: 'none' | 'thin' | 'medium' | 'thick';
 };
 
@@ -40,17 +34,12 @@ function readTrimmed(form: FormData, name: string): string {
 	return String(form.get(name) || '').trim();
 }
 
-function readOptionalString(form: FormData, name: string): string | null {
-	const value = readTrimmed(form, name);
-	return value ? value : null;
-}
-
 function assertOneOf<T extends string>(value: string, allowed: readonly T[], label: string): T {
 	if ((allowed as readonly string[]).includes(value)) return value as T;
 	throw new Error(`${label} must be one of: ${allowed.join(', ')}`);
 }
 
-export function parseHeaderNavSettingsForm(form: FormData): HeaderNavUpdatePayload {
+export function parseHeaderNavSettingsForm(form: FormData): HeaderNavReplacePayload {
 	const layout_preset = assertOneOf(
 		readTrimmed(form, 'layout_preset'),
 		[
@@ -150,7 +139,6 @@ export function parseHeaderNavSettingsForm(form: FormData): HeaderNavUpdatePaylo
 		layout_preset,
 		sticky: parseBool(form, 'sticky'),
 		header_height,
-		background_color: readOptionalString(form, 'background_color'),
 		content_width,
 		text_direction,
 
@@ -158,21 +146,16 @@ export function parseHeaderNavSettingsForm(form: FormData): HeaderNavUpdatePaylo
 		brand_font_size,
 		brand_font_weight,
 		brand_letter_spacing,
-		brand_font_color: readOptionalString(form, 'brand_font_color'),
 		brand_gap,
 		brand_max_logo_height,
 
-		nav_font_family: readOptionalString(form, 'nav_font_family'),
 		nav_font_size,
 		nav_font_weight,
 		nav_text_transform,
 		nav_letter_spacing,
 		link_spacing,
-		nav_font_color: readOptionalString(form, 'nav_font_color'),
-		nav_hover_color: readOptionalString(form, 'nav_hover_color'),
 
 		show_bottom_border: parseBool(form, 'show_bottom_border'),
-		border_color: readOptionalString(form, 'border_color'),
 		border_thickness,
 	};
 }

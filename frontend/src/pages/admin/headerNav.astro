@@ -3,6 +3,7 @@ import Layout from '../../layouts/BaseLayout.astro';
 
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
+import { siteFontLabelForValue } from '../../features/siteConfig/core/theme';
 import { loadAdminHeaderNavSettings } from '../../features/headerNav/admin/ssr';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
@@ -31,9 +32,9 @@ const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParam
 const site = await loadAdminSiteConfig(Astro);
 const headerNav = await loadAdminHeaderNavSettings(Astro);
 const siteDefaultLabel = t('admin.header_nav.summary.site_default', 'Site default');
-const inheritedNavFont = headerNav.inherited.nav_font_family;
-const navFontSummary = headerNav.nav_font_family
-	|| (inheritedNavFont ? `${inheritedNavFont} (${siteDefaultLabel})` : siteDefaultLabel);
+// The header always uses the site theme nav font, else the primary font.
+const themeFonts = site.theme.fonts ?? {};
+const navFontSummary = `${siteFontLabelForValue(themeFonts.nav?.trim() || themeFonts.primary?.trim(), siteDefaultLabel)} (${siteDefaultLabel})`;
 const summaryItems = [
 	{ label: t('admin.header_nav.summary.site', 'Site'), value: site.identity.site_name || t('admin.header_nav.summary.untitled', 'Untitled') },
 	{ label: t('admin.header_nav.summary.header_layout', 'Header layout'), value: t(`admin.header_nav.options.layout_preset.${headerNav.layout_preset}`, headerNav.layout_preset) },

@@ -3,7 +3,7 @@ import type { BaseOptions } from '../../../lib/types';
 
 import { normalizeFooterSettings } from '../core/normalize';
 import type { FooterSettings } from '../core/types';
-import type { FooterUpdatePayload } from './forms/footerForm';
+import type { FooterReplacePayload } from './forms/footerForm';
 
 export async function getAdminFooterSettings(
 	options: BaseOptions = {},
@@ -17,7 +17,7 @@ export async function getAdminFooterSettings(
 }
 
 export async function updateAdminFooterSettings(
-	payload: FooterUpdatePayload,
+	payload: FooterReplacePayload,
 	options: BaseOptions = {},
 ): Promise<FooterSettings> {
 	const data = await apiFetch<unknown>('/admin/v1/footer', {

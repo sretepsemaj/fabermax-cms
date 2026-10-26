@@ -58,8 +58,8 @@ def build_export_snapshot_db(db: Session) -> dict[str, Any]:
     return {
         "site_profile": _model_to_dict(get_site_profile(db)),
         "site_config": _model_to_dict(get_site_config(db)),
-        "header_nav": get_header_nav(db),
-        "footer": get_footer(db),
+        "header_nav": _model_to_dict(get_header_nav(db)),
+        "footer": _model_to_dict(get_footer(db)),
         "pages": list_export_pages_db(db),
         "media": list_export_media_db(db),
     }

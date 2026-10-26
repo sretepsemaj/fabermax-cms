@@ -6,6 +6,5 @@
   "admin.header_nav.brand.brand_font_weight": "Schriftstärke der Marke",
   "admin.header_nav.brand.brand_letter_spacing": "Buchstabenabstand der Marke",
   "admin.header_nav.brand.brand_gap": "Abstand der Marke",
-  "admin.header_nav.brand.logo_size": "Logo-Größe",
-  "admin.header_nav.brand.brand_color": "Markenfarbe"
+  "admin.header_nav.brand.logo_size": "Logo-Größe"
 }

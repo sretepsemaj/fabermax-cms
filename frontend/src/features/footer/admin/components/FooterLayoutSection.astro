@@ -2,7 +2,6 @@
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
-import AdminColorField from '../../../../components/admin/fields/ColorField.astro';
 
 import type { FooterSettings } from '../../core/types';
 import {
@@ -22,7 +21,7 @@ function optionLabel(group: string, value: string, fallback: string): string {
 	return t(`admin.footer.options.${group}.${value}`, fallback);
 }
 ---
-<AdminSection title={t('admin.footer.layout.title', 'Layout')} description={t('admin.footer.layout.description', 'Controls whether the footer appears, its layout preset, width, direction, and base colors.')}>
+<AdminSection title={t('admin.footer.layout.title', 'Layout')} description={t('admin.footer.layout.description', 'Controls whether the footer appears, its layout preset, width, and direction. Colors come from the site theme.')}>
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-2">
 			<AdminField label={t('admin.footer.layout.enabled', 'Footer enabled')} forId="enabled">
@@ -64,11 +63,6 @@ function optionLabel(group: string, value: string, fallback: string): string {
 					))}
 				</AdminSelect>
 			</AdminField>
-		</div>
-
-		<div class="grid gap-4 sm:grid-cols-2">
-			<AdminColorField label={t('admin.footer.layout.background_color', 'Background color')} id="background_color" name="background_color" value={footer.background_color ?? ''} />
-			<AdminColorField label={t('admin.footer.layout.text_color', 'Text color')} id="text_color" name="text_color" value={footer.text_color ?? ''} />
 		</div>
 	</div>
 </AdminSection>

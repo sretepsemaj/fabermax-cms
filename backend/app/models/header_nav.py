@@ -20,7 +20,6 @@ class HeaderNavSettings(Base, TimestampMixin):
     header_height: Mapped[str] = mapped_column(
         String(16), nullable=False, default="standard"
     )
-    background_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
     content_width: Mapped[str] = mapped_column(
         String(16), nullable=False, default="site"
     )
@@ -41,7 +40,6 @@ class HeaderNavSettings(Base, TimestampMixin):
     brand_letter_spacing: Mapped[str] = mapped_column(
         String(16), nullable=False, default="normal"
     )
-    brand_font_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
     brand_gap: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
 
     # logo
@@ -50,7 +48,6 @@ class HeaderNavSettings(Base, TimestampMixin):
     )
 
     # navigation
-    nav_font_family: Mapped[str | None] = mapped_column(String(255), nullable=True)
     nav_font_size: Mapped[str] = mapped_column(String(16), nullable=False, default="md")
     nav_font_weight: Mapped[str] = mapped_column(
         String(16), nullable=False, default="normal"
@@ -64,14 +61,11 @@ class HeaderNavSettings(Base, TimestampMixin):
     link_spacing: Mapped[str] = mapped_column(
         String(16), nullable=False, default="normal"
     )
-    nav_font_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    nav_hover_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     # border
     show_bottom_border: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=True
     )
-    border_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
     border_thickness: Mapped[str] = mapped_column(
         String(16), nullable=False, default="thin"
     )

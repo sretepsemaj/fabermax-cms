@@ -2,14 +2,14 @@
 import AdminCard from '../../../../components/admin/cards/Card.astro';
 import Button from '../../../../components/ui/Button.astro';
 
-import type { AdminHeaderNavSettings } from '../../core/types';
+import type { HeaderNavSettings } from '../../core/types';
 import HeaderNavLayoutSection from './HeaderNavLayoutSection.astro';
 import HeaderNavBrandSection from './HeaderNavBrandSection.astro';
 import HeaderNavNavigationSection from './HeaderNavNavigationSection.astro';
 import HeaderNavBorderSection from './HeaderNavBorderSection.astro';
 
 type Props = {
-	headerNav: AdminHeaderNavSettings;
+	headerNav: HeaderNavSettings;
 	t: (key: string, fallback: string) => string;
 };
 

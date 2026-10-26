@@ -7,8 +7,6 @@ FOOTER_UPDATE: dict[str, Any] = {
     "enabled": True,
     "layout_preset": "columns",
     "content_width": "full",
-    "background_color": "#0f172a",
-    "text_color": "#f8fafc",
     "text_direction": "ltr",
     "show_logo": True,
     "show_site_name": False,
@@ -21,9 +19,8 @@ FOOTER_UPDATE: dict[str, Any] = {
     "show_social_links": True,
     "show_copyright": True,
     "show_top_border": False,
-    "border_color": "#38bdf8",
     "border_thickness": "thick",
-    "content_json": {
+    "content": {
         "tagline": "Handmade work, written and painted.",
         "custom_links": [
             {"id": "support", "label": "Support", "href": "/support", "target": "self"},
@@ -45,3 +42,6 @@ FOOTER_UPDATE: dict[str, Any] = {
         "copyright": {"mode": "custom", "text": "© Example Studio"},
     },
 }
+
+# Colour fields removed in favour of the site theme (owner decision 1).
+FOOTER_REMOVED_FIELDS = ("background_color", "text_color", "border_color")

@@ -18,7 +18,7 @@ function optionLabel(group: string, value: string, fallback: string): string {
 	return t(`admin.footer.options.${group}.${value}`, fallback);
 }
 
-const socialLinksJson = JSON.stringify(footer.content_json.social_links, null, 2);
+const socialLinksJson = JSON.stringify(footer.content.social_links, null, 2);
 ---
 <AdminSection title={t('admin.footer.content.title', 'Public Content')} description={t('admin.footer.content.description', 'Owner-authored footer copy and social links. JSON keys and option values stay English.')}>
 	<div class="grid gap-5">
@@ -55,7 +55,7 @@ const socialLinksJson = JSON.stringify(footer.content_json.social_links, null, 2
 		</div>
 
 		<AdminField label={t('admin.footer.content.tagline', 'Tagline')} forId="tagline">
-			<AdminInput id="tagline" name="tagline" value={footer.content_json.tagline} />
+			<AdminInput id="tagline" name="tagline" value={footer.content.tagline} />
 		</AdminField>
 
 		<AdminField label={t('admin.footer.content.social_links_json', 'Social links JSON')} forId="social_links_json" help={t('admin.footer.content.social_links_help', 'Array of { id, platform, label, href }. Public labels stay exactly as written.')}>
@@ -66,7 +66,7 @@ const socialLinksJson = JSON.stringify(footer.content_json.social_links, null, 2
 			<AdminField label={t('admin.footer.content.copyright_mode', 'Copyright mode')} forId="copyright_mode">
 				<AdminSelect id="copyright_mode" name="copyright_mode" density="compact">
 					{['generated', 'custom', 'hidden'].map((value) => (
-						<option value={value} selected={footer.content_json.copyright.mode === value}>
+						<option value={value} selected={footer.content.copyright.mode === value}>
 							{optionLabel('copyright_mode', value, value)}
 						</option>
 					))}
@@ -74,7 +74,7 @@ const socialLinksJson = JSON.stringify(footer.content_json.social_links, null, 2
 			</AdminField>
 
 			<AdminField label={t('admin.footer.content.copyright_text', 'Copyright text')} forId="copyright_text">
-				<AdminInput id="copyright_text" name="copyright_text" value={footer.content_json.copyright.text} />
+				<AdminInput id="copyright_text" name="copyright_text" value={footer.content.copyright.text} />
 			</AdminField>
 		</div>
 	</div>

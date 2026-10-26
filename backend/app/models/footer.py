@@ -20,8 +20,6 @@ class FooterSettings(Base, TimestampMixin):
     content_width: Mapped[str] = mapped_column(
         String(16), nullable=False, default="site"
     )
-    background_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    text_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
     text_direction: Mapped[str] = mapped_column(
         String(8), nullable=False, default="ltr"
     )
@@ -54,7 +52,6 @@ class FooterSettings(Base, TimestampMixin):
 
     # border
     show_top_border: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-    border_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
     border_thickness: Mapped[str] = mapped_column(
         String(16), nullable=False, default="thin"
     )

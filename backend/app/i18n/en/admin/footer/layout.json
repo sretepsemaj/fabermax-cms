@@ -1,10 +1,8 @@
 {
   "admin.footer.layout.title": "Layout",
-  "admin.footer.layout.description": "Controls whether the footer appears, its layout preset, width, direction, and base colors.",
+  "admin.footer.layout.description": "Controls whether the footer appears, its layout preset, width, and direction. Colors come from the site theme.",
   "admin.footer.layout.enabled": "Footer enabled",
   "admin.footer.layout.layout_preset": "Layout preset",
   "admin.footer.layout.content_width": "Content width",
-  "admin.footer.layout.text_direction": "Text direction",
-  "admin.footer.layout.background_color": "Background color",
-  "admin.footer.layout.text_color": "Text color"
+  "admin.footer.layout.text_direction": "Text direction"
 }

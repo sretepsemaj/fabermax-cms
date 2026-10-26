@@ -82,30 +82,6 @@ const defaultThemeVars = siteThemeStyleVars(DEFAULT_SITE_THEME);
 const themeVars = siteThemeStyleVars(resolvedTheme);
 let orionMessages: Record<string, string> = {};
 
-function inheritSiteThemeHeaderNavSettings(settings: HeaderNavSettings | null): HeaderNavSettings | null {
-	if (!settings) return settings;
-	return {
-		...settings,
-		background_color: null,
-		brand_font_color: null,
-		nav_font_color: null,
-		nav_hover_color: null,
-		border_color: null,
-	};
-}
-
-function inheritSiteThemeFooterSettings(settings: FooterSettings | null): FooterSettings | null {
-	if (!settings) return settings;
-	return {
-		...settings,
-		background_color: null,
-		text_color: null,
-		border_color: null,
-	};
-}
-
-const headerNavPreview = inheritSiteThemeHeaderNavSettings(headerNav);
-const footerPreview = inheritSiteThemeFooterSettings(footer);
 const publicLogoPath = withBasePath(siteConfig.identity.logo_path ?? '');
 const publicNavItems = navItems.map((item) => ({
 	...item,
@@ -163,7 +139,7 @@ if (isAdminPage) {
 			siteNameFont={resolvedTheme.fonts.brand}
 			logoPath={publicLogoPath}
 			navItems={publicNavItems}
-			headerNav={headerNavPreview}
+			headerNav={headerNav}
 		/>
 
 		<main id="main-content" tabindex="-1">
@@ -175,7 +151,7 @@ if (isAdminPage) {
 			siteNameFont={resolvedTheme.fonts.brand}
 			logoPath={publicLogoPath}
 			navItems={publicNavItems}
-			footer={footerPreview}
+			footer={footer}
 		/>
 
 		{isAdminPage ? <OrionAssistant pathname={Astro.url.pathname} messages={orionMessages} /> : null}

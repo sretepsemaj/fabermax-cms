@@ -18,6 +18,11 @@ serializer read them. identity.logo_path and logo_thumb_path are now computed
 from logo_media_key, so stored copies are dropped once a media key names the
 logo.
 
+The header and footer drop the nine colour and font columns that were stored
+but never rendered (audit C11-C13, owner decision 1): the site theme owns
+header and footer colours and fonts. Their values are not kept; a downgrade
+restores the columns empty, which renders the same.
+
 The data steps are written out here rather than imported from app code, so
 this revision keeps working when the services change later.
 """
@@ -53,6 +58,23 @@ FLAT_COLOR_TARGETS: dict[str, list[tuple[str, str]]] = {
     "button_text_hover": [("button", "text_hover")],
 }
 COLOR_GROUPS = ("page", "header", "footer", "button")
+# Stored but never rendered; the site theme always wins.
+DEAD_SHELL_COLUMNS: dict[str, dict[str, int]] = {
+    # table: {column: String length}
+    "header_nav": {
+        "background_color": 64,
+        "brand_font_color": 64,
+        "nav_font_family": 255,
+        "nav_font_color": 64,
+        "nav_hover_color": 64,
+        "border_color": 64,
+    },
+    "footer": {
+        "background_color": 64,
+        "text_color": 64,
+        "border_color": 64,
+    },
+}
 LOGO_PATH_KEYS = ("logo_path", "logo_thumb_path")
 
 
@@ -188,9 +210,33 @@ def _downgrade_site_config() -> None:
         )
 
 
+def _drop_dead_shell_columns() -> None:
+    for table, columns in DEAD_SHELL_COLUMNS.items():
+        existing = _columns(table)
+        to_drop = [column for column in columns if column in existing]
+        if not to_drop:
+            continue
+        with op.batch_alter_table(table, schema=None) as batch_op:
+            for column in to_drop:
+                batch_op.drop_column(column)
+
+
+def _restore_dead_shell_columns() -> None:
+    for table, columns in DEAD_SHELL_COLUMNS.items():
+        existing = _columns(table)
+        to_add = {column: length for column, length in columns.items() if existing and column not in existing}
+        if not to_add:
+            continue
+        with op.batch_alter_table(table, schema=None) as batch_op:
+            for column, length in to_add.items():
+                batch_op.add_column(sa.Column(column, sa.String(length=length), nullable=True))
+
+
 def upgrade() -> None:
     _upgrade_site_config()
+    _drop_dead_shell_columns()
 
 
 def downgrade() -> None:
+    _restore_dead_shell_columns()
     _downgrade_site_config()
