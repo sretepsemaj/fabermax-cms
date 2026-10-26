@@ -206,10 +206,6 @@ def test_put_header_nav_rejects_unknown_field(admin_client: TestClient) -> None:
     assert res.status_code == 422, res.text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Validation errors use FastAPI's detail body, not the API envelope",
-)
 def test_put_header_nav_validation_error_uses_envelope(admin_client: TestClient) -> None:
     payload = {**HEADER_NAV_UPDATE, "layout_preset": "not-a-layout"}
 

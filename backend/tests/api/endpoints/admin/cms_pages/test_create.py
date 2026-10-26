@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from tests.support.api import assert_api_success
+from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.cms_pages import (
     assert_page_data,
     assert_page_list_data,
@@ -98,22 +98,26 @@ def test_create_page_with_unknown_template_returns_400(admin_client: TestClient)
     assert res.status_code == 400, res.text
 
 
-def test_create_page_with_duplicate_path_returns_400(admin_client: TestClient) -> None:
+def test_create_page_with_duplicate_path_returns_409(admin_client: TestClient) -> None:
     create_page(admin_client, page_payload("/about"))
 
     res = admin_client.post(URL, json=page_payload("/about"))
 
-    assert res.status_code == 400, res.text
+    assert_api_error(
+        res, resource=RESOURCE, action="create", code="ADMIN_PAGE_PATH_EXISTS", status_code=409
+    )
 
 
-def test_create_page_with_duplicate_path_after_normalizing_returns_400(
+def test_create_page_with_duplicate_path_after_normalizing_returns_409(
     admin_client: TestClient,
 ) -> None:
     create_page(admin_client, page_payload("/about"))
 
     res = admin_client.post(URL, json=page_payload("about/"))
 
-    assert res.status_code == 400, res.text
+    assert_api_error(
+        res, resource=RESOURCE, action="create", code="ADMIN_PAGE_PATH_EXISTS", status_code=409
+    )
 
 
 @pytest.mark.parametrize(
@@ -169,19 +173,14 @@ def test_create_page_with_too_long_seo_title_returns_422(admin_client: TestClien
     assert res.status_code == 422, res.text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Path and template errors raise a bare HTTPException: FastAPI detail body, no envelope",
-)
 def test_create_page_path_error_uses_envelope(admin_client: TestClient) -> None:
     create_page(admin_client, page_payload("/about"))
 
     res = admin_client.post(URL, json=page_payload("/about"))
 
-    body = res.json()
-    assert set(body.keys()) == {"ok", "data", "meta", "error"}
-    assert body["meta"]["resource"] == RESOURCE
-    assert body["error"]["code"]
+    assert_api_error(
+        res, resource=RESOURCE, action="create", code="ADMIN_PAGE_PATH_EXISTS", status_code=409
+    )
 
 
 def test_create_media_page_fills_default_content(admin_client: TestClient) -> None:

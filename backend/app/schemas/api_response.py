@@ -13,6 +13,8 @@ def empty_items() -> list[Any]:
     return []
 
 ApiResource = Literal[
+    # Requests that match no route, such as an unknown URL.
+    "api",
     "public.pages",
     "public.media",
     "public.site_config",
@@ -57,9 +59,18 @@ ApiAction = Literal[
 ]
 
 
+class ApiErrorDetail(BaseModel):
+    """One invalid input field: where it is, what is wrong, and the error type."""
+
+    loc: list[str | int]
+    msg: str
+    type: str
+
+
 class ApiError(BaseModel):
     code: str
     message: str
+    details: list[ApiErrorDetail] | None = None
 
 
 class ApiMeta(BaseModel):

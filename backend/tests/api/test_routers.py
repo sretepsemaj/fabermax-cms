@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 from fastapi.dependencies.models import Dependant
@@ -9,6 +9,7 @@ from fastapi.routing import APIRoute
 
 from app.api.deps import require_admin_user
 from app.main import app
+from app.schemas.api_response import ApiAction, ApiResource
 
 PROTECTED_PREFIXES = ("/api/admin/", "/api/orion/")
 
@@ -63,3 +64,21 @@ def test_anonymous_allowed_routes_exist() -> None:
 
 def test_protected_route_list_is_not_empty() -> None:
     assert len(PROTECTED_ROUTES) > 40
+
+
+API_ROUTES = [
+    pytest.param(route, id=f"{','.join(sorted(route.methods))} {route.path}")
+    for route in _routes()
+    if route.path.startswith("/api/")
+]
+
+
+@pytest.mark.parametrize("route", API_ROUTES)
+def test_api_routes_are_named_resource_and_action(route: APIRoute) -> None:
+    # Error responses read this name to report the same meta as the route's
+    # success response; see app/api/exception_handlers.py.
+    resource, separator, action = route.name.partition(":")
+
+    assert separator, f"{route.path} needs name='<resource>:<action>', got {route.name!r}"
+    assert resource in get_args(ApiResource), f"{route.path}: unknown resource {resource!r}"
+    assert action in get_args(ApiAction), f"{route.path}: unknown action {action!r}"

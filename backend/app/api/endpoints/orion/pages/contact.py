@@ -27,7 +27,7 @@ router = APIRouter()
 ORION_CONTACT_RESOURCE = "admin.orion.pages.contact"
 
 
-@router.get("/context", response_model=ApiResponse[OrionContactContextData])
+@router.get("/context", response_model=ApiResponse[OrionContactContextData], name="admin.orion.pages.contact:context")
 def get_orion_contact_context(
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionContactContextData]:
@@ -41,7 +41,7 @@ def get_orion_contact_context(
     )
 
 
-@router.post("/summary", response_model=ApiResponse[OrionContactSummaryData])
+@router.post("/summary", response_model=ApiResponse[OrionContactSummaryData], name="admin.orion.pages.contact:summarize")
 def post_orion_contact_summary(
     payload: OrionContactSummaryRequest,
     _: None = Depends(require_admin),
@@ -60,7 +60,7 @@ def post_orion_contact_summary(
     )
 
 
-@router.post("/proposal", response_model=ApiResponse[OrionContactProposalData])
+@router.post("/proposal", response_model=ApiResponse[OrionContactProposalData], name="admin.orion.pages.contact:propose")
 def post_orion_contact_proposal(
     payload: OrionContactProposalRequest,
     _: None = Depends(require_admin),
@@ -78,7 +78,7 @@ def post_orion_contact_proposal(
     )
 
 
-@router.post("/apply", response_model=ApiResponse[PageData[CmsPageRead]])
+@router.post("/apply", response_model=ApiResponse[PageData[CmsPageRead]], name="admin.orion.pages.contact:apply")
 def post_orion_contact_apply(
     payload: OrionContactApplyRequest,
     _: None = Depends(require_admin),

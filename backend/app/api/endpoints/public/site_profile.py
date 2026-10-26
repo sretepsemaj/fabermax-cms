@@ -11,7 +11,7 @@ from app.services.site_profile.queries import get_site_profile
 router = APIRouter()
 
 
-@router.get("", response_model=ApiResponse[SiteProfileRead])
+@router.get("", response_model=ApiResponse[SiteProfileRead], name="public.site_profile:get")
 def get_public_site_profile(
     db: Session = Depends(get_db),
 ) -> ApiResponse[SiteProfileRead]:

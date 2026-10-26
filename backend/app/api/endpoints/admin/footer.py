@@ -13,7 +13,7 @@ from app.services.footer.queries import get_footer
 router = APIRouter()
 
 
-@router.get("", response_model=ApiResponse[FooterRead])
+@router.get("", response_model=ApiResponse[FooterRead], name="admin.footer:get")
 def get_admin_footer(
     db: Session = Depends(get_db),
     _: None = Depends(require_admin),
@@ -28,7 +28,7 @@ def get_admin_footer(
     )
 
 
-@router.put("", response_model=ApiResponse[FooterRead])
+@router.put("", response_model=ApiResponse[FooterRead], name="admin.footer:update")
 def put_admin_footer(
     payload: FooterUpdate,
     db: Session = Depends(get_db),

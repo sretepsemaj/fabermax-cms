@@ -13,7 +13,7 @@ from app.services.site_config.queries import get_site_config
 router = APIRouter()
 
 
-@router.get("", response_model=ApiResponse[SiteConfigRead])
+@router.get("", response_model=ApiResponse[SiteConfigRead], name="admin.site_config:get")
 def get_admin_site_config(
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
@@ -28,7 +28,7 @@ def get_admin_site_config(
     )
 
 
-@router.put("", response_model=ApiResponse[SiteConfigRead])
+@router.put("", response_model=ApiResponse[SiteConfigRead], name="admin.site_config:update")
 def put_admin_site_config(
     payload: SiteConfigUpdate,
     _: None = Depends(require_admin),
@@ -44,7 +44,7 @@ def put_admin_site_config(
     )
 
 
-@router.patch("", response_model=ApiResponse[SiteConfigRead])
+@router.patch("", response_model=ApiResponse[SiteConfigRead], name="admin.site_config:update")
 def patch_admin_site_config(
     payload: SiteConfigPatch,
     _: None = Depends(require_admin),

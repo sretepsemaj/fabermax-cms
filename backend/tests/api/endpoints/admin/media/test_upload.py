@@ -176,11 +176,6 @@ def test_upload_rejects_featured_over_limit(
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Upload raises 400 for oversize files while save raises 413; the "
-    "endpoint maps only 413 to UPLOAD_TOO_LARGE",
-)
 def test_upload_over_size_limit_returns_413(
     admin_client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:

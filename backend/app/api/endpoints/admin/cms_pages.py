@@ -52,6 +52,7 @@ def page_not_found(action: ApiAction) -> ApiException:
 @router.get(
     "",
     response_model=ApiResponse[ApiListData[CmsPageRead]],
+    name="admin.pages:list",
 )
 def get_pages(
     _: None = Depends(require_admin),
@@ -70,6 +71,7 @@ def get_pages(
 @router.get(
     "/{id}",
     response_model=ApiResponse[PageData[CmsPageRead]],
+    name="admin.pages:get",
 )
 def get_page(
     id: int,
@@ -93,6 +95,7 @@ def get_page(
     "",
     response_model=ApiResponse[PageData[CmsPageRead]],
     status_code=status.HTTP_201_CREATED,
+    name="admin.pages:create",
 )
 def post_page(
     payload: CmsPageCreate,
@@ -112,6 +115,7 @@ def post_page(
 @router.patch(
     "/{id}",
     response_model=ApiResponse[PageData[CmsPageRead]],
+    name="admin.pages:update",
 )
 def patch_page(
     id: int,
@@ -137,6 +141,7 @@ def patch_page(
 @router.delete(
     "/{id}",
     response_model=ApiResponse[DeleteData],
+    name="admin.pages:delete",
 )
 def remove_page(
     id: int,

@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.support.api import assert_api_success
+from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.cms_pages import (
     assert_page_data,
 )
@@ -74,13 +74,15 @@ def test_patch_page_to_its_own_path_succeeds(admin_client: TestClient) -> None:
     assert_api_success(res, resource=RESOURCE, action="update")
 
 
-def test_patch_page_to_another_pages_path_returns_400(admin_client: TestClient) -> None:
+def test_patch_page_to_another_pages_path_returns_409(admin_client: TestClient) -> None:
     create_page(admin_client, page_payload("/taken"))
     created = create_page(admin_client, page_payload("/about"))
 
     res = admin_client.patch(page_url(created["id"]), json={"path": "/taken"})
 
-    assert res.status_code == 400, res.text
+    assert_api_error(
+        res, resource=RESOURCE, action="update", code="ADMIN_PAGE_PATH_EXISTS", status_code=409
+    )
 
 
 def test_patch_page_to_reserved_path_returns_400(admin_client: TestClient) -> None:

@@ -44,6 +44,7 @@ def page_not_found(action: ApiAction = "get") -> ApiException:
 @router.get(
     "",
     response_model=ApiResponse[ApiListData[CmsPageRead]],
+    name="public.pages:list",
 )
 def list_pages(
     db: Session = Depends(get_db),
@@ -61,6 +62,7 @@ def list_pages(
 @router.get(
     "/by-path",
     response_model=ApiResponse[PageData[CmsPageRead]],
+    name="public.pages:get",
 )
 def get_page_by_path(
     path: str = Query(..., description="Canonical page path, for example /about"),

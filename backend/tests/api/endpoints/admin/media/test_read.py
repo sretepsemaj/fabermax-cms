@@ -76,11 +76,6 @@ def test_get_media_rejects_backslash_in_file_key(admin_client: TestClient) -> No
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="admin media error codes are 'ADMIN_Media_*'; every other domain "
-    "and the old flow scripts use upper snake case 'ADMIN_MEDIA_*'",
-)
 def test_media_error_codes_are_upper_snake_case(admin_client: TestClient) -> None:
     res = admin_client.get(f"{URL}/{UNKNOWN_KEY}")
 

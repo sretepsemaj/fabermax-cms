@@ -16,7 +16,7 @@ from app.services.i18n.queries import get_admin_i18n_message_data
 router = APIRouter()
 
 
-@router.get("", response_model=ApiResponse[I18nMessagesData])
+@router.get("", response_model=ApiResponse[I18nMessagesData], name="admin.i18n:get")
 def get_admin_i18n_messages(
 	namespaces: Annotated[str, Query(description="Comma-separated i18n namespaces")],
 	locale: Annotated[str | None, Query(description="Optional locale override")] = None,
@@ -32,7 +32,7 @@ def get_admin_i18n_messages(
     )
 
 
-@router.post("/language", response_model=ApiResponse[SiteProfileRead])
+@router.post("/language", response_model=ApiResponse[SiteProfileRead], name="admin.i18n:update")
 def post_admin_i18n_language(
     payload: AdminLanguageUpdate,
     _: None = Depends(require_admin),

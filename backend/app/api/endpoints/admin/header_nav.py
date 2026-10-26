@@ -13,7 +13,7 @@ from app.services.header_nav.queries import get_editable_header_nav
 router = APIRouter()
 
 
-@router.get("", response_model=ApiResponse[HeaderNavAdminRead])
+@router.get("", response_model=ApiResponse[HeaderNavAdminRead], name="admin.header_nav:get")
 def get_admin_header_nav(
     db: Session = Depends(get_db),
     _: None = Depends(require_admin),
@@ -28,7 +28,7 @@ def get_admin_header_nav(
     )
 
 
-@router.put("", response_model=ApiResponse[HeaderNavAdminRead])
+@router.put("", response_model=ApiResponse[HeaderNavAdminRead], name="admin.header_nav:update")
 def put_admin_header_nav(
     payload: HeaderNavUpdate,
     db: Session = Depends(get_db),

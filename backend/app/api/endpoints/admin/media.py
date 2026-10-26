@@ -51,11 +51,11 @@ def media_api_exception(exc: HTTPException, action: ApiAction) -> ApiException:
     message = str(exc.detail or "Media request failed")
 
     if status_code == status.HTTP_404_NOT_FOUND:
-        code = "ADMIN_Media_NOT_FOUND"
+        code = "ADMIN_MEDIA_NOT_FOUND"
     elif status_code == status.HTTP_413_REQUEST_ENTITY_TOO_LARGE:
-        code = "ADMIN_Media_UPLOAD_TOO_LARGE"
+        code = "ADMIN_MEDIA_UPLOAD_TOO_LARGE"
     else:
-        code = "ADMIN_Media_INVALID_REQUEST"
+        code = "ADMIN_MEDIA_INVALID_REQUEST"
 
     return ApiException(
         status_code=status_code,
@@ -70,6 +70,7 @@ def media_api_exception(exc: HTTPException, action: ApiAction) -> ApiException:
     "",
     response_model=ApiResponse[ApiListData[MediaItem]],
     summary="List admin image media",
+    name="admin.media:list",
 )
 def list_image_media_admin(
     media_role: str | None = Query(None),
@@ -90,6 +91,7 @@ def list_image_media_admin(
     "/labels",
     response_model=ApiResponse[MediaLabels],
     summary="List admin media labels",
+    name="admin.media:get",
 )
 def get_media_labels_admin(
     media_role: str | None = Query(None),
@@ -110,6 +112,7 @@ def get_media_labels_admin(
     "/{file_key}",
     response_model=ApiResponse[MediaData[MediaItem]],
     summary="Get admin image media",
+    name="admin.media:get",
 )
 def get_image_media_admin(
     file_key: str,
@@ -133,6 +136,7 @@ def get_image_media_admin(
     "/upload",
     response_model=ApiResponse[MediaData[MediaItem]],
     summary="Upload image media",
+    name="admin.media:create",
 )
 async def upload_image_media_admin(
     _: None = Depends(require_admin),
@@ -191,6 +195,7 @@ async def upload_image_media_admin(
     "/{file_key}/save",
     response_model=ApiResponse[MediaData[MediaItem]],
     summary="Save image media",
+    name="admin.media:update",
 )
 async def save_image_media_admin(
     file_key: str,
@@ -274,6 +279,7 @@ async def save_image_media_admin(
     "/{file_key}",
     response_model=ApiResponse[MediaDeleteData[MediaItem]],
     summary="Delete image media",
+    name="admin.media:delete",
 )
 def delete_image_media_admin(
     file_key: str,

@@ -39,6 +39,7 @@ def export_meta(action: ApiAction, count: int | None = None) -> ApiMeta:
     "/status",
     response_model=ApiResponse[ExportStatus],
     summary="Get export status",
+    name="admin.export:status",
 )
 def get_export_status(
     _: None = Depends(require_admin),
@@ -57,6 +58,7 @@ def get_export_status(
     "/preflight",
     response_model=ApiResponse[ExportPreflightResult],
     summary="Run export preflight",
+    name="admin.export:preflight",
 )
 def post_export_preflight(
     _: None = Depends(require_admin),
@@ -75,6 +77,7 @@ def post_export_preflight(
     "/deploy-key",
     response_model=ApiResponse[ExportRepoConnectionData],
     summary="Create or read the export deploy key",
+    name="admin.export:create",
 )
 def post_export_deploy_key(
     _: None = Depends(require_admin),
@@ -92,6 +95,7 @@ def post_export_deploy_key(
     "/publish",
     response_model=ApiResponse[ExportPublishData],
     summary="Publish latest shaped export to customer repo",
+    name="admin.export:publish",
 )
 def post_export_publish(
     _: None = Depends(require_admin),
@@ -129,6 +133,7 @@ def post_export_publish(
     "/build",
     response_model=ApiResponse[ExportRunData],
     summary="Create export build run placeholder",
+    name="admin.export:build",
 )
 def post_export_build(
     settings: ExportBuildSettings,
@@ -148,6 +153,7 @@ def post_export_build(
     "/runs",
     response_model=ApiResponse[ApiListData[ExportRun]],
     summary="List export runs",
+    name="admin.export:list",
 )
 def get_export_runs(
     _: None = Depends(require_admin),
@@ -165,6 +171,7 @@ def get_export_runs(
     "/runs/{run_id}",
     response_model=ApiResponse[ExportRunData],
     summary="Get export run",
+    name="admin.export:get",
 )
 def get_export_run_by_id(
     run_id: str,

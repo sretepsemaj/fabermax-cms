@@ -23,7 +23,7 @@ from app.services.orion.site_config import (
 router = APIRouter()
 
 
-@router.get("/context", response_model=ApiResponse[OrionSiteContextData])
+@router.get("/context", response_model=ApiResponse[OrionSiteContextData], name="admin.orion.site_config:context")
 def get_orion_site_context(
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionSiteContextData]:
@@ -41,6 +41,7 @@ def get_orion_site_context(
     "/decide",
     response_model=ApiResponse[OrionSiteDecisionData],
     response_model_exclude_none=True,
+    name="admin.orion.site_config:decide",
 )
 def post_orion_site_decide(
     payload: OrionSiteDecisionRequest,
@@ -86,7 +87,7 @@ def post_orion_site_decide(
     )
 
 
-@router.post("/proposal", response_model=ApiResponse[OrionSitePostProposalData])
+@router.post("/proposal", response_model=ApiResponse[OrionSitePostProposalData], name="admin.orion.site_config:propose")
 def post_orion_site_post_proposal(
     payload: OrionSitePostProposalRequest,
     _: None = Depends(require_admin),

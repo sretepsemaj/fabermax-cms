@@ -8,6 +8,7 @@ import { getAdminPageTemplate } from '../../../../features/pages/templates/admin
 import { createDefaultContactSectionsContent } from '../../../../features/pages/templates/contact/sections/defaults';
 import { createDefaultContentSectionsContent } from '../../../../features/pages/templates/content/sections/defaults';
 import { createDefaultHomeSectionsContent } from '../../../../features/pages/templates/home/sections/defaults';
+import { pageErrorKey, pageErrorMessage } from '../../../../features/pages/admin/errors';
 
 type TemplateField = {
 	name: string;
@@ -122,25 +123,6 @@ async function loadTemplateMetadata(
 	}) as TemplateMetadata;
 }
 
-function readErrorMessage(error: unknown): string {
-	if (error && typeof error === 'object') {
-		const detail = 'detail' in error ? (error as any).detail : undefined;
-		if (detail && typeof detail === 'object' && 'detail' in detail) {
-			const nested = (detail as any).detail;
-			if (Array.isArray(nested) && nested.length > 0) {
-				const first = nested[0];
-				const location = Array.isArray(first?.loc) ? first.loc.join('.') : '';
-				const message = typeof first?.msg === 'string' ? first.msg : '';
-				if (message) return location ? `${location}: ${message}` : message;
-			}
-			if (typeof nested === 'string' && nested.trim()) return nested.trim();
-		}
-	}
-
-	return error instanceof Error && error.message.trim()
-		? error.message.trim()
-		: '';
-}
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
@@ -197,7 +179,9 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			headers: { cookie },
 		});
 	} catch (error) {
-		const message = readErrorMessage(error);
+		const key = pageErrorKey(error);
+		if (key) return redirect(redirectWithErrorKey('/admin/pages?create=1', key), 303);
+		const message = pageErrorMessage(error);
 		return redirect(
 			message
 				? redirectWithErrorText('/admin/pages?create=1', message)

@@ -6,8 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api.errors import ApiException
-from app.api.exception_handlers import api_exception_handler
+from app.api.exception_handlers import register_exception_handlers
 from app.api.routers.admin import api_router_admin
 from app.api.routers.admin_v2 import api_router_admin_v2
 from app.api.routers.orion import api_router_orion
@@ -24,7 +23,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(lifespan=lifespan)
-app.add_exception_handler(ApiException, api_exception_handler)
+register_exception_handlers(app)
 
 
 MEDIA_DIR.mkdir(parents=True, exist_ok=True)

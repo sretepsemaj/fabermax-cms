@@ -19,15 +19,12 @@ def media_file(url: str | None) -> Path:
 
 
 def assert_media_error(res: Response, *, action: str, code: str, status_code: int) -> None:
-    """Envelope error check that tolerates the current `ADMIN_Media_*` casing.
-
-    The exact code is pinned by test_media_error_codes_are_upper_snake_case.
-    """
+    """Media error envelope with the exact code."""
     body = assert_status(res, status_code)
     assert body["ok"] is False
     assert body["data"] is None
     assert body["meta"] == {"resource": RESOURCE, "action": action, "count": None}
-    assert body["error"]["code"].upper() == code
+    assert body["error"]["code"] == code
     assert body["error"]["message"]
 
 

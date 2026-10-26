@@ -11,7 +11,7 @@ from app.services.site_config.queries import get_site_config
 router = APIRouter()
 
 
-@router.get("", response_model=ApiResponse[SiteConfigRead])
+@router.get("", response_model=ApiResponse[SiteConfigRead], name="public.site_config:get")
 def get_public_site_config(
     db: Session = Depends(get_db),
 ) -> ApiResponse[SiteConfigRead]:

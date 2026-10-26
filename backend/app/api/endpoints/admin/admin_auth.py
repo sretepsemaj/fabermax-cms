@@ -62,6 +62,7 @@ def _auth_success_response(data: dict[str, Any], action: str) -> JSONResponse:
         "Returns the authenticated user in data.user using the standard API envelope."
     ),
     response_description="The authenticated admin user wrapped in the standard API envelope.",
+    name="admin.auth:login",
 )
 def login(
     response: Response,
@@ -94,6 +95,7 @@ def login(
         "Returns the authenticated user in data.user using the standard API envelope."
     ),
     response_description="The created admin user wrapped in the standard API envelope.",
+    name="admin.auth:signup",
 )
 def signup(
     response: Response,
@@ -124,6 +126,7 @@ def signup(
         "Revokes the current admin session cookie when one is present and clears it from the response."
     ),
     response_description="A logout confirmation wrapped in the standard API envelope.",
+    name="admin.auth:logout",
 )
 def logout(
     response: Response,
@@ -153,6 +156,7 @@ def logout(
         "If no valid session exists, returns ADMIN_AUTH_UNAUTHORIZED using the standard error envelope."
     ),
     response_description="The current admin user wrapped in the standard API envelope.",
+    name="admin.auth:get",
 )
 def me(user: AdminUser = Depends(require_admin_user)) -> JSONResponse:
     return _auth_success_response({"user": _admin_user_response(user)}, "get")

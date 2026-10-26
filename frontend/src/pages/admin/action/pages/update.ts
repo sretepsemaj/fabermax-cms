@@ -6,6 +6,7 @@ import { getAdminPage, updateAdminPage } from '../../../../features/pages/admin/
 import { getAdminPageTemplate } from '../../../../features/pages/templates/admin/api';
 import { getCmsPathReasonForTemplate, normalizeCmsPagePath } from '../../../../features/pages/core/pagePaths';
 import { normalizePageSectionsContent } from '../../../../features/pages/sections/core/normalize';
+import { pageErrorKey, pageErrorMessage } from '../../../../features/pages/admin/errors';
 
 function resolveSsrApiBaseUrl(origin: string): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -42,16 +43,6 @@ function readStructuredContent(
 	return content;
 }
 
-function readErrorMessage(error: unknown): string {
-	if (error && typeof error === 'object') {
-		const detail = 'detail' in error ? error.detail : undefined;
-		if (typeof detail === 'string' && detail.trim()) return detail.trim();
-		if (detail && typeof detail === 'object' && 'detail' in detail && typeof detail.detail === 'string') {
-			return detail.detail.trim();
-		}
-	}
-	return '';
-}
 
 function reservedPathErrorKey(reason: string): string | null {
 	if (reason === 'The root path / is reserved for the Home template.') return 'admin.actions.pages.update.root_reserved';
@@ -128,7 +119,9 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		await updateAdminPage(id, payload, { apiBaseUrl, headers });
 		return redirect(redirectWithMessageKey(target, 'admin.actions.pages.update.saved'), 303);
 	} catch (error) {
-		const message = readErrorMessage(error);
+		const key = pageErrorKey(error);
+		if (key) return redirect(redirectWithErrorKey(target, key), 303);
+		const message = pageErrorMessage(error);
 		return redirect(
 			message
 				? redirectWithErrorText(target, message)

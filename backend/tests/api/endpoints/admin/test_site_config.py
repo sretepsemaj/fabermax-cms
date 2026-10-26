@@ -179,10 +179,6 @@ def test_put_site_config_rejects_unknown_field(admin_client: TestClient) -> None
     assert res.status_code == 422, res.text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Validation errors use FastAPI's detail body, not the API envelope",
-)
 def test_put_site_config_validation_error_uses_envelope(admin_client: TestClient) -> None:
     payload = {**SITE_CONFIG_UPDATE, "identity": {"site_name": ["not", "a", "string"]}}
 

@@ -39,6 +39,7 @@ def template_not_found(template: str) -> ApiException:
 @router.get(
     "",
     response_model=ApiResponse[ApiListData[PageTemplateDetail]],
+    name="admin.page_templates:list",
 )
 def get_page_templates(
     _: None = Depends(require_admin),
@@ -59,6 +60,7 @@ def get_page_templates(
 @router.get(
     "/{template}",
     response_model=ApiResponse[TemplateData[PageTemplateDetail]],
+    name="admin.page_templates:get",
 )
 def get_page_template(
     template: str,

@@ -58,7 +58,7 @@ def process_upload_db(
 
     max_upload_bytes = MAX_UPLOAD_SIZE_MB * 1024 * 1024
     if len(raw) > max_upload_bytes:
-        raise HTTPException(400, f"Max upload size is {MAX_UPLOAD_SIZE_MB}MB")
+        raise HTTPException(413, f"Max upload size is {MAX_UPLOAD_SIZE_MB}MB")
 
     img = open_uploaded_image(raw)
 

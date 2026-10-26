@@ -285,9 +285,7 @@ function formatBytes(value: number | undefined): string {
 		});
 		if (!res.ok) {
 			const payload = await res.json().catch(() => null);
-			const detail = payload?.error?.message || (Array.isArray(payload?.detail)
-				? payload.detail.map((item: { msg: string }) => item.msg).join('; ') : '');
-			throw new Error(detail || `Request failed (${res.status})`);
+			throw new Error(payload?.error?.message || `Request failed (${res.status})`);
 		}
 		if (action === 'publish') {
 			const payload = await res.json();

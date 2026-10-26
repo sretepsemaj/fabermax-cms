@@ -13,7 +13,7 @@ from app.services.site_profile.queries import get_site_profile
 router = APIRouter()
 
 
-@router.get("", response_model=ApiResponse[SiteProfileRead])
+@router.get("", response_model=ApiResponse[SiteProfileRead], name="admin.site_profile:get")
 def get_admin_site_profile(
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
@@ -28,7 +28,7 @@ def get_admin_site_profile(
     )
 
 
-@router.post("", response_model=ApiResponse[SiteProfileRead])
+@router.post("", response_model=ApiResponse[SiteProfileRead], name="admin.site_profile:update")
 def post_admin_site_profile(
     payload: SiteProfileUpdate,
     _: None = Depends(require_admin),
