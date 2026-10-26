@@ -62,6 +62,10 @@ Run from the repo root unless noted.
 - System language is English: JSON keys, enum values, columns, routes.
   Only human-visible admin copy is translated.
 - `snake_case` everywhere in the backend and the API.
+- Request schemas are strict (`extra="forbid"`, fixed choices); read schemas
+  never reject stored data. Read schemas with fixed choices inherit
+  `StoredChoicesFallback` (`app/schemas/_read.py`), and input limits belong on
+  request schemas only.
 - Once sites exist, every query on content is filtered by `site_id`, and any
   cache key includes `site_id`.
 
