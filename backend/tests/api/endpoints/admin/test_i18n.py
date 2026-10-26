@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.i18n import assert_i18n_messages_contract
 from tests.support.contracts.site_profile import assert_site_profile_contract
+from tests.support.helpers.sites import TwoSiteOwners, on_site
 from tests.support.payloads.site_profile import SITE_PROFILE_REPLACE
 
 URL = "/api/admin/v1/i18n"
@@ -179,3 +180,29 @@ def test_post_language_rejects_blank_locale(admin_client: TestClient) -> None:
     assert_api_error(
         res, resource=RESOURCE, action="update", code="VALIDATION_ERROR", status_code=422
     )
+
+
+def test_language_change_stays_on_its_own_site(sites: TwoSiteOwners) -> None:
+    res = sites.customer.client.post(LANGUAGE_URL, json={"admin_locale": "de"})
+
+    assert_api_success(res, resource=RESOURCE, action="update")
+    assert _admin_locale(sites.customer.client) == "de"
+    assert _admin_locale(sites.landing.client) == "en"
+
+
+def test_admin_messages_use_the_language_of_the_members_site(sites: TwoSiteOwners) -> None:
+    sites.customer.client.post(LANGUAGE_URL, json={"admin_locale": "de"})
+
+    assert _get_messages(sites.customer.client)["locale"] == "de"
+    assert _get_messages(sites.landing.client)["locale"] == "en"
+
+
+def test_admin_messages_before_login_use_the_default_sites_language(
+    client: TestClient, sites: TwoSiteOwners
+) -> None:
+    # The login page on a customer's address does not reveal that site's settings.
+    sites.customer.client.post(LANGUAGE_URL, json={"admin_locale": "de"})
+
+    res = client.get(URL, params={"namespaces": NAMESPACE}, headers=on_site(sites.customer.site))
+
+    assert assert_api_success(res, resource=RESOURCE, action="get")["data"]["locale"] == "en"

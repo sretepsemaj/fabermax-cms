@@ -7,6 +7,7 @@ from httpx import Response
 
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.site_profile import assert_site_profile_contract
+from tests.support.helpers.sites import TwoSiteOwners
 from tests.support.payloads.site_profile import (
     SITE_PROFILE_REPLACE,
     SITE_PROFILE_REPLACE_RESULT,
@@ -263,3 +264,15 @@ def test_put_site_profile_without_read_only_fields_succeeds(admin_client: TestCl
     res = admin_client.put(URL, json=editable)
 
     assert_api_success(res, resource=RESOURCE, action="update")
+
+
+def test_site_profile_changes_stay_on_their_own_site(sites: TwoSiteOwners) -> None:
+    before = _get_site_profile(sites.customer.client)
+    customer_pages = sites.customer.client.get("/api/admin/v1/pages").json()["data"]["items"]
+
+    res = sites.landing.client.put(URL, json=SITE_PROFILE_REPLACE)
+
+    assert_api_success(res, resource=RESOURCE, action="update")
+    assert _get_site_profile(sites.customer.client) == before
+    assert sites.customer.client.get("/api/admin/v1/pages").json()["data"]["items"] == customer_pages
+    assert _get_site_profile(sites.landing.client)["label"] == SITE_PROFILE_REPLACE["label"]

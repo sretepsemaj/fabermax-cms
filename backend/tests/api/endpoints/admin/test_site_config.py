@@ -6,11 +6,13 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.services.sites.context import use_site
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.site_config import (
     assert_site_config_contract,
     assert_site_config_matches_update,
 )
+from tests.support.helpers.sites import TwoSiteOwners
 from tests.support.payloads.site_config import (
     LOGO_FILE_PATH,
     LOGO_MEDIA_KEY,
@@ -267,3 +269,28 @@ def test_put_site_config_validation_error_uses_envelope(admin_client: TestClient
         code="VALIDATION_ERROR",
         status_code=422,
     )
+
+
+def test_site_config_changes_stay_on_their_own_site(sites: TwoSiteOwners) -> None:
+    before = _without_updated_at(_get_site_config(sites.customer.client))
+
+    put = sites.landing.client.put(URL, json=SITE_CONFIG_UPDATE)
+    patch = sites.landing.client.patch(URL, json={"seo_defaults": {"title": "Patched"}})
+
+    assert_api_success(put, resource=RESOURCE, action="update")
+    assert_api_success(patch, resource=RESOURCE, action="update")
+    assert _without_updated_at(_get_site_config(sites.customer.client)) == before
+    landing = _get_site_config(sites.landing.client)
+    assert landing["identity"]["site_name"] == SITE_CONFIG_UPDATE["identity"]["site_name"]
+    assert landing["seo_defaults"]["title"] == "Patched"
+
+
+def test_logo_key_of_another_sites_media_does_not_resolve(sites: TwoSiteOwners, db: Session) -> None:
+    with use_site(sites.landing.site.id):
+        seed_logo_media(db)
+    identity = {**SITE_CONFIG_UPDATE["identity"], "logo_media_key": LOGO_MEDIA_KEY}
+
+    res = sites.customer.client.put(URL, json={**SITE_CONFIG_UPDATE, "identity": identity})
+
+    saved = assert_api_success(res, resource=RESOURCE, action="update")["data"]["identity"]
+    assert (saved["logo_path"], saved["logo_thumb_path"]) == (None, None)

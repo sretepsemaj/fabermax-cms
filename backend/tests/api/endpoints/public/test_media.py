@@ -10,6 +10,7 @@ from tests.support.contracts.media import (
     assert_media_labels_contract,
     assert_media_list_data,
 )
+from tests.support.helpers.sites import TwoSiteOwners, on_site
 from tests.support.payloads.media import (
     MEDIA_SAVE_EXPECTED,
     MEDIA_SAVE_FORM,
@@ -265,3 +266,19 @@ def test_deleted_featured_media_does_not_count_toward_featured_limit(
     featured = _published(admin_client, is_featured="true")
 
     assert _keys(_list(admin_client, "/featured")) == [featured["file_key"]]
+
+
+def test_public_media_is_each_sites_own(client: TestClient, sites: TwoSiteOwners) -> None:
+    landing = upload_media_item(sites.landing.client, status="published", is_featured="true", collection="prints")
+    customer = upload_media_item(sites.customer.client, status="published", is_featured="true", collection="prints")
+
+    def keys(res) -> list[str]:
+        return [item["file_key"] for item in res.json()["data"]["items"]]
+
+    on_landing = on_site(sites.landing.site)
+    assert keys(client.get(URL, headers=on_landing)) == [landing["file_key"]]
+    assert keys(client.get(f"{URL}/featured", headers=on_landing)) == [landing["file_key"]]
+    assert keys(sites.customer.client.get(URL)) == [customer["file_key"]]
+    assert keys(sites.customer.client.get(f"{URL}/featured")) == [customer["file_key"]]
+    labels = client.get(f"{URL}/labels", headers=on_landing).json()["data"]
+    assert [c["count"] for c in labels["collections"]] == [1]

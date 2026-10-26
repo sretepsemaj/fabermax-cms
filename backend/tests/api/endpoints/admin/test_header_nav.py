@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.header_nav import assert_header_nav_contract
+from tests.support.helpers.sites import TwoSiteOwners
 from tests.support.payloads.header_nav import (
     HEADER_NAV_ENUM_FIELDS,
     HEADER_NAV_REMOVED_FIELDS,
@@ -141,3 +142,13 @@ def test_put_header_nav_validation_error_uses_envelope(admin_client: TestClient)
         code="VALIDATION_ERROR",
         status_code=422,
     )
+
+
+def test_header_nav_changes_stay_on_their_own_site(sites: TwoSiteOwners) -> None:
+    before = _get_header_nav(sites.customer.client)
+
+    res = sites.landing.client.put(URL, json=HEADER_NAV_UPDATE)
+
+    assert_api_success(res, resource=RESOURCE, action="update")
+    assert _get_header_nav(sites.customer.client) == before
+    assert _get_header_nav(sites.landing.client)["layout_preset"] == HEADER_NAV_UPDATE["layout_preset"]

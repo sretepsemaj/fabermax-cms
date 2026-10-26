@@ -36,6 +36,7 @@ from app.main import app  # noqa: E402
 from app.models import AdminUser, SiteMembership  # noqa: E402
 from app.services.auth._passwords import make_password_hash  # noqa: E402
 from app.services.sites.queries import get_default_site  # noqa: E402
+from tests.support.helpers.sites import TwoSiteOwners, two_site_owners  # noqa: E402
 
 if config.DATA_DIR != _TEST_DATA_DIR.resolve():
     raise RuntimeError(f"Refusing to run tests against DATA_DIR={config.DATA_DIR}")
@@ -100,3 +101,9 @@ def admin_client(client: TestClient, db: Session) -> TestClient:
     )
     assert res.status_code == 200, res.text
     return client
+
+
+@pytest.fixture
+def sites(db: Session) -> TwoSiteOwners:
+    """Two sites, each with an owner client on its own address, for isolation tests."""
+    return two_site_owners(db)

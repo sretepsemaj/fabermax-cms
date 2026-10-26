@@ -8,7 +8,12 @@ from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
-from app.api.deps import bind_admin_site, bind_public_site, require_admin_user
+from app.api.deps import (
+    bind_admin_site,
+    bind_public_site,
+    bind_site_for_member,
+    require_admin_user,
+)
 from app.main import app
 from app.schemas.api_response import ApiAction, ApiResource
 
@@ -88,6 +93,13 @@ def test_public_routes_work_on_the_site_their_address_names(route: APIRoute) -> 
 
 def test_public_route_list_is_not_empty() -> None:
     assert len(PUBLIC_ROUTES) >= 9
+
+
+def test_admin_messages_use_the_members_site() -> None:
+    # Works before login, but a logged-in member reads their own site's language.
+    route = next(route for route in _routes() if ("GET", "/api/admin/v1/i18n") in set(_route_keys(route)))
+
+    assert bind_site_for_member in set(_dependency_calls(route.dependant))
 
 
 def test_anonymous_allowed_routes_exist() -> None:

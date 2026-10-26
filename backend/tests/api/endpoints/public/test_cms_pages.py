@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.cms_pages import assert_page_data, assert_page_list_data
+from tests.support.helpers.sites import TwoSiteOwners, on_site
 from tests.support.payloads.cms_pages import (
     ADMIN_PAGES_URL,
     LEGACY_PAGE_FIELDS,
@@ -159,3 +160,23 @@ def test_list_public_pages_includes_legacy_row_outside_input_limits(
 
     pages = assert_page_list_data(assert_api_success(res, resource=RESOURCE, action="list"))
     assert [page["path"] for page in pages] == ["/legacy"]
+
+
+def test_public_pages_are_each_sites_own(client: TestClient, sites: TwoSiteOwners) -> None:
+    sites.landing.client.post("/api/admin/v1/pages", json=page_payload("/pricing"))
+    sites.customer.client.post("/api/admin/v1/pages", json=page_payload("/series"))
+
+    landing = client.get(URL, headers=on_site(sites.landing.site))
+    customer = sites.customer.client.get(URL)
+
+    landing_paths = {page["path"] for page in assert_api_success(landing, resource=RESOURCE, action="list")["data"]["items"]}
+    customer_paths = {page["path"] for page in assert_api_success(customer, resource=RESOURCE, action="list")["data"]["items"]}
+    assert (landing_paths, customer_paths) == ({"/pricing"}, {"/series"})
+
+
+def test_public_page_by_path_does_not_find_another_sites_page(sites: TwoSiteOwners) -> None:
+    sites.landing.client.post("/api/admin/v1/pages", json=page_payload("/pricing"))
+
+    res = sites.customer.client.get(BY_PATH_URL, params={"path": "/pricing"})
+
+    assert res.status_code == 404, res.text

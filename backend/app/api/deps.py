@@ -173,6 +173,26 @@ async def require_admin(_: SiteContext = Depends(bind_admin_site)) -> None:
     """Every admin and Orion route: a logged-in user working on a site they may open."""
 
 
+def member_site_context(
+    request: Request,
+    user: AdminUser | None = Depends(get_optional_admin_user),
+    db: Session = Depends(get_db),
+) -> SiteContext | None:
+    """The address's site when a logged-in user may open it, otherwise None."""
+    if user is None:
+        return None
+    site = resolve_site_for_host(db, request_host(request))
+    role = site_role(db, user, site.id) if site is not None else None
+    return site_context(site, user, role) if site is not None and role is not None else None
+
+
+async def bind_site_for_member(context: SiteContext | None = Depends(member_site_context)) -> SiteContext | None:
+    """For routes that also work before login: the member's site, else the default site."""
+    if context is not None:
+        bind_site(context.site_id)
+    return context
+
+
 def resolve_public_site_context(
     request: Request,
     user: AdminUser | None = Depends(get_optional_admin_user),

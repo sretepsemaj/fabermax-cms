@@ -10,6 +10,7 @@ from app.models import FooterSettings
 from app.services.sites.context import active_site_id
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.footer import assert_footer_contract
+from tests.support.helpers.sites import TwoSiteOwners
 from tests.support.payloads.footer import FOOTER_REMOVED_FIELDS, FOOTER_UPDATE
 
 URL = "/api/admin/v1/footer"
@@ -174,3 +175,13 @@ def test_put_footer_validation_error_uses_envelope(admin_client: TestClient) -> 
         code="VALIDATION_ERROR",
         status_code=422,
     )
+
+
+def test_footer_changes_stay_on_their_own_site(sites: TwoSiteOwners) -> None:
+    before = _get_footer(sites.customer.client)
+
+    res = sites.landing.client.put(URL, json=FOOTER_UPDATE)
+
+    assert_api_success(res, resource=RESOURCE, action="update")
+    assert _get_footer(sites.customer.client) == before
+    assert _get_footer(sites.landing.client)["layout_preset"] == FOOTER_UPDATE["layout_preset"]
