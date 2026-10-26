@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { redirectWithErrorKey } from '../../../../lib/admin/actionMessages';
-import { adminDestinationAfterLogin } from '../../../../lib/admin/sites';
+import { locationAfterSignIn } from '../../../../lib/admin/sites';
 import { normalizeApiBase, resolveApiBaseUrl, withForwardedRequestHeaders } from '../../../../lib/api';
 
 function joinUrl(base: string, path: string): string {
@@ -48,18 +48,8 @@ export const POST: APIRoute = async ({ request, url }) => {
 	}
 
 	const setCookie = res.headers.get('set-cookie');
-	// The new session, for asking which sites this user may open.
-	const session = setCookie ? setCookie.split(';', 1)[0] : '';
-	let location: string;
-	try {
-		location = (await adminDestinationAfterLogin({ cookie: session }))
-			?? redirectWithErrorKey('/admin/auth', 'admin.auth.no_sites');
-	} catch {
-		location = '/admin';
-	}
-
 	const headers: HeadersInit = {
-		Location: location,
+		Location: await locationAfterSignIn(setCookie),
 	};
 	if (setCookie) headers['Set-Cookie'] = setCookie;
 

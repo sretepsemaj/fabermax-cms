@@ -16,11 +16,14 @@ if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
 from app.db import SessionLocal, init_db  # noqa: E402
-from app.models import AdminInvite  # noqa: E402
+from app.models import AdminInvite, Site  # noqa: E402
+from app.services.auth.admin.access import SITE_ROLES  # noqa: E402
 from app.services.auth.admin.invites import (  # noqa: E402
     hash_invite_token,
     normalize_email,
 )
+from app.services.sites.commands import RESERVED_SLUGS  # noqa: E402
+from app.utils.slug import slugify  # noqa: E402
 from app.utils.time import utc_now  # noqa: E402
 
 
@@ -43,7 +46,7 @@ def _env_int(name: str, default: int) -> int:
         raise ValueError(f"{name} must be an integer")
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Create an invite for CMS admin signup."
     )
@@ -51,6 +54,23 @@ def parse_args() -> argparse.Namespace:
         "--email",
         default=os.getenv("ADMIN_INVITE_EMAIL", ""),
         help="Invite email. Defaults to ADMIN_INVITE_EMAIL.",
+    )
+    gives = parser.add_mutually_exclusive_group(required=True)
+    gives.add_argument(
+        "--site-name",
+        default="",
+        help="Accepting creates a new site with this name, owned by the new account.",
+    )
+    gives.add_argument(
+        "--site",
+        default="",
+        help="Accepting gives a role on this existing site (its slug); see --role.",
+    )
+    parser.add_argument(
+        "--role",
+        choices=SITE_ROLES,
+        default="editor",
+        help="Role on the --site site. Defaults to editor.",
     )
     parser.add_argument(
         "--expires-days",
@@ -75,7 +95,7 @@ def parse_args() -> argparse.Namespace:
         default=_env_bool("ADMIN_INVITE_REVOKE_EXISTING_ACTIVE", False),
         help="Revoke existing active invites for this email before creating the new invite.",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def _active_invites_stmt(email: str, now: datetime):
@@ -88,6 +108,7 @@ def _active_invites_stmt(email: str, now: datetime):
 
 
 def _print_success(*, email: str, expires_at: datetime, raw_token: str) -> None:
+    # Relative to the app's address, cms.fabermax.com (localhost:3000 in development).
     signup_url = (
         f"/admin/signup?email={quote(email, safe='')}"
         f"&invite_token={quote(raw_token, safe='')}"
@@ -100,9 +121,9 @@ def _print_success(*, email: str, expires_at: datetime, raw_token: str) -> None:
     print("Store this token now. It is not recoverable.", file=sys.stderr)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     try:
-        args = parse_args()
+        args = parse_args(argv)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 2
@@ -122,6 +143,14 @@ def main() -> int:
         email = normalize_email(args.email)
     except HTTPException:
         print("ADMIN_INVITE_EMAIL or --email must be a valid email", file=sys.stderr)
+        return 2
+
+    site_name = args.site_name.strip()
+    if args.site_name and not site_name:
+        print("--site-name must not be blank", file=sys.stderr)
+        return 2
+    if site_name and slugify(site_name, fallback="site") in RESERVED_SLUGS:
+        print(f"The site name {site_name!r} is reserved; choose another", file=sys.stderr)
         return 2
 
     raw_token = (args.token or "").strip() or secrets.token_urlsafe(48)
@@ -158,10 +187,21 @@ def main() -> int:
             for invite in active_invites:
                 invite.revoked_at = now
 
+        site_id, site_role = None, None
+        if args.site:
+            site = db.execute(select(Site).where(Site.slug == args.site.strip().lower())).scalar_one_or_none()
+            if site is None:
+                print(f"No site with slug {args.site!r}", file=sys.stderr)
+                return 1
+            site_id, site_role = site.id, args.role
+
         invite = AdminInvite(
             email=email,
             invite_token_hash=token_hash,
             expires_at=expires_at,
+            site_name=site_name or None,
+            site_id=site_id,
+            site_role=site_role,
         )
         db.add(invite)
         db.commit()

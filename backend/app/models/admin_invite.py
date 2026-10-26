@@ -25,6 +25,14 @@ class AdminInvite(Base):
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
     accepted_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    # What accepting the invite gives: a new site with this name, owned by the
+    # new account, or a role on an existing site. Neither, for invites from
+    # before sites, gives an account without a site.
+    site_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    site_id: Mapped[int | None] = mapped_column(
+        ForeignKey("sites.id", ondelete="CASCADE"), index=True, nullable=True
+    )
+    site_role: Mapped[str | None] = mapped_column(String(32), nullable=True)
     accepted_user_id: Mapped[int | None] = mapped_column(
         ForeignKey("admin_users.id"), index=True, nullable=True
     )

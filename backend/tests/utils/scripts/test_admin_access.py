@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import AdminUser
+from app.models import AdminUser, Site
+from app.services.site_config.queries import get_site_config
+from app.services.sites.context import use_site
 from app.utils.scripts.admin_access import main
 from tests.support.payloads.admin_auth import seed_admin_user
 
@@ -62,3 +65,19 @@ def test_set_password_uses_the_supplied_environment_password(
     assert main(["set-password", "wendy@wendyfostercreative.com"]) == 0
 
     assert "Generated password" not in capsys.readouterr().out
+
+
+def test_create_site_command_creates_a_named_site(db: Session, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["create-site", "FaberMax"]) == 0
+
+    site = db.execute(select(Site).where(Site.slug == "fabermax")).scalar_one()
+    with use_site(site.id):
+        assert get_site_config(db).identity.site_name == "FaberMax"
+    assert "Created site 'FaberMax' with slug fabermax" in capsys.readouterr().out
+
+
+def test_create_site_command_refuses_a_reserved_name(db: Session, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["create-site", "Admin"]) == 1
+
+    assert "reserved" in capsys.readouterr().err
+    assert db.execute(select(Site.id)).first() is None

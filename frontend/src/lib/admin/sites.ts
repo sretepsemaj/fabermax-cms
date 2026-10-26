@@ -1,3 +1,4 @@
+import { redirectWithErrorKey } from './actionMessages';
 import { apiFetch } from '../api';
 
 // After login on the app's address (cms.fabermax.com), the user moves to
@@ -42,3 +43,15 @@ export async function adminDestinationAfterLogin(headers: HeadersInit): Promise<
 	if (sites.length > 1) return '/admin/sites';
 	return null;
 }
+
+/** The redirect after login or signup, given the Set-Cookie of the new session. */
+export async function locationAfterSignIn(setCookie: string | null): Promise<string> {
+	const session = setCookie ? setCookie.split(';', 1)[0] : '';
+	try {
+		return (await adminDestinationAfterLogin({ cookie: session }))
+			?? redirectWithErrorKey('/admin/auth', 'admin.auth.no_sites');
+	} catch {
+		return '/admin';
+	}
+}
+

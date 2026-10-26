@@ -1,10 +1,11 @@
-"""Manage platform operator access and deactivate admin accounts.
+"""Manage accounts, sites and who may work on which site.
 
 Usage, from the repository root:
   .venv/bin/python backend/app/utils/scripts/admin_access.py operator <email-or-username> [--off]
   .venv/bin/python backend/app/utils/scripts/admin_access.py deactivate <email-or-username>
   .venv/bin/python backend/app/utils/scripts/admin_access.py create-user <email>
   .venv/bin/python backend/app/utils/scripts/admin_access.py set-password <email-or-username>
+  .venv/bin/python backend/app/utils/scripts/admin_access.py create-site "<site name>" [--slug <slug>]
   .venv/bin/python backend/app/utils/scripts/admin_access.py add-member <email-or-username> <site-slug> [--role owner|editor]
 
 create-user and set-password take the password from ADMIN_NEW_PASSWORD; without
@@ -41,6 +42,8 @@ from app.services.auth.admin.access import (  # noqa: E402
     set_platform_operator,
 )
 from app.services.auth.admin.invites import validate_password_for_signup  # noqa: E402
+from app.services.errors import DomainError  # noqa: E402
+from app.services.sites.setup import create_new_site  # noqa: E402
 
 
 def _new_password() -> tuple[str, bool]:
@@ -70,6 +73,9 @@ def main(argv: list[str] | None = None) -> int:
     create.add_argument("email")
     password = commands.add_parser("set-password", help="set a new password and end open sessions")
     password.add_argument("login", help="email or username")
+    site = commands.add_parser("create-site", help="create a new, empty site")
+    site.add_argument("name")
+    site.add_argument("--slug", help="its address name; defaults to one made from the name")
     member = commands.add_parser("add-member", help="give an account a role on a site")
     member.add_argument("login", help="email or username")
     member.add_argument("site", help="site slug")
@@ -96,11 +102,17 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"Set a new password for {user.email or user.username} and ended its sessions")
                 if generated:
                     print(f"Generated password (shown once): {new_password}")
+            elif args.command == "create-site":
+                site = create_new_site(db, name=args.name, slug=args.slug)
+                print(f"Created site {site.name!r} with slug {site.slug}")
             else:
                 add_site_member(db, args.login, args.site, role=args.role)
                 print(f"{args.login} is now {args.role} of site {args.site}")
         except AdminAccessError as exc:
             print(exc, file=sys.stderr)
+            return 1
+        except DomainError as exc:
+            print(exc.message, file=sys.stderr)
             return 1
     return 0
 

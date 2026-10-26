@@ -54,6 +54,9 @@ def seed_invite(
     expires_in: timedelta = timedelta(days=14),
     accepted: bool = False,
     revoked: bool = False,
+    site_name: str | None = None,
+    site_id: int | None = None,
+    site_role: str | None = None,
 ) -> AdminInvite:
     """Insert a signup invite, stored by token hash as the app expects."""
     now = utc_now()
@@ -63,6 +66,9 @@ def seed_invite(
         expires_at=now + expires_in,
         accepted_at=now if accepted else None,
         revoked_at=now if revoked else None,
+        site_name=site_name,
+        site_id=site_id,
+        site_role=site_role,
     )
     db.add(invite)
     db.commit()

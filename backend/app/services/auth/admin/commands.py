@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.models.admin_session import AdminSession
 from app.models.admin_user import AdminUser
+from app.models.site_membership import SiteMembership
 from app.services.auth._config import admin_session_ttl_days
 from app.services.auth._passwords import make_password_hash, verify_password
 from app.services.auth._tokens import generate_session_token, hash_session_token
@@ -16,6 +17,7 @@ from app.services.auth.admin.invites import (
     normalize_email,
     validate_password_for_signup,
 )
+from app.services.sites.setup import create_new_site
 from app.utils.time import utc_now
 
 
@@ -107,6 +109,13 @@ def signup_admin_and_create_session(
 
     invite.accepted_at = now
     invite.accepted_user_id = user.id
+    # What the invite gives. A new site commits the account with it; a slug
+    # refused by create_site raises before anything is committed.
+    if invite.site_name:
+        site = create_new_site(db, name=invite.site_name)
+        db.add(SiteMembership(site_id=site.id, admin_user_id=user.id, role="owner"))
+    elif invite.site_id is not None:
+        db.add(SiteMembership(site_id=invite.site_id, admin_user_id=user.id, role=invite.site_role or "editor"))
     db.commit()
     db.refresh(user)
 

@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 
 import { redirectWithErrorKey } from '../../../../lib/admin/actionMessages';
-import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
+import { locationAfterSignIn } from '../../../../lib/admin/sites';
+import { normalizeApiBase, resolveApiBaseUrl, withForwardedRequestHeaders } from '../../../../lib/api';
 
 function joinUrl(base: string, path: string): string {
 	const b = base.endsWith('/') ? base : `${base}/`;
@@ -55,10 +56,10 @@ export const POST: APIRoute = async ({ request, url }) => {
 
 	const res = await fetch(upstreamUrl, {
 		method: 'POST',
-		headers: {
+		headers: withForwardedRequestHeaders({
 			'Content-Type': 'application/json',
 			cookie: request.headers.get('cookie') ?? '',
-		},
+		}),
 		body: JSON.stringify({ email, password, invite_token }),
 		credentials: 'include',
 	});
@@ -73,9 +74,10 @@ export const POST: APIRoute = async ({ request, url }) => {
 		});
 	}
 
+	// Straight to the new account's site, like after login.
 	const setCookie = res.headers.get('set-cookie');
 	const headers: HeadersInit = {
-		Location: '/admin',
+		Location: await locationAfterSignIn(setCookie),
 	};
 	if (setCookie) headers['Set-Cookie'] = setCookie;
 
