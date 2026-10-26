@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class SiteIdentity(BaseModel):
@@ -19,6 +19,15 @@ class SiteIdentityPatch(BaseModel):
     logo_media_key: str | None = None
     logo_thumb_path: str | None = None
     logo_alt_text: str | None = None
+
+    @field_validator("site_name")
+    @classmethod
+    def reject_null_site_name(cls, value: str | None) -> str:
+        # None as a default means "not sent"; an explicit null would be stored
+        # and then fail SiteIdentity on every read, so reject it here.
+        if value is None:
+            raise ValueError("site_name cannot be null; omit it to keep the current name")
+        return value
 
 
 class SiteBrand(BaseModel):

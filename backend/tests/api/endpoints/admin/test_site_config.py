@@ -150,17 +150,21 @@ def test_patch_site_config_rejects_non_object_theme(admin_client: TestClient) ->
     assert res.status_code == 422, res.text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "PATCH accepts identity.site_name=null, commits it, then fails serializing "
-        "(500); the bad row also breaks every later site-config and header-nav read"
-    ),
-)
 def test_patch_site_config_rejects_null_site_name(admin_client: TestClient) -> None:
     res = admin_client.patch(URL, json={"identity": {"site_name": None}})
 
     assert res.status_code == 422, res.text
+
+
+def test_rejected_null_site_name_leaves_site_readable(admin_client: TestClient) -> None:
+    before = assert_api_success(admin_client.get(URL), resource=RESOURCE, action="get")
+
+    admin_client.patch(URL, json={"identity": {"site_name": None}})
+
+    after = assert_api_success(admin_client.get(URL), resource=RESOURCE, action="get")
+    assert after["data"]["identity"]["site_name"] == before["data"]["identity"]["site_name"]
+    header = admin_client.get("/api/admin/v1/header-nav")
+    assert header.status_code == 200, header.text
 
 
 @pytest.mark.xfail(
