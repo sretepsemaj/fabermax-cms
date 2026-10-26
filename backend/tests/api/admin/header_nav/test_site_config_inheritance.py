@@ -16,7 +16,7 @@ from app.schemas.site_config import (
 from app.services.header_nav._serializers import serialize_header_nav_with_site_defaults
 
 # pytest run from the backend...
-# PYTHONPATH=/Users/aaronjpeters/myprojects/SiteBox2.0/joycerobins/backend pytest tests/api/admin/header_nav/test_site_config_inheritance.py -q
+# PYTHONPATH=. pytest tests/api/admin/header_nav/test_site_config_inheritance.py -q
 
 
 def build_site_config() -> SiteConfigRead:

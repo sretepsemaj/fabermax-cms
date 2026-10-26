@@ -7,7 +7,7 @@
   "admin.pages.edit.templates.content.page_header.eyebrow_help": "Small optional label above the page heading.",
   "admin.pages.edit.templates.content.page_header.eyebrow_placeholder": "Artist portfolio",
   "admin.pages.edit.templates.content.page_header.heading": "Heading",
-  "admin.pages.edit.templates.content.page_header.heading_placeholder": "About Joyce",
+  "admin.pages.edit.templates.content.page_header.heading_placeholder": "About me",
   "admin.pages.edit.templates.content.page_header.intro": "Intro",
   "admin.pages.edit.templates.content.page_header.intro_placeholder": "A short intro for the whole page.",
   "admin.pages.edit.templates.content.sections.section_title": "Content section {number}",

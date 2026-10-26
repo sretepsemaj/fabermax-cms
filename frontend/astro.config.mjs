@@ -4,7 +4,7 @@ import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
 
 const isExportBuild = Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR);
-const allowedHosts = (process.env.ASTRO_ALLOWED_HOSTS || 'localhost,127.0.0.1,aaronmac.local,jrserver,jrserver.local,joycerobins.jrserver,marysilverwood.jrserver,satslist.jrserver')
+const allowedHosts = (process.env.ASTRO_ALLOWED_HOSTS || 'localhost,127.0.0.1')
   .split(',')
   .map((host) => host.trim())
   .filter(Boolean);
