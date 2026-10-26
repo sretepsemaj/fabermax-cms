@@ -5,6 +5,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas._read import StoredChoicesFallback
 from app.schemas.i18n import Locale
 
 SiteProfileStatus = Literal["active", "draft"]
@@ -66,7 +67,7 @@ class SiteProfileBase(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
-class SiteProfileRead(SiteProfileBase):
+class SiteProfileRead(SiteProfileBase, StoredChoicesFallback):
     id: int
     localization: SiteLocalization
     created_at: datetime

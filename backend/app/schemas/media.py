@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any, ClassVar
 
 from fastapi import UploadFile
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
+from app.schemas._read import StoredChoicesFallback
 from app.schemas.media_vocabulary import (
     MediaDetailDisplayPreset,
     MediaRole,
@@ -15,8 +16,10 @@ from app.schemas.media_vocabulary import (
 from app.utils.slug import slugify
 
 
-class MediaPublicRead(BaseModel):
+class MediaPublicRead(StoredChoicesFallback):
     """A media item as the public site sees it: published and not deleted."""
+
+    READ_FALLBACKS: ClassVar[dict[str, Any]] = {"media_type": "image", "media_role": "media_image", "detail_display_preset": "square"}
 
     id: int
     file_key: str
@@ -53,6 +56,9 @@ class MediaPublicRead(BaseModel):
 
 class MediaRead(MediaPublicRead):
     """A media item as the admin sees it, with its editorial and deletion state."""
+
+    # An unknown stored status reads as draft, so it is never shown publicly by mistake.
+    READ_FALLBACKS: ClassVar[dict[str, Any]] = {**MediaPublicRead.READ_FALLBACKS, "status": "draft"}
 
     status: MediaStatus
     is_deleted: bool

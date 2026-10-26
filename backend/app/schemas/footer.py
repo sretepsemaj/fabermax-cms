@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas._read import StoredChoicesFallback
 from app.schemas.site_shell import BorderThickness, ContentWidth, TextDirection
 
 FooterLayoutPreset = Literal[
@@ -104,6 +105,6 @@ class FooterReplace(FooterBase):
     model_config = ConfigDict(extra="forbid")
 
 
-class FooterRead(FooterBase):
+class FooterRead(FooterBase, StoredChoicesFallback):
     id: int
     updated_at: datetime

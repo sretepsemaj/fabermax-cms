@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from app.schemas._read import StoredChoicesFallback
 from app.schemas.site_shell import BorderThickness, ContentWidth, TextDirection
 
 LayoutPreset = Literal[
@@ -117,6 +118,6 @@ class HeaderNavReplace(HeaderNavBase):
     model_config = ConfigDict(extra="forbid")
 
 
-class HeaderNavRead(HeaderNavBase):
+class HeaderNavRead(HeaderNavBase, StoredChoicesFallback):
     id: int
     updated_at: datetime
