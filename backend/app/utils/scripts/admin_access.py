@@ -29,6 +29,13 @@ BACKEND_ROOT = Path(__file__).resolve().parents[3]
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
+if __name__ == "__main__":
+    # Run by hand: the same database and keys as `make backend`. Not on
+    # import, so tests never pick up local settings.
+    from app.utils.scripts._env import load_local_env
+
+    load_local_env()
+
 from fastapi import HTTPException  # noqa: E402
 
 from app.db import SessionLocal, init_db  # noqa: E402
