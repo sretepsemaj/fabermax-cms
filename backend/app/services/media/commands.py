@@ -6,11 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.config import (
-    ALLOWED_IMAGE_FILE_TYPES,
-    IMAGE_THUMB_WIDTH,
-    MAX_UPLOAD_SIZE_MB,
-)
+from app.core.config import ALLOWED_IMAGE_FILE_TYPES, MAX_UPLOAD_SIZE_MB
 from app.models import Media
 from app.services.media._normalizers import (
     normalize_status,
@@ -29,7 +25,8 @@ from app.services.media._storage import (
     get_image_media_storage_for_role,
 )
 from app.services.media._strings import csv_or_list
-from app.services.media.images._processing import open_uploaded_image, save_webp
+from app.services.media.images._processing import open_uploaded_image
+from app.services.media.images._staging import StagedImage, stage_webp_image
 from app.utils.time import utc_now
 
 
@@ -57,7 +54,8 @@ def save_admin_media_db(
 
     replacing_file = raw is not None or content_type is not None
 
-    # --- IMAGE REPLACEMENT ---
+    # --- IMAGE REPLACEMENT: validate now; files are written only after every check ---
+    img = None
     if replacing_file:
         if content_type not in ALLOWED_IMAGE_FILE_TYPES:
             raise HTTPException(400, "Only JPEG, PNG, WEBP supported")
@@ -70,27 +68,6 @@ def save_admin_media_db(
             raise HTTPException(413, f"Max upload size is {MAX_UPLOAD_SIZE_MB}MB")
 
         img = open_uploaded_image(raw)
-
-        file_dir, thumb_dir, url_base = get_image_media_storage_for_role(target_media_role)
-        file_path = file_dir / f"{key}.webp"
-        thumb_path = thumb_dir / f"{key}-thumb.webp"
-        previous_file_path = row.file_path
-        previous_thumb_path = row.thumb_path
-
-        save_webp(img, file_path)
-        save_webp(img, thumb_path, max_w=IMAGE_THUMB_WIDTH)
-
-        row.file_path = f"{url_base}/webp/{key}.webp"
-        row.thumb_path = f"{url_base}/thumbs/{key}-thumb.webp"
-        row.mime_type = "image/webp"
-        row.file_size = len(raw)
-        row.width = int(img.width)
-        row.height = int(img.height)
-
-        if previous_file_path and previous_file_path != row.file_path:
-            delete_media_file(previous_file_path)
-        if previous_thumb_path and previous_thumb_path != row.thumb_path:
-            delete_media_file(previous_thumb_path)
 
     # --- PATCH VALUES ---
     current = row_to_media_item(row)
@@ -166,9 +143,37 @@ def save_admin_media_db(
     row.tags_json = json.dumps(tags, ensure_ascii=False)
     row.materials_json = json.dumps(materials, ensure_ascii=False)
 
+    staged: StagedImage | None = None
+    previous_file_path = row.file_path
+    previous_thumb_path = row.thumb_path
+    if img is not None and raw is not None:
+        file_dir, thumb_dir, url_base = get_image_media_storage_for_role(target_media_role)
+        staged = stage_webp_image(img, file_dir / f"{key}.webp", thumb_dir / f"{key}-thumb.webp")
+
+        row.file_path = f"{url_base}/webp/{key}.webp"
+        row.thumb_path = f"{url_base}/thumbs/{key}-thumb.webp"
+        row.mime_type = "image/webp"
+        row.file_size = len(raw)
+        row.width = int(img.width)
+        row.height = int(img.height)
+
     row.updated_at = utc_now()
 
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        if staged is not None:
+            staged.discard()
+        raise
+
+    if staged is not None:
+        staged.finalize()
+        if previous_file_path and previous_file_path != row.file_path:
+            delete_media_file(previous_file_path)
+        if previous_thumb_path and previous_thumb_path != row.thumb_path:
+            delete_media_file(previous_thumb_path)
+
     db.refresh(row)
 
     return row_to_media_item(row)

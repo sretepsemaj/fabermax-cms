@@ -157,11 +157,6 @@ def test_upload_rejected_upload_creates_no_row(admin_client: TestClient) -> None
     assert assert_media_list_data(assert_api_success(res, resource=RESOURCE, action="list")) == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="process_upload_db writes the webp files before validating status, "
-    "so a rejected upload leaves orphan files in the media dir",
-)
 def test_upload_rejected_upload_leaves_no_files(admin_client: TestClient) -> None:
     upload_media(admin_client, status="live")
 
@@ -202,3 +197,9 @@ def test_upload_without_file_returns_422(admin_client: TestClient) -> None:
     res = admin_client.post(f"{URL}/upload", data={"title": "No file"})
 
     assert res.status_code == 422, res.text
+
+
+def test_upload_leaves_no_temporary_files(admin_client: TestClient) -> None:
+    upload_media_item(admin_client)
+
+    assert list(config.MEDIA_DIR.rglob("*.tmp")) == []

@@ -7,11 +7,7 @@ from typing import Any
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.core.config import (
-    ALLOWED_IMAGE_FILE_TYPES,
-    IMAGE_THUMB_WIDTH,
-    MAX_UPLOAD_SIZE_MB,
-)
+from app.core.config import ALLOWED_IMAGE_FILE_TYPES, MAX_UPLOAD_SIZE_MB
 from app.models import Media
 from app.services.media._normalizers import normalize_status
 from app.services.media._paths import ensure_unique_slug_db
@@ -22,7 +18,8 @@ from app.services.media._serializers import (
 )
 from app.services.media._storage import get_image_media_storage_for_role
 from app.services.media._strings import slugify, split_csv
-from app.services.media.images._processing import open_uploaded_image, save_webp
+from app.services.media.images._processing import open_uploaded_image
+from app.services.media.images._staging import stage_webp_image
 
 
 def new_file_base(
@@ -80,13 +77,7 @@ def process_upload_db(
         title or file_base,
     )
 
-    file_dir, thumb_dir, url_base = get_image_media_storage_for_role(media_role)
-    file_path = file_dir / f"{file_base}.webp"
-    thumb_path = thumb_dir / f"{file_base}-thumb.webp"
-
-    save_webp(img, file_path)
-    save_webp(img, thumb_path, max_w=IMAGE_THUMB_WIDTH)
-
+    # Run every check before writing files, so a rejected upload leaves nothing on disk.
     normalized_status = normalize_status(status)
     normalized_is_featured = bool(is_featured)
 
@@ -94,6 +85,12 @@ def process_upload_db(
         normalized_is_featured = False
 
     enforce_featured_limit_db(db, making_featured=normalized_is_featured)
+
+    file_dir, thumb_dir, url_base = get_image_media_storage_for_role(media_role)
+    file_path = file_dir / f"{file_base}.webp"
+    thumb_path = thumb_dir / f"{file_base}-thumb.webp"
+
+    staged = stage_webp_image(img, file_path, thumb_path)
 
     row = Media(
         file_key=file_base,
@@ -121,7 +118,13 @@ def process_upload_db(
     )
 
     db.add(row)
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        staged.discard()
+        raise
+    staged.finalize()
     db.refresh(row)
 
     return row_to_media_item(row)

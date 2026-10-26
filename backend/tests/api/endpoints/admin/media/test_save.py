@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import config
 from app.models import Media
 from tests.support.api import assert_api_success
 from tests.support.contracts.media import (
@@ -159,3 +160,62 @@ def test_save_deleted_media_does_not_republish_it(admin_client: TestClient, db: 
     row = db.execute(select(Media).where(Media.file_key == created["file_key"])).scalar_one()
     assert row.is_deleted is True
     assert row.status == "archived"
+
+
+def test_rejected_save_keeps_original_image_file(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+    original = media_file(created["file_path"]).read_bytes()
+    original_thumb = media_file(created["thumb_path"]).read_bytes()
+
+    res = admin_client.post(
+        f"{URL}/{created['file_key']}/save",
+        data={"status": "live"},
+        files={"file": ("new.png", small_image_bytes(50, 10), "image/png")},
+    )
+
+    assert res.status_code == 400, res.text
+    assert media_file(created["file_path"]).read_bytes() == original
+    assert media_file(created["thumb_path"]).read_bytes() == original_thumb
+
+
+def test_rejected_save_with_new_role_keeps_original_files(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+
+    res = admin_client.post(
+        f"{URL}/{created['file_key']}/save",
+        data={"status": "live", "media_role": "home_image"},
+        files={"file": ("new.png", small_image_bytes(50, 10), "image/png")},
+    )
+
+    assert res.status_code == 400, res.text
+    assert media_file(created["file_path"]).is_file()
+    assert media_file(created["thumb_path"]).is_file()
+    stray = [p for p in media_file(created["file_path"]).parents[2].rglob("*.webp") if "home" in p.parts]
+    assert stray == []
+
+
+def test_save_with_new_role_moves_files_and_removes_old_ones(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+
+    res = admin_client.post(
+        f"{URL}/{created['file_key']}/save",
+        data={"media_role": "home_image"},
+        files={"file": ("new.png", small_image_bytes(50, 10), "image/png")},
+    )
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert media_file(media["file_path"]).is_file()
+    assert media_file(media["thumb_path"]).is_file()
+    assert not media_file(created["file_path"]).exists()
+    assert not media_file(created["thumb_path"]).exists()
+
+
+def test_save_with_new_image_leaves_no_temporary_files(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+
+    admin_client.post(
+        f"{URL}/{created['file_key']}/save",
+        files={"file": ("new.png", small_image_bytes(50, 10), "image/png")},
+    )
+
+    assert list(config.MEDIA_DIR.rglob("*.tmp")) == []
