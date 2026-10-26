@@ -145,6 +145,12 @@ def request_host(request: Request) -> str:
     return request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
 
 
+def request_scheme(request: Request) -> str:
+    """http or https as the browser used it, which a proxy reports in X-Forwarded-Proto."""
+    forwarded = (request.headers.get("x-forwarded-proto") or "").split(",", 1)[0].strip().lower()
+    return forwarded if forwarded in ("http", "https") else request.url.scheme
+
+
 def require_site_context(
     request: Request,
     user: AdminUser = Depends(require_admin_user),

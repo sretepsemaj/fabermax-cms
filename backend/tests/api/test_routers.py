@@ -26,6 +26,8 @@ ANONYMOUS_ALLOWED = {
     ("POST", "/api/admin/v1/auth/logout"),
     # The login page loads its translated admin UI copy before sign-in.
     ("GET", "/api/admin/v1/i18n"),
+    # A site's own address exchanges a handoff code for a session.
+    ("POST", "/api/admin/v1/auth/handoff/redeem"),
 }
 
 
@@ -33,6 +35,9 @@ ANONYMOUS_ALLOWED = {
 # address, such as the login page on cms.fabermax.com asking who is logged in.
 SESSION_ONLY = {
     ("GET", "/api/admin/v1/auth/me"),
+    # After login on cms.fabermax.com: which sites, and the way onto one.
+    ("GET", "/api/admin/v1/auth/sites"),
+    ("POST", "/api/admin/v1/auth/handoff"),
 }
 
 

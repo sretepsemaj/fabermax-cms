@@ -7,6 +7,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 export type ForwardedRequestHeaders = {
 	'x-forwarded-host': string;
+	'x-forwarded-proto': string;
 	cookie: string;
 };
 
@@ -24,6 +25,7 @@ export function runWithForwardedRequest<T>(request: Request, url: URL, render: (
 	return store.run(
 		{
 			'x-forwarded-host': url.host,
+			'x-forwarded-proto': url.protocol.replace(/:$/, ''),
 			cookie: request.headers.get('cookie') ?? '',
 		},
 		render,

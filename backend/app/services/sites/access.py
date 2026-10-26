@@ -34,5 +34,19 @@ def site_role(db: Session, user: AdminUser, site_id: int) -> str | None:
     ).scalar_one_or_none()
 
 
+def sites_for_user(db: Session, user: AdminUser) -> list[tuple[Site, str]]:
+    """Every site the user may open with their role, by name; all sites for an operator."""
+    if user.is_platform_operator:
+        sites = db.execute(select(Site).order_by(Site.name, Site.id)).scalars()
+        return [(site, OPERATOR_ROLE) for site in sites]
+    rows = db.execute(
+        select(Site, SiteMembership.role)
+        .join(SiteMembership, SiteMembership.site_id == Site.id)
+        .where(SiteMembership.admin_user_id == user.id)
+        .order_by(Site.name, Site.id)
+    ).all()
+    return [(site, role) for site, role in rows]
+
+
 def site_context(site: Site, user: AdminUser | None, role: str | None) -> SiteContext:
     return SiteContext(site_id=site.id, site_slug=site.slug, user=user, role=role)

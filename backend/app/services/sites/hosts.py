@@ -43,3 +43,37 @@ def resolve_site_for_host(db: Session, raw_host: str) -> Site | None:
     if site_id is not None:
         return db.get(Site, site_id)
     return get_default_site(db)
+
+
+def site_address(request_host: str, slug: str) -> str:
+    """The site's own address, <slug>.<base domain>, under the base domain of the
+    address the request came in on, keeping its port.
+
+    From cms.fabermax.com or another site's address it is
+    <slug>.cms.fabermax.com; from localhost:3000 it is <slug>.localhost:3000.
+    """
+    raw = request_host.split(",", 1)[0].strip().lower()
+    port = ""
+    if not raw.startswith("[") and raw.count(":") == 1:
+        raw, port = raw.split(":")
+        port = f":{port}"
+    host = raw.rstrip(".")
+    base = next(
+        (domain for domain in SITE_BASE_DOMAINS if host == domain or host.endswith(f".{domain}")),
+        SITE_BASE_DOMAINS[0] if SITE_BASE_DOMAINS else host,
+    )
+    return f"{slug}.{base}{port}"
+
+
+def is_own_address(db: Session, site: Site, raw_host: str) -> bool:
+    """True when the host is the site's own address or one of its registered domains,
+    not an address that only falls back to it."""
+    host = normalize_host(raw_host)
+    if site_slug_for_host(host) == site.slug:
+        return True
+    return (
+        db.execute(
+            select(SiteDomain.id).where(SiteDomain.site_id == site.id, SiteDomain.hostname == host)
+        ).first()
+        is not None
+    )

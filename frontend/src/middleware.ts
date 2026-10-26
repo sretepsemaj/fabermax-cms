@@ -5,7 +5,7 @@ import { runWithForwardedRequest } from './lib/requestContext';
 import type { ApiError } from './lib/types';
 
 // Addresses that belong to the app or the dev server, never to a site's pages.
-const APP_PREFIXES = ['/admin', '/api', '/media', '/_astro', '/_image', '/node_modules', '/src'];
+const APP_PREFIXES = ['/admin', '/api', '/media', '/login', '/signup', '/_astro', '/_image', '/node_modules', '/src'];
 
 function isSitePage(pathname: string): boolean {
 	if (pathname.startsWith('/@')) return false;
@@ -14,7 +14,7 @@ function isSitePage(pathname: string): boolean {
 }
 
 // Admin addresses that work before login or on any site.
-const ADMIN_SITELESS_PREFIXES = ['/admin/auth', '/admin/signup', '/admin/action/auth'];
+const ADMIN_SITELESS_PREFIXES = ['/admin/auth', '/admin/signup', '/admin/sites', '/admin/action/auth'];
 
 function isSiteAdminPage(pathname: string): boolean {
 	if (!(pathname === '/admin' || pathname.startsWith('/admin/'))) return false;

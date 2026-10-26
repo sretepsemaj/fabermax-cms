@@ -1,28 +1,46 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.api.deps import (
     perform_admin_login,
     perform_admin_logout,
     perform_admin_signup,
+    request_host,
+    request_scheme,
     require_admin_user,
 )
+from app.db import get_db
+from app.models import Site
 from app.models.admin_user import AdminUser
 from app.schemas.admin_auth import (
+    AdminHandoffCreate,
+    AdminHandoffData,
+    AdminHandoffRedeem,
     AdminLoginResult,
     AdminLogoutResult,
     AdminMeRead,
     AdminSignupResult,
+    AdminSiteRead,
     AdminUserRead,
 )
-from app.schemas.api_response import ApiMeta, ApiResponse
+from app.schemas.api_response import ApiListData, ApiMeta, ApiResponse
 from app.services.auth._config import (
     admin_cookie_max_age_seconds,
     admin_session_cookie_name,
     admin_session_cookie_samesite,
     admin_session_cookie_secure,
 )
+from app.services.auth.admin.commands import create_admin_session
+from app.services.auth.admin.handoff import (
+    create_login_handoff,
+    redeem_login_handoff,
+)
+from app.services.sites.access import site_role, sites_for_user
+from app.services.sites.errors import site_not_found
+from app.services.sites.hosts import is_own_address, resolve_site_for_host, site_address
 
 router = APIRouter()
 
@@ -145,3 +163,95 @@ def me(user: AdminUser = Depends(require_admin_user)) -> ApiResponse[AdminMeRead
         meta=ApiMeta(resource="admin.auth", action="get"),
         error=None,
     )
+
+
+@router.get(
+    "/sites",
+    response_model=ApiResponse[ApiListData[AdminSiteRead]],
+    summary="List the sites the current user may open",
+    name="admin.auth:list",
+)
+def list_my_sites(
+    request: Request,
+    user: AdminUser = Depends(require_admin_user),
+    db: Session = Depends(get_db),
+) -> ApiResponse[ApiListData[AdminSiteRead]]:
+    host, scheme = request_host(request), request_scheme(request)
+    items = []
+    for site, role in sites_for_user(db, user):
+        address = site_address(host, site.slug)
+        items.append(
+            AdminSiteRead(
+                slug=site.slug,
+                name=site.name,
+                role=role,
+                address=address,
+                admin_url=f"{scheme}://{address}/admin",
+                current=is_own_address(db, site, host),
+            )
+        )
+    return ApiResponse(
+        ok=True,
+        data=ApiListData(items=items),
+        meta=ApiMeta(resource="admin.auth", action="list", count=len(items)),
+        error=None,
+    )
+
+
+@router.post(
+    "/handoff",
+    response_model=ApiResponse[AdminHandoffData],
+    summary="Start a login on one site's own address",
+    description=(
+        "For a logged-in user who may open the site: returns an address on the site's own "
+        "domain carrying a single-use code that logs them in there."
+    ),
+    name="admin.auth:create",
+)
+def create_handoff(
+    payload: AdminHandoffCreate,
+    request: Request,
+    user: AdminUser = Depends(require_admin_user),
+    db: Session = Depends(get_db),
+) -> ApiResponse[AdminHandoffData]:
+    site = db.execute(select(Site).where(Site.slug == payload.site_slug.strip().lower())).scalar_one_or_none()
+    if site is None or site_role(db, user, site.id) is None:
+        raise site_not_found()
+    code = create_login_handoff(db, user, site)
+    address = site_address(request_host(request), site.slug)
+    return ApiResponse(
+        ok=True,
+        data=AdminHandoffData(
+            redirect_url=f"{request_scheme(request)}://{address}/admin/action/auth/handoff?code={code}"
+        ),
+        meta=ApiMeta(resource="admin.auth", action="create"),
+        error=None,
+    )
+
+
+@router.post(
+    "/handoff/redeem",
+    response_model=ApiResponse[AdminLoginResult],
+    summary="Finish a login on a site's own address",
+    description="Exchanges a handoff code for a session cookie on the address it was made for.",
+    name="admin.auth:login",
+)
+def redeem_handoff(
+    payload: AdminHandoffRedeem,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+) -> ApiResponse[AdminLoginResult]:
+    host = request_host(request)
+    site = resolve_site_for_host(db, host)
+    own_site = site if site is not None and is_own_address(db, site, host) else None
+    user = redeem_login_handoff(db, payload.code, own_site)
+    raw_token, _ = create_admin_session(db, user)
+    _set_session_cookie(response, raw_token)
+    return ApiResponse(
+        ok=True,
+        data=AdminLoginResult(user=_user_read(user)),
+        meta=ApiMeta(resource="admin.auth", action="login"),
+        error=None,
+    )
+
