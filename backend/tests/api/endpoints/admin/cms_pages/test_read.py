@@ -124,3 +124,15 @@ def test_get_legacy_row_outside_input_limits_returns_page(
 
     data = assert_api_success(res, resource=RESOURCE, action="get")["data"]["page"]
     assert data["seo_title"] == LEGACY_PAGE_FIELDS["seo_title"]
+
+
+def test_pages_without_a_menu_position_come_first_on_every_database(admin_client: TestClient) -> None:
+    # SQLite sorts empty values first and Postgres last; the list must not
+    # change order when a site moves from one to the other.
+    for path, nav_order in (("/b-second", 2), ("/a-first", 1), ("/home-like", None)):
+        res = admin_client.post(URL, json=page_payload(path, nav_order=nav_order))
+        assert res.status_code == 201, res.text
+
+    items = assert_api_success(admin_client.get(URL), resource=RESOURCE, action="list")["data"]["items"]
+
+    assert [page["path"] for page in items] == ["/home-like", "/a-first", "/b-second"]

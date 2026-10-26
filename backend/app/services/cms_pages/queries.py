@@ -16,7 +16,7 @@ def list_admin_pages_db(db: Session) -> list[dict[str, Any]]:
         db.execute(
             select(CmsPage)
             .where(CmsPage.site_id == active_site_id(db))
-            .order_by(CmsPage.nav_order.asc(), CmsPage.path.asc())
+            .order_by(CmsPage.nav_order.asc().nulls_first(), CmsPage.path.asc())
         )
         .scalars()
         .all()
@@ -36,7 +36,7 @@ def list_public_pages_db(db: Session) -> list[dict[str, Any]]:
         db.execute(
             select(CmsPage)
             .where(CmsPage.site_id == active_site_id(db), CmsPage.published.is_(True))
-            .order_by(CmsPage.nav_order.asc(), CmsPage.path.asc())
+            .order_by(CmsPage.nav_order.asc().nulls_first(), CmsPage.path.asc())
         )
         .scalars()
         .all()

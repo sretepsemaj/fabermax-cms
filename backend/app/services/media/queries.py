@@ -76,14 +76,14 @@ def get_admin_media_labels_db(
         select(Media.collection, func.count(Media.id))
         .where(*filters, Media.collection.is_not(None), Media.collection != "")
         .group_by(Media.collection)
-        .order_by(Media.collection.asc())
+        .order_by(Media.collection.asc().nulls_first())
     ).all()
 
     category_rows = db.execute(
         select(Media.collection, Media.category, func.count(Media.id))
         .where(*filters, Media.category.is_not(None), Media.category != "")
         .group_by(Media.collection, Media.category)
-        .order_by(Media.collection.asc(), Media.category.asc())
+        .order_by(Media.collection.asc().nulls_first(), Media.category.asc().nulls_first())
     ).all()
 
     return {
@@ -214,14 +214,14 @@ def get_public_media_labels_db(
         select(Media.collection, func.count(Media.id))
         .where(*base_filters, Media.collection.is_not(None), Media.collection != "")
         .group_by(Media.collection)
-        .order_by(Media.collection.asc())
+        .order_by(Media.collection.asc().nulls_first())
     ).all()
 
     category_rows = db.execute(
         select(Media.collection, Media.category, func.count(Media.id))
         .where(*base_filters, Media.category.is_not(None), Media.category != "")
         .group_by(Media.collection, Media.category)
-        .order_by(Media.collection.asc(), Media.category.asc())
+        .order_by(Media.collection.asc().nulls_first(), Media.category.asc().nulls_first())
     ).all()
 
     role_count = int(
