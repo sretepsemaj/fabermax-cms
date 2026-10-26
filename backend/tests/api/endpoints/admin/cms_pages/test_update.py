@@ -119,16 +119,31 @@ def test_patch_page_with_unknown_template_returns_400(admin_client: TestClient) 
     assert res.status_code == 400, res.text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="CmsPageUpdate allows null for NOT NULL columns; PATCH title=null hits an IntegrityError (500)",
-)
-def test_patch_page_with_null_title_returns_422(admin_client: TestClient) -> None:
+NON_NULL_FIELDS = ["title", "path", "template", "published", "show_in_nav"]
+
+
+@pytest.mark.parametrize("field", NON_NULL_FIELDS)
+def test_patch_page_with_null_required_field_returns_422(
+    admin_client: TestClient, field: str
+) -> None:
     created = create_page(admin_client, page_payload("/about"))
 
-    res = admin_client.patch(page_url(created["id"]), json={"title": None})
+    res = admin_client.patch(page_url(created["id"]), json={field: None})
 
     assert res.status_code == 422, res.text
+
+
+@pytest.mark.parametrize("field", NON_NULL_FIELDS)
+def test_rejected_null_required_field_leaves_page_unchanged(
+    admin_client: TestClient, field: str
+) -> None:
+    created = create_page(admin_client, page_payload("/about"))
+
+    admin_client.patch(page_url(created["id"]), json={field: None})
+
+    res = admin_client.get(page_url(created["id"]))
+    page = assert_api_success(res, resource=RESOURCE, action="get")["data"]["page"]
+    assert page[field] == created[field]
 
 
 @pytest.mark.parametrize("template", sorted(TEMPLATE_VALUES))

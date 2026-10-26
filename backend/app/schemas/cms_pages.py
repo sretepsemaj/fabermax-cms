@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class CmsPageBase(BaseModel):
@@ -44,6 +44,15 @@ class CmsPageUpdate(BaseModel):
     seo_description: str | None = Field(default=None, max_length=180)
 
     content: dict[str, Any] | None = None
+
+    @field_validator("title", "path", "template", "published", "show_in_nav")
+    @classmethod
+    def reject_null_required_fields(cls, value: str | bool | None) -> str | bool:
+        # None as a default means "not sent"; these columns cannot be cleared,
+        # so an explicit null must fail validation instead of reaching the database.
+        if value is None:
+            raise ValueError("cannot be null; omit the field to keep the current value")
+        return value
 
 
 class CmsPageRead(CmsPageBase):
