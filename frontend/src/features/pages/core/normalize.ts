@@ -26,8 +26,7 @@ export function normalizeCmsPage(input: unknown): CmsPage {
 		seo_title: asString(data.seo_title) || null,
 		seo_description: asString(data.seo_description) || null,
 
-		// TODO: remove content_json fallback after backend fully migrates to `content`
-		content: asPageContent(data.content ?? data.content_json ?? null),
+		content: asPageContent(data.content ?? null),
 
 		created_at: asString(data.created_at),
 		updated_at: asString(data.updated_at),
