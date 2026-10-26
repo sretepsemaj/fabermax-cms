@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-ALLOWED_SITE_PROFILE_MEDIA_ROLES = [
-    "home_image",
-    "content_image",
-    "contact_image",
-    "media_image",
-    "site_logo",
-]
+from typing import get_args
+
+from app.schemas.media_vocabulary import MediaRole
+
+# Site profiles may use every media role; the media domain owns the list.
+ALLOWED_SITE_PROFILE_MEDIA_ROLES = list(get_args(MediaRole))
 
 MEDIA_ROLE_ALIASES = {
     "hero": "home_image",

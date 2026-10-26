@@ -6,12 +6,12 @@ from typing import Any, Literal
 
 from pydantic import ConfigDict, Field, model_validator
 
+from app.schemas.media_vocabulary import MediaRole
+
 from ._common import SectionAction, StrictModel
 
-# The media roles a media page can list. The vocabulary is owned by the media
-# and site profile domains (ALLOWED_SITE_PROFILE_MEDIA_ROLES); a test keeps
-# this copy equal to it until the media domain exports its own Literal.
-MediaPageRole = Literal["home_image", "content_image", "contact_image", "media_image", "site_logo"]
+# The media roles a media page can list come from the media domain's vocabulary.
+MediaPageRole = MediaRole
 
 
 class _MediaModel(StrictModel):

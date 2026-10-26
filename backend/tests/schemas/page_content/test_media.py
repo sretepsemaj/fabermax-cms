@@ -5,12 +5,14 @@ from typing import get_args
 import pytest
 from pydantic import ValidationError
 
+from app.schemas.media_vocabulary import MediaRole
 from app.schemas.page_content import MediaPageContent, MediaPageRole
 from app.services.site_profile._vocabulary import ALLOWED_SITE_PROFILE_MEDIA_ROLES
 
 
-def test_media_page_roles_match_the_media_role_vocabulary() -> None:
-    assert list(get_args(MediaPageRole)) == ALLOWED_SITE_PROFILE_MEDIA_ROLES
+def test_media_roles_have_one_source() -> None:
+    assert MediaPageRole is MediaRole
+    assert ALLOWED_SITE_PROFILE_MEDIA_ROLES == list(get_args(MediaRole))
 
 
 def test_media_page_content_accepts_boolean_strings() -> None:
