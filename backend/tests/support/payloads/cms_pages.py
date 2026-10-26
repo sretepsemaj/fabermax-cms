@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.models import CmsPage
+from app.services.sites.context import active_site_id
 
 ADMIN_PAGES_URL = "/api/admin/v1/pages"
 
@@ -104,7 +105,8 @@ LEGACY_PAGE_FIELDS: dict[str, Any] = {"title": "", "seo_title": "x" * 120}
 
 def seed_page_row(db: Session, path: str, **fields: Any) -> CmsPage:
     """Insert a page directly, bypassing API validation, and return it."""
-    page = CmsPage(**{"template": "content", "published": True, "content_json": {}, **fields}, path=path)
+    defaults = {"template": "content", "published": True, "content_json": {}, "site_id": active_site_id(db)}
+    page = CmsPage(**{**defaults, **fields}, path=path)
     db.add(page)
     db.commit()
     db.refresh(page)

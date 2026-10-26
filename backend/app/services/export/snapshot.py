@@ -17,6 +17,7 @@ from app.services.header_nav.queries import get_header_nav
 from app.services.media._serializers import row_to_media_public_read
 from app.services.site_config.queries import get_site_config
 from app.services.site_profile.queries import get_site_profile
+from app.services.sites.context import active_site_id
 
 
 def _model_to_dict(value: Any) -> dict[str, Any]:
@@ -33,7 +34,7 @@ def list_export_pages_db(db: Session) -> list[dict[str, Any]]:
     rows = list(
         db.execute(
             select(CmsPage)
-            .where(CmsPage.published.is_(True))
+            .where(CmsPage.site_id == active_site_id(db), CmsPage.published.is_(True))
             .order_by(CmsPage.nav_order.asc(), CmsPage.path.asc())
         )
         .scalars()
@@ -46,7 +47,7 @@ def list_export_media_db(db: Session) -> list[dict[str, Any]]:
     rows = list(
         db.execute(
             select(Media)
-            .where(Media.is_deleted.is_(False), Media.status == "published")
+            .where(Media.site_id == active_site_id(db), Media.is_deleted.is_(False), Media.status == "published")
             .order_by(Media.sort_order.asc(), Media.id.desc())
         )
         .scalars()

@@ -51,6 +51,13 @@ DB_PATH = _resolve_db_path(DATA_DIR)
 DATABASE_URL = _resolve_database_url(DB_PATH)
 
 
+# Sites
+
+# Slug of the site used when a request does not name one; empty means the
+# first site. See app/services/sites/queries.py.
+DEFAULT_SITE_SLUG = (os.getenv("CMS_DEFAULT_SITE") or "").strip()
+
+
 # Media storage and URLs
 
 MEDIA_URL_PREFIX = _resolve_media_url_prefix()

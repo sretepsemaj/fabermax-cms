@@ -2,23 +2,22 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import JSON, Boolean, Integer, String, Text
+from sqlalchemy import JSON, Boolean, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
 from app.db.types import UTCDateTime
-from app.models.mixins import TimestampMixin
+from app.models.mixins import SiteOwnedMixin, TimestampMixin
 
 
-class Media(Base, TimestampMixin):
+class Media(Base, SiteOwnedMixin, TimestampMixin):
     __tablename__ = "media"
+    __table_args__ = (UniqueConstraint("site_id", "file_key", name="uq_media_site_file_key"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
     # Stable storage/file identity
-    file_key: Mapped[str] = mapped_column(
-        String(255), unique=True, index=True, nullable=False
-    )
+    file_key: Mapped[str] = mapped_column(String(255), index=True, nullable=False)
 
     # Controlled vocabulary; the values are defined in app.schemas.media_vocabulary
     media_type: Mapped[str] = mapped_column(String(64), nullable=False, default="image")

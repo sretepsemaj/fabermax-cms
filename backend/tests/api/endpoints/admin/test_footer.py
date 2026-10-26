@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.models import FooterSettings
+from app.services.sites.context import active_site_id
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.footer import assert_footer_contract
 from tests.support.payloads.footer import FOOTER_REMOVED_FIELDS, FOOTER_UPDATE
@@ -135,7 +136,7 @@ def test_put_footer_trims_content_text(admin_client: TestClient) -> None:
 
 
 def test_get_footer_reads_legacy_content_through_normalizer(admin_client: TestClient, db: Session) -> None:
-    db.add(FooterSettings(id=1, content_json={"copyright": {"mode": "bogus"}, "custom_links": "notalist"}))
+    db.add(FooterSettings(site_id=active_site_id(db), content_json={"copyright": {"mode": "bogus"}, "custom_links": "notalist"}))
     db.commit()
 
     footer = _get_footer(admin_client)

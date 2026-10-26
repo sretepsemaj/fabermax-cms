@@ -12,6 +12,7 @@ from app.services.cms_pages._templates import (
     prepare_create_fields,
     prepare_update_fields,
 )
+from app.services.sites.context import active_site_id
 
 
 def create_admin_page_db(db: Session, payload: CmsPageCreate) -> dict[str, Any]:
@@ -23,6 +24,7 @@ def create_admin_page_db(db: Session, payload: CmsPageCreate) -> dict[str, Any]:
     )
 
     page = CmsPage(
+        site_id=active_site_id(db),
         title=data["title"],
         path=normalized_path,
         template=data["template"],

@@ -59,7 +59,7 @@ def _insert_legacy_row(file_key: str, **values: Any) -> None:
 
 
 def _migrated_rows() -> dict[str, dict[str, Any]]:
-    _alembic(command.upgrade, "head")
+    _alembic(command.upgrade, REVISION)
     with engine.connect() as connection:
         rows = connection.execute(
             text(
@@ -130,7 +130,7 @@ def test_general_collection_becomes_null_unless_publicly_routed(fresh_db: None) 
 def test_downgrade_restores_metadata_json(fresh_db: None) -> None:
     _at_previous_revision()
     _insert_legacy_row("vertical", metadata_json='{"detail_display_preset": "vertical"}')
-    _alembic(command.upgrade, "head")
+    _alembic(command.upgrade, REVISION)
 
     _at_previous_revision()
 

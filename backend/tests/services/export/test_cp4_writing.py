@@ -95,6 +95,7 @@ def seed_staging(root: Path, api: StagingApi) -> None:
 
     from app.db import SessionLocal, init_db
     from app.models import Media, SiteConfig
+    from app.services.sites.context import active_site_id
 
     init_db()
     image_path = '/media/images/fixture/portrait.webp'
@@ -102,8 +103,8 @@ def seed_staging(root: Path, api: StagingApi) -> None:
     image_file.parent.mkdir(parents=True)
     Image.new('RGB', (8, 12), 'blue').save(image_file, 'WEBP')
     with SessionLocal() as db:
-        db.add(SiteConfig(id=1, identity_json={'site_name': 'Synthetic CP4 preview'}, seo_defaults_json={}))
-        db.add(Media(file_key='portrait', media_type='image', media_role='content_image',
+        db.add(SiteConfig(site_id=active_site_id(db), identity_json={'site_name': 'Synthetic CP4 preview'}, seo_defaults_json={}))
+        db.add(Media(site_id=active_site_id(db), file_key='portrait', media_type='image', media_role='content_image',
                      status='published', file_path=image_path, collection='content-section',
                      category='about', slug='portrait', title='Synthetic portrait'))
         db.commit()

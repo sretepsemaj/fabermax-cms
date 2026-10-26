@@ -16,6 +16,7 @@ from app.services.media._storage import get_image_media_storage_for_role
 from app.services.media._strings import slugify, split_csv
 from app.services.media.images._processing import open_uploaded_image
 from app.services.media.images._staging import stage_webp_image
+from app.services.sites.context import active_site_id
 
 
 def new_file_base(
@@ -70,6 +71,7 @@ def process_upload_db(
     staged = stage_webp_image(img, file_path, thumb_path)
 
     row = Media(
+        site_id=active_site_id(db),
         file_key=file_base,
         media_type=request.media_type,
         media_role=request.media_role,

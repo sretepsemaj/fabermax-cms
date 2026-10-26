@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import MAX_FEATURED_MEDIA
 from app.models import Media
+from app.services.sites.context import active_site_id
 
 
 def is_public_visible(row: Media) -> bool:
@@ -14,6 +15,7 @@ def is_public_visible(row: Media) -> bool:
 
 def featured_count_excluding_db(db: Session, *, exclude_file_key: str | None = None) -> int:
     stmt = select(func.count(Media.id)).where(
+        Media.site_id == active_site_id(db),
         Media.status == "published",
         Media.is_featured.is_(True),
         Media.is_deleted.is_(False),

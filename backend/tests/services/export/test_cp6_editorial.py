@@ -112,6 +112,7 @@ def fixtures(root: Path, frontend: Path, browser_tools: Path | None, reports: Pa
     from app.schemas.export import ExportBuildSettings
     from app.services.export import builder
     from app.services.export.snapshot import build_export_snapshot_db
+    from app.services.sites.context import active_site_id
 
     api = StagingApi()
     seed_staging(root, api)
@@ -142,7 +143,7 @@ def fixtures(root: Path, frontend: Path, browser_tools: Path | None, reports: Pa
             thumb = f'/media/images/fixture/art-{name}-cropped.webp'
             Image.new('RGB', size, 'blue').save(root / 'data' / path.lstrip('/'), 'WEBP')
             Image.new('RGB', (64, 64), 'blue').save(root / 'data' / thumb.lstrip('/'), 'WEBP')
-            db.add(Media(file_key='art-' + name, media_type='image', media_role='media_image', status='published',
+            db.add(Media(site_id=active_site_id(db), file_key='art-' + name, media_type='image', media_role='media_image', status='published',
                          collection='gallery', category='test-artworks', slug=name, title=name.title(),
                          file_path=path, thumb_path=thumb, detail_display_preset=preset))
         db.commit()

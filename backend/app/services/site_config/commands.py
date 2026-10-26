@@ -10,6 +10,7 @@ from app.services.site_config._serializers import (
     normalize_theme_payload,
     serialize_site_config,
 )
+from app.services.sites.context import active_site_id
 
 
 def _merge_patch(current: dict, patch: dict) -> dict:
@@ -29,6 +30,7 @@ def logo_media_resolver(db: Session):
     def resolve(file_key: str) -> dict | None:
         row = db.execute(
             select(Media).where(
+                Media.site_id == active_site_id(db),
                 Media.file_key == str(file_key).strip(),
                 Media.is_deleted.is_(False),
             )
@@ -46,7 +48,7 @@ def logo_media_resolver(db: Session):
 def create_default_site_config_row(db: Session) -> SiteConfig:
     defaults = default_site_config()
     row = SiteConfig(
-        id=1,
+        site_id=active_site_id(db),
         identity_json=defaults["identity"],
         theme_json=defaults["theme"],
         seo_defaults_json=defaults["seo_defaults"],
@@ -58,7 +60,9 @@ def create_default_site_config_row(db: Session) -> SiteConfig:
 
 
 def ensure_site_config_row(db: Session) -> SiteConfig:
-    row = db.get(SiteConfig, 1)
+    row = db.execute(
+        select(SiteConfig).where(SiteConfig.site_id == active_site_id(db))
+    ).scalar_one_or_none()
     if row is not None:
         return row
 

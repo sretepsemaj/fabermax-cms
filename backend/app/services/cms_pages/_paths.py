@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.models import CmsPage
 from app.services.cms_pages.errors import path_exists, path_reserved, root_reserved
+from app.services.sites.context import active_site_id
 from app.utils.paths import normalize_page_path
 
 RESERVED_PATHS = {
@@ -40,7 +41,7 @@ def validate_page_path_db(
         raise path_reserved("The admin and API namespaces are reserved")
 
     existing_page = db.execute(
-        select(CmsPage).where(CmsPage.path == normalized_path)
+        select(CmsPage).where(CmsPage.site_id == active_site_id(db), CmsPage.path == normalized_path)
     ).scalar_one_or_none()
 
     if existing_page is not None and existing_page.id != exclude_page_id:

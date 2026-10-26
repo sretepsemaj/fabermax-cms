@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Media
 from app.schemas.media_vocabulary import MediaPublicSort
+from app.services.sites.context import active_site_id
 
 from ._pagination import safe_limit, safe_offset
 from ._paths import normalize_file_key
@@ -23,7 +24,7 @@ def list_admin_media_db(
     *,
     media_role: str | None = None,
 ) -> list[dict[str, Any]]:
-    filters: list[ColumnElement[bool]] = [Media.is_deleted.is_(False)]
+    filters: list[ColumnElement[bool]] = [Media.site_id == active_site_id(db), Media.is_deleted.is_(False)]
 
     if media_role:
         filters.append(Media.media_role == str(media_role).strip().lower())
@@ -45,7 +46,7 @@ def get_admin_media_db(db: Session, file_key: str) -> dict[str, Any]:
     key = normalize_file_key(file_key)
 
     row = db.execute(
-        select(Media).where(Media.file_key == key)
+        select(Media).where(Media.site_id == active_site_id(db), Media.file_key == key)
     ).scalar_one_or_none()
 
     if row is None or row.is_deleted:
@@ -59,14 +60,14 @@ def get_admin_media_labels_db(
     *,
     media_role: str | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
-    filters: list[ColumnElement[bool]] = [Media.is_deleted.is_(False)]
+    filters: list[ColumnElement[bool]] = [Media.site_id == active_site_id(db), Media.is_deleted.is_(False)]
 
     if media_role:
         filters.append(Media.media_role == str(media_role).strip().lower())
 
     role_rows = db.execute(
         select(Media.media_role, func.count(Media.id))
-        .where(Media.is_deleted.is_(False), Media.media_role != "")
+        .where(Media.site_id == active_site_id(db), Media.is_deleted.is_(False), Media.media_role != "")
         .group_by(Media.media_role)
         .order_by(Media.media_role.asc())
     ).all()
@@ -131,6 +132,7 @@ def list_public_media_db(
     normalized_offset = safe_offset(offset)
 
     filters: list[ColumnElement[bool]] = [
+        Media.site_id == active_site_id(db),
         Media.is_deleted.is_(False),
         Media.status == "published",
     ]
@@ -180,6 +182,7 @@ def list_public_featured_media_db(
         db.execute(
             select(Media)
             .where(
+                Media.site_id == active_site_id(db),
                 Media.is_deleted.is_(False),
                 Media.status == "published",
                 Media.is_featured.is_(True),
@@ -201,6 +204,7 @@ def get_public_media_labels_db(
 ) -> dict[str, list[dict[str, Any]]]:
     normalized_role = str(media_role or "media_image").strip().lower()
     base_filters: list[ColumnElement[bool]] = [
+        Media.site_id == active_site_id(db),
         Media.is_deleted.is_(False),
         Media.status == "published",
         Media.media_role == normalized_role,

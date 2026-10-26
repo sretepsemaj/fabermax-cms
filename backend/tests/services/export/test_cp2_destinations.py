@@ -237,6 +237,7 @@ def fixtures(root: Path, frontend: Path) -> None:
     from app.models import CmsPage, FooterSettings, Media, SiteConfig
     from app.schemas.export import ExportBuildSettings
     from app.services.export import builder
+    from app.services.sites.context import active_site_id
 
     builder.FRONTEND_ROOT = frontend
     init_db()
@@ -249,8 +250,8 @@ def fixtures(root: Path, frontend: Path) -> None:
     def content(*sections):
         return {'schema': 'page.sections.v1', 'sections': list(sections)}
     with SessionLocal() as db:
-        db.add(SiteConfig(id=1, identity_json={'site_name': 'Synthetic CP2', 'logo_path': original}, seo_defaults_json={}))
-        db.add(FooterSettings(id=1, show_page_links=True, show_custom_links=True, show_social_links=True, content_json={
+        db.add(SiteConfig(site_id=active_site_id(db), identity_json={'site_name': 'Synthetic CP2', 'logo_path': original}, seo_defaults_json={}))
+        db.add(FooterSettings(site_id=active_site_id(db), show_page_links=True, show_custom_links=True, show_social_links=True, content_json={
             'custom_links': [{'id': 'nested', 'label': 'Footer nested', 'href': '/about/nested?q=footer#part'},
                              {'id': 'external', 'label': 'External', 'href': '//example.net/resource'}],
             'social_links': [{'platform': 'other', 'label': 'Mail', 'href': 'mailto:synthetic@example.net'}]}))
@@ -262,9 +263,9 @@ def fixtures(root: Path, frontend: Path) -> None:
             {'image': {'path': original, 'thumb_path': explicit, 'alt': 'Explicit thumbnail'}, 'link': {'href': '/art/painting/blue'}},
             {'image': {'path': original, 'alt': 'Original fallback'}, 'link': {'href': '/about/nested#part'}}]}}
         for path, template, sections in [('/', 'home', content(hero)), ('/about/nested', 'content', content(grid)), ('/art', 'content', content())]:
-            db.add(CmsPage(title='Synthetic ' + path, path=path, template=template, published=True, show_in_nav=True, content_json=sections))
-        db.add(CmsPage(title='Not published', path='/draft', template='content', published=False, content_json=content()))
-        db.add(Media(file_key='synthetic', media_type='image', media_role='media_image', status='published',
+            db.add(CmsPage(site_id=active_site_id(db), title='Synthetic ' + path, path=path, template=template, published=True, show_in_nav=True, content_json=sections))
+        db.add(CmsPage(site_id=active_site_id(db), title='Not published', path='/draft', template='content', published=False, content_json=content()))
+        db.add(Media(site_id=active_site_id(db), file_key='synthetic', media_type='image', media_role='media_image', status='published',
                      file_path=original, thumb_path=explicit, collection='art', category='painting', slug='blue', title='Synthetic blue'))
         db.commit()
         for origin, base in [('https://wendyfostercreative.com', '/'), ('https://example.github.io', '/portfolio'),

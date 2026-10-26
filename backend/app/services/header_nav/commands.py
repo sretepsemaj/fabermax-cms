@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.header_nav import HeaderNavSettings
 from app.schemas.header_nav import HeaderNavRead, HeaderNavReplace
 from app.services.header_nav._serializers import serialize_header_nav
+from app.services.sites.context import active_site_id
 
 
 def create_default_header_nav_row(db: Session) -> HeaderNavSettings:
-    settings = HeaderNavSettings(id=1)
+    settings = HeaderNavSettings(site_id=active_site_id(db))
     db.add(settings)
     db.commit()
     db.refresh(settings)
@@ -16,7 +18,9 @@ def create_default_header_nav_row(db: Session) -> HeaderNavSettings:
 
 
 def ensure_header_nav_row(db: Session) -> HeaderNavSettings:
-    settings = db.get(HeaderNavSettings, 1)
+    settings = db.execute(
+        select(HeaderNavSettings).where(HeaderNavSettings.site_id == active_site_id(db))
+    ).scalar_one_or_none()
     if settings is not None:
         return settings
 

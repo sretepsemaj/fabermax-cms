@@ -54,7 +54,7 @@ def test_unknown_stored_media_status_is_never_public(
 
 def test_header_survives_unknown_stored_layout(admin_client: TestClient, db: Session) -> None:
     admin_client.get("/api/admin/v1/header-nav")  # creates the row
-    _set(db, "update header_nav set layout_preset = 'retired-layout', nav_font_size = 'huge'")
+    _set(db, "update header_nav_settings set layout_preset = 'retired-layout', nav_font_size = 'huge'")
 
     res = admin_client.get("/api/public/v1/header-nav")
 
@@ -64,7 +64,7 @@ def test_header_survives_unknown_stored_layout(admin_client: TestClient, db: Ses
 
 def test_footer_survives_unknown_stored_layout(admin_client: TestClient, db: Session) -> None:
     admin_client.get("/api/admin/v1/footer")
-    _set(db, "update footer set layout_preset = 'retired-layout'")
+    _set(db, "update footer_settings set layout_preset = 'retired-layout'")
 
     res = admin_client.get("/api/public/v1/footer")
 

@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.models import Media
+from app.services.sites.context import active_site_id
 
 # A valid PUT /site-config body that differs from the defaults in every field.
 SITE_CONFIG_UPDATE: dict[str, Any] = {
@@ -69,6 +70,7 @@ LOGO_THUMB_PATH = "/media/images/logo/thumbs/site-logo-thumb.webp"
 def seed_logo_media(db: Session) -> Media:
     """A media row the site config can name as its logo."""
     media = Media(
+            site_id=active_site_id(db),
         file_key=LOGO_MEDIA_KEY,
         slug=LOGO_MEDIA_KEY,
         media_role="site_logo",

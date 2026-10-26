@@ -24,6 +24,7 @@ def main() -> None:
     from app.db import SessionLocal, init_db
     from app.models import CmsPage, Media
     from app.schemas.export import ExportBuildSettings
+    from app.services.sites.context import active_site_id
 
     init_db()
     media_file = data_dir / "media" / "images" / "library" / "webp" / "endpoint.webp"
@@ -33,6 +34,7 @@ def main() -> None:
     with SessionLocal() as db:
         db.add(
             CmsPage(
+            site_id=active_site_id(db),
                 title="Home",
                 path="/",
                 template="home",
@@ -61,6 +63,7 @@ def main() -> None:
         )
         db.add(
             CmsPage(
+            site_id=active_site_id(db),
                 title="About",
                 path="/about",
                 template="content",
@@ -71,6 +74,7 @@ def main() -> None:
         )
         db.add(
             Media(
+            site_id=active_site_id(db),
                 file_key="endpoint",
                 media_type="image",
                 media_role="media_image",

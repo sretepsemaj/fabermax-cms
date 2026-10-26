@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import SiteProfile
@@ -12,12 +13,13 @@ from app.services.site_profile._starter_pages import (
     sync_starter_pages_for_site_profile_type,
 )
 from app.services.site_profile._vocabulary import sanitize_media_roles
+from app.services.sites.context import active_site_id
 
 
 def create_default_site_profile_row(db: Session) -> SiteProfile:
     data = default_general_website_profile()
     row = SiteProfile(
-        id=1,
+        site_id=active_site_id(db),
         profile_key=data["profile_key"],
         profile_version=data["profile_version"],
         label=data["label"],
@@ -37,7 +39,9 @@ def create_default_site_profile_row(db: Session) -> SiteProfile:
 
 
 def ensure_site_profile_row(db: Session) -> SiteProfile:
-    row = db.get(SiteProfile, 1)
+    row = db.execute(
+        select(SiteProfile).where(SiteProfile.site_id == active_site_id(db))
+    ).scalar_one_or_none()
     if row is not None:
         defaults = default_general_website_profile()
         changed = False

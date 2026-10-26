@@ -14,6 +14,7 @@ from app.services.cms_pages.rules import (
     template_change_needs_new_content,
 )
 from app.services.site_profile._site_profile_types import site_profile_type_pages
+from app.services.sites.context import active_site_id
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +33,9 @@ def sync_starter_pages_for_site_profile_type(
 
     existing_by_path: dict[str, CmsPage] = {}
     if lookup_paths:
-        rows = db.execute(select(CmsPage).where(CmsPage.path.in_(lookup_paths))).scalars().all()
+        rows = db.execute(
+            select(CmsPage).where(CmsPage.site_id == active_site_id(db), CmsPage.path.in_(lookup_paths))
+        ).scalars().all()
         existing_by_path = {row.path: row for row in rows if isinstance(row.path, str)}
 
     created: list[dict[str, object]] = []

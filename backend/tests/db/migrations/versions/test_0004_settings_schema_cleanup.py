@@ -116,7 +116,7 @@ def test_upgrade_folds_stored_mirrors_and_drops_brand_column(fresh_db: None) -> 
     _downgrade_below_revision()
     _insert_legacy_site_config({"site_name": "Example", "logo_media_key": "logo", "logo_path": "/stale.webp"})
 
-    _alembic(command.upgrade, "head")
+    _alembic(command.upgrade, REVISION)
 
     row = _site_config_row()
     assert "brand_json" not in row
@@ -128,7 +128,7 @@ def test_upgrade_folds_stored_mirrors_and_drops_brand_column(fresh_db: None) -> 
 def test_downgrade_restores_brand_column_from_theme_fonts(fresh_db: None) -> None:
     _downgrade_below_revision()
     _insert_legacy_site_config({"site_name": "Example"})
-    _alembic(command.upgrade, "head")
+    _alembic(command.upgrade, REVISION)
 
     _downgrade_below_revision()
 
@@ -144,6 +144,8 @@ def _column_names(table: str) -> set[str]:
 
 
 def test_upgrade_drops_unrendered_header_and_footer_columns(fresh_db: None) -> None:
+    # Test this revision's schema, whatever later revisions changed.
+    _alembic(command.downgrade, REVISION)
     dead = _migration().DEAD_SHELL_COLUMNS
 
     assert not set(dead["header_nav"]) & _column_names("header_nav")
@@ -151,6 +153,8 @@ def test_upgrade_drops_unrendered_header_and_footer_columns(fresh_db: None) -> N
 
 
 def test_downgrade_restores_header_and_footer_columns_empty(fresh_db: None) -> None:
+    # Test this revision's schema, whatever later revisions changed.
+    _alembic(command.downgrade, REVISION)
     with engine.begin() as connection:
         connection.execute(text("insert into footer (id, enabled, layout_preset, content_width, text_direction, show_logo, show_site_name, brand_layout, logo_max_height, show_page_links, show_custom_links, link_layout, show_tagline, show_social_links, show_copyright, show_top_border, border_thickness, content_json, created_at, updated_at) values (1, 1, 'minimal', 'site', 'ltr', 0, 1, 'stacked', 'sm', 1, 0, 'inline', 0, 0, 1, 1, 'thin', '{}', '2026-01-01', '2026-01-01')"))
 

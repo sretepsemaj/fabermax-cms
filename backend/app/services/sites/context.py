@@ -1,0 +1,30 @@
+from __future__ import annotations
+
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+
+from sqlalchemy.orm import Session
+
+from app.services.sites.queries import get_default_site
+
+# The site the current request works on. Services read it through
+# active_site_id() and filter every query on site content by it. Until request
+# scoping (tenancy plan Phase 5) sets it after checking the user's access, it
+# falls back to the default site.
+_active_site_id: ContextVar[int | None] = ContextVar("active_site_id", default=None)
+
+
+def active_site_id(db: Session) -> int:
+    site_id = _active_site_id.get()
+    return site_id if site_id is not None else get_default_site(db).id
+
+
+@contextmanager
+def use_site(site_id: int) -> Iterator[None]:
+    """Run a block of service calls on one site."""
+    token = _active_site_id.set(site_id)
+    try:
+        yield
+    finally:
+        _active_site_id.reset(token)

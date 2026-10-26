@@ -50,6 +50,7 @@ def fixtures(root: Path, frontend: Path) -> None:
     from app.models import CmsPage, Media, SiteConfig
     from app.schemas.export import ExportBuildSettings
     from app.services.export import builder
+    from app.services.sites.context import active_site_id
 
     builder.FRONTEND_ROOT = frontend
     init_db()
@@ -88,7 +89,7 @@ def fixtures(root: Path, frontend: Path) -> None:
             }}]}
 
     with SessionLocal() as db:
-        db.add(SiteConfig(id=1, identity_json={'site_name': 'Synthetic CP3', 'logo_path': paths['logo']}, seo_defaults_json={}))
+        db.add(SiteConfig(site_id=active_site_id(db), identity_json={'site_name': 'Synthetic CP3', 'logo_path': paths['logo']}, seo_defaults_json={}))
         for path, template, content in [
             ('/', 'home', sections('home')),
             ('/about', 'content', sections('portrait')),
@@ -96,14 +97,14 @@ def fixtures(root: Path, frontend: Path) -> None:
             ('/art', 'media', {'links': [{'label': 'Painting', 'url': '/art/painting'}]}),
             ('/work/sculpture', 'media', {}),
         ]:
-            db.add(CmsPage(title='Synthetic ' + path, path=path, template=template, published=True, show_in_nav=True, content_json=content))
+            db.add(CmsPage(site_id=active_site_id(db), title='Synthetic ' + path, path=path, template=template, published=True, show_in_nav=True, content_json=content))
         for path in ('/sculpture', '/photography'):
-            db.add(CmsPage(title='Draft gallery', path=path, template='media', published=False, content_json={}))
+            db.add(CmsPage(site_id=active_site_id(db), title='Draft gallery', path=path, template='media', published=False, content_json={}))
         for item in records:
             values = {'media_type': 'image', 'media_role': 'media_image', 'status': 'published', 'is_featured': True,
                           'file_path': paths[item['file_key']]}
             values.update(item)
-            db.add(Media(**values))
+            db.add(Media(site_id=active_site_id(db), **values))
         db.commit()
 
         categories = {'art/painting': '/art', 'sculpture/bronze': '/work/sculpture', 'photography/street': '/'}

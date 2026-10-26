@@ -32,6 +32,7 @@ def main() -> None:
     from app.db import SessionLocal, init_db
     from app.models import CmsPage, Media
     from app.schemas.export import ExportBuildSettings
+    from app.services.sites.context import active_site_id
 
     run(["git", "init", "--bare", str(remote)], cwd=root)
     media_file = data_dir / "media" / "images" / "library" / "webp" / "publish.webp"
@@ -46,8 +47,8 @@ def main() -> None:
         assert blocked.data.result.status == "blocked"
         assert "Export not built yet" in blocked.data.result.message
 
-        db.add(CmsPage(title="Home", path="/", template="home", published=True, show_in_nav=True, content_json={"schema": "page.sections.v1", "sections": []}))
-        db.add(Media(file_key="publish", media_type="image", media_role="media_image", status="published", file_path="/media/images/library/webp/publish.webp", slug="publish", title="Publish"))
+        db.add(CmsPage(site_id=active_site_id(db), title="Home", path="/", template="home", published=True, show_in_nav=True, content_json={"schema": "page.sections.v1", "sections": []}))
+        db.add(Media(site_id=active_site_id(db), file_key="publish", media_type="image", media_role="media_image", status="published", file_path="/media/images/library/webp/publish.webp", slug="publish", title="Publish"))
         db.commit()
         post_export_deploy_key(None)
         build = post_export_build(ExportBuildSettings(public_site_url="https://example.test"), None, db)

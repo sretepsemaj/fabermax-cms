@@ -27,6 +27,8 @@ class AdminUser(Base, TimestampMixin):
         String(320), unique=True, index=True, nullable=True
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    # Platform operators may work on every site without a membership.
+    is_platform_operator: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     signup_completed_at: Mapped[datetime | None] = mapped_column(
         UTCDateTime(), nullable=True

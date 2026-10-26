@@ -19,6 +19,7 @@ from app.services.media._storage import (
 from app.services.media._strings import split_csv
 from app.services.media.images._processing import open_uploaded_image
 from app.services.media.images._staging import StagedImage, stage_webp_image
+from app.services.sites.context import active_site_id
 from app.utils.time import utc_now
 
 # Fields copied as sent. Nullable ones are cleared by an empty form value.
@@ -37,7 +38,7 @@ def save_admin_media_db(
     """Apply the fields present in `update`; fields left out keep their value."""
     key = normalize_file_key(file_key)
 
-    row = db.execute(select(Media).where(Media.file_key == key)).scalar_one_or_none()
+    row = db.execute(select(Media).where(Media.site_id == active_site_id(db), Media.file_key == key)).scalar_one_or_none()
     # Deleted media has no files on disk; treat it as missing, like get and delete do.
     if row is None or row.is_deleted:
         raise HTTPException(404, "Media not found")
@@ -131,7 +132,7 @@ def save_admin_media_db(
 def delete_admin_media_db(db: Session, file_key: str) -> dict:
     key = normalize_file_key(file_key)
 
-    row = db.execute(select(Media).where(Media.file_key == key)).scalar_one_or_none()
+    row = db.execute(select(Media).where(Media.site_id == active_site_id(db), Media.file_key == key)).scalar_one_or_none()
 
     if row is None or row.is_deleted:
         raise HTTPException(status_code=404, detail="Media not found")

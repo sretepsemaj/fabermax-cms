@@ -1,14 +1,16 @@
 from __future__ import annotations
 
-from sqlalchemy import JSON, Boolean, Integer, String
+from sqlalchemy import JSON, Boolean, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
-from app.models.mixins import TimestampMixin
+from app.models.mixins import SiteOwnedMixin, TimestampMixin
 
 
-class FooterSettings(Base, TimestampMixin):
-    __tablename__ = "footer"
+class FooterSettings(Base, SiteOwnedMixin, TimestampMixin):
+    __tablename__ = "footer_settings"
+    # One row per site.
+    __table_args__ = (UniqueConstraint("site_id", name="uq_footer_settings_site"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 

@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.footer import FooterSettings
 from app.schemas.footer import FooterRead, FooterReplace
 from app.services.footer._normalizers import normalize_footer_content
 from app.services.footer._serializers import serialize_footer
+from app.services.sites.context import active_site_id
 
 
 def create_default_footer_row(db: Session) -> FooterSettings:
-    settings = FooterSettings(id=1, content_json=normalize_footer_content({}))
+    settings = FooterSettings(site_id=active_site_id(db), content_json=normalize_footer_content({}))
     db.add(settings)
     db.commit()
     db.refresh(settings)
@@ -17,7 +19,9 @@ def create_default_footer_row(db: Session) -> FooterSettings:
 
 
 def ensure_footer_row(db: Session) -> FooterSettings:
-    settings = db.get(FooterSettings, 1)
+    settings = db.execute(
+        select(FooterSettings).where(FooterSettings.site_id == active_site_id(db))
+    ).scalar_one_or_none()
     if settings is not None:
         return settings
 

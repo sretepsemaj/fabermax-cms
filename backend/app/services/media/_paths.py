@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Media
 from app.services.media._strings import slugify
+from app.services.sites.context import active_site_id
 
 
 def normalize_file_key(file_key: str) -> str:
@@ -40,6 +41,7 @@ def ensure_unique_slug_db(
 
     while True:
         query = select(Media.id).where(
+            Media.site_id == active_site_id(db),
             func.lower(func.coalesce(Media.collection, "")) == (collection or "").lower(),
             func.lower(func.coalesce(Media.category, "")) == (category or "").lower(),
             Media.slug == candidate,
