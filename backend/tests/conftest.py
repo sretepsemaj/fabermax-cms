@@ -5,8 +5,11 @@ import shutil
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
+
+from tests.support.db import ON_POSTGRES, POSTGRES_TEST_URL
 
 # Point the app at a throwaway data directory before anything imports `app`.
 # app.core.config resolves DATA_DIR and DATABASE_URL at import time, so this
@@ -16,21 +19,27 @@ _TEST_DATA_DIR = _TEST_ROOT / "data"
 _TEST_DB_PATH = _TEST_DATA_DIR / "test.db"
 _TEMPLATE_DB_PATH = _TEST_ROOT / "migrated-template.db"
 
+if ON_POSTGRES and not urlsplit(POSTGRES_TEST_URL).path.rstrip("/").endswith("_test"):
+    # Every test empties every table; never point that at a real database.
+    raise RuntimeError("CMS_TEST_DATABASE_URL must name a database ending in _test")
+
 os.environ.update(
     {
         "DATA_DIR": str(_TEST_DATA_DIR),
         "DB_PATH": str(_TEST_DB_PATH),
-        "DATABASE_URL": f"sqlite:///{_TEST_DB_PATH}",
+        "DATABASE_URL": POSTGRES_TEST_URL if ON_POSTGRES else f"sqlite:///{_TEST_DB_PATH}",
         "ENV": "test",
         "ADMIN_SESSION_COOKIE_SECURE": "false",
     }
 )
 
 from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.core import config  # noqa: E402
 from app.db import SessionLocal, engine  # noqa: E402
+from app.db.base import Base  # noqa: E402
 from app.db.migrate import migrate_to_head  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import AdminUser, SiteMembership  # noqa: E402
@@ -51,8 +60,17 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
 
 @pytest.fixture(scope="session")
 def migrated_template() -> Path:
-    """A database built by running every migration once, copied for each test."""
+    """A database built by running every migration once, copied for each test.
+
+    On Postgres the test database itself is rebuilt once and emptied per test.
+    """
     _TEST_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if ON_POSTGRES:
+        with engine.begin() as connection:
+            connection.execute(text("drop schema public cascade"))
+            connection.execute(text("create schema public"))
+        migrate_to_head()
+        return _TEMPLATE_DB_PATH
     migrate_to_head()
     engine.dispose()
     shutil.copyfile(_TEST_DB_PATH, _TEMPLATE_DB_PATH)
@@ -62,8 +80,13 @@ def migrated_template() -> Path:
 @pytest.fixture
 def fresh_db(migrated_template: Path) -> Iterator[None]:
     """Empty, fully migrated database and an empty media folder for one test."""
-    engine.dispose()
-    shutil.copyfile(migrated_template, _TEST_DB_PATH)
+    if ON_POSTGRES:
+        tables = ", ".join(f'"{table.name}"' for table in Base.metadata.sorted_tables)
+        with engine.begin() as connection:
+            connection.execute(text(f"truncate {tables} restart identity cascade"))
+    else:
+        engine.dispose()
+        shutil.copyfile(migrated_template, _TEST_DB_PATH)
     shutil.rmtree(config.MEDIA_DIR, ignore_errors=True)
     config.MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     yield

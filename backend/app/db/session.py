@@ -15,6 +15,8 @@ engine = create_engine(
     DATABASE_URL,
     future=True,
     connect_args=_connect_args,
+    # A server database can drop idle connections; check before reuse.
+    pool_pre_ping=not DATABASE_URL.startswith("sqlite"),
 )
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)

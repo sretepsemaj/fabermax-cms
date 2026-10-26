@@ -1,4 +1,4 @@
-.PHONY: setup main seed seed-admin stop backend frontend test migration test-main test-backend hermes-human-test hermes-human-test-down \
+.PHONY: setup main seed seed-admin stop backend frontend test test-postgres migration test-main test-backend hermes-human-test hermes-human-test-down \
 	orion-log-help \
 	orion-decide-endpoint orion-decide-service orion-decide-payload \
 	orion-decide-endpoint-5 orion-decide-service-5 orion-decide-payload-5 \
@@ -39,6 +39,13 @@ frontend: setup
 
 test:
 	cd backend && ../.venv/bin/python -m pytest
+
+# The same suite on Postgres. The database is emptied and rebuilt, so it must
+# be a throwaway one whose name ends in _test (default: fabermax_cms_test over
+# the local socket).
+test-postgres:
+	cd backend && CMS_TEST_DATABASE_URL="$${CMS_TEST_DATABASE_URL:-postgresql+psycopg:///fabermax_cms_test}" \
+		../.venv/bin/python -m pytest
 
 # Generate a migration from model changes, compared against a throwaway
 # database at the latest revision; real data is never used.
