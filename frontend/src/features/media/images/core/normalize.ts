@@ -1,18 +1,19 @@
-import type { MediaItem } from '../../core/types';
+import type { MediaPublicItem } from '../../core/types';
 import type { ImageMediaViewItem } from './types';
 import { imageMediaPublicHref } from './paths';
 
-function isImageMedia(item: MediaItem | null | undefined): item is MediaItem {
+function isImageMedia(item: MediaPublicItem | null | undefined): item is MediaPublicItem {
 	return Boolean(item && item.media_type === 'image');
 }
 
-export function toImageMediaViewItem(item: MediaItem): ImageMediaViewItem | null {
+export function toImageMediaViewItem(item: MediaPublicItem): ImageMediaViewItem | null {
 	if (!isImageMedia(item)) return null;
 
 	return {
 		file_key: item.file_key,
-		title: item.title,
-		description: item.description,
+		title: item.title || null,
+		description: item.description || null,
+		alt_text: item.alt_text,
 		price: item.price,
 		detail_display_preset: item.detail_display_preset,
 		collection: item.collection,
@@ -26,7 +27,7 @@ export function toImageMediaViewItem(item: MediaItem): ImageMediaViewItem | null
 	};
 }
 
-export function toImageMediaViewItems(items: MediaItem[]): ImageMediaViewItem[] {
+export function toImageMediaViewItems(items: MediaPublicItem[]): ImageMediaViewItem[] {
 	return (Array.isArray(items) ? items : [])
 		.map((item) => toImageMediaViewItem(item))
 		.filter((item): item is ImageMediaViewItem => Boolean(item));

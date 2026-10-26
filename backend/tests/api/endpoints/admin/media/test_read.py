@@ -8,6 +8,7 @@ from tests.support.contracts.media import (
     assert_media_data,
     assert_media_labels_contract,
     assert_media_list_data,
+    assert_utc_timestamp,
 )
 from tests.support.helpers.media import (
     RESOURCE,
@@ -169,3 +170,15 @@ def test_media_labels_exclude_deleted_media(admin_client: TestClient) -> None:
 
     labels = assert_api_success(res, resource=RESOURCE, action="get")["data"]
     assert labels == {"roles": [], "collections": [], "categories": []}
+
+
+def test_get_media_returns_int_id_and_utc_timestamps(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+
+    res = admin_client.get(f"{URL}/{created['file_key']}")
+
+    media = assert_api_success(res, resource=RESOURCE, action="get")["data"]["media"]
+    assert isinstance(media["id"], int)
+    assert_utc_timestamp(media["created_at"], "created_at")
+    assert_utc_timestamp(media["updated_at"], "updated_at")
+    assert media["deleted_at"] is None

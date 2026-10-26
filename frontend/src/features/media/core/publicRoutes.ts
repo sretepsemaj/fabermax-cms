@@ -1,14 +1,16 @@
 import { normalizeCmsPagePath } from '../../pages/core/pagePaths';
 import type { CmsPage } from '../../pages/core/types';
 import { mediaCollectionKeyFromPath } from './collections';
-import type { MediaItem } from './types';
+import type { MediaPublicItem } from './types';
 
-type ArtworkRouteSource = Pick<MediaItem,
-	'media_type' | 'media_role' | 'status' | 'is_deleted' | 'collection' | 'category' | 'slug'>;
+type ArtworkRouteSource = Pick<MediaPublicItem,
+	'media_type' | 'media_role' | 'collection' | 'category' | 'slug'>;
 
-// Asset inclusion is separate: logos and section images remain in the snapshot.
+// Public media is already published and not deleted (the public API and the
+// export snapshot filter it). Asset inclusion is separate: logos and section
+// images remain in the snapshot.
 export function artworkRoute(item: ArtworkRouteSource): { collection: string; category: string; slug: string } | null {
-	if (item.media_type !== 'image' || item.media_role !== 'media_image' || item.status !== 'published' || item.is_deleted) {
+	if (item.media_type !== 'image' || item.media_role !== 'media_image') {
 		return null;
 	}
 	const collection = String(item.collection || '').trim();

@@ -1,6 +1,6 @@
 import { fromSitePath, withBasePath } from '../../../../lib/publicPath';
 import { artworkRoute } from '../../core/publicRoutes';
-import type { MediaItem } from '../../core/types';
+import type { MediaPublicItem } from '../../core/types';
 
 const IMAGE_MEDIA_PREFIX = '/media/media/images/';
 
@@ -23,7 +23,7 @@ function normalizeImageMediaPath(path: string): string {
 }
 
 export function imageMediaPublicHref(
-	item: MediaItem,
+	item: MediaPublicItem,
 ): string | null {
 	const route = artworkRoute(item);
 	if (!route) return null;

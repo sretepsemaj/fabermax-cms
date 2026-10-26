@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import UploadFile
@@ -14,40 +15,48 @@ from app.schemas.media_vocabulary import (
 from app.utils.slug import slugify
 
 
-class MediaRead(BaseModel):
-    id: str | None = None
+class MediaPublicRead(BaseModel):
+    """A media item as the public site sees it: published and not deleted."""
+
+    id: int
     file_key: str
 
-    media_type: str = "image"
-    media_role: str = "media_image"
-    status: str = "draft"
-    is_featured: bool = False
+    media_type: MediaType
+    media_role: MediaRole
+    is_featured: bool
 
     file_path: str
-    thumb_path: str | None = None
-    mime_type: str | None = None
-    file_size: int | None = None
-    width: int | None = None
-    height: int | None = None
+    thumb_path: str | None
+    mime_type: str | None
+    file_size: int | None
+    width: int | None
+    height: int | None
 
-    title: str | None = None
-    description: str | None = None
-    alt_text: str = ""
+    title: str
+    description: str
+    alt_text: str
     # Free display text such as "$120" or "on request"; never parsed as a number.
-    price: str | None = None
-    detail_display_preset: str = "square"
+    price: str | None
+    detail_display_preset: MediaDetailDisplayPreset
 
-    collection: str | None = None
-    category: str | None = None
-    slug: str | None = None
-    sort_order: int | None = None
+    collection: str | None
+    category: str | None
+    slug: str
+    sort_order: int
 
-    tags: list[str] = Field(default_factory=list)
-    materials: list[str] = Field(default_factory=list)
+    tags: list[str]
+    materials: list[str]
 
-    is_deleted: bool = False
-    deleted_at: str | None = None
-    updated_at: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class MediaRead(MediaPublicRead):
+    """A media item as the admin sees it, with its editorial and deletion state."""
+
+    status: MediaStatus
+    is_deleted: bool
+    deleted_at: datetime | None
 
 
 class MediaLabelRead(BaseModel):

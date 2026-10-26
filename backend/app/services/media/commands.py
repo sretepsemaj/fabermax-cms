@@ -11,7 +11,7 @@ from app.models import Media
 from app.schemas.media import MediaUpdate
 from app.services.media._paths import ensure_unique_slug_db, normalize_file_key
 from app.services.media._policies import enforce_featured_limit_db
-from app.services.media._serializers import row_to_media_item
+from app.services.media._serializers import row_to_media_read
 from app.services.media._storage import (
     delete_media_file,
     get_image_media_storage_for_role,
@@ -125,7 +125,7 @@ def save_admin_media_db(
 
     db.refresh(row)
 
-    return row_to_media_item(row)
+    return row_to_media_read(row)
 
 
 def delete_admin_media_db(db: Session, file_key: str) -> dict:
@@ -151,5 +151,5 @@ def delete_admin_media_db(db: Session, file_key: str) -> dict:
         "file_key": key,
         "deleted": True,
         "soft_deleted": True,
-        "media": row_to_media_item(row),
+        "media": row_to_media_read(row),
     }

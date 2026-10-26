@@ -11,7 +11,7 @@ from app.models import Media
 from app.schemas.media import MediaUploadRequest
 from app.services.media._paths import ensure_unique_slug_db
 from app.services.media._policies import enforce_featured_limit_db
-from app.services.media._serializers import row_to_media_item
+from app.services.media._serializers import row_to_media_read
 from app.services.media._storage import get_image_media_storage_for_role
 from app.services.media._strings import slugify, split_csv
 from app.services.media.images._processing import open_uploaded_image
@@ -104,4 +104,4 @@ def process_upload_db(
     staged.finalize()
     db.refresh(row)
 
-    return row_to_media_item(row)
+    return row_to_media_read(row)

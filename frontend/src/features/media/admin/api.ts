@@ -22,7 +22,7 @@ function mediaToAdminImageItem(input: unknown): AdminMediaImageItem {
 	const slug = media.slug || null;
 
 	return {
-		id: media.id || media.file_key,
+		id: media.id,
 		file: media.file_key,
 		webp: media.file_path,
 		thumb: media.thumb_path || media.file_path,
@@ -38,9 +38,11 @@ function mediaToAdminImageItem(input: unknown): AdminMediaImageItem {
 			? `/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`
 			: null,
 		updated_at: media.updated_at,
-		title: media.title,
-		description: media.description,
+		title: media.title || null,
+		description: media.description || null,
+		alt_text: media.alt_text,
 		price: media.price,
+		sort_order: media.sort_order,
 		detail_display_preset: media.detail_display_preset,
 		tags: media.tags,
 		materials: media.materials,
@@ -53,14 +55,14 @@ function mediaToContentMediaItem(input: unknown): AdminContentMediaListItem {
 	const media = normalizeMediaItem(input);
 
 	return {
-		id: Number(media.id) || 0,
+		id: media.id,
 		file_key: media.file_key,
 		title: media.title || media.file_key,
 		description: media.description || '',
 		webp_path: media.file_path,
 		thumb_path: media.thumb_path || media.file_path,
-		created_at: media.created_at || undefined,
-		updated_at: media.updated_at || undefined,
+		created_at: media.created_at,
+		updated_at: media.updated_at,
 	};
 }
 

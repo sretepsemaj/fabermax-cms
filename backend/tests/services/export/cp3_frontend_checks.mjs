@@ -9,14 +9,16 @@ const frontend = process.argv[2];
 const require = createRequire(join(frontend, 'package.json'));
 const ts = require('typescript');
 const plain = (value) => JSON.parse(JSON.stringify(value));
+// Public media items: the public API and the snapshot only hold published,
+// non-deleted media, so the route policy does not see drafts or deleted items.
 const artwork = {
-  id: '1', file_key: 'artwork', media_type: 'image', media_role: 'media_image',
-  status: 'published', is_deleted: false, collection: 'art', category: 'painting', slug: 'blue',
+  id: 1, file_key: 'artwork', media_type: 'image', media_role: 'media_image',
+  collection: 'art', category: 'painting', slug: 'blue',
   title: 'Artwork', file_path: '/media/images/artwork.webp', is_featured: true,
 };
 const excluded = [
   ...['site_logo', 'home_image', 'content_image', 'contact_image'].map((media_role) => ({ ...artwork, media_role, title: media_role })),
-  { ...artwork, media_type: 'video' }, { ...artwork, status: 'draft' }, { ...artwork, is_deleted: true },
+  { ...artwork, media_type: 'video' },
   ...['collection', 'category', 'slug'].map((field) => ({ ...artwork, [field]: ' ' })),
   { ...artwork, collection: 'unfinished', category: 'sketches', slug: '' },
 ];
@@ -25,7 +27,7 @@ const pages = [
   { path: '/sculpture', template: 'media', published: false },
   { path: '/work/sculpture', template: 'media', published: true },
 ];
-const records = [...excluded, artwork, { ...artwork, id: '2', slug: 'red' }, artwork];
+const records = [...excluded, artwork, { ...artwork, id: 2, slug: 'red' }, artwork];
 
 for (const base of ['/', '/portfolio', '/about', '/art']) {
   const cache = new Map();

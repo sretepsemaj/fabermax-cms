@@ -1,6 +1,6 @@
-import { normalizeMediaItem } from '../media/core/normalize';
+import { normalizeMediaPublicItem } from '../media/core/normalize';
 import { artworkRoute } from '../media/core/publicRoutes';
-import type { MediaItem } from '../media/core/types';
+import type { MediaPublicItem } from '../media/core/types';
 import { normalizeCmsPagePath } from '../pages/core/pagePaths';
 import { normalizeCmsPage } from '../pages/core/normalize';
 import type { CmsPage } from '../pages/core/types';
@@ -55,9 +55,9 @@ export function getExportPageByPath(path: string): CmsPage {
 	return page;
 }
 
-export function getExportMedia(): MediaItem[] {
+export function getExportMedia(): MediaPublicItem[] {
 	const data = readJson<SnapshotCollection>('media.json');
-	return Array.isArray(data.items) ? data.items.map((item) => normalizeMediaItem(item)) : [];
+	return Array.isArray(data.items) ? data.items.map((item) => normalizeMediaPublicItem(item)) : [];
 }
 
 export function getExportSiteConfig(): SiteConfig {
