@@ -1,4 +1,6 @@
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,7 +16,14 @@ from app.api.routers.public_v2 import api_router_public_v2
 from app.core.config import MEDIA_DIR, MEDIA_URL_PREFIX
 from app.db import init_db
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    init_db()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 app.add_exception_handler(ApiException, api_exception_handler)
 
 
@@ -25,11 +34,6 @@ app.mount(MEDIA_URL_PREFIX, StaticFiles(directory=str(MEDIA_DIR)), name="media")
 @app.get("/health")
 def health():
     return {"ok": True}
-
-
-@app.on_event("startup")
-def startup():
-    init_db()
 
 
 cors_origins_raw = os.getenv("CORS_ORIGINS", "")

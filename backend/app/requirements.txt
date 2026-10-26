@@ -1,3 +1,4 @@
+alembic==1.20.1
 annotated-doc==0.0.4
 annotated-types==0.7.0
 anyio==4.12.1
@@ -5,6 +6,8 @@ click==8.3.1
 fastapi==0.129.0
 h11==0.16.0
 idna==3.11
+Mako==1.4.3
+MarkupSafe==3.0.4
 pillow==12.1.1
 pydantic==2.12.5
 pydantic_core==2.41.5

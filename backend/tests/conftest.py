@@ -14,6 +14,7 @@ import pytest
 _TEST_ROOT = Path(tempfile.mkdtemp(prefix="fabermax-cms-tests-"))
 _TEST_DATA_DIR = _TEST_ROOT / "data"
 _TEST_DB_PATH = _TEST_DATA_DIR / "test.db"
+_TEMPLATE_DB_PATH = _TEST_ROOT / "migrated-template.db"
 
 os.environ.update(
     {
@@ -29,7 +30,8 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.core import config  # noqa: E402
-from app.db import Base, SessionLocal, engine, init_db  # noqa: E402
+from app.db import SessionLocal, engine  # noqa: E402
+from app.db.migrate import migrate_to_head  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import AdminUser  # noqa: E402
 from app.services.auth._passwords import make_password_hash  # noqa: E402
@@ -45,13 +47,23 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     shutil.rmtree(_TEST_ROOT, ignore_errors=True)
 
 
+@pytest.fixture(scope="session")
+def migrated_template() -> Path:
+    """A database built by running every migration once, copied for each test."""
+    _TEST_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    migrate_to_head()
+    engine.dispose()
+    shutil.copyfile(_TEST_DB_PATH, _TEMPLATE_DB_PATH)
+    return _TEMPLATE_DB_PATH
+
+
 @pytest.fixture
-def fresh_db() -> Iterator[None]:
-    """Empty database and media folder for one test."""
-    Base.metadata.drop_all(bind=engine)
+def fresh_db(migrated_template: Path) -> Iterator[None]:
+    """Empty, fully migrated database and an empty media folder for one test."""
+    engine.dispose()
+    shutil.copyfile(migrated_template, _TEST_DB_PATH)
     shutil.rmtree(config.MEDIA_DIR, ignore_errors=True)
     config.MEDIA_DIR.mkdir(parents=True, exist_ok=True)
-    init_db()
     yield
 
 

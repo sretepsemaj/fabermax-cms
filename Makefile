@@ -1,4 +1,4 @@
-.PHONY: setup main seed seed-admin stop backend frontend test test-main test-backend hermes-human-test hermes-human-test-down \
+.PHONY: setup main seed seed-admin stop backend frontend test migration test-main test-backend hermes-human-test hermes-human-test-down \
 	orion-log-help \
 	orion-decide-endpoint orion-decide-service orion-decide-payload \
 	orion-decide-endpoint-5 orion-decide-service-5 orion-decide-payload-5 \
@@ -39,6 +39,14 @@ frontend: setup
 
 test:
 	cd backend && ../.venv/bin/python -m pytest
+
+# Generate a migration from model changes, compared against a throwaway
+# database at the latest revision; real data is never used.
+migration:
+	@test -n "$(m)" || { echo 'usage: make migration m="describe the change"'; exit 1; }
+	@tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && cd backend && \
+		DATA_DIR="$$tmp" DATABASE_URL="sqlite:///$$tmp/migration.db" ../.venv/bin/alembic upgrade head && \
+		DATA_DIR="$$tmp" DATABASE_URL="sqlite:///$$tmp/migration.db" ../.venv/bin/alembic revision --autogenerate -m "$(m)"
 
 test-main test-backend:
 	sh scripts/dev-backend-test.sh

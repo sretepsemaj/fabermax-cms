@@ -9,6 +9,8 @@ Active plan: `orion/workflows/site-tenancy-plan.md`.
 Run from the repo root unless noted.
 
 - `make test`: run the backend pytest suite. No server needed.
+- `make migration m="describe the change"`: generate an Alembic migration after
+  changing a model. Review the generated file before committing.
 - `.venv/bin/ruff check .` and `.venv/bin/pyright`: must both pass.
 - `make main`: run backend and frontend locally.
 - `cd frontend && npm run build`: verify the frontend builds.
@@ -44,6 +46,16 @@ Run from the repo root unless noted.
   never touch `backend/data/app.db`.
 - Each test checks one behavior and is named for it, for example
   `test_put_footer_requires_admin`.
+
+## Database migrations
+
+- The schema is versioned with Alembic in `backend/app/db/migrations/`. The app
+  migrates to the latest revision on startup (`app/db/migrate.py`).
+- Every model change ships with its migration in the same commit;
+  `tests/db/test_migrate.py` fails when they disagree.
+- Never point the alembic CLI at `backend/data/app.db`; `make migration` uses a
+  throwaway database.
+- Back up real data before a migration that changes or moves existing rows.
 
 ## Data rules
 
