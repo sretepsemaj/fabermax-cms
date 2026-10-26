@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
+from app.models import Media
 from tests.support.api import assert_api_success
 from tests.support.contracts.media import (
     assert_media_data,
@@ -138,11 +141,6 @@ def test_save_unknown_media_returns_404(admin_client: TestClient) -> None:
     assert_media_error(res, action="update", code="ADMIN_MEDIA_NOT_FOUND", status_code=404)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="save_admin_media_db does not check is_deleted, so a soft-deleted "
-    "item can still be edited (and republished) while get returns 404",
-)
 def test_save_deleted_media_returns_404(admin_client: TestClient) -> None:
     created = upload_media_item(admin_client)
     admin_client.delete(f"{URL}/{created['file_key']}")
@@ -150,3 +148,14 @@ def test_save_deleted_media_returns_404(admin_client: TestClient) -> None:
     res = save_media(admin_client, created["file_key"], status="published")
 
     assert_media_error(res, action="update", code="ADMIN_MEDIA_NOT_FOUND", status_code=404)
+
+
+def test_save_deleted_media_does_not_republish_it(admin_client: TestClient, db: Session) -> None:
+    created = upload_media_item(admin_client)
+    admin_client.delete(f"{URL}/{created['file_key']}")
+
+    save_media(admin_client, created["file_key"], status="published")
+
+    row = db.execute(select(Media).where(Media.file_key == created["file_key"])).scalar_one()
+    assert row.is_deleted is True
+    assert row.status == "archived"

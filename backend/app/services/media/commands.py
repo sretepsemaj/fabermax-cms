@@ -44,7 +44,8 @@ def save_admin_media_db(
     key = normalize_file_key(file_key)
 
     row = db.execute(select(Media).where(Media.file_key == key)).scalar_one_or_none()
-    if row is None:
+    # Deleted media has no files on disk; treat it as missing, like get and delete do.
+    if row is None or row.is_deleted:
         raise HTTPException(404, "Media not found")
 
     patch = dict(payload or {})
