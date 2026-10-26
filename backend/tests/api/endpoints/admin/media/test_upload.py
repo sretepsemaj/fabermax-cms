@@ -43,7 +43,7 @@ def test_upload_png_fixture_creates_media_item(admin_client: TestClient) -> None
     assert media["materials"] == ["png", "test"]
     assert media["status"] == "draft"
     assert media["is_featured"] is False
-    assert media["media_role"] == "gallery_image"
+    assert media["media_role"] == "content_image"
     assert media["is_deleted"] is False
 
 
@@ -144,9 +144,7 @@ def test_upload_rejects_undecodable_image(admin_client: TestClient) -> None:
 def test_upload_rejects_invalid_status(admin_client: TestClient) -> None:
     res = upload_media(admin_client, status="live")
 
-    assert_media_error(
-        res, action="create", code="ADMIN_MEDIA_INVALID_REQUEST", status_code=400
-    )
+    assert_media_error(res, action="create", code="VALIDATION_ERROR", status_code=422)
 
 
 def test_upload_rejected_upload_creates_no_row(admin_client: TestClient) -> None:
@@ -198,3 +196,48 @@ def test_upload_leaves_no_temporary_files(admin_client: TestClient) -> None:
     upload_media_item(admin_client)
 
     assert list(config.MEDIA_DIR.rglob("*.tmp")) == []
+
+
+def test_upload_without_collection_or_category_stores_none(admin_client: TestClient) -> None:
+    media = upload_media_item(admin_client)
+
+    assert media["collection"] is None
+    assert media["category"] is None
+
+
+def test_upload_stores_alt_text(admin_client: TestClient) -> None:
+    media = upload_media_item(admin_client, alt_text="A blue bowl")
+
+    assert media["alt_text"] == "A blue bowl"
+
+
+def test_upload_stores_sort_order(admin_client: TestClient) -> None:
+    media = upload_media_item(admin_client, sort_order="3")
+
+    assert media["sort_order"] == 3
+
+
+def test_upload_stores_detail_display_preset(admin_client: TestClient) -> None:
+    media = upload_media_item(admin_client, detail_display_preset="vertical")
+
+    assert media["detail_display_preset"] == "vertical"
+
+
+@pytest.mark.parametrize(
+    "form",
+    [
+        {"media_role": "gallery_image"},
+        {"detail_display_preset": "wide"},
+        {"media_type": "video"},
+        {"collection": "!!!"},
+        {"sort_order": "first"},
+        {"slug": "chosen-slug"},
+    ],
+    ids=["role", "display_preset", "media_type", "collection", "sort_order", "unknown_field"],
+)
+def test_upload_rejects_invalid_form_field(admin_client: TestClient, form: dict[str, str]) -> None:
+    res = admin_client.post(
+        f"{URL}/upload", files={"file": ("small.png", small_image_bytes(), "image/png")}, data=form
+    )
+
+    assert_media_error(res, action="create", code="VALIDATION_ERROR", status_code=422)

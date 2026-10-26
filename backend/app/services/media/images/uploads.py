@@ -8,13 +8,10 @@ from sqlalchemy.orm import Session
 
 from app.core.config import ALLOWED_IMAGE_FILE_TYPES, MAX_UPLOAD_SIZE_MB
 from app.models import Media
-from app.services.media._normalizers import normalize_status
+from app.schemas.media import MediaUploadRequest
 from app.services.media._paths import ensure_unique_slug_db
 from app.services.media._policies import enforce_featured_limit_db
-from app.services.media._serializers import (
-    normalize_detail_display_preset,
-    row_to_media_item,
-)
+from app.services.media._serializers import row_to_media_item
 from app.services.media._storage import get_image_media_storage_for_role
 from app.services.media._strings import slugify, split_csv
 from app.services.media.images._processing import open_uploaded_image
@@ -27,31 +24,19 @@ def new_file_base(
     category: str | None,
     title: str | None,
 ) -> str:
-    parts = [
-        slugify(collection or "general"),
-        slugify(category or "general"),
-        slugify(title or "media"),
-    ]
+    parts = [part for part in (collection, category) if part]
+    parts.append(slugify(title or "media"))
     return f"{'-'.join(parts)}-{uuid.uuid4().hex}"
 
 
 def process_upload_db(
     db: Session,
     *,
-    content_type: str | None,
+    request: MediaUploadRequest,
     raw: bytes,
-    collection: str | None,
-    title: str | None,
-    description: str | None,
-    price: str | None,
-    category: str | None,
-    tags: str | None,
-    materials: str | None,
-    status: str = "draft",
-    is_featured: bool = False,
-    media_role: str = "media_image",
-    detail_display_preset: str | None = None,
+    content_type: str | None,
 ) -> dict[str, Any]:
+    """Store a new image. Collection and category stay empty unless given."""
     if content_type not in ALLOWED_IMAGE_FILE_TYPES:
         raise HTTPException(400, "Only JPEG, PNG, and WEBP images are supported")
 
@@ -61,31 +46,24 @@ def process_upload_db(
 
     img = open_uploaded_image(raw)
 
-    normalized_collection = slugify(collection or "general")
-    normalized_category = slugify(category or "general")
     file_base = new_file_base(
-        collection=normalized_collection,
-        category=normalized_category,
-        title=title,
+        collection=request.collection,
+        category=request.category,
+        title=request.title,
     )
 
     slug = ensure_unique_slug_db(
         db,
-        normalized_collection,
-        normalized_category,
-        title or file_base,
+        request.collection,
+        request.category,
+        request.title or file_base,
     )
 
     # Run every check before writing files, so a rejected upload leaves nothing on disk.
-    normalized_status = normalize_status(status)
-    normalized_is_featured = bool(is_featured)
+    is_featured = request.is_featured and request.status == "published"
+    enforce_featured_limit_db(db, making_featured=is_featured)
 
-    if normalized_status != "published":
-        normalized_is_featured = False
-
-    enforce_featured_limit_db(db, making_featured=normalized_is_featured)
-
-    file_dir, thumb_dir, url_base = get_image_media_storage_for_role(media_role)
+    file_dir, thumb_dir, url_base = get_image_media_storage_for_role(request.media_role)
     file_path = file_dir / f"{file_base}.webp"
     thumb_path = thumb_dir / f"{file_base}-thumb.webp"
 
@@ -93,25 +71,27 @@ def process_upload_db(
 
     row = Media(
         file_key=file_base,
-        media_type="image",
-        media_role=media_role or "media_image",
-        status=normalized_status,
-        is_featured=normalized_is_featured,
+        media_type=request.media_type,
+        media_role=request.media_role,
+        status=request.status,
+        is_featured=is_featured,
         file_path=f"{url_base}/webp/{file_path.name}",
         thumb_path=f"{url_base}/thumbs/{thumb_path.name}",
         mime_type="image/webp",
         file_size=len(raw),
         width=int(img.width),
         height=int(img.height),
-        collection=normalized_collection,
-        category=normalized_category,
+        collection=request.collection,
+        category=request.category,
         slug=slug,
-        title=str(title or ""),
-        description=str(description or ""),
-        price=None if price is None else str(price).strip() or None,
-        detail_display_preset=normalize_detail_display_preset(detail_display_preset),
-        tags_json=split_csv(tags),
-        materials_json=split_csv(materials),
+        title=request.title,
+        description=request.description,
+        alt_text=request.alt_text,
+        price=request.price,
+        detail_display_preset=request.detail_display_preset,
+        sort_order=request.sort_order,
+        tags_json=split_csv(request.tags),
+        materials_json=split_csv(request.materials),
     )
 
     db.add(row)

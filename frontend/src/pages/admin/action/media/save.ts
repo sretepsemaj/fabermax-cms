@@ -29,7 +29,6 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	await saveAdminImageMedia(
 		fileKey,
 		{
-			media_type: 'image',
 			media_role: mediaRole,
 			status: form.has('is_published') ? 'published' : 'draft',
 			is_featured: form.has('is_featured'),

@@ -62,11 +62,6 @@ def test_save_media_keeps_fields_not_sent(admin_client: TestClient) -> None:
         assert media[key] == created[key], key
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="FastAPI turns an empty form field into None, so the endpoint drops it "
-    "and patch_string's 'empty string clears the field' path is unreachable",
-)
 def test_save_media_empty_price_clears_it(admin_client: TestClient) -> None:
     created = upload_media_item(admin_client, price="42")
 
@@ -117,9 +112,7 @@ def test_save_media_rejects_invalid_status(admin_client: TestClient) -> None:
 
     res = save_media(admin_client, created["file_key"], status="live")
 
-    assert_media_error(
-        res, action="update", code="ADMIN_MEDIA_INVALID_REQUEST", status_code=400
-    )
+    assert_media_error(res, action="update", code="VALIDATION_ERROR", status_code=422)
 
 
 def test_save_media_rejects_featured_over_limit(
@@ -173,7 +166,7 @@ def test_rejected_save_keeps_original_image_file(admin_client: TestClient) -> No
         files={"file": ("new.png", small_image_bytes(50, 10), "image/png")},
     )
 
-    assert res.status_code == 400, res.text
+    assert res.status_code == 422, res.text
     assert media_file(created["file_path"]).read_bytes() == original
     assert media_file(created["thumb_path"]).read_bytes() == original_thumb
 
@@ -187,7 +180,7 @@ def test_rejected_save_with_new_role_keeps_original_files(admin_client: TestClie
         files={"file": ("new.png", small_image_bytes(50, 10), "image/png")},
     )
 
-    assert res.status_code == 400, res.text
+    assert res.status_code == 422, res.text
     assert media_file(created["file_path"]).is_file()
     assert media_file(created["thumb_path"]).is_file()
     stray = [p for p in media_file(created["file_path"]).parents[2].rglob("*.webp") if "home" in p.parts]
@@ -261,3 +254,98 @@ def test_save_media_title_taken_by_another_item_gets_unique_slug(admin_client: T
 
     media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
     assert media["slug"] == "blue-bowl-2"
+
+
+@pytest.mark.parametrize(
+    "form",
+    [
+        {"media_role": "gallery_image"},
+        {"detail_display_preset": "wide"},
+        {"status": ""},
+        {"collection": "!!!"},
+        {"sort_order": ""},
+        {"slug": "chosen-slug"},
+    ],
+    ids=["role", "display_preset", "empty_status", "collection", "empty_sort_order", "unknown_field"],
+)
+def test_save_media_rejects_invalid_form_field(admin_client: TestClient, form: dict[str, str]) -> None:
+    created = upload_media_item(admin_client)
+
+    res = save_media(admin_client, created["file_key"], **form)
+
+    assert_media_error(res, action="update", code="VALIDATION_ERROR", status_code=422)
+
+
+def test_rejected_save_changes_nothing(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client, title="Blue Bowl")
+
+    save_media(admin_client, created["file_key"], title="Green Vase", media_role="gallery_image")
+
+    media = admin_client.get(f"{URL}/{created['file_key']}").json()["data"]["media"]
+    assert media == created
+
+
+@pytest.mark.parametrize(
+    ("field", "cleared"),
+    [
+        ("collection", None),
+        ("category", None),
+        ("description", ""),
+        ("alt_text", ""),
+        ("tags", []),
+        ("materials", []),
+    ],
+)
+def test_save_media_empty_value_clears_field(
+    admin_client: TestClient, field: str, cleared: object
+) -> None:
+    created = upload_media_item(
+        admin_client,
+        collection="prints",
+        category="birds",
+        description="Glazed",
+        alt_text="A bowl",
+        tags="blue",
+        materials="clay",
+    )
+
+    res = save_media(admin_client, created["file_key"], **{field: ""})
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert media[field] == cleared
+
+
+def test_save_media_sets_alt_text(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+
+    res = save_media(admin_client, created["file_key"], alt_text="A blue bowl")
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert media["alt_text"] == "A blue bowl"
+
+
+def test_save_media_sets_sort_order(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+
+    res = save_media(admin_client, created["file_key"], sort_order="-2")
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert media["sort_order"] == -2
+
+
+def test_save_media_sets_detail_display_preset(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+
+    res = save_media(admin_client, created["file_key"], detail_display_preset="horizontal")
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert media["detail_display_preset"] == "horizontal"
+
+
+def test_save_media_slugifies_collection(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+
+    res = save_media(admin_client, created["file_key"], collection="Summer Show")
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert media["collection"] == "summer-show"

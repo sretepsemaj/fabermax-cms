@@ -125,13 +125,13 @@ def test_list_media_returns_newest_first(admin_client: TestClient) -> None:
 
 
 def test_list_media_filters_by_media_role(admin_client: TestClient) -> None:
-    gallery = upload_media_item(admin_client, media_role="gallery_image")
+    content = upload_media_item(admin_client, media_role="content_image")
     upload_media_item(admin_client, media_role="home_image")
 
-    res = admin_client.get(URL, params={"media_role": "gallery_image"})
+    res = admin_client.get(URL, params={"media_role": "content_image"})
 
     items = assert_media_list_data(assert_api_success(res, resource=RESOURCE, action="list"))
-    assert [item["file_key"] for item in items] == [gallery["file_key"]]
+    assert [item["file_key"] for item in items] == [content["file_key"]]
 
 
 def test_media_labels_are_empty_on_fresh_install(admin_client: TestClient) -> None:

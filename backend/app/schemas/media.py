@@ -1,6 +1,17 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from fastapi import UploadFile
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
+from app.schemas.media_vocabulary import (
+    MediaDetailDisplayPreset,
+    MediaRole,
+    MediaStatus,
+    MediaType,
+)
+from app.utils.slug import slugify
 
 
 class MediaRead(BaseModel):
@@ -21,6 +32,8 @@ class MediaRead(BaseModel):
 
     title: str | None = None
     description: str | None = None
+    alt_text: str = ""
+    # Free display text such as "$120" or "on request"; never parsed as a number.
     price: str | None = None
     detail_display_preset: str = "square"
 
@@ -48,3 +61,81 @@ class MediaLabelsRead(BaseModel):
     roles: list[MediaLabelRead] = Field(default_factory=list)
     collections: list[MediaLabelRead] = Field(default_factory=list)
     categories: list[MediaLabelRead] = Field(default_factory=list)
+
+
+# --- Requests ---------------------------------------------------------------
+# Media writes are multipart forms (they carry the image file). An empty form
+# value is an explicit value: it clears a nullable field and empties a text
+# field. A field left out keeps its stored value.
+
+
+def _empty_to_none(value: str | None) -> str | None:
+    return value or None
+
+
+def _slug_or_none(value: str | None) -> str | None:
+    if not value:
+        return None
+    slug = slugify(value, fallback="")
+    if not slug:
+        raise ValueError("must contain at least one letter or digit")
+    return slug
+
+
+# Optional free text; empty means none.
+OptionalText = Annotated[str | None, AfterValidator(_empty_to_none)]
+# Collection or category, stored as a URL slug; empty means none.
+OptionalSlug = Annotated[str | None, AfterValidator(_slug_or_none)]
+# Comma-separated list, such as "oil, canvas"; empty means an empty list.
+CsvText = Annotated[str, Field(description="Comma-separated values")]
+
+MEDIA_REQUEST_CONFIG = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class MediaUploadRequest(BaseModel):
+    """Form fields of POST /admin/v1/media/upload."""
+
+    model_config = MEDIA_REQUEST_CONFIG
+
+    file: UploadFile
+    media_type: MediaType = "image"
+    media_role: MediaRole = "media_image"
+    status: MediaStatus = "draft"
+    is_featured: bool = False
+
+    title: str = ""
+    description: str = ""
+    alt_text: str = ""
+    # Free display text such as "$120" or "on request"; never parsed as a number.
+    price: OptionalText = None
+    detail_display_preset: MediaDetailDisplayPreset = "square"
+
+    collection: OptionalSlug = None
+    category: OptionalSlug = None
+    sort_order: int = 0
+    tags: CsvText = ""
+    materials: CsvText = ""
+
+
+class MediaUpdate(BaseModel):
+    """Form fields of POST /admin/v1/media/{file_key}/save; every field is optional."""
+
+    model_config = MEDIA_REQUEST_CONFIG
+
+    file: UploadFile | None = None
+    media_role: MediaRole | None = None
+    status: MediaStatus | None = None
+    is_featured: bool | None = None
+
+    title: str | None = None
+    description: str | None = None
+    alt_text: str | None = None
+    # Free display text such as "$120" or "on request"; never parsed as a number.
+    price: OptionalText = None
+    detail_display_preset: MediaDetailDisplayPreset | None = None
+
+    collection: OptionalSlug = None
+    category: OptionalSlug = None
+    sort_order: int | None = None
+    tags: CsvText | None = None
+    materials: CsvText | None = None

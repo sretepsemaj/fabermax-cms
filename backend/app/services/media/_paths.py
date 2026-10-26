@@ -30,20 +30,18 @@ def ensure_unique_slug_db(
 ) -> str:
     """First free slug for `desired` within the collection and category.
 
-    Pass `exclude_id` when renaming an existing item, so its own slug does not
-    count as taken.
+    `collection` and `category` are stored slugs or None; None and "" are
+    the same place. Pass `exclude_id` when renaming an existing item, so its
+    own slug does not count as taken.
     """
     base = slugify(desired or "media")
     candidate = base
     n = 2
 
-    normalized_collection = slugify(collection or "general")
-    normalized_category = slugify(category or "general")
-
     while True:
         query = select(Media.id).where(
-            func.lower(func.coalesce(Media.collection, "")) == normalized_collection,
-            func.lower(func.coalesce(Media.category, "")) == normalized_category,
+            func.lower(func.coalesce(Media.collection, "")) == (collection or "").lower(),
+            func.lower(func.coalesce(Media.category, "")) == (category or "").lower(),
             Media.slug == candidate,
         )
         if exclude_id is not None:

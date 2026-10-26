@@ -40,7 +40,7 @@ def main() -> None:
                 "materials": "png,test",
                 "status": "draft",
                 "is_featured": "false",
-                "media_role": "gallery_image",
+                "media_role": "content_image",
             },
             timeout=TIMEOUT,
         )
@@ -51,7 +51,7 @@ def main() -> None:
     assert media["title"] == "Agent Test Media Upload"
     assert media["status"] == "draft"
     assert media["is_featured"] is False
-    assert media["media_role"] == "gallery_image"
+    assert media["media_role"] == "content_image"
 
     state = {
         "media": {

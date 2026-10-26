@@ -45,7 +45,7 @@ def test_list_public_media_reflects_admin_update(admin_client: TestClient) -> No
     created = upload_media_item(admin_client, **MEDIA_UPLOAD_FORM)
     admin_client.post(f"{ADMIN_URL}/{created['file_key']}/save", data=MEDIA_SAVE_FORM)
 
-    items = _list(admin_client, media_role="gallery_image", collection="agent-tests")
+    items = _list(admin_client, media_role="content_image", collection="agent-tests")
 
     assert _keys(items) == [created["file_key"]]
     for key, expected in MEDIA_SAVE_EXPECTED.items():
@@ -75,10 +75,10 @@ def test_list_public_media_excludes_deleted(admin_client: TestClient) -> None:
 
 
 def test_list_public_media_filters_by_media_role(admin_client: TestClient) -> None:
-    gallery = _published(admin_client, media_role="gallery_image")
+    content = _published(admin_client, media_role="content_image")
     _published(admin_client, media_role="home_image")
 
-    assert _keys(_list(admin_client, media_role="gallery_image")) == [gallery["file_key"]]
+    assert _keys(_list(admin_client, media_role="content_image")) == [content["file_key"]]
 
 
 def test_list_public_media_filters_by_collection(admin_client: TestClient) -> None:
@@ -212,13 +212,13 @@ def test_public_media_labels_count_only_published(admin_client: TestClient) -> N
 
 
 def test_public_media_labels_filter_by_media_role(admin_client: TestClient) -> None:
-    _published(admin_client, media_role="gallery_image", collection="prints")
+    _published(admin_client, media_role="content_image", collection="prints")
     _published(admin_client, collection="library")
 
-    res = admin_client.get(f"{URL}/labels", params={"media_role": "gallery_image"})
+    res = admin_client.get(f"{URL}/labels", params={"media_role": "content_image"})
 
     labels = assert_api_success(res, resource=RESOURCE, action="get")["data"]
     assert labels["roles"] == [
-        {"value": "gallery_image", "label": "Gallery Image", "count": 1, "collection": None}
+        {"value": "content_image", "label": "Content Image", "count": 1, "collection": None}
     ]
     assert [item["value"] for item in labels["collections"]] == ["prints"]

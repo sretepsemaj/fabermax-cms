@@ -27,6 +27,7 @@ def row_to_media_item(row: Media) -> dict:
         "slug": row.slug or None,
         "title": row.title or "",
         "description": row.description or "",
+        "alt_text": row.alt_text,
 
         "collection": row.collection or None,
         "category": row.category or None,

@@ -30,7 +30,7 @@ TEST_UPDATE_PAYLOAD = {
     "materials": "png,test,updated",
     "status": "published",
     "is_featured": "true",
-    "media_role": "gallery_image",
+    "media_role": "content_image",
 }
 EXPECTED_UPDATED_VALUES = {
     "title": "Agent Test Media Published",
@@ -42,7 +42,7 @@ EXPECTED_UPDATED_VALUES = {
     "materials": ["png", "test", "updated"],
     "status": "published",
     "is_featured": True,
-    "media_role": "gallery_image",
+    "media_role": "content_image",
 }
 
 

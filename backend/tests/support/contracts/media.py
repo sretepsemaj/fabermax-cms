@@ -17,6 +17,7 @@ MEDIA_KEYS = {
     "height",
     "title",
     "description",
+    "alt_text",
     "price",
     "detail_display_preset",
     "collection",
@@ -29,7 +30,7 @@ MEDIA_KEYS = {
     "deleted_at",
     "updated_at",
 }
-MEDIA_STR_KEYS = {"id", "file_key", "media_type", "media_role", "status", "file_path"}
+MEDIA_STR_KEYS = {"id", "file_key", "media_type", "media_role", "status", "file_path", "alt_text"}
 MEDIA_OPTIONAL_STR_KEYS = {
     "thumb_path",
     "mime_type",
