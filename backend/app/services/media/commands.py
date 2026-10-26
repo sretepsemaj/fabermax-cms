@@ -124,6 +124,9 @@ def save_admin_media_db(
     else:
         materials = csv_or_list(current.get("materials"))
 
+    # The slug is part of the public URL, so only rebuild it when its inputs change.
+    slug_inputs_changed = (title, collection, category) != (row.title, row.collection, row.category)
+
     # --- APPLY ---
     row.media_role = media_role
     row.status = status
@@ -135,8 +138,10 @@ def save_admin_media_db(
     row.collection = collection
     row.category = category
 
-    if title:
-        row.slug = ensure_unique_slug_db(db, collection or "", category or "", title)
+    if title and slug_inputs_changed:
+        row.slug = ensure_unique_slug_db(
+            db, collection or "", category or "", title, exclude_id=row.id
+        )
 
     row.price = price
     row.metadata_json = json.dumps(metadata, ensure_ascii=False)

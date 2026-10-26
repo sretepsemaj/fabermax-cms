@@ -219,3 +219,45 @@ def test_save_with_new_image_leaves_no_temporary_files(admin_client: TestClient)
     )
 
     assert list(config.MEDIA_DIR.rglob("*.tmp")) == []
+
+
+def test_save_media_twice_keeps_slug(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client, title="Blue Bowl")
+
+    first = save_media(admin_client, created["file_key"], title="Blue Bowl")
+    second = save_media(admin_client, created["file_key"], title="Blue Bowl")
+
+    slugs = [
+        created["slug"],
+        assert_api_success(first, resource=RESOURCE, action="update")["data"]["media"]["slug"],
+        assert_api_success(second, resource=RESOURCE, action="update")["data"]["media"]["slug"],
+    ]
+    assert slugs == ["blue-bowl", "blue-bowl", "blue-bowl"]
+
+
+def test_save_media_without_title_change_keeps_slug(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client, title="Blue Bowl")
+
+    res = save_media(admin_client, created["file_key"], description="Glazed stoneware")
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert media["slug"] == "blue-bowl"
+
+
+def test_save_media_with_new_title_updates_slug(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client, title="Blue Bowl")
+
+    res = save_media(admin_client, created["file_key"], title="Green Vase")
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert media["slug"] == "green-vase"
+
+
+def test_save_media_title_taken_by_another_item_gets_unique_slug(admin_client: TestClient) -> None:
+    upload_media_item(admin_client, title="Blue Bowl")
+    other = upload_media_item(admin_client, title="Green Vase")
+
+    res = save_media(admin_client, other["file_key"], title="Blue Bowl")
+
+    media = assert_api_success(res, resource=RESOURCE, action="update")["data"]["media"]
+    assert media["slug"] == "blue-bowl-2"
