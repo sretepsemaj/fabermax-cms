@@ -1,4 +1,5 @@
 ---
+import { getSsrApiBaseUrl } from '../../../lib/ssr';
 import Layout from '../../../layouts/BaseLayout.astro';
 
 import { fromSitePath } from '../../../lib/publicPath';
@@ -12,7 +13,7 @@ export const prerender = false;
 
 const collection = Astro.params.collection ? String(Astro.params.collection) : '';
 const category = Astro.params.category ? String(Astro.params.category) : '';
-const apiBaseUrl = `${Astro.url.origin}/api`;
+const apiBaseUrl = getSsrApiBaseUrl(Astro);
 
 function labelize(value: string): string {
 	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());

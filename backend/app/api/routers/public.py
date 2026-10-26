@@ -1,5 +1,6 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from app.api.deps import bind_public_site
 from app.api.endpoints.public import (
     cms_pages,
     # manifest,
@@ -10,7 +11,8 @@ from app.api.endpoints.public import (
     site_profile,
 )
 
-api_router_public = APIRouter(prefix="/public/v1")
+# Every public route works on the site its address names; see bind_public_site.
+api_router_public = APIRouter(prefix="/public/v1", dependencies=[Depends(bind_public_site)])
 
 api_router_public.include_router(
     site_config.router,

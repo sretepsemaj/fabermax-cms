@@ -1,5 +1,5 @@
 export const RESERVED_CMS_PATHS = ['/'] as const;
-export const RESERVED_CMS_PREFIXES = ['/admin', '/api'] as const;
+export const RESERVED_CMS_PREFIXES = ['/admin', '/api', '/login', '/signup'] as const;
 
 export function normalizeCmsPagePath(path: string | null | undefined): string {
 	let value = String(path || '').trim();

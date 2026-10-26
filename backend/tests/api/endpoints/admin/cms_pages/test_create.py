@@ -126,7 +126,7 @@ def test_create_page_with_duplicate_path_after_normalizing_returns_409(
 
 @pytest.mark.parametrize(
     "path",
-    ["/media", "/admin", "/admin/pages", "/api", "/api/public/v1/pages"],
+    ["/media", "/admin", "/admin/pages", "/api", "/api/public/v1/pages", "/login", "/signup", "/signup/step-2"],
 )
 def test_create_page_on_reserved_path_returns_400(admin_client: TestClient, path: str) -> None:
     res = admin_client.post(URL, json=page_payload(path))

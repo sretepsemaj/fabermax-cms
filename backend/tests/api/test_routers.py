@@ -8,7 +8,7 @@ from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
-from app.api.deps import require_admin_user
+from app.api.deps import bind_admin_site, bind_public_site, require_admin_user
 from app.main import app
 from app.schemas.api_response import ApiAction, ApiResource
 
@@ -21,6 +21,13 @@ ANONYMOUS_ALLOWED = {
     ("POST", "/api/admin/v1/auth/logout"),
     # The login page loads its translated admin UI copy before sign-in.
     ("GET", "/api/admin/v1/i18n"),
+}
+
+
+# Routes that need a session but no site: they answer the same on every
+# address, such as the login page on cms.fabermax.com asking who is logged in.
+SESSION_ONLY = {
+    ("GET", "/api/admin/v1/auth/me"),
 }
 
 
@@ -44,17 +51,43 @@ PROTECTED_ROUTES = [
     for route in _routes()
     if route.path.startswith(PROTECTED_PREFIXES)
     for method, path in _route_keys(route)
-    if (method, path) not in ANONYMOUS_ALLOWED
+    if (method, path) not in ANONYMOUS_ALLOWED | SESSION_ONLY
 ]
 
 
 @pytest.mark.parametrize("route", PROTECTED_ROUTES)
-def test_admin_and_orion_routes_require_admin(route: APIRoute) -> None:
+def test_admin_and_orion_routes_require_access_to_the_site(route: APIRoute) -> None:
     # Inspects the dependency tree instead of calling the route, so routes with
-    # side effects such as export publish never run.
+    # side effects such as export publish never run. bind_admin_site requires
+    # a session, checks the user may open the site and binds it for services.
     calls = set(_dependency_calls(route.dependant))
 
-    assert require_admin_user in calls, f"{route.path} does not require an admin session"
+    assert bind_admin_site in calls, f"{route.path} does not check access to the site"
+
+
+@pytest.mark.parametrize("key", sorted(SESSION_ONLY))
+def test_session_only_routes_require_a_session(key: tuple[str, str]) -> None:
+    route = next(route for route in _routes() if key in set(_route_keys(route)))
+
+    assert require_admin_user in set(_dependency_calls(route.dependant))
+
+
+PUBLIC_ROUTES = [
+    pytest.param(route, id=f"{','.join(sorted(route.methods))} {route.path}")
+    for route in _routes()
+    if route.path.startswith("/api/public/")
+]
+
+
+@pytest.mark.parametrize("route", PUBLIC_ROUTES)
+def test_public_routes_work_on_the_site_their_address_names(route: APIRoute) -> None:
+    calls = set(_dependency_calls(route.dependant))
+
+    assert bind_public_site in calls, f"{route.path} does not pick its site from the address"
+
+
+def test_public_route_list_is_not_empty() -> None:
+    assert len(PUBLIC_ROUTES) >= 9
 
 
 def test_anonymous_allowed_routes_exist() -> None:

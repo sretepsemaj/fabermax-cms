@@ -1,8 +1,9 @@
 ---
+import { getSsrApiBaseUrl } from '../lib/ssr';
 import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';
 import { withoutBasePath } from '../lib/publicPath';
 
 const requestedPath = withoutBasePath(Astro.url.pathname || '/');
 ---
 
-<CmsPageRenderer path={requestedPath} canonical={Astro.url.href} apiBaseUrl={`${Astro.url.origin}/api`} />
+<CmsPageRenderer path={requestedPath} canonical={Astro.url.href} apiBaseUrl={getSsrApiBaseUrl(Astro)} />

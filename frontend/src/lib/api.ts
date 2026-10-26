@@ -70,6 +70,19 @@ export function unwrapApiResponse<T = unknown>(body: unknown, status?: number): 
 	throw apiErrorFromEnvelope(body, status);
 }
 
+/** On the server, add the browser's address and login cookie; see lib/requestContext.ts. */
+export function withForwardedRequestHeaders(init: HeadersInit | undefined): Headers {
+	const headers = new Headers(init);
+	if (!import.meta.env.SSR) return headers;
+
+	const forwarded = globalThis.__cmsForwardedRequestHeaders?.();
+	if (!forwarded) return headers;
+	for (const [name, value] of Object.entries(forwarded)) {
+		if (value && !headers.get(name)) headers.set(name, value);
+	}
+	return headers;
+}
+
 export async function apiFetch<T = unknown>(
 	path: string,
 	options: ApiFetchOptions = {},
@@ -79,6 +92,7 @@ export async function apiFetch<T = unknown>(
 
 	const res = await fetch(url, {
 		...options,
+		headers: withForwardedRequestHeaders(options.headers),
 		credentials: options.credentials ?? "include",
 		body: options.body ?? undefined,
 	});

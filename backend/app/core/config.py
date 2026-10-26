@@ -57,6 +57,14 @@ DATABASE_URL = _resolve_database_url(DB_PATH)
 # first site. See app/services/sites/queries.py.
 DEFAULT_SITE_SLUG = (os.getenv("CMS_DEFAULT_SITE") or "").strip()
 
+# Domains under which every site gets its own address, <slug>.<domain>. The
+# address picks the site a request works on; see app/services/sites/hosts.py.
+SITE_BASE_DOMAINS = tuple(
+    domain.strip().lower().strip(".")
+    for domain in (os.getenv("CMS_SITE_BASE_DOMAINS") or "cms.fabermax.com,localhost").split(",")
+    if domain.strip()
+)
+
 
 # Media storage and URLs
 

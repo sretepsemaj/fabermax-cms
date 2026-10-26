@@ -10,15 +10,24 @@ from app.models import Site
 from app.services.sites.queries import get_default_site
 
 # The site the current request works on. Services read it through
-# active_site_id() and filter every query on site content by it. Until request
-# scoping (tenancy plan Phase 5) sets it after checking the user's access, it
-# falls back to the default site.
+# active_site_id() and filter every query on site content by it. API requests
+# set it in app/api/deps.py after checking the user's access; scripts and code
+# outside a request fall back to the default site.
 _active_site_id: ContextVar[int | None] = ContextVar("active_site_id", default=None)
 
 
 def active_site_id(db: Session) -> int:
     site_id = _active_site_id.get()
     return site_id if site_id is not None else get_default_site(db).id
+
+
+def bind_site(site_id: int) -> None:
+    """Set the site for the rest of the current request.
+
+    Each request runs in its own context, so the value ends with the request
+    and is never reset by hand.
+    """
+    _active_site_id.set(site_id)
 
 
 @contextmanager

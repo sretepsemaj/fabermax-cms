@@ -15,6 +15,8 @@ RESERVED_PATHS = {
 RESERVED_PATH_PREFIXES = {
     "/admin",
     "/api",
+    "/login",
+    "/signup",
 }
 
 
@@ -38,7 +40,7 @@ def validate_page_path_db(
         normalized_path == prefix or normalized_path.startswith(f"{prefix}/")
         for prefix in RESERVED_PATH_PREFIXES
     ):
-        raise path_reserved("The admin and API namespaces are reserved")
+        raise path_reserved("The admin, API, login and signup addresses are reserved")
 
     existing_page = db.execute(
         select(CmsPage).where(CmsPage.site_id == active_site_id(db), CmsPage.path == normalized_path)

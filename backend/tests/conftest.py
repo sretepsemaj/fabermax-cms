@@ -33,8 +33,9 @@ from app.core import config  # noqa: E402
 from app.db import SessionLocal, engine  # noqa: E402
 from app.db.migrate import migrate_to_head  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import AdminUser  # noqa: E402
+from app.models import AdminUser, SiteMembership  # noqa: E402
 from app.services.auth._passwords import make_password_hash  # noqa: E402
+from app.services.sites.queries import get_default_site  # noqa: E402
 
 if config.DATA_DIR != _TEST_DATA_DIR.resolve():
     raise RuntimeError(f"Refusing to run tests against DATA_DIR={config.DATA_DIR}")
@@ -81,15 +82,16 @@ def client(fresh_db: None) -> TestClient:
 
 @pytest.fixture
 def admin_client(client: TestClient, db: Session) -> TestClient:
-    """Client logged in as a freshly seeded admin."""
-    db.add(
-        AdminUser(
-            username=TEST_ADMIN_USERNAME,
-            # Low iteration count keeps logins fast; verify reads it from the hash.
-            password_hash=make_password_hash(TEST_ADMIN_PASSWORD, iterations=1000),
-            is_active=True,
-        )
+    """Client logged in as a freshly seeded admin, owner of the default site."""
+    user = AdminUser(
+        username=TEST_ADMIN_USERNAME,
+        # Low iteration count keeps logins fast; verify reads it from the hash.
+        password_hash=make_password_hash(TEST_ADMIN_PASSWORD, iterations=1000),
+        is_active=True,
     )
+    db.add(user)
+    db.flush()
+    db.add(SiteMembership(site_id=get_default_site(db).id, admin_user_id=user.id, role="owner"))
     db.commit()
 
     res = client.post(

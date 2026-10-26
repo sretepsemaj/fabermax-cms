@@ -1,4 +1,5 @@
 ---
+import { getSsrApiBaseUrl } from '../lib/ssr';
 import Layout from '../layouts/BaseLayout.astro';
 
 import Container from '../components/ui/Container.astro';
@@ -12,7 +13,7 @@ import { getCmsPageByPath } from '../features/pages/public/api';
 
 let featured: ImageMediaItem[] = [];
 let hasCmsHome = false;
-const apiBaseUrl = `${Astro.url.origin}/api`;
+const apiBaseUrl = getSsrApiBaseUrl(Astro);
 
 try {
 	await getCmsPageByPath('/', { apiBaseUrl });
