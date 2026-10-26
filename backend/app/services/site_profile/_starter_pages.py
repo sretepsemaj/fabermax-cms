@@ -1,12 +1,21 @@
 from __future__ import annotations
 
+import logging
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import CmsPage
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.services.cms_pages.commands import create_admin_page_db, update_admin_page_db
+from app.services.cms_pages.rules import (
+    content_fits_template,
+    is_untouched_content,
+    template_change_needs_new_content,
+)
 from app.services.site_profile._site_profile_types import site_profile_type_pages
+
+logger = logging.getLogger(__name__)
 
 
 def sync_starter_pages_for_site_profile_type(
@@ -52,20 +61,15 @@ def sync_starter_pages_for_site_profile_type(
             )
             continue
 
-        updated.append(
-            update_admin_page_db(
-                db,
-                existing,
-                CmsPageUpdate(
-                    title=page.title,
-                    template=page.template,
-                    published=True,
-                    show_in_nav=True,
-                    nav_label=page.title,
-                    nav_order=index,
-                ),
-            )
+        update = CmsPageUpdate(
+            title=page.title,
+            published=True,
+            show_in_nav=True,
+            nav_label=page.title,
+            nav_order=index,
         )
+        _apply_starter_template(update, existing, page.template)
+        updated.append(update_admin_page_db(db, existing, update))
 
     stale_paths = [path for path in previous_paths if path not in target_paths]
     for path in stale_paths:
@@ -89,3 +93,29 @@ def sync_starter_pages_for_site_profile_type(
         "updated": updated,
         "hidden": hidden,
     }
+
+
+def _apply_starter_template(update: CmsPageUpdate, existing: CmsPage, template: str) -> None:
+    """Move an existing page to the starter template without discarding the owner's content.
+
+    An untouched page switches and gets the new template's default. Edited
+    content is carried over only when it fits the new template as it is;
+    otherwise the page keeps its template and content.
+    """
+    if existing.template == template:
+        return
+    if is_untouched_content(existing.template, existing.content_json):
+        update.template = template
+        update.content = {}
+        return
+    if not template_change_needs_new_content(existing.template, template) and content_fits_template(
+        template, existing.content_json
+    ):
+        update.template = template
+        return
+    logger.warning(
+        "Starter page %s keeps template %r: its edited content does not fit %r",
+        existing.path,
+        existing.template,
+        template,
+    )

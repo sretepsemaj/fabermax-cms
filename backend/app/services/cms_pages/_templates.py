@@ -15,6 +15,7 @@ from app.services.cms_pages.errors import (
     template_content_required,
     template_unknown,
 )
+from app.services.cms_pages.rules import template_change_needs_new_content
 
 
 def _resolve_template(template: object) -> PageTemplateDefinition:
@@ -46,13 +47,6 @@ def prepare_template_content(
         return definition.validate_content(content)
     except ValidationError as exc:
         raise content_invalid(_validation_details(exc)) from exc
-
-
-def _needs_new_content(current: PageTemplateDefinition | None, new: PageTemplateDefinition) -> bool:
-    # Media content and page.sections.v1 have nothing in common, so a change
-    # between them cannot carry the old content over.
-    families = {current.family if current else None, new.family}
-    return families == {"media", "sections"}
 
 
 def prepare_create_fields(payload: CmsPageCreate) -> dict[str, Any]:
@@ -91,7 +85,7 @@ def prepare_update_fields(
         # Same template sent again: nothing about the content changes.
         return data
 
-    if _needs_new_content(current, definition):
+    if template_change_needs_new_content(current_template, definition.value):
         raise template_content_required(
             template_registry.normalize_template_value(current_template), definition.value
         )
