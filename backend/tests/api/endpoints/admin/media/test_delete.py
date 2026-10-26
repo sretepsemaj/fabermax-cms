@@ -34,8 +34,15 @@ def test_delete_media_soft_deletes(admin_client: TestClient) -> None:
     assert data["file_key"] == created["file_key"]
     assert data["media"]["is_deleted"] is True
     assert data["media"]["deleted_at"] is not None
-    assert data["media"]["status"] == "archived"
-    assert data["media"]["is_featured"] is False
+
+
+def test_delete_media_keeps_editorial_status(admin_client: TestClient, db: Session) -> None:
+    created = upload_media_item(admin_client, status="published", is_featured="true")
+
+    admin_client.delete(f"{URL}/{created['file_key']}")
+
+    row = db.execute(select(Media).where(Media.file_key == created["file_key"])).scalar_one()
+    assert (row.status, row.is_featured) == ("published", True)
 
 
 def test_delete_media_keeps_database_row(admin_client: TestClient, db: Session) -> None:

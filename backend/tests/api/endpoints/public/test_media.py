@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.support.api import assert_api_error, assert_api_success
@@ -252,3 +253,15 @@ def test_public_media_labels_filter_by_media_role(admin_client: TestClient) -> N
         {"value": "content_image", "label": "Content Image", "count": 1, "collection": None}
     ]
     assert [item["value"] for item in labels["collections"]] == ["prints"]
+
+
+def test_deleted_featured_media_does_not_count_toward_featured_limit(
+    admin_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.services.media._policies.MAX_FEATURED_MEDIA", 1)
+    deleted = _published(admin_client, is_featured="true")
+    admin_client.delete(f"{ADMIN_URL}/{deleted['file_key']}")
+
+    featured = _published(admin_client, is_featured="true")
+
+    assert _keys(_list(admin_client, "/featured")) == [featured["file_key"]]

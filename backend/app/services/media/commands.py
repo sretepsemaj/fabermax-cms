@@ -139,8 +139,9 @@ def delete_admin_media_db(db: Session, file_key: str) -> dict:
     delete_media_file(row.file_path)
     delete_media_file(row.thumb_path)
 
-    row.status = "archived"
-    row.is_featured = False
+    # Soft delete only: the editorial status and featured flag stay as they
+    # were, so a restore would bring the item back unchanged. Every public and
+    # admin query already excludes deleted items.
     row.is_deleted = True
     row.deleted_at = utc_now()
     row.updated_at = utc_now()

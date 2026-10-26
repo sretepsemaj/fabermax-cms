@@ -152,7 +152,7 @@ def test_save_deleted_media_does_not_republish_it(admin_client: TestClient, db: 
 
     row = db.execute(select(Media).where(Media.file_key == created["file_key"])).scalar_one()
     assert row.is_deleted is True
-    assert row.status == "archived"
+    assert row.status == "draft"
 
 
 def test_rejected_save_keeps_original_image_file(admin_client: TestClient) -> None:
