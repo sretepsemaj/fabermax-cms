@@ -77,5 +77,6 @@ def test_invite_with_a_reserved_site_name_creates_nothing(db: Session) -> None:
     assert_signup_error(res, "SITE_SLUG_RESERVED", 422)
     db.expire_all()
     assert db.execute(select(AdminUser).where(AdminUser.email == SIGNUP_EMAIL)).first() is None
-    assert db.get(AdminInvite, invite.id).accepted_at is None
+    stored = db.get(AdminInvite, invite.id)
+    assert stored is not None and stored.accepted_at is None
     assert db.execute(select(Site.id)).first() is None
