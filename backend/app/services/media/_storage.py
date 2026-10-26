@@ -44,48 +44,43 @@ def normalize_media_purpose(media_type: str, purpose: str | None) -> str:
     return "general"
 
 
-def get_media_dirs(media_type: str, purpose: str | None = None) -> tuple[Path, Path]:
+# Every site stores its media under media/sites/<public_id>/, served at
+# <MEDIA_URL_PREFIX>/sites/<public_id>/....
+SITES_DIR_NAME = "sites"
+
+IMAGE_PURPOSE_BY_ROLE = {
+    "site_logo": "logo",
+    "home_image": "home",
+    "content_image": "content",
+    "contact_image": "contact",
+    "media_image": "library",
+}
+
+
+def site_media_root(site_public_id: str) -> Path:
+    return get_media_root() / SITES_DIR_NAME / site_public_id
+
+
+def get_media_dirs(site_public_id: str, media_type: str, purpose: str | None = None) -> tuple[Path, Path]:
     normalized_type = str(media_type or "").strip().lower() or "images"
     normalized_purpose = normalize_media_purpose(normalized_type, purpose)
 
-    media_root = get_media_root()
-    media_root = ensure_dir(media_root / normalized_type / normalized_purpose)
-    webp_root = ensure_dir(media_root / "webp")
-    thumb_root = ensure_dir(media_root / "thumbs")
-
-    file_dir = ensure_dir(webp_root)
-    thumb_dir = ensure_dir(thumb_root)
+    media_root = ensure_dir(site_media_root(site_public_id) / normalized_type / normalized_purpose)
+    file_dir = ensure_dir(media_root / "webp")
+    thumb_dir = ensure_dir(media_root / "thumbs")
 
     return file_dir, thumb_dir
 
 
-def get_image_media_storage_for_role(media_role: str | None) -> tuple[Path, Path, str]:
+def get_image_media_storage_for_role(
+    site_public_id: str, media_role: str | None
+) -> tuple[Path, Path, str]:
+    """File folder, thumbnail folder and URL base for a site's image of this role."""
     prefix = MEDIA_URL_PREFIX.rstrip("/") or "/media"
+    purpose = IMAGE_PURPOSE_BY_ROLE.get(str(media_role or "").strip().lower(), "general")
 
-    normalized_role = str(media_role or "").strip().lower()
-
-    if normalized_role == "site_logo":
-        file_dir, thumb_dir = get_media_dirs("images", "logo")
-        return file_dir, thumb_dir, f"{prefix}/images/logo"
-
-    if normalized_role == "home_image":
-        file_dir, thumb_dir = get_media_dirs("images", "home")
-        return file_dir, thumb_dir, f"{prefix}/images/home"
-
-    if normalized_role == "content_image":
-        file_dir, thumb_dir = get_media_dirs("images", "content")
-        return file_dir, thumb_dir, f"{prefix}/images/content"
-
-    if normalized_role == "contact_image":
-        file_dir, thumb_dir = get_media_dirs("images", "contact")
-        return file_dir, thumb_dir, f"{prefix}/images/contact"
-
-    if normalized_role == "media_image":
-        file_dir, thumb_dir = get_media_dirs("images", "library")
-        return file_dir, thumb_dir, f"{prefix}/images/library"
-
-    file_dir, thumb_dir = get_media_dirs("images", "general")
-    return file_dir, thumb_dir, f"{prefix}/images/general"
+    file_dir, thumb_dir = get_media_dirs(site_public_id, "images", purpose)
+    return file_dir, thumb_dir, f"{prefix}/{SITES_DIR_NAME}/{site_public_id}/images/{purpose}"
 
 
 def media_url_to_path(media_url: str | None) -> Path | None:

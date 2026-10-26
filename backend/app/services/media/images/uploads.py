@@ -16,7 +16,7 @@ from app.services.media._storage import get_image_media_storage_for_role
 from app.services.media._strings import slugify, split_csv
 from app.services.media.images._processing import open_uploaded_image
 from app.services.media.images._staging import stage_webp_image
-from app.services.sites.context import active_site_id
+from app.services.sites.context import active_site, active_site_id
 
 
 def new_file_base(
@@ -64,7 +64,7 @@ def process_upload_db(
     is_featured = request.is_featured and request.status == "published"
     enforce_featured_limit_db(db, making_featured=is_featured)
 
-    file_dir, thumb_dir, url_base = get_image_media_storage_for_role(request.media_role)
+    file_dir, thumb_dir, url_base = get_image_media_storage_for_role(active_site(db).public_id, request.media_role)
     file_path = file_dir / f"{file_base}.webp"
     thumb_path = thumb_dir / f"{file_base}-thumb.webp"
 

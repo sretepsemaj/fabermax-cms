@@ -4,14 +4,15 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
 from app.api.exception_handlers import register_exception_handlers
 from app.api.routers.admin import api_router_admin
 from app.api.routers.orion import api_router_orion
 from app.api.routers.public import api_router_public
+from app.api.static_media import SiteMediaFiles
 from app.core.config import MEDIA_DIR, MEDIA_URL_PREFIX
-from app.db import init_db
+from app.db import SessionLocal, init_db
+from app.services.sites.queries import original_site_public_id
 
 
 @asynccontextmanager
@@ -25,7 +26,23 @@ register_exception_handlers(app)
 
 
 MEDIA_DIR.mkdir(parents=True, exist_ok=True)
-app.mount(MEDIA_URL_PREFIX, StaticFiles(directory=str(MEDIA_DIR)), name="media")
+_original_site_public_id: str | None = None
+
+
+def _legacy_media_site() -> str | None:
+    # Cached once known: the original site's public id never changes.
+    global _original_site_public_id
+    if _original_site_public_id is None:
+        with SessionLocal() as db:
+            _original_site_public_id = original_site_public_id(db)
+    return _original_site_public_id
+
+
+app.mount(
+    MEDIA_URL_PREFIX,
+    SiteMediaFiles(directory=str(MEDIA_DIR), legacy_site_public_id=_legacy_media_site),
+    name="media",
+)
 
 
 @app.get("/health")

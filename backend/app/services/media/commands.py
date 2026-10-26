@@ -19,7 +19,7 @@ from app.services.media._storage import (
 from app.services.media._strings import split_csv
 from app.services.media.images._processing import open_uploaded_image
 from app.services.media.images._staging import StagedImage, stage_webp_image
-from app.services.sites.context import active_site_id
+from app.services.sites.context import active_site, active_site_id
 from app.utils.time import utc_now
 
 # Fields copied as sent. Nullable ones are cleared by an empty form value.
@@ -97,7 +97,7 @@ def save_admin_media_db(
     previous_file_path = row.file_path
     previous_thumb_path = row.thumb_path
     if img is not None and raw is not None:
-        file_dir, thumb_dir, url_base = get_image_media_storage_for_role(row.media_role)
+        file_dir, thumb_dir, url_base = get_image_media_storage_for_role(active_site(db).public_id, row.media_role)
         staged = stage_webp_image(img, file_dir / f"{key}.webp", thumb_dir / f"{key}-thumb.webp")
 
         row.file_path = f"{url_base}/webp/{key}.webp"

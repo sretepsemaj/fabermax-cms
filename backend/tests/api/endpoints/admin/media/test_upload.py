@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -89,7 +91,8 @@ def test_upload_defaults_to_draft_library_image(admin_client: TestClient) -> Non
     assert media["media_role"] == "media_image"
     assert media["is_featured"] is False
     assert media["detail_display_preset"] == "square"
-    assert media["file_path"].startswith("/media/images/library/")
+    # Each site stores media in its own folder, named by the site's public id.
+    assert re.match(r"^/media/sites/[0-9a-f-]{36}/images/library/webp/", media["file_path"])
 
 
 def test_upload_slugifies_collection_and_category(admin_client: TestClient) -> None:

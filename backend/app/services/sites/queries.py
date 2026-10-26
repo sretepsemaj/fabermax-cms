@@ -23,3 +23,12 @@ def get_default_site(db: Session) -> Site:
 
     site = db.execute(select(Site).order_by(Site.id).limit(1)).scalar_one_or_none()
     return site if site is not None else create_site(db, name="My Site")
+
+
+ORIGINAL_SITE_ID = 1
+
+
+def original_site_public_id(db: Session) -> str | None:
+    """Public id of the installation's first site, which owned media from before per-site folders."""
+    site = db.get(Site, ORIGINAL_SITE_ID)
+    return site.public_id if site is not None else None

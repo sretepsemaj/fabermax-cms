@@ -6,6 +6,7 @@ from contextvars import ContextVar
 
 from sqlalchemy.orm import Session
 
+from app.models import Site
 from app.services.sites.queries import get_default_site
 
 # The site the current request works on. Services read it through
@@ -28,3 +29,10 @@ def use_site(site_id: int) -> Iterator[None]:
         yield
     finally:
         _active_site_id.reset(token)
+
+
+def active_site(db: Session) -> Site:
+    site = db.get(Site, active_site_id(db))
+    if site is None:
+        raise LookupError("The active site no longer exists")
+    return site
