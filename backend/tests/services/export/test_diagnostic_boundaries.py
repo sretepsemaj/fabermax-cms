@@ -11,12 +11,10 @@ import hashlib
 import importlib
 import inspect
 import io
-import json
 import os
 import tempfile
 import unittest
 from contextlib import ExitStack
-from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -49,7 +47,6 @@ class DiagnosticBoundaryTests(unittest.TestCase):
         patches = ExitStack()
         self.addCleanup(patches.close)
         patches.enter_context(patch.object(manifest, "EXPORT_ROOT", self.root / "exports"))
-        patches.enter_context(patch.object(manifest, "RUNS_PATH", self.root / "exports" / "runs.json"))
 
     def test_password_formats_and_malformed_hashes_fail_closed(self) -> None:
         from app.services.auth._passwords import make_password_hash, verify_password
@@ -76,46 +73,9 @@ class DiagnosticBoundaryTests(unittest.TestCase):
         ):
             verify_password(password, stored)
 
-    def test_corrupt_export_history_is_not_overwritten(self) -> None:
-        from app.schemas.export import ExportRun
-
-        self.manifest.RUNS_PATH.parent.mkdir(parents=True)
-        new_run = ExportRun(id="new", created_at=datetime(2026, 1, 1, tzinfo=UTC), status="created", stage="test")
-        for original in (b"not json", b"{", b"{}", b"[1]", b"[{}]", b"\xff"):
-            with self.subTest(original=original):
-                self.manifest.RUNS_PATH.write_bytes(original)
-                before = self.manifest.RUNS_PATH.stat()
-                with self.assertRaises(self.manifest.ExportHistoryError):
-                    self.manifest.append_export_run(new_run)
-                self.assertEqual(self.manifest.RUNS_PATH.read_bytes(), original)
-                self.assertEqual(self.manifest.RUNS_PATH.stat().st_mtime_ns, before.st_mtime_ns)
-                self.assertEqual(self.manifest.RUNS_PATH.stat().st_ino, before.st_ino)
-
-    def test_missing_and_legacy_export_history_remain_supported(self) -> None:
-        from app.schemas.export import ExportRun
-
-        self.assertEqual(self.manifest.list_export_runs(), [])
-        self.manifest.RUNS_PATH.parent.mkdir(parents=True)
-        self.manifest.RUNS_PATH.write_text(json.dumps([
-            {"id": "legacy", "created_at": "2025-01-01T00:00:00Z", "status": "complete", "stage": "old"},
-        ]))
-        self.manifest.append_export_run(ExportRun(id="new", created_at=datetime(2026, 1, 1, tzinfo=UTC), status="created", stage="test"))
-        runs = self.manifest.list_export_runs()
-        self.assertEqual([run.id for run in runs], ["new", "legacy"])
-        self.assertIsNone(runs[1].settings.public_site_url)
-
-    def test_unreadable_export_history_is_not_treated_as_empty(self) -> None:
-        with (
-            patch.object(Path, "read_text", side_effect=PermissionError("synthetic denial")),
-            self.assertRaises(self.manifest.ExportHistoryError) as raised,
-        ):
-            self.manifest.list_export_runs()
-        self.assertIsInstance(raised.exception.__cause__, PermissionError)
-        self.assertFalse(self.manifest.RUNS_PATH.exists())
-
     def test_build_failures_keep_stage_records_and_tracebacks(self) -> None:
-        from sqlalchemy.orm import Session
-
+        from app.db import SessionLocal
+        from app.db.migrate import migrate_to_head
         from app.schemas.export import (
             ExportBuildSettings,
             ExportPreflightResult,
@@ -123,6 +83,7 @@ class DiagnosticBoundaryTests(unittest.TestCase):
         )
         from app.services.export import builder
 
+        migrate_to_head()  # run history is stored in the database
         cases = (
             ("write_export_snapshot_files", "snapshot_media_copy", "EXPORT_ARTIFACT_WRITE_FAILED"),
             ("copy_media_urls", "snapshot_media_copy", "EXPORT_ARTIFACT_WRITE_FAILED"),
@@ -139,12 +100,12 @@ class DiagnosticBoundaryTests(unittest.TestCase):
                     patches.enter_context(patch.object(builder, name, Mock(return_value=value)))
                 error = RuntimeError("synthetic stage failure")
                 patches.enter_context(patch.object(builder, operation, side_effect=error))
-                with Session() as db, self.assertLogs(builder.logger, level="ERROR") as logs:
+                with SessionLocal() as db, self.assertLogs(builder.logger, level="ERROR") as logs:
                     result = builder.create_static_build_placeholder_db(db, settings=ExportBuildSettings(public_site_url="https://example.test"))
+                    restored = self.manifest.get_export_run(db, result.id)
                 self.assertEqual(result.status, "failed")
                 self.assertEqual(result.stage, stage)
                 self.assertEqual(result.errors[0].code, code)
-                restored = self.manifest.get_export_run(result.id)
                 assert restored is not None
                 # Persisted settings deserialize as the historical base model, not BuildSettings.
                 self.assertEqual(restored.model_dump(mode="json"), result.model_dump(mode="json"))

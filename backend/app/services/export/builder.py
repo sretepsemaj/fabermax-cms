@@ -54,6 +54,7 @@ def create_static_build_placeholder_db(
     )
     if not preflight.ready:
         return create_export_run(
+            db,
             status="preflight_failed",
             stage="preflight",
             settings=export_settings,
@@ -62,7 +63,7 @@ def create_static_build_placeholder_db(
         )
 
     run_id = make_export_run_id()
-    workspace = export_workspace_path(run_id)
+    workspace = export_workspace_path(db, run_id)
     snapshot_dir = workspace / "snapshot"
     work_public_root = workspace / "work" / "public"
     dist_dir = workspace / "dist"
@@ -83,6 +84,7 @@ def create_static_build_placeholder_db(
     except Exception as exc:
         logger.exception("Export snapshot/media preparation failed")
         return create_export_run(
+            db,
             run_id=run_id,
             status="failed",
             stage="snapshot_media_copy",
@@ -101,6 +103,7 @@ def create_static_build_placeholder_db(
 
     if copy_errors:
         return create_export_run(
+            db,
             run_id=run_id,
             status="failed",
             stage="media_copy",
@@ -122,6 +125,7 @@ def create_static_build_placeholder_db(
     except Exception as exc:
         logger.exception("Static export build failed")
         return create_export_run(
+            db,
             run_id=run_id,
             status="failed",
             stage="static_export_build",
@@ -143,6 +147,7 @@ def create_static_build_placeholder_db(
     except Exception as exc:
         logger.exception("Export repository shaping failed")
         return create_export_run(
+            db,
             run_id=run_id,
             status="failed",
             stage="repo_shape",
@@ -160,6 +165,7 @@ def create_static_build_placeholder_db(
         )
 
     return create_export_run(
+        db,
         run_id=run_id,
         status="repo_shaped",
         stage="github_publish_not_implemented",

@@ -27,7 +27,7 @@ class ExportPublishError(RuntimeError):
 
 
 def publish_latest_export(db: Session) -> ExportPublishResult:
-    run = latest_export_run()
+    run = latest_export_run(db)
     connection = get_repo_connection_status(get_publish_target(db))
     blockers = deploy_blockers(run, connection)
     repo_path = Path(run.output_path) / "repo" if run and run.output_path else None

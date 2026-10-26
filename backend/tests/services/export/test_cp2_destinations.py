@@ -188,12 +188,19 @@ def checks(root: Path) -> None:
     else:
         raise AssertionError('missing origin accepted')
     assert (dist / 'sentinel').read_text() == 'keep' and not (root / 'no-public').exists()
-    # Read actual historical run storage; strict new input must not migrate/reject it.
-    manifest.RUNS_PATH.parent.mkdir(parents=True)
-    manifest.RUNS_PATH.write_text(json.dumps([
-        {'id': 'legacy', 'created_at': '2025-01-01T00:00:00Z', 'status': 'complete', 'stage': 'old', 'settings': {'base_path': '/old-project'}},
-        {'id': 'old-defaults', 'created_at': '2024-01-01T00:00:00Z', 'status': 'created', 'stage': 'old'}]))
-    runs = manifest.list_export_runs()
+    # Historical run records read back with old settings; strict new input must not reject them.
+    from datetime import UTC, datetime
+
+    from app.db import SessionLocal, init_db
+    from app.models import ExportRunRecord
+    from app.services.sites.context import active_site_id
+    init_db()
+    with SessionLocal() as history_db:
+        site_id = active_site_id(history_db)
+        history_db.add(ExportRunRecord(id='legacy', site_id=site_id, created_at=datetime(2025, 1, 1, tzinfo=UTC), status='complete', stage='old', settings_json={'base_path': '/old-project'}))
+        history_db.add(ExportRunRecord(id='old-defaults', site_id=site_id, created_at=datetime(2024, 1, 1, tzinfo=UTC), status='created', stage='old'))
+        history_db.commit()
+        runs = manifest.list_export_runs(history_db)
     assert runs[0].settings.public_site_url is None and runs[0].settings.base_path == '/old-project'
     assert runs[1].settings.public_site_url is None
     # FastAPI uses the strict request schema, not the historical record schema.

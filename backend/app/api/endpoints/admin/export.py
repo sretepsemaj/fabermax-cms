@@ -160,8 +160,9 @@ def post_export_build(
 )
 def get_export_runs(
     _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
 ) -> ApiResponse[ApiListData[ExportRun]]:
-    runs = list_export_runs()
+    runs = list_export_runs(db)
     return ApiResponse(
         ok=True,
         data=ApiListData(items=runs),
@@ -179,8 +180,9 @@ def get_export_runs(
 def get_export_run_by_id(
     run_id: str,
     _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
 ) -> ApiResponse[ExportRunData]:
-    run = get_export_run(run_id)
+    run = get_export_run(db, run_id)
     if run is None:
         raise ApiException(
             status_code=status.HTTP_404_NOT_FOUND,
