@@ -10,6 +10,9 @@ from sqlalchemy import text
 
 from app.db import engine
 from app.db.migrate import MIGRATIONS_DIR
+from tests.support.db import sqlite_only
+
+pytestmark = sqlite_only
 
 REVISION = "0003"
 

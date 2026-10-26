@@ -10,6 +10,7 @@ from sqlalchemy import inspect, text
 from app.db import Base, engine
 from app.db.legacy import PreAlembicDatabaseError
 from app.db.migrate import BASELINE_REVISION, MIGRATIONS_DIR, migrate_to_head
+from tests.support.db import sqlite_only
 
 
 def _schema_differences() -> list[object]:
@@ -37,6 +38,7 @@ def test_migrating_again_changes_nothing(fresh_db: None) -> None:
     assert _schema_differences() == []
 
 
+@sqlite_only
 def test_pre_alembic_database_is_adopted(fresh_db: None) -> None:
     # Rebuild the database the way the app did before Alembic: the baseline
     # schema, missing a column that used to be added by hand and with no

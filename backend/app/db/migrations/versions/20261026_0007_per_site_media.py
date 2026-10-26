@@ -29,6 +29,7 @@ from pathlib import Path
 
 import sqlalchemy as sa
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 from app.core.config import MEDIA_DIR, MEDIA_URL_PREFIX
 
@@ -74,10 +75,21 @@ def _copy_tree(source: Path, target: Path, *, only_missing: bool) -> int:
     return copied
 
 
+def _postgres_cast(conn: sa.Connection, table: str, column: str) -> str:
+    """The cast back to a JSON column's own type; Postgres replaces and matches on text only."""
+    column_type = next(c["type"] for c in sa.inspect(conn).get_columns(table) if c["name"] == column)
+    if isinstance(column_type, postgresql.JSONB):
+        return "::jsonb"
+    return "::json" if isinstance(column_type, sa.JSON) else ""
+
+
 def _rewrite_urls(conn: sa.Connection, old: str, new: str) -> None:
+    postgres = conn.dialect.name == "postgresql"
     for table, column in URL_COLUMNS:
+        value = f'"{column}"::text' if postgres else f'"{column}"'
+        cast = _postgres_cast(conn, table, column) if postgres else ""
         result = conn.execute(
-            sa.text(f'update "{table}" set "{column}" = replace("{column}", :old, :new) where "{column}" like :pattern'),
+            sa.text(f'update "{table}" set "{column}" = replace({value}, :old, :new){cast} where {value} like :pattern'),
             {"old": old, "new": new, "pattern": f"%{old}%"},
         )
         logger.info("Rewrote media URLs in %s.%s: %s rows", table, column, result.rowcount)

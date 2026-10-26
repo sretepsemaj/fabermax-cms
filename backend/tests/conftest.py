@@ -33,6 +33,8 @@ os.environ.update(
     }
 )
 
+from alembic.config import Config as AlembicConfig  # noqa: E402
+from alembic.script import ScriptDirectory  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
@@ -40,7 +42,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 from app.core import config  # noqa: E402
 from app.db import SessionLocal, engine  # noqa: E402
 from app.db.base import Base  # noqa: E402
-from app.db.migrate import migrate_to_head  # noqa: E402
+from app.db.migrate import MIGRATIONS_DIR, migrate_to_head  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import AdminUser, SiteMembership  # noqa: E402
 from app.services.auth._passwords import make_password_hash  # noqa: E402
@@ -58,6 +60,32 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     shutil.rmtree(_TEST_ROOT, ignore_errors=True)
 
 
+def _rebuild_postgres_schema() -> None:
+    engine.dispose()
+    with engine.begin() as connection:
+        connection.execute(text("drop schema public cascade"))
+        connection.execute(text("create schema public"))
+    migrate_to_head()
+
+
+def _postgres_revision() -> str | None:
+    with engine.connect() as connection:
+        if not connection.execute(text("select to_regclass('alembic_version')")).scalar():
+            return None
+        return connection.execute(text("select version_num from alembic_version")).scalar()
+
+
+def _head() -> str:
+    config = AlembicConfig()
+    config.set_main_option("script_location", str(MIGRATIONS_DIR))
+    head = ScriptDirectory.from_config(config).get_current_head()
+    assert head is not None
+    return head
+
+
+_HEAD_REVISION = _head()
+
+
 @pytest.fixture(scope="session")
 def migrated_template() -> Path:
     """A database built by running every migration once, copied for each test.
@@ -66,10 +94,7 @@ def migrated_template() -> Path:
     """
     _TEST_DATA_DIR.mkdir(parents=True, exist_ok=True)
     if ON_POSTGRES:
-        with engine.begin() as connection:
-            connection.execute(text("drop schema public cascade"))
-            connection.execute(text("create schema public"))
-        migrate_to_head()
+        _rebuild_postgres_schema()
         return _TEMPLATE_DB_PATH
     migrate_to_head()
     engine.dispose()
@@ -81,6 +106,9 @@ def migrated_template() -> Path:
 def fresh_db(migrated_template: Path) -> Iterator[None]:
     """Empty, fully migrated database and an empty media folder for one test."""
     if ON_POSTGRES:
+        if _postgres_revision() != _HEAD_REVISION:
+            # A migration test left the shared database at an older revision.
+            _rebuild_postgres_schema()
         tables = ", ".join(f'"{table.name}"' for table in Base.metadata.sorted_tables)
         with engine.begin() as connection:
             connection.execute(text(f"truncate {tables} restart identity cascade"))

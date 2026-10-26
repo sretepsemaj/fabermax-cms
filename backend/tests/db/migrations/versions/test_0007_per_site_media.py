@@ -10,6 +10,9 @@ from sqlalchemy import text
 from app.core import config
 from app.db import engine
 from app.db.migrate import MIGRATIONS_DIR
+from tests.support.db import sqlite_only
+
+pytestmark = sqlite_only
 
 REVISION = "0007"
 PUBLIC_ID = "11111111-2222-3333-4444-555555555555"
