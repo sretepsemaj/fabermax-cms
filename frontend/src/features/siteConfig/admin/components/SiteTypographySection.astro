@@ -36,7 +36,7 @@ function optionalFontValue(value: string | null | undefined): string {
 	>
 		<AdminSelect id="primary_font" name="primary_font">
 			{SITE_FONT_OPTIONS.map((option) => (
-				<option value={option.key} selected={primaryFontValue(themeFonts.primary ?? site.theme.primary_font ?? '') === option.key}>
+				<option value={option.key} selected={primaryFontValue(themeFonts.primary ?? '') === option.key}>
 					{option.label}
 				</option>
 			))}
@@ -49,11 +49,11 @@ function optionalFontValue(value: string | null | undefined): string {
 		help={t('admin.site_config.typography.brand_font_help', 'Used when rendering the site name as text. Leave blank to inherit the primary font.')}
 	>
 		<AdminSelect id="brand_font" name="brand_font">
-			<option value="" selected={optionalFontValue(themeFonts.brand ?? site.brand.site_name_font ?? '') === ''}>
+			<option value="" selected={optionalFontValue(themeFonts.brand ?? '') === ''}>
 				{t('admin.site_config.typography.inherit_primary', 'Inherit primary')}
 			</option>
 			{SITE_FONT_OPTIONS.map((option) => (
-				<option value={option.key} selected={optionalFontValue(themeFonts.brand ?? site.brand.site_name_font ?? '') === option.key}>
+				<option value={option.key} selected={optionalFontValue(themeFonts.brand ?? '') === option.key}>
 					{option.label}
 				</option>
 			))}

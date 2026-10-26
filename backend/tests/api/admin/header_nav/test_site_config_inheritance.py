@@ -4,9 +4,8 @@ from datetime import UTC, datetime
 
 from app.models.header_nav import HeaderNavSettings
 from app.schemas.site_config import (
-    SiteBrand,
     SiteConfigRead,
-    SiteIdentity,
+    SiteIdentityRead,
     SiteSeoDefaults,
     SiteTheme,
     SiteThemeColors,
@@ -23,8 +22,7 @@ def build_site_config() -> SiteConfigRead:
     return SiteConfigRead(
         id=1,
         updated_at=datetime.now(UTC),
-        identity=SiteIdentity(site_name="Hello World"),
-        brand=SiteBrand(site_name_font=None),
+        identity=SiteIdentityRead(site_name="Hello World"),
         theme=SiteTheme(
             fonts=SiteThemeFonts(
                 primary="Inter, system-ui, sans-serif",

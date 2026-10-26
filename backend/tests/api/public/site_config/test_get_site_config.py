@@ -30,7 +30,7 @@ def main() -> None:
     )
 
     log("PUBLIC GET SITE CONFIG")
-    res = requests.get(f"{BASE}/api/public/v2/site-config", timeout=TIMEOUT)
+    res = requests.get(f"{BASE}/api/public/v1/site-config", timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=PUBLIC_RESOURCE, action="get")

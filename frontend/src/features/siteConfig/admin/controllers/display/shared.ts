@@ -95,8 +95,7 @@ export function committedSiteConfigSummary(
 }
 
 export function siteConfigSummaryFromSite(site: SiteConfig): SiteConfigSummary {
-	const identity = isRecord(site.identity) ? site.identity : {};
-	const brand = isRecord(site.brand) ? site.brand : {};
+	const identity: Partial<SiteConfig['identity']> = isRecord(site.identity) ? site.identity : {};
 	const theme = isRecord(site.theme) ? site.theme : {};
 	const themeFonts = isRecord(theme.fonts) ? theme.fonts : {};
 	const seoDefaults = isRecord(site.seo_defaults) ? site.seo_defaults : {};
@@ -106,16 +105,10 @@ export function siteConfigSummaryFromSite(site: SiteConfig): SiteConfigSummary {
 		site_name: typeof identity.site_name === 'string' && identity.site_name.trim() ? identity.site_name : 'My Site',
 		logo_path: typeof identity.logo_path === 'string' ? identity.logo_path.trim() : '',
 		logo_alt_text: typeof identity.logo_alt_text === 'string' ? identity.logo_alt_text.trim() : '',
-		site_name_font: typeof brand.site_name_font === 'string' ? brand.site_name_font.trim() : '',
-		brand_font:
-			(typeof themeFonts.brand === 'string' ? themeFonts.brand.trim() : '') ||
-			(typeof brand.site_name_font === 'string' ? brand.site_name_font.trim() : ''),
-		font_preference:
-			(typeof theme.primary_font === 'string' ? theme.primary_font.trim() : '') ||
-			(typeof themeFonts.primary === 'string' ? themeFonts.primary.trim() : ''),
-		primary_font:
-			(typeof themeFonts.primary === 'string' ? themeFonts.primary.trim() : '') ||
-			(typeof theme.primary_font === 'string' ? theme.primary_font.trim() : ''),
+		site_name_font: typeof themeFonts.brand === 'string' ? themeFonts.brand.trim() : '',
+		brand_font: typeof themeFonts.brand === 'string' ? themeFonts.brand.trim() : '',
+		font_preference: typeof themeFonts.primary === 'string' ? themeFonts.primary.trim() : '',
+		primary_font: typeof themeFonts.primary === 'string' ? themeFonts.primary.trim() : '',
 		nav_font: typeof themeFonts.nav === 'string' ? themeFonts.nav.trim() : '',
 		page_bg: resolvedTheme.colors.page.bg,
 		page_panel: resolvedTheme.colors.page.panel,
@@ -210,8 +203,8 @@ export function summaryValueMap(site: SiteConfig, labels: DisplayLabels): Record
 	return {
 		site_name: site.identity.site_name || 'My Site',
 		logo_configured: site.identity.logo_path?.trim() ? labels.yes : labels.no,
-		body_font: siteFontLabelForValue(fonts.primary?.trim() || site.theme.primary_font?.trim(), labels.defaultValue),
-		brand_font: siteFontLabelForValue(fonts.brand?.trim() || site.brand.site_name_font?.trim(), labels.defaultValue),
+		body_font: siteFontLabelForValue(fonts.primary?.trim(), labels.defaultValue),
+		brand_font: siteFontLabelForValue(fonts.brand?.trim(), labels.defaultValue),
 		nav_font: siteFontLabelForValue(fonts.nav?.trim(), labels.defaultValue),
 		theme_configured: site.theme ? labels.yes : labels.no,
 	};
@@ -293,11 +286,11 @@ export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
 	);
 	setInputValue(
 		elements.primaryFontInput,
-		primaryFontValue(formDisplay.site.theme.fonts?.primary ?? formDisplay.site.theme.primary_font ?? ''),
+		primaryFontValue(formDisplay.site.theme.fonts?.primary ?? ''),
 	);
 	setInputValue(
 		elements.brandFontInput,
-		optionalFontValue(formDisplay.site.theme.fonts?.brand ?? formDisplay.site.brand.site_name_font ?? ''),
+		optionalFontValue(formDisplay.site.theme.fonts?.brand ?? ''),
 	);
 	setInputValue(elements.navFontInput, optionalFontValue(formDisplay.site.theme.fonts?.nav ?? ''));
 	setInputValue(elements.seoTitleInput, formDisplay.site.seo_defaults.title ?? '');

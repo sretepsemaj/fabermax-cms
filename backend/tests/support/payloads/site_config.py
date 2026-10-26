@@ -2,17 +2,16 @@ from __future__ import annotations
 
 from typing import Any
 
+from sqlalchemy.orm import Session
+
+from app.models import Media
+
 # A valid PUT /site-config body that differs from the defaults in every field.
 SITE_CONFIG_UPDATE: dict[str, Any] = {
     "identity": {
         "site_name": "Example Studio",
-        "logo_path": "/media/example-logo.webp",
         "logo_media_key": None,
-        "logo_thumb_path": "/media/example-logo-thumb.webp",
         "logo_alt_text": "Example Studio logo",
-    },
-    "brand": {
-        "site_name_font": "Georgia, serif",
     },
     "theme": {
         "preset_key": "example-dark",
@@ -61,3 +60,22 @@ SITE_CONFIG_UPDATE: dict[str, Any] = {
         "description": "Handmade work, written and painted.",
     },
 }
+
+LOGO_MEDIA_KEY = "site-logo"
+LOGO_FILE_PATH = "/media/images/logo/site-logo.webp"
+LOGO_THUMB_PATH = "/media/images/logo/thumbs/site-logo-thumb.webp"
+
+
+def seed_logo_media(db: Session) -> Media:
+    """A media row the site config can name as its logo."""
+    media = Media(
+        file_key=LOGO_MEDIA_KEY,
+        slug=LOGO_MEDIA_KEY,
+        media_role="site_logo",
+        status="published",
+        file_path=LOGO_FILE_PATH,
+        thumb_path=LOGO_THUMB_PATH,
+    )
+    db.add(media)
+    db.commit()
+    return media

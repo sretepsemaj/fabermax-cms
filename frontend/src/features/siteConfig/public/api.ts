@@ -8,7 +8,7 @@ import type { SiteConfig } from '../core/types';
 export async function getSiteConfig(options: BaseOptions = {}): Promise<SiteConfig> {
 	if (isExportSnapshotMode()) return getExportSiteConfig();
 
-	const data = await apiFetch<unknown>('/public/v2/site-config', {
+	const data = await apiFetch<unknown>('/public/v1/site-config', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});

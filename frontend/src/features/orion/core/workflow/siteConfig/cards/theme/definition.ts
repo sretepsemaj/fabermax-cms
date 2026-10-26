@@ -110,16 +110,6 @@ export function colorsFromThemeDraft(draft: OrionSiteConfigThemeDraft): SiteThem
 				text: '#ffffff',
 				text_hover: '#ffffff',
 			},
-			bg: surfaces.pageBg,
-			panel: surfaces.pagePanel,
-			text: surfaces.text,
-			text_muted: surfaces.textMuted,
-			border: accent.base,
-			border_soft: accent.hover,
-			button_bg: action.base,
-			button_bg_hover: action.hover,
-			button_text: '#ffffff',
-			button_text_hover: '#ffffff',
 		};
 	}
 
@@ -148,16 +138,6 @@ export function colorsFromThemeDraft(draft: OrionSiteConfigThemeDraft): SiteThem
 			text: '#ffffff',
 			text_hover: '#ffffff',
 		},
-		bg: surfaces.pageBg,
-		panel: surfaces.pagePanel,
-		text: surfaces.text,
-		text_muted: surfaces.textMuted,
-		border: accent.base,
-		border_soft: accent.soft,
-		button_bg: action.base,
-		button_bg_hover: action.hover,
-		button_text: '#ffffff',
-		button_text_hover: '#ffffff',
 	};
 }
 

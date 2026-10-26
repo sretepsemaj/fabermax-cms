@@ -30,16 +30,12 @@ export function typographyPatchFromSiteSummary(summary: OrionSiteSummary): Parti
 	if (!draft) return {};
 
 	return {
-		brand: {
-			site_name_font: draft.brand_font || null,
-		},
 		theme: {
 			fonts: {
 				primary: draft.primary_font || null,
 				brand: draft.brand_font || null,
 				nav: draft.nav_font || null,
 			},
-			primary_font: draft.primary_font || null,
 		},
 	};
 }

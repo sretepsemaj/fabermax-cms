@@ -15,7 +15,7 @@ from tests.support.payloads.header_nav import (
 
 URL = "/api/admin/v1/header-nav"
 RESOURCE = "admin.header_nav"
-SITE_CONFIG_URL = "/api/admin/v2/site-config"
+SITE_CONFIG_URL = "/api/admin/v1/site-config"
 
 
 def _get_header_nav(client: TestClient) -> dict[str, Any]:

@@ -118,4 +118,4 @@ def test_strict_body_list_covers_login() -> None:
         for model in _body_models(route.dependant)
     }
 
-    assert {"AdminLoginRequest", "AdminSignupRequest", "SiteConfigPatch"} <= names
+    assert {"AdminLoginRequest", "AdminSignupRequest", "SiteConfigUpdate"} <= names

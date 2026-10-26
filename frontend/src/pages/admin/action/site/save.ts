@@ -25,7 +25,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const payload = parseSiteConfigForm(form);
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
-	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/v2/site-config');
+	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/v1/site-config');
 
 	const response = await fetch(upstreamUrl, {
 		method: 'PUT',

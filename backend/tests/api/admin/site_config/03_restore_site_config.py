@@ -38,7 +38,7 @@ def main() -> None:
 
     try:
         log("ADMIN RESTORE ORIGINAL SITE CONFIG")
-        res = session.put(f"{BASE}/api/admin/v2/site-config", json=restore_payload, timeout=TIMEOUT)
+        res = session.put(f"{BASE}/api/admin/v1/site-config", json=restore_payload, timeout=TIMEOUT)
         print_body(res)
 
         body = assert_api_success(res, resource=ADMIN_RESOURCE, action="update")

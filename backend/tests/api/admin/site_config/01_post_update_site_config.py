@@ -26,11 +26,8 @@ ADMIN_RESOURCE = "admin.site_config"
 TEST_UPDATE_PAYLOAD = {
     "identity": {
         "site_name": "Agent Test Site Config",
-        "logo_path": None,
+        "logo_media_key": None,
         "logo_alt_text": "Agent Test Site Config",
-    },
-    "brand": {
-        "site_name_font": "system-ui",
     },
     "theme": {
         "preset_key": "agent-test",
@@ -91,7 +88,7 @@ def main() -> None:
     session = login_admin(base=BASE, timeout=TIMEOUT)
 
     log("ADMIN PUT UPDATE SITE CONFIG")
-    res = session.put(f"{BASE}/api/admin/v2/site-config", json=TEST_UPDATE_PAYLOAD, timeout=TIMEOUT)
+    res = session.put(f"{BASE}/api/admin/v1/site-config", json=TEST_UPDATE_PAYLOAD, timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=ADMIN_RESOURCE, action="update")

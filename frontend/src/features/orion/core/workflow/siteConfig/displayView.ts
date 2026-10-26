@@ -25,9 +25,6 @@ function baseSiteConfig(saved?: SiteConfig | null): SiteConfig {
 			logo_path: null,
 			logo_alt_text: null,
 		},
-		brand: {
-			site_name_font: null,
-		},
 		theme: {},
 		seo_defaults: {
 			title: null,
@@ -108,15 +105,6 @@ function explicitThemeColorsFromSummary(summary: OrionSiteSummary): SiteTheme['c
 		header: hasHeader ? header : null,
 		footer: hasFooter ? footer : null,
 		button: hasButton ? button : null,
-		bg: page.bg,
-		panel: page.panel,
-		text: page.text,
-		text_muted: page.text_muted,
-		border: page.border,
-		button_bg: button.bg,
-		button_bg_hover: button.bg_hover,
-		button_text: button.text,
-		button_text_hover: button.text_hover,
 	};
 }
 
@@ -139,11 +127,10 @@ function mergedThemeFromProposal(proposal: OrionSiteProposal, base: SiteConfig):
 	const radius = proposalTheme.radius && isRecord(proposalTheme.radius) ? proposalTheme.radius : null;
 
 	const resolvedPrimaryFont =
-		resolveSiteFontKey(proposal.primary_font ?? proposalTheme.primary_font ?? '') ??
-		resolveSiteFontKey(theme.primary_font ?? '') ??
+		(fonts && typeof fonts.primary === 'string' ? resolveSiteFontKey(fonts.primary) : null) ??
+		resolveSiteFontKey(theme.fonts?.primary ?? '') ??
 		DEFAULT_SITE_FONT_KEY;
 	const resolvedBrandFont =
-		resolveSiteFontKey(proposal.site_name_font ?? '') ??
 		(fonts && typeof fonts.brand === 'string' ? resolveSiteFontKey(fonts.brand) : null) ??
 		(resolveSiteFontKey(theme.fonts?.brand ?? '') ?? null);
 	const resolvedNavFont =
@@ -167,7 +154,6 @@ function mergedThemeFromProposal(proposal: OrionSiteProposal, base: SiteConfig):
 				brand: resolvedBrandFont,
 				nav: resolvedNavFont,
 			},
-		primary_font: resolvedPrimaryFont,
 		colors: colors
 			? {
 				...(theme.colors ?? {}),
@@ -190,7 +176,7 @@ function mergedThemeFromSummary(summary: OrionSiteSummary, base: SiteConfig): Si
 	if (cardKey === 'typography' || hasAnyText([summary.primary_font, summary.brand_font, summary.nav_font])) {
 		const resolvedPrimaryFont =
 			resolveSiteFontKey(summary.primary_font.trim() || summary.font_preference.trim()) ??
-			resolveSiteFontKey(theme.fonts?.primary ?? theme.primary_font ?? '') ??
+			resolveSiteFontKey(theme.fonts?.primary ?? '') ??
 			DEFAULT_SITE_FONT_KEY;
 		const resolvedBrandFont =
 			cardKey === 'typography'
@@ -208,7 +194,6 @@ function mergedThemeFromSummary(summary: OrionSiteSummary, base: SiteConfig): Si
 			brand: resolvedBrandFont,
 			nav: resolvedNavFont,
 		};
-		theme.primary_font = theme.fonts.primary ?? null;
 	}
 
 	if (
@@ -280,7 +265,6 @@ export function siteConfigDisplayFromProposal(
 ): SiteConfigDisplay {
 	const base = baseSiteConfig(saved);
 	const theme = mergedThemeFromProposal(proposal, base);
-	const brandFont = theme.fonts?.brand ?? proposal.site_name_font ?? base.brand.site_name_font ?? null;
 	const site: SiteConfig = {
 		...base,
 		identity: {
@@ -288,10 +272,6 @@ export function siteConfigDisplayFromProposal(
 			site_name: proposal.site_name || base.identity.site_name,
 			logo_path: proposal.logo_path ?? base.identity.logo_path,
 			logo_alt_text: proposal.logo_alt_text ?? base.identity.logo_alt_text,
-		},
-		brand: {
-			...base.brand,
-			site_name_font: brandFont,
 		},
 		theme,
 		seo_defaults: {
@@ -331,13 +311,6 @@ export function siteConfigDisplayFromSummary(
 				cardKey === 'branding' || hasText(summary.logo_alt_text)
 					? summary.logo_alt_text.trim() || null
 					: base.identity.logo_alt_text,
-		},
-		brand: {
-			...base.brand,
-			site_name_font:
-				cardKey === 'typography' || hasText(summary.brand_font) || hasText(summary.site_name_font)
-					? resolveSiteFontKey(summary.brand_font.trim() || summary.site_name_font.trim()) || null
-					: base.brand.site_name_font,
 		},
 		theme,
 		seo_defaults: {

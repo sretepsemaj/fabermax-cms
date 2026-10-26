@@ -9,9 +9,9 @@ from tests.support.contracts.site_config import (
 )
 from tests.support.payloads.site_config import SITE_CONFIG_UPDATE
 
-URL = "/api/public/v2/site-config"
+URL = "/api/public/v1/site-config"
 RESOURCE = "public.site_config"
-ADMIN_URL = "/api/admin/v2/site-config"
+ADMIN_URL = "/api/admin/v1/site-config"
 
 
 def test_get_public_site_config_needs_no_login(client: TestClient) -> None:

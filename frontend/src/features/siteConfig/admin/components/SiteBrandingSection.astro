@@ -19,9 +19,7 @@ const logoThumbPath = site.identity.logo_thumb_path ?? '';
 const logoPreviewSrc = resolvePreviewSrc(logoThumbPath || logoPath);
 const logoSourceLabel = logoMediaKey
 	? t('admin.site_config.branding.logo_source_media', 'Media-backed logo')
-	: logoPath
-		? t('admin.site_config.branding.logo_source_path', 'Manual/path logo')
-		: t('admin.site_config.branding.logo_source_empty', 'No logo selected');
+	: t('admin.site_config.branding.logo_source_empty', 'No logo selected');
 ---
 
 <AdminSection title={t('admin.site_config.branding.title', 'Branding')} description={t('admin.site_config.branding.description', 'Basic identity and brand media.')}>
@@ -38,7 +36,9 @@ const logoSourceLabel = logoMediaKey
 		data-logo-library-failed={t('admin.site_config.branding.logo_library_failed', 'Could not load media images')}
 	>
 		<input type="hidden" name="logo_media_key" value={logoMediaKey} data-logo-media-key-input />
-		<input type="hidden" name="logo_thumb_path" value={logoThumbPath} data-logo-thumb-path-input />
+		<!-- Preview only: the logo paths are read from the selected media and never saved. -->
+		<input type="hidden" id="logo_path" value={logoPath} data-logo-path-input />
+		<input type="hidden" value={logoThumbPath} data-logo-thumb-path-input />
 
 		<div class="grid gap-4 sm:grid-cols-[180px_1fr] sm:items-start">
 			<div class="overflow-hidden rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white" style="aspect-ratio: 1 / 1;">
@@ -61,7 +61,7 @@ const logoSourceLabel = logoMediaKey
 				<div class="grid gap-1">
 					<div class="text-sm font-medium text-[var(--site-color-text)]" data-logo-source-label>{logoSourceLabel}</div>
 					<div class="break-all text-xs text-[var(--site-color-text-muted)]" data-logo-source-detail>
-						{logoMediaKey ? `media key: ${logoMediaKey}` : logoPath ? logoPath : t('admin.site_config.branding.logo_no_source', 'Upload a logo, choose an existing image, or enter a manual path below.')}
+						{logoMediaKey ? `media key: ${logoMediaKey}` : t('admin.site_config.branding.logo_no_source', 'Upload a logo or choose an existing image.')}
 					</div>
 				</div>
 
@@ -105,14 +105,6 @@ const logoSourceLabel = logoMediaKey
 			</div>
 		</div>
 	</div>
-
-	<AdminField
-		label={t('admin.site_config.branding.logo_path', 'Logo path (optional)')}
-		forId="logo_path"
-		help={t('admin.site_config.branding.logo_path_help', 'Manual/static fallback path. Media-backed logos resolve this from the selected media asset.')}
-	>
-		<AdminInput id="logo_path" name="logo_path" placeholder="/logo.svg" value={logoPath} data-logo-path-input />
-	</AdminField>
 
 	<AdminField
 		label={t('admin.site_config.branding.logo_alt_text', 'Logo alt text (optional)')}
@@ -177,7 +169,7 @@ const logoSourceLabel = logoMediaKey
 			pathInput.dispatchEvent(new Event('input', { bubbles: true }));
 		}
 		if (sourceLabel) sourceLabel.textContent = 'No logo selected';
-		if (sourceDetail) sourceDetail.textContent = 'Upload a logo, choose an existing image, or enter a manual path below.';
+		if (sourceDetail) sourceDetail.textContent = 'Upload a logo or choose an existing image.';
 		syncPreview(root);
 	}
 

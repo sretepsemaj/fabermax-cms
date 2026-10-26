@@ -51,7 +51,7 @@ def inherited_header_values(site_config: SiteConfigRead) -> dict[str, str | None
     theme_colors = theme.colors
     header_colors = theme_colors.header if theme_colors else None
 
-    primary_font = _non_empty_string(theme_fonts.primary if theme_fonts else None) or _non_empty_string(theme.primary_font)
+    primary_font = _non_empty_string(theme_fonts.primary if theme_fonts else None)
     nav_font = _non_empty_string(theme_fonts.nav if theme_fonts else None) or primary_font
     header_bg = _non_empty_string(header_colors.bg if header_colors else None)
     header_text = _non_empty_string(header_colors.text if header_colors else None)

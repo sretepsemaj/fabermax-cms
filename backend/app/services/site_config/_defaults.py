@@ -7,13 +7,8 @@ def default_site_config() -> dict[str, Any]:
     return {
         "identity": {
             "site_name": "My Site",
-            "logo_path": None,
             "logo_media_key": None,
-            "logo_thumb_path": None,
             "logo_alt_text": None,
-        },
-        "brand": {
-            "site_name_font": None,
         },
         "theme": {
             "preset_key": None,
@@ -22,7 +17,6 @@ def default_site_config() -> dict[str, Any]:
                 "brand": 'Montserrat, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
                 "nav": 'Montserrat, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
             },
-            "primary_font": 'Montserrat, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
             "colors": {
                 "page": {
                     "bg": "#fffef4",
@@ -47,16 +41,6 @@ def default_site_config() -> dict[str, Any]:
                     "text": "#fffef4",
                     "text_hover": "#fffef4",
                 },
-                "bg": "#fffef4",
-                "panel": "#f3f7d9",
-                "text": "#243018",
-                "text_muted": "#556348",
-                "border": "#7a8b4d",
-                "border_soft": "#a8b97a",
-                "button_bg": "#556b2f",
-                "button_bg_hover": "#445625",
-                "button_text": "#fffef4",
-                "button_text_hover": "#fffef4",
             },
             "layout": {
                 "container_width": "72rem",

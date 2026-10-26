@@ -432,22 +432,11 @@ def theme_for_site_config_summary(summary: OrionSiteSummary) -> SiteTheme:
             brand=brand_font,
             nav=nav_font,
         ),
-        primary_font=None,
         colors=SiteThemeColors(
             page=page,
             header=header,
             footer=footer,
             button=button,
-            bg=page.bg,
-            panel=page.panel,
-            text=page.text,
-            text_muted=page.text_muted,
-            border=None,
-            border_soft=footer.border,
-            button_bg=button.bg,
-            button_bg_hover=button.bg_hover,
-            button_text=button.text,
-            button_text_hover=button.text_hover,
         ),
         layout=layout,
         radius=radius,
@@ -462,8 +451,6 @@ def propose_site_config_from_summary(
 ) -> OrionSiteProposal:
     theme = theme_for_site_config_summary(summary)
     primary_font = primary_font_for_site_config_summary(summary)
-    brand_font = _brand_font_for_site_config_summary(summary)
-    nav_font = _nav_font_for_site_config_summary(summary)
     site_name = _summary_text(summary, "site_name")
     logo_alt_text = _summary_text(summary, "logo_alt_text") or None
     logo_path = _summary_text(summary, "logo_path") or None
@@ -483,10 +470,7 @@ def propose_site_config_from_summary(
     return OrionSiteProposal(
         site_name=site_name,
         logo_alt_text=logo_alt_text,
-        site_name_font=brand_font,
         logo_path=logo_path,
-        primary_font=primary_font,
-        nav_font=nav_font,
         theme=theme,
         default_seo_title=seo_title,
         default_seo_description=seo_description,

@@ -6,10 +6,17 @@ from app.api.endpoints.public import (
     footer,
     header_nav,
     media,
+    site_config,
     site_profile,
 )
 
 api_router_public = APIRouter(prefix="/public/v1")
+
+api_router_public.include_router(
+    site_config.router,
+    prefix="/site-config",
+    tags=["public:site_config"],
+)
 
 api_router_public.include_router(
     site_profile.router,

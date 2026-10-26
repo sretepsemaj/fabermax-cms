@@ -30,17 +30,6 @@ export type SiteThemeColors = {
 	header?: SiteThemeHeaderColors | null;
 	footer?: SiteThemeFooterColors | null;
 	button?: SiteThemeButtonColors | null;
-
-	bg?: string | null;
-	panel?: string | null;
-	text?: string | null;
-	text_muted?: string | null;
-	border?: string | null;
-	border_soft?: string | null;
-	button_bg?: string | null;
-	button_bg_hover?: string | null;
-	button_text?: string | null;
-	button_text_hover?: string | null;
 };
 
 export type SiteThemeFonts = {
@@ -63,22 +52,22 @@ export type SiteThemeRadius = {
 export type SiteTheme = {
 	preset_key?: string | null;
 	fonts?: SiteThemeFonts | null;
-	primary_font?: string | null;
 	colors?: SiteThemeColors | null;
 	layout?: SiteThemeLayout | null;
 	radius?: SiteThemeRadius | null;
 };
 
-export type SiteIdentity = {
+/** Identity fields a client writes; the logo is chosen by media key only. */
+export type SiteIdentityInput = {
 	site_name: string;
-	logo_path?: string | null;
 	logo_media_key?: string | null;
-	logo_thumb_path?: string | null;
 	logo_alt_text?: string | null;
 };
 
-export type SiteBrand = {
-	site_name_font?: string | null;
+export type SiteIdentity = SiteIdentityInput & {
+	/** Read-only: resolved by the backend from logo_media_key. */
+	logo_path?: string | null;
+	logo_thumb_path?: string | null;
 };
 
 export type SiteSeoDefaults = {
@@ -89,13 +78,14 @@ export type SiteSeoDefaults = {
 export type SiteConfig = {
 	id: number;
 	identity: SiteIdentity;
-	brand: SiteBrand;
 	theme: SiteTheme;
 	seo_defaults: SiteSeoDefaults;
 };
 
-/** Body for PUT /admin/v2/site-config: everything except read-only fields. */
-export type SiteConfigUpdatePayload = Omit<SiteConfig, 'id'>;
+/** Body for PUT /admin/v1/site-config (SiteConfigReplace): no read-only fields. */
+export type SiteConfigReplacePayload = Omit<SiteConfig, 'id' | 'identity'> & {
+	identity: SiteIdentityInput;
+};
 
 export type ResolvedSiteTheme = {
 	fonts: {

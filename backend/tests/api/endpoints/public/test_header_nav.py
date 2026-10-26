@@ -41,7 +41,7 @@ def test_get_public_header_nav_inherits_site_config_header_colors(
         json={**HEADER_NAV_UPDATE, "background_color": None},
     )
     admin_client.patch(
-        "/api/admin/v2/site-config",
+        "/api/admin/v1/site-config",
         json={"theme": {"colors": {"header": {"bg": "#123456"}}}},
     )
 
@@ -59,7 +59,7 @@ def test_get_public_header_nav_uses_theme_value_for_blank_field(
 ) -> None:
     blank = {**HEADER_NAV_UPDATE, **{name: None for name, _ in HEADER_NAV_INHERITED_FIELDS}}
     admin_client.put("/api/admin/v1/header-nav", json=blank)
-    theme = admin_client.get("/api/admin/v2/site-config").json()["data"]["theme"]
+    theme = admin_client.get("/api/admin/v1/site-config").json()["data"]["theme"]
     expected: Any = theme
     for key in theme_path:
         expected = expected[key]
