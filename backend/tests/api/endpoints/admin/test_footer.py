@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import pytest
 from fastapi.testclient import TestClient
 
 from tests.support.api import assert_api_error, assert_api_success
@@ -70,10 +69,6 @@ def test_put_footer_rejects_unknown_layout_preset(admin_client: TestClient) -> N
     assert res.status_code == 422, res.text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Tenancy plan S2: request schemas do not forbid unknown fields yet",
-)
 def test_put_footer_rejects_unknown_field(admin_client: TestClient) -> None:
     payload = {**FOOTER_UPDATE, "typo_field": 1}
 

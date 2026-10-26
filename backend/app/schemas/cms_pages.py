@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class CmsPageBase(BaseModel):
@@ -26,10 +26,14 @@ class CmsPageBase(BaseModel):
 
 
 class CmsPageCreate(CmsPageBase):
-    pass
+    # Request body: an unknown or misspelled field is a 422, never silently dropped.
+    model_config = ConfigDict(extra="forbid")
 
 
 class CmsPageUpdate(BaseModel):
+    # Request body: an unknown or misspelled field is a 422, never silently dropped.
+    model_config = ConfigDict(extra="forbid")
+
     title: str | None = Field(default=None, min_length=1, max_length=255)
     path: str | None = Field(default=None, min_length=1, max_length=255)
     template: str | None = Field(default=None, min_length=1, max_length=100)

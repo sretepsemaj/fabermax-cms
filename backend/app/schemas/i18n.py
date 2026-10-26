@@ -1,9 +1,12 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class AdminLanguageUpdate(BaseModel):
+    # Request body: an unknown or misspelled field is a 422, never silently dropped.
+    model_config = ConfigDict(extra="forbid")
+
     admin_locale: str
 
 

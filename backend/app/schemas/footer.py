@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 FooterLayoutPreset = Literal[
     "minimal",
@@ -114,7 +114,8 @@ class FooterBase(BaseModel):
 
 
 class FooterUpdate(FooterBase):
-    pass
+    # Request body: an unknown or misspelled field is a 422, never silently dropped.
+    model_config = ConfigDict(extra="forbid")
 
 
 class FooterRead(FooterBase):

@@ -167,10 +167,6 @@ def test_rejected_null_site_name_leaves_site_readable(admin_client: TestClient) 
     assert header.status_code == 200, header.text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Tenancy plan S2: request schemas do not forbid unknown fields yet",
-)
 def test_put_site_config_rejects_unknown_field(admin_client: TestClient) -> None:
     payload = {**SITE_CONFIG_UPDATE, "typo_field": 1}
 

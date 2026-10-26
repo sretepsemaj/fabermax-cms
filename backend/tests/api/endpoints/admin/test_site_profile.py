@@ -145,3 +145,25 @@ def test_post_site_profile_rejects_setup_question_without_key(admin_client: Test
     res = admin_client.post(URL, json=payload)
 
     assert res.status_code == 422, res.text
+
+
+def test_post_site_profile_rejects_read_only_fields(admin_client: TestClient) -> None:
+    # Sending the GET response back unchanged includes id and timestamps.
+    current = _get_site_profile(admin_client)
+
+    res = admin_client.post(URL, json=current)
+
+    body = assert_api_error(
+        res, resource=RESOURCE, action="update", code="VALIDATION_ERROR", status_code=422
+    )
+    rejected = {detail["loc"][-1] for detail in body["error"]["details"]}
+    assert rejected == {"id", "created_at", "updated_at"}
+
+
+def test_post_site_profile_without_read_only_fields_succeeds(admin_client: TestClient) -> None:
+    current = _get_site_profile(admin_client)
+    editable = {k: v for k, v in current.items() if k not in {"id", "created_at", "updated_at"}}
+
+    res = admin_client.post(URL, json=editable)
+
+    assert_api_success(res, resource=RESOURCE, action="update")

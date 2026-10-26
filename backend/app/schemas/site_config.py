@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class SiteIdentity(BaseModel):
@@ -229,10 +229,14 @@ class SiteConfigBase(BaseModel):
 
 
 class SiteConfigUpdate(SiteConfigBase):
-    pass
+    # Request body: an unknown or misspelled field is a 422, never silently dropped.
+    model_config = ConfigDict(extra="forbid")
 
 
 class SiteConfigPatch(BaseModel):
+    # Request body: an unknown or misspelled field is a 422, never silently dropped.
+    model_config = ConfigDict(extra="forbid")
+
     identity: SiteIdentityPatch | None = None
     brand: SiteBrandPatch | None = None
     theme: SiteThemePatch | None = None

@@ -38,3 +38,6 @@ export type SiteProfile = {
 	created_at: string | null;
 	updated_at: string | null;
 };
+
+/** Body for POST /admin/v1/site-profile: everything except read-only fields. */
+export type SiteProfileUpdatePayload = Omit<SiteProfile, 'id' | 'created_at' | 'updated_at'>;

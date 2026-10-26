@@ -1,7 +1,7 @@
 import { apiFetch } from '../../../lib/api';
 import type { BaseOptions } from '../../../lib/types';
 import { normalizeSiteProfile } from '../core/normalize';
-import type { SiteProfile } from '../core/types';
+import type { SiteProfile, SiteProfileUpdatePayload } from '../core/types';
 
 export async function getAdminSiteProfile(options: BaseOptions = {}): Promise<SiteProfile> {
 	const data = await apiFetch<unknown>('/admin/v1/site-profile', {
@@ -13,7 +13,7 @@ export async function getAdminSiteProfile(options: BaseOptions = {}): Promise<Si
 }
 
 export async function updateAdminSiteProfile(
-	payload: SiteProfile,
+	payload: SiteProfileUpdatePayload,
 	options: BaseOptions = {},
 ): Promise<SiteProfile> {
 	const data = await apiFetch<unknown>('/admin/v1/site-profile', {

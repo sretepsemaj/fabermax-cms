@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class MediaVocabulary(BaseModel):
@@ -53,4 +53,5 @@ class SiteProfileRead(SiteProfileBase):
 
 
 class SiteProfileUpdate(SiteProfileBase):
-    pass
+    # Request body: an unknown or misspelled field is a 422, never silently dropped.
+    model_config = ConfigDict(extra="forbid")

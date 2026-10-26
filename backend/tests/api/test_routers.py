@@ -6,6 +6,7 @@ from typing import Any, get_args
 import pytest
 from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute
+from pydantic import BaseModel
 
 from app.api.deps import require_admin_user
 from app.main import app
@@ -82,3 +83,39 @@ def test_api_routes_are_named_resource_and_action(route: APIRoute) -> None:
     assert separator, f"{route.path} needs name='<resource>:<action>', got {route.name!r}"
     assert resource in get_args(ApiResource), f"{route.path}: unknown resource {resource!r}"
     assert action in get_args(ApiAction), f"{route.path}: unknown action {action!r}"
+
+
+def _body_models(dependant: Dependant) -> Iterator[type]:
+    for param in dependant.body_params:
+        annotation = param.field_info.annotation
+        if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+            yield annotation
+    for dependency in dependant.dependencies:
+        yield from _body_models(dependency)
+
+
+# Orion's agent request shapes are tightened later (schema audit A31).
+STRICT_BODY_ROUTES = [
+    pytest.param(route, model, id=f"{model.__name__} {route.path}")
+    for route in _routes()
+    if route.path.startswith("/api/") and not route.path.startswith("/api/orion/")
+    for model in _body_models(route.dependant)
+]
+
+
+@pytest.mark.parametrize(("route", "model"), STRICT_BODY_ROUTES)
+def test_json_request_bodies_reject_unknown_fields(route: APIRoute, model: type[BaseModel]) -> None:
+    assert model.model_config.get("extra") == "forbid", (
+        f"{model.__name__} ({route.path}) must set model_config = ConfigDict(extra='forbid')"
+    )
+
+
+def test_strict_body_list_covers_login() -> None:
+    names = {
+        model.__name__
+        for route in _routes()
+        if route.path.startswith("/api/")
+        for model in _body_models(route.dependant)
+    }
+
+    assert {"AdminLoginRequest", "AdminSignupRequest", "SiteConfigPatch"} <= names

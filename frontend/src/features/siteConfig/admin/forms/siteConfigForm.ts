@@ -1,5 +1,5 @@
 import { normalizeHexColor } from '../../../../lib/cssColor';
-import type { SiteConfig, SiteTheme, SiteThemeColors, SiteThemeFonts } from '../../core/types';
+import type { SiteConfigUpdatePayload, SiteTheme, SiteThemeColors, SiteThemeFonts } from '../../core/types';
 import {
 	SITE_THEME_COLOR_KEYS,
 	SITE_THEME_LAYOUT_KEYS,
@@ -111,13 +111,12 @@ function parseSiteThemeForm(form: FormData): SiteTheme {
 	};
 }
 
-export function parseSiteConfigForm(form: FormData): SiteConfig {
+export function parseSiteConfigForm(form: FormData): SiteConfigUpdatePayload {
 	const siteName = readTrimmed(form, 'site_name') || 'My Site';
 	const theme = parseSiteThemeForm(form);
 	const brandFont = theme.fonts?.brand ?? null;
 
 	return {
-		id: 1,
 		identity: {
 			site_name: siteName,
 			logo_path: readOptionalString(form, 'logo_path'),

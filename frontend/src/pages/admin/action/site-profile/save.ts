@@ -90,8 +90,10 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			delete nextMetadata.starter_page_paths;
 		}
 
+		// The update body takes every field except the read-only ones.
+		const { id: _id, created_at: _createdAt, updated_at: _updatedAt, ...editable } = current;
 		const next = {
-			...current,
+			...editable,
 			profile_key: nextProfileKey,
 			profile_version: String(draftProposal?.profile_version || current.profile_version || '').trim() || current.profile_version,
 			label: nextProfileKey === 'general_website' || nextProfileKey === 'artist_portfolio'

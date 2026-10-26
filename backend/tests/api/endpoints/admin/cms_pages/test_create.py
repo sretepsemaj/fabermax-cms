@@ -189,3 +189,14 @@ def test_create_media_page_fills_default_content(admin_client: TestClient) -> No
     page = create_page(admin_client, payload)
 
     assert_default_content_contract("media", page["content"])
+
+
+def test_create_page_rejects_misspelled_field(admin_client: TestClient) -> None:
+    payload = {**page_payload("/about"), "pubished": True}
+
+    res = admin_client.post(URL, json=payload)
+
+    body = assert_api_error(
+        res, resource=RESOURCE, action="create", code="VALIDATION_ERROR", status_code=422
+    )
+    assert body["error"]["details"][0]["loc"] == ["body", "pubished"]

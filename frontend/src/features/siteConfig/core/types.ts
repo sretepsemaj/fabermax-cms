@@ -94,6 +94,9 @@ export type SiteConfig = {
 	seo_defaults: SiteSeoDefaults;
 };
 
+/** Body for PUT /admin/v2/site-config: everything except read-only fields. */
+export type SiteConfigUpdatePayload = Omit<SiteConfig, 'id'>;
+
 export type ResolvedSiteTheme = {
 	fonts: {
 		primary: string;

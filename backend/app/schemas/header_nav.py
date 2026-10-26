@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 LayoutPreset = Literal[
     "logo-site-inline-split",
@@ -135,7 +135,8 @@ class HeaderNavBase(BaseModel):
 
 
 class HeaderNavUpdate(HeaderNavBase):
-    pass
+    # Request body: an unknown or misspelled field is a 422, never silently dropped.
+    model_config = ConfigDict(extra="forbid")
 
 
 class HeaderNavRead(HeaderNavBase):

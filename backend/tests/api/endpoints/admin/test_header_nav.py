@@ -194,10 +194,6 @@ def test_put_header_nav_rejects_non_boolean_sticky(admin_client: TestClient) -> 
     assert res.status_code == 422, res.text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Tenancy plan S2: request schemas do not forbid unknown fields yet",
-)
 def test_put_header_nav_rejects_unknown_field(admin_client: TestClient) -> None:
     payload = {**HEADER_NAV_UPDATE, "typo_field": 1}
 

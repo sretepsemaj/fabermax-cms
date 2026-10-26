@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Any, Literal
 from urllib.parse import unquote, urlsplit
 
-from pydantic import AnyHttpUrl, BaseModel, Field, field_validator
+from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, field_validator
 
 ExportIssueSeverity = Literal["warning", "error"]
 ExportRunStatus = Literal["created", "preflight_failed", "blocked", "repo_shaped", "complete", "failed"]
@@ -19,6 +19,8 @@ class ExportSettings(BaseModel):
 
 class ExportBuildSettings(ExportSettings):
     """Strict new-build input; ExportSettings remains readable for historical runs."""
+    # Request body: an unknown or misspelled field is a 422, never silently dropped.
+    model_config = ConfigDict(extra="forbid")
 
     public_site_url: str = Field(...)
 

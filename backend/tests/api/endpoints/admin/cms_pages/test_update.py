@@ -188,3 +188,13 @@ def test_patch_unknown_page_returns_404(admin_client: TestClient) -> None:
     res = admin_client.patch(page_url(MISSING_ID), json={"title": "Nope"})
 
     assert_page_not_found(res, "update")
+
+
+def test_patch_page_rejects_misspelled_field(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.patch(page_url(created["id"]), json={"pubished": False})
+
+    assert_api_error(
+        res, resource=RESOURCE, action="update", code="VALIDATION_ERROR", status_code=422
+    )

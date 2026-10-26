@@ -1,7 +1,10 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class AdminLoginRequest(BaseModel):
+    # Request body: an unknown or misspelled field is a 422, never silently dropped.
+    model_config = ConfigDict(extra="forbid")
+
     username: str | None = None
     email: str | None = None
     password: str
@@ -20,6 +23,9 @@ class AdminLoginResponse(BaseModel):
 
 
 class AdminSignupRequest(BaseModel):
+    # Request body: an unknown or misspelled field is a 422, never silently dropped.
+    model_config = ConfigDict(extra="forbid")
+
     email: str
     password: str
     invite_token: str
