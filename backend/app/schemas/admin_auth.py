@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -10,16 +12,16 @@ class AdminLoginRequest(BaseModel):
     password: str
 
 
-class AdminUserResponse(BaseModel):
+class AdminUserRead(BaseModel):
     id: int
     username: str
     email: str | None = None
     is_active: bool
-    last_login_at: str | None = None
+    last_login_at: datetime | None = None
 
 
-class AdminLoginResponse(BaseModel):
-    user: AdminUserResponse
+class AdminLoginResult(BaseModel):
+    user: AdminUserRead
 
 
 class AdminSignupRequest(BaseModel):
@@ -31,13 +33,13 @@ class AdminSignupRequest(BaseModel):
     invite_token: str
 
 
-class AdminSignupResponse(BaseModel):
-    user: AdminUserResponse
+class AdminSignupResult(BaseModel):
+    user: AdminUserRead
 
 
-class AdminMeResponse(BaseModel):
-    user: AdminUserResponse
+class AdminMeRead(BaseModel):
+    user: AdminUserRead
 
 
-class AdminLogoutResponse(BaseModel):
+class AdminLogoutResult(BaseModel):
     logged_out: bool = True

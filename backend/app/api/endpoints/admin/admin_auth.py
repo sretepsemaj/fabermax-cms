@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
-
 from fastapi import APIRouter, Depends, Response
-from fastapi.responses import JSONResponse
 
 from app.api.deps import (
     perform_admin_login,
@@ -13,10 +10,11 @@ from app.api.deps import (
 )
 from app.models.admin_user import AdminUser
 from app.schemas.admin_auth import (
-    AdminLoginResponse,
-    AdminLogoutResponse,
-    AdminMeResponse,
-    AdminSignupResponse,
+    AdminLoginResult,
+    AdminLogoutResult,
+    AdminMeRead,
+    AdminSignupResult,
+    AdminUserRead,
 )
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.services.auth._config import (
@@ -29,33 +27,31 @@ from app.services.auth._config import (
 router = APIRouter()
 
 
-def _admin_user_response(user: AdminUser) -> dict[str, Any]:
-    data = {
-        "id": user.id,
-        "username": user.username,
-        "is_active": bool(user.is_active),
-        "last_login_at": user.last_login_at.isoformat() if user.last_login_at else None,
-    }
-    if user.email is not None:
-        data["email"] = user.email
-    return data
+def _user_read(user: AdminUser) -> AdminUserRead:
+    return AdminUserRead(
+        id=user.id,
+        username=user.username,
+        email=user.email,
+        is_active=bool(user.is_active),
+        last_login_at=user.last_login_at,
+    )
 
 
-def _auth_success_response(data: dict[str, Any], action: str) -> JSONResponse:
-    return JSONResponse(
-        content={
-            "ok": True,
-            "data": data,
-            "meta": {"resource": "admin.auth", "action": action, "count": None},
-            "error": None,
-        }
+def _set_session_cookie(response: Response, raw_token: str) -> None:
+    response.set_cookie(
+        key=admin_session_cookie_name(),
+        value=raw_token,
+        httponly=True,
+        samesite=admin_session_cookie_samesite(),
+        secure=admin_session_cookie_secure(),
+        max_age=admin_cookie_max_age_seconds(),
+        path="/",
     )
 
 
 @router.post(
     "/login",
-    response_model=ApiResponse[AdminLoginResponse],
-    response_model_exclude_none=True,
+    response_model=ApiResponse[AdminLoginResult],
     summary="Log in to the admin API",
     description=(
         "Authenticates an admin user and sets the admin session cookie. "
@@ -67,28 +63,20 @@ def _auth_success_response(data: dict[str, Any], action: str) -> JSONResponse:
 def login(
     response: Response,
     result: tuple[AdminUser, str] = Depends(perform_admin_login),
-) -> JSONResponse:
+) -> ApiResponse[AdminLoginResult]:
     user, raw_token = result
-
-    auth_response = _auth_success_response(
-        {"user": _admin_user_response(user)}, "login"
+    _set_session_cookie(response, raw_token)
+    return ApiResponse(
+        ok=True,
+        data=AdminLoginResult(user=_user_read(user)),
+        meta=ApiMeta(resource="admin.auth", action="login"),
+        error=None,
     )
-    auth_response.set_cookie(
-        key=admin_session_cookie_name(),
-        value=raw_token,
-        httponly=True,
-        samesite=admin_session_cookie_samesite(),
-        secure=admin_session_cookie_secure(),
-        max_age=admin_cookie_max_age_seconds(),
-        path="/",
-    )
-    return auth_response
 
 
 @router.post(
     "/signup",
-    response_model=ApiResponse[AdminSignupResponse],
-    response_model_exclude_none=True,
+    response_model=ApiResponse[AdminSignupResult],
     summary="Sign up for the admin API",
     description=(
         "Creates an invited admin user and sets the admin session cookie. "
@@ -100,27 +88,20 @@ def login(
 def signup(
     response: Response,
     result: tuple[AdminUser, str] = Depends(perform_admin_signup),
-) -> JSONResponse:
+) -> ApiResponse[AdminSignupResult]:
     user, raw_token = result
-
-    auth_response = _auth_success_response(
-        {"user": _admin_user_response(user)}, "signup"
+    _set_session_cookie(response, raw_token)
+    return ApiResponse(
+        ok=True,
+        data=AdminSignupResult(user=_user_read(user)),
+        meta=ApiMeta(resource="admin.auth", action="signup"),
+        error=None,
     )
-    auth_response.set_cookie(
-        key=admin_session_cookie_name(),
-        value=raw_token,
-        httponly=True,
-        samesite=admin_session_cookie_samesite(),
-        secure=admin_session_cookie_secure(),
-        max_age=admin_cookie_max_age_seconds(),
-        path="/",
-    )
-    return auth_response
 
 
 @router.post(
     "/logout",
-    response_model=ApiResponse[AdminLogoutResponse],
+    response_model=ApiResponse[AdminLogoutResult],
     summary="Log out of the admin API",
     description=(
         "Revokes the current admin session cookie when one is present and clears it from the response."
@@ -131,7 +112,7 @@ def signup(
 def logout(
     response: Response,
     _: None = Depends(perform_admin_logout),
-) -> ApiResponse[AdminLogoutResponse]:
+) -> ApiResponse[AdminLogoutResult]:
     response.delete_cookie(
         key=admin_session_cookie_name(),
         path="/",
@@ -140,7 +121,7 @@ def logout(
     )
     return ApiResponse(
         ok=True,
-        data=AdminLogoutResponse(logged_out=True),
+        data=AdminLogoutResult(logged_out=True),
         meta=ApiMeta(resource="admin.auth", action="logout"),
         error=None,
     )
@@ -148,8 +129,7 @@ def logout(
 
 @router.get(
     "/me",
-    response_model=ApiResponse[AdminMeResponse],
-    response_model_exclude_none=True,
+    response_model=ApiResponse[AdminMeRead],
     summary="Get the current admin user",
     description=(
         "Returns the admin user for the current valid session cookie. "
@@ -158,5 +138,10 @@ def logout(
     response_description="The current admin user wrapped in the standard API envelope.",
     name="admin.auth:get",
 )
-def me(user: AdminUser = Depends(require_admin_user)) -> JSONResponse:
-    return _auth_success_response({"user": _admin_user_response(user)}, "get")
+def me(user: AdminUser = Depends(require_admin_user)) -> ApiResponse[AdminMeRead]:
+    return ApiResponse(
+        ok=True,
+        data=AdminMeRead(user=_user_read(user)),
+        meta=ApiMeta(resource="admin.auth", action="get"),
+        error=None,
+    )

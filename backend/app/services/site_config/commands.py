@@ -44,10 +44,6 @@ def logo_media_resolver(db: Session):
     return resolve
 
 
-def get_site_config_row(db: Session) -> SiteConfig | None:
-    return db.get(SiteConfig, 1)
-
-
 def create_default_site_config_row(db: Session) -> SiteConfig:
     defaults = default_site_config()
     row = SiteConfig(

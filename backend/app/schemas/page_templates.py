@@ -23,7 +23,7 @@ class PageTemplateField(BaseModel):
     ui: str | None = None
 
 
-class PageTemplateDetail(BaseModel):
+class PageTemplateRead(BaseModel):
     value: str
     label: str
     description: str | None = None

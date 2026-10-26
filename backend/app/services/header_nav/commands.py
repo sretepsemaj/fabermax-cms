@@ -8,10 +8,6 @@ from app.services.header_nav._normalizers import blank_to_none
 from app.services.header_nav._serializers import serialize_header_nav
 
 
-def get_header_nav_row(db: Session) -> HeaderNavSettings | None:
-    return db.get(HeaderNavSettings, 1)
-
-
 def create_default_header_nav_row(db: Session) -> HeaderNavSettings:
     settings = HeaderNavSettings(id=1)
     db.add(settings)

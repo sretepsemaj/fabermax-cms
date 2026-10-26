@@ -3,7 +3,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 
-class MediaItem(BaseModel):
+class MediaRead(BaseModel):
     id: str | None = None
     file_key: str
 
@@ -37,14 +37,14 @@ class MediaItem(BaseModel):
     updated_at: str | None = None
 
 
-class MediaLabelItem(BaseModel):
+class MediaLabelRead(BaseModel):
     value: str
     label: str
     count: int
     collection: str | None = None
 
 
-class MediaLabels(BaseModel):
-    roles: list[MediaLabelItem] = Field(default_factory=list)
-    collections: list[MediaLabelItem] = Field(default_factory=list)
-    categories: list[MediaLabelItem] = Field(default_factory=list)
+class MediaLabelsRead(BaseModel):
+    roles: list[MediaLabelRead] = Field(default_factory=list)
+    collections: list[MediaLabelRead] = Field(default_factory=list)
+    categories: list[MediaLabelRead] = Field(default_factory=list)

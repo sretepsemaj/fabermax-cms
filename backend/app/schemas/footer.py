@@ -121,6 +121,3 @@ class FooterUpdate(FooterBase):
 class FooterRead(FooterBase):
     id: int
     updated_at: datetime
-
-    class Config:
-        from_attributes = True

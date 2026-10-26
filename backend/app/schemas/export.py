@@ -150,9 +150,5 @@ class ExportPublishData(BaseModel):
     result: ExportPublishResult
 
 
-class ExportRunsData(BaseModel):
-    items: list[ExportRun] = Field(default_factory=list)
-
-
 class ExportRunData(BaseModel):
     run: ExportRun

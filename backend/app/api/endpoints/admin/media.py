@@ -25,7 +25,7 @@ from app.schemas.api_response import (
     MediaData,
     MediaDeleteData,
 )
-from app.schemas.media import MediaItem, MediaLabels
+from app.schemas.media import MediaLabelsRead, MediaRead
 from app.services.media.commands import (
     delete_admin_media_db,
     save_admin_media_db,
@@ -68,7 +68,7 @@ def media_api_exception(exc: HTTPException, action: ApiAction) -> ApiException:
 
 @router.get(
     "",
-    response_model=ApiResponse[ApiListData[MediaItem]],
+    response_model=ApiResponse[ApiListData[MediaRead]],
     summary="List admin image media",
     name="admin.media:list",
 )
@@ -89,7 +89,7 @@ def list_image_media_admin(
 
 @router.get(
     "/labels",
-    response_model=ApiResponse[MediaLabels],
+    response_model=ApiResponse[MediaLabelsRead],
     summary="List admin media labels",
     name="admin.media:get",
 )
@@ -110,7 +110,7 @@ def get_media_labels_admin(
 
 @router.get(
     "/{file_key}",
-    response_model=ApiResponse[MediaData[MediaItem]],
+    response_model=ApiResponse[MediaData[MediaRead]],
     summary="Get admin image media",
     name="admin.media:get",
 )
@@ -134,7 +134,7 @@ def get_image_media_admin(
 
 @router.post(
     "/upload",
-    response_model=ApiResponse[MediaData[MediaItem]],
+    response_model=ApiResponse[MediaData[MediaRead]],
     summary="Upload image media",
     name="admin.media:create",
 )
@@ -193,7 +193,7 @@ async def upload_image_media_admin(
 
 @router.post(
     "/{file_key}/save",
-    response_model=ApiResponse[MediaData[MediaItem]],
+    response_model=ApiResponse[MediaData[MediaRead]],
     summary="Save image media",
     name="admin.media:update",
 )
@@ -277,7 +277,7 @@ async def save_image_media_admin(
 
 @router.delete(
     "/{file_key}",
-    response_model=ApiResponse[MediaDeleteData[MediaItem]],
+    response_model=ApiResponse[MediaDeleteData[MediaRead]],
     summary="Delete image media",
     name="admin.media:delete",
 )

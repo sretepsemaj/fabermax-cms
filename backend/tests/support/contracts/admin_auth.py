@@ -2,9 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
-ADMIN_USER_KEYS = {"id", "username", "is_active", "last_login_at"}
-# Users created through signup also carry an email; legacy users omit the key.
-ADMIN_USER_WITH_EMAIL_KEYS = ADMIN_USER_KEYS | {"email"}
+# Every user has the same keys; email is null for users created without one.
+ADMIN_USER_KEYS = {"id", "username", "email", "is_active", "last_login_at"}
 LOGOUT_KEYS = {"logged_out"}
 
 
@@ -20,18 +19,22 @@ def assert_admin_user_data(data: Any, *, with_email: bool) -> dict[str, Any]:
 
 def assert_admin_user_contract(user: Any, *, with_email: bool) -> None:
     assert isinstance(user, dict), "user must be an object"
-    expected = ADMIN_USER_WITH_EMAIL_KEYS if with_email else ADMIN_USER_KEYS
-    assert set(user.keys()) == expected, (
-        f"user keys mismatch: missing {expected - set(user)}, "
-        f"extra {set(user) - expected}"
+    assert set(user.keys()) == ADMIN_USER_KEYS, (
+        f"user keys mismatch: missing {ADMIN_USER_KEYS - set(user)}, "
+        f"extra {set(user) - ADMIN_USER_KEYS}"
     )
 
     assert isinstance(user["id"], int)
     assert isinstance(user["username"], str) and user["username"]
     assert isinstance(user["is_active"], bool)
-    assert user["last_login_at"] is None or isinstance(user["last_login_at"], str)
+    last_login_at = user["last_login_at"]
+    assert last_login_at is None or (
+        isinstance(last_login_at, str) and last_login_at.endswith(("Z", "+00:00"))
+    ), f"last_login_at must be null or carry a UTC offset: {last_login_at!r}"
     if with_email:
         assert isinstance(user["email"], str) and user["email"]
+    else:
+        assert user["email"] is None
 
 
 def assert_logout_data(data: Any) -> None:

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.schemas.api_response import ApiAction, ApiListData, ApiMeta, ApiResponse
-from app.schemas.media import MediaItem, MediaLabels
+from app.schemas.media import MediaLabelsRead, MediaRead
 from app.services.media.queries import (
     get_public_media_labels_db,
     list_public_featured_media_db,
@@ -23,7 +23,7 @@ def media_meta(action: ApiAction, count: int | None = None) -> ApiMeta:
     return ApiMeta(resource=RESOURCE, action=action, count=count)
 
 
-@router.get("", response_model=ApiResponse[ApiListData[MediaItem]], name="public.media:list")
+@router.get("", response_model=ApiResponse[ApiListData[MediaRead]], name="public.media:list")
 def list_public_media(
     limit: int = Query(24, ge=1, le=100),
     offset: int = Query(0, ge=0),
@@ -53,7 +53,7 @@ def list_public_media(
     )
 
 
-@router.get("/labels", response_model=ApiResponse[MediaLabels], name="public.media:get")
+@router.get("/labels", response_model=ApiResponse[MediaLabelsRead], name="public.media:get")
 def get_public_media_labels(
     media_role: str = Query("media_image"),
     db: Session = Depends(get_db),
@@ -68,7 +68,7 @@ def get_public_media_labels(
     )
 
 
-@router.get("/featured", response_model=ApiResponse[ApiListData[MediaItem]], name="public.media:list")
+@router.get("/featured", response_model=ApiResponse[ApiListData[MediaRead]], name="public.media:list")
 def list_public_featured_media(
     limit: int = Query(12, ge=1, le=50),
     db: Session = Depends(get_db),

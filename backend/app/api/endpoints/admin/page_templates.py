@@ -13,7 +13,7 @@ from app.schemas.api_response import (
     ApiResponse,
     TemplateData,
 )
-from app.schemas.page_templates import PageTemplateDetail
+from app.schemas.page_templates import PageTemplateRead
 
 router = APIRouter()
 
@@ -38,14 +38,14 @@ def template_not_found(template: str) -> ApiException:
 
 @router.get(
     "",
-    response_model=ApiResponse[ApiListData[PageTemplateDetail]],
+    response_model=ApiResponse[ApiListData[PageTemplateRead]],
     name="admin.page_templates:list",
 )
 def get_page_templates(
     _: None = Depends(require_admin),
-) -> ApiResponse[ApiListData[PageTemplateDetail]]:
+) -> ApiResponse[ApiListData[PageTemplateRead]]:
     templates = [
-        PageTemplateDetail.model_validate(template)
+        PageTemplateRead.model_validate(template)
         for template in list_templates()
     ]
 
@@ -59,13 +59,13 @@ def get_page_templates(
 
 @router.get(
     "/{template}",
-    response_model=ApiResponse[TemplateData[PageTemplateDetail]],
+    response_model=ApiResponse[TemplateData[PageTemplateRead]],
     name="admin.page_templates:get",
 )
 def get_page_template(
     template: str,
     _: None = Depends(require_admin),
-) -> ApiResponse[TemplateData[PageTemplateDetail]]:
+) -> ApiResponse[TemplateData[PageTemplateRead]]:
     metadata = get_template(template)
 
     if metadata is None:
@@ -73,7 +73,7 @@ def get_page_template(
 
     return ApiResponse(
         ok=True,
-        data=TemplateData(template=PageTemplateDetail.model_validate(metadata)),
+        data=TemplateData(template=PageTemplateRead.model_validate(metadata)),
         meta=template_meta("get"),
         error=None,
     )

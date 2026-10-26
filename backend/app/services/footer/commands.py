@@ -14,10 +14,6 @@ from app.services.footer._normalizers import (
 from app.services.footer._serializers import serialize_footer
 
 
-def get_footer_row(db: Session) -> FooterSettings | None:
-    return db.get(FooterSettings, 1)
-
-
 def create_default_footer_row(db: Session) -> FooterSettings:
     settings = FooterSettings(id=1, content_json=normalize_footer_content({}))
     db.add(settings)

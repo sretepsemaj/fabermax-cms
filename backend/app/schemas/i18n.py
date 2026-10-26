@@ -10,7 +10,7 @@ class AdminLanguageUpdate(BaseModel):
     admin_locale: str
 
 
-class I18nMessagesData(BaseModel):
+class I18nMessagesRead(BaseModel):
     locale: str
     fallback_locale: str
     namespaces: list[str] = Field(default_factory=list)

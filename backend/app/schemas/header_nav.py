@@ -143,9 +143,6 @@ class HeaderNavRead(HeaderNavBase):
     id: int
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
-
 
 class HeaderNavInherited(BaseModel):
     """Site theme values the header uses wherever its own field is empty."""

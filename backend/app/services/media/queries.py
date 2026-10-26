@@ -10,7 +10,6 @@ from app.models import Media
 
 from ._pagination import safe_limit, safe_offset
 from ._paths import normalize_file_key
-from ._policies import is_public_visible
 from ._serializers import row_to_media_item
 
 
@@ -168,19 +167,6 @@ def list_public_media_db(
     )
 
     return [row_to_media_item(row) for row in rows]
-
-
-def get_public_media_db(db: Session, file_key: str) -> dict[str, Any]:
-    key = normalize_file_key(file_key)
-
-    row = db.execute(
-        select(Media).where(Media.file_key == key)
-    ).scalar_one_or_none()
-
-    if row is None or not is_public_visible(row):
-        raise HTTPException(404, "Media not found")
-
-    return row_to_media_item(row)
 
 
 def list_public_featured_media_db(

@@ -90,10 +90,6 @@ class ApiListData(BaseModel, Generic[T]):
     items: list[T] = Field(default_factory=empty_items)
 
 
-class AdminPageData(BaseModel, Generic[T]):
-    page: T
-
-
 class DeleteData(BaseModel):
     deleted: bool = True
     id: int
