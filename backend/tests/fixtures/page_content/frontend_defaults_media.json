@@ -1,0 +1,26 @@
+{
+  "template": "media",
+  "source": "frontend templates/*/sections/defaults.ts and media/schema/content.ts",
+  "content": {
+    "show_page_header": true,
+    "page_header": {
+      "eyebrow": "",
+      "heading": "Gallery",
+      "intro": ""
+    },
+    "source": {
+      "mode": "filtered",
+      "media_role": "media_image",
+      "collection": ""
+    },
+    "display": {
+      "layout_variant": "grid",
+      "show_title": true,
+      "show_description": false,
+      "show_price": true,
+      "show_collection": false,
+      "show_materials": false
+    },
+    "links": []
+  }
+}

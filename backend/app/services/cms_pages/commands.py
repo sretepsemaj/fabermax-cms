@@ -7,33 +7,32 @@ from sqlalchemy.orm import Session
 from app.models import CmsPage
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.services.cms_pages._paths import validate_page_path_db
-from app.services.cms_pages._payloads import payload_to_update_dict
 from app.services.cms_pages._serializers import serialize_page_row
 from app.services.cms_pages._templates import (
-    normalize_create_page_payload,
-    normalize_update_page_payload,
+    prepare_create_fields,
+    prepare_update_fields,
 )
 
 
 def create_admin_page_db(db: Session, payload: CmsPageCreate) -> dict[str, Any]:
-    normalized_payload = normalize_create_page_payload(payload)
+    data = prepare_create_fields(payload)
     normalized_path = validate_page_path_db(
         db,
-        normalized_payload.path,
-        template=normalized_payload.template,
+        data["path"],
+        template=data["template"],
     )
 
     page = CmsPage(
-        title=normalized_payload.title,
+        title=data["title"],
         path=normalized_path,
-        template=normalized_payload.template,
-        published=normalized_payload.published,
-        show_in_nav=normalized_payload.show_in_nav,
-        nav_label=normalized_payload.nav_label,
-        nav_order=normalized_payload.nav_order,
-        seo_title=normalized_payload.seo_title,
-        seo_description=normalized_payload.seo_description,
-        content_json=normalized_payload.content,
+        template=data["template"],
+        published=data["published"],
+        show_in_nav=data["show_in_nav"],
+        nav_label=data["nav_label"],
+        nav_order=data["nav_order"],
+        seo_title=data["seo_title"],
+        seo_description=data["seo_description"],
+        content_json=data["content"],
     )
 
     db.add(page)
@@ -48,12 +47,11 @@ def update_admin_page_db(
     page: CmsPage,
     payload: CmsPageUpdate,
 ) -> dict[str, Any]:
-    normalized_payload = normalize_update_page_payload(
+    data = prepare_update_fields(
         payload,
         current_template=page.template,
         current_content=page.content_json,
     )
-    data = payload_to_update_dict(normalized_payload)
 
     # The path rules depend on the template (only Home may live at /), so a
     # template change must re-check the current path even when path is not sent.

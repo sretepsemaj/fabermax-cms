@@ -29,12 +29,56 @@ def page_payload(
         "nav_order": nav_order,
         "seo_title": f"{title} SEO",
         "seo_description": f"{title} SEO description",
-        "content": {
-            "sections": [
-                {"layout": "centered", "heading": title, "body": f"{title} body"},
-            ]
-        },
+        "content": page_content(template, title),
     }
+
+
+def page_content(template: str, title: str = "Test Page") -> dict[str, Any]:
+    """Valid, non-default content for `template` that names the page title."""
+    normalized = template.strip().lower()
+    if normalized == "media":
+        return {
+            "show_page_header": True,
+            "page_header": {"eyebrow": "", "heading": title, "intro": f"{title} intro"},
+            "source": {"mode": "filtered", "media_role": "media_image", "collection": "work"},
+            "display": {
+                "layout_variant": "grid",
+                "show_title": True,
+                "show_description": True,
+                "show_price": False,
+                "show_collection": False,
+                "show_materials": False,
+            },
+            "links": [],
+        }
+    if normalized == "custom":
+        return {"anything": {"goes": [title]}}
+    return sections_content(SECTION_SAMPLES.get(normalized, SECTION_SAMPLES["content"])(title))
+
+
+def sections_content(*sections: dict[str, Any]) -> dict[str, Any]:
+    return {"schema": "page.sections.v1", "sections": list(sections)}
+
+
+def section(type_: str, layout: str, content: dict[str, Any], *, id_: str = "") -> dict[str, Any]:
+    return {"id": id_ or f"sec_{type_}", "type": type_, "layout": layout, "content": content}
+
+
+def action(label: str = "", href: str = "") -> dict[str, Any]:
+    return {"label": label, "target_type": "external_url", "page_id": None, "href": href}
+
+
+SECTION_SAMPLES: dict[str, Any] = {
+    "home": lambda title: section(
+        "hero", "hero.centered", {"headline": title, "primary_action": action("Go", "/go")}
+    ),
+    "contact": lambda title: section(
+        "contact_details", "contact_details.left", {"email": "hello@example.com", "phone": title}
+    ),
+    "content": lambda title: section(
+        "rich_text", "rich_text.default", {"heading": title, "body": f"{title} body"}
+    ),
+}
 
 
 # A PATCH /pages/{id} body that hides a page, as the old flow did.
@@ -60,7 +104,7 @@ LEGACY_PAGE_FIELDS: dict[str, Any] = {"title": "", "seo_title": "x" * 120}
 
 def seed_page_row(db: Session, path: str, **fields: Any) -> CmsPage:
     """Insert a page directly, bypassing API validation, and return it."""
-    page = CmsPage(path=path, template="content", published=True, content_json={}, **fields)
+    page = CmsPage(**{"template": "content", "published": True, "content_json": {}, **fields}, path=path)
     db.add(page)
     db.commit()
     db.refresh(page)

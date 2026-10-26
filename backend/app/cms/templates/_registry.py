@@ -1,32 +1,38 @@
+"""The one registry of page templates, `custom` included."""
+
 from __future__ import annotations
 
-from . import contact, content, home, media
-from ._types import PageTemplateDefinition, PageTemplateMetadata
+from typing import get_args
+
+from app.schemas.page_templates import PageTemplateValue
+
+from . import contact, content, custom, home, media
+from ._types import PageTemplateDefinition
+
+_DEFINITIONS: dict[str, PageTemplateDefinition] = {
+    definition.value: definition
+    for definition in (
+        home.DEFINITION,
+        contact.DEFINITION,
+        content.DEFINITION,
+        media.DEFINITION,
+        custom.DEFINITION,
+    )
+}
+
+# The request schemas type `template` with PageTemplateValue; it must name
+# exactly the registered templates.
+if set(_DEFINITIONS) != set(get_args(PageTemplateValue)):
+    raise RuntimeError("PageTemplateValue does not match the page template registry")
 
 
-def list_template_definitions() -> list[PageTemplateDefinition]:
-    return [
-        home.get_template_definition(),
-        contact.get_template_definition(),
-        content.get_template_definition(),
-        media.get_template_definition(),
-    ]
+def normalize_template_value(value: object) -> str:
+    return str(value or "").strip().lower()
 
 
-def get_template_definition(value: str) -> PageTemplateDefinition | None:
-    normalized = str(value or "").strip().lower()
-    for definition in list_template_definitions():
-        if definition["value"] == normalized:
-            return definition
-    return None
+def list_templates() -> list[PageTemplateDefinition]:
+    return list(_DEFINITIONS.values())
 
 
-def list_templates() -> list[PageTemplateMetadata]:
-    return [definition["metadata"] for definition in list_template_definitions()]
-
-
-def get_template(value: str) -> PageTemplateMetadata | None:
-    definition = get_template_definition(value)
-    if definition is None:
-        return None
-    return definition["metadata"]
+def get_template(value: object) -> PageTemplateDefinition | None:
+    return _DEFINITIONS.get(normalize_template_value(value))

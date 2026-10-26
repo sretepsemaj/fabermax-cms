@@ -43,7 +43,6 @@ starts Uvicorn on `http://localhost:4010`.
 | Header nav | `header_nav_flow` | included | `admin.header_nav`, `public.header_nav` | singleton update, public reflect, restore |
 | Footer | `footer_flow` | included | `admin.footer`, `public.footer` | singleton update, public reflect, restore |
 | CMS pages | `cms_pages_flow` | included | `admin.pages`, `public.pages` | create, read, patch, visibility, delete |
-| CMS templates | `cms_templates_flow` | none | `admin.page_templates` | read-only list/get contract |
 | Media | `media_flow` | included | `admin.media`, `public.media | upload, publish, media cleanup, delete |
 
 ## Known Gaps
@@ -60,7 +59,6 @@ python3 -m tests.api.admin.site_config.site_config_flow
 python3 -m tests.api.admin.header_nav.header_nav_flow
 python3 -m tests.api.admin.footer.footer_flow
 python3 -m tests.api.admin.cms_pages.cms_pages_flow
-python3 -m tests.api.admin.cms_templates.cms_templates_flow
 python3 -m tests.api.admin.media.media_flow
 ```
 

@@ -102,7 +102,11 @@ async def domain_error_handler(request: Request, exc: Exception) -> JSONResponse
         raise exc
 
     return _error_response(
-        request, status_code=exc.status_code, code=exc.code, message=exc.message
+        request,
+        status_code=exc.status_code,
+        code=exc.code,
+        message=exc.message,
+        details=exc.details,
     )
 
 

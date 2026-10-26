@@ -20,6 +20,7 @@ from tests.support.helpers.cms_pages import (
 )
 from tests.support.payloads.cms_pages import (
     create_page,
+    page_content,
     page_payload,
 )
 
@@ -92,10 +93,13 @@ def test_create_page_accepts_every_listed_template(
     assert_api_success(res, resource=RESOURCE, action="create", status_code=201)
 
 
-def test_create_page_with_unknown_template_returns_400(admin_client: TestClient) -> None:
+def test_create_page_with_unknown_template_returns_422(admin_client: TestClient) -> None:
     res = admin_client.post(URL, json=page_payload("/about", template="not-a-template"))
 
-    assert res.status_code == 400, res.text
+    body = assert_api_error(
+        res, resource=RESOURCE, action="create", code="VALIDATION_ERROR", status_code=422
+    )
+    assert body["error"]["details"][0]["loc"] == ["body", "template"]
 
 
 def test_create_page_with_duplicate_path_returns_409(admin_client: TestClient) -> None:
@@ -183,12 +187,31 @@ def test_create_page_path_error_uses_envelope(admin_client: TestClient) -> None:
     )
 
 
-def test_create_media_page_fills_default_content(admin_client: TestClient) -> None:
-    payload = {**page_payload("/gallery", template="media"), "content": {}}
+@pytest.mark.parametrize("template", sorted(TEMPLATE_VALUES))
+@pytest.mark.parametrize("content", [None, {}], ids=["omitted", "empty"])
+def test_create_page_without_content_fills_template_default(
+    admin_client: TestClient, template: str, content: dict[str, object] | None
+) -> None:
+    payload = page_payload("/page", template=template)
+    if content is None:
+        del payload["content"]
+    else:
+        payload["content"] = content
 
     page = create_page(admin_client, payload)
 
-    assert_default_content_contract("media", page["content"])
+    assert_default_content_contract(template, page["content"])
+
+
+@pytest.mark.parametrize("template", sorted(TEMPLATE_VALUES))
+def test_create_page_stores_valid_content_unchanged(
+    admin_client: TestClient, template: str
+) -> None:
+    content = page_content(template, "Kept")
+
+    page = create_page(admin_client, {**page_payload("/page", template=template), "content": content})
+
+    assert page["content"] == content
 
 
 def test_create_page_rejects_misspelled_field(admin_client: TestClient) -> None:

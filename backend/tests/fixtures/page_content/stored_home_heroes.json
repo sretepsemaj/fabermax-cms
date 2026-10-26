@@ -1,0 +1,66 @@
+{
+  "template": "home",
+  "source": "shapes of stored home pages (synthetic text)",
+  "content": {
+    "schema": "page.sections.v1",
+    "sections": [
+      {
+        "id": "sec_statement",
+        "type": "hero",
+        "layout": "hero.statement",
+        "content": {
+          "quote": "A quote.",
+          "attribution": "– Someone",
+          "paragraph_one": "One.",
+          "paragraph_two": "Two.",
+          "primary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          },
+          "secondary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          }
+        }
+      },
+      {
+        "id": "sec_link",
+        "type": "hero",
+        "layout": "hero.link",
+        "content": {
+          "eyebrow": "",
+          "headline": "Linked",
+          "body": "",
+          "image": {
+            "source": "path",
+            "path": "",
+            "alt": "",
+            "shape": "natural",
+            "link": {
+              "label": "",
+              "target_type": "external_url",
+              "page_id": null,
+              "href": ""
+            }
+          },
+          "primary_action": {
+            "label": "Linked",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": "/gallery"
+          },
+          "secondary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          }
+        }
+      }
+    ]
+  }
+}

@@ -3,7 +3,6 @@ import type { APIRoute } from 'astro';
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
 import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
 import { getAdminPage, updateAdminPage } from '../../../../features/pages/admin/api';
-import { getAdminPageTemplate } from '../../../../features/pages/templates/admin/api';
 import { getCmsPathReasonForTemplate, normalizeCmsPagePath } from '../../../../features/pages/core/pagePaths';
 import { normalizePageSectionsContent } from '../../../../features/pages/sections/core/normalize';
 import { pageErrorKey, pageErrorMessage } from '../../../../features/pages/admin/errors';
@@ -28,21 +27,6 @@ function parseOptionalNumber(value: FormDataEntryValue | null): number | null {
 	const parsed = Number(raw);
 	return Number.isFinite(parsed) ? parsed : null;
 }
-
-function readStructuredContent(
-	form: FormData,
-	structuredFields: Array<{ name: string; input: 'text' | 'textarea' | 'email' | 'select' }>,
-): Record<string, unknown> {
-	const content: Record<string, unknown> = {};
-	structuredFields.forEach((field) => {
-		const rawValue = form.get(`content.${field.name}`);
-		content[field.name] = field.input === 'textarea'
-			? String(rawValue || '')
-			: String(rawValue || '').trim();
-	});
-	return content;
-}
-
 
 function reservedPathErrorKey(reason: string): string | null {
 	if (reason === 'The root path / is reserved for the Home template.') return 'admin.actions.pages.update.root_reserved';
@@ -87,8 +71,6 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			return redirect(key ? redirectWithErrorKey(target, key) : redirectWithErrorText(target, reservedReason), 303);
 		}
 
-		const templateMeta = await getAdminPageTemplate(template, { apiBaseUrl, headers });
-
 		const payload: Record<string, unknown> = {
 			title,
 			path,
@@ -112,8 +94,6 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			} catch {
 				return redirect(redirectWithErrorKey(target, 'admin.actions.pages.update.content_json'), 303);
 			}
-		} else if (templateMeta.structured_fields.length > 0) {
-			payload.content = readStructuredContent(form, templateMeta.structured_fields);
 		}
 
 		await updateAdminPage(id, payload, { apiBaseUrl, headers });

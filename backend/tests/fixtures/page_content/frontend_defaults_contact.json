@@ -1,0 +1,39 @@
+{
+  "template": "contact",
+  "source": "frontend templates/*/sections/defaults.ts and media/schema/content.ts",
+  "content": {
+    "schema": "page.sections.v1",
+    "sections": [
+      {
+        "id": "sec_a",
+        "type": "contact_intro",
+        "layout": "contact_intro.center",
+        "content": {
+          "eyebrow": "",
+          "heading": "Contact",
+          "body": ""
+        }
+      },
+      {
+        "id": "sec_b",
+        "type": "contact_details",
+        "layout": "contact_details.center",
+        "content": {
+          "email": "",
+          "phone": "",
+          "location": ""
+        }
+      },
+      {
+        "id": "sec_c",
+        "type": "contact_form_block",
+        "layout": "contact_form_block.center",
+        "content": {
+          "heading": "Send a message",
+          "body": "",
+          "submit_label": "Send message"
+        }
+      }
+    ]
+  }
+}

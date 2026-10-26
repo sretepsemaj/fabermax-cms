@@ -42,13 +42,15 @@ def page_payload(
         "seo_title": f"{title} SEO",
         "seo_description": f"{title} SEO description",
         "content": {
+            "schema": "page.sections.v1",
             "sections": [
                 {
-                    "layout": "centered",
-                    "heading": title,
-                    "body": f"{title} body",
+                    "id": "sec_flow_text",
+                    "type": "rich_text",
+                    "layout": "rich_text.default",
+                    "content": {"heading": title, "body": f"{title} body"},
                 }
-            ]
+            ],
         },
     }
 

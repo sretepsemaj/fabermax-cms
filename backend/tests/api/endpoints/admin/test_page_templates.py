@@ -4,7 +4,14 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import BaseModel
 
+from app.schemas.page_content import (
+    ContactPageContent,
+    ContentPageContent,
+    HomePageContent,
+    MediaPageContent,
+)
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.page_templates import (
     TEMPLATE_VALUES,
@@ -81,3 +88,51 @@ def test_get_unknown_page_template_returns_404(admin_client: TestClient) -> None
         code="ADMIN_PAGE_TEMPLATE_NOT_FOUND",
         status_code=404,
     )
+
+
+@pytest.mark.parametrize(
+    ("value", "model"),
+    [
+        ("home", HomePageContent),
+        ("contact", ContactPageContent),
+        ("content", ContentPageContent),
+        ("media", MediaPageContent),
+    ],
+)
+def test_get_page_template_returns_content_schema_of_its_model(
+    admin_client: TestClient, value: str, model: type[BaseModel]
+) -> None:
+    res = admin_client.get(f"{URL}/{value}")
+
+    template = assert_api_success(res, resource=RESOURCE, action="get")["data"]["template"]
+    assert template["content_schema"] == model.model_json_schema(by_alias=True)
+
+
+def test_custom_page_template_schema_accepts_any_object(admin_client: TestClient) -> None:
+    res = admin_client.get(f"{URL}/custom")
+
+    schema = assert_api_success(res, resource=RESOURCE, action="get")["data"]["template"][
+        "content_schema"
+    ]
+    assert schema["type"] == "object"
+    assert schema["additionalProperties"] is True
+
+
+@pytest.mark.parametrize(
+    ("value", "section_types"),
+    [
+        ("home", {"hero", "image_link_text"}),
+        ("contact", {"contact_intro", "contact_details", "contact_form_block"}),
+        ("content", {"content_hero", "rich_text", "image_link_text", "thumbnail_grid"}),
+    ],
+)
+def test_section_template_schema_lists_only_its_section_types(
+    admin_client: TestClient, value: str, section_types: set[str]
+) -> None:
+    res = admin_client.get(f"{URL}/{value}")
+
+    schema = assert_api_success(res, resource=RESOURCE, action="get")["data"]["template"][
+        "content_schema"
+    ]
+    mapping = schema["properties"]["sections"]["items"]["discriminator"]["mapping"]
+    assert set(mapping) == section_types
