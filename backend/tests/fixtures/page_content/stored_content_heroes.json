@@ -1,0 +1,59 @@
+{
+  "template": "content",
+  "source": "shapes of stored about and writing pages (synthetic text)",
+  "content": {
+    "schema": "page.sections.v1",
+    "sections": [
+      {
+        "id": "sec_about",
+        "type": "content_hero",
+        "layout": "content_hero.centered",
+        "content": {
+          "eyebrow": "",
+          "headline": "Statement",
+          "body": "Body.",
+          "image": {
+            "source": "path",
+            "path": "/media/images/content/webp/portrait.webp",
+            "alt": "",
+            "shape": "natural",
+            "link": {
+              "label": "",
+              "target_type": "external_url",
+              "page_id": null,
+              "href": ""
+            }
+          },
+          "primary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          }
+        }
+      },
+      {
+        "id": "sec_writing",
+        "type": "content_hero",
+        "layout": "content_hero.centered",
+        "content": {
+          "eyebrow": "",
+          "headline": "Writing",
+          "body": "Soon.",
+          "image": {
+            "source": "path",
+            "path": "",
+            "alt": "",
+            "shape": "natural"
+          },
+          "primary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          }
+        }
+      }
+    ]
+  }
+}

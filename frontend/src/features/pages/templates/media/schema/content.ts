@@ -18,7 +18,9 @@ export const DEFAULT_IMAGE_GALLERY_DISPLAY: ImageGalleryDisplay = {
 
 export const DEFAULT_IMAGE_GALLERY_LINK: ImageGalleryLink = {
 	label: '',
-	url: '',
+	target_type: 'external_url',
+	page_id: null,
+	href: '',
 };
 
 export const DEFAULT_IMAGE_TEMPLATE_CONTENT: ImageTemplateContent = {
@@ -88,9 +90,17 @@ function normalizeDisplay(value: unknown): ImageGalleryDisplay {
 function normalizeLink(value: unknown): ImageGalleryLink | null {
 	const raw = asObject(value);
 	const label = asString(raw.label);
-	const url = asString(raw.url);
-	if (!label && !url) return null;
-	return { label, url };
+	// Media pages saved before links took the section action shape store
+	// {label, url}; the backend converts them on their next save.
+	const href = asString(raw.href ?? raw.url);
+	const pageId = typeof raw.page_id === 'number' && Number.isFinite(raw.page_id) ? raw.page_id : null;
+	if (!label && !href && pageId === null) return null;
+	return {
+		label,
+		target_type: raw.target_type === 'cms_page' ? 'cms_page' : 'external_url',
+		page_id: pageId,
+		href,
+	};
 }
 
 export function normalizeImageTemplateContent(value: unknown): ImageTemplateContent {

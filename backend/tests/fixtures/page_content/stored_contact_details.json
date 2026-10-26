@@ -1,0 +1,19 @@
+{
+  "template": "contact",
+  "source": "shape of a stored contact page (synthetic email)",
+  "content": {
+    "schema": "page.sections.v1",
+    "sections": [
+      {
+        "id": "sec_details",
+        "type": "contact_details",
+        "layout": "contact_details.left",
+        "content": {
+          "email": "hello@example.com",
+          "phone": "",
+          "location": ""
+        }
+      }
+    ]
+  }
+}

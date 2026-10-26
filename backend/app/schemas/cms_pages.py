@@ -5,11 +5,13 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.page_templates import PageTemplateInput
+
 
 class CmsPageBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=255)
     path: str = Field(..., min_length=1, max_length=255)
-    template: str = Field(..., min_length=1, max_length=100)
+    template: PageTemplateInput
 
     published: bool = False
 
@@ -20,8 +22,9 @@ class CmsPageBase(BaseModel):
     seo_title: str | None = Field(None, max_length=70)
     seo_description: str | None = Field(None, max_length=180)
 
-    # Template-owned JSON.
-    # Always an object at the top level.
+    # Template-owned JSON, always an object. Missing or {} means "use the
+    # template's default content". The service validates it against the
+    # template's content model (app/schemas/page_content).
     content: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -36,7 +39,7 @@ class CmsPageUpdate(BaseModel):
 
     title: str | None = Field(default=None, min_length=1, max_length=255)
     path: str | None = Field(default=None, min_length=1, max_length=255)
-    template: str | None = Field(default=None, min_length=1, max_length=100)
+    template: PageTemplateInput | None = None
 
     published: bool | None = None
 
@@ -47,6 +50,7 @@ class CmsPageUpdate(BaseModel):
     seo_title: str | None = Field(default=None, max_length=70)
     seo_description: str | None = Field(default=None, max_length=180)
 
+    # null or {} resets to the template's default content; omitted keeps it.
     content: dict[str, Any] | None = None
 
     @field_validator("title", "path", "template", "published", "show_in_nav")

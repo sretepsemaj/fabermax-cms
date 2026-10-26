@@ -2,20 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-TEMPLATE_KEYS = {"value", "label", "description", "structured_fields"}
-FIELD_KEYS = {
-    "name",
-    "label",
-    "input",
-    "description",
-    "default",
-    "placeholder",
-    "rows",
-    "options",
-    "ui",
-}
-OPTION_KEYS = {"value", "label", "ui"}
-FIELD_INPUTS = {"text", "textarea", "email", "select"}
+TEMPLATE_KEYS = {"value", "label", "description", "content_schema"}
 
 TEMPLATE_VALUES = {"home", "contact", "content", "media", "custom"}
 SECTION_TEMPLATES = {"home", "contact", "content"}
@@ -48,30 +35,12 @@ def assert_page_template_contract(template: Any) -> None:
     assert set(template.keys()) == TEMPLATE_KEYS, (
         f"template keys mismatch: {set(template.keys())}"
     )
-    assert isinstance(template["value"], str) and template["value"]
+    assert template["value"] in TEMPLATE_VALUES
     assert isinstance(template["label"], str) and template["label"]
-    assert template["description"] is None or isinstance(template["description"], str)
-    assert isinstance(template["structured_fields"], list)
-    for field in template["structured_fields"]:
-        _assert_field_contract(field)
-
-
-def _assert_field_contract(field: Any) -> None:
-    assert isinstance(field, dict), "structured field must be an object"
-    assert set(field.keys()) == FIELD_KEYS, f"field keys mismatch: {set(field)}"
-    assert isinstance(field["name"], str) and field["name"]
-    assert isinstance(field["label"], str) and field["label"]
-    assert field["input"] in FIELD_INPUTS
-    for key in ("description", "default", "placeholder", "ui"):
-        assert field[key] is None or isinstance(field[key], str), key
-    assert field["rows"] is None or isinstance(field["rows"], int)
-    assert isinstance(field["options"], list)
-    for option in field["options"]:
-        assert isinstance(option, dict), "field option must be an object"
-        assert set(option.keys()) == OPTION_KEYS, f"option keys: {set(option)}"
-        assert isinstance(option["value"], str)
-        assert isinstance(option["label"], str)
-        assert option["ui"] is None or isinstance(option["ui"], str)
+    assert isinstance(template["description"], str)
+    schema = template["content_schema"]
+    assert isinstance(schema, dict), "content_schema must be a JSON Schema object"
+    assert schema.get("type") == "object", "content is always a JSON object"
 
 
 def assert_default_content_contract(template: str, content: Any) -> None:

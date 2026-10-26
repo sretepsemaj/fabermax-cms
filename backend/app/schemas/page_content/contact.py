@@ -1,0 +1,58 @@
+"""Contact template sections. Mirrors frontend templates/contact/sections/registry.ts."""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal
+
+from pydantic import Field
+
+from ._common import SectionBase, StrictModel
+
+
+class ContactIntroContent(StrictModel):
+    eyebrow: str = ""
+    heading: str = ""
+    body: str = ""
+
+
+class ContactIntroSection(SectionBase):
+    type: Literal["contact_intro"]
+    layout: Literal["contact_intro.left", "contact_intro.center", "contact_intro.right"]
+    content: ContactIntroContent
+
+
+class ContactDetailsContent(StrictModel):
+    email: str = ""
+    phone: str = ""
+    location: str = ""
+
+
+class ContactDetailsSection(SectionBase):
+    type: Literal["contact_details"]
+    layout: Literal["contact_details.left", "contact_details.center", "contact_details.right"]
+    content: ContactDetailsContent
+
+
+class ContactFormBlockContent(StrictModel):
+    heading: str = ""
+    body: str = ""
+    submit_label: str = ""
+
+
+class ContactFormBlockSection(SectionBase):
+    type: Literal["contact_form_block"]
+    layout: Literal[
+        "contact_form_block.left", "contact_form_block.center", "contact_form_block.right"
+    ]
+    content: ContactFormBlockContent
+
+
+ContactSection = Annotated[
+    ContactIntroSection | ContactDetailsSection | ContactFormBlockSection,
+    Field(discriminator="type"),
+]
+
+
+class ContactPageContent(StrictModel):
+    schema_: Literal["page.sections.v1"] = Field(alias="schema")
+    sections: list[ContactSection]

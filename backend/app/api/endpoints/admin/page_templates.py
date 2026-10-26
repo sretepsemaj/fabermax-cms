@@ -4,7 +4,6 @@ from fastapi import APIRouter, Depends, status
 
 from app.api.deps import require_admin
 from app.api.errors import ApiException
-from app.cms.templates._service import get_template, list_templates
 from app.schemas.api_response import (
     ApiAction,
     ApiListData,
@@ -14,6 +13,10 @@ from app.schemas.api_response import (
     TemplateData,
 )
 from app.schemas.page_templates import PageTemplateRead
+from app.services.page_templates.queries import (
+    get_page_template_read,
+    list_page_template_reads,
+)
 
 router = APIRouter()
 
@@ -44,10 +47,7 @@ def template_not_found(template: str) -> ApiException:
 def get_page_templates(
     _: None = Depends(require_admin),
 ) -> ApiResponse[ApiListData[PageTemplateRead]]:
-    templates = [
-        PageTemplateRead.model_validate(template)
-        for template in list_templates()
-    ]
+    templates = list_page_template_reads()
 
     return ApiResponse(
         ok=True,
@@ -66,14 +66,14 @@ def get_page_template(
     template: str,
     _: None = Depends(require_admin),
 ) -> ApiResponse[TemplateData[PageTemplateRead]]:
-    metadata = get_template(template)
+    read = get_page_template_read(template)
 
-    if metadata is None:
+    if read is None:
         raise template_not_found(template)
 
     return ApiResponse(
         ok=True,
-        data=TemplateData(template=PageTemplateRead.model_validate(metadata)),
+        data=TemplateData(template=read),
         meta=template_meta("get"),
         error=None,
     )

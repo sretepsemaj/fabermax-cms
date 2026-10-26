@@ -4,25 +4,10 @@ import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
 import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
 import { normalizeCmsPagePath } from '../../../../features/pages/core/pagePaths';
 import { createAdminPage } from '../../../../features/pages/admin/api';
-import { getAdminPageTemplate } from '../../../../features/pages/templates/admin/api';
 import { createDefaultContactSectionsContent } from '../../../../features/pages/templates/contact/sections/defaults';
 import { createDefaultContentSectionsContent } from '../../../../features/pages/templates/content/sections/defaults';
 import { createDefaultHomeSectionsContent } from '../../../../features/pages/templates/home/sections/defaults';
 import { pageErrorKey, pageErrorMessage } from '../../../../features/pages/admin/errors';
-
-type TemplateField = {
-	name: string;
-	input: 'text' | 'textarea' | 'email' | 'select';
-	default?: string;
-	options?: Array<{ value: string; label: string }>;
-};
-
-type TemplateMetadata = {
-	value: string;
-	label: string;
-	description: string;
-	structured_fields: TemplateField[];
-};
 
 function resolveSsrApiBaseUrl(origin: string): string {
 	const base = resolveApiBaseUrl(undefined);
@@ -46,8 +31,6 @@ function defaultTitle(template: string): string {
 			return 'Story';
 		case 'media':
 			return 'Media';
-		case 'photos':
-			return 'Photos';
 		default:
 			return 'Untitled Page';
 	}
@@ -76,53 +59,10 @@ function defaultPath(template: string, title: string): string {
 			return '/story';
 		case 'media':
 			return '/media';
-		case 'photos':
-			return '/photos-page';
 		default:
 			return `/page-${Date.now()}`;
 	}
 }
-
-function seedInitialContentFromTemplate(templateMeta: TemplateMetadata): Record<string, unknown> | null {
-	if (!templateMeta.structured_fields?.length) return {};
-	const content: Record<string, unknown> = {};
-
-	for (const field of templateMeta.structured_fields) {
-		const fieldName = String(field.name || '').trim();
-		if (!fieldName) continue;
-
-		const explicitDefault = typeof field.default === 'string' ? field.default : undefined;
-		if (typeof explicitDefault === 'string') {
-			content[fieldName] = explicitDefault;
-			continue;
-		}
-
-		if (
-			fieldName === 'layout_variant' &&
-			Array.isArray(field.options) &&
-			field.options.some((option) => option.value === 'centered')
-		) {
-			content[fieldName] = 'centered';
-			continue;
-		}
-
-		content[fieldName] = '';
-	}
-
-	return content;
-}
-
-async function loadTemplateMetadata(
-	apiBaseUrl: string,
-	cookie: string,
-	template: string,
-): Promise<TemplateMetadata> {
-	return await getAdminPageTemplate(template, {
-		apiBaseUrl,
-		headers: { cookie },
-	}) as TemplateMetadata;
-}
-
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
@@ -143,20 +83,14 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 	const title = rawTitle || defaultTitle(template);
 	const path = normalizeCmsPagePath(rawPath || defaultPath(template, title));
-	let content: Record<string, unknown> | null = null;
+	// Empty content asks the backend for the template's default content.
+	let content: Record<string, unknown> = {};
 	if (template === 'home') {
 		content = createDefaultHomeSectionsContent();
 	} else if (template === 'content') {
 		content = createDefaultContentSectionsContent();
 	} else if (template === 'contact') {
 		content = createDefaultContactSectionsContent();
-	} else {
-		try {
-			const templateMeta = await loadTemplateMetadata(apiBaseUrl, cookie, template);
-			content = seedInitialContentFromTemplate(templateMeta);
-		} catch {
-			content = null;
-		}
 	}
 
 	const payload = {

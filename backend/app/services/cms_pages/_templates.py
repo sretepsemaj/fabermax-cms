@@ -1,108 +1,100 @@
+"""Template rules for page writes: which template, and what content it stores."""
+
 from __future__ import annotations
 
 from typing import Any
 
+from pydantic import ValidationError
+
 from app.cms.templates import _registry as template_registry
-from app.cms.templates._service import get_template
+from app.cms.templates._types import PageTemplateDefinition
+from app.schemas.api_response import ApiErrorDetail
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
-from app.services.cms_pages.errors import content_invalid, template_unknown
+from app.services.cms_pages.errors import (
+    content_invalid,
+    template_content_required,
+    template_unknown,
+)
 
 
-def _payload_to_dict(
-    payload: CmsPageCreate | CmsPageUpdate,
-    *,
-    exclude_unset: bool,
+def _resolve_template(template: object) -> PageTemplateDefinition:
+    definition = template_registry.get_template(template)
+    if definition is None:
+        raise template_unknown(template_registry.normalize_template_value(template))
+    return definition
+
+
+def _validation_details(exc: ValidationError) -> list[ApiErrorDetail]:
+    # The submitted values are not echoed back, as for request validation.
+    return [
+        ApiErrorDetail(
+            loc=["body", "content", *error["loc"]],
+            msg=error["msg"],
+            type=error["type"],
+        )
+        for error in exc.errors()
+    ]
+
+
+def prepare_template_content(
+    definition: PageTemplateDefinition, content: dict[str, Any] | None
 ) -> dict[str, Any]:
-    if hasattr(payload, "model_dump"):
-        return payload.model_dump(exclude_unset=exclude_unset)
-
-    return payload.dict(exclude_unset=exclude_unset)
-
-
-def normalize_template_content(template: str, content: Any) -> dict[str, Any]:
-    definition = template_registry.get_template_definition(template)
-
-    if definition:
-        normalized = definition["normalize_content"](content)
-        if not isinstance(normalized, dict):
-            raise content_invalid("Template content must normalize to a JSON object")
-        return normalized
-
-    metadata = get_template(template)
-    if metadata is None:
-        raise template_unknown(str(template or '').strip())
-
-    structured_fields = metadata["structured_fields"]
-
-    if not structured_fields:
-        if content is None:
-            return {}
-
-        if isinstance(content, dict):
-            return content
-
-        raise content_invalid("Page content must be a JSON object")
-
-    if content is None:
-        raw_content: dict[str, Any] = {}
-    elif isinstance(content, dict):
-        raw_content = content
-    else:
-        raise content_invalid("Structured templates require content to be a JSON object or null")
-
-    normalized: dict[str, Any] = {}
-
-    for field in structured_fields:
-        field_name = field["name"]
-        field_input = field["input"]
-        raw_value = raw_content.get(field_name, "")
-
-        if raw_value is None:
-            value = ""
-        elif isinstance(raw_value, str):
-            value = raw_value if field_input == "textarea" else raw_value.strip()
-        else:
-            value = str(raw_value)
-            if field_input != "textarea":
-                value = value.strip()
-
-        normalized[field_name] = value
-
-    return normalized
+    """The content to store: the template default for None or {}, else validated content."""
+    if not content:
+        return definition.get_default_content()
+    try:
+        return definition.validate_content(content)
+    except ValidationError as exc:
+        raise content_invalid(_validation_details(exc)) from exc
 
 
-def normalize_create_page_payload(payload: CmsPageCreate) -> CmsPageCreate:
-    data = _payload_to_dict(payload, exclude_unset=False)
-
-    template = str(data.get("template") or "").strip().lower()
-    if not get_template(template):
-        raise template_unknown(template)
-
-    data["template"] = template
-    data["content"] = normalize_template_content(template, data.get("content"))
-
-    return CmsPageCreate(**data)
+def _needs_new_content(current: PageTemplateDefinition | None, new: PageTemplateDefinition) -> bool:
+    # Media content and page.sections.v1 have nothing in common, so a change
+    # between them cannot carry the old content over.
+    families = {current.family if current else None, new.family}
+    return families == {"media", "sections"}
 
 
-def normalize_update_page_payload(
+def prepare_create_fields(payload: CmsPageCreate) -> dict[str, Any]:
+    data = payload.model_dump()
+    definition = _resolve_template(data["template"])
+    data["template"] = definition.value
+    data["content"] = prepare_template_content(definition, data.get("content"))
+    return data
+
+
+def prepare_update_fields(
     payload: CmsPageUpdate,
     *,
     current_template: str,
     current_content: dict[str, Any] | None,
-) -> CmsPageUpdate:
-    data = _payload_to_dict(payload, exclude_unset=True)
+) -> dict[str, Any]:
+    """The fields a PATCH changes, with template and content checked.
 
+    Content that is not sent is left alone, unless the template changes: then
+    it is carried over and validated for the new template, except between
+    media and a sectioned template, which must send new content.
+    """
+    data = payload.model_dump(exclude_unset=True)
     if "template" not in data and "content" not in data:
-        return payload
+        return data
 
-    template = str(data.get("template") or current_template or "").strip().lower()
-    if not get_template(template):
-        raise template_unknown(template)
+    current = template_registry.get_template(current_template)
+    definition = _resolve_template(data.get("template", current_template))
+    data["template"] = definition.value
 
-    content = data.get("content", current_content)
+    if "content" in data:
+        data["content"] = prepare_template_content(definition, data["content"])
+        return data
 
-    data["template"] = template
-    data["content"] = normalize_template_content(template, content)
+    if current is not None and current.value == definition.value:
+        # Same template sent again: nothing about the content changes.
+        return data
 
-    return CmsPageUpdate(**data)
+    if _needs_new_content(current, definition):
+        raise template_content_required(
+            template_registry.normalize_template_value(current_template), definition.value
+        )
 
+    data["content"] = prepare_template_content(definition, current_content)
+    return data

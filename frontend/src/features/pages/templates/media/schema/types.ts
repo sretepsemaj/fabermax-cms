@@ -22,9 +22,12 @@ export type ImageGalleryDisplay = {
 	show_materials: boolean;
 };
 
+// The section action shape (see sections/core/types.ts PageSectionAction).
 export type ImageGalleryLink = {
 	label: string;
-	url: string;
+	target_type: 'cms_page' | 'external_url';
+	page_id: number | null;
+	href: string;
 };
 
 export type ImageTemplateContent = {

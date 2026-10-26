@@ -155,15 +155,16 @@ class DiagnosticBoundaryTests(unittest.TestCase):
                 self.assertIsNotNone(record.exc_info[2])
 
     def test_page_content_missing_and_explicit_null_remain_distinct(self) -> None:
+        from app.cms.templates import content as content_template
         from app.schemas.cms_pages import CmsPageUpdate
         from app.services.cms_pages import _templates
 
         current = {"preserve": "existing content"}
-        with patch.object(_templates, "normalize_template_content", return_value={}) as normalize:
-            _templates.normalize_update_page_payload(CmsPageUpdate(template="content"), current_template="content", current_content=current)
-            normalize.assert_called_with("content", current)
-            _templates.normalize_update_page_payload(CmsPageUpdate(template="content", content=None), current_template="content", current_content=current)
-            normalize.assert_called_with("content", None)
+        # Missing content leaves the stored content alone; explicit null resets it.
+        kept = _templates.prepare_update_fields(CmsPageUpdate(template="content"), current_template="content", current_content=current)
+        self.assertNotIn("content", kept)
+        reset = _templates.prepare_update_fields(CmsPageUpdate(template="content", content=None), current_template="content", current_content=current)
+        self.assertEqual(reset["content"], content_template.DEFAULT_CONTENT)
 
     def test_best_effort_telemetry_cannot_break_requests(self) -> None:
         cases = (

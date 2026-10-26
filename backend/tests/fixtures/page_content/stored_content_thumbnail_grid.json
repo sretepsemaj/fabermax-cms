@@ -1,0 +1,166 @@
+{
+  "template": "content",
+  "source": "shape of a stored series page (synthetic paths)",
+  "content": {
+    "schema": "page.sections.v1",
+    "sections": [
+      {
+        "id": "sec_grid",
+        "type": "thumbnail_grid",
+        "layout": "thumbnail_grid.grid",
+        "content": {
+          "heading": "Series",
+          "body": "About the series.",
+          "thumbnail_shape": "natural",
+          "thumbnails": [
+            {
+              "image": {
+                "source": "path",
+                "path": "/media/images/content/webp/work-0.webp",
+                "alt": "",
+                "shape": "square",
+                "thumb_path": "/media/images/content/thumbs/work-0.webp"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": "/gallery/series/work-0"
+              }
+            },
+            {
+              "image": {
+                "source": "path",
+                "path": "/media/images/content/webp/work-1.webp",
+                "alt": "",
+                "shape": "square",
+                "thumb_path": "/media/images/content/thumbs/work-1.webp"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": "/gallery/series/work-1"
+              }
+            },
+            {
+              "image": {
+                "source": "path",
+                "path": "/media/images/content/webp/work-2.webp",
+                "alt": "",
+                "shape": "square",
+                "thumb_path": "/media/images/content/thumbs/work-2.webp"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": "/gallery/series/work-2"
+              }
+            },
+            {
+              "image": {
+                "source": "path",
+                "path": "/media/images/content/webp/work-3.webp",
+                "alt": "",
+                "shape": "square",
+                "thumb_path": "/media/images/content/thumbs/work-3.webp"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": "/gallery/series/work-3"
+              }
+            },
+            {
+              "image": {
+                "source": "path",
+                "path": "/media/images/content/webp/work-4.webp",
+                "alt": "",
+                "shape": "square",
+                "thumb_path": "/media/images/content/thumbs/work-4.webp"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": "/gallery/series/work-4"
+              }
+            },
+            {
+              "image": {
+                "source": "path",
+                "path": "",
+                "alt": "",
+                "shape": "square"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": ""
+              }
+            },
+            {
+              "image": {
+                "source": "path",
+                "path": "",
+                "alt": "",
+                "shape": "square"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": ""
+              }
+            },
+            {
+              "image": {
+                "source": "path",
+                "path": "",
+                "alt": "",
+                "shape": "square"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": ""
+              }
+            },
+            {
+              "image": {
+                "source": "path",
+                "path": "",
+                "alt": "",
+                "shape": "square"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": ""
+              }
+            },
+            {
+              "image": {
+                "source": "path",
+                "path": "",
+                "alt": "",
+                "shape": "square"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": ""
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -104,15 +104,17 @@ def test_patch_non_home_page_to_root_returns_400(admin_client: TestClient) -> No
 def test_patch_root_page_to_non_home_template_returns_400(admin_client: TestClient) -> None:
     created = create_page(admin_client, page_payload("/", template="home"))
 
-    res = admin_client.patch(page_url(created["id"]), json={"template": "content"})
+    res = admin_client.patch(page_url(created["id"]), json={"template": "content", "content": {}})
 
-    assert res.status_code == 400, res.text
+    assert_api_error(
+        res, resource=RESOURCE, action="update", code="ADMIN_PAGE_ROOT_RESERVED", status_code=400
+    )
 
 
 def test_rejected_root_template_change_keeps_home_page(admin_client: TestClient) -> None:
     created = create_page(admin_client, page_payload("/", template="home"))
 
-    admin_client.patch(page_url(created["id"]), json={"template": "content"})
+    admin_client.patch(page_url(created["id"]), json={"template": "content", "content": {}})
 
     res = admin_client.get(page_url(created["id"]))
     page = assert_api_success(res, resource=RESOURCE, action="get")["data"]["page"]
@@ -122,7 +124,7 @@ def test_rejected_root_template_change_keeps_home_page(admin_client: TestClient)
 def test_patch_template_of_non_root_page_succeeds(admin_client: TestClient) -> None:
     created = create_page(admin_client, page_payload("/about"))
 
-    res = admin_client.patch(page_url(created["id"]), json={"template": "contact"})
+    res = admin_client.patch(page_url(created["id"]), json={"template": "contact", "content": {}})
 
     page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]
     assert (page["path"], page["template"]) == ("/about", "contact")
@@ -137,12 +139,15 @@ def test_patch_root_page_content_only_succeeds(admin_client: TestClient) -> None
     assert (page["path"], page["template"]) == ("/", "home")
 
 
-def test_patch_page_with_unknown_template_returns_400(admin_client: TestClient) -> None:
+def test_patch_page_with_unknown_template_returns_422(admin_client: TestClient) -> None:
     created = create_page(admin_client, page_payload("/about"))
 
     res = admin_client.patch(page_url(created["id"]), json={"template": "nope"})
 
-    assert res.status_code == 400, res.text
+    body = assert_api_error(
+        res, resource=RESOURCE, action="update", code="VALIDATION_ERROR", status_code=422
+    )
+    assert body["error"]["details"][0]["loc"] == ["body", "template"]
 
 
 NON_NULL_FIELDS = ["title", "path", "template", "published", "show_in_nav"]
@@ -173,12 +178,13 @@ def test_rejected_null_required_field_leaves_page_unchanged(
 
 
 @pytest.mark.parametrize("template", sorted(TEMPLATE_VALUES))
-def test_patch_page_with_null_content_resets_to_template_default(
-    admin_client: TestClient, template: str
+@pytest.mark.parametrize("content", [None, {}], ids=["null", "empty"])
+def test_patch_page_with_null_or_empty_content_resets_to_template_default(
+    admin_client: TestClient, template: str, content: dict[str, object] | None
 ) -> None:
     created = create_page(admin_client, page_payload("/page", template=template))
 
-    res = admin_client.patch(page_url(created["id"]), json={"content": None})
+    res = admin_client.patch(page_url(created["id"]), json={"content": content})
 
     page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]
     assert_default_content_contract(template, page["content"])
