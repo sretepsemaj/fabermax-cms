@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import UTC, datetime
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from app.core.config import DATA_DIR
 from app.schemas.export import ExportIssue, ExportRun, ExportRunStatus, ExportSettings
+from app.utils.time import utc_now
 
 EXPORT_ROOT = DATA_DIR / "exports"
 RUNS_PATH = EXPORT_ROOT / "runs.json"
@@ -16,10 +16,6 @@ RUNS_PATH = EXPORT_ROOT / "runs.json"
 
 class ExportHistoryError(RuntimeError):
     """Existing export history cannot safely be read or updated."""
-
-
-def utc_now() -> datetime:
-    return datetime.now(UTC)
 
 
 def make_export_run_id() -> str:

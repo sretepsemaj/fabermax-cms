@@ -1,17 +1,12 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.admin_session import AdminSession
 from app.models.admin_user import AdminUser
 from app.services.auth._tokens import hash_session_token
-
-
-def _now_utc() -> datetime:
-    return datetime.now(UTC).replace(tzinfo=None)
+from app.utils.time import utc_now
 
 
 def get_admin_user_for_session_cookie(
@@ -22,7 +17,7 @@ def get_admin_user_for_session_cookie(
         return None
 
     token_hash = hash_session_token(raw_token)
-    now = _now_utc()
+    now = utc_now()
 
     stmt = (
         select(AdminSession)

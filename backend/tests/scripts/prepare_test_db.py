@@ -87,7 +87,7 @@ def seed_invite_fixtures(
 
     init_db()
 
-    now = datetime.now(UTC).replace(tzinfo=None)
+    now = datetime.now(UTC)
     expires_at = now + timedelta(days=14)
     fixtures = [
         (signup_email, signup_invite_token),

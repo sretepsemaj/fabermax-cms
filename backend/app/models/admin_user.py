@@ -3,10 +3,11 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, DateTime, Integer, String
+from sqlalchemy import Boolean, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
+from app.db.types import UTCDateTime
 from app.models.mixins import TimestampMixin
 
 if TYPE_CHECKING:
@@ -26,11 +27,11 @@ class AdminUser(Base, TimestampMixin):
         String(320), unique=True, index=True, nullable=True
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    last_login_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     signup_completed_at: Mapped[datetime | None] = mapped_column(
-        DateTime, nullable=True
+        UTCDateTime(), nullable=True
     )
-    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    email_verified_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
     sessions: Mapped[list[AdminSession]] = relationship(
         back_populates="user", cascade="all, delete-orphan"

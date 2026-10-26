@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-from datetime import UTC, datetime
 from typing import NoReturn
 
 from fastapi import HTTPException, status
@@ -10,10 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models.admin_invite import AdminInvite
 from app.services.auth._config import admin_invite_token_pepper
-
-
-def _now_utc() -> datetime:
-    return datetime.now(UTC).replace(tzinfo=None)
+from app.utils.time import utc_now
 
 
 def _invalid_email() -> NoReturn:
@@ -109,7 +105,7 @@ def get_valid_invite_for_signup(
     if invite.revoked_at is not None:
         _invalid_invite()
 
-    if invite.expires_at <= _now_utc():
+    if invite.expires_at <= utc_now():
         _invalid_invite()
 
     return invite

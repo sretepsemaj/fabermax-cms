@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 from sqlalchemy.orm import Session
 
 from app.models import AdminInvite, AdminUser
 from app.services.auth._passwords import make_password_hash
 from app.services.auth.admin.invites import hash_invite_token
+from app.utils.time import utc_now
 
 AUTH_URL = "/api/admin/v1/auth"
 SESSION_COOKIE = "admin_session"
@@ -14,10 +15,6 @@ SESSION_COOKIE = "admin_session"
 SIGNUP_EMAIL = "signup@example.com"
 SIGNUP_PASSWORD = "test-signup-password1"
 SIGNUP_INVITE_TOKEN = "test-signup-invite-token"
-
-
-def _now() -> datetime:
-    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def signup_payload(
@@ -59,7 +56,7 @@ def seed_invite(
     revoked: bool = False,
 ) -> AdminInvite:
     """Insert a signup invite, stored by token hash as the app expects."""
-    now = _now()
+    now = utc_now()
     invite = AdminInvite(
         email=email,
         invite_token_hash=hash_invite_token(token),

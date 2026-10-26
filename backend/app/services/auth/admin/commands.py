@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -16,16 +16,13 @@ from app.services.auth.admin.invites import (
     normalize_email,
     validate_password_for_signup,
 )
-
-
-def _now_utc() -> datetime:
-    return datetime.now(UTC).replace(tzinfo=None)
+from app.utils.time import utc_now
 
 
 def create_admin_session(db: Session, user: AdminUser) -> tuple[str, AdminSession]:
     raw_token = generate_session_token()
     token_hash = hash_session_token(raw_token)
-    expires_at = _now_utc() + timedelta(days=admin_session_ttl_days())
+    expires_at = utc_now() + timedelta(days=admin_session_ttl_days())
 
     session = AdminSession(
         user_id=user.id,
@@ -33,7 +30,7 @@ def create_admin_session(db: Session, user: AdminUser) -> tuple[str, AdminSessio
         expires_at=expires_at,
     )
     db.add(session)
-    user.last_login_at = _now_utc()
+    user.last_login_at = utc_now()
     db.commit()
     db.refresh(session)
 
@@ -96,7 +93,7 @@ def signup_admin_and_create_session(
         raise HTTPException(409, "ADMIN_SIGNUP_ACCOUNT_EXISTS")
 
     validate_password_for_signup(password)
-    now = _now_utc()
+    now = utc_now()
 
     user = AdminUser(
         username=normalized_email,
@@ -132,7 +129,7 @@ def revoke_admin_session_for_cookie(db: Session, raw_token: str) -> bool:
         return False
 
     if session.revoked_at is None:
-        session.revoked_at = _now_utc()
+        session.revoked_at = utc_now()
         db.commit()
 
     return True

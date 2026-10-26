@@ -4,7 +4,7 @@ import argparse
 import os
 import secrets
 import sys
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
@@ -21,10 +21,7 @@ from app.services.auth.admin.invites import (  # noqa: E402
     hash_invite_token,
     normalize_email,
 )
-
-
-def _now_utc() -> datetime:
-    return datetime.now(UTC).replace(tzinfo=None)
+from app.utils.time import utc_now  # noqa: E402
 
 
 def _env_bool(name: str, default: bool = False) -> bool:
@@ -129,7 +126,7 @@ def main() -> int:
 
     raw_token = (args.token or "").strip() or secrets.token_urlsafe(48)
     token_hash = hash_invite_token(raw_token)
-    now = _now_utc()
+    now = utc_now()
     expires_at = now + timedelta(days=args.expires_days)
 
     init_db()
