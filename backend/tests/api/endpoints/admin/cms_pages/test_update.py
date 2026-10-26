@@ -99,16 +99,40 @@ def test_patch_non_home_page_to_root_returns_400(admin_client: TestClient) -> No
     assert res.status_code == 400, res.text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Root rule is only checked when path is sent: changing template alone leaves a non-home page at /",
-)
 def test_patch_root_page_to_non_home_template_returns_400(admin_client: TestClient) -> None:
     created = create_page(admin_client, page_payload("/", template="home"))
 
     res = admin_client.patch(page_url(created["id"]), json={"template": "content"})
 
     assert res.status_code == 400, res.text
+
+
+def test_rejected_root_template_change_keeps_home_page(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/", template="home"))
+
+    admin_client.patch(page_url(created["id"]), json={"template": "content"})
+
+    res = admin_client.get(page_url(created["id"]))
+    page = assert_api_success(res, resource=RESOURCE, action="get")["data"]["page"]
+    assert (page["path"], page["template"]) == ("/", "home")
+
+
+def test_patch_template_of_non_root_page_succeeds(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/about"))
+
+    res = admin_client.patch(page_url(created["id"]), json={"template": "contact"})
+
+    page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]
+    assert (page["path"], page["template"]) == ("/about", "contact")
+
+
+def test_patch_root_page_content_only_succeeds(admin_client: TestClient) -> None:
+    created = create_page(admin_client, page_payload("/", template="home"))
+
+    res = admin_client.patch(page_url(created["id"]), json={"content": None})
+
+    page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]
+    assert (page["path"], page["template"]) == ("/", "home")
 
 
 def test_patch_page_with_unknown_template_returns_400(admin_client: TestClient) -> None:

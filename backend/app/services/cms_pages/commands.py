@@ -55,10 +55,12 @@ def update_admin_page_db(
     )
     data = payload_to_update_dict(normalized_payload)
 
-    if "path" in data:
+    # The path rules depend on the template (only Home may live at /), so a
+    # template change must re-check the current path even when path is not sent.
+    if "path" in data or "template" in data:
         page.path = validate_page_path_db(
             db,
-            data["path"],
+            data.get("path", page.path),
             template=data.get("template", page.template),
             exclude_page_id=page.id,
         )
