@@ -65,7 +65,7 @@ def main() -> None:
         current = get_admin_site_profile(session)
         payload = site_profile_update_payload(current)
         proposal = state["final_proposal"]
-        for field in ("profile_key", "profile_version", "label", "description", "status", "is_active", "agent_notes"):
+        for field in ("profile_key", "profile_version", "label", "description", "status", "agent_notes"):
             payload[field] = proposal[field]
         current_metadata = current["metadata"]
         proposal_metadata = proposal["metadata"]

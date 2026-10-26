@@ -9,7 +9,6 @@ SITE_PROFILE_UPDATE: dict[str, Any] = {
     "label": "Electrician Services Site",
     "description": "Services site for an electrician serving potential customers.",
     "status": "draft",
-    "is_active": False,
     "media_vocabulary": {
         "roles": ["home_image", "content_image", "contact_image", "media_image"],
         "collections": ["projects", "services"],

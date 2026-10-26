@@ -47,7 +47,7 @@ def test_admin_save_of_proposed_profile_preserves_existing_media_fields() -> Non
             payload = site_profile_update_payload(current_data)
             payload.update(proposal.model_dump(include={
                 "profile_key", "profile_version", "label", "description",
-                "status", "is_active", "agent_notes",
+                "status", "agent_notes",
             }))
             payload["metadata"] = {**current.metadata, **proposal.metadata}
             response = post_admin_site_profile(SiteProfileUpdate.model_validate(payload), None, db)

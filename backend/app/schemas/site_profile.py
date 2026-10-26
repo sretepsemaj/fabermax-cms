@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+SiteProfileStatus = Literal["active", "draft"]
 
 
 class MediaVocabulary(BaseModel):
@@ -34,8 +36,7 @@ class SiteProfileBase(BaseModel):
     profile_version: str = "1"
     label: str = "General Website"
     description: str = "General website setup."
-    status: str = "active"
-    is_active: bool = True
+    status: SiteProfileStatus = "active"
 
     media_vocabulary: MediaVocabulary = Field(default_factory=MediaVocabulary)
     localization: SiteLocalization = Field(default_factory=SiteLocalization)

@@ -9,7 +9,6 @@ EXPECTED_SITE_PROFILE_KEYS = {
     "label",
     "description",
     "status",
-    "is_active",
     "media_vocabulary",
     "localization",
     "template_defaults",
@@ -45,7 +44,7 @@ def assert_site_profile_contract(site_profile: dict[str, Any]) -> None:
     assert isinstance(site_profile["label"], str)
     assert isinstance(site_profile["description"], str)
     assert isinstance(site_profile["status"], str)
-    assert isinstance(site_profile["is_active"], bool)
+    assert site_profile["status"] in {"active", "draft"}
     assert isinstance(site_profile["created_at"], str)
     assert isinstance(site_profile["updated_at"], str)
     assert isinstance(site_profile["template_defaults"], dict)

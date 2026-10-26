@@ -9,7 +9,6 @@ SITE_PROFILE_KEYS = {
     "label",
     "description",
     "status",
-    "is_active",
     "media_vocabulary",
     "localization",
     "template_defaults",
@@ -43,7 +42,7 @@ def assert_site_profile_contract(site_profile: Any) -> None:
     )
 
     assert isinstance(site_profile["id"], int)
-    assert isinstance(site_profile["is_active"], bool)
+    assert site_profile["status"] in {"active", "draft"}
     for key in SITE_PROFILE_STR_KEYS:
         assert isinstance(site_profile[key], str), f"{key} must be a string"
     assert isinstance(site_profile["template_defaults"], dict)

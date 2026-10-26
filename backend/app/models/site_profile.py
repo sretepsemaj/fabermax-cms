@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy import JSON, Boolean, Integer, String, Text
+from sqlalchemy import JSON, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -15,8 +15,8 @@ class SiteProfile(Base, TimestampMixin):
     profile_version: Mapped[str] = mapped_column(String(50), nullable=False, default="1")
     label: Mapped[str] = mapped_column(String(255), nullable=False, default="General Website")
     description: Mapped[str] = mapped_column(Text, nullable=False, default="General website setup.")
+    # "active" or "draft" (schemas.site_profile.SiteProfileStatus).
     status: Mapped[str] = mapped_column(String(50), nullable=False, default="active")
-    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     media_vocabulary_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     localization_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)

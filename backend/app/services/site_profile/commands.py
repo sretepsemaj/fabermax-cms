@@ -22,7 +22,6 @@ def create_default_site_profile_row(db: Session) -> SiteProfile:
         label=data["label"],
         description=data["description"],
         status=data["status"],
-        is_active=data["is_active"],
         media_vocabulary_json=data["media_vocabulary"],
         localization_json=data["localization"],
         template_defaults_json=data["template_defaults"],
@@ -79,7 +78,6 @@ def update_site_profile(
     row.label = payload.label
     row.description = payload.description
     row.status = payload.status
-    row.is_active = payload.is_active
     row.media_vocabulary_json = media_vocabulary
     if "localization" in payload_fields:
         row.localization_json = payload.localization.model_dump()

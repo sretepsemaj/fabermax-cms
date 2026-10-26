@@ -45,7 +45,6 @@ def default_general_website_profile() -> dict[str, Any]:
         "label": "General Website",
         "description": "General website setup.",
         "status": "active",
-        "is_active": True,
         "media_vocabulary": {
             "roles": ALLOWED_SITE_PROFILE_MEDIA_ROLES,
             "collections": ["paintings", "jewelry", "sculpture"],

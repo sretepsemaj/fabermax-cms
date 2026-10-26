@@ -29,7 +29,6 @@ TEST_UPDATE_PAYLOAD = {
     "label": "Electrician Services Site",
     "description": "Services site for an electrician serving potential customers.",
     "status": "active",
-    "is_active": True,
     "media_vocabulary": {
         "roles": ["home_image", "content_image", "contact_image", "media_image"],
         "collections": ["projects", "services"],

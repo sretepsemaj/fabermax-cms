@@ -131,12 +131,23 @@ def test_post_site_profile_starter_page_paths_follow_admin_locale(
     ]
 
 
-def test_post_site_profile_rejects_non_boolean_is_active(admin_client: TestClient) -> None:
-    payload = {**SITE_PROFILE_UPDATE, "is_active": "maybe"}
+def test_post_site_profile_rejects_unknown_status(admin_client: TestClient) -> None:
+    res = admin_client.post(URL, json={**SITE_PROFILE_UPDATE, "status": "banana"})
 
-    res = admin_client.post(URL, json=payload)
+    body = assert_api_error(
+        res, resource=RESOURCE, action="update", code="VALIDATION_ERROR", status_code=422
+    )
+    assert {detail["loc"][-1] for detail in body["error"]["details"]} == {"status"}
 
-    assert res.status_code == 422, res.text
+
+def test_post_site_profile_rejects_is_active(admin_client: TestClient) -> None:
+    # The site profile has one state field, status; is_active was removed.
+    res = admin_client.post(URL, json={**SITE_PROFILE_UPDATE, "is_active": True})
+
+    body = assert_api_error(
+        res, resource=RESOURCE, action="update", code="VALIDATION_ERROR", status_code=422
+    )
+    assert {detail["loc"][-1] for detail in body["error"]["details"]} == {"is_active"}
 
 
 def test_post_site_profile_rejects_setup_question_without_key(admin_client: TestClient) -> None:
