@@ -31,8 +31,6 @@ function defaultTitle(template: string): string {
 			return 'Story';
 		case 'media':
 			return 'Media';
-		case 'photos':
-			return 'Photos';
 		default:
 			return 'Untitled Page';
 	}
@@ -61,8 +59,6 @@ function defaultPath(template: string, title: string): string {
 			return '/story';
 		case 'media':
 			return '/media';
-		case 'photos':
-			return '/photos-page';
 		default:
 			return `/page-${Date.now()}`;
 	}

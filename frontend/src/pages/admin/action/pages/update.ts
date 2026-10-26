@@ -31,7 +31,6 @@ function parseOptionalNumber(value: FormDataEntryValue | null): number | null {
 function reservedPathErrorKey(reason: string): string | null {
 	if (reason === 'The root path / is reserved for the Home template.') return 'admin.actions.pages.update.root_reserved';
 	if (reason === 'The /media route is intentionally owned by media files.') return 'admin.actions.pages.update.media_reserved';
-	if (reason === 'The /photos route is intentionally owned by the photos landing page.') return 'admin.actions.pages.update.photos_reserved';
 	if (reason === 'Admin and API namespaces are reserved for application routes.') return 'admin.actions.pages.update.app_namespace_reserved';
 	return null;
 }

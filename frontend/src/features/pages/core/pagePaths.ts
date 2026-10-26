@@ -1,4 +1,4 @@
-export const RESERVED_CMS_PATHS = ['/', '/photos'] as const;
+export const RESERVED_CMS_PATHS = ['/'] as const;
 export const RESERVED_CMS_PREFIXES = ['/admin', '/api'] as const;
 
 export function normalizeCmsPagePath(path: string | null | undefined): string {
@@ -19,9 +19,6 @@ export function getReservedCmsPathReason(path: string): string | null {
 	const normalized = normalizeCmsPagePath(path);
 	if (normalized === '/media') {
 		return 'The /media route is intentionally owned by media files.';
-	}
-	if (normalized === '/photos') {
-		return 'The /photos route is intentionally owned by the photos landing page.';
 	}
 	if (RESERVED_CMS_PREFIXES.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`))) {
 		return 'Admin and API namespaces are reserved for application routes.';
