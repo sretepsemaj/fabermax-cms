@@ -40,6 +40,7 @@ __pycache__/
 # backend generated content/media (runtime data)
 backend/data/media/images/content/
 backend/data/media/images/
+backend/data/media/sites/
 backend/data/media/thumb/*
 backend/data/media/webp/*
 backend/data/*.db
