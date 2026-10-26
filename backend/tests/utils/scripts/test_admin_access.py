@@ -39,6 +39,20 @@ def test_create_user_generates_a_password_and_shows_it_once(
     assert res.status_code == 200
 
 
+def test_generated_password_always_meets_the_signup_rules(
+    client: TestClient, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, fresh_db: None
+) -> None:
+    # A letters-only draw breaks the rule "a number or symbol"; it is drawn again.
+    draws = iter(["onlylettershere", "letters-and-1-number"])
+    monkeypatch.setattr("app.utils.scripts.admin_access.secrets.token_urlsafe", lambda _n: next(draws))
+    monkeypatch.delenv("ADMIN_NEW_PASSWORD", raising=False)
+
+    assert main(["create-user", "wendy@wendyfostercreative.com"]) == 0
+
+    password = capsys.readouterr().out.split("Generated password (shown once): ")[1].strip()
+    assert password == "letters-and-1-number"
+
+
 def test_set_password_uses_the_supplied_environment_password(
     db: Session, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:

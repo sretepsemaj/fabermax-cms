@@ -28,6 +28,8 @@ BACKEND_ROOT = Path(__file__).resolve().parents[3]
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
+from fastapi import HTTPException  # noqa: E402
+
 from app.db import SessionLocal, init_db  # noqa: E402
 from app.services.auth.admin.access import (  # noqa: E402
     SITE_ROLES,
@@ -38,13 +40,22 @@ from app.services.auth.admin.access import (  # noqa: E402
     set_admin_password,
     set_platform_operator,
 )
+from app.services.auth.admin.invites import validate_password_for_signup  # noqa: E402
 
 
 def _new_password() -> tuple[str, bool]:
     supplied = os.environ.get("ADMIN_NEW_PASSWORD", "")
     if supplied:
         return supplied, False
-    return secrets.token_urlsafe(12), True
+    # About 1 in 28 random strings is letters only, which the signup rules
+    # refuse; draw again until one passes them.
+    while True:
+        password = secrets.token_urlsafe(12)
+        try:
+            validate_password_for_signup(password)
+        except HTTPException:
+            continue
+        return password, True
 
 
 def main(argv: list[str] | None = None) -> int:
