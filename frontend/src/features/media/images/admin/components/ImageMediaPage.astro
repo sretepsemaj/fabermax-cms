@@ -155,6 +155,11 @@ const detailDisplayPresets = [
 						<AdminInput id="description" name="description" type="text" class="py-6" />
 					</AdminField>
 				</div>
+				<div>
+					<AdminField label={t('admin.media.images.alt_text', 'Alt text')} forId="alt_text" help={t('admin.media.images.alt_text_help', 'Describes the image for screen readers. Leave empty to use the title.')}>
+						<AdminInput id="alt_text" name="alt_text" type="text" />
+					</AdminField>
+				</div>
 			</AdminSection>
 
 			<AdminSection>

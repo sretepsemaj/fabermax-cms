@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from pydantic_core import to_jsonable_python
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -13,7 +14,7 @@ from app.schemas.export import ExportPreflightResult, ExportSettings
 from app.services.cms_pages._serializers import serialize_page_row
 from app.services.footer.queries import get_footer
 from app.services.header_nav.queries import get_header_nav
-from app.services.media._serializers import row_to_media_item
+from app.services.media._serializers import row_to_media_public_read
 from app.services.site_config.queries import get_site_config
 from app.services.site_profile.queries import get_site_profile
 
@@ -51,7 +52,8 @@ def list_export_media_db(db: Session) -> list[dict[str, Any]]:
         .scalars()
         .all()
     )
-    return [row_to_media_item(row) for row in rows]
+    # The public site reads this file: the public shape, encoded like the API.
+    return [to_jsonable_python(row_to_media_public_read(row)) for row in rows]
 
 
 def build_export_snapshot_db(db: Session) -> dict[str, Any]:

@@ -2,7 +2,7 @@ import { apiFetch } from '../../../../lib/api';
 import type { BaseOptions } from '../../../../lib/types';
 
 import { getExportMedia, isExportSnapshotMode } from '../../../export/data';
-import { normalizeMediaItem } from '../../core/normalize';
+import { normalizeMediaPublicItem } from '../../core/normalize';
 import { artworkRoute } from '../../core/publicRoutes';
 import type { ImageMediaItem, ImageMediaResponse } from '../core/types';
 
@@ -17,7 +17,7 @@ function imagePathFileName(path: string): string {
 }
 
 export function mediaToImageMediaItem(input: unknown): ImageMediaItem {
-	const media = normalizeMediaItem(input);
+	const media = normalizeMediaPublicItem(input);
 	const file = media.file_key || imagePathFileName(media.file_path);
 	const route = artworkRoute(media);
 	const collection = route?.collection ?? media.collection;
@@ -25,7 +25,7 @@ export function mediaToImageMediaItem(input: unknown): ImageMediaItem {
 	const category = route?.category ?? media.category;
 
 	return {
-		id: media.id || media.file_key,
+		id: media.id,
 		file,
 		webp: media.file_path,
 		thumb: media.thumb_path || media.file_path,
@@ -37,13 +37,13 @@ export function mediaToImageMediaItem(input: unknown): ImageMediaItem {
 			? `/${encodeURIComponent(route.collection)}/${encodeURIComponent(route.category)}/${encodeURIComponent(route.slug)}`
 			: null,
 		updated_at: media.updated_at,
-		title: media.title,
-		description: media.description,
+		title: media.title || null,
+		description: media.description || null,
+		alt_text: media.alt_text,
 		price: media.price,
 		detail_display_preset: media.detail_display_preset,
 		tags: media.tags,
 		materials: media.materials,
-		is_published: media.status === 'published',
 		is_featured: media.is_featured,
 	};
 }
@@ -53,7 +53,7 @@ export async function getFeaturedImages(options: GetFeaturedImagesOptions = {}):
 		const limit = typeof options.limit === 'number' ? options.limit : undefined;
 		const items = getExportMedia()
 			.filter((item) => artworkRoute(item) !== null && item.is_featured)
-			.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+			.sort((a, b) => a.sort_order - b.sort_order)
 			.map(mediaToImageMediaItem);
 		return typeof limit === 'number' ? items.slice(0, limit) : items;
 	}
@@ -67,7 +67,7 @@ export async function getFeaturedImages(options: GetFeaturedImagesOptions = {}):
 	});
 
 	return Array.isArray(data.items)
-		? data.items.map(normalizeMediaItem).filter((item) => artworkRoute(item) !== null).map(mediaToImageMediaItem)
+		? data.items.map(normalizeMediaPublicItem).filter((item) => artworkRoute(item) !== null).map(mediaToImageMediaItem)
 		: [];
 }
 
@@ -75,7 +75,7 @@ export async function getImages(options: BaseOptions = {}): Promise<ImageMediaRe
 	if (isExportSnapshotMode()) {
 		return getExportMedia()
 			.filter((item) => artworkRoute(item) !== null)
-			.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+			.sort((a, b) => a.sort_order - b.sort_order)
 			.map(mediaToImageMediaItem);
 	}
 
@@ -85,7 +85,7 @@ export async function getImages(options: BaseOptions = {}): Promise<ImageMediaRe
 	});
 
 	return Array.isArray(data.items)
-		? data.items.map(normalizeMediaItem).filter((item) => artworkRoute(item) !== null).map(mediaToImageMediaItem)
+		? data.items.map(normalizeMediaPublicItem).filter((item) => artworkRoute(item) !== null).map(mediaToImageMediaItem)
 		: [];
 }
 

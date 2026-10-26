@@ -186,6 +186,10 @@ const detailDisplayPresets = [
 							<AdminField label={t('admin.media.image_edit.title', 'Title')} forId="title" help={t('admin.media.image_edit.title_guided_help', 'Primary editable metadata for guided section/logo assets.')}>
 								<AdminInput type="text" id="title" name="title" value={item.title ?? ''} />
 							</AdminField>
+
+							<AdminField label={t('admin.media.image_edit.alt_text', 'Alt text')} forId="alt_text" help={t('admin.media.image_edit.alt_text_help', 'Describes the image for screen readers. Leave empty to use the title.')}>
+								<AdminInput type="text" id="alt_text" name="alt_text" value={item.alt_text ?? ''} />
+							</AdminField>
 						</>
 					) : (
 						<>
@@ -239,11 +243,21 @@ const detailDisplayPresets = [
 								/>
 							</AdminField>
 
+							<AdminField label={t('admin.media.image_edit.alt_text', 'Alt text')} forId="alt_text" help={t('admin.media.image_edit.alt_text_help', 'Describes the image for screen readers. Leave empty to use the title.')}>
+								<AdminInput type="text" id="alt_text" name="alt_text" value={item.alt_text ?? ''} />
+							</AdminField>
+
 							<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 								<AdminField label={t('admin.media.image_edit.price', 'Price')} forId="price">
 									<AdminInput type="text" id="price" name="price" value={item.price ?? ''} />
 								</AdminField>
 
+								<AdminField label={t('admin.media.image_edit.sort_order', 'Sort order')} forId="sort_order" help={t('admin.media.image_edit.sort_order_help', 'Lower numbers appear first in the gallery.')}>
+									<AdminInput type="number" id="sort_order" name="sort_order" value={String(item.sort_order ?? 0)} />
+								</AdminField>
+							</div>
+
+							<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 								<div class="grid gap-2">
 									<AdminToggleRow
 										id="is_published"

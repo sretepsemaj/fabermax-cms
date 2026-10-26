@@ -25,7 +25,7 @@ MEDIA_UPLOAD_FORM: dict[str, str] = {
     "materials": "png,test",
     "status": "draft",
     "is_featured": "false",
-    "media_role": "gallery_image",
+    "media_role": "content_image",
 }
 
 # Form fields for POST /media/{file_key}/save that publish and feature an item.
@@ -39,7 +39,7 @@ MEDIA_SAVE_FORM: dict[str, str] = {
     "materials": "png,test,updated",
     "status": "published",
     "is_featured": "true",
-    "media_role": "gallery_image",
+    "media_role": "content_image",
 }
 
 # The media fields MEDIA_SAVE_FORM is expected to produce.
@@ -53,7 +53,7 @@ MEDIA_SAVE_EXPECTED: dict[str, Any] = {
     "materials": ["png", "test", "updated"],
     "status": "published",
     "is_featured": True,
-    "media_role": "gallery_image",
+    "media_role": "content_image",
 }
 
 

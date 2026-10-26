@@ -37,7 +37,7 @@ def main() -> None:
     log("PUBLIC GET LIST IMAGE MEDIA")
     res = requests.get(
         f"{BASE}/api/public/v1/media",
-        params={"media_role": "gallery_image", "collection": "agent-tests"},
+        params={"media_role": "content_image", "collection": "agent-tests"},
         timeout=TIMEOUT,
     )
     print_body(res)

@@ -109,7 +109,7 @@ def analyze_export_state(
             )
 
     for item in media:
-        for key in ("file_path", "thumb_path", "preview_path"):
+        for key in ("file_path", "thumb_path"):
             value = item.get(key)
             if isinstance(value, str) and value.startswith("/media/"):
                 media_urls.add(value)

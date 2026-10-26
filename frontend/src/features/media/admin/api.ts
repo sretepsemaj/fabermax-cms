@@ -22,7 +22,7 @@ function mediaToAdminImageItem(input: unknown): AdminMediaImageItem {
 	const slug = media.slug || null;
 
 	return {
-		id: media.id || media.file_key,
+		id: media.id,
 		file: media.file_key,
 		webp: media.file_path,
 		thumb: media.thumb_path || media.file_path,
@@ -38,9 +38,11 @@ function mediaToAdminImageItem(input: unknown): AdminMediaImageItem {
 			? `/${encodeURIComponent(section)}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`
 			: null,
 		updated_at: media.updated_at,
-		title: media.title,
-		description: media.description,
+		title: media.title || null,
+		description: media.description || null,
+		alt_text: media.alt_text,
 		price: media.price,
+		sort_order: media.sort_order,
 		detail_display_preset: media.detail_display_preset,
 		tags: media.tags,
 		materials: media.materials,
@@ -53,14 +55,14 @@ function mediaToContentMediaItem(input: unknown): AdminContentMediaListItem {
 	const media = normalizeMediaItem(input);
 
 	return {
-		id: Number(media.id) || 0,
+		id: media.id,
 		file_key: media.file_key,
 		title: media.title || media.file_key,
 		description: media.description || '',
 		webp_path: media.file_path,
 		thumb_path: media.thumb_path || media.file_path,
-		created_at: media.created_at || undefined,
-		updated_at: media.updated_at || undefined,
+		created_at: media.created_at,
+		updated_at: media.updated_at,
 	};
 }
 
@@ -147,9 +149,9 @@ export async function uploadAdminMedia(
 		status?: string;
 		title?: string;
 		description?: string;
+		alt_text?: string;
 		collection?: string;
 		category?: string;
-		slug?: string;
 		price?: string;
 		detail_display_preset?: string;
 		tags?: string;
@@ -167,9 +169,9 @@ export async function uploadAdminMedia(
 	if (typeof input.status === 'string') form.append('status', input.status);
 	if (typeof input.title === 'string') form.append('title', input.title);
 	if (typeof input.description === 'string') form.append('description', input.description);
+	if (typeof input.alt_text === 'string') form.append('alt_text', input.alt_text);
 	if (typeof input.collection === 'string') form.append('collection', input.collection);
 	if (typeof input.category === 'string') form.append('category', input.category);
-	if (typeof input.slug === 'string') form.append('slug', input.slug);
 	if (typeof input.price === 'string') form.append('price', input.price);
 	if (typeof input.detail_display_preset === 'string') form.append('detail_display_preset', input.detail_display_preset);
 	if (typeof input.tags === 'string') form.append('tags', input.tags);
@@ -191,17 +193,16 @@ export async function uploadAdminMedia(
 export async function saveAdminMedia(
 	file_key: string,
 	input: {
-		media_type?: string;
 		media_role?: string;
 		status?: string;
 		is_featured?: boolean;
 		title?: string;
 		description?: string;
+		alt_text?: string;
 		price?: string;
 		detail_display_preset?: string;
 		collection?: string;
 		category?: string;
-		slug?: string;
 		sort_order?: number;
 		tags?: string;
 		materials?: string;
@@ -211,17 +212,16 @@ export async function saveAdminMedia(
 ): Promise<MediaItem> {
 	const form = new FormData();
 
-	if (typeof input.media_type === 'string') form.append('media_type', input.media_type);
 	if (typeof input.media_role === 'string') form.append('media_role', input.media_role);
 	if (typeof input.status === 'string') form.append('status', input.status);
 	if (typeof input.is_featured === 'boolean') form.append('is_featured', String(input.is_featured));
 	if (typeof input.title === 'string') form.append('title', input.title);
 	if (typeof input.description === 'string') form.append('description', input.description);
+	if (typeof input.alt_text === 'string') form.append('alt_text', input.alt_text);
 	if (typeof input.price === 'string') form.append('price', input.price);
 	if (typeof input.detail_display_preset === 'string') form.append('detail_display_preset', input.detail_display_preset);
 	if (typeof input.collection === 'string') form.append('collection', input.collection);
 	if (typeof input.category === 'string') form.append('category', input.category);
-	if (typeof input.slug === 'string') form.append('slug', input.slug);
 	if (typeof input.sort_order === 'number') form.append('sort_order', String(input.sort_order));
 	if (typeof input.tags === 'string') form.append('tags', input.tags);
 	if (typeof input.materials === 'string') form.append('materials', input.materials);

@@ -1,14 +1,14 @@
 import { apiFetch } from '../../../lib/api';
 import { getExportMedia, isExportSnapshotMode } from '../../export/data';
-import { normalizeMediaItem } from '../core/normalize';
-import type { MediaLabels, MediaResponse } from '../core/types';
+import { normalizeMediaPublicItem } from '../core/normalize';
+import type { MediaLabels, MediaPublicResponse } from '../core/types';
 
 type BaseOptions = {
 	apiBaseUrl?: string;
 	headers?: HeadersInit;
 };
 
-export type PublicMediaort = 'sort_order' | 'newest' | 'title';
+export type PublicMediaSort = 'sort_order' | 'newest' | 'title';
 
 export type GetMediaOptions = BaseOptions & {
 	limit?: number;
@@ -17,7 +17,7 @@ export type GetMediaOptions = BaseOptions & {
 	collection?: string;
 	category?: string;
 	featured?: boolean;
-	sort?: PublicMediaort;
+	sort?: PublicMediaSort;
 };
 
 function buildMediaQuery(options: GetMediaOptions): string {
@@ -43,25 +43,25 @@ function buildMediaQuery(options: GetMediaOptions): string {
 	return query ? `?${query}` : '';
 }
 
-function getExportMediaResponse(options: GetMediaOptions = {}): MediaResponse {
+function getExportMediaResponse(options: GetMediaOptions = {}): MediaPublicResponse {
 	let items = getExportMedia();
 	if (options.media_role) items = items.filter((item) => item.media_role === options.media_role);
 	if (options.collection) items = items.filter((item) => item.collection === options.collection);
 	if (options.category) items = items.filter((item) => item.category === options.category);
 	if (typeof options.featured === 'boolean') items = items.filter((item) => item.is_featured === options.featured);
 	if (options.sort === 'title') {
-		items = [...items].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
+		items = [...items].sort((a, b) => a.title.localeCompare(b.title));
 	} else if (options.sort === 'newest') {
-		items = [...items].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+		items = [...items].sort((a, b) => b.created_at.localeCompare(a.created_at));
 	} else {
-		items = [...items].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+		items = [...items].sort((a, b) => a.sort_order - b.sort_order);
 	}
 	const offset = typeof options.offset === 'number' ? options.offset : 0;
 	const limit = typeof options.limit === 'number' ? options.limit : undefined;
 	return typeof limit === 'number' ? items.slice(offset, offset + limit) : items.slice(offset);
 }
 
-export async function getMedia(options: GetMediaOptions = {}): Promise<MediaResponse> {
+export async function getMedia(options: GetMediaOptions = {}): Promise<MediaPublicResponse> {
 	if (isExportSnapshotMode()) return getExportMediaResponse(options);
 
 	const qs = buildMediaQuery(options);
@@ -70,14 +70,14 @@ export async function getMedia(options: GetMediaOptions = {}): Promise<MediaResp
 		headers: options.headers,
 	});
 
-	return Array.isArray(data.items) ? data.items.map((item) => normalizeMediaItem(item)) : [];
+	return Array.isArray(data.items) ? data.items.map((item) => normalizeMediaPublicItem(item)) : [];
 }
 
 type GetFeaturedMediaOptions = BaseOptions & {
 	limit?: number;
 };
 
-export async function getFeaturedMedia(options: GetFeaturedMediaOptions = {}): Promise<MediaResponse> {
+export async function getFeaturedMedia(options: GetFeaturedMediaOptions = {}): Promise<MediaPublicResponse> {
 	if (isExportSnapshotMode()) return getExportMediaResponse({ ...options, featured: true });
 
 	const limit = typeof options.limit === 'number' ? options.limit : undefined;
@@ -88,7 +88,7 @@ export async function getFeaturedMedia(options: GetFeaturedMediaOptions = {}): P
 		headers: options.headers,
 	});
 
-	return Array.isArray(data.items) ? data.items.map((item) => normalizeMediaItem(item)) : [];
+	return Array.isArray(data.items) ? data.items.map((item) => normalizeMediaPublicItem(item)) : [];
 }
 
 export async function getMediaLabels(

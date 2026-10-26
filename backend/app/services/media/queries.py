@@ -7,10 +7,11 @@ from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
 from app.models import Media
+from app.schemas.media_vocabulary import MediaPublicSort
 
 from ._pagination import safe_limit, safe_offset
 from ._paths import normalize_file_key
-from ._serializers import row_to_media_item
+from ._serializers import row_to_media_public_read, row_to_media_read
 
 
 def _media_label(value: str) -> str:
@@ -37,7 +38,7 @@ def list_admin_media_db(
         .all()
     )
 
-    return [row_to_media_item(row) for row in rows]
+    return [row_to_media_read(row) for row in rows]
 
 
 def get_admin_media_db(db: Session, file_key: str) -> dict[str, Any]:
@@ -50,7 +51,7 @@ def get_admin_media_db(db: Session, file_key: str) -> dict[str, Any]:
     if row is None or row.is_deleted:
         raise HTTPException(404, "Media not found")
 
-    return row_to_media_item(row)
+    return row_to_media_read(row)
 
 
 def get_admin_media_labels_db(
@@ -124,11 +125,10 @@ def list_public_media_db(
     collection: str | None = None,
     category: str | None = None,
     featured: bool | None = None,
-    sort: str = "sort_order",
+    sort: MediaPublicSort = "sort_order",
 ) -> list[dict[str, Any]]:
     normalized_limit = safe_limit(limit)
     normalized_offset = safe_offset(offset)
-    normalized_sort = str(sort or "sort_order").strip().lower()
 
     filters: list[ColumnElement[bool]] = [
         Media.is_deleted.is_(False),
@@ -147,9 +147,9 @@ def list_public_media_db(
     if featured is not None:
         filters.append(Media.is_featured.is_(bool(featured)))
 
-    if normalized_sort == "newest":
+    if sort == "newest":
         order_by = (Media.id.desc(),)
-    elif normalized_sort == "title":
+    elif sort == "title":
         order_by = (Media.title.asc(), Media.id.desc())
     else:
         order_by = (Media.sort_order.asc(), Media.id.desc())
@@ -166,7 +166,7 @@ def list_public_media_db(
         .all()
     )
 
-    return [row_to_media_item(row) for row in rows]
+    return [row_to_media_public_read(row) for row in rows]
 
 
 def list_public_featured_media_db(
@@ -191,7 +191,7 @@ def list_public_featured_media_db(
         .all()
     )
 
-    return [row_to_media_item(row) for row in rows]
+    return [row_to_media_public_read(row) for row in rows]
 
 
 def get_public_media_labels_db(

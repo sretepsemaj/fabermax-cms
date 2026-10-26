@@ -1,13 +1,14 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.schemas.api_response import ApiAction, ApiListData, ApiMeta, ApiResponse
-from app.schemas.media import MediaLabelsRead, MediaRead
+from app.schemas.media import MediaLabelsRead, MediaPublicRead
+from app.schemas.media_vocabulary import MediaPublicSort
 from app.services.media.queries import (
     get_public_media_labels_db,
     list_public_featured_media_db,
@@ -23,7 +24,7 @@ def media_meta(action: ApiAction, count: int | None = None) -> ApiMeta:
     return ApiMeta(resource=RESOURCE, action=action, count=count)
 
 
-@router.get("", response_model=ApiResponse[ApiListData[MediaRead]], name="public.media:list")
+@router.get("", response_model=ApiResponse[ApiListData[MediaPublicRead]], name="public.media:list")
 def list_public_media(
     limit: int = Query(24, ge=1, le=100),
     offset: int = Query(0, ge=0),
@@ -31,7 +32,7 @@ def list_public_media(
     collection: str | None = Query(None),
     category: str | None = Query(None),
     featured: bool | None = Query(None),
-    sort: str = Query("sort_order"),
+    sort: Annotated[MediaPublicSort, Query()] = "sort_order",
     db: Session = Depends(get_db),
 ) -> ApiResponse[ApiListData[dict[str, Any]]]:
     media = list_public_media_db(
@@ -68,7 +69,7 @@ def get_public_media_labels(
     )
 
 
-@router.get("/featured", response_model=ApiResponse[ApiListData[MediaRead]], name="public.media:list")
+@router.get("/featured", response_model=ApiResponse[ApiListData[MediaPublicRead]], name="public.media:list")
 def list_public_featured_media(
     limit: int = Query(12, ge=1, le=50),
     db: Session = Depends(get_db),

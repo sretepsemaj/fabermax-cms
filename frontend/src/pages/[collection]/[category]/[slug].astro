@@ -42,7 +42,7 @@ const detailPreset = item?.detail_display_preset === 'vertical' || item?.detail_
 				<div>
 					<img
 						src={withBasePath(item?.webp || item?.thumb || '')}
-						alt={item?.title || item?.file || ''}
+						alt={item?.alt_text || item?.title || item?.file || ''}
 					/>
 				</div>
 				<div class="public-art-detail-copy">
