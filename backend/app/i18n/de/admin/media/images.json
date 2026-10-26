@@ -18,6 +18,8 @@
   "admin.media.images.url_preview": "URL-Vorschau:",
   "admin.media.images.description": "Beschreibung",
   "admin.media.images.price": "Preis",
+  "admin.media.images.alt_text": "Alternativtext",
+  "admin.media.images.alt_text_help": "Beschreibt das Bild für Screenreader. Leer lassen, um den Titel zu verwenden.",
   "admin.media.images.tags": "Tags (kommagetrennt)",
   "admin.media.images.materials_1": "Materialien 1",
   "admin.media.images.materials_2": "Materialien 2",

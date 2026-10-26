@@ -149,6 +149,7 @@ export async function uploadAdminMedia(
 		status?: string;
 		title?: string;
 		description?: string;
+		alt_text?: string;
 		collection?: string;
 		category?: string;
 		price?: string;
@@ -168,6 +169,7 @@ export async function uploadAdminMedia(
 	if (typeof input.status === 'string') form.append('status', input.status);
 	if (typeof input.title === 'string') form.append('title', input.title);
 	if (typeof input.description === 'string') form.append('description', input.description);
+	if (typeof input.alt_text === 'string') form.append('alt_text', input.alt_text);
 	if (typeof input.collection === 'string') form.append('collection', input.collection);
 	if (typeof input.category === 'string') form.append('category', input.category);
 	if (typeof input.price === 'string') form.append('price', input.price);
@@ -196,6 +198,7 @@ export async function saveAdminMedia(
 		is_featured?: boolean;
 		title?: string;
 		description?: string;
+		alt_text?: string;
 		price?: string;
 		detail_display_preset?: string;
 		collection?: string;
@@ -214,6 +217,7 @@ export async function saveAdminMedia(
 	if (typeof input.is_featured === 'boolean') form.append('is_featured', String(input.is_featured));
 	if (typeof input.title === 'string') form.append('title', input.title);
 	if (typeof input.description === 'string') form.append('description', input.description);
+	if (typeof input.alt_text === 'string') form.append('alt_text', input.alt_text);
 	if (typeof input.price === 'string') form.append('price', input.price);
 	if (typeof input.detail_display_preset === 'string') form.append('detail_display_preset', input.detail_display_preset);
 	if (typeof input.collection === 'string') form.append('collection', input.collection);

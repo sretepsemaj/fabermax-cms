@@ -57,7 +57,7 @@ function thumbnailImageClass(item: ImageMediaViewItem): string {
 			]}>
 				<img
 					src={withBasePath(item.thumb_path ?? item.file_path)}
-					alt={item.title ?? ''}
+					alt={item.alt_text || item.title || ''}
 					class={thumbnailImageClass(item)}
 				/>
 			</div>
