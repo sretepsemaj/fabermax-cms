@@ -5,9 +5,8 @@ import type {
 	FooterSocialLink,
 } from '../../core/types';
 
-export type FooterUpdatePayload = Omit<FooterSettings, 'id' | 'updated_at'> & {
-	content_json: FooterContent;
-};
+/** Body for PUT /admin/v1/footer (FooterReplace). */
+export type FooterReplacePayload = Omit<FooterSettings, 'id' | 'updated_at'>;
 
 function parseBool(form: FormData, name: string): boolean {
 	return form.get(name) === 'true';
@@ -15,11 +14,6 @@ function parseBool(form: FormData, name: string): boolean {
 
 function readTrimmed(form: FormData, name: string): string {
 	return String(form.get(name) || '').trim();
-}
-
-function readOptionalString(form: FormData, name: string): string | null {
-	const value = readTrimmed(form, name);
-	return value ? value : null;
 }
 
 function assertOneOf<T extends string>(value: string, allowed: readonly T[], label: string): T {
@@ -49,7 +43,7 @@ function readSocialLinks(form: FormData): FooterSocialLink[] {
 	return readJsonArray(form, 'social_links_json', 'Social links') as FooterSocialLink[];
 }
 
-export function parseFooterSettingsForm(form: FormData): FooterUpdatePayload {
+export function parseFooterSettingsForm(form: FormData): FooterReplacePayload {
 	return {
 		enabled: parseBool(form, 'enabled'),
 		layout_preset: assertOneOf(
@@ -62,8 +56,6 @@ export function parseFooterSettingsForm(form: FormData): FooterUpdatePayload {
 			['site', 'wide', 'full'] as const,
 			'Content width',
 		),
-		background_color: readOptionalString(form, 'background_color'),
-		text_color: readOptionalString(form, 'text_color'),
 		text_direction: assertOneOf(
 			readTrimmed(form, 'text_direction'),
 			['ltr', 'rtl'] as const,
@@ -96,14 +88,13 @@ export function parseFooterSettingsForm(form: FormData): FooterUpdatePayload {
 		show_copyright: parseBool(form, 'show_copyright'),
 
 		show_top_border: parseBool(form, 'show_top_border'),
-		border_color: readOptionalString(form, 'border_color'),
 		border_thickness: assertOneOf(
 			readTrimmed(form, 'border_thickness'),
 			['none', 'thin', 'medium', 'thick'] as const,
 			'Border thickness',
 		),
 
-		content_json: {
+		content: {
 			tagline: readTrimmed(form, 'tagline'),
 			custom_links: readCustomLinks(form),
 			social_links: readSocialLinks(form),

@@ -36,8 +36,8 @@ const summary = {
 	nav_font_label: siteFontLabelForValue(themeFonts.nav?.trim(), t('admin.site_config.summary.default', 'Default')),
 	logo_configured: Boolean(site.identity.logo_path && site.identity.logo_path.trim()),
 	primary_font_label:
-		themeFonts.primary?.trim() || site.theme.primary_font?.trim()
-			? siteFontLabelForValue(themeFonts.primary?.trim() || site.theme.primary_font?.trim(), t('admin.site_config.summary.default', 'Default'))
+		themeFonts.primary?.trim()
+			? siteFontLabelForValue(themeFonts.primary.trim(), t('admin.site_config.summary.default', 'Default'))
 			: t('admin.site_config.summary.default', 'Default'),
 	theme_configured: Boolean(site.theme),
 };

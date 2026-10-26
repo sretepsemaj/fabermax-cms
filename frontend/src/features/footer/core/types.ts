@@ -44,8 +44,6 @@ export type FooterSettings = {
 	enabled: boolean;
 	layout_preset: FooterLayoutPreset;
 	content_width: FooterContentWidth;
-	background_color?: string | null;
-	text_color?: string | null;
 	text_direction: FooterTextDirection;
 
 	show_logo: boolean;
@@ -62,9 +60,8 @@ export type FooterSettings = {
 	show_copyright: boolean;
 
 	show_top_border: boolean;
-	border_color?: string | null;
 	border_thickness: FooterBorderThickness;
 
-	content_json: FooterContent;
+	content: FooterContent;
 	updated_at?: string;
 };

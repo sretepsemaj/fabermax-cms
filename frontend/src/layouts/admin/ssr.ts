@@ -6,7 +6,6 @@ import { loadAdminFooterSettings } from '../../features/footer/admin/ssr';
 import { getDefaultHeaderNavSettings } from '../../features/headerNav/public/api';
 import type { HeaderNavSettings, NavItem } from '../../features/headerNav/core/types';
 import { loadAdminHeaderNavSettings } from '../../features/headerNav/admin/ssr';
-import { resolveHeaderNavSettings } from '../../features/headerNav/core/inheritance';
 import { loadAdminPages } from '../../features/pages/admin/ssr';
 import { deriveNavItemsFromCmsPages } from '../../features/pages/public/deriveNavItems';
 import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
@@ -19,8 +18,7 @@ export async function loadAdminLayoutConfig(
 
 	let headerNav: HeaderNavSettings;
 	try {
-		// The admin bar renders the header, so it needs theme fallbacks applied.
-		headerNav = resolveHeaderNavSettings(await loadAdminHeaderNavSettings(Astro));
+		headerNav = await loadAdminHeaderNavSettings(Astro);
 	} catch {
 		headerNav = getDefaultHeaderNavSettings();
 	}

@@ -20,7 +20,7 @@ function optionLabel(group: string, value: string, fallback: string): string {
 	return t(`admin.footer.options.${group}.${value}`, fallback);
 }
 
-const customLinksJson = JSON.stringify(footer.content_json.custom_links, null, 2);
+const customLinksJson = JSON.stringify(footer.content.custom_links, null, 2);
 ---
 <AdminSection title={t('admin.footer.links.title', 'Links')} description={t('admin.footer.links.description', 'Page links are derived from published pages. Custom links are owner-authored footer content.')}>
 	<div class="grid gap-5">

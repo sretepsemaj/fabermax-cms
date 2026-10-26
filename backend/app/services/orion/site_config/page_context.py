@@ -46,25 +46,39 @@ SITE_CONFIG_SUMMARY_SHAPE: dict[str, object] = {
 SITE_CONFIG_SAVE_SHAPE: dict[str, object] = {
     "identity": {
         "site_name": "string",
-        "logo_path": "string|null",
+        "logo_media_key": "string|null",
         "logo_alt_text": "string|null",
     },
-    "brand": {
-        "site_name_font": "string|null",
-    },
     "theme": {
-        "primary_font": "string|null",
+        "fonts": {
+            "primary": "string|null",
+            "brand": "string|null",
+            "nav": "string|null",
+        },
         "colors": {
-            "bg": "hex color",
-            "panel": "hex color",
-            "text": "hex color",
-            "text_muted": "hex color",
-            "border": "hex color",
-            "border_soft": "hex color",
-            "button_bg": "hex color",
-            "button_bg_hover": "hex color",
-            "button_text": "hex color",
-            "button_text_hover": "hex color",
+            "page": {
+                "bg": "hex color",
+                "panel": "hex color",
+                "text": "hex color",
+                "text_muted": "hex color",
+                "border": "hex color",
+            },
+            "header": {
+                "bg": "hex color",
+                "text": "hex color",
+                "border": "hex color",
+            },
+            "footer": {
+                "bg": "hex color",
+                "text": "hex color",
+                "border": "hex color",
+            },
+            "button": {
+                "bg": "hex color",
+                "bg_hover": "hex color",
+                "text": "hex color",
+                "text_hover": "hex color",
+            },
         },
         "layout": {
             "container_width": "CSS size|null",
@@ -267,6 +281,7 @@ def get_site_config_context() -> OrionSiteContext:
             "Use site_config_page_context_for_model as the source of page context. "
             "Use the active_card contract as the source of truth for field changes. "
             "Keep JSON keys and card keys in English. "
+            "Save fonts only under theme.fonts and colors only under the theme.colors page, header, footer and button groups; there are no flat color or font fields. "
             "Use the admin's language only for human-visible content such as site_name, seo_title, and seo_description. "
             "Put only active-card field names in missing_fields, and do not guess required fields unless the admin asks Orion to choose."
         ),

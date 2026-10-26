@@ -2,6 +2,5 @@
   "admin.header_nav.border.title": "Border",
   "admin.header_nav.border.description": "Controls the optional bottom border below the header.",
   "admin.header_nav.border.show_border": "Show border",
-  "admin.header_nav.border.border_thickness": "Border thickness",
-  "admin.header_nav.border.border_color": "Border color"
+  "admin.header_nav.border.border_thickness": "Border thickness"
 }

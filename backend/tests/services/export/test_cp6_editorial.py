@@ -159,7 +159,7 @@ def fixtures(root: Path, frontend: Path, browser_tools: Path | None, reports: Pa
         after = build_export_snapshot_db(db)
         for key in ('pages', 'media', 'site_profile'):
             assert before[key] == after[key], f'CP6 changed {key}'
-        assert before['footer']['content_json'] == after['footer']['content_json']
+        assert before['footer']['content'] == after['footer']['content']
         for base in ('/', '/portfolio'):
             result = builder.create_static_build_placeholder_db(db, settings=ExportBuildSettings(public_site_url='https://example.test', base_path=base))
             assert result.status == 'repo_shaped' and result.output_path is not None, result.model_dump()

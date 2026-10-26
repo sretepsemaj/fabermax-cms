@@ -4,15 +4,22 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.site_config import (
     assert_site_config_contract,
     assert_site_config_matches_update,
 )
-from tests.support.payloads.site_config import SITE_CONFIG_UPDATE
+from tests.support.payloads.site_config import (
+    LOGO_FILE_PATH,
+    LOGO_MEDIA_KEY,
+    LOGO_THUMB_PATH,
+    SITE_CONFIG_UPDATE,
+    seed_logo_media,
+)
 
-URL = "/api/admin/v2/site-config"
+URL = "/api/admin/v1/site-config"
 RESOURCE = "admin.site_config"
 
 
@@ -82,25 +89,98 @@ def test_put_site_config_fills_omitted_theme_values_with_defaults(
     assert theme["colors"]["header"] == defaults["colors"]["header"]
 
 
-def test_put_site_config_mirrors_theme_brand_font_into_brand(admin_client: TestClient) -> None:
-    payload = {**SITE_CONFIG_UPDATE, "brand": {"site_name_font": "Ignored, serif"}}
+def test_put_site_config_rejects_brand_block(admin_client: TestClient) -> None:
+    payload = {**SITE_CONFIG_UPDATE, "brand": {"site_name_font": "Georgia, serif"}}
 
     res = admin_client.put(URL, json=payload)
 
-    site_config = assert_api_success(res, resource=RESOURCE, action="update")["data"]
-    assert site_config["brand"]["site_name_font"] == SITE_CONFIG_UPDATE["theme"]["fonts"]["brand"]
+    assert res.status_code == 422, res.text
 
 
-def test_put_site_config_mirrors_nested_colors_into_flat_fields(
-    admin_client: TestClient,
-) -> None:
+def test_put_site_config_returns_only_nested_colors(admin_client: TestClient) -> None:
     res = admin_client.put(URL, json=SITE_CONFIG_UPDATE)
 
     colors = assert_api_success(res, resource=RESOURCE, action="update")["data"]["theme"]["colors"]
-    assert colors["bg"] == colors["page"]["bg"]
-    assert colors["text"] == colors["page"]["text"]
-    assert colors["button_bg"] == colors["button"]["bg"]
-    assert colors["button_text_hover"] == colors["button"]["text_hover"]
+    assert set(colors) == {"page", "header", "footer", "button"}
+
+
+def test_put_site_config_rejects_theme_primary_font(admin_client: TestClient) -> None:
+    payload = {**SITE_CONFIG_UPDATE, "theme": {**SITE_CONFIG_UPDATE["theme"], "primary_font": "Inter"}}
+
+    res = admin_client.put(URL, json=payload)
+
+    assert res.status_code == 422, res.text
+
+
+def test_patch_site_config_clears_brand_font(admin_client: TestClient) -> None:
+    admin_client.put(URL, json=SITE_CONFIG_UPDATE)
+
+    res = admin_client.patch(URL, json={"theme": {"fonts": {"brand": None}}})
+
+    fonts = assert_api_success(res, resource=RESOURCE, action="update")["data"]["theme"]["fonts"]
+    assert fonts["brand"] is None
+    assert _get_site_config(admin_client)["theme"]["fonts"]["brand"] is None
+
+
+def test_patch_site_config_rejects_flat_theme_color(admin_client: TestClient) -> None:
+    admin_client.put(URL, json=SITE_CONFIG_UPDATE)
+
+    res = admin_client.patch(URL, json={"theme": {"colors": {"bg": "#000000"}}})
+
+    assert res.status_code == 422, res.text
+    page = _get_site_config(admin_client)["theme"]["colors"]["page"]
+    assert page == SITE_CONFIG_UPDATE["theme"]["colors"]["page"]
+
+
+def test_patch_site_config_clearing_a_color_restores_the_default(admin_client: TestClient) -> None:
+    defaults = _get_site_config(admin_client)["theme"]["colors"]["page"]
+    admin_client.put(URL, json=SITE_CONFIG_UPDATE)
+
+    res = admin_client.patch(URL, json={"theme": {"colors": {"page": {"bg": None}}}})
+
+    page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["theme"]["colors"]["page"]
+    assert page["bg"] == defaults["bg"]
+
+
+@pytest.mark.parametrize("field", ["logo_path", "logo_thumb_path"])
+def test_put_site_config_rejects_logo_paths(admin_client: TestClient, field: str) -> None:
+    payload = {**SITE_CONFIG_UPDATE, "identity": {**SITE_CONFIG_UPDATE["identity"], field: "/logo.svg"}}
+
+    res = admin_client.put(URL, json=payload)
+
+    assert res.status_code == 422, res.text
+
+
+def test_patch_site_config_rejects_logo_path(admin_client: TestClient) -> None:
+    res = admin_client.patch(URL, json={"identity": {"logo_path": "/logo.svg"}})
+
+    assert res.status_code == 422, res.text
+
+
+def test_site_config_logo_paths_come_from_logo_media(admin_client: TestClient, db: Session) -> None:
+    seed_logo_media(db)
+
+    res = admin_client.patch(URL, json={"identity": {"logo_media_key": LOGO_MEDIA_KEY}})
+
+    identity = assert_api_success(res, resource=RESOURCE, action="update")["data"]["identity"]
+    assert identity["logo_path"] == LOGO_FILE_PATH
+    assert identity["logo_thumb_path"] == LOGO_THUMB_PATH
+
+
+def test_site_config_logo_paths_are_empty_when_logo_media_is_deleted(
+    admin_client: TestClient,
+    db: Session,
+) -> None:
+    media = seed_logo_media(db)
+    admin_client.patch(URL, json={"identity": {"logo_media_key": LOGO_MEDIA_KEY}})
+    media.is_deleted = True
+    db.commit()
+
+    identity = _get_site_config(admin_client)["identity"]
+
+    assert identity["logo_media_key"] == LOGO_MEDIA_KEY
+    assert identity["logo_path"] is None
+    assert identity["logo_thumb_path"] is None
 
 
 def test_patch_site_config_changes_only_given_fields(admin_client: TestClient) -> None:

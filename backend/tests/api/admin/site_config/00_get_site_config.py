@@ -25,7 +25,7 @@ def main() -> None:
     session = login_admin(base=BASE, timeout=TIMEOUT)
 
     log("ADMIN GET SITE CONFIG")
-    res = session.get(f"{BASE}/api/admin/v2/site-config", timeout=TIMEOUT)
+    res = session.get(f"{BASE}/api/admin/v1/site-config", timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=ADMIN_RESOURCE, action="get")

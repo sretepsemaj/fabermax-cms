@@ -12,12 +12,6 @@ import {
 	headerNavLogoHeightToCssValue,
 } from '../core/presets';
 
-function asNonEmptyString(v: unknown): string | undefined {
-	if (typeof v !== 'string') return undefined;
-	const s = v.trim();
-	return s.length ? s : undefined;
-}
-
 export type HeaderNavStyleSet = {
 	headerStyle: Record<string, string | undefined | null>;
 	containerStyle: Record<string, string | undefined | null>;
@@ -38,9 +32,9 @@ function resolveContainerPadding(content_width: HeaderNavSettings['content_width
 
 export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): HeaderNavStyleSet {
 	const headerHeight = headerNavHeaderHeightToCssValue(settings?.header_height);
-	const backgroundColor = asNonEmptyString(settings?.background_color) ?? HEADER_NAV_RENDER_DEFAULTS.headerBackground;
+	// Colors and the nav font always come from the site theme variables.
+	const backgroundColor = HEADER_NAV_RENDER_DEFAULTS.headerBackground;
 
-	const navFontFamily = asNonEmptyString(settings?.nav_font_family);
 	const navFontSize = headerNavFontSizeToCssValue(settings?.nav_font_size);
 	const navFontWeight = headerNavFontWeightToCssValue(settings?.nav_font_weight);
 	const navLetterSpacing = headerNavLetterSpacingToCssValue(settings?.nav_letter_spacing);
@@ -51,13 +45,11 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 	const brandGap = headerNavBrandGapToCssValue(settings?.brand_gap);
 	const logoHeight = headerNavLogoHeightToCssValue(settings?.brand_max_logo_height);
 
-	const navFontColor = asNonEmptyString(settings?.nav_font_color) ?? HEADER_NAV_RENDER_DEFAULTS.headerText;
-	const brandFontColor = asNonEmptyString(settings?.brand_font_color) ?? HEADER_NAV_RENDER_DEFAULTS.headerText;
-	const borderColor = asNonEmptyString(settings?.border_color) ?? HEADER_NAV_RENDER_DEFAULTS.headerBorder;
+	const navFontColor = HEADER_NAV_RENDER_DEFAULTS.headerText;
+	const brandFontColor = HEADER_NAV_RENDER_DEFAULTS.headerText;
+	const borderColor = HEADER_NAV_RENDER_DEFAULTS.headerBorder;
 	const borderThickness = headerNavBorderThicknessToCssValue(settings?.border_thickness);
-	const resolvedNavFontFamily = navFontFamily
-		? `var(--site-font-nav, ${navFontFamily})`
-		: HEADER_NAV_RENDER_DEFAULTS.navFontFamily;
+	const resolvedNavFontFamily = HEADER_NAV_RENDER_DEFAULTS.navFontFamily;
 
 	const navTextTransform =
 		settings?.nav_text_transform === 'uppercase' ? 'uppercase' : undefined;

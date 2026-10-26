@@ -48,7 +48,7 @@ const styles = deriveFooterStyles(settings);
 
 const resolvedSiteName = asNonEmptyString(siteName) ?? 'My Site';
 const resolvedLogoPath = asNonEmptyString(logoPath);
-const tagline = asNonEmptyString(settings?.content_json.tagline);
+const tagline = asNonEmptyString(settings?.content.tagline);
 const showLogo = Boolean(settings?.show_logo && resolvedLogoPath);
 const showSiteName = Boolean(settings?.show_site_name && resolvedSiteName);
 const showBrand = showLogo || showSiteName || Boolean(settings?.show_tagline && tagline);
@@ -57,14 +57,14 @@ const pageLinks = settings?.show_page_links
 	? navItems.filter((item) => item.enabled)
 	: [];
 const customLinks = settings?.show_custom_links
-	? settings.content_json.custom_links.filter((link) => asNonEmptyString(link.href) && asNonEmptyString(link.label))
+	? settings.content.custom_links.filter((link) => asNonEmptyString(link.href) && asNonEmptyString(link.label))
 	: [];
 const socialLinks: FooterSocialLink[] = settings?.show_social_links
-	? settings.content_json.social_links.filter((link) => asNonEmptyString(link.href) && asNonEmptyString(link.label))
+	? settings.content.social_links.filter((link) => asNonEmptyString(link.href) && asNonEmptyString(link.label))
 	: [];
 
 const showLinks = pageLinks.length > 0 || customLinks.length > 0;
-const copyright = settings?.content_json.copyright;
+const copyright = settings?.content.copyright;
 const showCopyright = Boolean(
 	settings?.show_copyright &&
 	copyright &&

@@ -8,8 +8,7 @@ from app.api.endpoints.admin.site_config import put_admin_site_config
 from app.db import Base
 from app.models import SiteConfig
 from app.schemas.site_config import (
-    SiteBrand,
-    SiteConfigUpdate,
+    SiteConfigReplace,
     SiteIdentity,
     SiteSeoDefaults,
     SiteTheme,
@@ -31,9 +30,8 @@ def test_admin_save_persists_reviewed_grouped_site_config() -> None:
         Base.metadata.create_all(engine)
         with Session(engine) as db:
             # The UI submits grouped fields after reviewing/editing an Orion draft.
-            payload = SiteConfigUpdate(
-                identity=SiteIdentity(site_name="Northline Electric", logo_path=None, logo_alt_text="Northline mark"),
-                brand=SiteBrand(site_name_font="Montserrat Display, system-ui, sans-serif"),
+            payload = SiteConfigReplace(
+                identity=SiteIdentity(site_name="Northline Electric", logo_alt_text="Northline mark"),
                 theme=SiteTheme(
                     preset_key="dark",
                     fonts=SiteThemeFonts(primary="Inter, system-ui, sans-serif", brand="Montserrat Display, system-ui, sans-serif", nav="Montserrat, system-ui, sans-serif"),
@@ -54,7 +52,7 @@ def test_admin_save_persists_reviewed_grouped_site_config() -> None:
             assert response.data is not None
             saved = get_site_config(db)
             assert saved == response.data
-            assert saved.identity == payload.identity
+            assert saved.identity.model_dump(include=set(SiteIdentity.model_fields)) == payload.identity.model_dump()
             assert saved.theme.fonts == payload.theme.fonts
             assert saved.theme.preset_key == "dark"
             assert saved.theme.colors is not None and payload.theme.colors is not None
@@ -72,16 +70,14 @@ def test_admin_save_allows_optional_typography_fonts_to_clear() -> None:
     try:
         Base.metadata.create_all(engine)
         with Session(engine) as db:
-            initial = SiteConfigUpdate(
+            initial = SiteConfigReplace(
                 identity=SiteIdentity(site_name="Hello World"),
-                brand=SiteBrand(site_name_font="Playfair Display, system-ui, sans-serif"),
                 theme=SiteTheme(fonts=SiteThemeFonts(primary="Inter, system-ui, sans-serif", brand="Playfair Display, system-ui, sans-serif", nav="Montserrat, system-ui, sans-serif")),
             )
             put_admin_site_config(initial, None, db)
             # Null is an explicit user choice; it must not be replaced by old fonts.
-            updated = SiteConfigUpdate(
+            updated = SiteConfigReplace(
                 identity=initial.identity,
-                brand=SiteBrand(site_name_font=None),
                 theme=SiteTheme(fonts=SiteThemeFonts(primary="Inter, system-ui, sans-serif", brand=None, nav=None)),
             )
             response = put_admin_site_config(updated, None, db)
@@ -92,6 +88,5 @@ def test_admin_save_allows_optional_typography_fonts_to_clear() -> None:
             assert saved.theme.fonts.primary == "Inter, system-ui, sans-serif"
             assert saved.theme.fonts.brand is None
             assert saved.theme.fonts.nav is None
-            assert saved.brand.site_name_font is None
     finally:
         engine.dispose()

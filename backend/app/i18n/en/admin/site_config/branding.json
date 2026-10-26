@@ -4,8 +4,6 @@
   "admin.site_config.branding.site_name": "Site name",
   "admin.site_config.branding.site_name_font": "Site name font (optional)",
   "admin.site_config.branding.site_name_font_help": "Used when rendering the site name as text (for example, when no logo is set).",
-  "admin.site_config.branding.logo_path": "Logo path (optional)",
-  "admin.site_config.branding.logo_path_help": "Use a path under /public, like /logo.svg.",
   "admin.site_config.branding.logo_alt_text": "Logo alt text (optional)",
   "admin.site_config.branding.logo_alt_text_help": "Plain text used for screen readers when the logo is shown."
 }

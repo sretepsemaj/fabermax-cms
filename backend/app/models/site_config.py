@@ -12,6 +12,5 @@ class SiteConfig(Base, TimestampMixin):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     identity_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
-    brand_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     theme_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     seo_defaults_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)

@@ -7,8 +7,6 @@ FOOTER_KEYS = {
     "enabled",
     "layout_preset",
     "content_width",
-    "background_color",
-    "text_color",
     "text_direction",
     "show_logo",
     "show_site_name",
@@ -21,9 +19,8 @@ FOOTER_KEYS = {
     "show_social_links",
     "show_copyright",
     "show_top_border",
-    "border_color",
     "border_thickness",
-    "content_json",
+    "content",
     "updated_at",
 }
 FOOTER_BOOL_KEYS = {
@@ -47,8 +44,6 @@ FOOTER_STR_KEYS = {
     "border_thickness",
     "updated_at",
 }
-FOOTER_OPTIONAL_STR_KEYS = {"background_color", "text_color", "border_color"}
-
 CONTENT_KEYS = {"tagline", "custom_links", "social_links", "copyright"}
 CUSTOM_LINK_KEYS = {"id", "label", "href", "target"}
 SOCIAL_LINK_KEYS = {"id", "platform", "label", "href"}
@@ -68,19 +63,13 @@ def assert_footer_contract(footer: Any) -> None:
         assert isinstance(footer[key], bool), f"{key} must be a bool"
     for key in FOOTER_STR_KEYS:
         assert isinstance(footer[key], str), f"{key} must be a string"
-    for key in FOOTER_OPTIONAL_STR_KEYS:
-        assert footer[key] is None or isinstance(footer[key], str), (
-            f"{key} must be a string or null"
-        )
 
-    assert_footer_content_contract(footer["content_json"])
+    assert_footer_content_contract(footer["content"])
 
 
 def assert_footer_content_contract(content: Any) -> None:
-    assert isinstance(content, dict), "footer content_json must be an object"
-    assert set(content.keys()) == CONTENT_KEYS, (
-        f"content_json keys mismatch: {set(content.keys())}"
-    )
+    assert isinstance(content, dict), "footer content must be an object"
+    assert set(content.keys()) == CONTENT_KEYS, f"content keys mismatch: {set(content.keys())}"
 
     assert isinstance(content["tagline"], str)
 

@@ -7,8 +7,6 @@ EXPECTED_FOOTER_KEYS = {
     "enabled",
     "layout_preset",
     "content_width",
-    "background_color",
-    "text_color",
     "text_direction",
     "show_logo",
     "show_site_name",
@@ -21,9 +19,8 @@ EXPECTED_FOOTER_KEYS = {
     "show_social_links",
     "show_copyright",
     "show_top_border",
-    "border_color",
     "border_thickness",
-    "content_json",
+    "content",
     "updated_at",
 }
 
@@ -65,8 +62,6 @@ def assert_footer_contract(footer: dict[str, Any]) -> None:
     assert isinstance(footer["enabled"], bool)
     assert isinstance(footer["layout_preset"], str)
     assert isinstance(footer["content_width"], str)
-    assert footer["background_color"] is None or isinstance(footer["background_color"], str)
-    assert footer["text_color"] is None or isinstance(footer["text_color"], str)
     assert isinstance(footer["text_direction"], str)
     assert isinstance(footer["show_logo"], bool)
     assert isinstance(footer["show_site_name"], bool)
@@ -79,18 +74,17 @@ def assert_footer_contract(footer: dict[str, Any]) -> None:
     assert isinstance(footer["show_social_links"], bool)
     assert isinstance(footer["show_copyright"], bool)
     assert isinstance(footer["show_top_border"], bool)
-    assert footer["border_color"] is None or isinstance(footer["border_color"], str)
     assert isinstance(footer["border_thickness"], str)
     assert isinstance(footer["updated_at"], str)
 
-    assert_footer_content_contract(footer["content_json"])
+    assert_footer_content_contract(footer["content"])
 
 
 def assert_footer_content_contract(content: Any) -> None:
-    assert isinstance(content, dict), "footer content_json must be an object"
+    assert isinstance(content, dict), "footer content must be an object"
 
     missing = EXPECTED_CONTENT_KEYS - set(content.keys())
-    assert not missing, f"Missing footer content_json keys: {missing}"
+    assert not missing, f"Missing footer content keys: {missing}"
 
     assert isinstance(content["tagline"], str)
     assert isinstance(content["custom_links"], list)

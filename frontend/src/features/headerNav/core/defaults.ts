@@ -13,23 +13,16 @@ export const DEFAULT_HEADER_NAV_SETTINGS: HeaderNavSettings = {
 	brand_font_size: 'md',
 	brand_font_weight: 'semibold',
 	brand_letter_spacing: 'normal',
-	brand_font_color: null,
 	brand_gap: 'normal',
 	brand_max_logo_height: 'md',
 
-	background_color: null,
-
-	nav_font_family: null,
 	nav_font_size: 'md',
 	nav_font_weight: 'normal',
 	nav_text_transform: 'none',
 	nav_letter_spacing: 'normal',
 	link_spacing: 'normal',
-	nav_font_color: null,
-	nav_hover_color: null,
 
 	show_bottom_border: false,
-	border_color: null,
 	border_thickness: 'thin',
 
 	updated_at: undefined,

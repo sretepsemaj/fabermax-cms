@@ -129,8 +129,6 @@ export function normalizeFooterSettings(input: unknown): FooterSettings {
 		enabled: asBoolean(data.enabled, true),
 		layout_preset: asLayoutPreset(data.layout_preset),
 		content_width: asContentWidth(data.content_width),
-		background_color: nullableString(data.background_color),
-		text_color: nullableString(data.text_color),
 		text_direction: asTextDirection(data.text_direction),
 
 		show_logo: asBoolean(data.show_logo, false),
@@ -147,10 +145,9 @@ export function normalizeFooterSettings(input: unknown): FooterSettings {
 		show_copyright: asBoolean(data.show_copyright, true),
 
 		show_top_border: asBoolean(data.show_top_border, true),
-		border_color: nullableString(data.border_color),
 		border_thickness: asBorderThickness(data.border_thickness),
 
-		content_json: normalizeFooterContent(data.content_json),
+		content: normalizeFooterContent(data.content),
 		updated_at: nullableString(data.updated_at) ?? undefined,
 	};
 }

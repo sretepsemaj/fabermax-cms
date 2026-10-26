@@ -7,26 +7,20 @@ HEADER_NAV_UPDATE: dict[str, Any] = {
     "layout_preset": "stacked-centered",
     "sticky": False,
     "header_height": "tall",
-    "background_color": "#0f172a",
     "content_width": "wide",
     "text_direction": "rtl",
     "show_site_name_with_logo": True,
     "brand_font_size": "lg",
     "brand_font_weight": "bold",
     "brand_letter_spacing": "wide",
-    "brand_font_color": "#f8fafc",
     "brand_gap": "wide",
     "brand_max_logo_height": "lg",
-    "nav_font_family": "Oswald, sans-serif",
     "nav_font_size": "lg",
     "nav_font_weight": "medium",
     "nav_text_transform": "uppercase",
     "nav_letter_spacing": "wide",
     "link_spacing": "wide",
-    "nav_font_color": "#e2e8f0",
-    "nav_hover_color": "#38bdf8",
     "show_bottom_border": False,
-    "border_color": "#334155",
     "border_thickness": "thick",
 }
 
@@ -49,13 +43,12 @@ HEADER_NAV_ENUM_FIELDS = (
     "border_thickness",
 )
 
-# Header fields that fall back to a site-config value when left blank,
-# as (header field, path into site config `theme`).
-HEADER_NAV_INHERITED_FIELDS = (
-    ("background_color", ("colors", "header", "bg")),
-    ("brand_font_color", ("colors", "header", "text")),
-    ("nav_font_color", ("colors", "header", "text")),
-    ("nav_hover_color", ("colors", "header", "text")),
-    ("border_color", ("colors", "header", "border")),
-    ("nav_font_family", ("fonts", "nav")),
+# Colour and font fields removed in favour of the site theme (owner decision 1).
+HEADER_NAV_REMOVED_FIELDS = (
+    "background_color",
+    "brand_font_color",
+    "nav_font_family",
+    "nav_font_color",
+    "nav_hover_color",
+    "border_color",
 )

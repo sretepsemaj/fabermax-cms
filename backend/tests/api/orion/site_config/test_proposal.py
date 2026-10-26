@@ -28,8 +28,7 @@ def test_proposal_uses_explicit_owned_theme_and_component_fields() -> None:
 
     # Orion proposes only; persistence belongs to the normal admin save endpoint.
     assert 'apply_mode' not in proposal.model_dump()
-    assert proposal.primary_font == 'Inter, system-ui, sans-serif'
-    assert proposal.nav_font == 'Montserrat, system-ui, sans-serif'
+    assert not {'site_name_font', 'primary_font', 'nav_font'} & set(proposal.model_dump())
     assert proposal.theme is not None
     assert proposal.theme.preset_key == 'dark'
     assert proposal.theme.fonts is not None
@@ -54,8 +53,8 @@ def test_proposal_uses_explicit_owned_theme_and_component_fields() -> None:
     assert proposal.theme.colors.button.bg == '#1d4ed8'
     assert proposal.theme.colors.page.border == '#b45309'
     dumped_theme = proposal.theme.model_dump(mode='python')
-    assert dumped_theme['primary_font'] is None
-    assert dumped_theme['colors']['border'] is None
+    assert 'primary_font' not in dumped_theme
+    assert set(dumped_theme['colors']) == {'page', 'header', 'footer', 'button'}
 
 
 def test_proposal_keeps_brand_font_separate_from_primary_font() -> None:
@@ -73,8 +72,6 @@ def test_proposal_keeps_brand_font_separate_from_primary_font() -> None:
         card_summary={'primary_font': 'Montserrat'},
     )
 
-    assert proposal.site_name_font == 'Playfair Display, system-ui, sans-serif'
-    assert proposal.primary_font == 'Montserrat, system-ui, sans-serif'
     assert proposal.theme is not None
     assert proposal.theme.fonts is not None
     assert proposal.theme.fonts.brand == 'Playfair Display, system-ui, sans-serif'

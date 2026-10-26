@@ -20,7 +20,7 @@ reflected through the public API, and restored to their original values.
 Footer responses return the footer object directly in `data`.
 
 The contract checks layout, color, visibility, border, direction, and
-`content_json` fields including tagline, custom links, social links, and
+`content` fields including tagline, custom links, social links, and
 copyright.
 
 ## State And Side Effects

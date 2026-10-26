@@ -46,10 +46,7 @@ export type OrionSiteSummary = {
 export type OrionSiteProposal = {
 	site_name: string;
 	logo_alt_text: string | null;
-	site_name_font: string | null;
 	logo_path: string | null;
-	primary_font: string | null;
-	nav_font: string | null;
 	theme: Record<string, unknown> | null;
 	default_seo_title: string | null;
 	default_seo_description: string | null;
