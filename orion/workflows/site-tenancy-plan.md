@@ -1,0 +1,282 @@
+# Site Tenancy and Schema Standardization Plan
+
+Status: draft for review, 2026-10-26. No code changes until approved.
+
+## Goal
+
+Turn the single-site CMS into a product that hosts many customer sites on one
+installation, with schemas at a consistent B+/A- standard, then move to
+Postgres.
+
+Done means:
+
+- Each customer site is a row in `sites`. All content belongs to exactly one site.
+- A user only sees and edits the sites they are a member of. Tests prove it for
+  every admin route.
+- The platform operator (Aaron) can work on any site and switch between them.
+- Wendy Foster Creative is site #1 and keeps working, unchanged, throughout.
+- Schema changes are versioned Alembic migrations, not hand-written ALTERs.
+- The same code runs on SQLite (dev) and Postgres (production).
+
+Non-goals for this plan: billing, public self-serve signup, custom domains,
+the migration-from-other-builders tool. They build on top of this.
+
+## Current State (verified 2026-10-26)
+
+Data in `backend/data/app.db` is one site (Wendy Foster Creative):
+
+| Table | Rows | Shape |
+| --- | --- | --- |
+| `admin_users` | 2 | `admin`, `aaron@fabermax.com` |
+| `admin_sessions` | 9 | hashed tokens, expiry, revocation |
+| `admin_invites` | 2 | hashed invite tokens |
+| `cms_pages` | 6 | `path` unique across the whole table |
+| `media` | 20 | `file_key` unique across the whole table |
+| `site_config` | 1 | singleton, fetched with `db.get(SiteConfig, 1)` |
+| `site_profiles` | 1 | singleton, `db.get(SiteProfile, 1)` |
+| `header_nav` | 1 | singleton, `db.get(HeaderNavSettings, 1)` |
+| `footer` | 1 | singleton, `db.get(FooterSettings, 1)` |
+
+Backup: `/opt/fabermax/backups/cms/pre-tenancy-wendy-20261026T150720Z/`.
+
+Findings that shape the plan:
+
+1. **Small query surface.** About 37 query call sites in `backend/app/services`
+   and `backend/app/api`. Orion (66 files, ~7.5k lines) never queries the
+   database directly; it goes through the domain services. Scoping the
+   services therefore scopes Orion.
+2. **Singletons by id 1.** `site_config`, `site_profile`, `header_nav` and
+   `footer` services all use `db.get(Model, 1)`. Each becomes "the row for
+   this `site_id`".
+3. **Global uniqueness.** `cms_pages.path` and `media.file_key` are unique
+   across all rows. Two sites could not both have `/about`. Uniqueness must
+   become per site.
+4. **Hard-coded publish target.** `services/export/connection.py:9-11` names
+   Wendy's GitHub repo, and one deploy key lives under
+   `/opt/fabermax/secrets/ssh`. Every site needs its own target and key.
+5. **Global storage paths.** Media lives in `DATA_DIR/media/...` and exports in
+   `DATA_DIR/exports/` with one `runs.json`. Both need a per-site root.
+6. **No migration system.** `db/init_db.py` runs `create_all()` plus
+   SQLite-only `ALTER TABLE ADD COLUMN` helpers.
+7. **Export builds from a snapshot.** `build_export_snapshot_db` writes DB rows
+   to files and Astro builds from them. Per-site export means snapshotting one
+   site's rows.
+8. **Signup already requires an invite.** This fits operator-led onboarding.
+9. **`core/cache.py` is unused.** Any future use must include `site_id` in the
+   key.
+10. **Tests are not one command.** API tests are numbered flow scripts against
+    a running server (`make test-main`), `tests/services/export` mixes unittest
+    and pytest, and pytest is not in `requirements-dev.txt`.
+
+## Schema Standard (draft, to agree before Phase 3)
+
+Current grade: about C+. The problems are inconsistency, not bad design. Each
+rule names the current violation it fixes.
+
+### Database models
+
+| # | Rule | Today |
+| --- | --- | --- |
+| M1 | Table names: plural `snake_case`; per-site singletons end in `_settings`. | `footer`, `header_nav`, `site_config` (singular) next to `cms_pages`, `site_profiles` |
+| M2 | Every content table has `site_id` FK, `NOT NULL`, indexed, `ON DELETE CASCADE`. | no `site_id` anywhere |
+| M3 | Uniqueness is scoped: `(site_id, path)`, `(site_id, file_key)`, `(site_id, slug)`. Per-site singletons have `UNIQUE(site_id)`. | global `path`, `file_key`; singletons by `id = 1` |
+| M4 | One timestamp mixin: `created_at` and `updated_at` as `DateTime(timezone=True)`, set from `app.utils.time.utc_now`. | `TimestampMixin` uses naive `datetime.utcnow` (deprecated); sessions and invites define their own `created_at` with `utc_now` |
+| M5 | JSON is stored with the `JSON` column type, never as encoded `Text`. | `media.tags_json`, `materials_json`, `metadata_json` are `Text` holding JSON strings |
+| M6 | Structured data that is queried or validated per field gets columns; owner-authored or template-owned content stays JSON, validated by a strict schema. | mostly followed already |
+| M7 | One state field per concept. | `site_profiles` has both `status` and `is_active` |
+| M8 | Integer primary keys internally. Sites also get a `public_id` (UUID) for URLs, storage folders and export names, so internal ids never leak. | n/a |
+
+### API schemas (Pydantic)
+
+| # | Rule | Today |
+| --- | --- | --- |
+| S1 | Names: `XRead`, `XCreate`, `XUpdate` (partial), plus `XRequest`/`XResult` for actions. | `MediaItem`, `FooterBase`, about 49 classes with other suffixes |
+| S2 | Request schemas use `model_config = ConfigDict(extra="forbid")`. An Orion proposal with a misspelled field must fail loudly, not be silently dropped. | no `extra` setting anywhere, so unknown fields are ignored |
+| S3 | API field names drop the `_json` storage suffix. | `CmsPageRead.content` vs `FooterRead.content_json` |
+| S4 | Controlled vocabularies are `Literal` types or enums in the schema. | footer and header use `Literal`; media `media_type`, `media_role` and `status` are free `str` |
+| S5 | Types match the model: ids are `int`, timestamps are `datetime`. | `MediaItem.id: str`, `deleted_at: str`, `updated_at: str` |
+| S6 | No `Model | dict[str, Any]` unions on validated content. | `FooterBase.content_json: FooterContent | dict[str, Any]` bypasses validation |
+| S7 | No compatibility mirrors. One field per fact. | site config legacy flat colors, `primary_font`, `brand.site_name_font`, Orion proposal font mirrors (see `hermes/audits/orion/site_config/orion_site_config_reference_audit.md`) |
+| S8 | One API version per resource. | `site-config` is on `/admin/v2` and `/public/v2`; everything else is v1 |
+
+## Decisions Needed
+
+Each has a recommendation. Approve or change before the phase that needs it.
+
+| # | Decision | Recommendation |
+| --- | --- | --- |
+| D1 | User table naming | **Decided:** keep `admin_users`, `admin_sessions`, `admin_invites`. Every account uses the admin dashboard, so the name is accurate. Being an admin user no longer means access to every site; memberships (D2) decide which sites. Add `admin_users.is_platform_operator` for you. |
+| D2 | Roles | `site_memberships(site_id, admin_user_id, role)` with `owner`, `editor`. Operator access comes from the user flag, not a membership row. |
+| D3 | How an admin request knows its site | Store `active_site_id` on the session row. Switching sites updates it. No site id in every URL. |
+| D4 | How the public preview knows its site | `site_domains(site_id, hostname)` lookup by `Host` header. A `CMS_DEFAULT_SITE` env setting keeps local dev and Wendy's preview working. |
+| D5 | Storage layout | `DATA_DIR/sites/<public_id>/media/...` and `DATA_DIR/sites/<public_id>/exports/...` |
+| D6 | Publish target and keys | `site_publish_targets(site_id, provider, owner, repo, branch, ...)` row; deploy keys under `/opt/fabermax/secrets/ssh/sites/<public_id>/`. |
+| D7 | Test framework | Standardize on pytest and FastAPI `TestClient` with an in-process temporary database. Keep the numbered flow scripts as manual end-to-end checks. Tests mirror `app/` paths. |
+| D8 | Boolean naming (`published` vs `is_published`) | Leave as is. Renaming touches the frontend and every content proposal for little gain. |
+
+## Phases
+
+Size: S is about a session, M a few sessions, L a week or more of sessions.
+Each phase ends with ruff, pyright and the test suite passing, and its own
+commits.
+
+### Phase 0: Safety net (S)
+
+Must come first. Every later phase depends on being able to prove nothing
+broke.
+
+1. Add a `CLAUDE.md` for the repo with the modularity and test-mirroring rules.
+2. Add `pytest` and `httpx` to `requirements-dev.txt`.
+3. Add `backend/tests/conftest.py` with an isolated database fixture (temporary
+   SQLite file, schema created, test admin seeded) and a `TestClient`.
+4. Add smoke tests for every existing admin and public route: authenticated GET
+   returns 200, unauthenticated admin GET returns 401. Generated from
+   `app.routes` so new routes are covered automatically.
+5. Add `make test` that runs pytest from `backend/`.
+
+Exit: `make test` passes against a fresh database without a running server.
+
+### Phase 1: Schema audit (S, read-only)
+
+1. Move the standard above into `orion/workflows/schema-standard.md` once
+   agreed.
+2. Grade every model and schema file against it. Output a table: file, rule
+   violated, fix, risk, and which frontend or Orion code reads the field.
+3. Order the fixes into Phase 3 batches by domain.
+
+Exit: an audit table with every violation listed and assigned to a batch.
+
+### Phase 2: Alembic baseline (S)
+
+1. Add Alembic with `render_as_batch=True` (needed for SQLite ALTERs).
+2. Generate a baseline revision equal to the current schema, verified by
+   diffing against `app.db`.
+3. Stamp existing databases (dev, test, Wendy's) at the baseline.
+4. Replace `create_all()` and the `_sqlite_*` helpers in `db/init_db.py` with
+   `alembic upgrade head`.
+5. The test fixture runs migrations, not `create_all()`, so tests exercise the
+   real migration path.
+
+Exit: a fresh database and Wendy's database both reach `head` with identical
+schemas.
+
+### Phase 3: Schema standardization (M, partly parallel)
+
+One migration plus code change per batch. Batches come from the Phase 1 audit;
+expected:
+
+- **3a Shared:** timestamp mixin (M4), strict request schemas (S2), naming
+  pass (S1). Do first, alone; it touches every domain.
+- **3b Media:** Text JSON to JSON (M5), `Literal` vocabularies (S4), schema
+  types (S5).
+- **3c Site config:** remove legacy mirrors (S7), unify on one API version (S8).
+- **3d Header, footer:** table renames (M1), remove the dict union (S6),
+  `content` naming (S3).
+- **3e Site profile:** single state field (M7).
+
+3b to 3e touch separate domain folders and can run in parallel after 3a.
+
+Exit: audit table fully resolved; Wendy's site renders and exports identically
+(compare the export output before and after).
+
+### Phase 4: Sites and membership (M, sequential)
+
+1. Migration: `sites`, `site_memberships`, `site_domains`,
+   `site_publish_targets`; add `admin_users.is_platform_operator` (D1).
+2. Data migration: create site #1 "Wendy Foster Creative"; set `site_id = 1`
+   on every content row; then make `site_id` `NOT NULL` and switch uniqueness
+   to per site (M2, M3).
+3. Move the constants from `services/export/connection.py` into site #1's
+   `site_publish_targets` row. Move the deploy key to the per-site path (D6).
+4. Mark `aaron@fabermax.com` as platform operator. Deactivate the bootstrap
+   `admin` account (user #1) once the operator login is confirmed working.
+   Wendy's own login, when created, gets an `owner` membership on site #1;
+   user ids do not need to match site ids.
+5. Move media and exports into the per-site storage layout (D5), and update
+   stored `file_path` values in the same migration.
+
+Exit: Wendy's site works exactly as before, now owned by site #1.
+
+### Phase 5: Request scoping and isolation (L, core sequential then parallel)
+
+Core, done first by one agent:
+
+1. `SiteContext(site_id, user, role)` and a `require_site_context` dependency
+   that reads `active_site_id` from the session (D3) and checks membership or
+   operator status.
+2. A public dependency `resolve_public_site` that uses `site_domains` and the
+   default-site fallback (D4).
+3. The isolation test harness: a two-site fixture, plus a route-enumeration
+   test that fails if any admin or Orion route is missing
+   `require_site_context`.
+
+Then per domain, in parallel (separate folders, separate worktrees):
+
+- `cms_pages`, `media`, `header_nav`, `footer`, `site_config`,
+  `site_profile`: every service function takes `site_id`; `db.get(X, 1)` is
+  replaced by a lookup by `site_id`; endpoints pass the context through.
+- `export`: per-site snapshot, workspace, `runs.json` and publish target.
+- `orion`: plumb `SiteContext` through to the services it calls.
+
+Each domain adds tests: user of site A gets 404 for site B's resources on
+read, update and delete, and site A's lists never include site B's rows.
+
+Exit: the route-enumeration test passes; isolation tests pass for every
+domain; Wendy's site still renders and exports identically.
+
+### Phase 6: Signup and admin UI (M)
+
+1. An invite can create a new site; accepting it creates the user, the site
+   and an `owner` membership.
+2. A new site is seeded with default header, footer, site config and site
+   profile rows.
+3. Admin header shows the current site; operators get a site switcher.
+4. Endpoints for an operator to list and create sites.
+5. Create site #2 "FaberMax", owned by the operator, for the FaberMax
+   marketing site (landing, pricing, help). It is built in the CMS like any
+   customer site and exported as a static site. Add a configurable app URL so
+   its signup and login links point at the admin app.
+
+Exit: site #1 (Wendy) and site #2 (FaberMax) run side by side and cannot see
+each other's data; you can invite a test customer, they sign up, build a page,
+and see only their own site; you can switch between all of them.
+
+### Phase 7: Postgres (M)
+
+Only after Phases 3 to 6 pass.
+
+1. Add a Postgres service to the compose files and a `psycopg` dependency.
+2. Run the test suite against Postgres as well as SQLite.
+3. A one-time copy script from SQLite to Postgres, verified by row counts and
+   an export comparison of Wendy's site.
+4. Remove the SQLite-only code paths that are no longer needed.
+
+Exit: production runs on Postgres; SQLite remains for local dev and tests.
+
+## Parallel Work Map
+
+| Phase | Mode | Why |
+| --- | --- | --- |
+| 0, 2, 3a, 4, 5 core | one agent, in order | shared files or data migrations; parallel edits would conflict |
+| 1 | parallel read-only audit per domain | no writes |
+| 3b to 3e | parallel, one worktree per domain | separate domain folders |
+| 5 domains | parallel, one worktree per domain | separate folders, shared core already merged |
+| any | parallel reviewer agent | read-only check against `CLAUDE.md` and the schema standard |
+
+## Risks
+
+| Risk | Mitigation |
+| --- | --- |
+| A missed `site_id` filter shows one customer another's data | Service functions require `site_id` as a parameter; route-enumeration test; isolation tests per domain |
+| A SQLite ALTER fails on constraint changes | Alembic batch mode; run every migration against a copy of Wendy's database first |
+| Media files moved but paths not updated, or the reverse | Same migration moves files and updates rows; verified by export comparison; backup restore path documented |
+| Renames break the frontend or stored content proposals | Phase 1 audit lists every reader of each field; frontend changes ship in the same batch |
+| Orion silently drops fields once schemas are strict | That is the point of S2, but run every content proposal in `content-proposals/` through the new schemas in Phase 3a |
+| Future cache use leaks across sites | `CLAUDE.md` rule: cache keys include `site_id` |
+
+## Rollback
+
+Each phase is its own set of commits and Alembic revisions. Before every phase
+that migrates data (2, 3, 4, 7), take a backup like the pre-tenancy one. To
+roll back: `alembic downgrade` to the previous revision, or restore the backup
+folder into `backend/data/`.
