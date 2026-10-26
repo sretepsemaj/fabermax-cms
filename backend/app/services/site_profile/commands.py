@@ -3,8 +3,9 @@ from __future__ import annotations
 from sqlalchemy.orm import Session
 
 from app.models import SiteProfile
-from app.schemas.site_profile import SiteProfileRead, SiteProfileUpdate
+from app.schemas.site_profile import SiteProfileRead, SiteProfileReplace
 from app.services.i18n.loader import load_i18n_messages
+from app.services.i18n.locales import require_known_locales
 from app.services.site_profile._defaults import default_general_website_profile
 from app.services.site_profile._serializers import serialize_site_profile
 from app.services.site_profile._starter_pages import (
@@ -63,12 +64,15 @@ def ensure_site_profile_row(db: Session) -> SiteProfile:
     return create_default_site_profile_row(db)
 
 
-def update_site_profile(
+def replace_site_profile(
     db: Session,
-    payload: SiteProfileUpdate,
+    payload: SiteProfileReplace,
 ) -> SiteProfileRead:
+    localization = payload.localization
+    require_known_locales(
+        [localization.admin_locale, localization.fallback_locale, *localization.enabled_locales]
+    )
     row = ensure_site_profile_row(db)
-    payload_fields = getattr(payload, "model_fields_set", set())
     media_roles, _media_role_warnings = sanitize_media_roles(payload.media_vocabulary.roles)
     media_vocabulary = payload.media_vocabulary.model_dump()
     media_vocabulary["roles"] = media_roles
@@ -79,8 +83,7 @@ def update_site_profile(
     row.description = payload.description
     row.status = payload.status
     row.media_vocabulary_json = media_vocabulary
-    if "localization" in payload_fields:
-        row.localization_json = payload.localization.model_dump()
+    row.localization_json = localization.model_dump()
     row.template_defaults_json = payload.template_defaults
     row.setup_questions_json = [question.model_dump() for question in payload.setup_questions]
     row.agent_notes = payload.agent_notes
@@ -89,8 +92,8 @@ def update_site_profile(
     site_profile_type_key = metadata.get("site_profile_type_key") or metadata.get("starter_category_key")
     starter_page_paths = metadata.get("starter_page_paths")
     i18n_messages = load_i18n_messages(
-        locale=payload.localization.admin_locale,
-        fallback_locale=payload.localization.fallback_locale,
+        locale=localization.admin_locale,
+        fallback_locale=localization.fallback_locale,
         namespaces=["admin/site_profile/starter_setup"],
     )
     sync_result = sync_starter_pages_for_site_profile_type(
@@ -110,4 +113,13 @@ def update_site_profile(
     db.commit()
     db.refresh(row)
 
+    return serialize_site_profile(row)
+
+
+def update_admin_locale(db: Session, admin_locale: str) -> SiteProfileRead:
+    """Set only the admin UI locale. The caller has checked that it is enabled."""
+    row = ensure_site_profile_row(db)
+    row.localization_json = {**(row.localization_json or {}), "admin_locale": admin_locale}
+    db.commit()
+    db.refresh(row)
     return serialize_site_profile(row)

@@ -42,7 +42,7 @@ export type SiteProfile = {
 	updated_at: string | null;
 };
 
-/** Body for POST /admin/v1/site-profile: everything except read-only fields. */
-export type SiteProfileUpdatePayload = Omit<SiteProfile, 'id' | 'created_at' | 'updated_at' | 'status'> & {
+/** Body for PUT /admin/v1/site-profile (full replace): everything except read-only fields. */
+export type SiteProfileReplacePayload = Omit<SiteProfile, 'id' | 'created_at' | 'updated_at' | 'status'> & {
 	status: SiteProfileStatus;
 };

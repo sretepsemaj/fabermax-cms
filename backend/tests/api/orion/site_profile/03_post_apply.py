@@ -71,7 +71,7 @@ def main() -> None:
         proposal_metadata = proposal["metadata"]
         assert isinstance(current_metadata, dict) and isinstance(proposal_metadata, dict)
         payload["metadata"] = {**current_metadata, **proposal_metadata}
-        res = session.post(
+        res = session.put(
             f"{BASE}/api/admin/v1/site-profile",
             json=payload,
             timeout=TIMEOUT,
@@ -96,7 +96,7 @@ def main() -> None:
         print("AGENT CHECK: admin and public site profile reflect the applied proposal")
     finally:
         log("ORION RESTORE ORIGINAL SITE PROFILE AFTER APPLY TEST")
-        restore_res = session.post(f"{BASE}/api/admin/v1/site-profile", json=restore_payload, timeout=TIMEOUT)
+        restore_res = session.put(f"{BASE}/api/admin/v1/site-profile", json=restore_payload, timeout=TIMEOUT)
         print_body(restore_res)
         restore_body = assert_api_success(restore_res, resource=ADMIN_RESOURCE, action="update")
         restored_profile = assert_site_profile_data(restore_body)

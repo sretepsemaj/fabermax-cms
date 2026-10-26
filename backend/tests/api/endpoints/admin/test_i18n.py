@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from typing import Any
 
-import pytest
 from fastapi.testclient import TestClient
 
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.i18n import assert_i18n_messages_contract
 from tests.support.contracts.site_profile import assert_site_profile_contract
+from tests.support.payloads.site_profile import SITE_PROFILE_REPLACE
 
 URL = "/api/admin/v1/i18n"
 LANGUAGE_URL = "/api/admin/v1/i18n/language"
@@ -21,6 +21,18 @@ def _get_messages(client: TestClient, **params: str) -> dict[str, Any]:
     data = assert_api_success(res, resource=RESOURCE, action="get")["data"]
     assert_i18n_messages_contract(data)
     return data
+
+
+def _enable_only_english(client: TestClient) -> None:
+    payload = {
+        **SITE_PROFILE_REPLACE,
+        "localization": {"admin_locale": "en", "fallback_locale": "en", "enabled_locales": ["en"]},
+    }
+    assert_api_success(
+        client.put("/api/admin/v1/site-profile", json=payload),
+        resource="admin.site_profile",
+        action="update",
+    )
 
 
 def _admin_locale(client: TestClient) -> str:
@@ -117,7 +129,39 @@ def test_get_i18n_uses_admin_locale_after_language_change(admin_client: TestClie
     assert data["messages"][SAVE_KEY] == "SPEICHERN"
 
 
-def test_post_language_ignores_locale_not_enabled(admin_client: TestClient) -> None:
+def test_post_language_rejects_locale_not_enabled(admin_client: TestClient) -> None:
+    res = admin_client.post(LANGUAGE_URL, json={"admin_locale": "fr"})
+
+    assert res.status_code == 422, res.text
+
+
+def test_post_language_rejects_locale_without_translations(admin_client: TestClient) -> None:
+    res = admin_client.post(LANGUAGE_URL, json={"admin_locale": "fr"})
+
+    assert_api_error(
+        res,
+        resource=RESOURCE,
+        action="update",
+        code="ADMIN_I18N_LOCALE_UNKNOWN",
+        status_code=422,
+    )
+
+
+def test_post_language_rejects_translated_locale_that_is_disabled(admin_client: TestClient) -> None:
+    _enable_only_english(admin_client)
+
+    res = admin_client.post(LANGUAGE_URL, json={"admin_locale": "de"})
+
+    assert_api_error(
+        res,
+        resource=RESOURCE,
+        action="update",
+        code="ADMIN_I18N_LOCALE_NOT_ENABLED",
+        status_code=422,
+    )
+
+
+def test_post_language_rejected_locale_keeps_admin_locale(admin_client: TestClient) -> None:
     admin_client.post(LANGUAGE_URL, json={"admin_locale": "fr"})
 
     assert _admin_locale(admin_client) == "en"
@@ -129,11 +173,9 @@ def test_post_language_rejects_missing_locale(admin_client: TestClient) -> None:
     assert res.status_code == 422, res.text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="A locale that is not enabled returns 200 and is silently ignored",
-)
-def test_post_language_rejects_locale_not_enabled(admin_client: TestClient) -> None:
-    res = admin_client.post(LANGUAGE_URL, json={"admin_locale": "fr"})
+def test_post_language_rejects_blank_locale(admin_client: TestClient) -> None:
+    res = admin_client.post(LANGUAGE_URL, json={"admin_locale": "  "})
 
-    assert res.status_code == 422, res.text
+    assert_api_error(
+        res, resource=RESOURCE, action="update", code="VALIDATION_ERROR", status_code=422
+    )

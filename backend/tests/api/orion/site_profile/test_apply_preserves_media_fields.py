@@ -4,14 +4,14 @@ from __future__ import annotations
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from app.api.endpoints.admin.site_profile import post_admin_site_profile
+from app.api.endpoints.admin.site_profile import put_admin_site_profile
 from app.db import Base
 from app.schemas.orion import OrionSiteProfileProposal
 from app.schemas.site_profile import (
     MediaVocabulary,
     SetupQuestion,
-    SiteLocalization,
-    SiteProfileUpdate,
+    SiteLocalizationReplace,
+    SiteProfileReplace,
 )
 from app.services.site_profile.queries import get_site_profile
 from tests.api.admin.site_profile.site_profile_contract import (
@@ -25,15 +25,15 @@ def test_admin_save_of_proposed_profile_preserves_existing_media_fields() -> Non
     try:
         Base.metadata.create_all(engine)
         with Session(engine) as db:
-            initial = SiteProfileUpdate(
+            initial = SiteProfileReplace(
                 profile_key="general_website",
                 media_vocabulary=MediaVocabulary(roles=["home_image", "media_image"], collections=["paintings", "sculpture"]),
-                localization=SiteLocalization(admin_locale="en", fallback_locale="en", enabled_locales=["en"]),
+                localization=SiteLocalizationReplace(admin_locale="en", fallback_locale="en", enabled_locales=["en"]),
                 template_defaults={"media": {"display": {"layout": "grid"}}},
                 setup_questions=[SetupQuestion(key="inventory_groups", question="How should inventory be grouped?", examples=["paintings", "sculpture"])],
                 metadata={"source": "existing"},
             )
-            post_admin_site_profile(initial, None, db)
+            put_admin_site_profile(initial, None, db)
             current = get_site_profile(db)
             proposal = OrionSiteProfileProposal(
                 profile_key="plumber_site", profile_version="1", label="Plumber",
@@ -50,7 +50,7 @@ def test_admin_save_of_proposed_profile_preserves_existing_media_fields() -> Non
                 "status", "agent_notes",
             }))
             payload["metadata"] = {**current.metadata, **proposal.metadata}
-            response = post_admin_site_profile(SiteProfileUpdate.model_validate(payload), None, db)
+            response = put_admin_site_profile(SiteProfileReplace.model_validate(payload), None, db)
             assert response.ok and response.meta.action == "update"
             assert response.data is not None
             saved = get_site_profile(db)

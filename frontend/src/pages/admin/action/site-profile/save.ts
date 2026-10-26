@@ -3,8 +3,8 @@ import type { APIRoute } from 'astro';
 import {
 	getSiteProfileTypeDefinition,
 } from '../../../../features/orion/core/workflow/siteProfile';
-import { getAdminSiteProfile, updateAdminSiteProfile } from '../../../../features/siteProfile/admin/api';
-import type { SiteProfile, SiteProfileStatus, SiteProfileUpdatePayload } from '../../../../features/siteProfile/core/types';
+import { getAdminSiteProfile, replaceAdminSiteProfile } from '../../../../features/siteProfile/admin/api';
+import type { SiteProfile, SiteProfileReplacePayload, SiteProfileStatus } from '../../../../features/siteProfile/core/types';
 import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
 import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
 
@@ -103,9 +103,9 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			delete nextMetadata.starter_page_paths;
 		}
 
-		// The update body takes every field except the read-only ones.
+		// The PUT body replaces the whole profile: every field except the read-only ones.
 		const { id: _id, created_at: _createdAt, updated_at: _updatedAt, ...editable } = current;
-		const next: SiteProfileUpdatePayload = {
+		const next: SiteProfileReplacePayload = {
 			...editable,
 			profile_key: nextProfileKey,
 			profile_version: String(draftProposal?.profile_version || current.profile_version || '').trim() || current.profile_version,
@@ -126,7 +126,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			metadata: nextMetadata,
 		};
 
-		await updateAdminSiteProfile(next, { apiBaseUrl, headers });
+		await replaceAdminSiteProfile(next, { apiBaseUrl, headers });
 		return redirect(`${redirectWithMessageKey('/admin/site-profile', 'admin.site_profile.starter_setup.actions.saved')}&orion_site_profile_saved=1`, 303);
 	} catch (error) {
 		const message = error instanceof Error && error.message.trim()
