@@ -1,0 +1,54 @@
+# FaberMax CMS
+
+Multi-site website builder. FastAPI and SQLAlchemy backend in `backend/app`,
+Astro admin and site pages in `frontend/`, Orion agent contracts in `orion/`.
+Active plan: `orion/workflows/site-tenancy-plan.md`.
+
+## Commands
+
+Run from the repo root unless noted.
+
+- `make test`: run the backend pytest suite. No server needed.
+- `.venv/bin/ruff check .` and `.venv/bin/pyright`: must both pass.
+- `make main`: run backend and frontend locally.
+- `cd frontend && npm run build`: verify the frontend builds.
+
+## Modularity
+
+- One concern per module. Add code to the domain folder it belongs to, for
+  example `services/footer/`, never to a shared catch-all file.
+- Keep files small. When a file grows past about 300 lines or takes on a
+  second concern, split it by concern.
+- Domain layers: `models/` tables, `schemas/` API shapes, `services/<domain>/`
+  logic, `api/endpoints/<admin|public|orion>/<domain>.py` HTTP only.
+- Endpoints stay thin: parse input, call one service, wrap the response.
+- Services return plain dicts or schema objects; they never import from `api/`.
+- Orion reaches data only through domain services, never through the database.
+- The backend is the source of truth for validation. The frontend never fixes
+  up data the backend accepted.
+
+## Tests
+
+- pytest only for new tests. The numbered `python3 -m tests.api...` flow
+  scripts are being replaced domain by domain; do not add new ones.
+- Test paths mirror `app/` paths: `app/api/endpoints/admin/footer.py` is
+  tested in `tests/api/endpoints/admin/test_footer.py`.
+- Shared test helpers live in `tests/support/`, never copied between tests.
+- Every test gets a fresh temporary database from `tests/conftest.py`. Tests
+  never touch `backend/data/app.db`.
+- Each test checks one behavior and is named for it, for example
+  `test_put_footer_requires_admin`.
+
+## Data rules
+
+- System language is English: JSON keys, enum values, columns, routes.
+  Only human-visible admin copy is translated.
+- `snake_case` everywhere in the backend and the API.
+- Once sites exist, every query on content is filtered by `site_id`, and any
+  cache key includes `site_id`.
+
+## Git
+
+- Never commit to `main`. Work on a branch; a human reviews before merge.
+- Commit subjects are `type: message`, for example `fix: ...`, `docs: ...`,
+  `refactor: ...`. Never use a parenthesized scope.

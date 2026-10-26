@@ -1,4 +1,4 @@
-.PHONY: setup main seed seed-admin stop backend frontend test-main test-backend hermes-human-test hermes-human-test-down \
+.PHONY: setup main seed seed-admin stop backend frontend test test-main test-backend hermes-human-test hermes-human-test-down \
 	orion-log-help \
 	orion-decide-endpoint orion-decide-service orion-decide-payload \
 	orion-decide-endpoint-5 orion-decide-service-5 orion-decide-payload-5 \
@@ -36,6 +36,9 @@ backend: setup
 
 frontend: setup
 	bash scripts/dev-frontend-local.sh
+
+test:
+	cd backend && ../.venv/bin/python -m pytest
 
 test-main test-backend:
 	sh scripts/dev-backend-test.sh
