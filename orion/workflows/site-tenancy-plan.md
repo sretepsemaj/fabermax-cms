@@ -107,8 +107,13 @@ Each has a recommendation. Approve or change before the phase that needs it.
 | --- | --- | --- |
 | D1 | User table naming | **Decided:** keep `admin_users`, `admin_sessions`, `admin_invites`. Every account uses the admin dashboard, so the name is accurate. Being an admin user no longer means access to every site; memberships (D2) decide which sites. Add `admin_users.is_platform_operator` for you. |
 | D2 | Roles | `site_memberships(site_id, admin_user_id, role)` with `owner`, `editor`. Operator access comes from the user flag, not a membership row. |
-| D3 | How an admin request knows its site | Store `active_site_id` on the session row. Switching sites updates it. No site id in every URL. |
-| D4 | How the site pages served by the CMS know their site | `site_domains(site_id, hostname)` lookup by `Host` header. A `CMS_DEFAULT_SITE` env setting keeps local dev and Wendy's site pages working. |
+| D3 | How an admin request knows its site | **Decided 2026-10-26:** the address. `<slug>.cms.fabermax.com/admin` is that site's dashboard; the `Host` header picks the site and the session user must be a member or the operator. Replaces the earlier `active_site_id` on the session. |
+| D4 | How the site pages served by the CMS know their site | **Decided 2026-10-26:** `site_domains(site_id, hostname)` lookup by `Host` header. Every site gets `<slug>.cms.fabermax.com`. A `CMS_DEFAULT_SITE` env setting keeps local dev working when the host matches no site. |
+| D9 | Addresses | **Decided 2026-10-26:** `cms.fabermax.com` is the app: FaberMax's landing pages (`/`, `/about`, `/pricing`) plus `/signup` and `/login`. Each site lives at `<slug>.cms.fabermax.com`: its pages at `/`, `/about`, ... exactly as exported, and its dashboard at `/admin`. A customer's real site stays on their own domain through export. `fabermax.com` belongs to the agent system, not the CMS. |
+| D10 | Login across addresses | **Decided 2026-10-26:** after `cms.fabermax.com/login` the user lands on their site's `/admin` already logged in. Done with a single-use handoff code that expires within a minute; the site's subdomain exchanges it for a session cookie valid only on that subdomain. No cookie shared across all subdomains. A user with two or more sites picks one from a list first. |
+| D11 | Who sees `<slug>.cms.fabermax.com` pages | **Decided 2026-10-26:** only people who use the CMS. Visitors go to the exported site on GitHub Pages or Cloudflare. The CMS-served pages are for the owner to click through from the admin, so they require a login to that site and send `noindex`. |
+| D12 | Reserved names | **Decided 2026-10-26:** site slugs `www`, `api`, `admin`, `mail`, `cms`, `app`, `static` are refused; a slug is at most 63 characters (one DNS label). Customer sites are simple page sites, so page paths `/admin`, `/login`, `/signup` and `/api` are refused on every site. |
+| D13 | Hosting | **Decided 2026-10-26:** one wildcard DNS record `*.cms.fabermax.com` with a wildcard certificate, so a signup needs no DNS change. Local testing uses `<slug>.localhost:3000`, which browsers resolve to the local machine. Later: a customer's own domain can point at their CMS pages as another `site_domains` row. |
 | D5 | Storage layout | `DATA_DIR/sites/<public_id>/media/...` and `DATA_DIR/sites/<public_id>/exports/...` |
 | D6 | Publish target and keys | `site_publish_targets(site_id, provider, owner, repo, branch, ...)` row; deploy keys under `/opt/fabermax/secrets/ssh/sites/<public_id>/`. |
 | D7 | Test framework | Standardize on pytest and FastAPI `TestClient` with an in-process temporary database. Keep the numbered flow scripts as manual end-to-end checks. Tests mirror `app/` paths. |
@@ -202,11 +207,15 @@ Exit: Wendy's site works exactly as before, now owned by site #1.
 Core, done first by one agent:
 
 1. `SiteContext(site_id, user, role)` and a `require_site_context` dependency
-   that reads `active_site_id` from the session (D3) and checks membership or
-   operator status.
+   that resolves the site from the `Host` header (D3) and checks membership or
+   operator status. A non-member gets the same 404 as an unknown site.
 2. A public dependency `resolve_public_site` that uses `site_domains` and the
-   default-site fallback (D4).
-3. The isolation test harness: a two-site fixture, plus a route-enumeration
+   default-site fallback (D4). Site pages require a login to that site and
+   send `noindex` (D11).
+3. Every site gets its `<slug>.cms.fabermax.com` row in `site_domains`
+   (configurable base domain; `<slug>.localhost` in local dev), and slugs and
+   page paths follow the reserved names (D12).
+4. The isolation test harness: a two-site fixture, plus a route-enumeration
    test that fails if any admin or Orion route is missing
    `require_site_context`.
 
@@ -230,16 +239,19 @@ domain; Wendy's site still renders and exports identically.
    and an `owner` membership.
 2. A new site is seeded with default header, footer, site config and site
    profile rows.
-3. Admin header shows the current site; operators get a site switcher.
+3. Login at `cms.fabermax.com/login` with the handoff to the site's `/admin`
+   (D10); a site picker for users with two or more sites; operators can open
+   any site.
 4. Endpoints for an operator to list and create sites.
-5. Create site #2 "FaberMax", owned by the operator, for the FaberMax
-   marketing site (landing, pricing, help). It is built in the CMS like any
-   customer site and exported as a static site. Add a configurable app URL so
-   its signup and login links point at the admin app.
+5. Create site #2 "FaberMax", owned by `aaron@fabermax.com`, for the landing
+   pages at `cms.fabermax.com` (`/`, `/about`, `/pricing`, with a sign-up
+   button). It is built in the CMS like any customer site; `/signup` and
+   `/login` on that address are app pages, not site pages.
 
 Exit: site #1 (Wendy) and site #2 (FaberMax) run side by side and cannot see
-each other's data; you can invite a test customer, they sign up, build a page,
-and see only their own site; you can switch between all of them.
+each other's data; a test customer signs up at `cms.fabermax.com/signup`,
+lands on their own `<slug>.cms.fabermax.com/admin`, builds a page and sees
+only their own site; you can open all of them.
 
 ### Phase 7: Postgres (M)
 
@@ -345,6 +357,7 @@ removed on save; Wendy's site is unchanged.
 | Media files moved but paths not updated, or the reverse | Same migration moves files and updates rows; verified by export comparison; backup restore path documented |
 | Renames break the frontend or stored content proposals | Phase 1 audit lists every reader of each field; frontend changes ship in the same batch |
 | Orion silently drops fields once schemas are strict | That is the point of S2, but run every content proposal in `content-proposals/` through the new schemas in Phase 3a |
+| A login on one site's address works on another site's address | Session cookies are host-only, never set for `.cms.fabermax.com`; the handoff code is single-use, short-lived and bound to one site; tests cover a cookie replayed on a second site |
 | Future cache use leaks across sites | `CLAUDE.md` rule: cache keys include `site_id` |
 | AI-written section markup carries scripts that act as the logged-in owner | Backend allowlist sanitizer on save; escaped slots; later, a separate address for site pages |
 | Overridden sites drift from improved defaults | Overrides are per section, not per page; reset to default is always available |
