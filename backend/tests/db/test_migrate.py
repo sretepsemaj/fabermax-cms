@@ -49,7 +49,8 @@ def test_pre_alembic_database_is_adopted(fresh_db: None) -> None:
 
     columns = {column["name"] for column in inspect(engine).get_columns("admin_users")}
     assert "email" in columns
-    assert _version() is not None and _version() >= BASELINE_REVISION
+    version = _version()
+    assert version is not None and version >= BASELINE_REVISION
     assert _schema_differences() == []
     with engine.connect() as connection:
         assert connection.execute(text("select count(*) from cms_pages")).scalar() == 1
