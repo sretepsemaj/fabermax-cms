@@ -78,11 +78,25 @@ def ensure_deploy_key(target: SitePublishTarget | None) -> ExportRepoConnection:
 
 
 def deploy_private_key_path(target: SitePublishTarget) -> Path:
-    return deploy_key_root() / target.repo / "id_ed25519"
+    """The site's deploy key. A key from before per-site folders keeps working until moved."""
+    site_key = site_deploy_key_path(target)
+    legacy_key = legacy_deploy_key_path(target)
+    if not site_key.exists() and legacy_key.exists():
+        return legacy_key
+    return site_key
 
 
 def deploy_public_key_path(target: SitePublishTarget) -> Path:
     return deploy_private_key_path(target).with_suffix(".pub")
+
+
+def site_deploy_key_path(target: SitePublishTarget) -> Path:
+    return deploy_key_root() / "sites" / target.site.public_id / "id_ed25519"
+
+
+def legacy_deploy_key_path(target: SitePublishTarget) -> Path:
+    # Keys were stored per repository name before they were stored per site.
+    return deploy_key_root() / target.repo / "id_ed25519"
 
 
 def deploy_key_root() -> Path:
