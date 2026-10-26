@@ -99,7 +99,7 @@ Recommendations are from the detailed reports; each needs a yes or a change.
    Recommendation: return the standard envelope with code `VALIDATION_ERROR`
    and a new `error.details` list. **Decided: yes, in batch 3a.**
 
-**Can be accepted together**
+**Can be accepted together** (5-10 all accepted as recommended by the owner on 2026-10-26)
 
 5. Media: delete keeps the editorial status instead of also setting
    `archived`; drop unused columns but expose `alt_text`; keep `price` as
