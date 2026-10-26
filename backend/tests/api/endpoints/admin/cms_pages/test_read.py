@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.cms_pages import (
@@ -18,8 +19,10 @@ from tests.support.helpers.cms_pages import (
     page_url,
 )
 from tests.support.payloads.cms_pages import (
+    LEGACY_PAGE_FIELDS,
     create_page,
     page_payload,
+    seed_page_row,
 )
 
 
@@ -99,3 +102,25 @@ def test_get_unknown_page_returns_404(admin_client: TestClient) -> None:
     res = admin_client.get(page_url(MISSING_ID))
 
     assert_page_not_found(res, "get")
+
+
+def test_list_pages_includes_legacy_row_outside_input_limits(
+    admin_client: TestClient, db: Session
+) -> None:
+    seed_page_row(db, "/legacy", **LEGACY_PAGE_FIELDS)
+
+    res = admin_client.get(URL)
+
+    pages = assert_page_list_data(assert_api_success(res, resource=RESOURCE, action="list"))
+    assert [page["path"] for page in pages] == ["/legacy"]
+
+
+def test_get_legacy_row_outside_input_limits_returns_page(
+    admin_client: TestClient, db: Session
+) -> None:
+    page = seed_page_row(db, "/legacy", **LEGACY_PAGE_FIELDS)
+
+    res = admin_client.get(page_url(page.id))
+
+    data = assert_api_success(res, resource=RESOURCE, action="get")["data"]["page"]
+    assert data["seo_title"] == LEGACY_PAGE_FIELDS["seo_title"]

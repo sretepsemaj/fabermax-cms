@@ -3,6 +3,9 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from app.models import CmsPage
 
 ADMIN_PAGES_URL = "/api/admin/v1/pages"
 
@@ -48,3 +51,17 @@ def create_page(client: TestClient, payload: dict[str, Any]) -> dict[str, Any]:
     res = client.post(ADMIN_PAGES_URL, json=payload)
     assert res.status_code == 201, res.text
     return res.json()["data"]["page"]
+
+
+# Stored values the API would refuse today but the columns allow, as older or
+# hand-edited rows may hold: an empty title and an SEO title over 70 characters.
+LEGACY_PAGE_FIELDS: dict[str, Any] = {"title": "", "seo_title": "x" * 120}
+
+
+def seed_page_row(db: Session, path: str, **fields: Any) -> CmsPage:
+    """Insert a page directly, bypassing API validation, and return it."""
+    page = CmsPage(path=path, template="content", published=True, content_json={}, **fields)
+    db.add(page)
+    db.commit()
+    db.refresh(page)
+    return page

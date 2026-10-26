@@ -55,7 +55,29 @@ class CmsPageUpdate(BaseModel):
         return value
 
 
-class CmsPageRead(CmsPageBase):
+class CmsPageRead(BaseModel):
+    """A stored page as the API returns it.
+
+    Kept separate from CmsPageBase so input limits (title length, SEO title
+    length) never reject a row that is already stored; one such row would
+    otherwise turn every page list into a 500.
+    """
+
+    title: str
+    path: str
+    template: str
+
+    published: bool
+
+    show_in_nav: bool
+    nav_label: str | None = None
+    nav_order: int | None = None
+
+    seo_title: str | None = None
+    seo_description: str | None = None
+
+    content: dict[str, Any] = Field(default_factory=dict)
+
     id: int
     created_at: datetime
     updated_at: datetime

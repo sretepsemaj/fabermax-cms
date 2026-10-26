@@ -3,14 +3,17 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 from httpx import Response
+from sqlalchemy.orm import Session
 
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.cms_pages import assert_page_data, assert_page_list_data
 from tests.support.payloads.cms_pages import (
     ADMIN_PAGES_URL,
+    LEGACY_PAGE_FIELDS,
     PAGE_HIDE_UPDATE,
     create_page,
     page_payload,
+    seed_page_row,
 )
 
 URL = "/api/public/v1/pages"
@@ -145,3 +148,14 @@ def test_get_public_page_by_path_reflects_admin_update(admin_client: TestClient)
     res = admin_client.get(BY_PATH_URL, params={"path": "/about"})
 
     assert res.json()["data"]["page"]["title"] == "Renamed"
+
+
+def test_list_public_pages_includes_legacy_row_outside_input_limits(
+    client: TestClient, db: Session
+) -> None:
+    seed_page_row(db, "/legacy", **LEGACY_PAGE_FIELDS)
+
+    res = client.get(URL)
+
+    pages = assert_page_list_data(assert_api_success(res, resource=RESOURCE, action="list"))
+    assert [page["path"] for page in pages] == ["/legacy"]
