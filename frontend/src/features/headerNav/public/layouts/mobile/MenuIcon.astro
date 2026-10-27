@@ -1,11 +1,10 @@
 ---
-// The mobile menu's icon: three bars drawn with CSS, so it looks the same on
+// The mobile menu's icon: two bars drawn with CSS, so it looks the same on
 // every phone and font, turning into an X while its menu is open. It takes the
 // header's text color. Place it inside the menu's <summary>.
 ---
 
 <span class="menu-icon" aria-hidden="true">
-	<span></span>
 	<span></span>
 	<span></span>
 </span>
@@ -16,7 +15,7 @@
 		display: inline-block;
 		flex: none;
 		width: 22px;
-		height: 16px;
+		height: 14px;
 		color: currentColor;
 	}
 
@@ -27,17 +26,15 @@
 		height: 2px;
 		border-radius: 1px;
 		background: currentColor;
-		transition: top 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+		transition: top 0.2s ease, transform 0.2s ease;
 	}
 
-	.menu-icon span:nth-child(1) { top: 0; }
-	.menu-icon span:nth-child(2) { top: 7px; }
-	.menu-icon span:nth-child(3) { top: 14px; }
+	.menu-icon span:nth-child(1) { top: 3px; }
+	.menu-icon span:nth-child(2) { top: 9px; }
 
 	/* The menu that holds the icon is in another component, so match it globally. */
-	:global(details[open]) .menu-icon span:nth-child(1) { top: 7px; transform: rotate(45deg); }
-	:global(details[open]) .menu-icon span:nth-child(2) { opacity: 0; }
-	:global(details[open]) .menu-icon span:nth-child(3) { top: 7px; transform: rotate(-45deg); }
+	:global(details[open]) .menu-icon span:nth-child(1) { top: 6px; transform: rotate(45deg); }
+	:global(details[open]) .menu-icon span:nth-child(2) { top: 6px; transform: rotate(-45deg); }
 
 	@media (prefers-reduced-motion: reduce) {
 		.menu-icon span { transition: none; }
