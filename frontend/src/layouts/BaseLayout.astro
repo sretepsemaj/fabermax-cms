@@ -9,6 +9,7 @@ import { loadSiteConfig as loadPublicLayoutConfig } from './public/ssr';
 import { loadAdminContext } from '../lib/admin/context';
 import { DEFAULT_SITE_THEME, resolveSiteTheme, siteThemeStyleVars } from '../features/siteConfig/core/theme';
 import { fromSitePath, withBasePath, withoutBasePath } from '../lib/publicPath';
+import { isAppAddress } from '../lib/appAddress';
 import type { SiteConfig } from '../features/siteConfig/core/types';
 import { selectedWebFontStylesheets } from '../features/siteConfig/core/theme/webFonts';
 import type { NavItem } from '../features/headerNav/core/types';
@@ -44,7 +45,11 @@ let navItems: NavItem[] = [];
 let headerNav: HeaderNavSettings | null = null;
 let footer: FooterSettings | null = null;
 const isPublicSite = !/^\/admin(?:\/|$)/.test(withoutBasePath(Astro.url.pathname));
-const isAdminPage = Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/admin/auth');
+// Log in and sign up come before login, so they take the site's public look,
+// not the admin's (which needs a login to load).
+const PRE_LOGIN_PATHS = ['/admin/auth', '/admin/signup'];
+const isAdminPage =
+	Astro.url.pathname.startsWith('/admin') && !PRE_LOGIN_PATHS.some((path) => Astro.url.pathname.startsWith(path));
 
 try {
 	const composed = isAdminPage
@@ -59,6 +64,12 @@ try {
 	headerNav = null;
 	footer = null;
 	navItems = [];
+}
+
+// FaberMax's own site, on the app's address, is also the way into the app.
+// Customer sites and static exports never get this link.
+if (isPublicSite && !Astro.isPrerendered && isAppAddress(Astro.url)) {
+	navItems = [...navItems, { key: 'log-in', enabled: true, label: 'Log in', href: '/admin/auth' }];
 }
 
 const pageTitle =
