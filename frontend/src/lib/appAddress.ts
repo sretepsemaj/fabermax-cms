@@ -8,6 +8,11 @@ function baseDomains(): string[] {
 	return raw.split(',').map((domain) => domain.trim().toLowerCase().replace(/^\.+|\.+$/g, '')).filter(Boolean);
 }
 
+/** Whether `url` is on the app's own address, which shows the default (FaberMax) site. */
+export function isAppAddress(url: URL): boolean {
+	return baseDomains().includes(url.hostname.toLowerCase());
+}
+
 /** The app's own origin when `url` is on a site's address; null when it already is the app's. */
 export function appOriginForSiteAddress(url: URL): string | null {
 	const host = url.hostname.toLowerCase();
