@@ -18,7 +18,7 @@ and gets an HTTPS certificate per address on first visit, after asking the
 backend that the address belongs to a site. Backups run daily at 03:30 UTC
 into `/var/backups/fabermax-cms`, kept 14 days.
 The home Pi copies the whole VPS every night, these backups included
-(see the `fabermax-backups` repo).
+(see the `fabermax-vps-backups` repo).
 
 ## First installation
 
