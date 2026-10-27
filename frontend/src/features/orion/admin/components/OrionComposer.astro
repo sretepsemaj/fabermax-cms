@@ -1,0 +1,80 @@
+---
+// Where the admin types an answer to Orion, with Clear and Continue.
+import type { OrionAssistantLabelPayload } from '../assistant/shared/context/assistantLabels';
+
+interface Props {
+	labels: OrionAssistantLabelPayload;
+}
+
+const { labels } = Astro.props;
+---
+
+<form id="orion-form" class="orion-composer">
+	<label class="orion-composer__label" for="orion-input">{labels.answerLabel}</label>
+	<textarea
+		id="orion-input"
+		class="orion-composer__input"
+		rows="4"
+		placeholder={labels.placeholder}
+	></textarea>
+	<div class="orion-composer__actions">
+		<button id="orion-clear" class="orion-secondary-button" type="button">{labels.clear}</button>
+		<button class="orion-primary-button" type="submit">{labels.continue}</button>
+	</div>
+</form>
+
+<style>
+	.orion-composer {
+		border-top: 1px solid var(--orion-border);
+		display: grid;
+		gap: 0.5rem;
+		padding: 0.875rem;
+	}
+
+	.orion-composer__label {
+		color: var(--orion-muted);
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+
+	.orion-composer__input {
+		border: 1px solid var(--orion-border);
+		border-radius: 8px;
+		color: var(--orion-text);
+		font: inherit;
+		font-size: 0.875rem;
+		line-height: 1.45;
+		min-height: 6.5rem;
+		padding: 0.75rem;
+		resize: vertical;
+		width: 100%;
+	}
+
+	.orion-composer__actions {
+		display: flex;
+		gap: 0.5rem;
+		justify-content: flex-end;
+	}
+
+	.orion-primary-button,
+	.orion-secondary-button {
+		border-radius: 6px;
+		cursor: pointer;
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 700;
+		padding: 0.625rem 0.875rem;
+	}
+
+	.orion-primary-button {
+		background: var(--orion-accent);
+		border: 1px solid var(--orion-accent);
+		color: var(--orion-accent-text);
+	}
+
+	.orion-secondary-button {
+		background: #ffffff;
+		border: 1px solid var(--orion-border);
+		color: var(--orion-text);
+	}
+</style>
