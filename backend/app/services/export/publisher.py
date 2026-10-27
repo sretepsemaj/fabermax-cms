@@ -42,7 +42,15 @@ def publish_latest_export(db: Session) -> ExportPublishResult:
             branch=connection.branch,
         )
     assert run is not None and repo_path is not None
-    return push_repo_to_remote(run=run, repo_path=repo_path, remote_url=connection.remote_url, private_key_path=Path(connection.deploy_key.private_key_path), branch=connection.branch)
+    target = get_publish_target(db)
+    return push_repo_to_remote(
+        run=run,
+        repo_path=repo_path,
+        remote_url=connection.remote_url,
+        private_key_path=Path(connection.deploy_key.private_key_path),
+        branch=connection.branch,
+        custom_domain=target.custom_domain if target else None,
+    )
 
 
 def deploy_blockers(run: ExportRun | None, connection) -> list[str]:
@@ -81,7 +89,9 @@ def remote_is_reachable(*, remote_url: str, private_key_path: Path) -> bool:
     return result.returncode == 0
 
 
-def push_repo_to_remote(*, run: ExportRun, repo_path: Path, remote_url: str, private_key_path: Path, branch: str) -> ExportPublishResult:
+def push_repo_to_remote(
+    *, run: ExportRun, repo_path: Path, remote_url: str, private_key_path: Path, branch: str, custom_domain: str | None = None
+) -> ExportPublishResult:
     publish_root = Path(run.output_path or "") / "work" / "publish-repo"
     if publish_root.exists():
         shutil.rmtree(publish_root)
@@ -90,6 +100,9 @@ def push_repo_to_remote(*, run: ExportRun, repo_path: Path, remote_url: str, pri
     _run_git(["git", "clone", remote_url, str(publish_root)], cwd=repo_path, env=env)
     _run_git(["git", "checkout", "-B", branch], cwd=publish_root, env=env)
     _replace_tree(repo_path, publish_root)
+    if custom_domain:
+        # The domain set in FaberMax wins over a CNAME the repository already had.
+        (publish_root / "CNAME").write_text(f"{custom_domain}\n", encoding="utf-8")
     _run_git(["git", "add", "-A"], cwd=publish_root, env=env)
     changed = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=publish_root, env=env, check=False).returncode != 0
     if not changed:
