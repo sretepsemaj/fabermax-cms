@@ -15,11 +15,10 @@ from app.services.orion.admin_home import (
     decide_admin_home_route,
 )
 
-
 router = APIRouter()
 
 
-@router.get("/context", response_model=ApiResponse[OrionAdminHomeContextData])
+@router.get("/context", response_model=ApiResponse[OrionAdminHomeContextData], name="admin.orion.admin_home:context")
 def get_orion_admin_home_context(
     _: None = Depends(require_admin),
 ) -> ApiResponse[OrionAdminHomeContextData]:
@@ -33,7 +32,7 @@ def get_orion_admin_home_context(
     )
 
 
-@router.post("/decide", response_model=ApiResponse[OrionAdminHomeDecisionData])
+@router.post("/decide", response_model=ApiResponse[OrionAdminHomeDecisionData], name="admin.orion.admin_home:decide")
 def post_orion_admin_home_decide(
     payload: OrionAdminHomeDecisionRequest,
     _: None = Depends(require_admin),

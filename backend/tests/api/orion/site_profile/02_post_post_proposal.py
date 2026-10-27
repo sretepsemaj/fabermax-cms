@@ -7,6 +7,7 @@ from tests.api._helpers import (
     login_admin,
     print_body,
 )
+from tests.api.admin.site_profile.site_profile_contract import assert_site_profile_data
 from tests.api.orion.site_profile.orion_site_profile_contract import (
     assert_orion_site_profile_proposal_contract,
     assert_orion_site_profile_summary_contract,
@@ -17,8 +18,6 @@ from tests.api.orion.site_profile.orion_site_profile_state import (
     STATE_PATH,
     write_orion_site_profile_state,
 )
-from tests.api.admin.site_profile.site_profile_contract import assert_site_profile_data
-
 
 # From backend, run:
 # python3 -m tests.api.orion.site_profile.02_post_post_proposal
@@ -87,7 +86,7 @@ def main() -> None:
         assert proposal_2["default_pages"], "proposal.default_pages should not be empty"
     after_profile = get_admin_site_profile(session)
     assert after_profile == original_profile, (
-        "proposal must not persist site profile changes before save-post"
+        "proposal must not persist site profile changes before admin save"
     )
 
     write_orion_site_profile_state(
@@ -99,7 +98,7 @@ def main() -> None:
     )
 
     print("AGENT CHECK: proposal returns summary and proposal shapes")
-    print("AGENT CHECK: no site profile persistence occurs before save-post")
+    print("AGENT CHECK: no site profile persistence occurs before admin save")
     print(f"AGENT CHECK: wrote Orion site profile state to {STATE_PATH}")
     log("ORION SITE PROFILE PROPOSAL PASSED")
 

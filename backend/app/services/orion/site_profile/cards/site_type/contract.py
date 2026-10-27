@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 CARD_KEY = "site_type"
 
 ALLOWED_FIELDS = [

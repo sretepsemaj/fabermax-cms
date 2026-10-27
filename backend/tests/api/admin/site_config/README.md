@@ -9,17 +9,17 @@ reflected through the public API, and restored to its original values.
 
 | Script | Endpoint | Expected resource/action |
 | --- | --- | --- |
-| `00_get_site_config.py` | `GET /api/admin/v2/site-config` | `admin.site_config` / `get` |
-| `01_post_update_site_config.py` | `PUT /api/admin/v2/site-config` | `admin.site_config` / `update` |
-| `02_get_site_config_after_update.py` | `GET /api/admin/v2/site-config` | `admin.site_config` / `get` |
-| `site_config_public_flow.py` | `GET /api/public/v2/site-config` | `public.site_config` / `get` |
-| `03_restore_site_config.py` | `PUT /api/admin/v2/site-config` | `admin.site_config` / `update` |
+| `00_get_site_config.py` | `GET /api/admin/v1/site-config` | `admin.site_config` / `get` |
+| `01_post_update_site_config.py` | `PUT /api/admin/v1/site-config` | `admin.site_config` / `update` |
+| `02_get_site_config_after_update.py` | `GET /api/admin/v1/site-config` | `admin.site_config` / `get` |
+| `site_config_public_flow.py` | `GET /api/public/v1/site-config` | `public.site_config` / `get` |
+| `03_restore_site_config.py` | `PUT /api/admin/v1/site-config` | `admin.site_config` / `update` |
 
 ## Response Shape
 
 Site config responses return the grouped site config object directly in `data`.
 
-The contract checks `identity`, `brand`, `theme`, `seo_defaults`, and `updated_at`.
+The contract checks `identity`, `theme`, `seo_defaults`, and `updated_at`.
 
 ## State And Side Effects
 

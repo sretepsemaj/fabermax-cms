@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-
 STATE_PATH = Path(__file__).resolve().parent / ".header_nav_state.json"
 
 

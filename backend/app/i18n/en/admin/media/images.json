@@ -18,6 +18,8 @@
   "admin.media.images.url_preview": "URL preview:",
   "admin.media.images.description": "Description",
   "admin.media.images.price": "Price",
+  "admin.media.images.alt_text": "Alt text",
+  "admin.media.images.alt_text_help": "Describes the image for screen readers. Leave empty to use the title.",
   "admin.media.images.tags": "Tags (comma-separated)",
   "admin.media.images.materials_1": "Materials 1",
   "admin.media.images.materials_2": "Materials 2",

@@ -4,11 +4,12 @@ from typing import Any
 
 from app.schemas.orion import OrionAdminHomeDecision
 from app.services.orion.admin_home.context_select import get_admin_home_topic_owner
-from app.services.orion.admin_home.domain_context import admin_home_domain_context_for_model
+from app.services.orion.admin_home.domain_context import (
+    admin_home_domain_context_for_model,
+)
 from app.services.orion.admin_home.steps import get_admin_home_step
 from app.services.orion.model import run_orion_json_model
 from app.services.orion.text import string_value
-
 
 ADMIN_HOME_DECISION_SYSTEM_PROMPT = (
     "You are an Orion decision router for the Admin Home setup map. "

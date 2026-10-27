@@ -1,17 +1,12 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.admin_session import AdminSession
 from app.models.admin_user import AdminUser
 from app.services.auth._tokens import hash_session_token
-
-
-def _now_utc() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+from app.utils.time import utc_now
 
 
 def get_admin_user_for_session_cookie(
@@ -22,7 +17,7 @@ def get_admin_user_for_session_cookie(
         return None
 
     token_hash = hash_session_token(raw_token)
-    now = _now_utc()
+    now = utc_now()
 
     stmt = (
         select(AdminSession)
@@ -44,3 +39,16 @@ def get_admin_user_for_session_cookie(
 
     return user
 
+
+
+def get_admin_session_for_cookie(db: Session, raw_token: str) -> AdminSession | None:
+    """The live session behind a cookie, or None."""
+    if not raw_token:
+        return None
+    return db.execute(
+        select(AdminSession).where(
+            AdminSession.session_token_hash == hash_session_token(raw_token),
+            AdminSession.revoked_at.is_(None),
+            AdminSession.expires_at > utc_now(),
+        )
+    ).scalar_one_or_none()

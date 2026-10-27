@@ -10,7 +10,6 @@ from tests.api.admin.admin_auth.admin_auth_state import (
     write_admin_auth_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.admin_auth.02_post_logout
 

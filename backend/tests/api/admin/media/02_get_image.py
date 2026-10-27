@@ -10,7 +10,6 @@ from tests.api._helpers import (
 from tests.api.admin.media.media_contract import assert_media_data
 from tests.api.admin.media.media_state import read_media_state
 
-
 # From backend, run:
 # python3 -m tests.api.admin.media.02_get_image
 

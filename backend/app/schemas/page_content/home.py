@@ -1,0 +1,52 @@
+"""Home template sections. Mirrors frontend templates/home/sections/{registry,types}.ts."""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal
+
+from pydantic import Field
+
+from ._common import SectionAction, SectionBase, SectionImage, StrictModel
+
+
+class HomeHeroContent(StrictModel):
+    eyebrow: str = ""
+    headline: str = ""
+    body: str = ""
+    image: SectionImage | None = None
+    primary_action: SectionAction | None = None
+    secondary_action: SectionAction | None = None
+    # Used by the hero.statement layout.
+    quote: str = ""
+    attribution: str = ""
+    paragraph_one: str = ""
+    paragraph_two: str = ""
+
+
+class HomeHeroSection(SectionBase):
+    type: Literal["hero"]
+    layout: Literal["hero.centered", "hero.image_right", "hero.link", "hero.statement"]
+    content: HomeHeroContent
+
+
+class HomeImageLinkTextContent(StrictModel):
+    heading: str = ""
+    body: str = ""
+    image: SectionImage | None = None
+    action: SectionAction | None = None
+
+
+class HomeImageLinkTextSection(SectionBase):
+    type: Literal["image_link_text"]
+    layout: Literal["image_link_text.image_left", "image_link_text.image_right"]
+    content: HomeImageLinkTextContent
+
+
+HomeSection = Annotated[HomeHeroSection | HomeImageLinkTextSection, Field(discriminator="type")]
+
+
+class HomePageContent(StrictModel):
+    schema_: Literal["page.sections.v1"] = Field(alias="schema")
+    sections: list[HomeSection]
+
+

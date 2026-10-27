@@ -5,7 +5,6 @@ from typing import Any
 from app.schemas.orion import OrionSiteProfileSummary
 from app.services.orion.text import string_list, string_value
 
-
 CARD_OWNED_FIELDS: dict[str, set[str]] = {
     "site_type": {
         "suggested_profile_key",

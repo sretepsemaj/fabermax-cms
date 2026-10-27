@@ -1,8 +1,15 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    Form,
+    HTTPException,
+    Query,
+    status,
+)
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
@@ -16,7 +23,12 @@ from app.schemas.api_response import (
     MediaData,
     MediaDeleteData,
 )
-from app.schemas.media import MediaItem, MediaLabels
+from app.schemas.media import (
+    MediaLabelsRead,
+    MediaRead,
+    MediaUpdate,
+    MediaUploadRequest,
+)
 from app.services.media.commands import (
     delete_admin_media_db,
     save_admin_media_db,
@@ -42,11 +54,11 @@ def media_api_exception(exc: HTTPException, action: ApiAction) -> ApiException:
     message = str(exc.detail or "Media request failed")
 
     if status_code == status.HTTP_404_NOT_FOUND:
-        code = "ADMIN_Media_NOT_FOUND"
+        code = "ADMIN_MEDIA_NOT_FOUND"
     elif status_code == status.HTTP_413_REQUEST_ENTITY_TOO_LARGE:
-        code = "ADMIN_Media_UPLOAD_TOO_LARGE"
+        code = "ADMIN_MEDIA_UPLOAD_TOO_LARGE"
     else:
-        code = "ADMIN_Media_INVALID_REQUEST"
+        code = "ADMIN_MEDIA_INVALID_REQUEST"
 
     return ApiException(
         status_code=status_code,
@@ -59,8 +71,9 @@ def media_api_exception(exc: HTTPException, action: ApiAction) -> ApiException:
 
 @router.get(
     "",
-    response_model=ApiResponse[ApiListData[MediaItem]],
+    response_model=ApiResponse[ApiListData[MediaRead]],
     summary="List admin image media",
+    name="admin.media:list",
 )
 def list_image_media_admin(
     media_role: str | None = Query(None),
@@ -79,8 +92,9 @@ def list_image_media_admin(
 
 @router.get(
     "/labels",
-    response_model=ApiResponse[MediaLabels],
+    response_model=ApiResponse[MediaLabelsRead],
     summary="List admin media labels",
+    name="admin.media:get",
 )
 def get_media_labels_admin(
     media_role: str | None = Query(None),
@@ -99,8 +113,9 @@ def get_media_labels_admin(
 
 @router.get(
     "/{file_key}",
-    response_model=ApiResponse[MediaData[MediaItem]],
+    response_model=ApiResponse[MediaData[MediaRead]],
     summary="Get admin image media",
+    name="admin.media:get",
 )
 def get_image_media_admin(
     file_key: str,
@@ -122,50 +137,20 @@ def get_image_media_admin(
 
 @router.post(
     "/upload",
-    response_model=ApiResponse[MediaData[MediaItem]],
+    response_model=ApiResponse[MediaData[MediaRead]],
     summary="Upload image media",
+    name="admin.media:create",
 )
 async def upload_image_media_admin(
+    form: Annotated[MediaUploadRequest, Form(media_type="multipart/form-data")],
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
-    file: UploadFile = File(...),
-    collection: str | None = Form(None),
-    title: str | None = Form(None),
-    description: str | None = Form(None),
-    price: str | None = Form(None),
-    category: str | None = Form(None),
-    tags: str | None = Form(None),
-    materials: str | None = Form(None),
-    status: str | None = Form("draft"),
-    is_featured: str | None = Form(None),
-    media_role: str | None = Form("media_image"),
-    detail_display_preset: str | None = Form("square"),
 ) -> ApiResponse[MediaData[dict[str, Any]]]:
-    raw = await file.read()
-
-    parsed_is_featured = (is_featured or "false").strip().lower() in {
-        "true",
-        "1",
-        "yes",
-        "on",
-    }
+    raw = await form.file.read()
 
     try:
         media = process_upload_db(
-            db,
-            content_type=file.content_type,
-            raw=raw,
-            collection=collection,
-            title=title,
-            description=description,
-            price=price,
-            category=category,
-            tags=tags,
-            materials=materials,
-            status=status or "draft",
-            is_featured=parsed_is_featured,
-            media_role=media_role or "media_image",
-            detail_display_preset=detail_display_preset,
+            db, request=form, raw=raw, content_type=form.file.content_type
         )
     except HTTPException as exc:
         raise media_api_exception(exc, "create")
@@ -180,73 +165,27 @@ async def upload_image_media_admin(
 
 @router.post(
     "/{file_key}/save",
-    response_model=ApiResponse[MediaData[MediaItem]],
+    response_model=ApiResponse[MediaData[MediaRead]],
     summary="Save image media",
+    name="admin.media:update",
 )
 async def save_image_media_admin(
     file_key: str,
-    file: UploadFile | None = File(None),
-    title: str | None = Form(None),
-    description: str | None = Form(None),
-    price: str | None = Form(None),
-    category: str | None = Form(None),
-    collection: str | None = Form(None),
-    tags: str | None = Form(None),
-    materials: str | None = Form(None),
-    status: str | None = Form(None),
-    is_featured: str | None = Form(None),
-    media_role: str | None = Form(None),
-    detail_display_preset: str | None = Form(None),
+    form: Annotated[MediaUpdate, Form(media_type="multipart/form-data")],
     _: None = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> ApiResponse[MediaData[dict[str, Any]]]:
     raw: bytes | None = None
     content_type: str | None = None
-
-    if file is not None:
-        content_type = file.content_type
-        raw = await file.read()
-
-    payload: dict[str, Any] = {}
-
-    if title is not None:
-        payload["title"] = title
-
-    if description is not None:
-        payload["description"] = description
-
-    if price is not None:
-        payload["price"] = price
-
-    if category is not None:
-        payload["category"] = category
-
-    if collection is not None:
-        payload["collection"] = collection
-
-    if tags is not None:
-        payload["tags"] = tags
-
-    if materials is not None:
-        payload["materials"] = materials
-
-    if status is not None:
-        payload["status"] = status
-
-    if is_featured is not None:
-        payload["is_featured"] = is_featured
-
-    if media_role is not None:
-        payload["media_role"] = media_role
-
-    if detail_display_preset is not None:
-        payload["detail_display_preset"] = detail_display_preset
+    if form.file is not None:
+        content_type = form.file.content_type
+        raw = await form.file.read()
 
     try:
         media = save_admin_media_db(
             db,
             file_key,
-            payload=payload,
+            update=form,
             raw=raw,
             content_type=content_type,
         )
@@ -263,8 +202,9 @@ async def save_image_media_admin(
 
 @router.delete(
     "/{file_key}",
-    response_model=ApiResponse[MediaDeleteData[MediaItem]],
+    response_model=ApiResponse[MediaDeleteData[MediaRead]],
     summary="Delete image media",
+    name="admin.media:delete",
 )
 def delete_image_media_admin(
     file_key: str,

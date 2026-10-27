@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from pydantic_core import to_jsonable_python
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -13,9 +14,10 @@ from app.schemas.export import ExportPreflightResult, ExportSettings
 from app.services.cms_pages._serializers import serialize_page_row
 from app.services.footer.queries import get_footer
 from app.services.header_nav.queries import get_header_nav
-from app.services.media._serializers import row_to_media_item
+from app.services.media._serializers import row_to_media_public_read
 from app.services.site_config.queries import get_site_config
 from app.services.site_profile.queries import get_site_profile
+from app.services.sites.context import active_site_id
 
 
 def _model_to_dict(value: Any) -> dict[str, Any]:
@@ -32,8 +34,8 @@ def list_export_pages_db(db: Session) -> list[dict[str, Any]]:
     rows = list(
         db.execute(
             select(CmsPage)
-            .where(CmsPage.published.is_(True))
-            .order_by(CmsPage.nav_order.asc(), CmsPage.path.asc())
+            .where(CmsPage.site_id == active_site_id(db), CmsPage.published.is_(True))
+            .order_by(CmsPage.nav_order.asc().nulls_first(), CmsPage.path.asc())
         )
         .scalars()
         .all()
@@ -45,21 +47,22 @@ def list_export_media_db(db: Session) -> list[dict[str, Any]]:
     rows = list(
         db.execute(
             select(Media)
-            .where(Media.is_deleted.is_(False), Media.status == "published")
+            .where(Media.site_id == active_site_id(db), Media.is_deleted.is_(False), Media.status == "published")
             .order_by(Media.sort_order.asc(), Media.id.desc())
         )
         .scalars()
         .all()
     )
-    return [row_to_media_item(row) for row in rows]
+    # The public site reads this file: the public shape, encoded like the API.
+    return [to_jsonable_python(row_to_media_public_read(row)) for row in rows]
 
 
 def build_export_snapshot_db(db: Session) -> dict[str, Any]:
     return {
         "site_profile": _model_to_dict(get_site_profile(db)),
         "site_config": _model_to_dict(get_site_config(db)),
-        "header_nav": get_header_nav(db),
-        "footer": get_footer(db),
+        "header_nav": _model_to_dict(get_header_nav(db)),
+        "footer": _model_to_dict(get_footer(db)),
         "pages": list_export_pages_db(db),
         "media": list_export_media_db(db),
     }
@@ -84,7 +87,7 @@ def write_export_snapshot_files(
     media = list(snapshot.get("media") or [])
     manifest = {
         "run_id": run_id,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(UTC).isoformat(),
         "phase": "snapshot_and_media_copy",
         "settings": _model_to_json(settings),
         "counts": {

@@ -3,10 +3,12 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from app.db import Base
-from app.utils.time import utc_now
-from sqlalchemy import DateTime, ForeignKey, Integer, String
+from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db import Base
+from app.db.types import UTCDateTime
+from app.utils.time import utc_now
 
 if TYPE_CHECKING:
     from app.models.admin_user import AdminUser
@@ -22,10 +24,14 @@ class AdminSession(Base):
     session_token_hash: Mapped[str] = mapped_column(
         String(255), unique=True, index=True, nullable=False
     )
-    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
-    revoked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Shared by every session that came from one sign-in: the one on the app's
+    # address and those on site addresses it handed off to. Logging out ends
+    # them all. None for sessions from before sign-ins were linked.
+    login_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utc_now, nullable=False
+        UTCDateTime(), default=utc_now, nullable=False
     )
 
-    user: Mapped["AdminUser"] = relationship(back_populates="sessions")
+    user: Mapped[AdminUser] = relationship(back_populates="sessions")

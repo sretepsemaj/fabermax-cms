@@ -161,9 +161,9 @@ const navCards = [
 	},
 	{
 		step: t('admin.index.export.step', 'Step 07'),
-		title: t('admin.index.export.title', 'Export & Deploy'),
-		body: t('admin.index.export.body', 'Build a static site artifact from published CMS data, shape it into a deployable repo, and prepare for GitHub Pages.'),
-		status: t('admin.index.export.status_planned', 'Export pipeline planned; GitHub automation later'),
+		title: t('admin.index.export.title', 'Export to GitHub'),
+		body: t('admin.index.export.body', 'Build the published CMS site, then export it to GitHub. Your GitHub Pages setup handles deployment.'),
+		status: t('admin.index.export.status_planned', 'Build and GitHub export controls available'),
 		action: cardAction({ href: '/admin/export', label: t('admin.index.actions.route.export', 'Open Export') }),
 	},
 ];
@@ -171,11 +171,16 @@ const navCards = [
 
 <Layout>
 	<AdminPageShell width="dashboard">
-		<div class="grid gap-2">
-			<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">{t('admin.index.header.title', 'Admin')}</h1>
-			<p class="text-sm text-[var(--site-color-text-muted)]">
-				{t('admin.index.header.body', 'Work through the site in order: profile, identity, pages, media, navigation, launch.')}
-			</p>
+		<div class="flex flex-wrap items-start justify-between gap-4">
+			<div class="grid gap-2">
+				<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">{t('admin.index.header.title', 'Admin')}</h1>
+				<p class="text-sm text-[var(--site-color-text-muted)]">
+					{t('admin.index.header.body', 'Work through the site in order: profile, identity, pages, media, navigation, launch.')}
+				</p>
+			</div>
+			<form method="POST" action="/admin/action/auth/logout">
+				<Button type="submit" variant="outline" tone="neutral">{t('admin.index.header.log_out', 'Log out')}</Button>
+			</form>
 		</div>
 
 		{urlError || profileError ? (

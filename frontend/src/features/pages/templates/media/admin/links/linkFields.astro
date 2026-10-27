@@ -28,7 +28,7 @@ const title = typeof index === 'number'
 		</AdminField>
 
 		<AdminField label={t('admin.pages.edit.templates.media.links.url', 'URL')} forId={`image-link-${index}-url`}>
-			<AdminInput id={`image-link-${index}-url`} value={link.url} placeholder={t('admin.pages.edit.templates.media.links.url_placeholder', '/jewelry/earrings')} data-image-link-field="url" />
+			<AdminInput id={`image-link-${index}-url`} value={link.href} placeholder={t('admin.pages.edit.templates.media.links.url_placeholder', '/jewelry/earrings')} data-image-link-field="href" />
 		</AdminField>
 	</div>
 </div>

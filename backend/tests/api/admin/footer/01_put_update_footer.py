@@ -14,7 +14,6 @@ from tests.api.admin.footer.footer_state import (
     write_footer_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.footer.01_put_update_footer
 
@@ -25,8 +24,6 @@ TEST_UPDATE_PAYLOAD = {
     "enabled": True,
     "layout_preset": "columns",
     "content_width": "full",
-    "background_color": "#0f172a",
-    "text_color": "#f8fafc",
     "text_direction": "ltr",
     "show_logo": True,
     "show_site_name": False,
@@ -39,9 +36,8 @@ TEST_UPDATE_PAYLOAD = {
     "show_social_links": True,
     "show_copyright": True,
     "show_top_border": False,
-    "border_color": "#38bdf8",
     "border_thickness": "thick",
-    "content_json": {
+    "content": {
         "tagline": "Agent footer contract update for public verification.",
         "custom_links": [
             {

@@ -1,4 +1,4 @@
-import { DEFAULT_IMAGE_TEMPLATE_CONTENT, normalizeImageTemplateContent } from '../../schema/content';
+import { DEFAULT_IMAGE_GALLERY_LINK, DEFAULT_IMAGE_TEMPLATE_CONTENT, normalizeImageTemplateContent } from '../../schema/content';
 
 import { asInputValue, fieldValue, setPath } from './imageDom';
 
@@ -19,7 +19,7 @@ function readShowPageHeader(editor: HTMLElement): boolean {
 
 function readLinks(editor: HTMLElement): Array<Record<string, unknown>> {
 	return Array.from(editor.querySelectorAll('[data-image-link]')).map((linkEl) => {
-		const next: Record<string, unknown> = { label: '', url: '' };
+		const next: Record<string, unknown> = { ...DEFAULT_IMAGE_GALLERY_LINK };
 		Array.from(linkEl.querySelectorAll('[data-image-link-field]')).forEach((field) => {
 			const key = String((field as HTMLElement).dataset.imageLinkField || '');
 			if (!key) return;

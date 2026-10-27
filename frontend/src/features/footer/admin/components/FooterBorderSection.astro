@@ -2,7 +2,6 @@
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
-import AdminColorField from '../../../../components/admin/fields/ColorField.astro';
 
 import type { FooterSettings } from '../../core/types';
 import {
@@ -41,7 +40,5 @@ function optionLabel(group: string, value: string, fallback: string): string {
 				))}
 			</AdminSelect>
 		</AdminField>
-
-		<AdminColorField label={t('admin.footer.border.border_color', 'Border color')} id="border_color" name="border_color" value={footer.border_color ?? ''} />
 	</div>
 </AdminSection>

@@ -1,20 +1,21 @@
 from __future__ import annotations
 
-from sqlalchemy import Boolean, Integer, JSON, String, Text
+from sqlalchemy import JSON, Boolean, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
-from app.models.mixins import TimestampMixin
+from app.models.mixins import SiteOwnedMixin, TimestampMixin
 
 
-class CmsPage(Base, TimestampMixin):
+class CmsPage(Base, SiteOwnedMixin, TimestampMixin):
     __tablename__ = "cms_pages"
+    __table_args__ = (UniqueConstraint("site_id", "path", name="uq_cms_pages_site_path"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
     # Route identity
     title: Mapped[str] = mapped_column(String(255), nullable=False, default="")
-    path: Mapped[str] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    path: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     template: Mapped[str] = mapped_column(String(100), nullable=False, default="")
 
     # Publishing

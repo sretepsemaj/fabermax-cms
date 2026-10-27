@@ -6,14 +6,29 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from sqlalchemy.orm import Session
+
 from app.schemas.export import ExportPublishResult, ExportRun
 from app.services.export.connection import get_repo_connection_status
 from app.services.export.manifest import latest_export_run
+from app.services.export.targets import get_publish_target
 
 
-def publish_latest_export() -> ExportPublishResult:
-    run = latest_export_run()
-    connection = get_repo_connection_status()
+class ExportPublishError(RuntimeError):
+    """A publish failure with a message that is safe to show the user.
+
+    str(error) keeps the full diagnostic for the server log; `public_message`
+    leaves out command output, remote URLs and server paths.
+    """
+
+    def __init__(self, public_message: str, *, detail: str | None = None) -> None:
+        super().__init__(detail or public_message)
+        self.public_message = public_message
+
+
+def publish_latest_export(db: Session) -> ExportPublishResult:
+    run = latest_export_run(db)
+    connection = get_repo_connection_status(get_publish_target(db))
     blockers = deploy_blockers(run, connection)
     repo_path = Path(run.output_path) / "repo" if run and run.output_path else None
     if blockers:
@@ -46,9 +61,7 @@ def deploy_blockers(run: ExportRun | None, connection) -> list[str]:
         blockers.append("SSH deploy key missing")
     if not connection.remote_url:
         blockers.append("Git remote not configured")
-    if not connection.ready_for_push:
-        blockers.append("Repo not ready for push")
-    elif connection.remote_url and not remote_is_reachable(
+    if not connection.ready_for_push or connection.remote_url and not remote_is_reachable(
         remote_url=connection.remote_url,
         private_key_path=Path(connection.deploy_key.private_key_path),
     ):
@@ -80,16 +93,24 @@ def push_repo_to_remote(*, run: ExportRun, repo_path: Path, remote_url: str, pri
     _run_git(["git", "add", "-A"], cwd=publish_root, env=env)
     changed = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=publish_root, env=env, check=False).returncode != 0
     if not changed:
-        return ExportPublishResult(status="unchanged", message="Customer repo already matches latest export.", blockers=[], run_id=run.id, repo_path=str(repo_path), remote_url=remote_url, branch=branch)
+        return ExportPublishResult(status="unchanged", message="GitHub repository already matches the latest export. No new commit was pushed. Check GitHub Pages for deployment status.", blockers=[], run_id=run.id, repo_path=str(repo_path), remote_url=remote_url, branch=branch)
     _run_git(["git", "-c", "user.name=FaberMax Deploy", "-c", "user.email=deploy@fabermax.local", "commit", "-m", f"Publish CMS export {run.id}"], cwd=publish_root, env=env)
     commit = _run_git(["git", "rev-parse", "HEAD"], cwd=publish_root, env=env).strip()
     _run_git(["git", "push", "origin", branch], cwd=publish_root, env=env)
-    return ExportPublishResult(status="published", message="Published latest export to GitHub Pages repo.", blockers=[], run_id=run.id, repo_path=str(repo_path), remote_url=remote_url, branch=branch, commit=commit)
+    return ExportPublishResult(status="published", message="Export pushed to GitHub. Check GitHub Pages for deployment status.", blockers=[], run_id=run.id, repo_path=str(repo_path), remote_url=remote_url, branch=branch, commit=commit)
 
 
 def _replace_tree(source: Path, target: Path) -> None:
+    source_cname = source / "CNAME"
+    target_cname = target / "CNAME"
+    # Check before deleting anything, and compare bytes without domain normalization.
+    if (source_cname.exists() and target_cname.exists()
+            and source_cname.read_bytes() != target_cname.read_bytes()):
+        raise ExportPublishError("CNAME conflict: generated output differs from destination; destination left unchanged.")
+    preserve_cname = target_cname.exists() and not source_cname.exists()
+
     for child in target.iterdir():
-        if child.name == ".git":
+        if child.name == ".git" or (child.name == "CNAME" and preserve_cname):
             continue
         if child.is_dir():
             shutil.rmtree(child)
@@ -117,5 +138,20 @@ def _run_git(command: list[str], *, cwd: Path, env: dict[str, str]) -> str:
     result = subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True, check=False, timeout=120)
     if result.returncode != 0:
         output = "\n".join(part for part in [result.stdout, result.stderr] if part).strip()
-        raise RuntimeError(output or f"Command failed: {' '.join(command)}")
+        raise ExportPublishError(
+            f"GitHub publish failed during `git {_git_step(command)}`.",
+            detail=output or f"Command failed: {' '.join(command)}",
+        )
     return result.stdout.strip()
+
+
+def _git_step(command: list[str]) -> str:
+    """The git subcommand, skipping options such as `-c user.name=...`."""
+    args = iter(command[1:])
+    for arg in args:
+        if arg == "-c":
+            next(args, None)
+            continue
+        if not arg.startswith("-"):
+            return arg
+    return "command"

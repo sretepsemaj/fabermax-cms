@@ -20,7 +20,6 @@ from app.services.orion.site_config.cards import summarize_site_config_card
 from app.services.orion.site_config.page_context import get_site_config_context
 from app.services.orion.site_config.summary_state import merge_site_config_summary
 
-
 CORNER_STYLE_RADIUS = {
     "square": "0px",
     "soft": "8px",
@@ -145,7 +144,7 @@ def _log_site_config_proposal_payload(
                 "model_input": model_input,
             },
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - best-effort telemetry must not interrupt a request.
         return
 
 
@@ -210,7 +209,7 @@ def _log_site_config_proposal_event(
                 "usage": model.get("usage", {}) if isinstance(model.get("usage"), dict) else {},
             },
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - do not recursively report through a failed log sink.
         return
 
 
@@ -433,22 +432,11 @@ def theme_for_site_config_summary(summary: OrionSiteSummary) -> SiteTheme:
             brand=brand_font,
             nav=nav_font,
         ),
-        primary_font=None,
         colors=SiteThemeColors(
             page=page,
             header=header,
             footer=footer,
             button=button,
-            bg=page.bg,
-            panel=page.panel,
-            text=page.text,
-            text_muted=page.text_muted,
-            border=None,
-            border_soft=footer.border,
-            button_bg=button.bg,
-            button_bg_hover=button.bg_hover,
-            button_text=button.text,
-            button_text_hover=button.text_hover,
         ),
         layout=layout,
         radius=radius,
@@ -463,8 +451,6 @@ def propose_site_config_from_summary(
 ) -> OrionSiteProposal:
     theme = theme_for_site_config_summary(summary)
     primary_font = primary_font_for_site_config_summary(summary)
-    brand_font = _brand_font_for_site_config_summary(summary)
-    nav_font = _nav_font_for_site_config_summary(summary)
     site_name = _summary_text(summary, "site_name")
     logo_alt_text = _summary_text(summary, "logo_alt_text") or None
     logo_path = _summary_text(summary, "logo_path") or None
@@ -484,10 +470,7 @@ def propose_site_config_from_summary(
     return OrionSiteProposal(
         site_name=site_name,
         logo_alt_text=logo_alt_text,
-        site_name_font=brand_font,
         logo_path=logo_path,
-        primary_font=primary_font,
-        nav_font=nav_font,
         theme=theme,
         default_seo_title=seo_title,
         default_seo_description=seo_description,

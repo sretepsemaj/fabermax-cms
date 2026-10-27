@@ -10,7 +10,6 @@ from tests.api._helpers import (
 from tests.api.admin.header_nav.header_nav_contract import assert_header_nav_data
 from tests.api.admin.header_nav.header_nav_state import read_header_nav_state
 
-
 # From backend, run:
 # python3 -m tests.api.admin.header_nav.02_get_header_nav_after_update
 

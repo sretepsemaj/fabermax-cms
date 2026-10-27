@@ -11,10 +11,10 @@ from app.services.footer.queries import get_footer
 router = APIRouter()
 
 
-@router.get("", response_model=ApiResponse[FooterRead])
+@router.get("", response_model=ApiResponse[FooterRead], name="public.footer:get")
 def get_public_footer(
     db: Session = Depends(get_db),
-) -> ApiResponse[dict]:
+) -> ApiResponse[FooterRead]:
     footer = get_footer(db)
 
     return ApiResponse(

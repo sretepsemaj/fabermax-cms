@@ -1,35 +1,66 @@
+import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
-import os
-
-from app.api.routers.public import api_router_public
-from app.api.routers.public_v2 import api_router_public_v2
+from app.api.endpoints.internal import tls as internal_tls
+from app.api.exception_handlers import register_exception_handlers
 from app.api.routers.admin import api_router_admin
-from app.api.routers.admin_v2 import api_router_admin_v2
 from app.api.routers.orion import api_router_orion
-from app.api.errors import ApiException
-from app.api.exception_handlers import api_exception_handler
+from app.api.routers.public import api_router_public
+from app.api.static_media import SiteMediaFiles
 from app.core.config import MEDIA_DIR, MEDIA_URL_PREFIX
-from app.db import init_db
+from app.db import SessionLocal, init_db
+from app.services.auth._config import admin_session_cookie_name
+from app.services.media.access import may_view_site_media
+from app.services.sites.queries import original_site_public_id
 
-app = FastAPI()
-app.add_exception_handler(ApiException, api_exception_handler)
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    init_db()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+register_exception_handlers(app)
 
 
 MEDIA_DIR.mkdir(parents=True, exist_ok=True)
-app.mount(MEDIA_URL_PREFIX, StaticFiles(directory=str(MEDIA_DIR)), name="media")
+_original_site_public_id: str | None = None
+
+
+def _legacy_media_site() -> str | None:
+    # Cached once known: the original site's public id never changes.
+    global _original_site_public_id
+    if _original_site_public_id is None:
+        with SessionLocal() as db:
+            _original_site_public_id = original_site_public_id(db)
+    return _original_site_public_id
+
+
+def _may_view_media(site_public_id: str, raw_session_token: str) -> bool:
+    with SessionLocal() as db:
+        return may_view_site_media(db, site_public_id, raw_session_token)
+
+
+app.mount(
+    MEDIA_URL_PREFIX,
+    SiteMediaFiles(
+        directory=str(MEDIA_DIR),
+        legacy_site_public_id=_legacy_media_site,
+        may_view=_may_view_media,
+        session_cookie_name=admin_session_cookie_name,
+    ),
+    name="media",
+)
 
 
 @app.get("/health")
 def health():
     return {"ok": True}
-
-
-@app.on_event("startup")
-def startup():
-    init_db()
 
 
 cors_origins_raw = os.getenv("CORS_ORIGINS", "")
@@ -47,7 +78,6 @@ app.add_middleware(
 )
 
 app.include_router(api_router_public, prefix="/api")
-app.include_router(api_router_public_v2, prefix="/api")
 app.include_router(api_router_admin, prefix="/api")
-app.include_router(api_router_admin_v2, prefix="/api")
 app.include_router(api_router_orion, prefix="/api")
+app.include_router(internal_tls.router, prefix="/internal")

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 SITE_PROFILE = "site_profile"
 SITE_CONFIG = "site_config"
 HEADER_NAV = "header_nav"

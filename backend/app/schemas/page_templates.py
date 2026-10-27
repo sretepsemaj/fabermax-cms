@@ -1,31 +1,31 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator
+
+# Every page template. app/cms/templates/_registry.py refuses to load when
+# this list and the registry disagree.
+PageTemplateValue = Literal["home", "contact", "content", "media", "custom"]
 
 
-class PageTemplateFieldOption(BaseModel):
-    value: str
+def _normalize_template(value: Any) -> Any:
+    # Template names are matched case-insensitively and without surrounding spaces.
+    return value.strip().lower() if isinstance(value, str) else value
+
+
+if TYPE_CHECKING:
+    # Callers such as the site profile starter pages pass a template name held
+    # in a plain str; validation still rejects any name not in the Literal.
+    PageTemplateInput = str
+else:
+    PageTemplateInput = Annotated[PageTemplateValue, BeforeValidator(_normalize_template)]
+
+
+class PageTemplateRead(BaseModel):
+    value: PageTemplateValue
     label: str
-    ui: str | None = None
-
-
-class PageTemplateField(BaseModel):
-    name: str
-    label: str
-    input: Literal["text", "textarea", "email", "select"]
-    description: str | None = None
-    default: str | None = None
-    placeholder: str | None = None
-    rows: int | None = None
-    options: list[PageTemplateFieldOption] = Field(default_factory=list)
-    ui: str | None = None
-
-
-class PageTemplateDetail(BaseModel):
-    value: str
-    label: str
-    description: str | None = None
-    structured_fields: list[PageTemplateField] = Field(default_factory=list)
-
+    description: str
+    # JSON Schema of the template's `content`, generated from the Pydantic
+    # models the backend validates with, for the admin and Orion.
+    content_schema: dict[str, Any]

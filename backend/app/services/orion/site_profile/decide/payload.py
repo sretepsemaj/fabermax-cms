@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from app.schemas.orion import OrionSiteProfileSummary
+from app.services.orion.site_profile.page_context import (
+    site_profile_decide_context_for_model,
+)
 from app.services.orion.text import string_value
-from app.services.orion.site_profile.page_context import site_profile_decide_context_for_model
 
 from .contract import VALID_CARD_KEYS
 

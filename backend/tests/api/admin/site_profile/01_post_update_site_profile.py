@@ -17,7 +17,6 @@ from tests.api.admin.site_profile.site_profile_state import (
     write_site_profile_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.site_profile.01_post_update_site_profile
 
@@ -30,7 +29,6 @@ TEST_UPDATE_PAYLOAD = {
     "label": "Electrician Services Site",
     "description": "Services site for an electrician serving potential customers.",
     "status": "active",
-    "is_active": True,
     "media_vocabulary": {
         "roles": ["home_image", "content_image", "contact_image", "media_image"],
         "collections": ["projects", "services"],
@@ -40,14 +38,6 @@ TEST_UPDATE_PAYLOAD = {
         "fallback_locale": "en",
         "enabled_locales": ["en"],
     },
-    "enabled_templates": ["home", "content", "media", "contact"],
-    "default_pages": [
-        {"title": "Home", "path": "/", "template": "home"},
-        {"title": "About", "path": "/about", "template": "content"},
-        {"title": "Services", "path": "/services", "template": "content"},
-        {"title": "Projects", "path": "/projects", "template": "content"},
-        {"title": "Contact", "path": "/contact", "template": "contact"},
-    ],
     "template_defaults": {
         "media": {
             "source": {"mode": "all", "media_role": "media_image"},
@@ -76,8 +66,8 @@ def main() -> None:
 
     session = login_admin(base=BASE, timeout=TIMEOUT)
 
-    log("ADMIN POST UPDATE SITE PROFILE")
-    res = session.post(f"{BASE}/api/admin/v1/site-profile", json=TEST_UPDATE_PAYLOAD, timeout=TIMEOUT)
+    log("ADMIN PUT REPLACE SITE PROFILE")
+    res = session.put(f"{BASE}/api/admin/v1/site-profile", json=TEST_UPDATE_PAYLOAD, timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=ADMIN_RESOURCE, action="update")

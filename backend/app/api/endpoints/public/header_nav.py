@@ -11,10 +11,10 @@ from app.services.header_nav.queries import get_header_nav
 router = APIRouter()
 
 
-@router.get("", response_model=ApiResponse[HeaderNavRead])
+@router.get("", response_model=ApiResponse[HeaderNavRead], name="public.header_nav:get")
 def get_public_header_nav(
     db: Session = Depends(get_db),
-) -> ApiResponse[dict]:
+) -> ApiResponse[HeaderNavRead]:
     header_nav = get_header_nav(db)
 
     return ApiResponse(

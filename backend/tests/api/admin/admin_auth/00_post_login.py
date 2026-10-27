@@ -10,8 +10,10 @@ from tests.api._helpers import (
     print_body,
 )
 from tests.api.admin.admin_auth.admin_auth_contract import assert_admin_auth_user_data
-from tests.api.admin.admin_auth.admin_auth_state import STATE_PATH, write_admin_auth_state
-
+from tests.api.admin.admin_auth.admin_auth_state import (
+    STATE_PATH,
+    write_admin_auth_state,
+)
 
 # From backend, run:
 # python3 -m tests.api.admin.admin_auth.00_post_login

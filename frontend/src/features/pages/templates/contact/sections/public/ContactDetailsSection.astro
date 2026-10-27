@@ -1,6 +1,6 @@
 ---
 import PageContainer from '../../../../../../components/public/PageContainer.astro';
-import PublicPanel from '../../../../../../components/public/PublicPanel.astro';
+import Surface from '../../../../../../components/ui/Surface.astro';
 import SectionShell from '../../../../../../components/public/SectionShell.astro';
 import type { PageSection } from '../../../../sections/core/types';
 
@@ -21,7 +21,7 @@ const alignmentClass = alignment === 'left'
 ---
 <SectionShell spacing="compact">
 	<PageContainer width="site">
-		<PublicPanel class:list={['grid w-full max-w-[var(--site-content-width)] gap-4', alignmentClass]}>
+		<Surface tone="plain" padding="none" radius="none" bordered={false} class:list={['public-contact-panel grid w-full max-w-[var(--site-content-width)] gap-4', alignmentClass]}>
 			{hasContactDetail ? (
 				<>
 					{email ? <div><div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Email</div><a class="mt-1 block text-sm underline" href={`mailto:${email}`}>{email}</a></div> : null}
@@ -31,6 +31,6 @@ const alignmentClass = alignment === 'left'
 			) : (
 				<p class="text-sm text-[var(--site-color-text-muted)]">Contact details are coming soon.</p>
 			)}
-		</PublicPanel>
+		</Surface>
 	</PageContainer>
 </SectionShell>

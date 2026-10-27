@@ -40,6 +40,7 @@ __pycache__/
 # backend generated content/media (runtime data)
 backend/data/media/images/content/
 backend/data/media/images/
+backend/data/media/sites/
 backend/data/media/thumb/*
 backend/data/media/webp/*
 backend/data/*.db
@@ -59,9 +60,11 @@ backend/tests/api/admin/admin_auth/.admin_auth_state.json
 # admin build plan
 *.txt
 !backend/requirements.txt
+!backend/requirements-dev.txt
 
 # .md files (documentation)
 *.md
+!CLAUDE.md
 !backend/tests/README.md
 !backend/tests/api/admin/**/README.md
 !orion/README.md

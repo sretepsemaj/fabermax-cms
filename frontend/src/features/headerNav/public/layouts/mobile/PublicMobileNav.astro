@@ -1,0 +1,44 @@
+---
+import { withBasePath } from '../../../../../lib/publicPath';
+import type { DesktopHeaderLayoutProps } from '../desktop/types';
+
+type Props = Pick<DesktopHeaderLayoutProps, 'resolvedSiteName' | 'resolvedLogoPath' | 'showLogo' | 'showSiteNameText' | 'enabledNavItems' | 'brandStyle' | 'logoStyle' | 'linkStyle'>;
+const { resolvedSiteName, resolvedLogoPath, showLogo, showSiteNameText, enabledNavItems, brandStyle, logoStyle, linkStyle } = Astro.props;
+---
+<div class="public-mobile-header">
+	<a href={withBasePath('/')} class="public-mobile-brand" aria-label={`${resolvedSiteName} home`}>
+		{showLogo ? <img data-site-brand-logo src={resolvedLogoPath} alt={resolvedSiteName} style={logoStyle} loading="eager" /> : null}
+		{showSiteNameText ? <span data-site-brand-name style={brandStyle}>{resolvedSiteName}</span> : null}
+	</a>
+	<details data-public-mobile-menu>
+		<summary>Menu <span aria-hidden="true">☰</span></summary>
+		<nav aria-label="Primary">
+			<ul>
+				{enabledNavItems.map((item) => <li><a href={item.href} style={linkStyle}>{item.label}</a></li>)}
+			</ul>
+		</nav>
+	</details>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLDetailsElement>('[data-public-mobile-menu]').forEach((menu) => {
+		menu.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && menu.open) {
+				menu.open = false;
+				menu.querySelector('summary')?.focus();
+			}
+		});
+	});
+</script>
+
+<style>
+	.public-mobile-header { display: none; position: relative; width: 100%; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; }
+	.public-mobile-brand { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; min-width: 0; max-width: min(13rem, 53vw); text-decoration: none; }
+	.public-mobile-brand img { max-width: 100%; object-fit: contain; }
+	summary { display: flex; align-items: center; justify-content: center; gap: 0.65rem; min-height: 44px; min-width: 72px; cursor: pointer; list-style: none; font: 0.9375rem var(--site-font-nav); }
+	summary::-webkit-details-marker { display: none; }
+	nav { position: absolute; inset-inline: 0; top: 100%; z-index: 30; padding: 1rem; background: var(--site-color-header-bg); color: var(--site-color-header-text); border: 1px solid var(--site-color-header-border); box-shadow: 0 0.5rem 1rem #0000000d; }
+	ul { display: grid; margin: 0; padding: 0; list-style: none; }
+	nav a { display: flex; width: 100%; min-height: 44px; padding-block: 0.5rem; }
+	@media (max-width: 1023px) { .public-mobile-header { display: flex; } }
+</style>

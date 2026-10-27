@@ -6,7 +6,6 @@ from tests.api._helpers import assert_api_success, get_base_url, log, print_body
 from tests.api.admin.header_nav.header_nav_state import read_header_nav_state
 from tests.api.public.header_nav.contract import assert_header_nav_contract
 
-
 # Requires admin/header_nav/01_put_update_header_nav.py first.
 # From backend, run:
 # python3 -m tests.api.public.header_nav.test_get_header_nav

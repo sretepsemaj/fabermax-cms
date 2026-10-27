@@ -1,4 +1,4 @@
-import { withBasePath } from '../../../lib/publicPath';
+import { fromSitePath } from '../../../lib/publicPath';
 
 type MediaPublicPathItem = {
 	collection?: string | null;
@@ -18,8 +18,8 @@ export function mediaPublicHref(item: MediaPublicPathItem, options: { fallback?:
 	const category = item?.category ? String(item.category) : '';
 
 	if (collection && category && slug) {
-		return withBasePath(`/${safeSegment(collection)}/${safeSegment(category)}/${safeSegment(slug)}`);
+		return fromSitePath(`/${safeSegment(collection)}/${safeSegment(category)}/${safeSegment(slug)}`);
 	}
 
-	return withBasePath(fallback);
+	return fromSitePath(fallback);
 }

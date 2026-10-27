@@ -2,7 +2,7 @@ services:
 
   caddy:
     image: caddy:2-alpine
-    container_name: joycerobins-caddy
+    container_name: fabermax-cms-caddy
     restart: unless-stopped
     ports:
       - "80:80"
@@ -18,7 +18,7 @@ services:
     build:
       context: ./backend
       dockerfile: app/Dockerfile
-    container_name: joycerobins-backend
+    container_name: fabermax-cms-backend
     restart: unless-stopped
     env_file:
       - .env.prod
@@ -34,7 +34,7 @@ services:
   frontend:
     build:
       context: ./frontend
-    container_name: joycerobins-frontend
+    container_name: fabermax-cms-frontend
     restart: unless-stopped
     env_file:
       - frontend/.env.prod

@@ -2,52 +2,51 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
-class SiteIdentity(BaseModel):
+class _SiteConfigValue(BaseModel):
+    # Nested request objects: an unknown or misspelled field, such as an old
+    # flat theme colour, is a 422 and never silently dropped.
+    model_config = ConfigDict(extra="forbid")
+
+
+class SiteIdentity(_SiteConfigValue):
+    """Identity fields a client writes. The logo is chosen by media key only."""
+
     site_name: str = "My Site"
-    logo_path: str | None = None
     logo_media_key: str | None = None
-    logo_thumb_path: str | None = None
     logo_alt_text: str | None = None
 
 
-class SiteIdentityPatch(BaseModel):
+class SiteIdentityRead(SiteIdentity):
+    # Read-only: resolved from logo_media_key on every read, never stored.
+    logo_path: str | None = None
+    logo_thumb_path: str | None = None
+
+
+class SiteIdentityUpdate(_SiteConfigValue):
     site_name: str | None = None
-    logo_path: str | None = None
     logo_media_key: str | None = None
-    logo_thumb_path: str | None = None
     logo_alt_text: str | None = None
 
-
-class SiteBrand(BaseModel):
-    site_name_font: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.fonts.brand. New code should read and write theme.fonts.brand.",
-    )
-
-
-class SiteBrandPatch(BaseModel):
-    site_name_font: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.fonts.brand. New code should read and write theme.fonts.brand.",
-    )
+    @field_validator("site_name")
+    @classmethod
+    def reject_null_site_name(cls, value: str | None) -> str:
+        # None as a default means "not sent"; an explicit null would be stored
+        # and then fail SiteIdentity on every read, so reject it here.
+        if value is None:
+            raise ValueError("site_name cannot be null; omit it to keep the current name")
+        return value
 
 
-class SiteThemeFonts(BaseModel):
+class SiteThemeFonts(_SiteConfigValue):
     primary: str | None = None
     brand: str | None = None
     nav: str | None = None
 
 
-class SiteThemeFontsPatch(SiteThemeFonts):
-    pass
-
-
-class SiteThemePageColors(BaseModel):
+class SiteThemePageColors(_SiteConfigValue):
     bg: str | None = None
     panel: str | None = None
     text: str | None = None
@@ -55,181 +54,75 @@ class SiteThemePageColors(BaseModel):
     border: str | None = None
 
 
-class SiteThemePageColorsPatch(SiteThemePageColors):
-    pass
-
-
-class SiteThemeHeaderColors(BaseModel):
+class SiteThemeHeaderColors(_SiteConfigValue):
     bg: str | None = None
     text: str | None = None
     border: str | None = None
 
 
-class SiteThemeHeaderColorsPatch(SiteThemeHeaderColors):
-    pass
-
-
-class SiteThemeFooterColors(BaseModel):
+class SiteThemeFooterColors(_SiteConfigValue):
     bg: str | None = None
     text: str | None = None
     border: str | None = None
 
 
-class SiteThemeFooterColorsPatch(SiteThemeFooterColors):
-    pass
-
-
-class SiteThemeButtonColors(BaseModel):
+class SiteThemeButtonColors(_SiteConfigValue):
     bg: str | None = None
     bg_hover: str | None = None
     text: str | None = None
     text_hover: str | None = None
 
 
-class SiteThemeButtonColorsPatch(SiteThemeButtonColors):
-    pass
-
-
-class SiteThemeColors(BaseModel):
+class SiteThemeColors(_SiteConfigValue):
     page: SiteThemePageColors | None = None
     header: SiteThemeHeaderColors | None = None
     footer: SiteThemeFooterColors | None = None
     button: SiteThemeButtonColors | None = None
 
-    # Compatibility-only flat theme color fields kept during the migration
-    # from the old single-surface theme contract to the canonical nested
-    # page/header/footer/button token shape above.
-    bg: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.colors.page.bg.",
-    )
-    panel: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.colors.page.panel.",
-    )
-    text: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.colors.page.text.",
-    )
-    text_muted: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.colors.page.text_muted.",
-    )
-    border: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.colors.page.border.",
-    )
-    border_soft: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only fallback derived from header/footer/page borders.",
-    )
-    button_bg: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.colors.button.bg.",
-    )
-    button_bg_hover: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.colors.button.bg_hover.",
-    )
-    button_text: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.colors.button.text.",
-    )
-    button_text_hover: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.colors.button.text_hover.",
-    )
 
-
-class SiteThemeColorsPatch(SiteThemeColors):
-    pass
-
-
-class SiteThemeLayout(BaseModel):
+class SiteThemeLayout(_SiteConfigValue):
     container_width: str | None = None
     content_width: str | None = None
 
 
-class SiteThemeLayoutPatch(SiteThemeLayout):
-    pass
-
-
-class SiteThemeRadius(BaseModel):
+class SiteThemeRadius(_SiteConfigValue):
     card: str | None = None
     button: str | None = None
     input: str | None = None
 
 
-class SiteThemeRadiusPatch(SiteThemeRadius):
-    pass
-
-
-class SiteTheme(BaseModel):
+class SiteTheme(_SiteConfigValue):
     preset_key: str | None = None
     fonts: SiteThemeFonts | None = None
-
-    primary_font: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.fonts.primary.",
-    )
     colors: SiteThemeColors | None = None
     layout: SiteThemeLayout | None = None
     radius: SiteThemeRadius | None = None
 
 
-class SiteThemePatch(BaseModel):
-    preset_key: str | None = None
-    fonts: SiteThemeFontsPatch | None = None
-
-    primary_font: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.fonts.primary.",
-    )
-    colors: SiteThemeColorsPatch | None = None
-    layout: SiteThemeLayoutPatch | None = None
-    radius: SiteThemeRadiusPatch | None = None
-
-
-class SiteSeoDefaults(BaseModel):
+class SiteSeoDefaults(_SiteConfigValue):
     title: str | None = None
     description: str | None = None
 
 
-class SiteSeoDefaultsPatch(BaseModel):
-    title: str | None = None
-    description: str | None = None
+class SiteConfigReplace(_SiteConfigValue):
+    """PUT body: the whole site config. Omitted theme values get the defaults."""
 
-
-class SiteConfigBase(BaseModel):
     identity: SiteIdentity = Field(default_factory=SiteIdentity)
-    brand: SiteBrand = Field(default_factory=SiteBrand)
     theme: SiteTheme = Field(default_factory=SiteTheme)
     seo_defaults: SiteSeoDefaults = Field(default_factory=SiteSeoDefaults)
 
 
-class SiteConfigUpdate(SiteConfigBase):
-    pass
+class SiteConfigUpdate(_SiteConfigValue):
+    """PATCH body: only the fields sent change; nested objects are merged."""
+
+    identity: SiteIdentityUpdate | None = None
+    theme: SiteTheme | None = None
+    seo_defaults: SiteSeoDefaults | None = None
 
 
-class SiteConfigPatch(BaseModel):
-    identity: SiteIdentityPatch | None = None
-    brand: SiteBrandPatch | None = None
-    theme: SiteThemePatch | None = None
-    seo_defaults: SiteSeoDefaultsPatch | None = None
-
-
-class SiteConfigRead(SiteConfigBase):
+class SiteConfigRead(BaseModel):
     id: int
+    identity: SiteIdentityRead
+    theme: SiteTheme
+    seo_defaults: SiteSeoDefaults
     updated_at: datetime

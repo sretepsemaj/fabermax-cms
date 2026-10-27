@@ -17,7 +17,6 @@ from tests.api.admin.site_profile.site_profile_state import (
     read_site_profile_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.site_profile.03_restore_site_profile
 
@@ -40,7 +39,7 @@ def main() -> None:
 
     try:
         log("ADMIN RESTORE ORIGINAL SITE PROFILE")
-        res = session.post(f"{BASE}/api/admin/v1/site-profile", json=restore_payload, timeout=TIMEOUT)
+        res = session.put(f"{BASE}/api/admin/v1/site-profile", json=restore_payload, timeout=TIMEOUT)
         print_body(res)
 
         body = assert_api_success(res, resource=ADMIN_RESOURCE, action="update")

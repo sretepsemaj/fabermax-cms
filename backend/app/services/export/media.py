@@ -3,6 +3,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from app.core.config import MEDIA_DIR, MEDIA_URL_PREFIX
 from app.schemas.export import ExportIssue
@@ -17,7 +18,7 @@ def media_url_to_export_path(
     if not media_url:
         return None
 
-    value = str(media_url).strip()
+    value = urlsplit(str(media_url).strip()).path
     prefix = media_url_prefix.rstrip("/") or "/media"
     if not value.startswith(f"{prefix}/"):
         return None
@@ -40,6 +41,7 @@ def media_url_to_export_public_path(
     public_root: Path,
     media_url_prefix: str = MEDIA_URL_PREFIX,
 ) -> Path | None:
+    media_url = urlsplit(media_url).path
     prefix = media_url_prefix.rstrip("/") or "/media"
     if not media_url.startswith(f"{prefix}/"):
         return None

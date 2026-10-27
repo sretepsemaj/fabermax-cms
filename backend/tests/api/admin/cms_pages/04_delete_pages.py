@@ -12,8 +12,10 @@ from tests.api._helpers import (
     login_admin,
     print_body,
 )
-from tests.api.admin.cms_pages.cms_pages_state import clear_cms_pages_state, read_cms_pages_state
-
+from tests.api.admin.cms_pages.cms_pages_state import (
+    clear_cms_pages_state,
+    read_cms_pages_state,
+)
 
 # From backend, run:
 # python3 -m tests.api.admin.cms_pages.04_delete_pages

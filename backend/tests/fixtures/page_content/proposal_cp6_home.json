@@ -1,0 +1,100 @@
+{
+  "template": "home",
+  "source": "content-proposals/cp6/home.update.json",
+  "content": {
+    "schema": "page.sections.v1",
+    "sections": [
+      {
+        "id": "sec_home_statement",
+        "type": "hero",
+        "layout": "hero.statement",
+        "content": {
+          "quote": "If you have one foot in the canoe and one foot in the boat, you will end up in the river.",
+          "attribution": "– Native proverb",
+          "paragraph_one": "I have always been driven by two passions: visual art and creative writing. For years, I saw them as separate forms of creativity. But after meeting artists who painted and worked with clay, and writers who created advertising copy and poetry, I realized that my writing and art are one creative practice expressed in two forms.",
+          "paragraph_two": "I am a writer and I am an artist and like a good relationship, the two endeavors feed and nurture each other giving one space when they need it and balance the strength of the other.",
+          "primary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          },
+          "secondary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          }
+        }
+      },
+      {
+        "id": "sec_25j9e7kn",
+        "type": "hero",
+        "layout": "hero.link",
+        "content": {
+          "eyebrow": "",
+          "headline": "Wendy Foster Art",
+          "body": "",
+          "image": {
+            "source": "path",
+            "path": "",
+            "alt": "",
+            "shape": "natural",
+            "link": {
+              "label": "",
+              "target_type": "external_url",
+              "page_id": null,
+              "href": ""
+            }
+          },
+          "primary_action": {
+            "label": "Wendy Foster Art",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": "/gallery"
+          },
+          "secondary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          }
+        }
+      },
+      {
+        "id": "sec_9gaa288k",
+        "type": "hero",
+        "layout": "hero.link",
+        "content": {
+          "eyebrow": "",
+          "headline": "Wendy Foster Writing",
+          "body": "",
+          "image": {
+            "source": "path",
+            "path": "",
+            "alt": "",
+            "shape": "natural",
+            "link": {
+              "label": "",
+              "target_type": "external_url",
+              "page_id": null,
+              "href": ""
+            }
+          },
+          "primary_action": {
+            "label": "Wendy Foster Writing",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": "/writing"
+          },
+          "secondary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          }
+        }
+      }
+    ]
+  }
+}

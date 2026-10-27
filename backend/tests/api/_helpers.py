@@ -6,7 +6,6 @@ from typing import Any
 
 import requests
 
-
 ENVELOPE_KEYS = {"ok", "data", "meta", "error"}
 META_REQUIRED_KEYS = {"resource", "action", "count"}
 ERROR_REQUIRED_KEYS = {"code", "message"}
@@ -19,7 +18,7 @@ def log(title: str) -> None:
 def print_body(res: requests.Response) -> None:
     try:
         print(json.dumps(res.json(), indent=2, sort_keys=True))
-    except Exception:
+    except requests.exceptions.JSONDecodeError:
         print(res.text)
 
 

@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-from copy import deepcopy
 from typing import Any
 
-from ._types import PageTemplateDefinition, PageTemplateMetadata
+from app.schemas.page_content import PAGE_SECTIONS_SCHEMA, HomePageContent
 
-TEMPLATE_VALUE = "home"
-PAGE_SECTIONS_SCHEMA = "page.sections.v1"
+from ._types import PageTemplateDefinition, model_schema_for, model_validator_for
 
 DEFAULT_CONTENT: dict[str, Any] = {
     "schema": PAGE_SECTIONS_SCHEMA,
@@ -47,32 +45,12 @@ DEFAULT_CONTENT: dict[str, Any] = {
     ],
 }
 
-
-def get_template_metadata() -> PageTemplateMetadata:
-    return {
-        "value": TEMPLATE_VALUE,
-        "label": "Home",
-        "description": "Homepage template with ordered sections, starting with a hero section.",
-        "structured_fields": [],
-    }
-
-
-def get_default_content() -> Any:
-    return deepcopy(DEFAULT_CONTENT)
-
-
-def normalize_content(content: Any) -> Any:
-    if content is None:
-        return get_default_content()
-    if isinstance(content, dict):
-        return content
-    return get_default_content()
-
-
-def get_template_definition() -> PageTemplateDefinition:
-    return {
-        "value": TEMPLATE_VALUE,
-        "metadata": get_template_metadata(),
-        "get_default_content": get_default_content,
-        "normalize_content": normalize_content,
-    }
+DEFINITION = PageTemplateDefinition(
+    value="home",
+    label="Home",
+    description="Homepage template with ordered sections, starting with a hero section.",
+    family="sections",
+    default_content=DEFAULT_CONTENT,
+    validate_content=model_validator_for(HomePageContent),
+    content_schema=model_schema_for(HomePageContent),
+)

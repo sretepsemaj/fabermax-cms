@@ -3,7 +3,7 @@ import type { BaseOptions } from '../../../lib/types';
 
 import { normalizeHeaderNavSettings } from '../core/normalize';
 import type { HeaderNavSettings } from '../core/types';
-import type { HeaderNavUpdatePayload } from './forms/headerNavForm';
+import type { HeaderNavReplacePayload } from './forms/headerNavForm';
 
 export async function getAdminHeaderNavSettings(
 	options: BaseOptions = {},
@@ -17,7 +17,7 @@ export async function getAdminHeaderNavSettings(
 }
 
 export async function updateAdminHeaderNavSettings(
-	payload: HeaderNavUpdatePayload,
+	payload: HeaderNavReplacePayload,
 	options: BaseOptions = {},
 ): Promise<HeaderNavSettings> {
 	const data = await apiFetch<unknown>('/admin/v1/header-nav', {

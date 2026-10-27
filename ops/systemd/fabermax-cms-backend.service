@@ -1,0 +1,23 @@
+[Unit]
+Description=FaberMax CMS backend
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=fabermax
+Group=fabermax
+WorkingDirectory=/srv/fabermax-cms/current/backend
+EnvironmentFile=/etc/fabermax-cms/live.env
+# Node is on the path for site exports, which run the frontend build.
+Environment=PATH=/srv/fabermax-cms/current/.venv/bin:/usr/local/lib/nodejs/current/bin:/usr/bin:/bin
+# Only Caddy, on this machine, may say which address the browser used.
+ExecStart=/srv/fabermax-cms/current/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 4200 --workers 2 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

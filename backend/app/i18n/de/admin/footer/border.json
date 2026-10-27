@@ -2,6 +2,5 @@
   "admin.footer.border.title": "Rahmen",
   "admin.footer.border.description": "Steuert den optionalen oberen Rahmen über dem Footer.",
   "admin.footer.border.show_border": "Oberen Rahmen anzeigen",
-  "admin.footer.border.border_thickness": "Rahmenstärke",
-  "admin.footer.border.border_color": "Rahmenfarbe"
+  "admin.footer.border.border_thickness": "Rahmenstärke"
 }

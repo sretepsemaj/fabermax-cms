@@ -1,22 +1,17 @@
 from __future__ import annotations
 
-from typing import Any
-
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.footer import FooterSettings
-from app.schemas.footer import FooterUpdate
-from app.services.footer._normalizers import blank_to_none, normalize_footer_content, to_plain_dict
+from app.schemas.footer import FooterRead, FooterReplace
+from app.services.footer._normalizers import normalize_footer_content
 from app.services.footer._serializers import serialize_footer
-
-
-
-def get_footer_row(db: Session) -> FooterSettings | None:
-    return db.get(FooterSettings, 1)
+from app.services.sites.context import active_site_id
 
 
 def create_default_footer_row(db: Session) -> FooterSettings:
-    settings = FooterSettings(id=1, content_json=normalize_footer_content({}))
+    settings = FooterSettings(site_id=active_site_id(db), content_json=normalize_footer_content({}))
     db.add(settings)
     db.commit()
     db.refresh(settings)
@@ -24,24 +19,24 @@ def create_default_footer_row(db: Session) -> FooterSettings:
 
 
 def ensure_footer_row(db: Session) -> FooterSettings:
-    settings = db.get(FooterSettings, 1)
+    settings = db.execute(
+        select(FooterSettings).where(FooterSettings.site_id == active_site_id(db))
+    ).scalar_one_or_none()
     if settings is not None:
         return settings
 
     return create_default_footer_row(db)
 
 
-def update_footer(
+def replace_footer(
     db: Session,
-    payload: FooterUpdate,
-) -> dict[str, Any]:
+    payload: FooterReplace,
+) -> FooterRead:
     settings = ensure_footer_row(db)
 
     settings.enabled = payload.enabled
     settings.layout_preset = payload.layout_preset
     settings.content_width = payload.content_width
-    settings.background_color = blank_to_none(payload.background_color)
-    settings.text_color = blank_to_none(payload.text_color)
     settings.text_direction = payload.text_direction
 
     settings.show_logo = payload.show_logo
@@ -58,10 +53,10 @@ def update_footer(
     settings.show_copyright = payload.show_copyright
 
     settings.show_top_border = payload.show_top_border
-    settings.border_color = blank_to_none(payload.border_color)
     settings.border_thickness = payload.border_thickness
 
-    settings.content_json = normalize_footer_content(to_plain_dict(payload.content_json))
+    # Already validated; the normalizer only trims text and fills empty labels.
+    settings.content_json = normalize_footer_content(payload.content.model_dump())
 
     db.add(settings)
     db.commit()

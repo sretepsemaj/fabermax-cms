@@ -1,11 +1,9 @@
 from app.schemas.cms_pages import CmsPageCreate, CmsPageRead, CmsPageUpdate
-
-from app.schemas.header_nav import HeaderNavRead, HeaderNavUpdate
-from app.schemas.footer import FooterRead, FooterUpdate
+from app.schemas.footer import FooterRead, FooterReplace
+from app.schemas.header_nav import HeaderNavRead, HeaderNavReplace
 from app.schemas.site_config import (
-    SiteBrand,
-    SiteConfigPatch,
     SiteConfigRead,
+    SiteConfigReplace,
     SiteConfigUpdate,
     SiteIdentity,
     SiteSeoDefaults,
@@ -16,13 +14,12 @@ __all__ = [
     "CmsPageCreate",
     "CmsPageRead",
     "CmsPageUpdate",
-    "HeaderNavRead",
-    "HeaderNavUpdate",
     "FooterRead",
-    "FooterUpdate",
-    "SiteBrand",
-    "SiteConfigPatch",
+    "FooterReplace",
+    "HeaderNavRead",
+    "HeaderNavReplace",
     "SiteConfigRead",
+    "SiteConfigReplace",
     "SiteConfigUpdate",
     "SiteIdentity",
     "SiteSeoDefaults",

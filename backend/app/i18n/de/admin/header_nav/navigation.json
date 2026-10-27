@@ -1,12 +1,9 @@
 {
   "admin.header_nav.navigation.title": "Navigation",
-  "admin.header_nav.navigation.description": "Steuert Typografie, Abstände und Farben der Links. Die Sichtbarkeit von Seiten bleibt im Bereich Seiten.",
-  "admin.header_nav.navigation.font_family": "Schriftfamilie",
+  "admin.header_nav.navigation.description": "Steuert Typografie und Abstände der Links. Farben und die Navigationsschrift kommen aus dem Website-Theme. Die Sichtbarkeit von Seiten bleibt im Bereich Seiten.",
   "admin.header_nav.navigation.font_size": "Schriftgröße",
   "admin.header_nav.navigation.font_weight": "Schriftstärke",
   "admin.header_nav.navigation.text_transform": "Textumwandlung",
   "admin.header_nav.navigation.letter_spacing": "Buchstabenabstand der Navigation",
-  "admin.header_nav.navigation.link_spacing": "Link-Abstand",
-  "admin.header_nav.navigation.nav_color": "Navigationsfarbe",
-  "admin.header_nav.navigation.nav_hover_color": "Navigationsfarbe beim Hover"
+  "admin.header_nav.navigation.link_spacing": "Link-Abstand"
 }

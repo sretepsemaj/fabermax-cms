@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 EXPECTED_DECISION_KEYS = {
     "answer",
     "card_key",

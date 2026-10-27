@@ -10,7 +10,6 @@ from tests.api._helpers import (
 from tests.api.admin.footer.footer_contract import assert_footer_data
 from tests.api.admin.footer.footer_state import STATE_PATH, write_footer_state
 
-
 # From backend, run:
 # python3 -m tests.api.admin.footer.00_get_footer
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+
 def site_profile_step() -> dict[str, object]:
     collects = [
         "site type, such as portfolio, gallery, services, restaurant, shop, or brochure site",

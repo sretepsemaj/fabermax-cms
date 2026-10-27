@@ -21,14 +21,17 @@ export type SetupQuestion = {
 	examples: string[];
 };
 
+export type SiteProfileStatus = 'active' | 'draft';
+
 export type SiteProfile = {
 	id: number;
 	profile_key: string;
 	profile_version: string;
 	label: string;
 	description: string;
+	// The API only returns SiteProfileStatus values; typed as string so Orion's
+	// display view can keep merging its proposal status (schema audit C17).
 	status: string;
-	is_active: boolean;
 	media_vocabulary: MediaVocabulary;
 	localization: SiteLocalization;
 	template_defaults: Record<string, unknown>;
@@ -37,4 +40,9 @@ export type SiteProfile = {
 	metadata: Record<string, unknown>;
 	created_at: string | null;
 	updated_at: string | null;
+};
+
+/** Body for PUT /admin/v1/site-profile (full replace): everything except read-only fields. */
+export type SiteProfileReplacePayload = Omit<SiteProfile, 'id' | 'created_at' | 'updated_at' | 'status'> & {
+	status: SiteProfileStatus;
 };

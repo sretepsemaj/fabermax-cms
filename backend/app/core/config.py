@@ -3,7 +3,6 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_DIR = PROJECT_ROOT / "data"
 
@@ -22,7 +21,7 @@ def env_bool(name: str, default: bool) -> bool:
 def env_int(name: str, default: int) -> int:
     try:
         return int((os.getenv(name, str(default)) or str(default)).strip())
-    except Exception:
+    except ValueError:
         return default
 
 
@@ -50,6 +49,26 @@ def _resolve_media_url_prefix() -> str:
 DATA_DIR = _resolve_data_dir()
 DB_PATH = _resolve_db_path(DATA_DIR)
 DATABASE_URL = _resolve_database_url(DB_PATH)
+
+
+# Whether starting the backend or a script migrates the database. The live
+# installation turns it off and migrates deliberately; see app/db/init_db.py.
+MIGRATE_ON_START = (os.getenv("CMS_MIGRATE_ON_START") or "true").strip().lower() not in {"0", "false", "no", "off"}
+
+
+# Sites
+
+# Slug of the site used when a request does not name one; empty means the
+# first site. See app/services/sites/queries.py.
+DEFAULT_SITE_SLUG = (os.getenv("CMS_DEFAULT_SITE") or "").strip()
+
+# Domains under which every site gets its own address, <slug>.<domain>. The
+# address picks the site a request works on; see app/services/sites/hosts.py.
+SITE_BASE_DOMAINS = tuple(
+    domain.strip().lower().strip(".")
+    for domain in (os.getenv("CMS_SITE_BASE_DOMAINS") or "cms.fabermax.com,localhost").split(",")
+    if domain.strip()
+)
 
 
 # Media storage and URLs

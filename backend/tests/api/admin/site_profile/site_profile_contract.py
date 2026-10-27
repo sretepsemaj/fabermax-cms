@@ -5,7 +5,6 @@ from typing import Any
 from tests.api.public.site_profile.contract import assert_site_profile_contract
 
 
-
 def assert_site_profile_data(body: dict[str, Any]) -> dict[str, Any]:
     data = body["data"]
     assert isinstance(data, dict), "site profile response data must be an object"
@@ -21,11 +20,8 @@ def site_profile_update_payload(site_profile: dict[str, Any]) -> dict[str, Any]:
         "label": site_profile["label"],
         "description": site_profile["description"],
         "status": site_profile["status"],
-        "is_active": site_profile["is_active"],
         "media_vocabulary": site_profile["media_vocabulary"],
         "localization": site_profile["localization"],
-        "enabled_templates": site_profile["enabled_templates"],
-        "default_pages": site_profile["default_pages"],
         "template_defaults": site_profile["template_defaults"],
         "setup_questions": site_profile["setup_questions"],
         "agent_notes": site_profile["agent_notes"],
@@ -44,11 +40,8 @@ def assert_site_profile_matches_payload(
         "label",
         "description",
         "status",
-        "is_active",
         "media_vocabulary",
         "localization",
-        "enabled_templates",
-        "default_pages",
         "template_defaults",
         "setup_questions",
         "agent_notes",

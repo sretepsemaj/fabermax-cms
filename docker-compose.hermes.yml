@@ -1,7 +1,7 @@
 services:
   caddy:
     image: caddy:2-alpine
-    container_name: joycerobins-hermes-caddy
+    container_name: fabermax-cms-hermes-caddy
     restart: unless-stopped
     ports:
       - "${HERMES_HTTP_PORT:-4080}:80"
@@ -17,7 +17,7 @@ services:
     build:
       context: ./backend
       dockerfile: app/Dockerfile
-    container_name: joycerobins-hermes-backend
+    container_name: fabermax-cms-hermes-backend
     restart: unless-stopped
     environment:
       ENV: hermes-human-test
@@ -53,13 +53,13 @@ services:
       context: ./frontend
       args:
         ASTRO_CHECK_ORIGIN: "false"
-        ASTRO_ALLOWED_HOSTS: ${ASTRO_ALLOWED_HOSTS:-localhost,127.0.0.1}
-    container_name: joycerobins-hermes-frontend
+        ASTRO_ALLOWED_HOSTS: ${ASTRO_ALLOWED_HOSTS:-localhost,.localhost,127.0.0.1}
+    container_name: fabermax-cms-hermes-frontend
     restart: unless-stopped
     environment:
       PUBLIC_ENV: hermes-human-test
       PUBLIC_SITE_URL: ${HERMES_PUBLIC_SITE_URL:-http://localhost:4080}
-      ASTRO_ALLOWED_HOSTS: ${ASTRO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      ASTRO_ALLOWED_HOSTS: ${ASTRO_ALLOWED_HOSTS:-localhost,.localhost,127.0.0.1}
       ASTRO_CHECK_ORIGIN: "false"
       PUBLIC_API_BASE_URL: /api
       API_BASE_URL: http://backend:4000/api/

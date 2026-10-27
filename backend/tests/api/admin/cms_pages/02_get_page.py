@@ -13,7 +13,6 @@ from tests.api._helpers import (
 from tests.api.admin.cms_pages.cms_pages_state import read_cms_pages_state
 from tests.api.admin.cms_pages.page_contract import assert_page_contract
 
-
 # From backend, run:
 # python3 -m tests.api.admin.cms_pages.02_get_page
 

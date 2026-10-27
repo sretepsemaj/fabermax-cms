@@ -2,6 +2,5 @@
   "admin.footer.border.title": "Border",
   "admin.footer.border.description": "Controls the optional top border above the footer.",
   "admin.footer.border.show_border": "Show top border",
-  "admin.footer.border.border_thickness": "Border thickness",
-  "admin.footer.border.border_color": "Border color"
+  "admin.footer.border.border_thickness": "Border thickness"
 }

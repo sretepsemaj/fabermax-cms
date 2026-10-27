@@ -14,27 +14,10 @@ export type CmsPage = {
 	updated_at: string;
 };
 
-export type CmsTemplateFieldOption = {
-	value: string;
-	label: string;
-	ui?: string;
-};
-
-export type CmsTemplateField = {
-	name: string;
-	label: string;
-	input: 'text' | 'textarea' | 'email' | 'select';
-	description?: string;
-	default?: string;
-	placeholder?: string;
-	rows?: number;
-	options?: CmsTemplateFieldOption[];
-	ui?: string;
-};
-
 export type CmsPageTemplateMetadata = {
 	value: string;
 	label: string;
 	description: string;
-	structured_fields: CmsTemplateField[];
+	// JSON Schema of the template's content, from the backend's Pydantic models.
+	content_schema: Record<string, unknown>;
 };

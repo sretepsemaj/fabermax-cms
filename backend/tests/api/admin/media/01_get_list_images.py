@@ -11,7 +11,6 @@ from tests.api._helpers import (
 from tests.api.admin.media.media_contract import assert_media_contract
 from tests.api.admin.media.media_state import read_media_state
 
-
 # From backend, run:
 # python3 -m tests.api.admin.media.01_get_list_images
 

@@ -4,7 +4,6 @@ from fastapi import APIRouter, Depends, status
 
 from app.api.deps import require_admin
 from app.api.errors import ApiException
-from app.cms.templates._service import get_template, list_templates
 from app.schemas.api_response import (
     ApiAction,
     ApiListData,
@@ -13,7 +12,11 @@ from app.schemas.api_response import (
     ApiResponse,
     TemplateData,
 )
-from app.schemas.page_templates import PageTemplateDetail
+from app.schemas.page_templates import PageTemplateRead
+from app.services.page_templates.queries import (
+    get_page_template_read,
+    list_page_template_reads,
+)
 
 router = APIRouter()
 
@@ -38,15 +41,13 @@ def template_not_found(template: str) -> ApiException:
 
 @router.get(
     "",
-    response_model=ApiResponse[ApiListData[PageTemplateDetail]],
+    response_model=ApiResponse[ApiListData[PageTemplateRead]],
+    name="admin.page_templates:list",
 )
 def get_page_templates(
     _: None = Depends(require_admin),
-) -> ApiResponse[ApiListData[PageTemplateDetail]]:
-    templates = [
-        PageTemplateDetail.model_validate(template)
-        for template in list_templates()
-    ]
+) -> ApiResponse[ApiListData[PageTemplateRead]]:
+    templates = list_page_template_reads()
 
     return ApiResponse(
         ok=True,
@@ -58,20 +59,21 @@ def get_page_templates(
 
 @router.get(
     "/{template}",
-    response_model=ApiResponse[TemplateData[PageTemplateDetail]],
+    response_model=ApiResponse[TemplateData[PageTemplateRead]],
+    name="admin.page_templates:get",
 )
 def get_page_template(
     template: str,
     _: None = Depends(require_admin),
-) -> ApiResponse[TemplateData[PageTemplateDetail]]:
-    metadata = get_template(template)
+) -> ApiResponse[TemplateData[PageTemplateRead]]:
+    read = get_page_template_read(template)
 
-    if metadata is None:
+    if read is None:
         raise template_not_found(template)
 
     return ApiResponse(
         ok=True,
-        data=TemplateData(template=PageTemplateDetail.model_validate(metadata)),
+        data=TemplateData(template=read),
         meta=template_meta("get"),
         error=None,
     )

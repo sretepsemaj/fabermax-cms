@@ -8,6 +8,8 @@ return the standard API error envelope.
 
 ## Endpoints Covered
 
+Legacy admin auth flow:
+
 | Script | Endpoint | Expected resource/action |
 | --- | --- | --- |
 | `00_post_login.py` | `POST /api/admin/v1/auth/login` | `admin.auth` / `login` |
@@ -16,10 +18,22 @@ return the standard API error envelope.
 | `03_get_me_after_logout.py` | `GET /api/admin/v1/auth/me` | `admin.auth` / `get` error |
 | `04_post_bad_login.py` | `POST /api/admin/v1/auth/login` | `admin.auth` / `login` error |
 
+Invite signup flow:
+
+| Script | Endpoint | Expected resource/action |
+| --- | --- | --- |
+| `05_post_signup.py` | `POST /api/admin/v1/auth/signup` | `admin.auth` / `signup` |
+| `06_get_me_after_signup.py` | `GET /api/admin/v1/auth/me`; `POST /api/admin/v1/auth/login` | `admin.auth` / `get`, `login` |
+| `07_post_signup_bad_invite.py` | `POST /api/admin/v1/auth/signup` | `admin.auth` / `signup` error |
+| `08_post_signup_duplicate_account.py` | `POST /api/admin/v1/auth/signup` | `admin.auth` / `signup` error |
+| `09_post_signup_weak_password.py` | `POST /api/admin/v1/auth/signup` | `admin.auth` / `signup` error |
+| `10_post_signup_email_mismatch.py` | `POST /api/admin/v1/auth/signup` | `admin.auth` / `signup` error |
+| `11_post_signup_accepted_invite_reuse.py` | `POST /api/admin/v1/auth/signup` | `admin.auth` / `signup` error |
+
 ## Response Shape
 
-Login and `/me` return `data.user` with `id`, `username`, `is_active`, and
-`last_login_at`.
+Legacy login and `/me` return `data.user` with `id`, `username`, `is_active`,
+and `last_login_at`. Signup-created users return those keys plus `email`.
 
 Logout returns `data.logged_out = true`.
 
@@ -36,6 +50,8 @@ From `backend/`:
 
 ```bash
 python3 -m tests.api.admin.admin_auth.admin_auth_flow
+python3 -m tests.api.admin.admin_auth.admin_signup_flow
 ```
 
-Run `00_post_login.py` first if testing individual steps by hand.
+Run `00_post_login.py` first if testing legacy auth steps individually by hand.
+Run `05_post_signup.py` first if testing signup steps individually by hand.

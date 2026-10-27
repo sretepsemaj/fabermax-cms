@@ -2,15 +2,15 @@ from __future__ import annotations
 
 from typing import Any
 
-
 EXPECTED_SITE_CONFIG_KEYS = {
     "id",
     "identity",
-    "brand",
     "theme",
     "seo_defaults",
     "updated_at",
 }
+# logo_path and logo_thumb_path are read-only, resolved from logo_media_key.
+WRITABLE_IDENTITY_KEYS = ("site_name", "logo_media_key", "logo_alt_text")
 
 
 def assert_optional_string(value: Any, label: str) -> None:
@@ -83,15 +83,12 @@ def assert_site_config_contract(site_config: dict[str, Any]) -> None:
 
     identity = assert_object(site_config["identity"], "identity")
     assert isinstance(identity.get("site_name"), str)
+    assert_optional_string(identity.get("logo_media_key"), "identity.logo_media_key")
     assert_optional_string(identity.get("logo_path"), "identity.logo_path")
     assert_optional_string(identity.get("logo_alt_text"), "identity.logo_alt_text")
 
-    brand = assert_object(site_config["brand"], "brand")
-    assert_optional_string(brand.get("site_name_font"), "brand.site_name_font")
-
     theme = assert_object(site_config["theme"], "theme")
     assert_optional_string(theme.get("preset_key"), "theme.preset_key")
-    assert_optional_string(theme.get("primary_font"), "theme.primary_font")
     assert_theme_fonts_contract(theme)
     assert_theme_colors_contract(theme)
     assert_theme_layout_contract(theme)
@@ -111,8 +108,7 @@ def assert_site_config_data(body: dict[str, Any]) -> dict[str, Any]:
 
 def site_config_update_payload(site_config: dict[str, Any]) -> dict[str, Any]:
     return {
-        "identity": site_config["identity"],
-        "brand": site_config["brand"],
+        "identity": {key: site_config["identity"].get(key) for key in WRITABLE_IDENTITY_KEYS},
         "theme": site_config["theme"],
         "seo_defaults": site_config["seo_defaults"],
     }
@@ -122,8 +118,8 @@ def assert_site_config_matches_payload(
     site_config: dict[str, Any],
     expected_payload: dict[str, Any],
 ) -> None:
-    assert site_config["identity"] == expected_payload["identity"], "Expected identity to match updated site config payload"
-    assert site_config["brand"] == expected_payload["brand"], "Expected brand to match updated site config payload"
+    identity = {key: site_config["identity"].get(key) for key in expected_payload["identity"]}
+    assert identity == expected_payload["identity"], "Expected identity to match updated site config payload"
     assert site_config["seo_defaults"] == expected_payload["seo_defaults"], "Expected seo_defaults to match updated site config payload"
 
     actual_theme = assert_object(site_config["theme"], "theme")

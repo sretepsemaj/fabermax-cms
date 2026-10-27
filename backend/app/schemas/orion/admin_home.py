@@ -6,7 +6,6 @@ from pydantic import BaseModel, Field
 
 from app.schemas.orion.shared import DecisionConfidence
 
-
 AdminHomeDecisionMode = Literal[
     "answer_question",
     "offer_navigation",

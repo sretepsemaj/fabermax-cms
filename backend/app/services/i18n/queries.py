@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from app.schemas.i18n import I18nMessagesData
+from app.schemas.i18n import I18nMessagesRead
 from app.services.i18n.loader import load_i18n_messages
 from app.services.site_profile.queries import get_site_profile
 
@@ -26,7 +26,7 @@ def get_admin_i18n_message_data(
     *,
     namespaces: str,
     locale: str | None = None,
-) -> I18nMessagesData:
+) -> I18nMessagesRead:
     profile = get_site_profile(db)
     localization = profile.localization
     requested_locale = str(locale or localization.admin_locale or "").strip().lower()
@@ -44,7 +44,7 @@ def get_admin_i18n_message_data(
         namespaces=namespace_list,
     )
 
-    return I18nMessagesData(
+    return I18nMessagesRead(
         locale=active_locale,
         fallback_locale=fallback_locale,
         namespaces=namespace_list,

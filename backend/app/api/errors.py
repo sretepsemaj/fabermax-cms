@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from app.schemas.api_response import ApiAction, ApiError, ApiMeta, ApiResource, ApiResponse
+from app.schemas.api_response import (
+    ApiAction,
+    ApiError,
+    ApiErrorDetail,
+    ApiMeta,
+    ApiResource,
+    ApiResponse,
+)
 
 
 class ApiException(Exception):
@@ -14,6 +21,7 @@ class ApiException(Exception):
         action: ApiAction,
         code: str,
         message: str,
+        details: list[ApiErrorDetail] | None = None,
     ) -> None:
         self.status_code = status_code
         self.response = ApiResponse(
@@ -26,5 +34,6 @@ class ApiException(Exception):
             error=ApiError(
                 code=code,
                 message=message,
+                details=details,
             ),
         )

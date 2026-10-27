@@ -7,11 +7,12 @@ from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
 from app.models import Media
+from app.schemas.media_vocabulary import MediaPublicSort
+from app.services.sites.context import active_site_id
 
 from ._pagination import safe_limit, safe_offset
 from ._paths import normalize_file_key
-from ._policies import is_public_visible
-from ._serializers import row_to_media_item
+from ._serializers import row_to_media_public_read, row_to_media_read
 
 
 def _media_label(value: str) -> str:
@@ -23,7 +24,7 @@ def list_admin_media_db(
     *,
     media_role: str | None = None,
 ) -> list[dict[str, Any]]:
-    filters: list[ColumnElement[bool]] = [Media.is_deleted.is_(False)]
+    filters: list[ColumnElement[bool]] = [Media.site_id == active_site_id(db), Media.is_deleted.is_(False)]
 
     if media_role:
         filters.append(Media.media_role == str(media_role).strip().lower())
@@ -38,20 +39,20 @@ def list_admin_media_db(
         .all()
     )
 
-    return [row_to_media_item(row) for row in rows]
+    return [row_to_media_read(row) for row in rows]
 
 
 def get_admin_media_db(db: Session, file_key: str) -> dict[str, Any]:
     key = normalize_file_key(file_key)
 
     row = db.execute(
-        select(Media).where(Media.file_key == key)
+        select(Media).where(Media.site_id == active_site_id(db), Media.file_key == key)
     ).scalar_one_or_none()
 
     if row is None or row.is_deleted:
         raise HTTPException(404, "Media not found")
 
-    return row_to_media_item(row)
+    return row_to_media_read(row)
 
 
 def get_admin_media_labels_db(
@@ -59,14 +60,14 @@ def get_admin_media_labels_db(
     *,
     media_role: str | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
-    filters: list[ColumnElement[bool]] = [Media.is_deleted.is_(False)]
+    filters: list[ColumnElement[bool]] = [Media.site_id == active_site_id(db), Media.is_deleted.is_(False)]
 
     if media_role:
         filters.append(Media.media_role == str(media_role).strip().lower())
 
     role_rows = db.execute(
         select(Media.media_role, func.count(Media.id))
-        .where(Media.is_deleted.is_(False), Media.media_role != "")
+        .where(Media.site_id == active_site_id(db), Media.is_deleted.is_(False), Media.media_role != "")
         .group_by(Media.media_role)
         .order_by(Media.media_role.asc())
     ).all()
@@ -75,14 +76,14 @@ def get_admin_media_labels_db(
         select(Media.collection, func.count(Media.id))
         .where(*filters, Media.collection.is_not(None), Media.collection != "")
         .group_by(Media.collection)
-        .order_by(Media.collection.asc())
+        .order_by(Media.collection.asc().nulls_first())
     ).all()
 
     category_rows = db.execute(
         select(Media.collection, Media.category, func.count(Media.id))
         .where(*filters, Media.category.is_not(None), Media.category != "")
         .group_by(Media.collection, Media.category)
-        .order_by(Media.collection.asc(), Media.category.asc())
+        .order_by(Media.collection.asc().nulls_first(), Media.category.asc().nulls_first())
     ).all()
 
     return {
@@ -125,13 +126,13 @@ def list_public_media_db(
     collection: str | None = None,
     category: str | None = None,
     featured: bool | None = None,
-    sort: str = "sort_order",
+    sort: MediaPublicSort = "sort_order",
 ) -> list[dict[str, Any]]:
     normalized_limit = safe_limit(limit)
     normalized_offset = safe_offset(offset)
-    normalized_sort = str(sort or "sort_order").strip().lower()
 
     filters: list[ColumnElement[bool]] = [
+        Media.site_id == active_site_id(db),
         Media.is_deleted.is_(False),
         Media.status == "published",
     ]
@@ -148,9 +149,9 @@ def list_public_media_db(
     if featured is not None:
         filters.append(Media.is_featured.is_(bool(featured)))
 
-    if normalized_sort == "newest":
+    if sort == "newest":
         order_by = (Media.id.desc(),)
-    elif normalized_sort == "title":
+    elif sort == "title":
         order_by = (Media.title.asc(), Media.id.desc())
     else:
         order_by = (Media.sort_order.asc(), Media.id.desc())
@@ -167,20 +168,7 @@ def list_public_media_db(
         .all()
     )
 
-    return [row_to_media_item(row) for row in rows]
-
-
-def get_public_media_db(db: Session, file_key: str) -> dict[str, Any]:
-    key = normalize_file_key(file_key)
-
-    row = db.execute(
-        select(Media).where(Media.file_key == key)
-    ).scalar_one_or_none()
-
-    if row is None or not is_public_visible(row):
-        raise HTTPException(404, "Media not found")
-
-    return row_to_media_item(row)
+    return [row_to_media_public_read(row) for row in rows]
 
 
 def list_public_featured_media_db(
@@ -194,6 +182,7 @@ def list_public_featured_media_db(
         db.execute(
             select(Media)
             .where(
+                Media.site_id == active_site_id(db),
                 Media.is_deleted.is_(False),
                 Media.status == "published",
                 Media.is_featured.is_(True),
@@ -205,7 +194,7 @@ def list_public_featured_media_db(
         .all()
     )
 
-    return [row_to_media_item(row) for row in rows]
+    return [row_to_media_public_read(row) for row in rows]
 
 
 def get_public_media_labels_db(
@@ -215,6 +204,7 @@ def get_public_media_labels_db(
 ) -> dict[str, list[dict[str, Any]]]:
     normalized_role = str(media_role or "media_image").strip().lower()
     base_filters: list[ColumnElement[bool]] = [
+        Media.site_id == active_site_id(db),
         Media.is_deleted.is_(False),
         Media.status == "published",
         Media.media_role == normalized_role,
@@ -224,14 +214,14 @@ def get_public_media_labels_db(
         select(Media.collection, func.count(Media.id))
         .where(*base_filters, Media.collection.is_not(None), Media.collection != "")
         .group_by(Media.collection)
-        .order_by(Media.collection.asc())
+        .order_by(Media.collection.asc().nulls_first())
     ).all()
 
     category_rows = db.execute(
         select(Media.collection, Media.category, func.count(Media.id))
         .where(*base_filters, Media.category.is_not(None), Media.category != "")
         .group_by(Media.collection, Media.category)
-        .order_by(Media.collection.asc(), Media.category.asc())
+        .order_by(Media.collection.asc().nulls_first(), Media.category.asc().nulls_first())
     ).all()
 
     role_count = int(

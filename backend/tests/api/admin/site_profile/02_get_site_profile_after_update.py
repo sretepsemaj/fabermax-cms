@@ -13,7 +13,6 @@ from tests.api.admin.site_profile.site_profile_contract import (
 )
 from tests.api.admin.site_profile.site_profile_state import read_site_profile_state
 
-
 # From backend, run:
 # python3 -m tests.api.admin.site_profile.02_get_site_profile_after_update
 

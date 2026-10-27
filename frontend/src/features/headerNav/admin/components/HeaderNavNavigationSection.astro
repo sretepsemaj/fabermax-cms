@@ -1,7 +1,6 @@
 ---
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
-import AdminInput from '../../../../components/admin/fields/Input.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
 
 import type { HeaderNavSettings } from '../../core/types';
@@ -23,14 +22,8 @@ function optionLabel(group: string, value: string, fallback: string): string {
 	return t(`admin.header_nav.options.${group}.${value}`, fallback);
 }
 ---
-<AdminSection title={t('admin.header_nav.navigation.title', 'Navigation')} description={t('admin.header_nav.navigation.description', 'Controls link typography, spacing, and colors. Page visibility still lives in Pages.')}>
+<AdminSection title={t('admin.header_nav.navigation.title', 'Navigation')} description={t('admin.header_nav.navigation.description', 'Controls link typography and spacing. Colors and the nav font come from the site theme. Page visibility still lives in Pages.')}>
 	<div class="grid gap-5">
-		<div class="grid gap-4 sm:grid-cols-2">
-			<AdminField label={t('admin.header_nav.navigation.font_family', 'Font family')} forId="nav_font_family">
-				<AdminInput id="nav_font_family" name="nav_font_family" value={headerNav.nav_font_family ?? ''} />
-			</AdminField>
-		</div>
-
 		<div class="grid gap-4 sm:grid-cols-2">
 			<AdminField label={t('admin.header_nav.navigation.font_size', 'Font size')} forId="nav_font_size">
 				<AdminSelect id="nav_font_size" name="nav_font_size" density="compact">

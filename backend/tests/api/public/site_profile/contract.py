@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 EXPECTED_SITE_PROFILE_KEYS = {
     "id",
     "profile_key",
@@ -10,11 +9,8 @@ EXPECTED_SITE_PROFILE_KEYS = {
     "label",
     "description",
     "status",
-    "is_active",
     "media_vocabulary",
     "localization",
-    "enabled_templates",
-    "default_pages",
     "template_defaults",
     "setup_questions",
     "agent_notes",
@@ -48,10 +44,9 @@ def assert_site_profile_contract(site_profile: dict[str, Any]) -> None:
     assert isinstance(site_profile["label"], str)
     assert isinstance(site_profile["description"], str)
     assert isinstance(site_profile["status"], str)
-    assert isinstance(site_profile["is_active"], bool)
+    assert site_profile["status"] in {"active", "draft"}
     assert isinstance(site_profile["created_at"], str)
     assert isinstance(site_profile["updated_at"], str)
-    assert isinstance(site_profile["enabled_templates"], list)
     assert isinstance(site_profile["template_defaults"], dict)
     assert isinstance(site_profile["setup_questions"], list)
     assert isinstance(site_profile["agent_notes"], str)
@@ -65,14 +60,6 @@ def assert_site_profile_contract(site_profile: dict[str, Any]) -> None:
     assert isinstance(localization.get("admin_locale"), str)
     assert isinstance(localization.get("fallback_locale"), str)
     assert_string_list(localization.get("enabled_locales"), "localization.enabled_locales")
-
-    default_pages = site_profile["default_pages"]
-    assert isinstance(default_pages, list), "default_pages must be a list"
-    for page in default_pages:
-        page_obj = assert_object(page, "default_pages[]")
-        assert isinstance(page_obj.get("title"), str)
-        assert isinstance(page_obj.get("path"), str)
-        assert isinstance(page_obj.get("template"), str)
 
     setup_questions = site_profile["setup_questions"]
     assert isinstance(setup_questions, list), "setup_questions must be a list"

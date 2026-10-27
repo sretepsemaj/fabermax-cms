@@ -3,7 +3,6 @@ from __future__ import annotations
 from tests.api._helpers import log
 from tests.api.public.site_profile import test_get_site_profile
 
-
 # From backend, run:
 # python3 -m tests.api.public.site_profile.site_profile_public_flow
 

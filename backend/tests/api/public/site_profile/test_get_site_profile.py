@@ -3,10 +3,11 @@ from __future__ import annotations
 import requests
 
 from tests.api._helpers import assert_api_success, get_base_url, log, print_body
-from tests.api.admin.site_profile.site_profile_contract import assert_site_profile_matches_payload
+from tests.api.admin.site_profile.site_profile_contract import (
+    assert_site_profile_matches_payload,
+)
 from tests.api.admin.site_profile.site_profile_state import read_site_profile_state
 from tests.api.public.site_profile.contract import assert_site_profile_contract
-
 
 # From backend, run:
 # python3 -m tests.api.public.site_profile.test_get_site_profile

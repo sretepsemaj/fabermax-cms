@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 
 import { redirectWithErrorKey } from '../../../../lib/admin/actionMessages';
-import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
+import { locationAfterSignIn } from '../../../../lib/admin/sites';
+import { normalizeApiBase, resolveApiBaseUrl, withForwardedRequestHeaders } from '../../../../lib/api';
 
 function joinUrl(base: string, path: string): string {
 	const b = base.endsWith('/') ? base : `${base}/`;
@@ -21,7 +22,7 @@ function resolveSsrApiBaseUrl(origin: string): string {
 
 export const POST: APIRoute = async ({ request, url }) => {
 	const form = await request.formData();
-	const username = String(form.get('username') || '').trim();
+	const email = String(form.get('email') || '').trim();
 	const password = String(form.get('password') || '').trim();
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
@@ -29,11 +30,11 @@ export const POST: APIRoute = async ({ request, url }) => {
 
 	const res = await fetch(upstreamUrl, {
 		method: 'POST',
-		headers: {
+		headers: withForwardedRequestHeaders({
 			'Content-Type': 'application/json',
 			cookie: request.headers.get('cookie') ?? '',
-		},
-		body: JSON.stringify({ username, password }),
+		}),
+		body: JSON.stringify({ email, password }),
 		credentials: 'include',
 	});
 
@@ -48,7 +49,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 
 	const setCookie = res.headers.get('set-cookie');
 	const headers: HeadersInit = {
-		Location: '/admin',
+		Location: await locationAfterSignIn(setCookie),
 	};
 	if (setCookie) headers['Set-Cookie'] = setCookie;
 

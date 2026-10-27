@@ -1,27 +1,18 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Literal
+from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas._read import StoredChoicesFallback
+from app.schemas.site_shell import BorderThickness, ContentWidth, TextDirection
 
 FooterLayoutPreset = Literal[
     "minimal",
     "brand-links-copyright",
     "columns",
     "centered",
-]
-
-FooterContentWidth = Literal[
-    "site",
-    "wide",
-    "full",
-]
-
-FooterTextDirection = Literal[
-    "ltr",
-    "rtl",
 ]
 
 FooterBrandLayout = Literal[
@@ -52,34 +43,32 @@ FooterCopyrightMode = Literal[
     "hidden",
 ]
 
-FooterBorderThickness = Literal[
-    "none",
-    "thin",
-    "medium",
-    "thick",
-]
+
+class _FooterContentValue(BaseModel):
+    # Owner-authored content: an unknown or misspelled key is a 422.
+    model_config = ConfigDict(extra="forbid")
 
 
-class FooterCustomLink(BaseModel):
+class FooterCustomLink(_FooterContentValue):
     id: str
     label: str = ""
     href: str = ""
     target: FooterLinkTarget = "self"
 
 
-class FooterSocialLink(BaseModel):
+class FooterSocialLink(_FooterContentValue):
     id: str
     platform: str
     label: str = ""
     href: str = ""
 
 
-class FooterCopyright(BaseModel):
+class FooterCopyright(_FooterContentValue):
     mode: FooterCopyrightMode = "generated"
     text: str = "© {year} {site_name}"
 
 
-class FooterContent(BaseModel):
+class FooterContent(_FooterContentValue):
     tagline: str = ""
     custom_links: list[FooterCustomLink] = Field(default_factory=list)
     social_links: list[FooterSocialLink] = Field(default_factory=list)
@@ -89,10 +78,8 @@ class FooterContent(BaseModel):
 class FooterBase(BaseModel):
     enabled: bool = True
     layout_preset: FooterLayoutPreset = "brand-links-copyright"
-    content_width: FooterContentWidth = "site"
-    background_color: str | None = None
-    text_color: str | None = None
-    text_direction: FooterTextDirection = "ltr"
+    content_width: ContentWidth = "site"
+    text_direction: TextDirection = "ltr"
 
     show_logo: bool = False
     show_site_name: bool = True
@@ -108,19 +95,16 @@ class FooterBase(BaseModel):
     show_copyright: bool = True
 
     show_top_border: bool = True
-    border_color: str | None = None
-    border_thickness: FooterBorderThickness = "thin"
+    border_thickness: BorderThickness = "thin"
 
-    content_json: FooterContent | dict[str, Any] = Field(default_factory=FooterContent)
-
-
-class FooterUpdate(FooterBase):
-    pass
+    content: FooterContent = Field(default_factory=FooterContent)
 
 
-class FooterRead(FooterBase):
+class FooterReplace(FooterBase):
+    # Request body: an unknown or misspelled field is a 422, never silently dropped.
+    model_config = ConfigDict(extra="forbid")
+
+
+class FooterRead(FooterBase, StoredChoicesFallback):
     id: int
     updated_at: datetime
-
-    class Config:
-        from_attributes = True

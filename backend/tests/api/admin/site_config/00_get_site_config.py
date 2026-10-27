@@ -8,8 +8,10 @@ from tests.api._helpers import (
     print_body,
 )
 from tests.api.admin.site_config.site_config_contract import assert_site_config_data
-from tests.api.admin.site_config.site_config_state import STATE_PATH, write_site_config_state
-
+from tests.api.admin.site_config.site_config_state import (
+    STATE_PATH,
+    write_site_config_state,
+)
 
 # From backend, run:
 # python3 -m tests.api.admin.site_config.00_get_site_config
@@ -23,7 +25,7 @@ def main() -> None:
     session = login_admin(base=BASE, timeout=TIMEOUT)
 
     log("ADMIN GET SITE CONFIG")
-    res = session.get(f"{BASE}/api/admin/v2/site-config", timeout=TIMEOUT)
+    res = session.get(f"{BASE}/api/admin/v1/site-config", timeout=TIMEOUT)
     print_body(res)
 
     body = assert_api_success(res, resource=ADMIN_RESOURCE, action="get")

@@ -1,48 +1,56 @@
 from __future__ import annotations
 
-import json
 import uuid
-from datetime import datetime, timezone
 from pathlib import Path
 
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 from app.core.config import DATA_DIR
+from app.models import ExportRunRecord
 from app.schemas.export import ExportIssue, ExportRun, ExportRunStatus, ExportSettings
+from app.services.sites.context import active_site, active_site_id
+from app.utils.time import utc_now
 
+# Build workspaces live in exports/sites/<public_id>/<run_id>. Runs from before
+# per-site folders keep their original exports/<run_id> path.
 EXPORT_ROOT = DATA_DIR / "exports"
-RUNS_PATH = EXPORT_ROOT / "runs.json"
-
-
-def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
 
 
 def make_export_run_id() -> str:
     return f"export-{utc_now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
 
 
-def export_workspace_path(run_id: str) -> Path:
-    return EXPORT_ROOT / run_id
+def export_workspace_path(db: Session, run_id: str) -> Path:
+    return EXPORT_ROOT / "sites" / active_site(db).public_id / run_id
 
 
-def list_export_runs(limit: int = 20) -> list[ExportRun]:
-    rows = _read_run_rows()
-    runs = [ExportRun(**row) for row in rows]
-    return sorted(runs, key=lambda run: run.created_at, reverse=True)[:limit]
+def list_export_runs(db: Session, limit: int = 20) -> list[ExportRun]:
+    rows = db.execute(
+        select(ExportRunRecord)
+        .where(ExportRunRecord.site_id == active_site_id(db))
+        .order_by(ExportRunRecord.created_at.desc())
+        .limit(limit)
+    ).scalars()
+    return [_to_schema(row) for row in rows]
 
 
-def get_export_run(run_id: str) -> ExportRun | None:
-    for run in list_export_runs(limit=200):
-        if run.id == run_id:
-            return run
-    return None
+def get_export_run(db: Session, run_id: str) -> ExportRun | None:
+    row = db.execute(
+        select(ExportRunRecord).where(
+            ExportRunRecord.site_id == active_site_id(db), ExportRunRecord.id == run_id
+        )
+    ).scalar_one_or_none()
+    return _to_schema(row) if row is not None else None
 
 
-def latest_export_run() -> ExportRun | None:
-    runs = list_export_runs(limit=1)
+def latest_export_run(db: Session) -> ExportRun | None:
+    runs = list_export_runs(db, limit=1)
     return runs[0] if runs else None
 
 
 def create_export_run(
+    db: Session,
     *,
     status: ExportRunStatus,
     stage: str,
@@ -62,32 +70,38 @@ def create_export_run(
         errors=errors or [],
         output_path=output_path,
     )
-    append_export_run(run)
+    append_export_run(db, run)
     return run
 
 
-def append_export_run(run: ExportRun) -> None:
-    rows = _read_run_rows()
-    rows.append(_model_to_json(run))
-    _write_run_rows(rows[-100:])
+def append_export_run(db: Session, run: ExportRun) -> None:
+    data = run.model_dump(mode="json")
+    db.add(
+        ExportRunRecord(
+            id=run.id,
+            site_id=active_site_id(db),
+            created_at=run.created_at,
+            status=run.status,
+            stage=run.stage,
+            settings_json=data["settings"],
+            warnings_json=data["warnings"],
+            errors_json=data["errors"],
+            output_path=run.output_path,
+        )
+    )
+    db.commit()
 
 
-def _read_run_rows() -> list[dict]:
-    if not RUNS_PATH.exists():
-        return []
-    try:
-        data = json.loads(RUNS_PATH.read_text(encoding="utf-8"))
-    except Exception:
-        return []
-    return data if isinstance(data, list) else []
-
-
-def _write_run_rows(rows: list[dict]) -> None:
-    EXPORT_ROOT.mkdir(parents=True, exist_ok=True)
-    RUNS_PATH.write_text(json.dumps(rows, indent=2, sort_keys=True), encoding="utf-8")
-
-
-def _model_to_json(model: ExportRun) -> dict:
-    if hasattr(model, "model_dump"):
-        return model.model_dump(mode="json")
-    return json.loads(model.json())
+def _to_schema(row: ExportRunRecord) -> ExportRun:
+    return ExportRun.model_validate(
+        {
+            "id": row.id,
+            "created_at": row.created_at,
+            "status": row.status,
+            "stage": row.stage,
+            "settings": row.settings_json,
+            "warnings": row.warnings_json,
+            "errors": row.errors_json,
+            "output_path": row.output_path,
+        }
+    )

@@ -1,0 +1,135 @@
+{
+  "template": "content",
+  "source": "frontend templates/*/sections/defaults.ts and media/schema/content.ts",
+  "content": {
+    "schema": "page.sections.v1",
+    "sections": [
+      {
+        "id": "sec_a",
+        "type": "content_hero",
+        "layout": "content_hero.centered",
+        "content": {
+          "eyebrow": "",
+          "headline": "Page heading",
+          "body": "",
+          "image": {
+            "source": "path",
+            "path": "",
+            "alt": "",
+            "shape": "natural",
+            "link": {
+              "label": "",
+              "target_type": "external_url",
+              "page_id": null,
+              "href": ""
+            }
+          },
+          "primary_action": {
+            "label": "",
+            "target_type": "external_url",
+            "page_id": null,
+            "href": ""
+          }
+        }
+      },
+      {
+        "id": "sec_b",
+        "type": "rich_text",
+        "layout": "rich_text.default",
+        "content": {
+          "heading": "",
+          "body": ""
+        }
+      },
+      {
+        "id": "sec_c",
+        "type": "image_link_text",
+        "layout": "image_link_text.image_left",
+        "content": {
+          "heading": "",
+          "body": "",
+          "image": {
+            "source": "path",
+            "path": "",
+            "alt": "",
+            "shape": "natural",
+            "link": {
+              "label": "",
+              "target_type": "external_url",
+              "page_id": null,
+              "href": ""
+            }
+          }
+        }
+      },
+      {
+        "id": "sec_d",
+        "type": "thumbnail_grid",
+        "layout": "thumbnail_grid.grid",
+        "content": {
+          "heading": "",
+          "body": "",
+          "thumbnail_shape": "square",
+          "thumbnails": [
+            {
+              "image": {
+                "source": "path",
+                "path": "",
+                "alt": "",
+                "shape": "square"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": ""
+              }
+            },
+            {
+              "image": {
+                "source": "path",
+                "path": "",
+                "alt": "",
+                "shape": "square"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": ""
+              }
+            },
+            {
+              "image": {
+                "source": "path",
+                "path": "",
+                "alt": "",
+                "shape": "square"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": ""
+              }
+            },
+            {
+              "image": {
+                "source": "path",
+                "path": "",
+                "alt": "",
+                "shape": "square"
+              },
+              "link": {
+                "label": "",
+                "target_type": "external_url",
+                "page_id": null,
+                "href": ""
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

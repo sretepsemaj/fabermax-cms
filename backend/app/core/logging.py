@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -8,9 +9,9 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-
 REPO_ROOT = Path(__file__).resolve().parents[3]
-RUNTIME_LOG_ROOT = REPO_ROOT / "logs" / "runtime"
+# CMS_RUNTIME_LOG_DIR moves the logs, as the tests do; see tests/conftest.py.
+RUNTIME_LOG_ROOT = Path(os.getenv("CMS_RUNTIME_LOG_DIR") or REPO_ROOT / "logs" / "runtime")
 
 
 def _json_safe(value: Any) -> Any:
@@ -50,11 +51,18 @@ def append_orion_runtime_event(
     metrics: dict[str, Any] | None = None,
     error: dict[str, Any] | None = None,
 ) -> None:
+    # Imported here: the sites service imports the models, which must not
+    # depend on this module.
+    from app.services.sites.context import bound_site_id
+
+    # One customer's Orion conversations never share a file with another's.
+    site_id = bound_site_id()
     event_id = f"evt_{uuid4().hex}"
     resolved_request_id = request_id or f"req_{uuid4().hex}"
     event = {
         "event_version": 1,
         "event_type": event_type,
+        "site_id": site_id,
         "timestamp": _event_timestamp(),
         "status": status,
         "source": source,
@@ -75,7 +83,8 @@ def append_orion_runtime_event(
         "error": _json_safe(error),
     }
 
-    log_dir = RUNTIME_LOG_ROOT / "orion" / domain / flow / step
+    site_dir = str(site_id) if site_id is not None else "none"
+    log_dir = RUNTIME_LOG_ROOT / "orion" / "sites" / site_dir / domain / flow / step
     if layer:
         log_dir = log_dir / layer
     log_dir.mkdir(parents=True, exist_ok=True)

@@ -17,18 +17,25 @@ const imageSrc = resolveCmsImageSrc(String(image.path || ''));
 const imageShape = (['natural', 'square', 'wide'].includes(String(image.shape)) ? String(image.shape) : 'natural') as 'natural' | 'square' | 'wide';
 const imageHref = typeof imageLink.href === 'string' ? imageLink.href.trim() : '';
 const imageRight = section.layout === 'content_hero.image_right';
+const textOnlyCentered = !imageSrc && section.layout === 'content_hero.centered';
+const containerClass = [
+	'grid gap-10',
+	imageSrc ? 'md:grid-cols-2 md:items-center md:gap-14' : '',
+	textOnlyCentered ? 'justify-items-center' : '',
+].filter(Boolean).join(' ');
 ---
 <SectionShell spacing="default">
-	<PageContainer class="grid gap-10 md:grid-cols-2 md:items-center md:gap-14">
-		<div class:list={['grid max-w-2xl gap-5', imageRight ? '' : 'md:order-2']}>
+	<PageContainer class={containerClass}>
+		<div class:list={['grid max-w-2xl gap-5', imageSrc && !imageRight ? 'md:order-2' : '', textOnlyCentered ? 'w-full' : '']}>
 			<SectionHeading
 				eyebrow={content.eyebrow}
 				heading={content.headline}
 				body={content.body}
 				as="h1"
 				size="display"
+				align={textOnlyCentered ? 'center' : 'left'}
 			/>
-			<ActionGroup primary={action} />
+			<ActionGroup primary={action} align={textOnlyCentered ? 'center' : 'left'} />
 		</div>
 		<MediaFigure
 			src={imageSrc}

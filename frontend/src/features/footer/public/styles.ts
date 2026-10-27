@@ -5,12 +5,6 @@ import {
 	footerLogoHeightToCssValue,
 } from '../core/presets';
 
-function asNonEmptyString(v: unknown): string | undefined {
-	if (typeof v !== 'string') return undefined;
-	const s = v.trim();
-	return s.length ? s : undefined;
-}
-
 export type FooterStyleSet = {
 	footerStyle: Record<string, string | undefined | null>;
 	containerStyle: Record<string, string | undefined | null>;
@@ -32,9 +26,10 @@ function resolveContainerPadding(content_width: FooterSettings['content_width'] 
 }
 
 export function deriveFooterStyles(settings: FooterSettings | null): FooterStyleSet {
-	const backgroundColor = asNonEmptyString(settings?.background_color) ?? 'var(--site-color-footer-bg)';
-	const textColor = asNonEmptyString(settings?.text_color) ?? 'var(--site-color-footer-text)';
-	const borderColor = asNonEmptyString(settings?.border_color) ?? 'var(--site-color-footer-border)';
+	// Footer colours always come from the site theme variables.
+	const backgroundColor = 'var(--site-color-footer-bg)';
+	const textColor = 'var(--site-color-footer-text)';
+	const borderColor = 'var(--site-color-footer-border)';
 	const borderThickness = footerBorderThicknessToCssValue(settings?.border_thickness);
 	const borderTop =
 		settings?.show_top_border && borderThickness !== '0px'

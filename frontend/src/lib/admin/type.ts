@@ -1,14 +1,16 @@
 export type AdminMe = {
     id: number;
     username: string;
+    email?: string | null;
     is_active: boolean;
 };
 
 export type AdminLoginResponse = {
-    user: {
-        id: number;
-        username: string;
-    };
+    user: AdminMe;
+};
+
+export type AdminSignupResponse = {
+    user: AdminMe;
 };
 
 export type AdminLogoutResponse = {

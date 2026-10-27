@@ -2,6 +2,5 @@
   "admin.header_nav.border.title": "Rahmen",
   "admin.header_nav.border.description": "Steuert den optionalen unteren Rahmen unter dem Header.",
   "admin.header_nav.border.show_border": "Rahmen anzeigen",
-  "admin.header_nav.border.border_thickness": "Rahmenstärke",
-  "admin.header_nav.border.border_color": "Rahmenfarbe"
+  "admin.header_nav.border.border_thickness": "Rahmenstärke"
 }

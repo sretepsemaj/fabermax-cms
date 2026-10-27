@@ -149,22 +149,7 @@ class OrionSiteDecisionData(BaseModel):
 class OrionSiteProposal(BaseModel):
     site_name: str = ""
     logo_alt_text: str | None = None
-    site_name_font: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.fonts.brand in proposal responses.",
-    )
     logo_path: str | None = None
-    primary_font: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.fonts.primary in proposal responses.",
-    )
-    nav_font: str | None = Field(
-        default=None,
-        deprecated=True,
-        description="Compatibility-only mirror of theme.fonts.nav in proposal responses.",
-    )
     theme: SiteTheme | None = None
     default_seo_title: str | None = None
     default_seo_description: str | None = None

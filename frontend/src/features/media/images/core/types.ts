@@ -1,11 +1,12 @@
-import type { MediaItem } from '../../core/types';
+import type { MediaDetailDisplayPreset, MediaPublicItem } from '../../core/types';
 
 export type ImageMediaViewItem = {
 	file_key: string;
 	title: string | null;
 	description: string | null;
+	alt_text: string;
 	price: string | null;
-	detail_display_preset: 'vertical' | 'horizontal' | 'square';
+	detail_display_preset: MediaDetailDisplayPreset;
 	collection: string | null;
 	category: string | null;
 	slug: string | null;
@@ -16,10 +17,10 @@ export type ImageMediaViewItem = {
 	materials: string[];
 };
 
-export type ImageMediaSourceItem = MediaItem & { media_type: 'image' | string };
+export type ImageMediaSourceItem = MediaPublicItem & { media_type: 'image' | string };
 
 export type ImageMediaItem = {
-	id: string;
+	id: number;
 	file: string;
 	webp: string;
 	thumb: string;
@@ -31,11 +32,11 @@ export type ImageMediaItem = {
 	updated_at?: string | null;
 	title?: string | null;
 	description?: string | null;
+	alt_text?: string;
 	price?: string | null;
-	detail_display_preset?: 'vertical' | 'horizontal' | 'square';
+	detail_display_preset?: MediaDetailDisplayPreset;
 	tags?: string[];
 	materials?: string[];
-	is_published?: boolean;
 	is_featured?: boolean;
 };
 

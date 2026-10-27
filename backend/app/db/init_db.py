@@ -1,29 +1,27 @@
 from __future__ import annotations
 
-from importlib import import_module
+from app.core.config import MIGRATE_ON_START
+from app.db.migrate import current_revision, head_revision, migrate_to_head
 
-from sqlalchemy import inspect, text
 
-from app.db.base import Base
-from app.db.session import engine
+class DatabaseNotMigratedError(RuntimeError):
+    """The database is behind the code and migrating on start is turned off."""
 
 
 def init_db() -> None:
-    import_module("app.models")
-    Base.metadata.create_all(bind=engine)
+    """Make sure the database matches the code before the app or a script uses it.
 
-    if engine.dialect.name != "sqlite":
+    In development it is migrated here. The live installation sets
+    CMS_MIGRATE_ON_START=false and migrates as a deliberate step after a
+    backup (app/utils/scripts/migrate.py); then a database that is behind is
+    refused instead of changed.
+    """
+    if MIGRATE_ON_START:
+        migrate_to_head()
         return
-
-    inspector = inspect(engine)
-    if "site_profiles" not in inspector.get_table_names():
-        return
-
-    columns = {column["name"] for column in inspector.get_columns("site_profiles")}
-    if "localization_json" in columns:
-        return
-
-    with engine.begin() as connection:
-        connection.execute(
-            text("ALTER TABLE site_profiles ADD COLUMN localization_json JSON NOT NULL DEFAULT '{}'")
+    current, head = current_revision(), head_revision()
+    if current != head:
+        raise DatabaseNotMigratedError(
+            f"The database is at revision {current or 'none'}, the code needs {head}. "
+            "Back it up, then run app/utils/scripts/migrate.py."
         )

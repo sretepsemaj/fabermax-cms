@@ -12,7 +12,6 @@ from tests.api._helpers import (
 from tests.api.admin.media.media_contract import assert_media_data
 from tests.api.admin.media.media_state import STATE_PATH, write_media_state
 
-
 # From backend, run:
 # python3 -m tests.api.admin.media.00_post_upload_image
 
@@ -41,7 +40,7 @@ def main() -> None:
                 "materials": "png,test",
                 "status": "draft",
                 "is_featured": "false",
-                "media_role": "gallery_image",
+                "media_role": "content_image",
             },
             timeout=TIMEOUT,
         )
@@ -52,7 +51,7 @@ def main() -> None:
     assert media["title"] == "Agent Test Media Upload"
     assert media["status"] == "draft"
     assert media["is_featured"] is False
-    assert media["media_role"] == "gallery_image"
+    assert media["media_role"] == "content_image"
 
     state = {
         "media": {

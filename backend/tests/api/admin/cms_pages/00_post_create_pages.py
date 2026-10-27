@@ -15,7 +15,6 @@ from tests.api._helpers import (
 from tests.api.admin.cms_pages.cms_pages_state import STATE_PATH, write_cms_pages_state
 from tests.api.admin.cms_pages.page_contract import assert_page_contract
 
-
 # From backend, run:
 # python3 -m tests.api.admin.cms_pages.00_post_create_pages
 
@@ -43,13 +42,15 @@ def page_payload(
         "seo_title": f"{title} SEO",
         "seo_description": f"{title} SEO description",
         "content": {
+            "schema": "page.sections.v1",
             "sections": [
                 {
-                    "layout": "centered",
-                    "heading": title,
-                    "body": f"{title} body",
+                    "id": "sec_flow_text",
+                    "type": "rich_text",
+                    "layout": "rich_text.default",
+                    "content": {"heading": title, "body": f"{title} body"},
                 }
-            ]
+            ],
         },
     }
 

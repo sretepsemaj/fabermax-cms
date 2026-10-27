@@ -1,8 +1,8 @@
 ---
+import { getSsrApiBaseUrl } from '../lib/ssr';
 import Layout from '../layouts/BaseLayout.astro';
 
 import Container from '../components/ui/Container.astro';
-import BtnLk from '../components/ui/BtnLk.astro';
 
 import { loadFeaturedImages } from '../features/media/images/public/ssr';
 import { mediaPublicHref } from '../features/media/core/mediaPaths';
@@ -13,7 +13,7 @@ import { getCmsPageByPath } from '../features/pages/public/api';
 
 let featured: ImageMediaItem[] = [];
 let hasCmsHome = false;
-const apiBaseUrl = `${Astro.url.origin}/api`;
+const apiBaseUrl = getSsrApiBaseUrl(Astro);
 
 try {
 	await getCmsPageByPath('/', { apiBaseUrl });
@@ -38,53 +38,20 @@ function featuredHref(item: ImageMediaItem): string {
 ) : (
 	<Layout>
 	  <Container class="pb-1">
-	    <div class="flex flex-col items-left">
-	      <div>
-	        <BtnLk href={withBasePath('/jewelry')}>Joyce Robins Jewelry</BtnLk>
-	      </div>
-
-	      <div>
-			<div class="flex gap-4 overflow-x-auto pb-6 pt-6">
-				{featured.filter((item) => item?.thumb || item?.webp).map((item) => (
-					<a
-						href={featuredHref(item)}
-						class="block shrink-0"
-					>
-						<img
-							src={withBasePath(item?.thumb || item?.webp || '')}
-							alt={item?.title || item?.file || 'Featured item'}
-							loading="lazy"
-							class="h-64 w-64 rounded-[var(--site-radius-card)] border bg-gray-100 object-cover"
-						/>
-					</a>
-				))}
-			</div>
-	      </div>
-	    </div>
-	  </Container>
-	  <Container class="pt-0">
-	    <div class="flex flex-col items-left gap-6">
-	      <div>
-	        <BtnLk href={withBasePath('/jewelry')}>Mary Silverwood Pastels</BtnLk>
-	      </div>
-
-	      <div>
-	        <div class="flex gap-4 overflow-x-auto pb-2">
-	          {featured.filter((item) => item?.thumb || item?.webp).map((item) => (
-	            <a
-	              href={featuredHref(item)}
-	              class="block shrink-0"
-	            >
-	              <img
-	                src={withBasePath(item?.thumb || item?.webp || '')}
-	                alt={item?.title || item?.file || 'Featured item'}
-	                loading="lazy"
-	                class="h-64 w-64 rounded-[var(--site-radius-card)] border bg-gray-100 object-cover"
-	              />
-	            </a>
-	          ))}
-	        </div>
-	      </div>
+	    <div class="flex gap-4 overflow-x-auto pb-6 pt-6">
+	      {featured.filter((item) => item?.thumb || item?.webp).map((item) => (
+	        <a
+	          href={featuredHref(item)}
+	          class="block shrink-0"
+	        >
+	          <img
+	            src={withBasePath(item?.thumb || item?.webp || '')}
+	            alt={item?.title || item?.file || 'Featured item'}
+	            loading="lazy"
+	            class="h-64 w-64 rounded-[var(--site-radius-card)] border bg-gray-100 object-cover"
+	          />
+	        </a>
+	      ))}
 	    </div>
 	  </Container>
 	</Layout>

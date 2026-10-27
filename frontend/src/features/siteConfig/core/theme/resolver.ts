@@ -22,12 +22,12 @@ function asString(value: unknown): string | null {
 function resolvePageColors(colors: ThemeObject): Required<Record<keyof SiteThemePageColors, string>> {
 	const page = isObject(colors.page) ? colors.page : {};
 	return {
-		bg: asString(page.bg) ?? asString(colors.bg) ?? DEFAULT_SITE_THEME.colors.page.bg,
-		panel: asString(page.panel) ?? asString(colors.panel) ?? DEFAULT_SITE_THEME.colors.page.panel,
-		text: asString(page.text) ?? asString(colors.text) ?? DEFAULT_SITE_THEME.colors.page.text,
+		bg: asString(page.bg) ?? DEFAULT_SITE_THEME.colors.page.bg,
+		panel: asString(page.panel) ?? DEFAULT_SITE_THEME.colors.page.panel,
+		text: asString(page.text) ?? DEFAULT_SITE_THEME.colors.page.text,
 		text_muted:
-			asString(page.text_muted) ?? asString(colors.text_muted) ?? DEFAULT_SITE_THEME.colors.page.text_muted,
-		border: asString(page.border) ?? asString(colors.border) ?? DEFAULT_SITE_THEME.colors.page.border,
+			asString(page.text_muted) ?? DEFAULT_SITE_THEME.colors.page.text_muted,
+		border: asString(page.border) ?? DEFAULT_SITE_THEME.colors.page.border,
 	};
 }
 
@@ -39,7 +39,7 @@ function resolveHeaderColors(
 	return {
 		bg: asString(header.bg) ?? page.panel,
 		text: asString(header.text) ?? page.text,
-		border: asString(header.border) ?? asString(colors.border_soft) ?? page.border,
+		border: asString(header.border) ?? page.border,
 	};
 }
 
@@ -51,22 +51,20 @@ function resolveFooterColors(
 	return {
 		bg: asString(footer.bg) ?? DEFAULT_SITE_THEME.colors.footer.bg,
 		text: asString(footer.text) ?? page.text,
-		border: asString(footer.border) ?? asString(colors.border_soft) ?? page.border,
+		border: asString(footer.border) ?? page.border,
 	};
 }
 
 function resolveButtonColors(colors: ThemeObject): Required<Record<keyof SiteThemeButtonColors, string>> {
 	const button = isObject(colors.button) ? colors.button : {};
 	return {
-		bg: asString(button.bg) ?? asString(colors.button_bg) ?? DEFAULT_SITE_THEME.colors.button.bg,
+		bg: asString(button.bg) ?? DEFAULT_SITE_THEME.colors.button.bg,
 		bg_hover:
 			asString(button.bg_hover) ??
-			asString(colors.button_bg_hover) ??
 			DEFAULT_SITE_THEME.colors.button.bg_hover,
-		text: asString(button.text) ?? asString(colors.button_text) ?? DEFAULT_SITE_THEME.colors.button.text,
+		text: asString(button.text) ?? DEFAULT_SITE_THEME.colors.button.text,
 		text_hover:
 			asString(button.text_hover) ??
-			asString(colors.button_text_hover) ??
 			DEFAULT_SITE_THEME.colors.button.text_hover,
 	};
 }
@@ -79,7 +77,7 @@ export function resolveSiteTheme(input: unknown): ResolvedSiteTheme {
 	const radius = isObject(theme.radius) ? theme.radius : {};
 
 	const primaryFont =
-		resolveSiteFontStack(asString(themeFonts.primary) ?? asString(theme.primary_font)) ??
+		resolveSiteFontStack(asString(themeFonts.primary)) ??
 		DEFAULT_SITE_THEME.fonts.primary;
 	const brandFont =
 		resolveSiteFontStack(asString(themeFonts.brand)) ??

@@ -1,10 +1,12 @@
-export type MediaItem = {
-	id: string | null;
+export type MediaDetailDisplayPreset = 'vertical' | 'horizontal' | 'square';
+
+// A media item from the public API (MediaPublicRead): published and not deleted.
+export type MediaPublicItem = {
+	id: number;
 	file_key: string;
 
 	media_type: string;
 	media_role: string;
-	status: string;
 	is_featured: boolean;
 
 	file_path: string;
@@ -16,22 +18,30 @@ export type MediaItem = {
 
 	collection: string | null;
 	category: string | null;
-	slug: string | null;
-	sort_order: number | null;
+	slug: string;
+	sort_order: number;
 
-	title: string | null;
-	description: string | null;
+	title: string;
+	description: string;
+	alt_text: string;
 	price: string | null;
-	detail_display_preset: 'vertical' | 'horizontal' | 'square';
+	detail_display_preset: MediaDetailDisplayPreset;
 
 	tags: string[];
 	materials: string[];
 
+	created_at: string;
+	updated_at: string;
+};
+
+// A media item from the admin API (MediaRead): adds editorial and deletion state.
+export type MediaItem = MediaPublicItem & {
+	status: string;
 	is_deleted: boolean;
 	deleted_at: string | null;
-	created_at: string | null;
-	updated_at: string | null;
 };
+
+export type MediaPublicResponse = MediaPublicItem[];
 
 export type MediaResponse = MediaItem[];
 
@@ -49,7 +59,7 @@ export type MediaLabels = {
 };
 
 export type AdminMediaImageItem = {
-	id: number | string;
+	id: number;
 	file: string;
 	webp: string;
 	thumb: string;
@@ -65,8 +75,10 @@ export type AdminMediaImageItem = {
 	updated_at?: string | null;
 	title?: string | null;
 	description?: string | null;
+	alt_text?: string;
 	price?: string | null;
-	detail_display_preset?: 'vertical' | 'horizontal' | 'square';
+	sort_order?: number;
+	detail_display_preset?: MediaDetailDisplayPreset;
 	tags?: string[];
 	materials?: string[];
 	is_published?: boolean;

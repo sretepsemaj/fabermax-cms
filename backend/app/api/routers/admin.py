@@ -2,13 +2,14 @@ from fastapi import APIRouter
 
 from app.api.endpoints.admin import (
     admin_auth,
-    export,
-    media,
     cms_pages,
+    export,
     footer,
     header_nav,
     i18n,
+    media,
     page_templates,
+    site_config,
     site_profile,
 )
 
@@ -18,6 +19,12 @@ api_router_admin.include_router(
     admin_auth.router,
     prefix="/auth",
     tags=["admin:auth"],
+)
+
+api_router_admin.include_router(
+    site_config.router,
+    prefix="/site-config",
+    tags=["admin:site_config"],
 )
 
 api_router_admin.include_router(

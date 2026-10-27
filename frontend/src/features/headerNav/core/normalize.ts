@@ -129,7 +129,6 @@ export function normalizeHeaderNavSettings(input: unknown): HeaderNavSettings {
 		layout_preset: asLayoutPreset(data.layout_preset),
 		sticky: asBoolean(data.sticky, true),
 		header_height: asHeaderHeight(data.header_height),
-		background_color: nullableString(data.background_color),
 		content_width: asContentWidth(data.content_width),
 		text_direction: asTextDirection(data.text_direction),
 
@@ -137,21 +136,16 @@ export function normalizeHeaderNavSettings(input: unknown): HeaderNavSettings {
 		brand_font_size: asBrandFontSize(data.brand_font_size),
 		brand_font_weight: asBrandFontWeight(data.brand_font_weight),
 		brand_letter_spacing: asBrandLetterSpacing(data.brand_letter_spacing),
-		brand_font_color: nullableString(data.brand_font_color),
 		brand_gap: asBrandGap(data.brand_gap),
 		brand_max_logo_height: asBrandLogoHeight(data.brand_max_logo_height),
 
-		nav_font_family: nullableString(data.nav_font_family),
 		nav_font_size: asFontSize(data.nav_font_size),
 		nav_font_weight: asFontWeight(data.nav_font_weight),
 		nav_text_transform: asTextTransform(data.nav_text_transform),
 		nav_letter_spacing: asLetterSpacing(data.nav_letter_spacing),
 		link_spacing: asLinkSpacing(data.link_spacing),
-		nav_font_color: nullableString(data.nav_font_color),
-		nav_hover_color: nullableString(data.nav_hover_color),
 
 		show_bottom_border: asBoolean(data.show_bottom_border, true),
-		border_color: nullableString(data.border_color),
 		border_thickness: asBorderThickness(data.border_thickness),
 
 		updated_at: nullableString(data.updated_at) ?? undefined,

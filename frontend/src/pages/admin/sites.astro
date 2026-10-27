@@ -1,0 +1,64 @@
+---
+import AdminAlert from '../../components/admin/alerts/Alert.astro';
+import AdminCard from '../../components/admin/cards/Card.astro';
+import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../components/admin/layout/PageShell.astro';
+import Button from '../../components/ui/Button.astro';
+import Layout from '../../layouts/BaseLayout.astro';
+import { resolveAdminNotice } from '../../lib/admin/actionMessages';
+import { loadAdminContext } from '../../lib/admin/context';
+import { getMySites, type AdminSite } from '../../lib/admin/sites';
+import type { ApiError } from '../../lib/types';
+
+export const prerender = false;
+
+// After login, for someone with more than one site, and for operators: pick
+// the site to work on. Each opens on its own address.
+
+let sites: AdminSite[] = [];
+try {
+	sites = await getMySites({ cookie: Astro.request.headers.get('cookie') ?? '' });
+} catch (error) {
+	if ((error as ApiError)?.status === 401) return Astro.redirect('/admin/auth');
+	throw error;
+}
+
+const { t } = await loadAdminContext(Astro, ['admin/auth']);
+const { errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
+const roleLabel = (role: string) => t(`admin.auth.role.${role}`, role);
+---
+
+<Layout title={t('admin.auth.sites_page_title', 'Your sites')}>
+	<AdminPageShell width="form">
+		<AdminPageHeader
+			title={t('admin.auth.sites_header.title', 'Your sites')}
+			description={t('admin.auth.sites_description', 'Choose the site to work on.')}
+		/>
+
+		{errorMessage ? <AdminAlert variant="error">{errorMessage}</AdminAlert> : null}
+		{sites.length === 0 ? (
+			<AdminAlert variant="error">{t('admin.auth.no_sites', 'Your account does not have a site yet.')}</AdminAlert>
+		) : null}
+
+		<div class="grid gap-3">
+			{sites.map((site) => (
+				<AdminCard class="flex flex-wrap items-center justify-between gap-3">
+					<div class="grid gap-1">
+						<strong>{site.name}</strong>
+						<span class="text-sm text-[var(--site-color-text-muted)]">
+							{site.address} · {roleLabel(site.role)}
+						</span>
+					</div>
+					{site.current ? (
+						<Button href="/admin" variant="outline">{t('admin.auth.sites_current', 'You are here')}</Button>
+					) : (
+						<form method="POST" action="/admin/action/auth/switch">
+							<input type="hidden" name="site_slug" value={site.slug} />
+							<Button type="submit">{t('admin.auth.sites_open', 'Open')}</Button>
+						</form>
+					)}
+				</AdminCard>
+			))}
+		</div>
+	</AdminPageShell>
+</Layout>

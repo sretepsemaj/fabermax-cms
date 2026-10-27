@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
-import { normalizeApiBase, resolveApiBaseUrl, unwrapApiResponse } from '../../../../lib/api';
+import { normalizeApiBase, resolveApiBaseUrl, unwrapApiResponse, withForwardedRequestHeaders } from '../../../../lib/api';
 import { parseSiteConfigForm } from '../../../../features/siteConfig/admin/forms/siteConfigForm';
 
 function joinUrl(base: string, path: string): string {
@@ -25,14 +25,14 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const payload = parseSiteConfigForm(form);
 
 	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
-	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/v2/site-config');
+	const upstreamUrl = joinUrl(apiBaseUrl, '/admin/v1/site-config');
 
 	const response = await fetch(upstreamUrl, {
 		method: 'PUT',
-		headers: {
+		headers: withForwardedRequestHeaders({
 			'Content-Type': 'application/json',
 			cookie: request.headers.get('cookie') ?? '',
-		},
+		}),
 		body: JSON.stringify(payload),
 		credentials: 'include',
 	});

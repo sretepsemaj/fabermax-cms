@@ -10,7 +10,6 @@ from tests.api.admin.admin_auth.admin_auth_state import (
     read_admin_auth_state,
 )
 
-
 # From backend, run:
 # python3 -m tests.api.admin.admin_auth.03_get_me_after_logout
 

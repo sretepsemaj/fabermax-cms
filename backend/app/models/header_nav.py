@@ -1,14 +1,16 @@
 from __future__ import annotations
 
-from sqlalchemy import Boolean, Integer, String
+from sqlalchemy import Boolean, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
-from app.models.mixins import TimestampMixin
+from app.models.mixins import SiteOwnedMixin, TimestampMixin
 
 
-class HeaderNavSettings(Base, TimestampMixin):
-    __tablename__ = "header_nav"
+class HeaderNavSettings(Base, SiteOwnedMixin, TimestampMixin):
+    __tablename__ = "header_nav_settings"
+    # One row per site.
+    __table_args__ = (UniqueConstraint("site_id", name="uq_header_nav_settings_site"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
@@ -20,7 +22,6 @@ class HeaderNavSettings(Base, TimestampMixin):
     header_height: Mapped[str] = mapped_column(
         String(16), nullable=False, default="standard"
     )
-    background_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
     content_width: Mapped[str] = mapped_column(
         String(16), nullable=False, default="site"
     )
@@ -41,7 +42,6 @@ class HeaderNavSettings(Base, TimestampMixin):
     brand_letter_spacing: Mapped[str] = mapped_column(
         String(16), nullable=False, default="normal"
     )
-    brand_font_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
     brand_gap: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
 
     # logo
@@ -50,7 +50,6 @@ class HeaderNavSettings(Base, TimestampMixin):
     )
 
     # navigation
-    nav_font_family: Mapped[str | None] = mapped_column(String(255), nullable=True)
     nav_font_size: Mapped[str] = mapped_column(String(16), nullable=False, default="md")
     nav_font_weight: Mapped[str] = mapped_column(
         String(16), nullable=False, default="normal"
@@ -64,14 +63,11 @@ class HeaderNavSettings(Base, TimestampMixin):
     link_spacing: Mapped[str] = mapped_column(
         String(16), nullable=False, default="normal"
     )
-    nav_font_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    nav_hover_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     # border
     show_bottom_border: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=True
     )
-    border_color: Mapped[str | None] = mapped_column(String(64), nullable=True)
     border_thickness: Mapped[str] = mapped_column(
         String(16), nullable=False, default="thin"
     )

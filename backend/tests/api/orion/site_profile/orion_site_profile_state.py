@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-
 STATE_PATH = Path(__file__).resolve().parent / ".orion_site_profile_state.json"
 
 SITE_TYPE_MESSAGE = "this is a services site for an electrician serving potential customers"

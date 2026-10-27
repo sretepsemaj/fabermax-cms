@@ -1,0 +1,13 @@
+{
+  "include": ["backend/app", "backend/tests"],
+  "exclude": ["**/__pycache__", "**/.venv"],
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "basic",
+  "extraPaths": ["backend", "backend/tests/services/export"],
+  "reportMissingImports": "error",
+  "reportUndefinedVariable": "error",
+  "reportUnusedImport": "warning",
+  "reportUnusedVariable": "warning"
+}

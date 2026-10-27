@@ -11,8 +11,6 @@ export function getDefaultFooterSettings(): FooterSettings {
 		enabled: true,
 		layout_preset: 'brand-links-copyright',
 		content_width: 'site',
-		background_color: null,
-		text_color: null,
 		text_direction: 'ltr',
 
 		show_logo: false,
@@ -29,10 +27,9 @@ export function getDefaultFooterSettings(): FooterSettings {
 		show_copyright: true,
 
 		show_top_border: true,
-		border_color: null,
 		border_thickness: 'thin',
 
-		content_json: {
+		content: {
 			tagline: '',
 			custom_links: [],
 			social_links: [],

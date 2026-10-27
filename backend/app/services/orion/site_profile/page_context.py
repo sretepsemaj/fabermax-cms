@@ -3,10 +3,12 @@ from __future__ import annotations
 from typing import Any
 
 from app.schemas.orion import OrionSiteProfileContext
-from app.services.site_profile._defaults import get_site_profile_allowed_templates
 from app.services.orion.admin_home.steps.site_profile import site_profile_step
 from app.services.orion.site_context import cms_context_for_model
-from app.services.orion.site_profile.summary_state import compact_site_profile_summary_context
+from app.services.orion.site_profile.summary_state import (
+    compact_site_profile_summary_context,
+)
+from app.services.site_profile._defaults import get_site_profile_allowed_templates
 
 
 def _assistant_context_from_step(step: dict[str, Any]) -> dict[str, Any]:

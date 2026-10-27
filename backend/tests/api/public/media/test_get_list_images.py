@@ -12,7 +12,6 @@ from tests.api._helpers import (
 from tests.api.admin.media.media_state import read_media_state
 from tests.api.public.media.contract import assert_media_contract
 
-
 # Requires admin/media/03_post_update_image.py first.
 # From backend, run:
 # python3 -m tests.api.public.media.test_get_list_images
@@ -38,7 +37,7 @@ def main() -> None:
     log("PUBLIC GET LIST IMAGE MEDIA")
     res = requests.get(
         f"{BASE}/api/public/v1/media",
-        params={"media_role": "gallery_image", "collection": "agent-tests"},
+        params={"media_role": "content_image", "collection": "agent-tests"},
         timeout=TIMEOUT,
     )
     print_body(res)

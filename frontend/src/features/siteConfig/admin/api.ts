@@ -1,10 +1,10 @@
 import { apiFetch } from '../../../lib/api';
 import type { BaseOptions } from '../../../lib/types';
 import { normalizeSiteConfig } from '../core/normalize';
-import type { SiteConfig } from '../core/types';
+import type { SiteConfig, SiteConfigReplacePayload } from '../core/types';
 
 export async function getAdminSiteConfig(options: BaseOptions = {}): Promise<SiteConfig> {
-	const data = await apiFetch<unknown>('/admin/v2/site-config', {
+	const data = await apiFetch<unknown>('/admin/v1/site-config', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
@@ -13,10 +13,10 @@ export async function getAdminSiteConfig(options: BaseOptions = {}): Promise<Sit
 }
 
 export async function updateAdminSiteConfig(
-	payload: SiteConfig,
+	payload: SiteConfigReplacePayload,
 	options: BaseOptions = {},
 ): Promise<SiteConfig> {
-	const data = await apiFetch<unknown>('/admin/v2/site-config', {
+	const data = await apiFetch<unknown>('/admin/v1/site-config', {
 		method: 'PUT',
 		body: JSON.stringify(payload),
 		headers: {
@@ -30,10 +30,10 @@ export async function updateAdminSiteConfig(
 }
 
 export async function patchAdminSiteConfig(
-	payload: Partial<SiteConfig>,
+	payload: Partial<SiteConfigReplacePayload>,
 	options: BaseOptions = {},
 ): Promise<SiteConfig> {
-	const data = await apiFetch<unknown>('/admin/v2/site-config', {
+	const data = await apiFetch<unknown>('/admin/v1/site-config', {
 		method: 'PATCH',
 		body: JSON.stringify(payload),
 		headers: {
