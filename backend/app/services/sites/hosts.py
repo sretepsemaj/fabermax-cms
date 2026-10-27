@@ -77,3 +77,21 @@ def is_own_address(db: Session, site: Site, raw_host: str) -> bool:
         ).first()
         is not None
     )
+
+
+def is_served_address(db: Session, raw_host: str) -> bool:
+    """Whether the installation answers on this address: the app's own base
+    domain, an existing site's <slug>.<base domain>, or a registered domain.
+
+    The web server asks before it requests an HTTPS certificate, so nobody can
+    make it request one for every name under the wildcard DNS record.
+    """
+    host = normalize_host(raw_host)
+    if not host:
+        return False
+    if host in SITE_BASE_DOMAINS:
+        return True
+    slug = site_slug_for_host(host)
+    if slug is not None:
+        return db.execute(select(Site.id).where(Site.slug == slug)).first() is not None
+    return db.execute(select(SiteDomain.id).where(SiteDomain.hostname == host)).first() is not None
