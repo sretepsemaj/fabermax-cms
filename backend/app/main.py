@@ -12,6 +12,8 @@ from app.api.routers.public import api_router_public
 from app.api.static_media import SiteMediaFiles
 from app.core.config import MEDIA_DIR, MEDIA_URL_PREFIX
 from app.db import SessionLocal, init_db
+from app.services.auth._config import admin_session_cookie_name
+from app.services.media.access import may_view_site_media
 from app.services.sites.queries import original_site_public_id
 
 
@@ -38,9 +40,19 @@ def _legacy_media_site() -> str | None:
     return _original_site_public_id
 
 
+def _may_view_media(site_public_id: str, raw_session_token: str) -> bool:
+    with SessionLocal() as db:
+        return may_view_site_media(db, site_public_id, raw_session_token)
+
+
 app.mount(
     MEDIA_URL_PREFIX,
-    SiteMediaFiles(directory=str(MEDIA_DIR), legacy_site_public_id=_legacy_media_site),
+    SiteMediaFiles(
+        directory=str(MEDIA_DIR),
+        legacy_site_public_id=_legacy_media_site,
+        may_view=_may_view_media,
+        session_cookie_name=admin_session_cookie_name,
+    ),
     name="media",
 )
 
