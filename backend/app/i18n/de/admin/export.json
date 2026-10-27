@@ -25,5 +25,18 @@
   "admin.export.summary.unsupported_templates": "Nicht unterstützte Templates",
   "admin.export.summary.route_issues": "Routenprobleme",
   "admin.export.issues.title": "Warnungen und Fehler",
-  "admin.export.latest_run.title": "Letzter Export-Lauf"
+  "admin.export.latest_run.title": "Letzter Export-Lauf",
+  "admin.export.connect.title": "Dein GitHub-Repository",
+  "admin.export.connect.body": "Deine Website wird in ein Repository in deinem eigenen GitHub-Konto veröffentlicht, und GitHub Pages stellt sie kostenlos bereit. FaberMax erreicht nur dieses eine Repository, mit einem Schlüssel, den du jederzeit entfernen kannst.",
+  "admin.export.connect.steps_title": "So verbindest du es",
+  "admin.export.connect.step_account": "Erstelle ein kostenloses GitHub-Konto",
+  "admin.export.connect.step_account_note": " oder melde dich bei deinem an.",
+  "admin.export.connect.step_repo": "Erstelle ein neues Repository",
+  "admin.export.connect.step_repo_note": ": Gib ihm einen Namen, stelle es auf Public und setze den Haken bei \"Add a README file\".",
+  "admin.export.connect.step_paste": "Füge die Adresse deines Repositorys unten ein und speichere sie.",
+  "admin.export.connect.step_key": "Erstelle in der nächsten Karte den Deploy-Schlüssel, kopiere ihn und füge ihn in deinem Repository unter Settings, Deploy keys hinzu, mit Haken bei \"Allow write access\".",
+  "admin.export.connect.step_test": "Teste die Verbindung und veröffentliche dann. Schalte nach der ersten Veröffentlichung GitHub Pages ein: Settings, Pages, Deploy from a branch, main, / (root).",
+  "admin.export.connect.field": "Adresse des Repositorys",
+  "admin.export.connect.save": "Repository speichern",
+  "admin.export.connect.check": "Verbindung testen"
 }

@@ -14,6 +14,8 @@ from app.schemas.export import (
     ExportPreflightResult,
     ExportPublishData,
     ExportRepoConnectionData,
+    ExportRepositoryCheckData,
+    ExportRepositoryUpdate,
     ExportRun,
     ExportRunData,
     ExportStatus,
@@ -24,6 +26,7 @@ from app.services.export.connection import ensure_deploy_key
 from app.services.export.manifest import get_export_run, list_export_runs
 from app.services.export.preflight import run_export_preflight_db
 from app.services.export.publisher import ExportPublishError, publish_latest_export
+from app.services.export.repository import check_publish_target, set_publish_target
 from app.services.export.targets import get_publish_target
 
 logger = logging.getLogger(__name__)
@@ -89,6 +92,45 @@ def post_export_deploy_key(
         ok=True,
         data=ExportRepoConnectionData(connection=connection),
         meta=export_meta("create"),
+        error=None,
+    )
+
+
+@router.put(
+    "/repository",
+    response_model=ApiResponse[ExportRepoConnectionData],
+    summary="Set the GitHub repository this site publishes to",
+    name="admin.export:update",
+)
+def put_export_repository(
+    payload: ExportRepositoryUpdate,
+    _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> ApiResponse[ExportRepoConnectionData]:
+    connection = set_publish_target(db, payload.repository)
+    return ApiResponse(
+        ok=True,
+        data=ExportRepoConnectionData(connection=connection),
+        meta=export_meta("update"),
+        error=None,
+    )
+
+
+@router.post(
+    "/repository/check",
+    response_model=ApiResponse[ExportRepositoryCheckData],
+    summary="Check that the deploy key can reach the repository",
+    name="admin.export:status",
+)
+def post_export_repository_check(
+    _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> ApiResponse[ExportRepositoryCheckData]:
+    result = check_publish_target(db)
+    return ApiResponse(
+        ok=True,
+        data=ExportRepositoryCheckData(result=result),
+        meta=export_meta("status"),
         error=None,
     )
 

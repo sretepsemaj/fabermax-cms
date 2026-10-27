@@ -25,5 +25,18 @@
   "admin.export.summary.unsupported_templates": "Unsupported templates",
   "admin.export.summary.route_issues": "Route issues",
   "admin.export.issues.title": "Warnings and errors",
-  "admin.export.latest_run.title": "Latest export run"
+  "admin.export.latest_run.title": "Latest export run",
+  "admin.export.connect.title": "Your GitHub repository",
+  "admin.export.connect.body": "Your site is published to a repository in your own GitHub account, and GitHub Pages hosts it for free. FaberMax can only reach that one repository, with a key you can remove at any time.",
+  "admin.export.connect.steps_title": "How to connect",
+  "admin.export.connect.step_account": "Create a free GitHub account",
+  "admin.export.connect.step_account_note": ", or sign in to yours.",
+  "admin.export.connect.step_repo": "Create a new repository",
+  "admin.export.connect.step_repo_note": ": give it a name, make it Public, and tick \"Add a README file\".",
+  "admin.export.connect.step_paste": "Paste the address of your repository below and save it.",
+  "admin.export.connect.step_key": "Create the deploy key in the next card, copy it, and add it in your repository under Settings, Deploy keys, with \"Allow write access\" ticked.",
+  "admin.export.connect.step_test": "Test the connection, then publish. After the first publish, turn on GitHub Pages: Settings, Pages, Deploy from a branch, main, / (root).",
+  "admin.export.connect.field": "Repository address",
+  "admin.export.connect.save": "Save repository",
+  "admin.export.connect.check": "Test connection"
 }

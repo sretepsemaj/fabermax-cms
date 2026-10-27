@@ -5,6 +5,7 @@ import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import { getAdminExportStatus, type ExportIssue, type ExportStatus } from '../../features/export/admin/api';
 import BuildCard from '../../features/export/admin/components/BuildCard.astro';
+import ConnectCard from '../../features/export/admin/components/ConnectCard.astro';
 import IssuesCard from '../../features/export/admin/components/IssuesCard.astro';
 import LatestRunCard from '../../features/export/admin/components/LatestRunCard.astro';
 import PreflightCard from '../../features/export/admin/components/PreflightCard.astro';
@@ -58,7 +59,8 @@ if (repoConnection && !repoConnection.ready_for_push) deployBlockers.push(t('adm
 
 		<div class="mt-6 grid gap-5">
 			<BuildCard latestRun={latestRun} statusText={exportStatusError || readinessLabel} t={t} />
-			{repoConnection ? <RepoCard repoConnection={repoConnection} t={t} /> : null}
+			{repoConnection ? <ConnectCard repoConnection={repoConnection} t={t} /> : null}
+			{repoConnection?.owner ? <RepoCard repoConnection={repoConnection} t={t} /> : null}
 			<PublishCard repoConnection={repoConnection} latestRun={latestRun} deployBlockers={deployBlockers} t={t} />
 			<PreflightCard summary={summary} t={t} />
 			{errors.length > 0 || warnings.length > 0 ? <IssuesCard errors={errors} warnings={warnings} t={t} /> : null}
@@ -69,5 +71,7 @@ if (repoConnection && !repoConnection.ready_for_push) deployBlockers.push(t('adm
 
 <script>
 	import { initExportActions } from '../../features/export/admin/actions';
+	import { initRepositoryActions } from '../../features/export/admin/repository';
 	initExportActions();
+	initRepositoryActions();
 </script>
