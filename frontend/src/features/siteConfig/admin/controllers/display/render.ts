@@ -7,7 +7,12 @@ import {
 } from '../../../../orion/core/workflow/siteConfig';
 import { siteFontLabelForValue, siteThemeStyleVars } from '../../../core/theme';
 import type { SiteConfig } from '../../../core/types';
-import { SITE_THEME_COLOR_KEYS, SITE_THEME_LAYOUT_KEYS, SITE_THEME_RADIUS_KEYS } from '../../forms/themeFields';
+import {
+	SITE_THEME_COLOR_KEYS,
+	SITE_THEME_LAYOUT_KEYS,
+	SITE_THEME_RADIUS_KEYS,
+	themeColorValue,
+} from '../../forms/themeFields';
 import { scrollToSiteConfigCard } from './elements';
 import { optionalFontValue, primaryFontValue, setColorFieldValue, setInputValue, setTextValue } from './inputs';
 import { applyThemeVars, updateBrandingPreview } from './preview';
@@ -80,53 +85,7 @@ export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
 
 	for (const key of SITE_THEME_COLOR_KEYS) {
 		const input = root.querySelector(`#theme_colors_${key}`) as HTMLInputElement | null;
-		switch (key) {
-			case 'page_bg':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.page.bg);
-				break;
-			case 'page_panel':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.page.panel);
-				break;
-			case 'page_text':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.page.text);
-				break;
-			case 'page_text_muted':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.page.text_muted);
-				break;
-			case 'page_border':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.page.border);
-				break;
-			case 'header_bg':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.header.bg);
-				break;
-			case 'header_text':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.header.text);
-				break;
-			case 'header_border':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.header.border);
-				break;
-			case 'footer_bg':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.footer.bg);
-				break;
-			case 'footer_text':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.footer.text);
-				break;
-			case 'footer_border':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.footer.border);
-				break;
-			case 'button_bg':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.button.bg);
-				break;
-			case 'button_bg_hover':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.button.bg_hover);
-				break;
-			case 'button_text':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.button.text);
-				break;
-			case 'button_text_hover':
-				setColorFieldValue(input, formDisplay.resolvedTheme.colors.button.text_hover);
-				break;
-		}
+		setColorFieldValue(input, themeColorValue(formDisplay.resolvedTheme, key));
 	}
 
 	for (const key of SITE_THEME_LAYOUT_KEYS) {
