@@ -14,6 +14,8 @@ Run from the repo root unless noted.
 - `.venv/bin/ruff check .` and `.venv/bin/pyright`: must both pass.
 - `make main`: run backend and frontend locally.
 - `cd frontend && npm run build`: verify the frontend builds.
+- `cd frontend && npm run check`: type-check the frontend, `.astro` files
+  included.
 
 ## Modularity
 

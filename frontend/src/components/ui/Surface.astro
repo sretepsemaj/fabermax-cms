@@ -1,10 +1,12 @@
 ---
+import type { HTMLAttributes, HTMLTag } from 'astro/types';
+
 type SurfaceTone = 'surface' | 'soft' | 'plain';
 type SurfacePadding = 'none' | 'sm' | 'md' | 'lg';
 type SurfaceRadius = 'none' | 'panel' | 'card';
 
-interface Props {
-	as?: string;
+interface Props extends HTMLAttributes<'div'> {
+	as?: HTMLTag;
 	tone?: SurfaceTone;
 	padding?: SurfacePadding;
 	radius?: SurfaceRadius;

@@ -1,11 +1,12 @@
 ---
+import type { HTMLTag } from 'astro/types';
 import Container from '../ui/Container.astro';
 
 type ContainerWidth = 'site' | 'content' | 'form' | 'none';
 type ContainerPadding = 'none' | 'sm' | 'md' | 'lg';
 
 interface Props {
-	as?: string;
+	as?: HTMLTag;
 	width?: ContainerWidth;
 	padding?: ContainerPadding;
 	class?: string;

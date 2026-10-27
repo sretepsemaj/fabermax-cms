@@ -1,9 +1,11 @@
 ---
+import type { HTMLAttributes, HTMLTag } from 'astro/types';
+
 type SectionSpacing = 'hero' | 'default' | 'compact' | 'none';
 type SectionSurface = 'transparent' | 'soft' | 'panel';
 
-interface Props {
-	as?: string;
+interface Props extends HTMLAttributes<'section'> {
+	as?: HTMLTag;
 	spacing?: SectionSpacing;
 	surface?: SectionSurface;
 	class?: string;

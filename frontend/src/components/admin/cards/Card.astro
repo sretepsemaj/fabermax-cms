@@ -1,9 +1,10 @@
 ---
+import type { HTMLTag } from 'astro/types';
 import Surface from '../../ui/Surface.astro';
 
 interface Props {
 	class?: string;
-	as?: string;
+	as?: HTMLTag;
 }
 
 const { class: className = '', as = 'div', ...rest } = Astro.props;
