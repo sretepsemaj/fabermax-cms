@@ -143,7 +143,7 @@ def test_merge_allows_clearing_starter_page_lists_and_missing_fields() -> None:
         admin_message="home and about",
         model_status="completed",
         model_input={
-            "card_key": "starter_pages",
+            "card_key": "site_type",
             "card_summary": {
                 "suggested_default_pages": ["Home", "About"],
                 "suggested_templates": ["home", "content"],
@@ -159,7 +159,7 @@ def test_merge_allows_clearing_starter_page_lists_and_missing_fields() -> None:
         admin_message="clear the starter pages and let Orion choose later",
         model_status="completed",
         model_input={
-            "card_key": "starter_pages",
+            "card_key": "site_type",
             "card_summary": {
                 "suggested_default_pages": [],
                 "suggested_templates": [],
