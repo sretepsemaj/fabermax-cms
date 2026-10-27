@@ -12,7 +12,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Pretty-print Orion JSONL runtime logs with simple filters.",
         epilog=(
             "Tip:\n"
-            "  Use `make orion-log-help` to see the common Site Profile log shortcuts.\n"
+            "  `make orion-log` reads today's log for a site; see the Makefile for its options.\n"
             "  Example direct use:\n"
             "    python3 backend/app/utils/scripts/view_orion_log.py "
             "logs/runtime/orion/site_profile/setup/decide/service/2026-06-13.jsonl --last 1"
