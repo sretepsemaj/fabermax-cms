@@ -1,4 +1,4 @@
-.PHONY: setup main seed seed-admin stop backend frontend test test-postgres migration test-main test-backend hermes-human-test hermes-human-test-down \
+.PHONY: setup main seed seed-admin stop backend frontend test test-postgres migration test-main test-backend \
 	orion-log-help \
 	orion-decide-endpoint orion-decide-service orion-decide-payload \
 	orion-decide-endpoint-5 orion-decide-service-5 orion-decide-payload-5 \
@@ -57,12 +57,6 @@ migration:
 
 test-main test-backend:
 	sh scripts/dev-backend-test.sh
-
-hermes-human-test:
-	sh scripts/dev-hermes-human-test.sh
-
-hermes-human-test-down:
-	docker compose -f docker-compose.hermes.yml down
 
 # Orion logs are kept per site; pick one with ORION_SITE=<site id> (default 1).
 ORION_SITE ?= 1
