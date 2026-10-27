@@ -49,6 +49,29 @@ does not. They are not developers and will not install tools.
 - **Moving is the product.** Wix offers almost no export and Squarespace a
   partial one. FaberMax reads the public site and rebuilds it.
 
+## Design principle: logic first, Orion explains
+
+Plain code does the work that can be checked; the language model only
+explains and answers questions. This keeps Orion reliable and cheap.
+
+- Every check (DNS records, email MX records, GitHub access, import
+  results) returns the same plain shape: what was checked, pass or fail,
+  and the exact facts, such as "MX record missing: expected
+  mx1.purelymail.com, found none".
+- Every check has its own plain-text message, so the admin works with
+  Orion switched off or the model failing. Orion makes it friendlier and
+  answers "what does that mean?".
+- Orion sees one step at a time: the current step, its guide and its check
+  results, never the whole site. Calls stay short, cheap and hard to
+  confuse.
+- Written step-by-step guides (moving from Squarespace, transferring a
+  domain) carry the knowledge; Orion follows them instead of working it
+  out each time.
+- A small model by default, a stronger one only for rare hard moments,
+  within a per-site token budget.
+- Every check has tests. Log where customers get stuck; each new case
+  becomes a new check.
+
 ## Pricing (to validate, not decided)
 
 - Hypothesis: a one-time price around 50 USD to move and publish a site,
@@ -61,6 +84,9 @@ does not. They are not developers and will not install tools.
 - Orion's cost is small and measurable: in October 2026 each call used about
   750 to 2,600 input and 35 to 100 output tokens on a small model, a few
   dozen calls per setup. The real cost to watch is support time.
+- Referral links to the low-cost services FaberMax recommends (registrars,
+  Purelymail), where they offer a referral program, always disclosed on
+  the page. Small per customer, nothing extra for the customer.
 - Sell worldwide through a merchant of record (Paddle, Lemon Squeezy or
   similar) so sales tax and VAT are handled per country.
 
