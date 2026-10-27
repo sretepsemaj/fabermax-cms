@@ -201,3 +201,32 @@ def test_unknown_handoff_code_is_refused(wendy_site: Site) -> None:
     )
 
     assert_api_error(res, resource=RESOURCE, action="login", code="ADMIN_HANDOFF_INVALID", status_code=401)
+
+
+# Logging out
+
+
+def test_logging_out_on_a_site_ends_the_whole_sign_in(db: Session, wendy_site: Site) -> None:
+    add_site_user(db, "operator@example.com", operator=True)
+    app_client = _on_app("operator@example.com")
+    wendy = _redeem(*_handoff_code(app_client, wendy_site.slug))
+    fabermax = _redeem(*_handoff_code(app_client, "fabermax"))
+    other_device = _on_app("operator@example.com")
+
+    res = wendy.post("/api/admin/v1/auth/logout")
+
+    assert_api_success(res, resource=RESOURCE, action="logout")
+    for client in (wendy, fabermax, app_client):
+        assert client.get("/api/admin/v1/auth/me").status_code == 401
+    # Another device signed in on its own and stays logged in.
+    assert other_device.get("/api/admin/v1/auth/me").status_code == 200
+
+
+def test_logging_out_on_the_app_address_ends_the_site_sessions_too(db: Session, wendy_site: Site) -> None:
+    add_site_user(db, "wendy@example.com", site=wendy_site)
+    app_client = _on_app("wendy@example.com")
+    wendy = _redeem(*_handoff_code(app_client, wendy_site.slug))
+
+    app_client.post("/api/admin/v1/auth/logout")
+
+    assert wendy.get("/api/admin/v1/pages").status_code == 401

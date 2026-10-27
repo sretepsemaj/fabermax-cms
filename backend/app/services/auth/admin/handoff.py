@@ -30,8 +30,9 @@ def _hash(raw_code: str) -> str:
     return hash_session_token(f"handoff:{raw_code}")
 
 
-def create_login_handoff(db: Session, user: AdminUser, site: Site) -> str:
-    """A single-use code that logs the user in on the site's own address.
+def create_login_handoff(db: Session, user: AdminUser, site: Site, *, login_id: str | None) -> str:
+    """A single-use code that logs the user in on the site's own address, as
+    part of the sign-in `login_id`.
 
     The caller has checked that the user may open the site.
     """
@@ -43,6 +44,7 @@ def create_login_handoff(db: Session, user: AdminUser, site: Site) -> str:
             user_id=user.id,
             site_id=site.id,
             code_hash=_hash(raw_code),
+            login_id=login_id,
             expires_at=now + HANDOFF_TTL,
         )
     )
@@ -50,8 +52,9 @@ def create_login_handoff(db: Session, user: AdminUser, site: Site) -> str:
     return raw_code
 
 
-def redeem_login_handoff(db: Session, raw_code: str, site: Site | None) -> AdminUser:
-    """The user a handoff code was made for, once, on the site it was made for.
+def redeem_login_handoff(db: Session, raw_code: str, site: Site | None) -> tuple[AdminUser, str | None]:
+    """The user a handoff code was made for and their sign-in, once, on the
+    site it was made for.
 
     `site` is the site whose own address the code arrived on, None for any
     other address.
@@ -74,4 +77,4 @@ def redeem_login_handoff(db: Session, raw_code: str, site: Site | None) -> Admin
         raise handoff_invalid()
     if user is None or not user.is_active or site_role(db, user, site.id) is None:
         raise handoff_invalid()
-    return user
+    return user, handoff.login_id

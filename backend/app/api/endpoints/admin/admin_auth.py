@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import (
+    get_admin_session_cookie,
     perform_admin_login,
     perform_admin_logout,
     perform_admin_signup,
@@ -38,6 +39,7 @@ from app.services.auth.admin.handoff import (
     create_login_handoff,
     redeem_login_handoff,
 )
+from app.services.auth.admin.queries import get_admin_session_for_cookie
 from app.services.sites.access import site_role, sites_for_user
 from app.services.sites.errors import site_not_found
 from app.services.sites.hosts import is_own_address, resolve_site_for_host, site_address
@@ -212,12 +214,14 @@ def create_handoff(
     payload: AdminHandoffCreate,
     request: Request,
     user: AdminUser = Depends(require_admin_user),
+    raw_token: str = Depends(get_admin_session_cookie),
     db: Session = Depends(get_db),
 ) -> ApiResponse[AdminHandoffData]:
     site = db.execute(select(Site).where(Site.slug == payload.site_slug.strip().lower())).scalar_one_or_none()
     if site is None or site_role(db, user, site.id) is None:
         raise site_not_found()
-    code = create_login_handoff(db, user, site)
+    session = get_admin_session_for_cookie(db, raw_token)
+    code = create_login_handoff(db, user, site, login_id=session.login_id if session else None)
     address = site_address(request_host(request), site.slug)
     return ApiResponse(
         ok=True,
@@ -245,8 +249,8 @@ def redeem_handoff(
     host = request_host(request)
     site = resolve_site_for_host(db, host)
     own_site = site if site is not None and is_own_address(db, site, host) else None
-    user = redeem_login_handoff(db, payload.code, own_site)
-    raw_token, _ = create_admin_session(db, user)
+    user, login_id = redeem_login_handoff(db, payload.code, own_site)
+    raw_token, _ = create_admin_session(db, user, login_id=login_id)
     _set_session_cookie(response, raw_token)
     return ApiResponse(
         ok=True,

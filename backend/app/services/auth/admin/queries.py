@@ -39,3 +39,16 @@ def get_admin_user_for_session_cookie(
 
     return user
 
+
+
+def get_admin_session_for_cookie(db: Session, raw_token: str) -> AdminSession | None:
+    """The live session behind a cookie, or None."""
+    if not raw_token:
+        return None
+    return db.execute(
+        select(AdminSession).where(
+            AdminSession.session_token_hash == hash_session_token(raw_token),
+            AdminSession.revoked_at.is_(None),
+            AdminSession.expires_at > utc_now(),
+        )
+    ).scalar_one_or_none()

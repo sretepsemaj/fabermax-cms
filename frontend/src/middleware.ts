@@ -1,6 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
 
 import { apiFetch } from './lib/api';
+import { appLoginUrl, appOriginForSiteAddress } from './lib/appAddress';
 import { runWithForwardedRequest } from './lib/requestContext';
 import type { ApiError } from './lib/types';
 
@@ -12,6 +13,10 @@ function isSitePage(pathname: string): boolean {
 	if (APP_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) return false;
 	return !/\.[a-z0-9]+$/i.test(pathname);
 }
+
+// There is one login and sign-up, on the app's own address; a site's
+// address sends these there.
+const APP_ONLY_PATHS = ['/admin/auth', '/admin/signup', '/login', '/signup'];
 
 // Admin addresses that work before login or on any site.
 const ADMIN_SITELESS_PREFIXES = ['/admin/auth', '/admin/signup', '/admin/sites', '/admin/action/auth'];
@@ -55,6 +60,11 @@ export const onRequest = defineMiddleware((context, next) => {
 
 	return runWithForwardedRequest(context.request, context.url, async () => {
 		const { pathname } = context.url;
+		const appOrigin = appOriginForSiteAddress(context.url);
+		if (appOrigin && APP_ONLY_PATHS.includes(pathname)) {
+			const target = pathname === '/signup' || pathname === '/admin/signup' ? '/admin/signup' : '/admin/auth';
+			return context.redirect(`${appOrigin}${target}${context.url.search}`, 302);
+		}
 		if (isSiteAdminPage(pathname) && (await siteAccess('/admin/v1/site-config')) === 'missing') {
 			// Logged in, but not to this site. A 401 falls through to the page's own login redirect.
 			return new Response(SITE_NOT_AVAILABLE_HTML, {
@@ -64,7 +74,7 @@ export const onRequest = defineMiddleware((context, next) => {
 		}
 
 		const access = isSitePage(pathname) ? await siteAccess('/public/v1/site-config') : 'open';
-		if (access === 'login') return context.redirect('/admin/auth', 302);
+		if (access === 'login') return context.redirect(appLoginUrl(context.url), 302);
 
 		let response = await next();
 		if (access === 'missing') {

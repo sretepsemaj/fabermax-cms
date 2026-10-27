@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import secrets
 from datetime import timedelta
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models.admin_session import AdminSession
@@ -21,7 +22,10 @@ from app.services.sites.setup import create_new_site
 from app.utils.time import utc_now
 
 
-def create_admin_session(db: Session, user: AdminUser) -> tuple[str, AdminSession]:
+def create_admin_session(
+    db: Session, user: AdminUser, *, login_id: str | None = None
+) -> tuple[str, AdminSession]:
+    """A new session; part of the sign-in `login_id`, or the start of a new one."""
     raw_token = generate_session_token()
     token_hash = hash_session_token(raw_token)
     expires_at = utc_now() + timedelta(days=admin_session_ttl_days())
@@ -29,6 +33,7 @@ def create_admin_session(db: Session, user: AdminUser) -> tuple[str, AdminSessio
     session = AdminSession(
         user_id=user.id,
         session_token_hash=token_hash,
+        login_id=login_id or secrets.token_urlsafe(16),
         expires_at=expires_at,
     )
     db.add(session)
@@ -137,9 +142,18 @@ def revoke_admin_session_for_cookie(db: Session, raw_token: str) -> bool:
     if not session:
         return False
 
-    if session.revoked_at is None:
-        session.revoked_at = utc_now()
-        db.commit()
+    # The whole sign-in: this session and every one it handed off to or came from.
+    now = utc_now()
+    if session.login_id is None:
+        if session.revoked_at is None:
+            session.revoked_at = now
+    else:
+        db.execute(
+            update(AdminSession)
+            .where(AdminSession.login_id == session.login_id, AdminSession.revoked_at.is_(None))
+            .values(revoked_at=now)
+        )
+    db.commit()
 
     return True
 

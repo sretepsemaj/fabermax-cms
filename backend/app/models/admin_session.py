@@ -24,6 +24,10 @@ class AdminSession(Base):
     session_token_hash: Mapped[str] = mapped_column(
         String(255), unique=True, index=True, nullable=False
     )
+    # Shared by every session that came from one sign-in: the one on the app's
+    # address and those on site addresses it handed off to. Logging out ends
+    # them all. None for sessions from before sign-ins were linked.
+    login_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
     revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     created_at: Mapped[datetime] = mapped_column(

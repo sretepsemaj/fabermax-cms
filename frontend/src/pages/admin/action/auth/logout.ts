@@ -1,34 +1,27 @@
 import type { APIRoute } from 'astro';
 
-import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
+import { redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
+import { resolveApiBaseUrl, withForwardedRequestHeaders } from '../../../../lib/api';
+import { appLoginUrl } from '../../../../lib/appAddress';
 
-function joinUrl(base: string, path: string): string {
-	const b = base.endsWith('/') ? base : `${base}/`;
-	const p = path.startsWith('/') ? path.slice(1) : path;
-	return `${b}${p}`;
-}
+// Ends the whole sign-in: this address's session and every other one it
+// came from or handed off to, in this browser. Then back to the one login
+// page, on the app's own address.
+export const POST: APIRoute = async ({ request, url }) => {
+	const configured = resolveApiBaseUrl(undefined).replace(/\/+$/, '');
+	const base = configured.startsWith('/') ? `${url.origin}${configured}` : configured;
 
-function resolveSsrApiBaseUrl(origin: string): string {
-	const base = resolveApiBaseUrl(undefined);
-	const normalized = normalizeApiBase(base);
-	if (normalized) {
-		if (normalized.startsWith('/')) return `${origin}${normalized}`;
-		return normalized;
+	const headers = new Headers({ Location: appLoginUrl(url, redirectWithMessageKey('', 'admin.auth.logged_out')) });
+	try {
+		const res = await fetch(`${base}/admin/v1/auth/logout`, {
+			method: 'POST',
+			headers: withForwardedRequestHeaders({ cookie: request.headers.get('cookie') ?? '' }),
+		});
+		// Clears this address's cookie; the session behind it is already ended.
+		const setCookie = res.headers.get('set-cookie');
+		if (setCookie) headers.set('Set-Cookie', setCookie);
+	} catch {
+		// Still leave the admin; the login page shows whether a session remains.
 	}
-	return `${origin.replace(/\/$/, '')}/api`;
-}
-
-export const POST: APIRoute = async ({ request, url, redirect }) => {
-	const apiBaseUrl = resolveSsrApiBaseUrl(url.origin);
-	const logoutUrl = joinUrl(apiBaseUrl, '/admin/v1/auth/logout');
-
-	await fetch(logoutUrl, {
-		method: 'POST',
-		headers: {
-			cookie: request.headers.get('cookie') ?? '',
-		},
-		credentials: 'include',
-	});
-
-	return redirect('/admin/auth', 303);
+	return new Response(null, { status: 303, headers });
 };

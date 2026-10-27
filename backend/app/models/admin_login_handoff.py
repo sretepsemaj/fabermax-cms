@@ -28,6 +28,8 @@ class AdminLoginHandoff(Base):
         ForeignKey("sites.id", ondelete="CASCADE"), index=True, nullable=False
     )
     code_hash: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
+    # The sign-in the new session joins; see AdminSession.login_id.
+    login_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
     used_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)

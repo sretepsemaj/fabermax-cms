@@ -15,7 +15,7 @@ export const prerender = false;
 const { t } = await loadAdminContext(Astro, [
 	'admin/auth',
 ]);
-const { errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
+const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 ---
 
 <Layout title={t('admin.auth.page_title', 'Admin Auth')}>
@@ -26,6 +26,12 @@ const { errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 			backLabel={t('admin.auth.header.back', 'Back')}
 			description={t('admin.auth.description', 'Sign in to access admin pages.')}
 		/>
+
+		{statusMessage ? (
+			<AdminAlert variant="success">
+				{statusMessage}
+			</AdminAlert>
+		) : null}
 
 		{errorMessage ? (
 			<AdminAlert variant="error">

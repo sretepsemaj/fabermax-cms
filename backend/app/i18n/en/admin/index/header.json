@@ -1,4 +1,5 @@
 {
   "admin.index.header.title": "Admin",
-  "admin.index.header.body": "Work through the site in order: profile, identity, header, pages, media, footer, launch."
+  "admin.index.header.body": "Work through the site in order: profile, identity, header, pages, media, footer, launch.",
+  "admin.index.header.log_out": "Log out"
 }
