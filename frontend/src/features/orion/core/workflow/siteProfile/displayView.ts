@@ -9,7 +9,6 @@ import {
 	inferSiteProfileTypeKey,
 	siteProfileTypeLabel,
 	starterPagesForSiteProfileType,
-	starterTemplatesForPages,
 } from './siteProfileTypes';
 
 export type SiteProfileDisplay = {
@@ -25,7 +24,6 @@ function defaultLocalization(): SiteLocalization {
 	};
 }
 
-const DEFAULT_SITE_PROFILE_TEMPLATES = ['home', 'content', 'media', 'contact'] as const;
 const DEFAULT_SITE_PROFILE_PAGE_TITLES = ['Home', 'About', 'Contact'] as const;
 
 function tokenizeValue(value: string): string {
@@ -54,14 +52,11 @@ function baseSiteProfile(saved?: SiteProfile | null): SiteProfile {
 		label: 'General Website',
 		description: 'General website setup.',
 		status: 'active',
-		is_active: true,
 		media_vocabulary: {
 			roles: [],
 			collections: [],
 		},
 		localization: defaultLocalization(),
-		enabled_templates: [],
-		default_pages: [],
 		template_defaults: {},
 		setup_questions: [],
 		agent_notes: '',
@@ -160,7 +155,6 @@ function starterPagesFromSummary(summary: OrionSummary, saved?: SiteProfile | nu
 
 	if (cardKey === 'site_type' && siteProfileTypePages.length) return siteProfileTypePages;
 
-	if (saved?.default_pages.length) return saved.default_pages;
 	if (siteProfileTypePages.length) return siteProfileTypePages;
 	return buildStarterPageDefinitions(DEFAULT_SITE_PROFILE_PAGE_TITLES);
 }
@@ -172,7 +166,6 @@ function starterPagesFromProposal(proposal: OrionSiteProfileProposal, saved?: Si
 		|| siteProfileTypeMetadataValue(saved?.metadata as Record<string, unknown> | undefined);
 	const siteProfileTypePages = starterPagesForSiteProfileType(siteProfileTypeKey);
 	if (siteProfileTypePages.length) return siteProfileTypePages;
-	if (saved?.default_pages.length) return saved.default_pages;
 	return buildStarterPageDefinitions(DEFAULT_SITE_PROFILE_PAGE_TITLES);
 }
 
@@ -194,9 +187,6 @@ export function siteProfileDisplayFromProposal(
 			label: proposal.label || base.label,
 			description: proposal.description || base.description,
 			status: proposal.status || base.status,
-			is_active: proposal.is_active,
-			enabled_templates: proposal.enabled_templates.length ? proposal.enabled_templates : starterTemplatesForPages(starterPages),
-			default_pages: starterPages,
 			agent_notes: proposal.agent_notes,
 			metadata: {
 				...base.metadata,
@@ -214,16 +204,10 @@ export function siteProfileDisplayFromSummary(
 	saved: SiteProfile,
 ): SiteProfileDisplay {
 	const base = baseSiteProfile(saved);
-	const cardKey = currentSummaryCardKey(summary);
 	const profileKey = derivedProfileKey(summary, saved);
 	const siteProfileTypeKey = summarySiteProfileTypeKey(summary, saved);
 	const starterPages = starterPagesFromSummary(summary, saved);
 	const siteTypePhrase = cleanSiteTypePhrase(summary.site_type);
-	const enabledTemplates = cardKey === 'starter_pages'
-		? (summary.suggested_templates.length ? summary.suggested_templates : starterTemplatesForPages(starterPages))
-		: cardKey === 'site_type' && starterPages.length
-			? starterTemplatesForPages(starterPages)
-		: (base.enabled_templates.length ? base.enabled_templates : [...DEFAULT_SITE_PROFILE_TEMPLATES]);
 
 	return {
 		profile: {
@@ -232,8 +216,6 @@ export function siteProfileDisplayFromSummary(
 			label: labelFromProfileKey(profileKey),
 			description: descriptionFromSummary(summary) || base.description,
 			media_vocabulary: base.media_vocabulary,
-			enabled_templates: enabledTemplates,
-			default_pages: cardKey === 'starter_pages' ? starterPages : (starterPages.length ? starterPages : base.default_pages),
 			agent_notes: [
 				siteProfileTypeLabel(siteProfileTypeKey) ? `Starter setup: ${siteProfileTypeLabel(siteProfileTypeKey)}` : '',
 				siteTypePhrase ? `Site type: ${siteTypePhrase}` : '',

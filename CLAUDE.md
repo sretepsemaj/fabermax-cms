@@ -15,7 +15,7 @@ Run from the repo root unless noted.
 - `make main`: run backend and frontend locally.
 - `cd frontend && npm run build`: verify the frontend builds.
 - `cd frontend && npm run check`: type-check the frontend, `.astro` files
-  included.
+  included. Must show 0 errors.
 
 ## Modularity
 
