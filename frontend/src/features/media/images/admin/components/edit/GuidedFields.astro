@@ -1,0 +1,75 @@
+---
+// Fields for a guided image (logo or page section image): where it belongs,
+// its generated files, and the title and alt text that can be edited.
+import AdminField from '../../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../../components/admin/fields/Input.astro';
+
+import type { AdminMediaImageItem } from '../../../../core/types';
+import {
+	contextHelp,
+	contextLabel,
+	displayValue,
+	fileName,
+	labelize,
+	resolutionLabel,
+	thumbnailResolutionLabel,
+	usedVariantLabel,
+	variantHelp,
+} from './labels';
+
+type Props = {
+	item: AdminMediaImageItem;
+	cacheBust: string;
+	t: (key: string, fallback: string) => string;
+};
+
+const { item, cacheBust, t } = Astro.props;
+---
+
+<input type="hidden" name="media_role" value={item.media_role ?? ''} />
+<input type="hidden" name="collection" value={item.collection ?? item.section ?? ''} />
+<input type="hidden" name="category" value={item.category ?? ''} />
+
+<div class="grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4 text-sm">
+<div class="font-medium text-[var(--site-color-text)]">{contextLabel(item.media_role)}</div>
+<p class="text-xs leading-5 text-[var(--site-color-text-muted)]">{contextHelp(item.media_role)}</p>
+<div class="grid gap-2 text-xs text-[var(--site-color-text-muted)] sm:grid-cols-3">
+	<div><span class="font-medium text-[var(--site-color-text)]">Role:</span> {displayValue(item.media_role ? labelize(item.media_role) : '')}</div>
+	<div><span class="font-medium text-[var(--site-color-text)]">Collection:</span> {displayValue(item.collection ?? item.section)}</div>
+	<div><span class="font-medium text-[var(--site-color-text)]">Category:</span> {displayValue(item.category)}</div>
+</div>
+</div>
+
+<div class="grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4 text-xs text-[var(--site-color-text-muted)]">
+<div>
+	<div class="text-sm font-medium text-[var(--site-color-text)]">Generated files</div>
+	<p class="mt-1 leading-5">{variantHelp(item)}</p>
+</div>
+<div class="grid gap-2 sm:grid-cols-2">
+	<div class="rounded-[var(--site-radius-input)] bg-[var(--site-color-panel)] p-3">
+		<div class="font-medium text-[var(--site-color-text)]">Stored main image</div>
+		<div class="mt-1 break-all">{fileName(item.webp)}</div>
+		<div class="mt-1">Resolution: {resolutionLabel(item)}</div>
+	</div>
+	<div class="rounded-[var(--site-radius-input)] bg-[var(--site-color-panel)] p-3">
+		<div class="font-medium text-[var(--site-color-text)]">Generated thumbnail</div>
+		<div class="mt-1 break-all">{fileName(item.thumb)}</div>
+		<div class="mt-1">Resolution: {thumbnailResolutionLabel(item)}</div>
+	</div>
+</div>
+<div><span class="font-medium text-[var(--site-color-text)]">Used by this section:</span> {usedVariantLabel(item)}</div>
+{usedVariantLabel(item) === 'Thumbnail' && item.thumb ? (
+	<details class="rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-white p-2">
+		<summary class="cursor-pointer font-medium text-[var(--site-color-text)]">Preview used image</summary>
+		<img class="mt-2 max-h-40 rounded-[var(--site-radius-input)] bg-[var(--site-color-panel)] object-contain" alt={item.title || item.file || ''} src={item.thumb + cacheBust} />
+	</details>
+) : null}
+</div>
+
+<AdminField label={t('admin.media.image_edit.title', 'Title')} forId="title" help={t('admin.media.image_edit.title_guided_help', 'Primary editable metadata for guided section/logo assets.')}>
+<AdminInput type="text" id="title" name="title" value={item.title ?? ''} />
+</AdminField>
+
+<AdminField label={t('admin.media.image_edit.alt_text', 'Alt text')} forId="alt_text" help={t('admin.media.image_edit.alt_text_help', 'Describes the image for screen readers. Leave empty to use the title.')}>
+<AdminInput type="text" id="alt_text" name="alt_text" value={item.alt_text ?? ''} />
+</AdminField>
