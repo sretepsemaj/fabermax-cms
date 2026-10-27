@@ -1,0 +1,153 @@
+// Wires up the page sections editor: select, move, add, delete and sync.
+import { sectionItem } from './cards';
+import { selectedPickerLayout, selectedPickerType, updateLayoutPreview, updatePicker } from './picker';
+import { inputValue, readSections, registryData, sectionId } from './read';
+import { refreshSummaries } from './summary';
+
+function sync(editor: HTMLElement): void {
+	// Keep both sets of fields in the DOM so switching layouts does not discard
+	// unsaved text or an existing image. Only the active layout is displayed.
+	editor.querySelectorAll<HTMLElement>('[data-section-editor-card][data-section-type="hero"]').forEach((card) => {
+		const statement = inputValue(card.querySelector('[data-section-layout-select]')) === 'hero.statement';
+		card.querySelector('[data-hero-statement-fields]')?.classList.toggle('hidden', !statement);
+		card.querySelector('[data-hero-standard-fields]')?.classList.toggle('hidden', statement);
+	});
+	const hidden = editor.querySelector('#contentJson') as HTMLTextAreaElement | null;
+	if (!hidden) return;
+	hidden.value = JSON.stringify({ schema: 'page.sections.v1', sections: readSections(editor) }, null, 2);
+	refreshSummaries(editor);
+}
+
+function updateMoveButtons(editor: HTMLElement): void {
+	const items = Array.from(editor.querySelectorAll('[data-page-section]'));
+	items.forEach((item, index) => {
+		(item.querySelector('[data-section-move="up"]') as HTMLButtonElement | null)?.toggleAttribute('disabled', index === 0);
+		(item.querySelector('[data-section-move="down"]') as HTMLButtonElement | null)?.toggleAttribute('disabled', index === items.length - 1);
+	});
+}
+
+function updateThumbnailControls(root: ParentNode): void {
+	root.querySelectorAll?.('[data-section-thumbnails]').forEach((group) => {
+		const items = Array.from(group.querySelectorAll('[data-section-thumbnail-item]')) as HTMLElement[];
+		items.forEach((item, index) => {
+			item.dataset.thumbnailIndex = String(index);
+			(item.querySelector('[data-thumbnail-number]') as HTMLElement | null)!.textContent = String(index + 1);
+			(item.querySelector('[data-thumbnail-move="up"]') as HTMLButtonElement | null)?.toggleAttribute('disabled', index === 0);
+			(item.querySelector('[data-thumbnail-move="down"]') as HTMLButtonElement | null)?.toggleAttribute('disabled', index === items.length - 1);
+		});
+	});
+}
+
+function setEmptyState(editor: HTMLElement): void {
+	const hasSections = Boolean(editor.querySelector('[data-page-section]'));
+	(editor.querySelector('[data-section-empty-state]') as HTMLElement | null)?.classList.toggle('hidden', hasSections);
+}
+
+function selectSection(editor: HTMLElement, id: string): void {
+	editor.querySelectorAll('[data-page-section]').forEach((item) => {
+		const active = (item as HTMLElement).dataset.sectionId === id;
+		(item as HTMLElement).dataset.active = active ? 'true' : 'false';
+		item.classList.toggle('border-[var(--site-color-text)]', active);
+		item.classList.toggle('shadow-sm', active);
+		item.classList.toggle('border-[var(--site-color-border-soft)]', !active);
+	});
+	editor.querySelectorAll('[data-section-editor-card]').forEach((card) => {
+		const active = (card as HTMLElement).dataset.sectionId === id;
+		(card as HTMLElement).dataset.active = active ? 'true' : 'false';
+		card.classList.toggle('hidden', !active);
+	});
+	setEmptyState(editor);
+}
+
+export function initPageSectionsEditor(root: ParentNode | null = document): void {
+	root?.querySelectorAll?.('[data-page-sections-editor]').forEach((node) => {
+		const editor = node as HTMLElement;
+		if (editor.dataset.initialized === 'true') return;
+		editor.dataset.initialized = 'true';
+		const registry = registryData(editor);
+		const template = editor.dataset.sectionTemplate || '';
+		const form = editor.closest('form');
+		const list = editor.querySelector('[data-page-section-list]') as HTMLElement | null;
+		const typeSelect = editor.querySelector('[data-section-type-select]');
+		const pickerLayoutSelect = editor.querySelector('[data-section-picker-card] [data-section-layout-select]');
+		if (!list) return;
+
+		typeSelect?.addEventListener('change', () => updatePicker(editor));
+		pickerLayoutSelect?.addEventListener('change', () => updateLayoutPreview(editor));
+		editor.addEventListener('input', () => sync(editor));
+		editor.addEventListener('change', () => sync(editor));
+		form?.addEventListener('submit', () => sync(editor));
+
+		editor.addEventListener('click', (event) => {
+			const target = event.target as HTMLElement | null;
+			if (!target) return;
+			if (target.closest('[data-add-page-section]')) {
+				const entry = registry[selectedPickerType(editor)] || Object.values(registry)[0];
+				if (!entry) return;
+				const section = { id: sectionId(), type: entry.type, layout: selectedPickerLayout(editor) || entry.defaultLayout, content: entry.defaultContent || {} };
+				list.appendChild(sectionItem(section, registry, template));
+				(window as any).initImagePathPickers?.(list);
+				updateMoveButtons(editor);
+				updateThumbnailControls(editor);
+				refreshSummaries(editor);
+				selectSection(editor, section.id);
+				sync(editor);
+				return;
+			}
+
+			const item = target.closest('[data-page-section]') as HTMLElement | null;
+			if (!item) return;
+			const id = item.dataset.sectionId || '';
+			const thumbnailMove = target.closest('[data-thumbnail-move]') as HTMLElement | null;
+			if (thumbnailMove) {
+				const thumbnail = thumbnailMove.closest('[data-section-thumbnail-item]') as HTMLElement | null;
+				if (!thumbnail) return;
+				if (thumbnailMove.dataset.thumbnailMove === 'up') thumbnail.previousElementSibling?.before(thumbnail);
+				else thumbnail.nextElementSibling?.after(thumbnail);
+				updateThumbnailControls(item);
+				refreshSummaries(editor);
+				sync(editor);
+				return;
+			}
+			if (target.closest('[data-section-delete]')) {
+				const next = item.nextElementSibling || item.previousElementSibling;
+				item.remove();
+				updateMoveButtons(editor);
+				if (next instanceof HTMLElement) selectSection(editor, next.dataset.sectionId || '');
+				else setEmptyState(editor);
+				sync(editor);
+				return;
+			}
+			const move = target.closest('[data-section-move]') as HTMLElement | null;
+			if (move) {
+				if (move.dataset.sectionMove === 'up') item.previousElementSibling?.before(item);
+				else item.nextElementSibling?.after(item);
+				updateMoveButtons(editor);
+				refreshSummaries(editor);
+				selectSection(editor, id);
+				sync(editor);
+				return;
+			}
+			selectSection(editor, id);
+		});
+
+		list.addEventListener('keydown', (event) => {
+			if (event.key !== 'Enter' && event.key !== ' ') return;
+			const target = event.target as HTMLElement | null;
+			if (!target || target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return;
+			const item = target.closest('[data-page-section]') as HTMLElement | null;
+			if (!item) return;
+			event.preventDefault();
+			selectSection(editor, item.dataset.sectionId || '');
+		});
+
+		updatePicker(editor);
+		updateMoveButtons(editor);
+		updateThumbnailControls(editor);
+		refreshSummaries(editor);
+		const first = editor.querySelector('[data-page-section]') as HTMLElement | null;
+		if (first) selectSection(editor, first.dataset.sectionId || '');
+		else setEmptyState(editor);
+		sync(editor);
+	});
+}
