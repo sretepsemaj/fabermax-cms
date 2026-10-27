@@ -1,0 +1,23 @@
+[Unit]
+Description=FaberMax CMS frontend
+After=network.target fabermax-cms-backend.service
+
+[Service]
+User=fabermax
+Group=fabermax
+WorkingDirectory=/srv/fabermax-cms/current/frontend
+EnvironmentFile=/etc/fabermax-cms/live.env
+Environment=HOST=127.0.0.1
+Environment=PORT=3200
+Environment=NODE_ENV=production
+Environment=PATH=/usr/local/lib/nodejs/current/bin:/usr/bin:/bin
+ExecStart=/usr/local/lib/nodejs/current/bin/node dist/server/entry.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,40 @@
+# Live web server for the FaberMax CMS. Installed as /etc/caddy/Caddyfile;
+# see ops/README.md.
+#
+# cms.fabermax.com is the app (landing pages, login, sign-up); every site has
+# its own address, <slug>.cms.fabermax.com. Certificates are requested on
+# demand, the first time an address is opened, and only after the backend
+# confirms the address belongs to the installation.
+
+{
+	email aaron@fabermax.com
+	on_demand_tls {
+		ask http://127.0.0.1:4200/internal/tls-allowed
+	}
+}
+
+cms.fabermax.com, *.cms.fabermax.com {
+	tls {
+		on_demand
+	}
+
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Only the API and media go to the backend. /internal stays unreachable
+	# from the internet.
+	@backend path /api/* /media/*
+	handle @backend {
+		reverse_proxy 127.0.0.1:4200
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3200
+	}
+}
