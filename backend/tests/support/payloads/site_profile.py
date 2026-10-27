@@ -41,3 +41,23 @@ SITE_PROFILE_REPLACE_RESULT: dict[str, Any] = {
     **SITE_PROFILE_REPLACE,
     "metadata": {"source": "pytest", "starter_page_paths": []},
 }
+
+
+def site_profile_update_payload(site_profile: dict[str, Any]) -> dict[str, Any]:
+    """A PUT /site-profile body built from a stored profile."""
+    return {
+        key: site_profile[key]
+        for key in (
+            "profile_key",
+            "profile_version",
+            "label",
+            "description",
+            "status",
+            "media_vocabulary",
+            "localization",
+            "template_defaults",
+            "setup_questions",
+            "agent_notes",
+            "metadata",
+        )
+    }

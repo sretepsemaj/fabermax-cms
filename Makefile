@@ -1,4 +1,4 @@
-.PHONY: setup main seed seed-admin stop backend frontend test test-postgres migration test-main test-backend \
+.PHONY: setup main seed seed-admin stop backend frontend test test-postgres migration \
 	orion-log-help \
 	orion-decide-endpoint orion-decide-service orion-decide-payload \
 	orion-decide-endpoint-5 orion-decide-service-5 orion-decide-payload-5 \
@@ -54,9 +54,6 @@ migration:
 	@tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && cd backend && \
 		DATA_DIR="$$tmp" DATABASE_URL="sqlite:///$$tmp/migration.db" ../.venv/bin/alembic upgrade head && \
 		DATA_DIR="$$tmp" DATABASE_URL="sqlite:///$$tmp/migration.db" ../.venv/bin/alembic revision --autogenerate -m "$(m)"
-
-test-main test-backend:
-	sh scripts/dev-backend-test.sh
 
 # Orion logs are kept per site; pick one with ORION_SITE=<site id> (default 1).
 ORION_SITE ?= 1
