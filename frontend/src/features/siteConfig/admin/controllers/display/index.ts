@@ -4,11 +4,8 @@ import { bindBrandingCardController } from './brandingCard';
 import { bindComponentsCardController } from './componentsCard';
 import { bindThemeCardController } from './themeCard';
 import { bindTypographyCardController } from './typographyCard';
-import {
-	bindRenderListeners,
-	collectDisplayElements,
-	renderDisplay,
-} from './shared';
+import { collectDisplayElements } from './elements';
+import { bindRenderListeners, renderDisplay } from './render';
 import type { DisplayLabels, SavedDisplay, SiteConfigDisplayRuntime } from './types';
 
 export function initDisplayController(root: HTMLElement): void {

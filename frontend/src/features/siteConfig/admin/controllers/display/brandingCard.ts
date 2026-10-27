@@ -3,7 +3,8 @@ import { loadOrionState, saveOrionState } from '../../../../orion/core/storage';
 import { createWorkflowHandoffMessage } from '../../../../orion/core/workflow/shared/handoff';
 import { createWorkflowForDomain } from '../../../../orion/core/workflow/state';
 import type { SiteConfigDisplayRuntime } from './types';
-import { committedSiteConfigSummary, isRecord, scrollToSiteConfigCard, siteConfigSummaryFromSite } from './shared';
+import { scrollToSiteConfigCard } from './elements';
+import { committedSiteConfigSummary, isRecord, siteConfigSummaryFromSite } from './summary';
 
 export function bindBrandingCardController(runtime: SiteConfigDisplayRuntime): void {
 	const { elements, root } = runtime;
