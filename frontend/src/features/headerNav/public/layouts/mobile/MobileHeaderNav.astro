@@ -2,6 +2,7 @@
 import { withBasePath } from '../../../../../lib/publicPath';
 import { HEADER_NAV_RENDER_DEFAULTS } from '../../../core/defaults';
 import type { NavItem } from '../../../core/types';
+import MenuIcon from './MenuIcon.astro';
 
 interface Props {
 	resolvedSiteName: string;
@@ -61,10 +62,7 @@ const mobileBrandGridStyle = `grid-template-columns: ${HEADER_NAV_RENDER_DEFAULT
 				) : null}
 			</a>
 
-			<span class="menu-icon" aria-hidden="true">
-				<span></span>
-				<span></span>
-			</span>
+			<MenuIcon />
 		</div>
 	</summary>
 
@@ -84,42 +82,5 @@ const mobileBrandGridStyle = `grid-template-columns: ${HEADER_NAV_RENDER_DEFAULT
 <style>
 	summary::-webkit-details-marker {
 		display: none;
-	}
-
-	.menu-icon {
-		position: relative;
-		display: inline-block;
-		width: 24px;
-		height: 20px;
-		color: currentColor;
-	}
-
-	.menu-icon span {
-		position: absolute;
-		left: 0;
-		width: 100%;
-		height: 2px;
-		background: currentColor;
-		transition:
-			top 0.25s ease,
-			transform 0.25s ease;
-	}
-
-	.menu-icon span:nth-child(1) {
-		top: 4px;
-	}
-
-	.menu-icon span:nth-child(2) {
-		top: 14px;
-	}
-
-	details[open] .menu-icon span:nth-child(1) {
-		top: 9px;
-		transform: rotate(45deg);
-	}
-
-	details[open] .menu-icon span:nth-child(2) {
-		top: 9px;
-		transform: rotate(-45deg);
 	}
 </style>
