@@ -30,6 +30,8 @@ os.environ.update(
         "DATABASE_URL": POSTGRES_TEST_URL if ON_POSTGRES else f"sqlite:///{_TEST_DB_PATH}",
         "ENV": "test",
         "ADMIN_SESSION_COOKIE_SECURE": "false",
+        # Orion logs from tests stay out of the repository's logs folder.
+        "CMS_RUNTIME_LOG_DIR": str(_TEST_ROOT / "logs" / "runtime"),
     }
 )
 

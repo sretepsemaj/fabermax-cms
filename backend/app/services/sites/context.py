@@ -21,6 +21,11 @@ def active_site_id(db: Session) -> int:
     return site_id if site_id is not None else get_default_site(db).id
 
 
+def bound_site_id() -> int | None:
+    """The site bound to this request, without the default-site fallback or a database."""
+    return _active_site_id.get()
+
+
 def bind_site(site_id: int) -> None:
     """Set the site for the rest of the current request.
 
