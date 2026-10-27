@@ -2,7 +2,8 @@
 
 Multi-site website builder. FastAPI and SQLAlchemy backend in `backend/app`,
 Astro admin and site pages in `frontend/`, Orion agent contracts in `orion/`.
-Active plan: `orion/workflows/site-tenancy-plan.md`.
+Plans: `orion/workflows/site-tenancy-plan.md` (Phase 8 left) and
+`orion/workflows/migration-plan.md` (moving sites off subscription builders).
 
 ## Commands
 
