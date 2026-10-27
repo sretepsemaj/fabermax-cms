@@ -22,6 +22,9 @@ REDEEM_URL = "/api/admin/v1/auth/handoff/redeem"
 RESOURCE = "admin.auth"
 # The app's own address in local development.
 APP = "http://localhost:3000"
+# The live app's address, as the web server in front of it reports it.
+LIVE_APP = {"X-Forwarded-Host": "cms.fabermax.com", "X-Forwarded-Proto": "https"}
+WAIT_FOR_CERTIFICATE = "app.api.endpoints.admin.admin_auth.wait_for_certificate"
 
 
 @pytest.fixture
@@ -201,6 +204,31 @@ def test_unknown_handoff_code_is_refused(wendy_site: Site) -> None:
     )
 
     assert_api_error(res, resource=RESOURCE, action="login", code="ADMIN_HANDOFF_INVALID", status_code=401)
+
+
+def test_https_handoff_waits_for_the_sites_certificate(
+    db: Session, wendy_site: Site, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    add_site_user(db, "wendy@example.com", site=wendy_site)
+    waited: list[str] = []
+    monkeypatch.setattr(WAIT_FOR_CERTIFICATE, waited.append)
+    client = _on_app("wendy@example.com")
+
+    client.post(HANDOFF_URL, json={"site_slug": wendy_site.slug}, headers=LIVE_APP)
+
+    assert waited == ["wendy-foster-creative.cms.fabermax.com"]
+
+
+def test_http_handoff_does_not_wait_for_a_certificate(
+    db: Session, wendy_site: Site, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    add_site_user(db, "wendy@example.com", site=wendy_site)
+    waited: list[str] = []
+    monkeypatch.setattr(WAIT_FOR_CERTIFICATE, waited.append)
+
+    _handoff_code(_on_app("wendy@example.com"), wendy_site.slug)
+
+    assert waited == []
 
 
 # Logging out

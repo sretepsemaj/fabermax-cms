@@ -41,6 +41,7 @@ from app.services.auth.admin.handoff import (
 )
 from app.services.auth.admin.queries import get_admin_session_for_cookie
 from app.services.sites.access import site_role, sites_for_user
+from app.services.sites.certificates import wait_for_certificate
 from app.services.sites.errors import site_not_found
 from app.services.sites.hosts import is_own_address, resolve_site_for_host, site_address
 
@@ -220,13 +221,17 @@ def create_handoff(
     site = db.execute(select(Site).where(Site.slug == payload.site_slug.strip().lower())).scalar_one_or_none()
     if site is None or site_role(db, user, site.id) is None:
         raise site_not_found()
+    address = site_address(request_host(request), site.slug)
+    scheme = request_scheme(request)
+    if scheme == "https":
+        # Before the code is made, so the wait does not eat into its minute.
+        wait_for_certificate(address)
     session = get_admin_session_for_cookie(db, raw_token)
     code = create_login_handoff(db, user, site, login_id=session.login_id if session else None)
-    address = site_address(request_host(request), site.slug)
     return ApiResponse(
         ok=True,
         data=AdminHandoffData(
-            redirect_url=f"{request_scheme(request)}://{address}/admin/action/auth/handoff?code={code}"
+            redirect_url=f"{scheme}://{address}/admin/action/auth/handoff?code={code}"
         ),
         meta=ApiMeta(resource="admin.auth", action="create"),
         error=None,
