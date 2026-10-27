@@ -4,6 +4,8 @@ from typing import Any
 
 
 def default_site_config() -> dict[str, Any]:
+    """Where every new site starts: plain and neutral, with one blue accent,
+    so the customer's own colors, logo and photos make it theirs."""
     return {
         "identity": {
             "site_name": "My Site",
@@ -13,33 +15,33 @@ def default_site_config() -> dict[str, Any]:
         "theme": {
             "preset_key": None,
             "fonts": {
-                "primary": 'Montserrat, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-                "brand": 'Montserrat, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-                "nav": 'Montserrat, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+                "primary": 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+                "brand": 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+                "nav": 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
             },
             "colors": {
                 "page": {
-                    "bg": "#fffef4",
-                    "panel": "#f3f7d9",
-                    "text": "#243018",
-                    "text_muted": "#556348",
-                    "border": "#7a8b4d",
+                    "bg": "#fafaf7",
+                    "panel": "#f1f0ea",
+                    "text": "#16181d",
+                    "text_muted": "#5b6170",
+                    "border": "#e3e1d9",
                 },
                 "header": {
-                    "bg": "#f8f3c4",
-                    "text": "#243018",
-                    "border": "#7a8b4d",
+                    "bg": "#fafaf7",
+                    "text": "#16181d",
+                    "border": "#e3e1d9",
                 },
                 "footer": {
-                    "bg": "#dbe6b0",
-                    "text": "#2b381c",
-                    "border": "#6e8046",
+                    "bg": "#16181d",
+                    "text": "#e9e7e1",
+                    "border": "#2a2d35",
                 },
                 "button": {
-                    "bg": "#556b2f",
-                    "bg_hover": "#445625",
-                    "text": "#fffef4",
-                    "text_hover": "#fffef4",
+                    "bg": "#1e40af",
+                    "bg_hover": "#1e3a8a",
+                    "text": "#ffffff",
+                    "text_hover": "#ffffff",
                 },
             },
             "layout": {
