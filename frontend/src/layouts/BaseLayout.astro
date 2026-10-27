@@ -45,7 +45,11 @@ let navItems: NavItem[] = [];
 let headerNav: HeaderNavSettings | null = null;
 let footer: FooterSettings | null = null;
 const isPublicSite = !/^\/admin(?:\/|$)/.test(withoutBasePath(Astro.url.pathname));
-const isAdminPage = Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/admin/auth');
+// Log in and sign up come before login, so they take the site's public look,
+// not the admin's (which needs a login to load).
+const PRE_LOGIN_PATHS = ['/admin/auth', '/admin/signup'];
+const isAdminPage =
+	Astro.url.pathname.startsWith('/admin') && !PRE_LOGIN_PATHS.some((path) => Astro.url.pathname.startsWith(path));
 
 try {
 	const composed = isAdminPage
