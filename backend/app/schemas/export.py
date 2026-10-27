@@ -152,3 +152,43 @@ class ExportPublishData(BaseModel):
 
 class ExportRunData(BaseModel):
     run: ExportRun
+
+
+# A GitHub account name, then a repository name, as GitHub allows them.
+_GITHUB_REPOSITORY = re.compile(
+    r"(?P<owner>[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)/(?P<repo>[A-Za-z0-9._-]{1,100})"
+)
+# The forms people paste: the page address, the clone addresses, or owner/repo.
+_GITHUB_PREFIXES = ("https://github.com/", "http://github.com/", "https://www.github.com/", "github.com/", "git@github.com:")
+
+
+class ExportRepositoryUpdate(BaseModel):
+    """Body for PUT /admin/v1/export/repository: the site's GitHub repository."""
+    model_config = ConfigDict(extra="forbid")
+
+    repository: str = Field(..., min_length=3, max_length=300)
+
+    @field_validator("repository")
+    @classmethod
+    def normalize_repository(cls, value: str) -> str:
+        """Any common form of a GitHub repository address, as owner/repo."""
+        text = value.strip()
+        for prefix in _GITHUB_PREFIXES:
+            if text.lower().startswith(prefix):
+                text = text[len(prefix):]
+                break
+        text = text.rstrip("/")
+        text = text.removesuffix(".git")
+        match = _GITHUB_REPOSITORY.fullmatch(text)
+        if match is None or match["repo"] in {".", ".."}:
+            raise ValueError("repository must be a GitHub repository, such as https://github.com/owner/name")
+        return f"{match['owner']}/{match['repo']}"
+
+
+class ExportRepositoryCheck(BaseModel):
+    reachable: bool
+    message: str
+
+
+class ExportRepositoryCheckData(BaseModel):
+    result: ExportRepositoryCheck

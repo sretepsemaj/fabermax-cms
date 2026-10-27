@@ -1,0 +1,45 @@
+---
+// Connect the site to the customer's own GitHub repository: the steps, the
+// address field, and a check that FaberMax's deploy key can reach it.
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import Button from '../../../../components/ui/Button.astro';
+import type { ExportRepoConnection } from '../api';
+
+type Props = {
+	repoConnection: ExportRepoConnection;
+	t: (key: string, fallback: string) => string;
+};
+
+const { repoConnection, t } = Astro.props;
+const connected = Boolean(repoConnection.owner && repoConnection.repo);
+const current = connected ? `${repoConnection.owner}/${repoConnection.repo}` : '';
+const link = 'font-semibold text-[var(--site-color-text)] underline';
+---
+
+<AdminCard>
+	<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.connect.title', 'Your GitHub repository')}</h2>
+	<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+		{t('admin.export.connect.body', 'Your site is published to a repository in your own GitHub account, and GitHub Pages hosts it for free. FaberMax can only reach that one repository, with a key you can remove at any time.')}
+	</p>
+
+	<details class="mt-4 rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] px-4 py-3 text-sm" open={!connected}>
+		<summary class="cursor-pointer font-semibold text-[var(--site-color-text)]">{t('admin.export.connect.steps_title', 'How to connect')}</summary>
+		<ol class="mt-3 grid list-decimal gap-2 pl-5 leading-6 text-[var(--site-color-text-muted)]">
+			<li><a class={link} href="https://github.com/signup" target="_blank" rel="noopener">{t('admin.export.connect.step_account', 'Create a free GitHub account')}</a>{t('admin.export.connect.step_account_note', ', or sign in to yours.')}</li>
+			<li><a class={link} href="https://github.com/new" target="_blank" rel="noopener">{t('admin.export.connect.step_repo', 'Create a new repository')}</a>{t('admin.export.connect.step_repo_note', ': give it a name, make it Public, and tick "Add a README file".')}</li>
+			<li>{t('admin.export.connect.step_paste', 'Paste the address of your repository below and save it.')}</li>
+			<li>{t('admin.export.connect.step_key', 'Create the deploy key in the next card, copy it, and add it in your repository under Settings, Deploy keys, with "Allow write access" ticked.')}</li>
+			<li>{t('admin.export.connect.step_test', 'Test the connection, then publish. After the first publish, turn on GitHub Pages: Settings, Pages, Deploy from a branch, main, / (root).')}</li>
+		</ol>
+	</details>
+
+	<div class="mt-4 grid gap-2 md:grid-cols-[1fr_auto_auto] md:items-end">
+		<label class="grid gap-1 text-sm">
+			{t('admin.export.connect.field', 'Repository address')}
+			<input id="export-repository" value={current} placeholder="https://github.com/your-name/your-site" class="rounded border px-3 py-2" />
+		</label>
+		<Button type="button" data-repository-save>{t('admin.export.connect.save', 'Save repository')}</Button>
+		<Button type="button" variant="outline" data-repository-check disabled={!connected}>{t('admin.export.connect.check', 'Test connection')}</Button>
+	</div>
+	<p id="export-repository-status" class="mt-2 text-sm text-[var(--site-color-text-muted)]" aria-live="polite"></p>
+</AdminCard>
