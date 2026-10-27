@@ -1,6 +1,6 @@
 # Site Tenancy and Schema Standardization Plan
 
-Status: draft for review, 2026-10-26. No code changes until approved.
+Status: Phases 0 to 7 done, 2026-10-27. Next: going live (see "Before going live"), then Phase 8.
 
 ## Goal
 
@@ -20,6 +20,53 @@ Done means:
 
 Non-goals for this plan: billing, public self-serve signup, custom domains,
 the migration-from-other-builders tool. They build on top of this.
+
+## Progress (2026-10-27)
+
+| Phase | State | What it delivered |
+| --- | --- | --- |
+| 0 Safety net | done | pytest suite with an isolated database per test; `make test` |
+| 1 Schema audit | done | 97 findings, `orion/workflows/schema-audit*.md` |
+| 2 Alembic | done | migrations replace hand-written ALTERs; pre-Alembic databases are adopted |
+| 3 Schema standard | done | strict request schemas, read schemas never reject stored data |
+| 4 Sites | done | every content row has a site; per-site media, exports, deploy keys and publish target; Wendy is site 1 |
+| 5 Isolation | done | the address picks the site (`<slug>.cms.fabermax.com`); members and operators only; tests prove every admin, Orion and public route, and each domain's data |
+| 6 Login and signup | done | one login on the app's address with a handoff to the site's address; site picker; logout ends the whole sign-in; invite-only signup that creates the site; FaberMax is site 2, owned by aaron@fabermax.com |
+| 7 Postgres | done locally | see Phase 7 below |
+
+Also done along the way: a site's images are served under the same rules as
+its pages, and Orion's runtime log is kept per site
+(`logs/runtime/orion/sites/<site id>/`).
+
+Signup stays invite only until billing exists (owner decision, 2026-10-26).
+
+## Before going live
+
+Owner decision: get the local setup working first (done), then secure the
+VPS. Open items:
+
+- Web server in front of the app with HTTPS for `cms.fabermax.com` and
+  `*.cms.fabermax.com`; wildcard DNS record.
+- A production Postgres role with a password and only the rights it needs.
+- A real `ADMIN_SESSION_PEPPER` (setting it logs everyone out once),
+  secure cookies, `CMS_DEFAULT_SITE=fabermax` so the app's address shows the
+  FaberMax landing pages.
+- Migrations as a deliberate step after a backup, not on every start: today
+  `init_db()` migrates when the backend starts.
+- Backend and frontend as system services that restart on reboot.
+- Scheduled database backups.
+
+Smaller known gaps:
+
+- A missing page on the default site shows "Not found" but answers 200.
+- "Log out of all devices" (logout today ends one sign-in in one browser).
+- A screen to build a site from the operator's account; until then
+  `admin_access.py create-site` and `create_admin_invite.py --site-name`.
+- Two Orion site-profile tests fail since before this plan; Orion was left
+  alone on purpose.
+
+The "Current State" section below describes the installation before this
+plan started.
 
 ## Current State (verified 2026-10-26)
 
@@ -264,6 +311,17 @@ Only after Phases 3 to 6 pass.
 4. Remove the SQLite-only code paths that are no longer needed.
 
 Exit: production runs on Postgres; SQLite remains for local dev and tests.
+
+Outcome (2026-10-27): Postgres 16 runs on the VPS, reached over the local
+socket by the `aaron` role. Local development uses `fabermax_cms` (set in
+`.env.local`); `make test-postgres` runs the whole suite on
+`fabermax_cms_test`. `copy_to_postgres.py` copied Wendy's database (69 rows)
+after a dry run; all 19 data endpoints and the export preflight matched
+SQLite. No compose service: Docker is not installed. `backend/data/app.db`
+is kept, frozen, as the pre-Postgres copy. The tests of data migrations
+0003, 0004 and 0007 run on SQLite only, since those never run on Postgres
+with data; every later migration must pass on both. Step 4 is not done: the SQLite paths stay
+for tests and local fallback.
 
 ### Phase 8: Customizable section templates (L)
 
