@@ -1,6 +1,6 @@
 {
   "template": "content",
-  "source": "content-proposals/cp4/writing.create.json",
+  "source": "backend/tests/fixtures/content_proposals/cp4/writing.create.json",
   "content": {
     "schema": "page.sections.v1",
     "sections": [

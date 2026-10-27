@@ -1,6 +1,6 @@
 {
   "template": "home",
-  "source": "content-proposals/cp6/home.update.json",
+  "source": "backend/tests/fixtures/content_proposals/cp6/home.update.json",
   "content": {
     "schema": "page.sections.v1",
     "sections": [

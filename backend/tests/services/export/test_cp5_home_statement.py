@@ -25,7 +25,7 @@ from tests.services.export.test_cp2_destinations import (
 )
 from tests.services.export.test_cp4_writing import StagingApi, TextContent, seed_staging
 
-PROPOSAL = REPO / 'content-proposals/cp5/home.update.json'
+PROPOSAL = REPO / 'backend/tests/fixtures/content_proposals/cp5/home.update.json'
 QUOTE = 'If you have one foot in the canoe and one foot in the boat, you will end up in the river.'
 ATTRIBUTION = '– Native proverb'
 PARAGRAPHS = [
@@ -52,7 +52,7 @@ def apply_staged_proposals(api: StagingApi) -> int:
     pages = api.request('GET', '/api/admin/v1/pages')['data']['items']
     home = next(page for page in pages if page['path'] == '/')
     validate_baseline(home['content'], payload['content'])
-    writing_payload = json.loads((REPO / 'content-proposals/cp4/writing.create.json').read_text())
+    writing_payload = json.loads((REPO / 'backend/tests/fixtures/content_proposals/cp4/writing.create.json').read_text())
     writing = api.request('POST', '/api/admin/v1/pages', writing_payload, status=201)['data']['page']
     assert writing['published'] is False
     api.request('PATCH', f"/api/admin/v1/pages/{writing['id']}", {'published': True})

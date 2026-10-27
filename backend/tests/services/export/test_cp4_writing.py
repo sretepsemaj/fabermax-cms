@@ -29,7 +29,7 @@ from tests.services.export.test_cp2_destinations import (
     run,
 )
 
-PAYLOAD_PATH = REPO / 'content-proposals/cp4/writing.create.json'
+PAYLOAD_PATH = REPO / 'backend/tests/fixtures/content_proposals/cp4/writing.create.json'
 MESSAGE = 'There’s more to come. Please check back for writing and updates.'
 
 

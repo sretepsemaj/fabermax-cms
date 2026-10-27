@@ -31,11 +31,11 @@ from tests.services.export.test_cp5_home_statement import (
     apply_staged_proposals,
 )
 
-HOME_PROPOSAL = REPO / 'content-proposals/cp6/home.update.json'
+HOME_PROPOSAL = REPO / 'backend/tests/fixtures/content_proposals/cp6/home.update.json'
 
 
 def validate_home_baseline(current: dict) -> None:
-    if current != json.loads((REPO / 'content-proposals/cp5/home.update.json').read_text())['content']:
+    if current != json.loads((REPO / 'backend/tests/fixtures/content_proposals/cp5/home.update.json').read_text())['content']:
         raise ValueError('Homepage differs from CP5 baseline; review before applying CP6 feedback')
 
 
@@ -93,12 +93,12 @@ def apply_theme(api: StagingApi) -> None:
     api.app.include_router(config_router, prefix='/api/admin/v1/site-config')
     api.app.include_router(header_router, prefix='/api/admin/v1/header-nav')
     before = api.request('GET', '/api/admin/v1/site-config')['data']
-    proposal = json.loads((REPO / 'content-proposals/cp6/site-theme.patch.json').read_text())
+    proposal = json.loads((REPO / 'backend/tests/fixtures/content_proposals/cp6/site-theme.patch.json').read_text())
     after = api.request('PATCH', '/api/admin/v1/site-config', proposal)['data']
     assert after['identity'] == before['identity'] and after['seo_defaults'] == before['seo_defaults']
     assert after['theme']['fonts'] == proposal['theme']['fonts']
     assert after['theme']['colors']['page'] == proposal['theme']['colors']['page']
-    header = json.loads((REPO / 'content-proposals/cp6/header.update.json').read_text())
+    header = json.loads((REPO / 'backend/tests/fixtures/content_proposals/cp6/header.update.json').read_text())
     saved = api.request('PUT', '/api/admin/v1/header-nav', header)['data']
     for key in ('layout_preset', 'sticky', 'header_height', 'brand_max_logo_height', 'nav_font_size', 'nav_text_transform'):
         assert saved[key] == header[key]
@@ -116,7 +116,7 @@ def fixtures(root: Path, frontend: Path, browser_tools: Path | None, reports: Pa
 
     api = StagingApi()
     seed_staging(root, api)
-    content = copy.deepcopy(json.loads((REPO / 'content-proposals/cp5/home.update.json').read_text())['content'])
+    content = copy.deepcopy(json.loads((REPO / 'backend/tests/fixtures/content_proposals/cp5/home.update.json').read_text())['content'])
     content['sections'] = content['sections'][1:]
     for page in api.request('GET', '/api/admin/v1/pages')['data']['items']:
         if page['path'] == '/':
