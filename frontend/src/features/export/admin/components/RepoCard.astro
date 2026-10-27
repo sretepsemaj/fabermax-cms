@@ -1,0 +1,52 @@
+---
+// The customer's GitHub repo and the deploy key that can push to it.
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import Button from '../../../../components/ui/Button.astro';
+import type { ExportRepoConnection } from '../api';
+
+type Props = {
+	repoConnection: ExportRepoConnection;
+	t: (key: string, fallback: string) => string;
+};
+
+const { repoConnection, t } = Astro.props;
+const deployKey = repoConnection.deploy_key ?? null;
+const publicKey = deployKey?.public_key || '';
+---
+
+<AdminCard>
+	<div class="grid gap-4 lg:grid-cols-[1fr_1.2fr] lg:items-start">
+		<div>
+			<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.title', 'Customer repo connection')}</h2>
+			<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+				{t('admin.export.repo.body', 'Use one customer GitHub repo as the published website target. The CMS remains the editable source of truth.')}
+			</p>
+			<div class="mt-4 grid gap-2 text-sm text-[var(--site-color-text-muted)]">
+				<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.owner', 'Owner')}:</span> {repoConnection.owner}</div>
+				<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.repo', 'Repo')}:</span> {repoConnection.repo}</div>
+				<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.remote', 'Remote')}:</span> <code>{repoConnection.remote_url}</code></div>
+				<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.pages', 'Pages')}:</span> {repoConnection.branch} / {repoConnection.pages_source}</div>
+				<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.status', 'Status')}:</span> {repoConnection.ready_for_push ? t('admin.export.repo.ready', 'Ready for push test') : t('admin.export.repo.not_ready', 'Needs deploy key in GitHub')}</div>
+				<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.fingerprint', 'Key fingerprint')}:</span> {deployKey?.fingerprint || t('admin.export.repo.no_fingerprint', 'Not created yet')}</div>
+				<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.private_path', 'Private key path')}:</span> <code>{deployKey?.private_key_path}</code></div>
+			</div>
+			<p class="mt-3 text-xs leading-5 text-[var(--site-color-text-muted)]">
+				{t('admin.export.repo.private_note', 'The private key stays on the VPS. Only copy the public key into GitHub Deploy keys with write access.')}
+			</p>
+		</div>
+		<div class="grid gap-3">
+			<div class="flex flex-wrap items-center gap-2">
+				<Button type="button" variant="outline" data-export-action="deploy-key">
+					{deployKey?.configured ? t('admin.export.repo.refresh_key', 'Refresh deploy key') : t('admin.export.repo.create_key', 'Create deploy key')}
+				</Button>
+				<Button type="button" variant="outline" data-copy-public-key disabled={!publicKey}>
+					{t('admin.export.repo.copy_key', 'Copy public key')}
+				</Button>
+			</div>
+			<label class="grid gap-2 text-sm font-semibold text-[var(--site-color-text)]" for="export-public-key">
+				{t('admin.export.repo.public_key', 'Public deploy key')}
+				<textarea id="export-public-key" readonly rows="5" class="w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 font-mono text-xs text-[var(--admin-color-field-text)]" placeholder={t('admin.export.repo.public_key_empty', 'Create the deploy key, then copy the public key into GitHub Deploy keys.')}>{publicKey}</textarea>
+			</label>
+		</div>
+	</div>
+</AdminCard>

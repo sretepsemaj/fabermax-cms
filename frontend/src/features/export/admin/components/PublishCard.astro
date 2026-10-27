@@ -1,0 +1,49 @@
+---
+// Push the latest build to GitHub, or list what blocks it.
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import Button from '../../../../components/ui/Button.astro';
+import type { ExportRepoConnection, ExportRun } from '../api';
+
+type Props = {
+	repoConnection: ExportRepoConnection | null;
+	latestRun: ExportRun | null;
+	deployBlockers: string[];
+	t: (key: string, fallback: string) => string;
+};
+
+const { repoConnection, latestRun, deployBlockers, t } = Astro.props;
+const canDeploy = deployBlockers.length === 0;
+---
+
+<AdminCard>
+	<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
+		<div>
+			<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.title', 'Export to GitHub')}</h2>
+			<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+				{t('admin.export.deploy.body', 'Commit and push the latest built site to the configured GitHub repository. Your existing GitHub Pages setup handles deployment after the push.')}
+			</p>
+			<div class="mt-4 grid gap-2 text-sm text-[var(--site-color-text-muted)]">
+				<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.target', 'Target')}:</span> {repoConnection ? `${repoConnection.owner}/${repoConnection.repo}` : t('admin.export.deploy.no_target', 'No repo configured')}</div>
+				<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.latest', 'Latest export')}:</span> {latestRun ? `${latestRun.status} · ${latestRun.stage}` : t('admin.export.deploy.no_export', 'Export not built yet')}</div>
+				<div><span class="font-semibold text-[var(--site-color-text)]">{t('admin.export.deploy.readiness', 'Readiness')}:</span> {canDeploy ? t('admin.export.deploy.ready', 'Ready to export to GitHub') : deployBlockers[0]}</div>
+			</div>
+			{deployBlockers.length > 0 ? (
+				<ul class="mt-3 grid gap-1 text-sm text-amber-800">
+					{deployBlockers.map((blocker) => <li>• {blocker}</li>)}
+				</ul>
+			) : null}
+			<p class="mt-3 text-xs leading-5 text-[var(--site-color-text-muted)]">
+				{t('admin.export.deploy.note', 'Export replaces the generated repository contents using the latest build; it does not rebuild the site or confirm that the website is live. The CMS remains the editable source of truth.')}
+			</p>
+		</div>
+		<div class="grid gap-2 md:min-w-48">
+			<Button type="button" data-export-action="publish" disabled={!canDeploy}>
+				{t('admin.export.deploy.button', 'Export to GitHub')}
+			</Button>
+			<span class="text-xs text-[var(--site-color-text-muted)]">{canDeploy ? t('admin.export.deploy.button_ready', 'Pushes the latest build. Check GitHub Pages for deployment status.') : t('admin.export.deploy.button_blocked', 'Resolve missing items first.')}</span>
+			<div id="export-deploy-status" class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]" aria-live="polite">
+				{canDeploy ? t('admin.export.deploy.status_idle', 'Ready when you are.') : deployBlockers[0]}
+			</div>
+		</div>
+	</div>
+</AdminCard>
