@@ -112,6 +112,10 @@ before the next.
 - **Logs**: `journalctl -u fabermax-cms-backend -f` (and `-frontend`,
   `caddy`). Orion's log: `/srv/fabermax-cms/logs/runtime/orion/sites/<site id>/`.
 - **Backup now**: `sudo systemctl start fabermax-cms-backup.service`.
+- **FaberMax's own site** (pages, theme, settings) lives in
+  `ops/sites/fabermax.json`. After a deploy, back up, check, then apply:
+  `ops/live.sh apply_site_content.py fabermax --dry-run`, then without
+  `--dry-run`. Pages not in the file are removed.
 
 ## Undoing
 

@@ -1,0 +1,138 @@
+"""Set a site's pages, theme and settings from a content file.
+
+Usage, from the repository root:
+  .venv/bin/python backend/app/utils/scripts/apply_site_content.py <site-slug> [--dry-run]
+  ops/live.sh apply_site_content.py <site-slug> [--dry-run]
+
+The content file is ops/sites/<site-slug>.json (or --file). Pages in it are
+created or updated by path; the site's other pages are removed. Everything
+goes through the CMS services and request schemas, so it is checked exactly
+like an edit in the admin. --dry-run validates the file and prints what
+would change without changing anything.
+
+Back up real data before running this against it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+BACKEND_ROOT = Path(__file__).resolve().parents[3]
+if str(BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(BACKEND_ROOT))
+
+if __name__ == "__main__":
+    # Run by hand: the same database as `make backend`. Not on import, so
+    # tests never pick up local settings.
+    from app.utils.scripts._env import load_local_env
+
+    load_local_env()
+
+from pydantic import ValidationError  # noqa: E402
+from sqlalchemy import select  # noqa: E402
+
+from app.db import SessionLocal, init_db  # noqa: E402
+from app.models import CmsPage, Site  # noqa: E402
+from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate  # noqa: E402
+from app.schemas.site_config import SiteConfigUpdate  # noqa: E402
+from app.services.cms_pages.commands import (  # noqa: E402
+    create_admin_page_db,
+    delete_admin_page_db,
+    update_admin_page_db,
+)
+from app.services.errors import DomainError  # noqa: E402
+from app.services.site_config.commands import update_site_config  # noqa: E402
+from app.services.sites.context import use_site  # noqa: E402
+
+CONTENT_DIR = BACKEND_ROOT.parent / "ops" / "sites"
+INVITE = "$invite"
+
+
+def _action(value: dict[str, Any], invite: str) -> dict[str, Any]:
+    href = invite if value.get("href") == INVITE else value.get("href", "")
+    return {"label": value.get("label", ""), "target_type": "external_url", "page_id": None, "href": href}
+
+
+def _page_fields(page: dict[str, Any], invite: str) -> dict[str, Any]:
+    """A page from the content file as the admin's request body."""
+    slug = page["path"].strip("/").replace("-", "_") or "home"
+    sections = []
+    for index, section in enumerate(page["sections"], start=1):
+        content = dict(section["content"])
+        for key in ("primary_action", "secondary_action"):
+            if key in content:
+                content[key] = _action(content[key], invite)
+        sections.append({"id": f"sec_{slug}_{index}", "type": section["type"], "layout": section["layout"], "content": content})
+    return {
+        "title": page["title"],
+        "path": page["path"],
+        "template": page["template"],
+        "published": True,
+        "show_in_nav": True,
+        "nav_label": page["nav_label"],
+        "nav_order": page["nav_order"],
+        "seo_title": page.get("seo_title"),
+        "content": {"schema": "page.sections.v1", "sections": sections},
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Set a site's pages, theme and settings from a content file.")
+    parser.add_argument("site", help="site slug, such as fabermax")
+    parser.add_argument("--file", type=Path, help="content file; defaults to ops/sites/<site>.json")
+    parser.add_argument("--dry-run", action="store_true", help="validate and show the changes without making them")
+    args = parser.parse_args(argv)
+
+    path = args.file or CONTENT_DIR / f"{args.site}.json"
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    invite = spec.get("invite_href", "")
+    try:
+        settings = SiteConfigUpdate.model_validate(spec["settings"])
+        pages = [_page_fields(page, invite) for page in spec["pages"]]
+        for fields in pages:
+            CmsPageCreate.model_validate(fields)
+    except ValidationError as error:
+        print(f"{path} is not valid:\n{error}", file=sys.stderr)
+        return 1
+
+    init_db()
+    with SessionLocal() as db:
+        site = db.execute(select(Site).where(Site.slug == args.site)).scalar_one_or_none()
+        if site is None:
+            print(f"No site with slug {args.site!r}", file=sys.stderr)
+            return 1
+        existing = {page.path: page for page in db.execute(select(CmsPage).where(CmsPage.site_id == site.id)).scalars()}
+        wanted = {fields["path"] for fields in pages}
+        plan = [("update" if fields["path"] in existing else "create", fields["path"]) for fields in pages]
+        plan += [("remove", path) for path in sorted(existing) if path not in wanted]
+        prefix = "would " if args.dry_run else ""
+        for change, page_path in plan:
+            print(f"{prefix}{change} {page_path}")
+        print(f"{prefix}set theme and settings")
+        if args.dry_run:
+            return 0
+        try:
+            with use_site(site.id):
+                update_site_config(db, settings)
+                for fields in pages:
+                    page = existing.get(fields["path"])
+                    if page is None:
+                        create_admin_page_db(db, CmsPageCreate.model_validate(fields))
+                    else:
+                        update_admin_page_db(db, page, CmsPageUpdate.model_validate(fields))
+                for page_path, page in existing.items():
+                    if page_path not in wanted:
+                        delete_admin_page_db(db, page)
+        except DomainError as error:
+            print(f"Refused: {error.message}", file=sys.stderr)
+            return 1
+    print(f"Applied {path.name} to {args.site}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
