@@ -6,11 +6,15 @@ import type { ExportRun } from '../api';
 
 type Props = {
 	latestRun: ExportRun | null;
+	// The site's own domain: the build's address, served from the root of it.
+	customDomain: string | null;
 	statusText: string;
 	t: (key: string, fallback: string) => string;
 };
 
-const { latestRun, statusText, t } = Astro.props;
+const { latestRun, customDomain, statusText, t } = Astro.props;
+const siteUrl = customDomain ? `https://${customDomain}` : latestRun?.settings?.public_site_url || '';
+const basePath = customDomain ? '/' : latestRun?.settings?.base_path || '/';
 ---
 
 <AdminCard>
@@ -32,12 +36,17 @@ const { latestRun, statusText, t } = Astro.props;
 			</div>
 			<label class="grid gap-1 text-sm">
 				Public site origin (HTTP or HTTPS, no path)
-				<input id="export-site-url" type="url" required value={latestRun?.settings?.public_site_url || ''} class="rounded border px-3 py-2" />
+				<input id="export-site-url" type="url" required value={siteUrl} class="rounded border px-3 py-2" />
 			</label>
 			<label class="grid gap-1 text-sm">
 				Deployment base path
-				<input id="export-base-path" value={latestRun?.settings?.base_path || '/'} class="rounded border px-3 py-2" />
+				<input id="export-base-path" value={basePath} class="rounded border px-3 py-2" />
 			</label>
+			{customDomain ? (
+				<p class="text-sm text-[var(--site-color-text-muted)]">
+					{t('admin.export.card.domain_note', 'Filled in from your own domain. Build again after changing the domain.')}
+				</p>
+			) : null}
 			<div class="flex flex-wrap gap-2">
 				<Button type="button" data-export-action="preflight">
 					{t('admin.export.actions.preflight', 'Run preflight')}

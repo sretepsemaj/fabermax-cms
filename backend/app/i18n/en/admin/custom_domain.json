@@ -1,0 +1,23 @@
+{
+  "admin.custom_domain.title": "Your own domain",
+  "admin.custom_domain.body": "Without a domain, your site is live at its free GitHub address:",
+  "admin.custom_domain.body_domain": "To use your own, like yourbusiness.com, add it here and change a few records where the domain is registered. FaberMax checks that your email keeps working.",
+  "admin.custom_domain.steps_title": "How to connect your domain",
+  "admin.custom_domain.step_save": "Type your domain below and save it. Use www.yourbusiness.com or yourbusiness.com; both addresses will work.",
+  "admin.custom_domain.step_publish": "Publish again, so your GitHub repository learns the domain.",
+  "admin.custom_domain.step_records": "Sign in where you bought the domain (Squarespace, GoDaddy, Porkbun...), open its DNS settings, and make the records match the list below. Leave the MX (email) records alone.",
+  "admin.custom_domain.step_check": "Check again until every record shows a tick. DNS changes can take a few hours.",
+  "admin.custom_domain.step_https": "In your repository on GitHub, open Settings, then Pages, and tick \"Enforce HTTPS\" once GitHub offers it.",
+  "admin.custom_domain.field": "Domain",
+  "admin.custom_domain.save": "Save domain",
+  "admin.custom_domain.check": "Check DNS",
+  "admin.custom_domain.record_ok": "Done",
+  "admin.custom_domain.record_fix": "To do",
+  "admin.custom_domain.record_optional": "Recommended",
+  "admin.custom_domain.record_expected": "Should be",
+  "admin.custom_domain.record_found": "Now",
+  "admin.custom_domain.record_nothing": "nothing",
+  "admin.custom_domain.mail": "Email",
+  "admin.custom_domain.remove_confirm": "Stop using this domain? The site goes back to its GitHub address after the next publish, once the domain records are removed.",
+  "admin.custom_domain.remove": "Stop using this domain"
+}

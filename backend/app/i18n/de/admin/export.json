@@ -38,5 +38,6 @@
   "admin.export.connect.step_test": "Teste die Verbindung und veröffentliche dann. Schalte nach der ersten Veröffentlichung GitHub Pages ein: Settings, Pages, Deploy from a branch, main, / (root).",
   "admin.export.connect.field": "Adresse des Repositorys",
   "admin.export.connect.save": "Repository speichern",
-  "admin.export.connect.check": "Verbindung testen"
+  "admin.export.connect.check": "Verbindung testen",
+  "admin.export.card.domain_note": "Aus deiner eigenen Domain übernommen. Erstelle nach einer Domain-Änderung einen neuen Build."
 }

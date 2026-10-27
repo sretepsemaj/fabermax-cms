@@ -1,0 +1,23 @@
+{
+  "admin.custom_domain.title": "Deine eigene Domain",
+  "admin.custom_domain.body": "Ohne eigene Domain ist deine Website unter ihrer kostenlosen GitHub-Adresse erreichbar:",
+  "admin.custom_domain.body_domain": "Um deine eigene zu nutzen, zum Beispiel deinfirma.de, trage sie hier ein und ändere ein paar Einträge dort, wo die Domain registriert ist. FaberMax prüft, dass deine E-Mail weiter funktioniert.",
+  "admin.custom_domain.steps_title": "So verbindest du deine Domain",
+  "admin.custom_domain.step_save": "Gib unten deine Domain ein und speichere sie. Nutze www.deinfirma.de oder deinfirma.de; beide Adressen funktionieren.",
+  "admin.custom_domain.step_publish": "Veröffentliche erneut, damit dein GitHub-Repository die Domain kennt.",
+  "admin.custom_domain.step_records": "Melde dich dort an, wo du die Domain gekauft hast (Squarespace, GoDaddy, IONOS...), öffne die DNS-Einstellungen und passe die Einträge an die Liste unten an. Lass die MX-Einträge (E-Mail) unverändert.",
+  "admin.custom_domain.step_check": "Prüfe erneut, bis jeder Eintrag einen Haken hat. DNS-Änderungen können einige Stunden dauern.",
+  "admin.custom_domain.step_https": "Öffne in deinem Repository auf GitHub Settings, dann Pages, und setze den Haken bei \"Enforce HTTPS\", sobald GitHub es anbietet.",
+  "admin.custom_domain.field": "Domain",
+  "admin.custom_domain.save": "Domain speichern",
+  "admin.custom_domain.check": "DNS prüfen",
+  "admin.custom_domain.record_ok": "Erledigt",
+  "admin.custom_domain.record_fix": "Zu tun",
+  "admin.custom_domain.record_optional": "Empfohlen",
+  "admin.custom_domain.record_expected": "Soll",
+  "admin.custom_domain.record_found": "Jetzt",
+  "admin.custom_domain.record_nothing": "nichts",
+  "admin.custom_domain.mail": "E-Mail",
+  "admin.custom_domain.remove_confirm": "Diese Domain nicht mehr nutzen? Nach der nächsten Veröffentlichung ist die Website wieder unter ihrer GitHub-Adresse erreichbar, sobald die Domain-Einträge entfernt sind.",
+  "admin.custom_domain.remove": "Domain nicht mehr nutzen"
+}
