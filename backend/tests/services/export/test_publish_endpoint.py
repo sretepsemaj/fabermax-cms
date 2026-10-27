@@ -123,7 +123,10 @@ class PublishEndpointTests(unittest.TestCase):
         english = json.loads((i18n / 'en/admin/export.json').read_text())
         german = json.loads((i18n / 'de/admin/export.json').read_text())
         self.assertEqual(english.keys(), german.keys())
-        page = (repo / 'frontend/src/pages/admin/export.astro').read_text()
+        # The page and its cards together carry every label.
+        frontend = repo / 'frontend/src'
+        sources = [frontend / 'pages/admin/export.astro', *sorted((frontend / 'features/export/admin/components').glob('*.astro'))]
+        page = '\n'.join(source.read_text() for source in sources)
         for key, value in english.items():
             self.assertIn(f"t('{key}', '{value}')", page, key)
         self.assertEqual(english['admin.export.deploy.button'], 'Export to GitHub')
