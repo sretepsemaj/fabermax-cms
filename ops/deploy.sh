@@ -28,7 +28,7 @@ git archive "$ref" | as_app tar --extract --directory="$release"
 as_app python3 -m venv "$release/.venv"
 as_app "$release/.venv/bin/pip" install --quiet -r "$release/backend/app/requirements.txt"
 as_app npm ci --prefix "$release/frontend" --no-audit --no-fund --silent
-as_app sh -c "cd '$release/frontend' && ASTRO_ALLOWED_HOSTS=cms.fabermax.com,.cms.fabermax.com npx astro build"
+as_app sh -c "cd '$release/frontend' && ASTRO_TELEMETRY_DISABLED=1 ASTRO_ALLOWED_HOSTS=cms.fabermax.com,.cms.fabermax.com npx astro build"
 
 # 2. A backup (from the second deploy on: the backup runs from the live
 #    release), then the database to the new revision.
@@ -46,15 +46,15 @@ sudo systemctl restart fabermax-cms-backend.service fabermax-cms-frontend.servic
 # 4. Check both answer; on failure point back to the previous release.
 healthy=false
 for _ in $(seq 1 30); do
-    if curl -fsS --max-time 2 http://127.0.0.1:4200/health >/dev/null \
-        && curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:3200/admin/auth; then
+    if curl -fs --max-time 2 -o /dev/null http://127.0.0.1:4200/health \
+        && curl -fs --max-time 2 -o /dev/null http://127.0.0.1:3200/admin/auth; then
         healthy=true
         break
     fi
     sleep 1
 done
 if [ "$healthy" != true ]; then
-    echo "The new release did not start." >&2
+    echo "The new release did not answer within 30 seconds." >&2
     if [ -n "$previous" ]; then
         as_app ln -sfn "$previous" "$root/current"
         sudo systemctl restart fabermax-cms-backend.service fabermax-cms-frontend.service
