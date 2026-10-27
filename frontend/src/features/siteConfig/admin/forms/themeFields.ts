@@ -60,7 +60,7 @@ const RADIUS_LABELS: Array<{ key: SiteThemeRadiusKey; label: string }> = [
 	{ key: 'input', label: 'Input field radius' },
 ];
 
-function colorValue(theme: ResolvedSiteTheme, key: SiteThemeColorKey): string {
+export function themeColorValue(theme: ResolvedSiteTheme, key: SiteThemeColorKey): string {
 	switch (key) {
 		case 'page_bg':
 			return theme.colors.page.bg;
@@ -102,7 +102,7 @@ export function getSiteThemeColorFields(theme: ResolvedSiteTheme): Array<ThemeCo
 		...field,
 		name: `theme_colors_${field.key}`,
 		id: `theme_colors_${field.key}`,
-		value: colorValue(theme, field.key),
+		value: themeColorValue(theme, field.key),
 	}));
 }
 
