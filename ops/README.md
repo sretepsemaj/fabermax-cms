@@ -103,9 +103,10 @@ before the next.
 
 ## Every day
 
-- **Deploy** a commit: `ops/deploy.sh <git-ref>` (default `HEAD`). It
+- **Deploy** a commit: `git pull`, then `ops/deploy.sh main`. It
   builds a new release, backs up, migrates, switches and checks; when the
-  new release does not answer it points back to the previous one.
+  new release does not answer it points back to the previous one. It
+  refuses to start while this copy of `main` differs from GitHub's.
 - **Accounts, sites, invites** on the live database:
   `ops/live.sh admin_access.py ...`, `ops/live.sh create_admin_invite.py ...`.
   Invite links start with `https://cms.fabermax.com`.

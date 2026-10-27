@@ -17,6 +17,17 @@ node_bin=/usr/local/lib/nodejs/current/bin
 # Its own home, so npm and pip keep their caches there.
 as_app() { sudo -u fabermax env HOME="$root" PATH="$node_bin:/usr/bin:/bin" "$@"; }
 
+# main is merged on GitHub, then deployed from this copy. A copy that is behind
+# GitHub (no `git pull` yet) or ahead of it (commits not pushed) would ship the
+# wrong code, so a branch that GitHub also has must match it first.
+if [ "$ref" != HEAD ] && git show-ref --verify --quiet "refs/remotes/origin/$ref"; then
+    git fetch --quiet origin "$ref"
+    if [ "$(git rev-parse "$ref")" != "$(git rev-parse "origin/$ref")" ]; then
+        echo "This copy of $ref is not the same as GitHub's. Run 'git pull' (and push any local commits), then deploy again." >&2
+        exit 1
+    fi
+fi
+
 commit=$(git rev-parse --short "$ref")
 release="$root/releases/$(date -u +%Y%m%dT%H%M%SZ)-$commit"
 echo "Deploying $commit to $release"
