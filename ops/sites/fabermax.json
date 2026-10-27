@@ -1,0 +1,275 @@
+{
+  "site_slug": "fabermax",
+  "settings": {
+    "identity": {
+      "site_name": "FaberMax"
+    },
+    "seo_defaults": {
+      "title": "FaberMax: a website you own, no monthly bill",
+      "description": "Describe your site and Orion builds it with you, or move your Squarespace or Wix site. Plain code in your own account, hosted for free."
+    },
+    "theme": {
+      "fonts": {
+        "primary": "system-sans",
+        "brand": "system-sans",
+        "nav": "system-sans"
+      },
+      "colors": {
+        "page": {
+          "bg": "#fafaf7",
+          "panel": "#f1f0ea",
+          "text": "#16181d",
+          "text_muted": "#5b6170",
+          "border": "#e3e1d9"
+        },
+        "header": {
+          "bg": "#fafaf7",
+          "text": "#16181d",
+          "border": "#e3e1d9"
+        },
+        "footer": {
+          "bg": "#16181d",
+          "text": "#e9e7e1",
+          "border": "#2a2d35"
+        },
+        "button": {
+          "bg": "#0f766e",
+          "bg_hover": "#115e59",
+          "text": "#ffffff",
+          "text_hover": "#ffffff"
+        }
+      },
+      "layout": {
+        "container_width": "72rem",
+        "content_width": "44rem"
+      },
+      "radius": {
+        "card": "0.875rem",
+        "button": "0.625rem",
+        "input": "0.5rem"
+      }
+    }
+  },
+  "invite_href": "mailto:aaron@fabermax.com?subject=FaberMax%20invite",
+  "pages": [
+    {
+      "title": "Home",
+      "path": "/",
+      "template": "home",
+      "nav_label": "Home",
+      "nav_order": 1,
+      "seo_title": "FaberMax: a website you own, no monthly bill",
+      "sections": [
+        {
+          "type": "hero",
+          "layout": "hero.centered",
+          "content": {
+            "eyebrow": "FaberMax",
+            "headline": "A website you own. No monthly bill.",
+            "body": "Describe the site you want and Orion builds it with you, or bring the one you already have on Squarespace or Wix. Either way it is yours: plain code in your own account, hosted for free.",
+            "primary_action": {
+              "label": "Request an invite",
+              "href": "$invite"
+            },
+            "secondary_action": {
+              "label": "How it works",
+              "href": "/how-it-works"
+            }
+          }
+        },
+        {
+          "type": "image_link_text",
+          "layout": "image_link_text.image_right",
+          "content": {
+            "heading": "Start from scratch with a few sentences",
+            "body": "Tell Orion what you do and who it is for. It suggests your pages, colors and fonts, and builds the site with you one step at a time. Nothing changes until you approve it."
+          }
+        },
+        {
+          "type": "image_link_text",
+          "layout": "image_link_text.image_left",
+          "content": {
+            "heading": "Or move the site you already have",
+            "body": "Leaving Squarespace or Wix? Your pages keep the same addresses, your email keeps working, and you cancel the old plan only once the new site is live."
+          }
+        },
+        {
+          "type": "image_link_text",
+          "layout": "image_link_text.image_right",
+          "content": {
+            "heading": "Your site, in your own account",
+            "body": "Your site is published to a GitHub account that belongs to you, and GitHub Pages hosts it for free. FaberMax can reach only that one place, with a key you can remove at any time."
+          }
+        },
+        {
+          "type": "image_link_text",
+          "layout": "image_link_text.image_left",
+          "content": {
+            "heading": "Edit by asking (coming soon)",
+            "body": "Tell Orion what to change, like \"update my opening hours\" or \"add these photos to the gallery\", and see the change before anything is saved. No blocks to drag around."
+          }
+        },
+        {
+          "type": "image_link_text",
+          "layout": "image_link_text.image_right",
+          "content": {
+            "heading": "No monthly bill",
+            "body": "One price to set up your site. It stays online even if you never pay us again."
+          }
+        },
+        {
+          "type": "hero",
+          "layout": "hero.link",
+          "content": {
+            "headline": "Ready for a website you own? Request an invite",
+            "primary_action": {
+              "label": "Request an invite",
+              "href": "$invite"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "How it works",
+      "path": "/how-it-works",
+      "template": "content",
+      "nav_label": "How it works",
+      "nav_order": 2,
+      "seo_title": "How FaberMax works",
+      "sections": [
+        {
+          "type": "content_hero",
+          "layout": "content_hero.centered",
+          "content": {
+            "eyebrow": "How it works",
+            "headline": "Two ways to start, one way to own it",
+            "body": "Start a new site by describing it, or move the one you have. Either way, Orion explains each step and FaberMax checks it for you before you move on."
+          }
+        },
+        {
+          "type": "rich_text",
+          "layout": "rich_text.default",
+          "content": {
+            "heading": "1. Tell Orion about your site",
+            "body": "What you do, who it is for, and the pages you need. Orion suggests a layout, colors and fonts, and nothing changes until you approve it."
+          }
+        },
+        {
+          "type": "rich_text",
+          "layout": "rich_text.default",
+          "content": {
+            "heading": "2. Moving? Bring your pages over",
+            "body": "Coming from Squarespace or Wix, your text and photos move into FaberMax page by page, keeping the same addresses. Today we set them up with you; reading your old site automatically is on its way."
+          }
+        },
+        {
+          "type": "rich_text",
+          "layout": "rich_text.default",
+          "content": {
+            "heading": "3. Publish to your own GitHub",
+            "body": "You create a free GitHub account and an empty repository, and add one key. From then on FaberMax publishes your site there, and GitHub Pages serves it for free."
+          }
+        },
+        {
+          "type": "rich_text",
+          "layout": "rich_text.default",
+          "content": {
+            "heading": "4. Point your domain",
+            "body": "You add a few records where your domain lives, and FaberMax checks them for you. Your email records stay exactly as they are."
+          }
+        },
+        {
+          "type": "rich_text",
+          "layout": "rich_text.default",
+          "content": {
+            "heading": "5. Cancel the old plan",
+            "body": "If you had a site elsewhere, cancel that subscription once your domain shows the new site. Keep your domain where it is, or move it to a low-cost registrar later."
+          }
+        },
+        {
+          "type": "rich_text",
+          "layout": "rich_text.default",
+          "content": {
+            "heading": "What we believe",
+            "body": "Faber is Latin for maker. You should own your website, prices should be fair and stay fair, and tools should explain themselves, which is why Orion talks you through every step instead of leaving you with a wall of buttons."
+          }
+        },
+        {
+          "type": "rich_text",
+          "layout": "rich_text.default",
+          "content": {
+            "heading": "Built with FaberMax",
+            "body": "This site is built with FaberMax itself, from the same pages, sections and settings our customers use."
+          }
+        },
+        {
+          "type": "content_hero",
+          "layout": "content_hero.centered",
+          "content": {
+            "headline": "Ready to try it?",
+            "body": "FaberMax is invite-only while we move our first sites.",
+            "primary_action": {
+              "label": "Request an invite",
+              "href": "$invite"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Pricing",
+      "path": "/pricing",
+      "template": "content",
+      "nav_label": "Pricing",
+      "nav_order": 3,
+      "seo_title": "FaberMax pricing",
+      "sections": [
+        {
+          "type": "content_hero",
+          "layout": "content_hero.centered",
+          "content": {
+            "eyebrow": "Pricing",
+            "headline": "One price to set up. No monthly bill.",
+            "body": "We are setting the final price together with our first customers. The idea is simple: you pay once to set up or move your site, and it costs you nothing to keep it online."
+          }
+        },
+        {
+          "type": "rich_text",
+          "layout": "rich_text.default",
+          "content": {
+            "heading": "What you pay for",
+            "body": "Building your new site or moving your old one, setting up publishing to your own GitHub, and help pointing your domain at it. Orion guides you the whole way."
+          }
+        },
+        {
+          "type": "rich_text",
+          "layout": "rich_text.default",
+          "content": {
+            "heading": "What stays free",
+            "body": "Hosting: GitHub Pages serves your site at no cost. Your code: it lives in your account, and you can take it anywhere. Your site stays online even if you never pay us again."
+          }
+        },
+        {
+          "type": "rich_text",
+          "layout": "rich_text.default",
+          "content": {
+            "heading": "What we recommend",
+            "body": "Low-cost, honest services for the rest: a registrar that does not raise its prices after the first year, and Purelymail for email on your own domain."
+          }
+        },
+        {
+          "type": "content_hero",
+          "layout": "content_hero.centered",
+          "content": {
+            "headline": "Want to be one of the first?",
+            "primary_action": {
+              "label": "Request an invite",
+              "href": "$invite"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
