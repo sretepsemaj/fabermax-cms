@@ -9,18 +9,12 @@ import { mediaPublicHref } from '../features/media/core/mediaPaths';
 import { withBasePath } from '../lib/publicPath';
 import type { ImageMediaItem } from '../features/media/images/core/types';
 import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';
-import { getCmsPageByPath } from '../features/pages/public/api';
+import { loadCmsPage } from '../features/pages/public/ssr';
 
 let featured: ImageMediaItem[] = [];
-let hasCmsHome = false;
 const apiBaseUrl = getSsrApiBaseUrl(Astro);
-
-try {
-	await getCmsPageByPath('/', { apiBaseUrl });
-	hasCmsHome = true;
-} catch {
-	hasCmsHome = false;
-}
+const cmsHome = await loadCmsPage(Astro, '/');
+const hasCmsHome = cmsHome.page !== null;
 
 try {
 	featured = await loadFeaturedImages(Astro, { limit: 12 });
@@ -34,7 +28,7 @@ function featuredHref(item: ImageMediaItem): string {
 ---
 
 {hasCmsHome ? (
-	<CmsPageRenderer path="/" canonical={Astro.url.href} apiBaseUrl={apiBaseUrl} />
+	<CmsPageRenderer path="/" canonical={Astro.url.href} apiBaseUrl={apiBaseUrl} site={cmsHome.site} page={cmsHome.page} />
 ) : (
 	<Layout>
 	  <Container class="pb-1">

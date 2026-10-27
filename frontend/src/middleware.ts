@@ -1,7 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
 
 import { apiFetch } from './lib/api';
-import { appLoginUrl, appOriginForSiteAddress } from './lib/appAddress';
+import { appLoginUrl, appOriginForSiteAddress, isAppAddress } from './lib/appAddress';
 import { runWithForwardedRequest } from './lib/requestContext';
 import type { ApiError } from './lib/types';
 
@@ -82,7 +82,11 @@ export const onRequest = defineMiddleware((context, next) => {
 			response = new Response(response.body, { status: 404, headers: response.headers });
 		}
 		// Pages served by the CMS are for the people who work on the site;
-		// visitors and search engines get the exported site instead.
+		// visitors and search engines get the exported site instead. The
+		// exception is the app's own address, whose pages are FaberMax's
+		// public site.
+		const publicPage = isAppAddress(context.url) && isSitePage(pathname) && response.status === 200;
+		if (publicPage) return response;
 		try {
 			response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 		} catch {
