@@ -111,7 +111,9 @@ Built 2026-10-27 on branch feat/connect-github-repository.
 
 "Moving from Squarespace" and "Moving from Wix" pages: keep or transfer the
 domain, keep email working, switch with no downtime, cancel the old plan
-only after the switch is confirmed. Doubles as marketing.
+only after the switch is confirmed. For email on their domain, recommend
+Purelymail: very low cost and reliable, the same spirit as FaberMax. Doubles
+as marketing.
 
 ### M4: Import from Squarespace or Wix (L, hard)
 
@@ -139,7 +141,8 @@ instead of the model wherever an answer is predictable.
 ### M6: Leave the old registrar (S)
 
 Optional guide to transfer the domain to a low-cost registrar, once the new
-site is live. Possibly, later, low-cost email on the domain.
+site is live, and to move email on the domain to Purelymail, keeping the
+MX check from M2.
 
 ## Risks
 
