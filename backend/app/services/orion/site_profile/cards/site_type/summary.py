@@ -199,7 +199,7 @@ def _summary_from_site_type_output(
         business_type=business_type,
         primary_work=primary_work,
     )
-    missing_fields = _missing_fields(output.get("missing_fields"), primary_work)
+    missing_fields = _missing_fields(primary_work)
     suggested_default_pages = site_profile_type_page_titles(site_profile_type_key)
     suggested_templates = site_profile_type_templates(site_profile_type_key)
 
@@ -313,10 +313,7 @@ def _resolved_site_profile_type_key(
     return infer_site_profile_type_key(admin_message, site_type, business_type, primary_work)
 
 
-def _missing_fields(value: Any, primary_work: str) -> list[str]:
-    if not primary_work.strip():
-        return ["primary_work"]
-
-    if isinstance(value, list):
-        return [str(item).strip() for item in value if str(item).strip() == "primary_work"]
-    return []
+def _missing_fields(primary_work: str) -> list[str]:
+    # primary_work is the only field this card requires, so once it has a
+    # value nothing is missing, whatever the model listed.
+    return [] if primary_work.strip() else ["primary_work"]

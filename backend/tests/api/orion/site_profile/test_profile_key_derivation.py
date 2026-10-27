@@ -43,4 +43,4 @@ def test_sparse_summary_uses_neutral_step_01_defaults() -> None:
 
 
 def test_site_type_missing_fields_drops_primary_work_when_value_is_present() -> None:
-    assert _missing_fields(["primary_work"], "plumbing services") == []
+    assert _missing_fields("plumbing services") == []
