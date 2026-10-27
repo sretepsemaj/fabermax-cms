@@ -1,9 +1,11 @@
 ---
+import type { HTMLAttributes, HTMLTag } from 'astro/types';
+
 type ContainerWidth = 'site' | 'content' | 'form' | 'none';
 type ContainerPadding = 'none' | 'sm' | 'md' | 'lg';
 
-interface Props {
-	as?: string;
+interface Props extends HTMLAttributes<'div'> {
+	as?: HTMLTag;
 	width?: ContainerWidth;
 	padding?: ContainerPadding;
 	class?: string;

@@ -7,7 +7,8 @@
     "build": "astro build",
     "preview": "astro preview --host 0.0.0.0 --port 3000",
     "start": "npm run preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "astro check"
   },
   "dependencies": {
     "@astrojs/node": "^9.5.5",
@@ -16,7 +17,8 @@
     "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.4",
     "@types/node": "^22.0.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.9.3"
   }
 }

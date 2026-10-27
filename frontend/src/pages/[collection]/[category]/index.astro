@@ -8,6 +8,7 @@ import { collectionPagePath } from '../../../features/media/core/publicRoutes';
 import { getCmsPages } from '../../../features/pages/public/api';
 import { getMedia } from '../../../features/media/public/api';
 import { toImageMediaViewItems } from '../../../features/media/images/core/normalize';
+import type { ImageMediaViewItem } from '../../../features/media/images/core/types';
 
 export const prerender = false;
 
@@ -32,7 +33,7 @@ function categoryCandidates(value: string): string[] {
 	return [...new Set(candidates.filter(Boolean))];
 }
 
-let items = [];
+let items: ImageMediaViewItem[] = [];
 try {
 	if (collection && category) {
 		for (const categoryCandidate of categoryCandidates(category)) {

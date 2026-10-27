@@ -1,11 +1,12 @@
 ---
+import type { HTMLTag } from 'astro/types';
 import Surface from '../ui/Surface.astro';
 
 type PanelTone = 'surface' | 'soft' | 'plain';
 type PanelPadding = 'sm' | 'md' | 'lg';
 
 interface Props {
-	as?: string;
+	as?: HTMLTag;
 	tone?: PanelTone;
 	padding?: PanelPadding;
 	class?: string;
