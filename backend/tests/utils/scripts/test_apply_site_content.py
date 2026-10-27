@@ -50,6 +50,7 @@ def test_apply_sets_pages_and_settings_and_removes_other_pages(sites: TwoSiteOwn
         config = get_site_config(db)
     assert config.identity.site_name == "FaberMax"
     home = db.execute(select(CmsPage).where(CmsPage.site_id == site.id, CmsPage.path == "/")).scalar_one()
+    assert home.content_json is not None
     action = home.content_json["sections"][0]["content"]["primary_action"]
     assert action["href"] == "mailto:hello@example.com"
 
