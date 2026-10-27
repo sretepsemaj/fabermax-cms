@@ -21,8 +21,6 @@ import sys
 from importlib import import_module
 from pathlib import Path
 
-from alembic.config import Config
-from alembic.script import ScriptDirectory
 from sqlalchemy import Connection, Integer, create_engine, func, inspect, select, text
 from sqlalchemy.engine import make_url
 
@@ -39,7 +37,7 @@ if __name__ == "__main__":
 
 from app.core.config import DB_PATH  # noqa: E402
 from app.db.base import Base  # noqa: E402
-from app.db.migrate import MIGRATIONS_DIR, upgrade_connection_to_head  # noqa: E402
+from app.db.migrate import head_revision, upgrade_connection_to_head  # noqa: E402
 
 # Registers every table on Base.metadata.
 import_module("app.models")
@@ -49,14 +47,6 @@ BATCH_SIZE = 500
 
 class CopyRefused(RuntimeError):
     """A check failed before anything was written."""
-
-
-def _head_revision() -> str:
-    config = Config()
-    config.set_main_option("script_location", str(MIGRATIONS_DIR))
-    head = ScriptDirectory.from_config(config).get_current_head()
-    assert head is not None
-    return head
 
 
 def _source_revision(source: Connection) -> str | None:
@@ -92,7 +82,7 @@ def copy_database(source_url: str, target_url: str, *, apply: bool) -> dict[str,
     counts: dict[str, int] = {}
     try:
         with source_engine.connect() as source, target_engine.connect() as target:
-            revision, head = _source_revision(source), _head_revision()
+            revision, head = _source_revision(source), head_revision()
             if revision != head:
                 raise CopyRefused(
                     f"The source is at revision {revision or 'none'}, not {head}; "

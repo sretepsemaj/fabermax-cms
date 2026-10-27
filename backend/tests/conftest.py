@@ -35,8 +35,6 @@ os.environ.update(
     }
 )
 
-from alembic.config import Config as AlembicConfig  # noqa: E402
-from alembic.script import ScriptDirectory  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
@@ -44,7 +42,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 from app.core import config  # noqa: E402
 from app.db import SessionLocal, engine  # noqa: E402
 from app.db.base import Base  # noqa: E402
-from app.db.migrate import MIGRATIONS_DIR, migrate_to_head  # noqa: E402
+from app.db.migrate import head_revision, migrate_to_head  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import AdminUser, SiteMembership  # noqa: E402
 from app.services.auth._passwords import make_password_hash  # noqa: E402
@@ -77,15 +75,7 @@ def _postgres_revision() -> str | None:
         return connection.execute(text("select version_num from alembic_version")).scalar()
 
 
-def _head() -> str:
-    config = AlembicConfig()
-    config.set_main_option("script_location", str(MIGRATIONS_DIR))
-    head = ScriptDirectory.from_config(config).get_current_head()
-    assert head is not None
-    return head
-
-
-_HEAD_REVISION = _head()
+_HEAD_REVISION = head_revision()
 
 
 @pytest.fixture(scope="session")

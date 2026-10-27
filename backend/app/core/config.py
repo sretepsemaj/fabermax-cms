@@ -51,6 +51,11 @@ DB_PATH = _resolve_db_path(DATA_DIR)
 DATABASE_URL = _resolve_database_url(DB_PATH)
 
 
+# Whether starting the backend or a script migrates the database. The live
+# installation turns it off and migrates deliberately; see app/db/init_db.py.
+MIGRATE_ON_START = (os.getenv("CMS_MIGRATE_ON_START") or "true").strip().lower() not in {"0", "false", "no", "off"}
+
+
 # Sites
 
 # Slug of the site used when a request does not name one; empty means the

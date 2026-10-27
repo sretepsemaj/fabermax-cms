@@ -4,7 +4,8 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Connection, inspect
+from alembic.script import ScriptDirectory
+from sqlalchemy import Connection, inspect, text
 
 from app.db.legacy import adopt_pre_alembic_database
 from app.db.session import engine
@@ -35,6 +36,20 @@ def upgrade_connection_to_head(connection: Connection) -> None:
     config = _config()
     config.attributes["connection"] = connection
     command.upgrade(config, "head")
+
+
+def head_revision() -> str:
+    head = ScriptDirectory.from_config(_config()).get_current_head()
+    assert head is not None
+    return head
+
+
+def current_revision() -> str | None:
+    """The database's revision, or None when it has none yet."""
+    with engine.connect() as connection:
+        if "alembic_version" not in inspect(connection).get_table_names():
+            return None
+        return connection.execute(text("select version_num from alembic_version")).scalar()
 
 
 def _is_pre_alembic_database() -> bool:
