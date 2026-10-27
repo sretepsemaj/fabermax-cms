@@ -3,6 +3,8 @@ import Layout from '../../layouts/BaseLayout.astro';
 
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
+import { getAdminCustomDomain, type CustomDomain } from '../../features/customDomain/admin/api';
+import DomainCard from '../../features/customDomain/admin/components/DomainCard.astro';
 import { getAdminExportStatus, type ExportIssue, type ExportStatus } from '../../features/export/admin/api';
 import BuildCard from '../../features/export/admin/components/BuildCard.astro';
 import ConnectCard from '../../features/export/admin/components/ConnectCard.astro';
@@ -19,6 +21,7 @@ if (redirect) return redirect;
 
 const { apiBaseUrl, headers, t } = await loadAdminContext(Astro, [
 	'admin/export',
+	'admin/custom_domain',
 	'admin/actions',
 ]);
 
@@ -28,6 +31,14 @@ try {
 	exportStatus = await getAdminExportStatus({ apiBaseUrl, headers });
 } catch (error) {
 	exportStatusError = error instanceof Error ? error.message : 'Could not load export status.';
+}
+
+let customDomain: CustomDomain | null = null;
+try {
+	customDomain = await getAdminCustomDomain({ apiBaseUrl, headers });
+} catch {
+	// The rest of the export page still works; the domain card stays hidden.
+	customDomain = null;
 }
 
 const preflight = exportStatus?.preflight ?? null;
@@ -58,9 +69,10 @@ if (repoConnection && !repoConnection.ready_for_push) deployBlockers.push(t('adm
 		/>
 
 		<div class="mt-6 grid gap-5">
-			<BuildCard latestRun={latestRun} statusText={exportStatusError || readinessLabel} t={t} />
+			<BuildCard latestRun={latestRun} customDomain={customDomain?.domain ?? null} statusText={exportStatusError || readinessLabel} t={t} />
 			{repoConnection ? <ConnectCard repoConnection={repoConnection} t={t} /> : null}
 			{repoConnection?.owner ? <RepoCard repoConnection={repoConnection} t={t} /> : null}
+			{repoConnection?.owner && customDomain?.github_pages_host ? <DomainCard customDomain={customDomain} repository={repoConnection.repo} t={t} /> : null}
 			<PublishCard repoConnection={repoConnection} latestRun={latestRun} deployBlockers={deployBlockers} t={t} />
 			<PreflightCard summary={summary} t={t} />
 			{errors.length > 0 || warnings.length > 0 ? <IssuesCard errors={errors} warnings={warnings} t={t} /> : null}
@@ -72,6 +84,8 @@ if (repoConnection && !repoConnection.ready_for_push) deployBlockers.push(t('adm
 <script>
 	import { initExportActions } from '../../features/export/admin/actions';
 	import { initRepositoryActions } from '../../features/export/admin/repository';
+	import { initCustomDomainActions } from '../../features/customDomain/admin/actions';
 	initExportActions();
 	initRepositoryActions();
+	initCustomDomainActions();
 </script>
