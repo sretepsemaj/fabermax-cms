@@ -1,13 +1,4 @@
-.PHONY: setup main seed seed-admin stop backend frontend test test-postgres migration \
-	orion-log-help \
-	orion-decide-endpoint orion-decide-service orion-decide-payload \
-	orion-decide-endpoint-5 orion-decide-service-5 orion-decide-payload-5 \
-	orion-proposal-endpoint orion-proposal-service orion-proposal-payload \
-	orion-proposal-endpoint-5 orion-proposal-service-5 orion-proposal-payload-5 \
-	orion-site-config-decide-endpoint orion-site-config-decide-service orion-site-config-decide-payload \
-	orion-site-config-decide-endpoint-5 orion-site-config-decide-service-5 orion-site-config-decide-payload-5 \
-	orion-site-config-proposal-endpoint orion-site-config-proposal-service orion-site-config-proposal-payload \
-	orion-site-config-proposal-endpoint-5 orion-site-config-proposal-service-5 orion-site-config-proposal-payload-5
+.PHONY: setup main seed seed-admin stop backend frontend test test-postgres migration orion-log
 
 setup:
 	sh scripts/setup-venv-local.sh
@@ -55,108 +46,20 @@ migration:
 		DATA_DIR="$$tmp" DATABASE_URL="sqlite:///$$tmp/migration.db" ../.venv/bin/alembic upgrade head && \
 		DATA_DIR="$$tmp" DATABASE_URL="sqlite:///$$tmp/migration.db" ../.venv/bin/alembic revision --autogenerate -m "$(m)"
 
-# Orion logs are kept per site; pick one with ORION_SITE=<site id> (default 1).
-ORION_SITE ?= 1
-ORION_LOGS = logs/runtime/orion/sites/$(ORION_SITE)
+# Orion's runtime log, pretty-printed. Pick the entries with:
+#   site=<site id>                 default 1
+#   domain=site_profile|site_config
+#   step=decide|proposal
+#   layer=service|endpoint|payload
+#   last=<how many>                default 1
+#   day=YYYY-MM-DD                 default today
+# For example: make orion-log step=proposal layer=payload last=5
+site ?= 1
+domain ?= site_profile
+step ?= decide
+layer ?= service
+last ?= 1
+day ?= $(shell date +%F)
 
-orion-log-help:
-	@echo "Orion log shortcuts, for site $(ORION_SITE) (another: make <target> ORION_SITE=2):"
-	@echo "  make orion-decide-endpoint"
-	@echo "  make orion-decide-service"
-	@echo "  make orion-decide-payload"
-	@echo "  make orion-decide-endpoint-5"
-	@echo "  make orion-decide-service-5"
-	@echo "  make orion-decide-payload-5"
-	@echo "  make orion-proposal-endpoint"
-	@echo "  make orion-proposal-service"
-	@echo "  make orion-proposal-payload"
-	@echo "  make orion-proposal-endpoint-5"
-	@echo "  make orion-proposal-service-5"
-	@echo "  make orion-proposal-payload-5"
-	@echo "  make orion-site-config-decide-endpoint"
-	@echo "  make orion-site-config-decide-service"
-	@echo "  make orion-site-config-decide-payload"
-	@echo "  make orion-site-config-decide-endpoint-5"
-	@echo "  make orion-site-config-decide-service-5"
-	@echo "  make orion-site-config-decide-payload-5"
-	@echo "  make orion-site-config-proposal-endpoint"
-	@echo "  make orion-site-config-proposal-service"
-	@echo "  make orion-site-config-proposal-payload"
-	@echo "  make orion-site-config-proposal-endpoint-5"
-	@echo "  make orion-site-config-proposal-service-5"
-	@echo "  make orion-site-config-proposal-payload-5"
-
-orion-decide-endpoint:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_profile/setup/decide/endpoint/$$(date +%F).jsonl --last 1
-
-orion-decide-service:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_profile/setup/decide/service/$$(date +%F).jsonl --last 1
-
-orion-decide-payload:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_profile/setup/decide/payload/$$(date +%F).jsonl --last 1
-
-orion-decide-endpoint-5:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_profile/setup/decide/endpoint/$$(date +%F).jsonl --last 5
-
-orion-decide-service-5:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_profile/setup/decide/service/$$(date +%F).jsonl --last 5
-
-orion-decide-payload-5:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_profile/setup/decide/payload/$$(date +%F).jsonl --last 5
-
-
-
-orion-proposal-endpoint:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_profile/setup/proposal/endpoint/$$(date +%F).jsonl --last 1
-
-orion-proposal-service:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_profile/setup/proposal/service/$$(date +%F).jsonl --last 1
-
-orion-proposal-payload:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_profile/setup/proposal/payload/$$(date +%F).jsonl --last 1
-
-orion-proposal-endpoint-5:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_profile/setup/proposal/endpoint/$$(date +%F).jsonl --last 5
-
-orion-proposal-service-5:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_profile/setup/proposal/service/$$(date +%F).jsonl --last 5
-
-orion-proposal-payload-5:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_profile/setup/proposal/payload/$$(date +%F).jsonl --last 5
-
-
-orion-site-config-decide-endpoint:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_config/setup/decide/endpoint/$$(date +%F).jsonl --last 1
-
-orion-site-config-decide-service:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_config/setup/decide/service/$$(date +%F).jsonl --last 1
-
-orion-site-config-decide-payload:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_config/setup/decide/payload/$$(date +%F).jsonl --last 1
-
-orion-site-config-decide-endpoint-5:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_config/setup/decide/endpoint/$$(date +%F).jsonl --last 5
-
-orion-site-config-decide-service-5:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_config/setup/decide/service/$$(date +%F).jsonl --last 5
-
-orion-site-config-decide-payload-5:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_config/setup/decide/payload/$$(date +%F).jsonl --last 5
-
-orion-site-config-proposal-endpoint:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_config/setup/proposal/endpoint/$$(date +%F).jsonl --last 1
-
-orion-site-config-proposal-service:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_config/setup/proposal/service/$$(date +%F).jsonl --last 1
-
-orion-site-config-proposal-payload:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_config/setup/proposal/payload/$$(date +%F).jsonl --last 1
-
-orion-site-config-proposal-endpoint-5:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_config/setup/proposal/endpoint/$$(date +%F).jsonl --last 5
-
-orion-site-config-proposal-service-5:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_config/setup/proposal/service/$$(date +%F).jsonl --last 5
-
-orion-site-config-proposal-payload-5:
-	python3 backend/app/utils/scripts/view_orion_log.py $(ORION_LOGS)/site_config/setup/proposal/payload/$$(date +%F).jsonl --last 5
+orion-log:
+	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/sites/$(site)/$(domain)/setup/$(step)/$(layer)/$(day).jsonl --last $(last)
