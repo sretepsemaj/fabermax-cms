@@ -1,6 +1,7 @@
 ---
 import { withBasePath } from '../../../../../lib/publicPath';
 import type { DesktopHeaderLayoutProps } from '../desktop/types';
+import MenuIcon from './MenuIcon.astro';
 
 type Props = Pick<DesktopHeaderLayoutProps, 'resolvedSiteName' | 'resolvedLogoPath' | 'showLogo' | 'showSiteNameText' | 'enabledNavItems' | 'brandStyle' | 'logoStyle' | 'linkStyle'>;
 const { resolvedSiteName, resolvedLogoPath, showLogo, showSiteNameText, enabledNavItems, brandStyle, logoStyle, linkStyle } = Astro.props;
@@ -11,7 +12,7 @@ const { resolvedSiteName, resolvedLogoPath, showLogo, showSiteNameText, enabledN
 		{showSiteNameText ? <span data-site-brand-name style={brandStyle}>{resolvedSiteName}</span> : null}
 	</a>
 	<details data-public-mobile-menu>
-		<summary>Menu <span aria-hidden="true">☰</span></summary>
+		<summary>Menu <MenuIcon /></summary>
 		<nav aria-label="Primary">
 			<ul>
 				{enabledNavItems.map((item) => <li><a href={item.href} style={linkStyle}>{item.label}</a></li>)}
