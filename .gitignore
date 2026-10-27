@@ -25,9 +25,6 @@ backend/data/
 logs/runtime/
 npm-debug.log*
 
-# State files written by the old numbered flow tests
-backend/tests/api/**/.*_state.json
-
 # Editor and OS files
 .DS_Store
 .idea/

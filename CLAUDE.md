@@ -31,8 +31,7 @@ Run from the repo root unless noted.
 
 ## Tests
 
-- pytest only for new tests. The numbered `python3 -m tests.api...` flow
-  scripts are being replaced domain by domain; do not add new ones.
+- pytest only.
 - Test paths mirror `app/` paths: `app/api/endpoints/admin/footer.py` is
   tested in `tests/api/endpoints/admin/test_footer.py`.
 - When a module's tests outgrow one file, the file becomes a folder named

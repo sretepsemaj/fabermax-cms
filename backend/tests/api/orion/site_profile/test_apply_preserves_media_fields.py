@@ -14,10 +14,8 @@ from app.schemas.site_profile import (
     SiteProfileReplace,
 )
 from app.services.site_profile.queries import get_site_profile
-from tests.api.admin.site_profile.site_profile_contract import (
-    site_profile_update_payload,
-)
-from tests.api.public.site_profile.contract import assert_site_profile_contract
+from tests.support.contracts.site_profile import assert_site_profile_contract
+from tests.support.payloads.site_profile import site_profile_update_payload
 
 
 def test_admin_save_of_proposed_profile_preserves_existing_media_fields() -> None:
