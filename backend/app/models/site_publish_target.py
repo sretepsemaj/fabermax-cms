@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy import ForeignKey, Integer, String
+from sqlalchemy import JSON, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -22,5 +22,9 @@ class SitePublishTarget(Base, TimestampMixin):
     repo: Mapped[str] = mapped_column(String(255), nullable=False)
     remote_url: Mapped[str] = mapped_column(String(512), nullable=False)
     branch: Mapped[str] = mapped_column(String(255), nullable=False, default="main")
+    # The customer's own domain, written to the repository's CNAME file on publish.
+    custom_domain: Mapped[str | None] = mapped_column(String(253), nullable=True)
+    # The domain's mail (MX) records as first seen, to warn if a DNS change moves them.
+    custom_domain_mx_json: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
 
     site: Mapped[Site] = relationship()

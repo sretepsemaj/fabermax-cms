@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.endpoints.admin import (
     admin_auth,
     cms_pages,
+    custom_domain,
     export,
     footer,
     header_nav,
@@ -73,4 +74,10 @@ api_router_admin.include_router(
     export.router,
     prefix="/export",
     tags=["admin:export"],
+)
+
+api_router_admin.include_router(
+    custom_domain.router,
+    prefix="/custom-domain",
+    tags=["admin:custom_domain"],
 )
