@@ -87,12 +87,15 @@ site's publish target, and tests the connection with the deploy key. The
 card walks through the steps, each with a link:
 
 1. Create a free GitHub account.
-2. Create the repository from the FaberMax template (one click).
-3. Turn on GitHub Pages for it.
-4. Paste the repository's address here.
-5. Copy the deploy key into the repository's deploy keys, with write access.
+2. Create a public repository with "Add a README file" ticked.
+3. Paste the repository's address here.
+4. Copy the deploy key into the repository's deploy keys, with write access.
+5. Test the connection and publish; then turn on GitHub Pages (deploy from
+   the main branch, root folder).
 
-Also: the template repository that step 2 links to, ready for Pages.
+No template repository: a plain one works, so there is nothing extra to
+maintain. Add a template only if customers get stuck on these steps.
+Built 2026-10-27 on branch feat/connect-github-repository.
 
 ### M2: Their own domain (M)
 
