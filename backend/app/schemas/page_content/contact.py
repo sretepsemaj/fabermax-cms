@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from ._common import SectionBase, StrictModel
+from .slot_section import SlotSection
 
 
 class ContactIntroContent(StrictModel):
@@ -48,7 +49,7 @@ class ContactFormBlockSection(SectionBase):
 
 
 ContactSection = Annotated[
-    ContactIntroSection | ContactDetailsSection | ContactFormBlockSection,
+    ContactIntroSection | ContactDetailsSection | ContactFormBlockSection | SlotSection,
     Field(discriminator="type"),
 ]
 

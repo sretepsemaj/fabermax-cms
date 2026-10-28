@@ -47,6 +47,27 @@
 .fm-meta { margin: 0; font-family: var(--site-font-nav); font-size: var(--site-text-small); line-height: 1.6; color: var(--site-color-text-muted); }
 .fm-price { margin: 0; font-family: var(--site-font-nav); font-size: var(--site-text-body); font-weight: var(--site-font-weight-medium, 500); color: var(--site-color-text); }
 
+/* The site's button, for layouts: the same look as the theme's buttons everywhere. */
+.fm-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: var(--site-button-padding-y, 0.625rem) var(--site-button-padding-x, 1rem);
+	border: 1px solid var(--site-button-border-color, var(--site-color-button-bg));
+	border-radius: var(--site-button-radius, var(--site-radius-button));
+	background: var(--site-color-button-bg);
+	color: var(--site-color-button-text);
+	font-family: var(--site-font-nav);
+	font-size: var(--site-text-body);
+	font-weight: var(--site-font-weight-medium, 500);
+	line-height: 1.2;
+	text-decoration: none;
+	transition: background-color 160ms ease, color 160ms ease;
+}
+.fm-button:hover { background: var(--site-color-button-bg-hover); color: var(--site-color-button-text-hover); }
+.fm-button:focus-visible { outline: 2px solid var(--site-button-focus-ring, currentColor); outline-offset: 2px; }
+
 /* A row of links that pick one of several pages, such as Jewelry · Earrings · Necklaces. */
 .fm-tabs { display: flex; flex-wrap: wrap; column-gap: var(--site-space-4); row-gap: var(--site-space-1); font-family: var(--site-font-nav); font-size: var(--site-text-body); }
 .fm-tabs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text-muted); text-decoration: none; text-underline-offset: 0.3em; }

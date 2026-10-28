@@ -14,6 +14,7 @@ from ._common import (
     SectionThumbnail,
     StrictModel,
 )
+from .slot_section import SlotSection
 
 MAX_THUMBNAILS = 10
 
@@ -69,7 +70,7 @@ class ThumbnailGridSection(SectionBase):
 
 
 ContentSection = Annotated[
-    ContentHeroSection | RichTextSection | ContentImageLinkTextSection | ThumbnailGridSection,
+    ContentHeroSection | RichTextSection | ContentImageLinkTextSection | ThumbnailGridSection | SlotSection,
     Field(discriminator="type"),
 ]
 

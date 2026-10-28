@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from ._common import SectionAction, SectionBase, SectionImage, StrictModel
+from .slot_section import SlotSection
 
 
 class HomeHeroContent(StrictModel):
@@ -42,7 +43,7 @@ class HomeImageLinkTextSection(SectionBase):
     content: HomeImageLinkTextContent
 
 
-HomeSection = Annotated[HomeHeroSection | HomeImageLinkTextSection, Field(discriminator="type")]
+HomeSection = Annotated[HomeHeroSection | HomeImageLinkTextSection | SlotSection, Field(discriminator="type")]
 
 
 class HomePageContent(StrictModel):

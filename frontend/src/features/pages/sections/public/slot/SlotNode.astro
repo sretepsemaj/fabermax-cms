@@ -1,0 +1,52 @@
+---
+// One element of a slot section's layout tree, drawn with its slot filled.
+// Text always goes through Astro's escaping; images and links take only the
+// fields the backend checked. A tag outside SLOT_TAGS is skipped.
+import { fromSitePath, withBasePath } from '../../../../../lib/publicPath';
+import { SLOT_TAGS, type SlotImage, type SlotLink, type SlotNode, type SlotValues } from './types';
+
+type Props = { node: SlotNode; values: SlotValues; collections: Record<string, SlotValues[]> };
+const { node, values, collections } = Astro.props;
+
+const Tag = node.tag as any;
+const allowed = SLOT_TAGS.has(node.tag);
+const className = node.classes.join(' ') || undefined;
+const ariaHidden = node.aria_hidden ? 'true' : undefined;
+const slot = node.slot;
+const value = slot ? values[slot.name] : undefined;
+
+const text = typeof value === 'string' ? value : '';
+const paragraphs = text.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+const image = slot?.kind === 'image' && value && typeof value === 'object' ? (value as SlotImage) : null;
+const link = slot?.kind === 'link' && value && typeof value === 'object' ? (value as SlotLink) : null;
+const items: SlotValues[] = slot?.kind === 'list'
+	? (Array.isArray(value) ? (value as SlotValues[]) : [])
+	: slot?.kind === 'collection' ? (collections[slot.name] ?? []) : [];
+const template = node.children[0];
+---
+
+{!allowed ? null : !slot ? (
+	<Tag class={className} aria-hidden={ariaHidden}>
+		{node.children.map((child) => <Astro.self node={child} values={values} collections={collections} />)}
+	</Tag>
+) : slot.kind === 'text' ? (
+	text ? <Tag class={className} aria-hidden={ariaHidden}>{text}</Tag> : null
+) : slot.kind === 'rich_text' ? (
+	paragraphs.length === 0 ? null : node.tag === 'p' ? (
+		<p class={className} style="white-space: pre-line">{text}</p>
+	) : (
+		<Tag class={className}>{paragraphs.map((paragraph) => <p style="white-space: pre-line">{paragraph}</p>)}</Tag>
+	)
+) : slot.kind === 'image' ? (
+	!image?.path ? null : image.link?.href ? (
+		<a href={fromSitePath(image.link.href)}><img class={className} src={withBasePath(image.path)} alt={image.alt} loading="lazy" decoding="async" /></a>
+	) : (
+		<img class={className} src={withBasePath(image.path)} alt={image.alt} loading="lazy" decoding="async" />
+	)
+) : slot.kind === 'link' ? (
+	link?.href && link.label ? <a class={className} href={fromSitePath(link.href)}>{link.label}</a> : null
+) : template && items.length > 0 ? (
+	<Tag class={className}>
+		{items.map((item) => <Astro.self node={template} values={item} collections={{}} />)}
+	</Tag>
+) : null}

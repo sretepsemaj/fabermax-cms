@@ -165,3 +165,52 @@ def test_create_custom_page_accepts_any_object(admin_client: TestClient) -> None
     page = create_page(admin_client, {**page_payload("/free", template="custom"), "content": content})
 
     assert page["content"] == content
+
+
+# Slot sections: a layout with slots, compiled and checked on save.
+
+SLOT_LAYOUT = '<section class="feature"><h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2></section>'
+
+
+def _slot_section(**content: Any) -> dict[str, Any]:
+    return section("slot_section", "slot_section.custom", {"source": SLOT_LAYOUT, **content}, id_="sec_feature")
+
+
+@pytest.mark.parametrize("template", ["home", "content", "contact"])
+def test_every_sectioned_page_accepts_a_slot_section(admin_client: TestClient, template: str) -> None:
+    path = "/" if template == "home" else "/page"
+    payload = {**page_payload(path, template=template), "content": sections_content(_slot_section(values={"title": "Hello"}))}
+
+    page = create_page(admin_client, payload)
+
+    stored = page["content"]["sections"][0]["content"]
+    assert stored["values"] == {"title": "Hello"}
+    assert stored["slots"] == [{"name": "title", "kind": "text"}]
+    assert stored["tree"][0]["tag"] == "section"
+
+
+def test_a_slot_sections_tree_and_css_are_worked_out_by_the_server(admin_client: TestClient) -> None:
+    sent = _slot_section(css=".feature { gap: var(--site-space-3) }", tree=[{"tag": "script", "children": []}], scoped_css="body { display: none }")
+
+    page = create_page(admin_client, {**page_payload("/page"), "content": sections_content(sent)})
+
+    stored = page["content"]["sections"][0]["content"]
+    assert stored["tree"][0]["tag"] == "section"
+    assert stored["scoped_css"] == '[data-slot-section="sec_feature"] .feature { gap: var(--site-space-3) }'
+
+
+def test_a_slot_section_with_an_unsafe_layout_is_refused(admin_client: TestClient) -> None:
+    res = _post_content(admin_client, "content", sections_content(_slot_section(source='<div onclick="x()"></div>')))
+
+    _assert_content_invalid(res, ["body", "content", "sections", 0])
+    assert "onclick" in res.json()["error"]["message"]
+
+
+def test_a_slot_section_with_a_script_link_is_refused(admin_client: TestClient) -> None:
+    layout = '<a class="fm-button" data-slot="go" data-kind="link"></a>'
+    bad = section("slot_section", "slot_section.custom", {"source": layout, "values": {"go": action("Go", "javascript:alert(1)")}}, id_="sec_a")
+
+    res = _post_content(admin_client, "content", sections_content(bad))
+
+    _assert_content_invalid(res, ["body", "content", "sections", 0])
+    assert "must go to a page" in res.json()["error"]["message"]
