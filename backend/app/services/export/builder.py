@@ -231,12 +231,17 @@ def build_static_astro_export(
         raise RuntimeError(output[-4000:] or f"Astro build exited with {result.returncode}")
 
 
+# How a page says it runs on the server, never in a static build.
+SERVER_ONLY_MARKER = "export const prerender = false;"
+
+
 def prepare_static_export_src(workspace: Path) -> Path:
     export_src_dir = FRONTEND_ROOT / ".astro" / "export-src" / workspace.name
     if export_src_dir.exists():
         shutil.rmtree(export_src_dir)
     shutil.copytree(FRONTEND_ROOT / "src", export_src_dir, ignore=_ignore_static_export_src)
     _patch_static_export_pages(export_src_dir)
+    _drop_server_only_pages(export_src_dir)
     admin_pages = export_src_dir / "pages" / "admin"
     if admin_pages.exists():
         shutil.rmtree(admin_pages)
@@ -247,6 +252,17 @@ def _ignore_static_export_src(directory: str, names: list[str]) -> set[str]:
     if Path(directory) == FRONTEND_ROOT / "src" / "pages":
         return {"admin"} & set(names)
     return set()
+
+
+def _drop_server_only_pages(export_src_dir: Path) -> None:
+    """Leave out pages that only work on the CMS server, such as /login.
+
+    A static build fails on any page still marked `prerender = false`, and an
+    exported site has no server to run them on anyway.
+    """
+    for path in (export_src_dir / "pages").rglob("*"):
+        if path.suffix in {".astro", ".ts", ".js"} and SERVER_ONLY_MARKER in path.read_text(encoding="utf-8"):
+            path.unlink()
 
 
 def _patch_static_export_pages(export_src_dir: Path) -> None:
