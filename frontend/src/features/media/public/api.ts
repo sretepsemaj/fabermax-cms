@@ -73,6 +73,22 @@ export async function getMedia(options: GetMediaOptions = {}): Promise<MediaPubl
 	return Array.isArray(data.items) ? data.items.map((item) => normalizeMediaPublicItem(item)) : [];
 }
 
+// The API sends at most this many items per request.
+const MEDIA_PAGE_SIZE = 100;
+// A gallery shows every piece in it, up to this many.
+const MEDIA_MAX_ITEMS = 1000;
+
+/** Every published item that matches, fetched a page at a time. */
+export async function getAllMedia(options: Omit<GetMediaOptions, 'limit' | 'offset'> = {}): Promise<MediaPublicResponse> {
+	const items: MediaPublicResponse = [];
+	for (let offset = 0; offset < MEDIA_MAX_ITEMS; offset += MEDIA_PAGE_SIZE) {
+		const page = await getMedia({ ...options, limit: MEDIA_PAGE_SIZE, offset });
+		items.push(...page);
+		if (page.length < MEDIA_PAGE_SIZE) break;
+	}
+	return items;
+}
+
 type GetFeaturedMediaOptions = BaseOptions & {
 	limit?: number;
 };
