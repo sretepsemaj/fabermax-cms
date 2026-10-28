@@ -55,6 +55,11 @@ const summaryItems = [
 			description={t('admin.header_nav.header.description', 'Controls header layout, brand display, navigation styling, and border. Pages remain the source of navigation structure.')}
 		/>
 
+		<p class="mt-4 text-sm text-[var(--site-color-text-muted)]">
+			<a href="/admin/pages#menu" class="font-semibold text-[var(--site-color-text)] underline">{t('admin.header_nav.header.edit_menu', 'Edit the menu')}</a>
+			{t('admin.header_nav.header.edit_menu_note', ': which pages are in it, their order and groups, on the Pages screen.')}
+		</p>
+
 		{errorMessage && (
 			<AdminAlert variant="error">
 				{errorMessage}

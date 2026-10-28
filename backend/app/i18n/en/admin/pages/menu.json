@@ -1,0 +1,21 @@
+{
+  "admin.pages.menu.title": "Menu",
+  "admin.pages.menu.body": "Arrange your pages however you like: change their order, group some under one menu item, or take a page out of the menu.",
+  "admin.pages.menu.empty": "No pages are in the menu yet.",
+  "admin.pages.menu.draft": "draft",
+  "admin.pages.menu.move_up": "Move up",
+  "admin.pages.menu.move_down": "Move down",
+  "admin.pages.menu.more": "More",
+  "admin.pages.menu.label": "Menu label",
+  "admin.pages.menu.rename": "Rename",
+  "admin.pages.menu.move_out": "Move out of the group",
+  "admin.pages.menu.ungroup": "Ungroup",
+  "admin.pages.menu.hide": "Take out of the menu",
+  "admin.pages.menu.edit_page": "Edit the page",
+  "admin.pages.menu.group_label": "Group the ticked pages under",
+  "admin.pages.menu.group_placeholder": "Jewelry",
+  "admin.pages.menu.group": "Group",
+  "admin.pages.menu.hidden": "Not in the menu",
+  "admin.pages.menu.show": "Add to the menu",
+  "admin.pages.menu.undo": "Undo the last change"
+}

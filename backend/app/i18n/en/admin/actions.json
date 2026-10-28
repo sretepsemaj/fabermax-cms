@@ -19,5 +19,10 @@
   "admin.actions.pages.update.save_failed": "The page could not be saved right now. Please try again.",
   "admin.actions.pages.delete.select_page": "Select a page before deleting.",
   "admin.actions.pages.delete.failed": "Could not delete that page right now.",
-  "admin.actions.pages.delete.deleted": "Page deleted."
+  "admin.actions.pages.delete.deleted": "Page deleted.",
+  "admin.actions.menu.saved": "Menu updated.",
+  "admin.actions.menu.undone": "The last menu change was undone.",
+  "admin.actions.menu.failed": "Could not change the menu right now.",
+  "admin.actions.menu.select_pages": "Tick the pages to group first.",
+  "admin.actions.menu.label_required": "Give the menu item a name."
 }

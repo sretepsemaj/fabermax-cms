@@ -2,5 +2,7 @@
   "admin.header_nav.header.page_title": "Header-Navigation",
   "admin.header_nav.header.title": "Admin: Header & Navigation",
   "admin.header_nav.header.description": "Steuert Header-Layout, Markenanzeige, Navigationsstil und Rahmen. Seiten bleiben die Quelle der Navigationsstruktur.",
-  "admin.header_nav.header.back": "Zurück"
+  "admin.header_nav.header.back": "Zurück",
+  "admin.header_nav.header.edit_menu": "Menü bearbeiten",
+  "admin.header_nav.header.edit_menu_note": ": welche Seiten darin stehen, ihre Reihenfolge und Gruppen, auf der Seiten-Übersicht."
 }

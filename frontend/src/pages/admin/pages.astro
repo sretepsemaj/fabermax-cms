@@ -16,6 +16,8 @@ import type { CmsPageTemplateMetadata } from '../../features/pages/core/types';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import CreatePage from '../../features/pages/admin/components/createPage/CreatePage.astro';
+import MenuCard from '../../features/menu/admin/components/MenuCard.astro';
+import { getAdminMenu, type AdminMenu } from '../../features/menu/admin/api';
 
 import { getAdminPagesIndexView } from '../../features/pages/admin/pageIndexView';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
@@ -23,12 +25,13 @@ import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
-const { t } = await loadAdminContext(Astro, [
+const { apiBaseUrl, headers, t } = await loadAdminContext(Astro, [
 	'admin/actions',
 	'admin/pages/index',
 	'admin/pages/templates',
 	'admin/pages/create',
 	'admin/pages/list',
+	'admin/pages/menu',
 ]);
 const pages = await loadAdminPages(Astro);
 const templatesFromDb: CmsPageTemplateMetadata[] = await loadAdminPageTemplates(Astro);
@@ -49,6 +52,14 @@ const templates: CmsTemplateCardDefinition[] = templatesFromDb.filter((templateM
 });
 
 const { openCreate } = getAdminPagesIndexView(Astro.url);
+
+let menu: AdminMenu | null = null;
+try {
+	menu = await getAdminMenu({ apiBaseUrl, headers });
+} catch {
+	// The page list still works; the Menu card stays hidden.
+	menu = null;
+}
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 ---
 
@@ -60,6 +71,8 @@ const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParam
 			backLabel={t('admin.pages.index.header.back', 'Back')}
 			description={t('admin.pages.index.header.description', 'Create, browse, and select CMS pages. Each page is edited in its own dedicated admin route.')}
 		/>
+
+		{menu ? <MenuCard menu={menu} t={t} /> : null}
 
 		<CreatePage
 			pages={pages}

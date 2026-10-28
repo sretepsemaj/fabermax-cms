@@ -17,6 +17,17 @@ from app.services.sites.context import active_site_id
 
 
 def create_admin_page_db(db: Session, payload: CmsPageCreate) -> dict[str, Any]:
+    page = build_page_row_db(db, payload)
+    db.add(page)
+    db.commit()
+    db.refresh(page)
+
+    return serialize_page_row(page)
+
+
+def build_page_row_db(db: Session, payload: CmsPageCreate) -> CmsPage:
+    """A new page checked like any create, not yet added or committed, so a
+    larger change (such as grouping pages in the menu) can include it."""
     data = prepare_create_fields(payload)
     normalized_path = validate_page_path_db(
         db,
@@ -24,7 +35,7 @@ def create_admin_page_db(db: Session, payload: CmsPageCreate) -> dict[str, Any]:
         template=data["template"],
     )
 
-    page = CmsPage(
+    return CmsPage(
         site_id=active_site_id(db),
         title=data["title"],
         path=normalized_path,
@@ -38,12 +49,6 @@ def create_admin_page_db(db: Session, payload: CmsPageCreate) -> dict[str, Any]:
         seo_description=data["seo_description"],
         content_json=data["content"],
     )
-
-    db.add(page)
-    db.commit()
-    db.refresh(page)
-
-    return serialize_page_row(page)
 
 
 def update_admin_page_db(

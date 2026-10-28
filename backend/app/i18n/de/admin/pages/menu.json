@@ -1,0 +1,21 @@
+{
+  "admin.pages.menu.title": "Menü",
+  "admin.pages.menu.body": "Ordne deine Seiten, wie du möchtest: ändere ihre Reihenfolge, fasse einige unter einem Menüpunkt zusammen oder nimm eine Seite aus dem Menü.",
+  "admin.pages.menu.empty": "Noch keine Seiten im Menü.",
+  "admin.pages.menu.draft": "Entwurf",
+  "admin.pages.menu.move_up": "Nach oben",
+  "admin.pages.menu.move_down": "Nach unten",
+  "admin.pages.menu.more": "Mehr",
+  "admin.pages.menu.label": "Menübezeichnung",
+  "admin.pages.menu.rename": "Umbenennen",
+  "admin.pages.menu.move_out": "Aus der Gruppe nehmen",
+  "admin.pages.menu.ungroup": "Gruppe auflösen",
+  "admin.pages.menu.hide": "Aus dem Menü nehmen",
+  "admin.pages.menu.edit_page": "Seite bearbeiten",
+  "admin.pages.menu.group_label": "Markierte Seiten zusammenfassen unter",
+  "admin.pages.menu.group_placeholder": "Schmuck",
+  "admin.pages.menu.group": "Zusammenfassen",
+  "admin.pages.menu.hidden": "Nicht im Menü",
+  "admin.pages.menu.show": "Ins Menü aufnehmen",
+  "admin.pages.menu.undo": "Letzte Änderung rückgängig machen"
+}
