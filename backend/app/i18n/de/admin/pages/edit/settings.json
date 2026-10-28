@@ -16,5 +16,9 @@
   "admin.pages.edit.settings.published_help": "Veröffentlichte Seiten können auf der öffentlichen Website erscheinen. Entwürfe bleiben im Admin.",
   "admin.pages.edit.settings.home_nav_note": "Die Startseite erscheint nicht in der Navigation. Website-Titel und Logo verlinken automatisch dorthin.",
   "admin.pages.edit.settings.show_in_nav": "In Navigation anzeigen",
-  "admin.pages.edit.settings.show_in_nav_help": "Fügt diese Seite mit Nav-Label oder Titel zur Website-Navigation hinzu."
+  "admin.pages.edit.settings.show_in_nav_help": "Fügt diese Seite mit Nav-Label oder Titel zur Website-Navigation hinzu.",
+  "admin.pages.edit.settings.nav_parent": "Anzeigen unter (optional)",
+  "admin.pages.edit.settings.nav_parent_help": "Zeigt diese Seite in der Navigation als Untermenü einer anderen Seite, zum Beispiel Schmuck > Ohrringe.",
+  "admin.pages.edit.settings.nav_parent_has_children": "Andere Seiten stehen in der Navigation unter dieser Seite, deshalb bleibt sie oben.",
+  "admin.pages.edit.settings.nav_parent_none": "Oberste Ebene"
 }

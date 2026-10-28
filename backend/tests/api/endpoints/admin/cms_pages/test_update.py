@@ -204,3 +204,39 @@ def test_patch_page_rejects_misspelled_field(admin_client: TestClient) -> None:
     assert_api_error(
         res, resource=RESOURCE, action="update", code="VALIDATION_ERROR", status_code=422
     )
+
+
+def test_patch_page_moves_it_under_another_page(admin_client: TestClient) -> None:
+    jewelry = create_page(admin_client, page_payload("/jewelry"))
+    earrings = create_page(admin_client, page_payload("/earrings"))
+
+    res = admin_client.patch(page_url(earrings["id"]), json={"nav_parent_id": jewelry["id"]})
+
+    assert assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]["nav_parent_id"] == jewelry["id"]
+
+
+def test_patch_page_with_null_parent_moves_it_back_to_the_top(admin_client: TestClient) -> None:
+    jewelry = create_page(admin_client, page_payload("/jewelry"))
+    earrings = create_page(admin_client, {**page_payload("/earrings"), "nav_parent_id": jewelry["id"]})
+
+    res = admin_client.patch(page_url(earrings["id"]), json={"nav_parent_id": None})
+
+    assert assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]["nav_parent_id"] is None
+
+
+def test_patch_page_under_itself_returns_422(admin_client: TestClient) -> None:
+    jewelry = create_page(admin_client, page_payload("/jewelry"))
+
+    res = admin_client.patch(page_url(jewelry["id"]), json={"nav_parent_id": jewelry["id"]})
+
+    assert_api_error(res, resource=RESOURCE, action="update", code="ADMIN_PAGE_NAV_PARENT_SELF", status_code=422)
+
+
+def test_patch_page_with_pages_under_it_cannot_move_under_another(admin_client: TestClient) -> None:
+    jewelry = create_page(admin_client, page_payload("/jewelry"))
+    create_page(admin_client, {**page_payload("/earrings"), "nav_parent_id": jewelry["id"]})
+    shop = create_page(admin_client, page_payload("/shop"))
+
+    res = admin_client.patch(page_url(jewelry["id"]), json={"nav_parent_id": shop["id"]})
+
+    assert_api_error(res, resource=RESOURCE, action="update", code="ADMIN_PAGE_NAV_TOO_DEEP", status_code=422)

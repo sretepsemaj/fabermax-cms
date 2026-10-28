@@ -15,7 +15,18 @@ const { resolvedSiteName, resolvedLogoPath, showLogo, showSiteNameText, enabledN
 		<summary aria-label="Menu"><MenuIcon /></summary>
 		<nav aria-label="Primary">
 			<ul>
-				{enabledNavItems.map((item) => <li><a href={item.href} style={linkStyle}>{item.label}</a></li>)}
+				{enabledNavItems.map((item) => (
+					<li>
+						<a href={item.href} style={linkStyle}>{item.label}</a>
+						{item.children?.some((child) => child.enabled) ? (
+							<ul class="mobile-submenu">
+								{item.children.filter((child) => child.enabled).map((child) => (
+									<li><a href={child.href} style={linkStyle}>{child.label}</a></li>
+								))}
+							</ul>
+						) : null}
+					</li>
+				))}
 			</ul>
 		</nav>
 	</details>
@@ -41,5 +52,7 @@ const { resolvedSiteName, resolvedLogoPath, showLogo, showSiteNameText, enabledN
 	nav { position: absolute; inset-inline: 0; top: 100%; z-index: 30; padding: 1rem; background: var(--site-color-header-bg); color: var(--site-color-header-text); border: 1px solid var(--site-color-header-border); box-shadow: 0 0.5rem 1rem #0000000d; }
 	ul { display: grid; margin: 0; padding: 0; list-style: none; }
 	nav a { display: flex; width: 100%; min-height: 44px; padding-block: 0.5rem; }
+	/* Pages under a menu item: indented beneath it, still full-size tap targets. */
+	.mobile-submenu { padding-inline-start: 1rem; border-inline-start: 1px solid var(--site-color-header-border); }
 	@media (max-width: 1023px) { .public-mobile-header { display: flex; } }
 </style>

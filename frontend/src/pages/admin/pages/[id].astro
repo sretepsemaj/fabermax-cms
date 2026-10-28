@@ -15,6 +15,7 @@ import { resolveAdminNotice } from '../../../lib/admin/actionMessages';
 import type { AdminMediaImageItem } from '../../../features/media/core/types';
 
 import { getAdminPageEditView } from '../../../features/pages/admin/pageEditView';
+import { menuParentChoice } from '../../../features/pages/admin/menuParents';
 
 import AdminPageShell from '../../../components/admin/layout/PageShell.astro';
 import AdminPageHeader from '../../../components/admin/layout/PageHeader.astro';
@@ -50,6 +51,7 @@ const images = (await loadAdminImages(Astro)) as AdminMediaImageItem[];
 const page = await loadAdminPage(Astro, id);
 const pages = await loadAdminPages(Astro);
 const collectionOptions = mediaCollectionOptionsFromPages(pages);
+const menuParents = menuParentChoice(page, pages);
 const templateMeta = await loadAdminPageTemplate(Astro, page.template);
 
 const { templateLabel, selectedContent, normalizedPath, reservedPathReason } =
@@ -85,6 +87,7 @@ const editorTitle = tf('admin.pages.edit.header.title', 'Edit {template} page', 
 			reservedPathReason={reservedPathReason ?? undefined}
 			images={images}
 			collectionOptions={collectionOptions}
+			menuParents={menuParents}
 			siteProfile={siteProfile ?? undefined}
 			statusMessage={statusMessage}
 			errorMessage={errorMessage}

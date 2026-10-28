@@ -15,6 +15,7 @@ def serialize_page_row(page: CmsPage) -> dict[str, Any]:
         "show_in_nav": page.show_in_nav,
         "nav_label": page.nav_label,
         "nav_order": page.nav_order,
+        "nav_parent_id": page.nav_parent_id,
         "seo_title": page.seo_title,
         "seo_description": page.seo_description,
         "content": page.content_json or {},

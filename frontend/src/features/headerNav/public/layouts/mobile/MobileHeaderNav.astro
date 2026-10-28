@@ -73,6 +73,15 @@ const mobileBrandGridStyle = `grid-template-columns: ${HEADER_NAV_RENDER_DEFAULT
 					<a href={item.href} style={linkStyle} class="block w-full py-2">
 						{item.label}
 					</a>
+					{item.children?.some((child) => child.enabled) ? (
+						<ul class="flex flex-col gap-2 border-s ps-4" style="border-color: var(--site-color-header-border);">
+							{item.children.filter((child) => child.enabled).map((child) => (
+								<li>
+									<a href={child.href} style={linkStyle} class="block w-full py-2">{child.label}</a>
+								</li>
+							))}
+						</ul>
+					) : null}
 				</li>
 			))}
 		</ul>

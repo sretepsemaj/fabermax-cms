@@ -1,4 +1,5 @@
 ---
+import DesktopNavLinks from '../../components/DesktopNavLinks.astro';
 import { withBasePath } from '../../../../../lib/publicPath';
 import type { DesktopHeaderLayoutProps } from './types';
 
@@ -61,15 +62,7 @@ const inlineSplitLinkListClasses = 'flex items-center whitespace-nowrap';
 				aria-label="Primary navigation"
 				style={navStyle}
 			>
-				<ul class={inlineSplitLinkListClasses} style={linkListStyle}>
-					{enabledNavItems.map((item) => (
-						<li>
-							<a href={item.href} style={linkStyle}>
-								{item.label}
-							</a>
-						</li>
-					))}
-				</ul>
+				<DesktopNavLinks items={enabledNavItems} listClass={inlineSplitLinkListClasses} listStyle={linkListStyle} linkStyle={linkStyle} />
 			</nav>
 		)
 	}

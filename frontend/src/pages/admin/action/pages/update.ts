@@ -77,6 +77,8 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			show_in_nav: template === 'home' ? false : parseBool(form, 'show_in_nav'),
 			nav_label: template === 'home' ? null : String(form.get('nav_label') || '').trim() || null,
 			nav_order: template === 'home' ? null : parseOptionalNumber(form.get('nav_order')),
+			// A disabled select is not sent: the page keeps its place at the top.
+			...(form.has('nav_parent_id') ? { nav_parent_id: template === 'home' ? null : parseOptionalNumber(form.get('nav_parent_id')) } : {}),
 			seo_title: String(form.get('seo_title') || '').trim() || null,
 			seo_description: String(form.get('seo_description') || '').trim() || null,
 		};

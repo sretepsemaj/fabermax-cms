@@ -55,4 +55,6 @@ export interface NavItem {
 	label: string;
 	href: string;
 	enabled: boolean;
+	// Items under this one in the menu, one level deep: Jewelry ▸ Earrings.
+	children?: NavItem[];
 }

@@ -18,6 +18,8 @@ class CmsPageBase(BaseModel):
     show_in_nav: bool = False
     nav_label: str | None = Field(None, max_length=255)
     nav_order: int | None = None
+    # Another page of the same site this one sits under in the menu; None is top level.
+    nav_parent_id: int | None = None
 
     seo_title: str | None = Field(None, max_length=70)
     seo_description: str | None = Field(None, max_length=180)
@@ -46,6 +48,8 @@ class CmsPageUpdate(BaseModel):
     show_in_nav: bool | None = None
     nav_label: str | None = Field(default=None, max_length=255)
     nav_order: int | None = None
+    # null moves the page back to the top level of the menu; omitted keeps it.
+    nav_parent_id: int | None = None
 
     seo_title: str | None = Field(default=None, max_length=70)
     seo_description: str | None = Field(default=None, max_length=180)
@@ -80,6 +84,7 @@ class CmsPageRead(BaseModel):
     show_in_nav: bool
     nav_label: str | None = None
     nav_order: int | None = None
+    nav_parent_id: int | None = None
 
     seo_title: str | None = None
     seo_description: str | None = None

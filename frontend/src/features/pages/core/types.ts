@@ -7,6 +7,8 @@ export type CmsPage = {
 	show_in_nav: boolean;
 	nav_label?: string | null;
 	nav_order?: number | null;
+	// The page this one sits under in the menu; null at the top level.
+	nav_parent_id?: number | null;
 	seo_title?: string | null;
 	seo_description?: string | null;
 	content?: Record<string, unknown> | unknown[] | null;

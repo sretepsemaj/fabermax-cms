@@ -2,18 +2,21 @@
 import AdminSection from '../../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import AdminSelect from '../../../../../components/admin/fields/Select.astro';
 import ToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
 
 import type { CmsPage } from '../../../core/types';
+import type { MenuParentChoice } from '../../menuParents';
 
 type Props = {
 	page: CmsPage;
 	normalizedPath: string;
 	reservedPathReason?: string;
+	menuParents: MenuParentChoice;
 	t: (key: string, fallback: string) => string;
 };
 
-const { page, normalizedPath, reservedPathReason = '', t } = Astro.props;
+const { page, normalizedPath, reservedPathReason = '', menuParents, t } = Astro.props;
 const isHomePage = page.template === 'home';
 ---
 
@@ -63,6 +66,23 @@ const isHomePage = page.template === 'home';
 			help={t('admin.pages.edit.settings.nav_label_help', 'Use this only when the navigation button should say something different from the page title.')}
 		>
 			<AdminInput id="nav_label" name="nav_label" type="text" value={page.nav_label ?? ''} />
+		</AdminField>
+	)}
+
+	{isHomePage ? null : (
+		<AdminField
+			label={t('admin.pages.edit.settings.nav_parent', 'Show under (optional)')}
+			forId="nav_parent_id"
+			help={menuParents.hasChildren
+				? t('admin.pages.edit.settings.nav_parent_has_children', 'Other pages sit under this one in the navigation, so it stays at the top.')
+				: t('admin.pages.edit.settings.nav_parent_help', 'Puts this page in a dropdown under another page in the navigation, such as Jewelry > Earrings.')}
+		>
+			<AdminSelect id="nav_parent_id" disabled={menuParents.hasChildren}>
+				<option value="">{t('admin.pages.edit.settings.nav_parent_none', 'Top level')}</option>
+				{menuParents.options.map((option) => (
+					<option value={String(option.id)} selected={page.nav_parent_id === option.id}>{option.label}</option>
+				))}
+			</AdminSelect>
 		</AdminField>
 	)}
 

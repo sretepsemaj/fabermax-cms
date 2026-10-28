@@ -223,3 +223,26 @@ def test_create_page_rejects_misspelled_field(admin_client: TestClient) -> None:
         res, resource=RESOURCE, action="create", code="VALIDATION_ERROR", status_code=422
     )
     assert body["error"]["details"][0]["loc"] == ["body", "pubished"]
+
+
+def test_create_page_under_another_page_in_the_menu(admin_client: TestClient) -> None:
+    jewelry = create_page(admin_client, page_payload("/jewelry", title="Jewelry"))
+
+    page = create_page(admin_client, {**page_payload("/earrings", title="Earrings"), "nav_parent_id": jewelry["id"]})
+
+    assert page["nav_parent_id"] == jewelry["id"]
+
+
+def test_create_page_under_an_unknown_page_returns_422(admin_client: TestClient) -> None:
+    res = admin_client.post(URL, json={**page_payload("/earrings"), "nav_parent_id": 9999})
+
+    assert_api_error(res, resource=RESOURCE, action="create", code="ADMIN_PAGE_NAV_PARENT_UNKNOWN", status_code=422)
+
+
+def test_create_page_two_levels_deep_returns_422(admin_client: TestClient) -> None:
+    jewelry = create_page(admin_client, page_payload("/jewelry"))
+    earrings = create_page(admin_client, {**page_payload("/earrings"), "nav_parent_id": jewelry["id"]})
+
+    res = admin_client.post(URL, json={**page_payload("/studs"), "nav_parent_id": earrings["id"]})
+
+    assert_api_error(res, resource=RESOURCE, action="create", code="ADMIN_PAGE_NAV_TOO_DEEP", status_code=422)

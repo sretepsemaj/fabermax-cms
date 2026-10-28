@@ -50,3 +50,12 @@ def test_delete_unknown_page_returns_404(admin_client: TestClient) -> None:
     res = admin_client.delete(page_url(MISSING_ID))
 
     assert_page_not_found(res, "delete")
+
+
+def test_deleting_a_page_moves_its_menu_pages_to_the_top(admin_client: TestClient) -> None:
+    jewelry = create_page(admin_client, page_payload("/jewelry"))
+    earrings = create_page(admin_client, {**page_payload("/earrings"), "nav_parent_id": jewelry["id"]})
+
+    admin_client.delete(page_url(jewelry["id"]))
+
+    assert admin_client.get(page_url(earrings["id"])).json()["data"]["page"]["nav_parent_id"] is None

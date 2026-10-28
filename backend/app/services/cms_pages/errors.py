@@ -50,3 +50,23 @@ def template_content_required(current: str, template: str) -> CmsPageError:
             "send content for the new template, or {} for its default"
         ),
     )
+
+
+def nav_parent_unknown() -> CmsPageError:
+    return CmsPageError(
+        code="ADMIN_PAGE_NAV_PARENT_UNKNOWN",
+        message="The menu parent is not a page of this site",
+        status_code=422,
+    )
+
+
+def nav_parent_self() -> CmsPageError:
+    return CmsPageError(code="ADMIN_PAGE_NAV_PARENT_SELF", message="A page cannot sit under itself in the menu", status_code=422)
+
+
+def nav_too_deep() -> CmsPageError:
+    return CmsPageError(
+        code="ADMIN_PAGE_NAV_TOO_DEEP",
+        message="The menu is one level deep: a page under another page cannot have pages under it",
+        status_code=422,
+    )

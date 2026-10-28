@@ -1,6 +1,14 @@
 from __future__ import annotations
 
-from sqlalchemy import JSON, Boolean, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -25,6 +33,10 @@ class CmsPage(Base, SiteOwnedMixin, TimestampMixin):
     show_in_nav: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     nav_label: Mapped[str | None] = mapped_column(String(255), nullable=True)
     nav_order: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # The page this one sits under in the menu, one level deep: Jewelry ▸ Earrings.
+    nav_parent_id: Mapped[int | None] = mapped_column(
+        ForeignKey("cms_pages.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     # SEO
     seo_title: Mapped[str | None] = mapped_column(String(255), nullable=True)

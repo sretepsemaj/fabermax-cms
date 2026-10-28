@@ -66,3 +66,12 @@ def test_two_sites_can_each_have_a_page_at_the_same_path(sites: TwoSiteOwners) -
 
     assert _paths(sites.landing.client) == {"/about"}
     assert _paths(sites.customer.client) == {"/about"}
+
+
+def test_a_page_cannot_sit_under_another_sites_page(sites: TwoSiteOwners) -> None:
+    other = sites.landing.client.post(URL, json=page_payload("/jewelry")).json()["data"]["page"]
+
+    res = sites.customer.client.post(URL, json={**page_payload("/earrings"), "nav_parent_id": other["id"]})
+
+    assert res.status_code == 422
+    assert res.json()["error"]["code"] == "ADMIN_PAGE_NAV_PARENT_UNKNOWN"

@@ -16,5 +16,9 @@
   "admin.pages.edit.settings.published_help": "Published pages can appear on the public site. Draft pages stay in the admin.",
   "admin.pages.edit.settings.home_nav_note": "Home does not appear in navigation. The site title and logo link to it automatically.",
   "admin.pages.edit.settings.show_in_nav": "Show in navigation",
-  "admin.pages.edit.settings.show_in_nav_help": "Adds this page to the site navigation using the nav label or title."
+  "admin.pages.edit.settings.show_in_nav_help": "Adds this page to the site navigation using the nav label or title.",
+  "admin.pages.edit.settings.nav_parent": "Show under (optional)",
+  "admin.pages.edit.settings.nav_parent_help": "Puts this page in a dropdown under another page in the navigation, such as Jewelry > Earrings.",
+  "admin.pages.edit.settings.nav_parent_has_children": "Other pages sit under this one in the navigation, so it stays at the top.",
+  "admin.pages.edit.settings.nav_parent_none": "Top level"
 }

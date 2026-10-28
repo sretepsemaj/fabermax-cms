@@ -1,4 +1,5 @@
 ---
+import DesktopNavLinks from '../../components/DesktopNavLinks.astro';
 import { withBasePath } from '../../../../../lib/publicPath';
 import type { DesktopHeaderLayoutProps } from './types';
 
@@ -51,15 +52,7 @@ const hasNav = enabledNavItems.length > 0;
 
 		{hasNav ? (
 			<nav style={navStyle} class="min-w-0" aria-label="Primary">
-				<ul style={linkListStyle} class={linkListClasses}>
-					{enabledNavItems.map((item) => (
-						<li>
-							<a href={item.href} style={linkStyle}>
-								{item.label}
-							</a>
-						</li>
-					))}
-				</ul>
+				<DesktopNavLinks items={enabledNavItems} listClass={linkListClasses} listStyle={linkListStyle} linkStyle={linkStyle} />
 			</nav>
 		) : null}
 	</div>

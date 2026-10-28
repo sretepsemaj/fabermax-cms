@@ -28,6 +28,7 @@ def page_payload(
         "show_in_nav": True,
         "nav_label": title,
         "nav_order": nav_order,
+        "nav_parent_id": None,
         "seo_title": f"{title} SEO",
         "seo_description": f"{title} SEO description",
         "content": page_content(template, title),
