@@ -1,0 +1,43 @@
+---
+// The site's style guide: its look and voice in plain words. Saved on its own,
+// apart from the other settings; Orion reads it to keep new sections matching.
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminField from '../../../../components/admin/fields/Field.astro';
+import AdminTextarea from '../../../../components/admin/fields/Textarea.astro';
+import Button from '../../../../components/ui/Button.astro';
+
+type Props = {
+	styleGuide: string;
+	t: (key: string, fallback: string) => string;
+};
+
+const { styleGuide, t } = Astro.props;
+---
+
+<div id="style-guide" class="scroll-mt-6">
+<AdminCard>
+	<form method="POST" action="/admin/action/site/style-guide" class="grid gap-4">
+		<div>
+			<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.site_config.style_guide.title', 'Style guide')}</h2>
+			<p class="mt-1 text-sm leading-6 text-[var(--site-color-text-muted)]">
+				{t('admin.site_config.style_guide.body', 'Describe your site’s style in a few words: how it should look and how it speaks. Orion reads this to keep new sections matching. Visitors never see it.')}
+			</p>
+		</div>
+		<AdminField
+			label={t('admin.site_config.style_guide.field', 'Your site’s style')}
+			forId="style_guide"
+			help={t('admin.site_config.style_guide.help', 'Up to 2000 characters. Plain sentences work best.')}
+		>
+			<AdminTextarea
+				id="style_guide"
+				rows={5}
+				value={styleGuide}
+				placeholder={t('admin.site_config.style_guide.placeholder', 'For example: Lots of white space. Products on plain backgrounds, alternating left and right. Warm, personal tone, written in the first person.')}
+			/>
+		</AdminField>
+		<div>
+			<Button type="submit">{t('admin.site_config.style_guide.save', 'Save style guide')}</Button>
+		</div>
+	</form>
+</AdminCard>
+</div>

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models import CmsPage
 from app.services.site_config.queries import get_site_config
+from app.services.site_config.style_guide import get_style_guide
 from app.services.sites.context import use_site
 from app.utils.scripts.apply_site_content import CONTENT_DIR, main
 from tests.support.helpers.sites import TwoSiteOwners
@@ -99,3 +100,12 @@ def test_unknown_site_is_refused(db: Session, tmp_path: Path, capsys: pytest.Cap
 def test_the_fabermax_content_file_is_valid(sites: TwoSiteOwners, tmp_path: Path) -> None:
     # The file that goes live: it must pass the same checks as an admin edit.
     assert main([sites.landing.site.slug, "--file", str(CONTENT_DIR / "fabermax.json"), "--dry-run"]) == 0
+
+
+def test_apply_sets_the_style_guide_when_the_file_has_one(sites: TwoSiteOwners, db: Session, tmp_path: Path) -> None:
+    content = {**CONTENT, "style_guide": "Calm and modern."}
+
+    assert main([sites.landing.site.slug, "--file", str(_write(tmp_path, content))]) == 0
+
+    with use_site(sites.landing.site.id):
+        assert get_style_guide(db).style_guide == "Calm and modern."

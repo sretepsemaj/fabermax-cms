@@ -50,6 +50,7 @@
       }
     }
   },
+  "style_guide": "Calm and modern. Warm white pages, near-black text, one teal accent used only for buttons and links that matter, and a dark footer. Plenty of space around short sections; heroes centered, text sections left-aligned. Headings plain and short, no decoration or icons for their own sake. Voice: plain, direct and friendly, speaking to the reader as \"you\", in short sentences with concrete benefits (no monthly bill, your own account, your email keeps working). No hype, no jargon, no exclamation marks.",
   "invite_href": "mailto:aaron@fabermax.com?subject=FaberMax%20invite",
   "pages": [
     {

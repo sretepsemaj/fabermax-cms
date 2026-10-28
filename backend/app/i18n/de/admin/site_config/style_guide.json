@@ -1,0 +1,10 @@
+{
+  "admin.site_config.style_guide.title": "Stilrichtlinie",
+  "admin.site_config.style_guide.body": "Beschreibe den Stil deiner Website in wenigen Worten: wie sie aussehen und wie sie klingen soll. Orion liest das, damit neue Abschnitte dazu passen. Besucher sehen es nie.",
+  "admin.site_config.style_guide.field": "Der Stil deiner Website",
+  "admin.site_config.style_guide.help": "Bis zu 2000 Zeichen. Einfache Sätze funktionieren am besten.",
+  "admin.site_config.style_guide.placeholder": "Zum Beispiel: Viel Weißraum. Produkte auf schlichtem Hintergrund, abwechselnd links und rechts. Warmer, persönlicher Ton in der Ich-Form.",
+  "admin.site_config.style_guide.save": "Stilrichtlinie speichern",
+  "admin.site_config.style_guide.saved": "Stilrichtlinie gespeichert.",
+  "admin.site_config.style_guide.save_failed": "Die Stilrichtlinie konnte gerade nicht gespeichert werden."
+}

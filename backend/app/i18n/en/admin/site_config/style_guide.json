@@ -1,0 +1,10 @@
+{
+  "admin.site_config.style_guide.title": "Style guide",
+  "admin.site_config.style_guide.body": "Describe your site’s style in a few words: how it should look and how it speaks. Orion reads this to keep new sections matching. Visitors never see it.",
+  "admin.site_config.style_guide.field": "Your site’s style",
+  "admin.site_config.style_guide.help": "Up to 2000 characters. Plain sentences work best.",
+  "admin.site_config.style_guide.placeholder": "For example: Lots of white space. Products on plain backgrounds, alternating left and right. Warm, personal tone, written in the first person.",
+  "admin.site_config.style_guide.save": "Save style guide",
+  "admin.site_config.style_guide.saved": "Style guide saved.",
+  "admin.site_config.style_guide.save_failed": "Could not save the style guide right now."
+}

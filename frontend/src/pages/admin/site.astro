@@ -3,6 +3,7 @@ import Layout from '../../layouts/BaseLayout.astro';
 
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
+import { getAdminStyleGuide } from '../../features/siteConfig/admin/api';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 
@@ -10,12 +11,13 @@ import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
 import SiteConfigSection from '../../features/siteConfig/admin/components/SitePage.astro';
+import StyleGuideCard from '../../features/siteConfig/admin/components/StyleGuideCard.astro';
 import { siteFontLabelForValue } from '../../features/siteConfig/core/theme';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
-const { t } = await loadAdminContext(Astro, [
+const { apiBaseUrl, headers, t } = await loadAdminContext(Astro, [
 	'admin/site_config/header',
 	'admin/site_config/summary',
 	'admin/site_config/branding',
@@ -24,6 +26,7 @@ const { t } = await loadAdminContext(Astro, [
 	'admin/site_config/components',
 	'admin/site_config/seo',
 	'admin/site_config/actions',
+	'admin/site_config/style_guide',
 ]);
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 
@@ -50,6 +53,14 @@ const summaryItems = [
 	{ key: 'nav_font', label: t('admin.site_config.summary.nav_font', 'Nav font'), value: summary.nav_font_label },
 	{ key: 'theme_configured', label: t('admin.site_config.summary.theme_configured', 'Theme configured'), value: summary.theme_configured ? t('admin.site_config.summary.yes', 'Yes') : t('admin.site_config.summary.no', 'No') },
 ];
+
+let styleGuide: string | null = null;
+try {
+	styleGuide = await getAdminStyleGuide({ apiBaseUrl, headers });
+} catch {
+	// The rest of the settings still work; the style guide card stays hidden.
+	styleGuide = null;
+}
 ---
 
 <Layout title={t('admin.site_config.header.page_title', 'Admin Site Identity & Theme')}>
@@ -74,5 +85,7 @@ const summaryItems = [
 		)}
 
 		<SiteConfigSection site={site} summaryItems={summaryItems} t={t} />
+
+		{styleGuide !== null ? <StyleGuideCard styleGuide={styleGuide} t={t} /> : null}
 	</AdminPageShell>
 </Layout>
