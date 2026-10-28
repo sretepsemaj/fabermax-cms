@@ -39,10 +39,11 @@ export function siteTextTokens(scale: ThemeScaleChoices): SiteTextTokens {
 		lead: rem(step(0.5)),
 		h4: rem(step(1)),
 		h3: rem(step(2)),
-		// The two largest shrink on small screens, never below the level beneath them.
 		h2: rem(step(3)),
-		h1: `clamp(${rem(step(3))}, 1rem + 3vw, ${rem(step(4))})`,
-		display: `clamp(${rem(step(4))}, 1rem + 4.5vw, ${rem(step(5))})`,
+		// The two largest shrink on phones, to sizes that keep a short heading on
+		// two lines at 390px (1.75rem and 1.95rem on the defaults).
+		h1: `clamp(${rem(step(2.5))}, 1rem + 3vw, ${rem(step(4))})`,
+		display: `clamp(${rem(step(3))}, 1rem + 4.5vw, ${rem(step(5))})`,
 	};
 }
 

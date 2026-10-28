@@ -1,12 +1,14 @@
 /* Public presentation only. CMS theme values remain authoritative; admin UI is
    deliberately outside this scope. No customer names, content or colors here. */
 [data-site-surface='public'] {
-	--public-space-hero: clamp(3rem, 6vw, 5rem);
-	--public-space-section: clamp(2.5rem, 5vw, 4rem);
-	--public-space-compact: clamp(2rem, 4vw, 3rem);
-	--public-title-size: clamp(1.75rem, 3vw, 2.5rem);
-	--public-title-large: clamp(2rem, 4vw, 3rem);
-	--public-body-size: 1.125rem;
+	/* Section sizes follow the theme's text and spacing choices (S2b); on the
+	   defaults they come out as before: 3-5rem hero, 2.5-4rem section space. */
+	--public-space-hero: clamp(calc(var(--site-space-section) * 0.6), 6vw, var(--site-space-section));
+	--public-space-section: clamp(calc(var(--site-space-section) * 0.5), 5vw, calc(var(--site-space-section) * 0.8));
+	--public-space-compact: clamp(calc(var(--site-space-section) * 0.4), 4vw, calc(var(--site-space-section) * 0.6));
+	--public-title-size: var(--site-text-h1);
+	--public-title-large: var(--site-text-display);
+	--public-body-size: var(--site-text-lead);
 	--public-body-leading: 1.75;
 	--public-reading-width: 62ch;
 	--public-heading-weight: 400;

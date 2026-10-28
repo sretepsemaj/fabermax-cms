@@ -24,12 +24,12 @@ const alignmentClass = alignment === 'left'
 		<Surface tone="plain" padding="none" radius="none" bordered={false} class:list={['public-contact-panel grid w-full max-w-[var(--site-content-width)] gap-4', alignmentClass]}>
 			{hasContactDetail ? (
 				<>
-					{email ? <div><div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Email</div><a class="mt-1 block text-sm underline" href={`mailto:${email}`}>{email}</a></div> : null}
-					{phone ? <div><div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Phone</div><a class="mt-1 block text-sm underline" href={`tel:${phoneHref}`}>{phone}</a></div> : null}
-					{location ? <div><div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Location</div><p class="mt-1 whitespace-pre-line text-sm leading-6">{location}</p></div> : null}
+					{email ? <div><div class="fm-eyebrow tracking-wide">Email</div><a class="mt-1 block fm-text-body underline" href={`mailto:${email}`}>{email}</a></div> : null}
+					{phone ? <div><div class="fm-eyebrow tracking-wide">Phone</div><a class="mt-1 block fm-text-body underline" href={`tel:${phoneHref}`}>{phone}</a></div> : null}
+					{location ? <div><div class="fm-eyebrow tracking-wide">Location</div><p class="mt-1 whitespace-pre-line fm-text-body">{location}</p></div> : null}
 				</>
 			) : (
-				<p class="text-sm text-[var(--site-color-text-muted)]">Contact details are coming soon.</p>
+				<p class="fm-text-small text-[var(--site-color-text-muted)]">Contact details are coming soon.</p>
 			)}
 		</Surface>
 	</PageContainer>
