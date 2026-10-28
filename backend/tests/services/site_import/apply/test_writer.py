@@ -26,9 +26,13 @@ def _spec() -> ApplySpec:
     return build_apply_spec(plan, site_name="Studio Example", contact_email="hello@studio.example")
 
 
-def _apply(db: Session, site_id: int, fetcher: FixtureFetcher | None = None) -> list[str]:
+def _apply(db: Session, site_id: int, fetcher: FixtureFetcher | None = None, *, replace: bool = False) -> list[str]:
     with use_site(site_id):
-        return apply_spec(db, _spec(), fetcher or FixtureFetcher())
+        return apply_spec(db, _spec(), fetcher or FixtureFetcher(), replace=replace)
+
+
+def _live_media(db: Session, site_id: int) -> list[Media]:
+    return list(db.execute(select(Media).where(Media.site_id == site_id, Media.is_deleted.is_(False))).scalars())
 
 
 def _pages(db: Session, site_id: int) -> dict[str, CmsPage]:
@@ -92,7 +96,7 @@ def test_applying_twice_is_refused_before_anything_is_added(db: Session, site_id
     _apply(db, site_id)
     count = db.execute(select(Media.id).where(Media.site_id == site_id)).all()
 
-    with pytest.raises(ImportAlreadyApplied, match="rings"):
+    with pytest.raises(ImportAlreadyApplied, match="rings.*--replace"):
         _apply(db, site_id)
 
     assert db.execute(select(Media.id).where(Media.site_id == site_id)).all() == count
@@ -108,3 +112,44 @@ def test_an_existing_page_at_the_same_address_is_updated_and_others_kept(db: Ses
     pages = _pages(db, site_id)
     assert pages["/about"].title == "About"
     assert "/events" in pages
+
+
+def test_imported_products_carry_the_pieces_category(db: Session, site_id: int) -> None:
+    _apply(db, site_id)
+
+    categories = {row.category for row in _live_media(db, site_id) if row.collection == "rings"}
+    assert categories == {"pieces"}
+
+
+def test_replace_swaps_the_earlier_import_without_doubling_images(db: Session, site_id: int) -> None:
+    _apply(db, site_id)
+    first = {row.file_key for row in _live_media(db, site_id)}
+
+    report = _apply(db, site_id, replace=True)
+
+    second = {row.file_key for row in _live_media(db, site_id)}
+    assert len(second) == len(first) and not first & second
+    assert report[0] == f"Removed {len(first)} images from the earlier import."
+
+
+def test_replace_points_pages_at_the_new_images(db: Session, site_id: int) -> None:
+    _apply(db, site_id)
+    _apply(db, site_id, replace=True)
+
+    live_paths = {row.file_path for row in _live_media(db, site_id)}
+    assert _hero(db, site_id)["image"]["path"] in live_paths
+
+
+def test_replace_leaves_images_the_import_did_not_make(db: Session, site_id: int) -> None:
+    _apply(db, site_id)
+    with use_site(site_id):
+        own = Media(
+            site_id=site_id, file_key="logo-1", media_role="site_logo", file_path="/media/logo.webp",
+            slug="logo", title="Logo", status="published",
+        )
+        db.add(own)
+        db.commit()
+
+    _apply(db, site_id, replace=True)
+
+    assert "logo-1" in {row.file_key for row in _live_media(db, site_id)}

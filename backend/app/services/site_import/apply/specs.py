@@ -18,6 +18,8 @@ class MediaSpec:
     alt_text: str = ""
     price: str | None = None
     collection: str | None = None
+    # With a collection, a category gives the image its own page: /<collection>/<category>/<slug>.
+    category: str | None = None
     sort_order: int = 0
     tags: list[str] = field(default_factory=list)
 

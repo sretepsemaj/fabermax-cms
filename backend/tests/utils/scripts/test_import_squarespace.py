@@ -91,3 +91,13 @@ def test_import_apply_twice_is_refused(db: Session, fixture_site: None, capsys: 
 
     assert main(["--site", "joyce-robins", "--from", BASE, "--apply"]) == 1
     assert "Refused" in capsys.readouterr().err
+
+
+def test_import_apply_with_replace_imports_again(
+    db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    create_site(db, name="Joyce Robins")
+    main(["--site", "joyce-robins", "--from", BASE, "--apply"])
+
+    assert main(["--site", "joyce-robins", "--from", BASE, "--apply", "--replace"]) == 0
+    assert "images from the earlier import" in capsys.readouterr().out

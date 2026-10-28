@@ -10,6 +10,8 @@ result is an ApplySpec; nothing is downloaded or written here.
 - Contact: the intro text and the email and phone found.
 - Store collections and photo galleries: a gallery page showing one media
   collection, with prices for products. A sold-out product shows "Sold".
+  Every product is filed under the category "pieces", so it opens its own
+  page; a finer category, such as its material, is for the review to set.
 """
 from __future__ import annotations
 
@@ -32,6 +34,7 @@ SECTIONS_SCHEMA = "page.sections.v1"
 # Addresses builders make up for untitled pages, such as /new-page-1 or /page-3.
 _PLACEHOLDER_PATH = re.compile(r"/(new-page|page)(-\d+)?")
 _CURRENCY_SIGNS = {"USD": "$", "CAD": "$", "AUD": "$", "EUR": "€", "GBP": "£"}
+PRODUCT_CATEGORY = "pieces"
 
 
 def build_apply_spec(plan: ImportPlan, *, site_name: str, contact_email: str | None = None) -> ApplySpec:
@@ -195,6 +198,7 @@ def _collection_page(collection: ImportCollection, spec: ApplySpec, order: int) 
             alt_text=product.title,
             price=price_text(product),
             collection=slug,
+            category=PRODUCT_CATEGORY,
             sort_order=product.sort_order,
             tags=["sold"] if product.sold_out else [],
         ))
