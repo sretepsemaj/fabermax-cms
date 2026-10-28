@@ -110,6 +110,8 @@ function actionStatus(section: PageSection): string {
 							<ContactDetailsSectionEditor section={section} index={index} />
 						) : template === 'contact' && section.type === 'contact_form_block' ? (
 							<ContactFormBlockSectionEditor section={section} index={index} />
+						) : section.type === 'slot_section' ? (
+							<div class="grid gap-4" data-slot-editor data-slot-content={JSON.stringify(section.content)}></div>
 						) : section.type === 'hero' ? (
 							<HeroSectionEditor section={section} index={index} />
 						) : section.type === 'image_link_text' ? (

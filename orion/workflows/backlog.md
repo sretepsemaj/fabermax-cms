@@ -56,13 +56,16 @@ Each item: what is wrong or wanted, then where it came from.
 - **Menu items that are not pages** (links to other sites, icons in
   dropdowns), with the header redesign. 2026-10-28.
 
-- **Only operators may change a slot section's layout or CSS.** S3b shows
-  the layout editor to operators only; the backend should also refuse a
-  layout change from a site owner. 2026-10-28.
 - **Animations in slot sections.** The layout CSS allows transitions and
   transforms but not @keyframes yet: keyframe names need scoping per
   section, and every animation must stop under prefers-reduced-motion.
   2026-10-28.
+
+- **Friendlier layout error messages.** A refused layout shows the raw
+  validation text ("Page content does not fit its template:
+  content.sections.2.slot_section: Value error, ..."). Operators can read
+  it; when the section builder agent writes layouts, it should get the
+  same reasons in a cleaner form. 2026-10-28.
 
 ## Housekeeping
 

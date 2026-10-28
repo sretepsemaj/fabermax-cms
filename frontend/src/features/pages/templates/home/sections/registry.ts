@@ -1,3 +1,4 @@
+import { slotSectionDefinition } from '../../../sections/core/slotSection';
 import type { PageSection, PageSectionRegistry } from '../../../sections/core/types';
 import { defaultHeroContent, defaultImageLinkTextContent } from './defaults';
 
@@ -37,4 +38,5 @@ export const homeSectionRegistry: PageSectionRegistry = {
 			return text(section.content.heading) || text(section.content.body) || 'Image, link, and text section';
 		},
 	},
+	slot_section: slotSectionDefinition,
 };

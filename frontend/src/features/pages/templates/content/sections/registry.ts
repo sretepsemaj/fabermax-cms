@@ -1,3 +1,4 @@
+import { slotSectionDefinition } from '../../../sections/core/slotSection';
 import type { PageSection, PageSectionRegistry } from '../../../sections/core/types';
 import { defaultContentHeroContent, defaultContentImageLinkTextContent, defaultRichTextContent, defaultThumbnailGridContent } from './defaults';
 
@@ -66,4 +67,5 @@ export const contentSectionRegistry: PageSectionRegistry = {
 			return text(section.content.heading) || `${count || 'No'} thumbnail${count === 1 ? '' : 's'}`;
 		},
 	},
+	slot_section: slotSectionDefinition,
 };

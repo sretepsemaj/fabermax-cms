@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.models import AdminUser
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.page_templates import assert_default_content_contract
 from tests.support.helpers.cms_pages import RESOURCE, page_url
@@ -141,3 +142,62 @@ def test_patch_same_template_without_content_keeps_content(admin_client: TestCli
 
     page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]
     assert page["content"] == created["content"]
+
+
+# Slot sections: owners fill the slots; only operators write the layout.
+
+SLOT_LAYOUT = '<section><h2 data-slot="title" data-kind="text"></h2></section>'
+
+
+def _slot_page(operator_client: TestClient) -> dict:
+    section = {"id": "sec_feature", "type": "slot_section", "layout": "slot_section.custom",
+               "content": {"source": SLOT_LAYOUT, "css": ":scope { gap: 0 }", "values": {"title": "Hello"}}}
+    return create_page(operator_client, {**page_payload("/story"), "content": {"schema": "page.sections.v1", "sections": [section]}})
+
+
+def _with(page: dict, **content: object) -> dict:
+    section = page["content"]["sections"][0]
+    return {"schema": "page.sections.v1", "sections": [{**section, "content": {**section["content"], **content}}]}
+
+
+def _owner(operator_client: TestClient, db: Session) -> TestClient:
+    db.query(AdminUser).update({AdminUser.is_platform_operator: False})
+    db.commit()
+    return operator_client
+
+
+def test_an_owner_may_change_a_slot_sections_words(operator_client: TestClient, db: Session) -> None:
+    page = _slot_page(operator_client)
+    owner = _owner(operator_client, db)
+
+    res = owner.patch(page_url(page["id"]), json={"content": _with(page, values={"title": "Hello again"})})
+
+    assert res.status_code == 200, res.text
+    assert res.json()["data"]["page"]["content"]["sections"][0]["content"]["values"] == {"title": "Hello again"}
+
+
+@pytest.mark.parametrize("change", [{"source": "<section><p data-slot=\"title\" data-kind=\"text\"></p></section>"}, {"css": ":scope { gap: 1rem }"}])
+def test_an_owner_may_not_change_a_slot_sections_layout(operator_client: TestClient, db: Session, change: dict) -> None:
+    page = _slot_page(operator_client)
+    owner = _owner(operator_client, db)
+
+    res = owner.patch(page_url(page["id"]), json={"content": _with(page, **change)})
+
+    assert_api_error(res, resource=RESOURCE, action="update", code="ADMIN_PAGE_LAYOUT_OPERATOR_ONLY", status_code=403)
+
+
+def test_an_owner_may_remove_a_slot_section(operator_client: TestClient, db: Session) -> None:
+    page = _slot_page(operator_client)
+    owner = _owner(operator_client, db)
+
+    res = owner.patch(page_url(page["id"]), json={"content": {"schema": "page.sections.v1", "sections": []}})
+
+    assert res.status_code == 200, res.text
+
+
+def test_an_operator_may_change_a_slot_sections_layout(operator_client: TestClient) -> None:
+    page = _slot_page(operator_client)
+
+    res = operator_client.patch(page_url(page["id"]), json={"content": _with(page, css=":scope { gap: 1rem }")})
+
+    assert res.status_code == 200, res.text

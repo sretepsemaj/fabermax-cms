@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models import CmsPage
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
+from app.services.cms_pages._layouts import check_layout_changes
 from app.services.cms_pages._nav import release_nav_children_db, validate_nav_parent_db
 from app.services.cms_pages._paths import validate_page_path_db
 from app.services.cms_pages._serializers import serialize_page_row
@@ -16,8 +17,10 @@ from app.services.cms_pages._templates import (
 from app.services.sites.context import active_site_id
 
 
-def create_admin_page_db(db: Session, payload: CmsPageCreate) -> dict[str, Any]:
+def create_admin_page_db(db: Session, payload: CmsPageCreate, *, may_edit_layouts: bool = True) -> dict[str, Any]:
+    """`may_edit_layouts` is False for site owners and editors: see _layouts."""
     page = build_page_row_db(db, payload)
+    check_layout_changes(None, page.content_json or {}, may_edit_layouts=may_edit_layouts)
     db.add(page)
     db.commit()
     db.refresh(page)
@@ -55,12 +58,16 @@ def update_admin_page_db(
     db: Session,
     page: CmsPage,
     payload: CmsPageUpdate,
+    *,
+    may_edit_layouts: bool = True,
 ) -> dict[str, Any]:
     data = prepare_update_fields(
         payload,
         current_template=page.template,
         current_content=page.content_json,
     )
+    if "content" in data:
+        check_layout_changes(page.content_json, data["content"], may_edit_layouts=may_edit_layouts)
 
     # The path rules depend on the template (only Home may live at /), so a
     # template change must re-check the current path even when path is not sent.

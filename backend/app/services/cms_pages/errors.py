@@ -70,3 +70,11 @@ def nav_too_deep() -> CmsPageError:
         message="The menu is one level deep: a page under another page cannot have pages under it",
         status_code=422,
     )
+
+
+def layout_operator_only() -> CmsPageError:
+    return CmsPageError(
+        code="ADMIN_PAGE_LAYOUT_OPERATOR_ONLY",
+        message="Only a FaberMax operator can add a custom layout or change its HTML or CSS; its words and photos are yours to edit",
+        status_code=403,
+    )

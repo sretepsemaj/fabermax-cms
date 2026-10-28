@@ -16,6 +16,7 @@ import type { AdminMediaImageItem } from '../../../features/media/core/types';
 
 import { getAdminPageEditView } from '../../../features/pages/admin/pageEditView';
 import { menuParentChoice } from '../../../features/pages/admin/menuParents';
+import { getMySites } from '../../../lib/admin/sites';
 
 import AdminPageShell from '../../../components/admin/layout/PageShell.astro';
 import AdminPageHeader from '../../../components/admin/layout/PageHeader.astro';
@@ -52,6 +53,15 @@ const page = await loadAdminPage(Astro, id);
 const pages = await loadAdminPages(Astro);
 const collectionOptions = mediaCollectionOptionsFromPages(pages);
 const menuParents = menuParentChoice(page, pages);
+
+// Operators may write slot section layouts; the backend checks the same on save.
+let canEditLayouts = false;
+try {
+	const current = (await getMySites({ cookie: Astro.request.headers.get('cookie') ?? '' })).find((site) => site.current);
+	canEditLayouts = current?.role === 'operator';
+} catch {
+	canEditLayouts = false;
+}
 const templateMeta = await loadAdminPageTemplate(Astro, page.template);
 
 const { templateLabel, selectedContent, normalizedPath, reservedPathReason } =
@@ -88,6 +98,7 @@ const editorTitle = tf('admin.pages.edit.header.title', 'Edit {template} page', 
 			images={images}
 			collectionOptions={collectionOptions}
 			menuParents={menuParents}
+			canEditLayouts={canEditLayouts}
 			siteProfile={siteProfile ?? undefined}
 			statusMessage={statusMessage}
 			errorMessage={errorMessage}

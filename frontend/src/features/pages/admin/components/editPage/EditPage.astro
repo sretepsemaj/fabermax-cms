@@ -25,6 +25,7 @@ type Props = {
 	images: AdminMediaImageItem[];
 	collectionOptions?: MediaCollectionOption[];
 	menuParents: MenuParentChoice;
+	canEditLayouts?: boolean;
 	siteProfile?: SiteProfile;
 	statusMessage?: string;
 	errorMessage?: string;
@@ -41,6 +42,7 @@ const {
 	images,
 	collectionOptions = [],
 	menuParents,
+	canEditLayouts = false,
 	siteProfile,
 	statusMessage = '',
 	errorMessage = '',
@@ -98,6 +100,7 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 			images={images}
 			collectionOptions={collectionOptions}
 			siteProfile={siteProfile}
+			canEditLayouts={canEditLayouts}
 			t={t}
 		/>
 	) : (

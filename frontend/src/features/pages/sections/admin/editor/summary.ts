@@ -1,5 +1,6 @@
 // The one-line summary and status chips shown on each section in the list.
 import { inputValue, matchingEditor, readContent, registryData, type RegistryEntry } from './read';
+import { readSlotContent } from './slot';
 
 function actionLabel(action: unknown): string {
 	if (!action || typeof action !== 'object') return '';
@@ -19,6 +20,11 @@ export function layoutLabel(entry: RegistryEntry | undefined, key: string): stri
 
 function sectionSummary(card: Element): string {
 	const type = (card as HTMLElement).dataset.sectionType || '';
+	if (type === 'slot_section') {
+		const values = (readSlotContent(card).values ?? {}) as Record<string, unknown>;
+		const first = Object.values(values).find((value) => typeof value === 'string' && value.trim());
+		return typeof first === 'string' ? first : 'Custom layout';
+	}
 	const content = readContent(card);
 	if (type === 'hero' && (card as HTMLElement).dataset.sectionLayout === 'hero.statement') return String(content.quote || 'Statement section');
 	if (type === 'contact_details') return String(content.email || content.phone || content.location || 'Contact details section');

@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from typing import Any, Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from app.cms.slot_layouts.css import MAX_CSS, scoped_css
 from app.cms.slot_layouts.html import MAX_SOURCE, compile_layout
@@ -29,6 +29,12 @@ class SlotSectionContent(StrictModel):
     tree: list[dict[str, Any]] = Field(default_factory=list)
     slots: list[dict[str, Any]] = Field(default_factory=list)
     scoped_css: str = ""
+
+    @field_validator("source", "css")
+    @classmethod
+    def strip_ends(cls, value: str) -> str:
+        # A text box drops a leading line break; trimming keeps a saved layout unchanged.
+        return value.strip()
 
 
 class SlotSection(SectionBase):
