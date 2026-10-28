@@ -1,4 +1,4 @@
-.PHONY: setup main seed seed-admin stop backend frontend test test-postgres migration orion-log
+.PHONY: setup main seed seed-admin stop backend frontend test test-postgres migration orion-log screenshots screenshots-setup
 
 setup:
 	sh scripts/setup-venv-local.sh
@@ -63,3 +63,14 @@ day ?= $(shell date +%F)
 
 orion-log:
 	python3 backend/app/utils/scripts/view_orion_log.py logs/runtime/orion/sites/$(site)/$(domain)/setup/$(step)/$(layer)/$(day).jsonl --last $(last)
+
+# Pictures of a site's pages as visitors see them, at phone and desktop width,
+# into backend/data/screenshots/<site>/ (never committed). Development only.
+#   make screenshots site=joyce-check [label=before] [pieces=2]
+screenshots:
+	@test -n "$(site)" || { echo 'usage: make screenshots site=<slug> [label=before] [pieces=2]'; exit 1; }
+	.venv/bin/python backend/app/utils/scripts/screenshot_site.py --site $(site) $(if $(label),--label $(label)) $(if $(pieces),--pieces $(pieces))
+
+# Playwright's small headless browser, once per machine (about 270 MB, outside the repository).
+screenshots-setup:
+	.venv/bin/python -m playwright install --only-shell chromium
