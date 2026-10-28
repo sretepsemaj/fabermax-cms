@@ -1,6 +1,7 @@
 # Agent-Built Sections Plan
 
-Status: drafted 2026-10-28. Next: S1 (menu sub-items and collection hubs).
+Status: drafted 2026-10-28. S1 done 2026-10-28 (PRs #37, #38). Next: S1c (the menu
+in one place).
 
 ## Goal
 
@@ -268,6 +269,41 @@ dropdown on desktop and nested items on phones. A gallery page can show
 several collections, with its link buttons marking the current one. For
 Joyce: Jewelry ▸ Earrings, Necklaces, Bracelets, Tagua Line, and a Jewelry
 page with All · Earrings · Necklaces · Bracelets · Tagua Line on top.
+
+### S1c: The menu in one place (M)
+
+S1 works, but arranging it took four ideas and six screens (a parent page,
+its template, publishing it, then "Show under" on each page), for what a
+customer thinks of as one: "put these under Jewelry". The menu becomes one
+thing edited in one place, through a few operations that the admin and,
+from S4, Orion both call:
+
+| Operation | In one step |
+|---|---|
+| Group | puts chosen pages under a new menu item: creates its page (a gallery hub when they are all galleries), places it where the first one was |
+| Ungroup | moves a group's pages back to the top, in place; the group page is kept or hidden |
+| Move | up or down, into a group or out of one |
+| Show or hide | takes a page out of the menu or back in, without deleting it |
+| Rename | changes what the menu says, not the page title |
+
+Rules: one level deep, Home never in the menu, order numbers tidied after
+every change so nobody types them, an address that is taken is reused when
+it can be the group or replaced by a free one. Each change is recorded so
+"Undo" restores the whole menu as it was, including removing a group page
+the change created.
+
+The admin shows a Menu card at the top of the Pages screen: the menu as a
+tree, with checkboxes, up and down buttons, "Group selected under..." and
+"Undo"; pages not in the menu are listed below it. Sitting next to the
+pages, it tells people they can arrange them however they like. The Header
+settings link to it. "Show under" on each page stays, as the precise tool.
+
+The import groups several product collections under one menu item with a
+placeholder name and adds "name this menu group" to its review notes;
+choosing a name like "Jewelry" is judgment, for the review or Orion.
+
+Not yet: menu items that are not pages (links to other sites, icons), which
+come with the header; more than one step of undo.
 
 ### S2: Design system components and style guide (M)
 
