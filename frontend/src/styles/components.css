@@ -37,6 +37,13 @@
 .fm-prose { max-width: 65ch; font-size: var(--site-text-body); line-height: var(--site-line-height-body, 1.7); color: var(--site-color-text); }
 .fm-prose > * { margin: 0; }
 .fm-prose > * + * { margin-block-start: var(--site-space-3); }
+/* Just a size, for text that is otherwise styled by its section. */
+.fm-text-small { font-size: var(--site-text-small); line-height: 1.5; }
+.fm-text-body { font-size: var(--site-text-body); line-height: 1.75; }
+.fm-text-lead { font-size: var(--site-text-lead); line-height: 1.6; }
+/* A quotation that leads a section. */
+.fm-quote { margin: 0; font-size: var(--site-text-h3); line-height: 1.5; }
+@media (min-width: 48rem) { .fm-quote { font-size: var(--site-text-h2); } }
 .fm-meta { margin: 0; font-family: var(--site-font-nav); font-size: var(--site-text-small); line-height: 1.6; color: var(--site-color-text-muted); }
 .fm-price { margin: 0; font-family: var(--site-font-nav); font-size: var(--site-text-body); font-weight: var(--site-font-weight-medium, 500); color: var(--site-color-text); }
 

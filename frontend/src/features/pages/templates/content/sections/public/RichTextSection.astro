@@ -11,6 +11,6 @@ const content = (section.content || {}) as Record<string, any>;
 <SectionShell spacing="compact">
 	<PageContainer width="content" class="grid gap-5">
 		<SectionHeading heading={content.heading} as="h2" size="section" />
-		{content.body ? <div class="public-reading-text whitespace-pre-line text-base leading-8 text-[var(--site-color-text-muted)]">{content.body}</div> : null}
+		{content.body ? <div class="public-reading-text whitespace-pre-line fm-text-body leading-[2] text-[var(--site-color-text-muted)]">{content.body}</div> : null}
 	</PageContainer>
 </SectionShell>

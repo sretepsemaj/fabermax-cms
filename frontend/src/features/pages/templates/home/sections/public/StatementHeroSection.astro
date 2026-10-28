@@ -23,13 +23,13 @@ const secondary = action(content.secondary_action);
 	<PageContainer width="content" class="grid gap-8">
 		{quote ? (
 			<figure class="m-0 grid gap-4">
-				<blockquote class="m-0 text-2xl leading-relaxed md:text-3xl">
+				<blockquote class="fm-quote">
 					<p class="m-0 whitespace-pre-line"><em class="italic">{quote}</em></p>
 				</blockquote>
-				{attribution ? <figcaption class="whitespace-pre-line text-sm text-[var(--site-color-text-muted)]">{attribution}</figcaption> : null}
+				{attribution ? <figcaption class="whitespace-pre-line fm-text-small text-[var(--site-color-text-muted)]">{attribution}</figcaption> : null}
 			</figure>
 		) : null}
-		<div class="grid gap-5 text-base leading-8">
+		<div class="grid gap-5 fm-text-body leading-[2]">
 			{paragraphs.map((paragraph) => paragraph ? <p class="m-0 whitespace-pre-line" data-statement-paragraph>{paragraph}</p> : null)}
 		</div>
 		<ActionGroup primary={primary} secondary={secondary} presentation="text" />

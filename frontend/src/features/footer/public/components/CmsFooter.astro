@@ -98,14 +98,14 @@ const brandLayout = settings?.brand_layout === 'inline' ? 'inline' : 'stacked';
 								<img data-site-brand-logo src={resolvedLogoPath} alt={resolvedSiteName} style={logoStyle} class="block" loading="lazy" />
 							) : null}
 							{showSiteName ? (
-								<div data-site-brand-name style={brandStyle} class="text-base font-semibold leading-tight">
+								<div data-site-brand-name style={brandStyle} class="fm-text-body font-semibold leading-tight">
 									{resolvedSiteName}
 								</div>
 							) : null}
 						</div>
 
 						{settings?.show_tagline && tagline ? (
-							<p class="max-w-prose text-sm leading-6 text-[var(--site-color-text-muted)]">
+							<p class="max-w-prose fm-text-small text-[var(--site-color-text-muted)]">
 								{tagline}
 							</p>
 						) : null}
@@ -117,7 +117,7 @@ const brandLayout = settings?.brand_layout === 'inline' ? 'inline' : 'stacked';
 						{pageLinks.length > 0 ? (
 							<div class="grid gap-2">
 								<ul class:list={[
-									'grid gap-2 text-sm',
+									'grid gap-2 fm-text-small',
 									settings?.link_layout === 'inline' ? 'sm:flex sm:flex-wrap sm:gap-x-4' : '',
 								]}>
 									{pageLinks.map((item) => (
@@ -134,7 +134,7 @@ const brandLayout = settings?.brand_layout === 'inline' ? 'inline' : 'stacked';
 						{customLinks.length > 0 ? (
 							<div class="grid gap-2">
 								<ul class:list={[
-									'grid gap-2 text-sm',
+									'grid gap-2 fm-text-small',
 									settings?.link_layout === 'inline' ? 'sm:flex sm:flex-wrap sm:gap-x-4' : '',
 								]}>
 									{customLinks.map((link) => (
@@ -158,7 +158,7 @@ const brandLayout = settings?.brand_layout === 'inline' ? 'inline' : 'stacked';
 			</div>
 
 			{socialLinks.length > 0 || showCopyright ? (
-				<div class="flex flex-col gap-4 border-t border-[var(--site-color-border-soft)] pt-5 text-sm text-[var(--site-color-text-muted)] md:flex-row md:items-center md:justify-between">
+				<div class="flex flex-col gap-4 border-t border-[var(--site-color-border-soft)] pt-5 fm-text-small text-[var(--site-color-text-muted)] md:flex-row md:items-center md:justify-between">
 					{socialLinks.length > 0 ? (
 						<ul class="flex flex-wrap gap-x-4 gap-y-2">
 							{socialLinks.map((link) => (

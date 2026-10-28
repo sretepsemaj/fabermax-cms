@@ -67,7 +67,7 @@ const classes = ['public-section-heading', className].filter(Boolean).join(' ');
 
 	.public-section-heading__eyebrow {
 		color: var(--site-color-text-muted);
-		font-size: 0.75rem;
+		font-size: calc(var(--site-text-small) * 0.857);
 		font-weight: var(--site-font-weight-semibold, 600);
 		letter-spacing: 0.2em;
 		line-height: 1.2;
@@ -93,7 +93,7 @@ const classes = ['public-section-heading', className].filter(Boolean).join(' ');
 	}
 
 	.public-section-heading[data-size='compact'] .public-section-heading__title {
-		font-size: 1.5rem;
+		font-size: var(--site-text-h3);
 	}
 
 	.public-section-heading__link {
@@ -116,7 +116,7 @@ const classes = ['public-section-heading', className].filter(Boolean).join(' ');
 	}
 
 	.public-section-heading[data-size='compact'] .public-section-heading__body {
-		font-size: 0.875rem;
+		font-size: var(--site-text-small);
 		line-height: 1.5;
 	}
 
