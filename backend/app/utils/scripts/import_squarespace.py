@@ -10,6 +10,10 @@ imports/sites/<site>/<run>/ in the data folder, and the summary shows what
 FaberMax would create. --apply then downloads the images into the site's
 media and creates or updates its pages; the site's other pages stay. Back up
 real data first.
+
+A site that was imported before refuses a second --apply, so nothing is
+added twice. --apply --replace removes the images the earlier import made,
+then imports again.
 """
 from __future__ import annotations
 
@@ -54,6 +58,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--site", required=True, help="The FaberMax site to import into (its slug).")
     parser.add_argument("--from", dest="source", required=True, help="The Squarespace site's address.")
     parser.add_argument("--apply", action="store_true", help="Download the images and create the pages.")
+    parser.add_argument(
+        "--replace", action="store_true", help="With --apply: remove what an earlier import made, then import again."
+    )
     parser.add_argument("--contact-email", default=None, help="The email for the contact page, when the old site hides it.")
     return parser.parse_args(argv)
 
@@ -88,11 +95,11 @@ def main(argv: list[str] | None = None) -> int:
             if not args.apply:
                 taken = collections_in_use(db, spec)
                 if taken:
-                    print(f"Already imported: {', '.join(taken)}. Applying would stop there.")
+                    print(f"Already imported: {', '.join(taken)}. Add --replace to swap that import for this one.")
                 print("Nothing was changed on the site. Add --apply to import it.")
                 return 0
             try:
-                report = apply_spec(db, spec, fetcher)
+                report = apply_spec(db, spec, fetcher, replace=args.replace)
             except (ImportAlreadyApplied, DomainError) as exc:
                 print(f"Refused: {exc}", file=sys.stderr)
                 return 1

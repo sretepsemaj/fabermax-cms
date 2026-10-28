@@ -3,6 +3,11 @@
 Everything goes through the same services as the admin, so an imported page
 or image is checked exactly like one made by hand. Pages are created or
 updated by address; the site's other pages are left alone.
+
+An import into a site that already has one is refused, unless it replaces
+the earlier one: then the images that import made are removed first. Those
+are the images in the collections this import fills, and the images shown
+on the pages at the addresses it writes. Nothing else is touched.
 """
 from __future__ import annotations
 
@@ -16,6 +21,7 @@ from app.models import CmsPage, Media
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.schemas.media import MediaUploadFields
 from app.services.cms_pages.commands import create_admin_page_db, update_admin_page_db
+from app.services.media.commands import delete_admin_media_db
 from app.services.media.images.uploads import process_upload_db
 from app.services.site_import.apply.specs import ApplySpec, MediaSpec, PageSpec
 from app.services.site_import.fetch import Fetcher, ImportFetchError
@@ -30,6 +36,10 @@ class ImportAlreadyApplied(RuntimeError):
     """The site already has images in a collection the import would fill."""
 
 
+# Roles of the images placed on pages, as opposed to gallery collections.
+_PAGE_IMAGE_ROLES = ("home_image", "content_image", "contact_image")
+
+
 def collections_in_use(db: Session, spec: ApplySpec) -> list[str]:
     wanted = {media.collection for media in spec.media if media.collection}
     if not wanted:
@@ -42,14 +52,37 @@ def collections_in_use(db: Session, spec: ApplySpec) -> list[str]:
     return sorted(collection for collection in rows if collection)
 
 
-def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher) -> list[str]:
+def remove_earlier_import(db: Session, spec: ApplySpec) -> int:
+    """Soft-delete the images an earlier import of the same site made; returns how many."""
+    site_id = active_site_id(db)
+    collections = {media.collection for media in spec.media if media.collection}
+    paths = {page.path for page in spec.pages}
+    shown = set()
+    for page in db.execute(select(CmsPage).where(CmsPage.site_id == site_id, CmsPage.path.in_(paths))).scalars():
+        shown |= _image_paths(page.content_json)
+    rows = db.execute(
+        select(Media).where(Media.site_id == site_id, Media.is_deleted.is_(False))
+    ).scalars().all()
+    earlier = [
+        row for row in rows
+        if row.collection in collections or (row.media_role in _PAGE_IMAGE_ROLES and row.file_path in shown)
+    ]
+    for row in earlier:
+        delete_admin_media_db(db, row.file_key)
+    return len(earlier)
+
+
+def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool = False) -> list[str]:
     """Store the images and write the pages; returns what happened, line by line."""
+    report: list[str] = []
+    if replace:
+        report.append(f"Removed {remove_earlier_import(db, spec)} images from the earlier import.")
     taken = collections_in_use(db, spec)
     if taken:
         raise ImportAlreadyApplied(
-            f"The site already has images in {', '.join(taken)}. Delete them first, or this import would add them twice."
+            f"The site already has images in {', '.join(taken)}. Import with --replace to swap the earlier import "
+            "for this one, or this import would add them twice."
         )
-    report: list[str] = []
     stored: dict[str, dict[str, Any]] = {}
     for media in spec.media:
         try:
@@ -87,6 +120,7 @@ def _store_image(db: Session, media: MediaSpec, fetcher: Fetcher) -> dict[str, A
         alt_text=media.alt_text,
         price=media.price,
         collection=media.collection,
+        category=media.category,
         sort_order=media.sort_order,
         tags=", ".join(media.tags),
     )
@@ -127,3 +161,15 @@ def _page_fields(page: PageSpec, stored: dict[str, dict[str, Any]]) -> dict[str,
         "nav_order": page.nav_order,
         "content": _with_images(page.content, stored),
     }
+
+
+def _image_paths(value: Any) -> set[str]:
+    """The file addresses of every section image in page content."""
+    if isinstance(value, dict):
+        found = {value["path"]} if value.get("source") == "path" and isinstance(value.get("path"), str) else set()
+        for item in value.values():
+            found |= _image_paths(item)
+        return found
+    if isinstance(value, list):
+        return set().union(*(_image_paths(item) for item in value)) if value else set()
+    return set()

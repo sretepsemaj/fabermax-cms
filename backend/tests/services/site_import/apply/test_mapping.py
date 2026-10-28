@@ -128,3 +128,11 @@ def test_a_photo_gallery_files_its_images_under_its_own_address(spec: ApplySpec)
 
     assert [media.image_url for media in gallery] == ["https://images.example/g1.jpg", "https://images.example/g2.jpg"]
     assert next(page for page in spec.pages if page.path == "/welcome").content["display"]["show_price"] is False
+
+
+def test_products_are_filed_under_pieces_so_each_opens_its_own_page(spec: ApplySpec) -> None:
+    assert {media.category for media in spec.media if media.collection == "rings"} == {"pieces"}
+
+
+def test_gallery_photos_stay_without_a_category(spec: ApplySpec) -> None:
+    assert {media.category for media in spec.media if media.collection == "welcome"} == {None}
