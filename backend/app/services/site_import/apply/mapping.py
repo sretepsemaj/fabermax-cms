@@ -6,6 +6,7 @@ result is an ApplySpec; nothing is downloaded or written here.
 
 - Home: a hero with the site's name, the home page's text and first image,
   a button to the first collection, and a section per link to another site.
+  It stays out of the menu, like a Home page made in the admin.
 - Text pages: a heading section, then a text section per heading on the page.
 - Contact: the intro text and the email and phone found.
 - Store collections and photo galleries: a gallery page showing one media
@@ -43,7 +44,7 @@ def build_apply_spec(plan: ImportPlan, *, site_name: str, contact_email: str | N
     home = next((page for page in plan.pages if page.kind == "home"), None)
     first_collection = plan.collections[0] if plan.collections else None
     if home is not None:
-        spec.pages.append(_home_page(home, plan, site_name, first_collection, spec, next(order)))
+        spec.pages.append(_home_page(home, plan, site_name, first_collection, spec))
     for collection in plan.collections:
         spec.pages.append(_collection_page(collection, spec, next(order)))
     for page in plan.pages:
@@ -103,7 +104,7 @@ def _text(blocks: list[ImportBlock]) -> str:
 
 
 def _home_page(
-    page: ImportPage, plan: ImportPlan, site_name: str, first: ImportCollection | None, spec: ApplySpec, order: int
+    page: ImportPage, plan: ImportPlan, site_name: str, first: ImportCollection | None, spec: ApplySpec
 ) -> PageSpec:
     images = [block for block in page.blocks if block.type == "image"]
     hero: dict[str, Any] = {"eyebrow": "", "headline": site_name or plan.site_title, "body": _text(page.blocks)}
@@ -119,7 +120,10 @@ def _home_page(
         if index - 1 < len(images):
             content["image"] = _image(spec, images[index - 1], key=f"home-{index}", role="home_image", title=link.text)
         sections.append(("image_link_text", "image_link_text.image_right", content))
-    return PageSpec(title="Home", path="/", template="home", nav_label="Home", nav_order=order, content=_sections("home", sections))
+    return PageSpec(
+        title="Home", path="/", template="home", nav_label=None, nav_order=None, show_in_nav=False,
+        content=_sections("home", sections),
+    )
 
 
 def _text_page(page: ImportPage, spec: ApplySpec, order: int) -> PageSpec:
