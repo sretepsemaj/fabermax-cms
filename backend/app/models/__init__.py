@@ -9,6 +9,7 @@ from app.models.export_run import ExportRunRecord
 from app.models.footer import FooterSettings
 from app.models.header_nav import HeaderNavSettings
 from app.models.media import Media
+from app.models.menu_change import MenuChange
 from app.models.mixins import SiteOwnedMixin, TimestampMixin
 from app.models.site import Site
 from app.models.site_config import SiteConfig
@@ -27,6 +28,7 @@ __all__ = [
     "FooterSettings",
     "HeaderNavSettings",
     "Media",
+    "MenuChange",
     "Site",
     "SiteConfig",
     "SiteDomain",

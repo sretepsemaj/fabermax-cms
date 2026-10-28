@@ -19,5 +19,10 @@
   "admin.actions.pages.update.save_failed": "Die Seite konnte gerade nicht gespeichert werden. Bitte versuche es erneut.",
   "admin.actions.pages.delete.select_page": "Wähle vor dem Löschen eine Seite aus.",
   "admin.actions.pages.delete.failed": "Diese Seite konnte gerade nicht gelöscht werden.",
-  "admin.actions.pages.delete.deleted": "Seite gelöscht."
+  "admin.actions.pages.delete.deleted": "Seite gelöscht.",
+  "admin.actions.menu.saved": "Menü aktualisiert.",
+  "admin.actions.menu.undone": "Die letzte Menüänderung wurde rückgängig gemacht.",
+  "admin.actions.menu.failed": "Das Menü konnte gerade nicht geändert werden.",
+  "admin.actions.menu.select_pages": "Markiere zuerst die Seiten, die zusammengefasst werden sollen.",
+  "admin.actions.menu.label_required": "Gib dem Menüpunkt einen Namen."
 }

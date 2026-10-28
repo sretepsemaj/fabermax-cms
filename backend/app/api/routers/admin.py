@@ -9,6 +9,7 @@ from app.api.endpoints.admin import (
     header_nav,
     i18n,
     media,
+    menu,
     page_templates,
     site_config,
     site_profile,
@@ -80,4 +81,10 @@ api_router_admin.include_router(
     custom_domain.router,
     prefix="/custom-domain",
     tags=["admin:custom_domain"],
+)
+
+api_router_admin.include_router(
+    menu.router,
+    prefix="/menu",
+    tags=["admin:menu"],
 )

@@ -11,6 +11,9 @@ interface Props {
 	disabled?: boolean;
 	class?: string;
 	'aria-label'?: string;
+	// For a submit button in a form with several actions: which one it is.
+	name?: string;
+	value?: string;
 	formaction?: string;
 	formmethod?: string;
 	'data-add-page-section'?: boolean | string;
