@@ -107,3 +107,12 @@ def test_group_rejects_an_empty_label(admin_client: TestClient) -> None:
     res = admin_client.post(f"{URL}/group", json={"page_ids": [ids["earrings"]], "label": "  "})
 
     assert_api_error(res, resource=RESOURCE, action="create", code="VALIDATION_ERROR", status_code=422)
+
+
+def test_grouping_into_an_existing_group_keeps_its_place(admin_client: TestClient) -> None:
+    ids = shop_site(admin_client)
+    _group(admin_client, [ids["earrings"], ids["necklaces"]])
+
+    menu = _group(admin_client, [ids["earrings"], ids["necklaces"]])
+
+    assert lines(menu) == ["Jewelry", "  Earrings", "  Necklaces", "About", "Contact"]

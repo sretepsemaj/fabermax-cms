@@ -10,7 +10,11 @@ from app.services.site_import.apply.mapping import (
 )
 from app.services.site_import.apply.specs import ApplySpec
 from app.services.site_import.squarespace.reader import read_squarespace_site
-from tests.support.helpers.site_import import BASE, FixtureFetcher
+from tests.support.helpers.site_import import (
+    BASE,
+    FixtureFetcher,
+    with_second_collection,
+)
 
 
 @pytest.fixture(scope="module")
@@ -142,3 +146,20 @@ def test_products_are_filed_under_pieces_so_each_opens_its_own_page(spec: ApplyS
 
 def test_gallery_photos_stay_without_a_category(spec: ApplySpec) -> None:
     assert {media.category for media in spec.media if media.collection == "welcome"} == {None}
+
+
+def test_one_collection_stays_on_its_own_in_the_menu(spec: ApplySpec) -> None:
+    assert spec.menu_group is None
+
+
+def test_two_collections_go_under_collections_in_the_menu(plan: ImportPlan) -> None:
+    spec = build_apply_spec(with_second_collection(plan), site_name="Studio Example")
+
+    assert spec.menu_group is not None
+    assert (spec.menu_group.label, spec.menu_group.paths) == ("Collections", ["/rings", "/bracelets"])
+
+
+def test_the_review_is_asked_to_name_the_collections_group(plan: ImportPlan) -> None:
+    spec = build_apply_spec(with_second_collection(plan), site_name="Studio Example")
+
+    assert any(note.startswith("Name this menu group: 'Collections' holds Rings, Bracelets") for note in spec.notes)

@@ -13,6 +13,9 @@ result is an ApplySpec; nothing is downloaded or written here.
   collection, with prices for products. A sold-out product shows "Sold".
   Every product is filed under the category "pieces", so it opens its own
   page; a finer category, such as its material, is for the review to set.
+- Two or more collections go under one menu item, "Collections", whose page
+  shows all their pieces. A better name ("Jewelry") is judgment, so the
+  review notes ask for one.
 """
 from __future__ import annotations
 
@@ -28,7 +31,12 @@ from app.schemas.site_import import (
     ImportPlan,
     ImportProduct,
 )
-from app.services.site_import.apply.specs import ApplySpec, MediaSpec, PageSpec
+from app.services.site_import.apply.specs import (
+    ApplySpec,
+    MediaSpec,
+    MenuGroupSpec,
+    PageSpec,
+)
 from app.utils.slug import slugify
 
 SECTIONS_SCHEMA = "page.sections.v1"
@@ -36,6 +44,8 @@ SECTIONS_SCHEMA = "page.sections.v1"
 _PLACEHOLDER_PATH = re.compile(r"/(new-page|page)(-\d+)?")
 _CURRENCY_SIGNS = {"USD": "$", "CAD": "$", "AUD": "$", "EUR": "€", "GBP": "£"}
 PRODUCT_CATEGORY = "pieces"
+# The menu item several collections go under, until someone names it.
+COLLECTIONS_LABEL = "Collections"
 
 
 def build_apply_spec(plan: ImportPlan, *, site_name: str, contact_email: str | None = None) -> ApplySpec:
@@ -45,8 +55,14 @@ def build_apply_spec(plan: ImportPlan, *, site_name: str, contact_email: str | N
     first_collection = plan.collections[0] if plan.collections else None
     if home is not None:
         spec.pages.append(_home_page(home, plan, site_name, first_collection, spec))
-    for collection in plan.collections:
-        spec.pages.append(_collection_page(collection, spec, next(order)))
+    collection_pages = [_collection_page(collection, spec, next(order)) for collection in plan.collections]
+    spec.pages.extend(collection_pages)
+    if len(collection_pages) >= 2:
+        spec.menu_group = MenuGroupSpec(label=COLLECTIONS_LABEL, paths=[page.path for page in collection_pages])
+        titles = ", ".join(page.title for page in collection_pages)
+        spec.notes.append(
+            f"Name this menu group: '{COLLECTIONS_LABEL}' holds {titles}. Rename it under Pages, Menu."
+        )
     for page in plan.pages:
         if page.kind == "gallery":
             spec.pages.append(_gallery_page(page, spec, next(order)))

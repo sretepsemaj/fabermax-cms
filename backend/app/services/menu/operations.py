@@ -90,7 +90,12 @@ def group_pages(db: Session, page_ids: list[int], label: str) -> MenuRead:
             and existing.template != HOME_TEMPLATE and not _is_child(levels, existing)
         ) else None
 
-        position = min((levels.top.index(page) for page in chosen if page in levels.top), default=len(levels.top))
+        # Where the first chosen page is, or a reused group's own place when
+        # the chosen pages are already under it (as when an import is run again).
+        places = [levels.top.index(page) for page in chosen if page in levels.top]
+        if reuse is not None and reuse in levels.top:
+            places.append(levels.top.index(reuse))
+        position = min(places, default=len(levels.top))
         position -= sum(1 for page in levels.top[:position] if page is reuse)
         for page in chosen:
             _take_out(levels, page)

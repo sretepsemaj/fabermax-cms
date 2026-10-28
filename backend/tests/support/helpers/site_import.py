@@ -5,6 +5,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from app.schemas.site_import import ImportPlan
 from app.services.site_import.fetch import ImportFetchError
 
 SQUARESPACE = Path(__file__).resolve().parents[2] / "fixtures/site_import/squarespace"
@@ -55,3 +56,13 @@ class FixtureFetcher:
         if path not in _PAGES:
             raise ImportFetchError(f"Could not read {url}: 404")
         return (SQUARESPACE / _PAGES[path]).read_text(encoding="utf-8")
+
+
+def with_second_collection(plan: ImportPlan) -> ImportPlan:
+    """The made-up shop with a second collection, Bracelets at /bracelets-1, as Squarespace numbers it."""
+    rings = plan.collections[0]
+    bracelets = rings.model_copy(deep=True, update={"path": "/bracelets-1", "title": "Bracelets", "original_title": None})
+    for product in bracelets.products:
+        product.path = product.path.replace("/rings/", "/bracelets-1/")
+        product.image_urls = [url.replace("images.example/", "images.example/bracelets-") for url in product.image_urls]
+    return plan.model_copy(update={"collections": [rings, bracelets]})
