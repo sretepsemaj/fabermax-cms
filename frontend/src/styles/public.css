@@ -78,6 +78,10 @@
 .public-art-page h1 { font-size: clamp(1.75rem, 3vw, 2.75rem); font-weight: 400; line-height: 1.2; letter-spacing: -0.02em; }
 .public-gallery-links { font-family: var(--site-font-nav); gap: 1.5rem; }
 .public-gallery-links a { min-height: 44px; text-decoration: underline; text-underline-offset: 0.25em; }
+/* Buttons for a menu group (Jewelry, Earrings, Necklaces...): quiet until hovered; the current page underlined. */
+.public-gallery-group .public-gallery-group-link { display: inline-flex; align-items: center; color: var(--site-color-text-muted); text-decoration: none; }
+.public-gallery-group .public-gallery-group-link:hover { color: var(--site-color-text); text-decoration: underline; }
+.public-gallery-group .public-gallery-group-link[aria-current='page'] { color: var(--site-color-text); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; }
 .public-art-detail { display: grid; gap: 2rem; margin-block-start: 2rem; align-items: start; }
 .public-art-detail img { display: block; max-height: 78svh; max-width: 100%; width: auto; height: auto; object-fit: contain; object-position: left top; }
 .public-art-detail-copy { max-width: 62ch; }

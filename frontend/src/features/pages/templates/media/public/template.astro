@@ -9,6 +9,8 @@ import Button from '../../../../../components/ui/Button.astro';
 import { mediaCollectionKeyFromPath } from '../../../../media/core/collections';
 import { fromSitePath } from '../../../../../lib/publicPath';
 import { getAllMedia } from '../../../../media/public/api';
+import { getCmsPages } from '../../../public/api';
+import { mediaGroupCollections, mediaMenuGroup, type MediaMenuGroup } from './menuGroup';
 import { toImageMediaViewItems } from '../../../../media/images/core/normalize';
 
 import { normalizeImageTemplateContent } from '../schema/content';
@@ -27,13 +29,22 @@ const pageHeader = content.page_header;
 const pageHeaderHeading = pageHeader.heading || page.title || 'Gallery';
 const collection = mediaCollectionKeyFromPath(page.path) || source.collection;
 
-// Every piece in the collection: a gallery that stops partway hides work.
-const media = await getAllMedia({
-	apiBaseUrl,
-	media_role: source.media_role,
-	collection,
-	sort: 'sort_order',
-});
+// A gallery in a menu group (Jewelry > Earrings, Necklaces...) shows buttons
+// for the group; the group's parent shows every piece of the pages under it.
+let group: MediaMenuGroup | null = null;
+try {
+	group = mediaMenuGroup(page, await getCmsPages({ apiBaseUrl }));
+} catch {
+	group = null;
+}
+
+// Every piece in each collection: a gallery that stops partway hides work.
+const collections = mediaGroupCollections(page, group, collection);
+const media = (
+	await Promise.all(
+		collections.map((key) => getAllMedia({ apiBaseUrl, media_role: source.media_role, collection: key, sort: 'sort_order' })),
+	)
+).flat();
 
 const items = toImageMediaViewItems(media);
 const LayoutComponent = imageGalleryLayoutRegistry[content.display.layout_variant] ?? imageGalleryLayoutRegistry.grid;
@@ -49,6 +60,20 @@ const LayoutComponent = imageGalleryLayoutRegistry[content.display.layout_varian
 				as="h1"
 				size="section"
 			/>
+		) : null}
+
+		{group ? (
+			<nav class="public-gallery-links public-gallery-group flex w-full flex-wrap gap-2" aria-label={group.parent.nav_label || group.parent.title}>
+				{group.pages.map((member) => (
+					<a
+						href={fromSitePath(member.path)}
+						aria-current={member.id === page.id ? 'page' : undefined}
+						class="public-gallery-group-link"
+					>
+						{member.nav_label || member.title}
+					</a>
+				))}
+			</nav>
 		) : null}
 
 		{content.links.length > 0 ? (
