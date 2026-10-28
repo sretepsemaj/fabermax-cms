@@ -1,0 +1,13 @@
+{"collection": {"typeName": "products", "title": "Rings - CODE: SPRING to apply 20% discount at checkout.", "fullUrl": "/rings"},
+ "items": [
+  {"title": "Silver Band", "fullUrl": "/rings/silver-band", "displayIndex": 0,
+   "assetUrl": "https://images.example/silver.jpg",
+   "items": [{"assetUrl": "https://images.example/silver.jpg"}, {"assetUrl": "https://images.example/silver-side.jpg"}],
+   "body": "<p>Sterling silver.</p>",
+   "structuredContent": {"variants": [{"priceMoney": {"currency": "USD", "value": "50.00"}, "qtyInStock": 2, "unlimited": false}]}},
+  {"title": "Gold Band", "fullUrl": "/rings/gold-band", "displayIndex": 1,
+   "assetUrl": "https://images.example/gold.jpg", "items": [],
+   "structuredContent": {"variants": [
+     {"priceMoney": {"currency": "USD", "value": "265.00"}, "qtyInStock": 0, "unlimited": false},
+     {"priceMoney": {"currency": "USD", "value": "265.00"}, "qtyInStock": 0, "unlimited": false}]}}
+ ]}
