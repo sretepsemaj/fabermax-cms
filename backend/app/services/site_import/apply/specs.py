@@ -34,9 +34,11 @@ class PageSpec:
     title: str
     path: str
     template: str
-    nav_label: str
-    nav_order: int
+    nav_label: str | None
+    nav_order: int | None
     content: dict[str, Any]
+    # Home stays out of the menu: the site's name and logo already link to it.
+    show_in_nav: bool = True
 
 
 @dataclass

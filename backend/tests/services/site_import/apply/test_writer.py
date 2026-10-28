@@ -45,12 +45,19 @@ def _hero(db: Session, site_id: int) -> dict:
     return content["sections"][0]["content"]
 
 
-def test_apply_creates_every_page_published_and_in_the_menu(db: Session, site_id: int) -> None:
+def test_apply_creates_every_page_published(db: Session, site_id: int) -> None:
     _apply(db, site_id)
 
     pages = _pages(db, site_id)
     assert sorted(pages) == ["/", "/about", "/contact", "/rings", "/welcome"]
-    assert all(page.published and page.show_in_nav for page in pages.values())
+    assert all(page.published for page in pages.values())
+
+
+def test_apply_puts_every_page_but_home_in_the_menu(db: Session, site_id: int) -> None:
+    _apply(db, site_id)
+
+    in_menu = {path for path, page in _pages(db, site_id).items() if page.show_in_nav}
+    assert in_menu == {"/about", "/contact", "/rings", "/welcome"}
 
 
 def test_apply_stores_products_as_published_images_with_prices(db: Session, site_id: int) -> None:

@@ -61,12 +61,18 @@ def test_page_path_keeps_real_addresses_and_fixes_made_up_ones(path: str, title:
 
 def test_pages_come_in_menu_order(spec: ApplySpec) -> None:
     assert [(page.path, page.template, page.nav_order) for page in spec.pages] == [
-        ("/", "home", 1),
-        ("/rings", "media", 2),
-        ("/welcome", "media", 3),
-        ("/about", "content", 4),
-        ("/contact", "contact", 5),
+        ("/", "home", None),
+        ("/rings", "media", 1),
+        ("/welcome", "media", 2),
+        ("/about", "content", 3),
+        ("/contact", "contact", 4),
     ]
+
+
+def test_home_stays_out_of_the_menu(spec: ApplySpec) -> None:
+    home = next(page for page in spec.pages if page.path == "/")
+
+    assert (home.show_in_nav, home.nav_label) == (False, None)
 
 
 def test_home_has_the_site_name_first_image_and_a_button_to_the_first_collection(spec: ApplySpec) -> None:
