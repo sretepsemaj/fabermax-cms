@@ -11,6 +11,7 @@ PAGE_KEYS = {
     "show_in_nav",
     "nav_label",
     "nav_order",
+    "nav_parent_id",
     "seo_title",
     "seo_description",
     "content",
@@ -41,6 +42,7 @@ def assert_page_contract(page: Any) -> None:
             f"{key} must be a string or null"
         )
     assert page["nav_order"] is None or isinstance(page["nav_order"], int)
+    assert page["nav_parent_id"] is None or isinstance(page["nav_parent_id"], int)
     assert isinstance(page["content"], dict), "content must be an object"
     assert page["path"].startswith("/"), "path must start with /"
 

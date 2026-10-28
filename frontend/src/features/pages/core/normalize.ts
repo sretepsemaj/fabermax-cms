@@ -23,6 +23,7 @@ export function normalizeCmsPage(input: unknown): CmsPage {
 		show_in_nav: asBoolean(data.show_in_nav, false),
 		nav_label: asString(data.nav_label) || null,
 		nav_order: asNumber(data.nav_order),
+		nav_parent_id: asNumber(data.nav_parent_id),
 		seo_title: asString(data.seo_title) || null,
 		seo_description: asString(data.seo_description) || null,
 

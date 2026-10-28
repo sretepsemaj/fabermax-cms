@@ -1,0 +1,69 @@
+---
+// The header's links on wide screens, shared by every desktop layout. An item
+// with children opens a dropdown on hover and on keyboard focus, with no
+// script; the parent stays a link to its own page.
+import type { NavItem } from '../../core/types';
+
+type Props = {
+	items: NavItem[];
+	listClass: string;
+	listStyle: string;
+	linkStyle: string;
+};
+
+const { items, listClass, listStyle, linkStyle } = Astro.props;
+---
+
+<ul class={listClass} style={listStyle}>
+	{items.map((item) => {
+		const children = (item.children ?? []).filter((child) => child.enabled);
+		return children.length > 0 ? (
+			<li class="nav-parent">
+				<a href={item.href} style={linkStyle} aria-haspopup="true">
+					{item.label}<span class="nav-caret" aria-hidden="true"></span>
+				</a>
+				<ul class="nav-submenu">
+					{children.map((child) => (
+						<li><a href={child.href} style={linkStyle}>{child.label}</a></li>
+					))}
+				</ul>
+			</li>
+		) : (
+			<li><a href={item.href} style={linkStyle}>{item.label}</a></li>
+		);
+	})}
+</ul>
+
+<style>
+	.nav-parent { position: relative; }
+	.nav-caret {
+		display: inline-block;
+		width: 0.4em;
+		height: 0.4em;
+		margin-inline-start: 0.45em;
+		border-inline-end: 1.5px solid currentColor;
+		border-block-end: 1.5px solid currentColor;
+		transform: translateY(-0.2em) rotate(45deg);
+	}
+	.nav-submenu {
+		display: none;
+		position: absolute;
+		inset-inline-start: 0;
+		top: 100%;
+		z-index: 40;
+		min-width: max(100%, 12rem);
+		margin: 0;
+		padding: 0.5rem 0;
+		list-style: none;
+		white-space: nowrap;
+		background: var(--site-color-header-bg);
+		color: var(--site-color-header-text);
+		border: 1px solid var(--site-color-header-border);
+		box-shadow: 0 0.5rem 1rem #0000000d;
+	}
+	/* A bridge over the gap, so the menu stays open while the pointer moves down. */
+	.nav-submenu::before { content: ''; position: absolute; inset-inline: 0; bottom: 100%; height: 0.75rem; }
+	.nav-submenu a { display: block; padding: 0.5rem 1rem; }
+	.nav-parent:hover > .nav-submenu,
+	.nav-parent:focus-within > .nav-submenu { display: block; }
+</style>

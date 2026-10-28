@@ -3,6 +3,7 @@ import AdminAlert from '../../../../../components/admin/alerts/Alert.astro';
 import AdminCard from '../../../../../components/admin/cards/Card.astro';
 import PageEditorSummary from './PageEditorSummary.astro';
 import PageSettingsSection from './PageSettingsSection.astro';
+import type { MenuParentChoice } from '../../menuParents';
 import PageSeoSection from './PageSeoSection.astro';
 import PageContentSection from './PageContentSection.astro';
 import PageEditorActions from './PageEditorActions.astro';
@@ -23,6 +24,7 @@ type Props = {
 	reservedPathReason?: string;
 	images: AdminMediaImageItem[];
 	collectionOptions?: MediaCollectionOption[];
+	menuParents: MenuParentChoice;
 	siteProfile?: SiteProfile;
 	statusMessage?: string;
 	errorMessage?: string;
@@ -38,6 +40,7 @@ const {
 	reservedPathReason = '',
 	images,
 	collectionOptions = [],
+	menuParents,
 	siteProfile,
 	statusMessage = '',
 	errorMessage = '',
@@ -76,6 +79,7 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 			page={page}
 			normalizedPath={normalizedPath}
 			reservedPathReason={reservedPathReason}
+			menuParents={menuParents}
 			t={t}
 		/>
 	</AdminCard>

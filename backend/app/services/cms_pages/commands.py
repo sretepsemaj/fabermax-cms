@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models import CmsPage
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
+from app.services.cms_pages._nav import release_nav_children_db, validate_nav_parent_db
 from app.services.cms_pages._paths import validate_page_path_db
 from app.services.cms_pages._serializers import serialize_page_row
 from app.services.cms_pages._templates import (
@@ -32,6 +33,7 @@ def create_admin_page_db(db: Session, payload: CmsPageCreate) -> dict[str, Any]:
         show_in_nav=data["show_in_nav"],
         nav_label=data["nav_label"],
         nav_order=data["nav_order"],
+        nav_parent_id=validate_nav_parent_db(db, data["nav_parent_id"]),
         seo_title=data["seo_title"],
         seo_description=data["seo_description"],
         content_json=data["content"],
@@ -83,6 +85,9 @@ def update_admin_page_db(
     if "nav_order" in data:
         page.nav_order = data["nav_order"]
 
+    if "nav_parent_id" in data:
+        page.nav_parent_id = validate_nav_parent_db(db, data["nav_parent_id"], page_id=page.id)
+
     if "seo_title" in data:
         page.seo_title = data["seo_title"]
 
@@ -99,5 +104,6 @@ def update_admin_page_db(
 
 
 def delete_admin_page_db(db: Session, page: CmsPage) -> None:
+    release_nav_children_db(db, page.id)
     db.delete(page)
     db.commit()
