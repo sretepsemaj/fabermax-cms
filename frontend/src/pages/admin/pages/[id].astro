@@ -17,6 +17,8 @@ import type { AdminMediaImageItem } from '../../../features/media/core/types';
 import { getAdminPageEditView } from '../../../features/pages/admin/pageEditView';
 import { menuParentChoice } from '../../../features/pages/admin/menuParents';
 import { getMySites } from '../../../lib/admin/sites';
+import { apiFetch } from '../../../lib/api';
+import type { SlotLayoutChoice } from '../../../features/pages/sections/core/slotSection';
 
 import AdminPageShell from '../../../components/admin/layout/PageShell.astro';
 import AdminPageHeader from '../../../components/admin/layout/PageHeader.astro';
@@ -62,6 +64,15 @@ try {
 } catch {
 	canEditLayouts = false;
 }
+
+// The ready-made layouts anyone may add.
+let slotLayouts: SlotLayoutChoice[] = [];
+try {
+	const data = await apiFetch<{ items?: SlotLayoutChoice[] }>('/admin/v1/slot-layouts', { headers: { cookie: Astro.request.headers.get('cookie') ?? '' } });
+	slotLayouts = Array.isArray(data.items) ? data.items : [];
+} catch {
+	slotLayouts = [];
+}
 const templateMeta = await loadAdminPageTemplate(Astro, page.template);
 
 const { templateLabel, selectedContent, normalizedPath, reservedPathReason } =
@@ -99,6 +110,7 @@ const editorTitle = tf('admin.pages.edit.header.title', 'Edit {template} page', 
 			collectionOptions={collectionOptions}
 			menuParents={menuParents}
 			canEditLayouts={canEditLayouts}
+			slotLayouts={slotLayouts}
 			siteProfile={siteProfile ?? undefined}
 			statusMessage={statusMessage}
 			errorMessage={errorMessage}

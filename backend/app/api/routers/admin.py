@@ -13,6 +13,7 @@ from app.api.endpoints.admin import (
     page_templates,
     site_config,
     site_profile,
+    slot_layouts,
 )
 
 api_router_admin = APIRouter(prefix="/admin/v1")
@@ -87,4 +88,10 @@ api_router_admin.include_router(
     menu.router,
     prefix="/menu",
     tags=["admin:menu"],
+)
+
+api_router_admin.include_router(
+    slot_layouts.router,
+    prefix="/slot-layouts",
+    tags=["admin:slot_layouts"],
 )

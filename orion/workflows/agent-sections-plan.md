@@ -1,7 +1,9 @@
 # Agent-Built Sections Plan
 
-Status: drafted 2026-10-28. S1 done 2026-10-28 (PRs #37, #38). Next: S1c (the menu
-in one place).
+Status: drafted 2026-10-28. Done: S1 and S1c (the menu), S2a-c (text and
+spacing from the theme, fm-* components, style guide), S3 (slot sections:
+engine, editing, three built-in layouts). Next: S4 (the section builder
+agent); S2d (the Site settings hub) whenever the settings page needs it.
 
 ## Goal
 

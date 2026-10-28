@@ -25,6 +25,14 @@ function layoutLabel(section: PageSection): string {
 	const definition = registry[section.type];
 	return definition?.layouts.find((layout) => layout.key === section.layout)?.label || section.layout;
 }
+// The section's own layout stays a choice even when it is not offered for new
+// sections (a site owner's custom layout), so saving never switches it silently.
+function layoutOptions(section: PageSection): { key: string; label: string }[] {
+	const offered = registry[section.type]?.layouts || [];
+	return offered.some((layout) => layout.key === section.layout)
+		? offered
+		: [...offered, { key: section.layout, label: section.layout === 'slot_section.custom' ? 'Custom' : section.layout }];
+}
 function imageStatus(section: PageSection): string {
 	const thumbnails = Array.isArray(section.content.thumbnails) ? section.content.thumbnails : [];
 	if (thumbnails.length) {
@@ -90,7 +98,7 @@ function actionStatus(section: PageSection): string {
 							</div>
 							<AdminField label="Layout" forId={`section-layout-${section.id}`}>
 								<AdminSelect id={`section-layout-${section.id}`} includeName={false} density="compact" data-section-layout-select>
-									{(registry[section.type]?.layouts || [{ key: section.layout, label: section.layout }]).map((layout) => (
+									{layoutOptions(section).map((layout) => (
 										<option value={layout.key} selected={layout.key === section.layout}>{layout.label}</option>
 									))}
 								</AdminSelect>

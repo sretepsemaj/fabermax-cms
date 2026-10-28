@@ -201,3 +201,48 @@ def test_an_operator_may_change_a_slot_sections_layout(operator_client: TestClie
     res = operator_client.patch(page_url(page["id"]), json={"content": _with(page, css=":scope { gap: 1rem }")})
 
     assert res.status_code == 200, res.text
+
+
+# Built-in layouts: anyone may use them; the server fills in their HTML and CSS.
+
+def _builtin(layout: str, **content: object) -> dict:
+    return {"id": "sec_builtin", "type": "slot_section", "layout": layout, "content": {"values": {}, **content}}
+
+
+def test_an_owner_may_add_a_built_in_layout(admin_client: TestClient) -> None:
+    section = _builtin("slot_section.feature_split", values={"title": "Made by hand"})
+
+    page = create_page(admin_client, {**page_payload("/story"), "content": {"schema": "page.sections.v1", "sections": [section]}})
+
+    stored = page["content"]["sections"][0]["content"]
+    assert stored["values"] == {"title": "Made by hand"}
+    assert stored["source"].startswith('<section class="feature">')
+
+
+def test_a_built_in_layouts_html_cannot_be_replaced(admin_client: TestClient) -> None:
+    section = _builtin("slot_section.feature_split", source='<div data-slot="title" data-kind="text"></div>', css=":scope { gap: 9rem }")
+
+    page = create_page(admin_client, {**page_payload("/story"), "content": {"schema": "page.sections.v1", "sections": [section]}})
+
+    stored = page["content"]["sections"][0]["content"]
+    assert stored["source"].startswith('<section class="feature">') and "9rem" not in stored["css"]
+
+
+def test_switching_layouts_keeps_the_values_that_still_fit(admin_client: TestClient) -> None:
+    section = _builtin("slot_section.feature_split", values={"title": "Made by hand", "eyebrow": "Joyce Robins"})
+    page = create_page(admin_client, {**page_payload("/story"), "content": {"schema": "page.sections.v1", "sections": [section]}})
+    switched = {**page["content"]["sections"][0], "layout": "slot_section.card_row"}
+
+    res = admin_client.patch(page_url(page["id"]), json={"content": {"schema": "page.sections.v1", "sections": [switched]}})
+
+    assert res.status_code == 200, res.text
+    assert res.json()["data"]["page"]["content"]["sections"][0]["content"]["values"] == {"title": "Made by hand"}
+
+
+def test_an_owner_may_not_turn_a_built_in_layout_into_a_custom_one(admin_client: TestClient) -> None:
+    page = create_page(admin_client, {**page_payload("/story"), "content": {"schema": "page.sections.v1", "sections": [_builtin("slot_section.card_row")]}})
+    custom = {**page["content"]["sections"][0], "layout": "slot_section.custom"}
+
+    res = admin_client.patch(page_url(page["id"]), json={"content": {"schema": "page.sections.v1", "sections": [custom]}})
+
+    assert_api_error(res, resource=RESOURCE, action="update", code="ADMIN_PAGE_LAYOUT_OPERATOR_ONLY", status_code=403)

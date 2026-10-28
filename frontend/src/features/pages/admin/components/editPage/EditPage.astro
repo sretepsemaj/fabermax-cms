@@ -4,6 +4,7 @@ import AdminCard from '../../../../../components/admin/cards/Card.astro';
 import PageEditorSummary from './PageEditorSummary.astro';
 import PageSettingsSection from './PageSettingsSection.astro';
 import type { MenuParentChoice } from '../../menuParents';
+import type { SlotLayoutChoice } from '../../../sections/core/slotSection';
 import PageSeoSection from './PageSeoSection.astro';
 import PageContentSection from './PageContentSection.astro';
 import PageEditorActions from './PageEditorActions.astro';
@@ -26,6 +27,7 @@ type Props = {
 	collectionOptions?: MediaCollectionOption[];
 	menuParents: MenuParentChoice;
 	canEditLayouts?: boolean;
+	slotLayouts?: SlotLayoutChoice[];
 	siteProfile?: SiteProfile;
 	statusMessage?: string;
 	errorMessage?: string;
@@ -43,6 +45,7 @@ const {
 	collectionOptions = [],
 	menuParents,
 	canEditLayouts = false,
+	slotLayouts = [],
 	siteProfile,
 	statusMessage = '',
 	errorMessage = '',
@@ -101,6 +104,7 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 			collectionOptions={collectionOptions}
 			siteProfile={siteProfile}
 			canEditLayouts={canEditLayouts}
+			slotLayouts={slotLayouts}
 			t={t}
 		/>
 	) : (

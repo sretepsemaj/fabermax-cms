@@ -3,7 +3,7 @@ import { sectionItem } from './cards';
 import { selectedPickerLayout, selectedPickerType, updateLayoutPreview, updatePicker } from './picker';
 import { inputValue, readSections, registryData, sectionId } from './read';
 import { refreshSummaries } from './summary';
-import { buildSlotEditors, handleSlotListClick } from './slot';
+import { buildSlotEditors, handleSlotListClick, readSlotContent } from './slot';
 
 function sync(editor: HTMLElement): void {
 	// Keep both sets of fields in the DOM so switching layouts does not discard
@@ -76,7 +76,27 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			collections = [];
 		}
 		const slotOptions = { canEditLayouts: editor.dataset.canEditLayouts === 'true', collections, template };
+		let slotLayouts: Record<string, { source: string; css: string; slots: unknown[] }> = {};
+		try {
+			slotLayouts = JSON.parse(editor.dataset.slotLayouts || '{}');
+		} catch {
+			slotLayouts = {};
+		}
 		buildSlotEditors(editor, slotOptions);
+
+		// Switching a slot section to another ready-made layout shows that layout's
+		// fields at once, keeping the values whose slots it also has.
+		editor.addEventListener('change', (event) => {
+			const select = (event.target as HTMLElement | null)?.closest<HTMLSelectElement>('[data-section-layout-select]');
+			const card = select?.closest<HTMLElement>('[data-section-editor-card][data-section-type="slot_section"]');
+			const layout = select ? slotLayouts[select.value] : undefined;
+			const mount = card?.querySelector<HTMLElement>('[data-slot-editor]');
+			if (!card || !layout || !mount) return;
+			const values = readSlotContent(card).values;
+			mount.dataset.slotContent = JSON.stringify({ ...layout, values });
+			delete mount.dataset.slotBuilt;
+			buildSlotEditors(card, slotOptions);
+		});
 		const typeSelect = editor.querySelector('[data-section-type-select]');
 		const pickerLayoutSelect = editor.querySelector('[data-section-picker-card] [data-section-layout-select]');
 		if (!list) return;
@@ -93,7 +113,10 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			if (target.closest('[data-add-page-section]')) {
 				const entry = registry[selectedPickerType(editor)] || Object.values(registry)[0];
 				if (!entry) return;
-				const section = { id: sectionId(), type: entry.type, layout: selectedPickerLayout(editor) || entry.defaultLayout, content: entry.defaultContent || {} };
+				const layout = selectedPickerLayout(editor) || entry.defaultLayout;
+				const builtin = entry.type === 'slot_section' ? slotLayouts[layout] : undefined;
+				const content = builtin ? { ...builtin, values: {} } : entry.defaultContent || {};
+				const section = { id: sectionId(), type: entry.type, layout, content };
 				list.appendChild(sectionItem(section, registry, template));
 				buildSlotEditors(list, slotOptions);
 				(window as any).initImagePathPickers?.(list);
