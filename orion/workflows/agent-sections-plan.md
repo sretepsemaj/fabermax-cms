@@ -312,6 +312,17 @@ the gallery and piece page moved onto them. The style guide stored per
 site, editable by hand, with a first version written for FaberMax and
 Joyce.
 
+### S2d: The Site settings hub (S)
+
+Site settings becomes a directory of cards, each opening its own page and
+showing a one-line summary of its state: identity, colors, text and
+spacing, menu, header, footer, domain, publish, style guide. Cards for
+settings that live elsewhere link there. The text and spacing page shows
+a live preview of each page type (gallery card, piece page, text section)
+and "Reset to standard". Text stays one global scale with a few roles
+(heading, body, menu fonts); a page that should differ sets that in its
+own page settings, and anything more particular is Orion's job.
+
 ### S3: Slot sections, no agent yet (M)
 
 A section type that holds layout, slots and content; the cleaner and the
