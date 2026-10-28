@@ -3,6 +3,7 @@ import { sectionItem } from './cards';
 import { selectedPickerLayout, selectedPickerType, updateLayoutPreview, updatePicker } from './picker';
 import { inputValue, readSections, registryData, sectionId } from './read';
 import { refreshSummaries } from './summary';
+import { buildSlotEditors, handleSlotListClick } from './slot';
 
 function sync(editor: HTMLElement): void {
 	// Keep both sets of fields in the DOM so switching layouts does not discard
@@ -68,6 +69,14 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		const template = editor.dataset.sectionTemplate || '';
 		const form = editor.closest('form');
 		const list = editor.querySelector('[data-page-section-list]') as HTMLElement | null;
+		let collections: string[] = [];
+		try {
+			collections = JSON.parse(editor.dataset.collectionOptions || '[]');
+		} catch {
+			collections = [];
+		}
+		const slotOptions = { canEditLayouts: editor.dataset.canEditLayouts === 'true', collections, template };
+		buildSlotEditors(editor, slotOptions);
 		const typeSelect = editor.querySelector('[data-section-type-select]');
 		const pickerLayoutSelect = editor.querySelector('[data-section-picker-card] [data-section-layout-select]');
 		if (!list) return;
@@ -86,6 +95,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 				if (!entry) return;
 				const section = { id: sectionId(), type: entry.type, layout: selectedPickerLayout(editor) || entry.defaultLayout, content: entry.defaultContent || {} };
 				list.appendChild(sectionItem(section, registry, template));
+				buildSlotEditors(list, slotOptions);
 				(window as any).initImagePathPickers?.(list);
 				updateMoveButtons(editor);
 				updateThumbnailControls(editor);
@@ -94,6 +104,8 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 				sync(editor);
 				return;
 			}
+
+			if (handleSlotListClick(target, editor)) return;
 
 			const item = target.closest('[data-page-section]') as HTMLElement | null;
 			if (!item) return;

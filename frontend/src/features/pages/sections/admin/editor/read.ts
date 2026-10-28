@@ -1,4 +1,5 @@
 // Reads the editor's form back into page section data.
+import { readSlotContent } from './slot';
 
 export type RegistryLayout = {
 	key: string;
@@ -82,7 +83,7 @@ export function readSections(editor: HTMLElement): Array<Record<string, unknown>
 		id: (card as HTMLElement).dataset.sectionId || sectionId(),
 		type: (card as HTMLElement).dataset.sectionType || 'hero',
 		layout: inputValue(card.querySelector('[data-section-layout-select]')) || (card as HTMLElement).dataset.sectionLayout || 'hero.centered',
-		content: readContent(card),
+		content: (card as HTMLElement).dataset.sectionType === 'slot_section' ? readSlotContent(card) : readContent(card),
 	}));
 }
 

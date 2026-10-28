@@ -1,3 +1,4 @@
+import { slotSectionDefinition } from '../../../sections/core/slotSection';
 import type { PageSection, PageSectionRegistry } from '../../../sections/core/types';
 import { defaultContactDetailsContent, defaultContactFormBlockContent, defaultContactIntroContent } from './defaults';
 
@@ -45,4 +46,5 @@ export const contactSectionRegistry: PageSectionRegistry = {
 			return text(section.content.heading) || text(section.content.body) || 'Contact form block';
 		},
 	},
+	slot_section: slotSectionDefinition,
 };

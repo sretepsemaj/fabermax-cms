@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import require_admin
+from app.api.deps import bind_admin_site, require_admin
 from app.api.errors import ApiException
 from app.db import get_db
 from app.schemas.api_response import (
@@ -29,6 +29,7 @@ from app.services.cms_pages.queries import (
     get_admin_page_by_id_db,
     list_admin_pages_db,
 )
+from app.services.sites.access import SiteContext
 
 router = APIRouter()
 
@@ -99,10 +100,10 @@ def get_page(
 )
 def post_page(
     payload: CmsPageCreate,
-    _: None = Depends(require_admin),
+    context: SiteContext = Depends(bind_admin_site),
     db: Session = Depends(get_db),
 ) -> ApiResponse[PageData[dict[str, Any]]]:
-    page = create_admin_page_db(db, payload)
+    page = create_admin_page_db(db, payload, may_edit_layouts=context.role == "operator")
 
     return ApiResponse(
         ok=True,
@@ -120,7 +121,7 @@ def post_page(
 def patch_page(
     id: int,
     payload: CmsPageUpdate,
-    _: None = Depends(require_admin),
+    context: SiteContext = Depends(bind_admin_site),
     db: Session = Depends(get_db),
 ) -> ApiResponse[PageData[dict[str, Any]]]:
     page = get_admin_page_by_id_db(db, id)
@@ -128,7 +129,7 @@ def patch_page(
     if page is None:
         raise page_not_found("update")
 
-    updated_page = update_admin_page_db(db, page, payload)
+    updated_page = update_admin_page_db(db, page, payload, may_edit_layouts=context.role == "operator")
 
     return ApiResponse(
         ok=True,

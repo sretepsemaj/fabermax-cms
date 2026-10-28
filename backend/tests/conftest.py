@@ -147,6 +147,15 @@ def admin_client(client: TestClient, db: Session) -> TestClient:
 
 
 @pytest.fixture
+def operator_client(admin_client: TestClient, db: Session) -> TestClient:
+    """The admin client, as a FaberMax platform operator: may also write slot section layouts."""
+    user = db.query(AdminUser).filter(AdminUser.username == TEST_ADMIN_USERNAME).one()
+    user.is_platform_operator = True
+    db.commit()
+    return admin_client
+
+
+@pytest.fixture
 def sites(db: Session) -> TwoSiteOwners:
     """Two sites, each with an owner client on its own address, for isolation tests."""
     return two_site_owners(db)
