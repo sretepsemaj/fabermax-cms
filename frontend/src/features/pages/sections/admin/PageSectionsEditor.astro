@@ -4,11 +4,16 @@ import type { PageSectionRegistry } from '../core/types';
 import ImagePathPicker from '../../../media/images/admin/components/ImagePathPicker.astro';
 import SectionLibraryShell from './SectionLibraryShell.astro';
 import SectionEditorShell from './SectionEditorShell.astro';
+import { slotSectionWithLayouts, type SlotLayoutChoice } from '../core/slotSection';
 
-type Props = { content: unknown; registry: PageSectionRegistry; template: string; canEditLayouts?: boolean; collections?: string[] };
-const { content, registry, template, canEditLayouts = false, collections = [] } = Astro.props as Props;
-// Only operators add custom layouts; everyone fills in the ones on the page.
-const libraryRegistry = canEditLayouts ? registry : Object.fromEntries(Object.entries(registry).filter(([type]) => type !== 'slot_section')) as PageSectionRegistry;
+type Props = { content: unknown; registry: PageSectionRegistry; template: string; canEditLayouts?: boolean; collections?: string[]; slotLayouts?: SlotLayoutChoice[] };
+const { content, registry: baseRegistry, template, canEditLayouts = false, collections = [], slotLayouts = [] } = Astro.props as Props;
+// Ready-made layouts are for everyone; "custom" is only offered to operators.
+const registry: PageSectionRegistry = { ...baseRegistry, slot_section: slotSectionWithLayouts(slotLayouts, canEditLayouts) };
+const libraryRegistry = canEditLayouts || slotLayouts.length > 0
+	? registry
+	: Object.fromEntries(Object.entries(registry).filter(([type]) => type !== 'slot_section')) as PageSectionRegistry;
+const slotLayoutsForClient = Object.fromEntries(slotLayouts.map((layout) => [layout.key, { source: layout.source, css: layout.css, slots: layout.slots }]));
 const normalized = normalizePageSectionsContent(content);
 const registryForClient = Object.fromEntries(Object.values(registry).map((definition) => [definition.type, {
 	type: definition.type,
@@ -19,7 +24,7 @@ const registryForClient = Object.fromEntries(Object.values(registry).map((defini
 	defaultContent: definition.defaultContent(),
 }])) as Record<string, unknown>;
 ---
-<div class="grid gap-6" data-page-sections-editor data-section-template={template} data-section-registry={JSON.stringify(registryForClient)} data-can-edit-layouts={canEditLayouts ? 'true' : 'false'} data-collection-options={JSON.stringify(collections)}>
+<div class="grid gap-6" data-page-sections-editor data-section-template={template} data-section-registry={JSON.stringify(registryForClient)} data-can-edit-layouts={canEditLayouts ? 'true' : 'false'} data-collection-options={JSON.stringify(collections)} data-slot-layouts={JSON.stringify(slotLayoutsForClient)}>
 	<textarea class="hidden" id="contentJson" name="content_json">{JSON.stringify(normalized, null, 2)}</textarea>
 	<div class="hidden" aria-hidden="true">
 		<ImagePathPicker fieldName="__unused_section_image_picker" fieldValue="" />

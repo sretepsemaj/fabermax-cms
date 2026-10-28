@@ -1,6 +1,7 @@
-// The slot section's place in each sectioned page's section list. Adding one
-// starts from a small layout; only operators see it in the "add section" list.
-import type { PageSection, PageSectionDefinition } from './types';
+// The slot section's place in each sectioned page's section list. Its layouts
+// are the built-in ones from the backend (GET /admin/v1/slot-layouts), which
+// anyone may add, and "custom", which only operators write.
+import type { PageSection, PageSectionDefinition, PageSectionLayoutDefinition } from './types';
 
 export const SLOT_SECTION_TYPE = 'slot_section';
 
@@ -14,8 +15,8 @@ const STARTER_CSS = `:scope { padding-block: var(--site-space-6); }
 
 export const slotSectionDefinition: PageSectionDefinition = {
 	type: SLOT_SECTION_TYPE,
-	label: 'Custom layout',
-	description: 'A layout written in HTML with slots; its words and photos are filled in like any section.',
+	label: 'Ready-made layout',
+	description: 'A designed section: pick a layout, then fill in its words, photos and links.',
 	defaultLayout: 'slot_section.custom',
 	layouts: [{ key: 'slot_section.custom', label: 'Custom', description: 'The layout written for this section.' }],
 	defaultContent: () => ({
@@ -31,3 +32,12 @@ export const slotSectionDefinition: PageSectionDefinition = {
 		return typeof first === 'string' ? first.trim() : 'Custom layout';
 	},
 };
+
+export type SlotLayoutChoice = { key: string; label: string; description: string; source: string; css: string; slots: unknown[] };
+
+/** The slot section entry with these built-in layouts, and "custom" for operators. */
+export function slotSectionWithLayouts(builtins: SlotLayoutChoice[], canEditLayouts: boolean): PageSectionDefinition {
+	const layouts: PageSectionLayoutDefinition[] = builtins.map((layout) => ({ key: layout.key, label: layout.label, description: layout.description }));
+	if (canEditLayouts || builtins.length === 0) layouts.push(...slotSectionDefinition.layouts);
+	return { ...slotSectionDefinition, layouts, defaultLayout: layouts[0]?.key ?? slotSectionDefinition.defaultLayout };
+}

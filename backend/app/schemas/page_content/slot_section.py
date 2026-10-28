@@ -12,6 +12,7 @@ from typing import Any, Literal
 
 from pydantic import Field, field_validator, model_validator
 
+from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS, CUSTOM_LAYOUT
 from app.cms.slot_layouts.css import MAX_CSS, scoped_css
 from app.cms.slot_layouts.html import MAX_SOURCE, compile_layout
 from app.cms.slot_layouts.values import check_values
@@ -21,8 +22,17 @@ from ._common import SectionBase, StrictModel
 _SECTION_ID = re.compile(r"[A-Za-z0-9_-]{1,80}")
 
 
+SlotLayoutKey = Literal[
+    "slot_section.custom",
+    "slot_section.feature_split",
+    "slot_section.card_row",
+    "slot_section.collection_showcase",
+]
+
+
 class SlotSectionContent(StrictModel):
-    source: str = Field(..., min_length=1, max_length=MAX_SOURCE)
+    # Written by hand for a custom layout; filled in from the built-in one otherwise.
+    source: str = Field("", max_length=MAX_SOURCE)
     css: str = Field("", max_length=MAX_CSS)
     values: dict[str, Any] = Field(default_factory=dict)
     # Worked out from source and css on every save.
@@ -39,16 +49,25 @@ class SlotSectionContent(StrictModel):
 
 class SlotSection(SectionBase):
     type: Literal["slot_section"]
-    layout: Literal["slot_section.custom"]
+    layout: SlotLayoutKey
     content: SlotSectionContent
 
     @model_validator(mode="after")
     def compile_layout(self) -> SlotSection:
         if not _SECTION_ID.fullmatch(self.id):
             raise ValueError("a slot section's id is letters, digits, - and _ only")
+        builtin = BUILTIN_LAYOUTS.get(self.layout)
+        if builtin is not None:
+            # A built-in layout is always the one FaberMax ships, whatever was sent.
+            self.content.source, self.content.css = builtin.source, builtin.css
+        elif self.layout == CUSTOM_LAYOUT and not self.content.source:
+            raise ValueError("a custom layout needs its HTML")
         compiled = compile_layout(self.content.source)
         self.content.tree = compiled.tree
         self.content.slots = compiled.slots
         self.content.scoped_css = scoped_css(self.content.css, f'[data-slot-section="{self.id}"]')
-        self.content.values = check_values(self.content.values, compiled.slots)
+        # After a layout change, values for slots it no longer has are dropped, not refused.
+        known = {slot["name"] for slot in compiled.slots}
+        values = {name: value for name, value in self.content.values.items() if name in known}
+        self.content.values = check_values(values, compiled.slots)
         return self
