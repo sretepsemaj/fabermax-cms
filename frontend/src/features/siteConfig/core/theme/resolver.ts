@@ -1,3 +1,4 @@
+import { THEME_CONTRASTS, THEME_SPACINGS, THEME_TEXT_SIZES } from '../../../../components/tokens/scale';
 import type {
 	ResolvedSiteTheme,
 	SiteTheme,
@@ -75,6 +76,7 @@ export function resolveSiteTheme(input: unknown): ResolvedSiteTheme {
 	const colors = isObject(theme.colors) ? theme.colors : {};
 	const layout = isObject(theme.layout) ? theme.layout : {};
 	const radius = isObject(theme.radius) ? theme.radius : {};
+	const scale = isObject(theme.scale) ? theme.scale : {};
 
 	const primaryFont =
 		resolveSiteFontStack(asString(themeFonts.primary)) ??
@@ -112,5 +114,14 @@ export function resolveSiteTheme(input: unknown): ResolvedSiteTheme {
 			button: asString(radius.button) ?? DEFAULT_SITE_THEME.radius.button,
 			input: asString(radius.input) ?? DEFAULT_SITE_THEME.radius.input,
 		},
+		scale: {
+			text_size: oneOf(scale.text_size, THEME_TEXT_SIZES, DEFAULT_SITE_THEME.scale.text_size),
+			contrast: oneOf(scale.contrast, THEME_CONTRASTS, DEFAULT_SITE_THEME.scale.contrast),
+			spacing: oneOf(scale.spacing, THEME_SPACINGS, DEFAULT_SITE_THEME.scale.spacing),
+		},
 	};
+}
+
+function oneOf<T extends string>(value: unknown, choices: readonly T[], fallback: T): T {
+	return typeof value === 'string' && (choices as readonly string[]).includes(value) ? (value as T) : fallback;
 }

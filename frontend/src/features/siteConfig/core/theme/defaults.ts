@@ -1,5 +1,6 @@
 import type { ResolvedSiteTheme } from '../types';
 import { siteFontOptionForKey, DEFAULT_SITE_FONT_KEY } from './fonts';
+import { DEFAULT_THEME_SCALE } from '../../../../components/tokens/scale';
 
 const defaultFontStack = siteFontOptionForKey(DEFAULT_SITE_FONT_KEY).stack;
 
@@ -43,4 +44,5 @@ export const DEFAULT_SITE_THEME: ResolvedSiteTheme = {
 		button: '0.5rem',
 		input: '6px',
 	},
+	scale: { ...DEFAULT_THEME_SCALE },
 };

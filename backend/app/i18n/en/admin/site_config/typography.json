@@ -7,5 +7,20 @@
   "admin.site_config.typography.brand_font_help": "Used when rendering the site name as text. Leave blank to inherit the primary font.",
   "admin.site_config.typography.nav_font": "Nav font (optional)",
   "admin.site_config.typography.nav_font_help": "Used for header nav items. Leave blank to inherit the primary font.",
-  "admin.site_config.typography.inherit_primary": "Inherit primary"
+  "admin.site_config.typography.inherit_primary": "Inherit primary",
+  "admin.site_config.typography.text_size": "Text size",
+  "admin.site_config.typography.text_size_help": "How big body text is; every other size follows.",
+  "admin.site_config.typography.text_size_smaller": "Smaller",
+  "admin.site_config.typography.text_size_standard": "Standard",
+  "admin.site_config.typography.text_size_larger": "Larger",
+  "admin.site_config.typography.contrast": "Headings",
+  "admin.site_config.typography.contrast_help": "How much larger headings are than text.",
+  "admin.site_config.typography.contrast_subtle": "Subtle",
+  "admin.site_config.typography.contrast_balanced": "Balanced",
+  "admin.site_config.typography.contrast_dramatic": "Dramatic",
+  "admin.site_config.typography.spacing": "Spacing",
+  "admin.site_config.typography.spacing_help": "How much room there is between things.",
+  "admin.site_config.typography.spacing_compact": "Compact",
+  "admin.site_config.typography.spacing_comfortable": "Comfortable",
+  "admin.site_config.typography.spacing_airy": "Airy"
 }

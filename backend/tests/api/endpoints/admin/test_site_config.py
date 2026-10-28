@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.models import SiteConfig
 from app.services.sites.context import use_site
 from tests.support.api import assert_api_error, assert_api_success
 from tests.support.contracts.site_config import (
@@ -294,3 +295,32 @@ def test_logo_key_of_another_sites_media_does_not_resolve(sites: TwoSiteOwners, 
 
     saved = assert_api_success(res, resource=RESOURCE, action="update")["data"]["identity"]
     assert (saved["logo_path"], saved["logo_thumb_path"]) == (None, None)
+
+
+def test_a_fresh_site_has_the_standard_scale(admin_client: TestClient) -> None:
+    theme = assert_api_success(admin_client.get(URL), resource=RESOURCE, action="get")["data"]["theme"]
+
+    assert theme["scale"] == {"text_size": "standard", "contrast": "balanced", "spacing": "comfortable"}
+
+
+def test_patch_site_config_sets_one_scale_choice(admin_client: TestClient) -> None:
+    res = admin_client.patch(URL, json={"theme": {"scale": {"contrast": "dramatic"}}})
+
+    scale = assert_api_success(res, resource=RESOURCE, action="update")["data"]["theme"]["scale"]
+    assert scale == {"text_size": "standard", "contrast": "dramatic", "spacing": "comfortable"}
+
+
+def test_patch_site_config_rejects_an_unknown_scale_choice(admin_client: TestClient) -> None:
+    res = admin_client.patch(URL, json={"theme": {"scale": {"spacing": "huge"}}})
+
+    assert_api_error(res, resource=RESOURCE, action="update", code="VALIDATION_ERROR", status_code=422)
+
+
+def test_a_stored_scale_value_that_is_not_a_choice_reads_as_the_default(admin_client: TestClient, db: Session) -> None:
+    admin_client.get(URL)
+    row = db.query(SiteConfig).one()
+    row.theme_json = {**row.theme_json, "scale": {"text_size": "gigantic", "contrast": "dramatic"}}
+    db.commit()
+
+    scale = assert_api_success(admin_client.get(URL), resource=RESOURCE, action="get")["data"]["theme"]["scale"]
+    assert scale == {"text_size": "standard", "contrast": "dramatic", "spacing": "comfortable"}

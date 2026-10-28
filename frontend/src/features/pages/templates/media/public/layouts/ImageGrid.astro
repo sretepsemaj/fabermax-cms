@@ -6,26 +6,26 @@ import type { ImageGalleryDisplay } from '../../schema/types';
 type Props = { items: ImageMediaViewItem[]; display: ImageGalleryDisplay };
 const { items, display } = Astro.props as Props;
 ---
-<div class="public-art-grid">
+<div class="fm-grid">
 	{items.map((item) => {
 		const Tag = item.public_href ? 'a' : 'div';
-		return <Tag href={item.public_href ?? undefined} class="public-art-card">
-			<div class="public-art-stage">
+		return <Tag href={item.public_href ?? undefined} class="fm-card">
+			<div class="fm-image-frame">
 			<img
 				src={withBasePath(item.file_path || item.thumb_path || '')}
 				alt={item.title ?? ''}
-				class="public-art-image"
+				
 				loading="lazy"
 				decoding="async"
 			/>
 			</div>
 			{display.show_title || display.show_description || display.show_price || display.show_collection || display.show_materials ? (
-				<div class="public-art-caption">
-					{display.show_title && item.title ? <div class="public-art-title">{item.title}</div> : null}
-					{display.show_description && item.description ? <p class="public-art-meta">{item.description}</p> : null}
-					{display.show_price && item.price ? <div class="public-art-meta">{item.price}</div> : null}
-					{display.show_collection && item.collection ? <div class="public-art-meta">{item.collection}</div> : null}
-					{display.show_materials && item.materials.length > 0 ? <div class="public-art-meta">{item.materials.join(', ')}</div> : null}
+				<div class="fm-card-body">
+					{display.show_title && item.title ? <div class="fm-card-title">{item.title}</div> : null}
+					{display.show_description && item.description ? <p class="fm-meta">{item.description}</p> : null}
+					{display.show_price && item.price ? <div class="fm-price">{item.price}</div> : null}
+					{display.show_collection && item.collection ? <div class="fm-meta">{item.collection}</div> : null}
+					{display.show_materials && item.materials.length > 0 ? <div class="fm-meta">{item.materials.join(', ')}</div> : null}
 				</div>
 			) : null}
 		</Tag>;

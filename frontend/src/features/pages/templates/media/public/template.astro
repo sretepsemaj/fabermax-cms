@@ -63,12 +63,11 @@ const LayoutComponent = imageGalleryLayoutRegistry[content.display.layout_varian
 		) : null}
 
 		{group ? (
-			<nav class="public-gallery-links public-gallery-group flex w-full flex-wrap gap-2" aria-label={group.parent.nav_label || group.parent.title}>
+			<nav class="fm-tabs w-full" aria-label={group.parent.nav_label || group.parent.title}>
 				{group.pages.map((member) => (
 					<a
 						href={fromSitePath(member.path)}
 						aria-current={member.id === page.id ? 'page' : undefined}
-						class="public-gallery-group-link"
 					>
 						{member.nav_label || member.title}
 					</a>

@@ -5,6 +5,8 @@ import AdminSelect from '../../../../components/admin/fields/Select.astro';
 import Button from '../../../../components/ui/Button.astro';
 
 import type { SiteConfig } from '../../core/types';
+import { DEFAULT_SITE_THEME } from '../../core/theme/defaults';
+import { THEME_CONTRASTS, THEME_SPACINGS, THEME_TEXT_SIZES } from '../../../../components/tokens/scale';
 import {
 	DEFAULT_SITE_FONT_KEY,
 	resolveSiteFontKey,
@@ -18,6 +20,7 @@ type Props = {
 
 const { site, t } = Astro.props;
 const themeFonts = site.theme.fonts ?? {};
+const scale = { ...DEFAULT_SITE_THEME.scale, ...(site.theme.scale ?? {}) };
 
 function primaryFontValue(value: string | null | undefined): string {
 	return resolveSiteFontKey(value) ?? DEFAULT_SITE_FONT_KEY;
@@ -76,6 +79,42 @@ function optionalFontValue(value: string | null | undefined): string {
 			))}
 		</AdminSelect>
 	</AdminField>
+
+	<div class="grid gap-3 sm:grid-cols-3">
+		<AdminField
+			label={t('admin.site_config.typography.text_size', 'Text size')}
+			forId="scale_text_size"
+			help={t('admin.site_config.typography.text_size_help', 'How big body text is; every other size follows.')}
+		>
+			<AdminSelect id="scale_text_size" name="scale_text_size">
+				{THEME_TEXT_SIZES.map((value) => (
+					<option value={value} selected={scale.text_size === value}>{t(`admin.site_config.typography.text_size_${value}`, value)}</option>
+				))}
+			</AdminSelect>
+		</AdminField>
+		<AdminField
+			label={t('admin.site_config.typography.contrast', 'Headings')}
+			forId="scale_contrast"
+			help={t('admin.site_config.typography.contrast_help', 'How much larger headings are than text.')}
+		>
+			<AdminSelect id="scale_contrast" name="scale_contrast">
+				{THEME_CONTRASTS.map((value) => (
+					<option value={value} selected={scale.contrast === value}>{t(`admin.site_config.typography.contrast_${value}`, value)}</option>
+				))}
+			</AdminSelect>
+		</AdminField>
+		<AdminField
+			label={t('admin.site_config.typography.spacing', 'Spacing')}
+			forId="scale_spacing"
+			help={t('admin.site_config.typography.spacing_help', 'How much room there is between things.')}
+		>
+			<AdminSelect id="scale_spacing" name="scale_spacing">
+				{THEME_SPACINGS.map((value) => (
+					<option value={value} selected={scale.spacing === value}>{t(`admin.site_config.typography.spacing_${value}`, value)}</option>
+				))}
+			</AdminSelect>
+		</AdminField>
+	</div>
 
 	<div class="grid gap-2">
 		<p class="text-sm text-[var(--site-color-text-muted)]">

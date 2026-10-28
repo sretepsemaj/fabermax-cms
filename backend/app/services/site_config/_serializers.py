@@ -5,6 +5,7 @@ from typing import Any
 
 from app.models import SiteConfig
 from app.schemas.site_config import (
+    THEME_SCALE_CHOICES,
     SiteConfigRead,
     SiteIdentityRead,
     SiteSeoDefaults,
@@ -69,6 +70,7 @@ def normalize_theme_payload(
     default_button = _object(default_colors.get("button"), {})
     default_layout = _object(defaults_theme.get("layout"), {})
     default_radius = _object(defaults_theme.get("radius"), {})
+    default_scale = _object(defaults_theme.get("scale"), {})
 
     raw_fonts = _object(raw_theme.get("fonts"), empty)
     raw_colors = _object(raw_theme.get("colors"), empty)
@@ -78,6 +80,7 @@ def normalize_theme_payload(
     raw_button = _object(raw_colors.get("button"), empty)
     raw_layout = _object(raw_theme.get("layout"), empty)
     raw_radius = _object(raw_theme.get("radius"), empty)
+    raw_scale = _object(raw_theme.get("scale"), empty)
 
     def pick(raw: dict[str, Any], default: dict[str, Any], key: str) -> str | None:
         return _string(raw.get(key)) or _string(default.get(key))
@@ -110,6 +113,11 @@ def normalize_theme_payload(
         },
         "layout": {key: pick(raw_layout, default_layout, key) for key in ("container_width", "content_width")},
         "radius": {key: pick(raw_radius, default_radius, key) for key in ("card", "button", "input")},
+        # A stored value that is not one of the choices reads as the default.
+        "scale": {
+            key: value if (value := _string(raw_scale.get(key))) in choices else _string(default_scale.get(key))
+            for key, choices in THEME_SCALE_CHOICES.items()
+        },
     }
 
 

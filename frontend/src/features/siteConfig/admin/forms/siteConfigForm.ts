@@ -1,5 +1,6 @@
 import { normalizeHexColor } from '../../../../lib/cssColor';
-import type { SiteConfigReplacePayload, SiteTheme, SiteThemeColors, SiteThemeFonts } from '../../core/types';
+import type { SiteConfigReplacePayload, SiteTheme, SiteThemeColors, SiteThemeFonts, SiteThemeScale } from '../../core/types';
+import type { ThemeContrast, ThemeSpacing, ThemeTextSize } from '../../../../components/tokens/scale';
 import {
 	SITE_THEME_COLOR_KEYS,
 	SITE_THEME_LAYOUT_KEYS,
@@ -106,7 +107,20 @@ function parseSiteThemeForm(form: FormData): SiteTheme {
 		colors,
 		layout: readThemeGroup<SiteThemeLayoutKey>(form, 'theme_layout', SITE_THEME_LAYOUT_KEYS),
 		radius: readThemeGroup<SiteThemeRadiusKey>(form, 'theme_radius', SITE_THEME_RADIUS_KEYS),
+		scale: parseThemeScale(form),
 	};
+}
+
+// Only the scale fields the form sent; the backend checks each is one of its choices.
+function parseThemeScale(form: FormData): SiteThemeScale | null {
+	const scale: SiteThemeScale = {};
+	const textSize = readOptionalString(form, 'scale_text_size');
+	const contrast = readOptionalString(form, 'scale_contrast');
+	const spacing = readOptionalString(form, 'scale_spacing');
+	if (textSize) scale.text_size = textSize as ThemeTextSize;
+	if (contrast) scale.contrast = contrast as ThemeContrast;
+	if (spacing) scale.spacing = spacing as ThemeSpacing;
+	return Object.keys(scale).length > 0 ? scale : null;
 }
 
 export function parseSiteConfigForm(form: FormData): SiteConfigReplacePayload {

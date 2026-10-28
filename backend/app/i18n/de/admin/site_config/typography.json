@@ -7,5 +7,20 @@
   "admin.site_config.typography.brand_font_help": "Wird verwendet, wenn der Website-Name als Text angezeigt wird. Leer lassen, um die primäre Schrift zu erben.",
   "admin.site_config.typography.nav_font": "Navigationsschrift (optional)",
   "admin.site_config.typography.nav_font_help": "Wird für Header-Navigationslinks verwendet. Leer lassen, um die primäre Schrift zu erben.",
-  "admin.site_config.typography.inherit_primary": "Primäre Schrift erben"
+  "admin.site_config.typography.inherit_primary": "Primäre Schrift erben",
+  "admin.site_config.typography.text_size": "Textgröße",
+  "admin.site_config.typography.text_size_help": "Wie groß der Fließtext ist; alle anderen Größen richten sich danach.",
+  "admin.site_config.typography.text_size_smaller": "Kleiner",
+  "admin.site_config.typography.text_size_standard": "Standard",
+  "admin.site_config.typography.text_size_larger": "Größer",
+  "admin.site_config.typography.contrast": "Überschriften",
+  "admin.site_config.typography.contrast_help": "Wie viel größer Überschriften als der Text sind.",
+  "admin.site_config.typography.contrast_subtle": "Zurückhaltend",
+  "admin.site_config.typography.contrast_balanced": "Ausgewogen",
+  "admin.site_config.typography.contrast_dramatic": "Ausdrucksstark",
+  "admin.site_config.typography.spacing": "Abstände",
+  "admin.site_config.typography.spacing_help": "Wie viel Raum zwischen den Elementen ist.",
+  "admin.site_config.typography.spacing_compact": "Kompakt",
+  "admin.site_config.typography.spacing_comfortable": "Angenehm",
+  "admin.site_config.typography.spacing_airy": "Luftig"
 }
