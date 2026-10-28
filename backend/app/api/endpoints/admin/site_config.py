@@ -6,9 +6,16 @@ from sqlalchemy.orm import Session
 from app.api.deps import require_admin
 from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
-from app.schemas.site_config import SiteConfigRead, SiteConfigReplace, SiteConfigUpdate
+from app.schemas.site_config import (
+    SiteConfigRead,
+    SiteConfigReplace,
+    SiteConfigUpdate,
+    StyleGuideData,
+    StyleGuideUpdate,
+)
 from app.services.site_config.commands import replace_site_config, update_site_config
 from app.services.site_config.queries import get_site_config
+from app.services.site_config.style_guide import get_style_guide, set_style_guide
 
 router = APIRouter()
 
@@ -55,6 +62,33 @@ def patch_admin_site_config(
     return ApiResponse(
         ok=True,
         data=site_config,
+        meta=ApiMeta(resource="admin.site_config", action="update"),
+        error=None,
+    )
+
+
+@router.get("/style-guide", response_model=ApiResponse[StyleGuideData], name="admin.site_config:get")
+def get_admin_style_guide(
+    _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> ApiResponse[StyleGuideData]:
+    return ApiResponse(
+        ok=True,
+        data=StyleGuideData(style_guide=get_style_guide(db)),
+        meta=ApiMeta(resource="admin.site_config", action="get"),
+        error=None,
+    )
+
+
+@router.put("/style-guide", response_model=ApiResponse[StyleGuideData], name="admin.site_config:update")
+def put_admin_style_guide(
+    payload: StyleGuideUpdate,
+    _: None = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> ApiResponse[StyleGuideData]:
+    return ApiResponse(
+        ok=True,
+        data=StyleGuideData(style_guide=set_style_guide(db, payload.style_guide)),
         meta=ApiMeta(resource="admin.site_config", action="update"),
         error=None,
     )

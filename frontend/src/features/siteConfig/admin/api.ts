@@ -45,3 +45,22 @@ export async function patchAdminSiteConfig(
 
 	return normalizeSiteConfig(data);
 }
+
+/** The site's style guide: its look and voice in a few sentences, admin only. */
+export async function getAdminStyleGuide(options: BaseOptions = {}): Promise<string> {
+	const data = await apiFetch<{ style_guide?: { style_guide?: string } }>('/admin/v1/site-config/style-guide', {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+	return data.style_guide?.style_guide ?? '';
+}
+
+export async function putAdminStyleGuide(text: string, options: BaseOptions = {}): Promise<string> {
+	const data = await apiFetch<{ style_guide?: { style_guide?: string } }>('/admin/v1/site-config/style-guide', {
+		method: 'PUT',
+		body: JSON.stringify({ style_guide: text }),
+		headers: { 'Content-Type': 'application/json', ...(options.headers ?? {}) },
+		apiBaseUrl: options.apiBaseUrl,
+	});
+	return data.style_guide?.style_guide ?? '';
+}

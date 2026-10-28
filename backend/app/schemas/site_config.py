@@ -149,3 +149,21 @@ class SiteConfigRead(BaseModel):
     theme: SiteTheme
     seo_defaults: SiteSeoDefaults
     updated_at: datetime
+
+
+STYLE_GUIDE_MAX_LENGTH = 2000
+
+
+class StyleGuideUpdate(BaseModel):
+    """Body for PUT /admin/v1/site-config/style-guide."""
+    model_config = ConfigDict(extra="forbid")
+
+    style_guide: str = Field(..., max_length=STYLE_GUIDE_MAX_LENGTH)
+
+
+class StyleGuideRead(BaseModel):
+    style_guide: str = ""
+
+
+class StyleGuideData(BaseModel):
+    style_guide: StyleGuideRead

@@ -4,7 +4,8 @@ Usage, from the repository root:
   .venv/bin/python backend/app/utils/scripts/apply_site_content.py <site-slug> [--dry-run]
   ops/live.sh apply_site_content.py <site-slug> [--dry-run]
 
-The content file is ops/sites/<site-slug>.json (or --file). Pages in it are
+The content file is ops/sites/<site-slug>.json (or --file). An optional
+"style_guide" text sets the site's style guide. Pages in it are
 created or updated by path; the site's other pages are removed. Everything
 goes through the CMS services and request schemas, so it is checked exactly
 like an edit in the admin. --dry-run validates the file and prints what
@@ -46,6 +47,7 @@ from app.services.cms_pages.commands import (  # noqa: E402
 )
 from app.services.errors import DomainError  # noqa: E402
 from app.services.site_config.commands import update_site_config  # noqa: E402
+from app.services.site_config.style_guide import set_style_guide  # noqa: E402
 from app.services.sites.context import use_site  # noqa: E402
 
 CONTENT_DIR = BACKEND_ROOT.parent / "ops" / "sites"
@@ -113,11 +115,16 @@ def main(argv: list[str] | None = None) -> int:
         for change, page_path in plan:
             print(f"{prefix}{change} {page_path}")
         print(f"{prefix}set theme and settings")
+        style_guide = spec.get("style_guide")
+        if isinstance(style_guide, str):
+            print(f"{prefix}set the style guide")
         if args.dry_run:
             return 0
         try:
             with use_site(site.id):
                 update_site_config(db, settings)
+                if isinstance(style_guide, str):
+                    set_style_guide(db, style_guide)
                 for fields in pages:
                     page = existing.get(fields["path"])
                     if page is None:
