@@ -1,3 +1,5 @@
+import type { ThemeContrast, ThemeScaleChoices, ThemeSpacing, ThemeTextSize } from '../../../components/tokens/scale';
+
 export type SiteThemePageColors = {
 	bg?: string | null;
 	panel?: string | null;
@@ -49,12 +51,20 @@ export type SiteThemeRadius = {
 	input?: string | null;
 };
 
+/** Three plain choices the site's text sizes and spacing are worked out from. */
+export type SiteThemeScale = {
+	text_size?: ThemeTextSize | null;
+	contrast?: ThemeContrast | null;
+	spacing?: ThemeSpacing | null;
+};
+
 export type SiteTheme = {
 	preset_key?: string | null;
 	fonts?: SiteThemeFonts | null;
 	colors?: SiteThemeColors | null;
 	layout?: SiteThemeLayout | null;
 	radius?: SiteThemeRadius | null;
+	scale?: SiteThemeScale | null;
 };
 
 /** Identity fields a client writes; the logo is chosen by media key only. */
@@ -101,4 +111,5 @@ export type ResolvedSiteTheme = {
 	};
 	layout: Required<Record<keyof SiteThemeLayout, string>>;
 	radius: Required<Record<keyof SiteThemeRadius, string>>;
+	scale: ThemeScaleChoices;
 };

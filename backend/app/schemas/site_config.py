@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -91,12 +92,34 @@ class SiteThemeRadius(_SiteConfigValue):
     input: str | None = None
 
 
+ThemeTextSize = Literal["smaller", "standard", "larger"]
+ThemeContrast = Literal["subtle", "balanced", "dramatic"]
+ThemeSpacing = Literal["compact", "comfortable", "airy"]
+# Every choice of each scale field, for reading stored values safely.
+THEME_SCALE_CHOICES: dict[str, tuple[str, ...]] = {
+    "text_size": get_args(ThemeTextSize),
+    "contrast": get_args(ThemeContrast),
+    "spacing": get_args(ThemeSpacing),
+}
+
+
+class SiteThemeScale(_SiteConfigValue):
+    """Three plain choices the site's text sizes and spacing are worked out from."""
+    # Body text size: the base every other size is measured from.
+    text_size: ThemeTextSize | None = None
+    # How much bigger each heading level is than the one below it.
+    contrast: ThemeContrast | None = None
+    # How much room between things.
+    spacing: ThemeSpacing | None = None
+
+
 class SiteTheme(_SiteConfigValue):
     preset_key: str | None = None
     fonts: SiteThemeFonts | None = None
     colors: SiteThemeColors | None = None
     layout: SiteThemeLayout | None = None
     radius: SiteThemeRadius | None = None
+    scale: SiteThemeScale | None = None
 
 
 class SiteSeoDefaults(_SiteConfigValue):

@@ -46,12 +46,12 @@ const detailPreset = item?.detail_display_preset === 'vertical' || item?.detail_
 					/>
 				</div>
 				<div class="public-art-detail-copy">
-					<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">{item?.title || item?.file || ''}</h1>
+					<h1 class="fm-heading-1">{item?.title || item?.file || ''}</h1>
 					{item?.description ? (
-						<p class="mt-4 text-sm leading-6 text-[var(--site-color-text-muted)]">{item.description}</p>
+						<p class="fm-prose mt-[var(--site-space-3)] whitespace-pre-line">{item.description}</p>
 					) : null}
 
-					<div class="mt-6 grid gap-2 text-sm text-[var(--site-color-text)]">
+					<div class="fm-meta mt-[var(--site-space-4)] grid gap-[var(--site-space-2)]">
 						{item?.price ? (
 							<div>
 								<span class="font-medium">Price:</span>

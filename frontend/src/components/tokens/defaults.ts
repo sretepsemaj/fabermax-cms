@@ -1,3 +1,4 @@
+import { DEFAULT_THEME_SCALE, siteSpaceTokens, siteTextTokens } from './scale';
 import type { SiteTokens } from './types';
 
 export const DEFAULT_SITE_TOKENS: SiteTokens = {
@@ -78,4 +79,6 @@ export const DEFAULT_SITE_TOKENS: SiteTokens = {
 		paddingY: '0.5rem',
 		focusRing: '#2563eb',
 	},
+	text: siteTextTokens(DEFAULT_THEME_SCALE),
+	space: siteSpaceTokens(DEFAULT_THEME_SCALE),
 };

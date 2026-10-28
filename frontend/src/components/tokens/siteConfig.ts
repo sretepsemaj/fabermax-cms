@@ -1,5 +1,6 @@
 import type { ResolvedSiteTheme } from '../../features/siteConfig/core/types';
 import { DEFAULT_SITE_TOKENS } from './defaults';
+import { siteSpaceTokens, siteTextTokens } from './scale';
 import type { SiteTokens } from './types';
 
 function softSurface(panel: string): string {
@@ -8,6 +9,8 @@ function softSurface(panel: string): string {
 
 export function siteThemeToTokens(theme: ResolvedSiteTheme): SiteTokens {
 	const surfaceSoft = softSurface(theme.colors.page.panel);
+	const text = siteTextTokens(theme.scale);
+	const space = siteSpaceTokens(theme.scale);
 	return {
 		colors: {
 			...DEFAULT_SITE_TOKENS.colors,
@@ -35,6 +38,8 @@ export function siteThemeToTokens(theme: ResolvedSiteTheme): SiteTokens {
 			headingFont: theme.fonts.primary,
 			brandFont: theme.fonts.brand,
 			navFont: theme.fonts.nav,
+			bodySize: text.body,
+			smallSize: text.small,
 		},
 		radii: {
 			...DEFAULT_SITE_TOKENS.radii,
@@ -43,7 +48,7 @@ export function siteThemeToTokens(theme: ResolvedSiteTheme): SiteTokens {
 			button: theme.radius.button,
 			input: theme.radius.input,
 		},
-		spacing: DEFAULT_SITE_TOKENS.spacing,
+		spacing: { ...DEFAULT_SITE_TOKENS.spacing, section: space.section },
 		layout: {
 			...DEFAULT_SITE_TOKENS.layout,
 			containerWidth: theme.layout.container_width,
@@ -64,5 +69,7 @@ export function siteThemeToTokens(theme: ResolvedSiteTheme): SiteTokens {
 			...DEFAULT_SITE_TOKENS.inputs,
 			radius: theme.radius.input,
 		},
+		text,
+		space,
 	};
 }

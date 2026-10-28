@@ -53,6 +53,11 @@ def default_site_config() -> dict[str, Any]:
                 "button": "0.5rem",
                 "input": "6px",
             },
+            "scale": {
+                "text_size": "standard",
+                "contrast": "balanced",
+                "spacing": "comfortable",
+            },
         },
         "seo_defaults": {
             "title": None,

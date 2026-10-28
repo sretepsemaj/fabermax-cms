@@ -12,7 +12,7 @@ IDENTITY_KEYS = {
 }
 # Sent on write; logo_path and logo_thumb_path are read-only.
 WRITABLE_IDENTITY_KEYS = {"site_name", "logo_media_key", "logo_alt_text"}
-THEME_KEYS = {"preset_key", "fonts", "colors", "layout", "radius"}
+THEME_KEYS = {"preset_key", "fonts", "colors", "layout", "radius", "scale"}
 FONT_KEYS = {"primary", "brand", "nav"}
 COLOR_SURFACE_KEYS = {
     "page": {"bg", "panel", "text", "text_muted", "border"},
@@ -22,6 +22,11 @@ COLOR_SURFACE_KEYS = {
 }
 LAYOUT_KEYS = {"container_width", "content_width"}
 RADIUS_KEYS = {"card", "button", "input"}
+SCALE_CHOICES = {
+    "text_size": {"smaller", "standard", "larger"},
+    "contrast": {"subtle", "balanced", "dramatic"},
+    "spacing": {"compact", "comfortable", "airy"},
+}
 SEO_DEFAULTS_KEYS = {"title", "description"}
 
 
@@ -50,6 +55,10 @@ def assert_site_theme_contract(theme: Any) -> None:
     _assert_optional_str_object(theme["fonts"], FONT_KEYS, "theme.fonts")
     _assert_optional_str_object(theme["layout"], LAYOUT_KEYS, "theme.layout")
     _assert_optional_str_object(theme["radius"], RADIUS_KEYS, "theme.radius")
+    scale = theme["scale"]
+    assert isinstance(scale, dict) and set(scale) == set(SCALE_CHOICES), "theme.scale keys mismatch"
+    for key, choices in SCALE_CHOICES.items():
+        assert scale[key] in choices, f"theme.scale.{key} must be one of its choices"
 
     colors = theme["colors"]
     assert isinstance(colors, dict), "theme.colors must be an object"

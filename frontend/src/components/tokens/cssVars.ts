@@ -147,6 +147,8 @@ export function siteTokensToCssVarMap(tokens: SiteTokens): TokenCssVarMap {
 		'--site-input-padding-x': tokens.inputs.paddingX,
 		'--site-input-padding-y': tokens.inputs.paddingY,
 		'--site-input-focus-ring': tokens.inputs.focusRing,
+		...Object.fromEntries(Object.entries(tokens.text).map(([name, value]) => [`--site-text-${name}`, value])),
+		...Object.fromEntries(Object.entries(tokens.space).map(([name, value]) => [`--site-space-${name}`, value])),
 	};
 }
 

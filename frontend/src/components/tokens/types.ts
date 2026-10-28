@@ -1,3 +1,5 @@
+import type { SiteSpaceTokens, SiteTextTokens } from './scale';
+
 export type TokenCssVariableName = `--${string}`;
 export type TokenCssVarMap = Record<TokenCssVariableName, string>;
 
@@ -95,4 +97,7 @@ export type SiteTokens = {
 	layout: SiteLayoutTokens;
 	buttons: SiteButtonTokens;
 	inputs: SiteInputTokens;
+	// The site's text sizes and spacing steps, from its theme's scale.
+	text: SiteTextTokens;
+	space: SiteSpaceTokens;
 };
