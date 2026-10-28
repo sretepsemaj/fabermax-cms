@@ -22,6 +22,8 @@ class ImportFetchError(RuntimeError):
 class Fetcher(Protocol):
     def get_text(self, url: str) -> str: ...
 
+    def get_file(self, url: str) -> tuple[bytes, str | None]: ...
+
 
 class HttpFetcher:
     """Fetches over HTTP(S) and saves each answer under `raw_dir`."""
@@ -32,6 +34,16 @@ class HttpFetcher:
         self._last = 0.0
 
     def get_text(self, url: str) -> str:
+        body, _content_type = self._get(url)
+        text = body.decode("utf-8", errors="replace")
+        self._save(url, text)
+        return text
+
+    def get_file(self, url: str) -> tuple[bytes, str | None]:
+        """An image or other file and its content type; files are not kept under raw/."""
+        return self._get(url)
+
+    def _get(self, url: str) -> tuple[bytes, str | None]:
         if urlsplit(url).scheme not in {"http", "https"}:
             raise ImportFetchError(f"Not a web address: {url}")
         wait = self._last + self.pause - time.monotonic()
@@ -41,15 +53,14 @@ class HttpFetcher:
         try:
             with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS) as response:
                 body = response.read(_MAX_BYTES + 1)
+                content_type = response.headers.get_content_type()
         except OSError as exc:
             raise ImportFetchError(f"Could not read {url}: {exc}") from exc
         finally:
             self._last = time.monotonic()
         if len(body) > _MAX_BYTES:
             raise ImportFetchError(f"{url} is larger than {_MAX_BYTES // (1024 * 1024)} MB")
-        text = body.decode("utf-8", errors="replace")
-        self._save(url, text)
-        return text
+        return body, content_type
 
     def _save(self, url: str, text: str) -> None:
         self.raw_dir.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,44 @@
+"""What applying an import will create, decided before anything is written."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from app.schemas.media_vocabulary import MediaRole
+
+
+@dataclass
+class MediaSpec:
+    """One image to download and store, with what the site shows next to it."""
+    key: str
+    image_url: str
+    media_role: MediaRole
+    title: str = ""
+    description: str = ""
+    alt_text: str = ""
+    price: str | None = None
+    collection: str | None = None
+    sort_order: int = 0
+    tags: list[str] = field(default_factory=list)
+
+
+@dataclass
+class PageSpec:
+    """One page, as the admin's create request, with its images still to be filled in.
+
+    A section image is written as {"media": <MediaSpec key>} and replaced by
+    the stored image's addresses once the images are in.
+    """
+    title: str
+    path: str
+    template: str
+    nav_label: str
+    nav_order: int
+    content: dict[str, Any]
+
+
+@dataclass
+class ApplySpec:
+    pages: list[PageSpec] = field(default_factory=list)
+    media: list[MediaSpec] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)

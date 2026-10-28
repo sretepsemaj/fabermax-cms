@@ -107,12 +107,12 @@ CsvText = Annotated[str, Field(description="Comma-separated values")]
 MEDIA_REQUEST_CONFIG = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
-class MediaUploadRequest(BaseModel):
-    """Form fields of POST /admin/v1/media/upload."""
+class MediaUploadFields(BaseModel):
+    """What a new image carries besides its file: the upload form's fields,
+    also filled in by imports that bring images from another site."""
 
     model_config = MEDIA_REQUEST_CONFIG
 
-    file: UploadFile
     media_type: MediaType = "image"
     media_role: MediaRole = "media_image"
     status: MediaStatus = "draft"
@@ -130,6 +130,12 @@ class MediaUploadRequest(BaseModel):
     sort_order: int = 0
     tags: CsvText = ""
     materials: CsvText = ""
+
+
+class MediaUploadRequest(MediaUploadFields):
+    """Form fields of POST /admin/v1/media/upload."""
+
+    file: UploadFile
 
 
 class MediaUpdate(BaseModel):

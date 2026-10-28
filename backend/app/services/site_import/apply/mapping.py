@@ -1,0 +1,221 @@
+"""Turning an import plan into FaberMax pages and images.
+
+Plain rules, no guessing: each kind of page from the old site has one place
+in FaberMax, and anything a rule cannot place is left for the review. The
+result is an ApplySpec; nothing is downloaded or written here.
+
+- Home: a hero with the site's name, the home page's text and first image,
+  a button to the first collection, and a section per link to another site.
+- Text pages: a heading section, then a text section per heading on the page.
+- Contact: the intro text and the email and phone found.
+- Store collections and photo galleries: a gallery page showing one media
+  collection, with prices for products. A sold-out product shows "Sold".
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+from urllib.parse import urlsplit
+
+from app.schemas.media_vocabulary import MediaRole
+from app.schemas.site_import import (
+    ImportBlock,
+    ImportCollection,
+    ImportPage,
+    ImportPlan,
+    ImportProduct,
+)
+from app.services.site_import.apply.specs import ApplySpec, MediaSpec, PageSpec
+from app.utils.slug import slugify
+
+SECTIONS_SCHEMA = "page.sections.v1"
+# Addresses builders make up for untitled pages, such as /new-page-1 or /page-3.
+_PLACEHOLDER_PATH = re.compile(r"/(new-page|page)(-\d+)?")
+_CURRENCY_SIGNS = {"USD": "$", "CAD": "$", "AUD": "$", "EUR": "€", "GBP": "£"}
+
+
+def build_apply_spec(plan: ImportPlan, *, site_name: str, contact_email: str | None = None) -> ApplySpec:
+    spec = ApplySpec()
+    order = iter(range(1, 1000))
+    home = next((page for page in plan.pages if page.kind == "home"), None)
+    first_collection = plan.collections[0] if plan.collections else None
+    if home is not None:
+        spec.pages.append(_home_page(home, plan, site_name, first_collection, spec, next(order)))
+    for collection in plan.collections:
+        spec.pages.append(_collection_page(collection, spec, next(order)))
+    for page in plan.pages:
+        if page.kind == "gallery":
+            spec.pages.append(_gallery_page(page, spec, next(order)))
+    for page in plan.pages:
+        if page.kind == "text":
+            spec.pages.append(_text_page(page, spec, next(order)))
+    for page in plan.pages:
+        if page.kind == "contact":
+            spec.pages.append(_contact_page(page, contact_email, spec, next(order)))
+    return spec
+
+
+def price_text(product: ImportProduct) -> str | None:
+    """What the gallery shows as the price: "$195", "$19.50", "Sold"."""
+    if product.sold_out:
+        return "Sold"
+    if not product.price:
+        return None
+    amount = product.price.removesuffix(".00")
+    sign = _CURRENCY_SIGNS.get(product.currency or "")
+    return f"{sign}{amount}" if sign else f"{amount} {product.currency or ''}".strip()
+
+
+def page_path(path: str, title: str) -> str:
+    """The old address, unless the builder made it up (/new-page-1) or numbered it (/bracelets-1)."""
+    slug = slugify(title, fallback="page")
+    # Squarespace numbers a repeated address with a small suffix: /bracelets-1, never /rings-2024.
+    if _PLACEHOLDER_PATH.fullmatch(path) or re.fullmatch(rf"/{re.escape(slug)}-\d{{1,2}}", path):
+        return f"/{slug}"
+    return path or "/"
+
+
+def _sections(slug: str, sections: list[tuple[str, str, dict[str, Any]]]) -> dict[str, Any]:
+    return {
+        "schema": SECTIONS_SCHEMA,
+        "sections": [
+            {"id": f"sec_{slug}_{index}", "type": kind, "layout": layout, "content": content}
+            for index, (kind, layout, content) in enumerate(sections, start=1)
+        ],
+    }
+
+
+def _link(label: str, href: str) -> dict[str, Any]:
+    return {"label": label, "target_type": "external_url", "page_id": None, "href": href}
+
+
+def _image(spec: ApplySpec, block: ImportBlock, *, key: str, role: MediaRole, title: str) -> dict[str, str]:
+    assert block.image_url is not None
+    spec.media.append(MediaSpec(key=key, image_url=block.image_url, media_role=role, title=title, alt_text=block.alt or title))
+    return {"media": key}
+
+
+def _text(blocks: list[ImportBlock]) -> str:
+    return "\n\n".join(block.text for block in blocks if block.type != "image" and block.text)
+
+
+def _home_page(
+    page: ImportPage, plan: ImportPlan, site_name: str, first: ImportCollection | None, spec: ApplySpec, order: int
+) -> PageSpec:
+    images = [block for block in page.blocks if block.type == "image"]
+    hero: dict[str, Any] = {"eyebrow": "", "headline": site_name or plan.site_title, "body": _text(page.blocks)}
+    if images:
+        hero["image"] = _image(spec, images[0], key="home-1", role="home_image", title=site_name)
+    if first is not None:
+        hero["primary_action"] = _link(first.title, page_path(first.path, first.title))
+    sections: list[tuple[str, str, dict[str, Any]]] = [("hero", "hero.centered", hero)]
+    own_host = urlsplit(plan.source_url).hostname or ""
+    outside = [link for link in page.links if (urlsplit(link.href).hostname or own_host).removeprefix("www.") != own_host.removeprefix("www.")]
+    for index, link in enumerate(outside, start=2):
+        content: dict[str, Any] = {"heading": link.text, "body": "", "action": _link(link.text, link.href)}
+        if index - 1 < len(images):
+            content["image"] = _image(spec, images[index - 1], key=f"home-{index}", role="home_image", title=link.text)
+        sections.append(("image_link_text", "image_link_text.image_right", content))
+    return PageSpec(title="Home", path="/", template="home", nav_label="Home", nav_order=order, content=_sections("home", sections))
+
+
+def _text_page(page: ImportPage, spec: ApplySpec, order: int) -> PageSpec:
+    path = page_path(page.path, page.title)
+    slug = slugify(page.title, fallback="page").replace("-", "_")
+    images = [block for block in page.blocks if block.type == "image"]
+    hero: dict[str, Any] = {"eyebrow": "", "headline": page.title, "body": ""}
+    if images:
+        hero["image"] = _image(spec, images[0], key=f"{slug}-1", role="content_image", title=page.title)
+    sections: list[tuple[str, str, dict[str, Any]]] = [
+        ("content_hero", "content_hero.image_right" if images else "content_hero.centered", hero)
+    ]
+    heading, paragraphs = "", []
+    for block in page.blocks:
+        if block.type == "heading":
+            if heading or paragraphs:
+                sections.append(("rich_text", "rich_text.default", {"heading": heading, "body": "\n\n".join(paragraphs)}))
+            heading, paragraphs = block.text, []
+        elif block.type == "paragraph":
+            paragraphs.append(block.text)
+    if heading or paragraphs:
+        sections.append(("rich_text", "rich_text.default", {"heading": heading, "body": "\n\n".join(paragraphs)}))
+    for index, block in enumerate(images[1:], start=2):
+        content = {"heading": "", "body": "", "image": _image(spec, block, key=f"{slug}-{index}", role="content_image", title=page.title)}
+        sections.append(("image_link_text", "image_link_text.image_left", content))
+    return PageSpec(title=page.title, path=path, template="content", nav_label=page.title, nav_order=order, content=_sections(slug, sections))
+
+
+def _contact_page(page: ImportPage, contact_email: str | None, spec: ApplySpec, order: int) -> PageSpec:
+    email = contact_email or (page.emails[0] if page.emails else "")
+    if not email:
+        spec.notes.append("The contact page has no email address: add one under Pages, Contact.")
+    sections: list[tuple[str, str, dict[str, Any]]] = [
+        ("contact_intro", "contact_intro.left", {"eyebrow": "", "heading": page.title, "body": _text(page.blocks)}),
+        ("contact_details", "contact_details.left", {"email": email, "phone": page.phones[0] if page.phones else "", "location": ""}),
+    ]
+    return PageSpec(
+        title=page.title, path=page_path(page.path, page.title), template="contact",
+        nav_label=page.title, nav_order=order, content=_sections("contact", sections),
+    )
+
+
+def _gallery_content(title: str, collection: str, *, show_price: bool) -> dict[str, Any]:
+    return {
+        "show_page_header": True,
+        "page_header": {"eyebrow": "", "heading": title, "intro": ""},
+        "source": {"mode": "filtered", "media_role": "media_image", "collection": collection},
+        "display": {
+            "layout_variant": "grid", "show_title": True, "show_description": False,
+            "show_price": show_price, "show_collection": False, "show_materials": False,
+        },
+        "links": [],
+    }
+
+
+def _collection_key(path: str) -> str:
+    """The media collection a gallery page shows: the page's own address picks it."""
+    return slugify(path.strip("/"), fallback="gallery")
+
+
+def _collection_page(collection: ImportCollection, spec: ApplySpec, order: int) -> PageSpec:
+    path = page_path(collection.path, collection.title)
+    slug = _collection_key(path)
+    extra = 0
+    for product in collection.products:
+        if not product.image_urls:
+            spec.notes.append(f"{product.title} ({product.path}) has no photo and was left out.")
+            continue
+        extra += len(product.image_urls) - 1
+        spec.media.append(MediaSpec(
+            key=f"{slug}-{product.sort_order}",
+            image_url=product.image_urls[0],
+            media_role="media_image",
+            title=product.title,
+            description=product.description,
+            alt_text=product.title,
+            price=price_text(product),
+            collection=slug,
+            sort_order=product.sort_order,
+            tags=["sold"] if product.sold_out else [],
+        ))
+    if extra:
+        spec.notes.append(f"{collection.title}: {extra} extra product photo(s) were left out; each piece keeps its main photo.")
+    return PageSpec(
+        title=collection.title, path=path, template="media", nav_label=collection.title,
+        nav_order=order, content=_gallery_content(collection.title, slug, show_price=True),
+    )
+
+
+def _gallery_page(page: ImportPage, spec: ApplySpec, order: int) -> PageSpec:
+    path = page_path(page.path, page.title)
+    slug = _collection_key(path)
+    images = [block for block in page.blocks if block.type == "image"]
+    for index, block in enumerate(images):
+        spec.media.append(MediaSpec(
+            key=f"{slug}-{index}", image_url=block.image_url or "", media_role="media_image",
+            title=block.alt, alt_text=block.alt or page.title, collection=slug, sort_order=index,
+        ))
+    return PageSpec(
+        title=page.title, path=path, template="media",
+        nav_label=page.title, nav_order=order, content=_gallery_content(page.title, slug, show_price=False),
+    )

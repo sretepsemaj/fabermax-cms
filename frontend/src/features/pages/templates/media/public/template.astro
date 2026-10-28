@@ -8,7 +8,7 @@ import SectionShell from '../../../../../components/public/SectionShell.astro';
 import Button from '../../../../../components/ui/Button.astro';
 import { mediaCollectionKeyFromPath } from '../../../../media/core/collections';
 import { fromSitePath } from '../../../../../lib/publicPath';
-import { getMedia } from '../../../../media/public/api';
+import { getAllMedia } from '../../../../media/public/api';
 import { toImageMediaViewItems } from '../../../../media/images/core/normalize';
 
 import { normalizeImageTemplateContent } from '../schema/content';
@@ -27,11 +27,11 @@ const pageHeader = content.page_header;
 const pageHeaderHeading = pageHeader.heading || page.title || 'Gallery';
 const collection = mediaCollectionKeyFromPath(page.path) || source.collection;
 
-const media = await getMedia({
+// Every piece in the collection: a gallery that stops partway hides work.
+const media = await getAllMedia({
 	apiBaseUrl,
 	media_role: source.media_role,
 	collection,
-	limit: 24,
 	sort: 'sort_order',
 });
 
