@@ -1,0 +1,22 @@
+// A slot section as the backend stores it: the compiled layout tree, the CSS
+// already checked and scoped to the section, and the values in its slots.
+
+export type SlotKind = 'text' | 'rich_text' | 'image' | 'link' | 'list' | 'collection';
+
+export type SlotNode = {
+	tag: string;
+	classes: string[];
+	slot?: { name: string; kind: SlotKind };
+	aria_hidden?: boolean;
+	children: SlotNode[];
+};
+
+export type SlotImage = { path: string; alt: string; link?: SlotLink | null };
+export type SlotLink = { label: string; href: string };
+export type SlotValues = Record<string, unknown>;
+
+// The tags the backend allows; anything else in a tree is skipped, not drawn.
+export const SLOT_TAGS = new Set([
+	'section', 'div', 'header', 'footer', 'article', 'aside', 'figure', 'figcaption', 'blockquote', 'ul', 'ol', 'li',
+	'h2', 'h3', 'h4', 'p', 'span', 'strong', 'em', 'img', 'hr', 'br', 'a',
+]);

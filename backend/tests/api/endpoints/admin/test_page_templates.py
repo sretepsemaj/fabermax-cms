@@ -121,9 +121,10 @@ def test_custom_page_template_schema_accepts_any_object(admin_client: TestClient
 @pytest.mark.parametrize(
     ("value", "section_types"),
     [
-        ("home", {"hero", "image_link_text"}),
-        ("contact", {"contact_intro", "contact_details", "contact_form_block"}),
-        ("content", {"content_hero", "rich_text", "image_link_text", "thumbnail_grid"}),
+        # Every sectioned page also takes a slot section (a layout with slots).
+        ("home", {"hero", "image_link_text", "slot_section"}),
+        ("contact", {"contact_intro", "contact_details", "contact_form_block", "slot_section"}),
+        ("content", {"content_hero", "rich_text", "image_link_text", "thumbnail_grid", "slot_section"}),
     ],
 )
 def test_section_template_schema_lists_only_its_section_types(

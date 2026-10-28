@@ -10,6 +10,7 @@ import ThumbnailGridSection from '../../templates/content/sections/public/Thumbn
 import ContactIntroSection from '../../templates/contact/sections/public/ContactIntroSection.astro';
 import ContactDetailsSection from '../../templates/contact/sections/public/ContactDetailsSection.astro';
 import ContactFormBlockSection from '../../templates/contact/sections/public/ContactFormBlockSection.astro';
+import SlotSection from './slot/SlotSection.astro';
 
 type Props = { content: unknown; registry: PageSectionRegistry; template: string };
 const { content, template } = Astro.props as Props;
@@ -31,6 +32,8 @@ const normalized = normalizePageSectionsContent(content);
 			<ContactDetailsSection section={section} />
 		) : template === 'contact' && section.type === 'contact_form_block' ? (
 			<ContactFormBlockSection section={section} />
+		) : section.type === 'slot_section' ? (
+			<SlotSection section={section} />
 		) : section.type === 'hero' ? (
 			<HeroSection section={section} />
 		) : section.type === 'image_link_text' ? (

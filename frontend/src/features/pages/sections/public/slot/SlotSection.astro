@@ -1,0 +1,43 @@
+---
+// A slot section: the layout tree drawn with its values, under the section's
+// own scope so its checked CSS reaches nothing else. Collection slots are
+// filled here, live, from the media library.
+import { getAllMedia } from '../../../../media/public/api';
+import { toImageMediaViewItems } from '../../../../media/images/core/normalize';
+import type { PageSection } from '../../core/types';
+import SlotNodeView from './SlotNode.astro';
+import type { SlotNode, SlotValues } from './types';
+
+type Props = { section: PageSection };
+const { section } = Astro.props;
+const content = section.content as { tree?: SlotNode[]; scoped_css?: string; values?: SlotValues; slots?: { name: string; kind: string }[] };
+const tree = Array.isArray(content.tree) ? content.tree : [];
+const values = content.values && typeof content.values === 'object' ? content.values : {};
+// Checked and scoped by the backend: plain rules under [data-slot-section="<id>"], with no < anywhere.
+const css = typeof content.scoped_css === 'string' && !content.scoped_css.includes('<') ? content.scoped_css : '';
+
+const collections: Record<string, SlotValues[]> = {};
+for (const slot of content.slots ?? []) {
+	const source = values[slot.name] as { collection?: string; category?: string | null; limit?: number } | undefined;
+	if (slot.kind !== 'collection' || !source?.collection) continue;
+	try {
+		const media = await getAllMedia({ collection: source.collection, category: source.category ?? undefined, sort: 'sort_order' });
+		collections[slot.name] = toImageMediaViewItems(media)
+			.slice(0, source.limit ?? 6)
+			.map((piece) => ({
+				title: piece.title ?? '',
+				price: piece.price ?? '',
+				description: piece.description ?? '',
+				image: { path: piece.file_path || piece.thumb_path || '', alt: piece.alt_text || piece.title || '' },
+				link: piece.public_href ? { label: piece.title ?? '', href: piece.public_href } : null,
+			}));
+	} catch {
+		collections[slot.name] = [];
+	}
+}
+---
+
+<div class="slot-section" data-slot-section={section.id}>
+	{css ? <style set:html={css}></style> : null}
+	{tree.map((node) => <SlotNodeView node={node} values={values} collections={collections} />)}
+</div>

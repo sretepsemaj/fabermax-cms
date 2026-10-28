@@ -17,6 +17,13 @@ Each item: what is wrong or wanted, then where it came from.
   standard again. Fix when Orion learns the design system (agent-sections
   S4). Found while building S2a, 2026-10-28.
 
+- **Section links accept any address, including javascript:.** The
+  existing sections' buttons and links (SectionAction.href) are not
+  checked; only admins edit pages, but a `javascript:` link would run in
+  visitors' browsers. Slot sections already allow only /, #, https://,
+  mailto: and tel:; apply the same rule to SectionAction. Found while
+  building S3a, 2026-10-28.
+
 ## Importer
 
 - **Extra product photos are left out.** 12 of Joyce's pieces have more
@@ -48,6 +55,14 @@ Each item: what is wrong or wanted, then where it came from.
   2026-10-28.
 - **Menu items that are not pages** (links to other sites, icons in
   dropdowns), with the header redesign. 2026-10-28.
+
+- **Only operators may change a slot section's layout or CSS.** S3b shows
+  the layout editor to operators only; the backend should also refuse a
+  layout change from a site owner. 2026-10-28.
+- **Animations in slot sections.** The layout CSS allows transitions and
+  transforms but not @keyframes yet: keyframe names need scoping per
+  section, and every animation must stop under prefers-reduced-motion.
+  2026-10-28.
 
 ## Housekeeping
 
