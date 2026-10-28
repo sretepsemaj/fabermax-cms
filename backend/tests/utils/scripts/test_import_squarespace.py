@@ -3,8 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.models import CmsPage
 from app.schemas.site_import import ImportPlan
 from app.services.sites.commands import create_site
 from app.utils.scripts import import_squarespace
@@ -59,3 +61,33 @@ def test_import_preview_reports_a_site_it_cannot_read(
 
     assert main(["--site", "joyce-robins", "--from", BASE]) == 1
     assert "Could not read" in capsys.readouterr().err
+
+
+def test_import_preview_lists_the_pages_faber_max_would_make(
+    db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    create_site(db, name="Joyce Robins")
+
+    main(["--site", "joyce-robins", "--from", BASE])
+
+    out = capsys.readouterr().out
+    assert "In FaberMax: 5 pages" in out
+    assert "Add --apply to import it." in out
+    assert db.execute(select(CmsPage.id)).first() is None
+
+
+def test_import_apply_creates_the_pages(db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]) -> None:
+    create_site(db, name="Joyce Robins")
+
+    assert main(["--site", "joyce-robins", "--from", BASE, "--apply", "--contact-email", "hello@studio.example"]) == 0
+
+    assert "Created /rings (Rings)" in capsys.readouterr().out
+    assert db.execute(select(CmsPage.path).where(CmsPage.path == "/rings")).scalar_one() == "/rings"
+
+
+def test_import_apply_twice_is_refused(db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]) -> None:
+    create_site(db, name="Joyce Robins")
+    main(["--site", "joyce-robins", "--from", BASE, "--apply"])
+
+    assert main(["--site", "joyce-robins", "--from", BASE, "--apply"]) == 1
+    assert "Refused" in capsys.readouterr().err

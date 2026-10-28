@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import ALLOWED_IMAGE_FILE_TYPES, MAX_UPLOAD_SIZE_MB
 from app.models import Media
-from app.schemas.media import MediaUploadRequest
+from app.schemas.media import MediaUploadFields
 from app.services.media._paths import ensure_unique_slug_db
 from app.services.media._policies import enforce_featured_limit_db
 from app.services.media._serializers import row_to_media_read
@@ -33,7 +33,7 @@ def new_file_base(
 def process_upload_db(
     db: Session,
     *,
-    request: MediaUploadRequest,
+    request: MediaUploadFields,
     raw: bytes,
     content_type: str | None,
 ) -> dict[str, Any]:

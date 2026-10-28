@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import io
 from pathlib import Path
+
+from PIL import Image
 
 from app.services.site_import.fetch import ImportFetchError
 
@@ -20,12 +23,29 @@ _PAGES = {
 }
 
 
-class FixtureFetcher:
-    """The made-up Squarespace site at studio.example, read from tests/fixtures."""
+def png_bytes() -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (8, 8), "teal").save(buffer, format="PNG")
+    return buffer.getvalue()
 
-    def __init__(self, overrides: dict[str, str] | None = None) -> None:
+
+class FixtureFetcher:
+    """The made-up Squarespace site at studio.example, read from tests/fixtures.
+
+    Every image address answers with a small PNG, except those in `missing_images`.
+    """
+
+    def __init__(self, overrides: dict[str, str] | None = None, missing_images: set[str] | None = None) -> None:
         self.requested: list[str] = []
+        self.files: list[str] = []
         self.overrides = overrides or {}
+        self.missing_images = missing_images or set()
+
+    def get_file(self, url: str) -> tuple[bytes, str | None]:
+        self.files.append(url)
+        if url.split("?", 1)[0] in self.missing_images:
+            raise ImportFetchError(f"Could not read {url}: 404")
+        return png_bytes(), "image/png"
 
     def get_text(self, url: str) -> str:
         self.requested.append(url)
