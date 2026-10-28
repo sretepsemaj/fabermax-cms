@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>http://studio.example/welcome</loc></url>
+  <url><loc>http://studio.example/about</loc></url>
+  <url><loc>http://studio.example/contact</loc></url>
+  <url><loc>http://studio.example/rings</loc></url>
+  <url><loc>http://studio.example/rings/silver-band</loc></url>
+  <url><loc>http://studio.example/rings/gold-band</loc></url>
+  <url><loc>http://studio.example/rings/hidden-ring</loc></url>
+  <url><loc>http://studio.example/journal</loc></url>
+  <url><loc>http://studio.example/home-copy</loc></url>
+</urlset>

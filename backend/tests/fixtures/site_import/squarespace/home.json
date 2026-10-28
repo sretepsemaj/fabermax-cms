@@ -1,0 +1,3 @@
+{"website": {"siteTitle": "Studio Example"},
+ "collection": {"typeName": "page", "title": "Hello", "fullUrl": "/"},
+ "mainContent": "<div class=\"sqs-block\"><h1>Handmade rings</h1><p>Made in Santa Fe.</p><img data-src=\"https://images.example/hero.jpg\" alt=\"Rings\"><a href=\"http://www.otherstudio.example\">Our other studio</a></div><script>var x = 1;</script>"}

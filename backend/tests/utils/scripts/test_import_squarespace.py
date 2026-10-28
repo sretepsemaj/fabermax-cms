@@ -1,0 +1,61 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from sqlalchemy.orm import Session
+
+from app.schemas.site_import import ImportPlan
+from app.services.sites.commands import create_site
+from app.utils.scripts import import_squarespace
+from app.utils.scripts.import_squarespace import main
+from tests.support.helpers.site_import import BASE, FixtureFetcher
+
+
+@pytest.fixture
+def fixture_site(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The made-up Squarespace site instead of the internet."""
+    monkeypatch.setattr(import_squarespace, "HttpFetcher", lambda _raw_dir: FixtureFetcher())
+
+
+def _plan_path(out: str) -> Path:
+    return Path(next(line for line in out.splitlines() if line.startswith("Plan saved to ")).removeprefix("Plan saved to "))
+
+
+def test_import_preview_needs_an_existing_site(db: Session, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--site", "nobody", "--from", BASE]) == 1
+    assert "nobody" in capsys.readouterr().err
+
+
+def test_import_preview_prints_the_summary_and_changes_nothing(
+    db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    create_site(db, name="Joyce Robins")
+
+    assert main(["--site", "joyce-robins", "--from", BASE]) == 0
+
+    out = capsys.readouterr().out
+    assert "3 products" in out
+    assert "Nothing was changed on the site." in out
+
+
+def test_import_preview_saves_the_plan_under_the_site(
+    db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    site = create_site(db, name="Joyce Robins")
+    main(["--site", "joyce-robins", "--from", BASE])
+
+    path = _plan_path(capsys.readouterr().out)
+
+    assert site.public_id in path.parts
+    assert ImportPlan.model_validate_json(path.read_text()).site_title == "Studio Example"
+
+
+def test_import_preview_reports_a_site_it_cannot_read(
+    db: Session, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    create_site(db, name="Joyce Robins")
+    monkeypatch.setattr(import_squarespace, "HttpFetcher", lambda _raw_dir: FixtureFetcher(overrides={"/sitemap.xml": "<oops"}))
+
+    assert main(["--site", "joyce-robins", "--from", BASE]) == 1
+    assert "Could not read" in capsys.readouterr().err
