@@ -7,13 +7,19 @@ from sqlalchemy.orm import Session
 from app.models import CmsPage, Media
 from app.schemas.cms_pages import CmsPageCreate
 from app.services.cms_pages.commands import create_admin_page_db
+from app.services.menu.operations import undo_menu_change
+from app.services.menu.queries import get_menu_db
 from app.services.site_import.apply.mapping import build_apply_spec
 from app.services.site_import.apply.specs import ApplySpec
 from app.services.site_import.apply.writer import ImportAlreadyApplied, apply_spec
 from app.services.site_import.squarespace.reader import read_squarespace_site
 from app.services.sites.context import use_site
 from app.services.sites.setup import create_new_site
-from tests.support.helpers.site_import import BASE, FixtureFetcher
+from tests.support.helpers.site_import import (
+    BASE,
+    FixtureFetcher,
+    with_second_collection,
+)
 
 
 @pytest.fixture
@@ -160,3 +166,48 @@ def test_replace_leaves_images_the_import_did_not_make(db: Session, site_id: int
     _apply(db, site_id, replace=True)
 
     assert "logo-1" in {row.file_key for row in _live_media(db, site_id)}
+
+
+def _apply_two_collections(db: Session, site_id: int) -> list[str]:
+    plan = with_second_collection(read_squarespace_site(BASE, FixtureFetcher()))
+    with use_site(site_id):
+        return apply_spec(db, build_apply_spec(plan, site_name="Studio Example"), FixtureFetcher())
+
+
+def _menu(db: Session, site_id: int) -> list[str]:
+    with use_site(site_id):
+        menu = get_menu_db(db)
+    return [line for item in menu.items for line in [item.label, *(f"  {child.label}" for child in item.children)]]
+
+
+def test_two_imported_collections_arrive_grouped_in_the_menu(db: Session, site_id: int) -> None:
+    report = _apply_two_collections(db, site_id)
+
+    assert _menu(db, site_id) == ["Collections", "  Rings", "  Bracelets", "Welcome", "About", "Contact"]
+    assert "Grouped 2 collections under 'Collections' in the menu." in report
+
+
+def test_the_collections_page_is_a_gallery_hub(db: Session, site_id: int) -> None:
+    _apply_two_collections(db, site_id)
+
+    page = _pages(db, site_id)["/collections"]
+    assert (page.template, page.published) == ("media", True)
+
+
+def test_an_imported_group_can_be_undone_like_any_menu_change(db: Session, site_id: int) -> None:
+    _apply_two_collections(db, site_id)
+    with use_site(site_id):
+        undo_menu_change(db)
+
+    assert _menu(db, site_id)[:2] == ["Rings", "Bracelets"]
+    assert "/collections" not in _pages(db, site_id)
+
+
+def test_a_replaced_import_keeps_one_collections_group(db: Session, site_id: int) -> None:
+    _apply_two_collections(db, site_id)
+    plan = with_second_collection(read_squarespace_site(BASE, FixtureFetcher()))
+    with use_site(site_id):
+        apply_spec(db, build_apply_spec(plan, site_name="Studio Example"), FixtureFetcher(), replace=True)
+
+    assert _menu(db, site_id)[:3] == ["Collections", "  Rings", "  Bracelets"]
+    assert [path for path in _pages(db, site_id) if path.startswith("/collections")] == ["/collections"]

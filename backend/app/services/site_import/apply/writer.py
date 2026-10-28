@@ -23,7 +23,13 @@ from app.schemas.media import MediaUploadFields
 from app.services.cms_pages.commands import create_admin_page_db, update_admin_page_db
 from app.services.media.commands import delete_admin_media_db
 from app.services.media.images.uploads import process_upload_db
-from app.services.site_import.apply.specs import ApplySpec, MediaSpec, PageSpec
+from app.services.menu.operations import group_pages
+from app.services.site_import.apply.specs import (
+    ApplySpec,
+    MediaSpec,
+    MenuGroupSpec,
+    PageSpec,
+)
 from app.services.site_import.fetch import Fetcher, ImportFetchError
 from app.services.sites.context import active_site_id
 
@@ -101,7 +107,22 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
         else:
             update_admin_page_db(db, current, CmsPageUpdate.model_validate(fields))
             report.append(f"Updated {page.path} ({page.title})")
+    if spec.menu_group is not None:
+        report.append(_group_in_menu(db, spec.menu_group))
     return report
+
+
+def _group_in_menu(db: Session, group: MenuGroupSpec) -> str:
+    """Put the collection pages under one menu item, the same way the Menu card does."""
+    ids = [
+        page_id
+        for path in group.paths
+        if (page_id := db.execute(
+            select(CmsPage.id).where(CmsPage.site_id == active_site_id(db), CmsPage.path == path)
+        ).scalar_one_or_none()) is not None
+    ]
+    group_pages(db, ids, group.label)
+    return f"Grouped {len(ids)} collections under '{group.label}' in the menu."
 
 
 def _download_url(url: str) -> str:

@@ -42,7 +42,16 @@ class PageSpec:
 
 
 @dataclass
+class MenuGroupSpec:
+    """Pages to put under one menu item once they exist, by address."""
+    label: str
+    paths: list[str]
+
+
+@dataclass
 class ApplySpec:
     pages: list[PageSpec] = field(default_factory=list)
+    # Several collections go under one menu item, named for the review to change.
+    menu_group: MenuGroupSpec | None = None
     media: list[MediaSpec] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
