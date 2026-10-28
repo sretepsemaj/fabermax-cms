@@ -39,6 +39,7 @@ def _sections(spec: ApplySpec, path: str) -> list[dict]:
         ("20.00", "EUR", False, "€20"),
         ("20.00", "CHF", False, "20 CHF"),
         ("195.00", "USD", True, "Sold"),
+        ("0.00", "USD", False, None),
         (None, None, False, None),
     ],
 )
@@ -163,3 +164,13 @@ def test_the_review_is_asked_to_name_the_collections_group(plan: ImportPlan) -> 
     spec = build_apply_spec(with_second_collection(plan), site_name="Studio Example")
 
     assert any(note.startswith("Name this menu group: 'Collections' holds Rings, Bracelets") for note in spec.notes)
+
+
+def test_a_product_without_a_title_is_untitled_and_noted(plan: ImportPlan) -> None:
+    untitled = plan.model_copy(deep=True)
+    untitled.collections[0].products[0].title = ""
+
+    spec = build_apply_spec(untitled, site_name="Studio Example")
+
+    assert spec.media[[m.collection for m in spec.media].index("rings")].title == "Untitled"
+    assert any("1 product(s) had no title" in note and "/rings/silver-band" in note for note in spec.notes)

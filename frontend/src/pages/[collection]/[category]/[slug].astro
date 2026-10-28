@@ -31,8 +31,9 @@ const detailPreset = item?.detail_display_preset === 'vertical' || item?.detail_
 <Layout title={pageTitle} description={pageDescription} canonical={Astro.url.toString()}>
 	<div class="public-art-page">
 		<a
-			href={fromSitePath(item ? `/${encodeURIComponent(collection)}/${encodeURIComponent(category)}` : '/')}
+			href={fromSitePath(item ? `/${encodeURIComponent(collection)}` : '/')}
 			class="public-back-link"
+			data-back-link
 		>
 			Back
 		</a>
@@ -78,3 +79,20 @@ const detailPreset = item?.detail_display_preset === 'vertical' || item?.detail_
 		)}
 	</div>
 </Layout>
+
+<script>
+	// Back to where the visitor came from on this site, scrolled where they
+	// were (a gallery of 71 pieces); from anywhere else, the collection's page.
+	document.querySelector<HTMLAnchorElement>('[data-back-link]')?.addEventListener('click', (event) => {
+		let sameSite = false;
+		try {
+			sameSite = Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin;
+		} catch {
+			sameSite = false;
+		}
+		if (sameSite && window.history.length > 1) {
+			event.preventDefault();
+			window.history.back();
+		}
+	});
+</script>

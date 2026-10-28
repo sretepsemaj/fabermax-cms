@@ -44,6 +44,8 @@ SECTIONS_SCHEMA = "page.sections.v1"
 _PLACEHOLDER_PATH = re.compile(r"/(new-page|page)(-\d+)?")
 _CURRENCY_SIGNS = {"USD": "$", "CAD": "$", "AUD": "$", "EUR": "€", "GBP": "£"}
 PRODUCT_CATEGORY = "pieces"
+# What a product without a title is called until someone names it.
+UNTITLED = "Untitled"
 # The menu item several collections go under, until someone names it.
 COLLECTIONS_LABEL = "Collections"
 
@@ -79,7 +81,8 @@ def price_text(product: ImportProduct) -> str | None:
     """What the gallery shows as the price: "$195", "$19.50", "Sold"."""
     if product.sold_out:
         return "Sold"
-    if not product.price:
+    if not product.price or float(product.price) == 0:
+        # A $0 price is a placeholder, not a free piece.
         return None
     amount = product.price.removesuffix(".00")
     sign = _CURRENCY_SIGNS.get(product.currency or "")
@@ -204,18 +207,21 @@ def _collection_page(collection: ImportCollection, spec: ApplySpec, order: int) 
     path = page_path(collection.path, collection.title)
     slug = _collection_key(path)
     extra = 0
+    untitled = []
     for product in collection.products:
         if not product.image_urls:
-            spec.notes.append(f"{product.title} ({product.path}) has no photo and was left out.")
+            spec.notes.append(f"{product.title or 'A product'} ({product.path}) has no photo and was left out.")
             continue
+        if not product.title:
+            untitled.append(product.path)
         extra += len(product.image_urls) - 1
         spec.media.append(MediaSpec(
             key=f"{slug}-{product.sort_order}",
             image_url=product.image_urls[0],
             media_role="media_image",
-            title=product.title,
+            title=product.title or UNTITLED,
             description=product.description,
-            alt_text=product.title,
+            alt_text=product.title or f"{collection.title} piece",
             price=price_text(product),
             collection=slug,
             category=PRODUCT_CATEGORY,
@@ -224,6 +230,11 @@ def _collection_page(collection: ImportCollection, spec: ApplySpec, order: int) 
         ))
     if extra:
         spec.notes.append(f"{collection.title}: {extra} extra product photo(s) were left out; each piece keeps its main photo.")
+    if untitled:
+        spec.notes.append(
+            f"{collection.title}: {len(untitled)} product(s) had no title on the old site and are called "
+            f"'{UNTITLED}': {', '.join(untitled)}. Name them under Media, or delete them."
+        )
     return PageSpec(
         title=collection.title, path=path, template="media", nav_label=collection.title,
         nav_order=order, content=_gallery_content(collection.title, slug, show_price=True),
