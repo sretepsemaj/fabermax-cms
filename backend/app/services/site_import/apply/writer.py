@@ -24,6 +24,7 @@ from app.services.cms_pages.commands import create_admin_page_db, update_admin_p
 from app.services.media.commands import delete_admin_media_db
 from app.services.media.images.uploads import process_upload_db
 from app.services.menu.operations import group_pages
+from app.services.site_config.style_guide import get_style_guide, set_style_guide
 from app.services.site_import.apply.specs import (
     ApplySpec,
     MediaSpec,
@@ -109,6 +110,9 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
             report.append(f"Updated {page.path} ({page.title})")
     if spec.menu_group is not None:
         report.append(_group_in_menu(db, spec.menu_group))
+    if spec.style_guide and not get_style_guide(db).style_guide:
+        set_style_guide(db, spec.style_guide)
+        report.append("Set the starter's style guide; edit it under Site settings.")
     return report
 
 

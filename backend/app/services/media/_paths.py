@@ -33,7 +33,8 @@ def ensure_unique_slug_db(
 
     `collection` and `category` are stored slugs or None; None and "" are
     the same place. Pass `exclude_id` when renaming an existing item, so its
-    own slug does not count as taken.
+    own slug does not count as taken. A deleted item's slug is free again:
+    its files are gone, and a piece uploaded again keeps its old address.
     """
     base = slugify(desired or "media")
     candidate = base
@@ -45,6 +46,7 @@ def ensure_unique_slug_db(
             func.lower(func.coalesce(Media.collection, "")) == (collection or "").lower(),
             func.lower(func.coalesce(Media.category, "")) == (category or "").lower(),
             Media.slug == candidate,
+            Media.is_deleted.is_(False),
         )
         if exclude_id is not None:
             query = query.where(Media.id != exclude_id)
