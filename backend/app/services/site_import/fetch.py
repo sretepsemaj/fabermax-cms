@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Protocol
@@ -13,6 +14,9 @@ USER_AGENT = "FaberMax site import (+https://cms.fabermax.com)"
 _PAUSE_SECONDS = 0.5
 _TIMEOUT_SECONDS = 30
 _MAX_BYTES = 10 * 1024 * 1024
+# A server error or a dropped connection is often momentary (Squarespace's image
+# server answers 500 now and then): wait this long and try again, then give up.
+_RETRY_WAITS = (2.0, 6.0)
 
 
 class ImportFetchError(RuntimeError):
@@ -28,9 +32,10 @@ class Fetcher(Protocol):
 class HttpFetcher:
     """Fetches over HTTP(S) and saves each answer under `raw_dir`."""
 
-    def __init__(self, raw_dir: Path, *, pause: float = _PAUSE_SECONDS) -> None:
+    def __init__(self, raw_dir: Path, *, pause: float = _PAUSE_SECONDS, retry_waits: tuple[float, ...] = _RETRY_WAITS) -> None:
         self.raw_dir = raw_dir
         self.pause = pause
+        self.retry_waits = retry_waits
         self._last = 0.0
 
     def get_text(self, url: str) -> str:
@@ -46,6 +51,16 @@ class HttpFetcher:
     def _get(self, url: str) -> tuple[bytes, str | None]:
         if urlsplit(url).scheme not in {"http", "https"}:
             raise ImportFetchError(f"Not a web address: {url}")
+        for wait in self.retry_waits:
+            try:
+                return self._get_once(url)
+            except ImportFetchError as exc:
+                if not _worth_retrying(exc.__cause__):
+                    raise
+            time.sleep(wait)
+        return self._get_once(url)
+
+    def _get_once(self, url: str) -> tuple[bytes, str | None]:
         wait = self._last + self.pause - time.monotonic()
         if wait > 0:
             time.sleep(wait)
@@ -66,3 +81,10 @@ class HttpFetcher:
         self.raw_dir.mkdir(parents=True, exist_ok=True)
         name = hashlib.sha256(url.encode()).hexdigest()[:16]
         (self.raw_dir / f"{name}.txt").write_text(f"{url}\n{text}", encoding="utf-8")
+
+
+def _worth_retrying(error: BaseException | None) -> bool:
+    """A server error or a network failure; not a missing page (404) or a refusal (403)."""
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code >= 500
+    return isinstance(error, OSError)

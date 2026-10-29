@@ -81,6 +81,10 @@ Each item: what is wrong or wanted, then where it came from.
   it; when the section builder agent writes layouts, it should get the
   same reasons in a cleaner form. 2026-10-28.
 
+- **"Apply" and "Save changes" in Site settings are easy to mix up.**
+  The style card's Apply only previews; the save button sits apart, under
+  the identity card. Pressing Apply and leaving loses the change. Part of
+  the Site settings hub (S2d): one clear save per card. 2026-10-30.
 - **The image picker shows only the 24 newest images.** Picking one of
   Joyce's 200 pieces for a section (or for Orion) means it must be among
   the newest. Needs paging or a search, and filtering by collection.
