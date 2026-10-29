@@ -33,7 +33,18 @@ export const slotSectionDefinition: PageSectionDefinition = {
 	},
 };
 
-export type SlotLayoutChoice = { key: string; label: string; description: string; source: string; css: string; slots: unknown[] };
+export type SlotLayoutChoice = {
+	key: string;
+	label: string;
+	description: string;
+	source: string;
+	css: string;
+	slots: unknown[];
+	// Its looks (the first is the default), and per slot a hint and sample text for the form.
+	variants?: { key: string; label: string }[];
+	hints?: Record<string, string>;
+	examples?: Record<string, string>;
+};
 
 /** The slot section entry with these built-in layouts, and "custom" for operators. */
 export function slotSectionWithLayouts(builtins: SlotLayoutChoice[], canEditLayouts: boolean): PageSectionDefinition {

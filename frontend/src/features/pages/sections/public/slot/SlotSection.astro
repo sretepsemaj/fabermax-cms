@@ -37,7 +37,7 @@ for (const slot of content.slots ?? []) {
 }
 ---
 
-<div class="slot-section" data-slot-section={section.id}>
+<div class="slot-section" data-slot-section={section.id} data-variant={typeof section.settings?.variant === 'string' ? section.settings.variant : undefined}>
 	{css ? <style set:html={css}></style> : null}
 	{tree.map((node) => <SlotNodeView node={node} values={values} collections={collections} />)}
 </div>

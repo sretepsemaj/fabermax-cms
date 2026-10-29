@@ -1,6 +1,7 @@
 # Templates Plan: Sections, Pages and Sites by Business Type
 
-Status: drafted 2026-10-29, not started. Replaces the order of S5 and S6 in
+Status: drafted 2026-10-29. T1 done (looks, tags, hints and sample text
+on the three built-in layouts). Next: T2. Replaces the order of S5 and S6 in
 `agent-sections-plan.md`: hand-designed templates come first, and the
 agent's main job becomes choosing and filling them, not designing.
 
@@ -225,6 +226,15 @@ Each ships on its own.
 The built-in layout code gains variants, purpose, tags, placeholders and
 slot hints. The editor shows a template's variants as a choice. The three
 existing built-ins move onto it with two variants each. No new designs.
+
+Done 2026-10-29: each built-in has three looks (`settings.variant`, drawn
+under `:scope[data-variant="..."]`); an unknown look falls back to the
+default and custom layouts have none. Hints show under each field and
+examples as the empty field's grey sample text, never stored. Section
+settings now survive a save in the editor (they were dropped before).
+Sample photos, and marking placeholders before publishing, move to T6.
+Found: "soft background" is faint where a theme's soft color is close to
+its page color; T2 decides the look of each band.
 
 ### T2: The shared core, designed (L)
 

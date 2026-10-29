@@ -25,6 +25,7 @@ function editorCard(section: Record<string, any>, registry: Record<string, Regis
 	card.dataset.sectionId = section.id;
 	card.dataset.sectionType = section.type;
 	card.dataset.sectionLayout = section.layout;
+	card.dataset.sectionSettings = JSON.stringify(section.settings || {});
 	card.dataset.active = 'false';
 	const options = (entry?.layouts || [{ key: section.layout, label: section.layout }])
 		.map((layout) => `<option value="${escapeHtml(layout.key)}" ${layout.key === section.layout ? 'selected' : ''}>${escapeHtml(layout.label)}</option>`)

@@ -14,7 +14,10 @@ const registry: PageSectionRegistry = { ...baseRegistry, slot_section: slotSecti
 const libraryRegistry = canEditLayouts || slotLayouts.length > 0
 	? registry
 	: Object.fromEntries(Object.entries(registry).filter(([type]) => type !== 'slot_section')) as PageSectionRegistry;
-const slotLayoutsForClient = Object.fromEntries(slotLayouts.map((layout) => [layout.key, { source: layout.source, css: layout.css, slots: layout.slots }]));
+const slotLayoutsForClient = Object.fromEntries(slotLayouts.map((layout) => [layout.key, {
+	source: layout.source, css: layout.css, slots: layout.slots,
+	variants: layout.variants, hints: layout.hints, examples: layout.examples,
+}]));
 const normalized = normalizePageSectionsContent(content);
 // Orion builds slot sections, so only where they are allowed, and for operators for now.
 const showOrion = canEditLayouts && 'slot_section' in baseRegistry;

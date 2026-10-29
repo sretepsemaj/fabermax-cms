@@ -3,7 +3,7 @@ import { sectionItem } from './cards';
 import { selectedPickerLayout, selectedPickerType, updateLayoutPreview, updatePicker } from './picker';
 import { inputValue, readSections, registryData, sectionId } from './read';
 import { refreshSummaries } from './summary';
-import { buildSlotEditors, handleSlotListClick, readSlotContent } from './slot';
+import { buildSlotEditors, handleSlotListClick, readSlotContent, type LayoutGuide } from './slot';
 import { handleOrionClick, type OrionHandlers } from './orion';
 
 function sync(editor: HTMLElement): void {
@@ -76,13 +76,13 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		} catch {
 			collections = [];
 		}
-		const slotOptions = { canEditLayouts: editor.dataset.canEditLayouts === 'true', collections, template };
-		let slotLayouts: Record<string, { source: string; css: string; slots: unknown[] }> = {};
+		let slotLayouts: Record<string, { source: string; css: string; slots: unknown[] } & LayoutGuide> = {};
 		try {
 			slotLayouts = JSON.parse(editor.dataset.slotLayouts || '{}');
 		} catch {
 			slotLayouts = {};
 		}
+		const slotOptions = { canEditLayouts: editor.dataset.canEditLayouts === 'true', collections, template, layouts: slotLayouts };
 		buildSlotEditors(editor, slotOptions);
 
 		// Switching a slot section to another ready-made layout shows that layout's
@@ -94,7 +94,8 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			const mount = card?.querySelector<HTMLElement>('[data-slot-editor]');
 			if (!card || !layout || !mount) return;
 			const values = readSlotContent(card).values;
-			mount.dataset.slotContent = JSON.stringify({ ...layout, values });
+			const { source, css, slots } = layout;
+			mount.dataset.slotContent = JSON.stringify({ source, css, slots, values });
 			delete mount.dataset.slotBuilt;
 			buildSlotEditors(card, slotOptions);
 		});

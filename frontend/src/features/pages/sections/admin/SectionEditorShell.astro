@@ -90,7 +90,7 @@ function actionStatus(section: PageSection): string {
 						</div>
 					</div>
 
-					<div class:list={['grid gap-4 border-t border-[var(--admin-color-field-border)] pt-4', index === 0 ? '' : 'hidden']} data-section-editor-card data-section-id={section.id} data-section-type={section.type} data-section-layout={section.layout} data-active={index === 0 ? 'true' : 'false'}>
+					<div class:list={['grid gap-4 border-t border-[var(--admin-color-field-border)] pt-4', index === 0 ? '' : 'hidden']} data-section-editor-card data-section-id={section.id} data-section-type={section.type} data-section-layout={section.layout} data-section-settings={JSON.stringify(section.settings ?? {})} data-active={index === 0 ? 'true' : 'false'}>
 						<div class="grid gap-2 md:grid-cols-[1fr_14rem] md:items-end">
 							<div>
 								<div class="text-sm font-semibold">Edit {registry[section.type]?.label || section.type}</div>
