@@ -6,16 +6,28 @@ export type MediaCollectionOption = {
 	path: string;
 };
 
-export function mediaCollectionKeyFromPath(path: string | null | undefined): string {
-	const normalized = String(path || '')
+// What a gallery page's address shows: /jewelry is collection "jewelry",
+// /jewelry/necklaces only its category "necklaces".
+export type MediaPathFilter = {
+	collection: string;
+	category: string;
+};
+
+function pathKey(segment: string | undefined): string {
+	return String(segment || '').replace(/[^a-z0-9-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+}
+
+export function mediaFilterFromPath(path: string | null | undefined): MediaPathFilter {
+	const segments = String(path || '')
 		.trim()
 		.toLowerCase()
-		.replace(/^\/+|\/+$/g, '')
 		.split('/')
-		.filter(Boolean)
-		.at(-1) || '';
+		.filter(Boolean);
+	return { collection: pathKey(segments[0]), category: pathKey(segments[1]) };
+}
 
-	return normalized.replace(/[^a-z0-9-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+export function mediaCollectionKeyFromPath(path: string | null | undefined): string {
+	return mediaFilterFromPath(path).collection;
 }
 
 function uniqueOptions(options: MediaCollectionOption[]): MediaCollectionOption[] {
@@ -31,6 +43,8 @@ export function mediaCollectionOptionsFromPages(pages: CmsPage[]): MediaCollecti
 	return uniqueOptions(
 		pages
 			.filter((page) => String(page.template || '').trim().toLowerCase() === 'media')
+			// A collection's own page names it before its category pages do.
+			.sort((a, b) => Number(Boolean(mediaFilterFromPath(a.path).category)) - Number(Boolean(mediaFilterFromPath(b.path).category)))
 			.map((page) => {
 				const value = mediaCollectionKeyFromPath(page.path);
 				return {

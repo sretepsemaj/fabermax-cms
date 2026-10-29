@@ -6,11 +6,11 @@ import PageContainer from '../../../../../components/public/PageContainer.astro'
 import SectionHeading from '../../../../../components/public/SectionHeading.astro';
 import SectionShell from '../../../../../components/public/SectionShell.astro';
 import Button from '../../../../../components/ui/Button.astro';
-import { mediaCollectionKeyFromPath } from '../../../../media/core/collections';
+import { mediaFilterFromPath } from '../../../../media/core/collections';
 import { fromSitePath } from '../../../../../lib/publicPath';
 import { getAllMedia } from '../../../../media/public/api';
 import { getCmsPages } from '../../../public/api';
-import { mediaGroupCollections, mediaMenuGroup, type MediaMenuGroup } from './menuGroup';
+import { mediaGroupFilters, mediaMenuGroup, type MediaMenuGroup } from './menuGroup';
 import { toImageMediaViewItems } from '../../../../media/images/core/normalize';
 
 import { normalizeImageTemplateContent } from '../schema/content';
@@ -27,7 +27,10 @@ const content = normalizeImageTemplateContent(page.content);
 const source = content.source;
 const pageHeader = content.page_header;
 const pageHeaderHeading = pageHeader.heading || page.title || 'Gallery';
-const collection = mediaCollectionKeyFromPath(page.path) || source.collection;
+// The address decides what shows: /jewelry every piece in the collection,
+// /jewelry/necklaces only that category.
+const pathFilter = mediaFilterFromPath(page.path);
+const ownFilter = { collection: pathFilter.collection || source.collection, category: pathFilter.category };
 
 // A gallery in a menu group (Jewelry > Earrings, Necklaces...) shows buttons
 // for the group; the group's parent shows every piece of the pages under it.
@@ -38,11 +41,13 @@ try {
 	group = null;
 }
 
-// Every piece in each collection: a gallery that stops partway hides work.
-const collections = mediaGroupCollections(page, group, collection);
+// Every piece in each filter: a gallery that stops partway hides work.
+const filters = mediaGroupFilters(page, group, ownFilter);
 const media = (
 	await Promise.all(
-		collections.map((key) => getAllMedia({ apiBaseUrl, media_role: source.media_role, collection: key, sort: 'sort_order' })),
+		filters.map(({ collection, category }) =>
+			getAllMedia({ apiBaseUrl, media_role: source.media_role, collection, category: category || undefined, sort: 'sort_order' }),
+		),
 	)
 ).flat();
 

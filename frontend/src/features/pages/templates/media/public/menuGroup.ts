@@ -1,5 +1,5 @@
 import type { CmsPage } from '../../../core/types';
-import { mediaCollectionKeyFromPath } from '../../../../media/core/collections';
+import { mediaFilterFromPath, type MediaPathFilter } from '../../../../media/core/collections';
 
 export type MediaMenuGroup = {
 	// The page the others sit under in the menu, such as Jewelry.
@@ -35,9 +35,22 @@ export function mediaMenuGroup(page: CmsPage, pages: CmsPage[]): MediaMenuGroup 
 	return siblings.length > 0 ? { parent, pages: [parent, ...siblings] } : null;
 }
 
-/** The collections a gallery page shows: its own, then, on a menu parent, each page's under it. */
-export function mediaGroupCollections(page: CmsPage, group: MediaMenuGroup | null, ownCollection: string): string[] {
-	if (!group || group.parent.id !== page.id) return [ownCollection];
-	const keys = [ownCollection, ...group.pages.slice(1).map((member) => mediaCollectionKeyFromPath(member.path))];
-	return [...new Set(keys.filter(Boolean))];
+function covers(broad: MediaPathFilter, filter: MediaPathFilter): boolean {
+	return filter.collection === broad.collection && (!broad.category || filter.category === broad.category);
+}
+
+/**
+ * What a gallery page shows: its own collection or category, then, on a menu
+ * parent, each page's under it. A filter another already covers is dropped,
+ * so /jewelry over /jewelry/necklaces lists each piece once.
+ */
+export function mediaGroupFilters(page: CmsPage, group: MediaMenuGroup | null, own: MediaPathFilter): MediaPathFilter[] {
+	if (!group || group.parent.id !== page.id) return [own];
+	let filters: MediaPathFilter[] = [];
+	const candidates = [own, ...group.pages.slice(1).map((member) => mediaFilterFromPath(member.path))];
+	for (const filter of candidates.filter((candidate) => candidate.collection)) {
+		if (filters.some((kept) => covers(kept, filter))) continue;
+		filters = [...filters.filter((kept) => !covers(filter, kept)), filter];
+	}
+	return filters;
 }
