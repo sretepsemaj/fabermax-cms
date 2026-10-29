@@ -1,0 +1,94 @@
+---
+import Layout from '../../../../../layouts/BaseLayout.astro';
+
+import { fromSitePath } from '../../../../../lib/publicPath';
+import ImageGrid from '../../../../pages/templates/media/public/layouts/ImageGrid.astro';
+import { collectionPagePath } from '../../../core/publicRoutes';
+import { getCmsPages } from '../../../../pages/public/api';
+import { getMedia } from '../../../public/api';
+import { toImageMediaViewItems } from '../../core/normalize';
+import type { ImageMediaViewItem } from '../../core/types';
+
+interface Props {
+	collection: string;
+	category: string;
+	canonical: string;
+	apiBaseUrl?: string;
+}
+
+// The automatic listing of one collection's category, for addresses no CMS page claims.
+const { collection, category, canonical, apiBaseUrl } = Astro.props as Props;
+
+function labelize(value: string): string {
+	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function categoryCandidates(value: string): string[] {
+	const normalized = String(value || '').trim().toLowerCase();
+	const candidates = [normalized];
+
+	if (normalized.endsWith('s')) {
+		candidates.push(normalized.replace(/s+$/, ''));
+	} else if (normalized) {
+		candidates.push(`${normalized}s`);
+	}
+
+	return [...new Set(candidates.filter(Boolean))];
+}
+
+let items: ImageMediaViewItem[] = [];
+try {
+	if (collection && category) {
+		for (const categoryCandidate of categoryCandidates(category)) {
+			const media = await getMedia({
+				apiBaseUrl,
+				media_role: 'media_image',
+				collection,
+				category: categoryCandidate,
+				limit: 100,
+				sort: 'sort_order',
+			});
+			items = toImageMediaViewItems(media);
+			if (items.length > 0) break;
+		}
+	}
+} catch {
+	items = [];
+}
+
+const collectionLabel = labelize(collection);
+const categoryLabel = labelize(category);
+const pageTitle = [collectionLabel, categoryLabel].filter(Boolean).join(' / ') || 'Gallery';
+let backPath = '/';
+try {
+	backPath = collectionPagePath(collection, await getCmsPages({ apiBaseUrl }));
+} catch {
+	// The home route remains available if the published page list cannot be loaded.
+}
+const backHref = fromSitePath(backPath);
+
+const display = { layout_variant: 'grid' as const, show_title: true, show_price: true,
+	show_description: false, show_collection: false, show_materials: false };
+---
+
+<Layout title={pageTitle} description={pageTitle} canonical={canonical}>
+	<section class="public-art-page">
+		<a
+			href={backHref}
+			class="public-back-link"
+		>
+			Back
+		</a>
+
+		<header class="mt-8 max-w-[var(--site-content-width)]">
+			<p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--site-color-text-muted)]">{collectionLabel}</p>
+			<h1 class="mt-2 text-2xl font-semibold tracking-wide text-[var(--site-color-text)]">{categoryLabel}</h1>
+		</header>
+
+		{items.length > 0 ? (
+			<div class="mt-8"><ImageGrid items={items} display={display} /></div>
+		) : (
+			<p class="mt-8 text-sm text-[var(--site-color-text-muted)]">No images found.</p>
+		)}
+	</section>
+</Layout>
