@@ -104,5 +104,11 @@ ORION_SECTION_BUILDER_MODEL = os.getenv("ORION_SECTION_BUILDER_MODEL", "gpt-5.4"
 ORION_SECTION_BUILDER_MAX_OUTPUT_TOKENS = env_int("ORION_SECTION_BUILDER_MAX_OUTPUT_TOKENS", 16000)
 ORION_SECTION_BUILDER_TIMEOUT_SECONDS = env_int("ORION_SECTION_BUILDER_TIMEOUT_SECONDS", 180)
 
+# The import organizer arranges a whole imported site in one answer: the
+# same strong model, more room and more time. See orion/workflows/import-organizer.md.
+ORION_ORGANIZER_MODEL = os.getenv("ORION_ORGANIZER_MODEL", "gpt-5.4").strip() or "gpt-5.4"
+ORION_ORGANIZER_MAX_OUTPUT_TOKENS = env_int("ORION_ORGANIZER_MAX_OUTPUT_TOKENS", 32000)
+ORION_ORGANIZER_TIMEOUT_SECONDS = env_int("ORION_ORGANIZER_TIMEOUT_SECONDS", 420)
+
 # Keep the key backend-only. Do not expose this value to frontend responses or logs.
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()

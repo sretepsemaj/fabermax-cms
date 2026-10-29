@@ -71,25 +71,15 @@ def build_starter_spec(
     contact_email: str | None = None,
     galleries_as_series: bool = False,
 ) -> ApplySpec:
-    spec = ApplySpec(style_guide=starter.style_guide)
-    order = iter(range(1, 1000))
-    root = f"/{collection}"
-    categories = [_category(item, collection, spec, next(order)) for item in plan.collections]
-    if galleries_as_series:
-        series = (series_category(page, collection, spec, next(order)) for page in plan.pages if page.kind == "gallery")
-        categories.extend(item for item in series if item is not None)
+    spec, categories = build_collection_spec(
+        plan, starter, collection=collection, collection_label=collection_label, galleries_as_series=galleries_as_series,
+    )
+    order = iter(range(len(spec.pages) + 1, 1000))
     texts = [page for page in plan.pages if page.kind == "text"]
     contact = next((page for page in plan.pages if page.kind == "contact"), None)
     home = next((page for page in plan.pages if page.kind == "home"), None)
     if home is not None:
-        spec.pages.append(_home(home, plan, spec, site_name, collection, collection_label, categories, texts, contact))
-    if categories:
-        spec.pages.append(PageSpec(
-            title=collection_label, path=root, template="media", nav_label=collection_label, nav_order=next(order),
-            content=gallery_content(collection_label, collection, show_price=bool(plan.collections)),
-        ))
-        spec.pages.extend(page for page, _ in categories)
-        spec.menu_group = MenuGroupSpec(label=collection_label, paths=[page.path for page, _ in categories])
+        spec.pages.insert(0, _home(home, plan, spec, site_name, collection, collection_label, categories, texts, contact))
     for page in plan.pages:
         if page.kind == "gallery" and not galleries_as_series:
             spec.pages.append(gallery_page(page, spec, next(order)))
@@ -100,6 +90,34 @@ def build_starter_spec(
     if skipped:
         spec.notes.append(f"Not made, as the old site had nothing for them: {', '.join(skipped)}. Add them when there is something to say.")
     return spec
+
+
+def build_collection_spec(
+    plan: ImportPlan,
+    starter: SiteStarter,
+    *,
+    collection: str,
+    collection_label: str,
+    galleries_as_series: bool = False,
+) -> tuple[ApplySpec, list[tuple[PageSpec, str | None]]]:
+    """The collection and its categories: pieces, a gallery page each, grouped in the menu.
+
+    Returns the spec so far and each category's page with the key of a piece to show for it.
+    """
+    spec = ApplySpec(style_guide=starter.style_guide)
+    order = iter(range(1, 1000))
+    categories = [_category(item, collection, spec, next(order)) for item in plan.collections]
+    if galleries_as_series:
+        series = (series_category(page, collection, spec, next(order)) for page in plan.pages if page.kind == "gallery")
+        categories.extend(item for item in series if item is not None)
+    if categories:
+        spec.pages.append(PageSpec(
+            title=collection_label, path=f"/{collection}", template="media", nav_label=collection_label,
+            nav_order=next(order), content=gallery_content(collection_label, collection, show_price=bool(plan.collections)),
+        ))
+        spec.pages.extend(page for page, _ in categories)
+        spec.menu_group = MenuGroupSpec(label=collection_label, paths=[page.path for page, _ in categories])
+    return spec, categories
 
 
 def _made(path: str, spec: ApplySpec) -> bool:

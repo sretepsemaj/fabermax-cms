@@ -40,7 +40,7 @@ def page_documents(page: ImportPage, spec: ApplySpec) -> list[tuple[str, dict[st
         url = urljoin(page.source_url, link.href)
         document = next((item for item in spec.documents if item.url == url), None)
         if document is None:
-            document = DocumentSpec(key=_key(link.text, spec), url=url, title=link.text, extension=extension)
+            document = DocumentSpec(key=document_key(link.text, spec), url=url, title=link.text, extension=extension)
             spec.documents.append(document)
         if all(placeholder["document"] != document.key for _, placeholder in found):
             found.append((link.text, {"document": document.key, "label": link.text}))
@@ -63,7 +63,8 @@ def as_intro(chunks: list[tuple[str, list[str]]]) -> str | None:
     return words if len(words) <= _INTRO_LIMIT else None
 
 
-def _key(title: str, spec: ApplySpec) -> str:
+def document_key(title: str, spec: ApplySpec) -> str:
+    """A name for the document, unique in the spec: its file is named after it."""
     base = slugify(title, fallback="document")[:80].strip("-") or "document"
     taken = {document.key for document in spec.documents}
     key, number = base, 2

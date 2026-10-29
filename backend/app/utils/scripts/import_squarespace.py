@@ -24,10 +24,25 @@ collection, so pieces live at /<collection>/<category>/<slug>:
 
 --fresh first removes every page and image of the site (not its settings or
 accounts), for a site that is still a test. Back up real data first.
+
+Organized by Orion (templates-plan.md, T5; orion/workflows/import-organizer.md):
+--orion asks the import organizer to plan the pages (which to keep, merge or
+drop, and which templates and looks make each one), filled with the old
+site's own words, photos and documents. The collection is made by code as
+above. The plan is shown and saved as outline.json in the run's folder;
+nothing is written without --apply. To apply the plan you reviewed, without
+asking Orion again or reading the old site again, give --outline latest (or
+a run folder) instead of --orion:
+
+    ops/live.sh import_squarespace.py --site mary-silverwood --from marysilverwood.com \
+        --starter maker_studio --collection pastels --galleries-as-series --orion
+    ops/live.sh import_squarespace.py --site mary-silverwood --from marysilverwood.com \
+        --starter maker_studio --collection pastels --galleries-as-series --outline latest --apply --fresh
 """
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -42,16 +57,23 @@ if __name__ == "__main__":
 
     load_local_env()
 
-from app.cms.starters import STARTERS  # noqa: E402
+from app.cms.starters import STARTERS, SiteStarter  # noqa: E402
 from app.db import SessionLocal, init_db  # noqa: E402
 from app.models import Site  # noqa: E402
+from app.schemas.site_import import ImportPlan  # noqa: E402
 from app.services.errors import DomainError  # noqa: E402
+from app.services.orion.site_organizer import organize_import  # noqa: E402
 from app.services.site_import.apply.fresh import (  # noqa: E402
     clear_site_content_db,
     count_site_content_db,
 )
 from app.services.site_import.apply.mapping import build_apply_spec  # noqa: E402
 from app.services.site_import.apply.onto_starter import build_starter_spec  # noqa: E402
+from app.services.site_import.apply.outline import (  # noqa: E402
+    CollectionTarget,
+    OutlineRefused,
+    build_outlined_spec,
+)
 from app.services.site_import.apply.specs import ApplySpec  # noqa: E402
 from app.services.site_import.apply.writer import (  # noqa: E402
     ImportAlreadyApplied,
@@ -62,8 +84,13 @@ from app.services.site_import.fetch import HttpFetcher, ImportFetchError  # noqa
 from app.services.site_import.preview import preview_lines  # noqa: E402
 from app.services.site_import.squarespace.reader import read_squarespace_site  # noqa: E402
 from app.services.site_import.workspace import (  # noqa: E402
+    OUTLINE_FILE,
+    PLAN_FILE,
     import_workspace,
+    latest_run_with,
+    load_plan,
     make_import_run_id,
+    save_outline,
     save_plan,
 )
 from app.services.sites.context import use_site  # noqa: E402
@@ -87,7 +114,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--galleries-as-series", action="store_true",
         help="With --starter: photo galleries become series (categories) of --collection, as for an artist's site.",
     )
+    parser.add_argument("--orion", action="store_true", help="With --starter: Orion plans the pages; see the notes above.")
+    parser.add_argument(
+        "--outline", default=None,
+        help="With --starter: apply the plan saved by an earlier --orion run: latest, or that run's folder.",
+    )
     args = parser.parse_args(argv)
+    if (args.orion or args.outline) and not args.starter:
+        parser.error("--orion and --outline go with --starter and --collection")
+    if args.orion and args.outline:
+        parser.error("--orion asks Orion for a new plan; --outline uses a saved one. Give one of them.")
     if args.starter and not args.collection:
         parser.error("--starter needs --collection, such as --collection jewelry")
     if args.galleries_as_series and not args.starter:
@@ -116,19 +152,42 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         workspace = import_workspace(site.public_id, make_import_run_id())
         fetcher = HttpFetcher(workspace / "raw")
-        try:
-            plan = read_squarespace_site(args.source, fetcher)
-        except (ImportFetchError, ValueError) as exc:
-            print(f"Could not read {args.source}: {exc}", file=sys.stderr)
-            return 1
-        plan_path = save_plan(workspace, plan)
+        outline = None
+        if args.outline:
+            saved = latest_run_with(site.public_id, OUTLINE_FILE) if args.outline == "latest" else Path(args.outline)
+            if saved is None or not (saved / OUTLINE_FILE).is_file() or not (saved / PLAN_FILE).is_file():
+                print(f"No saved Orion plan at {args.outline!r}; run with --orion first.", file=sys.stderr)
+                return 1
+            plan = load_plan(saved)
+            outline = json.loads((saved / OUTLINE_FILE).read_text(encoding="utf-8"))
+            plan_path = saved / PLAN_FILE
+        else:
+            try:
+                plan = read_squarespace_site(args.source, fetcher)
+            except (ImportFetchError, ValueError) as exc:
+                print(f"Could not read {args.source}: {exc}", file=sys.stderr)
+                return 1
+            plan_path = save_plan(workspace, plan)
         if args.starter:
             collection = slugify(args.collection, fallback="collection")
-            spec = build_starter_spec(
-                plan, STARTERS[args.starter], site_name=site.name, collection=collection,
-                collection_label=args.collection_label or collection.replace("-", " ").capitalize(),
-                contact_email=args.contact_email, galleries_as_series=args.galleries_as_series,
-            )
+            label = args.collection_label or collection.replace("-", " ").capitalize()
+            target = CollectionTarget(key=collection, label=label, galleries_as_series=args.galleries_as_series)
+            if args.orion:
+                spec = _organized(plan, STARTERS[args.starter], target, workspace, site.name, args.contact_email)
+                if spec is None:
+                    return 1
+            elif outline is not None:
+                try:
+                    spec = build_outlined_spec(plan, outline, STARTERS[args.starter], target)
+                except OutlineRefused as exc:
+                    print(f"The saved plan cannot be used: {exc}", file=sys.stderr)
+                    return 1
+                print("\n".join(_outline_lines(outline)))
+            else:
+                spec = build_starter_spec(
+                    plan, STARTERS[args.starter], site_name=site.name, collection=collection, collection_label=label,
+                    contact_email=args.contact_email, galleries_as_series=args.galleries_as_series,
+                )
         else:
             spec = build_apply_spec(plan, site_name=site.name, contact_email=args.contact_email)
         print("\n".join(preview_lines(plan) + _spec_lines(spec)))
@@ -140,7 +199,8 @@ def main(argv: list[str] | None = None) -> int:
                 taken = collections_in_use(db, spec)
                 if taken:
                     print(f"Already imported: {', '.join(taken)}. Add --replace to swap that import for this one.")
-                print("Nothing was changed on the site. Add --apply to import it.")
+                after = " To apply this plan: the same command with --outline latest --apply instead of --orion." if args.orion else ""
+                print(f"Nothing was changed on the site. Add --apply to import it.{after}")
                 return 0
             if args.fresh:
                 cleared = clear_site_content_db(db)
@@ -152,6 +212,38 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
     print("\n".join(["", *report, f"Imported into {args.site}. Review it in the admin before publishing."]))
     return 0
+
+
+def _organized(
+    plan: ImportPlan, starter: SiteStarter, target: CollectionTarget, workspace: Path, site_name: str, contact_email: str | None,
+) -> ApplySpec | None:
+    """Orion's plan for the pages, shown and saved; None when there is none to use."""
+    print("Asking Orion to plan the pages; this takes a few minutes...", flush=True)
+    organized = organize_import(plan, starter, target, site_name=site_name, contact_email=contact_email)
+    cost = (f"Orion ({organized.model}): {organized.attempts} call{'s' if organized.attempts > 1 else ''}, "
+            f"{organized.input_tokens} tokens in ({organized.cached_tokens} cached), {organized.output_tokens} out; "
+            f"{organized.seconds:.0f}s")
+    if organized.outline is not None:
+        path = save_outline(workspace, organized.outline)
+        print(f"Orion's answer saved to {path}")
+    if organized.status != "organized" or organized.spec is None:
+        print("\n".join([cost, f"Orion could not plan the pages ({organized.status}):",
+                         *(f"  - {problem}" for problem in organized.problems)]), file=sys.stderr)
+        return None
+    assert organized.outline is not None
+    print("\n".join([*_outline_lines(organized.outline), "", cost]))
+    return organized.spec
+
+
+def _outline_lines(outline: dict) -> list[str]:
+    lines = ["", "Orion's plan:", f"  {outline.get('summary', '')}", ""]
+    for page in outline.get("pages", []):
+        sources = ", ".join(page.get("from_pages") or []) or "nothing"
+        lines.append(f"  {page['path']:<20} {page['title']!r} (from {sources})")
+        lines += [f"      {section['template']} ({section['variant']})" for section in page.get("sections", [])]
+    lines.append(f"  Menu: {' | '.join(outline.get('menu', []))}")
+    lines += [f"  Dropped {item['path']}: {item['reason']}" for item in outline.get("dropped", [])]
+    return lines
 
 
 if __name__ == "__main__":
