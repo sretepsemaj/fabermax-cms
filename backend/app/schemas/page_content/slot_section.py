@@ -35,6 +35,10 @@ SlotLayoutKey = Literal[
     "slot_section.faq",
     "slot_section.call_to_action",
     "slot_section.contact_visit",
+    "slot_section.collections",
+    "slot_section.featured_piece",
+    "slot_section.process",
+    "slot_section.commissions",
 ]
 
 

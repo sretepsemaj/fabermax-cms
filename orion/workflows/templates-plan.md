@@ -2,7 +2,8 @@
 
 Status: drafted 2026-10-29. T1 done (looks, tags, hints and sample text
 on the three built-in layouts). T2 done (eleven templates, three looks
-each, and the templates page). Next: T3. Replaces the order of S5 and S6 in
+each, and the templates page). T3 done (the maker studio type, four maker
+templates, recipes and starter). Next: T4. Replaces the order of S5 and S6 in
 `agent-sections-plan.md`: hand-designed templates come first, and the
 agent's main job becomes choosing and filling them, not designing.
 
@@ -262,6 +263,19 @@ sideways, and every revealed part ends fully visible.
 
 The maker business type in the site profile, the five maker templates,
 the maker page recipes, and the maker site starter.
+
+Done 2026-10-30: `maker_studio` in the site profile types (makers, artists
+and art words; a house painter stays a home service), starting pages Home,
+Work, About, Process, Commissions and Contact. New templates: collections,
+featured piece, the material or process, and commissions, each with three
+looks; the piece showcase from T2 completes the five. Recipes and the
+starter live in `app/cms/starters/`; `apply_starter.py --site <slug>
+--starter maker_studio [--apply] [--replace]` puts its pages on a site with
+sample words and the site's photos, unpublished, keeping pages already
+there unless `--replace`, and sets the style guide only when empty.
+Tried on Joyce's dev copy. Found and fixed: numbered steps lost their
+numbers (only list items draw them), and the footer squeezed the site name
+to one letter a line when the menu grew.
 
 ### T4: Joyce on the maker starter (M)
 
