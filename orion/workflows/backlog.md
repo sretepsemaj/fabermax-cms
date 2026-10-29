@@ -36,6 +36,20 @@ Each item: what is wrong or wanted, then where it came from.
   text from the old site becomes the home page text. A job for the
   migration architect (Orion), or a rule that flags link-only lines.
   2026-10-28.
+- **Piece addresses: collection, category, title.** The importer files
+  every piece under the category "pieces" (/necklaces/pieces/<slug>);
+  Wendy's site, set up by hand, has no such segment. Wanted:
+  /jewelry/necklaces/<piece title>, with "jewelry" as the collection and
+  each Squarespace collection as a category. Gallery pages then filter by
+  category and live at two-part addresses (/jewelry/necklaces). Fix the
+  importer, then Joyce's 188 pieces once, before her site is published
+  (so no redirects are needed for these addresses). 2026-10-29.
+- **Redirects from the old site's addresses.** At the domain switch, every
+  old Squarespace address (joycerobins.com/necklaces/<slug>) should lead to
+  its new page, so bookmarks, Pinterest pins and search results keep
+  working. The importer knows each old address and where it went, so the
+  export can write a small redirect page at each one, on for every
+  migration. Goes with migration-plan M2 and M6. 2026-10-29.
 
 ## Admin
 
@@ -66,6 +80,15 @@ Each item: what is wrong or wanted, then where it came from.
   content.sections.2.slot_section: Value error, ..."). Operators can read
   it; when the section builder agent writes layouts, it should get the
   same reasons in a cleaner form. 2026-10-28.
+
+## Search (SEO)
+
+- **An SEO pass by an agent.** Owners skip this work; an agent can do it
+  every time: a title and one-line description per page and piece, alt
+  text on every photo, one main heading per page in order, a sitemap, and
+  structured data (product, artist, place). Start with an audit of what
+  FaberMax pages produce today, then a pre-publish check that lists what
+  is missing. 2026-10-29.
 
 ## Housekeeping
 
