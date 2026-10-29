@@ -41,6 +41,7 @@ from app.services.site_import.apply.mapping import (
     page_path,
     price_text,
 )
+from app.services.site_import.apply.series import series_category
 from app.services.site_import.apply.specs import (
     ApplySpec,
     MediaSpec,
@@ -63,11 +64,15 @@ def build_starter_spec(
     collection: str,
     collection_label: str,
     contact_email: str | None = None,
+    galleries_as_series: bool = False,
 ) -> ApplySpec:
     spec = ApplySpec(style_guide=starter.style_guide)
     order = iter(range(1, 1000))
     root = f"/{collection}"
     categories = [_category(item, collection, spec, next(order)) for item in plan.collections]
+    if galleries_as_series:
+        series = (series_category(page, collection, spec, next(order)) for page in plan.pages if page.kind == "gallery")
+        categories.extend(item for item in series if item is not None)
     texts = [page for page in plan.pages if page.kind == "text"]
     contact = next((page for page in plan.pages if page.kind == "contact"), None)
     home = next((page for page in plan.pages if page.kind == "home"), None)
@@ -76,12 +81,12 @@ def build_starter_spec(
     if categories:
         spec.pages.append(PageSpec(
             title=collection_label, path=root, template="media", nav_label=collection_label, nav_order=next(order),
-            content=gallery_content(collection_label, collection, show_price=True),
+            content=gallery_content(collection_label, collection, show_price=bool(plan.collections)),
         ))
         spec.pages.extend(page for page, _ in categories)
         spec.menu_group = MenuGroupSpec(label=collection_label, paths=[page.path for page, _ in categories])
     for page in plan.pages:
-        if page.kind == "gallery":
+        if page.kind == "gallery" and not galleries_as_series:
             spec.pages.append(gallery_page(page, spec, next(order)))
     spec.pages.extend(_text_page(page, spec, next(order)) for page in texts)
     if contact is not None:
@@ -132,6 +137,20 @@ def _chunks(page: ImportPage) -> list[tuple[str, list[str]]]:
     if heading or paragraphs:
         chunks.append((heading, paragraphs))
     return chunks
+
+
+def _fit(chunks: list[tuple[str, list[str]]], limit: int = 4800) -> list[tuple[str, list[str]]]:
+    """Chunks whose text fits one field: a long one goes on in further chunks without a heading."""
+    fitted: list[tuple[str, list[str]]] = []
+    for heading, paragraphs in chunks:
+        part: list[str] = []
+        for paragraph in paragraphs:
+            if part and len("\n\n".join([*part, paragraph])) > limit:
+                fitted.append((heading, part))
+                heading, part = "", []
+            part.append(paragraph)
+        fitted.append((heading, part))
+    return fitted
 
 
 def _category(item: ImportCollection, collection: str, spec: ApplySpec, order: int) -> tuple[PageSpec, str | None]:
@@ -241,7 +260,7 @@ def _text_page(page: ImportPage, spec: ApplySpec, order: int) -> PageSpec:
     images = [block for block in page.blocks if block.type == "image"]
     photos = iter(enumerate(images, start=1))
     sections: list[tuple[str, str, dict[str, Any]]] = []
-    for index, (heading, paragraphs) in enumerate(_chunks(page) or [(page.title, [])]):
+    for index, (heading, paragraphs) in enumerate(_fit(_chunks(page)) or [(page.title, [])]):
         title = _short(heading or (page.title if index == 0 else ""), 300, spec, page.title)
         body = _short("\n\n".join(paragraphs), 5000, spec, page.title)
         photo = next(photos, None)

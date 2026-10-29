@@ -1,4 +1,10 @@
-from app.cms.slot_layouts.template import FRAME, BuiltinLayout, Variant, soft_band
+from app.cms.slot_layouts.template import (
+    FRAME,
+    SOFT_TINT,
+    BuiltinLayout,
+    Variant,
+    soft_band,
+)
 
 COLLECTION_SHOWCASE = BuiltinLayout(
     key="slot_section.collection_showcase",
@@ -23,8 +29,8 @@ COLLECTION_SHOWCASE = BuiltinLayout(
     css=f""":scope {{ padding-block: var(--site-space-section); }}
 .showcase {{ display: grid; gap: var(--site-space-5); {FRAME} }}
 .showcase-head {{ display: grid; gap: var(--site-space-2); max-width: 40rem; }}
-.showcase-frame {{ overflow: hidden; border-radius: var(--site-radius-card); }}
-.showcase-photo {{ display: block; width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform 500ms ease; }}
+.showcase-frame {{ overflow: hidden; border-radius: var(--site-radius-card); background-color: {SOFT_TINT}; }}
+.showcase-photo {{ display: block; width: 100%; aspect-ratio: 1; object-fit: contain; transition: transform 500ms ease; }}
 .showcase-card:hover .showcase-photo {{ transform: scale(1.04); }}
 .showcase-title {{ color: var(--site-color-text); text-decoration: none; }}
 .showcase-title:hover {{ text-decoration: underline; text-underline-offset: 0.25em; }}
