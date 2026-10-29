@@ -27,13 +27,15 @@ COLLECTION_FIELDS: dict[str, SlotKind] = {
     "title": "text", "price": "text", "description": "rich_text", "image": "image", "link": "link",
 }
 
-_CONTAINERS = {"section", "div", "header", "footer", "article", "aside", "figure", "figcaption", "blockquote", "ul", "ol", "li"}
+_CONTAINERS = {"section", "div", "header", "footer", "article", "aside", "figure", "figcaption", "blockquote", "ul", "ol", "li",
+               # A fold-out the browser opens and closes by itself, without scripts.
+               "details", "summary"}
 _TEXT = {"h2", "h3", "h4", "p", "span", "strong", "em"}
 _VOID = {"img", "hr", "br"}
 ALLOWED_TAGS = _CONTAINERS | _TEXT | _VOID | {"a"}
 # The slot kinds each tag can carry.
 _KIND_TAGS: dict[SlotKind, set[str]] = {
-    "text": _TEXT | {"figcaption", "blockquote", "li", "div"},
+    "text": _TEXT | {"figcaption", "blockquote", "li", "div", "summary"},
     "rich_text": {"div", "p", "blockquote", "figcaption"},
     "image": {"img"},
     "link": {"a"},

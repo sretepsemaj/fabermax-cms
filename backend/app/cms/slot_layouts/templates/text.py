@@ -1,0 +1,36 @@
+from app.cms.slot_layouts.template import FRAME, BuiltinLayout, Variant
+
+TEXT = BuiltinLayout(
+    key="slot_section.text",
+    label="Text",
+    description="A title and paragraphs at a comfortable reading width.",
+    source="""<section class="text">
+  <header class="text-head">
+    <p class="fm-eyebrow" data-slot="eyebrow" data-kind="text"></p>
+    <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
+  </header>
+  <div class="fm-prose text-body" data-slot="body" data-kind="rich_text"></div>
+</section>""",
+    css=f""":scope {{ padding-block: var(--site-space-6); }}
+.text {{ display: grid; gap: var(--site-space-4); {FRAME} }}
+.text-head {{ display: grid; gap: var(--site-space-2); max-width: 40rem; }}
+.text-body {{ max-width: 65ch; }}
+:scope[data-variant="centered"] .text {{ justify-items: center; text-align: center; }}
+:scope[data-variant="centered"] .text-head {{ justify-items: center; }}
+@media (min-width: 64rem) {{
+  :scope[data-variant="title_beside"] .text {{ grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }}
+}}""",
+    variants=(Variant("left", "Aligned left"), Variant("centered", "Centered"),
+              Variant("title_beside", "Title beside the words")),
+    tags=("text", "about"),
+    hints={
+        "eyebrow": "A few words above the title.",
+        "title": "The title: a few words.",
+        "body": "As many paragraphs as you need; a blank line starts a new one.",
+    },
+    examples={
+        "eyebrow": "About",
+        "title": "Why tagua",
+        "body": "Tagua is a seed harvested from the forest floor...",
+    },
+)

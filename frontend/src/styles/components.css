@@ -17,6 +17,7 @@
 	font-weight: var(--site-font-weight-regular, 400);
 	line-height: var(--site-line-height-heading, 1.2);
 	color: var(--site-color-text);
+	text-wrap: balance;
 }
 .fm-display { font-size: var(--site-text-display); line-height: 1.1; letter-spacing: -0.025em; }
 .fm-heading-1 { font-size: var(--site-text-h1); letter-spacing: -0.02em; }
@@ -88,3 +89,16 @@
 /* Photos sit whole inside their frame, never cropped: art and products keep their shape. */
 .fm-image-frame { display: flex; align-items: center; justify-content: center; height: clamp(16rem, 80vw, 24rem); }
 .fm-image-frame img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+
+/* Motion: a section part rises gently into place as it scrolls into view.
+   Only where the browser ties animation to scrolling, and only for visitors
+   who have not asked for less motion; everyone else sees it in place. */
+@keyframes fm-reveal {
+	from { opacity: 0; transform: translateY(1.25rem); }
+	to { opacity: 1; transform: none; }
+}
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.fm-reveal { animation: fm-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+	}
+}

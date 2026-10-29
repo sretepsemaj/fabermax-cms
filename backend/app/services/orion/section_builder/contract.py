@@ -35,6 +35,7 @@ COMPONENTS: dict[str, str] = {
     "fm-card-body": "the lines under a card's picture",
     "fm-card-title": "a card's title",
     "fm-image-frame": "a frame that shows a photo whole, never cropped",
+    "fm-reveal": "rises gently into place as it scrolls into view; on a section's main parts, not every element",
 }
 
 # The theme variables a layout's CSS may use; every one follows the site's theme.
@@ -68,12 +69,12 @@ People edit the values later in a plain form; only you change the layout. Return
 
 THE LAYOUT (source)
 - Allowed tags: section, div, header, footer, article, aside, figure, figcaption, blockquote,
-  ul, ol, li, h2, h3, h4, p, span, strong, em, img, hr, br, a.
+  ul, ol, li, details, summary, h2, h3, h4, p, span, strong, em, img, hr, br, a.
 - Allowed attributes: class, data-slot, data-kind, aria-hidden. Nothing else: no style, id, href,
   src, alt, role or event attributes.
 - No text of its own. Every word, image and link visitors see is a slot, so people can edit it.
 - A slot is an element with data-slot="name" (lowercase, digits, underscores) and data-kind:
-  text (h2, h3, h4, p, span, strong, em, figcaption, blockquote, li, div),
+  text (h2, h3, h4, p, span, strong, em, figcaption, blockquote, li, div, summary),
   rich_text (div, p, blockquote, figcaption), image (img), link (a),
   list or collection (ul, ol, div, section).
 - Slots are empty elements. A list or collection holds exactly one child element, the template

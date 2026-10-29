@@ -1,0 +1,53 @@
+from app.cms.slot_layouts.template import FRAME, BuiltinLayout, Variant, soft_band
+
+COLLECTION_SHOWCASE = BuiltinLayout(
+    key="slot_section.collection_showcase",
+    label="Showcase from a collection",
+    description="A title, then pieces from one of your collections with their prices, kept up to date, and a link to see them all.",
+    source="""<section class="showcase">
+  <header class="showcase-head fm-reveal">
+    <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
+    <p class="fm-lead" data-slot="intro" data-kind="text"></p>
+  </header>
+  <div class="fm-grid" data-slot="pieces" data-kind="collection">
+    <article class="fm-card showcase-card fm-reveal">
+      <div class="showcase-frame"><img class="showcase-photo" data-slot="image" data-kind="image"></div>
+      <div class="fm-card-body">
+        <a class="fm-card-title showcase-title" data-slot="link" data-kind="link"></a>
+        <p class="fm-price" data-slot="price" data-kind="text"></p>
+      </div>
+    </article>
+  </div>
+  <a class="fm-button showcase-all" data-slot="action" data-kind="link"></a>
+</section>""",
+    css=f""":scope {{ padding-block: var(--site-space-section); }}
+.showcase {{ display: grid; gap: var(--site-space-5); {FRAME} }}
+.showcase-head {{ display: grid; gap: var(--site-space-2); max-width: 40rem; }}
+.showcase-frame {{ overflow: hidden; border-radius: var(--site-radius-card); }}
+.showcase-photo {{ display: block; width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform 500ms ease; }}
+.showcase-card:hover .showcase-photo {{ transform: scale(1.04); }}
+.showcase-title {{ color: var(--site-color-text); text-decoration: none; }}
+.showcase-title:hover {{ text-decoration: underline; text-underline-offset: 0.25em; }}
+.showcase-all {{ justify-self: start; }}
+{soft_band()}
+@media (min-width: 64rem) {{
+  :scope[data-variant="large_first"] .fm-grid > :first-child {{ grid-column: span 2; grid-row: span 2; }}
+  :scope[data-variant="large_first"] .fm-grid > :first-child .fm-card-title {{ font-size: var(--site-text-h3); }}
+}}""",
+    variants=(Variant("grid", "A grid"), Variant("large_first", "The first piece large"),
+              Variant("soft_band", "A grid, on a soft background")),
+    tags=("products", "collection"),
+    business_types=("product_business", "creative_service", "service_portfolio"),
+    hints={
+        "title": "The title: a few words.",
+        "intro": "One sentence about these pieces.",
+        "pieces": "The collection to show; new pieces appear by themselves.",
+        "action": "A link to the whole collection.",
+    },
+    examples={
+        "title": "New necklaces",
+        "intro": "One of a kind, each strung by hand.",
+        "pieces": "necklaces",
+        "action": "See all necklaces",
+    },
+)
