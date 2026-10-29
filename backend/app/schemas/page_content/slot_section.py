@@ -57,9 +57,14 @@ class SlotSection(SectionBase):
         if not _SECTION_ID.fullmatch(self.id):
             raise ValueError("a slot section's id is letters, digits, - and _ only")
         builtin = BUILTIN_LAYOUTS.get(self.layout)
+        variant = self.settings.get("variant")
+        self.settings = {name: value for name, value in self.settings.items() if name != "variant"}
         if builtin is not None:
             # A built-in layout is always the one FaberMax ships, whatever was sent.
             self.content.source, self.content.css = builtin.source, builtin.css
+            # A look it does not have (or no longer has) is its default look.
+            known = {item.key for item in builtin.variants}
+            self.settings["variant"] = variant if variant in known else builtin.default_variant
         elif self.layout == CUSTOM_LAYOUT and not self.content.source:
             raise ValueError("a custom layout needs its HTML")
         compiled = compile_layout(self.content.source)
