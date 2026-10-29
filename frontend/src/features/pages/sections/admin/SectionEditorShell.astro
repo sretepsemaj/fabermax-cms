@@ -77,9 +77,12 @@ function actionStatus(section: PageSection): string {
 				<div class:list={['grid gap-3 rounded-[var(--site-radius-card)] border bg-[var(--admin-color-field-bg)] p-4 text-left transition', index === 0 ? 'border-[var(--site-color-text)] shadow-sm' : 'border-[var(--admin-color-field-border)]']} role="button" tabindex="0" data-page-section data-section-id={section.id} data-section-type={section.type} data-section-layout={section.layout} data-active={index === 0 ? 'true' : 'false'}>
 					<div class="grid gap-2" data-section-summary-panel>
 						<div class="flex flex-wrap items-start justify-between gap-3">
-							<div>
-								<div class="text-sm font-semibold"><span data-section-number>{index + 1}</span>. <span data-section-label>{registry[section.type]?.label || section.type}</span></div>
-								<div class="text-xs text-[var(--site-color-text-muted)]" data-section-layout-label>{layoutLabel(section)}</div>
+							<div class="flex items-start gap-3">
+								<img class="hidden h-12 w-12 flex-none rounded object-cover" alt="" data-section-thumb />
+								<div>
+									<div class="text-sm font-semibold"><span data-section-number>{index + 1}</span>. <span data-section-label>{section.type === 'slot_section' ? layoutLabel(section) : registry[section.type]?.label || section.type}</span></div>
+									<div class="text-xs text-[var(--site-color-text-muted)]" data-section-layout-label>{section.type === 'slot_section' ? registry[section.type]?.label : layoutLabel(section)}</div>
+								</div>
 							</div>
 							<SectionActions index={index} isFirst={index === 0} isLast={index === sections.length - 1} />
 						</div>
