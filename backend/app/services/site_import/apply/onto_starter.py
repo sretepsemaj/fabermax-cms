@@ -47,6 +47,7 @@ from app.services.site_import.apply.specs import (
     MenuGroupSpec,
     PageSpec,
 )
+from app.services.site_import.apply.titles import tidy_title, with_size
 from app.utils.slug import slugify
 
 SECTIONS_SCHEMA = "page.sections.v1"
@@ -137,7 +138,7 @@ def _category(item: ImportCollection, collection: str, spec: ApplySpec, order: i
     """A shop collection as a category: its pieces, and its gallery page; with the key of a piece to show for it."""
     category = collection_key(page_path(item.path, item.title))
     first_key: str | None = None
-    extra = 0
+    extra = sized = 0
     for product in item.products:
         if not product.image_urls:
             spec.notes.append(f"{product.title or 'A product'} ({product.path}) has no photo and was left out.")
@@ -145,14 +146,18 @@ def _category(item: ImportCollection, collection: str, spec: ApplySpec, order: i
         key = f"{category}-{product.sort_order}"
         first_key = first_key or key
         extra += len(product.image_urls) - 1
+        tidy = tidy_title(product.title)
+        sized += tidy.size is not None
         spec.media.append(MediaSpec(
             key=key, image_url=product.image_urls[0], media_role="media_image",
-            title=product.title or UNTITLED, description=product.description,
-            alt_text=product.title or f"{item.title} piece", price=price_text(product),
+            title=tidy.title or UNTITLED, description=with_size(product.description, tidy.size),
+            alt_text=tidy.title or f"{item.title} piece", price=price_text(product),
             collection=collection, category=category, sort_order=product.sort_order,
         ))
     if extra:
         spec.notes.append(f"{item.title}: {extra} extra product photo(s) were left out; each piece keeps its main photo.")
+    if sized:
+        spec.notes.append(f"{item.title}: the size moved from {sized} title(s) to the start of the description.")
     page = PageSpec(
         title=item.title, path=f"/{collection}/{category}", template="media", nav_label=item.title,
         nav_order=order, content=gallery_content(item.title, collection, show_price=True),
