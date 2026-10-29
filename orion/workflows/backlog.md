@@ -81,6 +81,10 @@ Each item: what is wrong or wanted, then where it came from.
   it; when the section builder agent writes layouts, it should get the
   same reasons in a cleaner form. 2026-10-28.
 
+- **A long site name is cut off in the header** ("Mary Silver…") when the
+  menu has many items. The name should win over the menu: wrap the menu,
+  or fold it sooner into the phone menu. Seen on the Mary Silverwood
+  import, 2026-10-30.
 - **"Apply" and "Save changes" in Site settings are easy to mix up.**
   The style card's Apply only previews; the save button sits apart, under
   the identity card. Pressing Apply and leaving loses the change. Part of

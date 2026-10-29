@@ -83,9 +83,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--collection", default=None, help="With --starter: the collection the shop's collections become categories of (jewelry).")
     parser.add_argument("--collection-label", default=None, help="Its name in the menu; defaults to the collection, capitalized.")
     parser.add_argument("--fresh", action="store_true", help="With --apply: remove every page and image of the site first.")
+    parser.add_argument(
+        "--galleries-as-series", action="store_true",
+        help="With --starter: photo galleries become series (categories) of --collection, as for an artist's site.",
+    )
     args = parser.parse_args(argv)
     if args.starter and not args.collection:
         parser.error("--starter needs --collection, such as --collection jewelry")
+    if args.galleries_as_series and not args.starter:
+        parser.error("--galleries-as-series goes with --starter and --collection")
     if args.fresh and not args.apply:
         parser.error("--fresh only goes with --apply")
     return args
@@ -119,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
             spec = build_starter_spec(
                 plan, STARTERS[args.starter], site_name=site.name, collection=collection,
                 collection_label=args.collection_label or collection.replace("-", " ").capitalize(),
-                contact_email=args.contact_email,
+                contact_email=args.contact_email, galleries_as_series=args.galleries_as_series,
             )
         else:
             spec = build_apply_spec(plan, site_name=site.name, contact_email=args.contact_email)
