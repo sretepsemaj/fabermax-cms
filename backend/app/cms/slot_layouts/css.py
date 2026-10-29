@@ -125,6 +125,10 @@ def _check_values(tokens: list[ast.Node], prop: str) -> None:
         if isinstance(token, ast.FunctionBlock):
             _check_function(token, prop)
             continue
+        if isinstance(token, ast.ParenthesesBlock):
+            # Grouping inside calc(), such as calc((100% - var(--site-container-width)) / 2).
+            _check_values(token.content, prop)
+            continue
         if isinstance(token, ast.HashToken):
             raise LayoutError(f'"{prop}": use a theme color, var(--site-color-...), not #{token.value}')
         if isinstance(token, (ast.URLToken, ast.StringToken)):

@@ -1,8 +1,8 @@
 # Section Builder Contract
 
-Status: S4a, 2026-10-29. Operators run it from a script; the admin flow
-("describe a section", preview, keep) is S4b. Part of
-`agent-sections-plan.md` (S4).
+Status: S4a and S4b, 2026-10-29. Operators use it in the page editor
+("Build a section with Orion", and "Change with Orion" on a slot section)
+or from a script. Part of `agent-sections-plan.md` (S4).
 
 ## Job
 
@@ -60,7 +60,18 @@ with the site, model, input, cached and output tokens, seconds and the
 outcome. `view_orion_log.py` shows them; the per-site budget is set from
 these numbers once there are enough of them.
 
-## Running it
+## In the admin
+
+On a home, content or contact page, operators see "Build a section with
+Orion" under the section picker: a description, optional words and photos
+(picked from the site's media). The section arrives in the editor unsaved;
+saving the page keeps it, deleting it discards it. Each slot section card
+has "Change with Orion": the current layout and values go with the request
+(`task: change_section`), and the card is redrawn with the answer, still
+unsaved. The browser calls `POST /api/orion/v1/section-builder/build`,
+which refuses anyone but an operator.
+
+## Running it from a script
 
     ops/live.sh build_section.py --site joyce-robins \
         --request "my newest necklace large on the left, its story on the right" \

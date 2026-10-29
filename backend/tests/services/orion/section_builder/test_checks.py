@@ -55,3 +55,8 @@ def test_images_inside_list_items_get_their_source_too() -> None:
     values = {"pieces": [{"photo": {"path": PIECE_PATH, "alt": "A necklace"}}]}
     section = _check(source=source, css="", values_json=json.dumps(values))
     assert section["content"]["values"]["pieces"][0]["photo"]["source"] == "path"
+
+
+def test_a_made_up_fm_class_is_refused() -> None:
+    with pytest.raises(Refused, match="rename fm-story"):
+        _check(source='<section class="fm-story"><h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2></section>')

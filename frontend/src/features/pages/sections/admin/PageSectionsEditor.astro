@@ -4,6 +4,7 @@ import type { PageSectionRegistry } from '../core/types';
 import ImagePathPicker from '../../../media/images/admin/components/ImagePathPicker.astro';
 import SectionLibraryShell from './SectionLibraryShell.astro';
 import SectionEditorShell from './SectionEditorShell.astro';
+import SectionBuilderCard from './SectionBuilderCard.astro';
 import { slotSectionWithLayouts, type SlotLayoutChoice } from '../core/slotSection';
 
 type Props = { content: unknown; registry: PageSectionRegistry; template: string; canEditLayouts?: boolean; collections?: string[]; slotLayouts?: SlotLayoutChoice[] };
@@ -15,6 +16,8 @@ const libraryRegistry = canEditLayouts || slotLayouts.length > 0
 	: Object.fromEntries(Object.entries(registry).filter(([type]) => type !== 'slot_section')) as PageSectionRegistry;
 const slotLayoutsForClient = Object.fromEntries(slotLayouts.map((layout) => [layout.key, { source: layout.source, css: layout.css, slots: layout.slots }]));
 const normalized = normalizePageSectionsContent(content);
+// Orion builds slot sections, so only where they are allowed, and for operators for now.
+const showOrion = canEditLayouts && 'slot_section' in baseRegistry;
 const registryForClient = Object.fromEntries(Object.values(registry).map((definition) => [definition.type, {
 	type: definition.type,
 	label: definition.label,
@@ -30,6 +33,7 @@ const registryForClient = Object.fromEntries(Object.values(registry).map((defini
 		<ImagePathPicker fieldName="__unused_section_image_picker" fieldValue="" />
 	</div>
 	<SectionLibraryShell registry={libraryRegistry} />
+	{showOrion && <SectionBuilderCard />}
 	<SectionEditorShell sections={normalized.sections} registry={registry} template={template} />
 </div>
 

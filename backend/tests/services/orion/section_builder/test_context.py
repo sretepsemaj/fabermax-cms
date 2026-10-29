@@ -23,3 +23,9 @@ def test_a_change_carries_the_current_section(db: Session) -> None:
     model_input = build_model_input(db, SectionRequest(request="make it wider", current=current))
     assert model_input["task"] == "change_section"
     assert model_input["current"] == {"source": "<section></section>", "css": "", "values": {"title": "Old"}}
+
+
+def test_images_can_be_picked_by_their_address(db: Session) -> None:
+    seed_piece(db)
+    model_input = build_model_input(db, SectionRequest(request="a feature", image_paths=[PIECE_PATH]))
+    assert model_input["content"]["images"][0]["title"] == "Blue tagua necklace"

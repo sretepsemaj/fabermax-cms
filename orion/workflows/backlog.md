@@ -81,6 +81,11 @@ Each item: what is wrong or wanted, then where it came from.
   it; when the section builder agent writes layouts, it should get the
   same reasons in a cleaner form. 2026-10-28.
 
+- **The image picker shows only the 24 newest images.** Picking one of
+  Joyce's 200 pieces for a section (or for Orion) means it must be among
+  the newest. Needs paging or a search, and filtering by collection.
+  2026-10-29.
+
 ## Search (SEO)
 
 - **An SEO pass by an agent.** Owners skip this work; an agent can do it

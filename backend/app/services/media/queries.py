@@ -55,6 +55,16 @@ def get_admin_media_db(db: Session, file_key: str) -> dict[str, Any]:
     return row_to_media_read(row)
 
 
+def find_admin_media_by_path_db(db: Session, file_path: str) -> dict[str, Any] | None:
+    """The site's image at this address (as section images store it), or None."""
+    row = db.execute(
+        select(Media).where(
+            Media.site_id == active_site_id(db), Media.file_path == file_path.strip(), Media.is_deleted.is_(False)
+        )
+    ).scalars().first()
+    return row_to_media_read(row) if row is not None else None
+
+
 def get_admin_media_labels_db(
     db: Session,
     *,
