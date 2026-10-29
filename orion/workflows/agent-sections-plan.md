@@ -4,7 +4,9 @@ Status: drafted 2026-10-28. Done: S1 and S1c (the menu), S2a-c (text and
 spacing from the theme, fm-* components, style guide), S3 (slot sections:
 engine, editing, three built-in layouts), S4a and S4b (the section builder
 agent, for operators, in the page editor and from a script; see
-section-builder.md). Next: S4c (the reviewer and the budget); S2d (the Site settings hub) whenever the settings page needs it.
+section-builder.md). Next: `templates-plan.md`, which puts hand-designed
+templates by business type ahead of S4c, S5 and S6; then S4c (the reviewer
+and the budget); S2d (the Site settings hub) whenever the settings page needs it.
 
 ## Goal
 
