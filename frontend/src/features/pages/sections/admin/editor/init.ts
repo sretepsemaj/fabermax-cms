@@ -20,6 +20,19 @@ function sync(editor: HTMLElement): void {
 	refreshSummaries(editor);
 }
 
+// A deleted section leaves a line in its place with Undo, until the page is saved.
+const removedSections = new WeakMap<HTMLElement, HTMLElement>();
+
+function removedLine(item: HTMLElement): HTMLElement {
+	const line = document.createElement('div');
+	line.dataset.sectionRemoved = '';
+	line.setAttribute('role', 'status');
+	line.className = 'flex flex-wrap items-center justify-between gap-3 rounded-[var(--site-radius-card)] border border-dashed border-[var(--admin-color-field-border)] px-4 py-3 text-sm text-[var(--site-color-text-muted)]';
+	line.innerHTML = '<span>Section removed. Save the page to keep the change.</span><button type="button" class="rounded border px-3 py-1 text-sm text-[var(--site-color-text)]" data-section-undo>Undo</button>';
+	removedSections.set(line, item);
+	return line;
+}
+
 function updateMoveButtons(editor: HTMLElement): void {
 	const items = Array.from(editor.querySelectorAll('[data-page-section]'));
 	items.forEach((item, index) => {
@@ -149,6 +162,16 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 				return;
 			}
 
+			const undo = target.closest<HTMLElement>('[data-section-undo]')?.closest<HTMLElement>('[data-section-removed]');
+			const removed = undo ? removedSections.get(undo) : undefined;
+			if (undo && removed) {
+				undo.replaceWith(removed);
+				updateMoveButtons(editor);
+				refreshSummaries(editor);
+				sync(editor);
+				return;
+			}
+
 			if (handleOrionClick(target, editor, orion)) return;
 			if (handleSlotListClick(target, editor)) return;
 
@@ -167,11 +190,13 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 				return;
 			}
 			if (target.closest('[data-section-delete]')) {
-				const next = item.nextElementSibling || item.previousElementSibling;
-				item.remove();
+				// The open section stays open and nothing opens in its place, so the page stays where it was.
+				const wasOpen = item.dataset.active === 'true';
+				item.replaceWith(removedLine(item));
 				updateMoveButtons(editor);
-				if (next instanceof HTMLElement) selectSection(editor, next.dataset.sectionId || '');
+				if (wasOpen) selectSection(editor, '');
 				else setEmptyState(editor);
+				refreshSummaries(editor);
 				sync(editor);
 				return;
 			}
