@@ -16,21 +16,22 @@ caller, so a piece lives at /<collection>/<category>/<slug>, such as
 - Text pages: a section per heading and its paragraphs; the page's photos
   go to those sections in order, alternating sides; photos left over make a
   row of photos.
+  Documents the page links to (press articles in PDF) are kept with the
+  site and listed in a list of links; see documents.py.
 - Contact: the contact and visit template with the email and phone found.
 """
 from __future__ import annotations
 
-import re
 from typing import Any
 from urllib.parse import urlsplit
 
 from app.cms.starters import SiteStarter
 from app.schemas.site_import import (
-    ImportBlock,
     ImportCollection,
     ImportPage,
     ImportPlan,
 )
+from app.services.site_import.apply.documents import as_intro, link_list, page_documents
 from app.services.site_import.apply.mapping import (
     UNTITLED,
     collection_key,
@@ -49,11 +50,15 @@ from app.services.site_import.apply.specs import (
     PageSpec,
 )
 from app.services.site_import.apply.titles import tidy_title, with_size
+from app.services.site_import.apply.words import (
+    fit_chunks,
+    reading_paragraphs,
+    shorten,
+    text_chunks,
+)
 from app.utils.slug import slugify
 
 SECTIONS_SCHEMA = "page.sections.v1"
-# Lines that were a button or link label on the old page, not words to read.
-_LINK_LABEL = re.compile(r"\b(click|tap) here\b|\bread more\b|\blearn more\b", re.IGNORECASE)
 
 
 def build_starter_spec(
@@ -113,46 +118,6 @@ def _sections(slug: str, sections: list[tuple[str, str, dict[str, Any]]]) -> dic
     }
 
 
-def _paragraphs(blocks: list[ImportBlock]) -> list[str]:
-    """The words to read: paragraphs, without lines that were only a link's label ("PLEASE CLICK HERE")."""
-    return [block.text for block in blocks if block.type == "paragraph" and block.text and not _is_label(block.text)]
-
-
-def _is_label(text: str) -> bool:
-    short = len(text) < 60
-    return short and (bool(_LINK_LABEL.search(text)) or (text.isupper() and len(text.split()) <= 6))
-
-
-def _chunks(page: ImportPage) -> list[tuple[str, list[str]]]:
-    """The page's text as (heading, paragraphs), in order; text before the first heading has none."""
-    chunks: list[tuple[str, list[str]]] = []
-    heading, paragraphs = "", []
-    for block in page.blocks:
-        if block.type == "heading":
-            if heading or paragraphs:
-                chunks.append((heading, paragraphs))
-            heading, paragraphs = block.text, []
-        elif block.type == "paragraph" and block.text and not _is_label(block.text):
-            paragraphs.append(block.text)
-    if heading or paragraphs:
-        chunks.append((heading, paragraphs))
-    return chunks
-
-
-def _fit(chunks: list[tuple[str, list[str]]], limit: int = 4800) -> list[tuple[str, list[str]]]:
-    """Chunks whose text fits one field: a long one goes on in further chunks without a heading."""
-    fitted: list[tuple[str, list[str]]] = []
-    for heading, paragraphs in chunks:
-        part: list[str] = []
-        for paragraph in paragraphs:
-            if part and len("\n\n".join([*part, paragraph])) > limit:
-                fitted.append((heading, part))
-                heading, part = "", []
-            part.append(paragraph)
-        fitted.append((heading, part))
-    return fitted
-
-
 def _category(item: ImportCollection, collection: str, spec: ApplySpec, order: int) -> tuple[PageSpec, str | None]:
     """A shop collection as a category: its pieces, and its gallery page; with the key of a piece to show for it."""
     category = collection_key(page_path(item.path, item.title))
@@ -189,8 +154,8 @@ def _home(
     categories: list[tuple[PageSpec, str | None]], texts: list[ImportPage], contact: ImportPage | None,
 ) -> PageSpec:
     images = [block for block in page.blocks if block.type == "image"]
-    words = _paragraphs(page.blocks)
-    hero: dict[str, Any] = {"title": site_name or plan.site_title, "intro": _short(words[0], 300, spec, "Home") if words else ""}
+    words = reading_paragraphs(page.blocks)
+    hero: dict[str, Any] = {"title": site_name or plan.site_title, "intro": shorten(words[0], 300, spec, "Home") if words else ""}
     if images:
         hero["photo"] = image_ref(spec, images[0], key="home-1", role="home_image", title=site_name)
     if categories:
@@ -226,26 +191,15 @@ def _host(address: str) -> str:
     return (urlsplit(address).hostname or "").removeprefix("www.")
 
 
-def _short(text: str, limit: int, spec: ApplySpec, where: str) -> str:
-    """Text that fits a field: cut at the last sentence (or word) before the limit, and noted for the review."""
-    if len(text) <= limit:
-        return text
-    cut = text[:limit]
-    end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
-    short = cut[: end + 1] if end > limit // 2 else cut.rsplit(" ", 1)[0] + "…"
-    spec.notes.append(f"{where}: the text was longer than the field holds and was shortened; check it.")
-    return short
-
-
 def _story(page: ImportPage, spec: ApplySpec) -> dict[str, Any] | None:
     """The first heading and its paragraphs of a text page, with its first photo and a link to the page."""
-    chunks = _chunks(page)
+    chunks = text_chunks(page)
     if not chunks:
         return None
     heading, paragraphs = chunks[0]
     images = [block for block in page.blocks if block.type == "image"]
     story: dict[str, Any] = {
-        "title": _short(heading or page.title, 300, spec, page.title), "story": _short("\n\n".join(paragraphs[:2]), 5000, spec, page.title),
+        "title": shorten(heading or page.title, 300, spec, page.title), "story": shorten("\n\n".join(paragraphs[:2]), 5000, spec, page.title),
         "action": link_to(page.title, page_path(page.path, page.title)),
     }
     if images:
@@ -260,9 +214,18 @@ def _text_page(page: ImportPage, spec: ApplySpec, order: int) -> PageSpec:
     images = [block for block in page.blocks if block.type == "image"]
     photos = iter(enumerate(images, start=1))
     sections: list[tuple[str, str, dict[str, Any]]] = []
-    for index, (heading, paragraphs) in enumerate(_fit(_chunks(page)) or [(page.title, [])]):
-        title = _short(heading or (page.title if index == 0 else ""), 300, spec, page.title)
-        body = _short("\n\n".join(paragraphs), 5000, spec, page.title)
+    documents = page_documents(page, spec)
+    chunks = fit_chunks(text_chunks(page, frozenset(text for text, _ in documents)))
+    intro = as_intro(chunks) if documents else None
+    if documents and (intro is not None or not chunks):
+        # A page of documents, perhaps with a line about them: the list is the page.
+        sections.append(link_list(shorten(page.title, 300, spec, page.title), intro or "", documents))
+        chunks, documents = [], []
+    elif not chunks:
+        chunks = [(page.title, [])]
+    for index, (heading, paragraphs) in enumerate(chunks):
+        title = shorten(heading or (page.title if index == 0 else ""), 300, spec, page.title)
+        body = shorten("\n\n".join(paragraphs), 5000, spec, page.title)
         photo = next(photos, None)
         if photo is None:
             sections.append(("text", "left", {"title": title, "body": body}))
@@ -272,6 +235,8 @@ def _text_page(page: ImportPage, spec: ApplySpec, order: int) -> PageSpec:
             "title": title, "story": body,
             "photo": image_ref(spec, block, key=f"{slug}-{number}", role="content_image", title=page.title),
         }))
+    if documents:
+        sections.append(link_list("", "", documents))
     rest = [{"photo": image_ref(spec, block, key=f"{slug}-{number}", role="content_image", title=page.title)}
             for number, block in photos]
     if rest:
@@ -284,9 +249,9 @@ def _contact(page: ImportPage, contact_email: str | None, spec: ApplySpec, order
     email = contact_email or (page.emails[0] if page.emails else "")
     if not email:
         spec.notes.append("The contact page has no email address: add one under Pages, Contact.")
-    words = _paragraphs(page.blocks)
+    words = reading_paragraphs(page.blocks)
     images = [block for block in page.blocks if block.type == "image"]
-    values: dict[str, Any] = {"title": page.title, "intro": _short(" ".join(words[:2]), 300, spec, page.title)}
+    values: dict[str, Any] = {"title": page.title, "intro": shorten(" ".join(words[:2]), 300, spec, page.title)}
     if email:
         values["email"] = link_to(email, f"mailto:{email}")
     if page.phones:

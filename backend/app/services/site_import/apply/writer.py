@@ -1,4 +1,4 @@
-"""Writing an ApplySpec into the active site: images first, then pages.
+"""Writing an ApplySpec into the active site: images and documents first, then pages.
 
 Everything goes through the same services as the admin, so an imported page
 or image is checked exactly like one made by hand. Pages are created or
@@ -8,6 +8,8 @@ An import into a site that already has one is refused, unless it replaces
 the earlier one: then the images that import made are removed first. Those
 are the images in the collections this import fills, and the images shown
 on the pages at the addresses it writes. Nothing else is touched.
+Documents are files named after their link, so a second import writes over
+the first one's.
 """
 from __future__ import annotations
 
@@ -22,16 +24,18 @@ from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.schemas.media import MediaUploadFields
 from app.services.cms_pages.commands import create_admin_page_db, update_admin_page_db
 from app.services.media.commands import delete_admin_media_db
+from app.services.media.documents import DocumentRefused, store_document
 from app.services.media.images.uploads import process_upload_db
 from app.services.menu.operations import group_pages
 from app.services.site_config.style_guide import get_style_guide, set_style_guide
 from app.services.site_import.apply.specs import (
     ApplySpec,
+    DocumentSpec,
     MediaSpec,
     MenuGroupSpec,
     PageSpec,
 )
-from app.services.site_import.fetch import Fetcher, ImportFetchError
+from app.services.site_import.fetch import DOCUMENT_MAX_BYTES, Fetcher, ImportFetchError
 from app.services.sites.context import active_site_id
 
 # Squarespace's image server resizes on request; the site keeps at most 1600px anyway.
@@ -98,9 +102,20 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
             detail = exc.detail if isinstance(exc, HTTPException) else str(exc)
             report.append(f"Image left out: {media.title or media.image_url} ({detail})")
     report.append(f"Stored {len(stored)} of {len(spec.media)} images.")
+    documents: dict[str, str] = {}
+    for document in spec.documents:
+        try:
+            documents[document.key] = _store_document(db, document, fetcher)
+        except (ImportFetchError, DocumentRefused) as exc:
+            # The link goes on to the old site's copy, which works while the old site lasts.
+            documents[document.key] = document.url
+            report.append(f"Document left on the old site: {document.title} ({exc})")
+    if spec.documents:
+        kept = sum(1 for document in spec.documents if documents[document.key] != document.url)
+        report.append(f"Stored {kept} of {len(spec.documents)} documents.")
     existing = {page.path: page for page in db.execute(select(CmsPage).where(CmsPage.site_id == active_site_id(db))).scalars()}
     for page in spec.pages:
-        fields = _page_fields(page, stored)
+        fields = _page_fields(page, stored, documents)
         current = existing.get(page.path)
         if current is None:
             create_admin_page_db(db, CmsPageCreate.model_validate(fields))
@@ -152,9 +167,18 @@ def _store_image(db: Session, media: MediaSpec, fetcher: Fetcher) -> dict[str, A
     return process_upload_db(db, request=fields, raw=raw, content_type=content_type)
 
 
-def _with_images(value: Any, stored: dict[str, dict[str, Any]]) -> Any:
-    """Section content with each {"media": key} replaced by the stored image, or dropped."""
+def _store_document(db: Session, document: DocumentSpec, fetcher: Fetcher) -> str:
+    raw, _content_type = fetcher.get_file(document.url, max_bytes=DOCUMENT_MAX_BYTES)
+    return store_document(db, raw, name=document.key, extension=document.extension)
+
+
+def _with_files(value: Any, stored: dict[str, dict[str, Any]], documents: dict[str, str]) -> Any:
+    """Section content with each {"media": key} replaced by the stored image, or dropped,
+    and each {"document": key, "label": words} by a link to the stored document."""
     if isinstance(value, dict):
+        if set(value) == {"document", "label"}:
+            return {"label": value["label"], "target_type": "external_url", "page_id": None,
+                    "href": documents[value["document"]]}
         result = {}
         for name, item in value.items():
             if isinstance(item, dict) and set(item) == {"media"}:
@@ -168,14 +192,14 @@ def _with_images(value: Any, stored: dict[str, dict[str, Any]]) -> Any:
                         "shape": "natural",
                     }
                 continue
-            result[name] = _with_images(item, stored)
+            result[name] = _with_files(item, stored, documents)
         return result
     if isinstance(value, list):
-        return [_with_images(item, stored) for item in value]
+        return [_with_files(item, stored, documents) for item in value]
     return value
 
 
-def _page_fields(page: PageSpec, stored: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _page_fields(page: PageSpec, stored: dict[str, dict[str, Any]], documents: dict[str, str]) -> dict[str, Any]:
     return {
         "title": page.title,
         "path": page.path,
@@ -184,7 +208,7 @@ def _page_fields(page: PageSpec, stored: dict[str, dict[str, Any]]) -> dict[str,
         "show_in_nav": page.show_in_nav,
         "nav_label": page.nav_label,
         "nav_order": page.nav_order,
-        "content": _with_images(page.content, stored),
+        "content": _with_files(page.content, stored, documents),
     }
 
 

@@ -4,20 +4,26 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.cms.starters import STARTERS
+from app.core import config
 from app.models import CmsPage, Media
 from app.schemas.cms_pages import CmsPageCreate
 from app.services.cms_pages.commands import create_admin_page_db
 from app.services.menu.operations import undo_menu_change
 from app.services.menu.queries import get_menu_db
 from app.services.site_import.apply.mapping import build_apply_spec
+from app.services.site_import.apply.onto_starter import build_starter_spec
 from app.services.site_import.apply.specs import ApplySpec
 from app.services.site_import.apply.writer import ImportAlreadyApplied, apply_spec
 from app.services.site_import.squarespace.reader import read_squarespace_site
-from app.services.sites.context import use_site
+from app.services.sites.context import active_site, use_site
 from app.services.sites.setup import create_new_site
 from tests.support.helpers.site_import import (
     BASE,
+    PDF_BYTES,
+    PRESS_PDFS,
     FixtureFetcher,
+    with_press_page,
     with_second_collection,
 )
 
@@ -211,3 +217,36 @@ def test_a_replaced_import_keeps_one_collections_group(db: Session, site_id: int
 
     assert _menu(db, site_id)[:3] == ["Collections", "  Rings", "  Bracelets"]
     assert [path for path in _pages(db, site_id) if path.startswith("/collections")] == ["/collections"]
+
+
+def _press_spec() -> ApplySpec:
+    plan = with_press_page(read_squarespace_site(BASE, FixtureFetcher()))
+    return build_starter_spec(plan, STARTERS["maker_studio"], site_name="Studio Example", collection="jewelry", collection_label="Jewelry")
+
+
+def _press_links(db: Session, site_id: int) -> list[str]:
+    content = _pages(db, site_id)["/selected-press"].content_json
+    assert content is not None
+    return [item["link"]["href"] for item in content["sections"][0]["content"]["values"]["links"]]
+
+
+def test_linked_documents_are_stored_with_the_site_and_the_links_open_them(db: Session, site_id: int) -> None:
+    with use_site(site_id):
+        report = apply_spec(db, _press_spec(), FixtureFetcher())
+        public_id = active_site(db).public_id
+
+    hrefs = _press_links(db, site_id)
+    assert hrefs == [f"/media/sites/{public_id}/files/southwest-art-july-2008.pdf",
+                     f"/media/sites/{public_id}/files/the-pastel-journal-2001.pdf"]
+    assert all((config.MEDIA_DIR / href.removeprefix("/media/")).read_bytes() == PDF_BYTES for href in hrefs)
+    assert "Stored 2 of 2 documents." in report
+
+
+def test_a_document_that_cannot_be_downloaded_still_links_to_the_old_site(db: Session, site_id: int) -> None:
+    with use_site(site_id):
+        report = apply_spec(db, _press_spec(), FixtureFetcher(missing_images={PRESS_PDFS[1]}))
+
+    assert _press_links(db, site_id)[1] == PRESS_PDFS[1]
+    assert "Stored 1 of 2 documents." in report
+    assert any(line.startswith("Document left on the old site: The Pastel Journal, 2001") for line in report)
+

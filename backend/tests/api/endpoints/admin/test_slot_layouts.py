@@ -17,7 +17,8 @@ def test_slot_layouts_lists_the_built_in_layouts_with_their_slots(admin_client: 
     assert [item["key"] for item in items] == [
         "slot_section.hero", "slot_section.feature_split", "slot_section.text", "slot_section.card_row",
         "slot_section.collection_showcase", "slot_section.gallery_strip", "slot_section.quote",
-        "slot_section.testimonials", "slot_section.faq", "slot_section.call_to_action", "slot_section.contact_visit",
+        "slot_section.testimonials", "slot_section.faq", "slot_section.link_list", "slot_section.call_to_action",
+        "slot_section.contact_visit",
         "slot_section.collections", "slot_section.featured_piece", "slot_section.process", "slot_section.commissions",
     ]
     assert all(item["slots"] and item["source"] and item["label"] for item in items)

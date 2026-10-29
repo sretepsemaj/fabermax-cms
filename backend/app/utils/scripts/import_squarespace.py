@@ -98,8 +98,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _spec_lines(spec: ApplySpec) -> list[str]:
-    lines = ["", f"In FaberMax: {len(spec.pages)} pages and {len(spec.media)} images"]
+    documents = f" and {len(spec.documents)} documents" if spec.documents else ""
+    lines = ["", f"In FaberMax: {len(spec.pages)} pages, {len(spec.media)} images{documents}"]
     lines += [f"  {page.path:<28} {page.template:<8} {page.title!r}" for page in spec.pages]
+    lines += [f"  {'document':<28} {document.extension:<8} {document.title!r}" for document in spec.documents]
     lines += [f"  - {note}" for note in spec.notes]
     return lines
 
