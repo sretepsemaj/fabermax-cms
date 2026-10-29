@@ -11,8 +11,9 @@ class SectionRequest:
     request: str
     # Words to use, as given; the builder arranges them and invents none.
     copy: str = ""
-    # Media file keys of the images to use.
+    # The images to use, by media file key (the script) or by address (the admin's picker).
     image_keys: list[str] = field(default_factory=list)
+    image_paths: list[str] = field(default_factory=list)
     # The section being changed (its content: source, css, values), or None for a new one.
     current: dict[str, Any] | None = None
 

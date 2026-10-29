@@ -1,0 +1,31 @@
+---
+// "Build a section with Orion": describe it, add photos and words, and the
+// section builder agent designs it. Operators only for now; see
+// orion/workflows/section-builder.md.
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import Button from '../../../../components/ui/Button.astro';
+---
+<AdminCard as="section" data-orion-builder>
+	<AdminSection
+		title="Build a section with Orion"
+		description="Describe the section in your own words, add the photos and words it should use, and Orion designs it to match the site. It appears below, unsaved: save the page to keep it, or delete it."
+	>
+		<div class="grid gap-4">
+			<label class="grid gap-1 text-sm font-medium">Describe the section
+				<textarea class="rounded border px-3 py-2 font-normal" rows="3" maxlength="1000" data-orion-request placeholder="My newest necklace large on the left, its story on the right, and a button to see all necklaces"></textarea>
+			</label>
+			<label class="grid gap-1 text-sm font-medium">Words to use (optional)
+				<textarea class="rounded border px-3 py-2 font-normal" rows="5" maxlength="8000" data-orion-copy placeholder="Paste the text. Orion arranges it and adds nothing that is not here."></textarea>
+			</label>
+			<div class="grid gap-2">
+				<div class="text-sm font-medium">Photos (optional)</div>
+				<div class="grid gap-3" data-orion-photos></div>
+				<button type="button" class="justify-self-start rounded border px-3 py-1 text-sm" data-orion-action="add-photo">Add a photo</button>
+				<p class="text-xs text-[var(--site-color-text-muted)]">Pieces from a collection need no photos here: name the collection in the description.</p>
+			</div>
+			<Button type="button" class="w-fit" data-orion-action="build">Build section</Button>
+			<div class="text-sm" data-orion-status aria-live="polite"></div>
+		</div>
+	</AdminSection>
+</AdminCard>

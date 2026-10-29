@@ -3,6 +3,7 @@
 // layout's HTML and CSS. The slots come from the backend, which compiles the
 // layout on save; after a layout change, saving brings the new fields.
 import { escapeHtml, imageFields, mediaLabel, uploadCollection, uploadMediaRole } from './fields';
+import { orionChangeHtml } from './orion';
 
 export type SlotKind = 'text' | 'rich_text' | 'image' | 'link' | 'list' | 'collection';
 export type SlotDef = { name: string; kind: SlotKind; fields?: SlotDef[] };
@@ -63,7 +64,7 @@ function layoutEditor(content: SlotContent, canEdit: boolean): string {
 	// Site owners keep the layout as stored (read from the mount's data, never
 	// through a text box, which would drop a leading line break).
 	if (!canEdit) return '';
-	return `<details class="grid gap-2 rounded border border-dashed p-3"><summary class="cursor-pointer text-sm font-semibold">Layout (HTML and CSS), operators only</summary><div class="mt-3 grid gap-3"><label class="grid gap-1 text-sm">HTML with slots<textarea class="${field} font-mono text-xs" rows="12" spellcheck="false" data-slot-source data-preserve-text>${source}</textarea></label><label class="grid gap-1 text-sm">CSS (theme variables only; scoped to this section)<textarea class="${field} font-mono text-xs" rows="8" spellcheck="false" data-slot-css data-preserve-text>${css}</textarea></label><p class="text-xs text-[var(--site-color-text-muted)]">Save the page to check the layout and bring its new slots into the form above.</p></div></details>`;
+	return `${orionChangeHtml()}<details class="grid gap-2 rounded border border-dashed p-3"><summary class="cursor-pointer text-sm font-semibold">Layout (HTML and CSS), operators only</summary><div class="mt-3 grid gap-3"><label class="grid gap-1 text-sm">HTML with slots<textarea class="${field} font-mono text-xs" rows="12" spellcheck="false" data-slot-source data-preserve-text>${source}</textarea></label><label class="grid gap-1 text-sm">CSS (theme variables only; scoped to this section)<textarea class="${field} font-mono text-xs" rows="8" spellcheck="false" data-slot-css data-preserve-text>${css}</textarea></label><p class="text-xs text-[var(--site-color-text-muted)]">Save the page to check the layout and bring its new slots into the form above.</p></div></details>`;
 }
 
 export function slotEditorHtml(content: SlotContent, options: SlotEditorOptions): string {

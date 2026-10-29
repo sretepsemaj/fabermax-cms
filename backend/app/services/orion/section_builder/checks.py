@@ -17,6 +17,8 @@ from app.cms.slot_layouts.errors import LayoutError
 from app.cms.slot_layouts.html import compile_layout
 from app.schemas.page_content.slot_section import SlotSection
 
+from .contract import COMPONENTS
+
 
 class Refused(ValueError):
     """The answer cannot be used; the message says why, for the next attempt."""
@@ -31,9 +33,13 @@ def checked_section(answer: dict[str, Any], *, section_id: str, image_paths: set
         raise Refused("values_json must be a JSON object keyed by slot name")
     source = str(answer.get("source") or "")
     try:
-        slots = compile_layout(source).slots
+        compiled = compile_layout(source)
     except LayoutError as exc:
         raise Refused(f"the layout: {exc}") from exc
+    slots = compiled.slots
+    invented = sorted({name for name in _classes(compiled.tree) if name.startswith("fm-") and name not in COMPONENTS})
+    if invented:
+        raise Refused(f"fm- is for the site's components only; rename {', '.join(invented)}")
     unknown = sorted(set(values) - {slot["name"] for slot in slots})
     if unknown:
         raise Refused(f"values_json has values for slots the layout does not have: {', '.join(unknown)}")
@@ -68,6 +74,10 @@ def _with_image_source(values: dict[str, Any], slots: list[dict[str, Any]]) -> d
             value = [_with_image_source(item, slot["fields"]) if isinstance(item, dict) else item for item in value]
         done[name] = value
     return done
+
+
+def _classes(nodes: list[dict[str, Any]]) -> set[str]:
+    return set().union(*(set(node["classes"]) | _classes(node["children"]) for node in nodes)) if nodes else set()
 
 
 def _image_paths(value: Any) -> set[str]:

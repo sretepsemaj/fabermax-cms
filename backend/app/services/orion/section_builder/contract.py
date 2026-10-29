@@ -80,11 +80,16 @@ THE LAYOUT (source)
   repeated for each item; the slots inside it are the item's fields. No list inside a list.
 - A collection shows pieces from the site's media, kept up to date. Its item may only use the
   fields title (text), price (text), description (rich_text), image (image), link (link).
+  link is the piece's title as a link to its own page: use it as the card's title
+  (<a class="fm-card-title" data-slot="link" data-kind="link">), with title left out, never as
+  a button. A button belongs outside the collection, such as "See all" with its own link slot.
 - img and a must be slots. At most 300 elements and 20000 characters.
 - Use h2 to h4 only; the page already has its h1.
 
 THE COMPONENTS (prefer these classes to CSS of your own)
 {_lines(COMPONENTS)}
+
+Classes of your own are short and plain (feature, story-photo); fm- is only for the components above.
 
 THE CSS (css)
 - Plain selectors, by class (never by id); :scope means the section itself. Every rule is scoped

@@ -34,20 +34,16 @@ export function uploadCollection(template: string): string {
 	return '';
 }
 
-export function imageFields(image: Record<string, unknown> = {}, libraryLabel = 'Page media', mediaRole = '', collection = '', category = '', includeShape = false): string {
-	const link = image.link && typeof image.link === 'object' ? image.link as Record<string, unknown> : {};
-	const shape = ['natural', 'square', 'wide'].includes(String(image.shape)) ? String(image.shape) : 'natural';
-	const shapeField = includeShape ? `<label class="grid gap-1 text-sm">Image shape<select class="rounded border px-3 py-2" data-section-image-field="shape"><option value="natural" ${shape === 'natural' ? 'selected' : ''}>Natural image shape</option><option value="square" ${shape === 'square' ? 'selected' : ''}>Square crop</option><option value="wide" ${shape === 'wide' ? 'selected' : ''}>Wide crop</option></select></label>` : '';
-	return `<div class="grid gap-2 rounded border p-3">
-		<div class="text-sm font-semibold">Image</div>
-		<div class="grid gap-3" data-image-path-picker data-image-picker-loading="Loading..." data-image-picker-failed-to-load="Failed to load" data-image-picker-uploading="Uploading..." data-image-picker-upload-failed="Upload failed" data-image-media-role="${escapeHtml(mediaRole)}" data-image-upload-collection="${escapeHtml(collection)}" data-image-upload-category="${escapeHtml(category)}">
+/** The image picker alone: a preview, upload, choose from the library, clear. */
+export function imagePickerHtml(path: string, libraryLabel = 'Page media', mediaRole = '', collection = '', category = ''): string {
+	return `<div class="grid gap-3" data-image-path-picker data-image-picker-loading="Loading..." data-image-picker-failed-to-load="Failed to load" data-image-picker-uploading="Uploading..." data-image-picker-upload-failed="Upload failed" data-image-media-role="${escapeHtml(mediaRole)}" data-image-upload-collection="${escapeHtml(collection)}" data-image-upload-category="${escapeHtml(category)}">
 			<div class="grid gap-3 sm:grid-cols-[180px_1fr] sm:items-start">
 				<div class="overflow-hidden rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)]" style="aspect-ratio: 1 / 1;" data-image-preview-wrap>
 					<img class="h-full w-full object-cover hidden" alt="Selected image" loading="lazy" data-image-preview />
 					<div class="h-full w-full flex items-center justify-center text-xs text-[var(--site-color-text-muted)]" data-image-preview-empty>No image selected</div>
 				</div>
 				<div class="grid gap-2">
-					<input type="hidden" name="section-image-path" value="${escapeHtml(image.path)}" data-image-path-input data-section-image data-section-image-field="path" />
+					<input type="hidden" name="section-image-path" value="${escapeHtml(path)}" data-image-path-input data-section-image data-section-image-field="path" />
 					<div class="flex flex-wrap items-center gap-2">
 						<input class="hidden" type="file" accept="image/jpeg,image/png,image/webp" data-image-file-input />
 						<button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]" type="button" data-image-upload>Upload image</button>
@@ -66,7 +62,16 @@ export function imageFields(image: Record<string, unknown> = {}, libraryLabel = 
 					<div class="grid max-h-[32rem] gap-3 overflow-y-auto pb-1 pr-1 sm:grid-cols-2 lg:grid-cols-3" data-image-library-grid></div>
 				</div>
 			</div>
-		</div>
+		</div>`;
+}
+
+export function imageFields(image: Record<string, unknown> = {}, libraryLabel = 'Page media', mediaRole = '', collection = '', category = '', includeShape = false): string {
+	const link = image.link && typeof image.link === 'object' ? image.link as Record<string, unknown> : {};
+	const shape = ['natural', 'square', 'wide'].includes(String(image.shape)) ? String(image.shape) : 'natural';
+	const shapeField = includeShape ? `<label class="grid gap-1 text-sm">Image shape<select class="rounded border px-3 py-2" data-section-image-field="shape"><option value="natural" ${shape === 'natural' ? 'selected' : ''}>Natural image shape</option><option value="square" ${shape === 'square' ? 'selected' : ''}>Square crop</option><option value="wide" ${shape === 'wide' ? 'selected' : ''}>Wide crop</option></select></label>` : '';
+	return `<div class="grid gap-2 rounded border p-3">
+		<div class="text-sm font-semibold">Image</div>
+		${imagePickerHtml(String(image.path ?? ''), libraryLabel, mediaRole, collection, category)}
 		<label class="grid gap-1 text-sm">Alt text<input class="rounded border px-3 py-2" data-section-image-field="alt" value="${escapeHtml(image.alt)}" /></label>
 		${shapeField}
 		<div class="grid gap-2 rounded border border-[var(--site-color-border-soft)] p-3" data-section-image-link>
