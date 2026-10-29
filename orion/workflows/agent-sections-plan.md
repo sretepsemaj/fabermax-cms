@@ -2,8 +2,9 @@
 
 Status: drafted 2026-10-28. Done: S1 and S1c (the menu), S2a-c (text and
 spacing from the theme, fm-* components, style guide), S3 (slot sections:
-engine, editing, three built-in layouts). Next: S4 (the section builder
-agent); S2d (the Site settings hub) whenever the settings page needs it.
+engine, editing, three built-in layouts), S4a (the section builder agent,
+run by operators from a script; see section-builder.md). Next: S4b (the
+admin flow: describe, preview, keep); S2d (the Site settings hub) whenever the settings page needs it.
 
 ## Goal
 
@@ -336,6 +337,14 @@ generated from slots. Proven with two or three hand-written layouts.
 The agents and their contracts, the add and change flows with preview and
 undo, a per-site token budget. First real use: redesigning Joyce's home
 page from her collections.
+
+- **S4a** (done): the builder agent, its contract and checks, a retry with
+  the reason, every call measured; operators run it with
+  `build_section.py`.
+- **S4b**: "Add a section" and "Change this section" in the admin, with a
+  preview, keep or try again, operators first.
+- **S4c**: the reviewer (style guide, request, invented words) and the
+  per-site budget from the S4a numbers.
 
 ### S5: Section template library (M)
 
