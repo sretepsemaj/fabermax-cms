@@ -28,7 +28,13 @@ function removedLine(item: HTMLElement): HTMLElement {
 	line.dataset.sectionRemoved = '';
 	line.setAttribute('role', 'status');
 	line.className = 'flex flex-wrap items-center justify-between gap-3 rounded-[var(--site-radius-card)] border border-dashed border-[var(--admin-color-field-border)] px-4 py-3 text-sm text-[var(--site-color-text-muted)]';
-	line.innerHTML = '<span>Section removed. Save the page to keep the change.</span><button type="button" class="rounded border px-3 py-1 text-sm text-[var(--site-color-text)]" data-section-undo>Undo</button>';
+	const name = [item.querySelector('[data-section-label]')?.textContent, item.querySelector('[data-section-summary]')?.textContent]
+		.map((part) => part?.trim())
+		.filter((part, index, parts) => part && parts.indexOf(part) === index)
+		.join(' · ');
+	line.innerHTML = '<span><strong></strong> removed. Save the page to keep the change.</span><button type="button" class="rounded border px-3 py-1 text-sm text-[var(--site-color-text)]" data-section-undo>Undo</button>';
+	// Words from the page go in as text, never as HTML.
+	line.querySelector('strong')!.textContent = name || 'Section';
 	removedSections.set(line, item);
 	return line;
 }
