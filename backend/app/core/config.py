@@ -98,5 +98,11 @@ ORION_MODEL_NAME = os.getenv("ORION_MODEL_NAME", "gpt-5.4-mini").strip() or "gpt
 ORION_MODEL_MAX_OUTPUT_TOKENS = env_int("ORION_MODEL_MAX_OUTPUT_TOKENS", 1200)
 ORION_MODEL_TIMEOUT_SECONDS = env_int("ORION_MODEL_TIMEOUT_SECONDS", 30)
 
+# The section builder writes whole layouts: a stronger model, more room to
+# answer and more time. See orion/workflows/section-builder.md.
+ORION_SECTION_BUILDER_MODEL = os.getenv("ORION_SECTION_BUILDER_MODEL", "gpt-5.4").strip() or "gpt-5.4"
+ORION_SECTION_BUILDER_MAX_OUTPUT_TOKENS = env_int("ORION_SECTION_BUILDER_MAX_OUTPUT_TOKENS", 16000)
+ORION_SECTION_BUILDER_TIMEOUT_SECONDS = env_int("ORION_SECTION_BUILDER_TIMEOUT_SECONDS", 180)
+
 # Keep the key backend-only. Do not expose this value to frontend responses or logs.
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()

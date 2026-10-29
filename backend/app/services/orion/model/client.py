@@ -24,10 +24,10 @@ class OrionModelResult(BaseModel):
     error: str = ""
 
 
-def _safe_disabled_result(status: str, error: str = "") -> OrionModelResult:
+def _safe_disabled_result(status: str, error: str = "", *, model: str | None = None) -> OrionModelResult:
     return OrionModelResult(
         provider=config.ORION_MODEL_PROVIDER,
-        model=config.ORION_MODEL_NAME,
+        model=model or config.ORION_MODEL_NAME,
         status=status,
         error=error,
     )
@@ -78,9 +78,11 @@ def _openai_payload(
     response_name: str,
     json_schema: dict[str, Any] | None,
     system_prompt: str,
+    model: str,
+    max_output_tokens: int,
 ) -> dict[str, Any]:
     return {
-        "model": config.ORION_MODEL_NAME,
+        "model": model,
         "input": [
             {
                 "role": "system",
@@ -101,14 +103,14 @@ def _openai_payload(
                 ],
             },
         ],
-        "max_output_tokens": config.ORION_MODEL_MAX_OUTPUT_TOKENS,
+        "max_output_tokens": max_output_tokens,
         "text": {
             "format": _json_format(response_name, json_schema),
         },
     }
 
 
-def _post_openai(payload: dict[str, Any]) -> dict[str, Any]:
+def _post_openai(payload: dict[str, Any], timeout: int) -> dict[str, Any]:
     body = json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(
         OPENAI_RESPONSES_URL,
@@ -122,7 +124,7 @@ def _post_openai(payload: dict[str, Any]) -> dict[str, Any]:
 
     with urllib.request.urlopen(
         request,
-        timeout=config.ORION_MODEL_TIMEOUT_SECONDS,
+        timeout=timeout,
     ) as response:
         raw = response.read().decode("utf-8")
         parsed = json.loads(raw)
@@ -139,34 +141,42 @@ def run_orion_json_model(
         "Never translate JSON keys or enum values. Use the provided context "
         "and response shapes exactly."
     ),
+    model: str | None = None,
+    max_output_tokens: int | None = None,
+    timeout_seconds: int | None = None,
 ) -> OrionModelResult:
+    """Call the model; `model` and the limits default to Orion's small model, for agents that need more."""
+    model_name = model or config.ORION_MODEL_NAME
     if not config.ORION_MODEL_ENABLED:
-        return _safe_disabled_result("disabled")
+        return _safe_disabled_result("disabled", model=model_name)
 
     if config.ORION_MODEL_PROVIDER != "openai":
         return _safe_disabled_result(
             "unsupported_provider",
             f"Unsupported Orion model provider: {config.ORION_MODEL_PROVIDER}",
+            model=model_name,
         )
 
     if not config.OPENAI_API_KEY:
-        return _safe_disabled_result("missing_key", "OPENAI_API_KEY is not configured")
+        return _safe_disabled_result("missing_key", "OPENAI_API_KEY is not configured", model=model_name)
 
     payload = _openai_payload(
         model_input=model_input,
         response_name=response_name,
         json_schema=json_schema,
         system_prompt=system_prompt,
+        model=model_name,
+        max_output_tokens=max_output_tokens or config.ORION_MODEL_MAX_OUTPUT_TOKENS,
     )
 
     try:
-        body = _post_openai(payload)
+        body = _post_openai(payload, timeout_seconds or config.ORION_MODEL_TIMEOUT_SECONDS)
         raw_text = _response_text(body)
         output = json.loads(raw_text) if raw_text else None
         if output is not None and not isinstance(output, dict):
             return OrionModelResult(
                 provider=config.ORION_MODEL_PROVIDER,
-                model=config.ORION_MODEL_NAME,
+                model=model_name,
                 status="invalid_json_shape",
                 raw_text=raw_text,
                 usage=_usage(body),
@@ -175,7 +185,7 @@ def run_orion_json_model(
 
         return OrionModelResult(
             provider=config.ORION_MODEL_PROVIDER,
-            model=config.ORION_MODEL_NAME,
+            model=model_name,
             status="completed",
             output=output,
             raw_text=raw_text,
@@ -184,7 +194,7 @@ def run_orion_json_model(
     except json.JSONDecodeError as exc:
         return OrionModelResult(
             provider=config.ORION_MODEL_PROVIDER,
-            model=config.ORION_MODEL_NAME,
+            model=model_name,
             status="invalid_json",
             usage={},
             error=str(exc),
@@ -192,7 +202,7 @@ def run_orion_json_model(
     except urllib.error.HTTPError as exc:
         return OrionModelResult(
             provider=config.ORION_MODEL_PROVIDER,
-            model=config.ORION_MODEL_NAME,
+            model=model_name,
             status="http_error",
             usage={},
             error=f"OpenAI request failed with HTTP {exc.code}",
@@ -201,7 +211,7 @@ def run_orion_json_model(
         logger.exception("Orion model request failed")
         return OrionModelResult(
             provider=config.ORION_MODEL_PROVIDER,
-            model=config.ORION_MODEL_NAME,
+            model=model_name,
             status="error",
             usage={},
             error=str(exc),

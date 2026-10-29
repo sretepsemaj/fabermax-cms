@@ -18,7 +18,7 @@ from tinycss2 import ast
 from app.cms.slot_layouts.errors import LayoutError
 
 MAX_CSS = 8_000
-_PROPERTIES = {
+PROPERTIES = {
     "display", "position", "inset", "top", "right", "bottom", "left", "z-index", "overflow", "overflow-x", "overflow-y",
     "flex", "flex-direction", "flex-wrap", "flex-grow", "flex-shrink", "flex-basis", "order",
     "grid-template-columns", "grid-template-rows", "grid-column", "grid-row", "grid-area", "grid-auto-flow",
@@ -31,7 +31,7 @@ _PROPERTIES = {
     "padding-block-start", "padding-block-end", "padding-inline-start", "padding-inline-end",
     "width", "min-width", "max-width", "height", "min-height", "max-height", "aspect-ratio",
     "object-fit", "object-position",
-    "color", "background-color", "opacity",
+    "color", "background", "background-color", "opacity",
     "border", "border-top", "border-right", "border-bottom", "border-left", "border-width", "border-style",
     "border-color", "border-radius", "outline", "box-shadow",
     "font-size", "font-weight", "font-style", "font-family", "line-height", "letter-spacing", "text-align",
@@ -43,7 +43,7 @@ _FUNCTIONS = {"var", "calc", "min", "max", "clamp", "color-mix", "repeat", "minm
               "translatey", "scale", "rotate"}
 # Keywords allowed anywhere except where a color or font is expected.
 _COLOR_KEYWORDS = {"transparent", "currentcolor", "inherit", "in", "srgb", "oklab"}
-_COLOR_PROPERTIES = {"color", "background-color", "border-color", "outline", "border", "border-top", "border-right",
+_COLOR_PROPERTIES = {"color", "background", "background-color", "border-color", "outline", "border", "border-top", "border-right",
                      "border-bottom", "border-left", "box-shadow"}
 # Named colors would break the theme; block the common ones in any property.
 _NAMED_COLORS = {"white", "black", "red", "green", "blue", "yellow", "orange", "purple", "pink", "gray", "grey",
@@ -95,7 +95,7 @@ def _declaration(item: ast.Node) -> str:
     if not isinstance(item, ast.Declaration):
         raise LayoutError("a rule in a layout's CSS holds only property: value pairs")
     name = item.lower_name
-    if name not in _PROPERTIES:
+    if name not in PROPERTIES:
         raise LayoutError(f'the property "{name}" is not allowed in a layout\'s CSS')
     if item.important:
         raise LayoutError(f'"{name}": !important is not allowed')

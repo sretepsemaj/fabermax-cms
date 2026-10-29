@@ -78,3 +78,7 @@ def layout_operator_only() -> CmsPageError:
         message="Only a FaberMax operator can add a custom layout or change its HTML or CSS; its words and photos are yours to edit",
         status_code=403,
     )
+
+
+def page_not_found(path: str) -> CmsPageError:
+    return CmsPageError(code="ADMIN_PAGE_NOT_FOUND", message=f"No page at {path}", status_code=404)
