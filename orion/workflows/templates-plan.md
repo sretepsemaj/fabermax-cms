@@ -1,7 +1,8 @@
 # Templates Plan: Sections, Pages and Sites by Business Type
 
 Status: drafted 2026-10-29. T1 done (looks, tags, hints and sample text
-on the three built-in layouts). Next: T2. Replaces the order of S5 and S6 in
+on the three built-in layouts). T2 done (eleven templates, three looks
+each, and the templates page). Next: T3. Replaces the order of S5 and S6 in
 `agent-sections-plan.md`: hand-designed templates come first, and the
 agent's main job becomes choosing and filling them, not designing.
 
@@ -242,6 +243,20 @@ The ten shared templates and their variants, designed by hand and checked
 with screenshots across scales and themes. A page in the FaberMax admin
 shows every template and variant with sample content, as the design
 reference.
+
+Done 2026-10-29: hero, story, text, features, photos, quote,
+testimonials, questions and answers, call to action, and contact and visit,
+plus the collection showcase, each with three looks, one module each in
+`app/cms/slot_layouts/templates/`. Motion is one trusted component,
+`fm-reveal` (a part rises into place as it scrolls into view; CSS only,
+off for reduced motion and in browsers without scroll timelines); photos
+zoom gently on hover. "Soft background" is now a tint of the theme's text
+color, visible in every theme. Fold-outs use `details` and `summary`,
+newly allowed. `template_gallery.py --site <slug>` builds the templates
+page (`/templates`, out of the menu) with sample words and the site's own
+photos. Checked with screenshots on Joyce's and Wendy's themes, at phone
+and desktop width, and with the largest text and spacing: nothing scrolls
+sideways, and every revealed part ends fully visible.
 
 ### T3: The maker studio (M)
 

@@ -33,9 +33,9 @@ PROPERTIES = {
     "object-fit", "object-position",
     "color", "background", "background-color", "opacity",
     "border", "border-top", "border-right", "border-bottom", "border-left", "border-width", "border-style",
-    "border-color", "border-radius", "outline", "box-shadow",
+    "border-color", "border-radius", "outline", "outline-offset", "box-shadow",
     "font-size", "font-weight", "font-style", "font-family", "line-height", "letter-spacing", "text-align",
-    "text-transform", "text-decoration", "text-underline-offset", "white-space", "text-wrap", "list-style",
+    "text-transform", "text-decoration", "text-underline-offset", "white-space", "text-wrap", "overflow-wrap", "list-style",
     "transform", "transition", "scroll-snap-type", "scroll-snap-align", "overscroll-behavior-x",
 }
 _UNITS = {"px", "rem", "em", "%", "vw", "vh", "svh", "dvh", "ch", "fr", "deg", "s", "ms"}

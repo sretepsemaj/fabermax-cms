@@ -24,9 +24,17 @@ _SECTION_ID = re.compile(r"[A-Za-z0-9_-]{1,80}")
 
 SlotLayoutKey = Literal[
     "slot_section.custom",
+    "slot_section.hero",
     "slot_section.feature_split",
+    "slot_section.text",
     "slot_section.card_row",
     "slot_section.collection_showcase",
+    "slot_section.gallery_strip",
+    "slot_section.quote",
+    "slot_section.testimonials",
+    "slot_section.faq",
+    "slot_section.call_to_action",
+    "slot_section.contact_visit",
 ]
 
 

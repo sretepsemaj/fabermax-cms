@@ -18,5 +18,6 @@ export type SlotValues = Record<string, unknown>;
 // The tags the backend allows; anything else in a tree is skipped, not drawn.
 export const SLOT_TAGS = new Set([
 	'section', 'div', 'header', 'footer', 'article', 'aside', 'figure', 'figcaption', 'blockquote', 'ul', 'ol', 'li',
+	'details', 'summary',
 	'h2', 'h3', 'h4', 'p', 'span', 'strong', 'em', 'img', 'hr', 'br', 'a',
 ]);
