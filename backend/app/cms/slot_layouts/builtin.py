@@ -24,6 +24,7 @@ from app.cms.slot_layouts.templates.featured_piece import FEATURED_PIECE
 from app.cms.slot_layouts.templates.features import FEATURES
 from app.cms.slot_layouts.templates.gallery_strip import GALLERY_STRIP
 from app.cms.slot_layouts.templates.hero import HERO
+from app.cms.slot_layouts.templates.link_list import LINK_LIST
 from app.cms.slot_layouts.templates.process import PROCESS
 from app.cms.slot_layouts.templates.quote import QUOTE
 from app.cms.slot_layouts.templates.story import STORY
@@ -39,7 +40,7 @@ BUILTIN_LAYOUTS: dict[str, BuiltinLayout] = {
     layout.key: layout
     for layout in (
         HERO, STORY, TEXT, FEATURES, COLLECTION_SHOWCASE, GALLERY_STRIP,
-        QUOTE, TESTIMONIALS, FAQ, CALL_TO_ACTION, CONTACT_VISIT,
+        QUOTE, TESTIMONIALS, FAQ, LINK_LIST, CALL_TO_ACTION, CONTACT_VISIT,
         # For makers (templates-plan.md, T3).
         COLLECTIONS, FEATURED_PIECE, PROCESS, COMMISSIONS,
     )

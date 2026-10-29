@@ -50,6 +50,16 @@ Each item: what is wrong or wanted, then where it came from.
   working. The importer knows each old address and where it went, so the
   export can write a small redirect page at each one, on for every
   migration. Goes with migration-plan M2 and M6. 2026-10-29.
+- **Links inside paragraphs are lost.** The importer keeps a paragraph's
+  words but not the links in it: Mary's About says "( full bio )
+  (selected press)" with nothing to click. Linked documents (PDFs) are
+  kept and listed since feat/import-linked-files; links to pages and
+  other sites inside text need the text field to hold links first.
+  2026-10-29.
+- **Stored documents have no place in the admin.** Imported PDFs live
+  under media/sites/<id>/files/ and are reached only through the page
+  that links to them: they cannot be listed, replaced or uploaded by
+  hand. A Files card, or documents in the media library. 2026-10-29.
 
 ## Admin
 

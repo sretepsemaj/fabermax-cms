@@ -25,6 +25,19 @@ class MediaSpec:
 
 
 @dataclass
+class DocumentSpec:
+    """A file an old page links to, such as a press article in PDF, to download and keep.
+
+    A page links to it as {"document": <key>, "label": <words>}, replaced by
+    a link to the stored copy once the documents are in.
+    """
+    key: str
+    url: str
+    title: str
+    extension: str
+
+
+@dataclass
 class PageSpec:
     """One page, as the admin's create request, with its images still to be filled in.
 
@@ -54,6 +67,7 @@ class ApplySpec:
     # Several collections go under one menu item, named for the review to change.
     menu_group: MenuGroupSpec | None = None
     media: list[MediaSpec] = field(default_factory=list)
+    documents: list[DocumentSpec] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     # Set as the site's style guide when it has none (an import onto a starter).
     style_guide: str = ""
