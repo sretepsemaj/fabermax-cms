@@ -87,7 +87,7 @@ const brandLayout = settings?.brand_layout === 'inline' ? 'inline' : 'stacked';
 {shouldRender ? (
 	<footer dir={textDirection} style={footerStyle} class="w-full bg-[var(--site-color-bg)] text-[var(--site-color-text)]">
 		<div style={containerStyle} class="mx-auto grid w-full gap-8">
-			<div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(16rem,auto)] md:items-start">
+			<div class="grid gap-8 md:grid-cols-[minmax(12rem,1fr)_minmax(16rem,2fr)] md:items-start">
 				{showBrand ? (
 					<div class="grid max-w-xl gap-3">
 						<div class:list={[

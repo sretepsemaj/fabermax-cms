@@ -122,6 +122,13 @@ SITE_PROFILE_TYPE_DEFINITIONS: tuple[SiteProfileTypeDefinition, ...] = (
         "keywords": ["nonprofit", "community organization", "foundation", "ministry", "charity", "community", "church", "mission"],
     },
     {
+        # People who make and show or sell their own work; templates-plan.md (T3).
+        "key": "maker_studio",
+        "label": "Maker Studio",
+        "starter_pages": ["home", "work", "about", "process", "commissions", "contact"],
+        "keywords": ["jewelry", "jewellery", "jeweler", "jeweller", "handmade", "hand made", "maker", "artisan", "artist", "potter", "pottery", "ceramics", "ceramicist", "woodworker", "woodworking", "glassblower", "glass artist", "weaver", "weaving", "textile artist", "printmaker", "sculptor", "candle maker", "crafts", "craftsman", "studio art", "art studio", "fine art", "artwork", "paintings", "collage", "collage art", "illustrator"],
+    },
+    {
         "key": "product_business",
         "label": "Product Business",
         "starter_pages": ["home", "shop", "about", "faqs", "contact"],
@@ -152,6 +159,7 @@ STARTER_PAGE_FALLBACK_TITLES = {
     "packages": "Packages",
     "get_involved": "Get Involved",
     "shop": "Shop",
+    "commissions": "Commissions",
 }
 
 

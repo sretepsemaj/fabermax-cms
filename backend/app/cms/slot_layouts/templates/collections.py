@@ -1,0 +1,62 @@
+from app.cms.slot_layouts.template import FRAME, BuiltinLayout, Variant
+
+COLLECTIONS = BuiltinLayout(
+    key="slot_section.collections",
+    label="Collections",
+    description="A card for each of your collections, with a photo and its name, leading to its page.",
+    source="""<section class="sets">
+  <header class="sets-head fm-reveal">
+    <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
+    <p class="fm-lead" data-slot="intro" data-kind="text"></p>
+  </header>
+  <div class="sets-list" data-slot="collections" data-kind="list">
+    <article class="sets-card fm-reveal">
+      <div class="sets-frame">
+        <img class="sets-photo" data-slot="photo" data-kind="image">
+        <div class="sets-shade" aria-hidden="true"></div>
+      </div>
+      <div class="sets-words">
+        <a class="sets-name" data-slot="link" data-kind="link"></a>
+        <p class="fm-meta sets-text" data-slot="text" data-kind="text"></p>
+      </div>
+    </article>
+  </div>
+</section>""",
+    css=f""":scope {{ padding-block: var(--site-space-section); }}
+.sets {{ display: grid; gap: var(--site-space-5); {FRAME} }}
+.sets-head {{ display: grid; gap: var(--site-space-2); max-width: 40rem; }}
+.sets-list {{ display: grid; gap: var(--site-space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+@media (min-width: 64rem) {{ .sets-list {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
+.sets-card {{ position: relative; display: grid; gap: var(--site-space-2); align-content: start; }}
+.sets-frame {{ position: relative; overflow: hidden; border-radius: var(--site-radius-card); }}
+.sets-photo {{ display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 500ms ease; }}
+.sets-card:hover .sets-photo {{ transform: scale(1.04); }}
+.sets-shade {{ display: none; }}
+.sets-words {{ display: grid; gap: var(--site-space-1); }}
+.sets-name {{ display: inline-flex; align-items: center; min-height: 44px; font-family: var(--site-font-heading); font-size: var(--site-text-h4); color: var(--site-color-text); text-decoration: none; }}
+.sets-name:hover {{ text-decoration: underline; text-underline-offset: 0.25em; }}
+:scope[data-variant="tiles"] .sets-card {{ gap: 0; }}
+:scope[data-variant="tiles"] .sets-shade {{ display: block; position: absolute; inset: 0; background-color: color-mix(in srgb, var(--site-color-text) 35%, transparent); }}
+:scope[data-variant="tiles"] .sets-words {{ position: absolute; inset: auto 0 0 0; padding: var(--site-space-3); }}
+:scope[data-variant="tiles"] .sets-name, :scope[data-variant="tiles"] .sets-text {{ color: var(--site-color-bg); }}
+:scope[data-variant="wide"] .sets-list {{ grid-template-columns: minmax(0, 1fr); }}
+@media (min-width: 48rem) {{ :scope[data-variant="wide"] .sets-list {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
+:scope[data-variant="wide"] .sets-photo {{ aspect-ratio: 3 / 2; }}""",
+    variants=(Variant("cards", "Cards, name under the photo"), Variant("tiles", "Tiles, name over the photo"),
+              Variant("wide", "Two wide cards a row")),
+    tags=("collections", "products"),
+    business_types=("maker_studio", "product_business"),
+    hints={
+        "title": "The title: a few words.",
+        "intro": "Optional: one sentence before the collections.",
+        "collections": "One card per collection; four works best.",
+        "collections.photo": "A photo that stands for the collection; it may be cropped.",
+        "collections.link": "The collection's name, leading to its page.",
+        "collections.text": "Optional: a few words, such as how many pieces.",
+    },
+    examples={
+        "title": "Shop by collection",
+        "collections.link": "Necklaces",
+        "collections.text": "Strung by hand",
+    },
+)

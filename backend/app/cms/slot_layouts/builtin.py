@@ -16,11 +16,15 @@ from app.cms.slot_layouts.html import compile_layout
 from app.cms.slot_layouts.template import BuiltinLayout, Variant
 from app.cms.slot_layouts.templates.call_to_action import CALL_TO_ACTION
 from app.cms.slot_layouts.templates.collection_showcase import COLLECTION_SHOWCASE
+from app.cms.slot_layouts.templates.collections import COLLECTIONS
+from app.cms.slot_layouts.templates.commissions import COMMISSIONS
 from app.cms.slot_layouts.templates.contact_visit import CONTACT_VISIT
 from app.cms.slot_layouts.templates.faq import FAQ
+from app.cms.slot_layouts.templates.featured_piece import FEATURED_PIECE
 from app.cms.slot_layouts.templates.features import FEATURES
 from app.cms.slot_layouts.templates.gallery_strip import GALLERY_STRIP
 from app.cms.slot_layouts.templates.hero import HERO
+from app.cms.slot_layouts.templates.process import PROCESS
 from app.cms.slot_layouts.templates.quote import QUOTE
 from app.cms.slot_layouts.templates.story import STORY
 from app.cms.slot_layouts.templates.testimonials import TESTIMONIALS
@@ -36,6 +40,8 @@ BUILTIN_LAYOUTS: dict[str, BuiltinLayout] = {
     for layout in (
         HERO, STORY, TEXT, FEATURES, COLLECTION_SHOWCASE, GALLERY_STRIP,
         QUOTE, TESTIMONIALS, FAQ, CALL_TO_ACTION, CONTACT_VISIT,
+        # For makers (templates-plan.md, T3).
+        COLLECTIONS, FEATURED_PIECE, PROCESS, COMMISSIONS,
     )
 }
 
