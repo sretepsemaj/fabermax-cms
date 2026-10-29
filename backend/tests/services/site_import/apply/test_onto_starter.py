@@ -128,3 +128,11 @@ def test_lines_that_were_only_a_link_label_are_not_used_as_words() -> None:
     home.blocks.insert(0, ImportBlock(type="paragraph", text="PLEASE CLICK HERE"))
     hero = _page(_spec(plan), "/").content["sections"][0]["content"]["values"]
     assert hero.get("intro") != "PLEASE CLICK HERE"
+
+
+def test_a_pieces_size_moves_from_its_title_to_its_description() -> None:
+    plan = _plan()
+    product = plan.collections[0].products[0]
+    product.title, product.description = "Coral, Pewter (Red) - 18 inches", "Hand strung."
+    piece = next(media for media in _spec(plan).media if media.key == f"rings-{product.sort_order}")
+    assert (piece.title, piece.description) == ("Coral, Pewter (Red)", "Size: 18 inches\n\nHand strung.")
