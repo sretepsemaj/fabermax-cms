@@ -280,7 +280,16 @@ to one letter a line when the menu grew.
 ### T4: Joyce on the maker starter (M)
 
 Joyce's site rebuilt on the maker starter with her real content: by hand
-first, to learn what the mapping needs, then by the importer. This is the
+first, to learn what the mapping needs, then by the importer. Done 2026-10-30 by the importer: `import_squarespace.py --starter
+maker_studio --collection jewelry [--fresh]` builds every page from the
+starter's templates with the old site's words and photos (no invented
+content, so starter pages with nothing to fill are left out and noted),
+files shop collections as categories (/jewelry/necklaces/<piece>), makes
+a gallery page per category grouped under /jewelry, skips lines that were
+only a link's label ("PLEASE CLICK HERE"), and sets the starter's style
+guide. Gallery pages at /<collection>/<category> show that category and
+win over the automatic listing. A deleted image's address is free again,
+so a fresh import keeps clean addresses. This is the
 test of the whole plan: if her site looks great, it works. The piece
 address change (backlog: collection, category, title) lands here, before
 her site is published.

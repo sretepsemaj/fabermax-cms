@@ -56,3 +56,10 @@ def undo_last_change(db: Session) -> None:
         db.delete(created)
     db.delete(change)
     db.commit()
+
+
+def clear_history_db(db: Session) -> None:
+    """Forget the site's menu changes, once the pages they were about are gone."""
+    for change in db.execute(select(MenuChange).where(MenuChange.site_id == active_site_id(db))).scalars():
+        db.delete(change)
+    db.commit()

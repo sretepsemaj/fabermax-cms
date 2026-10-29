@@ -67,7 +67,7 @@ def build_apply_spec(plan: ImportPlan, *, site_name: str, contact_email: str | N
         )
     for page in plan.pages:
         if page.kind == "gallery":
-            spec.pages.append(_gallery_page(page, spec, next(order)))
+            spec.pages.append(gallery_page(page, spec, next(order)))
     for page in plan.pages:
         if page.kind == "text":
             spec.pages.append(_text_page(page, spec, next(order)))
@@ -108,17 +108,17 @@ def _sections(slug: str, sections: list[tuple[str, str, dict[str, Any]]]) -> dic
     }
 
 
-def _link(label: str, href: str) -> dict[str, Any]:
+def link_to(label: str, href: str) -> dict[str, Any]:
     return {"label": label, "target_type": "external_url", "page_id": None, "href": href}
 
 
-def _image(spec: ApplySpec, block: ImportBlock, *, key: str, role: MediaRole, title: str) -> dict[str, str]:
+def image_ref(spec: ApplySpec, block: ImportBlock, *, key: str, role: MediaRole, title: str) -> dict[str, str]:
     assert block.image_url is not None
     spec.media.append(MediaSpec(key=key, image_url=block.image_url, media_role=role, title=title, alt_text=block.alt or title))
     return {"media": key}
 
 
-def _text(blocks: list[ImportBlock]) -> str:
+def plain_text(blocks: list[ImportBlock]) -> str:
     return "\n\n".join(block.text for block in blocks if block.type != "image" and block.text)
 
 
@@ -126,18 +126,18 @@ def _home_page(
     page: ImportPage, plan: ImportPlan, site_name: str, first: ImportCollection | None, spec: ApplySpec
 ) -> PageSpec:
     images = [block for block in page.blocks if block.type == "image"]
-    hero: dict[str, Any] = {"eyebrow": "", "headline": site_name or plan.site_title, "body": _text(page.blocks)}
+    hero: dict[str, Any] = {"eyebrow": "", "headline": site_name or plan.site_title, "body": plain_text(page.blocks)}
     if images:
-        hero["image"] = _image(spec, images[0], key="home-1", role="home_image", title=site_name)
+        hero["image"] = image_ref(spec, images[0], key="home-1", role="home_image", title=site_name)
     if first is not None:
-        hero["primary_action"] = _link(first.title, page_path(first.path, first.title))
+        hero["primary_action"] = link_to(first.title, page_path(first.path, first.title))
     sections: list[tuple[str, str, dict[str, Any]]] = [("hero", "hero.centered", hero)]
     own_host = urlsplit(plan.source_url).hostname or ""
     outside = [link for link in page.links if (urlsplit(link.href).hostname or own_host).removeprefix("www.") != own_host.removeprefix("www.")]
     for index, link in enumerate(outside, start=2):
-        content: dict[str, Any] = {"heading": link.text, "body": "", "action": _link(link.text, link.href)}
+        content: dict[str, Any] = {"heading": link.text, "body": "", "action": link_to(link.text, link.href)}
         if index - 1 < len(images):
-            content["image"] = _image(spec, images[index - 1], key=f"home-{index}", role="home_image", title=link.text)
+            content["image"] = image_ref(spec, images[index - 1], key=f"home-{index}", role="home_image", title=link.text)
         sections.append(("image_link_text", "image_link_text.image_right", content))
     return PageSpec(
         title="Home", path="/", template="home", nav_label=None, nav_order=None, show_in_nav=False,
@@ -151,7 +151,7 @@ def _text_page(page: ImportPage, spec: ApplySpec, order: int) -> PageSpec:
     images = [block for block in page.blocks if block.type == "image"]
     hero: dict[str, Any] = {"eyebrow": "", "headline": page.title, "body": ""}
     if images:
-        hero["image"] = _image(spec, images[0], key=f"{slug}-1", role="content_image", title=page.title)
+        hero["image"] = image_ref(spec, images[0], key=f"{slug}-1", role="content_image", title=page.title)
     sections: list[tuple[str, str, dict[str, Any]]] = [
         ("content_hero", "content_hero.image_right" if images else "content_hero.centered", hero)
     ]
@@ -166,7 +166,7 @@ def _text_page(page: ImportPage, spec: ApplySpec, order: int) -> PageSpec:
     if heading or paragraphs:
         sections.append(("rich_text", "rich_text.default", {"heading": heading, "body": "\n\n".join(paragraphs)}))
     for index, block in enumerate(images[1:], start=2):
-        content = {"heading": "", "body": "", "image": _image(spec, block, key=f"{slug}-{index}", role="content_image", title=page.title)}
+        content = {"heading": "", "body": "", "image": image_ref(spec, block, key=f"{slug}-{index}", role="content_image", title=page.title)}
         sections.append(("image_link_text", "image_link_text.image_left", content))
     return PageSpec(title=page.title, path=path, template="content", nav_label=page.title, nav_order=order, content=_sections(slug, sections))
 
@@ -176,7 +176,7 @@ def _contact_page(page: ImportPage, contact_email: str | None, spec: ApplySpec, 
     if not email:
         spec.notes.append("The contact page has no email address: add one under Pages, Contact.")
     sections: list[tuple[str, str, dict[str, Any]]] = [
-        ("contact_intro", "contact_intro.left", {"eyebrow": "", "heading": page.title, "body": _text(page.blocks)}),
+        ("contact_intro", "contact_intro.left", {"eyebrow": "", "heading": page.title, "body": plain_text(page.blocks)}),
         ("contact_details", "contact_details.left", {"email": email, "phone": page.phones[0] if page.phones else "", "location": ""}),
     ]
     return PageSpec(
@@ -185,7 +185,7 @@ def _contact_page(page: ImportPage, contact_email: str | None, spec: ApplySpec, 
     )
 
 
-def _gallery_content(title: str, collection: str, *, show_price: bool) -> dict[str, Any]:
+def gallery_content(title: str, collection: str, *, show_price: bool) -> dict[str, Any]:
     return {
         "show_page_header": True,
         "page_header": {"eyebrow": "", "heading": title, "intro": ""},
@@ -198,14 +198,14 @@ def _gallery_content(title: str, collection: str, *, show_price: bool) -> dict[s
     }
 
 
-def _collection_key(path: str) -> str:
+def collection_key(path: str) -> str:
     """The media collection a gallery page shows: the page's own address picks it."""
     return slugify(path.strip("/"), fallback="gallery")
 
 
 def _collection_page(collection: ImportCollection, spec: ApplySpec, order: int) -> PageSpec:
     path = page_path(collection.path, collection.title)
-    slug = _collection_key(path)
+    slug = collection_key(path)
     extra = 0
     untitled = []
     for product in collection.products:
@@ -237,13 +237,13 @@ def _collection_page(collection: ImportCollection, spec: ApplySpec, order: int) 
         )
     return PageSpec(
         title=collection.title, path=path, template="media", nav_label=collection.title,
-        nav_order=order, content=_gallery_content(collection.title, slug, show_price=True),
+        nav_order=order, content=gallery_content(collection.title, slug, show_price=True),
     )
 
 
-def _gallery_page(page: ImportPage, spec: ApplySpec, order: int) -> PageSpec:
+def gallery_page(page: ImportPage, spec: ApplySpec, order: int) -> PageSpec:
     path = page_path(page.path, page.title)
-    slug = _collection_key(path)
+    slug = collection_key(path)
     images = [block for block in page.blocks if block.type == "image"]
     for index, block in enumerate(images):
         spec.media.append(MediaSpec(
@@ -252,5 +252,5 @@ def _gallery_page(page: ImportPage, spec: ApplySpec, order: int) -> PageSpec:
         ))
     return PageSpec(
         title=page.title, path=path, template="media",
-        nav_label=page.title, nav_order=order, content=_gallery_content(page.title, slug, show_price=False),
+        nav_label=page.title, nav_order=order, content=gallery_content(page.title, slug, show_price=False),
     )

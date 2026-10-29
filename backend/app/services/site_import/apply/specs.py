@@ -55,3 +55,5 @@ class ApplySpec:
     menu_group: MenuGroupSpec | None = None
     media: list[MediaSpec] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    # Set as the site's style guide when it has none (an import onto a starter).
+    style_guide: str = ""

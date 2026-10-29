@@ -1,0 +1,130 @@
+from __future__ import annotations
+
+import pytest
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.cms.starters import STARTERS
+from app.models import CmsPage, Media
+from app.schemas.site_import import ImportBlock, ImportPlan
+from app.services.menu.queries import get_menu_db
+from app.services.site_config.style_guide import get_style_guide
+from app.services.site_import.apply.onto_starter import build_starter_spec
+from app.services.site_import.apply.specs import ApplySpec
+from app.services.site_import.apply.writer import apply_spec
+from app.services.site_import.squarespace.reader import read_squarespace_site
+from app.services.sites.context import use_site
+from app.services.sites.setup import create_new_site
+from tests.support.helpers.site_import import (
+    BASE,
+    FixtureFetcher,
+    with_second_collection,
+)
+
+MAKER = STARTERS["maker_studio"]
+
+
+def _plan() -> ImportPlan:
+    return with_second_collection(read_squarespace_site(BASE, FixtureFetcher()))
+
+
+def _spec(plan: ImportPlan | None = None) -> ApplySpec:
+    return build_starter_spec(plan or _plan(), MAKER, site_name="Studio Example", collection="jewelry", collection_label="Jewelry")
+
+
+@pytest.fixture(scope="module")
+def spec() -> ApplySpec:
+    return _spec()
+
+
+def _page(spec: ApplySpec, path: str):
+    return next(page for page in spec.pages if page.path == path)
+
+
+def test_shop_collections_become_categories_of_one_collection(spec: ApplySpec) -> None:
+    pieces = [media for media in spec.media if media.category]
+    assert {(m.collection, m.category) for m in pieces} == {("jewelry", "rings"), ("jewelry", "bracelets")}
+
+
+def test_sold_pieces_say_sold_and_carry_no_tag(spec: ApplySpec) -> None:
+    sold = [media for media in spec.media if media.price == "Sold"]
+    assert sold and all(media.tags == [] for media in sold)
+
+
+def test_each_category_has_a_gallery_under_the_collection_grouped_in_the_menu(spec: ApplySpec) -> None:
+    galleries = [page.path for page in spec.pages if page.template == "media"]
+    # A photo gallery of the old site (/welcome) stays its own gallery.
+    assert galleries == ["/jewelry", "/jewelry/rings", "/jewelry/bracelets", "/welcome"]
+    assert spec.menu_group is not None and spec.menu_group.label == "Jewelry"
+    assert spec.menu_group.paths == ["/jewelry/rings", "/jewelry/bracelets"]
+
+
+def test_home_is_made_of_the_starters_templates(spec: ApplySpec) -> None:
+    layouts = [section["layout"] for section in _page(spec, "/").content["sections"]]
+    assert layouts[:2] == ["slot_section.hero", "slot_section.collection_showcase"]
+    assert "slot_section.collections" in layouts
+
+
+def test_the_collection_cards_lead_to_each_category_with_one_of_its_pieces(spec: ApplySpec) -> None:
+    home = _page(spec, "/").content["sections"]
+    cards = next(s for s in home if s["layout"] == "slot_section.collections")["content"]["values"]["collections"]
+    assert [card["link"]["href"] for card in cards] == ["/jewelry/rings", "/jewelry/bracelets"]
+    assert all(card["photo"]["media"].startswith(("rings-", "bracelets-")) for card in cards)
+
+
+def test_text_pages_are_made_of_template_sections(spec: ApplySpec) -> None:
+    sections = _page(spec, "/about").content["sections"]
+    assert sections and all(section["type"] == "slot_section" for section in sections)
+
+
+def test_starter_pages_with_nothing_to_fill_them_are_not_made(spec: ApplySpec) -> None:
+    assert "/commissions" not in {page.path for page in spec.pages}
+    assert any("Commissions" in note for note in spec.notes)
+
+
+def test_text_too_long_for_its_field_is_shortened_and_noted() -> None:
+    plan = _plan()
+    home = next(page for page in plan.pages if page.kind == "home")
+    home.blocks.insert(0, ImportBlock(type="paragraph", text="A sentence that goes on. " * 30))
+    spec = _spec(plan)
+    hero = _page(spec, "/").content["sections"][0]["content"]["values"]
+    assert len(hero["intro"]) <= 300 and hero["intro"].endswith(".")
+    assert any(note.startswith("Home: the text was longer") for note in spec.notes)
+
+
+@pytest.fixture
+def applied(db: Session) -> int:
+    site_id = create_new_site(db, name="Studio Example").id
+    with use_site(site_id):
+        apply_spec(db, _spec(), FixtureFetcher())
+    return site_id
+
+
+def test_every_page_saves_through_the_page_checks(db: Session, applied: int) -> None:
+    pages = {page.path for page in db.execute(select(CmsPage).where(CmsPage.site_id == applied)).scalars()}
+    assert {"/", "/jewelry", "/jewelry/rings", "/jewelry/bracelets", "/about", "/contact"} <= pages
+
+
+def test_pieces_get_addresses_under_their_category(db: Session, applied: int) -> None:
+    rows = db.execute(select(Media).where(Media.site_id == applied, Media.category == "rings")).scalars().all()
+    assert rows and all(row.collection == "jewelry" and row.slug for row in rows)
+
+
+def test_the_menu_groups_the_categories_under_the_collection(db: Session, applied: int) -> None:
+    with use_site(applied):
+        menu = get_menu_db(db)
+    jewelry = next(item for item in menu.items if item.label == "Jewelry")
+    assert [child.label for child in jewelry.children] == ["Rings", "Bracelets"]
+
+
+def test_the_starters_style_guide_is_set(db: Session, applied: int) -> None:
+    with use_site(applied):
+        assert get_style_guide(db).style_guide == MAKER.style_guide
+
+
+def test_lines_that_were_only_a_link_label_are_not_used_as_words() -> None:
+    plan = _plan()
+    home = next(page for page in plan.pages if page.kind == "home")
+    home.blocks.insert(0, ImportBlock(type="paragraph", text="PLEASE CLICK HERE"))
+    hero = _page(_spec(plan), "/").content["sections"][0]["content"]["values"]
+    assert hero.get("intro") != "PLEASE CLICK HERE"
