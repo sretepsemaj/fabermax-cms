@@ -3,7 +3,8 @@
 Status: drafted 2026-10-29. T1 done (looks, tags, hints and sample text
 on the three built-in layouts). T2 done (eleven templates, three looks
 each, and the templates page). T3 done (the maker studio type, four maker
-templates, recipes and starter). Next: T4. Replaces the order of S5 and S6 in
+templates, recipes and starter). T4 done (Joyce on the maker starter). T5a done
+(the import organizer). Next: T5b. Replaces the order of S5 and S6 in
 `agent-sections-plan.md`: hand-designed templates come first, and the
 agent's main job becomes choosing and filling them, not designing.
 
@@ -299,6 +300,19 @@ her site is published.
 The brief, its contract and checks, and "Ask Orion" in the editor carrying
 it out. The section builder becomes its fallback. Costs measured per
 request, as in S4.
+
+Split in two, as the first real import showed the larger need:
+
+- **T5a, the import organizer.** Done 2026-10-29
+  (`import-organizer.md`): `import_squarespace.py --orion` has Orion plan
+  an imported site's pages from the starter's templates, merging, dropping
+  (with reasons) and filling them with the old site's content by id; code
+  checks every reference and section, and `--outline latest --apply`
+  applies the reviewed plan. Mary Silverwood's site: About merged from three
+  pages with her whole CV, a Press page of her PDFs, Contact with Joyce's
+  words and photo; about ten cents.
+- **T5b, "Ask Orion" in the editor.** The brief for one request on a page,
+  as described above. Next.
 
 ### T6: Starters at signup (M)
 
