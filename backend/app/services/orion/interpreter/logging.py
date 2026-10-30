@@ -24,7 +24,7 @@ def log_attempt(
             step="ask",
             layer="service",
             event_type="interpreter.attempt",
-            status="ok" if outcome in ("change", "question", "design") else "error",
+            status="ok" if outcome in ("change", "question", "design", "elsewhere") else "error",
             request_id=request_id,
             input_data={"model_input": model_input},
             output_data={"answer": result.output, "outcome": outcome, "model_status": result.status},

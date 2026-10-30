@@ -13,6 +13,7 @@ from typing import Any, Literal
 from sqlalchemy.orm import Session
 
 from app.core import config
+from app.services.orion.help.guide import SCREENS
 from app.services.orion.model import OrionModelResult, run_orion_json_model
 
 from .changes import Refused, apply_answer
@@ -26,14 +27,17 @@ MAX_ATTEMPTS = 2
 @dataclass
 class PageAnswer:
     # change: sections is the page after the change; question: Orion asks one thing first;
-    # design: no template can do it; refused: the answer failed the checks twice;
+    # design: no template can do it; elsewhere: it is done on another screen (link, link_label);
+    # refused: the answer failed the checks twice;
     # unavailable: the model could not be called (off, no key, an error).
-    status: Literal["change", "question", "design", "refused", "unavailable"]
+    status: Literal["change", "question", "design", "elsewhere", "refused", "unavailable"]
     model: str
     sections: list[dict[str, Any]] | None = None
     summary: str = ""
     question: str = ""
     changes: list[str] = field(default_factory=list)
+    link: str | None = None
+    link_label: str | None = None
     attempts: int = 0
     problems: list[str] = field(default_factory=list)
     input_tokens: int = 0
@@ -62,9 +66,12 @@ def ask_about_page(db: Session, request: PageRequest) -> PageAnswer:
             return answer
         kind = str(output.get("kind") or "")
         answer.summary = str(output.get("summary") or "")
-        if kind in ("question", "design"):
-            answer.status = "question" if kind == "question" else "design"
+        if kind in ("question", "design", "elsewhere"):
+            answer.status = "question" if kind == "question" else "design" if kind == "design" else "elsewhere"
             answer.question = str(output.get("question") or "")
+            screen = SCREENS.get(str(output.get("screen") or ""))
+            if kind == "elsewhere" and screen is not None:
+                answer.link, answer.link_label = screen[0], f"Open {screen[1]}"
             log_attempt(request_id=request_id, attempt=attempt, model_input=model_input, result=result,
                         outcome=kind, problem="", seconds=seconds)
             return answer

@@ -40,5 +40,6 @@ export function workflowDomainForPath(pathname: string): OrionWorkflowDomain {
 	if (pathname.startsWith('/admin/site-profile')) return 'site_profile';
 	if (pathname.startsWith('/admin/site')) return 'site_config';
 	if (pathname.startsWith('/admin/headerNav')) return 'header_nav';
-	return 'site_profile';
+	// Every other screen (pages, a page editor, media...) gets Help, not a setup step.
+	return 'admin_home';
 }

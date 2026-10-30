@@ -1,4 +1,5 @@
 import type { OrionAdminHomeDecision } from '../../../../core/workflow/adminHome';
+import type { HelpAnswer } from '../../../api/help';
 import type { OrionMessage, OrionPageContext } from '../../../../core/types';
 import type { OrionAdminHomeLabels } from '../context/labels';
 
@@ -26,16 +27,12 @@ function routeActionLabel(route: string | null | undefined, labels: OrionAdminHo
 export function createAdminHomeSeedMessage(
 	context: OrionPageContext,
 	labels: OrionAdminHomeLabels,
+	withStartButton = true,
 ): OrionMessage {
 	return {
 		role: 'assistant',
 		text: context.prompt,
-		actions: [
-			{
-				id: 'start_step_01',
-				label: labels.startStep01,
-			},
-		],
+		actions: withStartButton ? [{ id: 'start_step_01', label: labels.startStep01 }] : undefined,
 	};
 }
 
@@ -69,4 +66,16 @@ export function shouldReseedAdminHomeMessages(messages: OrionMessage[]): boolean
 		messages[0]?.role === 'assistant' &&
 		!messages[0]?.actions?.some((action) => action.id === 'start_step_01')
 	);
+}
+
+/** Help's answer, with its one button: open a screen, or a page with the request in Ask Orion. */
+export function createHelpMessage(answer: HelpAnswer, labels: OrionAdminHomeLabels): OrionMessage {
+	return {
+		role: 'assistant',
+		text: answer.answer || labels.adminHomeFallbackAnswer,
+		actions:
+			answer.href && answer.action_label
+				? [{ id: answer.action === 'ask_orion' ? 'ask_orion' : 'route_to_step', label: answer.action_label, href: answer.href }]
+				: undefined,
+	};
 }

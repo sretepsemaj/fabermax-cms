@@ -1,7 +1,7 @@
 import type { OrionMessageAction } from '../../../../core/types';
 import { ADMIN_HOME_ACTIONS } from '../../adminHome/workflow';
 
-const SHELL_ACTIONS: OrionMessageAction['id'][] = ['route_to_step'];
+const SHELL_ACTIONS: OrionMessageAction['id'][] = ['route_to_step', 'ask_orion'];
 const ADMIN_HOME_MESSAGE_ACTIONS: OrionMessageAction['id'][] = [...ADMIN_HOME_ACTIONS];
 
 const SITE_PROFILE_ACTIONS: OrionMessageAction['id'][] = [

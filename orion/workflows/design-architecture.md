@@ -174,7 +174,8 @@ Orion appears in three places, all with the same rules:
 |---|---|---|
 | Import organizer | plans a whole imported site | done (T5a, `import-organizer.md`) |
 | "Ask Orion" in the editor | one request on a page: "put my new necklaces first" | done for operators (T5b, `interpreter.md`) |
-| Section builder | designs a new section when no template fits | exists, the fallback |
+| Section builder | designs a new section when no template fits | exists, the fallback, offered by Ask Orion |
+| Help (the chat) | answers how-to questions, points to the right screen or to Ask Orion; changes nothing | done (`interpreter.md`, Help) |
 
 ## How to add things the right way
 

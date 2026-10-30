@@ -1,7 +1,8 @@
 # The Interpreter: "Ask Orion" in the Page Editor
 
 Status: first version 2026-10-30 (templates-plan.md, T5b). Operators only
-for now. Code: `backend/app/services/orion/interpreter/`, the card
+for now. Ask Orion is a panel that floats over the page editor (bottom left;
+Help is bottom right). Code: `backend/app/services/orion/interpreter/`, the card
 `frontend/src/features/pages/sections/admin/AskOrionCard.astro` and
 `editor/ask.ts`. Layer 5 in `design-architecture.md`.
 
@@ -38,8 +39,11 @@ the page keeps it.
 ```
 
 - `kind`: `change`; `question` when the request is too unclear ("make it
-  nicer": it asks one short question); `design` when no template can do it
-  (the editor points to "Build a section with Orion").
+  nicer": it asks one short question); `elsewhere` when it is done on
+  another screen ("make the buttons green": Site settings, with a link);
+  `design` when no template can do it: the panel offers "Design it with
+  Orion", which asks the section builder for a new section and adds it at
+  the end, unsaved.
 - `order`: the sections after the change; one left out is removed.
 - `updates`: a new look, a new template, or slot values, for the sections
   the request is about. `{"from": "story"}` moves a slot's content whole
@@ -76,6 +80,16 @@ five seconds: about two cents. Each call is logged (`view_orion_log.py`).
   most templates have.
 - "Without the photo" was refused at first: dropping content on purpose
   is now said with `null`.
+
+## Help, the chat
+
+The chat at the bottom right of every admin screen is **Help**
+(`services/orion/help/`, small model): it answers how-to questions from a
+written guide to the admin (`help/guide.py`) and offers one button to the
+right screen. Asked for a change to a page, it offers "Open <page> with Ask
+Orion", which opens that page with the request in this panel (or fills the
+panel, without a reload, when the page is already open). Help never changes
+the site. The setup steps keep their own chat on their screens.
 
 ## Next
 

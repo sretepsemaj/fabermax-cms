@@ -1,9 +1,9 @@
 {
   "admin.orion.admin_home.step": "",
-  "admin.orion.admin_home.title": "Admin Home",
-  "admin.orion.admin_home.goal": "Explain the setup path and help the admin start the first step.",
-  "admin.orion.admin_home.prompt": "Welcome! I’m Orion. I can help you set up this website step by step.\n\nThis admin home page shows the main steps we’ll work through to get the site ready. I can answer questions about any step, or we can get started now.",
+  "admin.orion.admin_home.title": "Help",
+  "admin.orion.admin_home.goal": "Answer questions about the admin and point the way.",
+  "admin.orion.admin_home.prompt": "Hi! This is Help. Ask me how to do anything in the admin, or where to find it, and I’ll point the way.\n\nNew here? The setup steps on the admin home page are the place to begin.",
   "admin.orion.admin_home.start_step_01": "Start Step 01",
   "admin.orion.admin_home.open_step": "Open step",
-  "admin.orion.admin_home.fallback_answer": "I can help explain the setup steps, or we can start with Step 01: Site Profile."
+  "admin.orion.admin_home.fallback_answer": "Ask me how to do something in the admin, or where to find it."
 }

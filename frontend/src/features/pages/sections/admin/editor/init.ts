@@ -5,7 +5,7 @@ import { inputValue, readSections, registryData, sectionId } from './read';
 import { refreshSummaries } from './summary';
 import { buildSlotEditors, handleSlotListClick, readSlotContent, type LayoutGuide } from './slot';
 import { handleOrionClick, type OrionHandlers } from './orion';
-import { handleAskClick, type AskHandlers } from './ask';
+import { handleAskClick, initAskOrion, type AskHandlers } from './ask';
 
 function sync(editor: HTMLElement): void {
 	// Keep both sets of fields in the DOM so switching layouts does not discard
@@ -157,6 +157,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		};
 
 		const ask: AskHandlers = {
+			add: appendSection,
 			read: () => readSections(editor),
 			replaceAll: (sections) => {
 				list.replaceChildren(...sections.map((section) => sectionItem(section, registry, template)));
@@ -245,6 +246,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			selectSection(editor, item.dataset.sectionId || '');
 		});
 
+		initAskOrion(editor);
 		updatePicker(editor);
 		updateMoveButtons(editor);
 		updateThumbnailControls(editor);
