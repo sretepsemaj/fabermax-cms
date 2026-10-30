@@ -144,3 +144,26 @@
 @media (prefers-reduced-motion: reduce) {
 	.fm-zoom { transition: none; transform: none !important; }
 }
+
+/* fm-marquee: a row of photos wider than the screen drifts slowly to its end and back
+   (fm-marquee-reverse starts the other way), --site-motion-marquee each way; it pauses
+   while pointed at or focused, and with the pause button (fm-marquee-toggle, added by
+   MotionControls.astro). Its frame, fm-marquee-frame, hides what overflows while it
+   moves, and lets the row be swiped when nothing moves (motion none, or a visitor who
+   asks for less motion). */
+@keyframes fm-marquee {
+	from { transform: translateX(0); }
+	to { transform: translateX(min(0px, calc(100cqw - 100%))); }
+}
+.fm-marquee-frame { container-type: inline-size; overflow-x: var(--site-motion-scroll, clip); overscroll-behavior-x: contain; }
+.fm-marquee { width: max-content; animation: fm-marquee var(--site-motion-marquee, 70s) ease-in-out infinite alternate; animation-play-state: var(--site-motion-marquee-state, running); }
+.fm-marquee-reverse { animation-direction: alternate-reverse; }
+.fm-marquee-frame:hover .fm-marquee, .fm-marquee-frame:focus-within .fm-marquee, [data-marquee-paused] .fm-marquee { animation-play-state: paused; }
+/* fm-marquee-controls: where a moving gallery's pause button goes; it holds nothing else. */
+.fm-marquee-controls { display: contents; }
+.fm-marquee-toggle { display: var(--site-motion-toggle, inline-flex); align-items: center; gap: 0.4em; min-height: 44px; padding-inline: 0.75rem; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: var(--site-text-small); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+	.fm-marquee { animation: none; }
+	.fm-marquee-frame { overflow-x: auto; }
+	.fm-marquee-toggle { display: none; }
+}

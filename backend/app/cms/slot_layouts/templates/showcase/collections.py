@@ -42,9 +42,16 @@ COLLECTIONS = BuiltinLayout(
 :scope[data-variant="wide"] .sets-list {{ grid-template-columns: minmax(0, 1fr); }}
 @media (min-width: 48rem) {{ :scope[data-variant="wide"] .sets-list {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
 :scope[data-variant="wide"] .sets-photo {{ aspect-ratio: 3 / 2; }}
+@media (hover: hover) {{
+  :scope[data-variant="reveal"] .sets-card {{ gap: 0; }}
+  :scope[data-variant="reveal"] .sets-words {{ position: absolute; inset: 0; align-content: end; padding: var(--site-space-3); border-radius: var(--site-radius-card); box-shadow: inset 0 -7rem 4rem -3rem color-mix(in srgb, var(--site-color-text) 70%, transparent); opacity: 0; transform: translateY(0.5rem); transition: opacity 300ms ease, transform 300ms ease; }}
+  :scope[data-variant="reveal"] .sets-name, :scope[data-variant="reveal"] .sets-text {{ color: var(--site-color-bg); }}
+  :scope[data-variant="reveal"] .sets-card:hover .sets-words, :scope[data-variant="reveal"] .sets-card:focus-within .sets-words {{ opacity: 1; transform: none; }}
+}}
 {soft_band()}""",
     variants=(Variant("cards", "Cards, name under the photo", "classic"), Variant("tiles", "Tiles, name over the photo", "bold"),
-              Variant("wide", "Two wide cards a row", "modern"), Variant("soft_band", "Cards, on a soft background", "calm")),
+              Variant("wide", "Two wide cards a row", "modern"), Variant("soft_band", "Cards, on a soft background", "calm"),
+              Variant("reveal", "Photos only; the name appears when pointed at", "modern")),
     job="showcase",
     page_kinds=("home", "content"),
     use_when="two to six groups of work, each a card with a photo leading to its page or another site",

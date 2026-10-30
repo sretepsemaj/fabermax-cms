@@ -36,12 +36,19 @@ COLLECTION_SHOWCASE = BuiltinLayout(
 .showcase-title:hover {{ text-decoration: underline; text-underline-offset: 0.25em; }}
 .showcase-all {{ justify-self: start; }}
 {soft_band()}
+@media (hover: hover) {{
+  :scope[data-variant="reveal"] .showcase-card .fm-card-body {{ position: absolute; inset: 0; align-content: end; padding: var(--site-space-3); border-radius: var(--site-radius-card); box-shadow: inset 0 -7rem 4rem -3rem color-mix(in srgb, var(--site-color-text) 70%, transparent); opacity: 0; transform: translateY(0.5rem); transition: opacity 300ms ease, transform 300ms ease; }}
+  :scope[data-variant="reveal"] .showcase-title, :scope[data-variant="reveal"] .showcase-card .fm-price {{ color: var(--site-color-bg); }}
+  :scope[data-variant="reveal"] .showcase-card:hover .fm-card-body, :scope[data-variant="reveal"] .showcase-card:focus-within .fm-card-body {{ opacity: 1; transform: none; }}
+  :scope[data-variant="reveal"] .showcase-photo {{ object-fit: cover; }}
+}}
 @media (min-width: 64rem) {{
   :scope[data-variant="large_first"] .fm-grid > :first-child {{ grid-column: span 2; grid-row: span 2; }}
   :scope[data-variant="large_first"] .fm-grid > :first-child .fm-card-title {{ font-size: var(--site-text-h3); }}
 }}""",
     variants=(Variant("grid", "A grid", "classic"), Variant("large_first", "The first piece large", "bold"),
-              Variant("soft_band", "A grid, on a soft background", "calm")),
+              Variant("soft_band", "A grid, on a soft background", "calm"),
+              Variant("reveal", "Photos only; name and price appear when pointed at", "modern")),
     job="showcase",
     page_kinds=("home", "content"),
     use_when="showing several pieces of one collection, with prices, kept up to date as pieces are added",
