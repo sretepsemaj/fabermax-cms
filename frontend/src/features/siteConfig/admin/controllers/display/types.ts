@@ -6,9 +6,6 @@ export type DisplayLabels = {
 	previewStatus: string;
 	stagedStatus: string;
 	goBack: string;
-	yes: string;
-	no: string;
-	defaultValue: string;
 };
 
 export type SavedDisplay = {
@@ -28,7 +25,6 @@ export type DisplayElements = BrandingElements & {
 	themeApplyButton: HTMLButtonElement | null;
 	componentsApplyButton: HTMLButtonElement | null;
 	statusEl: HTMLElement | null;
-	summaryValueEls: HTMLElement[];
 	formEl: HTMLFormElement | null;
 	saveButton: HTMLButtonElement | null;
 	primaryFontInput: HTMLSelectElement | null;

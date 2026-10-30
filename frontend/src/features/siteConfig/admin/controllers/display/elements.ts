@@ -1,4 +1,4 @@
-// Finds the display's elements on the page and scrolls to a settings card.
+// Finds the display's elements on the page, and opens and scrolls to a settings card.
 import type { DisplayElements } from './types';
 
 const SITE_CONFIG_CARD_SELECTORS: Record<string, string> = {
@@ -14,7 +14,6 @@ export const SITE_CONFIG_CARD_FOCUS_OFFSET_PX = 96;
 export function collectDisplayElements(root: HTMLElement): DisplayElements {
 	return {
 		statusEl: root.querySelector('[data-site-config-display-status]'),
-		summaryValueEls: Array.from(root.querySelectorAll<HTMLElement>('[data-site-config-summary-value]')),
 		formEl: root.querySelector('form'),
 		saveButton: root.querySelector('form button[type="submit"]'),
 		brandingApplyButton: root.querySelector('.site-config-branding-apply button'),
@@ -37,6 +36,8 @@ export function scrollToSiteConfigCard(root: HTMLElement, cardKey: string): void
 	if (!selector) return;
 	const card = root.querySelector<HTMLElement>(selector);
 	if (!card) return;
+	const fold = card.querySelector<HTMLDetailsElement>('details.admin-fold');
+	if (fold) fold.open = true;
 
 	const targetTop = Math.max(window.scrollY + card.getBoundingClientRect().top - SITE_CONFIG_CARD_FOCUS_OFFSET_PX, 0);
 	window.scrollTo({

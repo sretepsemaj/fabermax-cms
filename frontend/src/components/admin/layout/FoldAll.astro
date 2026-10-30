@@ -1,0 +1,21 @@
+---
+// "Open all · Close all" for a screen of folding parts (AdminSection with `collapsible`).
+// It opens or closes every part on the screen, and each part remembers it as if clicked.
+---
+
+<p class="admin-fold-all flex justify-end gap-2 text-sm text-[var(--site-color-text-muted)]">
+	<button type="button" class="underline-offset-4 hover:underline" data-fold-all="open">Open all</button>
+	<span aria-hidden="true">·</span>
+	<button type="button" class="underline-offset-4 hover:underline" data-fold-all="close">Close all</button>
+</p>
+
+<script>
+	document.querySelectorAll<HTMLButtonElement>('[data-fold-all]').forEach((button) => {
+		button.addEventListener('click', () => {
+			const open = button.dataset.foldAll === 'open';
+			document.querySelectorAll<HTMLDetailsElement>('details.admin-fold').forEach((fold) => {
+				fold.open = open;
+			});
+		});
+	});
+</script>

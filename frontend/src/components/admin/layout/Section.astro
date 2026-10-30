@@ -2,7 +2,9 @@
 // A titled part of an admin screen. With `collapsible`, its title bar opens and closes it
 // (the browser's own details and summary, so a keyboard and a screen reader work as they
 // should), with an arrow, and a short summary of what is inside shown while it is closed.
-// `cardKey` lets the screen remember, in this browser, which parts were left open.
+// The summary is text, or a `summary` slot for anything more (a row of colors).
+// `cardKey` lets the screen remember, in this browser, which parts were left open; a link to
+// something inside a closed part (#style-guide) opens it.
 interface Props {
 	title?: string;
 	description?: string;
@@ -14,14 +16,15 @@ interface Props {
 }
 
 const { title, description, class: className = '', collapsible = false, open = false, summary = '', cardKey = '' } = Astro.props;
+const hasSummary = Boolean(summary) || Astro.slots.has('summary');
 ---
 
 {collapsible ? (
-	<details class:list={['admin-fold grid gap-4', className]} open={open} data-fold-key={cardKey || undefined}>
+	<details class:list={['admin-fold', className]} open={open} data-fold-key={cardKey || undefined}>
 		<summary class="admin-fold__bar">
 			<span class="admin-fold__arrow" aria-hidden="true">▸</span>
 			<span class="admin-fold__title">{title}</span>
-			{summary && <span class="admin-fold__summary">{summary}</span>}
+			{hasSummary && <span class="admin-fold__summary">{summary}<slot name="summary" /></span>}
 		</summary>
 		<div class="grid gap-4 pt-4">
 			{description && <p class="text-sm text-[var(--site-color-text-muted)]">{description}</p>}
@@ -109,4 +112,8 @@ const { title, description, class: className = '', collapsible = false, open = f
 			}
 		});
 	});
+	// A link to a part, or to something inside a closed part, opens it and the parts around it.
+	const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+	for (let fold = target?.closest('details') ?? target?.querySelector('details'); fold; fold = fold.parentElement?.closest('details')) fold.open = true;
+	target?.scrollIntoView();
 </script>

@@ -6,11 +6,12 @@ import Button from '../../../../components/ui/Button.astro';
 
 import type { SiteConfig } from '../../core/types';
 import { DEFAULT_SITE_THEME } from '../../core/theme/defaults';
-import { THEME_CONTRASTS, THEME_MOTIONS, THEME_SPACINGS, THEME_TEXT_SIZES } from '../../../../components/tokens/scale';
+import { THEME_CONTRASTS, THEME_TEXT_SIZES } from '../../../../components/tokens/scale';
 import {
 	DEFAULT_SITE_FONT_KEY,
 	resolveSiteFontKey,
 	SITE_FONT_OPTIONS,
+	siteFontLabelForValue,
 } from '../../core/theme';
 
 type Props = {
@@ -29,9 +30,19 @@ function primaryFontValue(value: string | null | undefined): string {
 function optionalFontValue(value: string | null | undefined): string {
 	return resolveSiteFontKey(value) ?? '';
 }
+
+// The fonts in use, each named once: "Lora · Inter".
+const fontNames = [siteFontLabelForValue(primaryFontValue(themeFonts.primary)), ...[themeFonts.brand, themeFonts.nav].filter((value) => resolveSiteFontKey(value)).map((value) => siteFontLabelForValue(value))];
+const summary = [...new Set(fontNames)].join(' · ');
 ---
 
-<AdminSection title={t('admin.site_config.typography.title', 'Typography')} description={t('admin.site_config.typography.description', 'Set the primary site font first, then optional brand and nav fonts. Blank brand or nav fonts inherit the primary font.')}> 
+<AdminSection
+	collapsible
+	cardKey="fonts"
+	summary={summary}
+	title={t('admin.site_config.typography.title', 'Fonts and sizes')}
+	description={t('admin.site_config.typography.description', 'Set the primary site font first, then optional brand and nav fonts. Blank brand or nav fonts inherit the primary font.')}
+>
 	<AdminField
 		label={t('admin.site_config.typography.primary_font', 'Primary font')}
 		forId="primary_font"
@@ -80,7 +91,7 @@ function optionalFontValue(value: string | null | undefined): string {
 		</AdminSelect>
 	</AdminField>
 
-	<div class="grid gap-3 sm:grid-cols-3">
+	<div class="grid gap-3 sm:grid-cols-2">
 		<AdminField
 			label={t('admin.site_config.typography.text_size', 'Text size')}
 			forId="scale_text_size"
@@ -103,33 +114,11 @@ function optionalFontValue(value: string | null | undefined): string {
 				))}
 			</AdminSelect>
 		</AdminField>
-		<AdminField
-			label={t('admin.site_config.typography.spacing', 'Spacing')}
-			forId="scale_spacing"
-			help={t('admin.site_config.typography.spacing_help', 'How much room there is between things.')}
-		>
-			<AdminSelect id="scale_spacing" name="scale_spacing">
-				{THEME_SPACINGS.map((value) => (
-					<option value={value} selected={scale.spacing === value}>{t(`admin.site_config.typography.spacing_${value}`, value)}</option>
-				))}
-			</AdminSelect>
-		</AdminField>
-		<AdminField
-			label={t('admin.site_config.typography.motion', 'Motion')}
-			forId="scale_motion"
-			help={t('admin.site_config.typography.motion_help', 'How much the site moves as visitors scroll and point. Visitors who ask their device for less motion always get none.')}
-		>
-			<AdminSelect id="scale_motion" name="scale_motion">
-				{THEME_MOTIONS.map((value) => (
-					<option value={value} selected={scale.motion === value}>{t(`admin.site_config.typography.motion_${value}`, value)}</option>
-				))}
-			</AdminSelect>
-		</AdminField>
 	</div>
 
 	<div class="grid gap-2">
 		<p class="text-sm text-[var(--site-color-text-muted)]">
-			Review the card. If it looks right, click APPLY to continue to Theme.
+			Review the card. If it looks right, click APPLY to continue to Colors.
 		</p>
 		<div class="site-config-typography-apply flex items-center gap-3">
 			<Button type="button">APPLY</Button>

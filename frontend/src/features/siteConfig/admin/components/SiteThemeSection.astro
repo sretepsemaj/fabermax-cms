@@ -1,4 +1,6 @@
 ---
+// Colors: the header, the page and the footer, each folding on its own. A closed bar shows
+// its colors as dots, so the palette can be seen without opening anything.
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminColorField from '../../../../components/admin/fields/ColorField.astro';
 import Button from '../../../../components/ui/Button.astro';
@@ -20,6 +22,8 @@ type Props = {
 };
 
 const { colorFields, t } = Astro.props;
+const DOTS = ['header_bg', 'page_bg', 'page_text', 'button_bg', 'footer_bg'];
+const dots = (fields: Array<ThemeField<SiteThemeColorKey>>) => fields.filter((field) => field.value);
 const sections: Array<{
 	key: 'header' | 'main' | 'footer';
 	title: string;
@@ -48,33 +52,38 @@ const sections: Array<{
 ---
 
 <AdminSection
-	title={t('admin.site_config.theme.title', 'Theme')}
+	collapsible
+	cardKey="colors"
+	title={t('admin.site_config.theme.title', 'Colors')}
 	description={t('admin.site_config.theme.description', 'Set the site color palette used across backgrounds, text, borders, and buttons.')}
 >
-	<div class="grid gap-6">
+	<span slot="summary" class="site-color-dots">
+		{dots(colorFields.filter((field) => DOTS.includes(field.key))).map((field) => <span class="site-color-dot" style={`background:${field.value}`} title={field.label}></span>)}
+	</span>
+	<div class="grid gap-4">
 		{sections.map((section) => (
-			<div class="grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] p-4">
-				<div>
-					<h3 class="text-sm font-semibold text-[var(--site-color-text)]">{section.title}</h3>
-					<p class="mt-1 text-sm text-[var(--site-color-text-muted)]">{section.description}</p>
-				</div>
-
-				<div class="grid gap-4 sm:grid-cols-2">
-					{section.fields.map((field) => (
-						<AdminColorField
-							label={field.label}
-							id={field.id}
-							name={field.name}
-							value={field.value}
-						/>
-					))}
-				</div>
+			<div class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] p-4">
+				<AdminSection collapsible cardKey={`colors-${section.key}`} title={section.title} description={section.description}>
+					<span slot="summary" class="site-color-dots">
+						{dots(section.fields).map((field) => <span class="site-color-dot" style={`background:${field.value}`} title={field.label}></span>)}
+					</span>
+					<div class="grid gap-4 sm:grid-cols-2">
+						{section.fields.map((field) => (
+							<AdminColorField
+								label={field.label}
+								id={field.id}
+								name={field.name}
+								value={field.value}
+							/>
+						))}
+					</div>
+				</AdminSection>
 			</div>
 		))}
 
 		<div class="grid gap-2">
 			<p class="text-sm text-[var(--site-color-text-muted)]">
-				Review the card. If it looks right, click APPLY to continue to Components.
+				Review the card. If it looks right, click APPLY to continue to Shapes and spacing.
 			</p>
 			<div class="site-config-theme-apply flex items-center gap-3">
 				<Button type="button">APPLY</Button>
@@ -82,3 +91,17 @@ const sections: Array<{
 		</div>
 	</div>
 </AdminSection>
+
+<style>
+	.site-color-dots {
+		display: inline-flex;
+		gap: 0.25rem;
+		vertical-align: middle;
+	}
+	.site-color-dot {
+		width: 1rem;
+		height: 1rem;
+		border-radius: 999px;
+		border: 1px solid color-mix(in srgb, var(--site-color-text) 25%, transparent);
+	}
+</style>

@@ -1,14 +1,19 @@
 ---
+// Site settings: folding cards, closed at first, each showing what it holds on its bar
+// (Name and logo, Colors, Fonts and sizes, Motion, Shapes and spacing, Search), with Save
+// in a bar that stays at the bottom of the screen.
 import AdminCard from '../../../../components/admin/cards/Card.astro';
-import AdminSummaryPanel from '../../../../components/admin/cards/SummaryPanel.astro';
+import AdminFoldAll from '../../../../components/admin/layout/FoldAll.astro';
 import Button from '../../../../components/ui/Button.astro';
 
 import type { SiteConfig } from '../../core/types';
 import { resolveSiteTheme } from '../../core/theme';
+import { DEFAULT_SITE_THEME } from '../../core/theme/defaults';
 import SiteBrandingSection from './SiteBrandingSection.astro';
 import SiteTypographySection from './SiteTypographySection.astro';
 import SiteThemeSection from './SiteThemeSection.astro';
 import SiteComponentsSection from './SiteComponentsSection.astro';
+import SiteMotionSection from './SiteMotionSection.astro';
 import SiteSeoSection from './SiteSeoSection.astro';
 import {
 	getSiteThemeColorFields,
@@ -16,19 +21,13 @@ import {
 	getSiteThemeRadiusFields,
 } from '../forms/themeFields';
 
-type SummaryItem = {
-	key?: string;
-	label: string;
-	value: string;
-};
-
 type Props = {
 	site: SiteConfig;
-	summaryItems: SummaryItem[];
 	t: (key: string, fallback: string) => string;
 };
 
-const { site, summaryItems, t } = Astro.props;
+const { site, t } = Astro.props;
+const spacing = site.theme.scale?.spacing ?? DEFAULT_SITE_THEME.scale.spacing;
 const resolvedTheme = resolveSiteTheme(site.theme);
 const colorFields = getSiteThemeColorFields(resolvedTheme).map((field) => ({
 	...field,
@@ -52,46 +51,40 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 	data-preview-status={t('admin.site_config.preview_status', 'Preview from Orion. Review the suggested changes in the page before applying them.')}
 	data-staged-status={t('admin.site_config.staged_status', 'Draft from Orion is loaded here. Changes are not saved until you use the SAVE SETTINGS button.')}
 >
-	<AdminCard>
-		<div class="grid gap-3">
-			<p class="text-sm text-[var(--site-color-text)]" data-site-config-display-status hidden></p>
-			<p class="max-w-prose text-sm leading-6 text-[var(--site-color-text-muted)]">
-				{t('admin.site_config.manual_body', 'The manual controls below are a fallback for direct edits. Orion Step 02 remains the primary guided flow for staged identity and theme setup.')}
-			</p>
-		</div>
-	</AdminCard>
-
-	<AdminSummaryPanel items={summaryItems} />
+	<AdminFoldAll />
+	<p class="text-sm text-[var(--site-color-text)]" data-site-config-display-status hidden></p>
 
 	<form id="site_form" class="grid gap-6" method="POST" action="/admin/action/site/save">
 		<AdminCard class="site-config-branding-card">
 			<SiteBrandingSection site={site} t={t} />
 		</AdminCard>
 
-		<AdminCard class="site-config-typography-card">
-			<SiteTypographySection site={site} t={t} />
-		</AdminCard>
-
 		<AdminCard class="site-config-theme-card">
 			<SiteThemeSection colorFields={colorFields} t={t} />
 		</AdminCard>
 
+		<AdminCard class="site-config-typography-card">
+			<SiteTypographySection site={site} t={t} />
+		</AdminCard>
+
+		<AdminCard class="site-config-motion-card">
+			<SiteMotionSection site={site} t={t} />
+		</AdminCard>
+
 		<AdminCard class="site-config-components-card">
-			<SiteComponentsSection layoutFields={layoutFields} radiusFields={radiusFields} t={t} />
+			<SiteComponentsSection layoutFields={layoutFields} radiusFields={radiusFields} spacing={spacing} t={t} />
 		</AdminCard>
 
 		<AdminCard class="site-config-seo-card">
 			<SiteSeoSection site={site} t={t} />
 		</AdminCard>
 
-		<AdminCard>
-			<div class="flex items-center gap-3">
-				<Button type="submit">
-					{t('admin.site_config.actions.save', 'Save identity & theme')}
-				</Button>
-				<span id="status" class="text-sm text-[var(--site-color-text-muted)]"></span>
-			</div>
-		</AdminCard>
+		<div class="sticky bottom-0 z-30 -mx-1 flex items-center gap-3 rounded-[var(--site-radius-card)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-surface,#fff)] px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.08)]" data-save-bar>
+			<Button type="submit">
+				{t('admin.site_config.actions.save', 'Save settings')}
+			</Button>
+			<span id="status" class="text-sm text-[var(--site-color-text-muted)]"></span>
+		</div>
 	</form>
 </div>
 

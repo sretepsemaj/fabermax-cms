@@ -1,0 +1,34 @@
+---
+// Motion on its own card: how much the site moves (none, subtle, lively), seen at a glance
+// on the closed bar. Saved with the other settings, as scale_motion.
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../components/admin/fields/Field.astro';
+import AdminSelect from '../../../../components/admin/fields/Select.astro';
+
+import type { SiteConfig } from '../../core/types';
+import { DEFAULT_SITE_THEME } from '../../core/theme/defaults';
+import { THEME_MOTIONS } from '../../../../components/tokens/scale';
+
+type Props = {
+	site: SiteConfig;
+	t: (key: string, fallback: string) => string;
+};
+
+const { site, t } = Astro.props;
+const motion = site.theme.scale?.motion ?? DEFAULT_SITE_THEME.scale.motion;
+const summary = motion.charAt(0).toUpperCase() + motion.slice(1);
+---
+
+<AdminSection collapsible cardKey="motion" summary={summary} title={t('admin.site_config.typography.motion', 'Motion')}>
+	<AdminField
+		label={t('admin.site_config.typography.motion', 'Motion')}
+		forId="scale_motion"
+		help={t('admin.site_config.typography.motion_help', 'How much the site moves as visitors scroll and point. Visitors who ask their device for less motion always get none.')}
+	>
+		<AdminSelect id="scale_motion" name="scale_motion">
+			{THEME_MOTIONS.map((value) => (
+				<option value={value} selected={motion === value}>{t(`admin.site_config.typography.motion_${value}`, value)}</option>
+			))}
+		</AdminSelect>
+	</AdminField>
+</AdminSection>

@@ -1,5 +1,5 @@
 {
-  "admin.site_config.seo.title": "SEO defaults",
+  "admin.site_config.seo.title": "Search (SEO) defaults",
   "admin.site_config.seo.description": "Used when a page does not define its own SEO metadata.",
   "admin.site_config.seo.default_title": "Default SEO title (optional)",
   "admin.site_config.seo.default_title_help": "Used when a page does not define its own SEO title.",

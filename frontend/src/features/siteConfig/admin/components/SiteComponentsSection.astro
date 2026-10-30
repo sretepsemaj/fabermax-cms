@@ -1,9 +1,13 @@
 ---
+// Shapes and spacing: how much room there is between things, page widths and corners.
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../components/admin/fields/Input.astro';
+import AdminSelect from '../../../../components/admin/fields/Select.astro';
 import Button from '../../../../components/ui/Button.astro';
 
+import type { ThemeSpacing } from '../../../../components/tokens/scale';
+import { THEME_SPACINGS } from '../../../../components/tokens/scale';
 import type { SiteThemeLayoutKey, SiteThemeRadiusKey } from '../forms/themeFields';
 
 type ThemeField<Key extends string> = {
@@ -17,16 +21,38 @@ type ThemeField<Key extends string> = {
 type Props = {
 	layoutFields: Array<ThemeField<SiteThemeLayoutKey>>;
 	radiusFields: Array<ThemeField<SiteThemeRadiusKey>>;
+	spacing: ThemeSpacing;
 	t: (key: string, fallback: string) => string;
 };
 
-const { layoutFields, radiusFields, t } = Astro.props;
+const { layoutFields, radiusFields, spacing, t } = Astro.props;
+const value = (fields: Array<ThemeField<string>>, key: string) => fields.find((field) => field.key === key)?.value ?? '';
+const summary = [
+	t(`admin.site_config.typography.spacing_${spacing}`, spacing),
+	`page ${value(layoutFields, 'container_width')}`,
+	`corners ${value(radiusFields, 'card')}`,
+].join(' · ');
 ---
 
 <AdminSection
-	title={t('admin.site_config.components.title', 'Components')}
+	collapsible
+	cardKey="shapes"
+	summary={summary}
+	title={t('admin.site_config.components.title', 'Shapes and spacing')}
 	description={t('admin.site_config.components.description', 'Control shared component sizing and corner radius for cards, buttons, and form fields.')}
 >
+	<AdminField
+		label={t('admin.site_config.typography.spacing', 'Spacing')}
+		forId="scale_spacing"
+		help={t('admin.site_config.typography.spacing_help', 'How much room there is between things.')}
+	>
+		<AdminSelect id="scale_spacing" name="scale_spacing">
+			{THEME_SPACINGS.map((option) => (
+				<option value={option} selected={spacing === option}>{t(`admin.site_config.typography.spacing_${option}`, option)}</option>
+			))}
+		</AdminSelect>
+	</AdminField>
+
 	<div class="grid gap-4 sm:grid-cols-2">
 		{layoutFields.map((field) => (
 			<AdminField label={field.label} forId={field.id}>
@@ -42,7 +68,7 @@ const { layoutFields, radiusFields, t } = Astro.props;
 
 	<div class="grid gap-2">
 		<p class="text-sm text-[var(--site-color-text-muted)]">
-			Review the card. If it looks right, click APPLY to continue to SEO.
+			Review the card. If it looks right, click APPLY to continue to Search.
 		</p>
 		<div class="site-config-components-apply flex items-center gap-3">
 			<Button type="button">APPLY</Button>
