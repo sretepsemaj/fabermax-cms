@@ -99,6 +99,67 @@ Every Orion call is already logged. Once a month, a short report:
   comes back is the next template to design.
 - **Asked**: what owners ask Help, to spot what the admin explains badly.
 
+## Sorting the cards, so Orion can reason about a page
+
+Added 2026-10-30. Besides "use when" and "don't use when", each card says
+what job it does and where it belongs, and each look says what mood it has.
+Then Orion can reason like a designer: "a home page opens, shows the work,
+tells the story, gives proof, and ends with a next step; this site is calm,
+so calm looks".
+
+| Label | Values | Example |
+|---|---|---|
+| Job | opening, story, showcase, proof, information, next step | Quote: proof |
+| Page kinds | home, about, contact, content (any other page) | Hero: home, about, content |
+| Mood of each look | calm, classic, bold, modern | Hero "over photo": bold |
+| Motion (later) | the motion roles its parts use | Collections: items arrive in turn |
+
+A good page in most businesses, by job: **opening → showcase → story →
+proof → next step**. Orion is told this as a guide, not a rule.
+
+## Gallery and piece pages get looks too
+
+Added 2026-10-30. A collection's gallery page (/pastels/landscapes) and a
+piece's own page are fixed designs today: the gallery has one layout, a
+grid, and a piece's page takes its shape from its photo (tall, wide or
+square). They should be chosen like everything else:
+
+- **Gallery looks:** even grid; masonry (photos keep their shape); large
+  first, then a grid; a list with words beside each photo.
+- **Piece page looks:** photo beside the details; a wide photo with the
+  details below; the photo alone first, details as you scroll.
+
+The look is set per gallery page (so Necklaces can differ from Earrings),
+Orion can choose it, and every piece page of a collection follows one look.
+This is bigger than a template: these pages are drawn by their own code
+today, so they move onto the same template, look and theme system.
+
+## Keep the brand, modernise the rest
+
+Added 2026-10-30. Migrating is only worth the bother if the new site is
+clearly better. So when Orion organises an import, it also reads the old
+site's style:
+
+- **Keep** what is theirs: colors, logo, fonts when they are good (else the
+  closest good ones), and the voice of their words, written into the style
+  guide.
+- **Modernise** what ages: spacing, type sizes and contrast, the choice of
+  templates and looks, and motion.
+
+The result is a theme, a style guide and a look for every section, shown
+as **before and after screenshots side by side**: the old page and the new
+one. That picture is what convinces people to move.
+
+## The sales preview
+
+Added 2026-10-30. The same import makes a pitch: import someone's public
+site into a **private preview site** (no search engines, on FaberMax's
+account, not theirs), and send them the before and after with the price:
+"here is your site, modernised; $X to set up, $Y a year to run". If they
+say yes, an invite hands them the site, as signup already works by invite.
+Rules: only for the owner being pitched, since it is their content; never
+published or shown to anyone else; deleted if they say no.
+
 ## Growing and retiring templates
 
 **A new template** needs:
@@ -135,20 +196,25 @@ Both keep Orion fast, cheap and accurate as the library grows.
 
 ## First things to do, in order
 
-1. **Fix what the review already found:** the collection showcase is not
-   tagged for the maker studio, though both Joyce's and Mary's home pages
-   use it. A five-minute fix, and the reason for rule 2.
-2. **"Use when" and "don't use when" on all sixteen cards**, read by Ask
-   Orion and the import organizer.
-3. **The screenshot check** (rule 4), before any template work on motion.
-4. **The monthly report** (rule 5), after a few weeks of real use.
-5. Then motion roles and the account's motion choice
-   (`design-architecture.md`), template by template, each through the check.
+1. **Organise the cards:** job, page kinds, a mood for every look, "use
+   when" and "don't use when" on all sixteen, sent to Ask Orion and the
+   import organizer; and fix what the review already found (the collection
+   showcase was not tagged for the maker studio, though Joyce's and Mary's
+   home pages use it).
+2. **The screenshot check** (rule 4), before any template looks different.
+3. **Modernise the sixteen:** better looks and motion roles with the
+   account's motion choice (`design-architecture.md`), each through the
+   check.
+4. **Gallery and piece page looks.**
+5. **Keep the brand, modernise the rest** in the import, with before and
+   after screenshots.
+6. **The sales preview.**
+7. **The monthly report** (rule 5), once there are a few weeks of real use.
 
 ## Notes for the builder
 
 - The card: `BuiltinLayout` in `app/cms/slot_layouts/template.py` gains
-  `use_when` and `avoid_when`; `services/orion/templates_catalog.py` sends
+  `job`, `page_kinds`, `use_when` and `avoid_when`, and `Variant` a `mood`; `services/orion/templates_catalog.py` sends
   them to Orion; the editor may show "use when" under the template choice.
 - Retiring: a `retired` flag (and `replaced_by`) on `BuiltinLayout`; the
   catalog and the editor's list skip retired ones; reading pages does not.
