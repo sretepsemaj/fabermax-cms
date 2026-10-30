@@ -1,5 +1,5 @@
 {
-  "admin.site_config.branding.title": "Branding",
+  "admin.site_config.branding.title": "Name and logo",
   "admin.site_config.branding.description": "Basic identity and brand media.",
   "admin.site_config.branding.site_name": "Site name",
   "admin.site_config.branding.site_name_font": "Site name font (optional)",

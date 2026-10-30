@@ -12,9 +12,16 @@ type Props = {
 };
 
 const { site, t } = Astro.props;
+const summary = site.seo_defaults.title?.trim() || site.seo_defaults.description?.trim() ? 'Title or description set' : 'Not set';
 ---
 
-<AdminSection title={t('admin.site_config.seo.title', 'SEO defaults')} description={t('admin.site_config.seo.description', 'Used when a page does not define its own SEO metadata.')}>
+<AdminSection
+	collapsible
+	cardKey="search"
+	summary={summary}
+	title={t('admin.site_config.seo.title', 'Search (SEO) defaults')}
+	description={t('admin.site_config.seo.description', 'Used when a page does not define its own SEO metadata.')}
+>
 	<AdminField
 		label={t('admin.site_config.seo.default_title', 'Default SEO title (optional)')}
 		forId="default_seo_title"

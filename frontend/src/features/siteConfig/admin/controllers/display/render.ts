@@ -5,8 +5,7 @@ import {
 	siteConfigDisplayFromProposal,
 	siteConfigDisplayFromSummary,
 } from '../../../../orion/core/workflow/siteConfig';
-import { siteFontLabelForValue, siteThemeStyleVars } from '../../../core/theme';
-import type { SiteConfig } from '../../../core/types';
+import { siteThemeStyleVars } from '../../../core/theme';
 import {
 	SITE_THEME_COLOR_KEYS,
 	SITE_THEME_LAYOUT_KEYS,
@@ -14,22 +13,10 @@ import {
 	themeColorValue,
 } from '../../forms/themeFields';
 import { scrollToSiteConfigCard } from './elements';
-import { optionalFontValue, primaryFontValue, setColorFieldValue, setInputValue, setTextValue } from './inputs';
+import { optionalFontValue, primaryFontValue, setColorFieldValue, setInputValue } from './inputs';
 import { applyThemeVars, updateBrandingPreview } from './preview';
 import { isSiteConfigProposal, isSiteConfigSummary } from './summary';
 import type { DisplayLabels, SiteConfigDisplayRuntime } from './types';
-
-export function summaryValueMap(site: SiteConfig, labels: DisplayLabels): Record<string, string> {
-	const fonts = site.theme.fonts ?? {};
-	return {
-		site_name: site.identity.site_name || 'My Site',
-		logo_configured: site.identity.logo_path?.trim() ? labels.yes : labels.no,
-		body_font: siteFontLabelForValue(fonts.primary?.trim(), labels.defaultValue),
-		brand_font: siteFontLabelForValue(fonts.brand?.trim(), labels.defaultValue),
-		nav_font: siteFontLabelForValue(fonts.nav?.trim(), labels.defaultValue),
-		theme_configured: site.theme ? labels.yes : labels.no,
-	};
-}
 
 export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
 	const { root, savedSite, savedDisplay, labels, elements } = runtime;
@@ -98,12 +85,6 @@ export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
 		setInputValue(input, formDisplay.resolvedTheme.radius[key] ?? '');
 	}
 
-	const summaryValues = summaryValueMap(committedDisplay.site, labels);
-	for (const element of elements.summaryValueEls) {
-		const key = element.dataset.siteConfigSummaryValue;
-		if (!key) continue;
-		setTextValue(element, summaryValues[key] ?? '');
-	}
 }
 
 export function bindRenderListeners(runtime: SiteConfigDisplayRuntime): void {

@@ -20,11 +20,6 @@ export function setColorFieldValue(element: HTMLInputElement | null, value: stri
 	}
 }
 
-export function setTextValue(element: HTMLElement | null, value: string): void {
-	if (!element) return;
-	element.textContent = value;
-}
-
 export function primaryFontValue(value: string | null | undefined): string {
 	return resolveSiteFontKey(value) ?? DEFAULT_SITE_FONT_KEY;
 }

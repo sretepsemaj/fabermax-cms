@@ -1,5 +1,5 @@
 {
-  "admin.site_config.components.title": "Components",
+  "admin.site_config.components.title": "Shapes and spacing",
   "admin.site_config.components.description": "Control shared component sizing and corner radius for cards, buttons, and form fields.",
   "admin.site_config.components.layout.container_width": "Container width",
   "admin.site_config.components.layout.content_width": "Content width",

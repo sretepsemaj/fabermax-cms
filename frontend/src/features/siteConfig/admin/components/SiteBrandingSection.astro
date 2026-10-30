@@ -20,9 +20,16 @@ const logoPreviewSrc = resolvePreviewSrc(logoThumbPath || logoPath);
 const logoSourceLabel = logoMediaKey
 	? t('admin.site_config.branding.logo_source_media', 'Media-backed logo')
 	: t('admin.site_config.branding.logo_source_empty', 'No logo selected');
+const summary = `${site.identity.site_name || 'No name yet'} · ${logoPath.trim() ? 'logo set' : 'no logo'}`;
 ---
 
-<AdminSection title={t('admin.site_config.branding.title', 'Branding')} description={t('admin.site_config.branding.description', 'Basic identity and brand media.')}>
+<AdminSection
+	collapsible
+	cardKey="name-logo"
+	summary={summary}
+	title={t('admin.site_config.branding.title', 'Name and logo')}
+	description={t('admin.site_config.branding.description', 'Basic identity and brand media.')}
+>
 	<AdminField label={t('admin.site_config.branding.site_name', 'Site name')} forId="site_name">
 		<AdminInput id="site_name" name="site_name" value={site.identity.site_name} />
 	</AdminField>
@@ -116,7 +123,7 @@ const logoSourceLabel = logoMediaKey
 
 	<div class="grid gap-2">
 		<p class="text-sm text-[var(--site-color-text-muted)]">
-			Review the card. If it looks right, click APPLY to continue to Typography.
+			Review the card. If it looks right, click APPLY to continue to Fonts and sizes.
 		</p>
 		<div class="site-config-branding-apply flex items-center gap-3">
 			<Button type="button">APPLY</Button>

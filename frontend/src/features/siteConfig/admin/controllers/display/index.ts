@@ -36,9 +36,6 @@ export function initDisplayController(root: HTMLElement): void {
 			root.dataset.stagedStatus ||
 			'Draft from Orion is loaded here. Changes are not saved until you use the SAVE SETTINGS button.',
 		goBack: 'Go back',
-		yes: 'Yes',
-		no: 'No',
-		defaultValue: 'Default',
 	};
 
 	const runtime: SiteConfigDisplayRuntime = {
