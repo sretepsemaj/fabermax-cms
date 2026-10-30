@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.endpoints.orion import (
     admin_home,
+    help,
     interpreter,
     section_builder,
     site_config,
@@ -44,5 +45,11 @@ api_router_orion.include_router(
 api_router_orion.include_router(
     interpreter.router,
     prefix="/ask",
+    tags=["admin:orion"],
+)
+
+api_router_orion.include_router(
+    help.router,
+    prefix="/help",
     tags=["admin:orion"],
 )

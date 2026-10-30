@@ -26,7 +26,7 @@ def page_sections() -> list[dict[str, Any]]:
 def page_answer(**changes: Any) -> dict[str, Any]:
     """An answer that swaps the story to its other look and moves it first."""
     answer: dict[str, Any] = {
-        "kind": "change", "summary": "The story now leads, with its photo on the right.", "question": "",
+        "kind": "change", "summary": "The story now leads, with its photo on the right.", "question": "", "screen": "",
         "order": ["s2", "s1", "s3"],
         "updates": [{"ref": "s2", "template": "", "variant": "photo_right", "values_json": "{}"}],
         "new_sections": [],

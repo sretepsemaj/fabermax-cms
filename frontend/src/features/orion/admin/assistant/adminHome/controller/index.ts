@@ -1,22 +1,23 @@
-import { decideAdminHomeRoute } from '../../../api';
+import { askHelp } from '../../../api';
 import type {
 	DomainControllerAdapter,
 	DomainSubmitContext,
 } from '../../shared/types/domainController';
 import {
-	createAdminHomeDecisionMessage,
+	createHelpMessage,
 } from '../workflow';
 
 async function handleAdminHomeSubmit({
 	text,
 	workflow,
 	labels,
+	pathname,
 	appendMessage,
 }: DomainSubmitContext): Promise<boolean> {
 	if (workflow.domain !== 'admin_home') return false;
 
-	const decision = await decideAdminHomeRoute(text);
-	appendMessage(createAdminHomeDecisionMessage(decision, labels));
+	const answer = await askHelp(text, pathname);
+	appendMessage(createHelpMessage(answer, labels));
 	return true;
 }
 

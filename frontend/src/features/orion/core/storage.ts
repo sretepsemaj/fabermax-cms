@@ -5,7 +5,8 @@ export const ORION_STATE_CHANGED_EVENT = 'orion:state-changed';
 
 export function defaultOrionState(): OrionAssistantState {
 	return {
-		enabled: false,
+		// Help is shown until someone hides it.
+		enabled: true,
 		open: false,
 		expanded: false,
 		position: null,

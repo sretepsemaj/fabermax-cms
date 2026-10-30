@@ -36,6 +36,7 @@ export type OrionMessageAction = {
 	id:
 		| 'start_step_01'
 		| 'route_to_step'
+		| 'ask_orion'
 		| 'confirm_summary'
 		| 'edit_summary'
 		| 'edit_site_profile_site_type'

@@ -10,12 +10,12 @@ function t(key: string, fallback: string): string {
 }
 ---
 
-<section class="orion-activation" aria-label={t('admin.orion.activation.label', 'Orion Assistant')}>
+<section class="orion-activation" aria-label={t('admin.orion.activation.label', 'Help')}>
 	<div>
-		<div class="orion-activation__eyebrow">{t('admin.orion.activation.eyebrow', 'Guided setup')}</div>
-		<h2 class="orion-activation__title">{t('admin.orion.activation.title', 'Orion Assistant')}</h2>
+		<div class="orion-activation__eyebrow">{t('admin.orion.activation.eyebrow', 'Help')}</div>
+		<h2 class="orion-activation__title">{t('admin.orion.activation.title', 'Help')}</h2>
 		<p class="orion-activation__body">
-			{t('admin.orion.activation.body', 'Orion can guide setup by asking questions, summarizing what it understood, and asking before anything is saved.')}
+			{t('admin.orion.activation.body', 'Help answers questions about the admin and points the way, from the Help button at the bottom right of every screen.')}
 		</p>
 	</div>
 	<div class="orion-activation__control">
@@ -26,12 +26,12 @@ function t(key: string, fallback: string): string {
 			id="orion-activation-toggle"
 			class="orion-activation__button"
 			type="button"
-			data-activate-label={t('admin.orion.activation.activate', 'Activate Orion')}
-			data-deactivate-label={t('admin.orion.activation.deactivate', 'Deactivate Orion')}
-			data-active-status={t('admin.orion.activation.status_active', 'Assistant is active')}
-			data-inactive-status={t('admin.orion.activation.status_inactive', 'Assistant is inactive')}
+			data-activate-label={t('admin.orion.activation.activate', 'Show Help')}
+			data-deactivate-label={t('admin.orion.activation.deactivate', 'Hide Help')}
+			data-active-status={t('admin.orion.activation.status_active', 'Help is shown')}
+			data-inactive-status={t('admin.orion.activation.status_inactive', 'Help is hidden')}
 		>
-			{t('admin.orion.activation.activate', 'Activate Orion')}
+			{t('admin.orion.activation.activate', 'Show Help')}
 		</button>
 	</div>
 </section>
@@ -125,9 +125,9 @@ function t(key: string, fallback: string): string {
 			...loadOrionState(),
 		};
 		const active = Boolean(state.enabled);
-		toggle.textContent = active ? toggle.dataset.deactivateLabel || 'Deactivate Orion' : toggle.dataset.activateLabel || 'Activate Orion';
+		toggle.textContent = active ? toggle.dataset.deactivateLabel || 'Hide Help' : toggle.dataset.activateLabel || 'Show Help';
 		toggle.classList.toggle('is-active', active);
-		status.textContent = active ? toggle.dataset.activeStatus || 'Assistant is active' : toggle.dataset.inactiveStatus || 'Assistant is inactive';
+		status.textContent = active ? toggle.dataset.activeStatus || 'Help is shown' : toggle.dataset.inactiveStatus || 'Help is hidden';
 	}
 
 	toggle?.addEventListener('click', () => {

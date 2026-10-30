@@ -7,6 +7,21 @@ export async function handleAssistantAction(
 	store: AssistantControllerStore,
 	action: OrionMessageAction['id'],
 ): Promise<void> {
+	if (action === 'ask_orion') {
+		const latest = [...store.messages()]
+			.reverse()
+			.flatMap((message) => message.actions ?? [])
+			.find((messageAction) => messageAction.id === 'ask_orion' && messageAction.href);
+		if (!latest?.href) return;
+		const target = new URL(latest.href, window.location.origin);
+		// Already on that page: put the request in Ask Orion rather than reload and lose unsaved edits.
+		if (target.pathname === window.location.pathname) {
+			window.dispatchEvent(new CustomEvent('fabermax:ask-orion', { detail: { request: target.searchParams.get('ask') || '' } }));
+		} else {
+			window.location.href = latest.href;
+		}
+		return;
+	}
 	if (action === 'route_to_step') {
 		const latestRouteAction = [...store.messages()]
 			.reverse()

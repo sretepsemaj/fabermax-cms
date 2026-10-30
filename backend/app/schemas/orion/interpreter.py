@@ -17,11 +17,13 @@ class PageAskRequest(BaseModel):
 
 
 class PageAskData(BaseModel):
-    status: Literal["change", "question", "design", "refused", "unavailable"]
+    status: Literal["change", "question", "design", "elsewhere", "refused", "unavailable"]
     sections: list[dict[str, Any]] | None = None
     summary: str = ""
     question: str = ""
     changes: list[str] = Field(default_factory=list)
+    link: str | None = None
+    link_label: str | None = None
     problems: list[str] = Field(default_factory=list)
     attempts: int = 0
     input_tokens: int = 0

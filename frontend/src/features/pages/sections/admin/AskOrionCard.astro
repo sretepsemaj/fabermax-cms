@@ -1,23 +1,120 @@
 ---
-// "Ask Orion": a change to this page in plain words. Orion answers with the
-// page's sections rearranged or filled from FaberMax's templates, shown here
-// unsaved; save the page to keep it, or Undo. Operators only for now; see
+// "Ask Orion": a change to this page in plain words, in a panel that floats
+// over the page editor (bottom left; Help sits bottom right). Orion answers
+// with the page's sections rearranged or filled from FaberMax's templates,
+// shown unsaved; save the page to keep it, or Undo. When no template fits it
+// can design a new section. Operators only for now; see
 // orion/workflows/interpreter.md.
-import AdminCard from '../../../../components/admin/cards/Card.astro';
-import AdminSection from '../../../../components/admin/layout/Section.astro';
-import Button from '../../../../components/ui/Button.astro';
 ---
-<AdminCard as="section" data-ask-orion>
-	<AdminSection
-		title="Ask Orion"
-		description="Say what should change on this page, in your own words. Orion changes the sections below without saving: look them over, then save the page to keep the change, or undo it."
-	>
-		<div class="grid gap-3">
-			<label class="grid gap-1 text-sm font-medium">What should change
-				<textarea class="rounded border px-3 py-2 font-normal" rows="3" maxlength="1000" data-ask-request placeholder="Put the press list higher, and use the calmer look for the story"></textarea>
-			</label>
-			<Button type="button" class="w-fit" data-ask-action="ask">Ask Orion</Button>
-			<div class="grid gap-2 text-sm" data-ask-status aria-live="polite"></div>
-		</div>
-	</AdminSection>
-</AdminCard>
+<div class="ask-orion" data-ask-orion>
+	<button type="button" class="ask-orion__launcher" data-ask-toggle aria-expanded="false" aria-controls="ask-orion-panel">Ask Orion</button>
+	<section id="ask-orion-panel" class="ask-orion__panel" aria-label="Ask Orion" hidden data-ask-panel>
+		<header class="ask-orion__header">
+			<h2 class="ask-orion__title">Ask Orion</h2>
+			<button type="button" class="ask-orion__close" data-ask-toggle aria-label="Close Ask Orion">×</button>
+		</header>
+		<p class="ask-orion__intro">Say what should change on this page. Orion changes the sections without saving: look them over, then save the page, or undo.</p>
+		<label class="ask-orion__label">What should change
+			<textarea class="ask-orion__input" rows="3" maxlength="1000" data-ask-request placeholder="Put the press list higher, and use the calmer look for the story"></textarea>
+		</label>
+		<button type="button" class="ask-orion__ask" data-ask-action="ask">Ask Orion</button>
+		<div class="ask-orion__status" data-ask-status aria-live="polite"></div>
+	</section>
+</div>
+
+<style>
+	.ask-orion {
+		position: fixed;
+		left: 1.25rem;
+		bottom: 1.25rem;
+		z-index: 70;
+		font-size: 0.875rem;
+	}
+	.ask-orion__launcher,
+	.ask-orion__ask {
+		min-height: 44px;
+		padding: 0.5rem 1rem;
+		border: 0;
+		border-radius: 999px;
+		background: var(--site-color-accent, #1e40af);
+		color: var(--site-color-accent-contrast, #fff);
+		font-weight: 600;
+		cursor: pointer;
+		box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+	}
+	.ask-orion__ask {
+		justify-self: start;
+		border-radius: 0.5rem;
+		box-shadow: none;
+	}
+	.ask-orion__ask:disabled {
+		opacity: 0.6;
+		cursor: wait;
+	}
+	.ask-orion__panel {
+		display: grid;
+		gap: 0.75rem;
+		width: min(26rem, calc(100vw - 2.5rem));
+		max-height: min(75vh, 44rem);
+		overflow-y: auto;
+		padding: 1rem;
+		border: 1px solid var(--admin-color-field-border, #d8d8d8);
+		border-radius: 0.75rem;
+		background: #fff;
+		color: #151515;
+		box-shadow: 0 12px 40px rgb(0 0 0 / 0.2);
+	}
+	.ask-orion__panel[hidden] {
+		display: none;
+	}
+	.ask-orion:has(.ask-orion__panel:not([hidden])) .ask-orion__launcher {
+		display: none;
+	}
+	.ask-orion__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.ask-orion__title {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 700;
+	}
+	.ask-orion__close {
+		min-width: 44px;
+		min-height: 44px;
+		border: 0;
+		background: transparent;
+		font-size: 1.5rem;
+		cursor: pointer;
+	}
+	.ask-orion__intro {
+		margin: 0;
+		color: #555;
+	}
+	.ask-orion__label {
+		display: grid;
+		gap: 0.25rem;
+		font-weight: 600;
+	}
+	.ask-orion__input {
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--admin-color-field-border, #d8d8d8);
+		border-radius: 0.375rem;
+		font: inherit;
+		font-weight: 400;
+	}
+	.ask-orion__status {
+		display: grid;
+		gap: 0.5rem;
+	}
+	.ask-orion__status:empty {
+		display: none;
+	}
+	@media (max-width: 40rem) {
+		.ask-orion {
+			left: 0.75rem;
+			bottom: 0.75rem;
+		}
+	}
+</style>

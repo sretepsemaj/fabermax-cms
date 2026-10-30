@@ -46,3 +46,10 @@ def test_long_text_is_shortened_in_what_orion_is_sent(db: Session) -> None:
         ask_about_page(db, request)
     story = call.call_args.kwargs["model_input"]["page"]["sections"][1]["values"]["story"]
     assert story.endswith("(720 characters)")
+
+
+def test_a_request_for_another_screen_links_there(db: Session) -> None:
+    elsewhere = page_answer(kind="elsewhere", summary="Colors are in Site settings.", screen="site_settings", order=[], updates=[])
+    with patch(CALL, return_value=model_result(elsewhere)):
+        answer = ask_about_page(db, PageRequest(request="make the buttons green", title="Home", path="/", sections=page_sections()))
+    assert (answer.status, answer.link, answer.link_label, answer.sections) == ("elsewhere", "/admin/site", "Open Site settings", None)
