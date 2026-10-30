@@ -1,0 +1,161 @@
+# The Template Library: How FaberMax's Templates Are Kept, Grown and Checked
+
+Status: written 2026-10-30, after Ask Orion and the import organizer began
+choosing templates on real sites (Joyce Robins, Mary Silverwood). Plain
+words first; notes for whoever builds it are at the end of each part. Fits
+layer 2 of `design-architecture.md`.
+
+## Why this matters now
+
+Orion chooses and fills templates; it does not design them. So **Orion is
+only as good as the library**: a missing template means "No template does
+this yet", a vague one means Orion picks the wrong one, a broken one breaks
+every page that uses it. And since templates are drawn as they are now on
+every read (`slot_layouts/current.py`), **one edit reaches every live page
+at once**. The library needs the care of a product, not of a folder.
+
+## What the library is today
+
+Sixteen templates, each a file in `backend/app/cms/slot_layouts/templates/`:
+
+| Template | What it is | Looks | For |
+|---|---|---|---|
+| hero | the first thing visitors see | beside, over photo, centered | all |
+| story (feature_split) | photo and words | photo left, photo right, soft band | all |
+| text | paragraphs | left, centered, title beside | all |
+| features (card_row) | cards in a row | three across, two across, soft band | all |
+| collection showcase | pieces from a collection, kept up to date | grid, large first, soft band | shops, creative work |
+| photos (gallery_strip) | a set of photos | row, grid, mosaic | all |
+| quote | one quotation | centered, beside photo, soft band | all |
+| testimonials | what customers say | cards, large, plain | all |
+| questions and answers | a list that opens | stacked, title beside, soft band | all |
+| list of links | press, documents, other sites | stacked, title beside, soft band | all |
+| call to action | one clear next step | soft, accent, plain | all |
+| contact and visit | how to reach and find them | beside photo, in a row, panel | all |
+| collections | a card per collection | cards, tiles, wide, soft band | makers, shops |
+| featured piece | one piece, large, with its story | photo left, photo right, open | makers, shops |
+| the material or process | steps | row, alternating, numbers | makers, creative and professional services |
+| commissions | how to order one | panels, beside, line | makers, creative services |
+
+## The five rules
+
+### 1. Templates live in code, one file each
+
+Not in the database and not editable from the admin. Every change goes
+through a pull request, is tested, and can be undone with git. A template
+is FaberMax's product; a site's content is the owner's. Keeping them apart
+is what lets one improvement reach everyone safely.
+
+### 2. Every template has a card
+
+The card is what people see in the editor and what Orion reads to choose.
+It has:
+
+| Part | Example (Collections) | Status |
+|---|---|---|
+| Name and purpose | "A card for each of your collections, with a photo and its name" | exists |
+| **Use when** | "two to six groups of work, each with a photo and its own page or site" | **new** |
+| **Don't use when** | "one piece (featured piece); many pieces of one collection (showcase)" | **new** |
+| Looks | cards, tiles, wide, soft band, each with a plain label | exists |
+| Slots, with a hint each | "photo: a photo for this card; it may be cropped" | exists |
+| Sample content | shown as grey sample text, never stored | exists |
+| Business types | maker studio, product business | exists |
+| Motion roles | which parts move, and how (layer 3) | later |
+
+"Use when" and "don't use when" are the biggest gain for the least work:
+they are how Orion tells Collections from Showcase, or Quote from
+Testimonials, without guessing.
+
+### 3. One page shows the whole library
+
+The templates page (`/templates`, built by `template_gallery.py`) shows
+every template in every look with sample words and the site's own photos.
+It is where the library is browsed, judged and compared, by you and by me,
+before and after any change.
+
+### 4. Nothing changes without a picture
+
+Because an edit reaches every live page at once, every template change is
+checked before it merges:
+
+- a screenshot of every template in every look,
+- at phone and computer width,
+- on two very different themes (a light, calm one and a dark or bold one),
+- with short content and long content,
+- compared with the screenshots from before the change, with the
+  differences shown side by side.
+
+If something moved that should not have, it is caught before Joyce's or
+Mary's site shows it.
+
+### 5. Real use decides what comes next
+
+Every Orion call is already logged. Once a month, a short report:
+
+- **Chosen**: which templates Orion picks, how often, on which sites.
+- **Undone**: which of Orion's changes were undone. A template that keeps
+  being undone is confusing or weak: improve its card or its design.
+- **Missing**: every "No template does this yet", grouped. A request that
+  comes back is the next template to design.
+- **Asked**: what owners ask Help, to spot what the admin explains badly.
+
+## Growing and retiring templates
+
+**A new template** needs:
+
+1. a real need: from the report's "Missing" list, or a customer (a
+   musician's player, a bakery's menu);
+2. a design by hand from the `fm-` components and theme variables only;
+3. two to four looks;
+4. its full card, use when and don't use when included;
+5. the screenshot check, passed;
+6. a line in this document's table.
+
+**Improving a template** is the usual work: a new look, a better card,
+motion, a fix. Its key, its slots and their names stay, so pages that use
+it keep their content. A slot may be added (pages without it simply leave
+it empty) but never renamed or removed while pages use it.
+
+**Retiring a template** never deletes it. It is hidden from Orion and from
+the editor's choices; pages that use it keep working, and a note says which
+template replaces it. Orion may offer to move a page onto the replacement,
+as a change you approve.
+
+## When the library grows
+
+Today Orion is shown all sixteen cards on every call: about 3,000 tokens,
+fine. At forty or more:
+
+- Orion is shown only the templates for the site's business type, plus the
+  shared core, as the starters already group them.
+- For a request on one page, a first, cheap step picks the few likely
+  templates; only their full cards go to the main step.
+
+Both keep Orion fast, cheap and accurate as the library grows.
+
+## First things to do, in order
+
+1. **Fix what the review already found:** the collection showcase is not
+   tagged for the maker studio, though both Joyce's and Mary's home pages
+   use it. A five-minute fix, and the reason for rule 2.
+2. **"Use when" and "don't use when" on all sixteen cards**, read by Ask
+   Orion and the import organizer.
+3. **The screenshot check** (rule 4), before any template work on motion.
+4. **The monthly report** (rule 5), after a few weeks of real use.
+5. Then motion roles and the account's motion choice
+   (`design-architecture.md`), template by template, each through the check.
+
+## Notes for the builder
+
+- The card: `BuiltinLayout` in `app/cms/slot_layouts/template.py` gains
+  `use_when` and `avoid_when`; `services/orion/templates_catalog.py` sends
+  them to Orion; the editor may show "use when" under the template choice.
+- Retiring: a `retired` flag (and `replaced_by`) on `BuiltinLayout`; the
+  catalog and the editor's list skip retired ones; reading pages does not.
+- The screenshot check: a script beside `screenshot_site.py` that renders
+  the templates page for two test themes at two widths and diffs against
+  saved images under `data/screenshots/templates/`; run before merging a
+  template change, and its result linked in the pull request.
+- The report: reads the Orion runtime log (`view_orion_log.py` already
+  does), grouped by flow: `interpreter`, `import_organizer`,
+  `section_builder`, and Help.
