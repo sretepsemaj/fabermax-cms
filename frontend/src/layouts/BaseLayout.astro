@@ -4,6 +4,7 @@ import '../styles/public.css';
 import '../styles/components.css';
 import HeaderNav from '../features/headerNav/public/components/HeaderNav.astro';
 import CmsFooter from '../features/footer/public/components/CmsFooter.astro';
+import MotionControls from '../components/motion/MotionControls.astro';
 import OrionAssistant from '../features/orion/admin/components/OrionAssistant.astro';
 import { loadAdminLayoutConfig } from './admin/ssr';
 import { loadSiteConfig as loadPublicLayoutConfig } from './public/ssr';
@@ -170,6 +171,7 @@ if (isAdminPage) {
 			footer={footer}
 		/>
 
+		{isPublicSite ? <MotionControls /> : null}
 		{isAdminPage ? <OrionAssistant pathname={Astro.url.pathname} messages={orionMessages} /> : null}
 	</body>
 </html>

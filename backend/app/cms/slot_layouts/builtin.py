@@ -30,6 +30,7 @@ from app.cms.slot_layouts.templates.showcase.collection_showcase import (
 from app.cms.slot_layouts.templates.showcase.collections import COLLECTIONS
 from app.cms.slot_layouts.templates.showcase.featured_piece import FEATURED_PIECE
 from app.cms.slot_layouts.templates.showcase.gallery_strip import GALLERY_STRIP
+from app.cms.slot_layouts.templates.showcase.moving_gallery import MOVING_GALLERY
 from app.cms.slot_layouts.templates.story.process import PROCESS
 from app.cms.slot_layouts.templates.story.story import STORY
 
@@ -41,7 +42,7 @@ CUSTOM_LAYOUT = "slot_section.custom"
 BUILTIN_LAYOUTS: dict[str, BuiltinLayout] = {
     layout.key: layout
     for layout in (
-        HERO, STORY, TEXT, FEATURES, COLLECTION_SHOWCASE, GALLERY_STRIP,
+        HERO, STORY, TEXT, FEATURES, COLLECTION_SHOWCASE, MOVING_GALLERY, GALLERY_STRIP,
         QUOTE, TESTIMONIALS, FAQ, LINK_LIST, CALL_TO_ACTION, CONTACT_VISIT,
         # For makers (templates-plan.md, T3).
         COLLECTIONS, FEATURED_PIECE, PROCESS, COMMISSIONS,

@@ -21,16 +21,18 @@ export const DEFAULT_THEME_SCALE: ThemeScaleChoices = { text_size: 'standard', c
 
 export type SiteTextTokens = Record<'small' | 'body' | 'lead' | 'h4' | 'h3' | 'h2' | 'h1' | 'display', string>;
 export type SiteSpaceTokens = Record<'1' | '2' | '3' | '4' | '5' | '6' | 'section', string>;
-export type SiteMotionTokens = Record<'distance' | 'fade' | 'stagger' | 'zoom' | 'drift' | 'enter', string>;
+export type SiteMotionTokens = Record<'distance' | 'fade' | 'stagger' | 'zoom' | 'drift' | 'enter' | 'marquee' | 'marquee-state' | 'scroll' | 'toggle', string>;
 
 // What each motion choice means for the motion roles in components.css: how far a part
 // rises and how faint it starts, how far apart items arriving in turn are, how much a
-// photo grows under the pointer, how far a hero photo drifts, and how long an opening
-// arrival takes. "none" moves nothing; visitors who ask for less motion get none anyway.
+// photo grows under the pointer, how far a hero photo drifts, how long an opening
+// arrival takes, and for a moving gallery how long a row takes to drift to its end, whether
+// it moves at all, whether its rows are swiped instead, and whether its pause button shows.
+// "none" moves nothing; visitors who ask for less motion get none anyway.
 const MOTION: Record<ThemeMotion, SiteMotionTokens> = {
-	none: { distance: '0rem', fade: '1', stagger: '0rem', zoom: '1', drift: '0rem', enter: '0s' },
-	subtle: { distance: '0.75rem', fade: '0.35', stagger: '0.75rem', zoom: '1.03', drift: '0rem', enter: '0.6s' },
-	lively: { distance: '2rem', fade: '0', stagger: '2rem', zoom: '1.06', drift: '3rem', enter: '0.9s' },
+	none: { distance: '0rem', fade: '1', stagger: '0rem', zoom: '1', drift: '0rem', enter: '0s', marquee: '70s', 'marquee-state': 'paused', scroll: 'auto', toggle: 'none' },
+	subtle: { distance: '0.75rem', fade: '0.35', stagger: '0.75rem', zoom: '1.03', drift: '0rem', enter: '0.6s', marquee: '70s', 'marquee-state': 'running', scroll: 'clip', toggle: 'inline-flex' },
+	lively: { distance: '2rem', fade: '0', stagger: '2rem', zoom: '1.06', drift: '3rem', enter: '0.9s', marquee: '40s', 'marquee-state': 'running', scroll: 'clip', toggle: 'inline-flex' },
 };
 
 // Body text size.

@@ -16,7 +16,7 @@ at once**. The library needs the care of a product, not of a folder.
 
 ## What the library is today
 
-Sixteen templates, each a file in `backend/app/cms/slot_layouts/templates/<job>/`,
+Seventeen templates, each a file in `backend/app/cms/slot_layouts/templates/<job>/`,
 one folder per job (opening, showcase, story, proof, information, next_step):
 
 | Template | What it is | Looks | For |
@@ -25,7 +25,8 @@ one folder per job (opening, showcase, story, proof, information, next_step):
 | story (feature_split) | photo and words | photo left, photo right, soft band | all |
 | text | paragraphs | left, centered, title beside | all |
 | features (card_row) | cards in a row | three across, two across, soft band | all |
-| collection showcase | pieces from a collection, kept up to date | grid, large first, soft band | shops, creative work |
+| collection showcase | pieces from a collection, kept up to date | grid, large first, soft band, reveal (name and price on hover) | shops, creative work, makers |
+| moving gallery | one or two rows of a collection's pieces drifting slowly across, words between; name and price on hover | two rows, one row, words first, soft band | makers, shops, creative work |
 | photos (gallery_strip) | a set of photos | row, grid, mosaic | all |
 | quote | one quotation | centered, beside photo, soft band | all |
 | testimonials | what customers say | cards, large, plain | all |
@@ -33,7 +34,7 @@ one folder per job (opening, showcase, story, proof, information, next_step):
 | list of links | press, documents, other sites | stacked, title beside, soft band | all |
 | call to action | one clear next step | soft, accent, plain | all |
 | contact and visit | how to reach and find them | beside photo, in a row, panel | all |
-| collections | a card per collection | cards, tiles, wide, soft band | makers, shops |
+| collections | a card per collection | cards, tiles, wide, soft band, reveal (name on hover) | makers, shops |
 | featured piece | one piece, large, with its story | photo left, photo right, open | makers, shops |
 | the material or process | steps | row, alternating, numbers | makers, creative and professional services |
 | commissions | how to order one | panels, beside, line | makers, creative services |
@@ -227,7 +228,13 @@ Both keep Orion fast, cheap and accurate as the library grows.
    Motion none, subtle (the default) or lively; roles on every template;
    the screenshot check unchanged, as motion is off in its pictures.
    Better designs next (3b), a few templates per branch with before and
-   after pictures.
+   after pictures. First 3b piece done 2026-10-30: the Moving gallery
+   (fm-marquee: rows drift to their end and back, speed by the motion
+   choice, pause on pointing and with a pause button, still and swipeable
+   for motion none and less motion) and the "reveal" look on Collections
+   and the Showcase (name and price fade in over the photo when pointed
+   at; on phones they show under it). Collections now has five looks, one
+   past the "two to four" of rule 3; kept, as each suits a different site.
 4. **Gallery and piece page looks.**
 5. **Keep the brand, modernise the rest** in the import, with before and
    after screenshots.

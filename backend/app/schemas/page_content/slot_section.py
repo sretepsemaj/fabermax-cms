@@ -29,6 +29,7 @@ SlotLayoutKey = Literal[
     "slot_section.text",
     "slot_section.card_row",
     "slot_section.collection_showcase",
+    "slot_section.moving_gallery",
     "slot_section.gallery_strip",
     "slot_section.quote",
     "slot_section.testimonials",

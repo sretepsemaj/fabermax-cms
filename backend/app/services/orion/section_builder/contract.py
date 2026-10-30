@@ -42,6 +42,10 @@ COMPONENTS: dict[str, str] = {
     "fm-enter-late": "with fm-enter: arrives a beat after the rest",
     "fm-drift": "on a large photo in a frame that hides overflow: drifts slower than the page when the site is lively",
     "fm-zoom": "on a card's photo: sets the pace of a hover zoom (CSS: transform: scale(var(--site-motion-zoom)) on hover)",
+    "fm-marquee-frame": "a full-width frame around a row that drifts: hides what overflows, or lets it be swiped",
+    "fm-marquee": "on a row wider than the screen, inside fm-marquee-frame: drifts slowly to its end and back",
+    "fm-marquee-reverse": "with fm-marquee: drifts the other way first",
+    "fm-marquee-controls": "an empty div where the moving rows' pause button is put (needed with fm-marquee)",
 }
 
 # The theme variables a layout's CSS may use; every one follows the site's theme.
