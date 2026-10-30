@@ -11,7 +11,7 @@ COMMISSIONS = BuiltinLayout(
     <p class="fm-lead" data-slot="intro" data-kind="text"></p>
   </header>
   <div class="order-body">
-    <ol class="order-steps" data-slot="steps" data-kind="list">
+    <ol class="order-steps fm-in-turn" data-slot="steps" data-kind="list">
       <li class="order-step fm-reveal">
         <div class="order-words">
           <h3 class="fm-heading-4" data-slot="title" data-kind="text"></h3>

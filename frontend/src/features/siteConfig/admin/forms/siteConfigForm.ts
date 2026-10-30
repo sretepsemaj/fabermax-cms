@@ -1,6 +1,6 @@
 import { normalizeHexColor } from '../../../../lib/cssColor';
 import type { SiteConfigReplacePayload, SiteTheme, SiteThemeColors, SiteThemeFonts, SiteThemeScale } from '../../core/types';
-import type { ThemeContrast, ThemeSpacing, ThemeTextSize } from '../../../../components/tokens/scale';
+import type { ThemeContrast, ThemeMotion, ThemeSpacing, ThemeTextSize } from '../../../../components/tokens/scale';
 import {
 	SITE_THEME_COLOR_KEYS,
 	SITE_THEME_LAYOUT_KEYS,
@@ -117,9 +117,11 @@ function parseThemeScale(form: FormData): SiteThemeScale | null {
 	const textSize = readOptionalString(form, 'scale_text_size');
 	const contrast = readOptionalString(form, 'scale_contrast');
 	const spacing = readOptionalString(form, 'scale_spacing');
+	const motion = readOptionalString(form, 'scale_motion');
 	if (textSize) scale.text_size = textSize as ThemeTextSize;
 	if (contrast) scale.contrast = contrast as ThemeContrast;
 	if (spacing) scale.spacing = spacing as ThemeSpacing;
+	if (motion) scale.motion = motion as ThemeMotion;
 	return Object.keys(scale).length > 0 ? scale : null;
 }
 

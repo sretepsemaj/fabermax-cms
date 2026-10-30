@@ -10,9 +10,9 @@ FEATURES = BuiltinLayout(
     <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
     <p class="fm-lead" data-slot="intro" data-kind="text"></p>
   </header>
-  <div class="fm-grid" data-slot="cards" data-kind="list">
+  <div class="fm-grid fm-in-turn" data-slot="cards" data-kind="list">
     <article class="fm-card cards-card fm-reveal">
-      <div class="cards-frame"><img class="cards-photo" data-slot="photo" data-kind="image"></div>
+      <div class="cards-frame"><img class="cards-photo fm-zoom" data-slot="photo" data-kind="image"></div>
       <div class="fm-card-body">
         <h3 class="fm-card-title" data-slot="title" data-kind="text"></h3>
         <p class="fm-meta" data-slot="text" data-kind="text"></p>
@@ -25,8 +25,8 @@ FEATURES = BuiltinLayout(
 .cards {{ display: grid; gap: var(--site-space-5); {FRAME} }}
 .cards-head {{ display: grid; gap: var(--site-space-2); max-width: 40rem; }}
 .cards-frame {{ overflow: hidden; border-radius: var(--site-radius-card); }}
-.cards-photo {{ display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 500ms ease; }}
-.cards-card:hover .cards-photo {{ transform: scale(1.03); }}
+.cards-photo {{ display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }}
+.cards-card:hover .cards-photo {{ transform: scale(var(--site-motion-zoom)); }}
 .cards-link {{ display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; }}
 {soft_band()}
 @media (min-width: 64rem) {{ :scope[data-variant="two_across"] .fm-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}""",

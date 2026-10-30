@@ -10,7 +10,7 @@ PROCESS = BuiltinLayout(
     <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
     <p class="fm-lead" data-slot="intro" data-kind="text"></p>
   </header>
-  <ol class="steps-list" data-slot="steps" data-kind="list">
+  <ol class="steps-list fm-in-turn" data-slot="steps" data-kind="list">
     <li class="steps-item fm-reveal">
       <div class="steps-inner">
         <img class="steps-photo" data-slot="photo" data-kind="image">

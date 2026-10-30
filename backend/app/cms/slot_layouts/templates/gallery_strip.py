@@ -9,8 +9,8 @@ GALLERY_STRIP = BuiltinLayout(
     <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
     <p class="fm-lead" data-slot="intro" data-kind="text"></p>
   </header>
-  <ul class="photos-list" data-slot="photos" data-kind="list">
-    <li class="photos-item">
+  <ul class="photos-list fm-in-turn" data-slot="photos" data-kind="list">
+    <li class="photos-item fm-reveal">
       <figure class="photos-figure">
         <img class="photos-photo" data-slot="photo" data-kind="image">
         <figcaption class="fm-meta photos-caption" data-slot="caption" data-kind="text"></figcaption>

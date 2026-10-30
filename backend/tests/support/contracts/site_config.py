@@ -26,6 +26,7 @@ SCALE_CHOICES = {
     "text_size": {"smaller", "standard", "larger"},
     "contrast": {"subtle", "balanced", "dramatic"},
     "spacing": {"compact", "comfortable", "airy"},
+    "motion": {"none", "subtle", "lively"},
 }
 SEO_DEFAULTS_KEYS = {"title", "description"}
 

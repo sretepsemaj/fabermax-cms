@@ -37,6 +37,11 @@ COMPONENTS: dict[str, str] = {
     "fm-card-link": "on a card's one main link: the whole card (photo, words) opens it",
     "fm-image-frame": "a frame that shows a photo whole, never cropped",
     "fm-reveal": "rises gently into place as it scrolls into view; on a section's main parts, not every element",
+    "fm-in-turn": "on a list or grid whose items have fm-reveal: the items arrive one after another",
+    "fm-enter": "arrives as the page opens, for the parts of a section at the top of a page; fm-enter-late a beat after",
+    "fm-enter-late": "with fm-enter: arrives a beat after the rest",
+    "fm-drift": "on a large photo in a frame that hides overflow: drifts slower than the page when the site is lively",
+    "fm-zoom": "on a card's photo: sets the pace of a hover zoom (CSS: transform: scale(var(--site-motion-zoom)) on hover)",
 }
 
 # The theme variables a layout's CSS may use; every one follows the site's theme.
@@ -56,6 +61,7 @@ TOKENS: dict[str, list[str]] = {
     ],
     "widths": ["--site-container-width", "--site-content-width"],
     "radius": ["--site-radius-card", "--site-radius-button", "--site-radius-panel"],
+    "motion": ["--site-motion-zoom", "--site-motion-drift"],
     "fonts": ["--site-font-heading", "--site-font-body", "--site-font-nav"],
 }
 

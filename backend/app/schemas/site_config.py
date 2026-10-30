@@ -95,22 +95,27 @@ class SiteThemeRadius(_SiteConfigValue):
 ThemeTextSize = Literal["smaller", "standard", "larger"]
 ThemeContrast = Literal["subtle", "balanced", "dramatic"]
 ThemeSpacing = Literal["compact", "comfortable", "airy"]
+# How much the site moves: nothing, a gentle settle, or a livelier rhythm (design-architecture.md, layer 3).
+ThemeMotion = Literal["none", "subtle", "lively"]
 # Every choice of each scale field, for reading stored values safely.
 THEME_SCALE_CHOICES: dict[str, tuple[str, ...]] = {
     "text_size": get_args(ThemeTextSize),
     "contrast": get_args(ThemeContrast),
     "spacing": get_args(ThemeSpacing),
+    "motion": get_args(ThemeMotion),
 }
 
 
 class SiteThemeScale(_SiteConfigValue):
-    """Three plain choices the site's text sizes and spacing are worked out from."""
+    """Plain choices the site's text sizes, spacing and motion are worked out from."""
     # Body text size: the base every other size is measured from.
     text_size: ThemeTextSize | None = None
     # How much bigger each heading level is than the one below it.
     contrast: ThemeContrast | None = None
     # How much room between things.
     spacing: ThemeSpacing | None = None
+    # How much things move as visitors scroll and point.
+    motion: ThemeMotion | None = None
 
 
 class SiteTheme(_SiteConfigValue):

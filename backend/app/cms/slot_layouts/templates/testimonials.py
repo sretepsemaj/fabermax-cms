@@ -9,7 +9,7 @@ TESTIMONIALS = BuiltinLayout(
     <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
     <p class="fm-lead" data-slot="intro" data-kind="text"></p>
   </header>
-  <div class="praise-list" data-slot="testimonials" data-kind="list">
+  <div class="praise-list fm-in-turn" data-slot="testimonials" data-kind="list">
     <figure class="praise-item fm-reveal">
       <blockquote class="fm-text-lead praise-words" data-slot="quote" data-kind="text"></blockquote>
       <figcaption class="praise-by">

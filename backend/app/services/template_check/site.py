@@ -43,7 +43,7 @@ THEMES: dict[str, dict[str, Any]] = {
             "button": {"bg": "#5b6b4f", "bg_hover": "#4a583f", "text": "#ffffff", "text_hover": "#ffffff"},
         },
         "radius": {"card": "0.25rem", "button": "999px", "input": "4px"},
-        "scale": {"text_size": "standard", "contrast": "subtle", "spacing": "airy"},
+        "scale": {"text_size": "standard", "contrast": "subtle", "spacing": "airy", "motion": "subtle"},
     },
     "bold": {
         "fonts": {"primary": _SANS, "brand": _SANS, "nav": _SANS},
@@ -54,7 +54,7 @@ THEMES: dict[str, dict[str, Any]] = {
             "button": {"bg": "#f2b134", "bg_hover": "#d99a1f", "text": "#14161b", "text_hover": "#14161b"},
         },
         "radius": {"card": "1.25rem", "button": "0.5rem", "input": "8px"},
-        "scale": {"text_size": "larger", "contrast": "dramatic", "spacing": "compact"},
+        "scale": {"text_size": "larger", "contrast": "dramatic", "spacing": "compact", "motion": "subtle"},
     },
 }
 

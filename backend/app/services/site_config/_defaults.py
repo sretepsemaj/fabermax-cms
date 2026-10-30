@@ -57,6 +57,7 @@ def default_site_config() -> dict[str, Any]:
                 "text_size": "standard",
                 "contrast": "balanced",
                 "spacing": "comfortable",
+                "motion": "subtle",
             },
         },
         "seo_defaults": {
