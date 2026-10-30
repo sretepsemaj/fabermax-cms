@@ -43,6 +43,8 @@ GALLERY_STRIP = BuiltinLayout(
     page_kinds=("home", "about", "content"),
     use_when="a few photos with no words: the studio, the place, work in progress",
     avoid_when="pieces for sale with prices and their own pages (showcase)",
+    labels={"photos.caption": "Caption (optional)"},
+    item_names={"photos": "photo"},
     tags=("gallery", "photos"),
     hints={
         "title": "The title: a few words.",

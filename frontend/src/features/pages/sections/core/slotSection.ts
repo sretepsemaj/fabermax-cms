@@ -41,9 +41,16 @@ export type SlotLayoutChoice = {
 	css: string;
 	slots: unknown[];
 	// Its looks (the first is the default), and per slot a hint and sample text for the form.
-	variants?: { key: string; label: string }[];
+	variants?: { key: string; label: string; mood?: string }[];
 	hints?: Record<string, string>;
 	examples?: Record<string, string>;
+	// Its card (template-library.md, page-builder.md): what it does, where it belongs, when to use
+	// it, what its fields are called, and what one item of each list is called.
+	job?: string;
+	page_kinds?: string[];
+	use_when?: string;
+	labels?: Record<string, string>;
+	item_names?: Record<string, string>;
 };
 
 /** The slot section entry with these built-in layouts, and "custom" for operators. */

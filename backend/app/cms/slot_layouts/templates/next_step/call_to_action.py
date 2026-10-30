@@ -36,6 +36,7 @@ CALL_TO_ACTION = BuiltinLayout(
     page_kinds=("home", "about", "content"),
     use_when="the end of a page: one clear next step, such as see the work, ask about a piece, get in touch",
     avoid_when="contact details and opening hours (contact and visit); the top of a page (hero)",
+    labels={"title": "Heading", "text": "A sentence (optional)"},
     tags=("call to action", "contact", "visit"),
     hints={
         "title": "The invitation, in a few words.",

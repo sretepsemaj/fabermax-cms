@@ -50,6 +50,7 @@ CONTACT_VISIT = BuiltinLayout(
     page_kinds=("contact", "home", "about"),
     use_when="how to reach and find them: email, phone, address, hours, with a photo",
     avoid_when="a single button to another page (call to action)",
+    labels={"reach_label": "Heading above email and phone", "email": "Email", "phone": "Phone", "address_label": "Heading above the address", "address": "Address", "hours_label": "Heading above the hours", "hours": "Opening hours", "action": "Button (directions, booking)"},
     tags=("contact", "visit", "hours"),
     hints={
         "photo": "Optional: the studio, the shop or you.",

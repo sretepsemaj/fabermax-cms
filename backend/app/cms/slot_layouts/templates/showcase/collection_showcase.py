@@ -46,6 +46,7 @@ COLLECTION_SHOWCASE = BuiltinLayout(
     page_kinds=("home", "content"),
     use_when="showing several pieces of one collection, with prices, kept up to date as pieces are added",
     avoid_when="one piece told large (featured piece); groups of work, one card each (collections)",
+    labels={"pieces": "Pieces to show", "action": "Button to see them all"},
     tags=("products", "collection"),
     business_types=("maker_studio", "product_business", "creative_service", "service_portfolio"),
     hints={

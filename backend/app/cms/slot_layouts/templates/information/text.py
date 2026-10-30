@@ -26,6 +26,7 @@ TEXT = BuiltinLayout(
     page_kinds=("about", "content", "contact"),
     use_when="words to read with no photo: a biography, a CV, policies, longer explanations",
     avoid_when="short text that goes with a photo (story); a list of links (list of links)",
+    labels={"body": "Paragraphs"},
     tags=("text", "about"),
     hints={
         "eyebrow": "A few words above the title.",

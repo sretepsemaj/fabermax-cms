@@ -40,6 +40,8 @@ FAQ = BuiltinLayout(
     page_kinds=("about", "content", "contact"),
     use_when="questions people really ask, with short answers: ordering, shipping, care, commissions",
     avoid_when="a story or a list of steps (process)",
+    labels={"questions.question": "Question", "questions.answer": "Answer"},
+    item_names={"questions": "question"},
     tags=("faq", "questions"),
     hints={
         "title": "The title: a few words.",

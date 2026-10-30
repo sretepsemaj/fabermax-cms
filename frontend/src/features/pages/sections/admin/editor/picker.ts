@@ -1,40 +1,87 @@
-// The "add a section" picker: section type, layout and its preview.
+// "Add a section": the choice of template, filled from the templates' cards, grouped
+// by job and limited to those that suit this kind of page (page-builder.md, P2);
+// "Show all" adds every template, the custom layout for operators, and the older
+// kinds of section. Then the template's look, and what it is for.
 import { escapeHtml } from './fields';
-import { inputValue, registryData } from './read';
+import { registryData } from './read';
 
-export function selectedPickerType(editor: HTMLElement): string {
-	return inputValue(editor.querySelector('[data-section-type-select]')) || 'hero';
+export type TemplateCard = {
+	label?: string;
+	description?: string;
+	job?: string;
+	page_kinds?: string[];
+	use_when?: string;
+	variants?: { key: string; label: string }[];
+};
+
+export type PickerChoice = { type: string; layout: string; variant?: string };
+
+const JOBS: [string, string][] = [
+	['opening', 'Opening'], ['showcase', 'Showcase'], ['story', 'Story'],
+	['proof', 'Proof'], ['information', 'Information'], ['next_step', 'Next step'],
+];
+// Which of a card's page kinds suit each kind of page: an about page is a content page.
+const FITS: Record<string, string[]> = { home: ['home'], content: ['content', 'about'], contact: ['contact'] };
+const CUSTOM = 'slot_section.custom';
+
+function select(editor: HTMLElement, attribute: string): HTMLSelectElement | null {
+	return editor.querySelector<HTMLSelectElement>(`[data-section-picker-card] [${attribute}]`);
 }
 
-export function selectedPickerLayout(editor: HTMLElement): string {
-	return inputValue(editor.querySelector('[data-section-picker-card] [data-section-layout-select]'));
+function option(value: string, label: string): string {
+	return `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`;
 }
 
-export function updatePicker(editor: HTMLElement): void {
-	const registry = registryData(editor);
-	const entry = registry[selectedPickerType(editor)];
-	const layoutSelect = editor.querySelector('[data-section-picker-card] [data-section-layout-select]') as HTMLSelectElement | null;
-	if (!entry || !layoutSelect) return;
-	layoutSelect.innerHTML = entry.layouts.map((layout) => `<option value="${escapeHtml(layout.key)}">${escapeHtml(layout.label)}</option>`).join('');
-	layoutSelect.value = entry.defaultLayout;
-	(editor.querySelector('[data-section-description]') as HTMLElement | null)!.textContent = entry.description;
-	updateLayoutPreview(editor);
-}
-
-export function updateLayoutPreview(editor: HTMLElement): void {
-	const registry = registryData(editor);
-	const entry = registry[selectedPickerType(editor)];
-	const layoutKey = selectedPickerLayout(editor);
-	const layout = entry?.layouts.find((candidate) => candidate.key === layoutKey);
-	const description = editor.querySelector('[data-layout-description]') as HTMLElement | null;
-	if (description) description.textContent = layout?.description || '';
-	const art = editor.querySelector('[data-layout-preview-art]') as HTMLElement | null;
-	if (!art) return;
-	const imageRight = layoutKey.includes('right');
-	const imageLeft = layoutKey.includes('left');
-	if (imageLeft || imageRight) {
-		art.innerHTML = `<div class="grid w-full grid-cols-2 gap-3"><div class="${imageRight ? 'order-2 ' : ''}h-20 rounded bg-[var(--site-color-border-soft)]"></div><div class="grid content-center gap-2"><div class="h-3 rounded bg-[var(--site-color-text)] opacity-20"></div><div class="h-2 rounded bg-[var(--site-color-border-soft)]"></div><div class="h-6 w-16 rounded bg-[var(--site-color-button-bg)] opacity-60"></div></div></div>`;
-		return;
+/** Fills the template choice for this page, keeping the one chosen when it is still offered. */
+export function renderPicker(editor: HTMLElement, cards: Record<string, TemplateCard>, canEditLayouts: boolean): void {
+	const choice = select(editor, 'data-template-select');
+	if (!choice || !Object.keys(cards).length) return;
+	const all = Boolean(editor.querySelector<HTMLInputElement>('[data-section-picker-card] [data-template-all]')?.checked);
+	const fits = FITS[editor.dataset.sectionTemplate || 'content'] ?? FITS.content;
+	const templates = Object.entries(cards).filter(([key, card]) => key !== CUSTOM && (all || (card.page_kinds ?? []).some((kind) => fits.includes(kind))));
+	const groups = JOBS.map(([job, name]) => {
+		const options = templates.filter(([, card]) => card.job === job).map(([key, card]) => option(`slot:${key}`, card.label || key));
+		return options.length ? `<optgroup label="${name}">${options.join('')}</optgroup>` : '';
+	});
+	if (all) {
+		const older = Object.values(registryData(editor))
+			.filter((entry) => entry.type !== 'slot_section')
+			.map((entry) => option(`type:${entry.type}`, entry.label));
+		if (canEditLayouts) older.unshift(option(`slot:${CUSTOM}`, 'Custom layout (operators)'));
+		if (older.length) groups.push(`<optgroup label="Older kinds of section">${older.join('')}</optgroup>`);
 	}
-	art.innerHTML = `<div class="grid w-full max-w-44 gap-2 text-center"><div class="mx-auto h-3 w-16 rounded bg-[var(--site-color-border-soft)]"></div><div class="h-4 rounded bg-[var(--site-color-text)] opacity-20"></div><div class="mx-auto h-3 w-24 rounded bg-[var(--site-color-border-soft)]"></div><div class="mx-auto h-7 w-20 rounded bg-[var(--site-color-button-bg)] opacity-60"></div></div>`;
+	const previous = choice.value;
+	choice.innerHTML = groups.join('');
+	if (Array.from(choice.options).some((item) => item.value === previous)) choice.value = previous;
+	updatePickerDetails(editor, cards);
+}
+
+/** The chosen template's looks and what it is for. */
+export function updatePickerDetails(editor: HTMLElement, cards: Record<string, TemplateCard>): void {
+	const value = select(editor, 'data-template-select')?.value ?? '';
+	const card = value.startsWith('slot:') ? cards[value.slice(5)] : undefined;
+	const looks = select(editor, 'data-look-select');
+	if (looks) {
+		looks.innerHTML = (card?.variants ?? []).map((variant) => option(variant.key, variant.label)).join('');
+		looks.disabled = !card?.variants?.length;
+	}
+	const info = editor.querySelector<HTMLElement>('[data-section-picker-card] [data-template-info]');
+	if (!info) return;
+	if (card) {
+		info.innerHTML = `<p>${escapeHtml(card.description || '')}</p>${card.use_when ? `<p class="text-[var(--site-color-text-muted)]">Use it for ${escapeHtml(card.use_when)}.</p>` : ''}`;
+	} else {
+		const entry = value.startsWith('type:') ? registryData(editor)[value.slice(5)] : undefined;
+		info.innerHTML = entry ? `<p>${escapeHtml(entry.description)}</p>` : value === `slot:${CUSTOM}` ? '<p>A layout written by hand for this section.</p>' : '';
+	}
+}
+
+/** What "Add section" adds: a template and its look, or an older kind of section. */
+export function pickerChoice(editor: HTMLElement): PickerChoice | null {
+	const value = select(editor, 'data-template-select')?.value ?? '';
+	if (value.startsWith('slot:')) return { type: 'slot_section', layout: value.slice(5), variant: select(editor, 'data-look-select')?.value || undefined };
+	if (value.startsWith('type:')) {
+		const entry = registryData(editor)[value.slice(5)];
+		return entry ? { type: entry.type, layout: entry.defaultLayout } : null;
+	}
+	return null;
 }

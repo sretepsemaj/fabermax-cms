@@ -34,6 +34,8 @@ LINK_LIST = BuiltinLayout(
     page_kinds=("about", "content"),
     use_when="press articles, documents, catalogs or other sites to open: a name and a line about each",
     avoid_when="groups of work with photos (collections); a single button (call to action)",
+    labels={"links.link": "Link", "links.note": "A line about it (optional)"},
+    item_names={"links": "link"},
     tags=("press", "documents", "links"),
     hints={
         "title": "The title: a few words.",

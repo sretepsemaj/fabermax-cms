@@ -53,7 +53,9 @@ export function checkAll(editor: HTMLElement): Problem[] {
 			const text = problemOf(field);
 			show(field, text);
 			if (!text) return;
-			const label = field.querySelector('.text-sm.font-semibold')?.textContent?.trim() || 'A field';
+			const own = field.querySelector('.text-sm.font-semibold')?.textContent?.trim() || 'A field';
+			const item = field.closest('[data-slot-item]')?.querySelector('[data-slot-item-heading]')?.textContent?.trim();
+			const label = item ? `${item}, ${own}` : own;
 			problems.push({ field, sectionId: card.dataset.sectionId || '', text: `Section ${index + 1} (${name}), ${label}: ${text}` });
 		});
 	});

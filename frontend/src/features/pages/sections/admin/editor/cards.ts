@@ -30,7 +30,7 @@ function editorCard(section: Record<string, any>, registry: Record<string, Regis
 	const options = (entry?.layouts || [{ key: section.layout, label: section.layout }])
 		.map((layout) => `<option value="${escapeHtml(layout.key)}" ${layout.key === section.layout ? 'selected' : ''}>${escapeHtml(layout.label)}</option>`)
 		.join('');
-	const header = `<div class="grid gap-2 md:grid-cols-[1fr_14rem] md:items-end"><div><div class="text-sm font-semibold">Edit ${escapeHtml(entry?.label || section.type)}</div><div class="text-xs text-[var(--site-color-text-muted)]">Section ID: ${escapeHtml(section.id)}</div></div><label class="grid gap-1 text-sm">Layout<select class="rounded border px-3 py-2" data-section-layout-select>${options}</select></label></div>`;
+	const header = `<div class="grid gap-2 md:grid-cols-[1fr_14rem] md:items-end"><div><div class="text-sm font-semibold">Edit ${section.type === 'slot_section' ? 'section' : escapeHtml(entry?.label || section.type)}</div><div class="text-xs text-[var(--site-color-text-muted)]">Section ID: ${escapeHtml(section.id)}</div></div><label class="grid gap-1 text-sm">${section.type === 'slot_section' ? 'Template' : 'Layout'}<select class="rounded border px-3 py-2" data-section-layout-select>${options}</select></label></div>`;
 	if (section.type === 'slot_section') {
 		card.innerHTML = `${header}<div class="grid gap-4" data-slot-editor data-slot-content="${escapeHtml(JSON.stringify(content))}"></div>`;
 		return card;

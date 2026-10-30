@@ -55,6 +55,7 @@ HERO = BuiltinLayout(
     page_kinds=("home", "about", "content"),
     use_when="the top of a page: who this is and what they offer, in one line, with a photo and a way in",
     avoid_when="anywhere but the top of a page; a second hero on the same page",
+    labels={"title": "Headline", "intro": "A sentence or two", "second_action": "Second link (optional)"},
     tags=("hero", "welcome"),
     hints={
         "photo": "The photo that says the most about you; it may be cropped to fit.",

@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from typing import Any
 
 from pydantic import ValidationError
 
 from app.cms.slot_layouts.errors import LayoutError
+from app.cms.slot_layouts.template import field_name
 from app.schemas.page_content._common import SectionAction, SectionImage
 
 MAX_TEXT = 300
@@ -19,23 +21,22 @@ _SAFE_HREF = re.compile(r"(/|#|https?://|mailto:|tel:)", re.IGNORECASE)
 _SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,99}")
 
 
-def field_name(name: str) -> str:
-    """A slot's name as people read it: "second_action" is "Second action"."""
-    words = name.replace("_", " ").strip()
-    return words[:1].upper() + words[1:]
-
-
-def check_values(values: dict[str, Any], slots: list[dict[str, Any]]) -> dict[str, Any]:
+def check_values(
+    values: dict[str, Any], slots: list[dict[str, Any]], label: Callable[[str], str] | None = None, prefix: str = "",
+) -> dict[str, Any]:
+    """The values to store, each checked against its slot. `label` names a field by its path
+    ("cards.link") in messages, as its template's card does; by its slot's name otherwise."""
     """The values to store: each one checked against its slot; slots left empty are fine."""
     by_name = {slot["name"]: slot for slot in slots}
     unknown = sorted(set(values) - set(by_name))
     if unknown:
         raise LayoutError(f"the layout has no slot called {', '.join(unknown)}")
-    return {name: _value(by_name[name], value) for name, value in values.items() if value not in (None, "")}
+    named = label or (lambda path: field_name(path.rsplit(".", 1)[-1]))
+    return {name: _value(by_name[name], value, named, f"{prefix}{name}") for name, value in values.items() if value not in (None, "")}
 
 
-def _value(slot: dict[str, Any], value: Any) -> Any:
-    kind, name = slot["kind"], field_name(slot["name"])
+def _value(slot: dict[str, Any], value: Any, label: Callable[[str], str], path: str) -> Any:
+    kind, name = slot["kind"], label(path)
     if kind in {"text", "rich_text"}:
         limit = MAX_TEXT if kind == "text" else MAX_RICH_TEXT
         if not isinstance(value, str) or len(value) > limit:
@@ -61,7 +62,7 @@ def _value(slot: dict[str, Any], value: Any) -> Any:
         for item in value:
             if not isinstance(item, dict):
                 raise LayoutError(f"{name}: each item is a set of fields")
-            items.append(check_values(item, slot["fields"]))
+            items.append(check_values(item, slot["fields"], label, f"{path}."))
         return items
     if kind == "collection":
         if not isinstance(value, dict) or set(value) - {"collection", "category", "limit"}:

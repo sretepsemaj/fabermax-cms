@@ -1,6 +1,6 @@
 // Wires up the page sections editor: select, move, add, delete and sync.
 import { sectionItem } from './cards';
-import { selectedPickerLayout, selectedPickerType, updateLayoutPreview, updatePicker } from './picker';
+import { pickerChoice, renderPicker, updatePickerDetails } from './picker';
 import { inputValue, readSections, registryData, sectionId } from './read';
 import { refreshSummaries } from './summary';
 import { buildSlotEditors, handleSlotListClick, readSlotContent, type LayoutGuide } from './slot';
@@ -127,12 +127,10 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			delete mount.dataset.slotBuilt;
 			buildSlotEditors(card, slotOptions);
 		});
-		const typeSelect = editor.querySelector('[data-section-type-select]');
-		const pickerLayoutSelect = editor.querySelector('[data-section-picker-card] [data-section-layout-select]');
 		if (!list) return;
 
-		typeSelect?.addEventListener('change', () => updatePicker(editor));
-		pickerLayoutSelect?.addEventListener('change', () => updateLayoutPreview(editor));
+		editor.querySelector('[data-section-picker-card] [data-template-select]')?.addEventListener('change', () => updatePickerDetails(editor, slotLayouts));
+		editor.querySelector('[data-section-picker-card] [data-template-all]')?.addEventListener('change', () => renderPicker(editor, slotLayouts, slotOptions.canEditLayouts));
 		editor.addEventListener('input', (event) => {
 			checkChangedField(event.target);
 			sync(editor);
@@ -154,8 +152,11 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		form?.addEventListener('submit', () => sync(editor));
 		bindSaveChecks(editor, form, (id) => selectSection(editor, id));
 
-		const appendSection = (section: Record<string, any>) => {
-			list.appendChild(sectionItem(section, registry, template));
+		// A new section goes below the one that is open, or at the end of the page.
+		const appendSection = (section: Record<string, any>, below?: Element | null) => {
+			const item = sectionItem(section, registry, template);
+			if (below) below.after(item);
+			else list.appendChild(item);
 			buildSlotEditors(list, slotOptions);
 			(window as any).initImagePathPickers?.(list);
 			updateMoveButtons(editor);
@@ -200,12 +201,13 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			const target = event.target as HTMLElement | null;
 			if (!target) return;
 			if (target.closest('[data-add-page-section]')) {
-				const entry = registry[selectedPickerType(editor)] || Object.values(registry)[0];
-				if (!entry) return;
-				const layout = selectedPickerLayout(editor) || entry.defaultLayout;
-				const builtin = entry.type === 'slot_section' ? slotLayouts[layout] : undefined;
-				const content = builtin ? { ...builtin, values: {} } : entry.defaultContent || {};
-				appendSection({ id: sectionId(), type: entry.type, layout, content });
+				const choice = pickerChoice(editor);
+				const entry = choice ? registry[choice.type] : undefined;
+				if (!choice || !entry) return;
+				const builtin = choice.type === 'slot_section' ? slotLayouts[choice.layout] : undefined;
+				const content = builtin ? { source: builtin.source, css: builtin.css, slots: builtin.slots, values: {} } : entry.defaultContent || {};
+				const settings = choice.variant ? { variant: choice.variant } : {};
+				appendSection({ id: sectionId(), type: choice.type, layout: choice.layout, content, settings }, list.querySelector('[data-page-section][data-active="true"]'));
 				return;
 			}
 
@@ -272,7 +274,8 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		});
 
 		initAskOrion(editor);
-		updatePicker(editor);
+		renderPicker(editor, slotLayouts, slotOptions.canEditLayouts);
+		updatePickerDetails(editor, slotLayouts);
 		updateMoveButtons(editor);
 		updateThumbnailControls(editor);
 		refreshSummaries(editor);

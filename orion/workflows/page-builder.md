@@ -148,8 +148,16 @@ Each ships on its own, smallest first:
 - **P1, no more save errors:** photo descriptions filled from Media; the
   link picker; checks at the field as you type; server messages in plain
   words; examples below fields, written neutrally (not Joyce's words).
+  Done 2026-10-30.
 - **P2, the gallery:** "Add section" as pictures grouped by job, with use
-  when; field names and item names from the card.
+  when; field names and item names from the card. First step done
+  2026-10-30: templates sit in a folder per job; "Add a section" is one
+  Template choice grouped by job and limited to the page's kind (home,
+  content and about, contact), then its Look and "Use it for…", added below
+  the open section; "Show all" lists every template and the older kinds of
+  section (the contact form among them); fields carry the card's names
+  ("Card link", "Who said it") in the form and in save messages, and lists
+  say "Add a card", "Card 2". The pictures come next.
 - **P3, finding photos:** search and collection filter in the picker;
   Orion sees the collections' best pieces.
 - **P4, Choose a design:** page designs from the starters' recipes, filled

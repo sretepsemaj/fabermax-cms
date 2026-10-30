@@ -18,6 +18,8 @@ const libraryRegistry = canEditLayouts || slotLayouts.length > 0
 const slotLayoutsForClient = Object.fromEntries(slotLayouts.map((layout) => [layout.key, {
 	source: layout.source, css: layout.css, slots: layout.slots,
 	variants: layout.variants, hints: layout.hints, examples: layout.examples,
+	label: layout.label, description: layout.description, job: layout.job, page_kinds: layout.page_kinds,
+	use_when: layout.use_when, labels: layout.labels, item_names: layout.item_names,
 }]));
 const normalized = normalizePageSectionsContent(content);
 // Orion builds slot sections, so only where they are allowed, and for operators for now.
@@ -37,7 +39,7 @@ const registryForClient = Object.fromEntries(Object.values(registry).map((defini
 		<ImagePathPicker fieldName="__unused_section_image_picker" fieldValue="" />
 	</div>
 	{showOrion && <AskOrionCard />}
-	<SectionLibraryShell registry={libraryRegistry} />
+	<SectionLibraryShell registry={libraryRegistry} hasTemplates={slotLayouts.length > 0} />
 	{showOrion && <SectionBuilderCard />}
 	<SectionEditorShell sections={normalized.sections} registry={registry} template={template} />
 </div>

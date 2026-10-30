@@ -17,6 +17,22 @@ Mood = Literal["calm", "classic", "bold", "modern"]
 MOODS: tuple[Mood, ...] = ("calm", "classic", "bold", "modern")
 
 
+# What people call a field, by its slot's name, wherever it appears; a card names its
+# own fields where they mean something more particular (BuiltinLayout.labels).
+COMMON_LABELS: Mapping[str, str] = {
+    "photo": "Photo", "image": "Photo", "eyebrow": "Small label above the title", "title": "Title",
+    "intro": "Introduction", "text": "Text", "body": "Text", "story": "Story", "action": "Button",
+    "second_action": "Second link", "link": "Link", "name": "Name", "detail": "Detail", "note": "Note",
+    "price": "Price", "caption": "Caption",
+}
+
+
+def field_name(name: str) -> str:
+    """A slot's name as people read it, when no card names it: "second_action" is "Second action"."""
+    words = name.replace("_", " ").strip()
+    return words[:1].upper() + words[1:]
+
+
 @dataclass(frozen=True)
 class Variant:
     """One look of a layout. Its CSS is in the layout's, under :scope[data-variant="<key>"]."""
@@ -40,6 +56,10 @@ class BuiltinLayout:
     page_kinds: tuple[PageKind, ...] = ("content",)
     use_when: str = ""
     avoid_when: str = ""
+    # What people call its fields, by slot path ("title", "cards.link"), where the common names
+    # do not say enough; and what one item of each list is called ("cards": "card").
+    labels: Mapping[str, str] = field(default_factory=dict)
+    item_names: Mapping[str, str] = field(default_factory=dict)
     # What it is for, and which kinds of business it suits ("all", or site profile types).
     tags: tuple[str, ...] = ()
     business_types: tuple[str, ...] = ("all",)
@@ -51,6 +71,15 @@ class BuiltinLayout:
     @property
     def default_variant(self) -> str:
         return self.variants[0].key
+
+    def field_label(self, path: str) -> str:
+        """The name people see for a field: the card's own, else the common one, else its slot's name."""
+        name = path.rsplit(".", 1)[-1]
+        return self.labels.get(path) or COMMON_LABELS.get(name) or field_name(name)
+
+    def item_name(self, list_name: str) -> str:
+        """What one item of a list is called: "card", "question"; "item" when the card does not say."""
+        return self.item_names.get(list_name, "item")
 
 
 # A tint of the theme's own text color over its background: visible in any theme, light or dark.

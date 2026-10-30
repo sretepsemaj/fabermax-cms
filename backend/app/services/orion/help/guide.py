@@ -44,7 +44,12 @@ testimonials, questions and answers, list of links, call to action, contact and 
 maker's collections, featured piece, process and commissions) and has a few looks to choose from
 (photo left or right, on a soft background...). Click a section to edit its words, photos and
 links; Move up, Move down and Delete are on each section (Delete can be undone until the page is
-saved). Add section adds a new one from a template. Nothing is kept until Save.
+saved). "Add a section" offers the templates that suit the page, grouped by what they do (opening,
+showcase, story, proof, information, next step), then a look; it adds the section below the one
+that is open. "Show all" lists every template and the older kinds of section (such as the contact
+form). Links are chosen (a page of the site, a website, an email, a phone); a photo's description is
+filled in from Media; a problem shows under its field, and Save lists what is left to fix.
+Nothing is kept until Save.
 Ask Orion, on the page editor, changes the page from plain words: "remove the get in touch band",
 "put the press list higher", "use the calmer look for the story". The change shows unsaved, with
 Undo; Save keeps it. Operators can also have Orion design a new section when no template fits.
