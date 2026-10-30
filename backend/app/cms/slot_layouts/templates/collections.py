@@ -9,10 +9,10 @@ COLLECTIONS = BuiltinLayout(
     <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
     <p class="fm-lead" data-slot="intro" data-kind="text"></p>
   </header>
-  <div class="sets-list" data-slot="collections" data-kind="list">
+  <div class="sets-list fm-in-turn" data-slot="collections" data-kind="list">
     <article class="sets-card fm-reveal">
       <div class="sets-frame">
-        <img class="sets-photo" data-slot="photo" data-kind="image">
+        <img class="sets-photo fm-zoom" data-slot="photo" data-kind="image">
         <div class="sets-shade" aria-hidden="true"></div>
       </div>
       <div class="sets-words">
@@ -29,8 +29,8 @@ COLLECTIONS = BuiltinLayout(
 @media (min-width: 64rem) {{ .sets-list {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
 .sets-card {{ position: relative; display: grid; gap: var(--site-space-2); align-content: start; }}
 .sets-frame {{ position: relative; overflow: hidden; border-radius: var(--site-radius-card); }}
-.sets-photo {{ display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 500ms ease; }}
-.sets-card:hover .sets-photo {{ transform: scale(1.04); }}
+.sets-photo {{ display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }}
+.sets-card:hover .sets-photo {{ transform: scale(var(--site-motion-zoom)); }}
 .sets-shade {{ display: none; }}
 .sets-words {{ display: grid; gap: var(--site-space-1); }}
 .sets-name {{ display: inline-flex; align-items: center; min-height: 44px; font-family: var(--site-font-heading); font-size: var(--site-text-h4); color: var(--site-color-text); text-decoration: none; }}

@@ -97,18 +97,50 @@
 .fm-image-frame { display: flex; align-items: center; justify-content: center; height: clamp(16rem, 80vw, 24rem); }
 .fm-image-frame img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
 
-/* Motion: a section part rises gently into place as it scrolls into view.
-   Only where the browser ties animation to scrolling, and only for visitors
-   who have not asked for less motion; everyone else sees it in place.
-   It starts half visible and is done within the first 6rem of scrolling it
-   in, whatever its height: a tall grid of pieces never waits blank while
-   most of it is already on screen. */
+/* Motion roles (design-architecture.md, layer 3). Templates say what moves by
+   putting a role on a part; the site's motion choice (none, subtle, lively)
+   says how much, through the --site-motion-* variables; visitors who ask
+   their device for less motion get none, and browsers that cannot tie
+   animation to scrolling show everything in place. Motion never hides
+   content: a part that has not moved in yet is still there to read.
+
+   fm-reveal: a part rises into place as it scrolls into view, starting faint
+   (--site-motion-fade) and done within the first 6rem of scrolling it in,
+   whatever its height, so a tall grid never waits blank. */
 @keyframes fm-reveal {
-	from { opacity: 0.35; transform: translateY(0.75rem); }
+	from { opacity: var(--site-motion-fade, 0.35); transform: translateY(var(--site-motion-distance, 0.75rem)); }
 	to { opacity: 1; transform: none; }
 }
-@supports (animation-timeline: view()) {
-	@media (prefers-reduced-motion: no-preference) {
+/* fm-enter: a part arrives when the page opens, for the top of a page, where
+   scrolling never brings it in. fm-enter-late arrives a beat after. */
+@keyframes fm-enter {
+	from { opacity: var(--site-motion-fade, 0.35); transform: translateY(var(--site-motion-distance, 0.75rem)); }
+	to { opacity: 1; transform: none; }
+}
+/* fm-drift: a large photo moves a little slower than the page (lively only:
+   --site-motion-drift is 0 otherwise). Its frame hides what overflows with
+   overflow: clip, not hidden: hidden makes the frame a scroller of its own, and
+   the photo would drift with it, which never scrolls. */
+@keyframes fm-drift {
+	from { transform: translateY(calc(var(--site-motion-drift, 0rem) * -0.5)); }
+	to { transform: translateY(calc(var(--site-motion-drift, 0rem) * 0.5)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+	.fm-enter { animation: fm-enter var(--site-motion-enter, 0.6s) ease-out both; }
+	.fm-enter-late { animation-delay: calc(var(--site-motion-enter, 0.6s) * 0.35); }
+	@supports (animation-timeline: view()) {
 		.fm-reveal { animation: fm-reveal ease-out both; animation-timeline: view(); animation-range: entry 0 entry 6rem; }
+		/* fm-in-turn, on a list or grid: its revealed items arrive one after another,
+		   each --site-motion-stagger of scrolling after the one before (a row of
+		   three arrives left to right). */
+		.fm-in-turn > .fm-reveal:nth-child(3n + 2) { animation-range: entry var(--site-motion-stagger, 0.75rem) entry calc(6rem + var(--site-motion-stagger, 0.75rem)); }
+		.fm-in-turn > .fm-reveal:nth-child(3n + 3) { animation-range: entry calc(var(--site-motion-stagger, 0.75rem) * 2) entry calc(6rem + var(--site-motion-stagger, 0.75rem) * 2); }
+		.fm-drift { animation: fm-drift linear both; animation-timeline: view(); }
 	}
+}
+/* fm-zoom: a photo grows a little while its card is pointed at (templates use
+   transform: scale(var(--site-motion-zoom)) on hover); this sets the pace. */
+.fm-zoom { transition: transform 500ms ease; }
+@media (prefers-reduced-motion: reduce) {
+	.fm-zoom { transition: none; transform: none !important; }
 }

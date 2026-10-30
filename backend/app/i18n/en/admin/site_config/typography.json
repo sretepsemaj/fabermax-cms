@@ -22,5 +22,10 @@
   "admin.site_config.typography.spacing_help": "How much room there is between things.",
   "admin.site_config.typography.spacing_compact": "Compact",
   "admin.site_config.typography.spacing_comfortable": "Comfortable",
-  "admin.site_config.typography.spacing_airy": "Airy"
+  "admin.site_config.typography.spacing_airy": "Airy",
+  "admin.site_config.typography.motion": "Motion",
+  "admin.site_config.typography.motion_help": "How much the site moves as visitors scroll and point. Visitors who ask their device for less motion always get none.",
+  "admin.site_config.typography.motion_none": "None: everything still",
+  "admin.site_config.typography.motion_subtle": "Subtle: a gentle settle",
+  "admin.site_config.typography.motion_lively": "Lively: a livelier rhythm"
 }

@@ -222,7 +222,11 @@ Both keep Orion fast, cheap and accurate as the library grows.
    Done 2026-10-30.
 3. **Modernise the sixteen:** better looks and motion roles with the
    account's motion choice (`design-architecture.md`), each through the
-   check.
+   check. Motion done 2026-10-30 (3a): Site settings, Text and spacing card,
+   Motion none, subtle (the default) or lively; roles on every template;
+   the screenshot check unchanged, as motion is off in its pictures.
+   Better designs next (3b), a few templates per branch with before and
+   after pictures.
 4. **Gallery and piece page looks.**
 5. **Keep the brand, modernise the rest** in the import, with before and
    after screenshots.

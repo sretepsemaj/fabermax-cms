@@ -6,7 +6,7 @@ import Button from '../../../../components/ui/Button.astro';
 
 import type { SiteConfig } from '../../core/types';
 import { DEFAULT_SITE_THEME } from '../../core/theme/defaults';
-import { THEME_CONTRASTS, THEME_SPACINGS, THEME_TEXT_SIZES } from '../../../../components/tokens/scale';
+import { THEME_CONTRASTS, THEME_MOTIONS, THEME_SPACINGS, THEME_TEXT_SIZES } from '../../../../components/tokens/scale';
 import {
 	DEFAULT_SITE_FONT_KEY,
 	resolveSiteFontKey,
@@ -111,6 +111,17 @@ function optionalFontValue(value: string | null | undefined): string {
 			<AdminSelect id="scale_spacing" name="scale_spacing">
 				{THEME_SPACINGS.map((value) => (
 					<option value={value} selected={scale.spacing === value}>{t(`admin.site_config.typography.spacing_${value}`, value)}</option>
+				))}
+			</AdminSelect>
+		</AdminField>
+		<AdminField
+			label={t('admin.site_config.typography.motion', 'Motion')}
+			forId="scale_motion"
+			help={t('admin.site_config.typography.motion_help', 'How much the site moves as visitors scroll and point. Visitors who ask their device for less motion always get none.')}
+		>
+			<AdminSelect id="scale_motion" name="scale_motion">
+				{THEME_MOTIONS.map((value) => (
+					<option value={value} selected={scale.motion === value}>{t(`admin.site_config.typography.motion_${value}`, value)}</option>
 				))}
 			</AdminSelect>
 		</AdminField>

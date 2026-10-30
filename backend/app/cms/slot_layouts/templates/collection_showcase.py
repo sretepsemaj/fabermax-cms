@@ -15,9 +15,9 @@ COLLECTION_SHOWCASE = BuiltinLayout(
     <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
     <p class="fm-lead" data-slot="intro" data-kind="text"></p>
   </header>
-  <div class="fm-grid" data-slot="pieces" data-kind="collection">
+  <div class="fm-grid fm-in-turn" data-slot="pieces" data-kind="collection">
     <article class="fm-card showcase-card fm-reveal">
-      <div class="showcase-frame"><img class="showcase-photo" data-slot="image" data-kind="image"></div>
+      <div class="showcase-frame"><img class="showcase-photo fm-zoom" data-slot="image" data-kind="image"></div>
       <div class="fm-card-body">
         <a class="fm-card-title showcase-title fm-card-link" data-slot="link" data-kind="link"></a>
         <p class="fm-price" data-slot="price" data-kind="text"></p>
@@ -30,8 +30,8 @@ COLLECTION_SHOWCASE = BuiltinLayout(
 .showcase {{ display: grid; gap: var(--site-space-5); {FRAME} }}
 .showcase-head {{ display: grid; gap: var(--site-space-2); max-width: 40rem; }}
 .showcase-frame {{ overflow: hidden; border-radius: var(--site-radius-card); background-color: {SOFT_TINT}; }}
-.showcase-photo {{ display: block; width: 100%; aspect-ratio: 1; object-fit: contain; transition: transform 500ms ease; }}
-.showcase-card:hover .showcase-photo {{ transform: scale(1.04); }}
+.showcase-photo {{ display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }}
+.showcase-card:hover .showcase-photo {{ transform: scale(var(--site-motion-zoom)); }}
 .showcase-title {{ color: var(--site-color-text); text-decoration: none; }}
 .showcase-title:hover {{ text-decoration: underline; text-underline-offset: 0.25em; }}
 .showcase-all {{ justify-self: start; }}

@@ -5,11 +5,11 @@ HERO = BuiltinLayout(
     label="Hero: the first thing visitors see",
     description="A large title, a sentence or two and a button, with a big photo beside, behind or under the words.",
     source="""<section class="hero">
-  <div class="hero-media">
-    <img class="hero-photo" data-slot="photo" data-kind="image">
+  <div class="hero-media fm-enter fm-enter-late">
+    <img class="hero-photo fm-drift" data-slot="photo" data-kind="image">
     <div class="hero-shade" aria-hidden="true"></div>
   </div>
-  <div class="hero-copy fm-reveal">
+  <div class="hero-copy fm-enter">
     <p class="fm-eyebrow hero-eyebrow" data-slot="eyebrow" data-kind="text"></p>
     <h2 class="fm-display hero-title" data-slot="title" data-kind="text"></h2>
     <p class="fm-lead hero-intro" data-slot="intro" data-kind="text"></p>
@@ -35,8 +35,8 @@ HERO = BuiltinLayout(
 }}
 :scope[data-variant="over_photo"] {{ padding-block: 0; }}
 :scope[data-variant="over_photo"] .hero {{ position: relative; max-width: none; padding-inline: 0; min-height: min(88svh, 52rem); align-items: end; }}
-:scope[data-variant="over_photo"] .hero-media {{ position: absolute; inset: 0; }}
-:scope[data-variant="over_photo"] .hero-photo {{ height: 100%; aspect-ratio: auto; border-radius: 0; }}
+:scope[data-variant="over_photo"] .hero-media {{ position: absolute; inset: 0; overflow: clip; }}
+:scope[data-variant="over_photo"] .hero-photo {{ height: calc(100% + var(--site-motion-drift)); margin-top: calc(var(--site-motion-drift) * -0.5); aspect-ratio: auto; border-radius: 0; }}
 :scope[data-variant="over_photo"] .hero-shade {{ display: block; position: absolute; inset: 0; background-color: color-mix(in srgb, var(--site-color-text) 50%, transparent); }}
 :scope[data-variant="over_photo"] .hero-copy {{ position: relative; z-index: 1; width: 100%; {FRAME} padding-block: var(--site-space-6); }}
 :scope[data-variant="over_photo"] .hero-eyebrow, :scope[data-variant="over_photo"] .hero-title, :scope[data-variant="over_photo"] .hero-intro, :scope[data-variant="over_photo"] .hero-link {{ color: var(--site-color-bg); }}

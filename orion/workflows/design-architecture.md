@@ -207,7 +207,7 @@ anything changes, and its cost logged per call.
 |---|---|---|
 | Theme | colors, fonts, text size, contrast, spacing | the motion choice |
 | Templates | 16 templates, 3 looks each | more as customers need them |
-| Motion | `fm-reveal`; photo zoom inside some templates | motion roles, photo zoom as a shared role, the account's choice |
+| Motion | the account's choice (none, subtle, lively) and the roles fm-reveal, fm-in-turn, fm-enter, fm-zoom, fm-drift, on every template (done 2026-10-30) | emphasis (a line drawing itself in) |
 | Content | pages, pieces, documents (PDFs) | a place in the admin for documents; links inside paragraphs |
 | Semantics | import organizer, Ask Orion (operators), section builder | Ask Orion for owners; Orion suggests the theme and motion |
 
