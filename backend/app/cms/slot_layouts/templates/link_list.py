@@ -43,9 +43,9 @@ LINK_LIST = BuiltinLayout(
         "links.note": "Optional: a few words about it, such as where or when it appeared.",
     },
     examples={
-        "title": "Selected press",
-        "intro": "Click on any publication for the full text.",
-        "links.link": "Southwest Art, July 2008",
-        "links.note": "A six-page feature on the New Mexico landscapes.",
+        "title": "In the press",
+        "intro": "Click any article to read it.",
+        "links.link": "Local Arts Magazine, spring issue",
+        "links.note": "A feature on the studio.",
     },
 )

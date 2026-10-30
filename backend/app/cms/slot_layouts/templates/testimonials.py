@@ -50,8 +50,8 @@ TESTIMONIALS = BuiltinLayout(
     },
     examples={
         "title": "What people say",
-        "testimonials.quote": "I wear it every day and someone always asks about it.",
+        "testimonials.quote": "Beautifully made, and it arrived just in time.",
         "testimonials.name": "Maria",
-        "testimonials.detail": "Philadelphia",
+        "testimonials.detail": "A customer",
     },
 )

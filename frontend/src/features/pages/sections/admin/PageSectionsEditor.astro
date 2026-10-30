@@ -8,8 +8,8 @@ import SectionBuilderCard from './SectionBuilderCard.astro';
 import AskOrionCard from './AskOrionCard.astro';
 import { slotSectionWithLayouts, type SlotLayoutChoice } from '../core/slotSection';
 
-type Props = { content: unknown; registry: PageSectionRegistry; template: string; canEditLayouts?: boolean; collections?: string[]; slotLayouts?: SlotLayoutChoice[]; pageTitle?: string; pagePath?: string };
-const { content, registry: baseRegistry, template, canEditLayouts = false, collections = [], slotLayouts = [], pageTitle = '', pagePath = '' } = Astro.props as Props;
+type Props = { content: unknown; registry: PageSectionRegistry; template: string; canEditLayouts?: boolean; collections?: string[]; slotLayouts?: SlotLayoutChoice[]; pageTitle?: string; pagePath?: string; sitePages?: { path: string; title: string }[] };
+const { content, registry: baseRegistry, template, canEditLayouts = false, collections = [], slotLayouts = [], pageTitle = '', pagePath = '', sitePages = [] } = Astro.props as Props;
 // Ready-made layouts are for everyone; "custom" is only offered to operators.
 const registry: PageSectionRegistry = { ...baseRegistry, slot_section: slotSectionWithLayouts(slotLayouts, canEditLayouts) };
 const libraryRegistry = canEditLayouts || slotLayouts.length > 0
@@ -31,7 +31,7 @@ const registryForClient = Object.fromEntries(Object.values(registry).map((defini
 	defaultContent: definition.defaultContent(),
 }])) as Record<string, unknown>;
 ---
-<div class="grid gap-6" data-page-sections-editor data-section-template={template} data-section-registry={JSON.stringify(registryForClient)} data-can-edit-layouts={canEditLayouts ? 'true' : 'false'} data-collection-options={JSON.stringify(collections)} data-slot-layouts={JSON.stringify(slotLayoutsForClient)} data-page-title={pageTitle} data-page-path={pagePath}>
+<div class="grid gap-6" data-page-sections-editor data-section-template={template} data-section-registry={JSON.stringify(registryForClient)} data-can-edit-layouts={canEditLayouts ? 'true' : 'false'} data-collection-options={JSON.stringify(collections)} data-slot-layouts={JSON.stringify(slotLayoutsForClient)} data-page-title={pageTitle} data-page-path={pagePath} data-site-pages={JSON.stringify(sitePages)}>
 	<textarea class="hidden" id="contentJson" name="content_json">{JSON.stringify(normalized, null, 2)}</textarea>
 	<div class="hidden" aria-hidden="true">
 		<ImagePathPicker fieldName="__unused_section_image_picker" fieldValue="" />

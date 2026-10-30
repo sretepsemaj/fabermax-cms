@@ -45,8 +45,8 @@ CALL_TO_ACTION = BuiltinLayout(
     },
     examples={
         "title": "Looking for something special?",
-        "text": "I make pieces to order in the colors you love.",
+        "text": "Tell us what you have in mind and we will get back to you.",
         "action": "Get in touch",
-        "second_action": "See all jewelry",
+        "second_action": "See all the work",
     },
 )

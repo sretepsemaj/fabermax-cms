@@ -50,7 +50,7 @@ FAQ = BuiltinLayout(
     },
     examples={
         "title": "Questions",
-        "questions.question": "Do you make pieces to order?",
-        "questions.answer": "Yes. Write to me with what you have in mind...",
+        "questions.question": "Do you take custom orders?",
+        "questions.answer": "Yes. Write with what you have in mind...",
     },
 )

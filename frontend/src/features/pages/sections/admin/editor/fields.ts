@@ -65,21 +65,23 @@ export function imagePickerHtml(path: string, libraryLabel = 'Page media', media
 		</div>`;
 }
 
-export function imageFields(image: Record<string, unknown> = {}, libraryLabel = 'Page media', mediaRole = '', collection = '', category = '', includeShape = false): string {
+export function imageFields(image: Record<string, unknown> = {}, libraryLabel = 'Page media', mediaRole = '', collection = '', category = '', includeShape = false, forSlot = false): string {
 	const link = image.link && typeof image.link === 'object' ? image.link as Record<string, unknown> : {};
 	const shape = ['natural', 'square', 'wide'].includes(String(image.shape)) ? String(image.shape) : 'natural';
 	const shapeField = includeShape ? `<label class="grid gap-1 text-sm">Image shape<select class="rounded border px-3 py-2" data-section-image-field="shape"><option value="natural" ${shape === 'natural' ? 'selected' : ''}>Natural image shape</option><option value="square" ${shape === 'square' ? 'selected' : ''}>Square crop</option><option value="wide" ${shape === 'wide' ? 'selected' : ''}>Wide crop</option></select></label>` : '';
 	return `<div class="grid gap-2 rounded border p-3">
 		<div class="text-sm font-semibold">Image</div>
 		${imagePickerHtml(String(image.path ?? ''), libraryLabel, mediaRole, collection, category)}
-		<label class="grid gap-1 text-sm">Alt text<input class="rounded border px-3 py-2" data-section-image-field="alt" value="${escapeHtml(image.alt)}" /></label>
+		<label class="grid gap-1 text-sm">${forSlot ? 'Description: what the photo shows, for people who cannot see it (filled in from Media when you pick a photo)' : 'Alt text'}<input class="rounded border px-3 py-2" data-section-image-field="alt" value="${escapeHtml(image.alt)}" /></label>
 		${shapeField}
+		${forSlot ? '<details class="text-sm"><summary class="cursor-pointer">Make the photo a link (optional)</summary>' : ''}
 		<div class="grid gap-2 rounded border border-[var(--site-color-border-soft)] p-3" data-section-image-link>
 			<div class="text-sm font-semibold">Image click target</div>
 			<label class="grid gap-1 text-sm">Target<select class="rounded border px-3 py-2" data-section-action-field="target_type"><option value="external_url" ${link.target_type !== 'cms_page' ? 'selected' : ''}>External URL</option><option value="cms_page" ${link.target_type === 'cms_page' ? 'selected' : ''}>CMS page</option></select></label>
 			<label class="grid gap-1 text-sm">CMS page ID<input class="rounded border px-3 py-2" type="number" data-section-action-field="page_id" value="${escapeHtml(link.page_id)}" /></label>
 			<label class="grid gap-1 text-sm">Href<input class="rounded border px-3 py-2" data-section-action-field="href" value="${escapeHtml(link.href)}" placeholder="/gallery" /></label>
 		</div>
+		${forSlot ? '</details>' : ''}
 	</div>`;
 }
 

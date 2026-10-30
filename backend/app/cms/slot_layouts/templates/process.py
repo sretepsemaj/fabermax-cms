@@ -59,10 +59,10 @@ PROCESS = BuiltinLayout(
         "steps.text": "One or two sentences.",
     },
     examples={
-        "eyebrow": "The material",
-        "title": "From seed to necklace",
-        "intro": "Every piece passes through my hands four times.",
-        "steps.title": "Harvested from the forest floor",
-        "steps.text": "The tagua palm drops its seeds; nothing is cut.",
+        "eyebrow": "How it is made",
+        "title": "From idea to finished piece",
+        "intro": "Every piece goes through the same careful steps.",
+        "steps.title": "First sketch",
+        "steps.text": "One short sentence about this step.",
     },
 )

@@ -71,7 +71,7 @@ CONTACT_VISIT = BuiltinLayout(
         "email": "hello@example.com",
         "phone": "(555) 123-4567",
         "address_label": "Studio",
-        "address": "12 Main Street, Lambertville",
+        "address": "12 Main Street, Springfield",
         "hours_label": "Hours",
         "hours": "Saturday and Sunday, 11 to 5",
         "action": "Get directions",

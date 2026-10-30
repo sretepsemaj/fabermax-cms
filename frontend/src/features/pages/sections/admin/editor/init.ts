@@ -6,6 +6,8 @@ import { refreshSummaries } from './summary';
 import { buildSlotEditors, handleSlotListClick, readSlotContent, type LayoutGuide } from './slot';
 import { handleOrionClick, type OrionHandlers } from './orion';
 import { handleAskClick, initAskOrion, type AskHandlers } from './ask';
+import { bindSaveChecks, checkChangedField } from './checks';
+import { handleLinkKindChange, type SitePage } from './slotLink';
 
 function sync(editor: HTMLElement): void {
 	// Keep both sets of fields in the DOM so switching layouts does not discard
@@ -102,7 +104,13 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		} catch {
 			slotLayouts = {};
 		}
-		const slotOptions = { canEditLayouts: editor.dataset.canEditLayouts === 'true', collections, template, layouts: slotLayouts };
+		let pages: SitePage[] = [];
+		try {
+			pages = JSON.parse(editor.dataset.sitePages || '[]');
+		} catch {
+			pages = [];
+		}
+		const slotOptions = { canEditLayouts: editor.dataset.canEditLayouts === 'true', collections, template, layouts: slotLayouts, pages };
 		buildSlotEditors(editor, slotOptions);
 
 		// Switching a slot section to another ready-made layout shows that layout's
@@ -125,9 +133,26 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 
 		typeSelect?.addEventListener('change', () => updatePicker(editor));
 		pickerLayoutSelect?.addEventListener('change', () => updateLayoutPreview(editor));
-		editor.addEventListener('input', () => sync(editor));
-		editor.addEventListener('change', () => sync(editor));
+		editor.addEventListener('input', (event) => {
+			checkChangedField(event.target);
+			sync(editor);
+		});
+		editor.addEventListener('change', (event) => {
+			handleLinkKindChange(event.target as HTMLElement);
+			checkChangedField(event.target);
+			sync(editor);
+		});
+		// A photo picked from Media brings its description, unless one was written already.
+		editor.addEventListener('fm:image-picked', (event) => {
+			const wrapper = (event.target as HTMLElement).closest('[data-slot-kind="image"]');
+			const alt = wrapper?.querySelector<HTMLInputElement>('[data-section-image-field="alt"]');
+			const description = String((event as CustomEvent).detail?.alt || '');
+			if (alt && !alt.value.trim() && description) alt.value = description;
+			checkChangedField(alt ?? (event.target as HTMLElement));
+			sync(editor);
+		});
 		form?.addEventListener('submit', () => sync(editor));
+		bindSaveChecks(editor, form, (id) => selectSection(editor, id));
 
 		const appendSection = (section: Record<string, any>) => {
 			list.appendChild(sectionItem(section, registry, template));

@@ -60,8 +60,8 @@ COLLECTIONS = BuiltinLayout(
         "collections.text": "Optional: a few words, such as how many pieces.",
     },
     examples={
-        "title": "Shop by collection",
-        "collections.link": "Necklaces",
-        "collections.text": "Strung by hand",
+        "title": "Browse by collection",
+        "collections.link": "Small works",
+        "collections.text": "A few words about this collection",
     },
 )

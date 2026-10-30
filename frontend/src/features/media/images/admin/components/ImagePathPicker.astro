@@ -155,6 +155,8 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 		button.addEventListener('click', () => {
 			setValue(root, item.webp_path, item.thumb_path || '');
 			syncPreview(root);
+			// Forms that keep the photo's description fill it from Media (the section editor does).
+			root.dispatchEvent(new CustomEvent('fm:image-picked', { bubbles: true, detail: { alt: item.alt_text || item.title || '' } }));
 			const panel = root.querySelector('[data-image-library]') as HTMLElement | null;
 			if (panel) panel.classList.add('hidden');
 		});

@@ -55,9 +55,9 @@ COLLECTION_SHOWCASE = BuiltinLayout(
         "action": "A link to the whole collection.",
     },
     examples={
-        "title": "New necklaces",
-        "intro": "One of a kind, each strung by hand.",
-        "pieces": "necklaces",
-        "action": "See all necklaces",
+        "title": "New work",
+        "intro": "The latest pieces, added as they are made.",
+        "pieces": "work",
+        "action": "See all the work",
     },
 )

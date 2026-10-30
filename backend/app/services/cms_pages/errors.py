@@ -30,13 +30,14 @@ def template_unknown(template: str) -> CmsPageError:
     )
 
 
-def content_invalid(details: list[ApiErrorDetail]) -> CmsPageError:
-    summary = "; ".join(
+def content_invalid(details: list[ApiErrorDetail], plain: str = "") -> CmsPageError:
+    """The page's content breaks its template's rules; `plain` says what to fix in people's words."""
+    summary = plain or "; ".join(
         f"{'.'.join(str(part) for part in detail.loc[1:])}: {detail.msg}" for detail in details
     )
     return CmsPageError(
         code="ADMIN_PAGE_CONTENT_INVALID",
-        message=f"Page content does not fit its template: {summary}",
+        message=f"The page was not saved. {summary}" if plain else f"Page content does not fit its template: {summary}",
         status_code=422,
         details=details,
     )
