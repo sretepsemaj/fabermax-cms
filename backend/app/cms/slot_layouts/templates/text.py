@@ -34,7 +34,7 @@ TEXT = BuiltinLayout(
     },
     examples={
         "eyebrow": "About",
-        "title": "Why tagua",
-        "body": "Tagua is a seed harvested from the forest floor...",
+        "title": "How it started",
+        "body": "A paragraph or two in your own words...",
     },
 )

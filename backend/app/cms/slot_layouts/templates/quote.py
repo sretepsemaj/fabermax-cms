@@ -41,8 +41,8 @@ QUOTE = BuiltinLayout(
         "detail": "Optional: where they are from, or when.",
     },
     examples={
-        "quote": "Every piece carries a little of the forest it came from.",
-        "name": "Joyce Robins",
-        "detail": "Maker, Pennsylvania",
+        "quote": "The best work starts with listening.",
+        "name": "Sam Rivera",
+        "detail": "Founder",
     },
 )

@@ -37,8 +37,8 @@ STORY = BuiltinLayout(
     },
     examples={
         "eyebrow": "New this season",
-        "title": "Hand-dyed tagua necklaces",
-        "story": "Each piece starts with a seed from the rain forest...",
+        "title": "The story behind the work",
+        "story": "A few sentences on how the work began and what makes it yours...",
         "action": "See the collection",
     },
 )

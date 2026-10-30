@@ -111,6 +111,7 @@ const editorTitle = tf('admin.pages.edit.header.title', 'Edit {template} page', 
 			menuParents={menuParents}
 			canEditLayouts={canEditLayouts}
 			slotLayouts={slotLayouts}
+			sitePages={pages.map((item) => ({ path: item.path, title: item.title }))}
 			siteProfile={siteProfile ?? undefined}
 			statusMessage={statusMessage}
 			errorMessage={errorMessage}

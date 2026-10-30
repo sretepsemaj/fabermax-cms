@@ -65,10 +65,10 @@ HERO = BuiltinLayout(
         "second_action": "Another place to go, shown as a plain link.",
     },
     examples={
-        "eyebrow": "Joyce Robins Jewelry",
-        "title": "Jewelry from the rain forest",
-        "intro": "One-of-a-kind necklaces and earrings, strung by hand from tagua nut, coral and glass.",
-        "action": "See the jewelry",
+        "eyebrow": "The studio",
+        "title": "Made by hand, one piece at a time",
+        "intro": "One or two sentences on what you make or do, and who it is for.",
+        "action": "See the work",
         "second_action": "Our story",
     },
 )

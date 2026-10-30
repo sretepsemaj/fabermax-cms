@@ -19,6 +19,12 @@ _SAFE_HREF = re.compile(r"(/|#|https?://|mailto:|tel:)", re.IGNORECASE)
 _SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,99}")
 
 
+def field_name(name: str) -> str:
+    """A slot's name as people read it: "second_action" is "Second action"."""
+    words = name.replace("_", " ").strip()
+    return words[:1].upper() + words[1:]
+
+
 def check_values(values: dict[str, Any], slots: list[dict[str, Any]]) -> dict[str, Any]:
     """The values to store: each one checked against its slot; slots left empty are fine."""
     by_name = {slot["name"]: slot for slot in slots}
@@ -29,42 +35,44 @@ def check_values(values: dict[str, Any], slots: list[dict[str, Any]]) -> dict[st
 
 
 def _value(slot: dict[str, Any], value: Any) -> Any:
-    kind, name = slot["kind"], slot["name"]
+    kind, name = slot["kind"], field_name(slot["name"])
     if kind in {"text", "rich_text"}:
         limit = MAX_TEXT if kind == "text" else MAX_RICH_TEXT
         if not isinstance(value, str) or len(value) > limit:
-            raise LayoutError(f'"{name}" takes text of at most {limit} characters')
+            raise LayoutError(f"{name}: at most {limit} characters")
         return value.strip()
     if kind == "image":
         image = _model(SectionImage, value, name)
         if not image["alt"].strip():
-            raise LayoutError(f'the image in "{name}" needs a description (alt text) for people who cannot see it')
+            raise LayoutError(f"{name}: the photo needs a description (alt text) for people who cannot see it")
         if image.get("link"):
             _check_href(image["link"]["href"], name)
         return image
     if kind == "link":
         link = _model(SectionAction, value, name)
+        if not link["label"].strip():
+            raise LayoutError(f"{name}: the button or link needs its words")
         _check_href(link["href"], name)
         return link
     if kind == "list":
         if not isinstance(value, list) or len(value) > MAX_ITEMS:
-            raise LayoutError(f'"{name}" takes a list of at most {MAX_ITEMS} items')
+            raise LayoutError(f"{name}: at most {MAX_ITEMS} items")
         items = []
         for item in value:
             if not isinstance(item, dict):
-                raise LayoutError(f'each item in "{name}" is a set of slot values')
+                raise LayoutError(f"{name}: each item is a set of fields")
             items.append(check_values(item, slot["fields"]))
         return items
     if kind == "collection":
         if not isinstance(value, dict) or set(value) - {"collection", "category", "limit"}:
-            raise LayoutError(f'"{name}" takes a collection, an optional category and a limit')
+            raise LayoutError(f"{name}: a collection, an optional category and how many to show")
         collection = str(value.get("collection", ""))
         category = value.get("category")
         limit = value.get("limit", 6)
         if not _SLUG.fullmatch(collection) or (category is not None and not _SLUG.fullmatch(str(category))):
-            raise LayoutError(f'"{name}" needs a collection name such as earrings')
+            raise LayoutError(f"{name}: choose one of the site's collections")
         if not isinstance(limit, int) or not 1 <= limit <= MAX_COLLECTION:
-            raise LayoutError(f'"{name}" shows between 1 and {MAX_COLLECTION} pieces')
+            raise LayoutError(f"{name}: shows between 1 and {MAX_COLLECTION} pieces")
         return {"collection": collection, "category": category, "limit": limit}
     raise LayoutError(f'"{name}" has an unknown kind')
 
@@ -73,9 +81,12 @@ def _model(model: type[SectionImage | SectionAction], value: Any, name: str) -> 
     try:
         return model.model_validate(value).model_dump()
     except ValidationError as exc:
-        raise LayoutError(f'"{name}" is not a valid {"image" if model is SectionImage else "link"}: {exc.errors()[0]["msg"]}') from exc
+        raise LayoutError(f'{name}: not a valid {"photo" if model is SectionImage else "link"} ({exc.errors()[0]["msg"]})') from exc
 
 
 def _check_href(href: str, name: str) -> None:
+    if not href.strip():
+        raise LayoutError(f"{name}: the link needs an address: a page of the site, a website, an email or a phone")
     if not _SAFE_HREF.match(href.strip()):
-        raise LayoutError(f'the link in "{name}" must go to a page (/about), a site (https://...), an email (mailto:) or a phone (tel:)')
+        raise LayoutError(f"{name}: the link must go to a page of the site (/about), a website (https://...), "
+                          "an email (mailto:...) or a phone (tel:...)")

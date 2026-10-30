@@ -28,6 +28,8 @@ type Props = {
 	menuParents: MenuParentChoice;
 	canEditLayouts?: boolean;
 	slotLayouts?: SlotLayoutChoice[];
+	// The site's pages, for the link picker.
+	sitePages?: { path: string; title: string }[];
 	siteProfile?: SiteProfile;
 	statusMessage?: string;
 	errorMessage?: string;
@@ -46,6 +48,7 @@ const {
 	menuParents,
 	canEditLayouts = false,
 	slotLayouts = [],
+	sitePages = [],
 	siteProfile,
 	statusMessage = '',
 	errorMessage = '',
@@ -105,6 +108,7 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 			siteProfile={siteProfile}
 			canEditLayouts={canEditLayouts}
 			slotLayouts={slotLayouts}
+			sitePages={sitePages}
 			t={t}
 		/>
 	) : (

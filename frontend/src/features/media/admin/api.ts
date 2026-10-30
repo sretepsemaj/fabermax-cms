@@ -59,6 +59,7 @@ function mediaToContentMediaItem(input: unknown): AdminContentMediaListItem {
 		file_key: media.file_key,
 		title: media.title || media.file_key,
 		description: media.description || '',
+		alt_text: media.alt_text || '',
 		webp_path: media.file_path,
 		thumb_path: media.thumb_path || media.file_path,
 		created_at: media.created_at,

@@ -216,6 +216,14 @@ def test_a_slot_section_with_a_script_link_is_refused(operator_client: TestClien
     assert "must go to a page" in res.json()["error"]["message"]
 
 
+def test_a_refused_section_is_named_by_its_number_and_template(operator_client: TestClient) -> None:
+    empty_link = section("slot_section", "slot_section.call_to_action", {"values": {"action": action("Get in touch", "")}}, id_="sec_a")
+
+    res = _post_content(operator_client, "content", sections_content(empty_link))
+
+    message = res.json()["error"]["message"]
+    assert message == "The page was not saved. Section 1 (Call to action): Action: the link needs an address: a page of the site, a website, an email or a phone"
+
 
 def test_only_an_operator_may_add_a_slot_section(admin_client: TestClient) -> None:
     res = _post_content(admin_client, "content", sections_content(_slot_section(values={"title": "Hello"})))

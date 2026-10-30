@@ -53,7 +53,7 @@ GALLERY_STRIP = BuiltinLayout(
     },
     examples={
         "title": "In the studio",
-        "intro": "Where every piece is made.",
-        "photos.caption": "Stringing the coral",
+        "intro": "Where the work happens.",
+        "photos.caption": "At the workbench",
     },
 )

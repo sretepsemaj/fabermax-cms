@@ -47,10 +47,10 @@ FEATURES = BuiltinLayout(
         "cards.link": "Where this card leads, if anywhere.",
     },
     examples={
-        "title": "How each piece is made",
-        "intro": "From seed to necklace, by hand.",
-        "cards.title": "Dyed by hand",
-        "cards.text": "Natural pigments, one batch at a time.",
+        "title": "How we work",
+        "intro": "Three things worth knowing.",
+        "cards.title": "Made to last",
+        "cards.text": "One short sentence about it.",
         "cards.link": "Read more",
     },
 )

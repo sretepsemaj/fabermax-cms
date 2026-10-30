@@ -92,6 +92,8 @@ export type AdminContentMediaListItem = {
 	file_key: string;
 	title: string;
 	description: string;
+	// What the photo shows, for people who cannot see it: fills a section photo's description.
+	alt_text: string;
 	webp_path: string;
 	thumb_path: string;
 	created_at?: string;

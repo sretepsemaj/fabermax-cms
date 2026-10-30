@@ -49,10 +49,10 @@ FEATURED_PIECE = BuiltinLayout(
     },
     examples={
         "eyebrow": "One of a kind",
-        "name": "Red tagua and hematite",
+        "name": "Name of the piece",
         "price": "$195",
-        "details": "Dyed tagua nut, Tibetan glass, hematite · 18 inches",
-        "story": "The red comes from a single dye bath...",
+        "details": "Materials · size",
+        "story": "A few words on how it was made...",
         "action": "Ask about this piece",
     },
 )

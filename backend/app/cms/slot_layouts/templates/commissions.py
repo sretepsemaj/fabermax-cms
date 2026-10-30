@@ -60,9 +60,9 @@ COMMISSIONS = BuiltinLayout(
     examples={
         "eyebrow": "Made to order",
         "title": "A piece just for you",
-        "intro": "Tell me the colors and length you love, and I will make it.",
+        "intro": "Tell me what you love, and I will make it.",
         "steps.title": "Tell me what you have in mind",
-        "steps.text": "Colors, length, an occasion: anything helps.",
+        "steps.text": "Colors, size, an occasion: anything helps.",
         "note": "Most pieces take two to three weeks.",
         "action": "Ask about a commission",
     },

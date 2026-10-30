@@ -6,6 +6,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS
 from app.cms.templates import _registry as template_registry
 from app.cms.templates._types import PageTemplateDefinition
 from app.schemas.api_response import ApiErrorDetail
@@ -46,7 +47,28 @@ def prepare_template_content(
     try:
         return definition.validate_content(content)
     except ValidationError as exc:
-        raise content_invalid(_validation_details(exc)) from exc
+        raise content_invalid(_validation_details(exc), plain_problems(exc, content)) from exc
+
+
+def plain_problems(exc: ValidationError, content: dict[str, Any]) -> str:
+    """What to fix, as people read it: "Section 2 (Collections): Link: the link needs an address"."""
+    found = content.get("sections")
+    sections: list[Any] = found if isinstance(found, list) else []
+    lines = []
+    for error in exc.errors():
+        loc, message = error["loc"], str(error["msg"]).removeprefix("Value error, ")
+        if len(loc) > 1 and loc[0] == "sections" and isinstance(loc[1], int) and loc[1] < len(sections):
+            lines.append(f"Section {loc[1] + 1} ({_section_name(sections[loc[1]])}): {message}")
+        else:
+            lines.append(message)
+    return "; ".join(dict.fromkeys(lines))
+
+
+def _section_name(section: Any) -> str:
+    if not isinstance(section, dict):
+        return "a section"
+    layout = BUILTIN_LAYOUTS.get(str(section.get("layout") or ""))
+    return layout.label if layout else str(section.get("type") or "section").replace("_", " ")
 
 
 def prepare_create_fields(payload: CmsPageCreate) -> dict[str, Any]:

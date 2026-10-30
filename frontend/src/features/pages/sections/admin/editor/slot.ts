@@ -4,6 +4,7 @@
 // layout on save; after a layout change, saving brings the new fields.
 import { escapeHtml, imageFields, mediaLabel, uploadCollection, uploadMediaRole } from './fields';
 import { orionChangeHtml } from './orion';
+import { linkFieldHtml, linkHref, type SitePage } from './slotLink';
 
 export type SlotKind = 'text' | 'rich_text' | 'image' | 'link' | 'list' | 'collection';
 export type SlotDef = { name: string; kind: SlotKind; fields?: SlotDef[] };
@@ -11,7 +12,7 @@ export type SlotContent = { source?: string; css?: string; values?: Record<strin
 
 // What a built-in layout tells the form: its looks, and per slot ("title", "cards.title") a hint and sample text.
 export type LayoutGuide = { variants?: { key: string; label: string }[]; hints?: Record<string, string>; examples?: Record<string, string> };
-export type SlotEditorOptions = { canEditLayouts: boolean; collections: string[]; template: string; layouts?: Record<string, LayoutGuide> };
+export type SlotEditorOptions = { canEditLayouts: boolean; collections: string[]; template: string; layouts?: Record<string, LayoutGuide>; pages?: SitePage[] };
 
 const field = 'rounded border px-3 py-2';
 
@@ -28,27 +29,29 @@ function valueField(slot: SlotDef, value: unknown, options: SlotEditorOptions, g
 	const head = `<div class="grid gap-2" data-slot-value="${escapeHtml(slot.name)}" data-slot-kind="${slot.kind}">`;
 	const hintText = guide.hints?.[path];
 	const hint = hintText ? `<span class="text-xs font-normal text-[var(--site-color-text-muted)]">${escapeHtml(hintText)}</span>` : '';
-	const example = guide.examples?.[path] ? ` placeholder="${escapeHtml(guide.examples[path])}"` : '';
+	// The example is help under the field, never grey text inside it that looks like the page's words.
+	const exampleText = guide.examples?.[path] ?? '';
+	const example = exampleText ? `<span class="text-xs font-normal text-[var(--site-color-text-muted)]">Example: ${escapeHtml(exampleText)}</span>` : '';
 	const title = `<div class="grid gap-0.5"><div class="text-sm font-semibold">${escapeHtml(label(slot.name))}</div>${hint}</div>`;
 	if (slot.kind === 'text') {
-		return `${head}<label class="grid gap-1 text-sm font-semibold">${escapeHtml(label(slot.name))}${hint}<input class="${field} font-normal" maxlength="300" data-slot-input value="${escapeHtml(value)}"${example} /></label></div>`;
+		return `${head}<label class="grid gap-1 text-sm font-semibold">${escapeHtml(label(slot.name))}${hint}<input class="${field} font-normal" maxlength="300" data-slot-input value="${escapeHtml(value)}" />${example}</label></div>`;
 	}
 	if (slot.kind === 'rich_text') {
-		return `${head}<label class="grid gap-1 text-sm font-semibold">${escapeHtml(label(slot.name))}${hint}<textarea class="${field} font-normal" rows="5" maxlength="5000" data-slot-input data-preserve-text${example}>${escapeHtml(value)}</textarea><span class="text-xs font-normal text-[var(--site-color-text-muted)]">A blank line starts a new paragraph.</span></label></div>`;
+		return `${head}<label class="grid gap-1 text-sm font-semibold">${escapeHtml(label(slot.name))}${hint}<textarea class="${field} font-normal" rows="5" maxlength="5000" data-slot-input data-preserve-text>${escapeHtml(value)}</textarea><span class="text-xs font-normal text-[var(--site-color-text-muted)]">A blank line starts a new paragraph.</span>${example}</label></div>`;
 	}
 	if (slot.kind === 'image') {
 		const image = asObject(value);
-		return `${head}${title}${imageFields(image, mediaLabel(options.template), uploadMediaRole(options.template), uploadCollection(options.template))}</div>`;
+		return `${head}${title}${imageFields(image, mediaLabel(options.template), uploadMediaRole(options.template), uploadCollection(options.template), '', false, true)}</div>`;
 	}
 	if (slot.kind === 'link') {
-		const link = asObject(value);
-		return `${head}${title}<div class="grid gap-2 sm:grid-cols-2"><label class="grid gap-1 text-sm">Label<input class="${field}" data-slot-link="label" value="${escapeHtml(link.label)}"${example} /></label><label class="grid gap-1 text-sm">Address<input class="${field}" data-slot-link="href" value="${escapeHtml(link.href)}" placeholder="/about or https://..." /></label></div></div>`;
+		return `${head}${linkFieldHtml(title, asObject(value), options.pages ?? [], exampleText)}</div>`;
 	}
 	if (slot.kind === 'collection') {
 		const source = asObject(value);
-		const listId = `slot-collections-${Math.random().toString(36).slice(2, 8)}`;
-		const options_ = options.collections.map((name) => `<option value="${escapeHtml(name)}"></option>`).join('');
-		return `${head}${title}<div class="grid gap-2 sm:grid-cols-[1fr_8rem]"><label class="grid gap-1 text-sm">Collection<input class="${field}" list="${listId}" data-slot-collection value="${escapeHtml(source.collection)}" placeholder="${escapeHtml(guide.examples?.[path] ?? 'earrings')}" /><datalist id="${listId}">${options_}</datalist></label><label class="grid gap-1 text-sm">How many<input class="${field}" type="number" min="1" max="48" data-slot-limit value="${escapeHtml(source.limit ?? 6)}" /></label></div><span class="text-xs text-[var(--site-color-text-muted)]">Shows the pieces of that collection, kept up to date.</span></div>`;
+		const current = String(source.collection ?? '');
+		const names = current && !options.collections.includes(current) ? [current, ...options.collections] : options.collections;
+		const choices = names.map((name) => `<option value="${escapeHtml(name)}" ${name === current ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('');
+		return `${head}${title}<div class="grid gap-2 sm:grid-cols-[1fr_8rem]"><label class="grid gap-1 text-sm">Collection<select class="${field}" data-slot-collection><option value="">Choose a collection</option>${choices}</select></label><label class="grid gap-1 text-sm">How many<input class="${field}" type="number" min="1" max="48" data-slot-limit value="${escapeHtml(source.limit ?? 6)}" /></label></div><span class="text-xs text-[var(--site-color-text-muted)]">Shows the pieces of that collection, kept up to date.</span></div>`;
 	}
 	const items = Array.isArray(value) ? value : [];
 	const fields = slot.fields ?? [];
@@ -130,11 +133,11 @@ function readValue(wrapper: HTMLElement): unknown {
 	}
 	if (kind === 'link') {
 		const labelText = input('[data-slot-link="label"]')?.value.trim() ?? '';
-		const href = input('[data-slot-link="href"]')?.value.trim() ?? '';
+		const href = linkHref(wrapper);
 		return labelText || href ? { label: labelText, target_type: 'external_url', page_id: null, href } : null;
 	}
 	if (kind === 'collection') {
-		const collection = input('[data-slot-collection]')?.value.trim() ?? '';
+		const collection = wrapper.querySelector<HTMLSelectElement>('[data-slot-collection]')?.value.trim() ?? '';
 		const limit = Number(input('[data-slot-limit]')?.value || 6);
 		return collection ? { collection, limit: Number.isFinite(limit) ? Math.round(limit) : 6 } : null;
 	}
