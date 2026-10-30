@@ -222,7 +222,7 @@ def test_a_refused_section_is_named_by_its_number_and_template(operator_client: 
     res = _post_content(operator_client, "content", sections_content(empty_link))
 
     message = res.json()["error"]["message"]
-    assert message == "The page was not saved. Section 1 (Call to action): Action: the link needs an address: a page of the site, a website, an email or a phone"
+    assert message == "The page was not saved. Section 1 (Call to action): Button: the link needs an address: a page of the site, a website, an email or a phone"
 
 
 def test_only_an_operator_may_add_a_slot_section(admin_client: TestClient) -> None:

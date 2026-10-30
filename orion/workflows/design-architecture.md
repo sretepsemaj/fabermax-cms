@@ -93,7 +93,7 @@ Templates are shared through **tags**: a bakery and a jeweler both use
 "story" and "testimonials"; only the jeweler gets "collections".
 
 *For the builder:* one module per template in
-`backend/app/cms/slot_layouts/templates/`, registered in `builtin.py` and
+`backend/app/cms/slot_layouts/templates/<job>/`, registered in `builtin.py` and
 listed in `SlotLayoutKey` (`schemas/page_content/slot_section.py`).
 
 ## Layer 3: motion (how things move)

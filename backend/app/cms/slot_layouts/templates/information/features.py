@@ -36,6 +36,8 @@ FEATURES = BuiltinLayout(
     page_kinds=("home", "about", "content"),
     use_when="three or six short points, each with a photo or a title: what you offer, how you work, who you are",
     avoid_when="pieces from a collection (showcase); groups of work leading to their pages (collections)",
+    labels={"cards.title": "Card title", "cards.text": "Card text", "cards.link": "Card link (optional)", "cards.photo": "Card photo"},
+    item_names={"cards": "card"},
     tags=("features", "people", "steps"),
     hints={
         "title": "The title: a few words.",

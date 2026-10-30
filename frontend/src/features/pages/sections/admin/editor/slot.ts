@@ -10,8 +10,15 @@ export type SlotKind = 'text' | 'rich_text' | 'image' | 'link' | 'list' | 'colle
 export type SlotDef = { name: string; kind: SlotKind; fields?: SlotDef[] };
 export type SlotContent = { source?: string; css?: string; values?: Record<string, unknown>; slots?: SlotDef[] };
 
-// What a built-in layout tells the form: its looks, and per slot ("title", "cards.title") a hint and sample text.
-export type LayoutGuide = { variants?: { key: string; label: string }[]; hints?: Record<string, string>; examples?: Record<string, string> };
+// What a built-in layout's card tells the form: its looks; per slot ("title", "cards.title") its
+// name, a hint and an example; and what one item of each list is called ("cards": "card").
+export type LayoutGuide = {
+	variants?: { key: string; label: string }[];
+	hints?: Record<string, string>;
+	examples?: Record<string, string>;
+	labels?: Record<string, string>;
+	item_names?: Record<string, string>;
+};
 export type SlotEditorOptions = { canEditLayouts: boolean; collections: string[]; template: string; layouts?: Record<string, LayoutGuide>; pages?: SitePage[] };
 
 const field = 'rounded border px-3 py-2';
@@ -32,12 +39,13 @@ function valueField(slot: SlotDef, value: unknown, options: SlotEditorOptions, g
 	// The example is help under the field, never grey text inside it that looks like the page's words.
 	const exampleText = guide.examples?.[path] ?? '';
 	const example = exampleText ? `<span class="text-xs font-normal text-[var(--site-color-text-muted)]">Example: ${escapeHtml(exampleText)}</span>` : '';
-	const title = `<div class="grid gap-0.5"><div class="text-sm font-semibold">${escapeHtml(label(slot.name))}</div>${hint}</div>`;
+	const name = guide.labels?.[path] ?? label(slot.name);
+	const title = `<div class="grid gap-0.5"><div class="text-sm font-semibold">${escapeHtml(name)}</div>${hint}</div>`;
 	if (slot.kind === 'text') {
-		return `${head}<label class="grid gap-1 text-sm font-semibold">${escapeHtml(label(slot.name))}${hint}<input class="${field} font-normal" maxlength="300" data-slot-input value="${escapeHtml(value)}" />${example}</label></div>`;
+		return `${head}<label class="grid gap-1 text-sm font-semibold">${escapeHtml(name)}${hint}<input class="${field} font-normal" maxlength="300" data-slot-input value="${escapeHtml(value)}" />${example}</label></div>`;
 	}
 	if (slot.kind === 'rich_text') {
-		return `${head}<label class="grid gap-1 text-sm font-semibold">${escapeHtml(label(slot.name))}${hint}<textarea class="${field} font-normal" rows="5" maxlength="5000" data-slot-input data-preserve-text>${escapeHtml(value)}</textarea><span class="text-xs font-normal text-[var(--site-color-text-muted)]">A blank line starts a new paragraph.</span>${example}</label></div>`;
+		return `${head}<label class="grid gap-1 text-sm font-semibold">${escapeHtml(name)}${hint}<textarea class="${field} font-normal" rows="5" maxlength="5000" data-slot-input data-preserve-text>${escapeHtml(value)}</textarea><span class="text-xs font-normal text-[var(--site-color-text-muted)]">A blank line starts a new paragraph.</span>${example}</label></div>`;
 	}
 	if (slot.kind === 'image') {
 		const image = asObject(value);
@@ -55,15 +63,30 @@ function valueField(slot: SlotDef, value: unknown, options: SlotEditorOptions, g
 	}
 	const items = Array.isArray(value) ? value : [];
 	const fields = slot.fields ?? [];
-	const itemHtml = (item: unknown) => listItem(fields, asObject(item), options, guide, path);
-	return `${head}${title}<div class="grid gap-3" data-slot-items>${items.map(itemHtml).join('')}</div><button type="button" class="justify-self-start rounded border px-3 py-1 text-sm" data-slot-list-action="add">Add item</button><template data-slot-item-template>${itemHtml({})}</template></div>`;
+	const one = guide.item_names?.[slot.name] ?? 'item';
+	const itemHtml = (item: unknown) => listItem(fields, asObject(item), options, guide, path, one);
+	return `${head}${title}<div class="grid gap-3" data-slot-items data-slot-item-name="${escapeHtml(one)}">${items.map(itemHtml).join('')}</div><button type="button" class="justify-self-start rounded border px-3 py-1 text-sm" data-slot-list-action="add">Add ${/^[aeiou]/i.test(one) ? 'an' : 'a'} ${escapeHtml(one)}</button><template data-slot-item-template>${itemHtml({})}</template></div>`;
 }
 
-function listItem(fields: SlotDef[], item: Record<string, unknown>, options: SlotEditorOptions, guide: LayoutGuide, list: string): string {
+function listItem(fields: SlotDef[], item: Record<string, unknown>, options: SlotEditorOptions, guide: LayoutGuide, list: string, one: string): string {
 	const buttons = ['up', 'down', 'remove']
-		.map((action) => `<button type="button" class="rounded border px-2 py-1 text-xs" data-slot-list-action="${action}">${action === 'up' ? '↑' : action === 'down' ? '↓' : 'Remove'}</button>`)
+		.map((action) => `<button type="button" class="rounded border px-2 py-1 text-xs" data-slot-list-action="${action}" aria-label="${action === 'remove' ? 'Remove' : action === 'up' ? 'Move up' : 'Move down'} this ${escapeHtml(one)}">${action === 'up' ? '↑' : action === 'down' ? '↓' : 'Remove'}</button>`)
 		.join('');
-	return `<div class="grid gap-3 rounded border border-[var(--admin-color-field-border)] p-3" data-slot-item><div class="flex justify-end gap-2">${buttons}</div>${fields.map((slot) => valueField(slot, item[slot.name], options, guide, `${list}.${slot.name}`)).join('')}</div>`;
+	// Its number is written by numberListItems, as items are added, moved and removed.
+	const heading = `<div class="text-sm font-semibold" data-slot-item-heading>${escapeHtml(one.charAt(0).toUpperCase() + one.slice(1))}</div>`;
+	return `<div class="grid gap-3 rounded border border-[var(--admin-color-field-border)] p-3" data-slot-item><div class="flex items-center justify-between gap-2">${heading}<div class="flex gap-2">${buttons}</div></div>${fields.map((slot) => valueField(slot, item[slot.name], options, guide, `${list}.${slot.name}`)).join('')}</div>`;
+}
+
+/** "Card 1", "Card 2"... on each list's items, in their order now. */
+export function numberListItems(root: ParentNode): void {
+	root.querySelectorAll<HTMLElement>('[data-slot-items]').forEach((items) => {
+		const one = items.dataset.slotItemName || 'item';
+		const name = one.charAt(0).toUpperCase() + one.slice(1);
+		Array.from(items.children).forEach((item, index) => {
+			const heading = item.querySelector(':scope > div > [data-slot-item-heading]');
+			if (heading) heading.textContent = `${name} ${index + 1}`;
+		});
+	});
 }
 
 function layoutEditor(content: SlotContent, canEdit: boolean): string {
@@ -114,6 +137,7 @@ export function buildSlotEditors(root: ParentNode, options: Omit<SlotEditorOptio
 		const guide = options.layouts?.[cardLayout(mount)] ?? {};
 		mount.innerHTML = slotEditorHtml(content, options, guide, parsed(card?.dataset.sectionSettings));
 		mount.dataset.slotBuilt = '';
+		numberListItems(mount);
 	});
 	(window as any).initImagePathPickers?.(root);
 }
@@ -190,6 +214,7 @@ export function handleSlotListClick(target: HTMLElement, editor: HTMLElement): b
 		if (action === 'up') item?.previousElementSibling?.before(item);
 		if (action === 'down') item?.nextElementSibling?.after(item);
 	}
+	numberListItems(wrapper);
 	editor.dispatchEvent(new Event('input', { bubbles: true }));
 	return true;
 }

@@ -1,4 +1,10 @@
 ---
+// "Add a section": one choice of template, grouped by what it does (opening,
+// showcase, story, proof, information, next step) and limited to the ones that
+// suit this kind of page, then its look. "Show all" adds every template and the
+// older kinds of section. The templates come from the editor's data, filled in
+// by editor/picker.ts; see orion/workflows/page-builder.md (P2). Later the
+// same choice becomes a gallery of pictures.
 import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
@@ -6,51 +12,32 @@ import AdminSection from '../../../../components/admin/layout/Section.astro';
 import Button from '../../../../components/ui/Button.astro';
 
 import type { PageSectionRegistry } from '../core/types';
-type Props = { registry: PageSectionRegistry };
-const { registry } = Astro.props as Props;
+type Props = { registry: PageSectionRegistry; hasTemplates?: boolean };
+const { registry, hasTemplates = false } = Astro.props as Props;
 const definitions = Object.values(registry);
-const firstDefinition = definitions[0];
 ---
 <AdminCard as="section" data-section-picker-card>
 	<AdminSection
-		title="Section picker"
-		description="Create a new page section. Choose a section type, then choose a layout."
+		title="Add a section"
+		description="Choose what the new section should do; it is added below the section you have open, or at the end of the page."
 	>
-		<div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)]">
-			<div class="grid gap-4">
-				<AdminField label="Section type" forId="sectionTypeSelect">
-					<AdminSelect id="sectionTypeSelect" includeName={false} data-section-type-select>
-						{definitions.map((definition) => <option value={definition.type}>{definition.label}</option>)}
+		<div class="grid gap-4">
+			<div class="grid gap-4 md:grid-cols-2">
+				<AdminField label="Template" forId="sectionTemplateSelect">
+					<AdminSelect id="sectionTemplateSelect" includeName={false} data-template-select>
+						{!hasTemplates && definitions.map((definition) => <option value={`type:${definition.type}`}>{definition.label}</option>)}
 					</AdminSelect>
 				</AdminField>
-
-				<AdminField label="Layout" forId="sectionLayoutSelect">
-					<AdminSelect id="sectionLayoutSelect" includeName={false} data-section-layout-select>
-						{firstDefinition?.layouts.map((layout) => <option value={layout.key}>{layout.label}</option>)}
-					</AdminSelect>
+				<AdminField label="Look" forId="sectionLookSelect">
+					<AdminSelect id="sectionLookSelect" includeName={false} data-look-select></AdminSelect>
 				</AdminField>
-
-				<div class="rounded-[var(--site-radius-card)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-3 text-sm text-[var(--site-color-text-muted)]" data-section-description>
-					{firstDefinition?.description || 'Choose a section type.'}
-				</div>
-
-				<Button type="button" class="w-fit" data-add-page-section>
-					Add section
-				</Button>
 			</div>
-
-			<div class="grid gap-2 rounded-[var(--site-radius-card)] border border-dashed border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-3" data-layout-preview>
-				<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">Layout preview</div>
-				<div class="grid min-h-32 place-items-center rounded-[var(--site-radius-input)] bg-[var(--site-color-bg-soft)] p-4" data-layout-preview-art aria-hidden="true">
-					<div class="grid w-full max-w-44 gap-2 text-center">
-						<div class="mx-auto h-3 w-16 rounded bg-[var(--site-color-border-soft)]"></div>
-						<div class="h-4 rounded bg-[var(--site-color-text)] opacity-20"></div>
-						<div class="mx-auto h-3 w-24 rounded bg-[var(--site-color-border-soft)]"></div>
-						<div class="mx-auto h-7 w-20 rounded bg-[var(--site-color-button-bg)] opacity-60"></div>
-					</div>
-				</div>
-				<div class="text-xs text-[var(--site-color-text-muted)]" data-layout-description>{firstDefinition?.layouts[0]?.description || ''}</div>
-			</div>
+			<div class="grid gap-1 rounded-[var(--site-radius-card)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-3 text-sm" data-template-info aria-live="polite"></div>
+			<label class="flex items-center gap-2 text-sm">
+				<input type="checkbox" data-template-all />
+				Show all templates, and the older kinds of section
+			</label>
+			<Button type="button" class="w-fit" data-add-page-section>Add section</Button>
 		</div>
 	</AdminSection>
 </AdminCard>

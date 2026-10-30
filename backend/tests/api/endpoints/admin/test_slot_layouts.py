@@ -22,3 +22,10 @@ def test_slot_layouts_lists_the_built_in_layouts_with_their_slots(admin_client: 
         "slot_section.collections", "slot_section.featured_piece", "slot_section.process", "slot_section.commissions",
     ]
     assert all(item["slots"] and item["source"] and item["label"] for item in items)
+
+
+def test_slot_layouts_carry_each_templates_card(admin_client: TestClient) -> None:
+    items = assert_api_success(admin_client.get(URL), resource="admin.slot_layouts", action="list")["data"]["items"]
+    faq = next(item for item in items if item["key"] == "slot_section.faq")
+    assert (faq["job"], faq["item_names"], faq["labels"]["questions.answer"]) == ("information", {"questions": "question"}, "Answer")
+    assert faq["page_kinds"] and faq["use_when"] and faq["avoid_when"]

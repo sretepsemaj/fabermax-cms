@@ -14,22 +14,24 @@ from typing import Any
 
 from app.cms.slot_layouts.html import compile_layout
 from app.cms.slot_layouts.template import BuiltinLayout, Variant
-from app.cms.slot_layouts.templates.call_to_action import CALL_TO_ACTION
-from app.cms.slot_layouts.templates.collection_showcase import COLLECTION_SHOWCASE
-from app.cms.slot_layouts.templates.collections import COLLECTIONS
-from app.cms.slot_layouts.templates.commissions import COMMISSIONS
-from app.cms.slot_layouts.templates.contact_visit import CONTACT_VISIT
-from app.cms.slot_layouts.templates.faq import FAQ
-from app.cms.slot_layouts.templates.featured_piece import FEATURED_PIECE
-from app.cms.slot_layouts.templates.features import FEATURES
-from app.cms.slot_layouts.templates.gallery_strip import GALLERY_STRIP
-from app.cms.slot_layouts.templates.hero import HERO
-from app.cms.slot_layouts.templates.link_list import LINK_LIST
-from app.cms.slot_layouts.templates.process import PROCESS
-from app.cms.slot_layouts.templates.quote import QUOTE
-from app.cms.slot_layouts.templates.story import STORY
-from app.cms.slot_layouts.templates.testimonials import TESTIMONIALS
-from app.cms.slot_layouts.templates.text import TEXT
+from app.cms.slot_layouts.templates.information.faq import FAQ
+from app.cms.slot_layouts.templates.information.features import FEATURES
+from app.cms.slot_layouts.templates.information.text import TEXT
+from app.cms.slot_layouts.templates.next_step.call_to_action import CALL_TO_ACTION
+from app.cms.slot_layouts.templates.next_step.commissions import COMMISSIONS
+from app.cms.slot_layouts.templates.next_step.contact_visit import CONTACT_VISIT
+from app.cms.slot_layouts.templates.opening.hero import HERO
+from app.cms.slot_layouts.templates.proof.link_list import LINK_LIST
+from app.cms.slot_layouts.templates.proof.quote import QUOTE
+from app.cms.slot_layouts.templates.proof.testimonials import TESTIMONIALS
+from app.cms.slot_layouts.templates.showcase.collection_showcase import (
+    COLLECTION_SHOWCASE,
+)
+from app.cms.slot_layouts.templates.showcase.collections import COLLECTIONS
+from app.cms.slot_layouts.templates.showcase.featured_piece import FEATURED_PIECE
+from app.cms.slot_layouts.templates.showcase.gallery_strip import GALLERY_STRIP
+from app.cms.slot_layouts.templates.story.process import PROCESS
+from app.cms.slot_layouts.templates.story.story import STORY
 
 __all__ = ["BUILTIN_LAYOUTS", "CUSTOM_LAYOUT", "BuiltinLayout", "Variant", "builtin_layout_list"]
 
@@ -56,6 +58,18 @@ def builtin_layout_list() -> list[dict[str, Any]]:
          "tags": list(layout.tags), "business_types": list(layout.business_types),
          "job": layout.job, "page_kinds": list(layout.page_kinds),
          "use_when": layout.use_when, "avoid_when": layout.avoid_when,
+         "labels": _labels(layout), "item_names": dict(layout.item_names),
          "hints": dict(layout.hints), "examples": dict(layout.examples)}
         for layout in BUILTIN_LAYOUTS.values()
     ]
+
+
+def _labels(layout: BuiltinLayout) -> dict[str, str]:
+    """Every field's name as people read it, by its path ("title", "cards.link")."""
+    def paths(slots: list[dict[str, Any]], prefix: str = "") -> list[str]:
+        found = []
+        for slot in slots:
+            found.append(f"{prefix}{slot['name']}")
+            found += paths(slot.get("fields") or [], f"{prefix}{slot['name']}.")
+        return found
+    return {path: layout.field_label(path) for path in paths(compile_layout(layout.source).slots)}

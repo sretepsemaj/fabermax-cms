@@ -36,6 +36,7 @@ FEATURED_PIECE = BuiltinLayout(
     page_kinds=("home", "content"),
     use_when="one piece told large: its photo, its story, its price and a way to ask about it",
     avoid_when="several pieces (showcase); a story without a piece (story)",
+    labels={"name": "Name of the piece", "details": "Materials and size", "story": "Its story", "action": "Button (ask about it)"},
     tags=("product feature", "piece"),
     business_types=("maker_studio", "product_business"),
     hints={

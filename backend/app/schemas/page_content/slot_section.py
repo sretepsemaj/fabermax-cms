@@ -87,5 +87,6 @@ class SlotSection(SectionBase):
         # After a layout change, values for slots it no longer has are dropped, not refused.
         known = {slot["name"] for slot in compiled.slots}
         values = {name: value for name, value in self.content.values.items() if name in known}
-        self.content.values = check_values(values, compiled.slots)
+        # A built-in layout's card names the fields in messages ("Card link" rather than "Link").
+        self.content.values = check_values(values, compiled.slots, builtin.field_label if builtin is not None else None)
         return self

@@ -33,6 +33,7 @@ QUOTE = BuiltinLayout(
     page_kinds=("home", "about", "content"),
     use_when="one striking sentence, by the owner or about them, with who said it",
     avoid_when="several customers' words (testimonials); a paragraph of story (story)",
+    labels={"quote": "The quotation", "name": "Who said it", "detail": "About them (optional)"},
     tags=("quote", "testimonial", "about"),
     hints={
         "photo": "Optional: the person who said it, or the work it is about.",

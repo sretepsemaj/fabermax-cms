@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import importlib
+from pathlib import Path
+
 import pytest
 
 from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS, builtin_layout_list
@@ -70,3 +73,28 @@ def test_orion_is_shown_each_cards_job_pages_and_when_to_use_it() -> None:
     assert (hero["job"], hero["pages"]) == ("opening", ["home", "about", "content"])
     assert hero["use_when"] and hero["avoid_when"]
     assert hero["looks"]["over_photo"].endswith("(bold)")
+
+
+def test_every_template_sits_in_the_folder_of_its_job() -> None:
+    found = {}
+    for path in (Path(__file__).resolve().parents[3] / "app/cms/slot_layouts/templates").rglob("*.py"):
+        if path.name == "__init__.py":
+            continue
+        module = importlib.import_module(f"app.cms.slot_layouts.templates.{path.parent.name}.{path.stem}")
+        for value in vars(module).values():
+            if isinstance(value, BuiltinLayout):
+                found[value.key] = path.parent.name
+    assert set(found) == set(BUILTIN_LAYOUTS)
+    assert all(found[key] == layout.job for key, layout in BUILTIN_LAYOUTS.items())
+
+
+def test_a_field_is_named_by_its_card_then_by_the_common_names() -> None:
+    features = BUILTIN_LAYOUTS["slot_section.card_row"]
+    assert (features.field_label("cards.link"), features.field_label("action"), features.field_label("intro")) == (
+        "Card link (optional)", "Button", "Introduction")
+    assert (features.item_name("cards"), features.item_name("other")) == ("card", "item")
+
+
+def test_the_editor_gets_each_fields_name_and_each_lists_item_name() -> None:
+    faq = next(item for item in builtin_layout_list() if item["key"] == "slot_section.faq")
+    assert faq["labels"]["questions.answer"] == "Answer" and faq["item_names"] == {"questions": "question"}

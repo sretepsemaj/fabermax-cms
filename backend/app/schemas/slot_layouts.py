@@ -21,3 +21,11 @@ class SlotLayoutRead(BaseModel):
     # Per slot, "title" or "cards.title": help and sample text for the form.
     hints: dict[str, str]
     examples: dict[str, str]
+    # The card (template-library.md, page-builder.md): what it does, the pages it suits, when to
+    # use it or another; each field's name, by path; what one item of each list is called.
+    job: str = "information"
+    page_kinds: list[str] = []
+    use_when: str = ""
+    avoid_when: str = ""
+    labels: dict[str, str] = {}
+    item_names: dict[str, str] = {}

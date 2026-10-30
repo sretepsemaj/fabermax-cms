@@ -16,7 +16,8 @@ at once**. The library needs the care of a product, not of a folder.
 
 ## What the library is today
 
-Sixteen templates, each a file in `backend/app/cms/slot_layouts/templates/`:
+Sixteen templates, each a file in `backend/app/cms/slot_layouts/templates/<job>/`,
+one folder per job (opening, showcase, story, proof, information, next_step):
 
 | Template | What it is | Looks | For |
 |---|---|---|---|

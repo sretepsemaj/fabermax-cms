@@ -39,6 +39,8 @@ TESTIMONIALS = BuiltinLayout(
     page_kinds=("home", "about", "content"),
     use_when="what two or more customers said, in their words, with their names",
     avoid_when="one quotation (quote); press articles (list of links)",
+    labels={"testimonials.quote": "What they said", "testimonials.name": "Their name", "testimonials.detail": "Where they are from (optional)"},
+    item_names={"testimonials": "testimonial"},
     tags=("testimonials", "reviews"),
     hints={
         "title": "The title: a few words.",
