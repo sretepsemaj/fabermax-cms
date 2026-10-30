@@ -15,7 +15,12 @@ const { page, t } = Astro.props;
 ---
 
 <AdminSection
-	title={t('admin.pages.edit.seo.title', 'SEO')}
+	collapsible
+	cardKey="search"
+	summary={page.seo_title || page.seo_description
+		? t('admin.pages.edit.seo.summary_set', 'Title or description set')
+		: t('admin.pages.edit.seo.summary_default', 'Uses the page title')}
+	title={t('admin.pages.edit.seo.title', 'Search (SEO)')}
 	description={t('admin.pages.edit.seo.description', 'Optional search metadata. Fill this in after the page content is mostly settled.')}
 >
 	<AdminField

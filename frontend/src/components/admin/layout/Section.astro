@@ -1,22 +1,112 @@
 ---
+// A titled part of an admin screen. With `collapsible`, its title bar opens and closes it
+// (the browser's own details and summary, so a keyboard and a screen reader work as they
+// should), with an arrow, and a short summary of what is inside shown while it is closed.
+// `cardKey` lets the screen remember, in this browser, which parts were left open.
 interface Props {
 	title?: string;
 	description?: string;
 	class?: string;
+	collapsible?: boolean;
+	open?: boolean;
+	summary?: string;
+	cardKey?: string;
 }
 
-const { title, description, class: className = '' } = Astro.props;
+const { title, description, class: className = '', collapsible = false, open = false, summary = '', cardKey = '' } = Astro.props;
 ---
 
-<section class:list={['grid gap-4', className]}>
-	{(title || description) && (
-		<div>
-			{title && <h2 class="text-sm font-semibold text-[var(--site-color-text)]">{title}</h2>}
-			{description && <p class="mt-1 text-sm text-[var(--site-color-text-muted)]">{description}</p>}
+{collapsible ? (
+	<details class:list={['admin-fold grid gap-4', className]} open={open} data-fold-key={cardKey || undefined}>
+		<summary class="admin-fold__bar">
+			<span class="admin-fold__arrow" aria-hidden="true">▸</span>
+			<span class="admin-fold__title">{title}</span>
+			{summary && <span class="admin-fold__summary">{summary}</span>}
+		</summary>
+		<div class="grid gap-4 pt-4">
+			{description && <p class="text-sm text-[var(--site-color-text-muted)]">{description}</p>}
+			<slot />
 		</div>
-	)}
+	</details>
+) : (
+	<section class:list={['grid gap-4', className]}>
+		{(title || description) && (
+			<div>
+				{title && <h2 class="text-sm font-semibold text-[var(--site-color-text)]">{title}</h2>}
+				{description && <p class="mt-1 text-sm text-[var(--site-color-text-muted)]">{description}</p>}
+			</div>
+		)}
 
-	<div class="grid gap-4">
-		<slot />
-	</div>
-</section>
+		<div class="grid gap-4">
+			<slot />
+		</div>
+	</section>
+)}
+
+<style is:global>
+	.admin-fold__bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.75rem;
+		min-height: 44px;
+		margin: -0.5rem;
+		padding: 0.5rem;
+		border-radius: 0.5rem;
+		cursor: pointer;
+		list-style: none;
+	}
+	.admin-fold__bar::-webkit-details-marker {
+		display: none;
+	}
+	.admin-fold__bar:hover {
+		background: color-mix(in srgb, var(--site-color-text) 6%, transparent);
+	}
+	.admin-fold__bar:focus-visible {
+		outline: 2px solid var(--site-color-accent);
+		outline-offset: 2px;
+	}
+	.admin-fold__arrow {
+		display: inline-block;
+		width: 1em;
+		transition: transform 150ms ease;
+	}
+	.admin-fold[open] > .admin-fold__bar .admin-fold__arrow {
+		transform: rotate(90deg);
+	}
+	.admin-fold__title {
+		font-size: 1rem;
+		font-weight: 600;
+		color: var(--site-color-text);
+	}
+	.admin-fold__summary {
+		font-size: 0.875rem;
+		color: var(--site-color-text-muted);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.admin-fold__arrow {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	// Which parts were left open, per screen, in this browser only; the page works without it.
+	const store = (key: string) => `fm-open:${location.pathname}:${key}`;
+	document.querySelectorAll<HTMLDetailsElement>('details[data-fold-key]').forEach((fold) => {
+		const key = fold.dataset.foldKey || '';
+		try {
+			const saved = localStorage.getItem(store(key));
+			if (saved !== null) fold.open = saved === '1';
+		} catch {
+			// Storage blocked: the screen keeps its own defaults.
+		}
+		fold.addEventListener('toggle', () => {
+			try {
+				localStorage.setItem(store(key), fold.open ? '1' : '0');
+			} catch {
+				// Not remembered; nothing else changes.
+			}
+		});
+	});
+</script>

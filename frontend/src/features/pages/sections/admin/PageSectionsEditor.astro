@@ -39,9 +39,9 @@ const registryForClient = Object.fromEntries(Object.values(registry).map((defini
 		<ImagePathPicker fieldName="__unused_section_image_picker" fieldValue="" />
 	</div>
 	{showOrion && <AskOrionCard />}
+	<SectionEditorShell sections={normalized.sections} registry={registry} template={template} />
 	<SectionLibraryShell registry={libraryRegistry} hasTemplates={slotLayouts.length > 0} />
 	{showOrion && <SectionBuilderCard />}
-	<SectionEditorShell sections={normalized.sections} registry={registry} template={template} />
 </div>
 
 <script>

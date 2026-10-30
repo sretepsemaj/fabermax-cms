@@ -1,5 +1,5 @@
 {
-  "admin.pages.edit.seo.title": "SEO",
+  "admin.pages.edit.seo.title": "Search (SEO)",
   "admin.pages.edit.seo.description": "Optional search metadata. Fill this in after the page content is mostly settled.",
   "admin.pages.edit.seo.seo_title": "SEO title",
   "admin.pages.edit.seo.seo_title_help": "Optional title for search results and browser tabs. Leave blank to use the page title.",

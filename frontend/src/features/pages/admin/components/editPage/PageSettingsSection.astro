@@ -18,9 +18,18 @@ type Props = {
 
 const { page, normalizedPath, reservedPathReason = '', menuParents, t } = Astro.props;
 const isHomePage = page.template === 'home';
+// What the closed card says, so it seldom needs opening.
+const settingsSummary = [
+	page.published ? t('admin.pages.edit.summary.published_value', 'Published') : t('admin.pages.edit.summary.draft_value', 'Draft'),
+	page.path,
+	isHomePage ? '' : page.show_in_nav ? t('admin.pages.edit.summary.in_menu', 'In the menu') : t('admin.pages.edit.summary.not_in_menu', 'Not in the menu'),
+].filter(Boolean).join(' · ');
 ---
 
 <AdminSection
+	collapsible
+	cardKey="page-settings"
+	summary={settingsSummary}
 	title={t('admin.pages.edit.settings.title', 'Page settings')}
 	description={isHomePage
 		? t('admin.pages.edit.settings.home_description', 'Set the public Home page basics. Home always uses / and links from the site title or logo.')
@@ -121,5 +130,15 @@ const isHomePage = page.template === 'home';
 				/>
 			)}
 		</div>
+	</div>
+	<div class="border-t border-[var(--admin-color-field-border)] pt-4">
+		<button
+			type="submit"
+			class="min-h-11 text-sm font-medium text-red-700 underline underline-offset-4"
+			formaction="/admin/action/pages/delete"
+			formmethod="POST"
+		>
+			{t('admin.pages.edit.actions.delete', 'Delete')} {t('admin.pages.edit.actions.this_page', 'this page')}
+		</button>
 	</div>
 </AdminSection>
