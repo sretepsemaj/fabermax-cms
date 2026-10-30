@@ -20,8 +20,12 @@ TEXT = BuiltinLayout(
 @media (min-width: 64rem) {{
   :scope[data-variant="title_beside"] .text {{ grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }}
 }}""",
-    variants=(Variant("left", "Aligned left"), Variant("centered", "Centered"),
-              Variant("title_beside", "Title beside the words")),
+    variants=(Variant("left", "Aligned left", "classic"), Variant("centered", "Centered", "calm"),
+              Variant("title_beside", "Title beside the words", "modern")),
+    job="information",
+    page_kinds=("about", "content", "contact"),
+    use_when="words to read with no photo: a biography, a CV, policies, longer explanations",
+    avoid_when="short text that goes with a photo (story); a list of links (list of links)",
     tags=("text", "about"),
     hints={
         "eyebrow": "A few words above the title.",

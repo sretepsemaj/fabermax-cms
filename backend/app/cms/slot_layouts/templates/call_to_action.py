@@ -30,8 +30,12 @@ CALL_TO_ACTION = BuiltinLayout(
   :scope[data-variant="plain"] .invite-box {{ grid-template-columns: minmax(0, 1fr) auto; justify-items: start; text-align: start; padding-inline: 0; }}
   :scope[data-variant="plain"] .invite-actions {{ justify-content: end; }}
 }}""",
-    variants=(Variant("soft", "Centered, on a soft panel"), Variant("accent", "Centered, in the accent color"),
-              Variant("plain", "Words and button in a line")),
+    variants=(Variant("soft", "Centered, on a soft panel", "calm"), Variant("accent", "Centered, in the accent color", "bold"),
+              Variant("plain", "Words and button in a line", "classic")),
+    job="next_step",
+    page_kinds=("home", "about", "content"),
+    use_when="the end of a page: one clear next step, such as see the work, ask about a piece, get in touch",
+    avoid_when="contact details and opening hours (contact and visit); the top of a page (hero)",
     tags=("call to action", "contact", "visit"),
     hints={
         "title": "The invitation, in a few words.",

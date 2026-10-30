@@ -21,8 +21,12 @@ STORY = BuiltinLayout(
 @media (min-width: 64rem) {{ .feature {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); }} }}
 {soft_band()}
 @media (min-width: 64rem) {{ :scope[data-variant="photo_right"] .feature-photo {{ order: 2; }} }}""",
-    variants=(Variant("photo_left", "Photo on the left"), Variant("photo_right", "Photo on the right"),
-              Variant("soft_band", "Photo on the left, on a soft background")),
+    variants=(Variant("photo_left", "Photo on the left", "classic"), Variant("photo_right", "Photo on the right", "classic"),
+              Variant("soft_band", "Photo on the left, on a soft background", "calm")),
+    job="story",
+    page_kinds=("home", "about", "content"),
+    use_when="a few paragraphs that go with one photo: the maker, the material, why the work is made",
+    avoid_when="long text with no photo (text); one piece for sale (featured piece)",
     tags=("story", "product feature"),
     hints={
         "photo": "A photo of the piece, the place or the person; shown whole.",

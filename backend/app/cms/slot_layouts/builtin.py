@@ -52,8 +52,10 @@ def builtin_layout_list() -> list[dict[str, Any]]:
     return [
         {"key": layout.key, "label": layout.label, "description": layout.description,
          "source": layout.source, "css": layout.css, "slots": compile_layout(layout.source).slots,
-         "variants": [{"key": variant.key, "label": variant.label} for variant in layout.variants],
+         "variants": [{"key": variant.key, "label": variant.label, "mood": variant.mood} for variant in layout.variants],
          "tags": list(layout.tags), "business_types": list(layout.business_types),
+         "job": layout.job, "page_kinds": list(layout.page_kinds),
+         "use_when": layout.use_when, "avoid_when": layout.avoid_when,
          "hints": dict(layout.hints), "examples": dict(layout.examples)}
         for layout in BUILTIN_LAYOUTS.values()
     ]

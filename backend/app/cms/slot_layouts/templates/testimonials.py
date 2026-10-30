@@ -33,8 +33,12 @@ TESTIMONIALS = BuiltinLayout(
 :scope[data-variant="large"] .praise-item {{ background-color: transparent; padding: var(--site-space-5) 0; border-radius: 0; border-top: 1px solid var(--site-color-border); }}
 :scope[data-variant="large"] .praise-words {{ font-family: var(--site-font-heading); font-size: var(--site-text-h3); line-height: 1.4; }}
 :scope[data-variant="plain"] .praise-item {{ background-color: transparent; padding: 0 0 0 var(--site-space-3); border-radius: 0; border-left: 2px solid var(--site-color-accent); }}""",
-    variants=(Variant("cards", "Cards side by side"), Variant("large", "One after another, large"),
-              Variant("plain", "Side by side, with a line")),
+    variants=(Variant("cards", "Cards side by side", "classic"), Variant("large", "One after another, large", "bold"),
+              Variant("plain", "Side by side, with a line", "calm")),
+    job="proof",
+    page_kinds=("home", "about", "content"),
+    use_when="what two or more customers said, in their words, with their names",
+    avoid_when="one quotation (quote); press articles (list of links)",
     tags=("testimonials", "reviews"),
     hints={
         "title": "The title: a few words.",

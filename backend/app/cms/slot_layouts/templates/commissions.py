@@ -39,8 +39,12 @@ COMMISSIONS = BuiltinLayout(
   :scope[data-variant="beside"] .order-steps {{ grid-template-columns: minmax(0, 1fr); }}
 }}
 :scope[data-variant="line"] .order-step {{ background-color: transparent; padding: var(--site-space-3) 0 0; border-radius: 0; border-top: 2px solid var(--site-color-accent); }}""",
-    variants=(Variant("panels", "Steps on soft panels"), Variant("beside", "Title beside the steps"),
-              Variant("line", "Steps under a colored line")),
+    variants=(Variant("panels", "Steps on soft panels", "classic"), Variant("beside", "Title beside the steps", "modern"),
+              Variant("line", "Steps under a colored line", "calm")),
+    job="next_step",
+    page_kinds=("content", "about", "home"),
+    use_when="how to order a piece made to measure: the steps, what it costs, and a button to ask",
+    avoid_when="pieces already made (showcase); general contact (contact and visit)",
     tags=("commissions", "custom work", "how it works"),
     business_types=("maker_studio", "creative_service", "service_portfolio"),
     hints={

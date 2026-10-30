@@ -43,8 +43,12 @@ COLLECTIONS = BuiltinLayout(
 @media (min-width: 48rem) {{ :scope[data-variant="wide"] .sets-list {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
 :scope[data-variant="wide"] .sets-photo {{ aspect-ratio: 3 / 2; }}
 {soft_band()}""",
-    variants=(Variant("cards", "Cards, name under the photo"), Variant("tiles", "Tiles, name over the photo"),
-              Variant("wide", "Two wide cards a row"), Variant("soft_band", "Cards, on a soft background")),
+    variants=(Variant("cards", "Cards, name under the photo", "classic"), Variant("tiles", "Tiles, name over the photo", "bold"),
+              Variant("wide", "Two wide cards a row", "modern"), Variant("soft_band", "Cards, on a soft background", "calm")),
+    job="showcase",
+    page_kinds=("home", "content"),
+    use_when="two to six groups of work, each a card with a photo leading to its page or another site",
+    avoid_when="one piece (featured piece); many pieces of one collection (showcase)",
     tags=("collections", "products"),
     business_types=("maker_studio", "product_business"),
     hints={

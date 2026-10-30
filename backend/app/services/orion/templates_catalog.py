@@ -1,4 +1,5 @@
-"""FaberMax's templates as Orion is shown them: what each is for, its looks, its slots and hints.
+"""FaberMax's templates as Orion is shown them: the card (job, pages, when to use it), its looks
+with their moods, its slots and hints.
 
 Shared by every Orion skill that chooses templates (the import organizer, the
 interpreter), so they all see the same catalog.
@@ -21,7 +22,11 @@ def describe_template(layout: BuiltinLayout) -> dict[str, Any]:
         "template": layout.key.removeprefix("slot_section."),
         "label": layout.label,
         "for": layout.description,
-        "looks": {variant.key: variant.label for variant in layout.variants},
+        "job": layout.job,
+        "pages": list(layout.page_kinds),
+        "use_when": layout.use_when,
+        "avoid_when": layout.avoid_when,
+        "looks": {variant.key: f"{variant.label} ({variant.mood})" for variant in layout.variants},
         "slots": [_slot(slot, layout.hints, "") for slot in compile_layout(layout.source).slots],
     }
 

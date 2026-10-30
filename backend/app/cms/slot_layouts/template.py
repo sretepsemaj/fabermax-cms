@@ -3,6 +3,18 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import Literal
+
+# What a section does on a page, so Orion can plan a page by jobs: a good page in most
+# businesses goes opening, showcase, story, proof, next step (template-library.md).
+Job = Literal["opening", "story", "showcase", "proof", "information", "next_step"]
+JOBS: tuple[Job, ...] = ("opening", "story", "showcase", "proof", "information", "next_step")
+# The kinds of page a template suits; gallery and piece pages are drawn by their own code.
+PageKind = Literal["home", "about", "contact", "content"]
+PAGE_KINDS: tuple[PageKind, ...] = ("home", "about", "contact", "content")
+# How a look feels, so a calm site gets calm looks and a bold one bold ones.
+Mood = Literal["calm", "classic", "bold", "modern"]
+MOODS: tuple[Mood, ...] = ("calm", "classic", "bold", "modern")
 
 
 @dataclass(frozen=True)
@@ -10,6 +22,7 @@ class Variant:
     """One look of a layout. Its CSS is in the layout's, under :scope[data-variant="<key>"]."""
     key: str
     label: str
+    mood: Mood = "classic"
 
 
 @dataclass(frozen=True)
@@ -21,6 +34,12 @@ class BuiltinLayout:
     css: str
     # The looks people choose from; the first is the default.
     variants: tuple[Variant, ...]
+    # The card Orion reads to choose (template-library.md): the section's job, the pages it
+    # suits, and when to use it or another template instead.
+    job: Job = "information"
+    page_kinds: tuple[PageKind, ...] = ("content",)
+    use_when: str = ""
+    avoid_when: str = ""
     # What it is for, and which kinds of business it suits ("all", or site profile types).
     tags: tuple[str, ...] = ()
     business_types: tuple[str, ...] = ("all",)

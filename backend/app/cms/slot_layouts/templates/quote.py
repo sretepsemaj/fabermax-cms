@@ -27,8 +27,12 @@ QUOTE = BuiltinLayout(
 }}
 :scope[data-variant="beside_photo"] .quote-photo {{ width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: var(--site-radius-card); }}
 {soft_band()}""",
-    variants=(Variant("centered", "Large and centered"), Variant("beside_photo", "Beside a large photo"),
-              Variant("soft_band", "Centered, on a soft background")),
+    variants=(Variant("centered", "Large and centered", "calm"), Variant("beside_photo", "Beside a large photo", "classic"),
+              Variant("soft_band", "Centered, on a soft background", "calm")),
+    job="proof",
+    page_kinds=("home", "about", "content"),
+    use_when="one striking sentence, by the owner or about them, with who said it",
+    avoid_when="several customers' words (testimonials); a paragraph of story (story)",
     tags=("quote", "testimonial", "about"),
     hints={
         "photo": "Optional: the person who said it, or the work it is about.",

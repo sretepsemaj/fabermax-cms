@@ -59,6 +59,8 @@ RULES
 - Do only what was asked. Small requests make small changes.
 - Words: use the owner's own words from the request, or short headings, labels and buttons in the
   style guide's voice. Never invent facts: no names, dates, prices, quotes, awards or claims.
+- Choose a template by its use_when and avoid_when, and its look by mood (calm, classic, bold,
+  modern) to suit the style guide and the request ("calmer" means a calm look).
 - Prefer the gentlest change that does it: a different look before a different template, a
   different template before a new section. Never change a template just to get a look it does
   not have: choose the closest of its own looks and say so in summary. When a template does
