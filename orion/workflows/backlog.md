@@ -112,6 +112,23 @@ Each item: what is wrong or wanted, then where it came from.
   the newest. Needs paging or a search, and filtering by collection.
   2026-10-29.
 
+## Sales
+
+- **A private preview link to pitch a business.** The selling flow: pick a
+  business with a dated site; import it (organised and modernised) into a
+  private site; email them a link where they can click around their new
+  site, with a before and after picture and the price; if they say yes,
+  invite them as owner, take payment (invoices at first), connect their
+  domain and publish; if not, switch the link off and delete the site.
+  Today a customer site can only be seen by its members, so needed: a
+  secret, unguessable link per site that shows it read-only with no login,
+  hidden from search engines (noindex), expiring (about 30 days), that can
+  be switched off, with a small bar "Preview made for <business>, not public
+  yet". Only for the owner being pitched (their content); cold email
+  follows CAN-SPAM (who we are, honest, easy "no thanks"). Same as step 6
+  of template-library.md, the sales preview. Proposed to build before the
+  template modernisation, so pitching can start. 2026-10-30.
+
 ## Search (SEO)
 
 - **An SEO pass by an agent.** Owners skip this work; an agent can do it
