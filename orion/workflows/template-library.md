@@ -88,6 +88,23 @@ checked before it merges:
 If something moved that should not have, it is caught before Joyce's or
 Mary's site shows it.
 
+Built 2026-10-30. Run it from the repository root, on the development
+server, before merging a template change:
+
+```
+.venv/bin/python backend/app/utils/scripts/template_check.py
+.venv/bin/python backend/app/utils/scripts/template_check.py --approve   # after the merge
+```
+
+It keeps its own site (`template-check`, made-up photos, two themes: calm
+and bold), pictures every section alone with motion off (396 pictures,
+about four minutes, no cost), plus the top of the dev copies of Mary's and
+Joyce's home pages, and prints the line for the pull request, such as
+"Screenshot check: 12 changed, 384 unchanged". `report.html` in the run's
+folder shows each change as before, after, and the change in red. Tried
+with a one-line change to Quote: exactly Quote's twelve phone pictures
+were reported, nothing else.
+
 ### 5. Real use decides what comes next
 
 Every Orion call is already logged. Once a month, a short report:
@@ -196,12 +213,13 @@ Both keep Orion fast, cheap and accurate as the library grows.
 
 ## First things to do, in order
 
-1. **Organise the cards:** job, page kinds, a mood for every look, "use
+1. Done 2026-10-30. **Organise the cards:** job, page kinds, a mood for every look, "use
    when" and "don't use when" on all sixteen, sent to Ask Orion and the
    import organizer; and fix what the review already found (the collection
    showcase was not tagged for the maker studio, though Joyce's and Mary's
    home pages use it).
 2. **The screenshot check** (rule 4), before any template looks different.
+   Done 2026-10-30.
 3. **Modernise the sixteen:** better looks and motion roles with the
    account's motion choice (`design-architecture.md`), each through the
    check.

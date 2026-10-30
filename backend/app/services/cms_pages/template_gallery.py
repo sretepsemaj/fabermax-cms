@@ -34,12 +34,12 @@ def site_samples_db(db: Session) -> tuple[cycle[dict[str, Any]] | None, str]:
     return photos, collections[0]["value"] if collections else ""
 
 
-def gallery_sections_db(db: Session) -> list[dict[str, Any]]:
+def gallery_sections_db(db: Session, *, long_words: bool = False) -> list[dict[str, Any]]:
     """One section per template and look, in the editor's order."""
     photos, collection = site_samples_db(db)
     sections = []
     for layout in BUILTIN_LAYOUTS.values():
-        values = sample_values(layout, photos, collection)
+        values = sample_values(layout, photos, collection, long_words=long_words)
         for variant in layout.variants:
             sections.append({
                 "id": f"tpl_{layout.key.removeprefix('slot_section.')}_{variant.key}",
@@ -51,17 +51,20 @@ def gallery_sections_db(db: Session) -> list[dict[str, Any]]:
     return sections
 
 
-def write_template_gallery_db(db: Session) -> str:
-    """Creates or refreshes the site's templates page, out of the menu; returns its path."""
-    content = {"schema": "page.sections.v1", "sections": gallery_sections_db(db)}
+def write_template_gallery_db(db: Session, *, path: str = GALLERY_PATH, long_words: bool = False) -> str:
+    """Creates or refreshes the site's templates page, out of the menu; returns its path.
+
+    With long_words, the samples are long (sample_values): the screenshot check's second page.
+    """
+    content = {"schema": "page.sections.v1", "sections": gallery_sections_db(db, long_words=long_words)}
     page = db.execute(
-        select(CmsPage).where(CmsPage.site_id == active_site_id(db), CmsPage.path == GALLERY_PATH)
+        select(CmsPage).where(CmsPage.site_id == active_site_id(db), CmsPage.path == path)
     ).scalar_one_or_none()
     if page is None:
         create_admin_page_db(db, CmsPageCreate.model_validate({
-            "title": "Templates", "path": GALLERY_PATH, "template": "content",
+            "title": "Templates, long words" if long_words else "Templates", "path": path, "template": "content",
             "published": True, "show_in_nav": False, "content": content,
         }))
     else:
         update_admin_page_db(db, page, CmsPageUpdate(content=content))
-    return GALLERY_PATH
+    return path
