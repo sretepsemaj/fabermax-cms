@@ -81,7 +81,12 @@ def build_outlined_spec(plan: ImportPlan, answer: dict[str, Any], starter: SiteS
     if problems:
         # All of them at once, so a second attempt can fix them all.
         raise OutlineRefused("; ".join(problems[:_MAX_PROBLEMS]))
-    _place_in_menu(_list(answer, "menu"), made, spec)
+    menu = [str(path) for path in _list(answer, "menu")]
+    if categories:
+        # The work comes first in a maker's menu, whatever order the outline gave.
+        root = f"/{target.key}"
+        menu = [root, *(path for path in menu if path != root)]
+    _place_in_menu(menu, made, spec)
     spec.pages = [*made[:1], *spec.pages, *made[1:]] if made and made[0].path == "/" else [*spec.pages, *made]
     spec.notes.extend(_unused_notes(context))
     notes = str(answer.get("notes") or "").strip()

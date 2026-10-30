@@ -37,6 +37,7 @@ ApiResource = Literal[
     "admin.orion.site_config",
     "admin.orion.pages.contact",
     "admin.orion.section_builder",
+    "admin.orion.interpreter",
     "admin.page_templates",
     "admin.auth",
 ]
@@ -59,6 +60,7 @@ ApiAction = Literal[
     "status",
     "preflight",
     "build",
+    "ask",
     "publish",
 ]
 

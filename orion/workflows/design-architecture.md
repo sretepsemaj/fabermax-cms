@@ -173,7 +173,7 @@ Orion appears in three places, all with the same rules:
 | Where | What it does | Status |
 |---|---|---|
 | Import organizer | plans a whole imported site | done (T5a, `import-organizer.md`) |
-| "Ask Orion" in the editor | one request on a page: "put my new necklaces first" | next (T5b) |
+| "Ask Orion" in the editor | one request on a page: "put my new necklaces first" | done for operators (T5b, `interpreter.md`) |
 | Section builder | designs a new section when no template fits | exists, the fallback |
 
 ## How to add things the right way
@@ -208,7 +208,7 @@ anything changes, and its cost logged per call.
 | Templates | 16 templates, 3 looks each | more as customers need them |
 | Motion | `fm-reveal`; photo zoom inside some templates | motion roles, photo zoom as a shared role, the account's choice |
 | Content | pages, pieces, documents (PDFs) | a place in the admin for documents; links inside paragraphs |
-| Semantics | import organizer, section builder | "Ask Orion" in the editor; Orion suggests the theme and motion |
+| Semantics | import organizer, Ask Orion (operators), section builder | Ask Orion for owners; Orion suggests the theme and motion |
 
 ## Checklist for every change
 

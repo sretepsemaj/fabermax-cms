@@ -1,0 +1,23 @@
+---
+// "Ask Orion": a change to this page in plain words. Orion answers with the
+// page's sections rearranged or filled from FaberMax's templates, shown here
+// unsaved; save the page to keep it, or Undo. Operators only for now; see
+// orion/workflows/interpreter.md.
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import Button from '../../../../components/ui/Button.astro';
+---
+<AdminCard as="section" data-ask-orion>
+	<AdminSection
+		title="Ask Orion"
+		description="Say what should change on this page, in your own words. Orion changes the sections below without saving: look them over, then save the page to keep the change, or undo it."
+	>
+		<div class="grid gap-3">
+			<label class="grid gap-1 text-sm font-medium">What should change
+				<textarea class="rounded border px-3 py-2 font-normal" rows="3" maxlength="1000" data-ask-request placeholder="Put the press list higher, and use the calmer look for the story"></textarea>
+			</label>
+			<Button type="button" class="w-fit" data-ask-action="ask">Ask Orion</Button>
+			<div class="grid gap-2 text-sm" data-ask-status aria-live="polite"></div>
+		</div>
+	</AdminSection>
+</AdminCard>

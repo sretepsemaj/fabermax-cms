@@ -110,5 +110,11 @@ ORION_ORGANIZER_MODEL = os.getenv("ORION_ORGANIZER_MODEL", "gpt-5.4").strip() or
 ORION_ORGANIZER_MAX_OUTPUT_TOKENS = env_int("ORION_ORGANIZER_MAX_OUTPUT_TOKENS", 32000)
 ORION_ORGANIZER_TIMEOUT_SECONDS = env_int("ORION_ORGANIZER_TIMEOUT_SECONDS", 420)
 
+# The interpreter ("Ask Orion" in the page editor) answers one request on one
+# page. See orion/workflows/interpreter.md.
+ORION_INTERPRETER_MODEL = os.getenv("ORION_INTERPRETER_MODEL", "gpt-5.4").strip() or "gpt-5.4"
+ORION_INTERPRETER_MAX_OUTPUT_TOKENS = env_int("ORION_INTERPRETER_MAX_OUTPUT_TOKENS", 12000)
+ORION_INTERPRETER_TIMEOUT_SECONDS = env_int("ORION_INTERPRETER_TIMEOUT_SECONDS", 180)
+
 # Keep the key backend-only. Do not expose this value to frontend responses or logs.
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()

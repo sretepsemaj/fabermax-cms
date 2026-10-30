@@ -5,6 +5,7 @@ import { inputValue, readSections, registryData, sectionId } from './read';
 import { refreshSummaries } from './summary';
 import { buildSlotEditors, handleSlotListClick, readSlotContent, type LayoutGuide } from './slot';
 import { handleOrionClick, type OrionHandlers } from './orion';
+import { handleAskClick, type AskHandlers } from './ask';
 
 function sync(editor: HTMLElement): void {
 	// Keep both sets of fields in the DOM so switching layouts does not discard
@@ -155,6 +156,20 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			},
 		};
 
+		const ask: AskHandlers = {
+			read: () => readSections(editor),
+			replaceAll: (sections) => {
+				list.replaceChildren(...sections.map((section) => sectionItem(section, registry, template)));
+				buildSlotEditors(list, slotOptions);
+				(window as any).initImagePathPickers?.(list);
+				updateMoveButtons(editor);
+				updateThumbnailControls(editor);
+				refreshSummaries(editor);
+				selectSection(editor, '');
+				sync(editor);
+			},
+		};
+
 		editor.addEventListener('click', (event) => {
 			const target = event.target as HTMLElement | null;
 			if (!target) return;
@@ -178,6 +193,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 				return;
 			}
 
+			if (handleAskClick(target, editor, ask)) return;
 			if (handleOrionClick(target, editor, orion)) return;
 			if (handleSlotListClick(target, editor)) return;
 
