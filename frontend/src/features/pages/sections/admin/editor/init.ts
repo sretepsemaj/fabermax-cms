@@ -74,6 +74,7 @@ function selectSection(editor: HTMLElement, id: string): void {
 		item.classList.toggle('border-[var(--site-color-text)]', active);
 		item.classList.toggle('shadow-sm', active);
 		item.classList.toggle('border-[var(--site-color-border-soft)]', !active);
+		item.setAttribute('aria-expanded', active ? 'true' : 'false');
 	});
 	editor.querySelectorAll('[data-section-editor-card]').forEach((card) => {
 		const active = (card as HTMLElement).dataset.sectionId === id;
@@ -256,11 +257,12 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 				else item.nextElementSibling?.after(item);
 				updateMoveButtons(editor);
 				refreshSummaries(editor);
-				selectSection(editor, id);
 				sync(editor);
 				return;
 			}
-			selectSection(editor, id);
+			// A click inside an open section's form is for the form; one on its bar opens or closes it.
+			if (target.closest('[data-section-editor-card]')) return;
+			selectSection(editor, item.dataset.active === 'true' ? '' : id);
 		});
 
 		list.addEventListener('keydown', (event) => {
@@ -269,8 +271,9 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			if (!target || target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return;
 			const item = target.closest('[data-page-section]') as HTMLElement | null;
 			if (!item) return;
+			if (target.closest('[data-section-editor-card]')) return;
 			event.preventDefault();
-			selectSection(editor, item.dataset.sectionId || '');
+			selectSection(editor, item.dataset.active === 'true' ? '' : item.dataset.sectionId || '');
 		});
 
 		initAskOrion(editor);
@@ -279,9 +282,8 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		updateMoveButtons(editor);
 		updateThumbnailControls(editor);
 		refreshSummaries(editor);
-		const first = editor.querySelector('[data-page-section]') as HTMLElement | null;
-		if (first) selectSection(editor, first.dataset.sectionId || '');
-		else setEmptyState(editor);
+		// Every section starts closed, so the page reads as a list.
+		selectSection(editor, '');
 		sync(editor);
 	});
 }

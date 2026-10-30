@@ -87,6 +87,8 @@ export function bindSaveChecks(editor: HTMLElement, form: HTMLFormElement | null
 	let problems: Problem[] = [];
 	const goTo = (problem: Problem | undefined) => {
 		if (!problem) return;
+		// The field may sit in a closed card: open every card around it first.
+		for (let fold = problem.field.closest('details'); fold; fold = fold.parentElement?.closest('details') ?? null) fold.open = true;
 		openSection(problem.sectionId);
 		problem.field.scrollIntoView({ block: 'center' });
 		problem.field.querySelector<HTMLElement>('input, select, textarea')?.focus({ preventScroll: true });

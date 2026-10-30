@@ -1,7 +1,6 @@
 ---
 import AdminAlert from '../../../../../components/admin/alerts/Alert.astro';
 import AdminCard from '../../../../../components/admin/cards/Card.astro';
-import PageEditorSummary from './PageEditorSummary.astro';
 import PageSettingsSection from './PageSettingsSection.astro';
 import type { MenuParentChoice } from '../../menuParents';
 import type { SlotLayoutChoice } from '../../../sections/core/slotSection';
@@ -39,7 +38,6 @@ type Props = {
 const {
 	page,
 	templateMeta,
-	templateLabel,
 	selectedContent,
 	normalizedPath,
 	reservedPathReason = '',
@@ -70,10 +68,6 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 	</AdminAlert>
 )}
 
-<AdminCard>
-	<PageEditorSummary page={page} templateLabel={templateLabel} t={t} />
-</AdminCard>
-
 <form
 	class="grid gap-6"
 	method="POST"
@@ -81,16 +75,6 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 	data-image-template-editor={page.template === 'media' ? '' : undefined}
 >
 	<input type="hidden" name="id" value={page.id} />
-
-	<AdminCard>
-		<PageSettingsSection
-			page={page}
-			normalizedPath={normalizedPath}
-			reservedPathReason={reservedPathReason}
-			menuParents={menuParents}
-			t={t}
-		/>
-	</AdminCard>
 
 	{page.template === 'media' ? (
 		<AdminCard>
@@ -126,6 +110,16 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 	)}
 
 	<AdminCard>
+		<PageSettingsSection
+			page={page}
+			normalizedPath={normalizedPath}
+			reservedPathReason={reservedPathReason}
+			menuParents={menuParents}
+			t={t}
+		/>
+	</AdminCard>
+
+	<AdminCard>
 		{page.template === 'media' ? (
 			<ImagesSeoEditor page={page} t={t} />
 		) : (
@@ -133,7 +127,5 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 		)}
 	</AdminCard>
 
-	<AdminCard>
-		<PageEditorActions t={t} />
-	</AdminCard>
+	<PageEditorActions t={t} />
 </form>
