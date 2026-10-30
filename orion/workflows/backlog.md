@@ -61,6 +61,14 @@ Each item: what is wrong or wanted, then where it came from.
   that links to them: they cannot be listed, replaced or uploaded by
   hand. A Files card, or documents in the media library. 2026-10-29.
 
+- **Photos need a medium size.** Every photo is stored at up to 1600px and
+  as a 400px thumbnail; grids and cards show the full size because 400px
+  looks soft on phone and laptop screens (2-3x). A medium size (about
+  800px) would make galleries several times lighter (Mary's Landscapes
+  gallery is 8.4 MB for 70 pastels). Needs: the size in image processing,
+  a column for it, re-making it for every stored photo, and srcset on
+  cards. 2026-10-30.
+
 ## Admin
 
 - **Site settings as a hub.** Site settings becomes a directory of cards

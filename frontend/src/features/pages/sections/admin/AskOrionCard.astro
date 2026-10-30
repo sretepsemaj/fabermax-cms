@@ -19,6 +19,12 @@
 		</label>
 		<button type="button" class="ask-orion__ask" data-ask-action="ask">Ask Orion</button>
 		<div class="ask-orion__status" data-ask-status aria-live="polite"></div>
+		<footer class="ask-orion__footer">
+			<button type="button" class="ask-orion__small" data-ask-action="preview">Preview</button>
+			<button type="button" class="ask-orion__small ask-orion__save" data-ask-action="save">Save page</button>
+			<a class="ask-orion__small" data-ask-view target="_blank" rel="noopener">View page ↗</a>
+		</footer>
+		<p class="ask-orion__note">Preview opens the page with your unsaved changes in a new tab. View page shows it as last saved.</p>
 	</section>
 </div>
 
@@ -110,6 +116,35 @@
 	}
 	.ask-orion__status:empty {
 		display: none;
+	}
+	.ask-orion__footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--admin-color-field-border, #d8d8d8);
+	}
+	.ask-orion__small {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+		padding: 0.25rem 0.75rem;
+		border: 1px solid #ccc;
+		border-radius: 0.375rem;
+		background: #fff;
+		color: inherit;
+		font: inherit;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.ask-orion__save {
+		border-color: var(--site-color-accent, #1e40af);
+		font-weight: 600;
+	}
+	.ask-orion__note {
+		margin: 0;
+		color: #555;
+		font-size: 0.75rem;
 	}
 	@media (max-width: 40rem) {
 		.ask-orion {

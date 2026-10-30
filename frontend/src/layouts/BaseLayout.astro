@@ -45,10 +45,14 @@ let siteConfig: SiteConfig = defaultSiteConfig;
 let navItems: NavItem[] = [];
 let headerNav: HeaderNavSettings | null = null;
 let footer: FooterSettings | null = null;
-const isPublicSite = !/^\/admin(?:\/|$)/.test(withoutBasePath(Astro.url.pathname));
+// The page editor's Preview shows a page with unsaved changes as visitors would see it:
+// the site's public look, with no admin tools over it (it still needs a login).
+const PREVIEW_PATH = '/admin/preview';
+const isPreview = Astro.url.pathname.startsWith(PREVIEW_PATH);
+const isPublicSite = isPreview || !/^\/admin(?:\/|$)/.test(withoutBasePath(Astro.url.pathname));
 // Log in and sign up come before login, so they take the site's public look,
 // not the admin's (which needs a login to load).
-const PRE_LOGIN_PATHS = ['/admin/auth', '/admin/signup'];
+const PRE_LOGIN_PATHS = ['/admin/auth', '/admin/signup', PREVIEW_PATH];
 const isAdminPage =
 	Astro.url.pathname.startsWith('/admin') && !PRE_LOGIN_PATHS.some((path) => Astro.url.pathname.startsWith(path));
 
@@ -69,7 +73,7 @@ try {
 
 // FaberMax's own site, on the app's address, is also the way into the app.
 // Customer sites and static exports never get this link.
-if (isPublicSite && !Astro.isPrerendered && isAppAddress(Astro.url)) {
+if (isPublicSite && !isPreview && !Astro.isPrerendered && isAppAddress(Astro.url)) {
 	navItems = [...navItems, { key: 'log-in', enabled: true, label: 'Log in', href: '/admin/auth' }];
 }
 

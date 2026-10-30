@@ -94,3 +94,10 @@ class CmsPageRead(BaseModel):
     id: int
     created_at: datetime
     updated_at: datetime
+
+
+class PagePreviewRequest(BaseModel):
+    """Content to see a page with, before saving it."""
+    model_config = ConfigDict(extra="forbid")
+
+    content: dict[str, Any]

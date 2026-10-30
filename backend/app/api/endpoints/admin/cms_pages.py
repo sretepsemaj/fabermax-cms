@@ -18,13 +18,19 @@ from app.schemas.api_response import (
     DeleteData,
     PageData,
 )
-from app.schemas.cms_pages import CmsPageCreate, CmsPageRead, CmsPageUpdate
+from app.schemas.cms_pages import (
+    CmsPageCreate,
+    CmsPageRead,
+    CmsPageUpdate,
+    PagePreviewRequest,
+)
 from app.services.cms_pages._serializers import serialize_page_row
 from app.services.cms_pages.commands import (
     create_admin_page_db,
     delete_admin_page_db,
     update_admin_page_db,
 )
+from app.services.cms_pages.preview import preview_admin_page
 from app.services.cms_pages.queries import (
     get_admin_page_by_id_db,
     list_admin_pages_db,
@@ -135,6 +141,33 @@ def patch_page(
         ok=True,
         data=PageData(page=updated_page),
         meta=page_meta("update"),
+        error=None,
+    )
+
+
+@router.post(
+    "/{id}/preview",
+    response_model=ApiResponse[PageData[CmsPageRead]],
+    name="admin.pages:preview",
+)
+def post_page_preview(
+    id: int,
+    payload: PagePreviewRequest,
+    context: SiteContext = Depends(bind_admin_site),
+    db: Session = Depends(get_db),
+) -> ApiResponse[PageData[dict[str, Any]]]:
+    """The page as it would look with this content; nothing is saved."""
+    page = get_admin_page_by_id_db(db, id)
+
+    if page is None:
+        raise page_not_found("preview")
+
+    previewed = preview_admin_page(page, payload.content, may_edit_layouts=context.role == "operator")
+
+    return ApiResponse(
+        ok=True,
+        data=PageData(page=previewed),
+        meta=page_meta("preview"),
         error=None,
     )
 
