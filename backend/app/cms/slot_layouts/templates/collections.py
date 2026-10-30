@@ -1,4 +1,4 @@
-from app.cms.slot_layouts.template import FRAME, BuiltinLayout, Variant
+from app.cms.slot_layouts.template import FRAME, BuiltinLayout, Variant, soft_band
 
 COLLECTIONS = BuiltinLayout(
     key="slot_section.collections",
@@ -41,9 +41,10 @@ COLLECTIONS = BuiltinLayout(
 :scope[data-variant="tiles"] .sets-name, :scope[data-variant="tiles"] .sets-text {{ color: var(--site-color-bg); }}
 :scope[data-variant="wide"] .sets-list {{ grid-template-columns: minmax(0, 1fr); }}
 @media (min-width: 48rem) {{ :scope[data-variant="wide"] .sets-list {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
-:scope[data-variant="wide"] .sets-photo {{ aspect-ratio: 3 / 2; }}""",
+:scope[data-variant="wide"] .sets-photo {{ aspect-ratio: 3 / 2; }}
+{soft_band()}""",
     variants=(Variant("cards", "Cards, name under the photo"), Variant("tiles", "Tiles, name over the photo"),
-              Variant("wide", "Two wide cards a row")),
+              Variant("wide", "Two wide cards a row"), Variant("soft_band", "Cards, on a soft background")),
     tags=("collections", "products"),
     business_types=("maker_studio", "product_business"),
     hints={

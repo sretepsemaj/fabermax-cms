@@ -4,13 +4,11 @@ Built from the import plan and code only; nothing is read from the database.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import Any
 
-from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS, BuiltinLayout
-from app.cms.slot_layouts.html import compile_layout
 from app.cms.starters import SiteStarter
 from app.schemas.site_import import ImportPlan
+from app.services.orion.templates_catalog import template_catalog
 from app.services.site_import.apply.mapping import gallery_page
 from app.services.site_import.apply.onto_starter import build_collection_spec
 from app.services.site_import.apply.outline import CollectionTarget
@@ -32,7 +30,7 @@ def build_model_input(
         "starter": [{"title": page.title, "path": page.path,
                      "sections": [f"{section.layout.removeprefix('slot_section.')} ({section.variant})" for section in page.sections]}
                     for page in starter.pages],
-        "templates": [_template(layout) for layout in BUILTIN_LAYOUTS.values()],
+        "templates": template_catalog(),
         "collection": {
             "key": target.key, "label": target.label, "path": f"/{target.key}",
             "categories": [
@@ -45,26 +43,6 @@ def build_model_input(
         "fixed_pages": [{"path": page.path, "title": page.title} for page in fixed],
         "source_pages": _source_pages(plan),
     }
-
-
-def _template(layout: BuiltinLayout) -> dict[str, Any]:
-    return {
-        "template": layout.key.removeprefix("slot_section."),
-        "label": layout.label,
-        "for": layout.description,
-        "looks": {variant.key: variant.label for variant in layout.variants},
-        "slots": [_slot(slot, layout.hints, "") for slot in compile_layout(layout.source).slots],
-    }
-
-
-def _slot(slot: dict[str, Any], hints: Mapping[str, str], parent: str) -> dict[str, Any]:
-    name = f"{parent}.{slot['name']}" if parent else slot["name"]
-    described: dict[str, Any] = {"name": slot["name"], "kind": slot["kind"]}
-    if hints.get(name):
-        described["hint"] = hints[name]
-    if slot.get("fields"):
-        described["fields"] = [_slot(field, hints, name) for field in slot["fields"]]
-    return described
 
 
 def _source_pages(plan: ImportPlan) -> list[dict[str, Any]]:

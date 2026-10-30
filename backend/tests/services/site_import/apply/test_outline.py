@@ -170,3 +170,9 @@ def test_a_single_id_or_wrapped_words_are_taken_as_meant(plan: ImportPlan) -> No
     outline = copy.deepcopy(OUTLINE)
     outline["pages"][0]["sections"][0] = outline_section("hero", "beside", {"title": {"text": "Pastels"}, "intro": {"text": "t2"}})
     assert _values(_page(_spec(plan, outline), "/"), 0) == {"title": "Pastels", "intro": "Made in Santa Fe."}
+
+
+def test_the_collection_comes_first_in_the_menu_whatever_the_outline_says(plan: ImportPlan) -> None:
+    spec = _spec(plan, _changed(menu=["/about", "/contact"]))
+    menu = sorted((page.nav_order, page.path) for page in spec.pages if page.show_in_nav and page.nav_order and page.path.count("/") == 1)
+    assert [path for _, path in menu] == ["/jewelry", "/about", "/contact"]
