@@ -22,6 +22,18 @@ export async function getAdminPage(id: number, options: BaseOptions = {}): Promi
 	return normalizeCmsPage(data.page);
 }
 
+/** The page as it would look with this content, checked as a save would be; nothing is saved. */
+export async function previewAdminPage(id: number, content: unknown, options: BaseOptions = {}): Promise<CmsPage> {
+	const data = await apiFetch<{ page?: unknown }>(`/admin/v1/pages/${encodeURIComponent(String(id))}/preview`, {
+		method: 'POST',
+		apiBaseUrl: options.apiBaseUrl,
+		headers: { ...(options.headers || {}), 'Content-Type': 'application/json' },
+		body: JSON.stringify({ content }),
+	});
+
+	return normalizeCmsPage(data.page);
+}
+
 export async function createAdminPage(
 	page: Omit<CmsPage, 'id' | 'created_at' | 'updated_at'>,
 	options: BaseOptions = {},

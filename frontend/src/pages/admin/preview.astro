@@ -1,0 +1,36 @@
+---
+// The page editor's Preview: a page drawn with its unsaved sections, as
+// visitors would see it, in a new tab. The editor posts the page's id and its
+// content here; the server checks the content as a save would and saves
+// nothing. Needs a login; the layout gives it the site's public look.
+import CmsPageRenderer from '../../features/pages/public/components/CmsPageRenderer.astro';
+import { previewAdminPage } from '../../features/pages/admin/api';
+import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
+import { getSiteConfig } from '../../features/siteConfig/public/api';
+import { forwardCookieHeaders, getSsrApiBaseUrl } from '../../lib/ssr';
+import type { CmsPage } from '../../features/pages/core/types';
+
+const redirect = await requireAdminOrRedirect(Astro);
+if (redirect) return redirect;
+if (Astro.request.method !== 'POST') return Astro.redirect('/admin/pages');
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+const apiBaseUrl = getSsrApiBaseUrl(Astro);
+const form = await Astro.request.formData();
+const id = Number(String(form.get('id') || ''));
+let page: CmsPage | null = null;
+let problem = '';
+try {
+	const content = JSON.parse(String(form.get('content_json') || '{}'));
+	page = await previewAdminPage(id, content, { apiBaseUrl, headers: forwardCookieHeaders(Astro) });
+} catch (error) {
+	problem = error instanceof Error ? error.message : String(error);
+}
+const site = await getSiteConfig({ apiBaseUrl }).catch(() => null);
+---
+
+{page ? (
+	<CmsPageRenderer path={page.path} canonical={Astro.url.href} apiBaseUrl={apiBaseUrl} site={site} page={page} />
+) : (
+	<p style="max-width: 40rem; margin: 4rem auto; padding: 0 1rem">The preview could not be made: {problem || 'the page was not found'}. Close this tab and check the page in the editor.</p>
+)}

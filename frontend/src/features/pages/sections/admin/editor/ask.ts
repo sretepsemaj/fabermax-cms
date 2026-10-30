@@ -67,7 +67,7 @@ function list(items: string[]): string {
 
 function report(answer: PageAnswer): string {
 	if (answer.status === 'change') {
-		return `<p><strong>Done, not saved yet.</strong> ${escapeHtml(answer.summary)}</p>${list(answer.changes)}<p>Look over the sections, then save the page to keep it.</p><button type="button" style="${small}" data-ask-action="undo">Undo Orion’s change</button>${cost(answer)}`;
+		return `<p><strong>Done, not saved yet.</strong> ${escapeHtml(answer.summary)}</p>${list(answer.changes)}<p>Preview it, then Save page to keep it, or undo.</p><button type="button" style="${small}" data-ask-action="undo">Undo Orion’s change</button>${cost(answer)}`;
 	}
 	if (answer.status === 'question') {
 		return `<p><strong>Orion asks:</strong> ${escapeHtml(answer.question || answer.summary)}</p><p style="${muted}">Add your answer to the request and ask again. Nothing was changed.</p>${cost(answer)}`;
@@ -115,6 +115,29 @@ export function initAskOrion(editor: HTMLElement): void {
 		history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
 	}
 	window.addEventListener('fabermax:ask-orion', (event) => fill(String((event as CustomEvent).detail?.request || '')));
+	const view = root.querySelector<HTMLAnchorElement>('[data-ask-view]');
+	if (view) view.href = editor.dataset.pagePath || '/';
+}
+
+/** Opens the page with the editor's unsaved sections in a new tab; nothing is saved. */
+function preview(editor: HTMLElement, sections: Array<Record<string, unknown>>): void {
+	const page = editor.closest('form')?.querySelector<HTMLInputElement>('input[name="id"]')?.value;
+	if (!page) return;
+	const form = document.createElement('form');
+	form.method = 'POST';
+	form.action = '/admin/preview';
+	form.target = '_blank';
+	form.hidden = true;
+	for (const [name, value] of [['id', page], ['content_json', JSON.stringify({ schema: 'page.sections.v1', sections })]]) {
+		const input = document.createElement('input');
+		input.type = 'hidden';
+		input.name = name;
+		input.value = value;
+		form.appendChild(input);
+	}
+	document.body.appendChild(form);
+	form.submit();
+	form.remove();
 }
 
 /** Handles a click in the Ask Orion panel; returns true when it was one. */
@@ -128,6 +151,15 @@ export function handleAskClick(target: HTMLElement, editor: HTMLElement, handler
 	const trigger = target.closest<HTMLButtonElement>('[data-ask-action]');
 	if (!trigger) return true;
 	const action = trigger.dataset.askAction;
+	if (action === 'preview') {
+		preview(editor, handlers.read());
+		return true;
+	}
+	if (action === 'save') {
+		// The page's own Save: the same form, so it is saved exactly as from the bottom of the page.
+		editor.closest('form')?.requestSubmit();
+		return true;
+	}
 	const request = root.querySelector<HTMLTextAreaElement>('[data-ask-request]')?.value.trim() ?? '';
 	if (action === 'undo') {
 		const sections = before.get(root);

@@ -62,6 +62,7 @@ ApiAction = Literal[
     "preflight",
     "build",
     "ask",
+    "preview",
     "publish",
 ]
 
