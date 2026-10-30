@@ -12,7 +12,7 @@ LINK_LIST = BuiltinLayout(
   </header>
   <ul class="links-list" data-slot="links" data-kind="list">
     <li class="links-item">
-      <a class="links-link" data-slot="link" data-kind="link"></a>
+      <a class="links-link fm-card-link" data-slot="link" data-kind="link"></a>
       <p class="fm-meta" data-slot="note" data-kind="text"></p>
     </li>
   </ul>
@@ -21,7 +21,7 @@ LINK_LIST = BuiltinLayout(
 .links {{ display: grid; gap: var(--site-space-5); {FRAME} }}
 .links-head {{ display: grid; gap: var(--site-space-2); max-width: 40rem; }}
 .links-list {{ display: grid; max-width: 48rem; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--site-color-border); }}
-.links-item {{ display: grid; gap: var(--site-space-1); padding-block: var(--site-space-3); border-bottom: 1px solid var(--site-color-border); }}
+.links-item {{ position: relative; display: grid; gap: var(--site-space-1); padding-block: var(--site-space-3); border-bottom: 1px solid var(--site-color-border); }}
 .links-link {{ display: inline-flex; align-items: center; min-height: 44px; font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; }}
 .links-link:focus-visible {{ outline: 2px solid var(--site-color-accent); outline-offset: 2px; }}
 @media (min-width: 64rem) {{

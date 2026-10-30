@@ -16,7 +16,7 @@ COLLECTIONS = BuiltinLayout(
         <div class="sets-shade" aria-hidden="true"></div>
       </div>
       <div class="sets-words">
-        <a class="sets-name" data-slot="link" data-kind="link"></a>
+        <a class="sets-name fm-card-link" data-slot="link" data-kind="link"></a>
         <p class="fm-meta sets-text" data-slot="text" data-kind="text"></p>
       </div>
     </article>
@@ -37,7 +37,7 @@ COLLECTIONS = BuiltinLayout(
 .sets-name:hover {{ text-decoration: underline; text-underline-offset: 0.25em; }}
 :scope[data-variant="tiles"] .sets-card {{ gap: 0; }}
 :scope[data-variant="tiles"] .sets-shade {{ display: block; position: absolute; inset: 0; background-color: color-mix(in srgb, var(--site-color-text) 35%, transparent); }}
-:scope[data-variant="tiles"] .sets-words {{ position: absolute; inset: auto 0 0 0; padding: var(--site-space-3); }}
+:scope[data-variant="tiles"] .sets-words {{ position: absolute; inset: 0; align-content: end; padding: var(--site-space-3); }}
 :scope[data-variant="tiles"] .sets-name, :scope[data-variant="tiles"] .sets-text {{ color: var(--site-color-bg); }}
 :scope[data-variant="wide"] .sets-list {{ grid-template-columns: minmax(0, 1fr); }}
 @media (min-width: 48rem) {{ :scope[data-variant="wide"] .sets-list {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}

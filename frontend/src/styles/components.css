@@ -81,10 +81,17 @@
 @media (min-width: 64rem) { .fm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--site-space-5); } }
 
 /* A piece, a person, a step: a picture and a few lines under it. */
-.fm-card { display: block; min-width: 0; color: var(--site-color-text); text-decoration: none; }
+.fm-card { position: relative; display: block; min-width: 0; color: var(--site-color-text); text-decoration: none; }
 .fm-card-body { display: grid; gap: var(--site-space-1); padding-block-start: var(--site-space-3); }
 .fm-card-title { margin: 0; font-family: var(--site-font-heading); font-size: var(--site-text-lead); font-weight: var(--site-font-weight-regular, 400); line-height: 1.35; }
 .fm-card[href]:hover .fm-card-title { text-decoration: underline; text-underline-offset: 0.25em; }
+
+/* A card's main link opens the whole card: photo, words and the space between. The link is
+   stretched over the nearest positioned box (a card is one), so keyboards and screen readers
+   still meet one link a card, named by its words. */
+.fm-card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--site-radius-card); }
+.fm-card-link:focus-visible { outline: none; }
+.fm-card-link:focus-visible::after { outline: 2px solid var(--site-color-accent); outline-offset: 4px; }
 
 /* Photos sit whole inside their frame, never cropped: art and products keep their shape. */
 .fm-image-frame { display: flex; align-items: center; justify-content: center; height: clamp(16rem, 80vw, 24rem); }
