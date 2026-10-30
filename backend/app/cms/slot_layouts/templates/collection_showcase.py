@@ -19,7 +19,7 @@ COLLECTION_SHOWCASE = BuiltinLayout(
     <article class="fm-card showcase-card fm-reveal">
       <div class="showcase-frame"><img class="showcase-photo" data-slot="image" data-kind="image"></div>
       <div class="fm-card-body">
-        <a class="fm-card-title showcase-title" data-slot="link" data-kind="link"></a>
+        <a class="fm-card-title showcase-title fm-card-link" data-slot="link" data-kind="link"></a>
         <p class="fm-price" data-slot="price" data-kind="text"></p>
       </div>
     </article>

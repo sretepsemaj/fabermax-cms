@@ -32,8 +32,8 @@ Think of them stacked: each layer **points at** the ones below it and
 
 - A section on a page stores only **"story, look: photo left"** and its
   content. It does not store the design. So when FaberMax improves the
-  Story template, **every site using it gets better the next time it is
-  saved**, with nothing to migrate.
+  Story template, **every site using it gets better at once**, with
+  nothing to migrate and no page to save again.
 - Templates never contain a color or a font, only the theme's names for
   them ("the accent color", "the heading font"). So **changing an
   account's theme reaches every template at once**.

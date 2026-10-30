@@ -16,7 +16,7 @@ FEATURES = BuiltinLayout(
       <div class="fm-card-body">
         <h3 class="fm-card-title" data-slot="title" data-kind="text"></h3>
         <p class="fm-meta" data-slot="text" data-kind="text"></p>
-        <a class="cards-link" data-slot="link" data-kind="link"></a>
+        <a class="cards-link fm-card-link" data-slot="link" data-kind="link"></a>
       </div>
     </article>
   </div>

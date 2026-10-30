@@ -34,6 +34,7 @@ COMPONENTS: dict[str, str] = {
     "fm-card": "a piece, a person or a step: a picture and a few lines under it",
     "fm-card-body": "the lines under a card's picture",
     "fm-card-title": "a card's title",
+    "fm-card-link": "on a card's one main link: the whole card (photo, words) opens it",
     "fm-image-frame": "a frame that shows a photo whole, never cropped",
     "fm-reveal": "rises gently into place as it scrolls into view; on a section's main parts, not every element",
 }

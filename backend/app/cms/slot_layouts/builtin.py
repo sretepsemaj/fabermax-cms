@@ -1,9 +1,9 @@
 """The layouts FaberMax ships: picked and filled by anyone, written by FaberMax.
 
 A section using one stores the layout's key (slot_section.feature_split);
-its HTML and CSS are filled in from here on every save, so a built-in
-layout cannot be changed from outside, and improving one here reaches
-each section the next time it is saved. Only "custom" layouts are written
+its HTML and CSS are filled in from here on every save and every read
+(current.py), so a built-in layout cannot be changed from outside, and
+improving one here reaches every section that uses it at once. Only "custom" layouts are written
 by hand, and only by operators (services/cms_pages/_layouts.py). Each
 template is its own module in templates/; see
 orion/workflows/templates-plan.md.
