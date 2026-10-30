@@ -40,10 +40,14 @@ COLLECTION_SHOWCASE = BuiltinLayout(
   :scope[data-variant="large_first"] .fm-grid > :first-child {{ grid-column: span 2; grid-row: span 2; }}
   :scope[data-variant="large_first"] .fm-grid > :first-child .fm-card-title {{ font-size: var(--site-text-h3); }}
 }}""",
-    variants=(Variant("grid", "A grid"), Variant("large_first", "The first piece large"),
-              Variant("soft_band", "A grid, on a soft background")),
+    variants=(Variant("grid", "A grid", "classic"), Variant("large_first", "The first piece large", "bold"),
+              Variant("soft_band", "A grid, on a soft background", "calm")),
+    job="showcase",
+    page_kinds=("home", "content"),
+    use_when="showing several pieces of one collection, with prices, kept up to date as pieces are added",
+    avoid_when="one piece told large (featured piece); groups of work, one card each (collections)",
     tags=("products", "collection"),
-    business_types=("product_business", "creative_service", "service_portfolio"),
+    business_types=("maker_studio", "product_business", "creative_service", "service_portfolio"),
     hints={
         "title": "The title: a few words.",
         "intro": "One sentence about these pieces.",

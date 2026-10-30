@@ -49,8 +49,12 @@ HERO = BuiltinLayout(
 :scope[data-variant="centered"] .hero-media {{ order: 2; width: 100%; }}
 :scope[data-variant="centered"] .hero-photo {{ aspect-ratio: 16 / 9; }}
 :scope[data-variant="centered"] .hero-actions {{ justify-content: center; }}""",
-    variants=(Variant("beside", "Words beside a large photo"), Variant("over_photo", "Words over a full-width photo"),
-              Variant("centered", "Words centered, a wide photo below")),
+    variants=(Variant("beside", "Words beside a large photo", "classic"), Variant("over_photo", "Words over a full-width photo", "bold"),
+              Variant("centered", "Words centered, a wide photo below", "calm")),
+    job="opening",
+    page_kinds=("home", "about", "content"),
+    use_when="the top of a page: who this is and what they offer, in one line, with a photo and a way in",
+    avoid_when="anywhere but the top of a page; a second hero on the same page",
     tags=("hero", "welcome"),
     hints={
         "photo": "The photo that says the most about you; it may be cropped to fit.",

@@ -31,6 +31,10 @@ WHAT MAKES A GOOD PLAN
   Merge pages that belong together (an "about" and its "continued" page become one About page).
   Drop pages with nothing on them, or that only repeat what another page or the collection shows,
   and say why.
+- Plan a page by jobs (each template's job): most pages go opening, showcase, story, proof,
+  next step; leave out a job the site has nothing for. Choose a template by its use_when and
+  avoid_when, and looks whose mood (calm, classic, bold, modern) suits the style guide, keeping
+  neighbouring sections from looking alike.
 - Home introduces the business in a few seconds: who, what, a way into the work, a way to get in
   touch. Show the work with a collection section rather than separate photos.
 - Keep all of the old site's words. Every line of a page you keep or merge goes on the new site,

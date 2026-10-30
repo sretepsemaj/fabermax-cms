@@ -5,6 +5,8 @@ import pytest
 from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS, builtin_layout_list
 from app.cms.slot_layouts.css import scoped_css
 from app.cms.slot_layouts.html import compile_layout
+from app.cms.slot_layouts.template import JOBS, MOODS, PAGE_KINDS, BuiltinLayout
+from app.services.orion.templates_catalog import template_catalog
 
 
 @pytest.mark.parametrize("key", sorted(BUILTIN_LAYOUTS))
@@ -45,3 +47,26 @@ def test_the_editor_gets_each_layouts_looks_with_the_default_first() -> None:
     feature = next(item for item in builtin_layout_list() if item["key"] == "slot_section.feature_split")
 
     assert [variant["key"] for variant in feature["variants"]] == ["photo_left", "photo_right", "soft_band"]
+
+
+@pytest.mark.parametrize("layout", list(BUILTIN_LAYOUTS.values()), ids=lambda layout: layout.key)
+def test_every_template_has_a_full_card(layout: BuiltinLayout) -> None:
+    assert layout.job in JOBS
+    assert layout.page_kinds and set(layout.page_kinds) <= set(PAGE_KINDS)
+    assert len(layout.use_when) > 20 and len(layout.avoid_when) > 10
+
+
+@pytest.mark.parametrize("layout", list(BUILTIN_LAYOUTS.values()), ids=lambda layout: layout.key)
+def test_every_look_has_a_mood(layout: BuiltinLayout) -> None:
+    assert all(variant.mood in MOODS for variant in layout.variants)
+
+
+def test_the_collection_showcase_suits_the_maker_studio() -> None:
+    assert "maker_studio" in BUILTIN_LAYOUTS["slot_section.collection_showcase"].business_types
+
+
+def test_orion_is_shown_each_cards_job_pages_and_when_to_use_it() -> None:
+    hero = next(item for item in template_catalog() if item["template"] == "hero")
+    assert (hero["job"], hero["pages"]) == ("opening", ["home", "about", "content"])
+    assert hero["use_when"] and hero["avoid_when"]
+    assert hero["looks"]["over_photo"].endswith("(bold)")

@@ -34,8 +34,12 @@ FAQ = BuiltinLayout(
   :scope[data-variant="title_beside"] .faq {{ grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }}
 }}
 {soft_band()}""",
-    variants=(Variant("stacked", "Title above the questions"), Variant("title_beside", "Title beside the questions"),
-              Variant("soft_band", "Title above, on a soft background")),
+    variants=(Variant("stacked", "Title above the questions", "classic"), Variant("title_beside", "Title beside the questions", "modern"),
+              Variant("soft_band", "Title above, on a soft background", "calm")),
+    job="information",
+    page_kinds=("about", "content", "contact"),
+    use_when="questions people really ask, with short answers: ordering, shipping, care, commissions",
+    avoid_when="a story or a list of steps (process)",
     tags=("faq", "questions"),
     hints={
         "title": "The title: a few words.",

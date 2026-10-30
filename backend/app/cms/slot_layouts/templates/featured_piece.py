@@ -30,8 +30,12 @@ FEATURED_PIECE = BuiltinLayout(
 }}
 :scope[data-variant="open"] .piece-figure {{ background-color: transparent; padding: 0; }}
 :scope[data-variant="open"] .piece-photo {{ border-radius: var(--site-radius-card); }}""",
-    variants=(Variant("photo_left", "Photo on the left, on a soft panel"), Variant("photo_right", "Photo on the right, on a soft panel"),
-              Variant("open", "Photo on the left, no panel")),
+    variants=(Variant("photo_left", "Photo on the left, on a soft panel", "classic"), Variant("photo_right", "Photo on the right, on a soft panel", "classic"),
+              Variant("open", "Photo on the left, no panel", "modern")),
+    job="showcase",
+    page_kinds=("home", "content"),
+    use_when="one piece told large: its photo, its story, its price and a way to ask about it",
+    avoid_when="several pieces (showcase); a story without a piece (story)",
     tags=("product feature", "piece"),
     business_types=("maker_studio", "product_business"),
     hints={

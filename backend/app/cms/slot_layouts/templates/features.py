@@ -30,8 +30,12 @@ FEATURES = BuiltinLayout(
 .cards-link {{ display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; }}
 {soft_band()}
 @media (min-width: 64rem) {{ :scope[data-variant="two_across"] .fm-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}""",
-    variants=(Variant("three_across", "Three across"), Variant("two_across", "Two across, larger"),
-              Variant("soft_band", "Three across, on a soft background")),
+    variants=(Variant("three_across", "Three across", "classic"), Variant("two_across", "Two across, larger", "modern"),
+              Variant("soft_band", "Three across, on a soft background", "calm")),
+    job="information",
+    page_kinds=("home", "about", "content"),
+    use_when="three or six short points, each with a photo or a title: what you offer, how you work, who you are",
+    avoid_when="pieces from a collection (showcase); groups of work leading to their pages (collections)",
     tags=("features", "people", "steps"),
     hints={
         "title": "The title: a few words.",

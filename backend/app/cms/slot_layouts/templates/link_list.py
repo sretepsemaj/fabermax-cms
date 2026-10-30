@@ -28,8 +28,12 @@ LINK_LIST = BuiltinLayout(
   :scope[data-variant="title_beside"] .links {{ grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }}
 }}
 {soft_band()}""",
-    variants=(Variant("stacked", "Title above the links"), Variant("title_beside", "Title beside the links"),
-              Variant("soft_band", "Title above, on a soft background")),
+    variants=(Variant("stacked", "Title above the links", "classic"), Variant("title_beside", "Title beside the links", "modern"),
+              Variant("soft_band", "Title above, on a soft background", "calm")),
+    job="proof",
+    page_kinds=("about", "content"),
+    use_when="press articles, documents, catalogs or other sites to open: a name and a line about each",
+    avoid_when="groups of work with photos (collections); a single button (call to action)",
     tags=("press", "documents", "links"),
     hints={
         "title": "The title: a few words.",

@@ -44,8 +44,12 @@ CONTACT_VISIT = BuiltinLayout(
 :scope[data-variant="panel"] .visit-photo {{ display: none; }}
 :scope[data-variant="panel"] .visit-copy {{ padding: var(--site-space-5); border-radius: var(--site-radius-card); background-color: {SOFT_TINT}; }}
 :scope[data-variant="in_a_row"] .visit-photo {{ aspect-ratio: 21 / 9; }}""",
-    variants=(Variant("beside_photo", "Beside a photo"), Variant("in_a_row", "Details in a row, photo above"),
-              Variant("panel", "Details on a soft panel, no photo")),
+    variants=(Variant("beside_photo", "Beside a photo", "classic"), Variant("in_a_row", "Details in a row, photo above", "modern"),
+              Variant("panel", "Details on a soft panel, no photo", "calm")),
+    job="next_step",
+    page_kinds=("contact", "home", "about"),
+    use_when="how to reach and find them: email, phone, address, hours, with a photo",
+    avoid_when="a single button to another page (call to action)",
     tags=("contact", "visit", "hours"),
     hints={
         "photo": "Optional: the studio, the shop or you.",

@@ -37,8 +37,12 @@ GALLERY_STRIP = BuiltinLayout(
   :scope[data-variant="mosaic"] .photos-item:first-child {{ grid-row: span 2; }}
   :scope[data-variant="mosaic"] .photos-item:first-child .photos-photo {{ aspect-ratio: 4 / 5; }}
 }}""",
-    variants=(Variant("row", "A row to swipe through"), Variant("grid", "A grid"),
-              Variant("mosaic", "One large, then smaller")),
+    variants=(Variant("row", "A row to swipe through", "modern"), Variant("grid", "A grid", "classic"),
+              Variant("mosaic", "One large, then smaller", "bold")),
+    job="showcase",
+    page_kinds=("home", "about", "content"),
+    use_when="a few photos with no words: the studio, the place, work in progress",
+    avoid_when="pieces for sale with prices and their own pages (showcase)",
     tags=("gallery", "photos"),
     hints={
         "title": "The title: a few words.",

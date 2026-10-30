@@ -41,8 +41,12 @@ PROCESS = BuiltinLayout(
 }}
 :scope[data-variant="numbers"] .steps-photo {{ display: none; }}
 :scope[data-variant="numbers"] .steps-item {{ padding: var(--site-space-4); border-radius: var(--site-radius-card); background-color: {SOFT_TINT}; }}""",
-    variants=(Variant("row", "Steps side by side"), Variant("alternating", "Steps one by one, photo left and right"),
-              Variant("numbers", "Numbered panels, no photos")),
+    variants=(Variant("row", "Steps side by side", "modern"), Variant("alternating", "Steps one by one, photo left and right", "classic"),
+              Variant("numbers", "Numbered panels, no photos", "bold")),
+    job="story",
+    page_kinds=("about", "content", "home"),
+    use_when="how the work is made, in three to six steps, with photos",
+    avoid_when="questions and answers (faq); a single story (story)",
     tags=("process", "material", "about"),
     business_types=("maker_studio", "creative_service", "professional_service"),
     hints={
