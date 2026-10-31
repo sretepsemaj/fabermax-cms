@@ -38,3 +38,23 @@ export function resolvePreviewSrc(path: string): string {
 export function resolveCmsImageSrc(path: string): string {
 	return withBasePath(normalizeImageMediaPath(path));
 }
+
+// The small copy every stored photo has: …/webp/name.webp is …/thumbs/name-thumb.webp.
+// '' for a path that is not a stored photo.
+export function thumbnailPathFor(path: string): string {
+	const match = /^(.*)\/webp\/([^/]+)\.webp$/.exec(String(path || '').trim());
+	return match ? `${match[1]}/thumbs/${match[2]}-thumb.webp` : '';
+}
+
+// Shows a photo in a small place from its small copy, so the browser does not shrink a
+// full-size photo there (Safari does that while scrolling); the photo itself if there is none.
+export function showThumbnail(img: HTMLImageElement, path: string): void {
+	const full = resolvePreviewSrc(path);
+	const small = thumbnailPathFor(path);
+	img.decoding = 'async';
+	img.onerror = small ? () => {
+		img.onerror = null;
+		img.src = full;
+	} : null;
+	img.src = small ? resolvePreviewSrc(small) : full;
+}
