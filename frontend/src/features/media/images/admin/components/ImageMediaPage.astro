@@ -5,23 +5,22 @@ import AdminCard from '../../../../../components/admin/cards/Card.astro';
 import AdminSection from '../../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../../components/admin/fields/Input.astro';
-import AdminSelect from '../../../../../components/admin/fields/Select.astro';
+import LibrarySection from './LibrarySection.astro';
 import WhereItGoes from './fields/WhereItGoes.astro';
 import AdminToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
 import AdminSaveBar from '../../../../../components/admin/actions/SaveBar.astro';
 import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
-import AdminToolbar from '../../../../../components/admin/layout/Toolbar.astro';
-import Button from '../../../../../components/ui/Button.astro';
 
 import type { MediaCategoryOptions, MediaCollectionOption } from '../../../core/collections';
-import { usedForLabel, usedForOptions } from '../usedFor';
+import type { LibraryFilters } from '../libraryFilter';
+import { usedForOptions } from '../usedFor';
 import type { AdminMediaImageItem } from '../../../core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
 
 type Props = {
 	items: AdminMediaImageItem[];
-	initialItems: AdminMediaImageItem[];
-	searchQuery?: string;
+	total: number;
+	filters: LibraryFilters;
 	mediaRole?: string;
 	collectionOptions?: MediaCollectionOption[];
 	categoryOptions?: MediaCategoryOptions;
@@ -30,7 +29,7 @@ type Props = {
 	tf: (key: string, fallback: string, values: Record<string, string | number>) => string;
 };
 
-const { items, initialItems, searchQuery = '', mediaRole = 'media_image', collectionOptions = [], categoryOptions = {}, siteProfile, t, tf } = Astro.props;
+const { items, total, filters, mediaRole = 'media_image', collectionOptions = [], categoryOptions = {}, siteProfile, t, tf } = Astro.props;
 // A part of the upload card: Photo, Where it goes, Piece details, On the site.
 const PART = 'rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] p-4';
 
@@ -48,21 +47,6 @@ function uniqueOptions(values: string[], currentValue = ''): string[] {
 
 function labelize(value: string): string {
 	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
-}
-
-function displayValue(value: string | number | null | undefined): string {
-	const str = String(value ?? '').trim();
-	return str || '—';
-}
-
-function resolutionLabel(item: AdminMediaImageItem): string {
-	const width = Number(item.width || 0);
-	const height = Number(item.height || 0);
-	return width > 0 && height > 0 ? `${width} x ${height}` : '—';
-}
-
-function variantLabel(item: AdminMediaImageItem): string {
-	return item.thumb && item.thumb !== item.webp ? 'Main + thumbnail' : 'Main image';
 }
 
 const mediaRoleOptions = usedForOptions(siteProfile?.media_vocabulary.roles ?? [], mediaRole);
@@ -161,75 +145,5 @@ const collectionChoices = collectionOptions.length
 		</AdminSection>
 	</AdminCard>
 
-	<section class="grid gap-4">
-		<AdminPageHeader title={t('admin.media.images.library.title', 'Library')} compact />
-
-		<AdminToolbar sticky={true}>
-			<form method="GET" class="grid gap-3">
-				<div class="flex flex-wrap items-center gap-2">
-					<AdminSelect id="media_role_filter" name="media_role" density="compact" class="w-auto min-w-44">
-						{mediaRoleOptions.map((value) => (
-							<option value={value} selected={mediaRole === value}>
-								{usedForLabel(value)}
-							</option>
-						))}
-					</AdminSelect>
-					<AdminInput
-						id="q"
-						name="q"
-						type="text"
-						value={searchQuery}
-						class="w-full max-w-md"
-						placeholder={t('admin.media.images.search_placeholder', 'Search...')}
-					/>
-					<Button type="submit">
-						{t('admin.media.images.search', 'Search')}
-					</Button>
-					<Button href="/admin/media/images" variant="outline" tone="neutral">
-						{t('admin.media.images.clear', 'Clear')}
-					</Button>
-				</div>
-				<div class="text-xs text-[var(--site-color-text-muted)]">
-					{tf('admin.media.images.showing', 'Showing {shown} of {total}', { shown: items.length, total: initialItems.length })}
-				</div>
-			</form>
-		</AdminToolbar>
-
-		<div class="mt-4 flex flex-col gap-3">
-			{items.map((item) => (
-				<div class="flex items-start overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] text-[var(--site-color-text)]">
-					<div class="pr-3">
-						<img class="h-[100px] w-[100px] shrink-0 object-cover" src={item.thumb} alt={item.title ?? item.file} width="100" height="100" loading="lazy" />
-					</div>
-					<div class="flex min-w-0 flex-1 flex-col gap-2 py-3">
-						<div class="truncate text-sm font-medium text-[var(--site-color-text)] md:text-lg" title={item.title ?? item.file}>
-							{item.title ?? item.file}
-						</div>
-						<div class="line-clamp-2 text-xs text-[var(--site-color-text-muted)] md:text-sm" title={item.description ?? ''}>
-							{item.description ?? ''}
-						</div>
-						<div class="grid gap-1 text-xs text-[var(--site-color-text-muted)] sm:grid-cols-2 lg:grid-cols-3">
-							<div><span class="font-medium text-[var(--site-color-text)]">Title:</span> {displayValue(item.title)}</div>
-							<div><span class="font-medium text-[var(--site-color-text)]">Used for:</span> {displayValue(item.media_role ? usedForLabel(item.media_role) : '')}</div>
-							<div><span class="font-medium text-[var(--site-color-text)]">Collection:</span> {displayValue(item.collection)}</div>
-							<div><span class="font-medium text-[var(--site-color-text)]">Category:</span> {displayValue(item.category)}</div>
-							<div><span class="font-medium text-[var(--site-color-text)]">Variant:</span> {variantLabel(item)}</div>
-							<div><span class="font-medium text-[var(--site-color-text)]">Resolution:</span> {resolutionLabel(item)}</div>
-						</div>
-					</div>
-					<div class="ml-auto flex flex-col items-end justify-center p-4 text-center">
-						<div class="truncate p-1 text-sm font-medium" title={item.price ?? ''}>{item.price ?? ''}</div>
-						<Button
-							class="text-xs"
-							href={`/admin/media/images/edit?file_key=${encodeURIComponent(String(item.file || '').replace(/\.[^.]+$/, ''))}`}
-							variant="outline"
-							tone="neutral"
-						>
-							{t('admin.media.images.edit', 'Edit')}
-						</Button>
-					</div>
-				</div>
-			))}
-		</div>
-	</section>
+	<LibrarySection items={items} total={total} role={mediaRole} roles={mediaRoleOptions} filters={filters} collections={collectionChoices} categories={categoryOptions} t={t} tf={tf} />
 </AdminPageShell>

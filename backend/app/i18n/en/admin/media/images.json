@@ -21,7 +21,7 @@
   "admin.media.images.featured_help": "Show this on the home page (max 8).",
   "admin.media.images.upload_action": "Upload",
   "admin.media.images.library.title": "Library",
-  "admin.media.images.search_placeholder": "Search...",
+  "admin.media.images.search_placeholder": "Search titles, prices, materials…",
   "admin.media.images.search": "Search",
   "admin.media.images.clear": "Clear",
   "admin.media.images.showing": "Showing {shown} of {total}",
