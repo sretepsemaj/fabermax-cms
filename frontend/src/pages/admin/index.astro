@@ -1,9 +1,17 @@
 ---
+// Admin home: the site's name, a link to the site, and one tile per screen in the order a
+// site is built (features/adminHome/tiles.ts), each ticked once its step is done. Help and
+// the admin language sit below.
 import Layout from '../../layouts/BaseLayout.astro';
-
 import AdminCard from '../../components/admin/cards/Card.astro';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
+import AdminSection from '../../components/admin/layout/Section.astro';
 import Button from '../../components/ui/Button.astro';
+import HomeTile from '../../features/adminHome/components/HomeTile.astro';
+import { homeTiles } from '../../features/adminHome/tiles';
+import { getAdminExportStatus, type ExportRun } from '../../features/export/admin/api';
+import { loadAdminFooterSettings } from '../../features/footer/admin/ssr';
+import type { FooterSettings } from '../../features/footer/core/types';
 import AdminLanguageSection from '../../features/i18n/admin/components/AdminLanguageSection.astro';
 import OrionActivationCard from '../../features/orion/admin/components/OrionActivationCard.astro';
 import { getAdminMedia } from '../../features/media/admin/api';
@@ -11,30 +19,15 @@ import type { MediaItem } from '../../features/media/core/types';
 import { getAdminPages } from '../../features/pages/admin/api';
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 import type { CmsPage } from '../../features/pages/core/types';
-import type { MediaVocabulary } from '../../features/siteProfile/core/types';
+import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
+import type { SiteConfig } from '../../features/siteConfig/core/types';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
-
-type AdminCardLink = {
-	href: string;
-	label: string;
-};
-
-let pages: CmsPage[] = [];
-let media: MediaItem[] = [];
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
-const {
-	apiBaseUrl,
-	headers,
-	profile,
-	profileError,
-	messages,
-	t,
-	tf,
-} = await loadAdminContext(Astro, [
+const { apiBaseUrl, headers, profile, profileError, messages, t } = await loadAdminContext(Astro, [
 	'admin/actions',
 	'admin/index/header',
 	'admin/index/site_profile',
@@ -44,138 +37,39 @@ const {
 	'admin/index/navigation',
 	'admin/index/footer',
 	'admin/index/export',
-	'admin/index/launch',
-	'admin/index/actions',
 	'admin/orion/assistant',
 	'admin/orion/admin_home',
 ]);
 
-try {
-	pages = await getAdminPages({ apiBaseUrl, headers });
-} catch {
-	pages = [];
+// Each tile's line comes from its own screen's data; one that cannot load leaves its tile plain.
+async function attempt<T>(load: () => Promise<T>, fallback: T): Promise<T> {
+	try {
+		return await load();
+	} catch {
+		return fallback;
+	}
 }
-
-try {
-	media = await getAdminMedia({ apiBaseUrl, headers });
-} catch {
-	media = [];
-}
-
+const [pages, media, site, footer, latestRun] = await Promise.all([
+	attempt<CmsPage[]>(() => getAdminPages({ apiBaseUrl, headers }), []),
+	attempt<MediaItem[]>(() => getAdminMedia({ apiBaseUrl, headers }), []),
+	attempt<SiteConfig | null>(() => loadAdminSiteConfig(Astro), null),
+	attempt<FooterSettings | null>(() => loadAdminFooterSettings(Astro), null),
+	attempt<ExportRun | null>(async () => (await getAdminExportStatus({ apiBaseUrl, headers })).latest_run ?? null, null),
+]);
+const tiles = homeTiles({ profile: profile ?? null, site, media, pages, footer, latestRun }, t);
+const done = tiles.filter((tile) => tile.done).length;
+const siteName = site?.identity.site_name?.trim() || t('admin.index.header.title', 'Admin');
 const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice(Astro.url.searchParams, t);
-const emptyVocabulary: MediaVocabulary = {
-	roles: [],
-	collections: [],
-};
-const vocabulary = profile?.media_vocabulary ?? emptyVocabulary;
-const profileKey = profile?.profile_key ?? 'general_website';
-
-function humanProfileLabel(key: string, fallback = ''): string {
-	const cleanFallback = fallback.trim();
-	if (key === 'general_website' || key === 'artist_portfolio') return t('admin.index.site_profile.general_website', 'General Website');
-	if (cleanFallback && cleanFallback !== 'Artist Portfolio' && cleanFallback !== 'General Website') return cleanFallback;
-	return key
-		.split(/[_-]+/)
-		.filter(Boolean)
-		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-		.join(' ') || cleanFallback || key;
-}
-
-const currentProfileLabel = humanProfileLabel(profileKey, profile?.label ?? '');
-
-const publishedPages = pages.filter((page) => page.published).length;
-const draftPages = Math.max(0, pages.length - publishedPages);
-const publishedMedia = media.filter((media) => media.status === 'published').length;
-const draftMedia = media.filter((media) => media.status === 'draft').length;
-const inventoryMedia = media.filter((media) => media.media_role === 'media_image').length;
-const hasTheme = true;
-
-function cardAction({ href, label }: AdminCardLink) {
-	return { href, label };
-}
-
-const launchItems = [
-	{ label: t('admin.index.launch.profile_selected', 'Site profile selected'), done: Boolean(profile?.profile_key), href: '' },
-	{ label: t('admin.index.launch.collections_defined', 'Collections defined'), done: Boolean(vocabulary?.collections.length), href: '' },
-	{ label: t('admin.index.launch.media_uploaded', 'Media uploaded'), done: media.length > 0, href: '/admin/media' },
-	{ label: t('admin.index.launch.published_page_exists', 'Published page exists'), done: publishedPages > 0, href: '/admin/pages' },
-	{ label: t('admin.index.launch.navigation_reviewed', 'Navigation reviewed'), done: pages.some((page) => page.show_in_nav), href: '/admin/headerNav' },
-	{ label: t('admin.index.launch.footer_reviewed', 'Footer reviewed'), done: true, href: '/admin/footer' },
-];
-
-const navCards = [
-	{
-		step: t('admin.index.site_profile.step', 'Step 01'),
-		title: t('admin.index.site_profile.title', 'Site Profile'),
-		body: t('admin.index.site_profile.body', 'Define what kind of site this is and the words the CMS should use. These labels guide media, templates, URLs, and future agent workflows.'),
-		status: `${currentProfileLabel} · ${vocabulary.collections.length} ${t('admin.index.site_profile.collections_status', 'collections')} · ${vocabulary.roles.length} ${t('admin.index.site_profile.media_roles_status', 'media roles')}`,
-		action: cardAction({ href: '/admin/site-profile', label: t('admin.index.actions.route.site_profile', 'Start Step 01') }),
-	},
-	{
-		step: t('admin.index.site.step', 'Step 02'),
-		title: t('admin.index.site.title', 'Site Identity & Theme'),
-		body: t('admin.index.site.body', 'Set the public name, logo, colors, fonts, and SEO defaults. This is how the site starts to feel like a real place.'),
-		status: hasTheme
-			? t('admin.index.site.status_available', 'Theme controls available')
-			: t('admin.index.site.status_missing', 'Theme not configured'),
-		action: cardAction({ href: '/admin/site', label: t('admin.index.actions.route.site_config', 'Edit identity & theme') }),
-	},
-	{
-		step: t('admin.index.navigation.step', 'Step 03'),
-		title: t('admin.index.navigation.title', 'Header'),
-		body: t('admin.index.navigation.body', 'Choose which pages appear in the header and how visitors move through the site.'),
-		status: pages.some((page) => page.show_in_nav)
-			? t('admin.index.navigation.status_has_links', 'Navigation has page links')
-			: t('admin.index.navigation.status_empty', 'No page links selected yet'),
-		action: cardAction({ href: '/admin/headerNav', label: t('admin.index.actions.route.header_nav', 'Edit header') }),
-	},
-	{
-		step: t('admin.index.pages.step', 'Step 04'),
-		title: t('admin.index.pages.title', 'Pages'),
-		body: t('admin.index.pages.body', 'Create public pages from templates. The active site profile defines the vocabulary and defaults those templates use.'),
-		status: tf('admin.index.pages.status', '{total} pages, {published} published, {drafts} drafts', {
-			total: pages.length,
-			published: publishedPages,
-			drafts: draftPages,
-		}),
-		action: cardAction({ href: '/admin/pages', label: t('admin.index.actions.route.pages', 'Manage pages') }),
-	},
-	{
-		step: t('admin.index.media.step', 'Step 05'),
-		title: t('admin.index.media.title', 'Media'),
-		body: t('admin.index.media.body', 'Upload and label the inventory your pages need. Created an Images page? Add matching inventory images here.'),
-		status: tf('admin.index.media.status', '{total} media, {published} published, {drafts} drafts, {inventory} inventory images', {
-			total: media.length,
-			published: publishedMedia,
-			drafts: draftMedia,
-			inventory: inventoryMedia,
-		}),
-		action: cardAction({ href: '/admin/media', label: t('admin.index.actions.route.media', 'Manage media') }),
-	},
-	{
-		step: t('admin.index.footer.step', 'Step 06'),
-		title: t('admin.index.footer.title', 'Footer'),
-		body: t('admin.index.footer.body', 'Set the closing section of the site: brand display, footer links, social links, copyright, and border.'),
-		status: t('admin.index.footer.status_available', 'Footer controls available'),
-		action: cardAction({ href: '/admin/footer', label: t('admin.index.actions.route.footer', 'Edit footer') }),
-	},
-	{
-		step: t('admin.index.export.step', 'Step 07'),
-		title: t('admin.index.export.title', 'Export to GitHub'),
-		body: t('admin.index.export.body', 'Build the published CMS site, then export it to GitHub. Your GitHub Pages setup handles deployment.'),
-		status: t('admin.index.export.status_planned', 'Build and GitHub export controls available'),
-		action: cardAction({ href: '/admin/export', label: t('admin.index.actions.route.export', 'Open Export') }),
-	},
-];
 ---
 
-<Layout>
+<Layout title={siteName}>
 	<AdminPageShell width="dashboard">
 		<div class="flex flex-wrap items-start justify-between gap-4">
 			<div class="grid gap-2">
-				<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">{t('admin.index.header.title', 'Admin')}</h1>
-				<p class="text-sm text-[var(--site-color-text-muted)]">
-					{t('admin.index.header.body', 'Work through the site in order: profile, identity, pages, media, navigation, launch.')}
+				<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">{siteName}</h1>
+				<p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--site-color-text-muted)]">
+					<a href="/" target="_blank" rel="noopener" class="font-medium text-[var(--site-color-text)] underline underline-offset-4">{t('admin.index.header.view_site', 'View site ↗')}</a>
+					<span>{done === tiles.length ? t('admin.index.header.all_done', 'Every step is done.') : `${done} ${t('admin.index.header.of', 'of')} ${tiles.length} ${t('admin.index.header.steps_done', 'steps done')}`}</span>
 				</p>
 			</div>
 			<form method="POST" action="/admin/action/auth/logout">
@@ -195,72 +89,28 @@ const navCards = [
 			</div>
 		) : null}
 
-		<div class="mt-6 grid gap-5">
-			{profile ? (
-				<form method="POST" action="/admin/action/language/save">
-					<AdminCard>
-						<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
-							<AdminLanguageSection profile={profile} t={t} />
-							<div class="flex items-center gap-3">
-								<Button type="submit">
-									{t('admin.index.site_profile.save_language', 'Save language')}
-								</Button>
-								<span id="admin-language-status" class="text-sm text-[var(--site-color-text-muted)]"></span>
-							</div>
-						</div>
-					</AdminCard>
-				</form>
-			) : null}
+		<ol class="mt-6 grid gap-3 md:grid-cols-2">
+			{tiles.map((tile, index) => (
+				<li class="min-w-0"><HomeTile tile={tile} number={index + 1} doneLabel={t('admin.index.tiles.done', 'Done')} /></li>
+			))}
+		</ol>
 
+		<div class="mt-8 grid gap-5">
 			<OrionActivationCard messages={messages} />
 
-			<div class="grid gap-5">
-				{navCards.map((card) => (
-					<AdminCard>
-						<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
-							<div class="max-w-3xl">
-								<div class="text-xs font-semibold uppercase tracking-wide text-[var(--site-color-text-muted)]">{card.step}</div>
-								<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">{card.title}</h2>
-								<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">{card.body}</p>
+			{profile ? (
+				<AdminCard>
+					<AdminSection collapsible cardKey="language" title={t('admin.index.site_profile.admin_language', 'Admin language')}>
+						<form method="POST" action="/admin/action/language/save" class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+							<AdminLanguageSection profile={profile} t={t} />
+							<div class="flex items-center gap-3">
+								<Button type="submit">{t('admin.index.site_profile.save_language', 'Save language')}</Button>
+								<span id="admin-language-status" class="text-sm text-[var(--site-color-text-muted)]"></span>
 							</div>
-							<div class="grid gap-3 md:min-w-64">
-								<div class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]">
-									{card.status}
-								</div>
-								<Button href={card.action.href}>
-									{card.action.label}
-								</Button>
-							</div>
-						</div>
-					</AdminCard>
-				))}
-			</div>
-
-			<AdminCard>
-				<div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
-					<div>
-						<h2 class="mt-1 text-lg font-semibold text-[var(--site-color-text)]">{t('admin.index.launch.title', 'Review & Launch')}</h2>
-						<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
-							{t('admin.index.launch.body', 'Use this checklist before sharing the site. Later, this is where an agent can guide the setup flow.')}
-						</p>
-					</div>
-				</div>
-
-				<div class="mt-4 grid gap-2 md:grid-cols-2">
-					{launchItems.map((item) => (
-						<a
-							href={item.href || '#'}
-							class="flex items-center gap-2 rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)]"
-						>
-							<span class:list={[
-								'inline-flex h-2.5 w-2.5 rounded-full',
-								item.done ? 'bg-green-500' : 'bg-[var(--site-color-border)]',
-							]}></span>
-							{item.label}
-						</a>
-					))}
-				</div>
-			</AdminCard>
+						</form>
+					</AdminSection>
+				</AdminCard>
+			) : null}
 		</div>
 	</AdminPageShell>
 </Layout>
