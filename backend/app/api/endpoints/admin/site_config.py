@@ -7,6 +7,7 @@ from app.api.deps import require_admin
 from app.db import get_db
 from app.schemas.api_response import ApiMeta, ApiResponse
 from app.schemas.site_config import (
+    ReadyPaletteRead,
     SiteConfigRead,
     SiteConfigReplace,
     SiteConfigUpdate,
@@ -14,6 +15,7 @@ from app.schemas.site_config import (
     StyleGuideUpdate,
 )
 from app.services.site_config.commands import replace_site_config, update_site_config
+from app.services.site_config.palette import ready_palette_list
 from app.services.site_config.queries import get_site_config
 from app.services.site_config.style_guide import get_style_guide, set_style_guide
 
@@ -63,6 +65,18 @@ def patch_admin_site_config(
         ok=True,
         data=site_config,
         meta=ApiMeta(resource="admin.site_config", action="update"),
+        error=None,
+    )
+
+
+@router.get("/palettes", response_model=ApiResponse[list[ReadyPaletteRead]], name="admin.site_config:get")
+def get_admin_ready_palettes(
+    _: None = Depends(require_admin),
+) -> ApiResponse[list[ReadyPaletteRead]]:
+    return ApiResponse(
+        ok=True,
+        data=[ReadyPaletteRead.model_validate(ready) for ready in ready_palette_list()],
+        meta=ApiMeta(resource="admin.site_config", action="get"),
         error=None,
     )
 

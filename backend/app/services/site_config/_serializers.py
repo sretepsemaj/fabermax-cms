@@ -5,13 +5,20 @@ from typing import Any
 
 from app.models import SiteConfig
 from app.schemas.site_config import (
+    PALETTE_COLOR_KEYS,
     THEME_SCALE_CHOICES,
     SiteConfigRead,
     SiteIdentityRead,
     SiteSeoDefaults,
-    SiteTheme,
+    SiteThemeRead,
 )
 from app.services.site_config._defaults import default_site_config
+from app.services.site_config.palette import (
+    palette_from_site_colors,
+    site_colors_from_palette,
+    worked_out_colors,
+)
+from app.services.site_config.palette.contrast import normalize_hex
 
 
 def _object(value: Any, fallback: dict[str, Any]) -> dict[str, Any]:
@@ -24,6 +31,19 @@ def _string(value: Any) -> str | None:
 
 def _pick_keys(value: dict[str, Any], keys: tuple[str, ...]) -> dict[str, Any]:
     return {key: value.get(key) for key in keys}
+
+
+def _stored_palette(raw: Any) -> dict[str, Any] | None:
+    """A stored palette with all seven colors as hex codes, else None (read from the
+    site's colors instead). One with source "site_colors" is never kept."""
+    palette = _object(raw, {})
+    source = _string(palette.get("source")) or "human"
+    if source not in ("human", "ready", "orion"):
+        return None
+    colors = {key: normalize_hex(palette.get(key)) for key in PALETTE_COLOR_KEYS}
+    if any(value is None for value in colors.values()):
+        return None
+    return {**colors, "source": source, "ready_key": _string(palette.get("ready_key")) if source == "ready" else None}
 
 
 LogoMediaResolver = Callable[[str], Mapping[str, Any] | None]
@@ -97,6 +117,13 @@ def normalize_theme_payload(
         "border": pick(raw_footer, default_footer, "border") or page["border"],
     }
 
+    button = {key: pick(raw_button, default_button, key) for key in ("bg", "bg_hover", "text", "text_hover")}
+    palette = _stored_palette(raw_colors.get("palette"))
+    if palette is not None:
+        # A stored palette sets the page and button colors; anything sent for them is replaced.
+        from_palette = site_colors_from_palette(palette)
+        page, button = from_palette["page"], from_palette["button"]
+
     return {
         "preset_key": _string(raw_theme.get("preset_key")),
         "fonts": {
@@ -109,7 +136,8 @@ def normalize_theme_payload(
             "page": page,
             "header": header,
             "footer": footer,
-            "button": {key: pick(raw_button, default_button, key) for key in ("bg", "bg_hover", "text", "text_hover")},
+            "button": button,
+            "palette": palette,
         },
         "layout": {key: pick(raw_layout, default_layout, key) for key in ("container_width", "content_width")},
         "radius": {key: pick(raw_radius, default_radius, key) for key in ("card", "button", "input")},
@@ -119,6 +147,17 @@ def normalize_theme_payload(
             for key, choices in THEME_SCALE_CHOICES.items()
         },
     }
+
+
+def _theme_read(theme: dict[str, Any]) -> SiteThemeRead:
+    """The normalized theme, with its palette (stored, or read from the site's colors)
+    and the palette's worked-out colors."""
+    colors = theme["colors"]
+    palette = colors["palette"] or palette_from_site_colors(colors)
+    return SiteThemeRead.model_validate({
+        **theme,
+        "colors": {**colors, "palette": {**palette, "worked_out": worked_out_colors(palette)}},
+    })
 
 
 def serialize_site_config(
@@ -136,9 +175,7 @@ def serialize_site_config(
                 logo_media_resolver=logo_media_resolver,
             )
         ),
-        theme=SiteTheme.model_validate(
-            normalize_theme_payload(row.theme_json, defaults_theme=defaults["theme"])
-        ),
+        theme=_theme_read(normalize_theme_payload(row.theme_json, defaults_theme=defaults["theme"])),
         seo_defaults=SiteSeoDefaults.model_validate(
             _pick_keys(_object(row.seo_defaults_json, defaults["seo_defaults"]), ("title", "description"))
         ),

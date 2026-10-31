@@ -27,11 +27,48 @@ export type SiteThemeButtonColors = {
 	text_hover?: string | null;
 };
 
+// The site's seven named colors (orion/workflows/palette-plan.md). "site_colors" means none
+// is stored: the backend reads it from the page, button and footer colors.
+export type PaletteSource = 'site_colors' | 'human' | 'ready' | 'orion';
+
+export type SitePaletteWorkedOut = {
+	brand_hover: string;
+	accent_hover: string;
+	on_brand: string;
+	on_accent: string;
+	on_dark: string;
+	border: string;
+	soft_tint: string;
+};
+
+export type SiteThemePalette = {
+	background?: string | null;
+	surface?: string | null;
+	text?: string | null;
+	soft_text?: string | null;
+	brand?: string | null;
+	accent?: string | null;
+	dark?: string | null;
+	source?: PaletteSource | null;
+	ready_key?: string | null;
+	// Read only: worked out by the backend, never sent.
+	worked_out?: SitePaletteWorkedOut | null;
+};
+
+// A hand-made palette an owner can start from (GET /admin/v1/site-config/palettes).
+export type ReadyPalette = {
+	key: string;
+	name: string;
+	mode: 'light' | 'dark';
+	palette: SiteThemePalette;
+};
+
 export type SiteThemeColors = {
 	page?: SiteThemePageColors | null;
 	header?: SiteThemeHeaderColors | null;
 	footer?: SiteThemeFooterColors | null;
 	button?: SiteThemeButtonColors | null;
+	palette?: SiteThemePalette | null;
 };
 
 export type SiteThemeFonts = {

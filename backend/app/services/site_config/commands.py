@@ -10,6 +10,7 @@ from app.services.site_config._serializers import (
     normalize_theme_payload,
     serialize_site_config,
 )
+from app.services.site_config.palette import check_palette
 from app.services.sites.context import active_site_id
 
 
@@ -45,6 +46,13 @@ def logo_media_resolver(db: Session):
     return resolve
 
 
+def _check_sent_palette(theme: dict) -> None:
+    # Only a palette that was sent is checked: a stored one passed when it was saved.
+    palette = (theme.get("colors") or {}).get("palette")
+    if isinstance(palette, dict):
+        check_palette(palette)
+
+
 def create_default_site_config_row(db: Session) -> SiteConfig:
     defaults = default_site_config()
     row = SiteConfig(
@@ -76,6 +84,7 @@ def replace_site_config(
     row = ensure_site_config_row(db)
     defaults = default_site_config()
 
+    _check_sent_palette(payload.theme.model_dump())
     row.identity_json = payload.identity.model_dump()
     row.theme_json = normalize_theme_payload(
         payload.theme.model_dump(),
@@ -106,6 +115,8 @@ def update_site_config(
             dict(row.theme_json or {}),
             payload.theme.model_dump(exclude_unset=True),
         )
+        if payload.theme.colors is not None and "palette" in payload.theme.colors.model_fields_set:
+            _check_sent_palette(row.theme_json)
     if payload.seo_defaults is not None:
         row.seo_defaults_json = _merge_patch(
             dict(row.seo_defaults_json or {}),
