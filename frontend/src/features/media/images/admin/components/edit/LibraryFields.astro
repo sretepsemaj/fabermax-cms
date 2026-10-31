@@ -1,130 +1,94 @@
 ---
-// Fields for a media library image: role, gallery page, details, price,
-// publishing and tags.
+// Fields for a media library image, in the same parts as the upload card: Photo, Where it
+// goes, Piece details (gallery pieces only) and On the site.
 import AdminField from '../../../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../../../components/admin/fields/Input.astro';
-import AdminSelect from '../../../../../../components/admin/fields/Select.astro';
 import AdminTextarea from '../../../../../../components/admin/fields/Textarea.astro';
 import AdminToggleRow from '../../../../../../components/admin/fields/ToggleRow.astro';
+import AdminSection from '../../../../../../components/admin/layout/Section.astro';
 
-import type { MediaCollectionOption } from '../../../../core/collections';
+import type { MediaCategoryOptions, MediaCollectionOption } from '../../../../core/collections';
 import type { AdminMediaImageItem } from '../../../../core/types';
-import { labelize } from './labels';
+import WhereItGoes from '../fields/WhereItGoes.astro';
 
 type Props = {
 	item: AdminMediaImageItem;
 	mediaRoleOptions: string[];
 	collectionChoices: MediaCollectionOption[];
+	categoryOptions: MediaCategoryOptions;
 	t: (key: string, fallback: string) => string;
 };
 
-const { item, mediaRoleOptions, collectionChoices, t } = Astro.props;
-const detailDisplayPresets = [
-	{ value: 'square', label: 'Square', help: 'Balanced/default detail layout' },
-	{ value: 'vertical', label: 'Vertical', help: 'Image emphasized with details to the right' },
-	{ value: 'horizontal', label: 'Horizontal', help: 'Wide image with details below' },
-];
+const { item, mediaRoleOptions, collectionChoices, categoryOptions, t } = Astro.props;
+const PART = 'rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] p-4';
+const siteSummary = [item.is_published ? 'Published' : 'Hidden', item.is_featured ? 'featured' : ''].filter(Boolean).join(' · ');
+const pieceSummary = [item.price, Array.isArray(item.materials) ? item.materials.join(', ') : ''].filter(Boolean).join(' · ') || 'No price or materials yet';
 ---
 
-<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-<AdminField label={t('admin.media.image_edit.media_role', 'Media role')} forId="media_role">
-	<AdminSelect id="media_role" name="media_role">
-		{mediaRoleOptions.map((value) => (
-			<option value={value} selected={item.media_role === value}>
-				{labelize(value)}
-			</option>
-		))}
-	</AdminSelect>
-</AdminField>
-
-<AdminField label={t('admin.media.image_edit.collection', 'Gallery page')} forId="collection" help={t('admin.media.image_edit.collection_help', 'Choose the Media page where this image appears.')}>
-	<AdminSelect id="collection" name="collection">
-		<option value="" selected={!item.collection && !item.section}>{t('admin.media.image_edit.no_collection', 'No collection')}</option>
-		{collectionChoices.map((option) => (
-			<option value={option.value} selected={(item.collection ?? item.section) === option.value}>
-				{option.label}
-			</option>
-		))}
-	</AdminSelect>
-</AdminField>
+<div class={PART}>
+	<AdminSection collapsible open cardKey="edit-photo" title={t('admin.media.image_edit.part.photo', 'Photo')}>
+		<AdminField label={t('admin.media.image_edit.title', 'Title')} forId="title">
+			<AdminInput type="text" id="title" name="title" value={item.title ?? ''} />
+		</AdminField>
+		<AdminField label={t('admin.media.image_edit.alt_text', 'Alt text')} forId="alt_text" help={t('admin.media.image_edit.alt_text_help', 'Describes the image for screen readers. Leave empty to use the title.')}>
+			<AdminInput type="text" id="alt_text" name="alt_text" value={item.alt_text ?? ''} />
+		</AdminField>
+	</AdminSection>
 </div>
 
-<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-<AdminField label={t('admin.media.image_edit.category', 'Category')} forId="category">
-	<AdminInput type="text" id="category" name="category" value={item.category ?? ''} />
-</AdminField>
-
-<AdminField label={t('admin.media.image_edit.title', 'Title')} forId="title">
-	<AdminInput type="text" id="title" name="title" value={item.title ?? ''} />
-</AdminField>
+<div class={PART}>
+	<AdminSection collapsible open cardKey="edit-where" title={t('admin.media.image_edit.part.where', 'Where it goes')}>
+		<WhereItGoes
+			roles={mediaRoleOptions}
+			role={item.media_role ?? ''}
+			collections={collectionChoices}
+			collection={item.collection ?? item.section ?? ''}
+			categories={categoryOptions}
+			category={item.category ?? ''}
+			layout={item.detail_display_preset ?? 'square'}
+			t={t}
+		/>
+	</AdminSection>
 </div>
 
-<AdminField label={t('admin.media.image_edit.detail_display_preset', 'Detail page layout')} forId="detail_display_preset" help={t('admin.media.image_edit.detail_display_preset_help', 'Controls the public detail page layout for this media library item.')}>
-<AdminSelect id="detail_display_preset" name="detail_display_preset">
-	{detailDisplayPresets.map((preset) => (
-		<option value={preset.value} selected={(item.detail_display_preset ?? 'square') === preset.value}>{preset.label} — {preset.help}</option>
-	))}
-</AdminSelect>
-</AdminField>
-
-<AdminField label={t('admin.media.image_edit.description', 'Description')} forId="description">
-<AdminTextarea
-	id="description"
-	name="description"
-	rows={3}
-	value={item.description ?? ''}
-/>
-</AdminField>
-
-<AdminField label={t('admin.media.image_edit.alt_text', 'Alt text')} forId="alt_text" help={t('admin.media.image_edit.alt_text_help', 'Describes the image for screen readers. Leave empty to use the title.')}>
-<AdminInput type="text" id="alt_text" name="alt_text" value={item.alt_text ?? ''} />
-</AdminField>
-
-<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-<AdminField label={t('admin.media.image_edit.price', 'Price')} forId="price">
-	<AdminInput type="text" id="price" name="price" value={item.price ?? ''} />
-</AdminField>
-
-<AdminField label={t('admin.media.image_edit.sort_order', 'Sort order')} forId="sort_order" help={t('admin.media.image_edit.sort_order_help', 'Lower numbers appear first in the gallery.')}>
-	<AdminInput type="number" id="sort_order" name="sort_order" value={String(item.sort_order ?? 0)} />
-</AdminField>
+<div class={PART} data-gallery-only>
+	<AdminSection collapsible cardKey="edit-piece" summary={pieceSummary} title={t('admin.media.image_edit.part.piece', 'Piece details')}>
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start">
+			<AdminField label={t('admin.media.image_edit.price', 'Price')} forId="price">
+				<AdminInput type="text" id="price" name="price" value={item.price ?? ''} />
+			</AdminField>
+			<AdminField label={t('admin.media.image_edit.materials', 'Materials')} forId="materials" help={t('admin.media.image_edit.materials_help', 'Separated by commas: silver, garnet.')}>
+				<AdminInput type="text" id="materials" name="materials" value={Array.isArray(item.materials) ? item.materials.join(', ') : ''} />
+			</AdminField>
+		</div>
+		<AdminField label={t('admin.media.image_edit.description', 'Description')} forId="description">
+			<AdminTextarea id="description" name="description" rows={3} value={item.description ?? ''} />
+		</AdminField>
+		<AdminField label={t('admin.media.image_edit.tags', 'Tags')} forId="tags" help={t('admin.media.image_edit.tags_help', 'Separated by commas.')}>
+			<AdminInput type="text" id="tags" name="tags" value={Array.isArray(item.tags) ? item.tags.join(', ') : ''} />
+		</AdminField>
+	</AdminSection>
 </div>
 
-<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-<div class="grid gap-2">
-	<AdminToggleRow
-		id="is_published"
-		name="is_published"
-		label={t('admin.media.image_edit.published', 'Published')}
-		help={t('admin.media.image_edit.published_help', 'Controls public gallery visibility.')}
-		checked={Boolean(item.is_published)}
-		hiddenFalse={false}
-	/>
-
-	<AdminToggleRow
-		id="is_featured"
-		name="is_featured"
-		label={t('admin.media.image_edit.featured', 'Featured')}
-		checked={Boolean(item.is_featured)}
-		hiddenFalse={false}
-	/>
+<div class={PART}>
+	<AdminSection collapsible cardKey="edit-site" summary={siteSummary} title={t('admin.media.image_edit.part.site', 'On the site')}>
+		<AdminToggleRow
+			id="is_published"
+			name="is_published"
+			label={t('admin.media.image_edit.published', 'Published')}
+			help={t('admin.media.image_edit.published_help', 'Controls public gallery visibility.')}
+			checked={Boolean(item.is_published)}
+			hiddenFalse={false}
+		/>
+		<AdminToggleRow
+			id="is_featured"
+			name="is_featured"
+			label={t('admin.media.image_edit.featured', 'Featured')}
+			checked={Boolean(item.is_featured)}
+			hiddenFalse={false}
+		/>
+		<AdminField label={t('admin.media.image_edit.sort_order', 'Sort order')} forId="sort_order" help={t('admin.media.image_edit.sort_order_help', 'Lower numbers appear first in the gallery.')}>
+			<AdminInput type="number" id="sort_order" name="sort_order" value={String(item.sort_order ?? 0)} />
+		</AdminField>
+	</AdminSection>
 </div>
-</div>
-
-<AdminField label={t('admin.media.image_edit.tags', 'Tags (comma separated)')} forId="tags">
-<AdminInput
-	type="text"
-	id="tags"
-	name="tags"
-	value={Array.isArray(item.tags) ? item.tags.join(', ') : ''}
-/>
-</AdminField>
-
-<AdminField label={t('admin.media.image_edit.materials', 'Materials (comma separated)')} forId="materials">
-<AdminInput
-	type="text"
-	id="materials"
-	name="materials"
-	value={Array.isArray(item.materials) ? item.materials.join(', ') : ''}
-/>
-</AdminField>

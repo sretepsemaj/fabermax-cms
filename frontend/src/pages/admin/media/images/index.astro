@@ -1,7 +1,7 @@
 ---
 import Layout from '../../../../layouts/BaseLayout.astro';
 
-import { mediaCollectionOptionsFromPages } from '../../../../features/media/core/collections';
+import { mediaCategoryOptions, mediaCollectionOptionsFromPages } from '../../../../features/media/core/collections';
 import { loadAdminImages } from '../../../../features/media/images/admin/ssr';
 import { loadAdminPages, requireAdminOrRedirect } from '../../../../features/pages/admin/ssr';
 import ImageMediaPage from '../../../../features/media/images/admin/components/ImageMediaPage.astro';
@@ -18,6 +18,9 @@ const mediaRole = requestedMediaRole || defaultMediaRole;
 const pages = await loadAdminPages(Astro);
 const collectionOptions = mediaCollectionOptionsFromPages(pages);
 const initialItems = await loadAdminImages(Astro, { media_role: mediaRole });
+// Categories come from gallery pieces, whichever list is shown below.
+const pieces = mediaRole === 'media_image' ? initialItems : await loadAdminImages(Astro, { media_role: 'media_image' });
+const categoryOptions = mediaCategoryOptions(pages, pieces);
 const q = searchQuery.toLowerCase();
 const items = q
 	? initialItems.filter((it) => {
@@ -45,6 +48,7 @@ const items = q
 		searchQuery={searchQuery}
 		mediaRole={mediaRole}
 		collectionOptions={collectionOptions}
+		categoryOptions={categoryOptions}
 		siteProfile={siteProfile ?? undefined}
 		t={t}
 		tf={tf}

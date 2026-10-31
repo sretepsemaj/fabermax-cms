@@ -1,0 +1,123 @@
+---
+// Where an image goes, the same on upload and on edit: what it is used for, and for a gallery
+// piece its gallery page, its category and its page layout. Category is a dropdown of that
+// gallery's categories (mediaCategoryOptions), with "New category…" for one not there yet; the
+// typed or chosen name is what saves, as `category`. Anything marked data-gallery-only in the
+// same form (piece details) shows only for gallery pieces.
+import AdminField from '../../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../../components/admin/fields/Input.astro';
+import AdminSelect from '../../../../../../components/admin/fields/Select.astro';
+
+import type { MediaCategoryOptions, MediaCollectionOption } from '../../../../core/collections';
+import { GALLERY_ROLE, usedForLabel } from '../../usedFor';
+
+type Props = {
+	roles: string[];
+	role: string;
+	collections: MediaCollectionOption[];
+	collection: string;
+	categories: MediaCategoryOptions;
+	category: string;
+	layout?: string;
+	t: (key: string, fallback: string) => string;
+};
+
+const { roles, role, collections, collection, categories, category, layout = 'square', t } = Astro.props;
+const layouts = [
+	{ value: 'square', label: 'Square: balanced' },
+	{ value: 'vertical', label: 'Vertical: photo first, words to the right' },
+	{ value: 'horizontal', label: 'Horizontal: wide photo, words below' },
+];
+const known = (categories[collection] ?? []).some((option) => option.value === category);
+---
+
+<div class="grid grid-cols-1 gap-4" data-where-it-goes data-categories={JSON.stringify(categories)} data-gallery-role={GALLERY_ROLE}>
+	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start">
+		<AdminField label={t('admin.media.images.used_for', 'Used for')} forId="media_role">
+			<AdminSelect id="media_role" name="media_role" data-used-for>
+				{roles.map((value) => <option value={value} selected={role === value}>{usedForLabel(value)}</option>)}
+			</AdminSelect>
+		</AdminField>
+
+		<div data-gallery-only>
+			<AdminField label={t('admin.media.images.collection', 'Gallery page')} forId="collection">
+				<AdminSelect id="collection" name="collection" data-collection>
+					<option value="" selected={!collection}>{t('admin.media.images.no_collection', 'Choose a gallery page')}</option>
+					{collections.map((option) => <option value={option.value} selected={collection === option.value}>{option.label}</option>)}
+				</AdminSelect>
+			</AdminField>
+		</div>
+	</div>
+
+	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start" data-gallery-only>
+		<AdminField label={t('admin.media.images.category', 'Category')} forId="category_choice" help={t('admin.media.images.category_help', 'The part of the gallery it shows in.')}>
+			<div class="grid gap-2">
+				<AdminSelect id="category_choice" includeName={false} data-category-choice>
+					<option value="">{t('admin.media.images.no_category', 'No category')}</option>
+					{(categories[collection] ?? []).map((option) => <option value={option.value} selected={category === option.value}>{option.label}</option>)}
+					<option value="__new__" selected={Boolean(category) && !known}>{t('admin.media.images.new_category', 'New category…')}</option>
+				</AdminSelect>
+				<div style={category && !known ? undefined : 'display: none'} data-category-new>
+					<AdminInput id="category" name="category" type="text" value={category} placeholder={t('admin.media.images.new_category_placeholder', 'Name of the new category')} aria-label={t('admin.media.images.new_category_label', 'New category')} data-category-input />
+				</div>
+			</div>
+		</AdminField>
+
+		<AdminField label={t('admin.media.images.detail_display_preset', 'Piece page layout')} forId="detail_display_preset">
+			<AdminSelect id="detail_display_preset" name="detail_display_preset">
+				{layouts.map((option) => <option value={option.value} selected={layout === option.value}>{option.label}</option>)}
+			</AdminSelect>
+		</AdminField>
+	</div>
+</div>
+
+<script>
+	const escape = (value: string) => value.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
+	document.querySelectorAll<HTMLElement>('[data-where-it-goes]').forEach((root) => {
+		const form = root.closest('form');
+		const role = root.querySelector<HTMLSelectElement>('[data-used-for]');
+		const collection = root.querySelector<HTMLSelectElement>('[data-collection]');
+		const choice = root.querySelector<HTMLSelectElement>('[data-category-choice]');
+		const input = root.querySelector<HTMLInputElement>('[data-category-input]');
+		const newPart = root.querySelector<HTMLElement>('[data-category-new]');
+		if (!form || !role || !collection || !choice || !input || !newPart) return;
+		let categories: Record<string, { value: string; label: string }[]> = {};
+		try {
+			categories = JSON.parse(root.dataset.categories || '{}');
+		} catch {
+			// No known categories: "New category…" still works.
+		}
+		const showInput = (show: boolean) => {
+			newPart.style.display = show ? '' : 'none';
+		};
+		// The chosen gallery's categories; the current name stays chosen, or shows as new.
+		const fill = () => {
+			const list = categories[collection.value] ?? [];
+			const current = input.value.trim();
+			choice.innerHTML = [
+				`<option value="">${escape(choice.options[0]?.text || 'No category')}</option>`,
+				...list.map((option) => `<option value="${escape(option.value)}">${escape(option.label)}</option>`),
+				`<option value="__new__">${escape(choice.options[choice.options.length - 1]?.text || 'New category…')}</option>`,
+			].join('');
+			choice.value = !current || list.some((option) => option.value === current) ? current : '__new__';
+			showInput(choice.value === '__new__');
+		};
+		choice.addEventListener('change', () => {
+			const isNew = choice.value === '__new__';
+			input.value = isNew ? '' : choice.value;
+			showInput(isNew);
+			if (isNew) input.focus();
+		});
+		collection.addEventListener('change', () => {
+			input.value = '';
+			fill();
+		});
+		const showGalleryParts = () => {
+			form.querySelectorAll<HTMLElement>('[data-gallery-only]').forEach((part) => {
+				part.style.display = role.value === root.dataset.galleryRole ? '' : 'none';
+			});
+		};
+		role.addEventListener('change', showGalleryParts);
+		showGalleryParts();
+	});
+</script>

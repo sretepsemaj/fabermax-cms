@@ -3,32 +3,31 @@ import AdminPageHeader from '../../../../../components/admin/layout/PageHeader.a
 import AdminPageShell from '../../../../../components/admin/layout/PageShell.astro';
 import AdminCard from '../../../../../components/admin/cards/Card.astro';
 import AdminField from '../../../../../components/admin/fields/Field.astro';
-import AdminActionRow from '../../../../../components/admin/actions/ActionRow.astro';
+import AdminSaveBar from '../../../../../components/admin/actions/SaveBar.astro';
+import AdminSection from '../../../../../components/admin/layout/Section.astro';
 import Button from '../../../../../components/ui/Button.astro';
 
-import type { MediaCollectionOption } from '../../../core/collections';
+import type { MediaCategoryOptions, MediaCollectionOption } from '../../../core/collections';
 import type { AdminMediaImageItem } from '../../../core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
 import GuidedFields from './edit/GuidedFields.astro';
 import LibraryFields from './edit/LibraryFields.astro';
 import { labelize, uniqueOptions } from './edit/labels';
+import { usedForOptions } from '../usedFor';
 
 type Props = {
 	item: AdminMediaImageItem | null;
 	fileKey: string;
 	cacheBust?: string;
 	collectionOptions?: MediaCollectionOption[];
+	categoryOptions?: MediaCategoryOptions;
 	siteProfile?: SiteProfile;
 	t: (key: string, fallback: string) => string;
 };
 
-const { item, fileKey, cacheBust = '', collectionOptions = [], siteProfile, t } = Astro.props;
+const { item, fileKey, cacheBust = '', collectionOptions = [], categoryOptions = {}, siteProfile, t } = Astro.props;
 
-const profileMediaRoles = siteProfile?.media_vocabulary.roles ?? [];
-const mediaRoleOptions = uniqueOptions(
-	profileMediaRoles.length ? profileMediaRoles : ['home_image', 'content_image', 'contact_image', 'media_image'],
-	item?.media_role ?? '',
-);
+const mediaRoleOptions = usedForOptions(siteProfile?.media_vocabulary.roles ?? [], item?.media_role ?? '');
 const currentCollection = item?.collection ?? item?.section ?? '';
 const collectionChoices = collectionOptions.length
 	? uniqueOptions(collectionOptions.map((option: MediaCollectionOption) => option.value), currentCollection).map((value: string) => {
@@ -43,9 +42,9 @@ const isConstrainedAsset = Boolean(item) && !isMediaLibraryAsset;
 
 <AdminPageShell width="content">
 	<AdminPageHeader
-		title={t('admin.media.image_edit.header.title', 'Admin: Edit Image Media')}
+		title={t('admin.media.image_edit.header.title', 'Edit photo')}
 		backHref="/admin/media/images"
-		backLabel={t('admin.media.image_edit.header.back', 'Back to Image Media')}
+		backLabel={t('admin.media.image_edit.header.back', 'Back to Media')}
 		description={t('admin.media.image_edit.header.description', 'Update the saved metadata for this image. You can also replace the image on save.')}
 	/>
 
@@ -70,25 +69,26 @@ const isConstrainedAsset = Boolean(item) && !isMediaLibraryAsset;
 					{isConstrainedAsset ? (
 						<GuidedFields item={item} cacheBust={cacheBust} t={t} />
 					) : (
-						<LibraryFields item={item} mediaRoleOptions={mediaRoleOptions} collectionChoices={collectionChoices} t={t} />
+						<LibraryFields item={item} mediaRoleOptions={mediaRoleOptions} collectionChoices={collectionChoices} categoryOptions={categoryOptions} t={t} />
 					)}
 
-					<div class="grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-4">
-						<div class="text-sm font-medium text-[var(--site-color-text)]">Management</div>
-						<AdminField label={t('admin.media.image_edit.replace_image', 'Replace image')} forId="replace_file" help={t('admin.media.image_edit.replace_image_help', 'Max upload size: 10MB')}>
-							<input
-								class="block w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-2 text-sm text-[var(--admin-color-field-text)] file:mr-3 file:rounded-[var(--site-radius-button)] file:border-0 file:bg-[var(--site-color-button-bg)] file:px-3 file:py-1.5 file:text-sm file:text-[var(--site-color-button-text)]"
-								id="replace_file"
-								name="file"
-								type="file"
-								accept="image/jpeg,image/png,image/webp"
-							/>
-						</AdminField>
+					<div class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] p-4">
+						<AdminSection collapsible cardKey="edit-replace" summary={t('admin.media.image_edit.replace_summary', 'Upload a new file for this photo')} title={t('admin.media.image_edit.replace_title', 'Replace the photo')}>
+							<AdminField label={t('admin.media.image_edit.replace_image', 'Replace image')} forId="replace_file" help={t('admin.media.image_edit.replace_image_help', 'Max upload size: 10MB')}>
+								<input
+									class="block w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-2 text-sm text-[var(--admin-color-field-text)] file:mr-3 file:rounded-[var(--site-radius-button)] file:border-0 file:bg-[var(--site-color-button-bg)] file:px-3 file:py-1.5 file:text-sm file:text-[var(--site-color-button-text)]"
+									id="replace_file"
+									name="file"
+									type="file"
+									accept="image/jpeg,image/png,image/webp"
+								/>
+							</AdminField>
+						</AdminSection>
 					</div>
+				</div>
 
-					<div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-						<AdminActionRow buttonText={t('admin.media.image_edit.save', 'Save')} statusId="mediaStatus" />
-					</div>
+				<div class="md:col-span-2">
+					<AdminSaveBar buttonText={t('admin.media.image_edit.save', 'Save')} statusId="mediaStatus" />
 				</div>
 			</form>
 

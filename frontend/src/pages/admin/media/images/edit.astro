@@ -1,8 +1,8 @@
 ---
 import Layout from '../../../../layouts/BaseLayout.astro';
 
-import { mediaCollectionOptionsFromPages } from '../../../../features/media/core/collections';
-import { loadAdminImage } from '../../../../features/media/images/admin/ssr';
+import { mediaCategoryOptions, mediaCollectionOptionsFromPages } from '../../../../features/media/core/collections';
+import { loadAdminImage, loadAdminImages } from '../../../../features/media/images/admin/ssr';
 import { loadAdminPages } from '../../../../features/pages/admin/ssr';
 import { requireAdminOrRedirect } from '../../../../features/pages/admin/ssr';
 import EditImageMediaPage from '../../../../features/media/images/admin/components/EditImageMediaPage.astro';
@@ -19,6 +19,7 @@ let item = null;
 const { profile: siteProfile, t } = await loadAdminContext(Astro, ['admin/media/image_edit']);
 const pages = await loadAdminPages(Astro);
 const collectionOptions = mediaCollectionOptionsFromPages(pages);
+const categoryOptions = mediaCategoryOptions(pages, await loadAdminImages(Astro, { media_role: 'media_image' }).catch(() => []));
 try {
 	if (fileKey) {
 		item = await loadAdminImage(Astro, fileKey);
@@ -34,5 +35,5 @@ const cacheBust = item?.updated_at
 ---
 
 <Layout title={pageTitle}>
-	<EditImageMediaPage item={item} fileKey={fileKey} cacheBust={cacheBust} collectionOptions={collectionOptions} siteProfile={siteProfile ?? undefined} t={t} />
+	<EditImageMediaPage item={item} fileKey={fileKey} cacheBust={cacheBust} collectionOptions={collectionOptions} categoryOptions={categoryOptions} siteProfile={siteProfile ?? undefined} t={t} />
 </Layout>
