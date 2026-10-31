@@ -38,6 +38,14 @@ a run folder) instead of --orion:
         --starter maker_studio --collection pastels --galleries-as-series --orion
     ops/live.sh import_squarespace.py --site mary-silverwood --from marysilverwood.com \
         --starter maker_studio --collection pastels --galleries-as-series --outline latest --apply --fresh
+
+From a folder of the artist's own files instead of a website
+(services/site_import/folder): each subfolder of photos is a series, named
+pieces without prices; a subfolder with a .txt file is a page:
+
+    ops/live.sh import_squarespace.py --site wendy-foster-creative \
+        --folder /path/to/wendy_larger_than_life --starter maker_studio --collection gallery \
+        --collection-label Series --apply --replace
 """
 from __future__ import annotations
 
@@ -80,7 +88,8 @@ from app.services.site_import.apply.writer import (  # noqa: E402
     apply_spec,
     collections_in_use,
 )
-from app.services.site_import.fetch import HttpFetcher, ImportFetchError  # noqa: E402
+from app.services.site_import.fetch import Fetcher, HttpFetcher, ImportFetchError  # noqa: E402
+from app.services.site_import.folder.reader import FolderFetcher, read_folder  # noqa: E402
 from app.services.site_import.preview import preview_lines  # noqa: E402
 from app.services.site_import.squarespace.reader import read_squarespace_site  # noqa: E402
 from app.services.site_import.workspace import (  # noqa: E402
@@ -100,7 +109,8 @@ from app.utils.slug import slugify  # noqa: E402
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Preview importing a Squarespace site into a FaberMax site.")
     parser.add_argument("--site", required=True, help="The FaberMax site to import into (its slug).")
-    parser.add_argument("--from", dest="source", required=True, help="The Squarespace site's address.")
+    parser.add_argument("--from", dest="source", default=None, help="The Squarespace site's address.")
+    parser.add_argument("--folder", type=Path, default=None, help="Or a folder of the artist's own files.")
     parser.add_argument("--apply", action="store_true", help="Download the images and create the pages.")
     parser.add_argument(
         "--replace", action="store_true", help="With --apply: remove what an earlier import made, then import again."
@@ -120,6 +130,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="With --starter: apply the plan saved by an earlier --orion run: latest, or that run's folder.",
     )
     args = parser.parse_args(argv)
+    if (args.source is None) == (args.folder is None):
+        parser.error("give the old site with --from, or a folder with --folder")
     if (args.orion or args.outline) and not args.starter:
         parser.error("--orion and --outline go with --starter and --collection")
     if args.orion and args.outline:
@@ -151,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"No site with the slug {args.site!r}", file=sys.stderr)
             return 1
         workspace = import_workspace(site.public_id, make_import_run_id())
-        fetcher = HttpFetcher(workspace / "raw")
+        fetcher: Fetcher = FolderFetcher(args.folder) if args.folder else HttpFetcher(workspace / "raw")
         outline = None
         if args.outline:
             saved = latest_run_with(site.public_id, OUTLINE_FILE) if args.outline == "latest" else Path(args.outline)
@@ -163,9 +175,9 @@ def main(argv: list[str] | None = None) -> int:
             plan_path = saved / PLAN_FILE
         else:
             try:
-                plan = read_squarespace_site(args.source, fetcher)
+                plan = read_folder(args.folder) if args.folder else read_squarespace_site(args.source, fetcher)
             except (ImportFetchError, ValueError) as exc:
-                print(f"Could not read {args.source}: {exc}", file=sys.stderr)
+                print(f"Could not read {args.folder or args.source}: {exc}", file=sys.stderr)
                 return 1
             plan_path = save_plan(workspace, plan)
         if args.starter:

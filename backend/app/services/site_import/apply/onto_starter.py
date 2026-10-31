@@ -116,7 +116,9 @@ def build_collection_spec(
             nav_order=next(order), content=gallery_content(collection_label, collection, show_price=bool(plan.collections)),
         ))
         spec.pages.extend(page for page, _ in categories)
-        spec.menu_group = MenuGroupSpec(label=collection_label, paths=[page.path for page, _ in categories])
+        spec.menu_group = MenuGroupSpec(
+            label=collection_label, paths=[page.path for page, _ in categories], group_path=f"/{collection}",
+        )
     return spec, categories
 
 

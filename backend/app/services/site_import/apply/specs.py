@@ -59,6 +59,8 @@ class MenuGroupSpec:
     """Pages to put under one menu item once they exist, by address."""
     label: str
     paths: list[str]
+    # The page that becomes the menu item, when its address is not the label's (/gallery for "Series").
+    group_path: str | None = None
 
 
 @dataclass

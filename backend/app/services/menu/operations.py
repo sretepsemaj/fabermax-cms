@@ -72,19 +72,20 @@ def _take_out(levels: MenuLevels, page: CmsPage) -> int:
     return index
 
 
-def group_pages(db: Session, page_ids: list[int], label: str) -> MenuRead:
+def group_pages(db: Session, page_ids: list[int], label: str, *, group_path: str | None = None) -> MenuRead:
     """Put the pages under one menu item called `label`, in the place of the first of them.
 
-    A top-level page already at the label's address (/jewelry for "Jewelry")
-    becomes the group; otherwise a page is made for it, at a free address:
-    a gallery when every grouped page is one, so it shows all their pieces.
+    A top-level page already at the label's address (/jewelry for "Jewelry"),
+    or at `group_path` when given, becomes the group; otherwise a page is
+    made for it, at a free address: a gallery when every grouped page is
+    one, so it shows all their pieces.
     """
     def apply(pages: list[CmsPage], levels: MenuLevels) -> int | None:
         chosen = [_page(pages, page_id) for page_id in dict.fromkeys(page_ids)]
         if any(levels.under(page) for page in chosen):
             raise menu_group_in_group()
         slug = slugify(label, fallback="group")
-        existing = next((page for page in pages if page.path == f"/{slug}"), None)
+        existing = next((page for page in pages if page.path == (group_path or f"/{slug}")), None)
         reuse = existing if (
             existing is not None and existing not in chosen
             and existing.template != HOME_TEMPLATE and not _is_child(levels, existing)

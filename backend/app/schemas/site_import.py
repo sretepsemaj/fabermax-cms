@@ -64,7 +64,7 @@ class ImportCollection(BaseModel):
 
 
 class ImportPlan(BaseModel):
-    source: Literal["squarespace"]
+    source: Literal["squarespace", "folder"]
     source_url: str
     site_title: str
     pages: list[ImportPage] = Field(default_factory=list)

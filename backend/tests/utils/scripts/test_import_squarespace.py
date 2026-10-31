@@ -101,3 +101,26 @@ def test_import_apply_with_replace_imports_again(
 
     assert main(["--site", "joyce-robins", "--from", BASE, "--apply", "--replace"]) == 0
     assert "images from the earlier import" in capsys.readouterr().out
+
+
+def test_import_needs_a_site_address_or_a_folder(db: Session) -> None:
+    with pytest.raises(SystemExit):
+        main(["--site", "joyce-robins"])
+
+
+def test_import_from_a_folder_makes_a_series_page_per_folder(
+    db: Session, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from PIL import Image
+
+    create_site(db, name="Wendy Foster")
+    series = tmp_path / "work" / "Unspoken_Series"
+    series.mkdir(parents=True)
+    Image.new("RGB", (40, 40), "gray").save(series / "Fate30x30_1780.jpeg")
+
+    assert main([
+        "--site", "wendy-foster", "--folder", str(tmp_path / "work"), "--starter", "maker_studio",
+        "--collection", "gallery", "--collection-label", "Series", "--apply",
+    ]) == 0
+
+    assert "Created /gallery/unspoken (Unspoken)" in capsys.readouterr().out

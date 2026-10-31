@@ -136,3 +136,14 @@ def test_a_pieces_size_moves_from_its_title_to_its_description() -> None:
     product.title, product.description = "Coral, Pewter (Red) - 18 inches", "Hand strung."
     piece = next(media for media in _spec(plan).media if media.key == f"rings-{product.sort_order}")
     assert (piece.title, piece.description) == ("Coral, Pewter (Red)", "Size: 18 inches\n\nHand strung.")
+
+
+def test_a_menu_name_other_than_the_address_groups_under_the_collection_page(db: Session) -> None:
+    site_id = create_new_site(db, name="Studio Example").id
+    spec = build_starter_spec(_plan(), MAKER, site_name="Studio Example", collection="jewelry", collection_label="Shop")
+    with use_site(site_id):
+        apply_spec(db, spec, FixtureFetcher())
+        menu = get_menu_db(db)
+    shop = next(item for item in menu.items if item.label == "Shop")
+    assert shop.path == "/jewelry"
+    assert [child.label for child in shop.children] == ["Rings", "Bracelets"]
