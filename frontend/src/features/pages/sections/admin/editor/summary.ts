@@ -1,4 +1,5 @@
 // The one-line summary and status chips shown on each section in the list.
+import { showThumbnail } from '../../../../media/images/core/paths';
 import { inputValue, matchingEditor, readContent, registryData, type RegistryEntry } from './read';
 import { readSlotContent } from './slot';
 
@@ -118,7 +119,10 @@ export function refreshSummaries(editor: HTMLElement): void {
 		const first = card && slot ? slotImagePaths(readSlotContent(card).values)[0] : undefined;
 		if (thumb) {
 			thumb.classList.toggle('hidden', !first);
-			if (first && thumb.getAttribute('src') !== first) thumb.src = first;
+			if (first && thumb.dataset.path !== first) {
+				thumb.dataset.path = first;
+				showThumbnail(thumb, first);
+			}
 		}
 		if (card) {
 			item.querySelector('[data-section-summary]')!.textContent = sectionSummary(card);

@@ -107,7 +107,7 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 		listAdminContentMedia,
 		uploadAdminContentMedia,
 	} from '../../../admin/api';
-	import { resolvePreviewSrc } from '../../core/paths';
+	import { resolvePreviewSrc, showThumbnail } from '../../core/paths';
 	import type { AdminContentMediaListItem, AdminContentMediaUploadResponse } from '../../../core/types';
 
 	function setStatus(root: HTMLElement, message: string): void {
@@ -133,7 +133,12 @@ const { fieldName, fieldValue, t = (_key: string, fallback: string) => fallback,
 		const thumbInput = root.querySelector('[data-image-thumb-path-input]') as HTMLInputElement | null;
 		const src = resolvePreviewSrc(thumbInput?.value || input.value);
 		if (src) {
-			img.src = src;
+			if (thumbInput?.value) {
+				img.onerror = null;
+				img.src = src;
+			} else {
+				showThumbnail(img, input.value);
+			}
 			img.classList.remove('hidden');
 			empty.classList.add('hidden');
 		} else {
