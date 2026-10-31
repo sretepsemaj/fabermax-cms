@@ -1,16 +1,29 @@
-// The export page's buttons: preflight, build, deploy key, publish, copy key.
+// The Publish screen's buttons: checks (preflight), build, deploy key, publish, copy key.
+// Each says how it went next to itself, in the [data-export-status] of its own card.
 import { serializeExportBuildSettings } from './api';
 
+const WORKING: Record<string, string> = {
+	build: 'Building…',
+	'deploy-key': 'Making the deploy key…',
+	publish: 'Publishing to GitHub…',
+	preflight: 'Checking…',
+};
+
 export function initExportActions(): void {
-	const status = document.getElementById('export-action-status');
+	const fallback = document.getElementById('export-action-status');
 	const deployStatus = document.getElementById('export-deploy-status');
 	const buttons = document.querySelectorAll('[data-export-action]');
+	const statusFor = (element: Element | null) =>
+		element?.closest('details.admin-fold')?.querySelector<HTMLElement>('[data-export-status]') ?? fallback;
 
-	async function runExportAction(action: string): Promise<void> {
+	async function runExportAction(action: string, status: HTMLElement | null): Promise<void> {
 		const origin = document.getElementById('export-site-url') as HTMLInputElement;
 		const base = document.getElementById('export-base-path') as HTMLInputElement;
-		if (action === 'build' && !origin.reportValidity()) {
-			if (status) status.textContent = 'Enter a public HTTP(S) site origin before building.';
+		if (action === 'build' && !origin.checkValidity()) {
+			const fold = origin.closest('details');
+			if (fold) fold.open = true;
+			origin.reportValidity();
+			if (status) status.textContent = 'Enter the site address first.';
 			return;
 		}
 
@@ -21,16 +34,7 @@ export function initExportActions(): void {
 				: action === 'publish'
 					? '/api/admin/v1/export/publish'
 					: '/api/admin/v1/export/preflight';
-		if (status) {
-			status.textContent = action === 'build'
-				? 'Creating build run...'
-				: action === 'deploy-key'
-					? 'Preparing deploy key...'
-					: action === 'publish'
-						? 'Exporting to GitHub...'
-						: 'Running preflight...';
-		}
-		if (action === 'publish' && deployStatus) deployStatus.textContent = 'Exporting to GitHub...';
+		if (status) status.textContent = WORKING[action] ?? WORKING.preflight;
 		const res = await fetch(endpoint, {
 			method: 'POST',
 			credentials: 'include',
@@ -45,14 +49,10 @@ export function initExportActions(): void {
 			const payload = await res.json();
 			const result = payload?.data?.result;
 			if (result?.status === 'blocked' || result?.status === 'failed') {
-				const message = result.message || 'Export to GitHub blocked or failed.';
-				if (status) status.textContent = message;
-				if (deployStatus) deployStatus.textContent = message;
+				if (status) status.textContent = result.message || 'Publishing did not go through.';
 				return;
 			}
-			const message = result?.message || 'Export request finished. Check GitHub for repository and deployment status.';
-			if (status) status.textContent = message;
-			if (deployStatus) deployStatus.textContent = message;
+			if (status) status.textContent = result?.message || 'Published. GitHub Pages puts it online in a minute or two.';
 			return;
 		}
 		if (status) status.textContent = 'Done. Refreshing...';
@@ -62,17 +62,18 @@ export function initExportActions(): void {
 	buttons.forEach((button) => {
 		button.addEventListener('click', async () => {
 			const action = button instanceof HTMLElement ? button.dataset.exportAction || 'preflight' : 'preflight';
+			const status = action === 'publish' ? deployStatus : statusFor(button);
 			try {
-				await runExportAction(action);
+				await runExportAction(action, status);
 			} catch (error) {
-				const message = error instanceof Error ? error.message : 'Export action failed.';
-				if (status) status.textContent = message;
-				if (action === 'publish' && deployStatus) deployStatus.textContent = message;
+				if (status) status.textContent = error instanceof Error ? error.message : 'That did not work. Try again.';
 			}
 		});
 	});
 
-	document.querySelector('[data-copy-public-key]')?.addEventListener('click', async () => {
+	const copy = document.querySelector('[data-copy-public-key]');
+	copy?.addEventListener('click', async () => {
+		const status = statusFor(copy);
 		const field = document.getElementById('export-public-key');
 		const value = field instanceof HTMLTextAreaElement ? field.value.trim() : '';
 		if (!value) return;

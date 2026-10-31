@@ -1,0 +1,85 @@
+---
+// Checks: what is about to be published (pages, photos, their size) and any problems
+// found, errors first. Folded unless there is an error; "Check again" runs the checks
+// (the preflight) without building or publishing.
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import Button from '../../../../components/ui/Button.astro';
+import type { ExportIssue, ExportPreflightSummary } from '../api';
+
+type Props = {
+	summary: ExportPreflightSummary | null;
+	errors: ExportIssue[];
+	warnings: ExportIssue[];
+	t: (key: string, fallback: string) => string;
+};
+
+const { summary, errors, warnings, t } = Astro.props;
+
+function formatBytes(value: number | undefined): string {
+	const bytes = Number(value || 0);
+	if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(1)} GB`;
+	if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
+	if (bytes >= 1_000) return `${Math.round(bytes / 1_000)} KB`;
+	return `${bytes} B`;
+}
+
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const problems = errors.length
+	? plural(errors.length, 'problem')
+	: warnings.length ? plural(warnings.length, 'warning') : t('admin.export.checks.no_problems', 'no problems');
+const counts = summary
+	? `${plural(summary.published_page_count, 'page')} · ${plural(summary.published_media_count, 'photo')} · `
+	: '';
+const tile = 'rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm';
+---
+
+<AdminCard>
+	<AdminSection
+		collapsible
+		open={errors.length > 0}
+		cardKey={errors.length > 0 ? undefined : 'checks'}
+		summary={`${counts}${problems}`}
+		title={t('admin.export.checks.title', 'Checks')}
+		description={t('admin.export.checks.body', 'What will be published, and anything that needs fixing first. Checking does not build or publish.')}
+	>
+		{summary ? (
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+				<div class={tile}>
+					<div class="text-[var(--site-color-text-muted)]">{t('admin.export.summary.pages', 'Published pages')}</div>
+					<div class="text-lg font-semibold text-[var(--site-color-text)]">{summary.published_page_count}</div>
+				</div>
+				<div class={tile}>
+					<div class="text-[var(--site-color-text-muted)]">{t('admin.export.summary.media', 'Published photos')}</div>
+					<div class="text-lg font-semibold text-[var(--site-color-text)]">{summary.published_media_count}</div>
+				</div>
+				<div class={tile}>
+					<div class="text-[var(--site-color-text-muted)]">{t('admin.export.summary.media_size', 'Photos size')}</div>
+					<div class="text-lg font-semibold text-[var(--site-color-text)]">{formatBytes(summary.estimated_media_bytes)}</div>
+				</div>
+			</div>
+		) : null}
+
+		{errors.length || warnings.length ? (
+			<div class="grid gap-3">
+				{errors.map((issue) => (
+					<div class="rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+						<div>{issue.message}</div>
+						{issue.location ? <div class="mt-1 text-xs">{issue.location}</div> : null}
+					</div>
+				))}
+				{warnings.map((issue) => (
+					<div class="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+						<div>{issue.message}</div>
+						{issue.location ? <div class="mt-1 text-xs">{issue.location}</div> : null}
+					</div>
+				))}
+			</div>
+		) : null}
+
+		<div class="flex flex-wrap items-center gap-3">
+			<Button type="button" variant="outline" data-export-action="preflight">{t('admin.export.actions.preflight', 'Check again')}</Button>
+			<span class="text-sm text-[var(--site-color-text-muted)]" aria-live="polite" data-export-status></span>
+		</div>
+	</AdminSection>
+</AdminCard>

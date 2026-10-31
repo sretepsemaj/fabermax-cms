@@ -1,8 +1,8 @@
 {
   "admin.index.site_profile.step": "Step 01",
   "admin.index.site_profile.title": "Site profile",
-  "admin.index.site_profile.page_title": "Admin Site Profile",
-  "admin.index.site_profile.header_title": "Step 01: Site Profile",
+  "admin.index.site_profile.page_title": "Site profile",
+  "admin.index.site_profile.header_title": "Site profile",
   "admin.index.site_profile.back": "Back to admin",
   "admin.index.site_profile.body": "Define what kind of site this is and the words the CMS should use.",
   "admin.index.site_profile.logout": "Log out",
@@ -22,8 +22,7 @@
   "admin.index.site_profile.starter_pages_empty": "No published navigation pages yet. Orion will suggest and create them during Site Profile setup.",
   "admin.index.site_profile.preview_status": "Preview from Orion. Review the suggested changes in the page before applying them.",
   "admin.index.site_profile.staged_status": "Draft changes visible here until you apply the full Site Profile.",
-  "admin.index.site_profile.saved_status": "Saved Site Profile",
-  "admin.index.site_profile.save_manual": "SAVE SETTINGS",
+  "admin.index.site_profile.save_manual": "Save",
   "admin.index.site_profile.media_roles": "Media roles",
   "admin.index.site_profile.media_roles_status": "media roles",
   "admin.index.site_profile.media_roles_help": "System-defined image uses selected by Orion and templates.",
@@ -31,7 +30,5 @@
   "admin.index.site_profile.collections": "Collections",
   "admin.index.site_profile.collections_status": "collections",
   "admin.index.site_profile.action": "Edit site profile",
-  "admin.index.site_profile.collections_help": "Top-level inventory, service, or content groups. Separate names with commas.",
-  "admin.index.site_profile.setup_heading": "Site Profile Setup",
-  "admin.index.site_profile.setup_body": "Choose the starter setup for this site. Orion uses this to prepare the first pages and navigation. You can update, rename, add, or remove pages later."
+  "admin.index.site_profile.collections_help": "Top-level inventory, service, or content groups. Separate names with commas."
 }

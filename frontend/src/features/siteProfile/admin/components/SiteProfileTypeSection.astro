@@ -1,6 +1,7 @@
 ---
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
 
 import {
 	SITE_PROFILE_TYPE_DEFINITIONS,
@@ -21,8 +22,10 @@ const siteProfileTypeKey = typeof profile.metadata?.site_profile_type_key === 's
 		? profile.metadata.starter_category_key
 	: '';
 const currentSiteProfileTypeLabel = siteProfileTypeLabel(siteProfileTypeKey);
+const summary = currentSiteProfileTypeLabel ? t(siteProfileTypeLabelKey(siteProfileTypeKey), currentSiteProfileTypeLabel) : t('admin.index.site_profile.type_not_chosen', 'Not chosen yet');
 ---
 
+<AdminSection collapsible cardKey="site-type" summary={summary} title={t('admin.index.site_profile.type_title', 'Kind of site')}>
 <div class="grid gap-4" data-site-profile-type-section>
 	<AdminField
 		label={t('admin.index.site_profile.site_profile_type_setup', 'Site profile type')}
@@ -45,3 +48,4 @@ const currentSiteProfileTypeLabel = siteProfileTypeLabel(siteProfileTypeKey);
 		) : null}
 	</AdminField>
 </div>
+</AdminSection>

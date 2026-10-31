@@ -1,18 +1,17 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 
+import AdminFoldAll from '../../components/admin/layout/FoldAll.astro';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import { getAdminCustomDomain, type CustomDomain } from '../../features/customDomain/admin/api';
 import DomainCard from '../../features/customDomain/admin/components/DomainCard.astro';
 import { getAdminExportStatus, type ExportIssue, type ExportStatus } from '../../features/export/admin/api';
-import BuildCard from '../../features/export/admin/components/BuildCard.astro';
-import ConnectCard from '../../features/export/admin/components/ConnectCard.astro';
-import IssuesCard from '../../features/export/admin/components/IssuesCard.astro';
-import LatestRunCard from '../../features/export/admin/components/LatestRunCard.astro';
-import PreflightCard from '../../features/export/admin/components/PreflightCard.astro';
-import PublishCard from '../../features/export/admin/components/PublishCard.astro';
-import RepoCard from '../../features/export/admin/components/RepoCard.astro';
+import ChecksSection from '../../features/export/admin/components/ChecksSection.astro';
+import GitHubSection from '../../features/export/admin/components/GitHubSection.astro';
+import LastPublishSection from '../../features/export/admin/components/LastPublishSection.astro';
+import PublishSection from '../../features/export/admin/components/PublishSection.astro';
+import { publishBlockers } from '../../features/export/admin/publishState';
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 import { loadAdminContext } from '../../lib/admin/context';
 
@@ -47,36 +46,26 @@ const warnings: ExportIssue[] = preflight?.warnings ?? [];
 const errors: ExportIssue[] = preflight?.errors ?? [];
 const latestRun = exportStatus?.latest_run ?? null;
 const repoConnection = exportStatus?.repo_connection ?? null;
-const deployKey = repoConnection?.deploy_key ?? null;
-const readinessLabel = preflight?.ready
-	? t('admin.export.status.ready', 'Ready for export preflight')
-	: t('admin.export.status.needs_review', 'Needs review before export');
-const deployBlockers: string[] = [];
-if (!latestRun?.output_path) deployBlockers.push(t('admin.export.deploy.missing_build', 'Export not built yet'));
-if (latestRun && latestRun.status !== 'repo_shaped') deployBlockers.push(t('admin.export.deploy.missing_repo', 'Repo shaping not completed'));
-if (!deployKey?.configured) deployBlockers.push(t('admin.export.deploy.missing_key', 'SSH deploy key missing'));
-if (!repoConnection?.remote_url) deployBlockers.push(t('admin.export.deploy.missing_remote', 'Git remote not configured'));
-if (repoConnection && !repoConnection.ready_for_push) deployBlockers.push(t('admin.export.deploy.not_ready', 'Repo not ready for push'));
+const blockers = publishBlockers(latestRun, repoConnection, t);
 ---
 
-<Layout title={t('admin.export.page_title', 'Admin Export')}>
+<Layout title={t('admin.export.page_title', 'Publish')}>
 	<AdminPageShell width="content">
 		<AdminPageHeader
-			title={t('admin.export.header.title', 'Step 07: Export to GitHub')}
+			title={t('admin.export.header.title', 'Publish')}
 			backHref="/admin"
 			backLabel={t('admin.export.header.back', 'Back')}
-			description={t('admin.export.header.description', 'Build the published CMS site, then export it to GitHub. Your GitHub Pages setup handles deployment.')}
+			description={t('admin.export.header.description', 'Put your site online: build it, then publish it to GitHub.')}
 		/>
 
-		<div class="mt-6 grid gap-5">
-			<BuildCard latestRun={latestRun} customDomain={customDomain?.domain ?? null} statusText={exportStatusError || readinessLabel} t={t} />
-			{repoConnection ? <ConnectCard repoConnection={repoConnection} t={t} /> : null}
-			{repoConnection?.owner ? <RepoCard repoConnection={repoConnection} t={t} /> : null}
+		<AdminFoldAll />
+
+		<div class="grid gap-6">
+			<PublishSection latestRun={latestRun} customDomain={customDomain?.domain ?? null} blockers={blockers} loadError={exportStatusError} t={t} />
+			<ChecksSection summary={summary} errors={errors} warnings={warnings} t={t} />
+			{repoConnection ? <GitHubSection repoConnection={repoConnection} t={t} /> : null}
 			{repoConnection?.owner && customDomain?.github_pages_host ? <DomainCard customDomain={customDomain} repository={repoConnection.repo} t={t} /> : null}
-			<PublishCard repoConnection={repoConnection} latestRun={latestRun} deployBlockers={deployBlockers} t={t} />
-			<PreflightCard summary={summary} t={t} />
-			{errors.length > 0 || warnings.length > 0 ? <IssuesCard errors={errors} warnings={warnings} t={t} /> : null}
-			{latestRun ? <LatestRunCard latestRun={latestRun} t={t} /> : null}
+			{latestRun ? <LastPublishSection latestRun={latestRun} t={t} /> : null}
 		</div>
 	</AdminPageShell>
 </Layout>
