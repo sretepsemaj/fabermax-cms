@@ -22,7 +22,6 @@
   "admin.index.site_profile.starter_pages_empty": "Noch keine veröffentlichten Navigationsseiten. Orion schlägt sie während der Website-Profil-Einrichtung vor und erstellt sie.",
   "admin.index.site_profile.preview_status": "Vorschau von Orion. Prüfe die vorgeschlagenen Änderungen auf der Seite, bevor du sie übernimmst.",
   "admin.index.site_profile.staged_status": "Entwurfsänderungen sind hier sichtbar, bis du das vollständige Website-Profil übernimmst.",
-  "admin.index.site_profile.saved_status": "Gespeichertes Website-Profil",
   "admin.index.site_profile.save_manual": "SPEICHERN",
   "admin.index.site_profile.media_roles": "Media-Rollen",
   "admin.index.site_profile.media_roles_status": "Media-Rollen",
@@ -31,7 +30,5 @@
   "admin.index.site_profile.collections": "Sammlungen",
   "admin.index.site_profile.collections_status": "Sammlungen",
   "admin.index.site_profile.action": "Website-Profil bearbeiten",
-  "admin.index.site_profile.collections_help": "Oberste Inventar-, Service- oder Inhaltsgruppen. Trenne Namen mit Kommas.",
-  "admin.index.site_profile.setup_heading": "Website-Profil einrichten",
-  "admin.index.site_profile.setup_body": "Wähle die Starteinrichtung für diese Website. Orion nutzt sie, um die ersten Seiten und die Navigation vorzubereiten. Du kannst Seiten später aktualisieren, umbenennen, hinzufügen oder entfernen."
+  "admin.index.site_profile.collections_help": "Oberste Inventar-, Service- oder Inhaltsgruppen. Trenne Namen mit Kommas."
 }

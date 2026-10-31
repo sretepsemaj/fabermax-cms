@@ -1,5 +1,6 @@
 ---
 import AdminField from '../../../../components/admin/fields/Field.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
 
 import type { CmsPage } from '../../../pages/core/types';
 
@@ -13,6 +14,8 @@ const { pages, starterPageLabels, t } = Astro.props;
 const navPages = pages
 	.filter((page) => page.published && page.show_in_nav)
 	.sort((a, b) => (a.nav_order ?? 999) - (b.nav_order ?? 999) || a.title.localeCompare(b.title));
+
+const summary = `${navPages.length} page${navPages.length === 1 ? '' : 's'} in the menu`;
 
 function starterPageKeyFromPath(path: string): string {
 	const normalized = path.trim().toLowerCase();
@@ -30,6 +33,7 @@ function templateLabel(template: string): string {
 }
 ---
 
+<AdminSection collapsible cardKey="starter-pages" summary={summary} title={t('admin.index.site_profile.starter_pages', 'Starter pages')}>
 <div class="grid gap-4" data-site-profile-starter-pages-section>
 	<AdminField label={t('admin.index.site_profile.starter_pages', 'Starter pages')} help={t('admin.index.site_profile.starter_pages_help', 'Published pages shown in the top navigation at launch. Additional pages can be created later outside this starter plan.')}>
 		<div class="grid gap-2" data-site-profile-starter-pages-list>
@@ -49,3 +53,4 @@ function templateLabel(template: string): string {
 		</div>
 	</AdminField>
 </div>
+</AdminSection>

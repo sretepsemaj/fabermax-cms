@@ -1,6 +1,6 @@
 ---
 import AdminCard from '../../../../components/admin/cards/Card.astro';
-import Button from '../../../../components/ui/Button.astro';
+import AdminSaveBar from '../../../../components/admin/actions/SaveBar.astro';
 import SiteProfileStarterPagesSection from './SiteProfileStarterPagesSection.astro';
 import SiteProfileTypeSection from './SiteProfileTypeSection.astro';
 
@@ -52,13 +52,7 @@ const templateLabels = Object.fromEntries(
 	data-starter-page-slugs={JSON.stringify(starterPageSlugs)}
 	data-template-labels={JSON.stringify(templateLabels)}
 >
-	<AdminCard>
-		<div class="grid gap-3">
-			<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.index.site_profile.setup_heading', 'Site Profile Setup')}</h2>
-			<p class="text-xs text-[var(--admin-color-field-placeholder)]" data-site-profile-display-status hidden></p>
-			<p class="text-sm text-[var(--site-color-text-muted)]">{t('admin.index.site_profile.setup_body', 'Choose the starter setup for this site. Orion uses this to prepare the first pages and navigation. You can update, rename, add, or remove pages later.')}</p>
-		</div>
-	</AdminCard>
+	<p class="text-sm text-[var(--site-color-text)]" data-site-profile-display-status hidden></p>
 
 	<form id="site_profile_form" class="grid gap-6" method="POST" action="/admin/action/site-profile/save">
 		<input type="hidden" name="orion_draft_proposal" value="" data-site-profile-draft-proposal />
@@ -71,14 +65,7 @@ const templateLabels = Object.fromEntries(
 		</AdminCard>
 
 
-		<AdminCard>
-			<div class="flex items-center gap-3">
-				<Button type="submit">
-					{t('admin.index.site_profile.save_manual', 'SAVE SETTINGS')}
-				</Button>
-				<span id="status" class="text-sm text-[var(--site-color-text-muted)]"></span>
-			</div>
-		</AdminCard>
+		<AdminSaveBar buttonText={t('admin.index.site_profile.save_manual', 'Save')} />
 	</form>
 </div>
 

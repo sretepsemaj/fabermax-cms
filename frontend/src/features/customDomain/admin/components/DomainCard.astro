@@ -1,6 +1,8 @@
 ---
-// The site's own domain: the field, the steps, and a live DNS and email check.
+// The site's own domain: the field, the steps, and a live DNS and email check. Folds like
+// the other cards; its bar names the domain, or the free GitHub address when there is none.
 import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
 import Button from '../../../../components/ui/Button.astro';
 import type { CustomDomain } from '../api';
 
@@ -13,16 +15,17 @@ type Props = {
 const { customDomain, repository, t } = Astro.props;
 const domain = customDomain.domain || '';
 const githubAddress = `${customDomain.github_pages_host}/${repository}`;
+const summary = domain || `${t('admin.custom_domain.not_set', 'Not set')} · ${githubAddress}`;
 ---
 
 <AdminCard>
-	<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.custom_domain.title', 'Your own domain')}</h2>
-	<p class="mt-2 text-sm leading-6 text-[var(--site-color-text-muted)]">
+	<AdminSection collapsible cardKey="domain" summary={summary} title={t('admin.custom_domain.title', 'Your own domain')}>
+	<p class="text-sm leading-6 text-[var(--site-color-text-muted)]">
 		{t('admin.custom_domain.body', 'Without a domain, your site is live at its free GitHub address:')} <code>{githubAddress}</code>.
 		{t('admin.custom_domain.body_domain', 'To use your own, like yourbusiness.com, add it here and change a few records where the domain is registered. FaberMax checks that your email keeps working.')}
 	</p>
 
-	<details class="mt-4 rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] px-4 py-3 text-sm" open={!domain}>
+	<details class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] px-4 py-3 text-sm" open={!domain}>
 		<summary class="cursor-pointer font-semibold text-[var(--site-color-text)]">{t('admin.custom_domain.steps_title', 'How to connect your domain')}</summary>
 		<ol class="mt-3 grid list-decimal gap-2 pl-5 leading-6 text-[var(--site-color-text-muted)]">
 			<li>{t('admin.custom_domain.step_save', 'Type your domain below and save it. Use www.yourbusiness.com or yourbusiness.com; both addresses will work.')}</li>
@@ -33,7 +36,7 @@ const githubAddress = `${customDomain.github_pages_host}/${repository}`;
 		</ol>
 	</details>
 
-	<div class="mt-4 grid gap-2 md:grid-cols-[1fr_auto_auto] md:items-end">
+	<div class="grid grid-cols-1 gap-2 md:grid-cols-[1fr_auto_auto] md:items-end">
 		<label class="grid gap-1 text-sm">
 			{t('admin.custom_domain.field', 'Domain')}
 			<input id="custom-domain" value={domain} placeholder="www.yourbusiness.com" autocomplete="off" spellcheck="false" class="rounded border px-3 py-2" />
@@ -41,11 +44,11 @@ const githubAddress = `${customDomain.github_pages_host}/${repository}`;
 		<Button type="button" data-custom-domain-save>{t('admin.custom_domain.save', 'Save domain')}</Button>
 		<Button type="button" variant="outline" data-custom-domain-check disabled={!domain}>{t('admin.custom_domain.check', 'Check DNS')}</Button>
 	</div>
-	<p id="custom-domain-status" class="mt-2 text-sm text-[var(--site-color-text-muted)]" aria-live="polite"></p>
+	<p id="custom-domain-status" class="text-sm text-[var(--site-color-text-muted)]" aria-live="polite"></p>
 
 	<div
 		id="custom-domain-results"
-		class="mt-4 grid gap-3"
+		class="grid gap-3"
 		data-domain={domain}
 		data-label-ok={t('admin.custom_domain.record_ok', 'Done')}
 		data-label-fix={t('admin.custom_domain.record_fix', 'To do')}
@@ -57,10 +60,11 @@ const githubAddress = `${customDomain.github_pages_host}/${repository}`;
 	></div>
 
 	{domain ? (
-		<div class="mt-4">
+		<div>
 			<Button type="button" variant="text" tone="danger" data-custom-domain-remove data-confirm={t('admin.custom_domain.remove_confirm', 'Stop using this domain? The site goes back to its GitHub address after the next publish, once the domain records are removed.')}>
 				{t('admin.custom_domain.remove', 'Stop using this domain')}
 			</Button>
 		</div>
 	) : null}
+	</AdminSection>
 </AdminCard>

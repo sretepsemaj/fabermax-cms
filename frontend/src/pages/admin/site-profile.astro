@@ -39,10 +39,10 @@ const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice
 <Layout title={t('admin.index.site_profile.page_title', 'Admin Site Profile')}>
 	<AdminPageShell width="content">
 		<AdminPageHeader
-			title={t('admin.index.site_profile.header_title', 'Step 01: Site Profile')}
+			title={t('admin.index.site_profile.header_title', 'Site profile')}
 			backHref="/admin"
 			backLabel={t('admin.index.site_profile.back', 'Back to admin')}
-			description={t('admin.index.site_profile.body', 'Review the saved Site Profile and use Orion Step 01 for the guided staged setup flow.')}
+			description={t('admin.index.site_profile.body', 'Define what kind of site this is and the words the CMS should use.')}
 		/>
 
 		{urlError || profileError ? (

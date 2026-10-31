@@ -129,11 +129,12 @@ class PublishEndpointTests(unittest.TestCase):
         page = '\n'.join(source.read_text() for source in sources)
         for key, value in english.items():
             self.assertIn(f"t('{key}', '{value}')", page, key)
-        self.assertEqual(english['admin.export.deploy.button'], 'Export to GitHub')
+        self.assertEqual(english['admin.export.deploy.button'], 'Publish')
         for locale in ('en', 'de'):
             dashboard = json.loads((i18n / locale / 'admin/index/export.json').read_text())
             self.assertNotIn('Export & Deploy', dashboard.values())
-        self.assertIn('does not rebuild the site', english['admin.export.deploy.note'])
+        # Publishing pushes the last build; the screen says to build again after a change.
+        self.assertIn('Build again after any change', page)
 
     def test_process_control_exceptions_are_not_swallowed(self) -> None:
         for error in (KeyboardInterrupt(), SystemExit(1)):
