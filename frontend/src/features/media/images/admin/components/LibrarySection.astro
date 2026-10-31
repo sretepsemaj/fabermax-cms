@@ -1,0 +1,113 @@
+---
+// The Library: every photo, filtered with dropdowns (Used for, and for gallery pieces their
+// gallery page and category) and a search. A dropdown filters as soon as it changes. One slim
+// row per photo, the whole row opening it: its picture, title, where it goes and its price,
+// with a tag when it is hidden or featured. Folds like the other admin cards.
+import AdminCard from '../../../../../components/admin/cards/Card.astro';
+import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import AdminSelect from '../../../../../components/admin/fields/Select.astro';
+import AdminSection from '../../../../../components/admin/layout/Section.astro';
+import Button from '../../../../../components/ui/Button.astro';
+
+import type { MediaCategoryOptions, MediaCollectionOption } from '../../../core/collections';
+import type { AdminMediaImageItem } from '../../../core/types';
+import type { LibraryFilters } from '../libraryFilter';
+import { GALLERY_ROLE, usedForLabel } from '../usedFor';
+
+type Props = {
+	items: AdminMediaImageItem[];
+	total: number;
+	role: string;
+	roles: string[];
+	filters: LibraryFilters;
+	collections: MediaCollectionOption[];
+	categories: MediaCategoryOptions;
+	t: (key: string, fallback: string) => string;
+	tf: (key: string, fallback: string, values: Record<string, string | number>) => string;
+};
+
+const { items, total, role, roles, filters, collections, categories, t, tf } = Astro.props;
+const gallery = role === GALLERY_ROLE;
+const categoryChoices = filters.collection
+	? categories[filters.collection] ?? []
+	: Object.values(categories).flat().filter((option, index, all) => all.findIndex((other) => other.value === option.value) === index);
+const collectionLabel = (value: string) => collections.find((option) => option.value === value)?.label ?? value;
+const categoryLabel = (collection: string, value: string) =>
+	(categories[collection] ?? []).find((option) => option.value === value)?.label ?? value;
+const where = (item: AdminMediaImageItem) => {
+	const collection = item.collection ?? item.section ?? '';
+	return [collection && collectionLabel(collection), item.category && categoryLabel(collection, item.category)].filter(Boolean).join(' · ');
+};
+const filtered = Boolean(filters.q || filters.collection || filters.category);
+const summary = `${total} photo${total === 1 ? '' : 's'}`;
+const editHref = (item: AdminMediaImageItem) => `/admin/media/images/edit?file_key=${encodeURIComponent(String(item.file || '').replace(/\.[^.]+$/, ''))}`;
+const tag = 'shrink-0 rounded-full border border-[var(--admin-color-field-border)] px-2 text-xs text-[var(--admin-color-field-placeholder)]';
+---
+
+<AdminCard>
+	<AdminSection collapsible open cardKey="library" summary={summary} title={t('admin.media.images.library.title', 'Library')}>
+		<form method="GET" class="grid gap-3" data-library-filters>
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+				<AdminSelect id="media_role_filter" name="media_role" density="compact" aria-label={t('admin.media.images.used_for', 'Used for')}>
+					{roles.map((value) => <option value={value} selected={role === value}>{usedForLabel(value)}</option>)}
+				</AdminSelect>
+				{gallery ? (
+					<AdminSelect id="collection_filter" name="collection" density="compact" aria-label={t('admin.media.images.collection', 'Gallery page')}>
+						<option value="">{t('admin.media.images.all_collections', 'All galleries')}</option>
+						{collections.map((option) => <option value={option.value} selected={filters.collection === option.value}>{option.label}</option>)}
+					</AdminSelect>
+				) : null}
+				{gallery ? (
+					<AdminSelect id="category_filter" name="category" density="compact" aria-label={t('admin.media.images.category', 'Category')}>
+						<option value="">{t('admin.media.images.all_categories', 'All categories')}</option>
+						{categoryChoices.map((option) => <option value={option.value} selected={filters.category === option.value}>{option.label}</option>)}
+					</AdminSelect>
+				) : null}
+			</div>
+			<div class="flex flex-wrap items-center gap-2">
+				<AdminInput id="q" name="q" type="search" value={filters.q} class="min-w-0 flex-1" placeholder={t('admin.media.images.search_placeholder', 'Search titles, prices, materials…')} />
+				<Button type="submit">{t('admin.media.images.search', 'Search')}</Button>
+				{filtered ? <Button href={`/admin/media/images?media_role=${encodeURIComponent(role)}`} variant="outline" tone="neutral">{t('admin.media.images.clear', 'Clear')}</Button> : null}
+			</div>
+			<div class="text-xs text-[var(--site-color-text-muted)]">
+				{tf('admin.media.images.showing', 'Showing {shown} of {total}', { shown: items.length, total })}
+			</div>
+		</form>
+
+		{items.length ? (
+			<ul class="grid divide-y divide-[var(--admin-color-field-border)] overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)]">
+				{items.map((item) => (
+					<li>
+						<a href={editHref(item)} class="flex min-w-0 items-center gap-3 p-2 pe-4 text-sm text-[var(--admin-color-field-text)] hover:bg-[color-mix(in_srgb,var(--site-color-text)_6%,transparent)]">
+							<img class="h-16 w-16 shrink-0 rounded-[var(--site-radius-input)] bg-[var(--site-color-panel)] object-cover" src={item.thumb} alt="" width="64" height="64" loading="lazy" decoding="async" />
+							<span class="grid min-w-0 flex-1 gap-0.5">
+								<span class="truncate font-medium">{item.title || item.file}</span>
+								<span class="truncate text-xs text-[var(--admin-color-field-placeholder)]">{where(item) || usedForLabel(item.media_role || role)}</span>
+							</span>
+							{item.is_featured ? <span class={tag}>{t('admin.media.images.featured', 'Featured')}</span> : null}
+							{item.is_published === false ? <span class={tag}>{t('admin.media.images.hidden', 'Hidden')}</span> : null}
+							{item.price ? <span class="shrink-0 text-sm">{item.price}</span> : null}
+						</a>
+					</li>
+				))}
+			</ul>
+		) : (
+			<p class="rounded-[var(--site-radius-card)] border border-dashed border-[var(--admin-color-field-border)] p-4 text-sm text-[var(--site-color-text-muted)]">
+				{filtered ? t('admin.media.images.no_match', 'No photos match. Clear the filters to see them all.') : t('admin.media.images.empty', 'No photos here yet. Upload one above.')}
+			</p>
+		)}
+	</AdminSection>
+</AdminCard>
+
+<script>
+	// A dropdown filters as soon as it changes; a new gallery starts with all its categories.
+	document.querySelectorAll<HTMLFormElement>('[data-library-filters]').forEach((form) => {
+		form.querySelectorAll<HTMLSelectElement>('select').forEach((select) => {
+			select.addEventListener('change', () => {
+				const category = form.querySelector<HTMLSelectElement>('#category_filter');
+				if (select.id !== 'category_filter' && category) category.value = '';
+				form.requestSubmit();
+			});
+		});
+	});
+</script>
