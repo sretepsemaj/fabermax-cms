@@ -1,11 +1,8 @@
 {
   "admin.pages.list.title": "Pages",
-  "admin.pages.list.description": "Select an existing page to continue editing it.",
+  "admin.pages.list.description": "Open a page to edit it.",
   "admin.pages.list.untitled": "Untitled Page",
-  "admin.pages.list.published": "Published",
   "admin.pages.list.draft": "Draft",
-  "admin.pages.list.template": "Template:",
-  "admin.pages.list.unknown": "unknown",
   "admin.pages.list.empty_title": "No pages yet",
-  "admin.pages.list.empty_body": "Create your first page above, then continue editing it in the dedicated page editor."
+  "admin.pages.list.empty_body": "Make your first page with New page, below."
 }

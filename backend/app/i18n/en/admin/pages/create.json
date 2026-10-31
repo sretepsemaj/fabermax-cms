@@ -1,7 +1,6 @@
 {
-  "admin.pages.create.title": "Create page",
+  "admin.pages.create.title": "New page",
   "admin.pages.create.description": "Start with a page type, then continue in the dedicated page editor for layout and content.",
-  "admin.pages.create.summary": "Create new page",
   "admin.pages.create.page_type": "Page type",
   "admin.pages.create.page_type_help": "This controls which editor and public renderer the page will use.",
   "admin.pages.create.page_title": "Page title",

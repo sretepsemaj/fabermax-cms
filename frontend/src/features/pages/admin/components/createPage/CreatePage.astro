@@ -1,4 +1,6 @@
 ---
+// The Pages screen's cards: Pages (open), New page, then whatever the screen adds below
+// (the Menu card).
 import AdminCard from '../../../../../components/admin/cards/Card.astro';
 import PageCreateSection from './PageCreateSection.astro';
 import PageListSection from './PageListSection.astro';
@@ -30,10 +32,12 @@ const {
 
 <div class="grid gap-6">
 	<AdminCard>
-		<PageCreateSection templates={templates} openCreate={openCreate} t={t} />
+		<PageListSection pages={pages} t={t} />
 	</AdminCard>
 
 	<AdminCard>
-		<PageListSection pages={pages} t={t} />
+		<PageCreateSection templates={templates} openCreate={openCreate} t={t} />
 	</AdminCard>
+
+	<slot />
 </div>

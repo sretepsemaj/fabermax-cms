@@ -1,7 +1,6 @@
 {
   "admin.pages.create.title": "Seite erstellen",
   "admin.pages.create.description": "Beginne mit einem Seitentyp und fahre dann im eigenen Seiteneditor mit Layout und Inhalt fort.",
-  "admin.pages.create.summary": "Neue Seite erstellen",
   "admin.pages.create.page_type": "Seitentyp",
   "admin.pages.create.page_type_help": "Dies steuert, welchen Editor und öffentlichen Renderer die Seite verwendet.",
   "admin.pages.create.page_title": "Seitentitel",

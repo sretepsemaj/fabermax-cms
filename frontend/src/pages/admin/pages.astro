@@ -15,6 +15,7 @@ import type { CmsPageTemplateMetadata } from '../../features/pages/core/types';
 
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
+import AdminFoldAll from '../../components/admin/layout/FoldAll.astro';
 import CreatePage from '../../features/pages/admin/components/createPage/CreatePage.astro';
 import MenuCard from '../../features/menu/admin/components/MenuCard.astro';
 import { getAdminMenu, type AdminMenu } from '../../features/menu/admin/api';
@@ -72,7 +73,7 @@ const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParam
 			description={t('admin.pages.index.header.description', 'Create, browse, and select CMS pages. Each page is edited in its own dedicated admin route.')}
 		/>
 
-		{menu ? <MenuCard menu={menu} t={t} /> : null}
+		<AdminFoldAll />
 
 		<CreatePage
 			pages={pages}
@@ -81,6 +82,8 @@ const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParam
 			statusMessage={statusMessage}
 			errorMessage={errorMessage}
 			t={t}
-		/>
+		>
+			{menu ? <MenuCard menu={menu} t={t} /> : null}
+		</CreatePage>
 	</AdminPageShell>
 </Layout>
