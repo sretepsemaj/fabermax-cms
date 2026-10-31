@@ -19,8 +19,21 @@ function optionLabel(group: string, value: string, fallback: string): string {
 }
 
 const socialLinksJson = JSON.stringify(footer.content.social_links, null, 2);
+const tagline = footer.content.tagline.trim();
+const socialCount = footer.content.social_links.length;
+const summary = [
+	footer.show_tagline && tagline ? (tagline.length > 40 ? `${tagline.slice(0, 40).trimEnd()}…` : tagline) : '',
+	footer.show_social_links && socialCount ? `${socialCount} social link${socialCount === 1 ? '' : 's'}` : '',
+	footer.show_copyright ? 'Copyright line' : '',
+].filter(Boolean).join(' · ') || 'Nothing shown';
 ---
-<AdminSection title={t('admin.footer.content.title', 'Public Content')} description={t('admin.footer.content.description', 'Owner-authored footer copy and social links. JSON keys and option values stay English.')}>
+<AdminSection
+	collapsible
+	cardKey="words"
+	summary={summary}
+	title={t('admin.footer.content.title', 'Words')}
+	description={t('admin.footer.content.description', 'Owner-authored footer copy and social links. JSON keys and option values stay English.')}
+>
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-3">
 			<AdminField label={t('admin.footer.content.show_tagline', 'Show tagline')} forId="show_tagline">

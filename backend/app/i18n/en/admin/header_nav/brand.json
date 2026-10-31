@@ -1,5 +1,5 @@
 {
-  "admin.header_nav.brand.title": "Brand",
+  "admin.header_nav.brand.title": "Name and logo",
   "admin.header_nav.brand.description": "Controls how the logo, site name, and brand text appear.",
   "admin.header_nav.brand.show_site_name_with_logo": "Show site name with logo",
   "admin.header_nav.brand.brand_font_size": "Brand font size",

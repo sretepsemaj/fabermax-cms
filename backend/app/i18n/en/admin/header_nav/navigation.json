@@ -1,5 +1,5 @@
 {
-  "admin.header_nav.navigation.title": "Navigation",
+  "admin.header_nav.navigation.title": "Menu look",
   "admin.header_nav.navigation.description": "Controls link typography and spacing. Colors and the nav font come from the site theme. Page visibility still lives in Pages.",
   "admin.header_nav.navigation.font_size": "Font size",
   "admin.header_nav.navigation.font_weight": "Font weight",

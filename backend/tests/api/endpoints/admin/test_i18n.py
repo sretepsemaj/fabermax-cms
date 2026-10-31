@@ -47,7 +47,7 @@ def test_get_i18n_works_without_login(client: TestClient) -> None:
 
     assert data["locale"] == "en"
     assert data["fallback_locale"] == "en"
-    assert data["messages"][SAVE_KEY] == "Save header settings"
+    assert data["messages"][SAVE_KEY] == "Save header"
 
 
 def test_get_i18n_returns_only_requested_namespaces(client: TestClient) -> None:
@@ -85,7 +85,7 @@ def test_get_i18n_falls_back_for_locale_not_enabled(client: TestClient) -> None:
     data = _get_messages(client, locale="fr")
 
     assert data["locale"] == "en"
-    assert data["messages"][SAVE_KEY] == "Save header settings"
+    assert data["messages"][SAVE_KEY] == "Save header"
 
 
 def test_get_i18n_requires_namespaces(client: TestClient) -> None:

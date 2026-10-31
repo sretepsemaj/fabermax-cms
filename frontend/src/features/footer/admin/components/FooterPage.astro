@@ -1,6 +1,10 @@
 ---
+// Footer settings: folding cards, closed at first, each showing what it holds on its bar,
+// with Save in a bar that stays at the bottom. A card for choosing a whole footer style
+// (a template, paired with a header) is meant to go first, above Layout, when it exists.
 import AdminCard from '../../../../components/admin/cards/Card.astro';
-import Button from '../../../../components/ui/Button.astro';
+import AdminSaveBar from '../../../../components/admin/actions/SaveBar.astro';
+import AdminFoldAll from '../../../../components/admin/layout/FoldAll.astro';
 
 import type { FooterSettings } from '../../core/types';
 import FooterLayoutSection from './FooterLayoutSection.astro';
@@ -17,6 +21,8 @@ type Props = {
 const { footer, t } = Astro.props;
 ---
 
+<AdminFoldAll />
+
 <form id="footer_form" class="grid gap-6" method="POST" action="/admin/action/footer/save">
 	<AdminCard>
 		<FooterLayoutSection footer={footer} t={t} />
@@ -27,23 +33,16 @@ const { footer, t } = Astro.props;
 	</AdminCard>
 
 	<AdminCard>
-		<FooterLinksSection footer={footer} t={t} />
+		<FooterContentSection footer={footer} t={t} />
 	</AdminCard>
 
 	<AdminCard>
-		<FooterContentSection footer={footer} t={t} />
+		<FooterLinksSection footer={footer} t={t} />
 	</AdminCard>
 
 	<AdminCard>
 		<FooterBorderSection footer={footer} t={t} />
 	</AdminCard>
 
-	<AdminCard>
-		<div class="flex items-center gap-3">
-			<Button type="submit">
-				{t('admin.footer.actions.save', 'Save footer settings')}
-			</Button>
-			<span id="status" class="text-sm text-[var(--site-color-text-muted)]"></span>
-		</div>
-	</AdminCard>
+	<AdminSaveBar buttonText={t('admin.footer.actions.save', 'Save footer')} />
 </form>

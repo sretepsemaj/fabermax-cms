@@ -19,8 +19,15 @@ const { footer, t } = Astro.props;
 function optionLabel(group: string, value: string, fallback: string): string {
 	return t(`admin.footer.options.${group}.${value}`, fallback);
 }
+const summary = footer.show_logo && footer.show_site_name ? 'Logo and name' : footer.show_logo ? 'Logo' : footer.show_site_name ? 'Name' : 'Not shown';
 ---
-<AdminSection title={t('admin.footer.brand.title', 'Brand')} description={t('admin.footer.brand.description', 'Controls whether the footer displays the global site logo and site name.')}>
+<AdminSection
+	collapsible
+	cardKey="name-logo"
+	summary={summary}
+	title={t('admin.footer.brand.title', 'Name and logo')}
+	description={t('admin.footer.brand.description', 'Controls whether the footer displays the global site logo and site name.')}
+>
 	<div class="grid gap-4 sm:grid-cols-2">
 		<AdminField label={t('admin.footer.brand.show_logo', 'Show logo')} forId="show_logo">
 			<AdminSelect id="show_logo" name="show_logo" density="compact">

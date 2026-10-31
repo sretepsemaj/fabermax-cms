@@ -1,7 +1,7 @@
 {
-  "admin.header_nav.header.page_title": "Admin Header Navigation",
-  "admin.header_nav.header.title": "Admin: Header & Navigation",
-  "admin.header_nav.header.description": "Controls header layout, brand display, navigation styling, and border. Pages remain the source of navigation structure.",
+  "admin.header_nav.header.page_title": "Header",
+  "admin.header_nav.header.title": "Header",
+  "admin.header_nav.header.description": "How the top of every page looks. Open a card to change it.",
   "admin.header_nav.header.back": "Back",
   "admin.header_nav.header.edit_menu": "Edit the menu",
   "admin.header_nav.header.edit_menu_note": ": which pages are in it, their order and groups, on the Pages screen."

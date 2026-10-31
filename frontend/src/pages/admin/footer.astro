@@ -2,7 +2,6 @@
 import Layout from '../../layouts/BaseLayout.astro';
 
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
-import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
 import { loadAdminFooterSettings } from '../../features/footer/admin/ssr';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
@@ -10,7 +9,6 @@ import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
-import AdminSummaryPanel from '../../components/admin/cards/SummaryPanel.astro';
 
 import FooterSettingsSection from '../../features/footer/admin/components/FooterPage.astro';
 
@@ -20,7 +18,6 @@ if (redirect) return redirect;
 const { t } = await loadAdminContext(Astro, [
 	'admin/actions',
 	'admin/footer/header',
-	'admin/footer/summary',
 	'admin/footer/options',
 	'admin/footer/layout',
 	'admin/footer/brand',
@@ -30,16 +27,7 @@ const { t } = await loadAdminContext(Astro, [
 	'admin/footer/actions',
 ]);
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
-const site = await loadAdminSiteConfig(Astro);
 const footer = await loadAdminFooterSettings(Astro);
-const summaryItems = [
-	{ label: t('admin.footer.summary.site', 'Site'), value: site.identity.site_name || t('admin.footer.summary.untitled', 'Untitled') },
-	{ label: t('admin.footer.summary.layout', 'Footer layout'), value: t(`admin.footer.options.layout_preset.${footer.layout_preset}`, footer.layout_preset) },
-	{ label: t('admin.footer.summary.enabled', 'Enabled'), value: footer.enabled ? t('admin.footer.summary.yes', 'Yes') : t('admin.footer.summary.no', 'No') },
-	{ label: t('admin.footer.summary.brand', 'Brand'), value: footer.show_logo || footer.show_site_name ? t('admin.footer.summary.shown', 'Shown') : t('admin.footer.summary.hidden', 'Hidden') },
-	{ label: t('admin.footer.summary.links', 'Links'), value: footer.show_page_links || footer.show_custom_links ? t('admin.footer.summary.shown', 'Shown') : t('admin.footer.summary.hidden', 'Hidden') },
-	{ label: t('admin.footer.summary.border', 'Border'), value: footer.show_top_border ? t('admin.footer.summary.shown', 'Shown') : t('admin.footer.summary.hidden', 'Hidden') },
-];
 ---
 
 <Layout title={t('admin.footer.header.page_title', 'Admin Footer')}>
@@ -62,8 +50,6 @@ const summaryItems = [
 				{statusMessage}
 			</AdminAlert>
 		)}
-
-		<AdminSummaryPanel items={summaryItems} />
 
 		<FooterSettingsSection footer={footer} t={t} />
 	</AdminPageShell>

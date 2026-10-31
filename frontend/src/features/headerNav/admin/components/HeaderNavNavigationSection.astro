@@ -21,8 +21,19 @@ const { headerNav, t } = Astro.props;
 function optionLabel(group: string, value: string, fallback: string): string {
 	return t(`admin.header_nav.options.${group}.${value}`, fallback);
 }
+const summary = [
+	`${optionLabel('size', headerNav.nav_font_size, headerNav.nav_font_size)} links`,
+	headerNav.nav_font_weight !== 'normal' ? optionLabel('font_weight', headerNav.nav_font_weight, headerNav.nav_font_weight).toLowerCase() : '',
+	headerNav.nav_text_transform === 'uppercase' ? 'capitals' : '',
+].filter(Boolean).join(' · ');
 ---
-<AdminSection title={t('admin.header_nav.navigation.title', 'Navigation')} description={t('admin.header_nav.navigation.description', 'Controls link typography and spacing. Colors and the nav font come from the site theme. Page visibility still lives in Pages.')}>
+<AdminSection
+	collapsible
+	cardKey="menu-look"
+	summary={summary}
+	title={t('admin.header_nav.navigation.title', 'Menu look')}
+	description={t('admin.header_nav.navigation.description', 'Controls link typography and spacing. Colors and the nav font come from the site theme. Page visibility still lives in Pages.')}
+>
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-2">
 			<AdminField label={t('admin.header_nav.navigation.font_size', 'Font size')} forId="nav_font_size">

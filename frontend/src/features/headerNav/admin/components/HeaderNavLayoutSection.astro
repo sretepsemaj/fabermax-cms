@@ -21,8 +21,18 @@ const { headerNav, t } = Astro.props;
 function optionLabel(group: string, value: string, fallback: string): string {
 	return t(`admin.header_nav.options.${group}.${value}`, fallback);
 }
+const summary = [
+	optionLabel('layout_preset', headerNav.layout_preset, HEADER_NAV_LAYOUT_PRESETS.find((preset) => preset.value === headerNav.layout_preset)?.label ?? headerNav.layout_preset),
+	headerNav.sticky ? 'stays on top' : 'scrolls away',
+].join(' · ');
 ---
-<AdminSection title={t('admin.header_nav.layout.title', 'Layout')} description={t('admin.header_nav.layout.description', 'Controls the header arrangement, width, stickiness, and background.')}>
+<AdminSection
+	collapsible
+	cardKey="layout"
+	summary={summary}
+	title={t('admin.header_nav.layout.title', 'Layout')}
+	description={t('admin.header_nav.layout.description', 'Controls the header arrangement, width, stickiness, and background.')}
+>
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-2">
 			<AdminField label={t('admin.header_nav.layout.layout_preset', 'Layout preset')} forId="layout_preset">

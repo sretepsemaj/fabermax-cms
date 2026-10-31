@@ -1,7 +1,7 @@
 ---
 // The page's Save, in a bar that stays at the bottom of the screen while the page is
 // edited, so it is always in reach. Delete lives in Page settings, away from Save.
-import AdminActionRow from '../../../../../components/admin/actions/ActionRow.astro';
+import AdminSaveBar from '../../../../../components/admin/actions/SaveBar.astro';
 
 type Props = {
 	t: (key: string, fallback: string) => string;
@@ -10,6 +10,4 @@ type Props = {
 const { t } = Astro.props;
 ---
 
-<div class="sticky bottom-0 z-30 -mx-1 rounded-[var(--site-radius-card)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-surface,#fff)] px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.08)]" data-save-bar>
-	<AdminActionRow buttonText={t('admin.pages.edit.actions.save', 'Save')} statusId="pagesStatus" />
-</div>
+<AdminSaveBar buttonText={t('admin.pages.edit.actions.save', 'Save')} statusId="pagesStatus" />

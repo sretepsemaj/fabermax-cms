@@ -1,0 +1,16 @@
+---
+// A screen's Save, in a bar that stays at the bottom of the screen so it is always in
+// reach, however many cards are open above it. Put it last inside the form it saves.
+import AdminActionRow from './ActionRow.astro';
+
+interface Props {
+	buttonText?: string;
+	statusId?: string;
+}
+
+const { buttonText = 'Save', statusId = 'status' } = Astro.props;
+---
+
+<div class="sticky bottom-0 z-30 -mx-1 rounded-[var(--site-radius-card)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-surface,#fff)] px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.08)]" data-save-bar>
+	<AdminActionRow buttonText={buttonText} statusId={statusId} />
+</div>
