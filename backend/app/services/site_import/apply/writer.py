@@ -140,7 +140,7 @@ def _group_in_menu(db: Session, group: MenuGroupSpec) -> str:
             select(CmsPage.id).where(CmsPage.site_id == active_site_id(db), CmsPage.path == path)
         ).scalar_one_or_none()) is not None
     ]
-    group_pages(db, ids, group.label)
+    group_pages(db, ids, group.label, group_path=group.group_path)
     return f"Grouped {len(ids)} collections under '{group.label}' in the menu."
 
 
