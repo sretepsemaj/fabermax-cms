@@ -117,6 +117,13 @@ Each item: what is wrong or wanted, then where it came from.
   Joyce's 200 pieces for a section (or for Orion) means it must be among
   the newest. Needs paging or a search, and filtering by collection.
   2026-10-29.
+- **One-button Publish.** Publish builds and pushes in one click, instead
+  of Build then Publish. 2026-10-31.
+- **Hosting on Cloudflare Pages.** Cloudflare Pages reads the same GitHub
+  repository, so Publish does not change; the site gets faster worldwide,
+  and every branch gets its own preview link (the sales preview idea).
+  Moving a domain's records to Cloudflare must leave email (MX) records
+  exactly as they are. 2026-10-31.
 
 ## Search (SEO)
 

@@ -1,6 +1,6 @@
 {
   "admin.index.export.step": "Step 07",
-  "admin.index.export.title": "Export to GitHub",
+  "admin.index.export.title": "Publish",
   "admin.index.export.body": "Build the published CMS site, then export it to GitHub. Your GitHub Pages setup handles deployment.",
   "admin.index.export.status_planned": "Build and GitHub export controls available"
 }
