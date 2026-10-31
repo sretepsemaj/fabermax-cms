@@ -1,8 +1,10 @@
 ---
 // The site's menu in one place, at the top of the Pages screen: the menu as a
 // tree, with buttons to move, group, rename and hide, and the pages left out.
-// One form; the button pressed names the change (see action/menu.ts).
+// One form; the button pressed names the change (see action/menu.ts). It folds like the
+// other cards, its bar showing the menu itself; a link to /admin/pages#menu opens it.
 import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
 import Button from '../../../../components/ui/Button.astro';
 import type { AdminMenu, MenuItem } from '../api';
 
@@ -20,80 +22,86 @@ const rows: { item: MenuItem; child: boolean; first: boolean; last: boolean; gro
 	})),
 ]);
 const small = 'min-h-[36px] px-2 py-1 text-sm';
+const MENU_SHOWN = 5;
+const labels = menu.items.map((item) => `${item.label}${item.children.length ? ' ▾' : ''}`);
+const summary = empty
+	? t('admin.pages.menu.empty', 'No pages are in the menu yet.')
+	: [...labels.slice(0, MENU_SHOWN), ...(labels.length > MENU_SHOWN ? ['…'] : [])].join(' · ');
 ---
 
 <div id="menu" class="scroll-mt-6">
 <AdminCard>
-	<form method="POST" action="/admin/action/menu" class="grid gap-4">
-		<div>
-			<h2 class="text-lg font-semibold text-[var(--site-color-text)]">{t('admin.pages.menu.title', 'Menu')}</h2>
-			<p class="mt-1 text-sm leading-6 text-[var(--site-color-text-muted)]">
-				{t('admin.pages.menu.body', 'Arrange your pages however you like: change their order, group some under one menu item, or take a page out of the menu.')}
-			</p>
-		</div>
-
-		{empty ? (
-			<p class="text-sm text-[var(--site-color-text-muted)]">{t('admin.pages.menu.empty', 'No pages are in the menu yet.')}</p>
-		) : (
-			<ul class="grid divide-y divide-[var(--admin-color-field-border)] rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)]">
-				{rows.map(({ item, child, first, last, group }) => (
-					<li class={`flex flex-wrap items-center gap-2 px-3 py-2 ${child ? 'ps-10' : ''}`}>
-						<label class="flex min-w-0 flex-1 items-center gap-2 text-sm">
-							<input type="checkbox" name="page_ids" value={String(item.page_id)} disabled={group} />
-							<span class={group ? 'font-semibold' : ''}>{item.label}{group ? ' ▾' : ''}</span>
-							{item.published ? null : <span class="text-xs text-[var(--site-color-text-muted)]">({t('admin.pages.menu.draft', 'draft')})</span>}
-						</label>
-						<Button type="submit" variant="outline" class={small} name="op" value={`move-up:${item.page_id}`} disabled={first} aria-label={t('admin.pages.menu.move_up', 'Move up')}>↑</Button>
-						<Button type="submit" variant="outline" class={small} name="op" value={`move-down:${item.page_id}`} disabled={last} aria-label={t('admin.pages.menu.move_down', 'Move down')}>↓</Button>
-						<details class="relative">
-							<summary class={`cursor-pointer list-none rounded border border-[var(--site-color-border)] ${small}`} aria-label={t('admin.pages.menu.more', 'More')}>⋯</summary>
-							<div class="absolute end-0 z-10 mt-1 grid w-64 gap-2 rounded border border-[var(--admin-color-field-border)] bg-[var(--site-color-panel,white)] p-3 shadow">
-								<label class="grid gap-1 text-xs">
-									{t('admin.pages.menu.label', 'Menu label')}
-									<input name={`label_${item.page_id}`} value={item.label} class="rounded border px-2 py-1 text-sm" />
-								</label>
-								<Button type="submit" variant="outline" class={small} name="op" value={`rename:${item.page_id}`}>{t('admin.pages.menu.rename', 'Rename')}</Button>
-								{child ? <Button type="submit" variant="outline" class={small} name="op" value={`out:${item.page_id}`}>{t('admin.pages.menu.move_out', 'Move out of the group')}</Button> : null}
-								{group ? <Button type="submit" variant="outline" class={small} name="op" value={`ungroup:${item.page_id}`}>{t('admin.pages.menu.ungroup', 'Ungroup')}</Button> : null}
-								<Button type="submit" variant="outline" tone="danger" class={small} name="op" value={`hide:${item.page_id}`}>{t('admin.pages.menu.hide', 'Take out of the menu')}</Button>
-								<a href={`/admin/pages/${item.page_id}`} class="text-sm underline">{t('admin.pages.menu.edit_page', 'Edit the page')}</a>
-							</div>
-						</details>
-					</li>
-				))}
-			</ul>
-		)}
-
-		<div class="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
-			<label class="grid gap-1 text-sm">
-				{t('admin.pages.menu.group_label', 'Group the ticked pages under')}
-				<input name="group_label" placeholder={t('admin.pages.menu.group_placeholder', 'Jewelry')} class="rounded border px-3 py-2" />
-			</label>
-			<Button type="submit" name="op" value="group">{t('admin.pages.menu.group', 'Group')}</Button>
-		</div>
-
-		{menu.hidden.length > 0 ? (
-			<div class="grid gap-2">
-				<div class="text-sm font-medium text-[var(--site-color-text)]">{t('admin.pages.menu.hidden', 'Not in the menu')}</div>
-				<ul class="flex flex-wrap gap-2">
-					{menu.hidden.map((item) => (
-						<li class="flex items-center gap-1 rounded border border-[var(--admin-color-field-border)] px-2 py-1 text-sm">
-							<label class="flex items-center gap-1">
-								<input type="checkbox" name="page_ids" value={String(item.page_id)} />
-								{item.label}
+	<AdminSection
+		collapsible
+		cardKey="menu"
+		summary={summary}
+		title={t('admin.pages.menu.title', 'Menu')}
+		description={t('admin.pages.menu.body', 'Arrange your pages however you like: change their order, group some under one menu item, or take a page out of the menu.')}
+	>
+		<form method="POST" action="/admin/action/menu" class="grid gap-4">
+			{empty ? (
+				<p class="text-sm text-[var(--site-color-text-muted)]">{t('admin.pages.menu.empty', 'No pages are in the menu yet.')}</p>
+			) : (
+				<ul class="grid divide-y divide-[var(--admin-color-field-border)] rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)]">
+					{rows.map(({ item, child, first, last, group }) => (
+						<li class={`flex flex-wrap items-center gap-2 px-3 py-2 ${child ? 'ps-10' : ''}`}>
+							<label class="flex min-w-0 flex-1 items-center gap-2 text-sm">
+								<input type="checkbox" name="page_ids" value={String(item.page_id)} disabled={group} />
+								<span class={group ? 'font-semibold' : ''}>{item.label}{group ? ' ▾' : ''}</span>
+								{item.published ? null : <span class="text-xs text-[var(--site-color-text-muted)]">({t('admin.pages.menu.draft', 'draft')})</span>}
 							</label>
-							<Button type="submit" variant="text" class={small} name="op" value={`show:${item.page_id}`}>{t('admin.pages.menu.show', 'Add to the menu')}</Button>
+							<Button type="submit" variant="outline" class={small} name="op" value={`move-up:${item.page_id}`} disabled={first} aria-label={t('admin.pages.menu.move_up', 'Move up')}>↑</Button>
+							<Button type="submit" variant="outline" class={small} name="op" value={`move-down:${item.page_id}`} disabled={last} aria-label={t('admin.pages.menu.move_down', 'Move down')}>↓</Button>
+							<details class="relative">
+								<summary class={`cursor-pointer list-none rounded border border-[var(--site-color-border)] ${small}`} aria-label={t('admin.pages.menu.more', 'More')}>⋯</summary>
+								<div class="absolute end-0 z-10 mt-1 grid w-64 gap-2 rounded border border-[var(--admin-color-field-border)] bg-[var(--site-color-panel,white)] p-3 shadow">
+									<label class="grid gap-1 text-xs">
+										{t('admin.pages.menu.label', 'Menu label')}
+										<input name={`label_${item.page_id}`} value={item.label} class="rounded border px-2 py-1 text-sm" />
+									</label>
+									<Button type="submit" variant="outline" class={small} name="op" value={`rename:${item.page_id}`}>{t('admin.pages.menu.rename', 'Rename')}</Button>
+									{child ? <Button type="submit" variant="outline" class={small} name="op" value={`out:${item.page_id}`}>{t('admin.pages.menu.move_out', 'Move out of the group')}</Button> : null}
+									{group ? <Button type="submit" variant="outline" class={small} name="op" value={`ungroup:${item.page_id}`}>{t('admin.pages.menu.ungroup', 'Ungroup')}</Button> : null}
+									<Button type="submit" variant="outline" tone="danger" class={small} name="op" value={`hide:${item.page_id}`}>{t('admin.pages.menu.hide', 'Take out of the menu')}</Button>
+									<a href={`/admin/pages/${item.page_id}`} class="text-sm underline">{t('admin.pages.menu.edit_page', 'Edit the page')}</a>
+								</div>
+							</details>
 						</li>
 					))}
 				</ul>
-			</div>
-		) : null}
+			)}
 
-		{menu.can_undo ? (
-			<div>
-				<Button type="submit" variant="outline" name="op" value="undo">{t('admin.pages.menu.undo', 'Undo the last change')}</Button>
+			<div class="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
+				<label class="grid gap-1 text-sm">
+					{t('admin.pages.menu.group_label', 'Group the ticked pages under')}
+					<input name="group_label" placeholder={t('admin.pages.menu.group_placeholder', 'Jewelry')} class="rounded border px-3 py-2" />
+				</label>
+				<Button type="submit" name="op" value="group">{t('admin.pages.menu.group', 'Group')}</Button>
 			</div>
-		) : null}
-	</form>
+
+			{menu.hidden.length > 0 ? (
+				<div class="grid gap-2">
+					<div class="text-sm font-medium text-[var(--site-color-text)]">{t('admin.pages.menu.hidden', 'Not in the menu')}</div>
+					<ul class="flex flex-wrap gap-2">
+						{menu.hidden.map((item) => (
+							<li class="flex items-center gap-1 rounded border border-[var(--admin-color-field-border)] px-2 py-1 text-sm">
+								<label class="flex items-center gap-1">
+									<input type="checkbox" name="page_ids" value={String(item.page_id)} />
+									{item.label}
+								</label>
+								<Button type="submit" variant="text" class={small} name="op" value={`show:${item.page_id}`}>{t('admin.pages.menu.show', 'Add to the menu')}</Button>
+							</li>
+						))}
+					</ul>
+				</div>
+			) : null}
+
+			{menu.can_undo ? (
+				<div>
+					<Button type="submit" variant="outline" name="op" value="undo">{t('admin.pages.menu.undo', 'Undo the last change')}</Button>
+				</div>
+			) : null}
+		</form>
+	</AdminSection>
 </AdminCard>
 </div>

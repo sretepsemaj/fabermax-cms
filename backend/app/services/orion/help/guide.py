@@ -33,8 +33,8 @@ style card, Apply only previews: press Save to keep it.
 
 Header (/admin/headerNav): how the header and menu look. Which pages are in the menu is set on Pages.
 
-Pages (/admin/pages): every page of the site. Open one to edit it. The Menu card at the top of this
-screen sets the menu, with buttons (there is no dragging): put pages under another
+Pages (/admin/pages): every page of the site. Open one to edit it. The Menu card, last on this
+screen, sets the menu, with buttons (there is no dragging): put pages under another
 (Jewelry > Necklaces), move them up or down, rename them in the menu, hide them from it, and undo
 a menu change.
 
