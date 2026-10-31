@@ -20,8 +20,15 @@ const { footer, t } = Astro.props;
 function optionLabel(group: string, value: string, fallback: string): string {
 	return t(`admin.footer.options.${group}.${value}`, fallback);
 }
+const summary = footer.enabled ? optionLabel('layout_preset', footer.layout_preset, footer.layout_preset) : 'Hidden: no footer on the site';
 ---
-<AdminSection title={t('admin.footer.layout.title', 'Layout')} description={t('admin.footer.layout.description', 'Controls whether the footer appears, its layout preset, width, and direction. Colors come from the site theme.')}>
+<AdminSection
+	collapsible
+	cardKey="layout"
+	summary={summary}
+	title={t('admin.footer.layout.title', 'Layout')}
+	description={t('admin.footer.layout.description', 'Controls whether the footer appears, its layout preset, width, and direction. Colors come from the site theme.')}
+>
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-2">
 			<AdminField label={t('admin.footer.layout.enabled', 'Footer enabled')} forId="enabled">

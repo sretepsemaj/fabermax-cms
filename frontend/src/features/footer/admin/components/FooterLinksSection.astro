@@ -21,8 +21,19 @@ function optionLabel(group: string, value: string, fallback: string): string {
 }
 
 const customLinksJson = JSON.stringify(footer.content.custom_links, null, 2);
+const customCount = footer.content.custom_links.length;
+const summary = [
+	footer.show_page_links ? 'Page links' : '',
+	footer.show_custom_links && customCount ? `${customCount} more link${customCount === 1 ? '' : 's'}` : '',
+].filter(Boolean).join(' · ') || 'No links';
 ---
-<AdminSection title={t('admin.footer.links.title', 'Links')} description={t('admin.footer.links.description', 'Page links are derived from published pages. Custom links are owner-authored footer content.')}>
+<AdminSection
+	collapsible
+	cardKey="links"
+	summary={summary}
+	title={t('admin.footer.links.title', 'Links')}
+	description={t('admin.footer.links.description', 'Page links are derived from published pages. Custom links are owner-authored footer content.')}
+>
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-3">
 			<AdminField label={t('admin.footer.links.show_page_links', 'Show page links')} forId="show_page_links">

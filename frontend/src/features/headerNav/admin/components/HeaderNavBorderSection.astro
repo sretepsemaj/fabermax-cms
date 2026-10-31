@@ -15,8 +15,15 @@ const { headerNav, t } = Astro.props;
 function optionLabel(group: string, value: string, fallback: string): string {
 	return t(`admin.header_nav.options.${group}.${value}`, fallback);
 }
+const summary = headerNav.show_bottom_border ? `${optionLabel('border_thickness', headerNav.border_thickness, headerNav.border_thickness)} line` : 'None';
 ---
-<AdminSection title={t('admin.header_nav.border.title', 'Border')} description={t('admin.header_nav.border.description', 'Controls the optional bottom border below the header.')}>
+<AdminSection
+	collapsible
+	cardKey="border"
+	summary={summary}
+	title={t('admin.header_nav.border.title', 'Border')}
+	description={t('admin.header_nav.border.description', 'Controls the optional bottom border below the header.')}
+>
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-2">
 			<AdminField label={t('admin.header_nav.border.show_border', 'Show border')} forId="show_bottom_border">

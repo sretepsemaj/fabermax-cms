@@ -2,8 +2,6 @@
 import Layout from '../../layouts/BaseLayout.astro';
 
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
-import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
-import { siteFontLabelForValue } from '../../features/siteConfig/core/theme';
 import { loadAdminHeaderNavSettings } from '../../features/headerNav/admin/ssr';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
@@ -11,7 +9,6 @@ import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
-import AdminSummaryPanel from '../../components/admin/cards/SummaryPanel.astro';
 
 import HeaderNavSettingsSection from '../../features/headerNav/admin/components/HeaderNavPage.astro';
 
@@ -20,7 +17,6 @@ if (redirect) return redirect;
 
 const { t } = await loadAdminContext(Astro, [
 	'admin/header_nav/header',
-	'admin/header_nav/summary',
 	'admin/header_nav/options',
 	'admin/header_nav/layout',
 	'admin/header_nav/brand',
@@ -29,21 +25,7 @@ const { t } = await loadAdminContext(Astro, [
 	'admin/header_nav/actions',
 ]);
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
-const site = await loadAdminSiteConfig(Astro);
 const headerNav = await loadAdminHeaderNavSettings(Astro);
-const siteDefaultLabel = t('admin.header_nav.summary.site_default', 'Site default');
-// The header always uses the site theme nav font, else the primary font.
-const themeFonts = site.theme.fonts ?? {};
-const navFontSummary = `${siteFontLabelForValue(themeFonts.nav?.trim() || themeFonts.primary?.trim(), siteDefaultLabel)} (${siteDefaultLabel})`;
-const summaryItems = [
-	{ label: t('admin.header_nav.summary.site', 'Site'), value: site.identity.site_name || t('admin.header_nav.summary.untitled', 'Untitled') },
-	{ label: t('admin.header_nav.summary.header_layout', 'Header layout'), value: t(`admin.header_nav.options.layout_preset.${headerNav.layout_preset}`, headerNav.layout_preset) },
-	{ label: t('admin.header_nav.summary.sticky', 'Sticky'), value: headerNav.sticky ? t('admin.header_nav.summary.yes', 'Yes') : t('admin.header_nav.summary.no', 'No') },
-	{ label: t('admin.header_nav.summary.show_site_name', 'Show site name'), value: headerNav.show_site_name_with_logo ? t('admin.header_nav.summary.with_logo', 'With logo') : t('admin.header_nav.summary.logo_only', 'Logo only') },
-	{ label: t('admin.header_nav.summary.font_family', 'Font family'), value: navFontSummary },
-	{ label: t('admin.header_nav.summary.border', 'Border'), value: headerNav.show_bottom_border ? t('admin.header_nav.summary.shown', 'Shown') : t('admin.header_nav.summary.hidden', 'Hidden') },
-];
-
 ---
 
 <Layout title={t('admin.header_nav.header.page_title', 'Admin Header Navigation')}>
@@ -71,8 +53,6 @@ const summaryItems = [
 				{statusMessage}
 			</AdminAlert>
 		)}
-
-		<AdminSummaryPanel items={summaryItems} />
 
 		<HeaderNavSettingsSection headerNav={headerNav} t={t} />
 	</AdminPageShell>

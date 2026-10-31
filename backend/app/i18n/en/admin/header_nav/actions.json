@@ -1,5 +1,5 @@
 {
-  "admin.header_nav.actions.save": "Save header settings",
-  "admin.header_nav.actions.saved": "Header navigation saved.",
-  "admin.header_nav.actions.save_failed": "Header navigation could not be saved right now. Please try again."
+  "admin.header_nav.actions.save": "Save header",
+  "admin.header_nav.actions.saved": "Header saved.",
+  "admin.header_nav.actions.save_failed": "The header could not be saved right now. Please try again."
 }

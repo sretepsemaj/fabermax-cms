@@ -87,6 +87,12 @@ Each item: what is wrong or wanted, then where it came from.
   2026-10-28.
 - **Menu items that are not pages** (links to other sites, icons in
   dropdowns), with the header redesign. 2026-10-28.
+- **Header and footer styles, like page templates.** A "Choose a style"
+  card first on the Header and Footer screens: flip through whole header
+  (or footer) styles, the way sections choose a template and a look, then
+  fine-tune in the cards below. Styles come in pairs, so a header and
+  footer can match, and later tie to the site's look. The screens leave
+  the top spot free for it. 2026-10-31.
 
 - **Animations in slot sections.** The layout CSS allows transitions and
   transforms but not @keyframes yet: keyframe names need scoping per

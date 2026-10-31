@@ -1,6 +1,6 @@
 {
   "admin.footer.header.page_title": "Footer",
-  "admin.footer.header.title": "Admin: Footer",
-  "admin.footer.header.description": "Controls footer layout, brand display, page/custom links, public footer content, and border. Public copy stays exactly as the site owner writes it.",
+  "admin.footer.header.title": "Footer",
+  "admin.footer.header.description": "How the bottom of every page looks, and what it says. Open a card to change it.",
   "admin.footer.header.back": "Back"
 }

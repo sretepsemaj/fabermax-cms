@@ -4,7 +4,7 @@
 // in a bar that stays at the bottom of the screen.
 import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminFoldAll from '../../../../components/admin/layout/FoldAll.astro';
-import Button from '../../../../components/ui/Button.astro';
+import AdminSaveBar from '../../../../components/admin/actions/SaveBar.astro';
 
 import type { SiteConfig } from '../../core/types';
 import { resolveSiteTheme } from '../../core/theme';
@@ -79,12 +79,7 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 			<SiteSeoSection site={site} t={t} />
 		</AdminCard>
 
-		<div class="sticky bottom-0 z-30 -mx-1 flex items-center gap-3 rounded-[var(--site-radius-card)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-surface,#fff)] px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.08)]" data-save-bar>
-			<Button type="submit">
-				{t('admin.site_config.actions.save', 'Save settings')}
-			</Button>
-			<span id="status" class="text-sm text-[var(--site-color-text-muted)]"></span>
-		</div>
+		<AdminSaveBar buttonText={t('admin.site_config.actions.save', 'Save settings')} />
 	</form>
 </div>
 

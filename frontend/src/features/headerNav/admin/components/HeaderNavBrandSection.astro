@@ -22,8 +22,15 @@ const { headerNav, t } = Astro.props;
 function optionLabel(group: string, value: string, fallback: string): string {
 	return t(`admin.header_nav.options.${group}.${value}`, fallback);
 }
+const summary = `${headerNav.show_site_name_with_logo ? 'Name with logo' : 'Logo only'} · ${optionLabel('size', headerNav.brand_font_size, headerNav.brand_font_size).toLowerCase()} name`;
 ---
-<AdminSection title={t('admin.header_nav.brand.title', 'Brand')} description={t('admin.header_nav.brand.description', 'Controls how the logo, site name, and brand text appear.')}>
+<AdminSection
+	collapsible
+	cardKey="name-logo"
+	summary={summary}
+	title={t('admin.header_nav.brand.title', 'Name and logo')}
+	description={t('admin.header_nav.brand.description', 'Controls how the logo, site name, and brand text appear.')}
+>
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-2">
 			<AdminField label={t('admin.header_nav.brand.show_site_name_with_logo', 'Show site name with logo')} forId="show_site_name_with_logo">

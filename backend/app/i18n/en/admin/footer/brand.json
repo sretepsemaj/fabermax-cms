@@ -1,5 +1,5 @@
 {
-  "admin.footer.brand.title": "Brand",
+  "admin.footer.brand.title": "Name and logo",
   "admin.footer.brand.description": "Controls whether the footer displays the global site logo and site name.",
   "admin.footer.brand.show_logo": "Show logo",
   "admin.footer.brand.show_site_name": "Show site name",
