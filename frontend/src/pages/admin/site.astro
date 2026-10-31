@@ -3,7 +3,8 @@ import Layout from '../../layouts/BaseLayout.astro';
 
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
-import { getAdminStyleGuide } from '../../features/siteConfig/admin/api';
+import { getAdminReadyPalettes, getAdminStyleGuide } from '../../features/siteConfig/admin/api';
+import type { ReadyPalette } from '../../features/siteConfig/core/types';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 
@@ -29,6 +30,13 @@ const { apiBaseUrl, headers, t } = await loadAdminContext(Astro, [
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 
 const site = await loadAdminSiteConfig(Astro);
+let readyPalettes: ReadyPalette[] = [];
+try {
+	readyPalettes = await getAdminReadyPalettes({ apiBaseUrl, headers });
+} catch {
+	// The palette card still works without them; only the ready palettes are left out.
+	readyPalettes = [];
+}
 let styleGuide: string | null = null;
 try {
 	styleGuide = await getAdminStyleGuide({ apiBaseUrl, headers });
@@ -59,7 +67,7 @@ try {
 			</AdminAlert>
 		)}
 
-		<SiteConfigSection site={site} t={t} />
+		<SiteConfigSection site={site} readyPalettes={readyPalettes} t={t} />
 
 		{styleGuide !== null ? <StyleGuideCard styleGuide={styleGuide} t={t} /> : null}
 	</AdminPageShell>

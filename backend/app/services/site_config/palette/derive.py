@@ -66,3 +66,24 @@ def worked_out_colors(palette: dict[str, Any]) -> dict[str, str] | None:
         # The same tint templates use as SOFT_TINT (cms/slot_layouts/template.py).
         "soft_tint": mix(text, background, 0.06),
     }
+
+
+def site_colors_from_palette(palette: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """The page and button colors a stored palette gives, so everything that reads
+    them today shows the palette. Header and footer keep their own colors (C4)."""
+    worked_out = worked_out_colors(palette) or {}
+    return {
+        "page": {
+            "bg": palette["background"],
+            "panel": palette["surface"],
+            "text": palette["text"],
+            "text_muted": palette["soft_text"],
+            "border": worked_out["border"],
+        },
+        "button": {
+            "bg": palette["brand"],
+            "bg_hover": worked_out["brand_hover"],
+            "text": worked_out["on_brand"],
+            "text_hover": worked_out["on_brand"],
+        },
+    }

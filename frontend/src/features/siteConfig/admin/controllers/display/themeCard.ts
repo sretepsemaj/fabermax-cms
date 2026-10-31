@@ -7,6 +7,14 @@ import type { SiteConfigDisplayRuntime } from './types';
 import { scrollToSiteConfigCard } from './elements';
 import { committedSiteConfigSummary, isRecord, siteConfigSummaryFromSite } from './summary';
 
+const PALETTE_FIELD: Partial<Record<(typeof SITE_THEME_COLOR_KEYS)[number], string>> = {
+	page_bg: 'background',
+	page_panel: 'surface',
+	page_text: 'text',
+	page_text_muted: 'soft_text',
+	button_bg: 'brand',
+};
+
 export function bindThemeCardController(runtime: SiteConfigDisplayRuntime): void {
 	const { elements, root } = runtime;
 
@@ -22,12 +30,16 @@ export function bindThemeCardController(runtime: SiteConfigDisplayRuntime): void
 			currentWorkflow?.domain === 'site_config' && currentWorkflow.draftSummary
 				? committedSiteConfigSummary(currentWorkflow.draftSummary)
 				: siteConfigSummaryFromSite(runtime.savedSite);
+		// Page and button colors live in the palette circles now; keys with no field are left out.
+		const fieldFor = (key: (typeof SITE_THEME_COLOR_KEYS)[number]) =>
+			root.querySelector<HTMLInputElement>(`#theme_colors_${key}`) ??
+			(PALETTE_FIELD[key] ? root.querySelector<HTMLInputElement>(`[name="palette_${PALETTE_FIELD[key]}"]`) : null);
 		const themeSummary = Object.fromEntries(
-			SITE_THEME_COLOR_KEYS.map((key) => [
-				key,
-				(root.querySelector<HTMLInputElement>(`#theme_colors_${key}`)?.value ?? '').trim(),
-			]),
-		) as Record<(typeof SITE_THEME_COLOR_KEYS)[number], string>;
+			SITE_THEME_COLOR_KEYS.flatMap((key) => {
+				const field = fieldFor(key);
+				return field ? [[key, field.value.trim()]] : [];
+			}),
+		) as Partial<Record<(typeof SITE_THEME_COLOR_KEYS)[number], string>>;
 
 		state.workflowsByPath[pathname] = {
 			...workflow,

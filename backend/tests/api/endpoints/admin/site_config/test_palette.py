@@ -5,6 +5,7 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 from tests.support.api import assert_api_error, assert_api_success
+from tests.support.contracts.site_config import assert_palette_contract
 from tests.support.payloads.site_config import SITE_CONFIG_UPDATE
 
 URL = "/api/admin/v1/site-config"
@@ -45,15 +46,6 @@ def test_patch_site_config_stores_a_palette(admin_client: TestClient) -> None:
     assert palette["source"] == "human"
 
 
-def test_storing_a_palette_leaves_the_site_colors_alone(admin_client: TestClient) -> None:
-    before = _palette(admin_client.get(URL))
-
-    res = _patch_palette(admin_client, PALETTE)
-
-    colors = assert_api_success(res, resource=RESOURCE, action="update")["data"]["theme"]["colors"]
-    assert colors["button"]["bg"] == before["brand"]
-
-
 def test_patch_site_config_changes_one_palette_color(admin_client: TestClient) -> None:
     _patch_palette(admin_client, PALETTE)
 
@@ -91,8 +83,9 @@ def test_sending_source_site_colors_clears_a_stored_palette(admin_client: TestCl
 
     palette = _palette(_patch_palette(admin_client, {"source": "site_colors"}), "update")
 
+    # Read from the site's colors again: those the palette set, with Accent back to Brand.
     assert palette["source"] == "site_colors"
-    assert palette["brand"] != PALETTE["brand"]
+    assert (palette["brand"], palette["accent"]) == (PALETTE["brand"], PALETTE["brand"])
 
 
 def test_put_site_config_rejects_an_unreadable_palette(admin_client: TestClient) -> None:
@@ -103,3 +96,45 @@ def test_put_site_config_rejects_an_unreadable_palette(admin_client: TestClient)
     res = admin_client.put(URL, json=body)
 
     assert_api_error(res, resource=RESOURCE, action="update", code="PALETTE_UNREADABLE", status_code=422)
+
+
+def test_a_stored_palette_sets_the_page_and_button_colors(admin_client: TestClient) -> None:
+    res = _patch_palette(admin_client, PALETTE)
+
+    colors = assert_api_success(res, resource=RESOURCE, action="update")["data"]["theme"]["colors"]
+    assert (colors["page"]["bg"], colors["page"]["text"]) == (PALETTE["background"], PALETTE["text"])
+    assert colors["button"]["bg"] == PALETTE["brand"]
+
+
+def test_with_a_stored_palette_page_colors_sent_are_replaced(admin_client: TestClient) -> None:
+    _patch_palette(admin_client, PALETTE)
+
+    res = admin_client.patch(URL, json={"theme": {"colors": {"page": {"bg": "#000000"}}}})
+
+    colors = assert_api_success(res, resource=RESOURCE, action="update")["data"]["theme"]["colors"]
+    assert colors["page"]["bg"] == PALETTE["background"]
+
+
+def test_put_site_config_stores_a_ready_palette(admin_client: TestClient) -> None:
+    ready = assert_api_success(admin_client.get(f"{URL}/palettes"), resource=RESOURCE, action="get")["data"][0]
+    stored = {key: value for key, value in ready["palette"].items() if key != "worked_out"}
+    body = {**SITE_CONFIG_UPDATE, "theme": {**SITE_CONFIG_UPDATE["theme"], "colors": {
+        **SITE_CONFIG_UPDATE["theme"]["colors"], "palette": stored,
+    }}}
+
+    palette = _palette(admin_client.put(URL, json=body), "update")
+
+    assert (palette["source"], palette["ready_key"]) == ("ready", ready["key"])
+
+
+def test_ready_palettes_require_admin(client: TestClient) -> None:
+    res = client.get(f"{URL}/palettes")
+
+    assert_api_error(res, resource="admin.auth", action="get", code="ADMIN_AUTH_UNAUTHORIZED", status_code=401)
+
+
+def test_ready_palettes_list_each_palette(admin_client: TestClient) -> None:
+    ready = assert_api_success(admin_client.get(f"{URL}/palettes"), resource=RESOURCE, action="get")["data"]
+
+    assert len(ready) >= 12
+    assert_palette_contract(ready[0]["palette"])

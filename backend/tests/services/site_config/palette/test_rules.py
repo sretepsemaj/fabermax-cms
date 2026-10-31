@@ -54,3 +54,11 @@ def test_check_palette_refuses_an_unreadable_palette() -> None:
 
 def test_check_palette_skips_a_palette_read_from_the_site_colors() -> None:
     check_palette({"source": "site_colors"})
+
+
+def test_check_palette_refuses_an_unknown_ready_palette() -> None:
+    with pytest.raises(DomainError) as error:
+        check_palette({**PALETTE, "source": "ready", "ready_key": "nope"})
+
+    assert error.value.details is not None
+    assert error.value.details[-1].loc[-1] == "ready_key"

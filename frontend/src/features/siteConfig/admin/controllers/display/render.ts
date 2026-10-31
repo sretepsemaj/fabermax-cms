@@ -12,6 +12,7 @@ import {
 	SITE_THEME_RADIUS_KEYS,
 	themeColorValue,
 } from '../../forms/themeFields';
+import { setPaletteColors } from '../../palette/card';
 import { scrollToSiteConfigCard } from './elements';
 import { optionalFontValue, primaryFontValue, setColorFieldValue, setInputValue } from './inputs';
 import { applyThemeVars, updateBrandingPreview } from './preview';
@@ -73,6 +74,20 @@ export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
 	for (const key of SITE_THEME_COLOR_KEYS) {
 		const input = root.querySelector(`#theme_colors_${key}`) as HTMLInputElement | null;
 		setColorFieldValue(input, themeColorValue(formDisplay.resolvedTheme, key));
+	}
+
+	// Orion's draft sets page and button colors; the palette circles show them. Without a
+	// draft the circles keep what the owner picked, even when the window regains focus.
+	if (staged) {
+		const colors = formDisplay.resolvedTheme.colors;
+		setPaletteColors(root, {
+			background: colors.page.bg,
+			surface: colors.page.panel,
+			text: colors.page.text,
+			soft_text: colors.page.text_muted,
+			brand: colors.button.bg,
+			dark: colors.footer.bg,
+		});
 	}
 
 	for (const key of SITE_THEME_LAYOUT_KEYS) {

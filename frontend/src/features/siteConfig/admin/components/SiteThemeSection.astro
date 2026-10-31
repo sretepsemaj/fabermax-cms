@@ -1,11 +1,14 @@
 ---
-// Colors: the header, the page and the footer, each folding on its own. A closed bar shows
-// its colors as dots, so the palette can be seen without opening anything.
+// Colors: the palette first (it sets the page and button colors), then the header and the
+// footer, each folding on its own. A closed bar shows the palette as dots.
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminColorField from '../../../../components/admin/fields/ColorField.astro';
 import Button from '../../../../components/ui/Button.astro';
 
+import { PALETTE_KEYS, PALETTE_NAMES } from '../../core/palette';
+import type { ReadyPalette, SiteThemePalette } from '../../core/types';
 import type { SiteThemeColorKey } from '../forms/themeFields';
+import SitePaletteSection from './SitePaletteSection.astro';
 
 type ThemeField<Key extends string> = {
 	key: Key;
@@ -18,14 +21,17 @@ type ThemeField<Key extends string> = {
 
 type Props = {
 	colorFields: Array<ThemeField<SiteThemeColorKey>>;
+	palette: SiteThemePalette | null | undefined;
+	readyPalettes: ReadyPalette[];
+	siteName: string;
 	t: (key: string, fallback: string) => string;
 };
 
-const { colorFields, t } = Astro.props;
-const DOTS = ['header_bg', 'page_bg', 'page_text', 'button_bg', 'footer_bg'];
+const { colorFields, palette, readyPalettes, siteName, t } = Astro.props;
 const dots = (fields: Array<ThemeField<SiteThemeColorKey>>) => fields.filter((field) => field.value);
+// The page and button colors come from the palette, so only the header and footer are listed.
 const sections: Array<{
-	key: 'header' | 'main' | 'footer';
+	key: 'header' | 'footer';
 	title: string;
 	description: string;
 	fields: Array<ThemeField<SiteThemeColorKey>>;
@@ -35,12 +41,6 @@ const sections: Array<{
 		title: t('admin.site_config.theme.section.header_title', 'Header Theme'),
 		description: t('admin.site_config.theme.section.header_description', 'Controls the header surface, text, and border defaults inherited by the header navigation.'),
 		fields: colorFields.filter((field) => field.section === 'header'),
-	},
-	{
-		key: 'main',
-		title: t('admin.site_config.theme.section.main_title', 'Main Site Theme'),
-		description: t('admin.site_config.theme.section.main_description', 'Controls the main page surfaces, shared text colors, borders, and button styling used across the site.'),
-		fields: colorFields.filter((field) => field.section === 'main'),
 	},
 	{
 		key: 'footer',
@@ -55,12 +55,14 @@ const sections: Array<{
 	collapsible
 	cardKey="colors"
 	title={t('admin.site_config.theme.title', 'Colors')}
-	description={t('admin.site_config.theme.description', 'Set the site color palette used across backgrounds, text, borders, and buttons.')}
+	description={t('admin.site_config.theme.description', 'One palette of seven colors for the whole site, then the header and footer.')}
 >
 	<span slot="summary" class="site-color-dots">
-		{dots(colorFields.filter((field) => DOTS.includes(field.key))).map((field) => <span class="site-color-dot" style={`background:${field.value}`} title={field.label}></span>)}
+		{PALETTE_KEYS.filter((key) => palette?.[key]).map((key) => <span class="site-color-dot" style={`background:${palette?.[key]}`} title={t(`admin.site_config.theme.palette.name.${key}`, PALETTE_NAMES[key])}></span>)}
 	</span>
 	<div class="grid gap-4">
+		<SitePaletteSection palette={palette} readyPalettes={readyPalettes} siteName={siteName} t={t} />
+
 		{sections.map((section) => (
 			<div class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] p-4">
 				<AdminSection collapsible cardKey={`colors-${section.key}`} title={section.title} description={section.description}>

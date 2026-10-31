@@ -1,6 +1,7 @@
 # Palette Plan: Seven Colors for the Site, the Sections and the Admin
 
-Status: drafted 2026-10-31. C1 done (palette in the data). Next: C2.
+Status: drafted 2026-10-31. C1 done (palette in the data), C2 done (palette
+card). Next: C3.
 
 ## Goal
 
@@ -135,9 +136,26 @@ Worked out from these, never typed by hand:
   refused palette is a 422 with code `PALETTE_UNREADABLE` and one
   detail per problem.
 - Sending `{"source": "site_colors"}` clears a stored palette.
-- **For C2:** the Site settings form saves with PUT and builds its colors
-  from its own fields, so a PUT without a palette drops a stored one.
-  C2's palette card must send the palette with every save.
+- The Site settings form saves with PUT, so a PUT without a palette drops
+  a stored one; the palette card sends it with every save (C2).
+
+### Built in C2
+
+- **A stored palette sets the page and button colors** (normalize, in
+  `_serializers.py`): page bg, panel, text, muted text and border, and the
+  button's colors and hover, worked out from the seven. Page or button
+  colors sent with a stored palette are replaced. Header and footer keep
+  their own colors until C4.
+- Twelve ready palettes (nine light, three dark) in
+  `services/site_config/palette/ready.py`, at
+  `GET /admin/v1/site-config/palettes`; a test checks each one passes.
+- The Colors card in Site settings: seven circles, a live preview, warnings
+  as you pick, "Start from one color" (light or dark), ready palettes, then
+  the Header and Footer folds. The old Page fold is gone.
+- Orion's draft fills the circles from its page and button colors; its
+  APPLY reads them back.
+- Open questions answered: ready palettes come as light and dark ones, not
+  pairs. Whether Dark is the footer is for C4.
 
 ## Ready palettes
 

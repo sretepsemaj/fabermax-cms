@@ -13,7 +13,11 @@ from app.schemas.site_config import (
     SiteThemeRead,
 )
 from app.services.site_config._defaults import default_site_config
-from app.services.site_config.palette import palette_from_site_colors, worked_out_colors
+from app.services.site_config.palette import (
+    palette_from_site_colors,
+    site_colors_from_palette,
+    worked_out_colors,
+)
 from app.services.site_config.palette.contrast import normalize_hex
 
 
@@ -113,6 +117,13 @@ def normalize_theme_payload(
         "border": pick(raw_footer, default_footer, "border") or page["border"],
     }
 
+    button = {key: pick(raw_button, default_button, key) for key in ("bg", "bg_hover", "text", "text_hover")}
+    palette = _stored_palette(raw_colors.get("palette"))
+    if palette is not None:
+        # A stored palette sets the page and button colors; anything sent for them is replaced.
+        from_palette = site_colors_from_palette(palette)
+        page, button = from_palette["page"], from_palette["button"]
+
     return {
         "preset_key": _string(raw_theme.get("preset_key")),
         "fonts": {
@@ -125,8 +136,8 @@ def normalize_theme_payload(
             "page": page,
             "header": header,
             "footer": footer,
-            "button": {key: pick(raw_button, default_button, key) for key in ("bg", "bg_hover", "text", "text_hover")},
-            "palette": _stored_palette(raw_colors.get("palette")),
+            "button": button,
+            "palette": palette,
         },
         "layout": {key: pick(raw_layout, default_layout, key) for key in ("container_width", "content_width")},
         "radius": {key: pick(raw_radius, default_radius, key) for key in ("card", "button", "input")},

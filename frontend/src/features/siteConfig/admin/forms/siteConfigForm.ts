@@ -1,5 +1,6 @@
 import { normalizeHexColor } from '../../../../lib/cssColor';
-import type { SiteConfigReplacePayload, SiteTheme, SiteThemeColors, SiteThemeFonts, SiteThemeScale } from '../../core/types';
+import { PALETTE_KEYS } from '../../core/palette';
+import type { PaletteSource, SiteConfigReplacePayload, SiteTheme, SiteThemeColors, SiteThemeFonts, SiteThemePalette, SiteThemeScale } from '../../core/types';
 import type { ThemeContrast, ThemeMotion, ThemeSpacing, ThemeTextSize } from '../../../../components/tokens/scale';
 import {
 	SITE_THEME_COLOR_KEYS,
@@ -84,6 +85,21 @@ function parseThemeColors(colorValues: Partial<Record<SiteThemeColorKey, string>
 	};
 }
 
+// The palette card's seven circles, sent with every save so a stored palette is never
+// dropped. The backend checks it and sets the page and button colors from it.
+function parsePalette(form: FormData): SiteThemePalette | null {
+	const colors = Object.fromEntries(PALETTE_KEYS.map((key) => [key, normalizeHexColor(readTrimmed(form, `palette_${key}`))]));
+	if (PALETTE_KEYS.some((key) => !colors[key])) return null;
+	const source = readTrimmed(form, 'palette_source');
+	const known: PaletteSource[] = ['human', 'ready', 'orion'];
+	const paletteSource = known.includes(source as PaletteSource) ? (source as PaletteSource) : 'human';
+	return {
+		...colors,
+		source: paletteSource,
+		ready_key: paletteSource === 'ready' ? readOptionalString(form, 'palette_ready_key') : null,
+	};
+}
+
 function parseThemeFonts(form: FormData): SiteThemeFonts | null {
 	const primary = readOptionalString(form, 'primary_font') || 'system-sans';
 	const brand = readOptionalString(form, 'brand_font');
@@ -98,9 +114,11 @@ function parseThemeFonts(form: FormData): SiteThemeFonts | null {
 
 function parseSiteThemeForm(form: FormData): SiteTheme {
 	const fonts = parseThemeFonts(form);
-	const colors = parseThemeColors(
+	const palette = parsePalette(form);
+	const groups = parseThemeColors(
 		readThemeGroup<SiteThemeColorKey>(form, 'theme_colors', SITE_THEME_COLOR_KEYS, normalizeHexColor),
 	);
+	const colors = groups || palette ? { ...(groups ?? {}), palette } : null;
 	return {
 		preset_key: readOptionalString(form, 'theme_preset_key'),
 		fonts,

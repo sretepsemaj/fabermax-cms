@@ -6,7 +6,7 @@ import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminFoldAll from '../../../../components/admin/layout/FoldAll.astro';
 import AdminSaveBar from '../../../../components/admin/actions/SaveBar.astro';
 
-import type { SiteConfig } from '../../core/types';
+import type { ReadyPalette, SiteConfig } from '../../core/types';
 import { resolveSiteTheme } from '../../core/theme';
 import { DEFAULT_SITE_THEME } from '../../core/theme/defaults';
 import SiteBrandingSection from './SiteBrandingSection.astro';
@@ -23,10 +23,11 @@ import {
 
 type Props = {
 	site: SiteConfig;
+	readyPalettes: ReadyPalette[];
 	t: (key: string, fallback: string) => string;
 };
 
-const { site, t } = Astro.props;
+const { site, readyPalettes, t } = Astro.props;
 const spacing = site.theme.scale?.spacing ?? DEFAULT_SITE_THEME.scale.spacing;
 const resolvedTheme = resolveSiteTheme(site.theme);
 const colorFields = getSiteThemeColorFields(resolvedTheme).map((field) => ({
@@ -60,7 +61,13 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 		</AdminCard>
 
 		<AdminCard class="site-config-theme-card">
-			<SiteThemeSection colorFields={colorFields} t={t} />
+			<SiteThemeSection
+				colorFields={colorFields}
+				palette={site.theme.colors?.palette}
+				readyPalettes={readyPalettes}
+				siteName={site.identity.site_name}
+				t={t}
+			/>
 		</AdminCard>
 
 		<AdminCard class="site-config-typography-card">

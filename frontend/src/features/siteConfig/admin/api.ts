@@ -1,7 +1,7 @@
 import { apiFetch } from '../../../lib/api';
 import type { BaseOptions } from '../../../lib/types';
 import { normalizeSiteConfig } from '../core/normalize';
-import type { SiteConfig, SiteConfigReplacePayload } from '../core/types';
+import type { ReadyPalette, SiteConfig, SiteConfigReplacePayload } from '../core/types';
 
 export async function getAdminSiteConfig(options: BaseOptions = {}): Promise<SiteConfig> {
 	const data = await apiFetch<unknown>('/admin/v1/site-config', {
@@ -44,6 +44,15 @@ export async function patchAdminSiteConfig(
 	});
 
 	return normalizeSiteConfig(data);
+}
+
+/** Hand-made palettes to start from, each as it would be stored. */
+export async function getAdminReadyPalettes(options: BaseOptions = {}): Promise<ReadyPalette[]> {
+	const data = await apiFetch<unknown>('/admin/v1/site-config/palettes', {
+		apiBaseUrl: options.apiBaseUrl,
+		headers: options.headers,
+	});
+	return Array.isArray(data) ? (data as ReadyPalette[]) : [];
 }
 
 /** The site's style guide: its look and voice in a few sentences, admin only. */

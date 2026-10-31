@@ -113,6 +113,14 @@ class SiteThemePaletteRead(SiteThemePalette):
     worked_out: SitePaletteWorkedOut | None = None
 
 
+class ReadyPaletteRead(BaseModel):
+    """A hand-made palette an owner can start from (GET /admin/v1/site-config/palettes)."""
+    key: str
+    name: str
+    mode: Literal["light", "dark"]
+    palette: SiteThemePaletteRead
+
+
 class SiteThemeColors(_SiteConfigValue):
     page: SiteThemePageColors | None = None
     header: SiteThemeHeaderColors | None = None

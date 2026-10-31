@@ -8,6 +8,7 @@ from app.schemas.site_config import PALETTE_COLOR_KEYS
 from app.services.errors import DomainError
 from app.services.site_config.palette.contrast import contrast, normalize_hex
 from app.services.site_config.palette.derive import READABLE
+from app.services.site_config.palette.ready import READY_PALETTE_KEYS
 
 _NAMES = {
     "background": "Background",
@@ -53,6 +54,8 @@ def check_palette(palette: dict[str, Any]) -> None:
     if palette.get("source") == "site_colors":
         return
     problems = palette_problems(palette)
+    if palette.get("source") == "ready" and palette.get("ready_key") not in READY_PALETTE_KEYS:
+        problems.append(_detail("ready_key", "That ready palette does not exist.", "palette_ready_key"))
     if problems:
         raise DomainError(
             code="PALETTE_UNREADABLE",

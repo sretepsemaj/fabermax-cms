@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 from app.services.site_config._defaults import default_site_config
-from app.services.site_config.palette import palette_from_site_colors, worked_out_colors
+from app.services.site_config.palette import (
+    palette_from_site_colors,
+    site_colors_from_palette,
+    worked_out_colors,
+)
 from app.services.site_config.palette.contrast import contrast
 
 PALETTE = {
@@ -52,3 +56,12 @@ def test_hover_of_a_nearly_black_color_is_lighter() -> None:
 
 def test_worked_out_colors_need_seven_hex_codes() -> None:
     assert worked_out_colors({**PALETTE, "dark": "rgb(0 0 0)"}) is None
+
+
+def test_a_palette_gives_the_page_and_button_colors() -> None:
+    colors = site_colors_from_palette(PALETTE)
+
+    assert colors["page"]["bg"] == PALETTE["background"]
+    assert colors["page"]["text_muted"] == PALETTE["soft_text"]
+    assert colors["button"]["bg"] == PALETTE["brand"]
+    assert contrast(colors["button"]["bg"], colors["button"]["text"]) >= 4.5

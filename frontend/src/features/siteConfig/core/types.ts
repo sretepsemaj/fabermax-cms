@@ -55,6 +55,14 @@ export type SiteThemePalette = {
 	worked_out?: SitePaletteWorkedOut | null;
 };
 
+// A hand-made palette an owner can start from (GET /admin/v1/site-config/palettes).
+export type ReadyPalette = {
+	key: string;
+	name: string;
+	mode: 'light' | 'dark';
+	palette: SiteThemePalette;
+};
+
 export type SiteThemeColors = {
 	page?: SiteThemePageColors | null;
 	header?: SiteThemeHeaderColors | null;

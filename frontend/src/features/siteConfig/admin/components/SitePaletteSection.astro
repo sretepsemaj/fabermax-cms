@@ -1,0 +1,282 @@
+---
+// The palette: seven circles for the whole site, a live preview, readability warnings,
+// "Start from one color" and ready palettes (orion/workflows/palette-plan.md, C2).
+// The page and button colors come from it when it is saved.
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import Button from '../../../../components/ui/Button.astro';
+import { normalizeHexColor } from '../../../../lib/cssColor';
+import { PALETTE_KEYS, PALETTE_NAMES, wordsOn, type PaletteColors } from '../../core/palette';
+import type { ReadyPalette, SiteThemePalette } from '../../core/types';
+
+type Props = {
+	palette: SiteThemePalette | null | undefined;
+	readyPalettes: ReadyPalette[];
+	siteName: string;
+	t: (key: string, fallback: string) => string;
+};
+
+const { palette, readyPalettes, siteName, t } = Astro.props;
+const colors = Object.fromEntries(
+	PALETTE_KEYS.map((key) => [key, normalizeHexColor(palette?.[key]) ?? '#000000']),
+) as PaletteColors;
+// "site_colors" means none is stored yet; saving the form stores it as the owner's own.
+const source = palette?.source && palette.source !== 'site_colors' ? palette.source : 'human';
+const readyKey = source === 'ready' ? palette?.ready_key ?? '' : '';
+const name = (key: keyof PaletteColors) => t(`admin.site_config.theme.palette.name.${key}`, PALETTE_NAMES[key]);
+const previewStyle = [
+	...PALETTE_KEYS.map((key) => `--palette-${key}:${colors[key]}`),
+	`--palette-on-brand:${wordsOn(colors.brand, colors)}`,
+	`--palette-on-accent:${wordsOn(colors.accent, colors)}`,
+	`--palette-on-dark:${wordsOn(colors.dark, colors)}`,
+].join(';');
+const readyColors = (ready: ReadyPalette) => Object.fromEntries(PALETTE_KEYS.map((key) => [key, ready.palette[key] ?? '']));
+---
+
+<div class="grid gap-5" data-palette-card>
+	<input type="hidden" name="palette_source" value={source} />
+	<input type="hidden" name="palette_ready_key" value={readyKey} />
+
+	<p class="text-sm text-[var(--site-color-text-muted)]">
+		{t('admin.site_config.theme.palette.intro', 'Tap a circle to change it.')}
+	</p>
+
+	<div class="palette-swatches">
+		{PALETTE_KEYS.map((key) => (
+			<label class="palette-swatch">
+				<input class="palette-swatch__input" type="color" name={`palette_${key}`} value={colors[key]} data-palette-color={key} />
+				<span class="palette-swatch__name" data-palette-name={key}>{name(key)}</span>
+				<span class="palette-swatch__hex" data-palette-hex={key}>{colors[key]}</span>
+			</label>
+		))}
+	</div>
+
+	<ul
+		class="palette-problems"
+		data-palette-problems
+		data-template={t('admin.site_config.theme.palette.problem', '{words} is hard to read on {ground}.')}
+		hidden
+	></ul>
+
+	<div class="palette-preview" style={previewStyle} data-palette-preview aria-hidden="true">
+		<div class="palette-preview__page">
+			<p class="palette-preview__title">{siteName}</p>
+			<p class="palette-preview__text">{t('admin.site_config.theme.palette.preview_text', 'Words look like this.')}</p>
+			<p class="palette-preview__soft">{t('admin.site_config.theme.palette.preview_soft', 'Small notes look like this.')}</p>
+			<div class="palette-preview__card">
+				<span class="palette-preview__button">{t('admin.site_config.theme.palette.preview_button', 'Button')}</span>
+				<span class="palette-preview__accent">{name('accent')}</span>
+			</div>
+		</div>
+		<div class="palette-preview__dark">{name('dark')}</div>
+	</div>
+
+	<div class="grid gap-2">
+		<p class="text-sm font-semibold">{t('admin.site_config.theme.palette.one_color', 'Start from one color')}</p>
+		<div class="flex flex-wrap items-center gap-3">
+			<input class="palette-swatch__input palette-seed" type="color" value={colors.brand} data-palette-seed aria-label={name('brand')} />
+			<label class="flex items-center gap-1 text-sm"><input type="radio" name="palette_seed_mode" value="light" checked /> {t('admin.site_config.theme.palette.light', 'Light')}</label>
+			<label class="flex items-center gap-1 text-sm"><input type="radio" name="palette_seed_mode" value="dark" /> {t('admin.site_config.theme.palette.dark', 'Dark')}</label>
+			<Button type="button" variant="outline" tone="neutral" data-palette-make>{t('admin.site_config.theme.palette.make', 'Make palette')}</Button>
+		</div>
+	</div>
+
+	{readyPalettes.length ? (
+		<div class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] p-4">
+			<AdminSection
+				collapsible
+				cardKey="colors-ready"
+				title={t('admin.site_config.theme.palette.ready_title', 'Ready palettes')}
+				description={t('admin.site_config.theme.palette.ready_description', 'Tap one to try it. Nothing changes on the site until you press Save.')}
+			>
+				<div class="palette-ready">
+					{readyPalettes.map((ready) => (
+						<button
+							type="button"
+							class="palette-ready__option"
+							data-palette-ready={ready.key}
+							data-colors={JSON.stringify(readyColors(ready))}
+							aria-pressed={ready.key === readyKey ? "true" : "false"}
+						>
+							<span class="palette-ready__strip" aria-hidden="true">
+								{PALETTE_KEYS.map((key) => <span style={`background:${ready.palette[key]}`}></span>)}
+							</span>
+							<span class="palette-ready__name">{t(`admin.site_config.theme.palette.ready.${ready.key}`, ready.name)}</span>
+						</button>
+					))}
+				</div>
+			</AdminSection>
+		</div>
+	) : null}
+</div>
+
+<script>
+	import { initPaletteCard } from '../palette/card';
+
+	document.querySelectorAll<HTMLElement>('[data-palette-card]').forEach(initPaletteCard);
+</script>
+
+<style>
+	.palette-swatches {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem 0.5rem;
+	}
+	@media (min-width: 40rem) {
+		.palette-swatches {
+			grid-template-columns: repeat(7, minmax(0, 1fr));
+		}
+	}
+	.palette-swatch {
+		display: grid;
+		justify-items: center;
+		gap: 0.25rem;
+		cursor: pointer;
+		text-align: center;
+	}
+	.palette-swatch__input {
+		width: 3rem;
+		height: 3rem;
+		padding: 0;
+		border: 1px solid color-mix(in srgb, var(--site-color-text) 25%, transparent);
+		border-radius: 999px;
+		background: none;
+		cursor: pointer;
+		-webkit-appearance: none;
+		appearance: none;
+	}
+	.palette-swatch__input::-webkit-color-swatch-wrapper {
+		padding: 0;
+	}
+	.palette-swatch__input::-webkit-color-swatch {
+		border: none;
+		border-radius: 999px;
+	}
+	.palette-swatch__input::-moz-color-swatch {
+		border: none;
+		border-radius: 999px;
+	}
+	.palette-swatch__input:focus-visible {
+		outline: 2px solid var(--admin-color-focus-ring);
+		outline-offset: 2px;
+	}
+	.palette-seed {
+		width: 2.5rem;
+		height: 2.5rem;
+	}
+	.palette-swatch {
+		min-width: 0;
+	}
+	.palette-swatch__name {
+		max-width: 100%;
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.2;
+	}
+	.palette-swatch__hex {
+		font-family: ui-monospace, monospace;
+		font-size: 0.75rem;
+		color: var(--site-color-text-muted);
+	}
+	.palette-problems {
+		margin: 0;
+		padding: 0.75rem 1rem 0.75rem 2rem;
+		list-style: disc;
+		border: 1px solid var(--admin-color-warning-border);
+		border-radius: var(--site-radius-card);
+		background: var(--admin-color-warning-bg);
+		color: var(--admin-color-warning-text);
+		font-size: 0.875rem;
+	}
+	.palette-preview {
+		overflow: hidden;
+		border: 1px solid var(--admin-color-field-border);
+		border-radius: var(--site-radius-card);
+	}
+	.palette-preview__page {
+		display: grid;
+		gap: 0.5rem;
+		padding: 1.25rem;
+		background: var(--palette-background);
+		color: var(--palette-text);
+	}
+	.palette-preview__title {
+		margin: 0;
+		font-family: var(--site-font-heading);
+		font-size: 1.375rem;
+		font-weight: 600;
+		color: var(--palette-text);
+	}
+	.palette-preview__text,
+	.palette-preview__soft {
+		margin: 0;
+		color: var(--palette-text);
+	}
+	.palette-preview__soft {
+		font-size: 0.875rem;
+		color: var(--palette-soft_text);
+	}
+	.palette-preview__card {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+		margin-top: 0.25rem;
+		padding: 1rem;
+		border-radius: var(--site-radius-card);
+		background: var(--palette-surface);
+	}
+	.palette-preview__button {
+		padding: 0.5rem 1rem;
+		border-radius: var(--site-radius-button);
+		background: var(--palette-brand);
+		color: var(--palette-on-brand);
+		font-weight: 600;
+	}
+	.palette-preview__accent {
+		padding: 0.25rem 0.75rem;
+		border-radius: 999px;
+		background: var(--palette-accent);
+		color: var(--palette-on-accent);
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+	.palette-preview__dark {
+		padding: 0.75rem 1.25rem;
+		background: var(--palette-dark);
+		color: var(--palette-on-dark);
+		font-size: 0.875rem;
+	}
+	.palette-ready {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+		gap: 0.75rem;
+	}
+	.palette-ready__option {
+		display: grid;
+		gap: 0.5rem;
+		padding: 0.5rem;
+		border: 1px solid var(--admin-color-field-border);
+		border-radius: var(--site-radius-card);
+		background: var(--admin-color-field-bg);
+		color: var(--admin-color-field-text);
+		cursor: pointer;
+		text-align: start;
+	}
+	.palette-ready__option[aria-pressed='true'] {
+		outline: 2px solid var(--admin-color-focus-ring);
+		outline-offset: 1px;
+	}
+	.palette-ready__strip {
+		display: flex;
+		height: 2rem;
+		overflow: hidden;
+		border-radius: calc(var(--site-radius-card) / 2);
+	}
+	.palette-ready__strip span {
+		flex: 1;
+	}
+	.palette-ready__name {
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+</style>
