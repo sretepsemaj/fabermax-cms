@@ -1,16 +1,4 @@
 ---
-import Layout from '../../../layouts/BaseLayout.astro';
-
-import MediaIndexPage from '../../../features/media/admin/components/MediaIndexPage.astro';
-import { requireAdminOrRedirect } from '../../../features/pages/admin/ssr';
-import { loadAdminContext } from '../../../lib/admin/context';
-
-const redirect = await requireAdminOrRedirect(Astro);
-if (redirect) return redirect;
-
-const { t } = await loadAdminContext(Astro, ['admin/media/index']);
+// Media opens straight onto images, the only kind of media so far.
+return Astro.redirect('/admin/media/images', 302);
 ---
-
-<Layout title={t('admin.media.index.page_title', 'Admin Media')}>
-	<MediaIndexPage t={t} />
-</Layout>

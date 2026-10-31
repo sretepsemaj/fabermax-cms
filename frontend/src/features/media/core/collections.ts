@@ -56,3 +56,30 @@ export function mediaCollectionOptionsFromPages(pages: CmsPage[]): MediaCollecti
 			.filter((option) => Boolean(option.value)),
 	);
 }
+
+export type MediaCategoryOptions = Record<string, { value: string; label: string }[]>;
+
+// Each collection's categories, for the Category dropdown: its category pages
+// (/pastels/giclees is "giclees", named by the page title), then the categories
+// its images already use. Keys are collection values.
+export function mediaCategoryOptions(
+	pages: CmsPage[],
+	items: { collection?: string | null; category?: string | null }[] = [],
+): MediaCategoryOptions {
+	const options: MediaCategoryOptions = {};
+	const add = (collection: string, value: string, label: string) => {
+		if (!collection || !value) return;
+		const list = (options[collection] ??= []);
+		if (!list.some((option) => option.value === value)) list.push({ value, label });
+	};
+	for (const page of pages) {
+		if (String(page.template || '').trim().toLowerCase() !== 'media') continue;
+		const { collection, category } = mediaFilterFromPath(page.path);
+		add(collection, category, String(page.title || category).trim() || category);
+	}
+	for (const item of items) {
+		const category = String(item.category || '').trim();
+		add(String(item.collection || '').trim(), category, category.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase()));
+	}
+	return options;
+}
