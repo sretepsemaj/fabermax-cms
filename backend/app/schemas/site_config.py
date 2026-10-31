@@ -74,11 +74,56 @@ class SiteThemeButtonColors(_SiteConfigValue):
     text_hover: str | None = None
 
 
+# Where a palette came from. "site_colors" means none is stored: it is read from the
+# page, button and footer colors, and sending it clears a stored palette.
+PaletteSource = Literal["site_colors", "human", "ready", "orion"]
+# The seven named colors, in the order the admin shows them (palette-plan.md).
+PALETTE_COLOR_KEYS = ("background", "surface", "text", "soft_text", "brand", "accent", "dark")
+
+
+class SiteThemePalette(_SiteConfigValue):
+    """The site's seven named colors. The backend checks each stored palette for
+    readable contrast (services/site_config/palette/)."""
+    background: str | None = None
+    surface: str | None = None
+    text: str | None = None
+    soft_text: str | None = None
+    brand: str | None = None
+    accent: str | None = None
+    dark: str | None = None
+    source: PaletteSource | None = None
+    # The ready palette it started from, when source is "ready".
+    ready_key: str | None = None
+
+
+class SitePaletteWorkedOut(BaseModel):
+    """Read-only colors worked out from the seven, never stored or typed by hand."""
+    brand_hover: str
+    accent_hover: str
+    # Words on Brand, Accent and Dark: whichever reads better.
+    on_brand: str
+    on_accent: str
+    on_dark: str
+    border: str
+    soft_tint: str
+
+
+class SiteThemePaletteRead(SiteThemePalette):
+    # Missing when a color is not a hex code it can be worked out from.
+    worked_out: SitePaletteWorkedOut | None = None
+
+
 class SiteThemeColors(_SiteConfigValue):
     page: SiteThemePageColors | None = None
     header: SiteThemeHeaderColors | None = None
     footer: SiteThemeFooterColors | None = None
     button: SiteThemeButtonColors | None = None
+    palette: SiteThemePalette | None = None
+
+
+class SiteThemeColorsRead(SiteThemeColors):
+    # Always present on a read: the stored palette, or one read from the site's colors.
+    palette: SiteThemePaletteRead | None = None
 
 
 class SiteThemeLayout(_SiteConfigValue):
@@ -127,6 +172,10 @@ class SiteTheme(_SiteConfigValue):
     scale: SiteThemeScale | None = None
 
 
+class SiteThemeRead(SiteTheme):
+    colors: SiteThemeColorsRead | None = None
+
+
 class SiteSeoDefaults(_SiteConfigValue):
     title: str | None = None
     description: str | None = None
@@ -151,7 +200,7 @@ class SiteConfigUpdate(_SiteConfigValue):
 class SiteConfigRead(BaseModel):
     id: int
     identity: SiteIdentityRead
-    theme: SiteTheme
+    theme: SiteThemeRead
     seo_defaults: SiteSeoDefaults
     updated_at: datetime
 

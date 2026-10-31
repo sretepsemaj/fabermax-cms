@@ -104,7 +104,7 @@ def test_put_site_config_returns_only_nested_colors(admin_client: TestClient) ->
     res = admin_client.put(URL, json=SITE_CONFIG_UPDATE)
 
     colors = assert_api_success(res, resource=RESOURCE, action="update")["data"]["theme"]["colors"]
-    assert set(colors) == {"page", "header", "footer", "button"}
+    assert set(colors) == {"page", "header", "footer", "button", "palette"}
 
 
 def test_put_site_config_rejects_theme_primary_font(admin_client: TestClient) -> None:

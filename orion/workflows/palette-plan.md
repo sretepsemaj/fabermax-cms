@@ -1,6 +1,6 @@
 # Palette Plan: Seven Colors for the Site, the Sections and the Admin
 
-Status: drafted 2026-10-31. Nothing built yet. Next: C1.
+Status: drafted 2026-10-31. C1 done (palette in the data). Next: C2.
 
 ## Goal
 
@@ -121,6 +121,23 @@ Worked out from these, never typed by hand:
   brand). People building by hand can pick too; Orion just does it
   better.
 - The screenshot check runs before and after this change.
+
+### Built in C1
+
+- `services/site_config/palette/`: `contrast.py` (hex codes, mixing,
+  contrast), `derive.py` (a palette read from the site's colors; the
+  worked-out colors), `rules.py` (the check before a palette is stored).
+- Every read has `theme.colors.palette`: the stored one, or one read from
+  the site's colors with `source: "site_colors"`, plus `worked_out`.
+- The check before storing: seven hex codes; Text on Background and on
+  Surface, and Soft text on Background, at least 4.5 to 1. Words on
+  Brand, Accent and Dark are picked to read, so they cannot fail. A
+  refused palette is a 422 with code `PALETTE_UNREADABLE` and one
+  detail per problem.
+- Sending `{"source": "site_colors"}` clears a stored palette.
+- **For C2:** the Site settings form saves with PUT and builds its colors
+  from its own fields, so a PUT without a palette drops a stored one.
+  C2's palette card must send the palette with every save.
 
 ## Ready palettes
 

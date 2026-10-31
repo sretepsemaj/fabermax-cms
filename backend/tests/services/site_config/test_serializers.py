@@ -57,3 +57,35 @@ def test_serialize_site_config_resolves_logo_paths_from_media_key() -> None:
     identity = serialize_site_config(row, logo_media_resolver=media.get).identity
 
     assert (identity.logo_path, identity.logo_thumb_path) == ("/media/logo.webp", "/media/logo-thumb.webp")
+
+
+def test_a_site_without_a_palette_reads_one_from_its_colors() -> None:
+    row = _row(theme={"colors": {"page": {"bg": "#ffffff"}, "button": {"bg": "#0f766e"}}})
+
+    palette = serialize_site_config(row).theme.colors.palette  # type: ignore[union-attr]
+
+    assert palette is not None
+    assert (palette.source, palette.background, palette.brand) == ("site_colors", "#ffffff", "#0f766e")
+    assert palette.worked_out is not None
+
+
+def test_a_stored_palette_is_read_as_stored() -> None:
+    stored = {
+        "background": "#FFFFFF", "surface": "#f4f4f5", "text": "#18181b", "soft_text": "#52525b",
+        "brand": "#be123c", "accent": "#0f766e", "dark": "#18181b", "source": "orion",
+    }
+    row = _row(theme={"colors": {"palette": stored}})
+
+    palette = serialize_site_config(row).theme.colors.palette  # type: ignore[union-attr]
+
+    assert palette is not None
+    assert (palette.source, palette.background, palette.brand) == ("orion", "#ffffff", "#be123c")
+
+
+def test_a_stored_palette_missing_a_color_reads_from_the_site_colors() -> None:
+    row = _row(theme={"colors": {"palette": {"background": "#ffffff", "source": "human"}}})
+
+    palette = serialize_site_config(row).theme.colors.palette  # type: ignore[union-attr]
+
+    assert palette is not None
+    assert palette.source == "site_colors"

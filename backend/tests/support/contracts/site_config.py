@@ -20,6 +20,11 @@ COLOR_SURFACE_KEYS = {
     "footer": {"bg", "text", "border"},
     "button": {"bg", "bg_hover", "text", "text_hover"},
 }
+PALETTE_KEYS = {
+    "background", "surface", "text", "soft_text", "brand", "accent", "dark", "source", "ready_key", "worked_out",
+}
+PALETTE_SOURCES = {"site_colors", "human", "ready", "orion"}
+WORKED_OUT_KEYS = {"brand_hover", "accent_hover", "on_brand", "on_accent", "on_dark", "border", "soft_tint"}
 LAYOUT_KEYS = {"container_width", "content_width"}
 RADIUS_KEYS = {"card", "button", "input"}
 SCALE_CHOICES = {
@@ -63,13 +68,25 @@ def assert_site_theme_contract(theme: Any) -> None:
 
     colors = theme["colors"]
     assert isinstance(colors, dict), "theme.colors must be an object"
-    expected_color_keys = set(COLOR_SURFACE_KEYS)
+    expected_color_keys = set(COLOR_SURFACE_KEYS) | {"palette"}
     assert set(colors.keys()) == expected_color_keys, (
         f"theme.colors keys mismatch: missing {expected_color_keys - set(colors)}, "
         f"extra {set(colors) - expected_color_keys}"
     )
     for surface, keys in COLOR_SURFACE_KEYS.items():
         _assert_optional_str_object(colors[surface], keys, f"theme.colors.{surface}")
+    assert_palette_contract(colors["palette"])
+
+
+def assert_palette_contract(palette: Any) -> None:
+    """The seven named colors, where they came from, and the colors worked out from them."""
+    assert isinstance(palette, dict), "theme.colors.palette must be an object"
+    assert set(palette) == PALETTE_KEYS, f"theme.colors.palette keys mismatch: {set(palette)}"
+    assert palette["source"] in PALETTE_SOURCES, "theme.colors.palette.source must be one of its choices"
+    worked_out = palette["worked_out"]
+    if worked_out is not None:
+        assert set(worked_out) == WORKED_OUT_KEYS, f"palette.worked_out keys mismatch: {set(worked_out)}"
+        assert all(isinstance(value, str) for value in worked_out.values()), "palette.worked_out values are strings"
 
 
 def assert_site_config_matches_update(

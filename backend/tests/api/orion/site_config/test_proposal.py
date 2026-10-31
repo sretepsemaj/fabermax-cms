@@ -54,7 +54,8 @@ def test_proposal_uses_explicit_owned_theme_and_component_fields() -> None:
     assert proposal.theme.colors.page.border == '#b45309'
     dumped_theme = proposal.theme.model_dump(mode='python')
     assert 'primary_font' not in dumped_theme
-    assert set(dumped_theme['colors']) == {'page', 'header', 'footer', 'button'}
+    # Orion's setup sets the four color groups; the palette stays read from them.
+    assert {key for key, value in dumped_theme['colors'].items() if value is not None} == {'page', 'header', 'footer', 'button'}
 
 
 def test_proposal_keeps_brand_font_separate_from_primary_font() -> None:
