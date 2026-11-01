@@ -11,12 +11,15 @@ import ContactIntroSection from '../../templates/contact/sections/public/Contact
 import ContactDetailsSection from '../../templates/contact/sections/public/ContactDetailsSection.astro';
 import ContactFormBlockSection from '../../templates/contact/sections/public/ContactFormBlockSection.astro';
 import SlotSection from './slot/SlotSection.astro';
+import SceneMotionControls from '../../../../components/motion/SceneMotionControls.astro';
 
 type Props = { content: unknown; registry: PageSectionRegistry; template: string };
 const { content, template } = Astro.props as Props;
 const normalized = normalizePageSectionsContent(content);
+const hasScenes = normalized.sections.some(section => section.type === 'slot_section' && section.settings?.transition === 'scene');
 ---
-<div class="page-sections-v1 grid w-full">
+<div class="page-sections-v1 grid w-full" data-scene-root={hasScenes || undefined}>
+	{hasScenes ? <SceneMotionControls /> : null}
 	{normalized.sections.map((section) => (
 		template === 'content' && section.type === 'content_hero' ? (
 			<ContentHeroSection section={section} />

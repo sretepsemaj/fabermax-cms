@@ -1,0 +1,12 @@
+---
+// Only pages with explicitly selected scenes include this control. It stays
+// hidden without scripting, scroll-timeline support or permission to animate.
+---
+<aside class="fm-scene-tools" aria-label="Scroll effects">
+	<button type="button" class="fm-scene-toggle" data-scene-toggle aria-pressed="true" hidden>Scroll effects: on</button>
+</aside>
+<script>
+	import { initializeScenes } from './scenes';
+	initializeScenes();
+	document.addEventListener('astro:page-load', initializeScenes);
+</script>

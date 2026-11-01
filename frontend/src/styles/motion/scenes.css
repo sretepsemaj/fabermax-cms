@@ -1,0 +1,103 @@
+/* Opt-in, scroll-linked scenes. Normal document flow is never pinned or snapped.
+ * Only the scenery dissolves: text remains fully opaque and selectable.
+ * With no JS, reduced motion or no view-timeline support, this is a still page.
+ */
+.fm-scene {
+	position: relative;
+	isolation: isolate;
+	view-timeline-name: --fm-scene;
+	view-timeline-axis: block;
+	--scene-wash: color-mix(in srgb, var(--site-color-panel) 80%, var(--site-color-bg));
+}
+.fm-scene:nth-of-type(even) {
+	--scene-wash: color-mix(in srgb, var(--site-color-accent) 7%, var(--site-color-bg));
+}
+.fm-scene::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background: linear-gradient(to bottom, transparent, var(--scene-wash) 24%, var(--scene-wash) 76%, transparent);
+	opacity: 0.75;
+}
+/* A scene is one composition, not several unrelated entrance animations.
+ * This also prevents older reveal roles from making its words faint. */
+.fm-scene :is(.fm-reveal, .fm-enter, .fm-drift) {
+	animation: none;
+	opacity: 1;
+	transform: none;
+}
+
+@keyframes fm-scene-camera {
+	from { transform: translateY(var(--site-motion-scene-distance)) scale(var(--site-motion-scene-scale)); }
+	25%, 75% { transform: none; }
+	to { transform: translateY(calc(var(--site-motion-scene-distance) * -1)) scale(var(--site-motion-scene-scale)); }
+}
+@keyframes fm-scene-dissolve {
+	from, to { opacity: 0; }
+	30%, 70% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		/* The enhancement is enabled by a tiny capability check. No JS remains still. */
+		[data-scene-ready]:not([data-scenes-paused]) .fm-scene > section {
+			transform-origin: center;
+			animation: fm-scene-camera linear both;
+			animation-timeline: --fm-scene;
+			animation-range: cover;
+		}
+		[data-scene-ready]:not([data-scenes-paused]) .fm-scene::before {
+			animation: fm-scene-dissolve linear both;
+			animation-timeline: --fm-scene;
+			animation-range: cover;
+		}
+	}
+}
+
+/* Keyboard interaction must never move a focused target away from the user. */
+.fm-scene:focus-within > section,
+[data-site-motion='none'] .fm-scene > section,
+[data-site-motion='none'] .fm-scene::before {
+	animation: none !important;
+	transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	.fm-scene > section, .fm-scene::before { animation: none !important; transform: none !important; }
+}
+
+/* Leave space for the sticky header when keyboard navigation brings a link
+ * into view. The control is in normal flow, never over the page's words. */
+html:has([data-scene-ready]) { scroll-padding-block: 6rem; }
+.fm-scene a { scroll-margin-block: 6rem; }
+
+.fm-scene-tools { display: none; }
+[data-scene-ready] > .fm-scene-tools {
+	display: flex;
+	justify-content: flex-end;
+	width: 100%;
+	max-width: var(--site-container-width);
+	margin-inline: auto;
+	padding: 0.5rem var(--site-space-page-gutter);
+}
+[data-scene-ready] > .fm-scene:first-of-type {
+	padding-block-start: calc(var(--site-space-6) * 0.5);
+}
+.fm-scene-toggle {
+	min-height: 44px;
+	padding: 0.5rem 0.9rem;
+	border: 1px solid var(--site-color-border);
+	border-radius: var(--site-radius-button);
+	background: var(--site-color-bg);
+	color: var(--site-color-text);
+	font: inherit;
+	font-size: var(--site-text-small);
+	cursor: pointer;
+}
+.fm-scene-toggle[hidden] { display: none; }
+.fm-scene-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@media print {
+	.fm-scene-tools { display: none; }
+	.fm-scene > section, .fm-scene::before { animation: none !important; transform: none !important; }
+}
