@@ -19,10 +19,13 @@ export const booleanOptions: readonly FooterFieldOption<'false' | 'true'>[] = [
 ] as const;
 
 export const layoutPresetOptions: readonly FooterFieldOption<FooterLayoutPreset>[] = [
-	{ value: 'minimal', label: 'Minimal' },
-	{ value: 'brand-links-copyright', label: 'Brand, links, copyright' },
-	{ value: 'columns', label: 'Columns' },
-	{ value: 'centered', label: 'Centered' },
+	{ value: 'brand-links-copyright', label: 'Classic' },
+	{ value: 'compact', label: 'Compact' },
+	{ value: 'columns_v2', label: 'Columns' },
+	{ value: 'centered_v2', label: 'Centered' },
+	{ value: 'minimal', label: 'Minimal (legacy appearance)' },
+	{ value: 'columns', label: 'Columns (legacy appearance)' },
+	{ value: 'centered', label: 'Centered (legacy appearance)' },
 ] as const;
 
 export const contentWidthOptions: readonly FooterFieldOption<FooterContentWidth>[] = [

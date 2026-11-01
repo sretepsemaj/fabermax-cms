@@ -5,6 +5,8 @@ import type {
 	FooterSocialLink,
 } from '../../core/types';
 
+import { FOOTER_LAYOUT_PRESETS } from '../../core/types';
+
 /** Body for PUT /admin/v1/footer (FooterReplace). */
 export type FooterReplacePayload = Omit<FooterSettings, 'id' | 'updated_at'>;
 
@@ -48,7 +50,7 @@ export function parseFooterSettingsForm(form: FormData): FooterReplacePayload {
 		enabled: parseBool(form, 'enabled'),
 		layout_preset: assertOneOf(
 			readTrimmed(form, 'layout_preset'),
-			['minimal', 'brand-links-copyright', 'columns', 'centered'] as const,
+			FOOTER_LAYOUT_PRESETS,
 			'Layout preset',
 		),
 		content_width: assertOneOf(

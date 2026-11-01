@@ -1,0 +1,111 @@
+/* Opt-in layouts only. Original preset keys keep their delivered appearance. */
+.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='columns_v2'], [data-footer-layout='centered_v2']) {
+	--footer-gap: var(--site-space-4, 2rem);
+	--footer-muted: color-mix(in srgb, var(--site-color-footer-text) 80%, var(--site-color-footer-bg));
+}
+
+.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='columns_v2'], [data-footer-layout='centered_v2']) :is(.footer-brand, .footer-links, .footer-links > div, .footer-meta) {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='columns_v2'], [data-footer-layout='centered_v2']) .footer-empty {
+	display: none;
+}
+
+.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='columns_v2'], [data-footer-layout='centered_v2']) .footer-body {
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--footer-gap);
+}
+
+.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='columns_v2'], [data-footer-layout='centered_v2']) .footer-links {
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--footer-gap);
+}
+
+.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='columns_v2'], [data-footer-layout='centered_v2']) .footer-brand p,
+.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='columns_v2'], [data-footer-layout='centered_v2']) .footer-meta {
+	color: var(--footer-muted);
+}
+
+.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='columns_v2'], [data-footer-layout='centered_v2']) .footer-meta {
+	border-color: var(--site-color-footer-border);
+}
+
+.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='columns_v2'], [data-footer-layout='centered_v2']) a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	max-width: 100%;
+}
+
+.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='columns_v2'], [data-footer-layout='centered_v2']) a:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 4px;
+}
+
+.fm-footer[data-footer-layout='compact'] .footer-links ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--footer-gap);
+}
+
+.fm-footer[data-footer-layout='columns_v2'] .footer-container {
+	gap: var(--site-space-5, 3rem);
+}
+
+.fm-footer[data-footer-layout='columns_v2'] .footer-links ul {
+	display: grid;
+	gap: 0.25rem;
+}
+
+.fm-footer[data-footer-layout='centered_v2'] .footer-body,
+.fm-footer[data-footer-layout='centered_v2'] .footer-brand {
+	justify-items: center;
+	text-align: center;
+}
+
+.fm-footer[data-footer-layout='centered_v2'] .footer-identity {
+	align-items: center;
+	justify-content: center;
+}
+
+.fm-footer[data-footer-layout='centered_v2'] .footer-links ul {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 0 var(--footer-gap);
+}
+
+.fm-footer[data-footer-layout='centered_v2'] .footer-meta {
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+
+.fm-footer[data-footer-layout='centered_v2'] .footer-social {
+	justify-content: center;
+}
+
+/* Explicit link arrangement remains useful within each overall layout. */
+.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='centered_v2']) .footer-links[data-link-layout='stacked'] ul {
+	display: grid;
+}
+
+@media (min-width: 48rem) {
+	.fm-footer[data-footer-layout='compact'] .footer-body {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		align-items: center;
+	}
+	.fm-footer[data-footer-layout='columns_v2'] .footer-body {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		gap: var(--site-space-6, 4rem);
+	}
+	.fm-footer[data-footer-layout='columns_v2'] .footer-links:has(> div + div),
+	.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='centered_v2']) .footer-links[data-link-layout='columns']:has(> div + div) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.fm-footer:is([data-footer-layout='compact'], [data-footer-layout='columns_v2']) .footer-body:not(:has(.footer-brand)) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

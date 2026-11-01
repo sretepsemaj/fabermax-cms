@@ -53,7 +53,7 @@ def _check_sent_palette(theme: dict) -> None:
         check_palette(palette)
 
 
-def create_default_site_config_row(db: Session) -> SiteConfig:
+def create_default_site_config_row(db: Session, *, commit: bool = True) -> SiteConfig:
     defaults = default_site_config()
     row = SiteConfig(
         site_id=active_site_id(db),
@@ -62,19 +62,19 @@ def create_default_site_config_row(db: Session) -> SiteConfig:
         seo_defaults_json=defaults["seo_defaults"],
     )
     db.add(row)
-    db.commit()
+    db.commit() if commit else db.flush()
     db.refresh(row)
     return row
 
 
-def ensure_site_config_row(db: Session) -> SiteConfig:
+def ensure_site_config_row(db: Session, *, commit: bool = True) -> SiteConfig:
     row = db.execute(
         select(SiteConfig).where(SiteConfig.site_id == active_site_id(db))
     ).scalar_one_or_none()
     if row is not None:
         return row
 
-    return create_default_site_config_row(db)
+    return create_default_site_config_row(db, commit=commit)
 
 
 def replace_site_config(
@@ -101,8 +101,10 @@ def replace_site_config(
 def update_site_config(
     db: Session,
     payload: SiteConfigUpdate,
+    *,
+    commit: bool = True,
 ) -> SiteConfigRead:
-    row = ensure_site_config_row(db)
+    row = ensure_site_config_row(db, commit=commit)
     defaults = default_site_config()
 
     if payload.identity is not None:
@@ -128,7 +130,7 @@ def update_site_config(
         defaults_theme=defaults["theme"],
     )
 
-    db.commit()
+    db.commit() if commit else db.flush()
     db.refresh(row)
 
     return serialize_site_config(row, logo_media_resolver=logo_media_resolver(db))

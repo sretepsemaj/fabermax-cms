@@ -19,9 +19,14 @@ TEXT = BuiltinLayout(
 :scope[data-variant="centered"] .text-head {{ justify-items: center; }}
 @media (min-width: 64rem) {{
   :scope[data-variant="title_beside"] .text {{ grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }}
-}}""",
+}}
+:scope[data-variant="article"] .text {{ max-width: var(--site-content-width); }}
+:scope[data-variant="article"] .text-head {{ max-width: none; }}
+:scope[data-variant="article"] .text-head :is(h1, h2) {{ font-size: var(--site-text-h1); letter-spacing: -0.035em; line-height: 1.1; }}
+:scope[data-variant="article"] .text-body {{ line-height: 1.8; }}""",
     variants=(Variant("left", "Aligned left", "classic"), Variant("centered", "Centered", "calm"),
-              Variant("title_beside", "Title beside the words", "modern")),
+              Variant("title_beside", "Title beside the words", "modern"),
+              Variant("article", "Readable article opening", "modern")),
     job="information",
     page_kinds=("about", "content", "contact"),
     use_when="words to read with no photo: a biography, a CV, policies, longer explanations",

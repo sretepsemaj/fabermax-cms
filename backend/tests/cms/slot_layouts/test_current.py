@@ -27,6 +27,14 @@ def test_a_look_the_template_no_longer_has_is_drawn_as_its_default() -> None:
     assert section["settings"] == {"variant": "cards"}
 
 
+def test_current_layout_preserves_opt_in_page_heading() -> None:
+    stored = _stale(layout="slot_section.text", variant="article")
+    stored["settings"]["heading_level"] = "h1"
+    section = with_current_layouts({"sections": [stored]})["sections"][0]
+    title = section["content"]["tree"][0]["children"][0]["children"][1]
+    assert title["tag"] == "h1"
+
+
 def test_a_custom_layout_is_left_as_stored() -> None:
     custom = _stale(layout="slot_section.custom")
     assert with_current_layouts({"sections": [custom]})["sections"][0] is custom

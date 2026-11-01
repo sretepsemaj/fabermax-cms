@@ -6,18 +6,22 @@ style guide is a note for the owner and Orion, changed only on its own.
 """
 from __future__ import annotations
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.models import SiteConfig
 from app.schemas.site_config import StyleGuideRead
 from app.services.site_config.commands import ensure_site_config_row
+from app.services.sites.context import existing_site_id
 
 
 def get_style_guide(db: Session) -> StyleGuideRead:
-    return StyleGuideRead(style_guide=ensure_site_config_row(db).style_guide or "")
+    row = db.execute(select(SiteConfig).where(SiteConfig.site_id == existing_site_id(db))).scalar_one_or_none()
+    return StyleGuideRead(style_guide=(row.style_guide or "") if row else "")
 
 
-def set_style_guide(db: Session, text: str) -> StyleGuideRead:
-    row = ensure_site_config_row(db)
+def set_style_guide(db: Session, text: str, *, commit: bool = True) -> StyleGuideRead:
+    row = ensure_site_config_row(db, commit=commit)
     row.style_guide = text.strip()
-    db.commit()
+    db.commit() if commit else db.flush()
     return StyleGuideRead(style_guide=row.style_guide)

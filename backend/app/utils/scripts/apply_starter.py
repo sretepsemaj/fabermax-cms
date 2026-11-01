@@ -7,6 +7,12 @@ Without --apply nothing changes: it lists the pages it would create, keep
 or replace. --apply creates the missing pages, unpublished; a page whose
 address is taken is kept, unless --replace, which swaps its sections for
 the recipe's. Back up real data before --replace.
+
+--design also applies the starter's coordinated header/footer/theme in the
+same transaction. A site with existing pages needs --replace-design as an
+explicit opt-in (even for planning); this does not replace page content.
+Use a disposable development site to review the roofing scaffold. It is
+not finished sample copy and must not be published as a real business.
 """
 from __future__ import annotations
 
@@ -39,7 +45,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--starter", required=True, choices=sorted(STARTERS), help="Which starter.")
     parser.add_argument("--apply", action="store_true", help="Create the pages.")
     parser.add_argument("--replace", action="store_true", help="Also swap the sections of pages already there.")
+    parser.add_argument("--design", action="store_true", help="Also apply the starter's coordinated header/footer/theme.")
+    parser.add_argument("--replace-design", action="store_true", help="Allow --design to change a site that already has pages; keeps content.")
     args = parser.parse_args(argv)
+    if args.replace_design and not args.design:
+        parser.error("--replace-design requires --design")
+    options = {"replace": args.replace, "apply_design": args.design, "replace_design": args.replace_design}
     starter = STARTERS[args.starter]
     init_db()
     with SessionLocal() as db:
@@ -48,13 +59,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"No site with the slug {args.site!r}", file=sys.stderr)
             return 1
         with use_site(site.id):
-            if not args.apply:
-                report = plan_starter_db(db, starter, replace=args.replace)
-                print("\n".join([f"{starter.label} on {args.site} would do:", *report.lines()]))
-                print("Nothing was changed. Add --apply to do it.")
-                return 0
             try:
-                report = apply_starter_db(db, starter, replace=args.replace)
+                if not args.apply:
+                    report = plan_starter_db(db, starter, **options)
+                    print("\n".join([f"{starter.label} on {args.site} would do:", *report.lines()]))
+                    print("Nothing was changed. Add --apply to do it.")
+                    return 0
+                report = apply_starter_db(db, starter, **options)
             except DomainError as exc:
                 print(f"Refused: {exc}", file=sys.stderr)
                 return 1

@@ -19,6 +19,14 @@ export const HEADER_NAV_LAYOUT_PRESETS: readonly HeaderNavLayoutPresetDefinition
 		navAlign: 'end',
 	},
 	{
+		value: 'theme_inline_split',
+		label: 'Inline, aligned with page theme',
+		containerLayout: 'inline-split',
+		brandAlign: 'start',
+		brandDirection: 'normal',
+		navAlign: 'end',
+	},
+	{
 		value: 'logo-left-links-below-site-left',
 		label: 'Logo left / site name + links below left',
 		containerLayout: 'below',

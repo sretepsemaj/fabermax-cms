@@ -1,8 +1,9 @@
-export type FooterLayoutPreset =
-	| 'minimal'
-	| 'brand-links-copyright'
-	| 'columns'
-	| 'centered';
+// Original keys retain their original rendering; new designs are opt-in.
+export const FOOTER_LAYOUT_PRESETS = [
+	'minimal', 'brand-links-copyright', 'columns', 'centered',
+	'compact', 'columns_v2', 'centered_v2',
+] as const;
+export type FooterLayoutPreset = typeof FOOTER_LAYOUT_PRESETS[number];
 
 export type FooterContentWidth = 'site' | 'wide' | 'full';
 export type FooterTextDirection = 'ltr' | 'rtl';

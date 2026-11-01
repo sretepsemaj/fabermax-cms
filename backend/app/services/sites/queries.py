@@ -15,14 +15,19 @@ def get_default_site(db: Session) -> Site:
     installation without any site gets one, like the settings tables create
     their row on first use.
     """
+    site = find_default_site(db)
+    return site if site is not None else create_site(db, name="My Site")
+
+
+def find_default_site(db: Session) -> Site | None:
+    """Resolve the default without creating anything (for read-only plans)."""
     if DEFAULT_SITE_SLUG:
         site = db.execute(select(Site).where(Site.slug == DEFAULT_SITE_SLUG)).scalar_one_or_none()
         if site is None:
             raise LookupError(f"CMS_DEFAULT_SITE={DEFAULT_SITE_SLUG!r} does not name an existing site")
         return site
 
-    site = db.execute(select(Site).order_by(Site.id).limit(1)).scalar_one_or_none()
-    return site if site is not None else create_site(db, name="My Site")
+    return db.execute(select(Site).order_by(Site.id).limit(1)).scalar_one_or_none()
 
 
 ORIGINAL_SITE_ID = 1

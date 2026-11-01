@@ -147,6 +147,13 @@ def test_get_footer_reads_legacy_content_through_normalizer(admin_client: TestCl
     assert footer["content"]["custom_links"] == []
 
 
+@pytest.mark.parametrize("preset", ["compact", "columns_v2", "centered_v2"])
+def test_put_footer_persists_opt_in_layout(admin_client: TestClient, preset: str) -> None:
+    res = admin_client.put(URL, json={**FOOTER_UPDATE, "layout_preset": preset})
+    assert_api_success(res, resource=RESOURCE, action="update")
+    assert _get_footer(admin_client)["layout_preset"] == preset
+
+
 def test_put_footer_rejects_unknown_layout_preset(admin_client: TestClient) -> None:
     payload = {**FOOTER_UPDATE, "layout_preset": "not-a-layout"}
 

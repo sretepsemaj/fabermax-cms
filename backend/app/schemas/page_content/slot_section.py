@@ -14,6 +14,7 @@ from pydantic import Field, field_validator, model_validator
 
 from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS, CUSTOM_LAYOUT
 from app.cms.slot_layouts.css import MAX_CSS, scoped_css
+from app.cms.slot_layouts.headings import heading_tree
 from app.cms.slot_layouts.html import MAX_SOURCE, compile_layout
 from app.cms.slot_layouts.values import check_values
 
@@ -81,8 +82,13 @@ class SlotSection(SectionBase):
             self.settings["variant"] = variant if variant in known else builtin.default_variant
         elif self.layout == CUSTOM_LAYOUT and not self.content.source:
             raise ValueError("a custom layout needs its HTML")
+        if "transition" in self.settings and self.settings["transition"] not in ("none", "scene"):
+            raise ValueError("transition must be none or scene")
+        heading_level = self.settings.get("heading_level")
+        if heading_level is not None and heading_level not in ("h1", "h2"):
+            raise ValueError("heading_level must be h1 or h2")
         compiled = compile_layout(self.content.source)
-        self.content.tree = compiled.tree
+        self.content.tree = heading_tree(compiled.tree, heading_level)
         self.content.slots = compiled.slots
         self.content.scoped_css = scoped_css(self.content.css, f'[data-slot-section="{self.id}"]')
         # After a layout change, values for slots it no longer has are dropped, not refused.

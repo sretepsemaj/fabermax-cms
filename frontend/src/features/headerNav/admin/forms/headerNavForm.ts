@@ -3,7 +3,8 @@ export type HeaderNavReplacePayload = {
 		| 'logo-site-inline-split'
 		| 'logo-left-links-below-site-left'
 		| 'logo-site-center-links-below-center'
-		| 'stacked-centered';
+		| 'stacked-centered'
+		| 'theme_inline_split';
 	sticky: boolean;
 	header_height: 'compact' | 'standard' | 'tall' | 'xtall';
 	content_width: 'site' | 'wide' | 'full';
@@ -47,6 +48,7 @@ export function parseHeaderNavSettingsForm(form: FormData): HeaderNavReplacePayl
 			'logo-left-links-below-site-left',
 			'logo-site-center-links-below-center',
 			'stacked-centered',
+			'theme_inline_split',
 		] as const,
 		'Layout preset',
 	);

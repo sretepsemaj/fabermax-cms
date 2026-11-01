@@ -48,9 +48,20 @@ HERO = BuiltinLayout(
 :scope[data-variant="centered"] .hero-copy {{ justify-items: center; order: 1; }}
 :scope[data-variant="centered"] .hero-media {{ order: 2; width: 100%; }}
 :scope[data-variant="centered"] .hero-photo {{ aspect-ratio: 16 / 9; }}
-:scope[data-variant="centered"] .hero-actions {{ justify-content: center; }}""",
+:scope[data-variant="centered"] .hero-actions {{ justify-content: center; }}
+:scope[data-variant="editorial"] .hero-copy {{ order: 1; }}
+:scope[data-variant="editorial"] .hero-media {{ order: 2; }}
+:scope[data-variant="editorial"] .hero-photo {{ aspect-ratio: 5 / 4; object-position: center; border-radius: 0; }}
+:scope[data-variant="editorial"] .hero-title {{ max-width: 11ch; letter-spacing: -0.045em; line-height: 1.02; }}
+:scope[data-variant="editorial"] .hero-intro {{ max-width: 32ch; }}
+:scope[data-variant="editorial"] .hero-eyebrow {{ color: var(--site-color-accent); }}
+@media (min-width: 64rem) {{
+  :scope[data-variant="editorial"] .hero {{ grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--site-space-5); }}
+  :scope[data-variant="editorial"] .hero-photo {{ aspect-ratio: 4 / 5; }}
+}}""",
     variants=(Variant("beside", "Words beside a large photo", "classic"), Variant("over_photo", "Words over a full-width photo", "bold"),
-              Variant("centered", "Words centered, a wide photo below", "calm")),
+              Variant("centered", "Words centered, a wide photo below", "calm"),
+              Variant("editorial", "Editorial title beside an architectural image", "modern")),
     job="opening",
     page_kinds=("home", "about", "content"),
     use_when="the top of a page: who this is and what they offer, in one line, with a photo and a way in",

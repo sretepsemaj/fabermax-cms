@@ -65,6 +65,12 @@ def test_put_header_nav_returns_updated_values(admin_client: TestClient) -> None
         assert header_nav[key] == expected, key
 
 
+def test_put_header_nav_persists_theme_aligned_layout(admin_client: TestClient) -> None:
+    res = admin_client.put(URL, json={**HEADER_NAV_UPDATE, "layout_preset": "theme_inline_split"})
+    assert_api_success(res, resource=RESOURCE, action="update")
+    assert _get_header_nav(admin_client)["layout_preset"] == "theme_inline_split"
+
+
 def test_put_header_nav_persists(admin_client: TestClient) -> None:
     admin_client.put(URL, json=HEADER_NAV_UPDATE)
 
