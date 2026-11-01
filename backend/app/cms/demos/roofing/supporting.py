@@ -11,21 +11,6 @@ SERVICES = DemoPage(
     ),
 )
 
-PROJECTS = DemoPage(
-    seo_title="Architectural concept gallery | Roofline Studio demo",
-    seo_description="View original architectural illustrations created for the Roofline Studio roofing demo. These are design concepts, not customer projects or repair photographs.",
-    sections=(
-        {"eyebrow": "Concept gallery", "title": "Space for work worth showing.",
-         "body": "A real project gallery should show the contractor's own work, with permission and accurate descriptions. For this private example, we have created architectural illustrations instead.\n\nNo image here depicts a completed roofing job, a customer's home or a before-and-after result."},
-        {"title": "Three original studies.", "intro": "Form, material and detail—drawn for this demonstration.", "photos": [
-            {"photo": image("roofline"), "caption": "Study 01 / A quiet roofline. Original illustration; not a completed project."},
-            {"photo": image("detail"), "caption": "Study 02 / Light and clay. Original illustration; not a completed project."},
-            {"photo": image("materials"), "caption": "Study 03 / Layered forms. Original illustration; not a construction specification."},
-        ]},
-        invitation(),
-    ),
-)
-
 ABOUT = DemoPage(
     seo_title="A website designed around clarity | Roofline Studio demo",
     seo_description="Meet the idea behind Roofline Studio: a fictional roofing brand demonstrating coordinated design, useful content and clear next steps. Built with FaberMax.",

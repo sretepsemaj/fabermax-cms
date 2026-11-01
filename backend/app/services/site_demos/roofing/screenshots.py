@@ -33,6 +33,18 @@ def screenshot_demo(dist: Path, output: Path) -> dict:
                         h1_count: document.querySelectorAll('h1').length,
                         forms: document.querySelectorAll('form').length
                     })""")
+                    portfolio = page.locator('[data-variant="editorial"] .photos-list')
+                    if portfolio.count():
+                        facts["portfolio"] = portfolio.evaluate("""el => {
+                            const cards = [...el.querySelectorAll('.photos-item')];
+                            const boxes = cards.map(c => c.getBoundingClientRect());
+                            const readable = cards.every(c => c.querySelector('.photos-title')?.textContent.trim()
+                                && c.querySelector('.photos-caption')?.textContent.trim() && c.querySelector('a[href]'));
+                            const wholeImages = [...el.querySelectorAll('img')].every(i => getComputedStyle(i).objectFit === 'contain');
+                            const layout = boxes.length < 2 || (innerWidth >= 1024 ? boxes[0].width > boxes[1].width
+                                : boxes.every((box, i) => i === 0 || box.top > boxes[i - 1].top));
+                            return readable && wholeImages && layout;
+                        }""")
                     name = path.strip("/").replace("/", "-") or "home"
                     page.screenshot(path=str(output / f"{name}-{width}.png"), full_page=True, animations="disabled")
                     # Real details disclosure, keyboard operation, not just a styled question.
@@ -53,7 +65,7 @@ def screenshot_demo(dist: Path, output: Path) -> dict:
         finally:
             browser.close()
     report = {"pages": results, "passed": all(
-        not r["overflow"] and not r["broken_images"] and r["h1_count"] == 1 and not r["forms"] and r.get("faq_opens", True) and r.get("mobile_menu", True)
+        not r["overflow"] and not r["broken_images"] and r["h1_count"] == 1 and not r["forms"] and r.get("faq_opens", True) and r.get("mobile_menu", True) and r.get("portfolio", True)
         for r in results
     )}
     (output / "checks.json").write_text(json.dumps(report, indent=2))

@@ -21,7 +21,7 @@ ROOFING = SiteStarter(
     pages=(
         PageRecipe("Home", "/", "home", (
             _s("hero", "editorial", opening=True, scene=True), _s("card_row", "three_across", scene=True),
-            _s("feature_split", "photo_left", scene=True), _s("process", "numbers", scene=True),
+            _s("gallery_strip", "editorial", scene=True), _s("process", "numbers", scene=True),
             _s("call_to_action", "accent", scene=True),
         ), in_menu=False),
         PageRecipe("Services", "/services", "content", (
@@ -32,7 +32,7 @@ ROOFING = SiteStarter(
             _s("process", "numbers", scene=True), _s("faq", "title_beside", scene=True), _s("call_to_action", "accent", scene=True),
         ), in_menu=False),
         PageRecipe("Projects", "/projects", "content", (
-            _s("text", "article", opening=True), _s("gallery_strip", "grid"), _s("call_to_action", "soft"),
+            _s("text", "article", opening=True), _s("gallery_strip", "editorial"), _s("call_to_action", "soft"),
         )),
         PageRecipe("About", "/about", "content", (
             _s("feature_split", "photo_left", opening=True), _s("process", "numbers"), _s("call_to_action", "soft"),

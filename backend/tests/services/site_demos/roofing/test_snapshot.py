@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.cms.demos.roofing import PAGES
+from app.cms.demos.roofing.projects import project_studies
 from app.cms.design_families import DESIGN_FAMILIES
 from app.cms.starters.roofing import ROOFING
 from app.models import Site
@@ -44,6 +45,20 @@ def test_demo_scenes_are_opt_in_and_leave_the_guide_still() -> None:
     assert all(s["settings"].get("transition") == "scene" for s in pages["/"]["content"]["sections"])
     guide = pages["/guides/planning-a-roofing-enquiry"]
     assert all("transition" not in s["settings"] for s in guide["content"]["sections"])
+
+
+def test_home_and_projects_use_the_reusable_editorial_gallery() -> None:
+    pages = {page["path"]: page for page in demo_snapshot()["pages"]["items"]}
+    for path in ("/", "/projects"):
+        galleries = [s for s in pages[path]["content"]["sections"] if s["layout"] == "slot_section.gallery_strip"]
+        assert len(galleries) == 1 and galleries[0]["settings"]["variant"] == "editorial"
+        assert len(galleries[0]["content"]["values"]["photos"]) == 3
+
+
+def test_project_sample_values_are_independent() -> None:
+    first = project_studies()
+    first["photos"][0]["title"] = "A site owner's edit"
+    assert project_studies()["photos"][0]["title"] == "A quieter silhouette."
 
 
 def test_demo_snapshot_never_creates_a_database_site(db: Session) -> None:

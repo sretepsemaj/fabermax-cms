@@ -27,7 +27,7 @@ one folder per job (opening, showcase, story, proof, information, next_step):
 | features (card_row) | cards in a row | three across, two across, soft band | all |
 | collection showcase | pieces from a collection, kept up to date | grid, large first, soft band, reveal (name and price on hover) | shops, creative work, makers |
 | moving gallery | one or two rows of a collection's pieces drifting slowly across, words between; name and price on hover | two rows, one row, words first, soft band | makers, shops, creative work |
-| photos (gallery_strip) | a set of photos | row, grid, mosaic | all |
+| photos (gallery_strip) | photos or project studies, with optional labels, titles and links | row, grid, mosaic, editorial (featured study beside supporting cards) | all |
 | quote | one quotation | centered, beside photo, soft band | all |
 | testimonials | what customers say | cards, large, plain | all |
 | questions and answers | a list that opens | stacked, title beside, soft band | all |
@@ -266,6 +266,26 @@ must be enforced for pages, media and APIs, including direct origin access;
 Invitation unlocks review; payment and the agreed service terms unlock
 launch/handover. Preview hosting versus live hosting, and what the first
 year of service includes, must be agreed before offering the package.
+
+## Editorial project showcase
+
+The Photos template now has an opt-in `editorial` look: a large first study
+beside two smaller supporting cards on desktop, a full-width feature on
+tablets, and ordered cards on phones. Additional items flow into rows below;
+one item becomes a feature with its description alongside. Images are shown
+whole rather than cropped in this look.
+
+Its existing `photo` and `caption` fields are unchanged. Optional `label`,
+`title` and `link` fields add context, and remain visible when switching to
+other looks. The existing row/grid/mosaic appearances with legacy data were
+checked in 36 before/after screenshots: all pixel-identical. A 76-case
+rendered matrix covered light/dark themes, phone/desktop, short/long captions,
+missing optional details, mixed image shapes and zero to five items.
+Temporary evidence: `/tmp/gallery-before-editorial/` and
+`/tmp/gallery-after-editorial/`; these are not permanent regression baselines.
+
+The roofing homepage and Projects page use this look with original,
+explicitly fictional studies. The source template remains business-neutral.
 
 ## Growing and retiring templates
 

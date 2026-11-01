@@ -1,4 +1,5 @@
 from .common import DemoPage, image, invitation, link, service_cards
+from .projects import project_studies
 
 HOME = DemoPage(
     seo_title="Roofline Studio | A considered roofing website concept",
@@ -13,13 +14,7 @@ HOME = DemoPage(
             "second_action": link("The approach", "/about"),
         },
         service_cards(),
-        {
-            "eyebrow": "The details matter",
-            "title": "A clearer view, before a bigger decision.",
-            "story": "The best starting point is understanding the problem. What have you noticed? When did it begin? What work has already been done?\n\nThis concept makes room for that conversation: useful explanations, a visible process and a straightforward next step. No invented reviews. No confusing promises.",
-            "photo": image("detail"),
-            "action": link("See the repair page", "/services/roof-repair"),
-        },
+        project_studies(),
         {
             "eyebrow": "A simpler first conversation",
             "title": "From uncertainty to a useful brief.",

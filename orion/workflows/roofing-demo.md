@@ -39,6 +39,10 @@ family. The fixtures are separate from those designs:
 - Hero's new `editorial` look: strong, restrained title and architectural
   image; words come first on mobile. Existing hero looks remain available.
 - Text's new `article` look: readable opening for a long-form page.
+- Photos' new `editorial` look: a featured study beside supporting cards,
+  with optional labels, titles, captions and links. All images are shown
+  whole in this look. Home and Projects share original portfolio fixtures
+  in `backend/app/cms/demos/roofing/projects.py`; content is not in the template.
 - Sections can opt into `settings.heading_level = "h1"` or `"h2"`. The
   backend transforms only the main title, not repeated card/step titles,
   and never mutates the cached template tree. Unset settings preserve the
@@ -79,14 +83,17 @@ not an authenticated internet preview service.
 
 ### Current review artefacts
 
-The current scene-transition build is at `/tmp/fabermax-roofing-scenes-final/`.
-The earlier still-composition review remains at `/tmp/fabermax-roofing-demo/`.
-Both are disposable local artefacts. In the current folder:
+The current editorial-project build is at `/tmp/fabermax-roofing-editorial/`.
+Earlier reviews remain at `/tmp/fabermax-roofing-scenes-final/` and
+`/tmp/fabermax-roofing-demo/`. These are disposable local artefacts.
+In the current folder:
 
 - `dist/`: the rendered website.
 - `review.json`: per-page metadata, headings, references and safety checks.
 - `screenshots/`: seven pages at 390px and 1280px; `checks.json` records
   overflow, broken images, H1s, forms, keyboard FAQ and mobile-menu checks.
+  The portfolio checks also verify the featured-card hierarchy, visible
+  project details, whole-image rendering and ordered mobile cards.
 - `snapshot/` and `public/`: disposable rendering inputs.
 - `server.log` and `server.pid`: current loopback preview process, if running.
 
@@ -119,7 +126,12 @@ to any real site's publication state. Do not upload this output folder.
   images; keyboard-operated FAQs and mobile menu open/close correctly.
 - A test deletes and regenerates disposable snapshot/assets byte-for-byte;
   an unrelated file and the design-family definition remain unchanged.
-- Backend: **1790 passed, 3 skipped**. Ruff/Pyright pass. Frontend check:
+- Gallery-specific review: 76 rendered cases pass, including long/missing
+  captions, mixed image shapes, one/two/three/five items and an empty list.
+  All 36 legacy-look comparisons are pixel-identical. Temporary fixture and
+  results: `/tmp/gallery-design-review.py`, `/tmp/gallery-before-editorial/`
+  and `/tmp/gallery-after-editorial/`.
+- Backend: **1804 passed, 3 skipped**. Ruff/Pyright pass. Frontend check:
   **0 errors**, 15 hints. Frontend build passes.
 
 This is not a search-ranking assessment, comprehensive accessibility audit
@@ -159,6 +171,19 @@ claim that every browser/device has been manually tested.
 
 The current local server still uses **http://127.0.0.1:8787/**. Refresh the
 existing preview; no new port forwarding or public deployment is needed.
+
+## Next real-data trial
+
+The next useful test is approved content, not more made-up material. Start
+with three to six photographs the user owns or has permission to use, plus
+a short factual brief for each: name, what is shown, relevant service and an
+optional verified location/link. Keep the original files and facts as the
+reference; missing details are left empty, never invented.
+
+Use a fresh private, editable CMS site with this same starter and compare
+source material against the rendered result. This is a future input trial,
+not an import performed by this design pass. No contractor content has been
+copied and the existing production sites remain untouched.
 
 ## What comes next
 
