@@ -1,0 +1,58 @@
+---
+/**
+ * "← Admin · Edit this page", over a site's pages for the people who work on
+ * it. Only on the CMS preview (<slug>.cms.fabermax.com) when logged in;
+ * visitors and the published (exported) site never get it. Its colors are
+ * FaberMax's own, not the site's, so it never reads as part of the site.
+ */
+interface Props {
+	/** The admin page that edits what is shown; without it, only "Admin". */
+	editHref?: string;
+}
+
+const { editHref } = Astro.props;
+---
+
+<!-- Room under the footer, so the bar never covers its last line. -->
+<div class="fm-admin-bar-room" aria-hidden="true"></div>
+<nav class="fm-admin-bar" aria-label="Admin">
+	<a class="fm-admin-bar__link" href="/admin"><span aria-hidden="true">←</span> Admin</a>
+	{editHref ? (
+		<>
+			<span class="fm-admin-bar__line" aria-hidden="true"></span>
+			<a class="fm-admin-bar__link" href={editHref}>Edit this page</a>
+		</>
+	) : null}
+</nav>
+
+<style>
+	.fm-admin-bar {
+		position: fixed;
+		inset-block-end: max(1rem, env(safe-area-inset-bottom));
+		inset-inline-start: 1rem;
+		z-index: 90;
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.25rem;
+		border-radius: 999px;
+		background: #18181b;
+		box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+		font: 500 0.9375rem/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif;
+	}
+	.fm-admin-bar__link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		min-height: 44px;
+		padding: 0 1rem;
+		border-radius: 999px;
+		color: #fafafa;
+		text-decoration: none;
+	}
+	.fm-admin-bar__link:hover { background: #3f3f46; }
+	.fm-admin-bar__link:focus-visible { outline: 2px solid #fafafa; outline-offset: 2px; }
+	.fm-admin-bar__line { width: 1px; height: 1.25rem; background: #52525b; }
+	.fm-admin-bar-room { height: 5rem; }
+	@media print { .fm-admin-bar, .fm-admin-bar-room { display: none; } }
+</style>

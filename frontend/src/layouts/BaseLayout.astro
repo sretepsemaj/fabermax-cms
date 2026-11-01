@@ -5,6 +5,7 @@ import '../styles/components.css';
 import HeaderNav from '../features/headerNav/public/components/HeaderNav.astro';
 import CmsFooter from '../features/footer/public/components/CmsFooter.astro';
 import MotionControls from '../components/motion/MotionControls.astro';
+import AdminBar from '../features/adminBar/public/components/AdminBar.astro';
 import OrionAssistant from '../features/orion/admin/components/OrionAssistant.astro';
 import { loadAdminLayoutConfig } from './admin/ssr';
 import { loadSiteConfig as loadPublicLayoutConfig } from './public/ssr';
@@ -22,9 +23,11 @@ interface Props {
 	title?: string;
 	description?: string;
 	canonical?: string;
+	/** For the admin bar: the admin page that edits what this page shows. */
+	editHref?: string;
 }
 
-const { title, description, canonical } = Astro.props;
+const { title, description, canonical, editHref } = Astro.props;
 
 const defaultSiteConfig = {
 	id: 1,
@@ -71,6 +74,9 @@ try {
 	footer = null;
 	navItems = [];
 }
+
+// The admin bar: the site's pages, for the people who work on it, never in an export.
+const showAdminBar = isPublicSite && !isPreview && !Astro.isPrerendered && Astro.locals.siteMember === true;
 
 // FaberMax's own site, on the app's address, is also the way into the app.
 // Customer sites and static exports never get this link.
@@ -172,6 +178,7 @@ if (isAdminPage) {
 		/>
 
 		{isPublicSite ? <MotionControls /> : null}
+		{showAdminBar ? <AdminBar editHref={editHref} /> : null}
 		{isAdminPage ? <OrionAssistant pathname={Astro.url.pathname} messages={orionMessages} /> : null}
 	</body>
 </html>

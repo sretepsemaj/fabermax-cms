@@ -28,7 +28,12 @@ const detailPreset = item?.detail_display_preset === 'vertical' || item?.detail_
 
 ---
 
-<Layout title={pageTitle} description={pageDescription} canonical={Astro.url.toString()}>
+<Layout
+	title={pageTitle}
+	description={pageDescription}
+	canonical={Astro.url.toString()}
+	editHref={item ? `/admin/media/images/edit?file_key=${encodeURIComponent(String(item.file || "").replace(/\.[^.]+$/, ""))}` : undefined}
+>
 	<div class="public-art-page">
 		<a
 			href={fromSitePath(item ? `/${encodeURIComponent(collection)}` : '/')}
