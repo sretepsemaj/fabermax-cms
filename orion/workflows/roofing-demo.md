@@ -1,5 +1,10 @@
 # Roofline Studio: the fictional roofing demonstration
 
+The original fictional example is retained. The user subsequently requested
+an actual-data experiment; the currently served preview on port 8787 is
+that source-based version. See [private-web-import.md](private-web-import.md).
+The fictional build can still be viewed separately using its saved output.
+
 Status: built and reviewed locally on `feat/coordinated-design-starters`.
 Nothing was imported from Rocky Mountain Roofing, deployed to a public
 host, or added to a customer database.
@@ -169,8 +174,9 @@ none, system reduced motion, no-JavaScript and capability-gate fallbacks.
 All pass for the current build. These are targeted Chromium checks, not a
 claim that every browser/device has been manually tested.
 
-The current local server still uses **http://127.0.0.1:8787/**. Refresh the
-existing preview; no new port forwarding or public deployment is needed.
+The scene prototype used **http://127.0.0.1:8787/**. That port now serves the
+separate actual-data experiment; source fixtures and previous rendered
+fictional builds remain available. No public deployment has occurred.
 
 ## Next real-data trial
 

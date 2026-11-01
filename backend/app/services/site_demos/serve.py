@@ -13,6 +13,11 @@ class DemoHandler(SimpleHTTPRequestHandler):
     def end_headers(self) -> None:
         self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
         self.send_header("Cache-Control", "no-store")
+        # Astro can inline its trusted menu/motion scripts. Imported source
+        # scripts are never copied into the rendered proposal.
+        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+                         "img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; "
+                         "frame-src 'none'; object-src 'none'; base-uri 'none'")
         super().end_headers()
 
     def list_directory(self, path: str) -> None:

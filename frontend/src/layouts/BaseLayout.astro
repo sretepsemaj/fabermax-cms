@@ -30,6 +30,10 @@ interface Props {
 
 const { title, description, canonical, editHref } = Astro.props;
 const localDemo = process.env.CMS_LOCAL_DEMO === 'true' && Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR);
+const previewKind = process.env.CMS_LOCAL_PREVIEW_KIND === 'migration' ? 'migration' : 'fictional';
+const previewImageAlt = previewKind === 'migration'
+	? 'Source-site image used in a private migration study.'
+	: 'Original architectural illustration for a fictional roofing design study.';
 
 const defaultSiteConfig = {
 	id: 1,
@@ -138,7 +142,10 @@ if (isAdminPage) {
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
-		{localDemo ? <meta name="robots" content="noindex, nofollow, noarchive" /> : null}
+		{localDemo ? <>
+			<meta name="robots" content="noindex, nofollow, noarchive" />
+			<meta name="format-detection" content="telephone=no,email=no,address=no" />
+		</> : null}
 		{selectedWebFontStylesheets(resolvedTheme.fonts).map((href) => <link rel="stylesheet" href={href} />)}
 		<style is:global set:html={`:root { ${defaultThemeVars}; }`}></style>
 
@@ -158,9 +165,9 @@ if (isAdminPage) {
 			<meta property="og:image" content={demoShareImage} />
 			<meta property="og:image:width" content="1200" />
 			<meta property="og:image:height" content="630" />
-			<meta property="og:image:alt" content="Original architectural illustration for a fictional roofing design study." />
+			<meta property="og:image:alt" content={previewImageAlt} />
 			<meta name="twitter:image" content={demoShareImage} />
-			<meta name="twitter:image:alt" content="Original architectural illustration for a fictional roofing design study." />
+			<meta name="twitter:image:alt" content={previewImageAlt} />
 		</> : null}
 
 		<slot name="head" />
@@ -168,7 +175,7 @@ if (isAdminPage) {
 
 	<body data-site-surface={isPublicSite ? 'public' : 'admin'} data-site-motion={resolvedTheme.scale.motion}>
 		{isPublicSite ? <a class="public-skip-link" href="#main-content">Skip to content</a> : null}
-		{localDemo ? <LocalDemoNotice /> : null}
+		{localDemo ? <LocalDemoNotice kind={previewKind} /> : null}
 		<HeaderNav
 			publicSite={isPublicSite}
 			siteName={siteConfig.identity.site_name}

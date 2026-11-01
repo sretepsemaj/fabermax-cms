@@ -13,6 +13,8 @@ def test_local_server_sets_non_indexing_headers(tmp_path: Path) -> None:
         assert origin.startswith("http://127.0.0.1:")
         assert "noindex" in response.headers["X-Robots-Tag"]
         assert response.headers["Cache-Control"] == "no-store"
+        assert "form-action 'none'" in response.headers["Content-Security-Policy"]
+        assert "connect-src 'none'" in response.headers["Content-Security-Policy"]
 
 
 def test_local_server_does_not_list_directories(tmp_path: Path) -> None:

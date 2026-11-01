@@ -1,5 +1,12 @@
 # Rocky Mountain Roofing: public-source baseline
 
+Update after the fictional starter: the user requested a private actual-data
+experiment. That local-only pass now exists; see
+[private-web-import.md](private-web-import.md) for scope, comparison views,
+limitations and safeguards. The original audit below describes the earlier
+read-only stage, not the current implementation status. No public launch or
+owner invitation has occurred.
+
 Status: initial read-only audit, 2026-11-01. No FaberMax site created,
 no publication, no forms submitted and no changes to the source website.
 The user is a roofing customer; a roofing contract is not itself permission

@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 from sqlalchemy.orm import Session
@@ -199,8 +200,11 @@ def build_static_astro_export(
     public_site_url: str,
     base_path: str = "/",
     local_demo: bool = False,
+    preview_kind: Literal["fictional", "migration"] = "fictional",
 ) -> None:
     destination = ExportBuildSettings(public_site_url=public_site_url, base_path=base_path)
+    if preview_kind not in {"fictional", "migration"}:
+        raise ValueError("Unknown private preview kind")
     if local_demo and urlsplit(destination.public_site_url).hostname not in {"127.0.0.1", "localhost", "::1"}:
         raise ValueError("A local demonstration must use a loopback address")
     if dist_dir.exists():
@@ -214,6 +218,7 @@ def build_static_astro_export(
         "CMS_EXPORT_SNAPSHOT_DIR": str(snapshot_dir),
         # Explicitly off for ordinary exports, even if inherited from the shell.
         "CMS_LOCAL_DEMO": "true" if local_demo else "false",
+        "CMS_LOCAL_PREVIEW_KIND": preview_kind if local_demo else "fictional",
         "CMS_EXPORT_PUBLIC_DIR": str(public_dir),
         "CMS_EXPORT_OUT_DIR": str(dist_dir),
         "CMS_EXPORT_SRC_DIR": str(export_src_dir),

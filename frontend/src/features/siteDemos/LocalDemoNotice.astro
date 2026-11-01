@@ -1,8 +1,10 @@
 ---
 // Rendered only by the explicit local-demo build mode, never by normal exports.
+type Props = { kind?: 'fictional' | 'migration' };
+const migration = Astro.props.kind === 'migration';
 ---
 <aside class="demo-notice" aria-label="Demonstration notice">
-	<p><strong>FaberMax design study</strong><span>Fictional business · Original illustrations · No live enquiries</span></p>
+	<p><strong>{migration ? 'Private migration study' : 'FaberMax design study'}</strong><span>{migration ? 'Source content · Unapproved proposal · Enquiries disabled' : 'Fictional business · Original illustrations · No live enquiries'}</span></p>
 </aside>
 <style>
 	.demo-notice { background: var(--site-color-footer-bg); color: var(--site-color-footer-text); }
