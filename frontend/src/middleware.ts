@@ -73,7 +73,11 @@ export const onRequest = defineMiddleware((context, next) => {
 			});
 		}
 
-		const access = isSitePage(pathname) ? await siteAccess('/public/v1/site-config') : 'open';
+		// A member of the site (the admin read works) sees its pages with the
+		// admin bar; anyone else gets the public read's answer.
+		const member = isSitePage(pathname) && (await siteAccess('/admin/v1/site-config')) === 'open';
+		context.locals.siteMember = member;
+		const access = isSitePage(pathname) && !member ? await siteAccess('/public/v1/site-config') : 'open';
 		if (access === 'login') return context.redirect(appLoginUrl(context.url), 302);
 
 		let response = await next();
