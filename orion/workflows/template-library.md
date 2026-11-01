@@ -21,9 +21,9 @@ one folder per job (opening, showcase, story, proof, information, next_step):
 
 | Template | What it is | Looks | For |
 |---|---|---|---|
-| hero | the first thing visitors see | beside, over photo, centered | all |
+| hero | the first thing visitors see | beside, over photo, centered, editorial | all |
 | story (feature_split) | photo and words | photo left, photo right, soft band | all |
-| text | paragraphs | left, centered, title beside | all |
+| text | paragraphs | left, centered, title beside, article | all |
 | features (card_row) | cards in a row | three across, two across, soft band | all |
 | collection showcase | pieces from a collection, kept up to date | grid, large first, soft band, reveal (name and price on hover) | shops, creative work, makers |
 | moving gallery | one or two rows of a collection's pieces drifting slowly across, words between; name and price on hover | two rows, one row, words first, soft band | makers, shops, creative work |
@@ -169,15 +169,103 @@ The result is a theme, a style guide and a look for every section, shown
 as **before and after screenshots side by side**: the old page and the new
 one. That picture is what convinces people to move.
 
+## Complete design starters: learn from one migration a day
+
+Agreed direction: develop complete, coordinated website starters, beginning
+with a fictional roofing business informed by business requirements, not
+copied website content. Use original sample copy and owned/licensed images;
+no source branding, testimonials or metadata. Real migrations follow with
+owner permission. Aim for one build/migration-and-review cycle a day, not a
+guarantee that every complex site is finished in a day. This section is a
+plan, not shipped functionality.
+
+Implementation sequence and verified code gaps:
+[Coordinated design families and the first roofing starter](design-family-starters-plan.md).
+The first seven-page local fictional example is built; see
+[Roofline Studio demo](roofing-demo.md) for viewing, checks and limitations.
+
+### Save the outfit, not the customer's content
+
+A named design family coordinates the header, footer, theme settings and
+section looks. A business starter combines that family with page recipes
+and content/SEO guidance. For construction, candidate pages are Home,
+Services, Projects, About and Contact; the actual source decides what is
+needed, and empty or unsupported pages are not invented.
+
+The reusable definition references existing pieces rather than copying
+their designs. It contains:
+
+- header and footer preset/settings;
+- theme defaults: fonts, colours, spacing and supported component styles;
+- page recipes: section template keys, looks and ordering;
+- guidance for content and SEO on each page type;
+- neutral examples and reviewed desktop/mobile reference screenshots.
+
+Customer words, photos, logos, contact details and generated metadata stay
+with the site. Deleting a demonstration site must not delete its starter;
+promoting a design into the library must not carry customer data with it.
+
+Headers and footers already have four layout presets each, exposed in
+admin (`schemas/header_nav.py`, `schemas/footer.py`). Start by evaluating
+these, not replacing them blindly. Basic layout presets are not yet a
+saved, coordinated design family. Audit how existing starters can include
+these settings before adding a separate mechanism.
+
+Prefer a new look for a new presentation of the same content, a recipe for
+a new arrangement, and a family for a coordinated visual identity. Add a
+new section template only for a genuinely missing content structure.
+Substantial redesigns should be opt-in looks; applying or changing a
+starter must not silently overwrite a delivered site's content or styling.
+
+### The daily migration and review cycle
+
+1. Inventory source pages, URLs, text, media and metadata; capture before
+   screenshots and retain source references.
+2. Review a proposed site structure, navigation and page recipes. Account
+   for every source page and important content item; record merges,
+   omissions and required redirects explicitly.
+3. Import into a private demonstration site. Keep a faithful source copy;
+   propose rewritten headings and copy separately for approval, preserving
+   facts and voice. Missing facts are questions, not generated claims.
+4. Run a focused SEO pass against the reviewed page content and a short
+   site-wide summary: unique titles/descriptions, sharing metadata,
+   appropriate image descriptions and internal-link suggestions. Save
+   business-specific output with the site, not the starter. Recheck it
+   whenever the content changes.
+5. Use deterministic checks for metadata completeness, canonical URLs,
+   sitemap/indexing rules, heading structure, link/redirect targets and
+   supported structured-data shapes. Review factual accuracy separately;
+   valid markup alone does not prove a claim. Log Orion calls by stage.
+6. Compare before/after at phone and desktop widths. Review content
+   coverage, navigation, header/footer, section composition, long text,
+   image crops, accessibility, forms and other source features. Mark
+   unsupported functionality explicitly rather than imitating it visually.
+7. Improve the reusable pieces revealed by that review; run the existing
+   screenshot regression check. Save the approved combination as a named
+   starter and record remaining gaps, time and model cost.
+
+First deliverable: one reviewed fictional roofing demonstration and its
+reusable starter, with original sample content, a content/SEO review,
+desktop/mobile screenshots and a clear list of unfinished features. For
+later authorised migrations, also require a source-to-destination page map
+and before/after screenshots. Build the family-saving capability from that
+concrete combination rather than designing a large classification system
+in advance. The demo must be deletable without deleting the shared designs.
+
 ## The sales preview
 
-Added 2026-10-30. The same import makes a pitch: import someone's public
-site into a **private preview site** (no search engines, on FaberMax's
+Added 2026-10-30. The same import makes a pitch: with the owner's permission,
+import their public site into a **private preview site** (no search engines, on FaberMax's
 account, not theirs), and send them the before and after with the price:
 "here is your site, modernised; $X to set up, $Y a year to run". If they
 say yes, an invite hands them the site, as signup already works by invite.
 Rules: only for the owner being pitched, since it is their content; never
-published or shown to anyone else; deleted if they say no.
+published or shown to anyone else; deleted if they say no. Preview access
+must be enforced for pages, media and APIs, including direct origin access;
+`noindex` is additional protection against indexing, not authentication.
+Invitation unlocks review; payment and the agreed service terms unlock
+launch/handover. Preview hosting versus live hosting, and what the first
+year of service includes, must be agreed before offering the package.
 
 ## Growing and retiring templates
 
