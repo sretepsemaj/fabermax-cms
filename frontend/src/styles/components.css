@@ -161,11 +161,28 @@
 .fm-marquee { width: max-content; animation: fm-marquee var(--site-motion-marquee, 70s) ease-in-out infinite alternate; animation-play-state: var(--site-motion-marquee-state, running); }
 .fm-marquee-reverse { animation-direction: alternate-reverse; }
 .fm-marquee-frame:hover .fm-marquee, .fm-marquee-frame:focus-within .fm-marquee, [data-marquee-paused] .fm-marquee { animation-play-state: paused; }
+/* fm-loop: a row of photos drifting in one direction forever (fm-loop-reverse or
+   animation-direction: reverse the other way), one full pass per --site-motion-marquee.
+   MotionControls.astro copies the row's pieces once, hidden from screen readers and the
+   keyboard, and marks it data-loop-ready; moving it by half its width then starts the
+   copy exactly where the row began. Pieces space themselves with a margin, not the
+   row's gap, so both halves are the same width. Until the copy is made, and for motion
+   none or a visitor who asks for less motion, the row stands still and can be swiped.
+   Pauses with fm-marquee: pointed at, focused, or its pause button. */
+@keyframes fm-loop {
+	from { transform: translateX(0); }
+	to { transform: translateX(-50%); }
+}
+.fm-loop { width: max-content; }
+.fm-loop[data-loop-ready] { animation: fm-loop var(--site-motion-marquee, 70s) linear infinite; animation-play-state: var(--site-motion-marquee-state, running); }
+.fm-loop-reverse[data-loop-ready] { animation-direction: reverse; }
+.fm-marquee-frame:hover .fm-loop, .fm-marquee-frame:focus-within .fm-loop, [data-marquee-paused] .fm-loop { animation-play-state: paused; }
 /* fm-marquee-controls: where a moving gallery's pause button goes; it holds nothing else. */
 .fm-marquee-controls { display: contents; }
 .fm-marquee-toggle { display: var(--site-motion-toggle, inline-flex); align-items: center; gap: 0.4em; min-height: 44px; padding-inline: 0.75rem; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: var(--site-text-small); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
-	.fm-marquee { animation: none; }
+	.fm-marquee, .fm-loop[data-loop-ready] { animation: none; }
+	[data-loop-copy] { display: none; }
 	.fm-marquee-frame { overflow-x: auto; }
 	.fm-marquee-toggle { display: none; }
 }

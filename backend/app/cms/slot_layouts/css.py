@@ -37,10 +37,13 @@ PROPERTIES = {
     "font-size", "font-weight", "font-style", "font-family", "line-height", "letter-spacing", "text-align",
     "text-transform", "text-decoration", "text-underline-offset", "white-space", "text-wrap", "overflow-wrap", "list-style",
     "transform", "transition", "scroll-snap-type", "scroll-snap-align", "overscroll-behavior-x",
+    # Fading a row in and out at its edges, hiding words but not from screen readers, and
+    # turning a moving row the other way (Banner of pieces).
+    "mask-image", "clip-path", "animation-direction",
 }
 _UNITS = {"px", "rem", "em", "%", "vw", "vh", "svh", "dvh", "ch", "fr", "deg", "s", "ms"}
 _FUNCTIONS = {"var", "calc", "min", "max", "clamp", "color-mix", "repeat", "minmax", "translate", "translatex",
-              "translatey", "scale", "rotate"}
+              "translatey", "scale", "rotate", "linear-gradient", "inset"}
 # Keywords allowed anywhere except where a color or font is expected.
 _COLOR_KEYWORDS = {"transparent", "currentcolor", "inherit", "in", "srgb", "oklab"}
 _COLOR_PROPERTIES = {"color", "background", "background-color", "border-color", "outline", "border", "border-top", "border-right",
