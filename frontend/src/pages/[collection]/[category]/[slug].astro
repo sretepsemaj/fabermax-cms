@@ -1,8 +1,10 @@
 ---
 import Layout from '../../../layouts/BaseLayout.astro';
 
-import { fromSitePath, withBasePath } from '../../../lib/publicPath';
-import { loadImageByPath } from '../../../features/media/images/public/ssr';
+import { fromSitePath } from '../../../lib/publicPath';
+import { loadCategoryImages } from '../../../features/media/images/public/ssr';
+import { loadPage } from '../../../features/pages/public/ssr';
+import PieceDetail from '../../../features/media/images/public/components/PieceDetail.astro';
 import type { ImageMediaItem } from '../../../features/media/images/core/types';
 
 export const prerender = false;
@@ -11,13 +13,28 @@ const collection = Astro.params.collection ? String(Astro.params.collection) : '
 const category = Astro.params.category ? String(Astro.params.category) : '';
 const slug = Astro.params.slug ? String(Astro.params.slug) : '';
 
-let item: ImageMediaItem | null = null;
+// The piece and the rest of its category (for the arrows and "More ..."), in the site's order.
+let categoryPieces: ImageMediaItem[] = [];
 try {
-	if (collection && category && slug) {
-		item = await loadImageByPath(Astro, { collection, category, slug });
-	}
+	categoryPieces = collection && category && slug ? await loadCategoryImages(Astro, { collection, category }) : [];
 } catch {
-	item = null;
+	categoryPieces = [];
+}
+const item: ImageMediaItem | null = categoryPieces.find((piece) => piece.slug === slug) ?? null;
+if (!item) Astro.response.status = 404;
+
+// The category's own page names it ("Tagua Line"); without one, its address does.
+const categoryPath = `/${collection}/${category}`;
+const humanize = (value: string) => value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+let categoryLabel = humanize(category);
+let contactHref: string | null = null;
+if (item) {
+	const [categoryPage, contactPage] = await Promise.all([
+		loadPage(Astro, categoryPath).catch(() => null),
+		loadPage(Astro, '/contact').catch(() => null),
+	]);
+	categoryLabel = categoryPage?.nav_label || categoryPage?.title || categoryLabel;
+	contactHref = contactPage ? fromSitePath('/contact') : null;
 }
 
 const pageTitle = item?.title ? String(item.title) : 'Photo';
@@ -25,7 +42,6 @@ const pageDescription = item?.description ? String(item.description) : '';
 const detailPreset = item?.detail_display_preset === 'vertical' || item?.detail_display_preset === 'horizontal'
 	? item.detail_display_preset
 	: 'square';
-
 ---
 
 <Layout
@@ -34,68 +50,38 @@ const detailPreset = item?.detail_display_preset === 'vertical' || item?.detail_
 	canonical={Astro.url.toString()}
 	editHref={item ? `/admin/media/images/edit?file_key=${encodeURIComponent(String(item.file || "").replace(/\.[^.]+$/, ""))}` : undefined}
 >
-	<div class="public-art-page">
-		<a
-			href={fromSitePath(item ? `/${encodeURIComponent(collection)}` : '/')}
-			class="public-back-link"
-			data-back-link
-		>
-			Back
-		</a>
-
-		{item ? (
-			<div class="public-art-detail" data-detail-display-preset={detailPreset}>
-				<div>
-					<img
-						src={withBasePath(item?.webp || item?.thumb || '')}
-						alt={item?.alt_text || item?.title || item?.file || ''}
-					/>
-				</div>
-				<div class="public-art-detail-copy">
-					<h1 class="fm-heading-1">{item?.title || item?.file || ''}</h1>
-					{item?.description ? (
-						<p class="fm-prose mt-[var(--site-space-3)] whitespace-pre-line">{item.description}</p>
-					) : null}
-
-					<div class="fm-meta mt-[var(--site-space-4)] grid gap-[var(--site-space-2)]">
-						{item?.price ? (
-							<div>
-								<span class="font-medium">Price:</span>
-								<span class="ml-2">{item.price}</span>
-							</div>
-						) : null}
-						{Array.isArray(item?.materials) && item.materials.filter(Boolean).length ? (
-							<div>
-								<span class="font-medium">Materials:</span>
-								<span class="ml-2">{item.materials.filter(Boolean).join(', ')}</span>
-							</div>
-						) : null}
-						{Array.isArray(item?.tags) && item.tags.filter(Boolean).length ? (
-							<div>
-								<span class="font-medium">Tags:</span>
-								<span class="ml-2">{item.tags.filter(Boolean).join(', ')}</span>
-							</div>
-						) : null}
-					</div>
-				</div>
-			</div>
-		) : (
+	{item ? (
+		<PieceDetail
+			item={item}
+			category={categoryPieces}
+			categoryLabel={categoryLabel}
+			categoryHref={fromSitePath(categoryPath)}
+			contactHref={contactHref}
+			detailPreset={detailPreset}
+		/>
+	) : (
+		<div class="public-art-page">
+			<a href={fromSitePath('/')} class="public-back-link">Home</a>
 			<p class="mt-4 text-sm text-[var(--site-color-text-muted)]">Not found.</p>
-		)}
-	</div>
+		</div>
+	)}
 </Layout>
 
 <script>
-	// Back to where the visitor came from on this site, scrolled where they
-	// were (a gallery of 71 pieces); from anywhere else, the collection's page.
-	document.querySelector<HTMLAnchorElement>('[data-back-link]')?.addEventListener('click', (event) => {
-		let sameSite = false;
+	// Back to the category page the visitor came from, scrolled where they
+	// were (a gallery of 71 pieces); from anywhere else, including another
+	// piece reached with the arrows, the link opens the category's page.
+	const backLink = document.querySelector<HTMLAnchorElement>('[data-back-link]');
+	backLink?.addEventListener('click', (event) => {
+		let fromCategory = false;
 		try {
-			sameSite = Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin;
+			const from = new URL(document.referrer);
+			const strip = (path: string) => path.replace(/\/+$/, '');
+			fromCategory = from.origin === window.location.origin && strip(from.pathname) === strip(backLink.pathname);
 		} catch {
-			sameSite = false;
+			fromCategory = false;
 		}
-		if (sameSite && window.history.length > 1) {
+		if (fromCategory && window.history.length > 1) {
 			event.preventDefault();
 			window.history.back();
 		}

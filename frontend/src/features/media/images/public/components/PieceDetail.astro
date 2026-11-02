@@ -1,0 +1,122 @@
+---
+/**
+ * One piece's own page: the photo large and whole on a soft wall, its words
+ * beside it (on a phone, under it), arrows to the previous and next piece of
+ * the same category, a way to ask about it, and more pieces from the
+ * category. Fonts and colours come from the site's theme, so it matches
+ * whichever design family the site wears.
+ */
+import { withBasePath } from '../../../../../lib/publicPath';
+import { mediaPublicHref } from '../../../core/mediaPaths';
+import type { ImageMediaItem } from '../../core/types';
+
+interface Props {
+	item: ImageMediaItem;
+	/** The other pieces of its category, in the site's order, this one included. */
+	category: ImageMediaItem[];
+	categoryLabel: string;
+	categoryHref: string;
+	/** The site's contact page, when it has one. */
+	contactHref: string | null;
+	detailPreset: 'square' | 'vertical' | 'horizontal';
+}
+
+const { item, category, categoryLabel, categoryHref, contactHref, detailPreset } = Astro.props;
+const here = category.findIndex((piece) => piece.slug === item.slug);
+const previous = here > 0 ? category[here - 1] : null;
+const next = here >= 0 && here < category.length - 1 ? category[here + 1] : null;
+const more = category.filter((piece) => piece.slug !== item.slug).slice(Math.max(0, here), Math.max(0, here) + 4);
+const others = more.length >= 4 ? more : [...more, ...category.filter((piece) => piece.slug !== item.slug && !more.includes(piece))].slice(0, 4);
+const photo = (piece: ImageMediaItem) => withBasePath(piece.webp || piece.thumb || '');
+const title = item.title || item.file || '';
+---
+
+<article class="piece" data-detail-display-preset={detailPreset}>
+	<nav class="piece-nav" aria-label="Pieces">
+		<a href={categoryHref} class="piece-back" data-back-link><span aria-hidden="true">←</span> {categoryLabel}</a>
+		{previous || next ? (
+			<div class="piece-steps">
+				{previous ? <a class="piece-step" href={mediaPublicHref(previous)} aria-label={`Previous: ${previous.title || 'piece'}`}>‹</a> : <span class="piece-step" aria-hidden="true"></span>}
+				{here >= 0 ? <span class="piece-count">{here + 1} / {category.length}</span> : null}
+				{next ? <a class="piece-step" href={mediaPublicHref(next)} aria-label={`Next: ${next.title || 'piece'}`}>›</a> : <span class="piece-step" aria-hidden="true"></span>}
+			</div>
+		) : null}
+	</nav>
+
+	<div class="piece-layout">
+		<figure class="piece-photo">
+			<img src={photo(item)} alt={item.alt_text || title} decoding="async" fetchpriority="high" />
+		</figure>
+		<div class="piece-words">
+			<p class="piece-eyebrow"><a href={categoryHref}>{categoryLabel}</a></p>
+			<h1 class="piece-title">{title}</h1>
+			{item.price ? <p class="piece-price">{item.price}</p> : null}
+			{item.description ? <p class="piece-description">{item.description}</p> : null}
+			{Array.isArray(item.materials) && item.materials.filter(Boolean).length ? (
+				<p class="piece-detail"><span>Materials</span> {item.materials.filter(Boolean).join(', ')}</p>
+			) : null}
+			{contactHref ? <a class="fm-button piece-ask" href={contactHref}>Ask about this piece</a> : null}
+		</div>
+	</div>
+
+	{others.length ? (
+		<section class="piece-more" aria-labelledby="piece-more-title">
+			<h2 id="piece-more-title" class="piece-more-title">More {categoryLabel}</h2>
+			<div class="piece-more-grid">
+				{others.map((piece) => (
+					<a class="piece-more-item" href={mediaPublicHref(piece)}>
+						<span class="piece-more-photo"><img src={photo(piece)} alt="" loading="lazy" decoding="async" /></span>
+						<span class="piece-more-name">{piece.title}</span>
+					</a>
+				))}
+			</div>
+		</section>
+	) : null}
+</article>
+
+<style>
+	.piece { width: 100%; max-width: var(--site-container-width); margin-inline: auto; padding: clamp(1.5rem, 4vw, 3rem) var(--site-space-page-gutter, 1.5rem) clamp(3rem, 6vw, 5rem); }
+	.piece-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-end: clamp(1.25rem, 3vw, 2rem); font-family: var(--site-font-nav); }
+	.piece-back { display: inline-flex; align-items: center; gap: 0.5em; min-height: 44px; color: var(--site-color-text); text-decoration: none; }
+	.piece-back span { transition: transform 240ms ease; }
+	.piece-back:hover span { transform: translateX(-0.25rem); }
+	.piece-steps { display: flex; align-items: center; gap: 0.5rem; }
+	.piece-step { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--site-color-text) 18%, transparent); color: var(--site-color-text); font-size: 1.4rem; line-height: 1; text-decoration: none; transition: background-color 200ms ease, transform 200ms ease; }
+	a.piece-step:hover { background: color-mix(in srgb, var(--site-color-text) 7%, transparent); transform: scale(1.05); }
+	span.piece-step { visibility: hidden; }
+	.piece-count { min-width: 4.5ch; text-align: center; font-size: var(--site-text-small); color: var(--site-color-text-muted); }
+
+	.piece-layout { display: grid; gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+	.piece-photo { display: flex; align-items: center; justify-content: center; margin: 0; padding: clamp(0.75rem, 3vw, 2.5rem); border-radius: var(--site-radius-card); background: color-mix(in srgb, var(--site-color-text) 4%, var(--site-color-bg)); animation: piece-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+	.piece-photo img { display: block; max-width: 100%; max-height: 78svh; width: auto; height: auto; object-fit: contain; border-radius: calc(var(--site-radius-card) / 2); }
+	.piece-words { display: grid; gap: var(--site-space-3); align-content: start; animation: piece-in 700ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+	.piece-eyebrow { margin: 0; font-family: var(--site-font-nav); font-size: var(--site-text-small); letter-spacing: 0.12em; text-transform: uppercase; }
+	.piece-eyebrow a { color: var(--site-color-text-muted); text-decoration: none; }
+	.piece-eyebrow a:hover { color: var(--site-color-text); }
+	.piece-title { margin: 0; font-family: var(--site-font-heading); font-size: clamp(2rem, 4vw, 3rem); font-weight: 400; line-height: 1.1; text-wrap: balance; }
+	.piece-price { margin: 0; font-family: var(--site-font-nav); font-size: var(--site-text-lead); font-weight: 500; }
+	.piece-description { margin: 0; max-width: 60ch; white-space: pre-line; line-height: 1.7; color: var(--site-color-text-muted); }
+	.piece-detail { margin: 0; color: var(--site-color-text-muted); }
+	.piece-detail span { display: block; font-family: var(--site-font-nav); font-size: var(--site-text-small); letter-spacing: 0.1em; text-transform: uppercase; color: var(--site-color-text); }
+	.piece-ask { justify-self: start; margin-block-start: var(--site-space-2); }
+
+	.piece-more { margin-block-start: clamp(3rem, 7vw, 5rem); padding-block-start: clamp(2rem, 4vw, 3rem); border-top: 1px solid color-mix(in srgb, var(--site-color-text) 12%, transparent); }
+	.piece-more-title { margin: 0 0 var(--site-space-4); font-family: var(--site-font-heading); font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 400; }
+	.piece-more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--site-space-4); }
+	.piece-more-item { display: grid; gap: var(--site-space-2); color: var(--site-color-text); text-decoration: none; }
+	.piece-more-photo { display: block; aspect-ratio: 1; overflow: hidden; border-radius: var(--site-radius-card); background: color-mix(in srgb, var(--site-color-text) 4%, var(--site-color-bg)); }
+	.piece-more-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+	.piece-more-item:hover .piece-more-photo img { transform: scale(var(--site-motion-zoom, 1.03)); }
+	.piece-more-name { font-family: var(--site-font-heading); line-height: 1.3; }
+
+	@media (min-width: 64rem) {
+		.piece:not([data-detail-display-preset='horizontal']) .piece-layout { grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 0.85fr); }
+		.piece-words { position: sticky; top: 7rem; padding-block-start: var(--site-space-4); }
+		.piece-more-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	}
+	@keyframes piece-in { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
+	@media (prefers-reduced-motion: reduce) {
+		.piece-photo, .piece-words { animation: none; }
+		.piece-back span, .piece-step, .piece-more-photo img { transition: none; }
+	}
+</style>
