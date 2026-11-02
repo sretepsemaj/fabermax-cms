@@ -6,7 +6,9 @@ from sqlalchemy.orm import Session
 
 from app import main
 from app.core import config
+from app.models import Site
 from app.services.sites.commands import create_site
+from app.services.sites.demo_link import DEMO_COOKIE, create_demo_invite
 from app.services.sites.queries import get_default_site
 from tests.support.helpers.sites import add_site_user, logged_in_client
 
@@ -89,6 +91,27 @@ def test_an_operator_loads_every_sites_files(db: Session, customer_file: str) ->
     add_site_user(db, "operator@example.com", operator=True)
 
     assert logged_in_client("operator@example.com").get(customer_file).status_code == 200
+
+
+def _demo_token(db: Session) -> str:
+    site = db.query(Site).filter(Site.name == "Wendy Foster Creative").one()
+    site.stage = "demo"
+    db.commit()
+    operator = add_site_user(db, "ops@fabermax.com", operator=True)
+    return create_demo_invite(db, operator, site.slug, "owner@example.com").token
+
+
+def test_a_demo_link_loads_its_sites_files(client: TestClient, db: Session, customer_file: str) -> None:
+    client.cookies.set(DEMO_COOKIE, _demo_token(db))
+
+    assert (client.get(customer_file).status_code, client.get(customer_file).content) == (200, b"vase-image")
+
+
+def test_a_made_up_demo_link_gets_not_found(client: TestClient, db: Session, customer_file: str) -> None:
+    _demo_token(db)
+    client.cookies.set(DEMO_COOKIE, "made-up")
+
+    assert client.get(customer_file).status_code == 404
 
 
 def test_files_outside_a_sites_folder_are_not_served(client: TestClient, original_site_file: str) -> None:

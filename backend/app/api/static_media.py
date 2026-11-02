@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
@@ -22,7 +22,7 @@ class SiteMediaFiles(StaticFiles):
     """Serves site media; old <prefix>/images/... URLs map to the original site's folder.
 
     Every file lives in a site's folder, sites/<public id>/..., and is served
-    only when `may_view(public_id, session_cookie)` allows it. Anything else,
+    only when `may_view(public_id, cookies)` allows it: the login cookie, or a demo link's. Anything else,
     or a file the request may not see, is the same 404 as a missing file.
     """
 
@@ -31,13 +31,11 @@ class SiteMediaFiles(StaticFiles):
         *,
         directory: str,
         legacy_site_public_id: Callable[[], str | None],
-        may_view: Callable[[str, str], bool],
-        session_cookie_name: Callable[[], str],
+        may_view: Callable[[str, Mapping[str, str]], bool],
     ) -> None:
         super().__init__(directory=directory)
         self._legacy_site_public_id = legacy_site_public_id
         self._may_view = may_view
-        self._session_cookie_name = session_cookie_name
 
     def get_path(self, scope: Scope) -> str:
         path = super().get_path(scope)
@@ -51,9 +49,9 @@ class SiteMediaFiles(StaticFiles):
         parts = path.split(os.sep)
         if len(parts) < 3 or parts[0] != SITES_DIR_NAME or not parts[1]:
             raise HTTPException(status_code=404)
-        cookie = Request(scope).cookies.get(self._session_cookie_name()) or ""
+        cookies = Request(scope).cookies
         # The check reads the database, which blocks; keep it off the event loop.
-        if not await run_in_threadpool(self._may_view, parts[1], cookie):
+        if not await run_in_threadpool(self._may_view, parts[1], cookies):
             raise HTTPException(status_code=404)
         response = await super().get_response(path, scope)
         # Answers depend on who asks; shared caches must not keep them.

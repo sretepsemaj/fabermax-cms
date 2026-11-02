@@ -1,5 +1,5 @@
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -15,6 +15,7 @@ from app.core.config import MEDIA_DIR, MEDIA_URL_PREFIX
 from app.db import SessionLocal, init_db
 from app.services.auth._config import admin_session_cookie_name
 from app.services.media.access import may_view_site_media
+from app.services.sites.demo_link import DEMO_COOKIE
 from app.services.sites.queries import original_site_public_id
 
 
@@ -41,9 +42,11 @@ def _legacy_media_site() -> str | None:
     return _original_site_public_id
 
 
-def _may_view_media(site_public_id: str, raw_session_token: str) -> bool:
+def _may_view_media(site_public_id: str, cookies: Mapping[str, str]) -> bool:
     with SessionLocal() as db:
-        return may_view_site_media(db, site_public_id, raw_session_token)
+        return may_view_site_media(
+            db, site_public_id, cookies.get(admin_session_cookie_name()) or "", demo_token=cookies.get(DEMO_COOKIE)
+        )
 
 
 app.mount(
@@ -52,7 +55,6 @@ app.mount(
         directory=str(MEDIA_DIR),
         legacy_site_public_id=_legacy_media_site,
         may_view=_may_view_media,
-        session_cookie_name=admin_session_cookie_name,
     ),
     name="media",
 )
