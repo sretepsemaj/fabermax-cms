@@ -32,7 +32,8 @@ class MediaPageSource(_MediaModel):
 
 
 class MediaPageDisplay(_MediaModel):
-    layout_variant: Literal["grid"] = "grid"
+    # "drawer": photos only, the name and details slide out of the photo pointed at.
+    layout_variant: Literal["grid", "drawer"] = "grid"
     show_title: bool = True
     show_description: bool = False
     show_price: bool = True

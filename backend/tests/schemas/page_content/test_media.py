@@ -24,3 +24,15 @@ def test_media_page_content_accepts_boolean_strings() -> None:
 def test_media_page_link_rejects_mixed_link_shapes() -> None:
     with pytest.raises(ValidationError):
         MediaPageContent.model_validate({"links": [{"label": "x", "url": "/a", "href": "/b"}]})
+
+
+@pytest.mark.parametrize("layout", ["grid", "drawer"])
+def test_media_page_offers_the_grid_and_drawer_layouts(layout: str) -> None:
+    content = MediaPageContent.model_validate({"display": {"layout_variant": layout}})
+
+    assert content.display.layout_variant == layout
+
+
+def test_media_page_refuses_an_unknown_layout() -> None:
+    with pytest.raises(ValidationError):
+        MediaPageContent.model_validate({"display": {"layout_variant": "carousel"}})
