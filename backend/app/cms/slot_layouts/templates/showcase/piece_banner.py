@@ -10,7 +10,7 @@ PIECE_BANNER = BuiltinLayout(
     key="slot_section.piece_banner",
     label="Banner of pieces",
     description="Featured pieces drifting across the page in an endless loop, fading in and out at the edges; "
-                "each one opens its own page.",
+                "each one opens its own page, and can show its name only when pointed at.",
     source="""<section class="banner">
   <div class="fm-marquee-frame banner-frame">
     <div class="fm-loop banner-row" data-slot="pieces" data-kind="collection">
@@ -33,8 +33,16 @@ PIECE_BANNER = BuiltinLayout(
 .banner-controls { display: block; position: absolute; top: var(--site-space-3); right: var(--site-space-page-gutter); z-index: 2; }
 :scope[data-variant="photos_only"] .banner-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :scope[data-variant="drift_right"] .banner-row { animation-direction: reverse; }
+/* Names when pointed at: on a screen with a pointer the name waits, hidden, as a label
+   inside the foot of the photo and fades in when the piece is pointed at or focused (the row pauses then);
+   on a phone, with nothing to point with, it stays under the photo. */
+@media (hover: hover) {
+  :scope[data-variant="names_on_hover"] .banner-title { position: absolute; left: var(--site-space-2); right: var(--site-space-2); bottom: var(--site-space-2); padding: var(--site-space-2) var(--site-space-3); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-bg) 90%, transparent); box-shadow: 0 2px 12px color-mix(in srgb, var(--site-color-text) 15%, transparent); opacity: 0; transform: translateY(0.5rem); transition: opacity 300ms ease, transform 300ms ease; }
+  :scope[data-variant="names_on_hover"] .banner-item:hover .banner-title, :scope[data-variant="names_on_hover"] .banner-item:focus-within .banner-title { opacity: 1; transform: none; }
+}
 """ + soft_band(),
     variants=(Variant("names", "Pieces with their names, fading in and out", "modern"),
+              Variant("names_on_hover", "Names appear when a piece is pointed at", "calm"),
               Variant("photos_only", "Photos only, no words", "calm"),
               Variant("drift_right", "Drifting to the right", "modern"),
               Variant("soft_band", "On a soft background", "calm")),
