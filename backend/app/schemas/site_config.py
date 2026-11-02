@@ -45,6 +45,8 @@ class SiteThemeFonts(_SiteConfigValue):
     primary: str | None = None
     brand: str | None = None
     nav: str | None = None
+    # Headings; without it they use the primary (body) font.
+    heading: str | None = None
 
 
 class SiteThemePageColors(_SiteConfigValue):

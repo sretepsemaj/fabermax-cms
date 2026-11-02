@@ -128,9 +128,10 @@ def normalize_theme_payload(
         "preset_key": _string(raw_theme.get("preset_key")),
         "fonts": {
             "primary": pick(raw_fonts, default_fonts, "primary"),
-            # Brand and nav fonts are optional: empty means "use the primary font".
+            # Brand, nav and heading fonts are optional: empty means "use the primary font".
             "brand": _string(raw_fonts.get("brand")),
             "nav": _string(raw_fonts.get("nav")),
+            "heading": _string(raw_fonts.get("heading")),
         },
         "colors": {
             "page": page,

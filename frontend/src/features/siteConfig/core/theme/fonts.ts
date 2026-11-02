@@ -5,6 +5,9 @@ export const SITE_FONT_KEYS = [
 	'verdana',
 	'georgia',
 	'times',
+	// Web fonts, loaded from Google Fonts only when a site uses them (webFonts.ts).
+	'jost',
+	'cormorant',
 ] as const;
 
 export type SiteFontKey = (typeof SITE_FONT_KEYS)[number];
@@ -55,6 +58,18 @@ export const SITE_FONT_OPTIONS: readonly SiteFontOption[] = [
 		stack: '"Times New Roman", Times, serif',
 		category: 'serif',
 	},
+	{
+		key: 'jost',
+		label: 'Jost',
+		stack: 'Jost, system-ui, -apple-system, "Segoe UI", sans-serif',
+		category: 'sans',
+	},
+	{
+		key: 'cormorant',
+		label: 'Cormorant Garamond',
+		stack: '"Cormorant Garamond", Georgia, serif',
+		category: 'serif',
+	},
 ] as const;
 
 const FONT_BY_KEY = new Map<SiteFontKey, SiteFontOption>(
@@ -99,6 +114,10 @@ const ALIAS_TO_KEY: Record<string, SiteFontKey> = {
 	'verdana': 'verdana',
 	'georgia': 'georgia',
 	'times': 'times',
+	'jost': 'jost',
+	'cormorant': 'cormorant',
+	'cormorant garamond': 'cormorant',
+	'gallery': 'cormorant',
 };
 
 function normalizeFontValue(value: string): string {

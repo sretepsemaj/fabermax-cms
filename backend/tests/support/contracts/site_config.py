@@ -13,7 +13,7 @@ IDENTITY_KEYS = {
 # Sent on write; logo_path and logo_thumb_path are read-only.
 WRITABLE_IDENTITY_KEYS = {"site_name", "logo_media_key", "logo_alt_text"}
 THEME_KEYS = {"preset_key", "fonts", "colors", "layout", "radius", "scale"}
-FONT_KEYS = {"primary", "brand", "nav"}
+FONT_KEYS = {"primary", "brand", "nav", "heading"}
 COLOR_SURFACE_KEYS = {
     "page": {"bg", "panel", "text", "text_muted", "border"},
     "header": {"bg", "text", "border"},

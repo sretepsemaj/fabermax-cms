@@ -9,6 +9,7 @@ export const DEFAULT_SITE_THEME: ResolvedSiteTheme = {
 		primary: defaultFontStack,
 		brand: defaultFontStack,
 		nav: defaultFontStack,
+		heading: defaultFontStack,
 	},
 	colors: {
 		page: {

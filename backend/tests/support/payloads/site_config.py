@@ -20,6 +20,7 @@ SITE_CONFIG_UPDATE: dict[str, Any] = {
             "primary": "Inter, system-ui, sans-serif",
             "brand": "Georgia, serif",
             "nav": "Space Grotesk, sans-serif",
+            "heading": "Georgia, serif",
         },
         "colors": {
             "page": {
