@@ -16,10 +16,12 @@ from app.cms.slot_layouts.html import compile_layout
 from app.cms.slot_layouts.template import BuiltinLayout, Variant
 from app.cms.slot_layouts.templates.information.faq import FAQ
 from app.cms.slot_layouts.templates.information.features import FEATURES
+from app.cms.slot_layouts.templates.information.service_overview import SERVICE_OVERVIEW
 from app.cms.slot_layouts.templates.information.text import TEXT
 from app.cms.slot_layouts.templates.next_step.call_to_action import CALL_TO_ACTION
 from app.cms.slot_layouts.templates.next_step.commissions import COMMISSIONS
 from app.cms.slot_layouts.templates.next_step.contact_visit import CONTACT_VISIT
+from app.cms.slot_layouts.templates.next_step.enquiry_intro import ENQUIRY_INTRO
 from app.cms.slot_layouts.templates.opening.hero import HERO
 from app.cms.slot_layouts.templates.proof.link_list import LINK_LIST
 from app.cms.slot_layouts.templates.proof.quote import QUOTE
@@ -32,6 +34,7 @@ from app.cms.slot_layouts.templates.showcase.featured_piece import FEATURED_PIEC
 from app.cms.slot_layouts.templates.showcase.gallery_strip import GALLERY_STRIP
 from app.cms.slot_layouts.templates.showcase.moving_gallery import MOVING_GALLERY
 from app.cms.slot_layouts.templates.story.process import PROCESS
+from app.cms.slot_layouts.templates.story.process_overview import PROCESS_OVERVIEW
 from app.cms.slot_layouts.templates.story.story import STORY
 
 __all__ = ["BUILTIN_LAYOUTS", "CUSTOM_LAYOUT", "BuiltinLayout", "Variant", "builtin_layout_list"]
@@ -46,6 +49,7 @@ BUILTIN_LAYOUTS: dict[str, BuiltinLayout] = {
         QUOTE, TESTIMONIALS, FAQ, LINK_LIST, CALL_TO_ACTION, CONTACT_VISIT,
         # For makers (templates-plan.md, T3).
         COLLECTIONS, FEATURED_PIECE, PROCESS, COMMISSIONS,
+        SERVICE_OVERVIEW, PROCESS_OVERVIEW, ENQUIRY_INTRO,
     )
 }
 

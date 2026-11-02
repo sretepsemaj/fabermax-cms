@@ -21,6 +21,7 @@
 }
 
 [data-site-surface='public'] > main { flex: 1; min-width: 0; }
+[data-site-surface='public'] .slot-section[id^='section-'] { scroll-margin-block-start: 8rem; }
 [data-site-surface='public'] :where(a, button, summary, input, textarea, select):focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: 5px;

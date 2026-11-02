@@ -15,6 +15,8 @@ class DesignFamily(BaseModel):
 
     key: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     label: str
+    description: str = ""
+    version: int = Field(default=1, ge=1)
     header: HeaderNavReplace
     footer: FooterDesign
     theme: SiteTheme

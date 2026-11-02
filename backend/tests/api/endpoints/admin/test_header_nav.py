@@ -65,10 +65,11 @@ def test_put_header_nav_returns_updated_values(admin_client: TestClient) -> None
         assert header_nav[key] == expected, key
 
 
-def test_put_header_nav_persists_theme_aligned_layout(admin_client: TestClient) -> None:
-    res = admin_client.put(URL, json={**HEADER_NAV_UPDATE, "layout_preset": "theme_inline_split"})
+@pytest.mark.parametrize("preset", ["theme_inline_split", "brand_action"])
+def test_put_header_nav_persists_theme_aligned_layout(admin_client: TestClient, preset: str) -> None:
+    res = admin_client.put(URL, json={**HEADER_NAV_UPDATE, "layout_preset": preset})
     assert_api_success(res, resource=RESOURCE, action="update")
-    assert _get_header_nav(admin_client)["layout_preset"] == "theme_inline_split"
+    assert _get_header_nav(admin_client)["layout_preset"] == preset
 
 
 def test_put_header_nav_persists(admin_client: TestClient) -> None:

@@ -19,7 +19,7 @@ def section() -> SlotSection:
 
 
 def test_editorial_is_opt_in_and_keeps_all_existing_looks() -> None:
-    assert [variant.key for variant in GALLERY_STRIP.variants] == ["row", "grid", "mosaic", "editorial"]
+    assert [variant.key for variant in GALLERY_STRIP.variants] == ["row", "grid", "mosaic", "editorial", "contrast"]
     assert GALLERY_STRIP.default_variant == "row"
 
 
@@ -28,7 +28,7 @@ def test_gallery_exposes_optional_project_fields_to_the_editor() -> None:
     assert {field["name"] for field in photos["fields"]} == {"photo", "label", "title", "caption", "link"}
 
 
-@pytest.mark.parametrize("variant", ["row", "grid", "mosaic", "editorial"])
+@pytest.mark.parametrize("variant", ["row", "grid", "mosaic", "editorial", "contrast"])
 def test_switching_looks_preserves_project_content(section: SlotSection, variant: str) -> None:
     payload = section.model_dump()
     payload["settings"]["variant"] = variant

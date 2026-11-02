@@ -1,5 +1,6 @@
 ---
 import type { HeaderNavSettings, NavItem } from '../../core/types';
+import BrandActionHeader from './BrandActionHeader.astro';
 import { HEADER_NAV_RENDER_DEFAULTS } from '../../core/defaults';
 import { deriveHeaderNavStyles } from '../styles';
 import { getHeaderNavLayoutPreset } from '../../core/layoutPresets';
@@ -86,6 +87,9 @@ const containerClasses = [
 
 ---
 
+{layoutPreset === 'brand_action' && settings && publicSite ? (
+	<BrandActionHeader siteName={resolvedSiteName} logoPath={resolvedLogoPath ?? ''} navItems={enabledNavItems} settings={settings} />
+) : (
 <header dir={textDirection} style={headerStyle} class:list={headerClasses}>
 	<div style={containerStyle} class:list={containerClasses}>
 		<!-- Mobile layout -->
@@ -156,6 +160,7 @@ const containerClasses = [
 		)}
 	</div>
 </header>
+)}
 
 <style>
 	:global(.header-nav-root nav a) {

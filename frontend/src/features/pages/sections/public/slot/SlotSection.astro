@@ -12,6 +12,7 @@ type Props = { section: PageSection };
 const { section } = Astro.props;
 const content = section.content as { tree?: SlotNode[]; scoped_css?: string; values?: SlotValues; slots?: { name: string; kind: string }[] };
 const tree = Array.isArray(content.tree) ? content.tree : [];
+const anchorId = typeof section.settings?.anchor === 'string' ? `section-${section.settings.anchor}` : undefined;
 const values = content.values && typeof content.values === 'object' ? content.values : {};
 // Checked and scoped by the backend: plain rules under [data-slot-section="<id>"], with no < anywhere.
 const css = typeof content.scoped_css === 'string' && !content.scoped_css.includes('<') ? content.scoped_css : '';
@@ -37,7 +38,7 @@ for (const slot of content.slots ?? []) {
 }
 ---
 
-<div class:list={['slot-section', { 'fm-scene': section.settings?.transition === 'scene' }]} data-slot-section={section.id} data-variant={typeof section.settings?.variant === 'string' ? section.settings.variant : undefined}>
+<div id={anchorId} tabindex={anchorId ? -1 : undefined} class:list={['slot-section', { 'fm-scene': section.settings?.transition === 'scene' }]} data-slot-section={section.id} data-variant={typeof section.settings?.variant === 'string' ? section.settings.variant : undefined}>
 	{css ? <style set:html={css}></style> : null}
 	{tree.map((node) => <SlotNodeView node={node} values={values} collections={collections} />)}
 </div>

@@ -36,10 +36,15 @@ only the generic capture/preview tooling is committed.
 
 ## Viewing this experiment
 
-The existing loopback preview remains **http://127.0.0.1:8787/**. The private
-source/proposal comparison is **http://127.0.0.1:8787/_review/**, also linked
-from the footer. Use the same authorised SSH tunnel as the fictional demo.
-Do not expose this port through a public proxy.
+The 84-page experiment is retained in the workspace below, but is no longer
+the build currently served on port 8787. That port now shows the approved
+one-page visual study at `/` and the neutral saved-family proof at
+`/blueprint/` (see [blueprint-family.md](blueprint-family.md)).
+
+When this earlier build is served with `preview_site_import.py serve`, its
+comparison is at `/_review/`, also linked from its footer. Use only the
+existing authorised SSH tunnel; do not expose a preview port through a
+public proxy.
 
 Current private workspaces:
 

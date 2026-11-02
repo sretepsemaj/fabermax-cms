@@ -16,18 +16,18 @@ at once**. The library needs the care of a product, not of a folder.
 
 ## What the library is today
 
-Seventeen templates, each a file in `backend/app/cms/slot_layouts/templates/<job>/`,
+Twenty templates, each a file in `backend/app/cms/slot_layouts/templates/<job>/`,
 one folder per job (opening, showcase, story, proof, information, next_step):
 
 | Template | What it is | Looks | For |
 |---|---|---|---|
-| hero | the first thing visitors see | beside, over photo, centered, editorial | all |
+| hero | the first thing visitors see | beside, over photo, centered, editorial, panorama | all |
 | story (feature_split) | photo and words | photo left, photo right, soft band | all |
 | text | paragraphs | left, centered, title beside, article | all |
 | features (card_row) | cards in a row | three across, two across, soft band | all |
 | collection showcase | pieces from a collection, kept up to date | grid, large first, soft band, reveal (name and price on hover) | shops, creative work, makers |
 | moving gallery | one or two rows of a collection's pieces drifting slowly across, words between; name and price on hover | two rows, one row, words first, soft band | makers, shops, creative work |
-| photos (gallery_strip) | photos or project studies, with optional labels, titles and links | row, grid, mosaic, editorial (featured study beside supporting cards) | all |
+| photos (gallery_strip) | photos or project studies, with optional labels, titles and links | row, grid, mosaic, editorial, contrast | all |
 | quote | one quotation | centered, beside photo, soft band | all |
 | testimonials | what customers say | cards, large, plain | all |
 | questions and answers | a list that opens | stacked, title beside, soft band | all |
@@ -38,6 +38,16 @@ one folder per job (opening, showcase, story, proof, information, next_step):
 | featured piece | one piece, large, with its story | photo left, photo right, open | makers, shops |
 | the material or process | steps | row, alternating, numbers | makers, creative and professional services |
 | commissions | how to order one | panels, beside, line | makers, creative services |
+| service overview | numbered, text-only service summaries | columns, stacked | all |
+| process overview | one overview photo beside a numbered sequence | photo left, photo right | all |
+| enquiry introduction | closing invitation with an expandable explanation, not a form | band, plain | all |
+
+The approved brand-led homepage is now saved as **Blueprint v1**, a named
+header/body/footer/theme combination with a one-page recipe. See
+[blueprint-family.md](blueprint-family.md) for its definition, private reuse
+proof and operator commands. Customer content is not part of the family.
+Hero and Photos now have five looks each; the new choices are explicit,
+opt-in compositions rather than replacements for existing looks.
 
 ## The five rules
 

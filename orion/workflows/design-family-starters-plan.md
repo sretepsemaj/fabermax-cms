@@ -1,5 +1,10 @@
 # Coordinated design families and the first roofing starter
 
+Update: the subsequently approved brand-led homepage has been extracted as
+**Blueprint v1**, with a reusable one-page recipe and neutral reuse proof.
+See [blueprint-family.md](blueprint-family.md). Earlier prototype milestones
+below remain as the implementation history, not the latest visual direction.
+
 Status: foundation and first fictional demo implemented on
 `feat/coordinated-design-starters`; not publicly deployed. Opt-in shell
 layouts, coordinated families and roofing recipes now have a seven-page

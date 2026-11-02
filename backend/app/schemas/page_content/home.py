@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
+from ._anchors import check_anchors
 from ._common import SectionAction, SectionBase, SectionImage, StrictModel
 from .slot_section import SlotSection
 
@@ -49,5 +50,11 @@ HomeSection = Annotated[HomeHeroSection | HomeImageLinkTextSection | SlotSection
 class HomePageContent(StrictModel):
     schema_: Literal["page.sections.v1"] = Field(alias="schema")
     sections: list[HomeSection]
+
+    @field_validator("sections")
+    @classmethod
+    def unique_anchors(cls, sections: list[HomeSection]) -> list[HomeSection]:
+        check_anchors(sections)
+        return sections
 
 

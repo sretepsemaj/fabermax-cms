@@ -6,6 +6,7 @@ GALLERY_STRIP = BuiltinLayout(
     description="Photos or project studies with captions, optional titles and links: a row, grid, mosaic or editorial feature.",
     source="""<section class="photos">
   <header class="photos-head fm-reveal">
+    <p class="fm-eyebrow photos-eyebrow" data-slot="eyebrow" data-kind="text"></p>
     <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
     <p class="fm-lead" data-slot="intro" data-kind="text"></p>
   </header>
@@ -75,10 +76,28 @@ GALLERY_STRIP = BuiltinLayout(
   :scope[data-variant="editorial"] .photos-item:nth-child(2) .photos-photo, :scope[data-variant="editorial"] .photos-item:nth-child(3) .photos-photo {{ aspect-ratio: 1; }}
   :scope[data-variant="editorial"] .photos-item:only-child {{ grid-column: 1 / -1; grid-row: auto; }}
   :scope[data-variant="editorial"] .photos-item:only-child .photos-figure:has(.photos-details > *) {{ grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; gap: var(--site-space-5); }}
+}}
+:scope[data-variant="contrast"] {{ padding-block: calc(var(--site-space-6) * 1.25); background-color: var(--site-color-footer-bg); }}
+:scope[data-variant="contrast"] .photos-head {{ max-width: none; }}
+:scope[data-variant="contrast"] .photos-head .fm-heading-2 {{ font-size: var(--site-text-h1); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; max-width: 16ch; }}
+:scope[data-variant="contrast"] .photos-head .fm-lead {{ max-width: 40ch; }}
+:scope[data-variant="contrast"] .photos-head p, :scope[data-variant="contrast"] .photos-head h2, :scope[data-variant="contrast"] .photos-head h1, :scope[data-variant="contrast"] .photos-label, :scope[data-variant="contrast"] .photos-title, :scope[data-variant="contrast"] .photos-link {{ color: var(--site-color-footer-text); }}
+:scope[data-variant="contrast"] .photos-list {{ grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); gap: var(--site-space-5); overflow-x: visible; padding-block-end: 0; scroll-snap-type: none; }}
+:scope[data-variant="contrast"] .photos-photo {{ height: auto; aspect-ratio: auto; object-fit: contain; border-radius: 0; }}
+:scope[data-variant="contrast"] .photos-figure {{ gap: var(--site-space-4); }}
+:scope[data-variant="contrast"] .photos-details {{ gap: var(--site-space-2); }}
+:scope[data-variant="contrast"] .photos-title {{ font-size: var(--site-text-h3); font-weight: 600; }}
+:scope[data-variant="contrast"] .photos-caption {{ color: color-mix(in srgb, var(--site-color-footer-text) 80%, var(--site-color-footer-bg)); max-width: 55ch; }}
+@media (min-width: 64rem) {{
+ :scope[data-variant="contrast"] .photos-head {{ grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; }}
+ :scope[data-variant="contrast"] .photos-head .photos-eyebrow {{ grid-column: 1 / -1; }}
+ :scope[data-variant="contrast"] .photos-list {{ grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }}
+ :scope[data-variant="contrast"] .photos-item:nth-child(2) {{ margin-block-start: var(--site-space-6); }}
 }}""",
     variants=(Variant("row", "A row to swipe through", "modern"), Variant("grid", "A grid", "classic"),
               Variant("mosaic", "One large, then smaller", "bold"),
-              Variant("editorial", "Featured study with supporting cards", "modern")),
+              Variant("editorial", "Featured study with supporting cards", "modern"),
+              Variant("contrast", "Contrasting project pair, photographs shown whole", "bold")),
     job="showcase",
     page_kinds=("home", "about", "content"),
     use_when="a few photos or project studies with captions; editorial puts the first study large beside supporting cards",
@@ -88,6 +107,7 @@ GALLERY_STRIP = BuiltinLayout(
     item_names={"photos": "photo"},
     tags=("gallery", "photos", "projects", "portfolio"),
     hints={
+        "eyebrow": "An optional short label above the gallery title.",
         "title": "The title: a few words.",
         "intro": "One sentence about these photos.",
         "photos": "Three studies suit editorial; four to twelve photos suit the other looks. The first is featured.",

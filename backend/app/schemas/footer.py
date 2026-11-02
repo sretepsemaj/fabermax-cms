@@ -17,6 +17,7 @@ FooterLayoutPreset = Literal[
     "compact",
     "columns_v2",
     "centered_v2",
+    "brand_navigation",
 ]
 
 FooterBrandLayout = Literal[

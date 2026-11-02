@@ -31,7 +31,8 @@ function asLayoutPreset(value: unknown): HeaderNavLayoutPreset {
 		v === 'logo-left-links-below-site-left' ||
 		v === 'logo-site-center-links-below-center' ||
 		v === 'stacked-centered' ||
-		v === 'theme_inline_split'
+		v === 'theme_inline_split' ||
+		v === 'brand_action'
 	) {
 		return v as HeaderNavLayoutPreset;
 	}

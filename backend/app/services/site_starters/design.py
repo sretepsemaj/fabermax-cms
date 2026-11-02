@@ -31,7 +31,7 @@ def family_for(starter: SiteStarter) -> DesignFamily:
     if family is None:
         raise DomainError(code="STARTER_DESIGN_MISSING", message="This starter has no registered design family.")
     # Revalidate even code-owned definitions before changing any site data.
-    return DesignFamily.model_validate(family.model_dump())
+    return DesignFamily.model_validate(family.model_dump(exclude_unset=True))
 
 
 def _changes(before: dict[str, Any], after: dict[str, Any], prefix: str) -> list[str]:
@@ -58,7 +58,7 @@ def plan_design_db(db: Session, starter: SiteStarter, *, replace_design: bool = 
     before_theme = dict(config.theme_json or {}) if config else default_site_config()["theme"]
     changes = [
         *_changes(before_header, family.header.model_dump(), "header"),
-        *_changes(before_footer, family.footer.model_dump(), "footer"),
+        *_changes(before_footer, family.footer.model_dump(exclude_unset=True), "footer"),
         *_changes(before_theme, family.theme.model_dump(exclude_unset=True), "theme"),
     ]
     has_pages = db.scalar(select(CmsPage.id).where(CmsPage.site_id == site_id).limit(1)) is not None
@@ -74,7 +74,10 @@ def plan_design_db(db: Session, starter: SiteStarter, *, replace_design: bool = 
 def stage_design_db(db: Session, starter: SiteStarter) -> None:
     family = family_for(starter)
     footer = db.scalar(select(FooterSettings).where(FooterSettings.site_id == active_site_id(db)))
-    content = serialize_footer(footer).content if footer else FooterReplace().content
+    current = serialize_footer(footer).model_dump(exclude={"id", "updated_at"}) if footer else FooterReplace().model_dump()
+    # Unspecified presentation choices (such as existing privacy/social links)
+    # are not switched off merely because a family has defaults for them.
+    current.update(family.footer.model_dump(exclude_unset=True))
     replace_header_nav(db, family.header, commit=False)
-    replace_footer(db, FooterReplace(**family.footer.model_dump(), content=content), commit=False)
+    replace_footer(db, FooterReplace.model_validate(current), commit=False)
     update_site_config(db, SiteConfigUpdate(theme=family.theme), commit=False)

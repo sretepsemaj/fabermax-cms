@@ -8,6 +8,7 @@
   "admin.footer.options.layout_preset.compact": "Compact",
   "admin.footer.options.layout_preset.columns_v2": "Columns",
   "admin.footer.options.layout_preset.centered_v2": "Centered",
+  "admin.footer.options.layout_preset.brand_navigation": "Brand-led navigation",
   "admin.footer.options.content_width.site": "Site",
   "admin.footer.options.content_width.wide": "Wide",
   "admin.footer.options.content_width.full": "Full",

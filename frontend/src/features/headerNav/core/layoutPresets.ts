@@ -19,6 +19,14 @@ export const HEADER_NAV_LAYOUT_PRESETS: readonly HeaderNavLayoutPresetDefinition
 		navAlign: 'end',
 	},
 	{
+		value: 'brand_action',
+		label: 'Brand-led header with a final action',
+		containerLayout: 'inline-split',
+		brandAlign: 'start',
+		brandDirection: 'normal',
+		navAlign: 'end',
+	},
+	{
 		value: 'theme_inline_split',
 		label: 'Inline, aligned with page theme',
 		containerLayout: 'inline-split',
