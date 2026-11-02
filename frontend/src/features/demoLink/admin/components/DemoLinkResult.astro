@@ -1,5 +1,7 @@
 ---
-/** A new demo link, shown once: the link, who it is for, and Copy. */
+/** A new demo link, shown once: who it is for, a QR code to scan at the table, the link and Copy. */
+import QRCode from 'qrcode';
+
 import AdminAlert from '../../../../components/admin/alerts/Alert.astro';
 import Button from '../../../../components/ui/Button.astro';
 import type { DemoLink } from '../../../../lib/admin/sites';
@@ -10,12 +12,18 @@ interface Props {
 }
 
 const { link, t } = Astro.props;
+// Drawn here on the server as SVG: dark on white, with the quiet border scanners need.
+const qrSvg = await QRCode.toString(link.url, { type: 'svg', margin: 2, errorCorrectionLevel: 'M', color: { dark: '#18181bff', light: '#ffffffff' } });
 const until = new Date(link.expires_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
 ---
 
 <AdminAlert variant="success">
 	<div class="grid gap-2">
 		<strong>{t('admin.auth.demo_ready', 'Demo link ready for')} {link.email}</strong>
+		<figure class="demo-link-qr">
+			<div class="demo-link-qr__code" role="img" aria-label={t('admin.auth.demo_qr', 'QR code: scan with a phone camera to open the demo')} set:html={qrSvg} />
+			<figcaption class="text-sm">{t('admin.auth.demo_qr', 'QR code: scan with a phone camera to open the demo')}</figcaption>
+		</figure>
 		<input class="demo-link-url" readonly value={link.url} aria-label={t('admin.auth.demo_link', 'Demo link')} data-demo-link-url />
 		<div class="flex flex-wrap items-center gap-3">
 			<Button type="button" data-demo-link-copy>{t('admin.auth.demo_copy', 'Copy link')}</Button>
@@ -40,6 +48,9 @@ const until = new Date(link.expires_at).toLocaleDateString('en-US', { month: 'lo
 </script>
 
 <style>
+	.demo-link-qr { display: grid; justify-items: start; gap: 0.5rem; margin: 0.25rem 0; }
+	.demo-link-qr__code { width: min(15rem, 100%); border-radius: 0.5rem; overflow: hidden; background: #fff; }
+	.demo-link-qr__code :global(svg) { display: block; width: 100%; height: auto; }
 	.demo-link-url {
 		width: 100%;
 		padding: 0.5rem 0.75rem;
