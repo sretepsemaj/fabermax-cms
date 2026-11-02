@@ -37,6 +37,9 @@ def test_media_queries_keep_their_rules_scoped() -> None:
         ".a:hover { transform: translateY(-2px); transition: transform 200ms }",
         ".a { grid-template-columns: repeat(3, minmax(0, 1fr)) }",
         ".a > p + p { margin-block-start: 0 }",
+        ".a { mask-image: linear-gradient(90deg, transparent, var(--site-color-text) 14%, var(--site-color-text) 86%, transparent) }",
+        ".a { clip-path: inset(50%) }",
+        ".a { animation-direction: reverse }",
     ],
 )
 def test_theme_based_css_is_allowed(css: str) -> None:
@@ -61,6 +64,9 @@ def test_theme_based_css_is_allowed(css: str) -> None:
         ("@import url(x.css);", "@import"),
         ("@font-face { font-family: x }", "@font-face"),
         ("#hero { gap: 0 }", "not by id"),
+        (".a { mask-image: url(x.png) }", "mask-image"),
+        (".a { mask-image: linear-gradient(90deg, #000, transparent) }", "theme color"),
+        (".a { background: linear-gradient(red, transparent) }", "theme color"),
     ],
 )
 def test_css_that_could_break_the_theme_or_reach_outside_is_refused(css: str, message: str) -> None:
