@@ -40,6 +40,7 @@ SESSION_ONLY = {
     ("POST", "/api/admin/v1/auth/handoff"),
     # From the site list, FaberMax only: the service refuses anyone but an operator.
     ("PUT", "/api/admin/v1/sites/{slug}/stage"),
+    ("POST", "/api/admin/v1/sites/{slug}/demo-link"),
 }
 
 

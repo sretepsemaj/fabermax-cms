@@ -2,6 +2,7 @@ import { defineMiddleware } from 'astro:middleware';
 
 import { apiFetch } from './lib/api';
 import { appLoginUrl, appOriginForSiteAddress, isAppAddress } from './lib/appAddress';
+import { demoSignupUrl } from './lib/demoLink';
 import { runWithForwardedRequest } from './lib/requestContext';
 import type { ApiError } from './lib/types';
 
@@ -19,7 +20,7 @@ function isSitePage(pathname: string): boolean {
 const APP_ONLY_PATHS = ['/admin/auth', '/admin/signup', '/login', '/signup'];
 
 // Admin addresses that work before login or on any site.
-const ADMIN_SITELESS_PREFIXES = ['/admin/auth', '/admin/signup', '/admin/sites', '/admin/action/auth'];
+const ADMIN_SITELESS_PREFIXES = ['/admin/auth', '/admin/signup', '/admin/sites', '/admin/action/auth', '/admin/demo'];
 
 function isSiteAdminPage(pathname: string): boolean {
 	if (!(pathname === '/admin' || pathname.startsWith('/admin/'))) return false;
@@ -79,6 +80,12 @@ export const onRequest = defineMiddleware((context, next) => {
 		context.locals.siteMember = member;
 		const access = isSitePage(pathname) && !member ? await siteAccess('/public/v1/site-config') : 'open';
 		if (access === 'login') return context.redirect(appLoginUrl(context.url), 302);
+
+		// A business opening its demo link sees the home page only; every other
+		// page of the site leads to sign-up, with their invite filled in.
+		const demoSignup = isSitePage(pathname) && !member && access === 'open' ? demoSignupUrl(context.url, context.cookies) : null;
+		if (demoSignup && pathname !== '/') return context.redirect(demoSignup, 302);
+		context.locals.demoSignupUrl = demoSignup ?? undefined;
 
 		let response = await next();
 		if (access === 'missing') {

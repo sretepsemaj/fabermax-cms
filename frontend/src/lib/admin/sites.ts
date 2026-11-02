@@ -70,3 +70,16 @@ export async function locationAfterSignIn(setCookie: string | null): Promise<str
 	}
 }
 
+
+export type DemoLink = { url: string; email: string; expires_at: string };
+
+/** FaberMax only: a demo link for a Demo site's owner. Its token is shown once. */
+export async function createDemoLink(siteSlug: string, email: string, headers: HeadersInit): Promise<DemoLink> {
+	const requestHeaders = new Headers(headers);
+	requestHeaders.set('Content-Type', 'application/json');
+	return apiFetch<DemoLink>(`/admin/v1/sites/${encodeURIComponent(siteSlug)}/demo-link`, {
+		method: 'POST',
+		headers: requestHeaders,
+		body: JSON.stringify({ email }),
+	});
+}

@@ -7,6 +7,7 @@ import CmsFooter from '../features/footer/public/components/CmsFooter.astro';
 import MotionControls from '../components/motion/MotionControls.astro';
 import LocalDemoNotice from '../features/siteDemos/LocalDemoNotice.astro';
 import AdminBar from '../features/adminBar/public/components/AdminBar.astro';
+import DemoBar from '../features/adminBar/public/components/DemoBar.astro';
 import OrionAssistant from '../features/orion/admin/components/OrionAssistant.astro';
 import { loadAdminLayoutConfig } from './admin/ssr';
 import { loadSiteConfig as loadPublicLayoutConfig } from './public/ssr';
@@ -83,6 +84,8 @@ try {
 
 // The admin bar: the site's pages, for the people who work on it, never in an export.
 const showAdminBar = isPublicSite && !isPreview && !Astro.isPrerendered && Astro.locals.siteMember === true;
+// A business from its demo link: the sign-up bar instead (see middleware.ts).
+const demoSignupUrl = isPublicSite && !isPreview && !Astro.isPrerendered ? Astro.locals.demoSignupUrl : undefined;
 
 // FaberMax's own site, on the app's address, is also the way into the app.
 // Customer sites and static exports never get this link.
@@ -199,6 +202,7 @@ if (isAdminPage) {
 
 		{isPublicSite ? <MotionControls /> : null}
 		{showAdminBar ? <AdminBar editHref={editHref} /> : null}
+		{demoSignupUrl ? <DemoBar signupUrl={demoSignupUrl} /> : null}
 		{isAdminPage ? <OrionAssistant pathname={Astro.url.pathname} messages={orionMessages} /> : null}
 	</body>
 </html>

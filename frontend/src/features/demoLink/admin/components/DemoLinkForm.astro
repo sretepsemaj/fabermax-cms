@@ -1,0 +1,30 @@
+---
+/**
+ * On the Sites list, for a Demo site (FaberMax only): the owner's email and
+ * "Make link". The page shows the new link once, with Copy (DemoLinkResult).
+ */
+import Button from '../../../../components/ui/Button.astro';
+import Input from '../../../../components/ui/Input.astro';
+
+interface Props {
+	siteSlug: string;
+	t: (key: string, fallback: string) => string;
+}
+
+const { siteSlug, t } = Astro.props;
+---
+
+<form method="POST" class="flex w-full flex-wrap items-center gap-2">
+	<input type="hidden" name="form" value="demo_link" />
+	<input type="hidden" name="site_slug" value={siteSlug} />
+	<label class="sr-only" for={`demo-email-${siteSlug}`}>{t('admin.auth.demo_email', "Owner's email")}</label>
+	<Input
+		id={`demo-email-${siteSlug}`}
+		name="email"
+		type="email"
+		required
+		placeholder={t('admin.auth.demo_email', "Owner's email")}
+		class="min-w-0 flex-1"
+	/>
+	<Button type="submit" variant="outline">{t('admin.auth.demo_make', 'Make link')}</Button>
+</form>
