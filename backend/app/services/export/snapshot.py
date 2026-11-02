@@ -15,6 +15,7 @@ from app.services.cms_pages._serializers import serialize_page_row
 from app.services.footer.queries import get_footer
 from app.services.header_nav.queries import get_header_nav
 from app.services.media._serializers import row_to_media_public_read
+from app.services.redirects.commands import list_redirects
 from app.services.site_config.queries import get_site_config
 from app.services.site_profile.queries import get_site_profile
 from app.services.sites.context import active_site_id
@@ -65,6 +66,7 @@ def build_export_snapshot_db(db: Session) -> dict[str, Any]:
         "footer": _model_to_dict(get_footer(db)),
         "pages": list_export_pages_db(db),
         "media": list_export_media_db(db),
+        "redirects": list_redirects(db),
     }
 
 
@@ -82,6 +84,8 @@ def write_export_snapshot_files(
         "site_config": snapshot.get("site_config") or {},
         "header_nav": snapshot.get("header_nav") or {},
         "footer": snapshot.get("footer") or {},
+        # Old addresses of the site's previous website and their pages now (export/redirects.py).
+        "redirects": snapshot.get("redirects") or [],
     }
     pages = list(snapshot.get("pages") or [])
     media = list(snapshot.get("media") or [])

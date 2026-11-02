@@ -71,6 +71,8 @@ from app.models import Site  # noqa: E402
 from app.schemas.site_import import ImportPlan  # noqa: E402
 from app.services.errors import DomainError  # noqa: E402
 from app.services.orion.site_organizer import organize_import  # noqa: E402
+from app.services.redirects.commands import save_redirects  # noqa: E402
+from app.services.redirects.from_import import redirects_from_plan  # noqa: E402
 from app.services.site_import.apply.fresh import (  # noqa: E402
     clear_site_content_db,
     count_site_content_db,
@@ -222,6 +224,9 @@ def main(argv: list[str] | None = None) -> int:
             except (ImportAlreadyApplied, DomainError) as exc:
                 print(f"Refused: {exc}", file=sys.stderr)
                 return 1
+            # Old links keep working: each old address and where its page is now.
+            saved = save_redirects(db, redirects_from_plan(db, plan))
+            report = [*report, f"Old links: {saved} old addresses now lead to their new pages."]
     print("\n".join(["", *report, f"Imported into {args.site}. Review it in the admin before publishing."]))
     return 0
 

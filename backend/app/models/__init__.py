@@ -17,6 +17,7 @@ from app.models.site_domain import SiteDomain
 from app.models.site_membership import SiteMembership
 from app.models.site_profile import SiteProfile
 from app.models.site_publish_target import SitePublishTarget
+from app.models.site_redirect import SiteRedirect
 
 __all__ = [
     "AdminInvite",
@@ -36,5 +37,6 @@ __all__ = [
     "SiteOwnedMixin",
     "SiteProfile",
     "SitePublishTarget",
+    "SiteRedirect",
     "TimestampMixin",
 ]
