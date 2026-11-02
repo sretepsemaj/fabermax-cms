@@ -177,9 +177,12 @@
 .fm-loop[data-loop-ready] { animation: fm-loop var(--site-motion-marquee, 70s) linear infinite; animation-play-state: var(--site-motion-marquee-state, running); }
 .fm-loop-reverse[data-loop-ready] { animation-direction: reverse; }
 .fm-marquee-frame:hover .fm-loop, .fm-marquee-frame:focus-within .fm-loop, [data-marquee-paused] .fm-loop { animation-play-state: paused; }
-/* fm-marquee-controls: where a moving gallery's pause button goes; it holds nothing else. */
+/* fm-marquee-controls: where a moving gallery's pause button goes; it holds nothing else.
+   The button is a round white disc, set by each template over a corner of its photos. */
 .fm-marquee-controls { display: contents; }
-.fm-marquee-toggle { display: var(--site-motion-toggle, inline-flex); align-items: center; gap: 0.4em; min-height: 44px; padding-inline: 0.75rem; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: var(--site-text-small); cursor: pointer; }
+.fm-marquee-toggle { display: var(--site-motion-toggle, inline-flex); align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.82); color: #18181b; box-shadow: 0 2px 12px rgb(0 0 0 / 0.18); font-size: 0.8125rem; line-height: 1; cursor: pointer; transition: background-color 200ms ease, transform 200ms ease; }
+.fm-marquee-toggle:hover { background: #fff; transform: scale(1.06); }
+.fm-marquee-toggle:focus-visible { outline: 2px solid var(--site-color-accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
 	.fm-marquee, .fm-loop[data-loop-ready] { animation: none; }
 	[data-loop-copy] { display: none; }

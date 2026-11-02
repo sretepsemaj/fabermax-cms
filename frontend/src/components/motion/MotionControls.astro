@@ -38,7 +38,10 @@
 			button.type = 'button';
 			button.className = 'fm-marquee-toggle';
 			const show = (paused: boolean) => {
-				button.textContent = paused ? '▶ Play the moving photos' : '❚❚ Pause the moving photos';
+				const words = paused ? 'Play the moving photos' : 'Pause the moving photos';
+				button.textContent = paused ? '▶' : '❚❚';
+				button.setAttribute('aria-label', words);
+				button.title = words;
 				button.setAttribute('aria-pressed', String(paused));
 			};
 			show(false);
