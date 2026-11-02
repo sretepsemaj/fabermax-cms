@@ -75,6 +75,8 @@ export type SiteThemeFonts = {
 	primary?: string | null;
 	brand?: string | null;
 	nav?: string | null;
+	// Headings; without it they use the primary (body) font.
+	heading?: string | null;
 };
 
 export type SiteThemeLayout = {
@@ -140,6 +142,7 @@ export type ResolvedSiteTheme = {
 		primary: string;
 		brand: string;
 		nav: string;
+		heading: string;
 	};
 	colors: {
 		page: Required<Record<keyof SiteThemePageColors, string>>;

@@ -87,6 +87,9 @@ export function resolveSiteTheme(input: unknown): ResolvedSiteTheme {
 	const navFont =
 		resolveSiteFontStack(asString(themeFonts.nav)) ??
 		primaryFont;
+	const headingFont =
+		resolveSiteFontStack(asString(themeFonts.heading)) ??
+		primaryFont;
 
 	const page = resolvePageColors(colors);
 	const header = resolveHeaderColors(colors, page);
@@ -98,6 +101,7 @@ export function resolveSiteTheme(input: unknown): ResolvedSiteTheme {
 			primary: primaryFont,
 			brand: brandFont,
 			nav: navFont,
+			heading: headingFont,
 		},
 		colors: {
 			page,

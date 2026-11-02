@@ -29,6 +29,7 @@ export function normalizeSiteConfig(input: unknown): SiteConfig {
 				primary: resolveSiteFontKey(asString(themeFonts?.primary) || '') || DEFAULT_SITE_FONT_KEY,
 				brand: resolveSiteFontKey(asString(themeFonts?.brand) || '') || null,
 				nav: resolveSiteFontKey(asString(themeFonts?.nav) || '') || null,
+				heading: resolveSiteFontKey(asString(themeFonts?.heading) || '') || null,
 			},
 		},
 		seo_defaults: {

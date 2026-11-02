@@ -167,7 +167,9 @@ const containerClasses = [
 		cursor: pointer;
 	}
 
-	:global(.header-nav-root nav a:hover) {
+	/* Desktop tabs (nav-link) and dropdown links (nav-sublink) show hover their own way:
+	   a sliding line and a soft highlight (DesktopNavLinks.astro). */
+	:global(.header-nav-root nav a:not(.nav-link):not(.nav-sublink):hover) {
 		text-decoration: underline !important;
 	}
 </style>

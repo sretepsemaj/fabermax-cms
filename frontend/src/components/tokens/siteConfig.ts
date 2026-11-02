@@ -35,7 +35,7 @@ export function siteThemeToTokens(theme: ResolvedSiteTheme): SiteTokens {
 		typography: {
 			...DEFAULT_SITE_TOKENS.typography,
 			bodyFont: theme.fonts.primary,
-			headingFont: theme.fonts.primary,
+			headingFont: theme.fonts.heading,
 			brandFont: theme.fonts.brand,
 			navFont: theme.fonts.nav,
 			bodySize: text.body,
