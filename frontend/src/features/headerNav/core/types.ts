@@ -2,7 +2,9 @@ export type HeaderNavLayoutPreset =
 	| 'logo-site-inline-split'
 	| 'logo-left-links-below-site-left'
 	| 'logo-site-center-links-below-center'
-	| 'stacked-centered';
+	| 'stacked-centered'
+	| 'theme_inline_split'
+	| 'brand_action';
 
 export type HeaderNavContentWidth = 'site' | 'wide' | 'full';
 export type HeaderNavTextDirection = 'ltr' | 'rtl';

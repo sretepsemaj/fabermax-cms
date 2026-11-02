@@ -33,5 +33,7 @@
   "admin.header_nav.options.layout_preset.logo-site-inline-split": "Logo + site name left / nav right",
   "admin.header_nav.options.layout_preset.logo-left-links-below-site-left": "Logo left / site name + links below left",
   "admin.header_nav.options.layout_preset.logo-site-center-links-below-center": "Logo + site name centered / links below",
-  "admin.header_nav.options.layout_preset.stacked-centered": "Stacked centered"
+  "admin.header_nav.options.layout_preset.stacked-centered": "Stacked centered",
+  "admin.header_nav.options.layout_preset.theme_inline_split": "Inline, aligned with page theme",
+  "admin.header_nav.options.layout_preset.brand_action": "Brand-led header with a final action"
 }

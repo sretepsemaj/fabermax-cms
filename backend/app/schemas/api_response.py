@@ -41,6 +41,7 @@ ApiResource = Literal[
     "admin.orion.help",
     "admin.page_templates",
     "admin.auth",
+    "admin.sites",
 ]
 
 ApiAction = Literal[

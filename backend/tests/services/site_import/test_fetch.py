@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Self
 from unittest.mock import patch
@@ -31,6 +32,15 @@ class _Answer:
 
 def _http_error(code: int) -> urllib.error.HTTPError:
     return urllib.error.HTTPError("https://images.example/a.png", code, "error", {}, None)  # type: ignore[arg-type]
+
+
+def test_a_supplied_guarded_opener_is_used_for_requests(tmp_path: Path) -> None:
+    opener = urllib.request.build_opener()
+    fetcher = HttpFetcher(tmp_path, pause=0, opener=opener)
+    with patch.object(opener, "open", return_value=_Answer()) as opened, patch("urllib.request.urlopen") as default:
+        assert fetcher.get_file("https://images.example/a.png") == (b"png", "image/png")
+    assert opened.call_count == 1
+    default.assert_not_called()
 
 
 def test_a_server_error_is_tried_again(tmp_path: Path) -> None:

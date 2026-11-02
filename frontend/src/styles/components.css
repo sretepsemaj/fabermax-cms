@@ -1,3 +1,5 @@
+@import './motion/scenes.css';
+
 /*
  * FaberMax components (fm-*): the building blocks every public page and
  * section is made from. Each is styled only from the site's theme, as CSS

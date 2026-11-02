@@ -13,7 +13,22 @@ export type AdminSite = {
 	admin_url: string;
 	// True when this request came in on the site's own address.
 	current: boolean;
+	// "customer", "demo" or "said_no". Only a customer site may go public.
+	stage: string;
 };
+
+export const SITE_STAGES = ['customer', 'demo', 'said_no'] as const;
+
+/** FaberMax only: mark a site as a customer, a demo or said no. */
+export async function setSiteStage(siteSlug: string, stage: string, headers: HeadersInit): Promise<void> {
+	const requestHeaders = new Headers(headers);
+	requestHeaders.set('Content-Type', 'application/json');
+	await apiFetch(`/admin/v1/sites/${encodeURIComponent(siteSlug)}/stage`, {
+		method: 'PUT',
+		headers: requestHeaders,
+		body: JSON.stringify({ stage }),
+	});
+}
 
 export async function getMySites(headers: HeadersInit): Promise<AdminSite[]> {
 	const data = await apiFetch<{ items?: AdminSite[] }>('/admin/v1/auth/sites', { headers });

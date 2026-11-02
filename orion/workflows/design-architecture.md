@@ -113,6 +113,16 @@ movement does. FaberMax keeps a short list of roles, each designed once:
 | photo-zoom | a photo grows slightly when pointed at | piece cards, collection cards (exists in some templates) |
 | photo-drift | a large photo moves a little slower than the page | a hero's big photo |
 | emphasis | a line or underline draws itself in | a key quote, a call to action |
+| scene | a theme-coloured backdrop dissolves while a section gently settles into view | opt-in sections on a narrative homepage or service page |
+
+The scene role is implemented in `frontend/src/styles/motion/scenes.css`,
+imported by the shared component stylesheet. A recipe selects it through
+`settings.transition = "scene"`; it does not alter every use of that template.
+The theme supplies `scene-distance` and `scene-scale` (none: 0/1, subtle:
+1.5rem/0.985, lively: 3rem/0.97). Content stays opaque and in document flow;
+only its background dissolves. A page-level control can disable the effect,
+and keyboard focus holds a scene still. Reduced motion, motion none, no
+JavaScript and unsupported scroll timelines produce a still page.
 
 New roles are added to this list, designed and checked once, and then any
 template may use them. A template never invents its own movement.

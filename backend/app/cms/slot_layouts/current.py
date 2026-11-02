@@ -14,6 +14,7 @@ from typing import Any
 
 from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS
 from app.cms.slot_layouts.css import scoped_css
+from app.cms.slot_layouts.headings import heading_tree
 from app.cms.slot_layouts.html import CompiledLayout, compile_layout
 
 
@@ -41,7 +42,8 @@ def _current(section: Any) -> Any:
         "settings": settings,
         "content": {
             **section["content"],
-            "source": layout.source, "css": layout.css, "tree": compiled.tree, "slots": compiled.slots,
+            "source": layout.source, "css": layout.css,
+            "tree": heading_tree(compiled.tree, settings.get("heading_level")), "slots": compiled.slots,
             "scoped_css": _scoped(layout.key, str(section.get("id") or "")),
         },
     }

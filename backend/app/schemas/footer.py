@@ -13,6 +13,11 @@ FooterLayoutPreset = Literal[
     "brand-links-copyright",
     "columns",
     "centered",
+    # Opt-in designs: the original presets all rendered the same layout.
+    "compact",
+    "columns_v2",
+    "centered_v2",
+    "brand_navigation",
 ]
 
 FooterBrandLayout = Literal[
@@ -75,7 +80,8 @@ class FooterContent(_FooterContentValue):
     copyright: FooterCopyright = Field(default_factory=FooterCopyright)
 
 
-class FooterBase(BaseModel):
+class FooterPresentation(BaseModel):
+    """Layout choices only; reusable designs must never carry owner content."""
     enabled: bool = True
     layout_preset: FooterLayoutPreset = "brand-links-copyright"
     content_width: ContentWidth = "site"
@@ -97,6 +103,8 @@ class FooterBase(BaseModel):
     show_top_border: bool = True
     border_thickness: BorderThickness = "thin"
 
+
+class FooterBase(FooterPresentation):
     content: FooterContent = Field(default_factory=FooterContent)
 
 

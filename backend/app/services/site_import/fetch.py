@@ -34,8 +34,12 @@ class Fetcher(Protocol):
 class HttpFetcher:
     """Fetches over HTTP(S) and saves each answer under `raw_dir`."""
 
-    def __init__(self, raw_dir: Path, *, pause: float = _PAUSE_SECONDS, retry_waits: tuple[float, ...] = _RETRY_WAITS) -> None:
+    def __init__(
+        self, raw_dir: Path, *, pause: float = _PAUSE_SECONDS,
+        retry_waits: tuple[float, ...] = _RETRY_WAITS, opener: urllib.request.OpenerDirector | None = None,
+    ) -> None:
         self.raw_dir = raw_dir
+        self.opener = opener
         self.pause = pause
         self.retry_waits = retry_waits
         self._last = 0.0
@@ -68,7 +72,8 @@ class HttpFetcher:
             time.sleep(wait)
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         try:
-            with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS) as response:
+            open_url = self.opener.open if self.opener is not None else urllib.request.urlopen
+            with open_url(request, timeout=_TIMEOUT_SECONDS) as response:
                 body = response.read(max_bytes + 1)
                 content_type = response.headers.get_content_type()
         except OSError as exc:

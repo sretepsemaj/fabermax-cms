@@ -33,5 +33,7 @@
   "admin.header_nav.options.layout_preset.logo-site-inline-split": "Logo + Website-Name links / Navigation rechts",
   "admin.header_nav.options.layout_preset.logo-left-links-below-site-left": "Logo links / Website-Name + Links darunter links",
   "admin.header_nav.options.layout_preset.logo-site-center-links-below-center": "Logo + Website-Name zentriert / Links darunter",
-  "admin.header_nav.options.layout_preset.stacked-centered": "Gestapelt zentriert"
+  "admin.header_nav.options.layout_preset.stacked-centered": "Gestapelt zentriert",
+  "admin.header_nav.options.layout_preset.theme_inline_split": "Nebeneinander, am Seitenstil ausgerichtet",
+  "admin.header_nav.options.layout_preset.brand_action": "Markanter Markenbereich mit abschließendem Aktionslink"
 }

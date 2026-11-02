@@ -1,5 +1,6 @@
 import type { CmsPage } from '../core/types';
 import type { NavItem } from '../../headerNav/core/types';
+import { homeSectionNavItems } from './sectionNavItems';
 
 function byMenuOrder(a: CmsPage, b: CmsPage): number {
 	const a_order = typeof a.nav_order === 'number' ? a.nav_order : Number.MAX_SAFE_INTEGER;
@@ -29,10 +30,11 @@ export function deriveNavItemsFromCmsPages(pages: CmsPage[]): NavItem[] {
 	const topLevelIds = new Set(inMenu.filter((page) => page.nav_parent_id == null).map((page) => page.id));
 	const isChild = (page: CmsPage) => page.nav_parent_id != null && topLevelIds.has(page.nav_parent_id);
 
-	return inMenu
+	const pageItems = inMenu
 		.filter((page) => !isChild(page))
 		.map((page) => {
 			const children = inMenu.filter((child) => child.nav_parent_id === page.id).map(toNavItem);
 			return children.length > 0 ? { ...toNavItem(page), children } : toNavItem(page);
 		});
+	return [...homeSectionNavItems(pages), ...pageItems];
 }

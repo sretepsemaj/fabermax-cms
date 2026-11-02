@@ -6,12 +6,29 @@ template improves every starter that uses it.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 
 
 @dataclass(frozen=True)
 class RecipeSection:
     layout: str
     variant: str
+    heading_level: Literal["h1", "h2"] | None = None
+    transition: Literal["none", "scene"] = "none"
+    anchor: str | None = None
+    nav_label: str | None = None
+
+    def settings(self) -> dict[str, str]:
+        result = {"variant": self.variant}
+        if self.heading_level:
+            result["heading_level"] = self.heading_level
+        if self.transition != "none":
+            result["transition"] = self.transition
+        if self.anchor:
+            result["anchor"] = self.anchor
+        if self.nav_label:
+            result["nav_label"] = self.nav_label
+        return result
 
 
 @dataclass(frozen=True)
@@ -26,8 +43,14 @@ class PageRecipe:
 
 @dataclass(frozen=True)
 class SiteStarter:
-    # The site profile type it is for (services/site_profile/_site_profile_types.py).
+    # Stable recipe key. Older starters also use it as their business type.
     key: str
     label: str
     pages: tuple[PageRecipe, ...]
     style_guide: str
+    family_key: str | None = None
+    business_type: str | None = None
+
+    @property
+    def site_profile_type(self) -> str:
+        return self.business_type or self.key

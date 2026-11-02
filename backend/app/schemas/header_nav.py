@@ -13,6 +13,8 @@ LayoutPreset = Literal[
     "logo-left-links-below-site-left",
     "logo-site-center-links-below-center",
     "stacked-centered",
+    "theme_inline_split",
+    "brand_action",
 ]
 
 DEFAULT_LAYOUT_PRESET: LayoutPreset = "logo-site-inline-split"

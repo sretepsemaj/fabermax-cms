@@ -15,9 +15,10 @@ export type SlotImage = { path: string; alt: string; link?: SlotLink | null };
 export type SlotLink = { label: string; href: string };
 export type SlotValues = Record<string, unknown>;
 
-// The tags the backend allows; anything else in a tree is skipped, not drawn.
+// The tags the backend emits, including an opt-in page title (h1).
+// Anything else in a tree is skipped, not drawn.
 export const SLOT_TAGS = new Set([
 	'section', 'div', 'header', 'footer', 'article', 'aside', 'figure', 'figcaption', 'blockquote', 'ul', 'ol', 'li',
 	'details', 'summary',
-	'h2', 'h3', 'h4', 'p', 'span', 'strong', 'em', 'img', 'hr', 'br', 'a',
+	'h1', 'h2', 'h3', 'h4', 'p', 'span', 'strong', 'em', 'img', 'hr', 'br', 'a',
 ]);

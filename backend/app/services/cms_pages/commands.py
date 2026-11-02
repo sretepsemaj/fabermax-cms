@@ -17,12 +17,14 @@ from app.services.cms_pages._templates import (
 from app.services.sites.context import active_site_id
 
 
-def create_admin_page_db(db: Session, payload: CmsPageCreate, *, may_edit_layouts: bool = True) -> dict[str, Any]:
+def create_admin_page_db(
+    db: Session, payload: CmsPageCreate, *, may_edit_layouts: bool = True, commit: bool = True,
+) -> dict[str, Any]:
     """`may_edit_layouts` is False for site owners and editors: see _layouts."""
     page = build_page_row_db(db, payload)
     check_layout_changes(None, page.content_json or {}, may_edit_layouts=may_edit_layouts)
     db.add(page)
-    db.commit()
+    db.commit() if commit else db.flush()
     db.refresh(page)
 
     return serialize_page_row(page)
@@ -60,6 +62,7 @@ def update_admin_page_db(
     payload: CmsPageUpdate,
     *,
     may_edit_layouts: bool = True,
+    commit: bool = True,
 ) -> dict[str, Any]:
     data = prepare_update_fields(
         payload,
@@ -109,7 +112,7 @@ def update_admin_page_db(
     if "content" in data:
         page.content_json = data["content"]
 
-    db.commit()
+    db.commit() if commit else db.flush()
     db.refresh(page)
 
     return serialize_page_row(page)

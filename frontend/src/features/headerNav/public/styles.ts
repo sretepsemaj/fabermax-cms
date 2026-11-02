@@ -32,6 +32,7 @@ function resolveContainerPadding(content_width: HeaderNavSettings['content_width
 
 export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): HeaderNavStyleSet {
 	const headerHeight = headerNavHeaderHeightToCssValue(settings?.header_height);
+	const themeAligned = settings?.layout_preset === 'theme_inline_split';
 	// Colors and the nav font always come from the site theme variables.
 	const backgroundColor = HEADER_NAV_RENDER_DEFAULTS.headerBackground;
 
@@ -72,8 +73,8 @@ export function deriveHeaderNavStyles(settings: HeaderNavSettings | null): Heade
 		},
 
 		containerStyle: {
-			'max-width': resolveContainerMaxWidth(settings?.content_width),
-			padding: resolveContainerPadding(settings?.content_width),
+			'max-width': themeAligned ? 'var(--site-container-width)' : resolveContainerMaxWidth(settings?.content_width),
+			padding: themeAligned ? '0 var(--site-space-page-gutter)' : resolveContainerPadding(settings?.content_width),
 			width: '100%',
 			height: '100%',
 			margin: '0 auto',

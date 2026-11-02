@@ -1,0 +1,57 @@
+---
+import type { HeaderNavSettings, NavItem } from '../../core/types';
+import { deriveHeaderNavStyles } from '../styles';
+import { withBasePath } from '../../../../lib/publicPath';
+import DesktopNavLinks from './DesktopNavLinks.astro';
+
+type Props = { siteName: string; logoPath: string; navItems: NavItem[]; settings: HeaderNavSettings };
+const { siteName, logoPath, navItems, settings } = Astro.props;
+const styles = deriveHeaderNavStyles(settings);
+const css = (value: Record<string, string | null | undefined>) => Object.entries(value).filter(([, v]) => v).map(([k, v]) => `${k}:${v}`).join(';');
+const links = navItems.filter(item => item.enabled);
+const linkStyles = { ...styles.linkStyle, color: undefined };
+const listStyles = { ...styles.linkListStyle, gap: `0.5rem ${styles.linkListStyle.gap}` };
+// This brand-led preset gives the same size choices a larger presentation.
+const logoStyle = css({ ...styles.logoStyle, 'max-height': `calc(${styles.logoStyle['max-height']} * 1.5)` });
+const brandStyle = css({ ...styles.brandStyle, 'font-family': 'var(--site-font-siteName)' });
+const showName = !logoPath || settings.show_site_name_with_logo;
+---
+<header class:list={['header-nav-root', 'brand-action-header', { 'brand-action-sticky': settings.sticky }]} dir={settings.text_direction} style={css(styles.headerStyle)}>
+ <div class="brand-action-inner" style={css({ 'max-width': 'var(--site-container-width)', padding: '0.85rem var(--site-space-page-gutter)' })}>
+  <a class="brand-action-brand" href={withBasePath('/')} aria-label={`${siteName} home`}>
+   {logoPath ? <img data-site-brand-logo src={logoPath} alt={siteName} style={logoStyle} loading="eager" /> : null}
+   {showName ? <span data-site-brand-name style={brandStyle}>{siteName}</span> : null}
+  </a>
+  <nav class="brand-action-desktop" aria-label="Primary navigation"><DesktopNavLinks items={links} listClass="brand-action-list" listStyle={css(listStyles)} linkStyle={css(linkStyles)} /></nav>
+  {links.length ? <details class="brand-action-mobile" data-public-mobile-menu data-brand-mobile-menu>
+   <summary aria-label="Menu">Menu <span aria-hidden="true">☰</span></summary>
+   <nav aria-label="Mobile navigation">{links.map(item => <div><a href={item.href}>{item.label}</a>{item.children?.filter(child => child.enabled).map(child => <a class="brand-action-child" href={child.href}>{child.label}</a>)}</div>)}</nav>
+  </details> : null}
+ </div>
+</header>
+<script>
+ document.querySelectorAll<HTMLDetailsElement>('[data-brand-mobile-menu]').forEach(menu => {
+  menu.addEventListener('click', event => { if (event.target instanceof Element && event.target.closest('a')) menu.open = false; });
+  menu.addEventListener('keydown', event => { if (event.key === 'Escape') { menu.open = false; menu.querySelector('summary')?.focus(); } });
+ });
+</script>
+<style is:global>
+ .brand-action-header { color: var(--site-color-header-text); }
+ .brand-action-sticky { position: sticky; top: 0; z-index: 50; }
+ .brand-action-inner { width: 100%; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 2rem; position: relative; }
+ .brand-action-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; max-width: min(48%, 28rem); color: inherit; text-decoration: none; min-width: 0; }
+ .brand-action-brand img { display: block; max-width: 11.5rem; height: auto; width: auto; }
+ .brand-action-brand span { overflow-wrap: anywhere; }
+ .brand-action-desktop { min-width: 0; }
+ .brand-action-list { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem 2rem; list-style: none; padding: 0; margin: 0; }
+ .brand-action-list > li > a { color: inherit; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+ .brand-action-list > li:last-child:not(.nav-parent) > a { padding: 0.75rem 1.1rem; background: var(--site-color-button-bg); color: var(--site-color-button-text); border-radius: var(--site-radius-button); }
+ .brand-action-mobile { display: none; }
+ .brand-action-mobile summary { cursor: pointer; display: flex; align-items: center; gap: 0.6rem; min-height: 44px; list-style: none; font-weight: 600; }
+ .brand-action-mobile summary::-webkit-details-marker { display: none; }
+ .brand-action-mobile nav { position: absolute; top: 100%; left: var(--site-space-page-gutter); right: var(--site-space-page-gutter); padding: 1rem; background: var(--site-color-header-bg); border: 1px solid var(--site-color-header-text); display: grid; }
+ .brand-action-mobile a { padding: 0.7rem; min-height: 44px; color: var(--site-color-header-text); }
+ .brand-action-mobile .brand-action-child { padding-inline-start: 1.5rem; }
+ .brand-action-header a:focus-visible, .brand-action-header summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+ @media (max-width: 1023px) { .brand-action-desktop { display: none; } .brand-action-mobile { display: block; } .brand-action-brand img { max-width: min(9.5rem, 100%); } }
+</style>

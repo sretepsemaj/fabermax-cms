@@ -191,6 +191,7 @@ def list_my_sites(
                 address=address,
                 admin_url=f"{scheme}://{address}/admin",
                 current=is_own_address(db, site, host),
+                stage=site.stage,
             )
         )
     return ApiResponse(

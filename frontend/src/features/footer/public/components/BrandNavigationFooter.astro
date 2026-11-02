@@ -1,0 +1,52 @@
+---
+import type { NavItem } from '../../../headerNav/core/types';
+import type { FooterSettings } from '../../core/types';
+import { deriveFooterStyles } from '../styles';
+import { fromSitePath, withBasePath } from '../../../../lib/publicPath';
+
+type Props = { siteName: string; logoPath: string; navItems: NavItem[]; settings: FooterSettings };
+const { siteName, logoPath, navItems, settings } = Astro.props;
+const showLogo = settings.show_logo && Boolean(logoPath);
+const pages = settings.show_page_links ? navItems.filter(item => item.enabled) : [];
+const custom = settings.show_custom_links ? settings.content.custom_links.filter(item => item.href && item.label) : [];
+const social = settings.show_social_links ? settings.content.social_links.filter(item => item.href && item.label) : [];
+const copyright = settings.content.copyright;
+const showCopyright = settings.show_copyright && copyright.mode !== 'hidden' && Boolean(copyright.text);
+const copyrightText = copyright.text.replaceAll('{year}', String(new Date().getFullYear())).replaceAll('{site_name}', siteName);
+const styles = deriveFooterStyles(settings);
+const footerStyle = Object.entries(styles.footerStyle).filter(([, value]) => value).map(([key, value]) => `${key}:${value}`).join(';');
+const logoHeight = `calc(${styles.logoStyle['max-height']} * 2)`;
+---
+<footer class="brand-navigation-footer" data-footer-layout="brand_navigation" dir={settings.text_direction} style={footerStyle}>
+ <div class="brand-navigation-inner">
+  <div class="brand-navigation-top">
+   <div class="brand-navigation-brand">
+    {showLogo ? <img data-site-brand-logo src={logoPath} alt={siteName} style={`max-height:${logoHeight}`} loading="lazy" />
+     : settings.show_site_name ? <strong data-site-brand-name>{siteName}</strong> : null}
+    {settings.show_tagline && settings.content.tagline ? <p>{settings.content.tagline}</p> : null}
+   </div>
+   {pages.length || custom.length ? <nav aria-label="Footer">
+    {pages.map(item => <a href={withBasePath(item.href)}>{item.label}</a>)}
+    {custom.map(item => <a href={fromSitePath(item.href)} target={item.target === 'blank' ? '_blank' : undefined} rel={item.target === 'blank' ? 'noopener noreferrer' : undefined}>{item.label}</a>)}
+   </nav> : null}
+  </div>
+  {showCopyright || social.length ? <div class="brand-navigation-bottom">
+   {showCopyright ? <p>{copyrightText}</p> : null}
+   {social.length ? <nav aria-label="Social links">{social.map(item => <a href={fromSitePath(item.href)} target="_blank" rel="noopener noreferrer">{item.label}</a>)}</nav> : null}
+  </div> : null}
+ </div>
+</footer>
+<style is:global>
+ [data-site-surface='public'] > .brand-navigation-footer { margin-block-start: 0; }
+ .brand-navigation-footer { background: var(--site-color-footer-bg); color: var(--site-color-footer-text); }
+ .brand-navigation-inner { max-width: var(--site-container-width); margin: auto; padding: 3rem var(--site-space-page-gutter) 1.5rem; }
+ .brand-navigation-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2rem; }
+ .brand-navigation-brand { max-width: 24rem; min-width: 0; overflow-wrap: anywhere; }
+ .brand-navigation-brand img { display: block; width: auto; max-width: min(12rem, 100%); height: auto; }
+ .brand-navigation-brand strong { font: 600 var(--site-text-lead) var(--site-font-siteName); }
+ .brand-navigation-brand p { margin-top: 1rem; font-size: var(--site-text-small); color: color-mix(in srgb, var(--site-color-footer-text) 80%, var(--site-color-footer-bg)); }
+ .brand-navigation-footer nav { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+ .brand-navigation-footer a { color: var(--site-color-footer-text); font-size: var(--site-text-small); min-height: 44px; display: inline-flex; align-items: center; }
+ .brand-navigation-footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+ .brand-navigation-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem 2rem; margin-top: 2rem; border-top: 1px solid var(--site-color-footer-border); padding-top: 1.3rem; font-size: var(--site-text-small); color: color-mix(in srgb, var(--site-color-footer-text) 80%, var(--site-color-footer-bg)); }
+</style>

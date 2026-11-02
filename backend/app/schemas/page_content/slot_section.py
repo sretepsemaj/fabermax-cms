@@ -14,6 +14,7 @@ from pydantic import Field, field_validator, model_validator
 
 from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS, CUSTOM_LAYOUT
 from app.cms.slot_layouts.css import MAX_CSS, scoped_css
+from app.cms.slot_layouts.headings import heading_tree
 from app.cms.slot_layouts.html import MAX_SOURCE, compile_layout
 from app.cms.slot_layouts.values import check_values
 
@@ -41,6 +42,9 @@ SlotLayoutKey = Literal[
     "slot_section.featured_piece",
     "slot_section.process",
     "slot_section.commissions",
+    "slot_section.service_overview",
+    "slot_section.process_overview",
+    "slot_section.enquiry_intro",
 ]
 
 
@@ -81,8 +85,21 @@ class SlotSection(SectionBase):
             self.settings["variant"] = variant if variant in known else builtin.default_variant
         elif self.layout == CUSTOM_LAYOUT and not self.content.source:
             raise ValueError("a custom layout needs its HTML")
+        anchor = self.settings.get("anchor")
+        if anchor is not None and (not isinstance(anchor, str) or not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", anchor)):
+            raise ValueError("anchor must be a lowercase name of at most 64 letters, digits, underscores or hyphens")
+        nav_label = self.settings.get("nav_label")
+        if nav_label is not None and (not anchor or not isinstance(nav_label, str) or not 1 <= len(nav_label.strip()) <= 60):
+            raise ValueError("nav_label needs an anchor and between 1 and 60 characters")
+        if isinstance(nav_label, str):
+            self.settings["nav_label"] = nav_label.strip()
+        if "transition" in self.settings and self.settings["transition"] not in ("none", "scene"):
+            raise ValueError("transition must be none or scene")
+        heading_level = self.settings.get("heading_level")
+        if heading_level is not None and heading_level not in ("h1", "h2"):
+            raise ValueError("heading_level must be h1 or h2")
         compiled = compile_layout(self.content.source)
-        self.content.tree = compiled.tree
+        self.content.tree = heading_tree(compiled.tree, heading_level)
         self.content.slots = compiled.slots
         self.content.scoped_css = scoped_css(self.content.css, f'[data-slot-section="{self.id}"]')
         # After a layout change, values for slots it no longer has are dropped, not refused.

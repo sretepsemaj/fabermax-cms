@@ -67,6 +67,7 @@ def test_owner_sees_their_site_and_its_address(db: Session, wendy_site: Site) ->
             "address": "wendy-foster-creative.localhost:3000",
             "admin_url": "http://wendy-foster-creative.localhost:3000/admin",
             "current": False,
+            "stage": "customer",
         }
     ]
 

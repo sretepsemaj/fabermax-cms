@@ -1,4 +1,5 @@
 import { asBoolean, asNumber, asObject, asString } from '../../../lib/normalize';
+import { FOOTER_LAYOUT_PRESETS } from './types';
 
 import type {
 	FooterBorderThickness,
@@ -25,8 +26,8 @@ function nullableString(value: unknown): string | null {
 
 function asLayoutPreset(value: unknown): FooterLayoutPreset {
 	const v = asString(value).trim();
-	if (v === 'minimal' || v === 'brand-links-copyright' || v === 'columns' || v === 'centered') {
-		return v;
+	if (FOOTER_LAYOUT_PRESETS.includes(v as FooterLayoutPreset)) {
+		return v as FooterLayoutPreset;
 	}
 	return 'brand-links-copyright';
 }

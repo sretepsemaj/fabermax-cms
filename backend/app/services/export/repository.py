@@ -12,6 +12,7 @@ from app.services.export.errors import publish_target_missing
 from app.services.export.publisher import remote_is_reachable
 from app.services.export.targets import get_publish_target
 from app.services.sites.context import active_site_id
+from app.services.sites.stage import ensure_may_go_public
 
 
 def set_publish_target(db: Session, repository: str) -> ExportRepoConnection:
@@ -20,6 +21,7 @@ def set_publish_target(db: Session, repository: str) -> ExportRepoConnection:
     The site keeps its deploy key: it belongs to the site, not the repository,
     so the customer adds the same key to whichever repository they choose.
     """
+    ensure_may_go_public(db)
     owner, repo = repository.split("/", 1)
     target = get_publish_target(db)
     if target is None:

@@ -10,29 +10,31 @@ from app.services.footer._serializers import serialize_footer
 from app.services.sites.context import active_site_id
 
 
-def create_default_footer_row(db: Session) -> FooterSettings:
+def create_default_footer_row(db: Session, *, commit: bool = True) -> FooterSettings:
     settings = FooterSettings(site_id=active_site_id(db), content_json=normalize_footer_content({}))
     db.add(settings)
-    db.commit()
+    db.commit() if commit else db.flush()
     db.refresh(settings)
     return settings
 
 
-def ensure_footer_row(db: Session) -> FooterSettings:
+def ensure_footer_row(db: Session, *, commit: bool = True) -> FooterSettings:
     settings = db.execute(
         select(FooterSettings).where(FooterSettings.site_id == active_site_id(db))
     ).scalar_one_or_none()
     if settings is not None:
         return settings
 
-    return create_default_footer_row(db)
+    return create_default_footer_row(db, commit=commit)
 
 
 def replace_footer(
     db: Session,
     payload: FooterReplace,
+    *,
+    commit: bool = True,
 ) -> FooterRead:
-    settings = ensure_footer_row(db)
+    settings = ensure_footer_row(db, commit=commit)
 
     settings.enabled = payload.enabled
     settings.layout_preset = payload.layout_preset
@@ -59,7 +61,7 @@ def replace_footer(
     settings.content_json = normalize_footer_content(payload.content.model_dump())
 
     db.add(settings)
-    db.commit()
+    db.commit() if commit else db.flush()
     db.refresh(settings)
 
     return serialize_footer(settings)

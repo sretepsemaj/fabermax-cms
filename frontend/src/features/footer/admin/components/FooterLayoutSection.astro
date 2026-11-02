@@ -43,7 +43,9 @@ const summary = footer.enabled ? optionLabel('layout_preset', footer.layout_pres
 
 			<AdminField label={t('admin.footer.layout.layout_preset', 'Layout preset')} forId="layout_preset">
 				<AdminSelect id="layout_preset" name="layout_preset" density="compact">
-					{layoutPresetOptions.map((option) => (
+					{layoutPresetOptions.filter((option) =>
+						!['minimal', 'columns', 'centered'].includes(option.value) || option.value === footer.layout_preset
+					).map((option) => (
 						<option value={option.value} selected={footer.layout_preset === option.value}>
 							{optionLabel('layout_preset', option.value, option.label)}
 						</option>

@@ -46,7 +46,9 @@ export function deriveFooterStyles(settings: FooterSettings | null): FooterStyle
 
 		containerStyle: {
 			'max-width': resolveContainerMaxWidth(settings?.content_width),
-			padding: resolveContainerPadding(settings?.content_width),
+			padding: settings?.layout_preset === 'columns_v2'
+				? 'var(--site-space-6, 4rem) 1rem'
+				: resolveContainerPadding(settings?.content_width),
 			width: '100%',
 			margin: '0 auto',
 		},

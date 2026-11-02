@@ -8,6 +8,7 @@ unpublished. The style guide is set only when the site has none.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -22,7 +23,9 @@ from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.services.cms_pages.commands import create_admin_page_db, update_admin_page_db
 from app.services.cms_pages.template_gallery import site_samples_db
 from app.services.site_config.style_guide import get_style_guide, set_style_guide
-from app.services.sites.context import active_site_id
+from app.services.site_starters.design import plan_design_db, stage_design_db
+from app.services.site_starters.validate import validate_starter
+from app.services.sites.context import existing_site_id
 
 
 @dataclass
@@ -31,11 +34,13 @@ class StarterReport:
     replaced: list[str] = field(default_factory=list)
     kept: list[str] = field(default_factory=list)
     style_guide_set: bool = False
+    design_changes: list[str] = field(default_factory=list)
 
     def lines(self) -> list[str]:
         lines = [f"  created  {path}" for path in self.created]
         lines += [f"  replaced {path}" for path in self.replaced]
         lines += [f"  kept     {path} (already there)" for path in self.kept]
+        lines += [f"  design   {path}" for path in self.design_changes]
         if self.style_guide_set:
             lines.append("  style guide set")
         return lines
@@ -43,27 +48,34 @@ class StarterReport:
 
 def _existing_db(db: Session, path: str) -> CmsPage | None:
     return db.execute(
-        select(CmsPage).where(CmsPage.site_id == active_site_id(db), CmsPage.path == path)
+        select(CmsPage).where(CmsPage.site_id == existing_site_id(db), CmsPage.path == path)
     ).scalar_one_or_none()
 
 
 def _content(recipe: PageRecipe, photos: Any, collection: str) -> dict[str, Any]:
     sections = []
+    page_key = re.sub(r"[^a-zA-Z0-9_-]", "_", recipe.path.strip("/") or "home")
     for number, item in enumerate(recipe.sections, start=1):
         layout = BUILTIN_LAYOUTS[item.layout]
         sections.append({
-            "id": f"starter_{recipe.path.strip('/') or 'home'}_{number}",
+            "id": f"starter_{page_key}_{number}",
             "type": "slot_section",
             "layout": layout.key,
-            "settings": {"variant": item.variant},
+            "settings": item.settings(),
             "content": {"values": sample_values(layout, photos, collection)},
         })
     return {"schema": "page.sections.v1", "sections": sections}
 
 
-def plan_starter_db(db: Session, starter: SiteStarter, *, replace: bool = False) -> StarterReport:
-    """What applying would do, without doing it."""
+def plan_starter_db(
+    db: Session, starter: SiteStarter, *, replace: bool = False,
+    apply_design: bool = False, replace_design: bool = False,
+) -> StarterReport:
+    """What applying would do, without doing it. Design changes are opt-in."""
+    validate_starter(starter)
     report = StarterReport(style_guide_set=not get_style_guide(db).style_guide)
+    if apply_design:
+        report.design_changes = plan_design_db(db, starter, replace_design=replace_design)
     for recipe in starter.pages:
         page = _existing_db(db, recipe.path)
         if page is None:
@@ -75,8 +87,25 @@ def plan_starter_db(db: Session, starter: SiteStarter, *, replace: bool = False)
     return report
 
 
-def apply_starter_db(db: Session, starter: SiteStarter, *, replace: bool = False) -> StarterReport:
-    report = plan_starter_db(db, starter, replace=replace)
+def apply_starter_db(
+    db: Session, starter: SiteStarter, *, replace: bool = False,
+    apply_design: bool = False, replace_design: bool = False,
+) -> StarterReport:
+    report = plan_starter_db(db, starter, replace=replace, apply_design=apply_design, replace_design=replace_design)
+    try:
+        if report.design_changes:
+            stage_design_db(db, starter)
+        _stage_pages(db, starter, report)
+        if report.style_guide_set:
+            set_style_guide(db, starter.style_guide, commit=False)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return report
+
+
+def _stage_pages(db: Session, starter: SiteStarter, report: StarterReport) -> None:
     photos, collection = site_samples_db(db)
     for order, recipe in enumerate(starter.pages, start=1):
         if recipe.path in report.created:
@@ -86,11 +115,8 @@ def apply_starter_db(db: Session, starter: SiteStarter, *, replace: bool = False
             }
             if recipe.sections:
                 fields["content"] = _content(recipe, photos, collection)
-            create_admin_page_db(db, CmsPageCreate.model_validate(fields))
+            create_admin_page_db(db, CmsPageCreate.model_validate(fields), commit=False)
         elif recipe.path in report.replaced:
             page = _existing_db(db, recipe.path)
             if page is not None:
-                update_admin_page_db(db, page, CmsPageUpdate(content=_content(recipe, photos, collection)))
-    if report.style_guide_set:
-        set_style_guide(db, starter.style_guide)
-    return report
+                update_admin_page_db(db, page, CmsPageUpdate(content=_content(recipe, photos, collection)), commit=False)

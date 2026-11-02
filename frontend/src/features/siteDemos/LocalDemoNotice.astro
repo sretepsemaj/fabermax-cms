@@ -1,0 +1,13 @@
+---
+// Rendered only by the explicit local-demo build mode, never by normal exports.
+type Props = { kind?: 'fictional' | 'migration' };
+const migration = Astro.props.kind === 'migration';
+---
+<aside class="demo-notice" aria-label="Demonstration notice">
+	<p><strong>{migration ? 'Private migration study' : 'FaberMax design study'}</strong><span>{migration ? 'Source content · Unapproved proposal · Enquiries disabled' : 'Fictional business · Original illustrations · No live enquiries'}</span></p>
+</aside>
+<style>
+	.demo-notice { background: var(--site-color-footer-bg); color: var(--site-color-footer-text); }
+	.demo-notice p { max-width: var(--site-container-width); margin: 0 auto; padding: 0.65rem var(--site-space-page-gutter); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; font-size: 0.75rem; line-height: 1.5; }
+	.demo-notice strong { letter-spacing: 0.06em; text-transform: uppercase; }
+</style>

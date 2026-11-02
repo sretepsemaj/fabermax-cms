@@ -29,4 +29,4 @@ def test_only_pages_that_take_sections_have_them(key: str) -> None:
 
 @pytest.mark.parametrize("key", sorted(STARTERS))
 def test_each_starter_is_for_a_known_business_type(key: str) -> None:
-    assert get_site_profile_type_definition(key) is not None
+    assert get_site_profile_type_definition(STARTERS[key].site_profile_type) is not None

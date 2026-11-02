@@ -9,29 +9,31 @@ from app.services.header_nav._serializers import serialize_header_nav
 from app.services.sites.context import active_site_id
 
 
-def create_default_header_nav_row(db: Session) -> HeaderNavSettings:
+def create_default_header_nav_row(db: Session, *, commit: bool = True) -> HeaderNavSettings:
     settings = HeaderNavSettings(site_id=active_site_id(db))
     db.add(settings)
-    db.commit()
+    db.commit() if commit else db.flush()
     db.refresh(settings)
     return settings
 
 
-def ensure_header_nav_row(db: Session) -> HeaderNavSettings:
+def ensure_header_nav_row(db: Session, *, commit: bool = True) -> HeaderNavSettings:
     settings = db.execute(
         select(HeaderNavSettings).where(HeaderNavSettings.site_id == active_site_id(db))
     ).scalar_one_or_none()
     if settings is not None:
         return settings
 
-    return create_default_header_nav_row(db)
+    return create_default_header_nav_row(db, commit=commit)
 
 
 def replace_header_nav(
     db: Session,
     payload: HeaderNavReplace,
+    *,
+    commit: bool = True,
 ) -> HeaderNavRead:
-    settings = ensure_header_nav_row(db)
+    settings = ensure_header_nav_row(db, commit=commit)
 
     settings.layout_preset = payload.layout_preset
     settings.sticky = payload.sticky
@@ -56,7 +58,7 @@ def replace_header_nav(
     settings.border_thickness = payload.border_thickness
 
     db.add(settings)
-    db.commit()
+    db.commit() if commit else db.flush()
     db.refresh(settings)
 
     return serialize_header_nav(settings)
