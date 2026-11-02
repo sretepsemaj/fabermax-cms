@@ -40,5 +40,7 @@
   "admin.pages.edit.templates.media.links.label": "Label",
   "admin.pages.edit.templates.media.links.label_placeholder": "Halsketten",
   "admin.pages.edit.templates.media.links.url": "URL",
-  "admin.pages.edit.templates.media.links.url_placeholder": "/schmuck/ohrringe"
+  "admin.pages.edit.templates.media.links.url_placeholder": "/schmuck/ohrringe",
+  "admin.pages.edit.templates.media.layout.drawer": "Schublade",
+  "admin.pages.edit.templates.media.layout.drawer_description": "Nur Fotos; Name und Details gleiten aus dem Foto, auf das Sie zeigen."
 }

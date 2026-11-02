@@ -40,5 +40,7 @@
   "admin.pages.edit.templates.media.links.label": "Label",
   "admin.pages.edit.templates.media.links.label_placeholder": "Necklaces",
   "admin.pages.edit.templates.media.links.url": "URL",
-  "admin.pages.edit.templates.media.links.url_placeholder": "/jewelry/earrings"
+  "admin.pages.edit.templates.media.links.url_placeholder": "/jewelry/earrings",
+  "admin.pages.edit.templates.media.layout.drawer": "Drawer",
+  "admin.pages.edit.templates.media.layout.drawer_description": "Photos only; the name and details slide out of the photo you point at."
 }
