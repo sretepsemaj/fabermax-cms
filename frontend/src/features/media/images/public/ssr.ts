@@ -2,7 +2,7 @@ import type { AstroGlobal } from 'astro';
 
 import { getSsrApiBaseUrl } from '../../../../lib/ssr';
 
-import { getFeaturedImages, getImageByPath, getImages } from './api';
+import { getCategoryImages, getFeaturedImages, getImageByPath, getImages } from './api';
 import type { ImageMediaItem, ImageMediaResponse } from '../core/types';
 
 export async function loadImages(Astro: AstroGlobal): Promise<ImageMediaResponse> {
@@ -28,4 +28,12 @@ export async function loadImageByPath(
 		slug: options.slug,
 		apiBaseUrl: getSsrApiBaseUrl(Astro),
 	});
+}
+
+/** Every piece of one category, in the site's order. */
+export async function loadCategoryImages(
+	Astro: AstroGlobal,
+	options: { collection: string; category: string },
+): Promise<ImageMediaResponse> {
+	return await getCategoryImages({ ...options, apiBaseUrl: getSsrApiBaseUrl(Astro) });
 }
