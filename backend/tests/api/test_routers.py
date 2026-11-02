@@ -38,6 +38,8 @@ SESSION_ONLY = {
     # After login on cms.fabermax.com: which sites, and the way onto one.
     ("GET", "/api/admin/v1/auth/sites"),
     ("POST", "/api/admin/v1/auth/handoff"),
+    # From the site list, FaberMax only: the service refuses anyone but an operator.
+    ("PUT", "/api/admin/v1/sites/{slug}/stage"),
 }
 
 

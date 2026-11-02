@@ -10,6 +10,7 @@ from app.services.custom_domain.mail import read_mail_servers
 from app.services.custom_domain.queries import get_custom_domain
 from app.services.export.errors import publish_target_missing
 from app.services.export.targets import get_publish_target
+from app.services.sites.stage import ensure_may_go_public
 
 
 def set_custom_domain(db: Session, domain: str) -> CustomDomain:
@@ -20,6 +21,7 @@ def set_custom_domain(db: Session, domain: str) -> CustomDomain:
     any DNS change, so the check can tell if the move touched email. Saving the
     same domain again keeps that first reading.
     """
+    ensure_may_go_public(db)
     target = get_publish_target(db)
     if target is None:
         raise publish_target_missing()

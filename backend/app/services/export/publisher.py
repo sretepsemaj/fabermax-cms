@@ -12,6 +12,7 @@ from app.schemas.export import ExportPublishResult, ExportRun
 from app.services.export.connection import get_repo_connection_status
 from app.services.export.manifest import latest_export_run
 from app.services.export.targets import get_publish_target
+from app.services.sites.stage import may_go_public, site_not_public_yet
 
 
 class ExportPublishError(RuntimeError):
@@ -30,6 +31,8 @@ def publish_latest_export(db: Session) -> ExportPublishResult:
     run = latest_export_run(db)
     connection = get_repo_connection_status(get_publish_target(db))
     blockers = deploy_blockers(run, connection)
+    if not may_go_public(db):
+        blockers.insert(0, site_not_public_yet().message)
     repo_path = Path(run.output_path) / "repo" if run and run.output_path else None
     if blockers:
         return ExportPublishResult(

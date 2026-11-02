@@ -57,6 +57,8 @@ class AdminSiteRead(BaseModel):
     admin_url: str
     # True when the request came in on this site's own address.
     current: bool
+    # "customer", "demo" or "said_no": see services/sites/stage.py.
+    stage: str = "customer"
 
 
 class AdminHandoffCreate(BaseModel):

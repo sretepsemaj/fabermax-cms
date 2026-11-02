@@ -13,6 +13,7 @@ from app.api.endpoints.admin import (
     page_templates,
     site_config,
     site_profile,
+    sites,
     slot_layouts,
 )
 
@@ -94,4 +95,10 @@ api_router_admin.include_router(
     slot_layouts.router,
     prefix="/slot-layouts",
     tags=["admin:slot_layouts"],
+)
+
+api_router_admin.include_router(
+    sites.router,
+    prefix="/sites",
+    tags=["admin:sites"],
 )

@@ -4,10 +4,11 @@ import AdminCard from '../../components/admin/cards/Card.astro';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import Button from '../../components/ui/Button.astro';
+import Select from '../../components/ui/Select.astro';
 import Layout from '../../layouts/BaseLayout.astro';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 import { loadAdminContext } from '../../lib/admin/context';
-import { getMySites, type AdminSite } from '../../lib/admin/sites';
+import { getMySites, SITE_STAGES, type AdminSite } from '../../lib/admin/sites';
 import type { ApiError } from '../../lib/types';
 
 export const prerender = false;
@@ -24,8 +25,11 @@ try {
 }
 
 const { t } = await loadAdminContext(Astro, ['admin/auth']);
-const { errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
+const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 const roleLabel = (role: string) => t(`admin.auth.role.${role}`, role);
+const stageLabel = (stage: string) => t(`admin.auth.stage.${stage}`, stage);
+// Only FaberMax (operators) sees every site, and sets each one's stage.
+const isOperator = sites.some((site) => site.role === 'operator');
 ---
 
 <Layout title={t('admin.auth.sites_page_title', 'Your sites')}>
@@ -35,7 +39,11 @@ const roleLabel = (role: string) => t(`admin.auth.role.${role}`, role);
 			description={t('admin.auth.sites_description', 'Choose the site to work on.')}
 		/>
 
+		{statusMessage ? <AdminAlert variant="success">{statusMessage}</AdminAlert> : null}
 		{errorMessage ? <AdminAlert variant="error">{errorMessage}</AdminAlert> : null}
+		{isOperator ? (
+			<p class="text-sm text-[var(--site-color-text-muted)]">{t('admin.auth.stage_help', 'Demo and Said no sites stay private: they cannot publish or take a domain.')}</p>
+		) : null}
 		{sites.length === 0 ? (
 			<AdminAlert variant="error">{t('admin.auth.no_sites', 'Your account does not have a site yet.')}</AdminAlert>
 		) : null}
@@ -44,11 +52,28 @@ const roleLabel = (role: string) => t(`admin.auth.role.${role}`, role);
 			{sites.map((site) => (
 				<AdminCard class="flex flex-wrap items-center justify-between gap-3">
 					<div class="grid gap-1">
-						<strong>{site.name}</strong>
+						<strong class="flex flex-wrap items-center gap-2">
+							{site.name}
+							{site.stage && site.stage !== 'customer' ? (
+								<span class="site-stage-tag" data-stage={site.stage}>{stageLabel(site.stage)}</span>
+							) : null}
+						</strong>
 						<span class="text-sm text-[var(--site-color-text-muted)]">
 							{site.address} · {roleLabel(site.role)}
 						</span>
 					</div>
+					{isOperator ? (
+						<form method="POST" action="/admin/action/auth/stage" class="flex items-center gap-2">
+							<input type="hidden" name="site_slug" value={site.slug} />
+							<label class="sr-only" for={`stage-${site.slug}`}>{t('admin.auth.stage_label', 'Stage')}</label>
+							<Select id={`stage-${site.slug}`} name="stage">
+								{SITE_STAGES.map((stage) => (
+									<option value={stage} selected={stage === (site.stage || 'customer')}>{stageLabel(stage)}</option>
+								))}
+							</Select>
+							<Button type="submit" variant="outline">{t('admin.auth.stage_save', 'Save')}</Button>
+						</form>
+					) : null}
 					{site.current ? (
 						<Button href="/admin" variant="outline">{t('admin.auth.sites_current', 'You are here')}</Button>
 					) : (
@@ -62,3 +87,15 @@ const roleLabel = (role: string) => t(`admin.auth.role.${role}`, role);
 		</div>
 	</AdminPageShell>
 </Layout>
+
+<style>
+	.site-stage-tag {
+		padding: 0.125rem 0.5rem;
+		border-radius: 999px;
+		font-size: 0.75rem;
+		font-weight: 600;
+		background: #fef3c7;
+		color: #78350f;
+	}
+	.site-stage-tag[data-stage='said_no'] { background: #e4e4e7; color: #3f3f46; }
+</style>
