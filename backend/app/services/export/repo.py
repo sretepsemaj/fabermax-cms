@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import DATA_DIR
+from app.services.export.redirects import write_home_fallback, write_redirect_pages
 from app.utils.slug import slugify
 
 
@@ -25,14 +26,15 @@ def shape_static_export_repo(*, workspace: Path, run_id: str) -> Path:
     shutil.copytree(dist_dir, repo_dir, ignore=_ignore_dist_for_repo)
 
     (repo_dir / ".nojekyll").write_text("", encoding="utf-8")
-    if not (repo_dir / "404.html").exists():
-        fallback = repo_dir / "index.html"
-        if fallback.exists():
-            shutil.copy2(fallback, repo_dir / "404.html")
-        else:
-            (repo_dir / "404.html").write_text("<!doctype html><title>Not found</title><h1>Not found</h1>\n", encoding="utf-8")
-
     manifest = build_repo_manifest(workspace=workspace, run_id=run_id)
+    # Old links: each old address sends visitors to its page now; anything else unknown goes home.
+    base_path = manifest["publish_model"]["github_pages_base_path"]
+    site = _read_json(workspace / "snapshot" / "site.json")
+    listed = site.get("redirects")
+    redirects = [item for item in listed if isinstance(item, dict)] if isinstance(listed, list) else []
+    write_redirect_pages(repo_dir, redirects, base_path=base_path)
+    write_home_fallback(repo_dir, base_path=base_path)
+
     (repo_dir / "export-manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
     (repo_dir / "README.md").write_text(build_repo_readme(manifest), encoding="utf-8")
     return repo_dir
