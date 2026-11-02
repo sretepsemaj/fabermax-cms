@@ -1,0 +1,77 @@
+---
+/**
+ * For a business opening its demo link: "Make it yours · Sign up". The
+ * demo shows their home page only, so every link and button on it leads to
+ * sign-up instead, with their invite filled in. FaberMax's colors, like
+ * the admin bar; never in the published site.
+ */
+interface Props {
+	signupUrl: string;
+}
+
+const { signupUrl } = Astro.props;
+---
+
+<div class="fm-admin-bar-room" aria-hidden="true"></div>
+<nav class="fm-demo-bar" aria-label="Sign up" data-demo-signup={signupUrl}>
+	<span class="fm-demo-bar__text">Like it? Make it yours</span>
+	<a class="fm-demo-bar__link" href={signupUrl}>Sign up</a>
+</nav>
+
+<script>
+	const bar = document.querySelector<HTMLElement>('[data-demo-signup]');
+	const signup = bar?.dataset.demoSignup;
+	if (signup) {
+		document.addEventListener(
+			'click',
+			(event) => {
+				const target = event.target instanceof Element ? event.target.closest('a, button') : null;
+				if (!target || bar?.contains(target)) return;
+				event.preventDefault();
+				event.stopPropagation();
+				window.location.href = signup;
+			},
+			true,
+		);
+		document.addEventListener('submit', (event) => {
+			event.preventDefault();
+			window.location.href = signup;
+		}, true);
+	}
+</script>
+
+<style>
+	.fm-admin-bar-room { height: 5rem; }
+	.fm-demo-bar {
+		position: fixed;
+		inset-block-end: max(1rem, env(safe-area-inset-bottom));
+		inset-inline: 1rem;
+		z-index: 90;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		max-width: 26rem;
+		margin-inline: auto;
+		padding: 0.25rem 0.25rem 0.25rem 1.25rem;
+		border-radius: 999px;
+		background: #18181b;
+		box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+		color: #fafafa;
+		font: 500 0.9375rem/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif;
+	}
+	.fm-demo-bar__link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 1.25rem;
+		border-radius: 999px;
+		background: #fafafa;
+		color: #18181b;
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.fm-demo-bar__link:hover { background: #e4e4e7; }
+	.fm-demo-bar__link:focus-visible { outline: 2px solid #fafafa; outline-offset: 2px; }
+	@media print { .fm-demo-bar, .fm-admin-bar-room { display: none; } }
+</style>

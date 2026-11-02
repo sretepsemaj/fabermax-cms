@@ -8,7 +8,9 @@ import Select from '../../components/ui/Select.astro';
 import Layout from '../../layouts/BaseLayout.astro';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 import { loadAdminContext } from '../../lib/admin/context';
-import { getMySites, SITE_STAGES, type AdminSite } from '../../lib/admin/sites';
+import { createDemoLink, getMySites, SITE_STAGES, type AdminSite, type DemoLink } from '../../lib/admin/sites';
+import DemoLinkForm from '../../features/demoLink/admin/components/DemoLinkForm.astro';
+import DemoLinkResult from '../../features/demoLink/admin/components/DemoLinkResult.astro';
 import type { ApiError } from '../../lib/types';
 
 export const prerender = false;
@@ -16,9 +18,25 @@ export const prerender = false;
 // After login, for someone with more than one site, and for operators: pick
 // the site to work on. Each opens on its own address.
 
+const cookie = Astro.request.headers.get('cookie') ?? '';
+
+// "Make link" posts here, so the new link is shown once without going in an address.
+let demoLink: DemoLink | null = null;
+let demoLinkFailed = false;
+if (Astro.request.method === 'POST') {
+	const form = await Astro.request.formData();
+	if (form.get('form') === 'demo_link') {
+		try {
+			demoLink = await createDemoLink(String(form.get('site_slug') || ''), String(form.get('email') || '').trim(), { cookie });
+		} catch {
+			demoLinkFailed = true;
+		}
+	}
+}
+
 let sites: AdminSite[] = [];
 try {
-	sites = await getMySites({ cookie: Astro.request.headers.get('cookie') ?? '' });
+	sites = await getMySites({ cookie });
 } catch (error) {
 	if ((error as ApiError)?.status === 401) return Astro.redirect('/admin/auth');
 	throw error;
@@ -39,6 +57,8 @@ const isOperator = sites.some((site) => site.role === 'operator');
 			description={t('admin.auth.sites_description', 'Choose the site to work on.')}
 		/>
 
+		{demoLink ? <DemoLinkResult link={demoLink} t={t} /> : null}
+		{demoLinkFailed ? <AdminAlert variant="error">{t('admin.auth.demo_failed', 'The demo link could not be made. Check the email, and that the site is a Demo.')}</AdminAlert> : null}
 		{statusMessage ? <AdminAlert variant="success">{statusMessage}</AdminAlert> : null}
 		{errorMessage ? <AdminAlert variant="error">{errorMessage}</AdminAlert> : null}
 		{isOperator ? (
@@ -82,6 +102,7 @@ const isOperator = sites.some((site) => site.role === 'operator');
 							<Button type="submit">{t('admin.auth.sites_open', 'Open')}</Button>
 						</form>
 					)}
+					{isOperator && site.stage === 'demo' ? <DemoLinkForm siteSlug={site.slug} t={t} /> : null}
 				</AdminCard>
 			))}
 		</div>

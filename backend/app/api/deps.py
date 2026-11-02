@@ -14,6 +14,7 @@ from app.services.auth.admin.commands import (
 from app.services.auth.admin.queries import get_admin_user_for_session_cookie
 from app.services.sites.access import SiteContext, site_context, site_role
 from app.services.sites.context import bind_site
+from app.services.sites.demo_link import DEMO_COOKIE, demo_link_opens
 from app.services.sites.errors import site_login_required, site_not_found
 from app.services.sites.hosts import resolve_site_for_host
 from app.services.sites.queries import get_default_site
@@ -207,14 +208,15 @@ def resolve_public_site_context(
     """The site whose pages this address shows.
 
     The default site, FaberMax's own landing pages in production, is open to
-    everyone. Every other site's pages are only for the people who work on it;
+    everyone. Every other site's pages are only for the people who work on it,
+    and for a business opening its demo link (services/sites/demo_link.py);
     visitors see the exported site instead.
     """
     site = resolve_site_for_host(db, request_host(request))
     if site is None:
         raise site_not_found()
     role = site_role(db, user, site.id) if user is not None else None
-    if role is None and site.id != get_default_site(db).id:
+    if role is None and site.id != get_default_site(db).id and not demo_link_opens(db, request.cookies.get(DEMO_COOKIE), site):
         raise site_login_required() if user is None else site_not_found()
     return site_context(site, user, role)
 

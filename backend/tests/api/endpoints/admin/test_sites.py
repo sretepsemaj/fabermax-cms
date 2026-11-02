@@ -53,3 +53,27 @@ def test_the_site_list_shows_each_sites_stage(sites: TwoSiteOwners, db: Session)
         sites.landing.site.slug: "customer",
         sites.customer.site.slug: "said_no",
     }
+
+
+# Demo links
+
+
+def test_an_operator_makes_a_demo_link_on_the_sites_address(sites: TwoSiteOwners, db: Session) -> None:
+    sites.customer.site.stage = "demo"
+    db.commit()
+
+    res = _operator(db).post(f"/api/admin/v1/sites/{sites.customer.site.slug}/demo-link", json={"email": "owner@example.com"})
+
+    assert res.status_code == 200, res.text
+    data = res.json()["data"]
+    assert data["email"] == "owner@example.com"
+    assert data["url"].startswith(f"http://{sites.customer.site.slug}.cms.fabermax.com/admin/demo?email=owner%40example.com&invite_token=")
+
+
+def test_an_owner_may_not_make_a_demo_link(sites: TwoSiteOwners, db: Session) -> None:
+    sites.customer.site.stage = "demo"
+    db.commit()
+
+    res = sites.customer.client.post(f"/api/admin/v1/sites/{sites.customer.site.slug}/demo-link", json={"email": "a@example.com"})
+
+    assert res.status_code == 403

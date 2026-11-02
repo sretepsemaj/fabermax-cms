@@ -1,0 +1,52 @@
+---
+/** A new demo link, shown once: the link, who it is for, and Copy. */
+import AdminAlert from '../../../../components/admin/alerts/Alert.astro';
+import Button from '../../../../components/ui/Button.astro';
+import type { DemoLink } from '../../../../lib/admin/sites';
+
+interface Props {
+	link: DemoLink;
+	t: (key: string, fallback: string) => string;
+}
+
+const { link, t } = Astro.props;
+const until = new Date(link.expires_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+---
+
+<AdminAlert variant="success">
+	<div class="grid gap-2">
+		<strong>{t('admin.auth.demo_ready', 'Demo link ready for')} {link.email}</strong>
+		<input class="demo-link-url" readonly value={link.url} aria-label={t('admin.auth.demo_link', 'Demo link')} data-demo-link-url />
+		<div class="flex flex-wrap items-center gap-3">
+			<Button type="button" data-demo-link-copy>{t('admin.auth.demo_copy', 'Copy link')}</Button>
+			<span class="text-sm">{t('admin.auth.demo_until', 'Works until')} {until}. {t('admin.auth.demo_once', 'Copy it now: it is shown once.')}</span>
+		</div>
+	</div>
+</AdminAlert>
+
+<script>
+	const button = document.querySelector<HTMLButtonElement>('[data-demo-link-copy]');
+	const field = document.querySelector<HTMLInputElement>('[data-demo-link-url]');
+	button?.addEventListener('click', async () => {
+		if (!field) return;
+		try {
+			await navigator.clipboard.writeText(field.value);
+		} catch {
+			field.select();
+			document.execCommand('copy');
+		}
+		button.textContent = 'Copied';
+	});
+</script>
+
+<style>
+	.demo-link-url {
+		width: 100%;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid currentColor;
+		border-radius: 0.5rem;
+		background: #fff;
+		color: #18181b;
+		font: 0.875rem/1.4 ui-monospace, monospace;
+	}
+</style>
