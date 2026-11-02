@@ -23,14 +23,14 @@ PIECE_BANNER = BuiltinLayout(
   <div class="banner-controls fm-marquee-controls"></div>
 </section>""",
     css=""":scope { padding-block: var(--site-space-section); overflow: clip; }
-.banner { display: grid; gap: var(--site-space-3); }
+.banner { position: relative; display: grid; }
 .banner-frame { width: 100%; mask-image: linear-gradient(90deg, transparent, var(--site-color-text) 14%, var(--site-color-text) 86%, transparent); }
 .banner-row { display: flex; }
 .banner-item { position: relative; flex: none; display: grid; gap: var(--site-space-2); width: clamp(12rem, 44vw, 20rem); margin-inline-end: var(--site-space-5); }
 .banner-photo { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--site-radius-card); }
 .banner-item:hover .banner-photo, .banner-item:focus-within .banner-photo { transform: scale(var(--site-motion-zoom)); }
 .banner-title { font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-align: center; text-decoration: none; }
-.banner-controls { display: flex; justify-content: center; }
+.banner-controls { display: block; position: absolute; top: var(--site-space-3); right: var(--site-space-page-gutter); z-index: 2; }
 :scope[data-variant="photos_only"] .banner-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :scope[data-variant="drift_right"] .banner-row { animation-direction: reverse; }
 """ + soft_band(),

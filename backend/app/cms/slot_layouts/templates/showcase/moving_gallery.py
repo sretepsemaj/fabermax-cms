@@ -13,6 +13,7 @@ MOVING_GALLERY = BuiltinLayout(
                 "a piece's name and price appear when it is pointed at.",
     source="""<section class="moving">
   <div class="fm-marquee-frame moving-frame">
+    <div class="moving-controls fm-marquee-controls"></div>
     <div class="fm-marquee moving-row" data-slot="pieces" data-kind="collection">
       <article class="moving-item">
         <img class="moving-photo fm-zoom" data-slot="image" data-kind="image">
@@ -28,7 +29,6 @@ MOVING_GALLERY = BuiltinLayout(
     <p class="fm-lead moving-intro" data-slot="intro" data-kind="text"></p>
     <div class="moving-actions">
       <a class="fm-button" data-slot="action" data-kind="link"></a>
-      <div class="fm-marquee-controls"></div>
     </div>
   </header>
   <div class="fm-marquee-frame moving-frame moving-second">
@@ -62,7 +62,8 @@ MOVING_GALLERY = BuiltinLayout(
 :scope[data-variant="one_row"] .moving-second {{ display: none; }}
 :scope[data-variant="words_first"] .moving-words {{ order: -1; }}
 {soft_band()}
-.moving-frame {{ width: 100%; }}""",
+.moving-frame {{ position: relative; width: 100%; }}
+.moving-controls {{ display: block; position: absolute; top: var(--site-space-3); right: var(--site-space-page-gutter); z-index: 2; }}""",
     variants=(Variant("two_rows", "Two rows drifting apart, words between", "bold"),
               Variant("one_row", "One row, words under it", "modern"),
               Variant("words_first", "Words first, then the rows", "modern"),
