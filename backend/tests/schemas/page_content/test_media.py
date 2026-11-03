@@ -26,8 +26,8 @@ def test_media_page_link_rejects_mixed_link_shapes() -> None:
         MediaPageContent.model_validate({"links": [{"label": "x", "url": "/a", "href": "/b"}]})
 
 
-@pytest.mark.parametrize("layout", ["grid", "drawer"])
-def test_media_page_offers_the_grid_and_drawer_layouts(layout: str) -> None:
+@pytest.mark.parametrize("layout", ["grid", "drawer", "flow"])
+def test_media_page_offers_the_grid_drawer_and_flow_layouts(layout: str) -> None:
     content = MediaPageContent.model_validate({"display": {"layout_variant": layout}})
 
     assert content.display.layout_variant == layout

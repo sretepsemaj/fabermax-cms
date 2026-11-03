@@ -1,0 +1,84 @@
+---
+// The "Flow" gallery layout: a store page told like the Scroll-in collection.
+// Each piece holds the screen in turn as people scroll and the next fades in
+// over it (the fm-dive role at its quick pace, styles/motion/dive.css). The
+// photos do the talking: a piece's words appear only when it is pointed at, and
+// the whole photo leads to its own page. On a phone, with nothing to point
+// with, its name stays small at the foot of the photo. Without motion the
+// pieces stand one under another. Same fields and display choices as Grid.
+import type { ImageMediaViewItem } from '../../../../../media/images/core/types';
+import { withBasePath } from '../../../../../../lib/publicPath';
+import type { ImageGalleryDisplay } from '../../schema/types';
+
+type Props = { items: ImageMediaViewItem[]; display: ImageGalleryDisplay };
+const { items, display } = Astro.props as Props;
+---
+<ol class="fm-dive fm-dive-quick flow-gallery">
+	{items.map((item, index) => {
+		const Tag = item.public_href ? 'a' : 'div';
+		const words = [
+			display.show_title && item.title ? { text: item.title, kind: 'title' } : null,
+			display.show_price && item.price ? { text: item.price, kind: 'price' } : null,
+			display.show_collection && item.collection ? { text: item.collection, kind: 'meta' } : null,
+			display.show_materials && item.materials.length > 0 ? { text: item.materials.join(', '), kind: 'meta' } : null,
+			display.show_description && item.description ? { text: item.description, kind: 'meta' } : null,
+		].filter((word) => word !== null);
+		return <li class="fm-dive-scene">
+			<Tag href={item.public_href ?? undefined} class="fm-dive-stage flow-stage">
+				<img
+					class="fm-dive-photo flow-photo"
+					src={withBasePath(item.file_path || item.thumb_path || '')}
+					alt={item.alt_text || item.title || ''}
+					loading={index < 2 ? 'eager' : 'lazy'}
+					decoding="async"
+				/>
+				{words.length > 0 ? (
+					<div class="flow-caption">
+						{words.map((word) => <p class={`flow-${word.kind}`}>{word.text}</p>)}
+					</div>
+				) : null}
+			</Tag>
+		</li>;
+	})}
+</ol>
+
+<style>
+	.flow-stage {
+		color: var(--site-color-text);
+		text-decoration: none;
+		background: color-mix(in srgb, var(--site-color-text) 4%, var(--site-color-bg));
+		border-radius: var(--site-radius-card);
+	}
+	.flow-photo { object-fit: contain; }
+	.flow-caption {
+		position: relative;
+		z-index: 1;
+		justify-self: center;
+		display: grid;
+		gap: var(--site-space-1);
+		max-width: 34rem;
+		padding: var(--site-space-2) var(--site-space-3);
+		text-align: center;
+		border-radius: var(--site-radius-card);
+		background: color-mix(in srgb, var(--site-color-bg) 90%, transparent);
+	}
+	.flow-caption p { margin: 0; }
+	.flow-title { font-family: var(--site-font-heading); font-size: var(--site-text-lead); }
+	.flow-price, .flow-meta { color: var(--site-color-text-muted); font-size: var(--site-text-small); }
+	.flow-meta { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+	.flow-stage:focus-visible { outline: 2px solid var(--site-color-accent); outline-offset: -4px; }
+
+	/* With a pointer: the words wait until the photo is pointed at. */
+	@media (hover: hover) {
+		.flow-caption { opacity: 0; transition: opacity 300ms ease; }
+		.flow-stage:hover .flow-caption, .flow-stage:focus-visible .flow-caption { opacity: 1; }
+	}
+	/* On a phone: only the name, small, at the foot of the photo. */
+	@media (hover: none) {
+		.flow-price, .flow-meta { display: none; }
+		.flow-caption:not(:has(.flow-title)) { display: none; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.flow-caption { transition: none; }
+	}
+</style>
