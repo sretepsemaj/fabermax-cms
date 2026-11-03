@@ -4,7 +4,10 @@
 // filled here, live, from the media library.
 import { getAllMedia } from '../../../../media/public/api';
 import { toImageMediaViewItems } from '../../../../media/images/core/normalize';
+import { getCmsPages } from '../../../public/api';
+import type { CmsPage } from '../../../core/types';
 import type { PageSection } from '../../core/types';
+import { categoryItems, pieceItems, type CollectionSource } from './collectionItems';
 import SlotNodeView from './SlotNode.astro';
 import type { SlotNode, SlotValues } from './types';
 
@@ -18,20 +21,18 @@ const values = content.values && typeof content.values === 'object' ? content.va
 const css = typeof content.scoped_css === 'string' && !content.scoped_css.includes('<') ? content.scoped_css : '';
 
 const collections: Record<string, SlotValues[]> = {};
+let pages: CmsPage[] | null = null;
 for (const slot of content.slots ?? []) {
-	const source = values[slot.name] as { collection?: string; category?: string | null; limit?: number; offset?: number } | undefined;
+	const source = values[slot.name] as CollectionSource | undefined;
 	if (slot.kind !== 'collection' || !source?.collection) continue;
 	try {
-		const media = await getAllMedia({ collection: source.collection, category: source.category ?? undefined, sort: 'sort_order' });
-		collections[slot.name] = toImageMediaViewItems(media)
-			.slice(source.offset ?? 0, (source.offset ?? 0) + (source.limit ?? 6))
-			.map((piece) => ({
-				title: piece.title ?? '',
-				price: piece.price ?? '',
-				description: piece.description ?? '',
-				image: { path: piece.file_path || piece.thumb_path || '', alt: piece.alt_text || piece.title || '' },
-				link: piece.public_href ? { label: piece.title ?? '', href: piece.public_href } : null,
-			}));
+		const media = toImageMediaViewItems(await getAllMedia({ collection: source.collection, category: source.category ?? undefined, sort: 'sort_order' }));
+		if (source.show === 'categories') {
+			pages ??= await getCmsPages().catch(() => []);
+			collections[slot.name] = categoryItems(media, source, pages);
+		} else {
+			collections[slot.name] = pieceItems(media, source);
+		}
 	} catch {
 		collections[slot.name] = [];
 	}

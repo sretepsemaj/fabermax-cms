@@ -15,6 +15,7 @@ MAX_TEXT = 300
 MAX_RICH_TEXT = 5_000
 MAX_ITEMS = 24
 MAX_COLLECTION = 48
+COLLECTION_SHOWS = ("pieces", "categories")
 # A link may go to a page of the site, a part of the page, another site, an
 # email or a phone number; never a script (javascript:) or data.
 _SAFE_HREF = re.compile(r"(/|#|https?://|mailto:|tel:)", re.IGNORECASE)
@@ -65,7 +66,7 @@ def _value(slot: dict[str, Any], value: Any, label: Callable[[str], str], path: 
             items.append(check_values(item, slot["fields"], label, f"{path}."))
         return items
     if kind == "collection":
-        if not isinstance(value, dict) or set(value) - {"collection", "category", "limit", "offset"}:
+        if not isinstance(value, dict) or set(value) - {"collection", "category", "limit", "offset", "show"}:
             raise LayoutError(f"{name}: a collection, an optional category and how many to show")
         collection = str(value.get("collection", ""))
         category = value.get("category")
@@ -78,7 +79,12 @@ def _value(slot: dict[str, Any], value: Any, label: Callable[[str], str], path: 
         offset = value.get("offset", 0)
         if not isinstance(offset, int) or not 0 <= offset <= 500:
             raise LayoutError(f"{name}: skips between 0 and 500 pieces")
-        return {"collection": collection, "category": category, "limit": limit, **({"offset": offset} if offset else {})}
+        # What each item is: one piece (the default), or one category with its first piece's photo.
+        show = value.get("show", "pieces")
+        if show not in COLLECTION_SHOWS:
+            raise LayoutError(f"{name}: shows pieces or categories")
+        return {"collection": collection, "category": category, "limit": limit, **({"offset": offset} if offset else {}),
+                **({"show": show} if show != "pieces" else {})}
     raise LayoutError(f'"{name}" has an unknown kind')
 
 

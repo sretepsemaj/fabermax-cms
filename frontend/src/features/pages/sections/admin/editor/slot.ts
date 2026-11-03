@@ -59,7 +59,11 @@ function valueField(slot: SlotDef, value: unknown, options: SlotEditorOptions, g
 		const current = String(source.collection ?? '');
 		const names = current && !options.collections.includes(current) ? [current, ...options.collections] : options.collections;
 		const choices = names.map((name) => `<option value="${escapeHtml(name)}" ${name === current ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('');
-		return `${head}${title}<div class="grid gap-2 sm:grid-cols-[1fr_8rem]"><label class="grid gap-1 text-sm">Collection<select class="${field}" data-slot-collection><option value="">Choose a collection</option>${choices}</select></label><label class="grid gap-1 text-sm">How many<input class="${field}" type="number" min="1" max="48" data-slot-limit value="${escapeHtml(source.limit ?? 6)}" /></label></div><span class="text-xs text-[var(--site-color-text-muted)]">Shows the pieces of that collection, kept up to date.</span></div>`;
+		const byCategory = source.show === 'categories';
+		const show = `<label class="grid gap-1 text-sm">Show<select class="${field}" data-slot-show><option value="pieces" ${byCategory ? '' : 'selected'}>Its pieces</option><option value="categories" ${byCategory ? 'selected' : ''}>One photo per category</option></select></label>`;
+		// A category or a number of pieces to skip, set by a starter or the import, is kept on save.
+		const kept = escapeHtml(JSON.stringify({ category: source.category ?? null, offset: source.offset ?? 0 }));
+		return `${head}${title}<div class="grid gap-2 sm:grid-cols-[1fr_8rem]" data-slot-kept="${kept}"><label class="grid gap-1 text-sm">Collection<select class="${field}" data-slot-collection><option value="">Choose a collection</option>${choices}</select></label><label class="grid gap-1 text-sm">How many<input class="${field}" type="number" min="1" max="48" data-slot-limit value="${escapeHtml(source.limit ?? 6)}" /></label>${show}</div><span class="text-xs text-[var(--site-color-text-muted)]">Shows the pieces of that collection, or its categories, kept up to date.</span></div>`;
 	}
 	const items = Array.isArray(value) ? value : [];
 	const fields = slot.fields ?? [];
@@ -163,7 +167,9 @@ function readValue(wrapper: HTMLElement): unknown {
 	if (kind === 'collection') {
 		const collection = wrapper.querySelector<HTMLSelectElement>('[data-slot-collection]')?.value.trim() ?? '';
 		const limit = Number(input('[data-slot-limit]')?.value || 6);
-		return collection ? { collection, limit: Number.isFinite(limit) ? Math.round(limit) : 6 } : null;
+		const show = wrapper.querySelector<HTMLSelectElement>('[data-slot-show]')?.value === 'categories' ? 'categories' : 'pieces';
+		const kept = readKept(wrapper.querySelector<HTMLElement>('[data-slot-kept]')?.dataset.slotKept);
+		return collection ? { collection, limit: Number.isFinite(limit) ? Math.round(limit) : 6, show, ...kept } : null;
 	}
 	const items = wrapper.querySelector(':scope > [data-slot-items]');
 	return Array.from(items?.children ?? []).map((item) => readValues(item));
@@ -225,4 +231,16 @@ export function readSectionSettings(card: Element): Record<string, unknown> {
 	const look = card.querySelector<HTMLSelectElement>('[data-slot-variant]');
 	if (look) settings.variant = look.value;
 	return settings;
+}
+
+function readKept(text: string | undefined): { category?: string; offset?: number } {
+	try {
+		const kept = JSON.parse(text || '{}') as { category?: unknown; offset?: unknown };
+		return {
+			...(typeof kept.category === 'string' && kept.category ? { category: kept.category } : {}),
+			...(typeof kept.offset === 'number' && kept.offset > 0 ? { offset: kept.offset } : {}),
+		};
+	} catch {
+		return {};
+	}
 }
