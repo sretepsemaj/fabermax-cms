@@ -82,22 +82,22 @@ def gallery_spec() -> ApplySpec:
     return build_starter_spec(_plan(), GALLERY, site_name="Studio Example", collection="jewelry", collection_label="Jewelry")
 
 
-def test_a_banner_starter_home_is_the_banner_then_the_tiles(gallery_spec: ApplySpec) -> None:
+def test_a_banner_starter_home_is_two_rows_of_pieces_and_no_words(gallery_spec: ApplySpec) -> None:
     home = _page(gallery_spec, "/").content["sections"]
 
     assert [(s["layout"], s["settings"]["variant"]) for s in home] == [
-        ("slot_section.piece_banner", "names_on_hover"), ("slot_section.collections", "tiles"),
+        ("slot_section.piece_banner", "names_on_hover"), ("slot_section.piece_banner", "names_on_hover_right"),
     ]
-    assert home[0]["content"]["values"]["pieces"] == {"collection": "jewelry", "category": None, "limit": 12}
-    assert home[1]["settings"]["heading_level"] == "h1"
+    assert [s["content"]["values"]["pieces"] for s in home] == [
+        {"collection": "jewelry", "category": None, "limit": 12},
+        {"collection": "jewelry", "category": None, "limit": 12, "offset": 12},
+    ]
 
 
-def test_the_banner_homes_tiles_show_each_categorys_last_piece(gallery_spec: ApplySpec) -> None:
-    home = _page(gallery_spec, "/").content["sections"]
-    cards = home[1]["content"]["values"]["collections"]
-    last = {category: [m.key for m in gallery_spec.media if m.category == category][-1] for category in ("rings", "bracelets")}
+def test_the_banner_homes_hidden_heading_is_the_sites_name(gallery_spec: ApplySpec) -> None:
+    first = _page(gallery_spec, "/").content["sections"][0]
 
-    assert [card["photo"]["media"] for card in cards] == [last["rings"], last["bracelets"]]
+    assert (first["content"]["values"]["title"], first["settings"]["heading_level"]) == ("Studio Example", "h1")
 
 
 def test_store_pages_take_the_starters_gallery_layout(gallery_spec: ApplySpec, spec: ApplySpec) -> None:

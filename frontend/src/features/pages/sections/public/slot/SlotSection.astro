@@ -19,12 +19,12 @@ const css = typeof content.scoped_css === 'string' && !content.scoped_css.includ
 
 const collections: Record<string, SlotValues[]> = {};
 for (const slot of content.slots ?? []) {
-	const source = values[slot.name] as { collection?: string; category?: string | null; limit?: number } | undefined;
+	const source = values[slot.name] as { collection?: string; category?: string | null; limit?: number; offset?: number } | undefined;
 	if (slot.kind !== 'collection' || !source?.collection) continue;
 	try {
 		const media = await getAllMedia({ collection: source.collection, category: source.category ?? undefined, sort: 'sort_order' });
 		collections[slot.name] = toImageMediaViewItems(media)
-			.slice(0, source.limit ?? 6)
+			.slice(source.offset ?? 0, (source.offset ?? 0) + (source.limit ?? 6))
 			.map((piece) => ({
 				title: piece.title ?? '',
 				price: piece.price ?? '',

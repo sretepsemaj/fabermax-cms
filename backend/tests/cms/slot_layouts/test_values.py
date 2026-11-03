@@ -47,6 +47,7 @@ def test_empty_slots_are_left_out() -> None:
         ({"pieces": {"collection": "Ear rings!"}}, "Pieces: choose one of the site's collections"),
         ({"pieces": {"collection": "earrings", "limit": 500}}, "between 1 and 48"),
         ({"pieces": {"collection": "earrings", "sort": "random"}}, "a collection, an optional category"),
+        ({"pieces": {"collection": "earrings", "offset": -1}}, "skips between 0 and 500"),
         ({"action": {**LINK, "href": ""}}, "Action: the link needs an address"),
         ({"action": {**LINK, "label": " "}}, "Action: the button or link needs its words"),
     ],
@@ -54,6 +55,12 @@ def test_empty_slots_are_left_out() -> None:
 def test_values_that_break_a_rule_are_refused(values: dict, message: str) -> None:
     with pytest.raises(LayoutError, match=message):
         check_values(values, SLOTS)
+
+
+def test_a_collection_may_skip_its_first_pieces_for_a_second_row() -> None:
+    values = check_values({"pieces": {"collection": "earrings", "limit": 12, "offset": 12}}, SLOTS)
+
+    assert values["pieces"] == {"collection": "earrings", "category": None, "limit": 12, "offset": 12}
 
 
 @pytest.mark.parametrize("href", ["/about", "#contact", "https://example.com", "http://example.com", "mailto:a@b.c", "tel:+15055551234"])
