@@ -33,7 +33,8 @@ class MediaPageSource(_MediaModel):
 
 class MediaPageDisplay(_MediaModel):
     # "drawer": photos only, the name and details slide out of the photo pointed at.
-    layout_variant: Literal["grid", "drawer"] = "grid"
+    # "flow": each piece fills the screen in turn as people scroll, fading into the next.
+    layout_variant: Literal["grid", "drawer", "flow"] = "grid"
     show_title: bool = True
     show_description: bool = False
     show_price: bool = True
