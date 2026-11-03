@@ -34,6 +34,7 @@ SITE_CONFIG_UPDATE: dict[str, Any] = {
                 "bg": "#111827",
                 "text": "#f9fafb",
                 "border": "#374151",
+                "accent": "#9bbf2a",
             },
             "footer": {
                 "bg": "#e2e8f0",

@@ -28,6 +28,7 @@ export function siteThemeToTokens(theme: ResolvedSiteTheme): SiteTokens {
 			headerBackground: theme.colors.header.bg,
 			headerText: theme.colors.header.text,
 			headerBorder: theme.colors.header.border,
+			headerAccent: theme.colors.header.accent || 'currentColor',
 			footerBackground: theme.colors.footer.bg,
 			footerText: theme.colors.footer.text,
 			footerBorder: theme.colors.footer.border,

@@ -17,6 +17,7 @@ export const DEFAULT_SITE_TOKENS: SiteTokens = {
 		headerBackground: '#fafaf7',
 		headerText: '#16181d',
 		headerBorder: '#e3e1d9',
+		headerAccent: 'currentColor',
 		footerBackground: '#16181d',
 		footerText: '#e9e7e1',
 		footerBorder: '#2a2d35',

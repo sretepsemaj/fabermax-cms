@@ -23,6 +23,7 @@ export const DEFAULT_SITE_THEME: ResolvedSiteTheme = {
 			bg: '#fafaf7',
 			text: '#16181d',
 			border: '#e3e1d9',
+			accent: '',
 		},
 		footer: {
 			bg: '#16181d',

@@ -16,7 +16,7 @@ THEME_KEYS = {"preset_key", "fonts", "colors", "layout", "radius", "scale"}
 FONT_KEYS = {"primary", "brand", "nav", "heading"}
 COLOR_SURFACE_KEYS = {
     "page": {"bg", "panel", "text", "text_muted", "border"},
-    "header": {"bg", "text", "border"},
+    "header": {"bg", "text", "border", "accent"},
     "footer": {"bg", "text", "border"},
     "button": {"bg", "bg_hover", "text", "text_hover"},
 }

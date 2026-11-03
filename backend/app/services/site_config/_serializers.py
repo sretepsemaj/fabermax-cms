@@ -110,6 +110,7 @@ def normalize_theme_payload(
         "bg": pick(raw_header, default_header, "bg") or page["bg"],
         "text": pick(raw_header, default_header, "text") or page["text"],
         "border": pick(raw_header, default_header, "border") or page["border"],
+        "accent": _string(raw_header.get("accent")),
     }
     footer = {
         "bg": pick(raw_footer, default_footer, "bg") or page["panel"],

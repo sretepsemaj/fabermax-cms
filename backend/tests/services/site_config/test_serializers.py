@@ -89,3 +89,17 @@ def test_a_stored_palette_missing_a_color_reads_from_the_site_colors() -> None:
 
     assert palette is not None
     assert palette.source == "site_colors"
+
+
+def test_the_menu_line_color_is_read_as_stored() -> None:
+    row = _row(theme={"colors": {"header": {"bg": "#f8f2e7", "accent": "#9bbf2a"}}})
+
+    header = serialize_site_config(row).theme.colors.header  # type: ignore[union-attr]
+
+    assert header is not None and header.accent == "#9bbf2a"
+
+
+def test_a_site_without_a_menu_line_color_leaves_it_empty() -> None:
+    header = serialize_site_config(_row(theme={})).theme.colors.header  # type: ignore[union-attr]
+
+    assert header is not None and header.accent is None

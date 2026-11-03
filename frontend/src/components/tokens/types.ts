@@ -20,6 +20,8 @@ export type SiteColorTokens = {
 	headerBackground: string;
 	headerText: string;
 	headerBorder: string;
+	/** The menu line; "currentColor" when the site sets none. */
+	headerAccent: string;
 	footerBackground: string;
 	footerText: string;
 	footerBorder: string;
