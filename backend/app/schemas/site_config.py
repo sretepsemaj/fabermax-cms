@@ -77,8 +77,9 @@ class SiteThemeButtonColors(_SiteConfigValue):
 
 
 # Where a palette came from. "site_colors" means none is stored: it is read from the
-# page, button and footer colors, and sending it clears a stored palette.
-PaletteSource = Literal["site_colors", "human", "ready", "orion"]
+# page, button and footer colors, and sending it clears a stored palette. "old_site"
+# means an import read it from the business's old website.
+PaletteSource = Literal["site_colors", "human", "ready", "orion", "old_site"]
 # The seven named colors, in the order the admin shows them (palette-plan.md).
 PALETTE_COLOR_KEYS = ("background", "surface", "text", "soft_text", "brand", "accent", "dark")
 

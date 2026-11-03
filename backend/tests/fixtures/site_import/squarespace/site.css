@@ -1,0 +1,8 @@
+/* The made-up studio's own colors, as a Squarespace 7.0 template writes them. */
+body { background-color: #fffdf8; color: #3a3a3a; }
+body a { color: #8a8a8a; }
+body .main-nav a:hover { color: #b5572e; }
+body h1 a:hover { color: #000; }
+.sqs-block-button .sqs-block-button-element { color: #fff; background-color: #1f4e5f; }
+.sqs-cookie-banner-v2 button { background-color: #ff00ff; }
+@media (max-width: 640px) { body { background-color: #000; } }

@@ -17,7 +17,9 @@ then imports again.
 
 A starter with a design family (gallery_jeweler) also dresses the site in it,
 in the same run: header, footer, colours, fonts, and its store page layout
-(--keep-design keeps the site's own look). One command for a demo:
+(--keep-design keeps the site's own look). The colours are the old site's
+own, read from its stylesheets and made readable (--family-colors keeps the
+family's colours instead). One command for a demo:
 
     .venv/bin/python backend/app/utils/scripts/import_squarespace.py --site <slug> --from https://their-old-site.com \
         --starter gallery_jeweler --collection jewelry --apply --fresh
@@ -100,10 +102,20 @@ from app.services.site_import.apply.writer import (  # noqa: E402
     apply_spec,
     collections_in_use,
 )
+from app.services.site_import.colors import (  # noqa: E402
+    dress_in_old_colors_db,
+    old_colors_lines,
+    palette_from_old_site,
+    read_old_site_colors,
+)
 from app.services.site_import.fetch import Fetcher, HttpFetcher, ImportFetchError  # noqa: E402
 from app.services.site_import.folder.reader import FolderFetcher, read_folder  # noqa: E402
 from app.services.site_import.preview import preview_lines  # noqa: E402
-from app.services.site_import.squarespace.reader import read_squarespace_site  # noqa: E402
+from app.services.site_import.squarespace.reader import (  # noqa: E402
+    read_squarespace_site,
+    site_base_url,
+)
+from app.services.site_import.web.urls import public_opener  # noqa: E402
 from app.services.site_import.workspace import (  # noqa: E402
     OUTLINE_FILE,
     PLAN_FILE,
@@ -114,7 +126,7 @@ from app.services.site_import.workspace import (  # noqa: E402
     save_outline,
     save_plan,
 )
-from app.services.site_starters.design import stage_design_db  # noqa: E402
+from app.services.site_starters.design import family_for, stage_design_db  # noqa: E402
 from app.services.sites.context import use_site  # noqa: E402
 from app.utils.slug import slugify  # noqa: E402
 
@@ -136,6 +148,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--keep-design", action="store_true",
         help="With --starter: keep the site's header, footer, colours and fonts instead of the starter's family.",
+    )
+    parser.add_argument(
+        "--family-colors", action="store_true",
+        help="With --starter: the family's own colours instead of the old site's.",
     )
     parser.add_argument(
         "--galleries-as-series", action="store_true",
@@ -221,7 +237,10 @@ def main(argv: list[str] | None = None) -> int:
                 )
         else:
             spec = build_apply_spec(plan, site_name=site.name, contact_email=args.contact_email)
-        print("\n".join(preview_lines(plan) + _spec_lines(spec)))
+        starter = STARTERS[args.starter] if args.starter else None
+        dressed = starter is not None and bool(starter.family_key) and not args.keep_design
+        palette, colors_lines = _old_colors(args, fetcher, workspace, starter) if dressed else (None, [])
+        print("\n".join(preview_lines(plan) + _spec_lines(spec) + colors_lines))
         print(f"\nPlan saved to {plan_path}")
         with use_site(site.id):
             if not args.apply:
@@ -244,14 +263,34 @@ def main(argv: list[str] | None = None) -> int:
             # Old links keep working: each old address and where its page is now.
             saved = save_redirects(db, redirects_from_plan(db, plan))
             report = [*report, f"Old links: {saved} old addresses now lead to their new pages."]
-            # One command, a finished look: the starter's family dresses the site.
-            starter = STARTERS[args.starter] if args.starter else None
-            if starter is not None and starter.family_key and not args.keep_design:
+            # One command, a finished look: the starter's family dresses the site,
+            # in the old site's colours.
+            if dressed and starter is not None:
                 stage_design_db(db, starter)
+                if palette is not None:
+                    dress_in_old_colors_db(db, palette, family_for(starter))
                 db.commit()
-                report = [*report, f"Design: the {starter.label} look (header, footer, colours, fonts) is on the site."]
+                colours = "the old site's colours" if palette is not None else "its own colours"
+                report = [*report, f"Design: the {starter.label} look (header, footer, fonts) is on the site, in {colours}."]
     print("\n".join(["", *report, f"Imported into {args.site}. Review it in the admin before publishing."]))
     return 0
+
+
+def _old_colors(
+    args: argparse.Namespace, fetcher: Fetcher, workspace: Path, starter: SiteStarter | None,
+) -> tuple[dict | None, list[str]]:
+    """The old site's palette for the family, and lines that show it; none for a
+    folder, with --family-colors, or when the old site's colours cannot be read."""
+    if args.source is None or args.family_colors or starter is None:
+        return None, []
+    try:
+        found, notes = read_old_site_colors(
+            site_base_url(args.source), fetcher, HttpFetcher(workspace / "raw", opener=public_opener()),
+        )
+    except (ImportFetchError, ValueError) as exc:
+        return None, ["", f"Old site colors not read ({exc}); the design's own colors stay."]
+    palette = palette_from_old_site(found, family_for(starter))
+    return palette, [*old_colors_lines(found, palette), *(f"  - {note}" for note in notes)]
 
 
 def _organized(
