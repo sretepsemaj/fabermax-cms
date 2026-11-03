@@ -31,6 +31,8 @@ def default_site_config() -> dict[str, Any]:
                     "bg": "#fafaf7",
                     "text": "#16181d",
                     "border": "#e3e1d9",
+                    # The menu line takes the menu's word color.
+                    "accent": None,
                 },
                 "footer": {
                     "bg": "#16181d",

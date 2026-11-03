@@ -61,6 +61,8 @@ class SiteThemeHeaderColors(_SiteConfigValue):
     bg: str | None = None
     text: str | None = None
     border: str | None = None
+    # The line that slides under the menu tabs; None: the menu's own word color.
+    accent: str | None = None
 
 
 class SiteThemeFooterColors(_SiteConfigValue):

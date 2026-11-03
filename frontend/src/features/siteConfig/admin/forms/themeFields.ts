@@ -9,6 +9,7 @@ export type SiteThemeColorKey =
 	| 'header_bg'
 	| 'header_text'
 	| 'header_border'
+	| 'header_accent'
 	| 'footer_bg'
 	| 'footer_text'
 	| 'footer_border'
@@ -35,6 +36,7 @@ const COLOR_LABELS: Array<{ key: SiteThemeColorKey; label: string; section: 'hea
 	{ key: 'header_bg', label: 'Header background', section: 'header' },
 	{ key: 'header_text', label: 'Header text', section: 'header' },
 	{ key: 'header_border', label: 'Header border', section: 'header' },
+	{ key: 'header_accent', label: 'Menu line (empty: the menu word color)', section: 'header' },
 	{ key: 'page_bg', label: 'Page background', section: 'main' },
 	{ key: 'page_panel', label: 'Page panel', section: 'main' },
 	{ key: 'page_text', label: 'Page text', section: 'main' },
@@ -78,6 +80,8 @@ export function themeColorValue(theme: ResolvedSiteTheme, key: SiteThemeColorKey
 			return theme.colors.header.text;
 		case 'header_border':
 			return theme.colors.header.border;
+		case 'header_accent':
+			return theme.colors.header.accent;
 		case 'footer_bg':
 			return theme.colors.footer.bg;
 		case 'footer_text':

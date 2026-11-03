@@ -41,6 +41,8 @@ function resolveHeaderColors(
 		bg: asString(header.bg) ?? page.panel,
 		text: asString(header.text) ?? page.text,
 		border: asString(header.border) ?? page.border,
+		// Empty: the menu line takes the menu's word color.
+		accent: asString(header.accent) ?? '',
 	};
 }
 

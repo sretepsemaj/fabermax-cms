@@ -12,6 +12,8 @@ export type SiteThemeHeaderColors = {
 	bg?: string | null;
 	text?: string | null;
 	border?: string | null;
+	/** The line that slides under the menu tabs; empty means the menu's own word color. */
+	accent?: string | null;
 };
 
 export type SiteThemeFooterColors = {

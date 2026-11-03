@@ -58,11 +58,12 @@ function parseThemeColors(colorValues: Partial<Record<SiteThemeColorKey, string>
 				}
 				: null,
 		header:
-			colorValues.header_bg || colorValues.header_text || colorValues.header_border
+			colorValues.header_bg || colorValues.header_text || colorValues.header_border || colorValues.header_accent
 				? {
 					bg: colorValues.header_bg,
 					text: colorValues.header_text,
 					border: colorValues.header_border,
+					accent: colorValues.header_accent,
 				}
 				: null,
 			footer:
