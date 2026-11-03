@@ -28,6 +28,7 @@ SlotLayoutKey = Literal[
     "slot_section.hero",
     "slot_section.piece_banner",
     "slot_section.feature_split",
+    "slot_section.scroll_story",
     "slot_section.text",
     "slot_section.card_row",
     "slot_section.collection_showcase",
