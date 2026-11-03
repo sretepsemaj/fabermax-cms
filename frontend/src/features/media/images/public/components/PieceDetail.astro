@@ -45,7 +45,7 @@ const title = item.title || item.file || '';
 
 	<div class="piece-layout">
 		<figure class="piece-photo">
-			<img src={photo(item)} alt={item.alt_text || title} decoding="async" fetchpriority="high" />
+			<img src={photo(item)} alt={item.alt_text || title} decoding="async" fetchpriority="high" data-piece-photo />
 		</figure>
 		<div class="piece-words">
 			<p class="piece-eyebrow"><a href={categoryHref}>{categoryLabel}</a></p>

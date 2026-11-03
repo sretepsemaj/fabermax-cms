@@ -1,0 +1,14 @@
+/* fm-piece: the photo that grows into a piece's page (components/motion/PieceGrow.astro
+ * names it). Both pictures keep their shape while the frame between them changes
+ * size, so the photo itself, not its box, travels. A sticky site header stays still
+ * while the rest of the page fades. */
+::view-transition-group(fm-piece) {
+	animation-duration: var(--site-motion-grow, 0.45s);
+	animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+::view-transition-old(fm-piece),
+::view-transition-new(fm-piece) {
+	height: 100%;
+	object-fit: contain;
+}
+body[data-site-surface='public'] .header-nav-root.sticky { view-transition-name: fm-site-header; }
