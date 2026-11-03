@@ -107,6 +107,35 @@ def test_store_pages_take_the_starters_gallery_layout(gallery_spec: ApplySpec, s
     assert (layouts, maker) == ({"drawer"}, {"grid"})
 
 
+
+# The Gallery flow starter: a home fading through categories then pieces, store pages in Flow.
+
+FLOW = STARTERS["gallery_flow"]
+
+
+@pytest.fixture(scope="module")
+def flow_spec() -> ApplySpec:
+    return build_starter_spec(_plan(), FLOW, site_name="Studio Example", collection="jewelry", collection_label="Jewelry")
+
+
+def test_a_gallery_flow_home_fades_through_categories_then_pieces(flow_spec: ApplySpec) -> None:
+    home = _page(flow_spec, "/").content["sections"]
+
+    assert [(s["layout"], s["content"]["values"]["pieces"]) for s in home] == [
+        ("slot_section.scroll_collection", {"collection": "jewelry", "category": None, "limit": 8, "show": "categories"}),
+        ("slot_section.scroll_collection", {"collection": "jewelry", "category": None, "limit": 8}),
+    ]
+
+
+def test_a_gallery_flow_homes_pieces_lead_to_the_whole_collection(flow_spec: ApplySpec) -> None:
+    pieces = _page(flow_spec, "/").content["sections"][1]["content"]["values"]
+
+    assert pieces["action"]["href"] == "/jewelry"
+
+
+def test_gallery_flow_store_pages_fade_piece_to_piece(flow_spec: ApplySpec) -> None:
+    assert {page.content["display"]["layout_variant"] for page in flow_spec.pages if page.template == "media"} == {"flow"}
+
 def test_text_pages_are_made_of_template_sections(spec: ApplySpec) -> None:
     sections = _page(spec, "/about").content["sections"]
     assert sections and all(section["type"] == "slot_section" for section in sections)

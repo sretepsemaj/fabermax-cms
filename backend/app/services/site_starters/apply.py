@@ -57,12 +57,17 @@ def _content(recipe: PageRecipe, photos: Any, collection: str) -> dict[str, Any]
     page_key = re.sub(r"[^a-zA-Z0-9_-]", "_", recipe.path.strip("/") or "home")
     for number, item in enumerate(recipe.sections, start=1):
         layout = BUILTIN_LAYOUTS[item.layout]
+        values = sample_values(layout, photos, collection)
+        if item.shows == "categories":
+            for value in values.values():
+                if isinstance(value, dict) and "collection" in value:
+                    value["show"] = "categories"
         sections.append({
             "id": f"starter_{page_key}_{number}",
             "type": "slot_section",
             "layout": layout.key,
             "settings": item.settings(),
-            "content": {"values": sample_values(layout, photos, collection)},
+            "content": {"values": values},
         })
     return {"schema": "page.sections.v1", "sections": sections}
 
