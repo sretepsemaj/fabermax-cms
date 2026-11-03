@@ -65,7 +65,7 @@ def _value(slot: dict[str, Any], value: Any, label: Callable[[str], str], path: 
             items.append(check_values(item, slot["fields"], label, f"{path}."))
         return items
     if kind == "collection":
-        if not isinstance(value, dict) or set(value) - {"collection", "category", "limit"}:
+        if not isinstance(value, dict) or set(value) - {"collection", "category", "limit", "offset"}:
             raise LayoutError(f"{name}: a collection, an optional category and how many to show")
         collection = str(value.get("collection", ""))
         category = value.get("category")
@@ -74,7 +74,11 @@ def _value(slot: dict[str, Any], value: Any, label: Callable[[str], str], path: 
             raise LayoutError(f"{name}: choose one of the site's collections")
         if not isinstance(limit, int) or not 1 <= limit <= MAX_COLLECTION:
             raise LayoutError(f"{name}: shows between 1 and {MAX_COLLECTION} pieces")
-        return {"collection": collection, "category": category, "limit": limit}
+        # Pieces to skip first, so a second row can show the pieces after the first row's.
+        offset = value.get("offset", 0)
+        if not isinstance(offset, int) or not 0 <= offset <= 500:
+            raise LayoutError(f"{name}: skips between 0 and 500 pieces")
+        return {"collection": collection, "category": category, "limit": limit, **({"offset": offset} if offset else {})}
     raise LayoutError(f'"{name}" has an unknown kind')
 
 

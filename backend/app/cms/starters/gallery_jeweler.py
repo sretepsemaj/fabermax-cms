@@ -1,8 +1,9 @@
 """Gallery & Jeweler: a gallery, jeweler or fine maker whose pieces are the point (Joyce Robins).
 
-The home is two sections: the featured pieces drifting by in a loop, names
-appearing when pointed at, then the collections as photo tiles. Dressed in
-the Gallery & Jeweler family.
+The home is images only: two rows of pieces drifting by in endless loops,
+the second the other way and with other pieces; a name appears only on the
+piece pointed at, and a click opens its page. Dressed in the Gallery &
+Jeweler family.
 """
 from __future__ import annotations
 
@@ -21,8 +22,8 @@ GALLERY_JEWELER = SiteStarter(
     gallery_layout="drawer",
     pages=(
         PageRecipe("Home", "/", "home", (
-            _s("piece_banner", "names_on_hover"),
-            _s("collections", "tiles", heading_level="h1"),
+            _s("piece_banner", "names_on_hover", heading_level="h1"),
+            _s("piece_banner", "names_on_hover_right"),
         ), in_menu=False),
         PageRecipe("Work", "/work", "media"),
         PageRecipe("About", "/about", "content", (
