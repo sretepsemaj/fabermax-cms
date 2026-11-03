@@ -8,6 +8,9 @@
  * Without that support, for visitors who ask for less motion, and for the
  * site's motion "none", the scenes stand one under another: every photo and
  * every word is still there to read.
+ *
+ * fm-dive-quick, on the list: shorter scenes, for a run of 6 to 8 photos with
+ * little to read, so the page moves less while the photos do the talking.
  */
 .fm-dive {
 	list-style: none;
@@ -34,21 +37,25 @@
 }
 .fm-dive-words:not(:has(> *)) { display: none; }
 
-/* Each scene is 220svh tall and the next starts 135svh before it ends: its stage
- * holds the screen for 120svh of scrolling, and the last 35svh of that is the
- * next scene fading in over it. */
+/* Each scene is --fm-dive-scene tall (220svh) and the next starts 100svh plus
+ * --fm-dive-blend (35svh) before it ends: its stage holds the screen for 120svh
+ * of scrolling, and the last 35svh of that is the next scene fading in over it. */
+.fm-dive { --fm-dive-scene: 220svh; --fm-dive-blend: 35svh; }
+.fm-dive-quick { --fm-dive-scene: 150svh; --fm-dive-blend: 25svh; }
 @keyframes fm-dive-zoom {
 	from { transform: none; }
 	to { transform: scale(var(--site-motion-dive, 1.3)); }
 }
+/* A scene still fading in lets the pointer through to the one under it until it is
+ * half there, so pointing at a photo finds the photo people see. */
 @keyframes fm-dive-in {
-	from { opacity: 0; }
-	to { opacity: 1; }
+	from { opacity: 0; pointer-events: none; }
+	to { opacity: 1; pointer-events: auto; }
 }
 /* The words, over the stage's 120svh: a scene's words leave before the next scene
  * fades in (85svh to 100svh), and the next one's arrive once it has (15svh to 35svh),
  * so two lines of words never sit on top of each other. The first scene's words are
- * there from the start; the last one's stay. */
+ * there from the start; the last one's stay. Timed for the default pace, not quick. */
 @keyframes fm-dive-words {
 	0%, 12.5% { opacity: 0; }
 	29%, 71% { opacity: 1; }
@@ -67,10 +74,10 @@
 		/* The stage fills the screen edge to edge, whatever width the section had. */
 		body:not([data-site-motion='none']) .fm-dive { display: block; width: 100%; max-width: none; margin-inline: 0; padding-inline: 0; }
 		body:not([data-site-motion='none']) .fm-dive-scene {
-			height: 220svh;
+			height: var(--fm-dive-scene);
 			view-timeline: --fm-dive block;
 		}
-		body:not([data-site-motion='none']) .fm-dive-scene + .fm-dive-scene { margin-top: -135svh; }
+		body:not([data-site-motion='none']) .fm-dive-scene + .fm-dive-scene { margin-top: calc(-100svh - var(--fm-dive-blend)); }
 		body:not([data-site-motion='none']) .fm-dive-stage {
 			position: sticky;
 			top: 0;
@@ -83,7 +90,7 @@
 		body:not([data-site-motion='none']) .fm-dive-scene + .fm-dive-scene .fm-dive-stage {
 			animation: fm-dive-in linear both;
 			animation-timeline: --fm-dive;
-			animation-range: contain 0% contain 35svh;
+			animation-range: contain 0% contain var(--fm-dive-blend);
 		}
 		body:not([data-site-motion='none']) .fm-dive-photo {
 			position: absolute;
