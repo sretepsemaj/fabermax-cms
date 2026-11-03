@@ -21,6 +21,7 @@ import type { NavItem } from '../features/headerNav/core/types';
 import type { HeaderNavSettings } from '../features/headerNav/core/types';
 import type { FooterSettings } from '../features/footer/core/types';
 import PieceGrow from '../components/motion/PieceGrow.astro';
+import DiveTap from '../components/motion/DiveTap.astro';
 
 interface Props {
 	title?: string;
@@ -174,7 +175,7 @@ if (isAdminPage) {
 			<meta name="twitter:image:alt" content={previewImageAlt} />
 		</> : null}
 
-		{isPublicSite ? <PieceGrow /> : null}
+		{isPublicSite ? <><PieceGrow /><DiveTap /></> : null}
 		<slot name="head" />
 	</head>
 

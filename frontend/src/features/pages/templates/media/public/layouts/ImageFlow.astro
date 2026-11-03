@@ -3,8 +3,8 @@
 // Each piece holds the screen in turn as people scroll and the next fades in
 // over it (the fm-dive role at its quick pace, styles/motion/dive.css). The
 // photos do the talking: a piece's words appear only when it is pointed at, and
-// the whole photo leads to its own page. On a phone, with nothing to point
-// with, its name stays small at the foot of the photo. Without motion the
+// the whole photo leads to its own page; on a touch screen the first tap shows
+// them and the second opens the piece (the fm-dive-caption role). Without motion the
 // pieces stand one under another. Same fields and display choices as Grid.
 import type { ImageMediaViewItem } from '../../../../../media/images/core/types';
 import { withBasePath } from '../../../../../../lib/publicPath';
@@ -33,7 +33,7 @@ const { items, display } = Astro.props as Props;
 					decoding="async"
 				/>
 				{words.length > 0 ? (
-					<div class="flow-caption">
+					<div class="fm-dive-caption flow-caption">
 						{words.map((word) => <p class={`flow-${word.kind}`}>{word.text}</p>)}
 					</div>
 				) : null}
@@ -68,17 +68,4 @@ const { items, display } = Astro.props as Props;
 	.flow-meta { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 	.flow-stage:focus-visible { outline: 2px solid var(--site-color-accent); outline-offset: -4px; }
 
-	/* With a pointer: the words wait until the photo is pointed at. */
-	@media (hover: hover) {
-		.flow-caption { opacity: 0; transition: opacity 300ms ease; }
-		.flow-stage:hover .flow-caption, .flow-stage:focus-visible .flow-caption { opacity: 1; }
-	}
-	/* On a phone: only the name, small, at the foot of the photo. */
-	@media (hover: none) {
-		.flow-price, .flow-meta { display: none; }
-		.flow-caption:not(:has(.flow-title)) { display: none; }
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.flow-caption { transition: none; }
-	}
 </style>

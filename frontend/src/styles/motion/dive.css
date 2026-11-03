@@ -113,8 +113,23 @@
 		body:not([data-site-motion='none']) .fm-dive-scene:only-child .fm-dive-words { animation: none; }
 	}
 }
+/* fm-dive-caption: a piece's words on its photo, there only when asked for. With a
+ * pointer they appear while the photo is pointed at. On a touch screen the first tap
+ * on a photo shows them and a second tap opens it (components/motion/diveTap.ts marks
+ * the photo data-dive-named); without that script a phone shows the name alone. */
+.fm-dive-caption { transition: opacity 300ms ease; }
+@media (hover: hover) {
+	.fm-dive-stage:not(:hover, :focus-visible, :has(:focus-visible), [data-dive-named]) .fm-dive-caption { opacity: 0; }
+}
+@media (hover: none) {
+	[data-dive-tap] .fm-dive-stage:not(:focus-visible, :has(:focus-visible), [data-dive-named]) .fm-dive-caption { opacity: 0; }
+	:root:not([data-dive-tap]) .fm-dive-caption > :not(:first-child) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.fm-dive-caption { transition: none; }
+}
 /* Keyboard focus inside a scene brings it to the front, whole and still. */
-.fm-dive-scene:focus-within :is(.fm-dive-stage, .fm-dive-words) { z-index: 1; animation: none; opacity: 1; }
+.fm-dive-scene:has(:focus-visible) :is(.fm-dive-stage, .fm-dive-words) { z-index: 1; animation: none; opacity: 1; }
 @media print {
 	.fm-dive { display: grid; }
 	.fm-dive-scene { height: auto; margin: 0; }
