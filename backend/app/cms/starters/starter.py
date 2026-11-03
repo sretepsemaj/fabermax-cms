@@ -50,6 +50,9 @@ class SiteStarter:
     style_guide: str
     family_key: str | None = None
     business_type: str | None = None
+    # How store (media) pages show their pieces: "grid", or "drawer" (photos only,
+    # the name and details slide out of the photo pointed at).
+    gallery_layout: str = "grid"
 
     @property
     def site_profile_type(self) -> str:

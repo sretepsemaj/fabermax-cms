@@ -72,6 +72,41 @@ def test_the_collection_cards_lead_to_each_category_with_one_of_its_pieces(spec:
     assert all(card["photo"]["media"].startswith(("rings-", "bracelets-")) for card in cards)
 
 
+# The Gallery & Jeweler starter: a banner home, store pages in the Drawer layout.
+
+GALLERY = STARTERS["gallery_jeweler"]
+
+
+@pytest.fixture(scope="module")
+def gallery_spec() -> ApplySpec:
+    return build_starter_spec(_plan(), GALLERY, site_name="Studio Example", collection="jewelry", collection_label="Jewelry")
+
+
+def test_a_banner_starter_home_is_the_banner_then_the_tiles(gallery_spec: ApplySpec) -> None:
+    home = _page(gallery_spec, "/").content["sections"]
+
+    assert [(s["layout"], s["settings"]["variant"]) for s in home] == [
+        ("slot_section.piece_banner", "names_on_hover"), ("slot_section.collections", "tiles"),
+    ]
+    assert home[0]["content"]["values"]["pieces"] == {"collection": "jewelry", "category": None, "limit": 12}
+    assert home[1]["settings"]["heading_level"] == "h1"
+
+
+def test_the_banner_homes_tiles_show_each_categorys_last_piece(gallery_spec: ApplySpec) -> None:
+    home = _page(gallery_spec, "/").content["sections"]
+    cards = home[1]["content"]["values"]["collections"]
+    last = {category: [m.key for m in gallery_spec.media if m.category == category][-1] for category in ("rings", "bracelets")}
+
+    assert [card["photo"]["media"] for card in cards] == [last["rings"], last["bracelets"]]
+
+
+def test_store_pages_take_the_starters_gallery_layout(gallery_spec: ApplySpec, spec: ApplySpec) -> None:
+    layouts = {page.content["display"]["layout_variant"] for page in gallery_spec.pages if page.template == "media"}
+    maker = {page.content["display"]["layout_variant"] for page in spec.pages if page.template == "media"}
+
+    assert (layouts, maker) == ({"drawer"}, {"grid"})
+
+
 def test_text_pages_are_made_of_template_sections(spec: ApplySpec) -> None:
     sections = _page(spec, "/about").content["sections"]
     assert sections and all(section["type"] == "slot_section" for section in sections)

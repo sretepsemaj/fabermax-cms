@@ -15,6 +15,13 @@ A site that was imported before refuses a second --apply, so nothing is
 added twice. --apply --replace removes the images the earlier import made,
 then imports again.
 
+A starter with a design family (gallery_jeweler) also dresses the site in it,
+in the same run: header, footer, colours, fonts, and its store page layout
+(--keep-design keeps the site's own look). One command for a demo:
+
+    .venv/bin/python backend/app/utils/scripts/import_squarespace.py --site <slug> --from https://their-old-site.com \
+        --starter gallery_jeweler --collection jewelry --apply --fresh
+
 Onto a starter (templates-plan.md, T4): every page is made of the
 starter's templates, and the shop's collections become categories of one
 collection, so pieces live at /<collection>/<category>/<slug>:
@@ -78,7 +85,10 @@ from app.services.site_import.apply.fresh import (  # noqa: E402
     count_site_content_db,
 )
 from app.services.site_import.apply.mapping import build_apply_spec  # noqa: E402
-from app.services.site_import.apply.onto_starter import build_starter_spec  # noqa: E402
+from app.services.site_import.apply.onto_starter import (  # noqa: E402
+    build_starter_spec,
+    dress_galleries,
+)
 from app.services.site_import.apply.outline import (  # noqa: E402
     CollectionTarget,
     OutlineRefused,
@@ -104,6 +114,7 @@ from app.services.site_import.workspace import (  # noqa: E402
     save_outline,
     save_plan,
 )
+from app.services.site_starters.design import stage_design_db  # noqa: E402
 from app.services.sites.context import use_site  # noqa: E402
 from app.utils.slug import slugify  # noqa: E402
 
@@ -122,6 +133,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--collection", default=None, help="With --starter: the collection the shop's collections become categories of (jewelry).")
     parser.add_argument("--collection-label", default=None, help="Its name in the menu; defaults to the collection, capitalized.")
     parser.add_argument("--fresh", action="store_true", help="With --apply: remove every page and image of the site first.")
+    parser.add_argument(
+        "--keep-design", action="store_true",
+        help="With --starter: keep the site's header, footer, colours and fonts instead of the starter's family.",
+    )
     parser.add_argument(
         "--galleries-as-series", action="store_true",
         help="With --starter: photo galleries become series (categories) of --collection, as for an artist's site.",
@@ -190,6 +205,7 @@ def main(argv: list[str] | None = None) -> int:
                 spec = _organized(plan, STARTERS[args.starter], target, workspace, site.name, args.contact_email)
                 if spec is None:
                     return 1
+                dress_galleries(spec, STARTERS[args.starter])
             elif outline is not None:
                 try:
                     spec = build_outlined_spec(plan, outline, STARTERS[args.starter], target)
@@ -197,6 +213,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"The saved plan cannot be used: {exc}", file=sys.stderr)
                     return 1
                 print("\n".join(_outline_lines(outline)))
+                dress_galleries(spec, STARTERS[args.starter])
             else:
                 spec = build_starter_spec(
                     plan, STARTERS[args.starter], site_name=site.name, collection=collection, collection_label=label,
@@ -227,6 +244,12 @@ def main(argv: list[str] | None = None) -> int:
             # Old links keep working: each old address and where its page is now.
             saved = save_redirects(db, redirects_from_plan(db, plan))
             report = [*report, f"Old links: {saved} old addresses now lead to their new pages."]
+            # One command, a finished look: the starter's family dresses the site.
+            starter = STARTERS[args.starter] if args.starter else None
+            if starter is not None and starter.family_key and not args.keep_design:
+                stage_design_db(db, starter)
+                db.commit()
+                report = [*report, f"Design: the {starter.label} look (header, footer, colours, fonts) is on the site."]
     print("\n".join(["", *report, f"Imported into {args.site}. Review it in the admin before publishing."]))
     return 0
 
