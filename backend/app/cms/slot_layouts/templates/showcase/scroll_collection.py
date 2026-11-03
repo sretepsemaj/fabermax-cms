@@ -10,8 +10,8 @@ from app.cms.slot_layouts.template import FRAME, SOFT_TINT, BuiltinLayout, Varia
 SCROLL_COLLECTION = BuiltinLayout(
     key="slot_section.scroll_collection",
     label="Scroll-in collection",
-    description="Pieces from one of your collections filling the screen one after another as people scroll, "
-                "each fading into the next; a piece's name and price appear when it is pointed at.",
+    description="Pieces from one of your collections, or one photo per category, filling the screen one after "
+                "another as people scroll, each fading into the next; names appear when pointed at.",
     source="""<section class="flow">
   <header class="flow-head fm-reveal">
     <h2 class="fm-heading-1" data-slot="title" data-kind="text"></h2>
@@ -37,7 +37,7 @@ SCROLL_COLLECTION = BuiltinLayout(
 .fm-dive {{ {FRAME} }}
 .flow-stage {{ background-color: {SOFT_TINT}; border-radius: var(--site-radius-card); }}
 .flow-photo {{ object-fit: contain; }}
-.flow-caption {{ z-index: 1; justify-self: start; display: grid; gap: var(--site-space-1); padding: var(--site-space-2) var(--site-space-3); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-bg) 90%, transparent); }}
+.flow-caption {{ z-index: 1; justify-self: center; text-align: center; display: grid; gap: var(--site-space-1); padding: var(--site-space-2) var(--site-space-3); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-bg) 90%, transparent); }}
 .flow-title {{ font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: none; }}
 .flow-price {{ margin: 0; color: var(--site-color-text-muted); font-size: var(--site-text-small); }}
 .flow-all {{ justify-self: center; }}
@@ -63,7 +63,8 @@ SCROLL_COLLECTION = BuiltinLayout(
     hints={
         "title": "Optional: a few words before the pieces.",
         "intro": "Optional: one sentence before the pieces.",
-        "pieces": "The collection to show; 6 to 8 pieces work best. New pieces appear by themselves.",
+        "pieces": "The collection to show: its pieces (6 to 8 work best), or one photo per category, "
+                  "each leading to its category's page. New pieces and categories appear by themselves.",
         "action": "Optional: a link to the whole collection, after the last piece.",
     },
     examples={
