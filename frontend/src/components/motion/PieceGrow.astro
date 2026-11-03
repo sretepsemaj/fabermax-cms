@@ -1,0 +1,69 @@
+---
+// A piece's photo grows into its own page. Moving between pages of a public
+// site, the page fades into the next (a cross-document view transition), and
+// when a link holds a photo, that photo travels: from a gallery, a scroll-in
+// collection or a category card it grows into the piece's page, and going
+// back it shrinks into the gallery again. The look is in styles/motion/grow.css.
+//
+// The script names one photo on each side (fm-piece) just before the change.
+// It sits inline in the head because the new page's pagereveal can fire before
+// a bundled script runs; the "expect" link holds the first paint until the
+// page's main part is there, so the photo to grow into exists. Browsers without
+// view transitions just open the page. Skipped for the site's motion "none"
+// and for visitors who ask for less motion.
+---
+<link rel="expect" href="#main-content" blocking="render" />
+<style is:inline>
+	@media (prefers-reduced-motion: no-preference) {
+		@view-transition { navigation: auto; }
+	}
+</style>
+<script is:inline>
+	(() => {
+		const NAME = 'fm-piece';
+		const allowed = () => document.body?.dataset.siteMotion !== 'none' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const address = (url) => {
+			try {
+				const parsed = new URL(url, location.href);
+				return parsed.origin + parsed.pathname.replace(/\/+$/, '');
+			} catch {
+				return '';
+			}
+		};
+		const onScreen = (img) => {
+			const box = img.getBoundingClientRect();
+			return box.width > 0 && box.bottom > 0 && box.top < innerHeight;
+		};
+		// The photo inside a link to this address, on screen.
+		const photoLinkingTo = (url) => {
+			const wanted = url ? address(url) : '';
+			if (!wanted) return null;
+			for (const link of document.querySelectorAll('main a[href]')) {
+				if (address(link.href) !== wanted) continue;
+				const img = link.querySelector('img');
+				if (img && onScreen(img)) return img;
+			}
+			return null;
+		};
+		const piecePhoto = () => document.querySelector('[data-piece-photo]');
+		const travel = (img, transition) => {
+			if (!img) return;
+			img.style.viewTransitionName = NAME;
+			transition.finished.finally(() => { img.style.viewTransitionName = ''; });
+		};
+		// Leaving: the photo the visitor tapped, else this piece's own photo.
+		addEventListener('pageswap', (event) => {
+			const transition = event.viewTransition;
+			if (!transition) return;
+			if (!allowed()) return transition.skipTransition();
+			travel(photoLinkingTo(event.activation?.entry?.url) || piecePhoto(), transition);
+		});
+		// Arriving: this piece's own photo, else the photo leading to the page left.
+		addEventListener('pagereveal', (event) => {
+			const transition = event.viewTransition;
+			if (!transition) return;
+			if (!allowed()) return transition.skipTransition();
+			travel(piecePhoto() || photoLinkingTo(window.navigation?.activation?.from?.url), transition);
+		});
+	})();
+</script>

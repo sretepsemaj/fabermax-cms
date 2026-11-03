@@ -20,6 +20,7 @@ import { selectedWebFontStylesheets } from '../features/siteConfig/core/theme/we
 import type { NavItem } from '../features/headerNav/core/types';
 import type { HeaderNavSettings } from '../features/headerNav/core/types';
 import type { FooterSettings } from '../features/footer/core/types';
+import PieceGrow from '../components/motion/PieceGrow.astro';
 
 interface Props {
 	title?: string;
@@ -173,6 +174,7 @@ if (isAdminPage) {
 			<meta name="twitter:image:alt" content={previewImageAlt} />
 		</> : null}
 
+		{isPublicSite ? <PieceGrow /> : null}
 		<slot name="head" />
 	</head>
 
