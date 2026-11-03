@@ -124,3 +124,35 @@ def test_import_from_a_folder_makes_a_series_page_per_folder(
     ]) == 0
 
     assert "Created /gallery/unspoken (Unspoken)" in capsys.readouterr().out
+
+
+def _header_layout(db: Session, site_name: str) -> str:
+    from app.models import HeaderNavSettings, Site
+
+    site = db.execute(select(Site).where(Site.name == site_name)).scalar_one()
+    header = db.execute(select(HeaderNavSettings).where(HeaderNavSettings.site_id == site.id)).scalar_one_or_none()
+    return header.layout_preset if header else "default"
+
+
+def test_one_command_dresses_the_site_in_the_starters_family(
+    db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    create_site(db, name="Joyce Robins")
+
+    assert main(["--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry", "--apply"]) == 0
+
+    out = capsys.readouterr().out
+    assert "Design: the Gallery & Jeweler look" in out
+    assert "Old links:" in out
+    db.expire_all()
+    assert _header_layout(db, "Joyce Robins") == "logo-site-center-links-below-center"
+
+
+def test_keep_design_leaves_the_sites_look(db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]) -> None:
+    create_site(db, name="Joyce Robins")
+
+    main(["--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry", "--apply", "--keep-design"])
+
+    assert "Design:" not in capsys.readouterr().out
+    db.expire_all()
+    assert _header_layout(db, "Joyce Robins") != "logo-site-center-links-below-center"

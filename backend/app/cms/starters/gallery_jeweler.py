@@ -18,6 +18,7 @@ GALLERY_JEWELER = SiteStarter(
     label="Gallery & Jeweler",
     family_key="gallery_atelier",
     business_type="maker_studio",
+    gallery_layout="drawer",
     pages=(
         PageRecipe("Home", "/", "home", (
             _s("piece_banner", "names_on_hover"),

@@ -78,7 +78,9 @@ def build_starter_spec(
     texts = [page for page in plan.pages if page.kind == "text"]
     contact = next((page for page in plan.pages if page.kind == "contact"), None)
     home = next((page for page in plan.pages if page.kind == "home"), None)
-    if home is not None:
+    if home is not None and categories and _banner_home(starter):
+        spec.pages.insert(0, _banner_home_page(starter, spec, collection, categories))
+    elif home is not None:
         spec.pages.insert(0, _home(home, plan, spec, site_name, collection, collection_label, categories, texts, contact))
     for page in plan.pages:
         if page.kind == "gallery" and not galleries_as_series:
@@ -86,6 +88,7 @@ def build_starter_spec(
     spec.pages.extend(_text_page(page, spec, next(order)) for page in texts)
     if contact is not None:
         spec.pages.append(_contact(contact, contact_email, spec, next(order)))
+    dress_galleries(spec, starter)
     skipped = [page.title for page in starter.pages if page.sections and not _made(page.path, spec)]
     if skipped:
         spec.notes.append(f"Not made, as the old site had nothing for them: {', '.join(skipped)}. Add them when there is something to say.")
@@ -122,20 +125,60 @@ def build_collection_spec(
     return spec, categories
 
 
+def dress_galleries(spec: ApplySpec, starter: SiteStarter) -> None:
+    """Store pages show their pieces the way the starter's family does (Grid or Drawer)."""
+    for page in spec.pages:
+        display = page.content.get("display") if page.template == "media" else None
+        if isinstance(display, dict):
+            display["layout_variant"] = starter.gallery_layout
+
+
 def _made(path: str, spec: ApplySpec) -> bool:
     return any(page.path == path for page in spec.pages)
 
 
-def _sections(slug: str, sections: list[tuple[str, str, dict[str, Any]]]) -> dict[str, Any]:
-    """Slot sections from (template, look, values)."""
+def _sections(slug: str, sections: list[tuple[str, str, dict[str, Any]]], *, h1_at: int | None = None) -> dict[str, Any]:
+    """Slot sections from (template, look, values); `h1_at` makes that section's heading the page's h1."""
     return {
         "schema": SECTIONS_SCHEMA,
         "sections": [
             {"id": f"imp_{slug}_{index}", "type": "slot_section", "layout": f"slot_section.{template}",
-             "settings": {"variant": variant}, "content": {"values": values}}
+             "settings": {"variant": variant, **({"heading_level": "h1"} if index == h1_at else {})},
+             "content": {"values": values}}
             for index, (template, variant, values) in enumerate(sections, start=1)
         ],
     }
+
+
+def _banner_home(starter: SiteStarter) -> bool:
+    home = next((page for page in starter.pages if page.path == "/"), None)
+    return bool(home and home.sections and home.sections[0].layout == "slot_section.piece_banner")
+
+
+def _banner_home_page(
+    starter: SiteStarter, spec: ApplySpec, collection: str, categories: list[tuple[PageSpec, str | None]],
+) -> PageSpec:
+    """The Gallery & Jeweler home: featured pieces drifting by, then a photo tile per category.
+
+    No words are needed: the pieces are the page. Each tile shows the category's
+    last piece, so the tiles show other pieces than the banner (which starts
+    with each category's first ones).
+    """
+    recipe = next(page for page in starter.pages if page.path == "/")
+    banner = recipe.sections[0]
+    tiles = next((section for section in recipe.sections[1:] if section.layout == "slot_section.collections"), None)
+    sections: list[tuple[str, str, dict[str, Any]]] = [
+        ("piece_banner", banner.variant, {"pieces": {"collection": collection, "category": None, "limit": 12}}),
+    ]
+    cards = []
+    for page, first_key in categories:
+        category = page.path.rsplit("/", 1)[-1]
+        last_key = next((media.key for media in reversed(spec.media) if media.category == category), None) or first_key
+        cards.append({"link": link_to(page.title, page.path), **({"photo": {"media": last_key}} if last_key else {})})
+    if len(cards) >= 2:
+        sections.append(("collections", tiles.variant if tiles else "tiles", {"title": "Collections", "collections": cards}))
+    return PageSpec(title="Home", path="/", template="home", nav_label=None, nav_order=None, show_in_nav=False,
+                    content=_sections("home", sections, h1_at=2 if len(sections) > 1 else None))
 
 
 def _category(item: ImportCollection, collection: str, spec: ApplySpec, order: int) -> tuple[PageSpec, str | None]:
