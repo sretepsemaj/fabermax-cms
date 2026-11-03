@@ -29,7 +29,7 @@ export type SiteThemeButtonColors = {
 
 // The site's seven named colors (orion/workflows/palette-plan.md). "site_colors" means none
 // is stored: the backend reads it from the page, button and footer colors.
-export type PaletteSource = 'site_colors' | 'human' | 'ready' | 'orion';
+export type PaletteSource = 'site_colors' | 'human' | 'ready' | 'orion' | 'old_site';
 
 export type SitePaletteWorkedOut = {
 	brand_hover: string;

@@ -17,7 +17,7 @@ from tests.support.helpers.site_import import BASE, FixtureFetcher
 @pytest.fixture
 def fixture_site(monkeypatch: pytest.MonkeyPatch) -> None:
     """The made-up Squarespace site instead of the internet."""
-    monkeypatch.setattr(import_squarespace, "HttpFetcher", lambda _raw_dir: FixtureFetcher())
+    monkeypatch.setattr(import_squarespace, "HttpFetcher", lambda _raw_dir, **_kwargs: FixtureFetcher())
 
 
 def _plan_path(out: str) -> Path:
@@ -57,7 +57,7 @@ def test_import_preview_reports_a_site_it_cannot_read(
     db: Session, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     create_site(db, name="Joyce Robins")
-    monkeypatch.setattr(import_squarespace, "HttpFetcher", lambda _raw_dir: FixtureFetcher(overrides={"/sitemap.xml": "<oops"}))
+    monkeypatch.setattr(import_squarespace, "HttpFetcher", lambda _raw_dir, **_kwargs: FixtureFetcher(overrides={"/sitemap.xml": "<oops"}))
 
     assert main(["--site", "joyce-robins", "--from", BASE]) == 1
     assert "Could not read" in capsys.readouterr().err
@@ -156,3 +156,52 @@ def test_keep_design_leaves_the_sites_look(db: Session, fixture_site: None, caps
     assert "Design:" not in capsys.readouterr().out
     db.expire_all()
     assert _header_layout(db, "Joyce Robins") != "logo-site-center-links-below-center"
+
+
+def _palette(db: Session, site_name: str) -> dict | None:
+    from app.models import Site, SiteConfig
+
+    site = db.execute(select(Site).where(Site.name == site_name)).scalar_one()
+    config = db.execute(select(SiteConfig).where(SiteConfig.site_id == site.id)).scalar_one_or_none()
+    return ((config.theme_json or {}).get("colors") or {}).get("palette") if config else None
+
+
+def test_one_command_dresses_the_site_in_the_old_sites_colors(
+    db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    create_site(db, name="Joyce Robins")
+
+    main(["--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry", "--apply"])
+
+    assert "in the old site's colours" in capsys.readouterr().out
+    db.expire_all()
+    palette = _palette(db, "Joyce Robins")
+    assert palette is not None
+    assert (palette["source"], palette["background"], palette["brand"]) == ("old_site", "#fffdf8", "#1f4e5f")
+
+
+def test_family_colors_keeps_the_familys_own_colors(
+    db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    create_site(db, name="Joyce Robins")
+
+    main([
+        "--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry",
+        "--apply", "--family-colors",
+    ])
+
+    assert "in its own colours" in capsys.readouterr().out
+    db.expire_all()
+    assert _palette(db, "Joyce Robins") is None
+
+
+def test_the_preview_shows_the_old_sites_colors_and_their_palette(
+    db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    create_site(db, name="Joyce Robins")
+
+    main(["--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry"])
+
+    out = capsys.readouterr().out
+    assert "Old site colors:" in out
+    assert "Brand                      #1f4e5f" in out

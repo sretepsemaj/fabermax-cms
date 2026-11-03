@@ -91,7 +91,7 @@ function parsePalette(form: FormData): SiteThemePalette | null {
 	const colors = Object.fromEntries(PALETTE_KEYS.map((key) => [key, normalizeHexColor(readTrimmed(form, `palette_${key}`))]));
 	if (PALETTE_KEYS.some((key) => !colors[key])) return null;
 	const source = readTrimmed(form, 'palette_source');
-	const known: PaletteSource[] = ['human', 'ready', 'orion'];
+	const known: PaletteSource[] = ['human', 'ready', 'orion', 'old_site'];
 	const paletteSource = known.includes(source as PaletteSource) ? (source as PaletteSource) : 'human';
 	return {
 		...colors,

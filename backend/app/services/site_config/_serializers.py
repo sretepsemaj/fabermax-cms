@@ -38,7 +38,7 @@ def _stored_palette(raw: Any) -> dict[str, Any] | None:
     site's colors instead). One with source "site_colors" is never kept."""
     palette = _object(raw, {})
     source = _string(palette.get("source")) or "human"
-    if source not in ("human", "ready", "orion"):
+    if source not in ("human", "ready", "orion", "old_site"):
         return None
     colors = {key: normalize_hex(palette.get(key)) for key in PALETTE_COLOR_KEYS}
     if any(value is None for value in colors.values()):

@@ -13,6 +13,8 @@ BASE = "https://studio.example"
 # Each address the made-up Squarespace site answers, and the fixture it sends.
 _PAGES = {
     "/sitemap.xml": "sitemap.xml",
+    "/": "home.html",
+    "/site.css": "site.css",
     "/?format=json": "home.json",
     "/home-copy?format=json": "home-copy.json",
     "/welcome?format=json": "welcome.json",
