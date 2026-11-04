@@ -38,7 +38,10 @@ SCROLL_STORY = BuiltinLayout(
 .dive-words {{ padding: var(--site-space-4); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-bg) 92%, transparent); color: var(--site-color-text); }}
 .dive-title {{ margin: 0; text-wrap: balance; }}
 .dive-text {{ margin: 0; }}
-:scope[data-variant="fill"] .dive-photo {{ object-fit: cover; }}""",
+:scope[data-variant="fill"] .dive-photo {{ object-fit: cover; }}
+@media (orientation: portrait) {{
+  .dive-stage {{ background-color: var(--site-color-bg); }}
+}}""",
     variants=(Variant("whole", "Each photo whole, on a soft background", "calm"),
               Variant("fill", "Each photo filling the screen", "bold")),
     job="story",

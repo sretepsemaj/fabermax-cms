@@ -25,7 +25,10 @@ from app.cms.starters import SiteStarter
 from app.schemas.media_vocabulary import MediaRole
 from app.schemas.site_import import ImportPlan
 from app.services.site_import.apply.mapping import gallery_page
-from app.services.site_import.apply.onto_starter import build_collection_spec
+from app.services.site_import.apply.onto_starter import (
+    build_collection_spec,
+    with_style_home,
+)
 from app.services.site_import.apply.outline_values import (
     OutlineContext,
     OutlineRefused,
@@ -55,8 +58,15 @@ class CollectionTarget:
     galleries_as_series: bool = False
 
 
-def build_outlined_spec(plan: ImportPlan, answer: dict[str, Any], starter: SiteStarter, target: CollectionTarget) -> ApplySpec:
-    """The pages the outline describes, with the collection's pages made by code."""
+def build_outlined_spec(
+    plan: ImportPlan, answer: dict[str, Any], starter: SiteStarter, target: CollectionTarget, *, site_name: str = "",
+) -> ApplySpec:
+    """The pages the outline describes, with the collection's pages made by code.
+
+    Under a Style whose home is photos only (Gallery & Jeweler, Gallery flow), the
+    Style's photos open the home and the outline's home keeps only its story and
+    invitation sections (onto_starter.with_style_home).
+    """
     spec, categories = build_collection_spec(
         plan, starter, collection=target.key, collection_label=target.label, galleries_as_series=target.galleries_as_series,
     )
@@ -88,6 +98,8 @@ def build_outlined_spec(plan: ImportPlan, answer: dict[str, Any], starter: SiteS
         menu = [root, *(path for path in menu if path != root)]
     _place_in_menu(menu, made, spec)
     spec.pages = [*made[:1], *spec.pages, *made[1:]] if made and made[0].path == "/" else [*spec.pages, *made]
+    if spec.pages[0].path == "/":
+        with_style_home(spec.pages[0], starter, spec, target.key, categories, site_name)
     spec.notes.extend(_unused_notes(context))
     notes = str(answer.get("notes") or "").strip()
     if notes:

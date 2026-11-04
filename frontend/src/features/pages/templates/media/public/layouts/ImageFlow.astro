@@ -53,6 +53,10 @@ const { items, display } = Astro.props as Props;
 		border-radius: var(--site-radius-card);
 	}
 	.flow-photo { object-fit: contain; }
+	/* On a tall screen a wide photo is a band across it: the page itself around it, not a box. */
+	@media (orientation: portrait) {
+		.flow-stage { background: var(--site-color-bg); }
+	}
 	.flow-caption {
 		position: relative;
 		z-index: 1;
