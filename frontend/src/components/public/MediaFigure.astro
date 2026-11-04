@@ -1,4 +1,5 @@
 ---
+import { PICTURE_WIDTH, pictureSrcset } from '../../features/media/images/core/sizes';
 import { fromSitePath, withBasePath } from '../../lib/publicPath';
 
 type MediaShape = 'square' | 'wide' | 'natural';
@@ -29,6 +30,8 @@ const {
 
 const imageSrc = withBasePath(typeof src === 'string' ? src.trim() : '');
 const imageHref = fromSitePath(typeof href === 'string' ? href.trim() : '');
+const imageSrcset = pictureSrcset(typeof src === 'string' ? src.trim() : '');
+const imageSizes = loading === 'lazy' ? PICTURE_WIDTH.measured : PICTURE_WIDTH.screen;
 const imageAlt = typeof alt === 'string' ? alt : '';
 const accessibleLabel = imageAlt || labelFallback || 'View image link';
 const classes = ['public-media-figure', className].filter(Boolean).join(' ');
@@ -38,10 +41,10 @@ const classes = ['public-media-figure', className].filter(Boolean).join(' ');
 	<figure class={classes} data-shape={shape} data-width={width} {...rest}>
 		{imageHref ? (
 			<a href={imageHref} class="public-media-figure__link" aria-label={accessibleLabel}>
-				<img src={imageSrc} alt={imageAlt} loading={loading} class="public-media-figure__image" />
+				<img src={imageSrc} srcset={imageSrcset} sizes={imageSizes} alt={imageAlt} loading={loading} class="public-media-figure__image" />
 			</a>
 		) : (
-			<img src={imageSrc} alt={imageAlt} loading={loading} class="public-media-figure__image" />
+			<img src={imageSrc} srcset={imageSrcset} sizes={imageSizes} alt={imageAlt} loading={loading} class="public-media-figure__image" />
 		)}
 	</figure>
 ) : null}

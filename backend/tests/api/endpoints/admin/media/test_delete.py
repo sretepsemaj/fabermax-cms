@@ -64,6 +64,15 @@ def test_delete_media_removes_files_from_disk(admin_client: TestClient) -> None:
     assert admin_client.get(created["file_path"]).status_code == 404
 
 
+def test_delete_media_removes_its_sizes(admin_client: TestClient) -> None:
+    created = upload_media_item(admin_client)
+
+    admin_client.delete(f"{URL}/{created['file_key']}")
+
+    sizes = media_file(created["file_path"]).parent.parent / "sizes"
+    assert list(sizes.iterdir()) == []
+
+
 def test_deleted_media_is_hidden_from_get(admin_client: TestClient) -> None:
     created = upload_media_item(admin_client)
     admin_client.delete(f"{URL}/{created['file_key']}")

@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import io
+
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 from sqlalchemy.orm import Session
 
 from app import main
@@ -120,3 +123,34 @@ def test_files_outside_a_sites_folder_are_not_served(client: TestClient, origina
 
     assert client.get("/media/stray.txt").status_code == 404
     assert client.get("/media/sites/../stray.txt").status_code == 404
+
+
+# A picture's smaller sizes
+
+
+def test_a_missing_size_is_made_on_first_request(client: TestClient, db: Session) -> None:
+    site = get_default_site(db)
+    folder = config.MEDIA_DIR / "sites" / site.public_id / "images" / "library"
+    (folder / "webp").mkdir(parents=True)
+    Image.new("RGB", (2000, 1000)).save(folder / "webp" / "bowl.webp", format="WEBP")
+
+    res = client.get(f"/media/sites/{site.public_id}/images/library/sizes/bowl-640.webp")
+
+    assert res.status_code == 200
+    with Image.open(io.BytesIO(res.content)) as img:
+        assert img.size == (640, 320)
+
+
+def test_a_size_of_a_missing_picture_is_404(client: TestClient, db: Session) -> None:
+    site = get_default_site(db)
+
+    res = client.get(f"/media/sites/{site.public_id}/images/library/sizes/gone-640.webp")
+
+    assert res.status_code == 404
+
+
+def test_another_sites_sizes_are_not_made_for_a_visitor(client: TestClient, customer_file: str) -> None:
+    size_url = customer_file.replace("/webp/vase.webp", "/sizes/vase-640.webp")
+
+    assert client.get(size_url).status_code == 404
+    assert not (config.MEDIA_DIR / size_url.removeprefix("/media/")).exists()

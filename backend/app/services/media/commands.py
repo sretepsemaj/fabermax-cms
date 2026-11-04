@@ -19,6 +19,7 @@ from app.services.media._storage import (
 from app.services.media._strings import split_csv
 from app.services.media.images._processing import open_uploaded_image
 from app.services.media.images._staging import StagedImage, stage_webp_image
+from app.services.media.images.sizes import delete_sizes
 from app.services.sites.context import active_site, active_site_id
 from app.utils.time import utc_now
 
@@ -121,6 +122,7 @@ def save_admin_media_db(
         staged.finalize()
         if previous_file_path and previous_file_path != row.file_path:
             delete_media_file(previous_file_path)
+            delete_sizes(previous_file_path)
         if previous_thumb_path and previous_thumb_path != row.thumb_path:
             delete_media_file(previous_thumb_path)
 
@@ -139,6 +141,7 @@ def delete_admin_media_db(db: Session, file_key: str) -> dict:
 
     delete_media_file(row.file_path)
     delete_media_file(row.thumb_path)
+    delete_sizes(row.file_path)
 
     # Soft delete only: the editorial status and featured flag stay as they
     # were, so a restore would bring the item back unchanged. Every public and

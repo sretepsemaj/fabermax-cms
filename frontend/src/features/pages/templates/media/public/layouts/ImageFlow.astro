@@ -6,6 +6,7 @@
 // the whole photo leads to its own page. On a phone, with nothing to point
 // with, its name stays small at the foot of the photo. Without motion the
 // pieces stand one under another. Same fields and display choices as Grid.
+import { PICTURE_WIDTH, pictureSrcset } from '../../../../../media/images/core/sizes';
 import type { ImageMediaViewItem } from '../../../../../media/images/core/types';
 import { withBasePath } from '../../../../../../lib/publicPath';
 import type { ImageGalleryDisplay } from '../../schema/types';
@@ -28,6 +29,8 @@ const { items, display } = Astro.props as Props;
 				<img
 					class="fm-dive-photo flow-photo"
 					src={withBasePath(item.file_path || item.thumb_path || '')}
+					srcset={pictureSrcset(item.file_path)}
+					sizes={PICTURE_WIDTH.screen}
 					alt={item.alt_text || item.title || ''}
 					loading={index < 2 ? 'eager' : 'lazy'}
 					decoding="async"

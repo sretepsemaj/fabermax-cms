@@ -58,6 +58,16 @@ def test_upload_writes_webp_and_thumb_files(admin_client: TestClient) -> None:
     assert media_file(media["thumb_path"]).is_file()
 
 
+def test_upload_writes_each_size(admin_client: TestClient) -> None:
+    media = upload_media_item(admin_client)
+    sizes = media_file(media["file_path"]).parent.parent / "sizes"
+
+    assert sorted(path.name for path in sizes.iterdir()) == [
+        f"{media['file_key']}-1280.webp",
+        f"{media['file_key']}-640.webp",
+    ]
+
+
 def test_upload_files_are_served_under_media_url(admin_client: TestClient) -> None:
     media = upload_media_item(admin_client)
 
