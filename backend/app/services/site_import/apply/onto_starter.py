@@ -49,6 +49,7 @@ from app.services.site_import.apply.specs import (
     MenuGroupSpec,
     PageSpec,
 )
+from app.services.site_import.apply.style_pages import with_style_pages
 from app.services.site_import.apply.titles import tidy_title, with_size
 from app.services.site_import.apply.words import (
     fit_chunks,
@@ -89,6 +90,7 @@ def build_starter_spec(
     if contact is not None:
         spec.pages.append(_contact(contact, contact_email, spec, next(order)))
     dress_galleries(spec, starter)
+    with_style_pages(spec, starter, [page.path.rsplit("/", 1)[-1] for page, _ in categories])
     skipped = [page.title for page in starter.pages if page.sections and not _made(page.path, spec)]
     if skipped:
         spec.notes.append(f"Not made, as the old site had nothing for them: {', '.join(skipped)}. Add them when there is something to say.")
@@ -263,7 +265,7 @@ def _home_stage_values(spec: ApplySpec, collection: str, site_name: str) -> dict
     links = [{"link": link_to(store.nav_label or store.title, store.path)}] if store else []
     links += [{"link": link_to(page.nav_label or page.title, page.path)} for page in pages[:3]]
     values: dict[str, Any] = {"pieces": {"collection": collection, "category": None, "limit": 6},
-                              "action": link_to("See the work", f"/{collection}")}
+                              "action": link_to("See the work →", f"/{collection}")}
     if site_name:
         values["name"] = site_name
     if store:
