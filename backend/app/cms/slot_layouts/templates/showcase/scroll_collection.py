@@ -3,8 +3,7 @@ from app.cms.slot_layouts.template import FRAME, SOFT_TINT, BuiltinLayout, Varia
 # The Scroll-in story's motion (the fm-dive role, at its quick pace) filled from a
 # collection: 6 to 8 pieces, each holding the screen in turn as people scroll, the next
 # fading in over it. The photos do the talking: a piece's name and price appear only
-# when it is pointed at, and lead to its own page; on a phone, with nothing to point
-# with, a small name stays at the foot of the photo. The name's link covers the whole
+# when it is pointed at or tapped (the fm-dive-caption role), and lead to its own page. The name's link covers the whole
 # photo (fm-card-link), so the hidden caption never moves: a transform on it would
 # shrink the link to the caption.
 SCROLL_COLLECTION = BuiltinLayout(
@@ -21,7 +20,7 @@ SCROLL_COLLECTION = BuiltinLayout(
     <li class="fm-dive-scene">
       <article class="fm-dive-stage flow-stage">
         <img class="fm-dive-photo flow-photo" data-slot="image" data-kind="image">
-        <div class="flow-caption">
+        <div class="fm-dive-caption flow-caption">
           <a class="flow-title fm-card-link" data-slot="link" data-kind="link"></a>
           <p class="flow-price" data-slot="price" data-kind="text"></p>
         </div>
@@ -41,13 +40,6 @@ SCROLL_COLLECTION = BuiltinLayout(
 .flow-title {{ font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: none; }}
 .flow-price {{ margin: 0; color: var(--site-color-text-muted); font-size: var(--site-text-small); }}
 .flow-all {{ justify-self: center; }}
-@media (hover: hover) {{
-  .flow-caption {{ opacity: 0; transition: opacity 300ms ease; }}
-  .flow-stage:hover .flow-caption, .flow-stage:focus-within .flow-caption {{ opacity: 1; }}
-}}
-@media (hover: none) {{
-  .flow-price {{ display: none; }}
-}}
 :scope[data-variant="fill"] .flow-photo {{ object-fit: cover; }}""",
     variants=(Variant("whole", "Each piece whole, on a soft background", "calm"),
               Variant("fill", "Each piece filling the screen", "bold")),
