@@ -32,7 +32,7 @@ HERO = BuiltinLayout(
 .hero-intro {{ max-width: 36rem; }}
 .hero-actions {{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--site-space-3) var(--site-space-4); margin-block-start: var(--site-space-2); }}
 .hero-link {{ display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.3em; }}
-@media (--laptop) {{
+@media (--sideways) {{
   .hero {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); }}
   .hero-media {{ order: 2; }}
 }}
@@ -43,7 +43,7 @@ HERO = BuiltinLayout(
 :scope[data-variant="over_photo"] .hero-shade {{ display: block; position: absolute; inset: 0; background-color: color-mix(in srgb, var(--site-color-text) 50%, transparent); }}
 :scope[data-variant="over_photo"] .hero-copy {{ position: relative; z-index: 1; width: 100%; {FRAME} padding-block: var(--site-space-6); }}
 :scope[data-variant="over_photo"] .hero-eyebrow, :scope[data-variant="over_photo"] .hero-title, :scope[data-variant="over_photo"] .hero-intro, :scope[data-variant="over_photo"] .hero-link {{ color: var(--site-color-bg); }}
-@media (--laptop) {{
+@media (--sideways) {{
   :scope[data-variant="over_photo"] .hero {{ grid-template-columns: minmax(0, 1fr); }}
   :scope[data-variant="centered"] .hero {{ grid-template-columns: minmax(0, 1fr); }}
 }}
@@ -58,7 +58,7 @@ HERO = BuiltinLayout(
 :scope[data-variant="editorial"] .hero-title {{ max-width: 11ch; letter-spacing: -0.045em; line-height: 1.02; }}
 :scope[data-variant="editorial"] .hero-intro {{ max-width: 32ch; }}
 :scope[data-variant="editorial"] .hero-eyebrow {{ color: var(--site-color-accent); }}
-@media (--laptop) {{
+@media (--sideways) {{
   :scope[data-variant="editorial"] .hero {{ grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--site-space-5); }}
   :scope[data-variant="editorial"] .hero-photo {{ aspect-ratio: 4 / 5; }}
 }}

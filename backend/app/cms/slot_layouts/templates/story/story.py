@@ -18,9 +18,9 @@ STORY = BuiltinLayout(
 .feature {{ display: grid; gap: var(--site-space-5); align-items: center; {FRAME} }}
 .feature-photo {{ width: 100%; height: auto; border-radius: var(--site-radius-card); }}
 .feature-copy {{ display: grid; gap: var(--site-space-3); justify-items: start; }}
-@media (--laptop) {{ .feature {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); }} }}
+@media (--sideways) {{ .feature {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); }} }}
 {soft_band()}
-@media (--laptop) {{ :scope[data-variant="photo_right"] .feature-photo {{ order: 2; }} }}""",
+@media (--sideways) {{ :scope[data-variant="photo_right"] .feature-photo {{ order: 2; }} }}""",
     variants=(Variant("photo_left", "Photo on the left", "classic"), Variant("photo_right", "Photo on the right", "classic"),
               Variant("soft_band", "Photo on the left, on a soft background", "calm")),
     job="story",

@@ -23,7 +23,7 @@ SERVICE_OVERVIEW = BuiltinLayout(
 .service-number {{ color: var(--site-color-text-muted); }}
 .service p {{ max-width: 38ch; }}
 @media (--tablet-up) {{ :scope[data-variant="columns"] .services-list {{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--site-space-5); }} }}
-@media (--laptop) {{
+@media (--sideways) {{
  .services-head {{ grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; }}
  :scope[data-variant="stacked"] .service {{ grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; gap: var(--site-space-4); }}
 }}''',

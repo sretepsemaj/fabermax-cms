@@ -26,7 +26,7 @@ COLLECTIONS = BuiltinLayout(
 .sets {{ display: grid; gap: var(--site-space-5); {FRAME} }}
 .sets-head {{ display: grid; gap: var(--site-space-2); max-width: 40rem; }}
 .sets-list {{ display: grid; gap: var(--site-space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }}
-@media (--laptop) {{ .sets-list {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
+@media (--sideways) {{ .sets-list {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
 .sets-card {{ position: relative; display: grid; gap: var(--site-space-2); align-content: start; }}
 .sets-frame {{ position: relative; overflow: hidden; border-radius: var(--site-radius-card); }}
 .sets-photo {{ display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: var(--site-picture-fit, cover); }}

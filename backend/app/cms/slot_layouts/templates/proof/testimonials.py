@@ -28,7 +28,7 @@ TESTIMONIALS = BuiltinLayout(
 .praise-by {{ display: grid; gap: var(--site-space-1); }}
 .praise-name {{ font-family: var(--site-font-nav); font-weight: var(--site-font-weight-semibold); }}
 @media (--tablet-up) {{ .praise-list {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
-@media (--laptop) {{ .praise-list {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
+@media (--sideways) {{ .praise-list {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
 :scope[data-variant="large"] .praise-list {{ grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 48rem; }}
 :scope[data-variant="large"] .praise-item {{ background-color: transparent; padding: var(--site-space-5) 0; border-radius: 0; border-top: 1px solid var(--site-color-border); }}
 :scope[data-variant="large"] .praise-words {{ font-family: var(--site-font-heading); font-size: var(--site-text-h3); line-height: 1.4; }}

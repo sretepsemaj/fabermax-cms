@@ -28,7 +28,7 @@ def test_the_frontends_screens_match_the_backends() -> None:
 
 
 def test_a_named_screen_becomes_its_query() -> None:
-    assert expand_screens("(--laptop) and (hover: hover)") == "(min-width: 64rem) and (hover: hover)"
+    assert expand_screens("(--laptop) and (hover: hover)") == "(min-aspect-ratio: 5/4) and (min-width: 1100px) and (hover: hover)"
 
 
 def test_an_unknown_screen_is_refused() -> None:
@@ -45,3 +45,12 @@ def test_public_styles_name_their_screens() -> None:
     own = [str(path.relative_to(FRONTEND)) for path in PUBLIC_STYLES if _WIDTH_QUERY.search(path.read_text())]
 
     assert own == []
+
+
+def test_a_screen_that_is_a_list_stands_alone() -> None:
+    with pytest.raises(ValueError, match="stands alone"):
+        expand_screens("(--phone) and (hover: hover)")
+
+
+def test_a_tablet_turned_sideways_is_sideways() -> None:
+    assert "min-aspect-ratio: 5/4" in expand_screens("(--sideways)")

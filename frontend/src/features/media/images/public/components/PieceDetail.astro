@@ -113,7 +113,7 @@ const title = item.title || item.file || '';
 		.piece-photo { margin-inline: calc(-1 * var(--site-space-page-gutter, 1.5rem)); padding: 0; border-radius: 0; background: none; }
 		.piece-photo img { max-height: 72svh; border-radius: 0; }
 	}
-	@media (--laptop) {
+	@media (--sideways) {
 		.piece:not([data-detail-display-preset='horizontal']) .piece-layout { grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 0.85fr); }
 		.piece-words { position: sticky; top: 7rem; padding-block-start: var(--site-space-4); }
 		.piece-more-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }

@@ -33,7 +33,7 @@ PROCESS = BuiltinLayout(
 .steps-words {{ display: grid; gap: var(--site-space-1); }}
 .steps-text {{ font-size: var(--site-text-body); line-height: 1.6; }}
 @media (--tablet-up) {{ .steps-list {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
-@media (--laptop) {{ .steps-list {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
+@media (--sideways) {{ .steps-list {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
 @media (--tablet-up) {{
   :scope[data-variant="alternating"] .steps-list {{ grid-template-columns: minmax(0, 1fr); gap: var(--site-space-6); }}
   :scope[data-variant="alternating"] .steps-inner {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--site-space-5); }}

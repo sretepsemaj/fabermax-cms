@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from app.services.template_check.scenes import SceneShot
+from app.services.template_check.scenes import SCREENS, SceneShot
 from app.services.template_check.sheet import sheet_html
 
 
@@ -21,7 +21,7 @@ def test_the_sheet_holds_each_scene_on_each_screen(tmp_path: Path) -> None:
 def test_a_scene_missing_on_a_screen_says_so(tmp_path: Path) -> None:
     shot = SceneShot("/", "Footer", {})
 
-    assert sheet_html("Mary", "now", [shot], {}).count("Not on this screen") == 3
+    assert sheet_html("Mary", "now", [shot], {}).count("Not on this screen") == len(SCREENS)
 
 
 def test_the_sheet_escapes_words_from_the_site() -> None:
