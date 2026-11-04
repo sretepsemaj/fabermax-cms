@@ -7,12 +7,14 @@ import { toImageMediaViewItems } from '../../../../media/images/core/normalize';
 import { getCmsPages } from '../../../public/api';
 import type { CmsPage } from '../../../core/types';
 import type { PageSection } from '../../core/types';
-import { categoryItems, pieceItems, type CollectionSource } from './collectionItems';
+import { categoryCovers, categoryItems, pieceItems, type CollectionSource } from './collectionItems';
 import SlotNodeView from './SlotNode.astro';
 import type { SlotNode, SlotValues } from './types';
 
-type Props = { section: PageSection };
-const { section } = Astro.props;
+// coverCollections: collections a category fade on the same page shows, whose covers
+// this section's pieces leave out.
+type Props = { section: PageSection; coverCollections?: Set<string> };
+const { section, coverCollections } = Astro.props;
 const content = section.content as { tree?: SlotNode[]; scoped_css?: string; values?: SlotValues; slots?: { name: string; kind: string }[] };
 const tree = Array.isArray(content.tree) ? content.tree : [];
 const anchorId = typeof section.settings?.anchor === 'string' ? `section-${section.settings.anchor}` : undefined;
@@ -21,6 +23,8 @@ const values = content.values && typeof content.values === 'object' ? content.va
 const css = typeof content.scoped_css === 'string' && !content.scoped_css.includes('<') ? content.scoped_css : '';
 
 const collections: Record<string, SlotValues[]> = {};
+// A category fade names its categories by itself (fm-dive names, styles/motion/dive.css).
+const showsCategories = (content.slots ?? []).some((slot) => slot.kind === 'collection' && (values[slot.name] as CollectionSource | undefined)?.show === 'categories');
 let pages: CmsPage[] | null = null;
 for (const slot of content.slots ?? []) {
 	const source = values[slot.name] as CollectionSource | undefined;
@@ -31,7 +35,8 @@ for (const slot of content.slots ?? []) {
 			pages ??= await getCmsPages().catch(() => []);
 			collections[slot.name] = categoryItems(media, source, pages);
 		} else {
-			collections[slot.name] = pieceItems(media, source);
+			const skip = !source.category && coverCollections?.has(source.collection) ? categoryCovers(media) : undefined;
+			collections[slot.name] = pieceItems(media, source, skip);
 		}
 	} catch {
 		collections[slot.name] = [];
@@ -39,7 +44,7 @@ for (const slot of content.slots ?? []) {
 }
 ---
 
-<div id={anchorId} tabindex={anchorId ? -1 : undefined} class:list={['slot-section', { 'fm-scene': section.settings?.transition === 'scene' }]} data-slot-section={section.id} data-variant={typeof section.settings?.variant === 'string' ? section.settings.variant : undefined}>
+<div id={anchorId} tabindex={anchorId ? -1 : undefined} class:list={['slot-section', { 'fm-scene': section.settings?.transition === 'scene' }]} data-slot-section={section.id} data-variant={typeof section.settings?.variant === 'string' ? section.settings.variant : undefined} data-dive-names={showsCategories ? 'always' : undefined}>
 	{css ? <style set:html={css}></style> : null}
 	{tree.map((node) => <SlotNodeView node={node} values={values} collections={collections} />)}
 </div>

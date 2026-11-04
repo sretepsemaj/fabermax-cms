@@ -17,6 +17,16 @@ type Props = { content: unknown; registry: PageSectionRegistry; template: string
 const { content, template } = Astro.props as Props;
 const normalized = normalizePageSectionsContent(content);
 const hasScenes = normalized.sections.some(section => section.type === 'slot_section' && section.settings?.transition === 'scene');
+// Collections a section shows one photo per category of: a pieces fade of the same
+// collection on this page starts after those covers.
+const coverCollections = new Set(normalized.sections.flatMap((section) => {
+	if (section.type !== 'slot_section') return [];
+	const values = (section.content as { values?: Record<string, unknown> }).values ?? {};
+	return Object.values(values).flatMap((value) => {
+		const source = value as { collection?: unknown; show?: unknown } | null;
+		return source && typeof source === 'object' && source.show === 'categories' && typeof source.collection === 'string' ? [source.collection] : [];
+	});
+}));
 ---
 <div class="page-sections-v1 grid w-full" data-scene-root={hasScenes || undefined}>
 	{hasScenes ? <SceneMotionControls /> : null}
@@ -36,7 +46,7 @@ const hasScenes = normalized.sections.some(section => section.type === 'slot_sec
 		) : template === 'contact' && section.type === 'contact_form_block' ? (
 			<ContactFormBlockSection section={section} />
 		) : section.type === 'slot_section' ? (
-			<SlotSection section={section} />
+			<SlotSection section={section} coverCollections={coverCollections} />
 		) : section.type === 'hero' ? (
 			<HeroSection section={section} />
 		) : section.type === 'image_link_text' ? (

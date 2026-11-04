@@ -12,8 +12,22 @@ function shown<T>(items: T[], source: CollectionSource): T[] {
 	return items.slice(offset, offset + (source.limit ?? 6));
 }
 
-export function pieceItems(pieces: ImageMediaViewItem[], source: CollectionSource): SlotValues[] {
-	return shown(pieces, source).map((piece) => ({
+// The first piece of each category: the photo a category fade shows for it.
+export function categoryCovers(pieces: ImageMediaViewItem[]): Set<string> {
+	const covers = new Map<string, string>();
+	for (const piece of pieces) {
+		const category = String(piece.category || '').trim();
+		if (category && !covers.has(category)) covers.set(category, piece.file_key);
+	}
+	return new Set(covers.values());
+}
+
+// `skip` leaves out pieces another section of the page already shows (a category
+// fade's covers), so two fades never open on the same photo; all of them when
+// nothing else would be left.
+export function pieceItems(pieces: ImageMediaViewItem[], source: CollectionSource, skip?: Set<string>): SlotValues[] {
+	const rest = skip?.size ? pieces.filter((piece) => !skip.has(piece.file_key)) : pieces;
+	return shown(rest.length > 0 ? rest : pieces, source).map((piece) => ({
 		title: piece.title ?? '',
 		price: piece.price ?? '',
 		description: piece.description ?? '',
