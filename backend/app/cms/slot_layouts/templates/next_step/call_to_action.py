@@ -26,7 +26,7 @@ CALL_TO_ACTION = BuiltinLayout(
 :scope[data-variant="accent"] h2, :scope[data-variant="accent"] .invite-text, :scope[data-variant="accent"] .invite-link {{ color: var(--site-color-accent-contrast); }}
 :scope[data-variant="accent"] .invite-button {{ background-color: var(--site-color-accent-contrast); border-color: var(--site-color-accent-contrast); color: var(--site-color-accent); }}
 :scope[data-variant="plain"] .invite-box {{ background-color: transparent; border-top: 1px solid var(--site-color-border); border-bottom: 1px solid var(--site-color-border); border-radius: 0; }}
-@media (--laptop) {{
+@media (--sideways) {{
   :scope[data-variant="plain"] .invite-box {{ grid-template-columns: minmax(0, 1fr) auto; justify-items: start; text-align: start; padding-inline: 0; }}
   :scope[data-variant="plain"] .invite-actions {{ justify-content: end; }}
 }}""",

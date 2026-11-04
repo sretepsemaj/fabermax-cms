@@ -19,7 +19,7 @@ PROCESS_OVERVIEW = BuiltinLayout(
 .approach-step h3 {{ font-weight: 700; margin-block-end: var(--site-space-1); }}
 .approach-step .fm-meta {{ max-width: 48ch; }}
 .approach-step:not(:has(> p)) {{ grid-template-columns: minmax(0, 1fr); }}
-@media (--laptop) {{
+@media (--sideways) {{
  .approach:has(> img) {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); }}
  :scope[data-variant="photo_right"] .approach-photo {{ order: 2; }}
 }}''',

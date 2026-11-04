@@ -24,7 +24,7 @@ LINK_LIST = BuiltinLayout(
 .links-item {{ position: relative; display: grid; gap: var(--site-space-1); padding-block: var(--site-space-3); border-bottom: 1px solid var(--site-color-border); }}
 .links-link {{ display: inline-flex; align-items: center; min-height: 44px; font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; }}
 .links-link:focus-visible {{ outline: 2px solid var(--site-color-accent); outline-offset: 2px; }}
-@media (--laptop) {{
+@media (--sideways) {{
   :scope[data-variant="title_beside"] .links {{ grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }}
 }}
 {soft_band()}""",

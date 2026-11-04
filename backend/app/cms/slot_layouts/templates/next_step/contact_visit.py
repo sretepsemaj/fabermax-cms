@@ -39,8 +39,8 @@ CONTACT_VISIT = BuiltinLayout(
 .visit-link {{ display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; overflow-wrap: anywhere; }}
 .visit-text {{ margin: 0; line-height: 1.6; }}
 @media (--tablet-up) {{ .visit-details {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
-@media (--laptop) {{ :scope[data-variant="beside_photo"] .visit {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); }} }}
-@media (--laptop) {{ :scope[data-variant="beside_photo"] .visit-details {{ grid-template-columns: minmax(0, 1fr); }} }}
+@media (--sideways) {{ :scope[data-variant="beside_photo"] .visit {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); }} }}
+@media (--sideways) {{ :scope[data-variant="beside_photo"] .visit-details {{ grid-template-columns: minmax(0, 1fr); }} }}
 :scope[data-variant="panel"] .visit-photo {{ display: none; }}
 :scope[data-variant="panel"] .visit-copy {{ padding: var(--site-space-5); border-radius: var(--site-radius-card); background-color: {SOFT_TINT}; }}
 :scope[data-variant="in_a_row"] .visit-photo {{ aspect-ratio: 21 / 9; }}""",

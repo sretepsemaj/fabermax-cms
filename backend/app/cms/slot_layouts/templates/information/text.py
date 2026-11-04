@@ -17,7 +17,7 @@ TEXT = BuiltinLayout(
 .text-body {{ max-width: 65ch; }}
 :scope[data-variant="centered"] .text {{ justify-items: center; text-align: center; }}
 :scope[data-variant="centered"] .text-head {{ justify-items: center; }}
-@media (--laptop) {{
+@media (--sideways) {{
   :scope[data-variant="title_beside"] .text {{ grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }}
 }}
 :scope[data-variant="article"] .text {{ max-width: var(--site-content-width); }}

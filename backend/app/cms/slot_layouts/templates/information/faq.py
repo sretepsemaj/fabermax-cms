@@ -30,7 +30,7 @@ FAQ = BuiltinLayout(
 .faq-icon {{ flex: none; width: 0.6rem; height: 0.6rem; border-right: 2px solid var(--site-color-text); border-bottom: 2px solid var(--site-color-text); transform: rotate(45deg); transition: transform 200ms ease; }}
 .faq-item[open] .faq-icon {{ transform: rotate(-135deg); }}
 .faq-answer {{ padding-block-end: var(--site-space-4); color: var(--site-color-text-muted); }}
-@media (--laptop) {{
+@media (--sideways) {{
   :scope[data-variant="title_beside"] .faq {{ grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }}
 }}
 {soft_band()}""",

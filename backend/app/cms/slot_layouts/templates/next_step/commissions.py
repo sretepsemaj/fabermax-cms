@@ -34,7 +34,7 @@ COMMISSIONS = BuiltinLayout(
 .order-text {{ font-size: var(--site-text-body); line-height: 1.6; }}
 .order-note {{ font-style: italic; }}
 @media (--tablet-up) {{ .order-steps {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
-@media (--laptop) {{
+@media (--sideways) {{
   :scope[data-variant="beside"] .order {{ grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--site-space-6); align-items: start; }}
   :scope[data-variant="beside"] .order-steps {{ grid-template-columns: minmax(0, 1fr); }}
 }}

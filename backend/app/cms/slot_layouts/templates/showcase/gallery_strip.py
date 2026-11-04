@@ -38,11 +38,11 @@ GALLERY_STRIP = BuiltinLayout(
 .photos-photo {{ display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: var(--site-picture-fit, cover); border-radius: var(--site-radius-card); }}
 :scope[data-variant="grid"] .photos-list {{ grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-x: visible; }}
 @media (--tablet-up) {{ :scope[data-variant="grid"] .photos-list {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
-@media (--laptop) {{ :scope[data-variant="grid"] .photos-list {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
+@media (--sideways) {{ :scope[data-variant="grid"] .photos-list {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
 :scope[data-variant="mosaic"] .photos-list {{ grid-auto-flow: row dense; grid-auto-columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-x: visible; }}
 :scope[data-variant="mosaic"] .photos-item:first-child {{ grid-column: span 2; }}
 :scope[data-variant="mosaic"] .photos-item:first-child .photos-photo {{ aspect-ratio: 3 / 2; }}
-@media (--laptop) {{
+@media (--sideways) {{
   .photos-list {{ grid-auto-columns: calc((100% - 3 * var(--site-space-3)) / 3.5); }}
   :scope[data-variant="mosaic"] .photos-list {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
   :scope[data-variant="mosaic"] .photos-item:first-child {{ grid-row: span 2; }}
@@ -65,7 +65,7 @@ GALLERY_STRIP = BuiltinLayout(
   :scope[data-variant="editorial"] .photos-list {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
   :scope[data-variant="editorial"] .photos-item:first-child {{ grid-column: 1 / -1; }}
 }}
-@media (--laptop) {{
+@media (--sideways) {{
   :scope[data-variant="editorial"] .photos-head {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }}
   :scope[data-variant="editorial"] .photos-list {{ grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--site-space-5); row-gap: var(--site-space-4); }}
   :scope[data-variant="editorial"] .photos-item {{ grid-column: span 4; }}
@@ -88,7 +88,7 @@ GALLERY_STRIP = BuiltinLayout(
 :scope[data-variant="contrast"] .photos-details {{ gap: var(--site-space-2); }}
 :scope[data-variant="contrast"] .photos-title {{ font-size: var(--site-text-h3); font-weight: 600; }}
 :scope[data-variant="contrast"] .photos-caption {{ color: color-mix(in srgb, var(--site-color-footer-text) 80%, var(--site-color-footer-bg)); max-width: 55ch; }}
-@media (--laptop) {{
+@media (--sideways) {{
  :scope[data-variant="contrast"] .photos-head {{ grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; }}
  :scope[data-variant="contrast"] .photos-head .photos-eyebrow {{ grid-column: 1 / -1; }}
  :scope[data-variant="contrast"] .photos-list {{ grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }}

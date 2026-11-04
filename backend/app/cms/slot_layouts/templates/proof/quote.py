@@ -21,7 +21,7 @@ QUOTE = BuiltinLayout(
 .quote-words {{ font-family: var(--site-font-heading); text-wrap: balance; }}
 .quote-by {{ display: grid; gap: var(--site-space-1); }}
 .quote-name {{ font-family: var(--site-font-nav); font-weight: var(--site-font-weight-semibold); }}
-@media (--laptop) {{
+@media (--sideways) {{
   :scope[data-variant="beside_photo"] .quote {{ grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; justify-items: start; text-align: start; gap: var(--site-space-6); }}
   :scope[data-variant="beside_photo"] .quote-body {{ justify-items: start; }}
 }}
