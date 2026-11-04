@@ -43,6 +43,7 @@ SCROLL_COLLECTION = BuiltinLayout(
 :scope[data-variant="fill"] .flow-photo {{ object-fit: cover; }}
 @media (orientation: portrait) {{
   .flow-stage {{ background-color: var(--site-color-bg); }}
+  .flow-title {{ font-size: var(--site-text-h3); }}
 }}""",
     variants=(Variant("whole", "Each piece whole, on a soft background", "calm"),
               Variant("fill", "Each piece filling the screen", "bold")),

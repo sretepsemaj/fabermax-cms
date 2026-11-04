@@ -127,6 +127,12 @@
 		 * as it arrives instead of growing past its edges. A photo meant to fill (the fill
 		 * look) still grows. */
 		body[data-site-pictures='whole']:not([data-site-motion='none']) .fm-dive-photo:not([data-variant='fill'] *) { animation-name: fm-dive-settle; }
+		/* On a phone or another tall screen a whole piece with a name sits in the middle of
+		 * the screen at its own shape, its name just under it, not at the screen's foot. */
+		@media (orientation: portrait) {
+			body[data-site-pictures='whole']:not([data-site-motion='none']) .fm-dive-stage:has(> .fm-dive-caption):not([data-variant='fill'] *) { align-content: center; }
+			body[data-site-pictures='whole']:not([data-site-motion='none']) .fm-dive-stage:has(> .fm-dive-caption):not([data-variant='fill'] *) > .fm-dive-photo { position: relative; inset: auto; height: auto; max-height: 72svh; }
+		}
 	}
 }
 /* fm-dive-caption: a piece's words on its photo, there only when asked for. With a
