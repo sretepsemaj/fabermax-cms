@@ -1,8 +1,9 @@
 """The Blueprint one-page recipe. Design references, not customer content."""
-from .starter import PageRecipe, RecipeSection, SiteStarter
+from .starter import PageRecipe, RecipeSection, SiteStarter, StyleLook
 
 BLUEPRINT_ONE_PAGE = SiteStarter(
-    key="blueprint_one_page", label="Blueprint — one-page business", business_type="home_service", family_key="blueprint",
+    key="blueprint_one_page", label="Blueprint — one-page business", business_type="home_service",
+    look=StyleLook(skin="blueprint"),
     pages=(PageRecipe("Home", "/", "home", (
         RecipeSection("slot_section.hero", "panorama", heading_level="h1"),
         RecipeSection("slot_section.service_overview", "columns", anchor="services", nav_label="Services"),

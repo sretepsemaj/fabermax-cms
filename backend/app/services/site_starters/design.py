@@ -36,10 +36,11 @@ def family_for(starter: SiteStarter) -> DesignFamily:
         raise DomainError(code="STARTER_DESIGN_MISSING", message="This starter has no registered design family.")
     # Revalidate even code-owned definitions before changing any site data.
     family = DesignFamily.model_validate(family.model_dump(exclude_unset=True))
-    # The family shares its look across Styles; the Style decides how pieces sit in their
-    # frames and how its pages close.
-    if starter.pictures is not None:
-        scale = (family.theme.scale or SiteThemeScale()).model_copy(update={"pictures": starter.pictures})
+    # The family (the Skin) shares its look across Styles; the Style decides how pieces
+    # sit in their frames, how much it moves and how its pages close (StyleLook).
+    scale_choices = {name: value for name, value in (("pictures", starter.pictures), ("motion", starter.pace)) if value is not None}
+    if scale_choices:
+        scale = (family.theme.scale or SiteThemeScale()).model_copy(update=scale_choices)
         family = family.model_copy(update={"theme": family.theme.model_copy(update={"scale": scale})})
     if starter.footer_tone == "page":
         family = _footer_like_the_page(family)

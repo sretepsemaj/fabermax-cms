@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.cms.design_families import DESIGN_FAMILIES
-from app.cms.starters import STARTERS, PageRecipe, RecipeSection
+from app.cms.starters import STARTERS, PageRecipe, RecipeSection, SiteStarter
 from app.models import CmsPage, FooterSettings, HeaderNavSettings, Site, SiteConfig
 from app.schemas.footer import FooterReplace
 from app.schemas.site_config import SiteConfigUpdate
@@ -154,7 +154,7 @@ def test_the_jeweler_style_fills_its_frames(db: Session) -> None:
 def test_a_style_without_a_pictures_choice_keeps_the_sites(db: Session) -> None:
     update_site_config(db, SiteConfigUpdate.model_validate({"theme": {"scale": {"pictures": "filled"}}}))
 
-    apply_starter_db(db, replace(STARTERS["gallery_jeweler"], pictures=None), apply_design=True, replace_design=True)
+    apply_starter_db(db, _without_pictures(STARTERS["gallery_jeweler"]), apply_design=True, replace_design=True)
 
     scale = get_site_config(db).theme.scale
     assert scale is not None and scale.pictures == "filled"
@@ -175,3 +175,18 @@ def test_a_style_without_a_footer_tone_keeps_the_familys_band(db: Session) -> No
     colors = get_site_config(db).theme.colors
     assert colors is not None and colors.footer is not None and colors.page is not None
     assert colors.footer.bg != colors.page.bg
+
+
+def _without_pictures(starter: SiteStarter) -> SiteStarter:
+    assert starter.look is not None
+    return replace(starter, look=replace(starter.look, pictures=None))
+
+
+def test_a_styles_pace_sets_how_much_the_site_moves(db: Session) -> None:
+    assert STARTERS["gallery_jeweler"].look is not None
+    calm = replace(STARTERS["gallery_jeweler"], look=replace(STARTERS["gallery_jeweler"].look, pace="subtle"))
+
+    apply_starter_db(db, calm, apply_design=True)
+
+    scale = get_site_config(db).theme.scale
+    assert scale is not None and scale.motion == "subtle"

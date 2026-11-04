@@ -8,7 +8,7 @@ Gallery & Jeweler family; another family is the same Style in another Skin.
 """
 from __future__ import annotations
 
-from .starter import PageRecipe, RecipeSection, SiteStarter
+from .starter import PageRecipe, RecipeSection, SiteStarter, StyleLook
 
 
 def _s(template: str, variant: str, **options: str) -> RecipeSection:
@@ -18,10 +18,8 @@ def _s(template: str, variant: str, **options: str) -> RecipeSection:
 GALLERY_FLOW = SiteStarter(
     key="gallery_flow",
     label="Gallery flow",
-    family_key="gallery_atelier",
+    look=StyleLook(skin="gallery_atelier", store="flow", pictures="whole", footer="page", pace="lively"),
     business_type="maker_studio",
-    gallery_layout="flow",
-    footer_tone="page",
     pages=(
         PageRecipe("Home", "/", "home", (
             _s("scroll_collection", "whole", heading_level="h1", shows="categories"),

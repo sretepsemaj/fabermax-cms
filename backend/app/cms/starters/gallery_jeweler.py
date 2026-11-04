@@ -7,7 +7,7 @@ Jeweler family.
 """
 from __future__ import annotations
 
-from .starter import PageRecipe, RecipeSection, SiteStarter
+from .starter import PageRecipe, RecipeSection, SiteStarter, StyleLook
 
 
 def _s(template: str, variant: str, **options: str) -> RecipeSection:
@@ -17,10 +17,8 @@ def _s(template: str, variant: str, **options: str) -> RecipeSection:
 GALLERY_JEWELER = SiteStarter(
     key="gallery_jeweler",
     label="Gallery & Jeweler",
-    family_key="gallery_atelier",
+    look=StyleLook(skin="gallery_atelier", store="drawer", pictures="filled"),
     business_type="maker_studio",
-    gallery_layout="drawer",
-    pictures="filled",
     pages=(
         PageRecipe("Home", "/", "home", (
             _s("piece_banner", "names_on_hover", heading_level="h1"),
