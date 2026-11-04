@@ -24,6 +24,7 @@ from app.cms.slot_layouts.html import compile_layout
 from app.cms.starters import SiteStarter
 from app.schemas.media_vocabulary import MediaRole
 from app.schemas.site_import import ImportPlan
+from app.services.site_import.apply.lists import fold_lists
 from app.services.site_import.apply.mapping import gallery_page
 from app.services.site_import.apply.onto_starter import (
     build_collection_spec,
@@ -160,6 +161,7 @@ def _page(page: dict[str, Any], context: OutlineContext, problems: list[str]) ->
             made.append(_section(section, context, f"{path} section {number}", f"org_{slug}_{number}"))
         except OutlineRefused as exc:
             problems.append(str(exc))
+    made = fold_lists(made)
     label = str(page.get("menu_label") or "").strip()[:60] or title
     return PageSpec(title=title, path=path, template=_TEMPLATES[kind], nav_label=None if path == "/" else label,
                     nav_order=None, show_in_nav=False, content={"schema": SECTIONS_SCHEMA, "sections": made})
