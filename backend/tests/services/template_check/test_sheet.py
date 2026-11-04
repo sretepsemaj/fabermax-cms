@@ -28,3 +28,20 @@ def test_the_sheet_escapes_words_from_the_site() -> None:
     page = sheet_html("<Mary>", "now", [SceneShot("/", "<b>x</b>", {})], {})
 
     assert "<Mary>" not in page and "&lt;Mary&gt;" in page
+
+
+def test_the_catalog_gives_each_scene_a_box_named_for_its_template() -> None:
+    page = sheet_html("Mary", "now", [SceneShot("/scene-catalog", "Quote · Centered", {})], {}, picks=True)
+
+    assert 'data-pick="Quote"' in page
+    assert 'id="pick-copy"' in page
+
+
+def test_a_plain_sheet_has_no_boxes() -> None:
+    assert "data-pick" not in sheet_html("Mary", "now", [SceneShot("/", "Quote · Centered", {})], {})
+
+
+def test_a_scene_note_shows_under_its_name() -> None:
+    page = sheet_html("Mary", "now", [SceneShot("/", "Quote", {})], {}, notes={"Quote": "Words people said."})
+
+    assert "<p>Words people said.</p>" in page
