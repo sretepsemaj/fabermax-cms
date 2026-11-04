@@ -136,6 +136,13 @@ def test_a_gallery_flow_homes_pieces_lead_to_the_whole_collection(flow_spec: App
 def test_gallery_flow_store_pages_fade_piece_to_piece(flow_spec: ApplySpec) -> None:
     assert {page.content["display"]["layout_variant"] for page in flow_spec.pages if page.template == "media"} == {"flow"}
 
+
+def test_a_flow_pieces_name_comes_with_its_medium(flow_spec: ApplySpec, spec: ApplySpec) -> None:
+    flow = {page.content["display"]["show_materials"] for page in flow_spec.pages if page.template == "media"}
+    grid = {page.content["display"]["show_materials"] for page in spec.pages if page.template == "media"}
+
+    assert (flow, grid) == ({True}, {False})
+
 def test_text_pages_are_made_of_template_sections(spec: ApplySpec) -> None:
     sections = _page(spec, "/about").content["sections"]
     assert sections and all(section["type"] == "slot_section" for section in sections)

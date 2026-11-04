@@ -93,6 +93,6 @@ def test_a_page_with_too_few_words_keeps_its_sections() -> None:
 
 def test_a_style_without_scenes_keeps_the_about() -> None:
     spec = _about(_story())
-    with_style_pages(spec, STARTERS["gallery_flow"], ["mesas", "churches"])
+    with_style_pages(spec, STARTERS["gallery_jeweler"], ["mesas", "churches"])
 
     assert spec.pages[0].content["sections"][0]["layout"] == "slot_section.feature_split"
