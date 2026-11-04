@@ -40,9 +40,9 @@ const template = node.children[0];
 	)
 ) : slot.kind === 'image' ? (
 	!image?.path ? null : image.link?.href ? (
-		<a href={fromSitePath(image.link.href)}><img class={className} src={withBasePath(image.path)} srcset={pictureSrcset(image.path)} sizes={PICTURE_WIDTH.measured} alt={image.alt} loading="lazy" decoding="async" /></a>
+		<a href={fromSitePath(image.link.href)}><img class={className} src={withBasePath(image.path)} srcset={pictureSrcset(image.path, image.width)} sizes={PICTURE_WIDTH.column} alt={image.alt} loading="lazy" decoding="async" /></a>
 	) : (
-		<img class={className} src={withBasePath(image.path)} srcset={pictureSrcset(image.path)} sizes={PICTURE_WIDTH.measured} alt={image.alt} loading="lazy" decoding="async" />
+		<img class={className} src={withBasePath(image.path)} srcset={pictureSrcset(image.path, image.width)} sizes={PICTURE_WIDTH.column} alt={image.alt} loading="lazy" decoding="async" />
 	)
 ) : slot.kind === 'link' ? (
 	link?.href && link.label ? <a class={className} href={fromSitePath(link.href)}>{link.label}</a> : null

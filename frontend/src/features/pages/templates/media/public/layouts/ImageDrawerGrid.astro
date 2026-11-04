@@ -21,8 +21,8 @@ const showsWords = display.show_title || display.show_description || display.sho
 			<div class="drawer-photo">
 				<img
 					src={withBasePath(item.file_path || item.thumb_path || '')}
-					srcset={pictureSrcset(item.file_path)}
-					sizes={PICTURE_WIDTH.measured}
+					srcset={pictureSrcset(item.file_path, item.width)}
+					sizes={PICTURE_WIDTH.tile}
 					alt={item.title ?? ''}
 					loading="lazy"
 					decoding="async"

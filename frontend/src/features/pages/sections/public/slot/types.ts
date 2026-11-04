@@ -11,7 +11,8 @@ export type SlotNode = {
 	children: SlotNode[];
 };
 
-export type SlotImage = { path: string; alt: string; link?: SlotLink | null };
+// width: the picture's stored width when known (a collection's pieces), for its srcset.
+export type SlotImage = { path: string; alt: string; width?: number | null; link?: SlotLink | null };
 export type SlotLink = { label: string; href: string };
 export type SlotValues = Record<string, unknown>;
 

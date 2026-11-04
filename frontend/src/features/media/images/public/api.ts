@@ -29,6 +29,7 @@ export function mediaToImageMediaItem(input: unknown): ImageMediaItem {
 		file,
 		webp: media.file_path,
 		thumb: media.thumb_path || media.file_path,
+		width: typeof media.width === 'number' ? media.width : null,
 		slug,
 		section: collection,
 		collection,

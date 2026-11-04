@@ -12,6 +12,8 @@ export type ImageMediaViewItem = {
 	slug: string | null;
 	file_path: string;
 	thumb_path: string | null;
+	/** The stored width, for the picture's srcset. */
+	width: number | null;
 	public_href: string | null;
 	tags: string[];
 	materials: string[];
@@ -24,6 +26,8 @@ export type ImageMediaItem = {
 	file: string;
 	webp: string;
 	thumb: string;
+	/** The stored width, for the picture's srcset. */
+	width?: number | null;
 	slug?: string | null;
 	section?: string | null;
 	collection?: string | null;
