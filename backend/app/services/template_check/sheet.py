@@ -13,6 +13,7 @@ import html
 from pathlib import Path
 
 from app.services.template_check.scenes import SCREENS, SceneShot
+from app.services.template_check.signoff import ITEMS, SignOff
 
 _STYLE = """
 :root { --wall: #f6f6f4; --ink: #1d1d1b; --muted: #67655f; --line: #dddbd5; --card: #ffffff;
@@ -52,6 +53,18 @@ body:has(.picks) { padding-bottom: 8rem; }
 .picks button { font: 500 0.875rem/1 var(--ui); color: var(--wall); background: var(--ink); border: 0; border-radius: 999px; padding: 0.7rem 1rem; cursor: pointer; }
 .picks button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .picks p { margin: 0; flex-basis: 100%; font-size: 0.8125rem; color: var(--muted); user-select: all; }
+.signoff { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
+.signoff h2 { margin-top: 0; }
+.checks { overflow-x: auto; }
+.checks table { border-collapse: collapse; font-size: 0.875rem; min-width: 40rem; }
+.checks th, .checks td { border-bottom: 1px solid var(--line); padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+.checks thead th { font-weight: 500; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.checks td { text-align: center; white-space: nowrap; }
+.mark { font-weight: 500; }
+.mark.no { color: #b42318; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mark.no { color: #f97066; } }
+:root[data-theme="dark"] .mark.no { color: #f97066; }
+.signoff ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: 0.875rem; display: grid; gap: 0.2rem; }
 .view img { max-width: 100%; max-height: 92vh; width: auto; height: auto; box-shadow: 0 10px 40px color-mix(in srgb, var(--ink) 25%, transparent); }
 """
 
@@ -103,13 +116,38 @@ update();
 """
 
 
+def _mark(passed: bool | None) -> str:
+    if passed is None:
+        return '<span class="mark" title="Nothing on the site needs it">–</span>'
+    return '<span class="mark">✓ pass</span>' if passed else '<span class="mark no">✗ fix</span>'
+
+
+def _signoff_html(signoff: SignOff) -> str:
+    """The skin's sign-off checklist: each item on each screen, then what is wrong and the content fields."""
+    head = "".join(f"<th>{html.escape(screen)}<br>{width}×{height}</th>" for screen, (width, height) in SCREENS.items())
+    rows = []
+    for item, label in ITEMS.items():
+        cells = "".join(f"<td>{_mark(signoff.passes(item, screen))}</td>" for screen in SCREENS)
+        rows.append(f'<tr><th scope="row">{html.escape(label)}</th>{cells}</tr>')
+    rows.append('<tr><th scope="row">Matches the live preview, side by side</th>'
+                f'<td colspan="{len(SCREENS)}">Yours to check: open this sheet beside the Three Screens preview.</td></tr>')
+    problems = [f"<li><strong>{html.escape(screen)}</strong>: {html.escape(problem)}</li>"
+                for item in ITEMS for screen, found in signoff.problems.get(item, {}).items() for problem in found]
+    notes = "".join(f"<li>{html.escape(note)}</li>" for note in signoff.fields)
+    return ('<section class="signoff"><h2>Sign-off checklist<small>measured on every page</small></h2>'
+            f'<div class="checks"><table><thead><tr><th>Check</th>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+            + (f"<ul>{''.join(problems)}</ul>" if problems else "<p>Nothing to fix on any screen.</p>")
+            + f"<h3>Content fields</h3><ul>{notes}</ul></section>")
+
+
 def sheet_html(
     site_name: str, taken: str, shots: list[SceneShot], titles: dict[str, str],
-    *, picks: bool = False, notes: dict[str, str] | None = None,
+    *, picks: bool = False, notes: dict[str, str] | None = None, signoff: SignOff | None = None,
 ) -> str:
     """The whole sheet as one page; titles maps a page's path to its title.
 
-    picks adds a box to each scene and the count bar; notes maps a scene's label to a line under it.
+    picks adds a box to each scene and the count bar; notes maps a scene's label to a line under it;
+    signoff puts the skin's sign-off checklist first.
     """
     parts = [
         f"<title>{html.escape(site_name)} Scene Sheet</title>",
@@ -126,6 +164,8 @@ def sheet_html(
          "Look across each row: the three should feel like one design. Tap a picture to see it full size.</p>"),
         "</header>",
     ]
+    if signoff is not None:
+        parts.append(_signoff_html(signoff))
     page = None
     for shot in shots:
         if shot.page != page:

@@ -4,7 +4,9 @@
 // script; the parent stays a link to its own page. A line grows under the tab
 // pointed at and stays under the page you are on (and its section's tab);
 // dropdowns fade and slide in. Motion follows the site's setting and stops for
-// visitors who ask for less.
+// visitors who ask for less. A dropdown that would run past the screen's right
+// edge opens leftwards, ending under its tab (data-open-left); even closed it
+// takes room, and the page would scroll sideways.
 import type { NavItem } from '../../core/types';
 import { withoutBasePath } from '../../../../lib/publicPath';
 
@@ -98,6 +100,7 @@ const current = (href: string) => (isPage(href) ? 'page' : inSection(href) ? 'tr
 		transition: opacity 200ms ease, transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 240ms;
 	}
 	/* A bridge over the gap, so the menu stays open while the pointer moves down. */
+	.nav-submenu[data-open-left] { inset-inline-start: auto; inset-inline-end: -0.5rem; }
 	.nav-submenu::before { content: ''; position: absolute; inset-inline: 0; bottom: 100%; height: 0.75rem; }
 	.nav-submenu a {
 		display: block;
@@ -122,3 +125,15 @@ const current = (href: string) => (isPage(href) ? 'page' : inSection(href) ? 'tr
 		.nav-link::after, .nav-caret, .nav-submenu, .nav-submenu a { transition: none; }
 	}
 </style>
+
+<script>
+	const menus = () => document.querySelectorAll<HTMLElement>('.nav-submenu');
+	const place = () => {
+		for (const menu of menus()) {
+			menu.removeAttribute('data-open-left');
+			if (menu.getBoundingClientRect().right > document.documentElement.clientWidth) menu.setAttribute('data-open-left', '');
+		}
+	};
+	place();
+	addEventListener('resize', place);
+</script>

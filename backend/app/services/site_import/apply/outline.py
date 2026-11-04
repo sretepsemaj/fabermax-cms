@@ -41,6 +41,7 @@ from app.services.site_import.apply.specs import (
     ApplySpec,
     PageSpec,
 )
+from app.services.site_import.apply.style_pages import with_style_pages
 from app.utils.slug import slugify
 
 SECTIONS_SCHEMA = "page.sections.v1"
@@ -101,6 +102,7 @@ def build_outlined_spec(
     spec.pages = [*made[:1], *spec.pages, *made[1:]] if made and made[0].path == "/" else [*spec.pages, *made]
     if spec.pages[0].path == "/":
         with_style_home(spec.pages[0], starter, spec, target.key, categories, site_name)
+    with_style_pages(spec, starter, [page.path.rsplit("/", 1)[-1] for page, _ in categories])
     spec.notes.extend(_unused_notes(context))
     notes = str(answer.get("notes") or "").strip()
     if notes:

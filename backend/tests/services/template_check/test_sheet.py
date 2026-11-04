@@ -4,6 +4,7 @@ from pathlib import Path
 
 from app.services.template_check.scenes import SCREENS, SceneShot
 from app.services.template_check.sheet import sheet_html
+from app.services.template_check.signoff import SignOff
 
 
 def test_the_sheet_holds_each_scene_on_each_screen(tmp_path: Path) -> None:
@@ -45,3 +46,13 @@ def test_a_scene_note_shows_under_its_name() -> None:
     page = sheet_html("Mary", "now", [SceneShot("/", "Quote", {})], {}, notes={"Quote": "Words people said."})
 
     assert "<p>Words people said.</p>" in page
+
+
+def test_the_sheet_puts_the_signoff_checklist_first() -> None:
+    signoff = SignOff()
+    signoff.add("home", "phone")
+    signoff.add("home", "laptop", "Home: 950 px tall on a 900 px screen")
+    page = sheet_html("Mary", "now", [SceneShot("/", "Footer", {})], {}, signoff=signoff)
+
+    assert page.index("Sign-off checklist") < page.index("<h3>Footer</h3>")
+    assert "✗ fix" in page and "Home: 950 px tall on a 900 px screen" in page

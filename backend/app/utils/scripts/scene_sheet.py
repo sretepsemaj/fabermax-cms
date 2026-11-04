@@ -12,7 +12,8 @@ built from. It adds a page for the pictures and removes it after.
 Builds the site as it is published, takes a picture of each scene where it
 holds still (motion on), and writes one page, sheet.html, with a row per
 scene and the three screens side by side, into
-<data>/screenshots/scene-sheet/<site>/<date-time>/. The page holds its
+<data>/screenshots/scene-sheet/<site>/<date-time>/, with the skin's sign-off
+checklist measured first (services/template_check/signoff.py). The page holds its
 pictures, so it can be opened or shared as it is.
 
 Needs Playwright's browser once: make screenshots-setup.
@@ -45,6 +46,7 @@ from app.services.sites.context import use_site  # noqa: E402
 from app.services.template_check.scenes import scene_pages_db, shoot_scenes  # noqa: E402
 from app.services.template_check.sheet import sheet_html  # noqa: E402
 from app.services.template_check.shoot import build_site_db  # noqa: E402
+from app.services.template_check.signoff import check_signoff, picture_sizes_note  # noqa: E402
 
 SHEETS = DATA_DIR / "screenshots" / "scene-sheet"
 CATALOG_PATH = "/scene-catalog"
@@ -84,6 +86,11 @@ def main(argv: list[str] | None = None) -> int:
                 count = sum(len(page.scenes) for page in pages)
                 print(f"Pictures of {count} scenes on {len(pages)} pages, on 3 screens...", flush=True)
                 shots = shoot_scenes(folder, pages, out)
+                signoff = None
+                if not args.catalog:
+                    print("The sign-off checklist, on 5 screens...", flush=True)
+                    signoff = check_signoff(folder, pages)
+                    signoff.fields.append(picture_sizes_note(db))
             finally:
                 if args.catalog:
                     page = db.execute(select(CmsPage).where(CmsPage.site_id == site.id, CmsPage.path == CATALOG_PATH)).scalar_one_or_none()
@@ -93,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
         sheet = out / "sheet.html"
         name = f"{site.name}: scene catalog" if args.catalog else site.name
         page_html = sheet_html(name, taken.strftime("%Y-%m-%d %H:%M"), shots, titles,
-                               picks=args.catalog, notes=_catalog_notes() if args.catalog else None)
+                               picks=args.catalog, notes=_catalog_notes() if args.catalog else None, signoff=signoff)
         sheet.write_text(page_html, encoding="utf-8")
     print(f"Scene sheet: {sheet}")
     return 0
