@@ -1,16 +1,16 @@
 /* fm-dive: a story you scroll into, not down. The list (fm-dive) holds scenes
  * (fm-dive-scene), each a photo (fm-dive-photo) with its words (fm-dive-words)
- * on a stage (fm-dive-stage). Scrolling, the stage holds the screen while its
- * photo grows towards the visitor (--site-motion-dive); the next scene fades in
- * over it on the same screen, and after the last one the page scrolls on.
+ * on a stage (fm-dive-stage). Scrolling, the stage holds the screen: its photo
+ * arrives, then its words; the words leave, then the photo, and the next scene
+ * arrives on the same screen. After the last one the page scrolls on.
  *
- * No script: CSS ties it to scrolling, so scrolling back plays it backwards.
- * Without that support, for visitors who ask for less motion, and for the
- * site's motion "none", the scenes stand one under another: every photo and
- * every word is still there to read.
+ * The motion engine ties it to scrolling, so scrolling back plays it backwards.
+ * Without it (no script, visitors who ask for less motion, the site's motion
+ * "none") the scenes stand one under another: every photo and every word is
+ * still there to read.
  *
- * fm-dive-quick, on the list: shorter scenes, for a run of 6 to 8 photos with
- * little to read, so the page moves less while the photos do the talking.
+ * fm-dive-quick, on the list: a run of pieces (6 to 8 photos with little to read),
+ * each held a little longer, as the store's pieces are.
  */
 .fm-dive {
 	list-style: none;
@@ -37,103 +37,53 @@
 }
 .fm-dive-words:not(:has(> *)) { display: none; }
 
-/* Each scene is --fm-dive-scene tall (220svh) and the next starts 100svh plus
- * --fm-dive-blend (35svh) before it ends: its stage holds the screen for 120svh
- * of scrolling, and the last 35svh of that is the next scene fading in over it. */
-.fm-dive { --fm-dive-scene: 220svh; --fm-dive-blend: 35svh; }
-.fm-dive-quick { --fm-dive-scene: 150svh; --fm-dive-blend: 25svh; }
-@keyframes fm-dive-zoom {
-	from { transform: none; }
-	to { transform: scale(var(--site-motion-dive, 1.3)); }
+/* Each scene is a track, --fm-dive-scene tall, whose stage holds the screen while it is
+ * scrolled through: 210svh for a story's scenes, 250svh for pieces (fm-dive-quick: the
+ * Picture first skin's Content and Media tracks). The motion engine
+ * (components/motion/engine.ts) writes --pic and --words on each scene from how far it
+ * has been scrolled, and marks the page html[data-scenes-live]; the rules below turn
+ * them into the fades. The picture settles in from 0.97 of its size; the words rise
+ * 14px. Without the engine (no script, motion "none", less motion asked for) none of
+ * this applies and the scenes stand one under another, still and whole. */
+.fm-dive { --fm-dive-scene: 210svh; }
+.fm-dive-quick { --fm-dive-scene: 250svh; }
+/* The stage fills the screen edge to edge, whatever width the section had. */
+:root[data-scenes-live] .fm-dive { display: block; width: 100%; max-width: none; margin-inline: 0; padding-inline: 0; }
+:root[data-scenes-live] .fm-dive-scene { height: var(--fm-dive-scene); }
+:root[data-scenes-live] .fm-dive-stage {
+	position: sticky;
+	top: 0;
+	height: 100svh;
+	overflow: clip;
+	border-radius: 0;
+	align-content: end;
+	padding: var(--site-space-5) var(--site-space-page-gutter);
 }
-@keyframes fm-dive-settle {
-	from { transform: scale(var(--fm-dive-settle-from, 0.96)); }
-	25%, to { transform: none; }
+:root[data-scenes-live] .fm-dive-photo {
+	position: absolute;
+	inset: 0;
+	height: 100%;
+	max-height: none;
+	opacity: var(--pic, 1);
+	transform: scale(calc(0.97 + 0.03 * var(--pic, 1)));
+	will-change: opacity, transform;
 }
-/* A scene still fading in lets the pointer through to the one under it until it is
- * half there, so pointing at a photo finds the photo people see. */
-@keyframes fm-dive-in {
-	from { opacity: 0; pointer-events: none; }
-	to { opacity: 1; pointer-events: auto; }
+:root[data-scenes-live] .fm-dive-words,
+:root[data-scenes-live] [data-dive-names='always'] .fm-dive-caption {
+	opacity: var(--words, 1);
+	transform: translateY(calc(14px * (1 - var(--words, 1))));
+	will-change: opacity, transform;
 }
-/* The words, over the stage's 120svh: a scene's words leave before the next scene
- * fades in (85svh to 100svh), and the next one's arrive once it has (15svh to 35svh),
- * so two lines of words never sit on top of each other. The first scene's words are
- * there from the start; the last one's stay. Timed for the default pace, not quick. */
-@keyframes fm-dive-words {
-	0%, 12.5% { opacity: 0; }
-	29%, 71% { opacity: 1; }
-	83%, 100% { opacity: 0; }
-}
-@keyframes fm-dive-words-first {
-	0%, 71% { opacity: 1; }
-	83%, 100% { opacity: 0; }
-}
-@keyframes fm-dive-words-last {
-	0%, 12.5% { opacity: 0; }
-	29%, 100% { opacity: 1; }
-}
-@media (prefers-reduced-motion: no-preference) {
-	@supports (animation-timeline: view()) {
-		/* The stage fills the screen edge to edge, whatever width the section had. */
-		body:not([data-site-motion='none']) .fm-dive { display: block; width: 100%; max-width: none; margin-inline: 0; padding-inline: 0; }
-		body:not([data-site-motion='none']) .fm-dive-scene {
-			height: var(--fm-dive-scene);
-			view-timeline: --fm-dive block;
-		}
-		body:not([data-site-motion='none']) .fm-dive-scene + .fm-dive-scene { margin-top: calc(-100svh - var(--fm-dive-blend)); }
-		body:not([data-site-motion='none']) .fm-dive-stage {
-			position: sticky;
-			top: 0;
-			height: 100svh;
-			overflow: clip;
-			border-radius: 0;
-			align-content: end;
-			padding: var(--site-space-5) var(--site-space-page-gutter);
-		}
-		body:not([data-site-motion='none']) .fm-dive-scene + .fm-dive-scene .fm-dive-stage {
-			animation: fm-dive-in linear both;
-			animation-timeline: --fm-dive;
-			animation-range: contain 0% contain var(--fm-dive-blend);
-		}
-		body:not([data-site-motion='none']) .fm-dive-photo {
-			position: absolute;
-			inset: 0;
-			height: 100%;
-			max-height: none;
-			animation: fm-dive-zoom linear both;
-			animation-timeline: --fm-dive;
-			animation-range: contain;
-		}
-		body:not([data-site-motion='none']) .fm-dive-words {
-			position: relative;
-			max-width: 34rem;
-			animation: fm-dive-words linear both;
-			animation-timeline: --fm-dive;
-			animation-range: contain;
-		}
-		body:not([data-site-motion='none']) .fm-dive-scene:first-child .fm-dive-words { animation-name: fm-dive-words-first; }
-		body:not([data-site-motion='none']) .fm-dive-scene:last-child .fm-dive-words { animation-name: fm-dive-words-last; }
-		body:not([data-site-motion='none']) .fm-dive-scene:only-child .fm-dive-words { animation: none; }
-		body:not([data-site-motion='none']) [data-dive-names='always'] .fm-dive-caption {
-			animation: fm-dive-words linear both;
-			animation-timeline: --fm-dive;
-			animation-range: contain;
-		}
-		body:not([data-site-motion='none']) [data-dive-names='always'] .fm-dive-scene:first-child .fm-dive-caption { animation-name: fm-dive-words-first; }
-		body:not([data-site-motion='none']) [data-dive-names='always'] .fm-dive-scene:last-child .fm-dive-caption { animation-name: fm-dive-words-last; }
-		body:not([data-site-motion='none']) [data-dive-names='always'] .fm-dive-scene:only-child .fm-dive-caption { animation: none; }
-		/* A piece shown whole (the site's pictures choice) holds still and whole: it settles
-		 * as it arrives instead of growing past its edges. A photo meant to fill (the fill
-		 * look) still grows. */
-		body[data-site-pictures='whole']:not([data-site-motion='none']) .fm-dive-photo:not([data-variant='fill'] *) { animation-name: fm-dive-settle; }
-		/* On a phone or another tall screen a whole piece with a name sits in the middle of
-		 * the screen at its own shape, its name just under it, not at the screen's foot. */
-		@media (orientation: portrait) {
-			body[data-site-pictures='whole']:not([data-site-motion='none']) .fm-dive-stage:has(> .fm-dive-caption):not([data-variant='fill'] *) { align-content: center; }
-			body[data-site-pictures='whole']:not([data-site-motion='none']) .fm-dive-stage:has(> .fm-dive-caption):not([data-variant='fill'] *) > .fm-dive-photo { position: relative; inset: auto; height: auto; max-height: 72svh; }
-		}
-	}
+:root[data-scenes-live] .fm-dive-words { position: relative; max-width: 34rem; }
+/* Names the engine fades follow the scroll at once (the transition is for tap-to-name). */
+:root[data-scenes-live] [data-dive-names='always'] .fm-dive-caption { transition: none; }
+/* A faded-out scene lets the pointer through, so pointing finds the photo people see. */
+:root[data-scenes-live] .fm-dive-scene[data-scene-away] .fm-dive-stage { pointer-events: none; }
+/* On a phone or another tall screen a whole piece with a name sits in the middle of
+ * the screen at its own shape, its name just under it, not at the screen's foot. */
+@media (orientation: portrait) {
+	:root[data-scenes-live] body[data-site-pictures='whole'] .fm-dive-stage:has(> .fm-dive-caption):not([data-variant='fill'] *) { align-content: center; }
+	:root[data-scenes-live] body[data-site-pictures='whole'] .fm-dive-stage:has(> .fm-dive-caption):not([data-variant='fill'] *) > .fm-dive-photo { position: relative; inset: auto; height: auto; max-height: 72svh; }
 }
 /* fm-dive-caption: a piece's words on its photo, there only when asked for. With a
  * pointer they appear while the photo is pointed at. On a touch screen the first tap
@@ -154,10 +104,10 @@
 	.fm-dive-caption { transition: none; }
 }
 /* Keyboard focus inside a scene brings it to the front, whole and still. */
-.fm-dive-scene:has(:focus-visible) :is(.fm-dive-stage, .fm-dive-words) { z-index: 1; animation: none; opacity: 1; }
+.fm-dive-scene:has(:focus-visible) :is(.fm-dive-photo, .fm-dive-words, .fm-dive-caption) { opacity: 1; transform: none; }
 @media print {
 	.fm-dive { display: grid; }
 	.fm-dive-scene { height: auto; margin: 0; }
-	.fm-dive-stage, .fm-dive-words { position: relative; height: auto; animation: none; opacity: 1; }
-	.fm-dive-photo { position: static; animation: none; transform: none; }
+	.fm-dive-stage, .fm-dive-words { position: relative; height: auto; opacity: 1; transform: none; }
+	.fm-dive-photo { position: static; opacity: 1; transform: none; }
 }

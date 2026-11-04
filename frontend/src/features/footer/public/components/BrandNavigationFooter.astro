@@ -18,7 +18,7 @@ const footerStyle = Object.entries(styles.footerStyle).filter(([, value]) => val
 const logoHeight = `calc(${styles.logoStyle['max-height']} * 2)`;
 ---
 <footer class="brand-navigation-footer" data-footer-layout="brand_navigation" dir={settings.text_direction} style={footerStyle}>
- <div class="brand-navigation-inner">
+ <div class="brand-navigation-inner fm-reveal">
   <div class="brand-navigation-top">
    <div class="brand-navigation-brand">
     {showLogo ? <img data-site-brand-logo src={logoPath} alt={siteName} style={`max-height:${logoHeight}`} loading="lazy" />

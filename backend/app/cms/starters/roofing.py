@@ -3,7 +3,7 @@
 This is a scaffold. Sample wording/images are reviewed separately before
 creating a demonstration, and pages stay unpublished when applied.
 """
-from .starter import PageRecipe, RecipeSection, SiteStarter
+from .starter import PageRecipe, RecipeSection, SiteStarter, StyleLook
 
 
 def _s(template: str, variant: str, *, opening: bool = False, scene: bool = False) -> RecipeSection:
@@ -16,7 +16,7 @@ def _s(template: str, variant: str, *, opening: bool = False, scene: bool = Fals
 ROOFING = SiteStarter(
     key="roofing",
     business_type="home_service",
-    family_key="trade_editorial",
+    look=StyleLook(skin="trade_editorial"),
     label="Roofing — trade editorial",
     pages=(
         PageRecipe("Home", "/", "home", (

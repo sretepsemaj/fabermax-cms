@@ -15,7 +15,11 @@ from app.cms.starters import SiteStarter
 from app.models import CmsPage, FooterSettings, HeaderNavSettings, SiteConfig
 from app.schemas.footer import FooterReplace
 from app.schemas.header_nav import HeaderNavReplace
-from app.schemas.site_config import SiteConfigUpdate, SiteThemeScale
+from app.schemas.site_config import (
+    SiteConfigUpdate,
+    SiteThemeFooterColors,
+    SiteThemeScale,
+)
 from app.services.errors import DomainError
 from app.services.footer._serializers import serialize_footer
 from app.services.footer.commands import replace_footer
@@ -32,11 +36,27 @@ def family_for(starter: SiteStarter) -> DesignFamily:
         raise DomainError(code="STARTER_DESIGN_MISSING", message="This starter has no registered design family.")
     # Revalidate even code-owned definitions before changing any site data.
     family = DesignFamily.model_validate(family.model_dump(exclude_unset=True))
-    if starter.pictures is None:
+    # The family (the Skin) shares its look across Styles; the Style decides how pieces
+    # sit in their frames, how much it moves and how its pages close (StyleLook).
+    scale_choices = {name: value for name, value in (("pictures", starter.pictures), ("motion", starter.pace)) if value is not None}
+    if scale_choices:
+        scale = (family.theme.scale or SiteThemeScale()).model_copy(update=scale_choices)
+        family = family.model_copy(update={"theme": family.theme.model_copy(update={"scale": scale})})
+    if starter.footer_tone == "page":
+        family = _footer_like_the_page(family)
+    return family
+
+
+def _footer_like_the_page(family: DesignFamily) -> DesignFamily:
+    """The footer in the page's colors, set off by a line above it: a calm last scene."""
+    colors = family.theme.colors
+    page = colors.page if colors else None
+    if colors is None or page is None:
         return family
-    # The Style decides how pieces sit in their frames; the family shares its look across Styles.
-    scale = (family.theme.scale or SiteThemeScale()).model_copy(update={"pictures": starter.pictures})
-    return family.model_copy(update={"theme": family.theme.model_copy(update={"scale": scale})})
+    footer = SiteThemeFooterColors(bg=page.bg, text=page.text, border=page.border)
+    theme = family.theme.model_copy(update={"colors": colors.model_copy(update={"footer": footer})})
+    design = family.footer.model_copy(update={"show_top_border": True})
+    return family.model_copy(update={"theme": theme, "footer": design})
 
 
 def _changes(before: dict[str, Any], after: dict[str, Any], prefix: str) -> list[str]:
