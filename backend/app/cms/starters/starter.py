@@ -54,6 +54,10 @@ class SiteStarter:
     # the name and details slide out of the photo pointed at), or "flow" (each piece
     # fills the screen in turn as people scroll).
     gallery_layout: str = "grid"
+    # How pieces sit in their frames on a site in this Style: "whole" (never
+    # cropped, for art) or "filled" (cropped to fill, for jewelry and products).
+    # None keeps the design family's choice.
+    pictures: Literal["whole", "filled"] | None = None
 
     @property
     def site_profile_type(self) -> str:

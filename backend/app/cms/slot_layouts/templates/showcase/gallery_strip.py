@@ -35,7 +35,7 @@ GALLERY_STRIP = BuiltinLayout(
 .photos-details:not(:has(> *)) {{ display: none; }}
 .photos-link {{ display: inline-flex; align-items: center; justify-self: start; min-height: 44px; color: var(--site-color-text); font-size: var(--site-text-small); text-decoration: underline; text-underline-offset: 0.3em; }}
 .photos-link:focus-visible {{ outline: 2px solid var(--site-color-accent); outline-offset: 4px; }}
-.photos-photo {{ display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--site-radius-card); }}
+.photos-photo {{ display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: var(--site-picture-fit, cover); border-radius: var(--site-radius-card); }}
 :scope[data-variant="grid"] .photos-list {{ grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-x: visible; }}
 @media (min-width: 48rem) {{ :scope[data-variant="grid"] .photos-list {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
 @media (min-width: 64rem) {{ :scope[data-variant="grid"] .photos-list {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}

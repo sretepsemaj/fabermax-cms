@@ -1,25 +1,30 @@
-// A site's text sizes, spacing and motion, worked out from plain choices in its
+// A site's text sizes, spacing, motion and picture frames, worked out from plain choices in its
 // theme, so every page and section uses the same steps. Sizes are in rem.
 
 export type ThemeTextSize = 'smaller' | 'standard' | 'larger';
 export type ThemeContrast = 'subtle' | 'balanced' | 'dramatic';
 export type ThemeSpacing = 'compact' | 'comfortable' | 'airy';
 export type ThemeMotion = 'none' | 'subtle' | 'lively';
+// How pieces sit in their frames: whole (never cropped, for art) or filled (cropped to fill, for products).
+export type ThemePictures = 'whole' | 'filled';
 
 export type ThemeScaleChoices = {
 	text_size: ThemeTextSize;
 	contrast: ThemeContrast;
 	spacing: ThemeSpacing;
 	motion: ThemeMotion;
+	pictures: ThemePictures;
 };
 
 export const THEME_TEXT_SIZES: readonly ThemeTextSize[] = ['smaller', 'standard', 'larger'];
 export const THEME_CONTRASTS: readonly ThemeContrast[] = ['subtle', 'balanced', 'dramatic'];
 export const THEME_SPACINGS: readonly ThemeSpacing[] = ['compact', 'comfortable', 'airy'];
 export const THEME_MOTIONS: readonly ThemeMotion[] = ['none', 'subtle', 'lively'];
-export const DEFAULT_THEME_SCALE: ThemeScaleChoices = { text_size: 'standard', contrast: 'balanced', spacing: 'comfortable', motion: 'subtle' };
+export const THEME_PICTURES: readonly ThemePictures[] = ['whole', 'filled'];
+export const DEFAULT_THEME_SCALE: ThemeScaleChoices = { text_size: 'standard', contrast: 'balanced', spacing: 'comfortable', motion: 'subtle', pictures: 'whole' };
 
 export type SiteTextTokens = Record<'small' | 'body' | 'lead' | 'h4' | 'h3' | 'h2' | 'h1' | 'display', string>;
+export type SitePictureTokens = Record<'fit', string>;
 export type SiteSpaceTokens = Record<'1' | '2' | '3' | '4' | '5' | '6' | 'section', string>;
 export type SiteMotionTokens = Record<
 	'distance' | 'fade' | 'stagger' | 'zoom' | 'drift' | 'enter' | 'marquee' | 'marquee-state' | 'scroll' | 'toggle'
@@ -70,6 +75,11 @@ export function siteTextTokens(scale: ThemeScaleChoices): SiteTextTokens {
 
 export function siteMotionTokens(scale: ThemeScaleChoices): SiteMotionTokens {
 	return MOTION[scale.motion] ?? MOTION.subtle;
+}
+
+// How a piece's photo fills its frame (object-fit), from the pictures choice.
+export function sitePictureTokens(scale: ThemeScaleChoices): SitePictureTokens {
+	return { fit: scale.pictures === 'filled' ? 'cover' : 'contain' };
 }
 
 export function siteSpaceTokens(scale: ThemeScaleChoices): SiteSpaceTokens {

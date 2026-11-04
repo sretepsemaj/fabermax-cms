@@ -47,7 +47,7 @@ MOVING_GALLERY = BuiltinLayout(
 .moving {{ display: grid; gap: var(--site-space-5); }}
 .moving-row {{ display: flex; gap: var(--site-space-4); padding-inline: var(--site-space-page-gutter); }}
 .moving-item {{ position: relative; flex: none; width: clamp(11rem, 42vw, 19rem); overflow: hidden; border-radius: var(--site-radius-card); background-color: {SOFT_TINT}; }}
-.moving-photo {{ display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }}
+.moving-photo {{ display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: var(--site-picture-fit, cover); }}
 .moving-item:hover .moving-photo, .moving-item:focus-within .moving-photo {{ transform: scale(var(--site-motion-zoom)); }}
 .moving-caption {{ display: grid; gap: var(--site-space-1); padding: var(--site-space-3); }}
 .moving-title {{ font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: none; }}

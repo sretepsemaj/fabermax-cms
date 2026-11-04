@@ -1,4 +1,4 @@
-import type { ThemeContrast, ThemeMotion, ThemeScaleChoices, ThemeSpacing, ThemeTextSize } from '../../../components/tokens/scale';
+import type { ThemeContrast, ThemeMotion, ThemePictures, ThemeScaleChoices, ThemeSpacing, ThemeTextSize } from '../../../components/tokens/scale';
 
 export type SiteThemePageColors = {
 	bg?: string | null;
@@ -98,6 +98,7 @@ export type SiteThemeScale = {
 	contrast?: ThemeContrast | null;
 	spacing?: ThemeSpacing | null;
 	motion?: ThemeMotion | null;
+	pictures?: ThemePictures | null;
 };
 
 export type SiteTheme = {

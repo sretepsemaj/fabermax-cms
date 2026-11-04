@@ -155,17 +155,21 @@ ThemeContrast = Literal["subtle", "balanced", "dramatic"]
 ThemeSpacing = Literal["compact", "comfortable", "airy"]
 # How much the site moves: nothing, a gentle settle, or a livelier rhythm (design-architecture.md, layer 3).
 ThemeMotion = Literal["none", "subtle", "lively"]
+# How pieces sit in their frames: "whole" never crops (art), "filled" fills the
+# frame and may crop the edges (jewelry, products).
+ThemePictures = Literal["whole", "filled"]
 # Every choice of each scale field, for reading stored values safely.
 THEME_SCALE_CHOICES: dict[str, tuple[str, ...]] = {
     "text_size": get_args(ThemeTextSize),
     "contrast": get_args(ThemeContrast),
     "spacing": get_args(ThemeSpacing),
     "motion": get_args(ThemeMotion),
+    "pictures": get_args(ThemePictures),
 }
 
 
 class SiteThemeScale(_SiteConfigValue):
-    """Plain choices the site's text sizes, spacing and motion are worked out from."""
+    """Plain choices the site's text sizes, spacing, motion and picture frames are worked out from."""
     # Body text size: the base every other size is measured from.
     text_size: ThemeTextSize | None = None
     # How much bigger each heading level is than the one below it.
@@ -174,6 +178,8 @@ class SiteThemeScale(_SiteConfigValue):
     spacing: ThemeSpacing | None = None
     # How much things move as visitors scroll and point.
     motion: ThemeMotion | None = None
+    # Whether a piece shows whole in its frame or fills it.
+    pictures: ThemePictures | None = None
 
 
 class SiteTheme(_SiteConfigValue):

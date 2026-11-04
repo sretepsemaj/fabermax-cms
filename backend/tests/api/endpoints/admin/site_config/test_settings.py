@@ -300,14 +300,14 @@ def test_logo_key_of_another_sites_media_does_not_resolve(sites: TwoSiteOwners, 
 def test_a_fresh_site_has_the_standard_scale(admin_client: TestClient) -> None:
     theme = assert_api_success(admin_client.get(URL), resource=RESOURCE, action="get")["data"]["theme"]
 
-    assert theme["scale"] == {"text_size": "standard", "contrast": "balanced", "spacing": "comfortable", "motion": "subtle"}
+    assert theme["scale"] == {"text_size": "standard", "contrast": "balanced", "spacing": "comfortable", "motion": "subtle", "pictures": "whole"}
 
 
 def test_patch_site_config_sets_one_scale_choice(admin_client: TestClient) -> None:
     res = admin_client.patch(URL, json={"theme": {"scale": {"contrast": "dramatic"}}})
 
     scale = assert_api_success(res, resource=RESOURCE, action="update")["data"]["theme"]["scale"]
-    assert scale == {"text_size": "standard", "contrast": "dramatic", "spacing": "comfortable", "motion": "subtle"}
+    assert scale == {"text_size": "standard", "contrast": "dramatic", "spacing": "comfortable", "motion": "subtle", "pictures": "whole"}
 
 
 def test_patch_site_config_rejects_an_unknown_scale_choice(admin_client: TestClient) -> None:
@@ -323,7 +323,7 @@ def test_a_stored_scale_value_that_is_not_a_choice_reads_as_the_default(admin_cl
     db.commit()
 
     scale = assert_api_success(admin_client.get(URL), resource=RESOURCE, action="get")["data"]["theme"]["scale"]
-    assert scale == {"text_size": "standard", "contrast": "dramatic", "spacing": "comfortable", "motion": "subtle"}
+    assert scale == {"text_size": "standard", "contrast": "dramatic", "spacing": "comfortable", "motion": "subtle", "pictures": "whole"}
 
 
 def test_patch_site_config_sets_the_motion(admin_client: TestClient) -> None:
@@ -335,5 +335,18 @@ def test_patch_site_config_sets_the_motion(admin_client: TestClient) -> None:
 
 def test_patch_site_config_rejects_an_unknown_motion(admin_client: TestClient) -> None:
     res = admin_client.patch(URL, json={"theme": {"scale": {"motion": "wild"}}})
+
+    assert_api_error(res, resource=RESOURCE, action="update", code="VALIDATION_ERROR", status_code=422)
+
+
+def test_patch_site_config_sets_pictures_filled(admin_client: TestClient) -> None:
+    res = admin_client.patch(URL, json={"theme": {"scale": {"pictures": "filled"}}})
+
+    scale = assert_api_success(res, resource=RESOURCE, action="update")["data"]["theme"]["scale"]
+    assert scale["pictures"] == "filled"
+
+
+def test_patch_site_config_rejects_an_unknown_pictures_choice(admin_client: TestClient) -> None:
+    res = admin_client.patch(URL, json={"theme": {"scale": {"pictures": "stretched"}}})
 
     assert_api_error(res, resource=RESOURCE, action="update", code="VALIDATION_ERROR", status_code=422)

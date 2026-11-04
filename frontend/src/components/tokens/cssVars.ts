@@ -152,6 +152,7 @@ export function siteTokensToCssVarMap(tokens: SiteTokens): TokenCssVarMap {
 		...Object.fromEntries(Object.entries(tokens.text).map(([name, value]) => [`--site-text-${name}`, value])),
 		...Object.fromEntries(Object.entries(tokens.space).map(([name, value]) => [`--site-space-${name}`, value])),
 		...Object.fromEntries(Object.entries(tokens.motion).map(([name, value]) => [`--site-motion-${name}`, value])),
+		'--site-picture-fit': tokens.pictures.fit,
 	};
 }
 

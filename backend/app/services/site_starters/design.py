@@ -15,7 +15,7 @@ from app.cms.starters import SiteStarter
 from app.models import CmsPage, FooterSettings, HeaderNavSettings, SiteConfig
 from app.schemas.footer import FooterReplace
 from app.schemas.header_nav import HeaderNavReplace
-from app.schemas.site_config import SiteConfigUpdate
+from app.schemas.site_config import SiteConfigUpdate, SiteThemeScale
 from app.services.errors import DomainError
 from app.services.footer._serializers import serialize_footer
 from app.services.footer.commands import replace_footer
@@ -31,7 +31,12 @@ def family_for(starter: SiteStarter) -> DesignFamily:
     if family is None:
         raise DomainError(code="STARTER_DESIGN_MISSING", message="This starter has no registered design family.")
     # Revalidate even code-owned definitions before changing any site data.
-    return DesignFamily.model_validate(family.model_dump(exclude_unset=True))
+    family = DesignFamily.model_validate(family.model_dump(exclude_unset=True))
+    if starter.pictures is None:
+        return family
+    # The Style decides how pieces sit in their frames; the family shares its look across Styles.
+    scale = (family.theme.scale or SiteThemeScale()).model_copy(update={"pictures": starter.pictures})
+    return family.model_copy(update={"theme": family.theme.model_copy(update={"scale": scale})})
 
 
 def _changes(before: dict[str, Any], after: dict[str, Any], prefix: str) -> list[str]:

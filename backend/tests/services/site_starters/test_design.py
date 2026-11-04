@@ -142,3 +142,19 @@ def test_family_changes_do_not_reach_another_site(db: Session, sites: TwoSiteOwn
     with use_site(sites.customer.site.id):
         assert get_site_config(db) == before
         assert get_footer(db) == footer
+
+
+def test_the_jeweler_style_fills_its_frames(db: Session) -> None:
+    apply_starter_db(db, STARTERS["gallery_jeweler"], apply_design=True)
+
+    scale = get_site_config(db).theme.scale
+    assert scale is not None and scale.pictures == "filled"
+
+
+def test_a_style_without_a_pictures_choice_keeps_the_sites(db: Session) -> None:
+    update_site_config(db, SiteConfigUpdate.model_validate({"theme": {"scale": {"pictures": "filled"}}}))
+
+    apply_starter_db(db, replace(STARTERS["gallery_jeweler"], pictures=None), apply_design=True, replace_design=True)
+
+    scale = get_site_config(db).theme.scale
+    assert scale is not None and scale.pictures == "filled"

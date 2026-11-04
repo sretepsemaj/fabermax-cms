@@ -1,0 +1,35 @@
+---
+// Pictures on their own card: whether pieces show whole in their frames (art,
+// never cropped) or fill them (jewelry and products, edges may be cropped).
+// Saved with the other settings, as scale_pictures.
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../components/admin/fields/Field.astro';
+import AdminSelect from '../../../../components/admin/fields/Select.astro';
+
+import type { SiteConfig } from '../../core/types';
+import { DEFAULT_SITE_THEME } from '../../core/theme/defaults';
+import { THEME_PICTURES } from '../../../../components/tokens/scale';
+
+type Props = {
+	site: SiteConfig;
+	t: (key: string, fallback: string) => string;
+};
+
+const { site, t } = Astro.props;
+const pictures = site.theme.scale?.pictures ?? DEFAULT_SITE_THEME.scale.pictures;
+const summary = t(`admin.site_config.typography.pictures_${pictures}_short`, pictures === 'filled' ? 'Filled' : 'Whole');
+---
+
+<AdminSection collapsible cardKey="pictures" summary={summary} title={t('admin.site_config.typography.pictures', 'Pictures')}>
+	<AdminField
+		label={t('admin.site_config.typography.pictures', 'Pictures')}
+		forId="scale_pictures"
+		help={t('admin.site_config.typography.pictures_help', 'How pieces sit in their frames. Whole never cuts a picture, best for paintings and art. Filled fills each frame and may cut the edges, best for jewelry and products.')}
+	>
+		<AdminSelect id="scale_pictures" name="scale_pictures">
+			{THEME_PICTURES.map((value) => (
+				<option value={value} selected={pictures === value}>{t(`admin.site_config.typography.pictures_${value}`, value)}</option>
+			))}
+		</AdminSelect>
+	</AdminField>
+</AdminSection>

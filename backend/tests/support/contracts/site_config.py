@@ -32,6 +32,7 @@ SCALE_CHOICES = {
     "contrast": {"subtle", "balanced", "dramatic"},
     "spacing": {"compact", "comfortable", "airy"},
     "motion": {"none", "subtle", "lively"},
+    "pictures": {"whole", "filled"},
 }
 SEO_DEFAULTS_KEYS = {"title", "description"}
 
