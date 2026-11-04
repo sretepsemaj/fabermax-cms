@@ -66,7 +66,7 @@ def organize_import(
             return organized
         organized.outline = result.output
         try:
-            organized.spec = build_outlined_spec(plan, result.output, starter, target)
+            organized.spec = build_outlined_spec(plan, result.output, starter, target, site_name=site_name)
         except OutlineRefused as exc:
             organized.status = "refused"
             organized.problems.append(str(exc))

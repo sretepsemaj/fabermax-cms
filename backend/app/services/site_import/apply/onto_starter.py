@@ -154,6 +154,48 @@ def _sections(slug: str, sections: list[tuple[str, str, dict[str, Any]]], *, h1_
 _IMAGE_HOME_FIRSTS = ("slot_section.piece_banner", "slot_section.scroll_collection")
 
 
+# Sections of an organized home that an images-only Style's home stands in for.
+_STYLE_HOME_REPLACES = frozenset(f"slot_section.{name}" for name in (
+    "hero", "collections", "collection_showcase", "piece_banner", "scroll_collection", "moving_gallery",
+))
+
+
+def with_style_home(
+    home: PageSpec, starter: SiteStarter, spec: ApplySpec, collection: str,
+    categories: list[tuple[PageSpec, str | None]], site_name: str,
+) -> PageSpec:
+    """An organized home under an images-only Style: the Style's photos first, then the
+    organizer's sections that tell or invite (a story, a quote, a call to get in touch).
+
+    The organizer's opening and collection sections are what the Style's photos replace;
+    their photos are not imported unless another page uses them. A Style without an
+    images-only home, or a store without categories, keeps the organized home.
+    """
+    if not categories or not _banner_home(starter):
+        return home
+    style = _banner_home_page(starter, spec, collection, categories, site_name)
+    kept = [section for section in home.content["sections"] if section["layout"] not in _STYLE_HOME_REPLACES]
+    for section in kept:
+        section["settings"].pop("heading_level", None)
+    home.content = {**home.content, "sections": [*style.content["sections"], *kept]}
+    home.show_in_nav = False
+    used = _media_keys([page.content for page in spec.pages if page is not home] + [home.content])
+    dropped = [media for media in spec.media if media.media_role == "home_image" and media.key not in used]
+    spec.media = [media for media in spec.media if media not in dropped]
+    spec.notes.append(f"Home: {starter.label}'s photos open it; the organizer's opening and collection sections were left out"
+                      + (f", with {len(dropped)} home photo{'s' if len(dropped) > 1 else ''}." if dropped else "."))
+    return home
+
+
+def _media_keys(value: Any) -> set[str]:
+    if isinstance(value, dict):
+        keys = {value["media"]} if isinstance(value.get("media"), str) else set()
+        return keys.union(*(_media_keys(item) for item in value.values()))
+    if isinstance(value, list):
+        return set().union(*(_media_keys(item) for item in value))
+    return set()
+
+
 def _banner_home(starter: SiteStarter) -> bool:
     home = next((page for page in starter.pages if page.path == "/"), None)
     return bool(home and home.sections and home.sections[0].layout in _IMAGE_HOME_FIRSTS)

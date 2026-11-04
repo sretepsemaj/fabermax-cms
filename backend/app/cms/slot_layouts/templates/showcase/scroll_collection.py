@@ -40,7 +40,10 @@ SCROLL_COLLECTION = BuiltinLayout(
 .flow-title {{ font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: none; }}
 .flow-price {{ margin: 0; color: var(--site-color-text-muted); font-size: var(--site-text-small); }}
 .flow-all {{ justify-self: center; }}
-:scope[data-variant="fill"] .flow-photo {{ object-fit: cover; }}""",
+:scope[data-variant="fill"] .flow-photo {{ object-fit: cover; }}
+@media (orientation: portrait) {{
+  .flow-stage {{ background-color: var(--site-color-bg); }}
+}}""",
     variants=(Variant("whole", "Each piece whole, on a soft background", "calm"),
               Variant("fill", "Each piece filling the screen", "bold")),
     job="showcase",

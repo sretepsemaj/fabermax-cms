@@ -176,3 +176,40 @@ def test_the_collection_comes_first_in_the_menu_whatever_the_outline_says(plan: 
     spec = _spec(plan, _changed(menu=["/about", "/contact"]))
     menu = sorted((page.nav_order, page.path) for page in spec.pages if page.show_in_nav and page.nav_order and page.path.count("/") == 1)
     assert [path for _, path in menu] == ["/jewelry", "/about", "/contact"]
+
+
+# Under a Style whose home is photos only, the Style opens the home.
+
+def _flow_spec(plan: ImportPlan, outline: dict[str, Any] | None = None) -> ApplySpec:
+    return build_outlined_spec(plan, outline or OUTLINE, STARTERS["gallery_flow"], TARGET, site_name="Studio Example")
+
+
+def _with_invitation() -> dict[str, Any]:
+    outline = copy.deepcopy(OUTLINE)
+    outline["pages"][0]["sections"].append(outline_section("call_to_action", "soft", {
+        "title": "Get in touch", "action": {"label": "Contact", "href": "/contact"}}))
+    return outline
+
+
+def test_a_photo_style_opens_the_organized_home_and_keeps_its_invitation(plan: ImportPlan) -> None:
+    home = _page(_flow_spec(plan, _with_invitation()), "/")
+
+    assert [section["layout"] for section in home.content["sections"]] == [
+        "slot_section.scroll_collection", "slot_section.scroll_collection", "slot_section.call_to_action",
+    ]
+
+
+def test_the_photo_styles_home_is_titled_with_the_sites_name(plan: ImportPlan) -> None:
+    first = _page(_flow_spec(plan), "/").content["sections"][0]
+
+    assert (first["content"]["values"]["title"], first["settings"]["heading_level"]) == ("Studio Example", "h1")
+
+
+def test_the_left_out_opening_photo_is_not_imported(plan: ImportPlan) -> None:
+    assert "img-i1" not in {media.key for media in _flow_spec(plan).media}
+
+
+def test_a_style_with_a_worded_home_keeps_the_organized_home(plan: ImportPlan) -> None:
+    home = _page(_spec(plan), "/")
+
+    assert home.content["sections"][0]["layout"] == "slot_section.hero"

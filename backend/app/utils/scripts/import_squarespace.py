@@ -224,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
                 dress_galleries(spec, STARTERS[args.starter])
             elif outline is not None:
                 try:
-                    spec = build_outlined_spec(plan, outline, STARTERS[args.starter], target)
+                    spec = build_outlined_spec(plan, outline, STARTERS[args.starter], target, site_name=site.name)
                 except OutlineRefused as exc:
                     print(f"The saved plan cannot be used: {exc}", file=sys.stderr)
                     return 1
