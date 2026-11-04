@@ -31,7 +31,7 @@ export function pieceItems(pieces: ImageMediaViewItem[], source: CollectionSourc
 		title: piece.title ?? '',
 		price: piece.price ?? '',
 		description: piece.description ?? '',
-		image: { path: piece.file_path || piece.thumb_path || '', alt: piece.alt_text || piece.title || '' },
+		image: { path: piece.file_path || piece.thumb_path || '', alt: piece.alt_text || piece.title || '', width: piece.width },
 		link: piece.public_href ? { label: piece.title ?? '', href: piece.public_href } : null,
 	}));
 }
@@ -60,7 +60,7 @@ export function categoryItems(pieces: ImageMediaViewItem[], source: CollectionSo
 			title: page.title,
 			price: '',
 			description: '',
-			image: { path: piece.file_path || piece.thumb_path || '', alt: piece.alt_text || page.title },
+			image: { path: piece.file_path || piece.thumb_path || '', alt: piece.alt_text || page.title, width: piece.width },
 			link: { label: page.title, href: page.href },
 		};
 	});

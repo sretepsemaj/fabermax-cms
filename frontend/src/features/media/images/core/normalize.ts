@@ -21,6 +21,7 @@ export function toImageMediaViewItem(item: MediaPublicItem): ImageMediaViewItem 
 		slug: item.slug,
 		file_path: item.file_path,
 		thumb_path: item.thumb_path,
+		width: typeof item.width === 'number' ? item.width : null,
 		public_href: imageMediaPublicHref(item),
 		tags: Array.isArray(item.tags) ? item.tags : [],
 		materials: Array.isArray(item.materials) ? item.materials : [],

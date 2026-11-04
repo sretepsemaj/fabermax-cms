@@ -29,7 +29,7 @@ const { items, display } = Astro.props as Props;
 				<img
 					class="fm-dive-photo flow-photo"
 					src={withBasePath(item.file_path || item.thumb_path || '')}
-					srcset={pictureSrcset(item.file_path)}
+					srcset={pictureSrcset(item.file_path, item.width)}
 					sizes={PICTURE_WIDTH.screen}
 					alt={item.alt_text || item.title || ''}
 					loading={index < 2 ? 'eager' : 'lazy'}
