@@ -26,5 +26,13 @@ SCENES: tuple[str, ...] = (
 )
 
 
+# The Picture first skin's own scenes (skins/picture-first/): its Home, on a clock, and its
+# Content, three or four sections scrolled through one by one.
+SKIN_SCENES: tuple[str, ...] = (
+    "slot_section.home_stage",
+    "slot_section.picture_scenes",
+)
+
+
 def is_scene(layout_key: str) -> bool:
-    return layout_key in SCENES
+    return layout_key in SCENES or layout_key in SKIN_SCENES

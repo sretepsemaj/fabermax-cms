@@ -151,7 +151,9 @@ def _sections(slug: str, sections: list[tuple[str, str, dict[str, Any]]], *, h1_
 
 
 # A home recipe starting with one of these is images only, filled from the collection.
-_IMAGE_HOME_FIRSTS = ("slot_section.piece_banner", "slot_section.scroll_collection")
+_IMAGE_HOME_FIRSTS = ("slot_section.piece_banner", "slot_section.scroll_collection", "slot_section.home_stage")
+# A Style whose home is one screen: nothing of the organized home follows it.
+_ONE_SCREEN_HOMES = frozenset({"slot_section.home_stage"})
 
 
 # Sections of an organized home that an images-only Style's home stands in for.
@@ -175,6 +177,8 @@ def with_style_home(
         return home
     style = _banner_home_page(starter, spec, collection, categories, site_name)
     kept = [section for section in home.content["sections"] if section["layout"] not in _STYLE_HOME_REPLACES]
+    if any(section["layout"] in _ONE_SCREEN_HOMES for section in style.content["sections"]):
+        kept = []
     for section in kept:
         section["settings"].pop("heading_level", None)
     home.content = {**home.content, "sections": [*style.content["sections"], *kept]}
@@ -237,6 +241,8 @@ def _banner_home_page(
             if "show" not in flow:
                 values["action"] = link_to("See them all", f"/{collection}")
             sections.append(("scroll_collection", section.variant, values))
+        elif section.layout == "slot_section.home_stage":
+            sections.append(("home_stage", section.variant, _home_stage_values(spec, collection, site_name)))
         elif section.layout == "slot_section.collections":
             cards = []
             for page, first_key in categories:
@@ -248,6 +254,24 @@ def _banner_home_page(
     h1_at = next((index for index, section in enumerate(recipe.sections, start=1) if section.heading_level == "h1"), None)
     return PageSpec(title="Home", path="/", template="home", nav_label=None, nav_order=None, show_in_nav=False,
                     content=_sections("home", sections, h1_at=h1_at if h1_at and h1_at <= len(sections) else None))
+
+def _home_stage_values(spec: ApplySpec, collection: str, site_name: str) -> dict[str, Any]:
+    """The one-screen home: the name, the collection's name under it, its first six
+    pieces, a link to the work, and the site's own pages along the bottom."""
+    store = next((page for page in spec.pages if page.path == f"/{collection}"), None)
+    pages = [page for page in spec.pages if page.path != "/" and page.path.count("/") == 1 and page.template != "media"]
+    links = [{"link": link_to(store.nav_label or store.title, store.path)}] if store else []
+    links += [{"link": link_to(page.nav_label or page.title, page.path)} for page in pages[:3]]
+    values: dict[str, Any] = {"pieces": {"collection": collection, "category": None, "limit": 6},
+                              "action": link_to("See the work", f"/{collection}")}
+    if site_name:
+        values["name"] = site_name
+    if store:
+        values["tagline"] = store.nav_label or store.title
+    if links:
+        values["links"] = links
+    return values
+
 
 def _category(item: ImportCollection, collection: str, spec: ApplySpec, order: int) -> tuple[PageSpec, str | None]:
     """A shop collection as a category: its pieces, and its gallery page; with the key of a piece to show for it."""

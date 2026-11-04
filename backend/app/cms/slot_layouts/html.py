@@ -22,9 +22,11 @@ from app.cms.slot_layouts.errors import LayoutError
 SlotKind = Literal["text", "rich_text", "image", "link", "list", "collection"]
 SLOT_KINDS: tuple[SlotKind, ...] = ("text", "rich_text", "image", "link", "list", "collection")
 REPEATING: tuple[SlotKind, ...] = ("list", "collection")
-# What a collection item offers its template: the piece's own fields.
+# What a collection item offers its template: the piece's own fields, its category's
+# name, and its details line (what it is made of, as "Pastel").
 COLLECTION_FIELDS: dict[str, SlotKind] = {
     "title": "text", "price": "text", "description": "rich_text", "image": "image", "link": "link",
+    "category": "text", "details": "text",
 }
 
 _CONTAINERS = {"section", "div", "header", "footer", "article", "aside", "figure", "figcaption", "blockquote", "ul", "ol", "li",

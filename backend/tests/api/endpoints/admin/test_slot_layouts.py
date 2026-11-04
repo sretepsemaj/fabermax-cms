@@ -21,6 +21,7 @@ def test_slot_layouts_lists_the_built_in_layouts_with_their_slots(admin_client: 
         "slot_section.contact_visit",
         "slot_section.collections", "slot_section.featured_piece", "slot_section.process", "slot_section.commissions",
         "slot_section.service_overview", "slot_section.process_overview", "slot_section.enquiry_intro",
+        "slot_section.home_stage", "slot_section.picture_scenes",
     ]
     assert all(item["slots"] and item["source"] and item["label"] for item in items)
 

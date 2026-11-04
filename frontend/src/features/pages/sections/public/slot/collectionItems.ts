@@ -25,9 +25,12 @@ export function categoryCovers(pieces: ImageMediaViewItem[]): Set<string> {
 // `skip` leaves out pieces another section of the page already shows (a category
 // fade's covers), so two fades never open on the same photo; all of them when
 // nothing else would be left.
-export function pieceItems(pieces: ImageMediaViewItem[], source: CollectionSource, skip?: Set<string>): SlotValues[] {
+// pages, when given, name each piece's category as its page does ("Desert landscapes").
+export function pieceItems(pieces: ImageMediaViewItem[], source: CollectionSource, skip?: Set<string>, pages: CmsPage[] = []): SlotValues[] {
 	const rest = skip?.size ? pieces.filter((piece) => !skip.has(piece.file_key)) : pieces;
 	return shown(rest.length > 0 ? rest : pieces, source).map((piece) => ({
+		category: piece.category ? categoryPage(source.collection, String(piece.category), pages).title : '',
+		details: piece.materials.filter(Boolean).join(', '),
 		title: piece.title ?? '',
 		price: piece.price ?? '',
 		description: piece.description ?? '',

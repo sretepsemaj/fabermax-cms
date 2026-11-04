@@ -48,6 +48,8 @@ SlotLayoutKey = Literal[
     "slot_section.service_overview",
     "slot_section.process_overview",
     "slot_section.enquiry_intro",
+    "slot_section.home_stage",
+    "slot_section.picture_scenes",
 ]
 
 

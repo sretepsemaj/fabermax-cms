@@ -213,3 +213,24 @@ def test_a_style_with_a_worded_home_keeps_the_organized_home(plan: ImportPlan) -
     home = _page(_spec(plan), "/")
 
     assert home.content["sections"][0]["layout"] == "slot_section.hero"
+
+
+def _picture_first_home(plan: ImportPlan) -> dict[str, Any]:
+    spec = build_outlined_spec(plan, _with_invitation(), STARTERS["picture_first"], TARGET, site_name="Studio Example")
+    return _page(spec, "/").content
+
+
+def test_picture_first_makes_the_home_one_screen(plan: ImportPlan) -> None:
+    sections = _picture_first_home(plan)["sections"]
+
+    assert [section["layout"] for section in sections] == ["slot_section.home_stage"]
+
+
+def test_the_one_screen_home_holds_the_name_the_work_and_the_pages(plan: ImportPlan) -> None:
+    stage = _picture_first_home(plan)["sections"][0]
+    values = stage["content"]["values"]
+
+    assert (values["name"], stage["settings"]["heading_level"]) == ("Studio Example", "h1")
+    assert values["pieces"]["collection"] == TARGET.key and values["pieces"]["limit"] == 6
+    assert values["action"]["href"] == f"/{TARGET.key}"
+    assert values["links"][0]["link"]["href"] == f"/{TARGET.key}"

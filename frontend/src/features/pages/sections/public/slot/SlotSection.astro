@@ -36,7 +36,8 @@ for (const slot of content.slots ?? []) {
 			collections[slot.name] = categoryItems(media, source, pages);
 		} else {
 			const skip = !source.category && coverCollections?.has(source.collection) ? categoryCovers(media) : undefined;
-			collections[slot.name] = pieceItems(media, source, skip);
+			pages ??= await getCmsPages().catch(() => []);
+			collections[slot.name] = pieceItems(media, source, skip, pages);
 		}
 	} catch {
 		collections[slot.name] = [];

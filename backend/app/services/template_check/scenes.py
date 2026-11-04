@@ -126,6 +126,10 @@ _HOLD = """([kind, id]) => {
 }"""
 
 
+_CLOCK_HOLDS = """() => !document.querySelector('.h-stage[data-clock]')
+    || ((Date.now() / 8000) % 1 > 0.45 && (Date.now() / 8000) % 1 < 0.6)"""
+
+
 def shoot_scenes(folder: Path, pages: list[ScenePage], out: Path) -> list[SceneShot]:
     """Every scene at every screen, as out/<screen>/<n>.jpg; one SceneShot per scene."""
     shots = [SceneShot(page.path, scene.label) for page in pages for scene in page.scenes]
@@ -145,6 +149,8 @@ def shoot_scenes(folder: Path, pages: list[ScenePage], out: Path) -> list[SceneS
                         continue
                     page.evaluate("(y) => window.scrollTo(0, y)", y)
                     page.wait_for_timeout(_SETTLE_MS)
+                    # A Home stage on its clock is pictured halfway through a painting's turn.
+                    page.wait_for_function(_CLOCK_HOLDS, timeout=10_000)
                     target = out / screen / f"{number:03d}.jpg"
                     target.parent.mkdir(parents=True, exist_ok=True)
                     page.screenshot(path=str(target), type="jpeg", quality=72)
