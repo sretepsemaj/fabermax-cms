@@ -34,13 +34,13 @@ def site_samples_db(db: Session) -> tuple[cycle[dict[str, Any]] | None, str]:
     return photos, collections[0]["value"] if collections else ""
 
 
-def gallery_sections_db(db: Session, *, long_words: bool = False) -> list[dict[str, Any]]:
-    """One section per template and look, in the editor's order."""
+def gallery_sections_db(db: Session, *, long_words: bool = False, first_looks: bool = False) -> list[dict[str, Any]]:
+    """One section per template and look, in the editor's order; with first_looks, each template's first look only."""
     photos, collection = site_samples_db(db)
     sections = []
     for layout in BUILTIN_LAYOUTS.values():
         values = sample_values(layout, photos, collection, long_words=long_words)
-        for variant in layout.variants:
+        for variant in layout.variants[:1] if first_looks else layout.variants:
             sections.append({
                 "id": f"tpl_{layout.key.removeprefix('slot_section.')}_{variant.key}",
                 "type": "slot_section",
@@ -51,18 +51,21 @@ def gallery_sections_db(db: Session, *, long_words: bool = False) -> list[dict[s
     return sections
 
 
-def write_template_gallery_db(db: Session, *, path: str = GALLERY_PATH, long_words: bool = False) -> str:
+def write_template_gallery_db(
+    db: Session, *, path: str = GALLERY_PATH, long_words: bool = False, first_looks: bool = False, title: str | None = None,
+) -> str:
     """Creates or refreshes the site's templates page, out of the menu; returns its path.
 
     With long_words, the samples are long (sample_values): the screenshot check's second page.
+    With first_looks, each template once, in its first look (the scene catalog).
     """
-    content = {"schema": "page.sections.v1", "sections": gallery_sections_db(db, long_words=long_words)}
+    content = {"schema": "page.sections.v1", "sections": gallery_sections_db(db, long_words=long_words, first_looks=first_looks)}
     page = db.execute(
         select(CmsPage).where(CmsPage.site_id == active_site_id(db), CmsPage.path == path)
     ).scalar_one_or_none()
     if page is None:
         create_admin_page_db(db, CmsPageCreate.model_validate({
-            "title": "Templates, long words" if long_words else "Templates", "path": path, "template": "content",
+            "title": title or ("Templates, long words" if long_words else "Templates"), "path": path, "template": "content",
             "published": True, "show_in_nav": False, "content": content,
         }))
     else:

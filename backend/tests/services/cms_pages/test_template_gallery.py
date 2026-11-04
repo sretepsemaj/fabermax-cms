@@ -17,6 +17,12 @@ def test_the_gallery_has_every_template_in_every_look(db: Session) -> None:
     assert len(sections) == sum(len(layout.variants) for layout in BUILTIN_LAYOUTS.values())
 
 
+def test_first_looks_gives_each_template_once_in_its_first_look(db: Session) -> None:
+    sections = gallery_sections_db(db, first_looks=True)
+
+    assert [section["settings"]["variant"] for section in sections] == [layout.variants[0].key for layout in BUILTIN_LAYOUTS.values()]
+
+
 def test_the_gallery_uses_the_sites_own_photos_and_collection(db: Session) -> None:
     seed_piece(db)
     hero = next(s for s in gallery_sections_db(db) if s["layout"] == "slot_section.hero")

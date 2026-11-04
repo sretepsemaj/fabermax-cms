@@ -72,11 +72,12 @@ def _slot_scenes(content: dict[str, Any]) -> list[Scene]:
     ]
 
 
-def scene_pages_db(db: Session, folder: Path) -> list[ScenePage]:
-    """The active site's scenes, page by page, for a build in folder."""
-    rows = db.execute(
-        select(CmsPage).where(CmsPage.site_id == active_site_id(db), CmsPage.published.is_(True)).order_by(CmsPage.path)
-    ).scalars().all()
+def scene_pages_db(db: Session, folder: Path, *, only: str | None = None) -> list[ScenePage]:
+    """The active site's scenes, page by page, for a build in folder; `only`, one page's sections alone."""
+    query = select(CmsPage).where(CmsPage.site_id == active_site_id(db), CmsPage.published.is_(True))
+    if only is not None:
+        query = query.where(CmsPage.path == only)
+    rows = db.execute(query.order_by(CmsPage.path)).scalars().all()
     rows = sorted(rows, key=lambda row: (row.path != "/", row.path))
     pages: list[ScenePage] = []
     stores = 0
@@ -92,10 +93,10 @@ def scene_pages_db(db: Session, folder: Path) -> list[ScenePage]:
             piece = piece or _first_piece(folder, row.path)
             continue
         scenes = _slot_scenes(content) or [Scene("Page", PAGE_TOP)]
-        if row.path == "/":
+        if row.path == "/" and only is None:
             scenes.append(Scene("Footer", FOOTER))
         pages.append(ScenePage(row.path, row.title, scenes))
-    if piece:
+    if piece and only is None:
         pages.append(ScenePage(piece, "A piece", [Scene("Piece page", PAGE_TOP)]))
     return pages
 

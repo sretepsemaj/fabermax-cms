@@ -52,3 +52,13 @@ def test_unpublished_pages_are_left_out(db: Session, tmp_path: Path) -> None:
     seed_page_row(db, "/draft", published=False)
 
     assert scene_pages_db(db, tmp_path) == []
+
+
+def test_only_takes_that_pages_sections_and_no_footer(db: Session, tmp_path: Path) -> None:
+    seed_page_row(db, "/", template="home", content_json={"sections": [BANNER]})
+    seed_page_row(db, "/scene-catalog", content_json={"sections": [BANNER]})
+
+    pages = scene_pages_db(db, tmp_path, only="/scene-catalog")
+
+    assert [page.path for page in pages] == ["/scene-catalog"]
+    assert [scene.target for scene in pages[0].scenes] == ["s1"]
