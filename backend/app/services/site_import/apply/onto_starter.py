@@ -128,11 +128,14 @@ def build_collection_spec(
 
 
 def dress_galleries(spec: ApplySpec, starter: SiteStarter) -> None:
-    """Store pages show their pieces the way the starter does (Grid, Drawer or Flow)."""
+    """Store pages show their pieces the way the starter does (Grid, Drawer or Flow); a Flow
+    piece's name comes with its medium (Pastel), as it shows only when asked for."""
     for page in spec.pages:
         display = page.content.get("display") if page.template == "media" else None
         if isinstance(display, dict):
             display["layout_variant"] = starter.gallery_layout
+            if starter.gallery_layout == "flow":
+                display["show_materials"] = True
 
 
 def _made(path: str, spec: ApplySpec) -> bool:

@@ -74,7 +74,7 @@ if __name__ == "__main__":
 
     load_local_env()
 
-from app.cms.starters import STARTERS, SiteStarter  # noqa: E402
+from app.cms.starters import DEFAULT_STARTER, STARTERS, SiteStarter  # noqa: E402
 from app.db import SessionLocal, init_db  # noqa: E402
 from app.models import Site  # noqa: E402
 from app.schemas.site_import import ImportPlan  # noqa: E402
@@ -141,7 +141,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--replace", action="store_true", help="With --apply: remove what an earlier import made, then import again."
     )
     parser.add_argument("--contact-email", default=None, help="The email for the contact page, when the old site hides it.")
-    parser.add_argument("--starter", choices=sorted(STARTERS), default=None, help="Build the pages from this starter's templates.")
+    parser.add_argument("--starter", choices=sorted(STARTERS), default=None, help="Build the pages from this starter's templates; with --collection, gallery_flow unless named.")
     parser.add_argument("--collection", default=None, help="With --starter: the collection the shop's collections become categories of (jewelry).")
     parser.add_argument("--collection-label", default=None, help="Its name in the menu; defaults to the collection, capitalized.")
     parser.add_argument("--fresh", action="store_true", help="With --apply: remove every page and image of the site first.")
@@ -165,6 +165,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if (args.source is None) == (args.folder is None):
         parser.error("give the old site with --from, or a folder with --folder")
+    if args.collection and not args.starter:
+        # A maker's site, with a collection, is built from the default Style (Gallery flow).
+        args.starter = DEFAULT_STARTER
     if (args.orion or args.outline) and not args.starter:
         parser.error("--orion and --outline go with --starter and --collection")
     if args.orion and args.outline:

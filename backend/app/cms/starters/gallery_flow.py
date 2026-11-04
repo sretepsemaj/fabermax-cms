@@ -3,7 +3,9 @@
 The home fades through the store's categories, one photo each, then through
 its pieces; each category page fades piece to piece (the Flow gallery
 layout); a tapped piece grows into its own page. Words only when asked for:
-a name appears when a photo is pointed at or tapped once. Dressed in the
+a name and the medium appear when a photo is pointed at or tapped once. About
+is told in three or four scenes, picture first, so the whole site moves one way.
+The Style imports use unless told otherwise (DEFAULT_STARTER). Dressed in the
 Gallery & Jeweler family; another family is the same Style in another Skin.
 """
 from __future__ import annotations
@@ -27,8 +29,7 @@ GALLERY_FLOW = SiteStarter(
         ), in_menu=False),
         PageRecipe("Work", "/work", "media"),
         PageRecipe("About", "/about", "content", (
-            _s("feature_split", "photo_right", heading_level="h1"),
-            _s("quote", "beside_photo"),
+            _s("picture_scenes", "alternating", heading_level="h1"),
         )),
         PageRecipe("Contact", "/contact", "contact", (
             _s("contact_visit", "beside_photo", heading_level="h1"),
