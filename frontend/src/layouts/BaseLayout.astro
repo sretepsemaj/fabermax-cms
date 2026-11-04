@@ -22,6 +22,7 @@ import type { HeaderNavSettings } from '../features/headerNav/core/types';
 import type { FooterSettings } from '../features/footer/core/types';
 import PieceGrow from '../components/motion/PieceGrow.astro';
 import DiveTap from '../components/motion/DiveTap.astro';
+import HeaderStepsBack from '../components/motion/HeaderStepsBack.astro';
 
 interface Props {
 	title?: string;
@@ -175,7 +176,7 @@ if (isAdminPage) {
 			<meta name="twitter:image:alt" content={previewImageAlt} />
 		</> : null}
 
-		{isPublicSite ? <><PieceGrow /><DiveTap /></> : null}
+		{isPublicSite ? <><PieceGrow /><DiveTap /><HeaderStepsBack /></> : null}
 		<slot name="head" />
 	</head>
 

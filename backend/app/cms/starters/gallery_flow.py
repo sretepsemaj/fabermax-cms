@@ -21,6 +21,7 @@ GALLERY_FLOW = SiteStarter(
     family_key="gallery_atelier",
     business_type="maker_studio",
     gallery_layout="flow",
+    footer_tone="page",
     pages=(
         PageRecipe("Home", "/", "home", (
             _s("scroll_collection", "whole", heading_level="h1", shows="categories"),

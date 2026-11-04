@@ -60,6 +60,10 @@ class SiteStarter:
     # cropped, for art) or "filled" (cropped to fill, for jewelry and products).
     # None keeps the design family's choice.
     pictures: Literal["whole", "filled"] | None = None
+    # The footer on a site in this Style: "page" closes the page in the page's own
+    # colors, a calm last scene, instead of the design family's band; None keeps the
+    # family's.
+    footer_tone: Literal["page"] | None = None
 
     @property
     def site_profile_type(self) -> str:

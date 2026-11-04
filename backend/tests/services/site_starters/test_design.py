@@ -158,3 +158,20 @@ def test_a_style_without_a_pictures_choice_keeps_the_sites(db: Session) -> None:
 
     scale = get_site_config(db).theme.scale
     assert scale is not None and scale.pictures == "filled"
+
+
+def test_the_gallery_flow_style_closes_its_pages_in_the_pages_colors(db: Session) -> None:
+    apply_starter_db(db, STARTERS["gallery_flow"], apply_design=True)
+
+    colors = get_site_config(db).theme.colors
+    assert colors is not None and colors.footer is not None and colors.page is not None
+    assert (colors.footer.bg, colors.footer.text) == (colors.page.bg, colors.page.text)
+    assert get_footer(db).show_top_border is True
+
+
+def test_a_style_without_a_footer_tone_keeps_the_familys_band(db: Session) -> None:
+    apply_starter_db(db, STARTERS["gallery_jeweler"], apply_design=True)
+
+    colors = get_site_config(db).theme.colors
+    assert colors is not None and colors.footer is not None and colors.page is not None
+    assert colors.footer.bg != colors.page.bg
