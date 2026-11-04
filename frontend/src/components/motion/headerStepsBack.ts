@@ -1,4 +1,4 @@
-// While a scroll-in scene (fm-dive) fills the screen and the visitor scrolls on into
+// While a scroll-in scene (fm-dive, or the skin's g-track scenes) fills the screen and the visitor scrolls on into
 // it, the site's sticky header steps back out of the way (html[data-header-back],
 // styles/motion/steps-back.css), so the scene has the whole screen; scrolling back up,
 // or leaving the scenes, brings it straight back. It stays while the header holds the
@@ -8,7 +8,8 @@
 export function initializeHeaderStepsBack(): void {
 	const root = document.documentElement;
 	const header = document.querySelector<HTMLElement>('.header-nav-root.sticky');
-	const scenes = Array.from(document.querySelectorAll<HTMLElement>('.fm-dive'));
+	// Runs of scenes: scroll-in scenes (fm-dive), and the skin's store pieces and Content sections.
+	const scenes = Array.from(document.querySelectorAll<HTMLElement>('.fm-dive, .g-scenes, .c-list'));
 	if (!header || scenes.length === 0 || root.hasAttribute('data-header-steps')) return;
 	if (document.body.dataset.siteMotion === 'none') return;
 	const still = matchMedia('(prefers-reduced-motion: reduce)');
