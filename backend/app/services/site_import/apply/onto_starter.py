@@ -126,7 +126,7 @@ def build_collection_spec(
 
 
 def dress_galleries(spec: ApplySpec, starter: SiteStarter) -> None:
-    """Store pages show their pieces the way the starter's family does (Grid or Drawer)."""
+    """Store pages show their pieces the way the starter does (Grid, Drawer or Flow)."""
     for page in spec.pages:
         display = page.content.get("display") if page.template == "media" else None
         if isinstance(display, dict):
@@ -150,21 +150,28 @@ def _sections(slug: str, sections: list[tuple[str, str, dict[str, Any]]], *, h1_
     }
 
 
+# A home recipe starting with one of these is images only, filled from the collection.
+_IMAGE_HOME_FIRSTS = ("slot_section.piece_banner", "slot_section.scroll_collection")
+
+
 def _banner_home(starter: SiteStarter) -> bool:
     home = next((page for page in starter.pages if page.path == "/"), None)
-    return bool(home and home.sections and home.sections[0].layout == "slot_section.piece_banner")
+    return bool(home and home.sections and home.sections[0].layout in _IMAGE_HOME_FIRSTS)
 
 
 def _banner_home_page(
     starter: SiteStarter, spec: ApplySpec, collection: str, categories: list[tuple[PageSpec, str | None]], site_name: str,
 ) -> PageSpec:
-    """The Gallery & Jeweler home: images only, rows of pieces drifting by.
+    """An images-only home: rows of pieces drifting by (Gallery & Jeweler), or pieces
+    filling the screen in turn (Gallery flow).
 
     The first row shows the collection's first pieces, each row after it the
     pieces after those, so no piece shows twice. The site's name is the first
     row's heading: the page's h1 for search engines and screen readers, not
     shown. A recipe that follows its banner with collection tiles gets a photo
-    tile per category, showing the category's last piece.
+    tile per category, showing the category's last piece. A scroll-in collection shows
+    the collection's first eight pieces, or one photo per category when its recipe says
+    so (with two categories or more), and leads to the whole collection.
     """
     recipe = next(page for page in starter.pages if page.path == "/")
     sections: list[tuple[str, str, dict[str, Any]]] = []
@@ -178,6 +185,16 @@ def _banner_home_page(
             if index == 0 and site_name:
                 values["title"] = site_name
             sections.append(("piece_banner", section.variant, values))
+        elif section.layout == "slot_section.scroll_collection":
+            flow: dict[str, Any] = {"collection": collection, "category": None, "limit": 8}
+            if section.shows == "categories" and len(categories) >= 2:
+                flow["show"] = "categories"
+            values = {"pieces": flow}
+            if index == 0 and site_name:
+                values["title"] = site_name
+            if "show" not in flow:
+                values["action"] = link_to("See them all", f"/{collection}")
+            sections.append(("scroll_collection", section.variant, values))
         elif section.layout == "slot_section.collections":
             cards = []
             for page, first_key in categories:

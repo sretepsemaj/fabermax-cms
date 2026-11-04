@@ -55,3 +55,11 @@ def test_applying_twice_adds_nothing(db: Session) -> None:
     apply_starter_db(db, MAKER)
     second = apply_starter_db(db, MAKER)
     assert second.created == [] and set(second.kept) == {page.path for page in MAKER.pages}
+
+
+def test_a_recipe_section_showing_categories_shows_one_photo_per_category(db: Session) -> None:
+    seed_piece(db)
+    apply_starter_db(db, STARTERS["gallery_flow"])
+    home = _pages(db)["/"].content_json
+    assert home is not None
+    assert [s["content"]["values"]["pieces"].get("show") for s in home["sections"]] == ["categories", None]

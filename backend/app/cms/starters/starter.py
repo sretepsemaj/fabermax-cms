@@ -17,6 +17,8 @@ class RecipeSection:
     transition: Literal["none", "scene"] = "none"
     anchor: str | None = None
     nav_label: str | None = None
+    # What a section that shows a collection shows: its pieces, or one photo per category.
+    shows: Literal["pieces", "categories"] = "pieces"
 
     def settings(self) -> dict[str, str]:
         result = {"variant": self.variant}
