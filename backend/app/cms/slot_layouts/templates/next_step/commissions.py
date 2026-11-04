@@ -33,8 +33,8 @@ COMMISSIONS = BuiltinLayout(
 .order-words {{ display: grid; gap: var(--site-space-1); margin-block-start: var(--site-space-1); }}
 .order-text {{ font-size: var(--site-text-body); line-height: 1.6; }}
 .order-note {{ font-style: italic; }}
-@media (min-width: 48rem) {{ .order-steps {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
-@media (min-width: 64rem) {{
+@media (--tablet-up) {{ .order-steps {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
+@media (--laptop) {{
   :scope[data-variant="beside"] .order {{ grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--site-space-6); align-items: start; }}
   :scope[data-variant="beside"] .order-steps {{ grid-template-columns: minmax(0, 1fr); }}
 }}

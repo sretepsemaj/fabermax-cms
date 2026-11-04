@@ -23,7 +23,7 @@ FEATURED_PIECE = BuiltinLayout(
 .piece-photo {{ display: block; max-width: 100%; max-height: 36rem; width: auto; height: auto; object-fit: contain; }}
 .piece-copy {{ display: grid; gap: var(--site-space-3); justify-items: start; }}
 .piece-price {{ font-size: var(--site-text-lead); }}
-@media (min-width: 64rem) {{
+@media (--laptop) {{
   .piece {{ grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--site-space-6); }}
   :scope[data-variant="photo_right"] .piece {{ grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }}
   :scope[data-variant="photo_right"] .piece-figure {{ order: 2; }}

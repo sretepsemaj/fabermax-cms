@@ -32,7 +32,7 @@ HERO = BuiltinLayout(
 .hero-intro {{ max-width: 36rem; }}
 .hero-actions {{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--site-space-3) var(--site-space-4); margin-block-start: var(--site-space-2); }}
 .hero-link {{ display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.3em; }}
-@media (min-width: 64rem) {{
+@media (--laptop) {{
   .hero {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); }}
   .hero-media {{ order: 2; }}
 }}
@@ -43,7 +43,7 @@ HERO = BuiltinLayout(
 :scope[data-variant="over_photo"] .hero-shade {{ display: block; position: absolute; inset: 0; background-color: color-mix(in srgb, var(--site-color-text) 50%, transparent); }}
 :scope[data-variant="over_photo"] .hero-copy {{ position: relative; z-index: 1; width: 100%; {FRAME} padding-block: var(--site-space-6); }}
 :scope[data-variant="over_photo"] .hero-eyebrow, :scope[data-variant="over_photo"] .hero-title, :scope[data-variant="over_photo"] .hero-intro, :scope[data-variant="over_photo"] .hero-link {{ color: var(--site-color-bg); }}
-@media (min-width: 64rem) {{
+@media (--laptop) {{
   :scope[data-variant="over_photo"] .hero {{ grid-template-columns: minmax(0, 1fr); }}
   :scope[data-variant="centered"] .hero {{ grid-template-columns: minmax(0, 1fr); }}
 }}
@@ -58,7 +58,7 @@ HERO = BuiltinLayout(
 :scope[data-variant="editorial"] .hero-title {{ max-width: 11ch; letter-spacing: -0.045em; line-height: 1.02; }}
 :scope[data-variant="editorial"] .hero-intro {{ max-width: 32ch; }}
 :scope[data-variant="editorial"] .hero-eyebrow {{ color: var(--site-color-accent); }}
-@media (min-width: 64rem) {{
+@media (--laptop) {{
   :scope[data-variant="editorial"] .hero {{ grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--site-space-5); }}
   :scope[data-variant="editorial"] .hero-photo {{ aspect-ratio: 4 / 5; }}
 }}
@@ -76,7 +76,7 @@ HERO = BuiltinLayout(
 :scope[data-variant="panorama"] .fm-button {{ padding: 0.85rem 1.4rem; font-weight: 700; }}
 :scope[data-variant="panorama"] .hero-link {{ min-height: 48px; padding: 0.85rem 1.4rem; border: 1px solid var(--site-color-footer-text); text-decoration: none; }}
 :scope[data-variant="panorama"] .hero-note {{ margin-block-start: var(--site-space-3); padding-block-start: var(--site-space-3); border-top: 1px solid color-mix(in srgb, var(--site-color-footer-text) 35%, transparent); }}
-@media (max-width: 47.99rem) {{
+@media (--phone) {{
  :scope[data-variant="panorama"] .hero {{ min-height: 0; flex-direction: column; gap: 0; }}
  :scope[data-variant="panorama"] .hero-copy {{ order: 1; padding-block: var(--site-space-5); }}
  :scope[data-variant="panorama"] .hero-media {{ order: 2; position: static; width: 100%; }}
