@@ -21,7 +21,7 @@ ENQUIRY_INTRO = BuiltinLayout(
 :scope[data-variant="plain"] {{ background-color: var(--site-color-bg); }}
 :scope[data-variant="plain"] .enquiry-intro h2, :scope[data-variant="plain"] .enquiry-intro p, :scope[data-variant="plain"] .enquiry-brief .fm-prose {{ color: var(--site-color-text); }}
 :scope[data-variant="plain"] .enquiry-brief {{ border-color: var(--site-color-border); }}
-@media (min-width: 64rem) {{ .enquiry-intro {{ grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--site-space-6); }} }}''',
+@media (--laptop) {{ .enquiry-intro {{ grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--site-space-6); }} }}''',
     variants=(Variant("band", "Invitation on the header colour", "bold"), Variant("plain", "Invitation on the page background", "calm")),
     job="next_step", page_kinds=("home", "contact", "content"),
     use_when="a closing invitation needs a short explanation of what happens next, without embedding a live form",

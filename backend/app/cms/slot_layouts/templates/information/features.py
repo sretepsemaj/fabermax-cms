@@ -29,7 +29,7 @@ FEATURES = BuiltinLayout(
 .cards-card:hover .cards-photo {{ transform: scale(var(--site-motion-zoom)); }}
 .cards-link {{ display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; }}
 {soft_band()}
-@media (min-width: 64rem) {{ :scope[data-variant="two_across"] .fm-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}""",
+@media (--laptop) {{ :scope[data-variant="two_across"] .fm-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}""",
     variants=(Variant("three_across", "Three across", "classic"), Variant("two_across", "Two across, larger", "modern"),
               Variant("soft_band", "Three across, on a soft background", "calm")),
     job="information",

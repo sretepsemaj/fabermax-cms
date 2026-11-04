@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
+import { namedScreens } from './src/styles/screens.mjs';
 
 const isExportBuild = Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR);
 // A leading dot allows the domain and every subdomain, as in Vite's
@@ -44,6 +45,8 @@ const config = {
   },
   vite: {
     plugins: [tailwindcss()],
+    // Shared styles and pages name the three screens, @media (--laptop); see src/styles/screens.mjs.
+    css: { postcss: { plugins: [namedScreens()] } },
     preview: {
       host: true,
       allowedHosts,

@@ -18,13 +18,14 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.cms.screens import SCREEN_SIZES
 from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS
 from app.models import CmsPage
 from app.services.sites.context import active_site_id
 from app.services.template_check.shoot import LOAD_IMAGES, browser, served
 
-# Each screen's name and size, as visitors hold them.
-SCREENS: dict[str, tuple[int, int]] = {"phone": (390, 844), "tablet": (820, 1180), "laptop": (1280, 800)}
+# Each screen's name and size, as visitors hold them (defined once, app/cms/screens.py).
+SCREENS = SCREEN_SIZES
 STORE_PAGES = 2
 # How long an arriving section takes to settle before its picture.
 _SETTLE_MS = 1200

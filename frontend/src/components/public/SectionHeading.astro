@@ -124,7 +124,7 @@ const classes = ['public-section-heading', className].filter(Boolean).join(' ');
 		font-size: var(--public-body-size, 1rem);
 	}
 
-	@media (min-width: 768px) {
+	@media (--tablet-up) {
 		.public-section-heading__title {
 			font-size: var(--public-title-size, 2.25rem);
 		}
