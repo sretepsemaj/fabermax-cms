@@ -2,6 +2,7 @@
 // One element of a slot section's layout tree, drawn with its slot filled.
 // Text always goes through Astro's escaping; images and links take only the
 // fields the backend checked. A tag outside SLOT_TAGS is skipped.
+import { PICTURE_WIDTH, pictureSrcset } from '../../../../media/images/core/sizes';
 import { fromSitePath, withBasePath } from '../../../../../lib/publicPath';
 import { SLOT_TAGS, type SlotImage, type SlotLink, type SlotNode, type SlotValues } from './types';
 
@@ -39,9 +40,9 @@ const template = node.children[0];
 	)
 ) : slot.kind === 'image' ? (
 	!image?.path ? null : image.link?.href ? (
-		<a href={fromSitePath(image.link.href)}><img class={className} src={withBasePath(image.path)} alt={image.alt} loading="lazy" decoding="async" /></a>
+		<a href={fromSitePath(image.link.href)}><img class={className} src={withBasePath(image.path)} srcset={pictureSrcset(image.path)} sizes={PICTURE_WIDTH.measured} alt={image.alt} loading="lazy" decoding="async" /></a>
 	) : (
-		<img class={className} src={withBasePath(image.path)} alt={image.alt} loading="lazy" decoding="async" />
+		<img class={className} src={withBasePath(image.path)} srcset={pictureSrcset(image.path)} sizes={PICTURE_WIDTH.measured} alt={image.alt} loading="lazy" decoding="async" />
 	)
 ) : slot.kind === 'link' ? (
 	link?.href && link.label ? <a class={className} href={fromSitePath(link.href)}>{link.label}</a> : null

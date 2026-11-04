@@ -5,6 +5,7 @@
 // piece's name and details, and it slides back when you move on. On a phone,
 // with nothing to point with, the words sit under the photo. Same fields and
 // display choices as the Grid layout.
+import { PICTURE_WIDTH, pictureSrcset } from '../../../../../media/images/core/sizes';
 import type { ImageMediaViewItem } from '../../../../../media/images/core/types';
 import { withBasePath } from '../../../../../../lib/publicPath';
 import type { ImageGalleryDisplay } from '../../schema/types';
@@ -20,6 +21,8 @@ const showsWords = display.show_title || display.show_description || display.sho
 			<div class="drawer-photo">
 				<img
 					src={withBasePath(item.file_path || item.thumb_path || '')}
+					srcset={pictureSrcset(item.file_path)}
+					sizes={PICTURE_WIDTH.measured}
 					alt={item.title ?? ''}
 					loading="lazy"
 					decoding="async"

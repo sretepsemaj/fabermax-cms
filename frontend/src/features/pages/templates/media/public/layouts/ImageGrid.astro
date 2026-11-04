@@ -1,4 +1,5 @@
 ---
+import { PICTURE_WIDTH, pictureSrcset } from '../../../../../media/images/core/sizes';
 import type { ImageMediaViewItem } from '../../../../../media/images/core/types';
 import { withBasePath } from '../../../../../../lib/publicPath';
 import type { ImageGalleryDisplay } from '../../schema/types';
@@ -13,6 +14,8 @@ const { items, display } = Astro.props as Props;
 			<div class="fm-image-frame">
 			<img
 				src={withBasePath(item.file_path || item.thumb_path || '')}
+					srcset={pictureSrcset(item.file_path)}
+					sizes={PICTURE_WIDTH.measured}
 				alt={item.title ?? ''}
 				
 				loading="lazy"

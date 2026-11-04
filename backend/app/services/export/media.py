@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from app.core.config import MEDIA_DIR, MEDIA_URL_PREFIX
 from app.schemas.export import ExportIssue
+from app.services.media.images.sizes import ensure_size, size_urls
 
 
 def media_url_to_export_path(
@@ -110,4 +111,16 @@ def copy_media_urls(
 
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
+        _copy_sizes(url, public_root=public_root, media_root=media_root)
     return issues
+
+
+def _copy_sizes(url: str, *, public_root: Path, media_root: Path) -> None:
+    """A picture's smaller sizes go with it; the pages list them in srcset."""
+    for size_url in size_urls(url):
+        source = media_url_to_export_path(size_url, media_root=media_root)
+        target = media_url_to_export_public_path(size_url, public_root=public_root)
+        if source is None or target is None or not ensure_size(source):
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
