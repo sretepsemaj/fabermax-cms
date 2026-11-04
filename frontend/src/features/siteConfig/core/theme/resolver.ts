@@ -1,4 +1,4 @@
-import { THEME_CONTRASTS, THEME_MOTIONS, THEME_SPACINGS, THEME_TEXT_SIZES } from '../../../../components/tokens/scale';
+import { THEME_CONTRASTS, THEME_MOTIONS, THEME_PICTURES, THEME_SPACINGS, THEME_TEXT_SIZES } from '../../../../components/tokens/scale';
 import type {
 	ResolvedSiteTheme,
 	SiteTheme,
@@ -125,6 +125,7 @@ export function resolveSiteTheme(input: unknown): ResolvedSiteTheme {
 			contrast: oneOf(scale.contrast, THEME_CONTRASTS, DEFAULT_SITE_THEME.scale.contrast),
 			spacing: oneOf(scale.spacing, THEME_SPACINGS, DEFAULT_SITE_THEME.scale.spacing),
 			motion: oneOf(scale.motion, THEME_MOTIONS, DEFAULT_SITE_THEME.scale.motion),
+			pictures: oneOf(scale.pictures, THEME_PICTURES, DEFAULT_SITE_THEME.scale.pictures),
 		},
 	};
 }

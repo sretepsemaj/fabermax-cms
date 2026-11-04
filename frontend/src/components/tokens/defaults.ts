@@ -1,4 +1,4 @@
-import { DEFAULT_THEME_SCALE, siteMotionTokens, siteSpaceTokens, siteTextTokens } from './scale';
+import { DEFAULT_THEME_SCALE, siteMotionTokens, sitePictureTokens, siteSpaceTokens, siteTextTokens } from './scale';
 import type { SiteTokens } from './types';
 
 export const DEFAULT_SITE_TOKENS: SiteTokens = {
@@ -83,4 +83,5 @@ export const DEFAULT_SITE_TOKENS: SiteTokens = {
 	text: siteTextTokens(DEFAULT_THEME_SCALE),
 	space: siteSpaceTokens(DEFAULT_THEME_SCALE),
 	motion: siteMotionTokens(DEFAULT_THEME_SCALE),
+	pictures: sitePictureTokens(DEFAULT_THEME_SCALE),
 };

@@ -106,7 +106,7 @@ const title = item.title || item.file || '';
 	.piece-more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--site-space-4); }
 	.piece-more-item { display: grid; gap: var(--site-space-2); color: var(--site-color-text); text-decoration: none; }
 	.piece-more-photo { display: block; aspect-ratio: 1; overflow: hidden; border-radius: var(--site-radius-card); background: color-mix(in srgb, var(--site-color-text) 4%, var(--site-color-bg)); }
-	.piece-more-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+	.piece-more-photo img { display: block; width: 100%; height: 100%; object-fit: var(--site-picture-fit, cover); transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 	.piece-more-item:hover .piece-more-photo img { transform: scale(var(--site-motion-zoom, 1.03)); }
 	.piece-more-name { font-family: var(--site-font-heading); line-height: 1.3; }
 

@@ -34,10 +34,10 @@ const wrapperClass = layout === 'list'
 
 function thumbnailImageClass(item: ImageMediaViewItem): string {
 	const base = 'transition group-hover:opacity-90';
-	if (layout === 'list') return `h-40 w-full object-cover sm:h-full ${base}`;
+	if (layout === 'list') return `h-40 w-full [object-fit:var(--site-picture-fit,cover)] sm:h-full ${base}`;
 	if (item.detail_display_preset === 'vertical') return `mx-auto h-full max-w-[62%] object-contain ${base}`;
 	if (item.detail_display_preset === 'horizontal') return `mx-auto max-h-[62%] w-full object-contain ${base}`;
-	return `h-full w-full object-cover ${base}`;
+	return `h-full w-full [object-fit:var(--site-picture-fit,cover)] ${base}`;
 }
 ---
 

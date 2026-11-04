@@ -27,5 +27,11 @@
   "admin.site_config.typography.motion_help": "How much the site moves as visitors scroll and point. Visitors who ask their device for less motion always get none.",
   "admin.site_config.typography.motion_none": "None: everything still",
   "admin.site_config.typography.motion_subtle": "Subtle: a gentle settle",
-  "admin.site_config.typography.motion_lively": "Lively: a livelier rhythm"
+  "admin.site_config.typography.motion_lively": "Lively: a livelier rhythm",
+  "admin.site_config.typography.pictures": "Pictures",
+  "admin.site_config.typography.pictures_help": "How pieces sit in their frames. Whole never cuts a picture, best for paintings and art. Filled fills each frame and may cut the edges, best for jewelry and products.",
+  "admin.site_config.typography.pictures_whole": "Whole: never cut (art)",
+  "admin.site_config.typography.pictures_filled": "Filled: fill the frame (products)",
+  "admin.site_config.typography.pictures_whole_short": "Whole",
+  "admin.site_config.typography.pictures_filled_short": "Filled"
 }

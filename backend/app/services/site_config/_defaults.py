@@ -60,6 +60,7 @@ def default_site_config() -> dict[str, Any]:
                 "contrast": "balanced",
                 "spacing": "comfortable",
                 "motion": "subtle",
+                "pictures": "whole",
             },
         },
         "seo_defaults": {

@@ -1,7 +1,7 @@
 import { normalizeHexColor } from '../../../../lib/cssColor';
 import { PALETTE_KEYS } from '../../core/palette';
 import type { PaletteSource, SiteConfigReplacePayload, SiteTheme, SiteThemeColors, SiteThemeFonts, SiteThemePalette, SiteThemeScale } from '../../core/types';
-import type { ThemeContrast, ThemeMotion, ThemeSpacing, ThemeTextSize } from '../../../../components/tokens/scale';
+import type { ThemeContrast, ThemeMotion, ThemePictures, ThemeSpacing, ThemeTextSize } from '../../../../components/tokens/scale';
 import {
 	SITE_THEME_COLOR_KEYS,
 	SITE_THEME_LAYOUT_KEYS,
@@ -141,6 +141,8 @@ function parseThemeScale(form: FormData): SiteThemeScale | null {
 	if (contrast) scale.contrast = contrast as ThemeContrast;
 	if (spacing) scale.spacing = spacing as ThemeSpacing;
 	if (motion) scale.motion = motion as ThemeMotion;
+	const pictures = readOptionalString(form, 'scale_pictures');
+	if (pictures) scale.pictures = pictures as ThemePictures;
 	return Object.keys(scale).length > 0 ? scale : null;
 }
 

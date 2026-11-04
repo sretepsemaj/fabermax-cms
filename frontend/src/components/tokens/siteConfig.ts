@@ -1,6 +1,6 @@
 import type { ResolvedSiteTheme } from '../../features/siteConfig/core/types';
 import { DEFAULT_SITE_TOKENS } from './defaults';
-import { siteMotionTokens, siteSpaceTokens, siteTextTokens } from './scale';
+import { siteMotionTokens, sitePictureTokens, siteSpaceTokens, siteTextTokens } from './scale';
 import type { SiteTokens } from './types';
 
 function softSurface(panel: string): string {
@@ -73,5 +73,6 @@ export function siteThemeToTokens(theme: ResolvedSiteTheme): SiteTokens {
 		text,
 		space,
 		motion: siteMotionTokens(theme.scale),
+		pictures: sitePictureTokens(theme.scale),
 	};
 }

@@ -14,6 +14,7 @@ import SiteTypographySection from './SiteTypographySection.astro';
 import SiteThemeSection from './SiteThemeSection.astro';
 import SiteComponentsSection from './SiteComponentsSection.astro';
 import SiteMotionSection from './SiteMotionSection.astro';
+import SitePicturesSection from './SitePicturesSection.astro';
 import SiteSeoSection from './SiteSeoSection.astro';
 import {
 	getSiteThemeColorFields,
@@ -76,6 +77,10 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 
 		<AdminCard class="site-config-motion-card">
 			<SiteMotionSection site={site} t={t} />
+		</AdminCard>
+
+		<AdminCard class="site-config-pictures-card">
+			<SitePicturesSection site={site} t={t} />
 		</AdminCard>
 
 		<AdminCard class="site-config-components-card">

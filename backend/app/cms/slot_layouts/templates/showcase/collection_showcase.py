@@ -40,7 +40,7 @@ COLLECTION_SHOWCASE = BuiltinLayout(
   :scope[data-variant="reveal"] .showcase-card .fm-card-body {{ position: absolute; inset: 0; align-content: end; padding: var(--site-space-3); border-radius: var(--site-radius-card); box-shadow: inset 0 -7rem 4rem -3rem color-mix(in srgb, var(--site-color-text) 70%, transparent); opacity: 0; transform: translateY(0.5rem); transition: opacity 300ms ease, transform 300ms ease; }}
   :scope[data-variant="reveal"] .showcase-title, :scope[data-variant="reveal"] .showcase-card .fm-price {{ color: var(--site-color-bg); }}
   :scope[data-variant="reveal"] .showcase-card:hover .fm-card-body, :scope[data-variant="reveal"] .showcase-card:focus-within .fm-card-body {{ opacity: 1; transform: none; }}
-  :scope[data-variant="reveal"] .showcase-photo {{ object-fit: cover; }}
+  :scope[data-variant="reveal"] .showcase-photo {{ object-fit: var(--site-picture-fit, cover); }}
 }}
 @media (min-width: 64rem) {{
   :scope[data-variant="large_first"] .fm-grid > :first-child {{ grid-column: span 2; grid-row: span 2; }}

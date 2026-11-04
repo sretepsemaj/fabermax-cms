@@ -29,7 +29,7 @@ PIECE_BANNER = BuiltinLayout(
 .banner-frame { width: 100%; mask-image: linear-gradient(90deg, transparent, var(--site-color-text) 14%, var(--site-color-text) 86%, transparent); }
 .banner-row { display: flex; }
 .banner-item { position: relative; flex: none; display: grid; gap: var(--site-space-2); width: clamp(12rem, 44vw, 20rem); margin-inline-end: var(--site-space-5); }
-.banner-photo { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--site-radius-card); }
+.banner-photo { display: block; width: 100%; aspect-ratio: 1; object-fit: var(--site-picture-fit, cover); border-radius: var(--site-radius-card); }
 .banner-item:hover .banner-photo, .banner-item:focus-within .banner-photo { transform: scale(var(--site-motion-zoom)); }
 .banner-title { font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-align: center; text-decoration: none; }
 .banner-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

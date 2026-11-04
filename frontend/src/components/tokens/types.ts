@@ -1,4 +1,4 @@
-import type { SiteMotionTokens, SiteSpaceTokens, SiteTextTokens } from './scale';
+import type { SiteMotionTokens, SitePictureTokens, SiteSpaceTokens, SiteTextTokens } from './scale';
 
 export type TokenCssVariableName = `--${string}`;
 export type TokenCssVarMap = Record<TokenCssVariableName, string>;
@@ -104,4 +104,6 @@ export type SiteTokens = {
 	space: SiteSpaceTokens;
 	// How much it moves, from its theme's motion choice.
 	motion: SiteMotionTokens;
+	// How pieces sit in their frames, from its theme's pictures choice.
+	pictures: SitePictureTokens;
 };
