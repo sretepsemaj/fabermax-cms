@@ -19,7 +19,7 @@ const slotLayoutsForClient = Object.fromEntries(slotLayouts.map((layout) => [lay
 	source: layout.source, css: layout.css, slots: layout.slots,
 	variants: layout.variants, hints: layout.hints, examples: layout.examples,
 	label: layout.label, description: layout.description, job: layout.job, page_kinds: layout.page_kinds,
-	use_when: layout.use_when, labels: layout.labels, item_names: layout.item_names,
+	use_when: layout.use_when, labels: layout.labels, item_names: layout.item_names, scene: layout.scene,
 }]));
 const normalized = normalizePageSectionsContent(content);
 // Orion builds slot sections, so only where they are allowed, and for operators for now.

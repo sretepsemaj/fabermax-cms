@@ -1,5 +1,6 @@
-// "Add a section": the choice of template, filled from the templates' cards, grouped
-// by job and limited to those that suit this kind of page (page-builder.md, P2);
+// "Add a section": the choice of template, filled from the templates' cards, the ten
+// scenes first (backend app/cms/scenes.py), the others grouped by job, all limited to
+// those that suit this kind of page (page-builder.md, P2);
 // "Show all" adds every template, the custom layout for operators, and the older
 // kinds of section. Then the template's look, and what it is for.
 import { escapeHtml } from './fields';
@@ -12,6 +13,7 @@ export type TemplateCard = {
 	page_kinds?: string[];
 	use_when?: string;
 	variants?: { key: string; label: string }[];
+	scene?: boolean;
 };
 
 export type PickerChoice = { type: string; layout: string; variant?: string };
@@ -39,10 +41,12 @@ export function renderPicker(editor: HTMLElement, cards: Record<string, Template
 	const all = Boolean(editor.querySelector<HTMLInputElement>('[data-section-picker-card] [data-template-all]')?.checked);
 	const fits = FITS[editor.dataset.sectionTemplate || 'content'] ?? FITS.content;
 	const templates = Object.entries(cards).filter(([key, card]) => key !== CUSTOM && (all || (card.page_kinds ?? []).some((kind) => fits.includes(kind))));
-	const groups = JOBS.map(([job, name]) => {
-		const options = templates.filter(([, card]) => card.job === job).map(([key, card]) => option(`slot:${key}`, card.label || key));
+	const scenes = templates.filter(([, card]) => card.scene).map(([key, card]) => option(`slot:${key}`, card.label || key));
+	const groups = [scenes.length ? `<optgroup label="Scenes">${scenes.join('')}</optgroup>` : ''];
+	groups.push(...JOBS.map(([job, name]) => {
+		const options = templates.filter(([, card]) => card.job === job && !card.scene).map(([key, card]) => option(`slot:${key}`, card.label || key));
 		return options.length ? `<optgroup label="${name}">${options.join('')}</optgroup>` : '';
-	});
+	}));
 	if (all) {
 		const older = Object.values(registryData(editor))
 			.filter((entry) => entry.type !== 'slot_section')

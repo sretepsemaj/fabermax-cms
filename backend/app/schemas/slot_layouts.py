@@ -29,3 +29,5 @@ class SlotLayoutRead(BaseModel):
     avoid_when: str = ""
     labels: dict[str, str] = {}
     item_names: dict[str, str] = {}
+    # One of the ten scenes every Style is built from (app/cms/scenes.py): offered first.
+    scene: bool = False
