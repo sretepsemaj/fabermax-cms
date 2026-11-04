@@ -90,7 +90,7 @@ const brandLayout = settings?.brand_layout === 'inline' ? 'inline' : 'stacked';
 	<BrandNavigationFooter siteName={resolvedSiteName} logoPath={resolvedLogoPath ?? ''} navItems={navItems} settings={settings} />
 ) : (
 	<footer dir={textDirection} style={footerStyle} data-footer-layout={settings?.layout_preset ?? 'brand-links-copyright'} class="fm-footer w-full bg-[var(--site-color-bg)] text-[var(--site-color-text)]">
-		<div style={containerStyle} class="footer-container mx-auto grid w-full gap-8">
+		<div style={containerStyle} class="footer-container fm-reveal mx-auto grid w-full gap-8">
 			<div class="footer-body grid gap-8 md:grid-cols-[minmax(12rem,1fr)_minmax(16rem,2fr)] md:items-start">
 				{showBrand ? (
 					<div class="footer-brand grid max-w-xl gap-3">
