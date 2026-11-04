@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.cms.scenes import is_scene
 from app.cms.slot_layouts.html import compile_layout
 from app.cms.slot_layouts.template import BuiltinLayout, Variant
 from app.cms.slot_layouts.templates.information.faq import FAQ
@@ -67,7 +68,8 @@ def builtin_layout_list() -> list[dict[str, Any]]:
          "job": layout.job, "page_kinds": list(layout.page_kinds),
          "use_when": layout.use_when, "avoid_when": layout.avoid_when,
          "labels": _labels(layout), "item_names": dict(layout.item_names),
-         "hints": dict(layout.hints), "examples": dict(layout.examples)}
+         "hints": dict(layout.hints), "examples": dict(layout.examples),
+         "scene": is_scene(layout.key)}
         for layout in BUILTIN_LAYOUTS.values()
     ]
 

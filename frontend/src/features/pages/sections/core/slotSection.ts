@@ -51,6 +51,8 @@ export type SlotLayoutChoice = {
 	use_when?: string;
 	labels?: Record<string, string>;
 	item_names?: Record<string, string>;
+	// One of the ten scenes every Style is built from (backend app/cms/scenes.py).
+	scene?: boolean;
 };
 
 /** The slot section entry with these built-in layouts, and "custom" for operators. */
