@@ -1,0 +1,120 @@
+/* The Picture first skin in the CMS (the design: skins/picture-first/, README.md and
+ * skin.css). Its three templates: Home (slot_section.home_stage), Media (the "Scenes"
+ * store look, ImageScenes.astro) and Content (slot_section.picture_scenes). The class
+ * names are the skin's; its colours and fonts are the site's (--site-*), so any palette
+ * dresses it; its screens are the named screens (app/cms/screens.py).
+ *
+ * Motion: the engine (components/motion/engine.ts) writes --pic and --words on each
+ * scene (g-track) and on the Home stage, and marks html[data-scenes-live]. Only then are
+ * scenes tall tracks with a pinned stage; without it (no script, motion "none", less
+ * motion asked for) they stand one under another, whole and still. */
+
+/* ---------- Scenes: Media pieces and Content sections ---------- */
+.g-scenes, .c-list { display: grid; }
+.g-stage {
+	display: grid; align-content: center; justify-items: center; gap: 1.1rem;
+	padding: 3rem var(--site-space-page-gutter, 16px) 2rem; box-sizing: border-box;
+	--wx: 0px; --wy: 14px;
+}
+.g-photo { margin: 0; display: flex; justify-content: center; min-width: 0; }
+.g-photo-link { display: contents; }
+.g-photo img { display: block; max-width: 100%; max-height: 58svh; width: auto; height: auto; object-fit: contain; }
+.g-words { display: grid; gap: 0.3rem; text-align: center; min-width: 0; max-width: 22rem; }
+.g-eyebrow { margin: 0; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--site-color-text-muted); }
+.g-words :is(h2, h3) { margin: 0; font-family: var(--site-font-heading); font-weight: 500; font-size: 1.75rem; line-height: 1.1; text-wrap: balance; }
+.g-meta { margin: 0; color: var(--site-color-text-muted); font-size: 0.9375rem; }
+.g-ask { margin: 0.5rem 0 0; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.g-ask, .g-ask a { color: var(--site-color-text); text-decoration: none; }
+
+:root[data-scenes-live] .g-track { height: 250svh; position: relative; }
+:root[data-scenes-live] .c-track { height: 210svh; }
+:root[data-scenes-live] .g-track > .g-stage { position: sticky; top: 0; height: 100svh; }
+:root[data-scenes-live] :is(.g-track, .h-stage) .g-photo {
+	opacity: var(--pic, 1); transform: scale(calc(0.97 + 0.03 * var(--pic, 1))); will-change: opacity, transform;
+}
+:root[data-scenes-live] :is(.g-track, .h-stage) .g-words {
+	opacity: var(--words, 1);
+	transform: translate(calc(var(--wx) * (1 - var(--words, 1))), calc(var(--wy) * (1 - var(--words, 1))));
+	will-change: opacity, transform;
+}
+:root[data-scenes-live] .g-track[data-scene-away] .g-stage { pointer-events: none; }
+.g-track:has(:focus-visible) :is(.g-photo, .g-words) { opacity: 1; transform: none; }
+
+/* Content: a page title, then the sections; text reads left-aligned. */
+.s-title { display: grid; gap: 0.4rem; padding: 2.25rem var(--site-space-page-gutter, 16px) 0; max-width: var(--site-container-width); margin-inline: auto; box-sizing: border-box; width: 100%; }
+.s-title:not(:has(> *)) { display: none; }
+.s-title :is(h1, h2) { margin: 0; font-family: var(--site-font-heading); font-weight: 500; font-size: 2.4rem; line-height: 1.05; }
+.s-intro { margin: 0; color: var(--site-color-text-muted); max-width: 32rem; }
+.c-track .g-photo img { max-height: 42svh; }
+.c-track .g-words { text-align: left; justify-self: stretch; max-width: 34rem; margin-inline: auto; }
+.c-body { margin: 0.35rem 0 0; text-wrap: pretty; }
+
+/* ---------- Home: one screen ---------- */
+.h-page { height: 100svh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.h-head { text-align: center; padding: 1.4rem var(--site-space-page-gutter, 16px) 0; display: grid; gap: 0.2rem; }
+.h-head .s-name { margin: 0; font-family: var(--site-font-heading); font-weight: 500; font-size: 1.9rem; line-height: 1; }
+.h-head .g-eyebrow { font-size: 0.66rem; }
+.h-stage { min-height: 0; padding: 1rem var(--site-space-page-gutter, 16px); }
+.h-slides { display: contents; list-style: none; margin: 0; padding: 0; }
+.h-slide { display: contents; }
+/* One painting at a time: the clock's (data-on), or the first without it. */
+.h-stage:not([data-clock]) .h-slide:not(:first-child),
+.h-stage[data-clock] .h-slide:not([data-on]) { display: none; }
+.h-page .g-photo img { max-height: 50svh; }
+.h-link { justify-self: center; }
+.h-dots { display: flex; gap: 6px; justify-content: center; }
+.h-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--site-color-border); }
+.h-dots i.on { background: var(--site-color-text); }
+.h-foot { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem 1.4rem; padding: 0.9rem var(--site-space-page-gutter, 16px) 1.3rem; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.h-foot a { color: var(--site-color-text-muted); text-decoration: none; }
+/* The Home is the page: the site's own header and footer step aside for it. */
+/* !important: the header's own display comes from a utility class, which outranks this file. */
+body[data-site-surface='public']:has(.h-page) :is(.header-nav-root, .fm-footer, .brand-navigation-footer) { display: none !important; }
+
+/* ---------- Tablet, upright ---------- */
+@media (--tablet) {
+	.g-stage { gap: 1.6rem; padding: 4rem var(--site-space-page-gutter, 40px) 2.5rem; }
+	.g-photo img { max-height: 64svh; max-width: min(100%, 44rem); }
+	.g-words { max-width: 30rem; }
+	.g-words :is(h2, h3) { font-size: 2.25rem; }
+	.s-title :is(h1, h2) { font-size: 3.2rem; }
+	.c-track .g-photo img { max-height: 48svh; }
+	.h-head .s-name { font-size: 2.6rem; }
+	.h-page .g-photo img { max-height: 56svh; }
+	.h-foot { font-size: 0.8rem; gap: 0.5rem 2rem; }
+}
+/* ---------- Sideways: picture beside words ---------- */
+@media (--sideways) {
+	.g-stage {
+		grid-template-columns: minmax(0, 1.4fr) minmax(14rem, 1fr); justify-items: stretch; align-items: center;
+		gap: 2.5rem; padding: 2rem var(--site-space-page-gutter, 40px); max-width: 76rem; margin-inline: auto; width: 100%;
+		--wx: 18px; --wy: 0px;
+	}
+	.g-photo img, .c-track .g-photo img { max-height: 78svh; }
+	.g-words { text-align: left; max-width: 24rem; }
+	.g-words :is(h2, h3) { font-size: 2.1rem; }
+	.c-track:nth-of-type(even) .g-stage { grid-template-columns: minmax(14rem, 1fr) minmax(0, 1.4fr); --wx: -18px; }
+	.c-track:nth-of-type(even) .g-photo { order: 2; }
+	.h-head { text-align: left; grid-template-columns: auto 1fr; align-items: baseline; gap: 1.2rem; padding-top: 1.6rem; }
+	.h-page .g-stage { max-width: none; padding-block: 1.5rem; }
+	.h-page .g-photo img { max-height: 70svh; }
+	.h-page .g-photo { grid-column: 1; grid-row: 1 / span 3; }
+	.h-page .g-words { grid-column: 2; align-self: end; }
+	.h-link, .h-dots { grid-column: 2; justify-self: start; }
+	.h-foot { justify-content: flex-start; }
+}
+/* ---------- Laptop and up ---------- */
+@media (--laptop) {
+	.s-title :is(h1, h2) { font-size: 4rem; }
+	.s-title { padding-top: 3.5rem; }
+	.g-stage { grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr); gap: 4rem; padding: 3rem var(--site-space-page-gutter, 64px); max-width: 84rem; }
+	.c-track:nth-of-type(even) .g-stage { grid-template-columns: minmax(18rem, 1fr) minmax(0, 1.6fr); }
+	.g-words { gap: 0.5rem; padding-left: 2rem; border-left: 1px solid var(--site-color-border); }
+	.c-track:nth-of-type(even) .g-words { padding-left: 0; border-left: 0; padding-right: 2rem; border-right: 1px solid var(--site-color-border); }
+	.g-words :is(h2, h3) { font-size: 2.75rem; }
+	.h-head .s-name { font-size: 2.4rem; }
+	.h-page .g-photo img { max-height: 72svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+	:is(.g-track, .h-stage) :is(.g-photo, .g-words) { opacity: 1 !important; transform: none !important; }
+}
