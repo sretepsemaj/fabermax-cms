@@ -137,6 +137,14 @@ def test_gallery_flow_store_pages_fade_piece_to_piece(flow_spec: ApplySpec) -> N
     assert {page.content["display"]["layout_variant"] for page in flow_spec.pages if page.template == "media"} == {"flow"}
 
 
+def test_an_artworks_grid_names_its_medium() -> None:
+    basic = build_starter_spec(_plan(), STARTERS["gallery_basic"], site_name="Studio Example", collection="jewelry",
+                               collection_label="Jewelry")
+
+    assert {(page.content["display"]["layout_variant"], page.content["display"]["show_materials"])
+            for page in basic.pages if page.template == "media"} == {("grid", True)}
+
+
 def test_a_flow_pieces_name_comes_with_its_medium(flow_spec: ApplySpec, spec: ApplySpec) -> None:
     flow = {page.content["display"]["show_materials"] for page in flow_spec.pages if page.template == "media"}
     grid = {page.content["display"]["show_materials"] for page in spec.pages if page.template == "media"}
