@@ -23,7 +23,7 @@
 }
 /* A scene is one composition, not several unrelated entrance animations.
  * This also prevents older reveal roles from making its words faint. */
-.fm-scene :is(.fm-reveal, .fm-enter, .fm-drift) {
+.fm-scene :is(.fm-reveal, .fm-enter, .fm-drift, .fm-picture, .fm-after) {
 	animation: none;
 	opacity: 1;
 	transform: none;

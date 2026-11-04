@@ -6,8 +6,8 @@ STORY = BuiltinLayout(
     label="Story: photo and words",
     description="A photo beside a small label, a title, a few paragraphs and a button.",
     source="""<section class="feature">
-  <img class="feature-photo" data-slot="photo" data-kind="image">
-  <div class="feature-copy fm-reveal">
+  <img class="feature-photo fm-picture" data-slot="photo" data-kind="image">
+  <div class="feature-copy fm-after">
     <p class="fm-eyebrow" data-slot="eyebrow" data-kind="text"></p>
     <h2 class="fm-heading-1" data-slot="title" data-kind="text"></h2>
     <div class="fm-prose" data-slot="story" data-kind="rich_text"></div>

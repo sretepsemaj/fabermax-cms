@@ -10,12 +10,12 @@ COLLECTIONS = BuiltinLayout(
     <p class="fm-lead" data-slot="intro" data-kind="text"></p>
   </header>
   <div class="sets-list fm-in-turn" data-slot="collections" data-kind="list">
-    <article class="sets-card fm-reveal">
-      <div class="sets-frame">
+    <article class="sets-card">
+      <div class="sets-frame fm-picture">
         <img class="sets-photo fm-zoom" data-slot="photo" data-kind="image">
         <div class="sets-shade" aria-hidden="true"></div>
       </div>
-      <div class="sets-words">
+      <div class="sets-words fm-after">
         <a class="sets-name fm-card-link" data-slot="link" data-kind="link"></a>
         <p class="fm-meta sets-text" data-slot="text" data-kind="text"></p>
       </div>

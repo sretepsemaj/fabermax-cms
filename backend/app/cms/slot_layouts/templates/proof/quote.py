@@ -5,8 +5,8 @@ QUOTE = BuiltinLayout(
     label="Quote",
     description="A sentence worth reading slowly, with who said it, large and centered or beside a photo.",
     source="""<section class="quote">
-  <img class="quote-photo" data-slot="photo" data-kind="image">
-  <figure class="quote-body fm-reveal">
+  <img class="quote-photo fm-picture" data-slot="photo" data-kind="image">
+  <figure class="quote-body fm-after">
     <blockquote class="fm-quote quote-words" data-slot="quote" data-kind="text"></blockquote>
     <figcaption class="quote-by">
       <span class="quote-name" data-slot="name" data-kind="text"></span>

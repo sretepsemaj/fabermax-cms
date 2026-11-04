@@ -5,8 +5,8 @@ CONTACT_VISIT = BuiltinLayout(
     label="Contact and visit",
     description="How to reach you and where to find you: email, phone, address and hours, with an optional photo.",
     source="""<section class="visit">
-  <img class="visit-photo" data-slot="photo" data-kind="image">
-  <div class="visit-copy fm-reveal">
+  <img class="visit-photo fm-picture" data-slot="photo" data-kind="image">
+  <div class="visit-copy fm-after">
     <header class="visit-head">
       <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
       <p class="fm-lead" data-slot="intro" data-kind="text"></p>

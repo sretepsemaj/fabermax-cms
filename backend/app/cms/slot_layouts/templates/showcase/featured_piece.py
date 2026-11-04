@@ -5,10 +5,10 @@ FEATURED_PIECE = BuiltinLayout(
     label="Featured piece",
     description="One piece shown large, with its name, price, details and story, and a button.",
     source="""<section class="piece">
-  <figure class="piece-figure">
+  <figure class="piece-figure fm-picture">
     <img class="piece-photo" data-slot="photo" data-kind="image">
   </figure>
-  <div class="piece-copy fm-reveal">
+  <div class="piece-copy fm-after">
     <p class="fm-eyebrow" data-slot="eyebrow" data-kind="text"></p>
     <h2 class="fm-heading-1" data-slot="name" data-kind="text"></h2>
     <p class="fm-price piece-price" data-slot="price" data-kind="text"></p>
