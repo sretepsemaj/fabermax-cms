@@ -55,7 +55,8 @@ _CHECK = """async ([steps, most, clockMs]) => {
   const scenes = [...document.querySelectorAll('.g-track, .fm-dive-scene')].slice(0, most);
   for (const [at, scene] of scenes.entries()) {
     const photo = scene.querySelector('.g-photo, .fm-dive-photo');
-    const words = scene.querySelector('.g-words, .fm-dive-words');
+    // A Flow scene's words are its name, shown when pointed at, tapped, or always (fm-dive-caption).
+    const words = scene.querySelector('.g-words, .fm-dive-words, .fm-dive-caption');
     if (!photo || !words) continue;
     out.scenes += 1;
     const top = scene.getBoundingClientRect().top + scrollY;
@@ -93,7 +94,7 @@ _CHECK = """async ([steps, most, clockMs]) => {
 
 # One page, less motion asked for: nothing marked live, every picture and its words whole.
 _STILL = """() => {
-  const parts = [...document.querySelectorAll('.g-photo, .g-words, .fm-dive-photo, .fm-dive-words')];
+  const parts = [...document.querySelectorAll('.g-photo, .g-words, .fm-dive-photo, .fm-dive-words, [data-dive-names="always"] .fm-dive-caption')];
   const faded = parts.filter((el) => el.getClientRects().length && Number(getComputedStyle(el).opacity) < 0.99).length;
   return { live: document.documentElement.hasAttribute('data-scenes-live'), faded,
     home: document.querySelector('.h-page') ? [document.documentElement.scrollHeight, innerHeight] : null };
