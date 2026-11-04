@@ -179,7 +179,7 @@ if (isAdminPage) {
 		<slot name="head" />
 	</head>
 
-	<body data-site-surface={isPublicSite ? 'public' : 'admin'} data-site-motion={resolvedTheme.scale.motion}>
+	<body data-site-surface={isPublicSite ? 'public' : 'admin'} data-site-motion={resolvedTheme.scale.motion} data-site-pictures={resolvedTheme.scale.pictures}>
 		{isPublicSite ? <a class="public-skip-link" href="#main-content">Skip to content</a> : null}
 		{localDemo ? <LocalDemoNotice kind={previewKind} /> : null}
 		<HeaderNav
