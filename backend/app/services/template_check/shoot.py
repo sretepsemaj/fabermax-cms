@@ -27,7 +27,7 @@ _HEIGHT = 900
 PAGE_HEIGHT = 3000
 
 # Lazy photos load only when scrolled to: scroll through the page, then wait for every one.
-_LOAD_IMAGES = """async () => {
+LOAD_IMAGES = """async () => {
     for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight / 2) {
         window.scrollTo(0, y);
         await new Promise((done) => setTimeout(done, 30));
@@ -48,7 +48,7 @@ def build_site_db(db: Session) -> Path:
 
 
 @contextmanager
-def _served(folder: Path) -> Iterator[str]:
+def served(folder: Path) -> Iterator[str]:
     class Quiet(SimpleHTTPRequestHandler):
         def log_message(self, format: str, *args: object) -> None:
             return
@@ -62,15 +62,15 @@ def _served(folder: Path) -> Iterator[str]:
 
 
 @contextmanager
-def _browser() -> Iterator[Any]:
+def browser() -> Iterator[Any]:
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        launched = playwright.chromium.launch()
         try:
-            yield browser
+            yield launched
         finally:
-            browser.close()
+            launched.close()
 
 
 # A section's picture is the section alone: the sticky site header and the skip link
@@ -89,13 +89,13 @@ _ONLY_SECTION = """(id) => {
 def shoot_sections(folder: Path, pages: dict[str, str], out: Path) -> list[Path]:
     """One picture per section of each page, as out/<width>/<name>/<section>.png; pages maps a path to a name."""
     saved = []
-    with _served(folder) as base, _browser() as browser:
+    with served(folder) as base, browser() as chromium:
         for width in WIDTHS:
-            page = browser.new_page(viewport={"width": width, "height": _HEIGHT}, reduced_motion="reduce")
+            page = chromium.new_page(viewport={"width": width, "height": _HEIGHT}, reduced_motion="reduce")
             for path, name in pages.items():
                 page.goto(f"{base}{path}", wait_until="networkidle")
                 page.add_style_tag(content=_SECTIONS_ONLY)
-                page.evaluate(_LOAD_IMAGES)
+                page.evaluate(LOAD_IMAGES)
                 ids = [item.get_attribute("data-slot-section") or "" for item in page.locator("[data-slot-section]").all()]
                 for section_id in ids:
                     # The section alone at the top of the page: where it would sit after the sections
@@ -113,12 +113,12 @@ def shoot_sections(folder: Path, pages: dict[str, str], out: Path) -> list[Path]
 def shoot_page_tops(folder: Path, paths: dict[str, str], out: Path) -> list[Path]:
     """The top of each page, as out/<name>-<width>.png; paths maps a path to a name."""
     saved = []
-    with _served(folder) as base, _browser() as browser:
+    with served(folder) as base, browser() as chromium:
         for width in WIDTHS:
-            page = browser.new_page(viewport={"width": width, "height": _HEIGHT}, reduced_motion="reduce")
+            page = chromium.new_page(viewport={"width": width, "height": _HEIGHT}, reduced_motion="reduce")
             for path, name in paths.items():
                 page.goto(f"{base}{path}", wait_until="networkidle")
-                page.evaluate(_LOAD_IMAGES)
+                page.evaluate(LOAD_IMAGES)
                 height = min(page.evaluate("document.documentElement.scrollHeight"), PAGE_HEIGHT)
                 target = out / f"{name}-{width}.png"
                 target.parent.mkdir(parents=True, exist_ok=True)
