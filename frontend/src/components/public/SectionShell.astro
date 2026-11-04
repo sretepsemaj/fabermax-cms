@@ -57,7 +57,7 @@ const classes = ['public-section-shell', className].filter(Boolean).join(' ');
 		background: var(--site-color-panel);
 	}
 
-	@media (min-width: 768px) {
+	@media (--tablet-up) {
 		.public-section-shell[data-spacing='hero'] {
 			padding-block: var(--public-space-hero, 7rem);
 		}

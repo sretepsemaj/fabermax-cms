@@ -5,8 +5,8 @@ CONTACT_VISIT = BuiltinLayout(
     label="Contact and visit",
     description="How to reach you and where to find you: email, phone, address and hours, with an optional photo.",
     source="""<section class="visit">
-  <img class="visit-photo" data-slot="photo" data-kind="image">
-  <div class="visit-copy fm-reveal">
+  <img class="visit-photo fm-picture" data-slot="photo" data-kind="image">
+  <div class="visit-copy fm-after">
     <header class="visit-head">
       <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
       <p class="fm-lead" data-slot="intro" data-kind="text"></p>
@@ -38,9 +38,9 @@ CONTACT_VISIT = BuiltinLayout(
 .visit-block {{ display: grid; gap: var(--site-space-1); align-content: start; }}
 .visit-link {{ display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; overflow-wrap: anywhere; }}
 .visit-text {{ margin: 0; line-height: 1.6; }}
-@media (min-width: 48rem) {{ .visit-details {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
-@media (min-width: 64rem) {{ :scope[data-variant="beside_photo"] .visit {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); }} }}
-@media (min-width: 64rem) {{ :scope[data-variant="beside_photo"] .visit-details {{ grid-template-columns: minmax(0, 1fr); }} }}
+@media (--tablet-up) {{ .visit-details {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
+@media (--laptop) {{ :scope[data-variant="beside_photo"] .visit {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); }} }}
+@media (--laptop) {{ :scope[data-variant="beside_photo"] .visit-details {{ grid-template-columns: minmax(0, 1fr); }} }}
 :scope[data-variant="panel"] .visit-photo {{ display: none; }}
 :scope[data-variant="panel"] .visit-copy {{ padding: var(--site-space-5); border-radius: var(--site-radius-card); background-color: {SOFT_TINT}; }}
 :scope[data-variant="in_a_row"] .visit-photo {{ aspect-ratio: 21 / 9; }}""",

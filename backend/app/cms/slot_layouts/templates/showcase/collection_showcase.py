@@ -42,7 +42,7 @@ COLLECTION_SHOWCASE = BuiltinLayout(
   :scope[data-variant="reveal"] .showcase-card:hover .fm-card-body, :scope[data-variant="reveal"] .showcase-card:focus-within .fm-card-body {{ opacity: 1; transform: none; }}
   :scope[data-variant="reveal"] .showcase-photo {{ object-fit: var(--site-picture-fit, cover); }}
 }}
-@media (min-width: 64rem) {{
+@media (--laptop) {{
   :scope[data-variant="large_first"] .fm-grid > :first-child {{ grid-column: span 2; grid-row: span 2; }}
   :scope[data-variant="large_first"] .fm-grid > :first-child .fm-card-title {{ font-size: var(--site-text-h3); }}
 }}""",

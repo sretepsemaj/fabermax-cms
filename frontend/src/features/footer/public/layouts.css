@@ -92,7 +92,7 @@
 	display: grid;
 }
 
-@media (min-width: 48rem) {
+@media (--tablet-up) {
 	.fm-footer[data-footer-layout='compact'] .footer-body {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 		align-items: center;

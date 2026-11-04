@@ -15,7 +15,7 @@ PIECE_BANNER = BuiltinLayout(
                 "each one opens its own page, and can show its name only when pointed at.",
     source="""<section class="banner">
   <h2 class="banner-heading" data-slot="title" data-kind="text"></h2>
-  <div class="fm-marquee-frame banner-frame">
+  <div class="fm-marquee-frame banner-frame fm-picture">
     <div class="fm-loop banner-row" data-slot="pieces" data-kind="collection">
       <article class="banner-item">
         <img class="banner-photo fm-zoom" data-slot="image" data-kind="image">

@@ -10,12 +10,12 @@ COLLECTIONS = BuiltinLayout(
     <p class="fm-lead" data-slot="intro" data-kind="text"></p>
   </header>
   <div class="sets-list fm-in-turn" data-slot="collections" data-kind="list">
-    <article class="sets-card fm-reveal">
-      <div class="sets-frame">
+    <article class="sets-card">
+      <div class="sets-frame fm-picture">
         <img class="sets-photo fm-zoom" data-slot="photo" data-kind="image">
         <div class="sets-shade" aria-hidden="true"></div>
       </div>
-      <div class="sets-words">
+      <div class="sets-words fm-after">
         <a class="sets-name fm-card-link" data-slot="link" data-kind="link"></a>
         <p class="fm-meta sets-text" data-slot="text" data-kind="text"></p>
       </div>
@@ -26,7 +26,7 @@ COLLECTIONS = BuiltinLayout(
 .sets {{ display: grid; gap: var(--site-space-5); {FRAME} }}
 .sets-head {{ display: grid; gap: var(--site-space-2); max-width: 40rem; }}
 .sets-list {{ display: grid; gap: var(--site-space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }}
-@media (min-width: 64rem) {{ .sets-list {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
+@media (--laptop) {{ .sets-list {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
 .sets-card {{ position: relative; display: grid; gap: var(--site-space-2); align-content: start; }}
 .sets-frame {{ position: relative; overflow: hidden; border-radius: var(--site-radius-card); }}
 .sets-photo {{ display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: var(--site-picture-fit, cover); }}
@@ -40,7 +40,7 @@ COLLECTIONS = BuiltinLayout(
 :scope[data-variant="tiles"] .sets-words {{ position: absolute; inset: 0; align-content: end; padding: var(--site-space-3); }}
 :scope[data-variant="tiles"] .sets-name, :scope[data-variant="tiles"] .sets-text {{ color: var(--site-color-bg); }}
 :scope[data-variant="wide"] .sets-list {{ grid-template-columns: minmax(0, 1fr); }}
-@media (min-width: 48rem) {{ :scope[data-variant="wide"] .sets-list {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
+@media (--tablet-up) {{ :scope[data-variant="wide"] .sets-list {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
 :scope[data-variant="wide"] .sets-photo {{ aspect-ratio: 3 / 2; }}
 @media (hover: hover) {{
   :scope[data-variant="reveal"] .sets-card {{ gap: 0; }}

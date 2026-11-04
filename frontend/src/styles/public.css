@@ -74,8 +74,8 @@
 .public-art-detail img { display: block; max-height: 78svh; max-width: 100%; width: auto; height: auto; object-fit: contain; object-position: left top; }
 .public-art-detail-copy { max-width: 62ch; }
 
-@media (max-width: 1023px) { [data-site-surface='public'] .public-desktop-header { display: none; } }
-@media (min-width: 64rem) {
+@media (--below-laptop) { [data-site-surface='public'] .public-desktop-header { display: none; } }
+@media (--laptop) {
 	.public-art-detail:not([data-detail-display-preset='horizontal']) { grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 0.8fr); gap: 4rem; }
 	[data-site-surface='public'] [data-home-hero='hero.image_right'][data-has-image='true'] > .ui-container { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); }
 	[data-site-surface='public'] [data-home-hero] .public-media-figure[data-width='hero'] { max-width: none; }

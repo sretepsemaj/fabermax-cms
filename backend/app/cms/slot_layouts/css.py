@@ -1,6 +1,7 @@
 """A layout's own CSS: checked rule by rule, then scoped to its section.
 
-What gets through: plain selectors, @media, and declarations from the
+What gets through: plain selectors, @media (a screen named as in app/cms/screens.py,
+(--laptop), becomes its query), and declarations from the
 allowlist below. Values are numbers, keywords, and theme variables
 (var(--site-...)), alone or inside calc/min/max/clamp/color-mix. There are
 no raw colors (#fff, red) or fonts, so a theme change reaches every section,
@@ -15,6 +16,7 @@ import re
 import tinycss2
 from tinycss2 import ast
 
+from app.cms.screens import expand_screens
 from app.cms.slot_layouts.errors import LayoutError
 
 MAX_CSS = 8_000
@@ -71,6 +73,10 @@ def _rule(rule: ast.Node, scope: str) -> str:
         query = tinycss2.serialize(rule.prelude).strip()
         if not re.fullmatch(r"[a-z0-9 ():.,\-]+", query):
             raise LayoutError(f"@media {query} is not a plain media query")
+        try:
+            query = expand_screens(query)
+        except ValueError as exc:
+            raise LayoutError(str(exc)) from exc
         inner = tinycss2.parse_rule_list(rule.content, skip_comments=True, skip_whitespace=True)
         return f"@media {query} {{ " + " ".join(_rule(item, scope) for item in inner) + " }"
     if not isinstance(rule, ast.QualifiedRule):

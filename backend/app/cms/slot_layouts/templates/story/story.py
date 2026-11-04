@@ -6,8 +6,8 @@ STORY = BuiltinLayout(
     label="Story: photo and words",
     description="A photo beside a small label, a title, a few paragraphs and a button.",
     source="""<section class="feature">
-  <img class="feature-photo" data-slot="photo" data-kind="image">
-  <div class="feature-copy fm-reveal">
+  <img class="feature-photo fm-picture" data-slot="photo" data-kind="image">
+  <div class="feature-copy fm-after">
     <p class="fm-eyebrow" data-slot="eyebrow" data-kind="text"></p>
     <h2 class="fm-heading-1" data-slot="title" data-kind="text"></h2>
     <div class="fm-prose" data-slot="story" data-kind="rich_text"></div>
@@ -18,9 +18,9 @@ STORY = BuiltinLayout(
 .feature {{ display: grid; gap: var(--site-space-5); align-items: center; {FRAME} }}
 .feature-photo {{ width: 100%; height: auto; border-radius: var(--site-radius-card); }}
 .feature-copy {{ display: grid; gap: var(--site-space-3); justify-items: start; }}
-@media (min-width: 64rem) {{ .feature {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); }} }}
+@media (--laptop) {{ .feature {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); }} }}
 {soft_band()}
-@media (min-width: 64rem) {{ :scope[data-variant="photo_right"] .feature-photo {{ order: 2; }} }}""",
+@media (--laptop) {{ :scope[data-variant="photo_right"] .feature-photo {{ order: 2; }} }}""",
     variants=(Variant("photo_left", "Photo on the left", "classic"), Variant("photo_right", "Photo on the right", "classic"),
               Variant("soft_band", "Photo on the left, on a soft background", "calm")),
     job="story",

@@ -31,6 +31,10 @@ Run from the repo root unless noted.
 - Orion reaches data only through domain services, never through the database.
 - The backend is the source of truth for validation. The frontend never fixes
   up data the backend accepted.
+- Public pages are designed for three screens, phone, tablet and laptop, defined
+  once in `backend/app/cms/screens.py` (copy: `frontend/src/styles/screens.mjs`).
+  Name a screen, `@media (--laptop)`; never write a width. `tests/cms/test_screens.py`
+  checks it.
 
 ## Tests
 

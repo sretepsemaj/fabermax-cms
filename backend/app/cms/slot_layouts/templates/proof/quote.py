@@ -5,8 +5,8 @@ QUOTE = BuiltinLayout(
     label="Quote",
     description="A sentence worth reading slowly, with who said it, large and centered or beside a photo.",
     source="""<section class="quote">
-  <img class="quote-photo" data-slot="photo" data-kind="image">
-  <figure class="quote-body fm-reveal">
+  <img class="quote-photo fm-picture" data-slot="photo" data-kind="image">
+  <figure class="quote-body fm-after">
     <blockquote class="fm-quote quote-words" data-slot="quote" data-kind="text"></blockquote>
     <figcaption class="quote-by">
       <span class="quote-name" data-slot="name" data-kind="text"></span>
@@ -21,7 +21,7 @@ QUOTE = BuiltinLayout(
 .quote-words {{ font-family: var(--site-font-heading); text-wrap: balance; }}
 .quote-by {{ display: grid; gap: var(--site-space-1); }}
 .quote-name {{ font-family: var(--site-font-nav); font-weight: var(--site-font-weight-semibold); }}
-@media (min-width: 64rem) {{
+@media (--laptop) {{
   :scope[data-variant="beside_photo"] .quote {{ grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; justify-items: start; text-align: start; gap: var(--site-space-6); }}
   :scope[data-variant="beside_photo"] .quote-body {{ justify-items: start; }}
 }}
