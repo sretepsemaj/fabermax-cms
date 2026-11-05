@@ -33,6 +33,8 @@ export const PICTURE_WIDTH = {
 	screen: '100vw',
 	/** In a column: half the screen on a laptop, all of it on a phone. */
 	column: '(min-width: 64rem) 50vw, 100vw',
+	/** A piece in a store grid (.fm-grid): one across a phone, two on a tablet, three on a laptop. */
+	grid: '(min-width: 64rem) 33vw, (min-width: 37.5rem) 50vw, 100vw',
 	/** A tile in a grid of three or four (two on a phone). */
 	tile: '(min-width: 64rem) 33vw, 50vw',
 } as const;

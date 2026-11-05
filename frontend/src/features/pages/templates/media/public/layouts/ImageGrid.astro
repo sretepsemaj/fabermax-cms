@@ -15,7 +15,7 @@ const { items, display } = Astro.props as Props;
 			<img
 				src={withBasePath(item.file_path || item.thumb_path || '')}
 				srcset={pictureSrcset(item.file_path, item.width)}
-				sizes={PICTURE_WIDTH.tile}
+				sizes={PICTURE_WIDTH.grid}
 				alt={item.title ?? ''}
 				loading="lazy"
 				decoding="async"
