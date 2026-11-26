@@ -4,7 +4,7 @@ The live CMS runs on this VPS next to the development copy, apart from it:
 
 | | Development | Live |
 | --- | --- | --- |
-| Code | `/opt/fabermax/repos/cms` | `/srv/fabermax-cms/current`, a release folder |
+| Code | `/opt/fabermax/repos/fabermax-cms` | `/srv/fabermax-cms/current`, a release folder |
 | Runs as | `aaron`, in terminals | system user `fabermax` (no login, no sudo), as services |
 | Database | `fabermax_cms` | `fabermax_cms_live`, socket only, no password |
 | Data | `backend/data` | `/srv/fabermax-cms/data` |
@@ -22,7 +22,7 @@ The home Pi copies the whole VPS every night, these backups included
 
 ## First installation
 
-Run from `/opt/fabermax/repos/cms` as `aaron`. Each step can be checked
+Run from `/opt/fabermax/repos/fabermax-cms` as `aaron`. Each step can be checked
 before the next.
 
 1. **DNS** in Hostinger hPanel, for `fabermax.com`, add two A records:
