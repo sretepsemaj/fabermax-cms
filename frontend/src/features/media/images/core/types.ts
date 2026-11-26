@@ -6,6 +6,7 @@ export type ImageMediaViewItem = {
 	description: string | null;
 	alt_text: string;
 	price: string | null;
+	size: string | null;
 	detail_display_preset: MediaDetailDisplayPreset;
 	collection: string | null;
 	category: string | null;
@@ -38,6 +39,7 @@ export type ImageMediaItem = {
 	description?: string | null;
 	alt_text?: string;
 	price?: string | null;
+	size?: string | null;
 	detail_display_preset?: MediaDetailDisplayPreset;
 	tags?: string[];
 	materials?: string[];

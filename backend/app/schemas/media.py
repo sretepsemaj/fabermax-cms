@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Annotated, Any, ClassVar
 
 from fastapi import UploadFile
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from app.schemas._read import StoredChoicesFallback
 from app.schemas.media_vocabulary import (
@@ -40,6 +40,7 @@ class MediaPublicRead(StoredChoicesFallback):
     alt_text: str
     # Free display text such as "$120" or "on request"; never parsed as a number.
     price: str | None
+    size: str | None
     detail_display_preset: MediaDetailDisplayPreset
 
     collection: str | None
@@ -99,6 +100,8 @@ def _slug_or_none(value: str | None) -> str | None:
 
 # Optional free text; empty means none.
 OptionalText = Annotated[str | None, AfterValidator(_empty_to_none)]
+SizeText = Annotated[str, StringConstraints(strip_whitespace=False, max_length=64)]
+OptionalSize = Annotated[SizeText | None, AfterValidator(_empty_to_none)]
 # Collection or category, stored as a URL slug; empty means none.
 OptionalSlug = Annotated[str | None, AfterValidator(_slug_or_none)]
 # Comma-separated list, such as "oil, canvas"; empty means an empty list.
@@ -123,6 +126,7 @@ class MediaUploadFields(BaseModel):
     alt_text: str = ""
     # Free display text such as "$120" or "on request"; never parsed as a number.
     price: OptionalText = None
+    size: OptionalSize = None
     detail_display_preset: MediaDetailDisplayPreset = "square"
 
     collection: OptionalSlug = None
@@ -153,6 +157,7 @@ class MediaUpdate(BaseModel):
     alt_text: str | None = None
     # Free display text such as "$120" or "on request"; never parsed as a number.
     price: OptionalText = None
+    size: OptionalSize = None
     detail_display_preset: MediaDetailDisplayPreset | None = None
 
     collection: OptionalSlug = None

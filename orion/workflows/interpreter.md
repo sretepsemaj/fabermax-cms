@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # The Interpreter: "Ask Orion" in the Page Editor
 
 Status: first version 2026-10-30 (templates-plan.md, T5b). Operators only

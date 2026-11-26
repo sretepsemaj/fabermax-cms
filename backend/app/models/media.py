@@ -59,6 +59,8 @@ class Media(Base, SiteOwnedMixin, TimestampMixin):
     # Optional display fields, not ecommerce. `price` is free display text such
     # as "$120" or "on request", never parsed as a number.
     price: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # @clause MED-SIZE-1
+    size: Mapped[str | None] = mapped_column(String(64), nullable=True)
     materials_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
 
     # Soft delete

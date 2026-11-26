@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Page Legacy Audit
 
 ## 1. Purpose

@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Media Storage + Thumbnail Grid Audit
 
 Branch: `public-section-components`

@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Orion Frontend Harness Blueprint
 
 This document captures the frontend harness pattern that now drives Orion-assisted setup flows.

@@ -42,6 +42,7 @@ function mediaToAdminImageItem(input: unknown): AdminMediaImageItem {
 		description: media.description || null,
 		alt_text: media.alt_text,
 		price: media.price,
+		size: media.size,
 		sort_order: media.sort_order,
 		detail_display_preset: media.detail_display_preset,
 		tags: media.tags,
@@ -153,6 +154,7 @@ export async function uploadAdminMedia(
 		alt_text?: string;
 		collection?: string;
 		category?: string;
+		size?: string;
 		price?: string;
 		detail_display_preset?: string;
 		tags?: string;
@@ -173,6 +175,7 @@ export async function uploadAdminMedia(
 	if (typeof input.alt_text === 'string') form.append('alt_text', input.alt_text);
 	if (typeof input.collection === 'string') form.append('collection', input.collection);
 	if (typeof input.category === 'string') form.append('category', input.category);
+	if (typeof input.size === 'string') form.append('size', input.size);
 	if (typeof input.price === 'string') form.append('price', input.price);
 	if (typeof input.detail_display_preset === 'string') form.append('detail_display_preset', input.detail_display_preset);
 	if (typeof input.tags === 'string') form.append('tags', input.tags);
@@ -200,6 +203,7 @@ export async function saveAdminMedia(
 		title?: string;
 		description?: string;
 		alt_text?: string;
+		size?: string;
 		price?: string;
 		detail_display_preset?: string;
 		collection?: string;
@@ -219,6 +223,7 @@ export async function saveAdminMedia(
 	if (typeof input.title === 'string') form.append('title', input.title);
 	if (typeof input.description === 'string') form.append('description', input.description);
 	if (typeof input.alt_text === 'string') form.append('alt_text', input.alt_text);
+	if (typeof input.size === 'string') form.append('size', input.size);
 	if (typeof input.price === 'string') form.append('price', input.price);
 	if (typeof input.detail_display_preset === 'string') form.append('detail_display_preset', input.detail_display_preset);
 	if (typeof input.collection === 'string') form.append('collection', input.collection);

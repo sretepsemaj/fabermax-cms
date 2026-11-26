@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Palette Plan: Seven Colors for the Site, the Sections and the Admin
 
 Status: drafted 2026-10-31. C1 done (palette in the data), C2 done (palette

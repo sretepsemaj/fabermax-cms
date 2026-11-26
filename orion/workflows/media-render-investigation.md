@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Media render investigation
 
 Branch: `media-render-investigation`

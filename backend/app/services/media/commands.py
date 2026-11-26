@@ -25,7 +25,7 @@ from app.utils.time import utc_now
 
 # Fields copied as sent. Nullable ones are cleared by an empty form value.
 _TEXT_FIELDS = ("title", "description", "alt_text", "detail_display_preset", "media_role")
-_NULLABLE_FIELDS = ("price", "collection", "category")
+_NULLABLE_FIELDS = ("price", "size", "collection", "category")
 
 
 def save_admin_media_db(

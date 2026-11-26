@@ -45,6 +45,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			description: readTrimmed(form, 'description'),
 			alt_text: readTrimmed(form, 'alt_text'),
 			price: readTrimmed(form, 'price'),
+			size: form.has('size') ? String(form.get('size') ?? '') : undefined,
 			detail_display_preset: mediaRole === 'media_image' ? (readTrimmed(form, 'detail_display_preset') ?? 'square') : undefined,
 			collection: readTrimmed(form, 'collection') ?? readTrimmed(form, 'section'),
 			category: readTrimmed(form, 'category'),

@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Component Tokens
 
 This folder owns the first shared token foundation for the CMS component system.

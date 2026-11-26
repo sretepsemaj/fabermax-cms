@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Header Nav Polish Plan
 
 This doc transfers the context needed to build Step 03: Header & Navigation quickly and safely.

@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Import Organizer
 
 Status: first version 2026-10-29 (templates-plan.md, T5a). Code:

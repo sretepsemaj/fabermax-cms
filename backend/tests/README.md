@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Backend tests
 
 pytest, run from the repo root:

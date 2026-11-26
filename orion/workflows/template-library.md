@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # The Template Library: How FaberMax's Templates Are Kept, Grown and Checked
 
 Status: written 2026-10-30, after Ask Orion and the import organizer began

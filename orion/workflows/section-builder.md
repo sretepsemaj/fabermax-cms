@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Section Builder Contract
 
 Status: S4a and S4b, 2026-10-29. Operators use it in the page editor

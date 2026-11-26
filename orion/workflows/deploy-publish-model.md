@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Step 07 Publishing Model
 
 This is the durable product operating model for CMS publishing. It is not a code design doc.

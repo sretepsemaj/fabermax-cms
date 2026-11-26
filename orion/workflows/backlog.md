@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Backlog
 
 Things to fix or build later, so they are not forgotten and do not pull

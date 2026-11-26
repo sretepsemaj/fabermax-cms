@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Coordinated design families and the first roofing starter
 
 Update: the subsequently approved brand-led homepage has been extracted as

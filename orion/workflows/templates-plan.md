@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Templates Plan: Sections, Pages and Sites by Business Type
 
 Status: drafted 2026-10-29. T1 done (looks, tags, hints and sample text

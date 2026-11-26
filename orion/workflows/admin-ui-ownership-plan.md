@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Admin UI Ownership Plan
 
 ## 1. Purpose

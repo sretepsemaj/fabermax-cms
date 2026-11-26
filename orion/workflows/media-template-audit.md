@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Media Template Audit
 
 Branch: `media-template-audit`

@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Orion Domain Harness Blueprint
 
 This document turns the current Site Profile implementation into a reusable pattern for future Orion domains.

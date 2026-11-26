@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Page Rebuild Plan
 
 This doc defines the next Pages rebuild direction.

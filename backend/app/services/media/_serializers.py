@@ -25,6 +25,7 @@ def row_to_media_public_read(row: Media) -> dict[str, Any]:
         "description": row.description,
         "alt_text": row.alt_text,
         "price": row.price,
+        "size": row.size,
         "detail_display_preset": row.detail_display_preset,
 
         "collection": row.collection,

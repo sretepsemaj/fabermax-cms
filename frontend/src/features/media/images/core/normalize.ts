@@ -15,6 +15,7 @@ export function toImageMediaViewItem(item: MediaPublicItem): ImageMediaViewItem 
 		description: item.description || null,
 		alt_text: item.alt_text,
 		price: item.price,
+		size: item.size,
 		detail_display_preset: item.detail_display_preset,
 		collection: item.collection,
 		category: item.category,

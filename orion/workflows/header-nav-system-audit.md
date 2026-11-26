@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Header Nav System Audit
 
 Branch: `header-nav-components`

@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Header Nav Logo Investigation
 
 Branch: `header-nav-logo-investigation`

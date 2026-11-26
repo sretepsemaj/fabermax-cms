@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # The Page Builder: One Card for the Form, the Gallery and Orion
 
 Status: written 2026-10-30, after building Joyce's and Mary's home pages by

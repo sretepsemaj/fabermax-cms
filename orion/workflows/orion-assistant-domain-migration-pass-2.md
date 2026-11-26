@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Orion Assistant Domain Migration Pass 2
 
 This document captures the boundary-cleanup approach used to make the Orion admin assistant safer to extend with new domains like Header Nav.

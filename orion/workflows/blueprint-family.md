@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Blueprint v1: saving the approved visual direction
 
 Status: implemented on `feat/coordinated-design-starters`. Code-owned family,

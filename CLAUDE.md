@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # FaberMax CMS
 
 Multi-site website builder. FastAPI and SQLAlchemy backend in `backend/app`,
