@@ -24,5 +24,5 @@ Documented source roots: `frontend/src/designs/` · Test root: `frontend/tests/`
 | [architecture.md](architecture.md) | Layout and the domain code registry |
 | [TESTING.md](TESTING.md) | Testing policy |
 | [frontend/src/designs/](frontend/src/designs/README.md) | Five-screen page designs |
-| [backend/app/services/media/media.md](backend/app/services/media/media.md) | Picture details |
+| [backend/app/services/media/media.md](backend/app/services/media/media.md) | Picture Size and offline Squarespace recovery: CLI usage and focused verification |
 | [frontend/tests/](frontend/tests/README.md) | Tests of the documented source roots |

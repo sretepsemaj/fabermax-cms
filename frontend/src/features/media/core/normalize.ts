@@ -43,6 +43,8 @@ export function normalizeMediaPublicItem(input: unknown): MediaPublicItem {
 		description: asString(data.description),
 		alt_text: asString(data.alt_text),
 		price: asNullableString(data.price),
+		// @clause MED-SIZE-1
+		size: asNullableString(data.size),
 		detail_display_preset: asDetailDisplayPreset(data.detail_display_preset),
 
 		tags: asStringArray(data.tags),

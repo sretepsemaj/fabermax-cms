@@ -104,6 +104,9 @@ const collectionChoices = collectionOptions.length
 				<div class={PART} data-gallery-only>
 					<AdminSection collapsible cardKey="upload-piece" summary={t('admin.media.images.part.piece_summary', 'Price, materials, description, tags')} title={t('admin.media.images.part.piece', 'Piece details')}>
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start">
+							<AdminField label="Size" forId="size">
+								<AdminInput id="size" name="size" type="text" />
+							</AdminField>
 							<AdminField label={t('admin.media.images.price', 'Price')} forId="price">
 								<AdminInput id="price" name="price" type="text" />
 							</AdminField>
