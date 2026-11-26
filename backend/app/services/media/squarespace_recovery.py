@@ -29,6 +29,7 @@ def recover_details_db(db: Session, site_slug: str, folder: Path, *, apply: bool
             Media.media_type == 'image', Media.media_role == 'media_image',
         ).order_by(Media.id)).all()
         records: list[dict[str, Any]] = []
+        proposed: dict[int, dict[str, Any]] = {}
         for path in sorted(folder.glob('*.json')):
             category = path.stem.removesuffix('-series')
             for index, item in enumerate(json.loads(path.read_text(encoding='utf-8'))['items']):
@@ -42,20 +43,26 @@ def recover_details_db(db: Session, site_slug: str, folder: Path, *, apply: bool
                     record['status'] = 'unmatched' if not matches else 'ambiguous'
                     continue
                 piece = matches[0]
-                before = {'size': piece.size, 'price': piece.price, 'materials': list(piece.materials_json), 'description': piece.description}
+                before = proposed.get(piece.id, {
+                    'size': piece.size, 'price': piece.price,
+                    'materials': list(piece.materials_json), 'description': piece.description,
+                })
                 record.update(before=before, after=details if details is not None else before)
                 if details is None:
                     record['status'] = 'empty-body skip'
                     continue
                 record['status'] = 'change'
-                if apply:
+                proposed[piece.id] = dict(details)
+        totals = dict(Counter(record['status'] for record in records))
+        totals['total'] = len(records)
+        if apply:
+            for piece in pieces:
+                if piece.id in proposed:
+                    details = proposed[piece.id]
                     piece.size = details['size']
                     piece.price = details['price']
                     piece.description = details['description']
                     piece.materials_json = details['materials']
-        totals = dict(Counter(record['status'] for record in records))
-        totals['total'] = len(records)
-        if apply:
             db.commit()
         else:
             db.rollback()
