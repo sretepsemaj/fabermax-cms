@@ -51,6 +51,7 @@ const title = item.title || item.file || '';
 		</figure>
 		<div class="piece-words">
 			<h1 class="piece-title">{title}</h1>
+			{item.size ? <p class="piece-detail">{item.size}</p> : null}
 			{item.price ? <p class="piece-price">{item.price}</p> : null}
 			{item.description ? <p class="piece-description">{item.description}</p> : null}
 			{Array.isArray(item.materials) && item.materials.filter(Boolean).length ? (

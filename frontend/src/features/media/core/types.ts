@@ -25,6 +25,7 @@ export type MediaPublicItem = {
 	description: string;
 	alt_text: string;
 	price: string | null;
+	size: string | null;
 	detail_display_preset: MediaDetailDisplayPreset;
 
 	tags: string[];
@@ -77,6 +78,7 @@ export type AdminMediaImageItem = {
 	description?: string | null;
 	alt_text?: string;
 	price?: string | null;
+	size?: string | null;
 	sort_order?: number;
 	detail_display_preset?: MediaDetailDisplayPreset;
 	tags?: string[];

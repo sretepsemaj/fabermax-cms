@@ -42,6 +42,7 @@ export function mediaToImageMediaItem(input: unknown): ImageMediaItem {
 		description: media.description || null,
 		alt_text: media.alt_text,
 		price: media.price,
+		size: media.size,
 		detail_display_preset: media.detail_display_preset,
 		tags: media.tags,
 		materials: media.materials,

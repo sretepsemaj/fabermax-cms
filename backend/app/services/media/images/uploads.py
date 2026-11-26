@@ -90,6 +90,7 @@ def process_upload_db(
         description=request.description,
         alt_text=request.alt_text,
         price=request.price,
+        size=request.size,
         detail_display_preset=request.detail_display_preset,
         sort_order=request.sort_order,
         tags_json=split_csv(request.tags),
