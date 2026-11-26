@@ -19,6 +19,7 @@ MEDIA_PUBLIC_KEYS = {
     "description",
     "alt_text",
     "price",
+    "size",
     "detail_display_preset",
     "collection",
     "category",
@@ -33,7 +34,9 @@ MEDIA_ADMIN_ONLY_KEYS = {"status", "is_deleted", "deleted_at"}
 MEDIA_KEYS = MEDIA_PUBLIC_KEYS | MEDIA_ADMIN_ONLY_KEYS
 
 MEDIA_STR_KEYS = {"file_key", "file_path", "title", "description", "alt_text", "slug"}
-MEDIA_OPTIONAL_STR_KEYS = {"thumb_path", "mime_type", "price", "collection", "category"}
+MEDIA_OPTIONAL_STR_KEYS = {
+    "thumb_path", "mime_type", "price", "size", "collection", "category"
+}
 MEDIA_OPTIONAL_INT_KEYS = {"file_size", "width", "height"}
 MEDIA_TYPES = {"image"}
 MEDIA_ROLES = {"home_image", "content_image", "contact_image", "media_image", "site_logo"}
