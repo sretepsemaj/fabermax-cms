@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Site Config Card Apply System
 
 This note documents the current Site Identity & Theme workflow and the pattern Header Nav should follow next.

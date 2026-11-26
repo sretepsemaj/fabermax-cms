@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Orion
 
 Orion is the lightweight agent-engineering layer for this CMS project.

@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Agent entry point
 
 FaberMax CMS: a multi-site website builder. Read [CLAUDE.md](CLAUDE.md) for the layout, commands,

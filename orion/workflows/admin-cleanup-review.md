@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Admin Cleanup Review
 
 ## 1. Purpose

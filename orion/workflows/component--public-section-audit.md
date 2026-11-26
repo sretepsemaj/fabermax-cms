@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Public Section Component Audit
 
 ## Purpose

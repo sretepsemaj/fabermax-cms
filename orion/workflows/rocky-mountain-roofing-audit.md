@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Rocky Mountain Roofing: public-source baseline
 
 Update after the fictional starter: the user requested a private actual-data

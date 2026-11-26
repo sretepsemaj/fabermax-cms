@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Admin Component Audit
 
 ## 1. Purpose

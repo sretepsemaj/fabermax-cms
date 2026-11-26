@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Leave Your Website Subscription Plan
 
 Status: drafted 2026-10-27. Next: M1 (connect a GitHub repository).

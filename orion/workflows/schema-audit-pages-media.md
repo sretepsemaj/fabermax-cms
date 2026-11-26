@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Audit: pages, page templates, media
 
 Repo state: branch `feat/cms-foundation` at commit `1c38320`, audited read-only on 2026-10-26. Graded against the Schema Standard (M1-M8, S1-S8) in `site-tenancy-plan.md`. Behavior marked verified or probe-verified was confirmed by reading the code and, where noted, with throwaway scripts against a temporary database; those scripts were not kept.

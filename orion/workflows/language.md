@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Orion Domain Translation Workflow
 
 Use this checklist when cleaning up translations for an Orion assistant domain.

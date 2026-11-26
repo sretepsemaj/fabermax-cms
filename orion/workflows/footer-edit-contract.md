@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Footer Edit Contract
 
 ## Current Surface

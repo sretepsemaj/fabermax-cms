@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Agent-Built Sections Plan
 
 Status: drafted 2026-10-28. Done: S1 and S1c (the menu), S2a-c (text and

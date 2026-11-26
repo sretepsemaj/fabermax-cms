@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Private source-based website migration experiment
 
 Status: built on `feat/coordinated-design-starters`, following the user's

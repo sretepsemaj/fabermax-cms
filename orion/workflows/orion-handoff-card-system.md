@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Orion Handoff Card System
 
 This note defines the reusable assistant handoff pattern for card-to-card and step-to-step workflow transitions.

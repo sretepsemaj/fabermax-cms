@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Media `/work` query investigation
 
 Branch: `media-manager-default-role`

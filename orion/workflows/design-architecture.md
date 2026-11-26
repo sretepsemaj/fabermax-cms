@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Design Architecture: How a FaberMax Page Is Put Together
 
 Status: written 2026-10-29, before animations and more templates are

@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Step 07: Export & Deploy Audit
 
 ## Executive Summary

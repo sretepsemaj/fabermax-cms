@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # FaberMax Skin Spec: Picture First
 
 Nov 4, 2026 · Aaron Peters

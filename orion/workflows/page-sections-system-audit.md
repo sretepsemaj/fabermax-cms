@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Page Sections System Audit
 
 ## 1. Purpose

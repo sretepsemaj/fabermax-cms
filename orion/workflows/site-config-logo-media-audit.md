@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Site Config Logo + Media System Audit
 
 Branch: `site-config-logo-audit`

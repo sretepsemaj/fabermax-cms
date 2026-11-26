@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Schema Audit
 
 Phase 1 of `site-tenancy-plan.md`. Read-only audit of every model, API schema

@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Roofline Studio: the fictional roofing demonstration
 
 The original fictional example is retained. The user subsequently requested

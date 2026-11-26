@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Running the live CMS
 
 The live CMS runs on this VPS next to the development copy, apart from it:

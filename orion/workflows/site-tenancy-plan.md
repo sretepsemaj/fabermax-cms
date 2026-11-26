@@ -1,3 +1,9 @@
+---
+kind: reference
+domain: none
+status: current
+---
+
 # Site Tenancy and Schema Standardization Plan
 
 Status: Phases 0 to 7 done, 2026-10-27. Next: going live (see "Before going live"), then Phase 8.

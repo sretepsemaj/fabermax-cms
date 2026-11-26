@@ -1,3 +1,10 @@
+---
+kind: spec
+domain: TST
+status: current
+appendix: none
+---
+
 # Testing policy
 
 Every change is proven by tests before it merges. A test that cannot run fails and says why; it
