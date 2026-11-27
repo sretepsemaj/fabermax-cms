@@ -22,7 +22,8 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Screens](#screens) | DES-SCR-1 | 1 Current |
 | [Package](#package) | DES-PKG-1 | 1 Current |
 | [Templates](#templates) | DES-TPL-1, DES-TPL-2 | 2 Current |
-| [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2 | 2 Current |
+| [Picture page](#picture-page) | DES-PCE-1, DES-PCE-2, DES-PCE-3 | 3 Planned |
+| [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2, DES-CMS-3 | 2 Current, 1 Planned |
 
 ## Screens
 
@@ -75,6 +76,42 @@ written; a picture with none of them MUST still appear in its gallery category.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/library.ts` `Piece` · Verified by: `frontend/tests/designs/picture-first/templates/partial-details.test.ts` "DES-TPL-2: every category piece appears with only its nonblank details in order"
 
+## Picture page
+
+### DES-PCE-1
+
+**Each picture has its own page with its details as the artist wrote them.**
+A picture page MUST show the whole picture, its title, and then its size, medium, price and
+description, in that order, each only when set and exactly as written; a picture with none of them
+still has its page.
+
+*Why:* on Squarespace each picture carried the artist's own lines (size, medium, price), and
+visitors decide from them.
+
+Status: Planned · Verified by: not built
+
+### DES-PCE-2
+
+**A visitor can move through the gallery and ask about a picture.**
+A picture page MUST link to the previous and next picture of the same gallery, in the gallery's
+order, leaving out the link that does not exist at either end; MUST link back to its gallery; and
+MUST offer "Ask about this piece" for that picture.
+
+*Why:* visitors browse picture to picture, and the inquiry is what the site is for.
+
+Status: Planned · Verified by: not built
+
+### DES-PCE-3
+
+**The whole picture is in view on every screen.**
+On all five screens, upright and sideways pictures alike, the whole picture MUST be visible
+without scrolling or cropping when the page opens; on sideways screens the words sit beside the
+picture, on upright screens below it.
+
+*Why:* a painting cut off at the edge of a phone or laptop screen misrepresents it.
+
+Status: Planned · Verified by: not built
+
 ## CMS data
 
 ### DES-CMS-1
@@ -100,3 +137,13 @@ three, it MUST add the first other pictures in order until there are three.
 *Why:* the Featured checkbox is how the operator chooses Home's pictures.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `featuredPieces` · Verified by: `frontend/tests/designs/picture-first/cms.test.ts` "DES-CMS-2: zero, two, three, seven Featured, filtering and small libraries"
+
+### DES-CMS-3
+
+**A picture's description comes from the CMS too.**
+The translator MUST carry each picture's description, when not blank, exactly as written; the
+gallery category page does not show it.
+
+*Why:* some pictures carry a line the others do not, such as "Limited Edition of 65, Unframed".
+
+Status: Planned · Verified by: not built
