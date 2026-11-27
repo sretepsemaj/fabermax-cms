@@ -39,7 +39,7 @@ test('DES-CMS-1: eligibility precedes ordered dimension diagnostics', () => {
     assert.deepEqual(result.library.images, []);
     assert.deepEqual(result.problems, [`${item.title}: no width or height`]);
   }
-  assert.deepEqual(convert(fixture.media.map(m => ({ ...m, width: null }))).problems, fixture.media.map(m => `${m.title}: no width or height`));
+  assert.deepEqual(convert(fixture.media.map(m => ({ ...m, width: null }))).problems, fixture.media.filter(m => m.media_role === 'media_image').map(m => `${m.title}: no width or height`));
 });
 
 test('DES-CMS-1: optional details and tagline preserve only intended whitespace', () => {

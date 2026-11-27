@@ -14,7 +14,7 @@ const text = (v: unknown, f: string): string => { if (typeof v !== 'string' || !
 const object = (v: unknown, f: string): any => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw Error(`Content: invalid ${f}`); return v; };
 const optional = (v: unknown, f: string): string => { if (v === undefined) return ''; if (typeof v !== 'string') throw Error(`Content: invalid ${f}`); return esc(v); };
 /** Render validated story data without reading originals.
- * @clause DES-TPL-1
+ * @clause DES-TPL-1, DES-TPL-3
  */
 export async function renderContentStory(site: SkinSite, library: Library, content: ContentStoryContent, imageUrl: (image: LibraryImage) => string, documentUrl: (document: LibraryDocument) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const errors = checkContent(contentStoryTemplate, content);

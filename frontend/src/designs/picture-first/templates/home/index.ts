@@ -29,7 +29,7 @@ export async function renderHome(site: SkinSite, library: Library, content: Home
   if (!content.homeLinkLabel.trim()) fail('homeLinkLabel');
   const path = content.homeLinkPath;
   if (!/^\/(?:[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*\/?)?$/.test(path) || /[\s]/.test(path) || path.split('/').some(s => s === '.' || s === '..')) fail('homeLinkPath');
-  if (content.featuredPieces.length < 3 || content.featuredPieces.length > 6) fail('featuredPieces');
+  if (content.featuredPieces.length < 1 || content.featuredPieces.length > 6) fail('featuredPieces');
   const slides = Array.from(content.featuredPieces, (id, i) => {
     const field = `featuredPieces[${i}]`;
     if (typeof id !== 'string' || !id.trim()) fail(field);

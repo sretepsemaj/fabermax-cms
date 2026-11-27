@@ -1,3 +1,4 @@
+/** @clause DES-PAG-1 */
 export interface PageHead {
   lang?: string;
   description?: string;
@@ -8,6 +9,7 @@ export interface PageHead {
   robots?: string;
 }
 
+/** @clause DES-PAG-1 */
 export interface PageOptions {
   head?: PageHead;
   href?: (sitePath: string) => string;
@@ -19,10 +21,11 @@ const decode = (value: string): string => value.replace(/&(amp|lt|gt|quot|#39);/
 /** Apply optional context to the templates' generated document, never stored HTML.
  * Anchors are transformed only after original destination validation by renderers.
  * Images and scripts are deliberately untouched; active navigation is already selected.
+ * @clause DES-PAG-1
  */
 export function pageContext(html: string, options?: PageOptions): string {
   if (options?.href) {
-    html = html.replace(/(<a\b[^>]*\bhref=")([^" ]*)(")/g, (match, before: string, value: string, after: string) => {
+    html = html.replace(/(<a\b[^>]*\bhref=")([^"]*)(")/g, (match, before: string, value: string, after: string) => {
       const path = decode(value);
       if (!path.startsWith('/') || path.startsWith('//')) return match;
       if (!/^\/(?:[A-Za-z0-9_~.\-]+\/)*[A-Za-z0-9_~.\-]*\/?$/.test(path) || path.split('/').some(part => part === '.' || part === '..')) throw Error(`Page: invalid site path ${path}`);

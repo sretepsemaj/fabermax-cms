@@ -6,7 +6,10 @@ const text = (v: unknown, f: string): string => { if (typeof v !== 'string' || !
 const object = (v: unknown, f: string): any => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw Error(`Content: invalid ${f}`); return v; };
 const optional = (v: unknown, f: string): string => { if (v === undefined) return ''; if (typeof v !== 'string') throw Error(`Content: invalid ${f}`); return esc(v); };
 
-/** Blank-line bodies retain every part exactly; single-part bodies retain legacy markup. */
+/**
+ * Blank-line bodies retain every part exactly; single-part bodies retain legacy markup.
+ * @clause DES-TPL-3
+ */
 export function bodyHtml(value: string): string {
   return value.includes('\n\n') ? value.split('\n\n').map(part => `<p>${esc(part)}</p>`).join('') : esc(value);
 }
@@ -31,7 +34,10 @@ export function contentLink(library: Library, documentUrl: (document: NonNullabl
   };
 }
 
-/** Shared ordered, nested-validated story/contact trailing text markup. */
+/**
+ * Shared ordered, nested-validated story/contact trailing text markup.
+ * @clause DES-TPL-3
+ */
 export function renderTextSections(sections: TextSection[] | undefined, link: (value: unknown, field: string) => string): string {
   return Array.from(sections ?? []).map((value, i) => {
     const f = `textSections[${i}]`, s = object(value, f); let body: string;

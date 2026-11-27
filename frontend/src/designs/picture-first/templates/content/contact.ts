@@ -14,7 +14,7 @@ const text = (v: unknown, field: string): string => {
   return v;
 };
 /** One library image and ordered static contact details.
- * @clause DES-TPL-1
+ * @clause DES-TPL-1, DES-TPL-3
  */
 export async function renderContentContact(site: SkinSite, library: Library, content: ContentContactContent, imageUrl: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const errors = checkContent(contentContactTemplate, content);
