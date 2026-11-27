@@ -257,7 +257,12 @@ Classic gives them today.
 *Why:* switching a site is the point of the move; anything the new pages cannot show safely must
 still work.
 
-Status: Planned · Verified by: not built
+Implementation note: pictureFirstResponse and four public route branches connect explicitly
+opted-in sites; public-head.ts supplies pure metadata. The adapter is outside this spec's
+documented source root, so this is not a Current implementation claim. Test coverage and
+offline export evidence are recorded in frontend/tests/README.md. No sites were switched.
+
+Status: Planned
 
 ### DES-SWT-2
 
@@ -267,4 +272,10 @@ for byte what they are today, and the CMS MUST not load anything extra for them.
 
 *Why:* Wendy, Joyce and FaberMax stay as they are until each is moved on purpose.
 
-Status: Planned · Verified by: not built
+Implementation note: Classic markup is retained. The explicit picture-route exception adds
+one loadSiteConfig settings request, caught to null, and no new page/media-list requests for
+Classic. The zero-extra-load requirement remains unmet. The adapter is outside the documented
+source root. Test coverage and restored-base export comparison are recorded in
+frontend/tests/README.md. No sites were switched.
+
+Status: Planned

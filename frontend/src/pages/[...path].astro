@@ -1,11 +1,14 @@
 ---
 import { getSsrApiBaseUrl } from '../lib/ssr';
 import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';
+import { pictureFirstResponse, decodedSitePath } from '../features/pages/public/pictureFirst';
 import { loadCmsPage } from '../features/pages/public/ssr';
 import { withoutBasePath } from '../lib/publicPath';
 
 const requestedPath = withoutBasePath(Astro.url.pathname || '/');
 const { site, page } = await loadCmsPage(Astro, requestedPath);
+const pictureFirst = await pictureFirstResponse(Astro, site, decodedSitePath(requestedPath));
+if (pictureFirst) return pictureFirst;
 if (!page) Astro.response.status = 404;
 ---
 

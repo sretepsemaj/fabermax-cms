@@ -1,0 +1,69 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { resolve, dirname } from 'node:path';
+import { createServer } from 'vite';
+
+const root = resolve(import.meta.dirname, '../../../../');
+const fixture = JSON.parse(readFileSync(root + '/tests/designs/fixtures/mary/cms.json', 'utf8'));
+
+test('DES-SWT-1/2 production gates, loading, head, responses and sanitized fallback', { timeout: 20000 }, async () => {
+  const cacheDir = mkdtempSync(tmpdir() + '/picture-first-');
+  const modules = new Map([
+    [root + '/src/features/pages/public/api', "export const getCmsPages = o => globalThis.__pictureTest.load('pages', o)"],
+    [root + '/src/features/media/public/api', "export const getAllMedia = o => globalThis.__pictureTest.load('media', o)"],
+    [root + '/src/designs/picture-first/site', 'export const renderSitePage = i => globalThis.__pictureTest.render(i)'],
+    [root + '/src/lib/ssr', "export const getSsrApiBaseUrl = () => 'http://ssr/api'"],
+    [root + '/src/lib/publicPath', "export const fromSitePath = p => '/base' + p; export const withBasePath = p => '/base' + p; export const withoutBasePath = p => p.replace(/^\\/base/, '')"],
+  ]);
+  const server = await createServer({ root, configFile: false, envFile: false, cacheDir, logLevel: 'error', server: { middlewareMode: true, watch: null }, plugins: [{ name: 'boundaries', enforce: 'pre', resolveId(id, importer) { if (importer && id.startsWith('.')) { const p = resolve(dirname(importer), id).replace(/\.ts$/, ''); if (modules.has(p)) return '\0' + p; } }, load(id) { return modules.get(id.slice(1)); } }] });
+  const oldError = console.error;
+  const oldEnv = [process.env.CMS_LOCAL_DEMO, process.env.CMS_EXPORT_SNAPSHOT_DIR];
+  try {
+    const { pictureFirstResponse, decodedSitePath } = await server.ssrLoadModule(root + '/src/features/pages/public/pictureFirst.ts');
+    assert.equal(decodedSitePath('/bad%'), '/bad%');
+    const site = { ...fixture.site, identity: { ...fixture.site.identity, page_design: 'picture_first' } };
+    const astro = { locals: {}, url: new URL('https://cms/base/about/'), site: new URL('https://visitor/') };
+    let calls: [string, { apiBaseUrl: string; media_role?: string }][] = [], logs: unknown[][] = [];
+    let input: any, failure: string | undefined, kind = 'page';
+    console.error = (...args) => logs.push(args);
+    (globalThis as any).__pictureTest = {
+      load(name: string, options: { apiBaseUrl: string; media_role?: string }) { calls.push([name, options]); if (failure === name) throw Error('secret\nstack'); return fixture[name]; },
+      render(value: any) { input = value; if (failure === 'render') throw Error('secret'); return { kind, html: '<html>ok</html>' }; },
+    };
+    delete process.env.CMS_LOCAL_DEMO; delete process.env.CMS_EXPORT_SNAPSHOT_DIR;
+    for (const candidate of [null, { ...site, identity: {} }, ...['classic', 'unknown'].map(page_design => ({ ...site, identity: { page_design } }))]) {
+      assert.equal(await pictureFirstResponse(astro, candidate, '/about'), null); assert.equal(calls.length, 0);
+    }
+    assert.equal(await pictureFirstResponse({ ...astro, locals: { demoSignupUrl: '/signup' } }, site, '/about'), null);
+    process.env.CMS_LOCAL_DEMO = 'true'; process.env.CMS_EXPORT_SNAPSHOT_DIR = '/snapshot';
+    assert.equal(await pictureFirstResponse(astro, site, '/about'), null); assert.equal(calls.length, 0);
+    for (const [demo, snapshot] of [['true', ''], ['false', '/snapshot'], ['', '/snapshot']]) {
+      process.env.CMS_LOCAL_DEMO = demo; process.env.CMS_EXPORT_SNAPSHOT_DIR = snapshot;
+      const response = await pictureFirstResponse(astro, site, '/about/');
+      assert.equal(response.status, 200); assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8');
+      assert.equal(await response.text(), '<html>ok</html>');
+    }
+    assert.equal(input.path, '/about'); assert.deepEqual(input.media, fixture.media);
+    assert.equal(input.page.canonical, 'https://visitor/base/about/');
+    assert.equal(input.href('/pastels'), '/base/pastels'); assert.equal(input.imageUrl('/media/a'), '/base/media/a');
+    assert.ok(calls.every(([, options]) => options.apiBaseUrl === 'http://ssr/api' && options.media_role === undefined));
+    for (kind of ['not_found', 'classic']) assert.equal(await pictureFirstResponse(astro, site, '/about'), null);
+    for (failure of ['pages', 'media', 'render']) {
+      logs = []; assert.equal(await pictureFirstResponse(astro, site, '/about'), null); assert.equal(logs.length, 1); assert.ok(!JSON.stringify(logs).includes('secret'));
+    }
+  } finally {
+    console.error = oldError; delete (globalThis as any).__pictureTest;
+    for (const [i, name] of ['CMS_LOCAL_DEMO', 'CMS_EXPORT_SNAPSHOT_DIR'].entries()) { if (oldEnv[i] === undefined) delete process.env[name]; else process.env[name] = oldEnv[i]; }
+    await server.close(); rmSync(cacheDir, { recursive: true, force: true });
+  }
+});
+
+test('DES-SWT-1/2 all four branches precede Classic loading/status', () => {
+  for (const [route, after] of [['index.astro', 'await loadFeaturedImages'], ['[...path].astro', 'if (!page)'], ['[collection]/[category]/index.astro', '\n---\n'], ['[collection]/[category]/[slug].astro', 'await loadCategoryImages']]) {
+    const source = readFileSync(root + '/src/pages/' + route, 'utf8');
+    assert.ok(source.indexOf('await pictureFirstResponse') < source.indexOf(after));
+    assert.match(source, /if \(pictureFirst\) return pictureFirst/);
+  }
+});
