@@ -25,6 +25,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Picture page](#picture-page) | DES-PCE-1, DES-PCE-2, DES-PCE-3 | 3 Current |
 | [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2, DES-CMS-3 | 3 Current |
 | [Site settings](#site-settings) | DES-SET-1, DES-SET-2 | 2 Planned |
+| [Pages from the CMS](#pages-from-the-cms) | DES-MAP-1, DES-MAP-2, DES-MAP-3, DES-TPL-3, DES-PAG-1 | 5 Planned |
 
 ## Screens
 
@@ -177,3 +178,65 @@ keep.
 Optional tagline storage, validation, admin editing and export transport are built alongside the page design settings. The portable `frontend/src/designs/picture-first/cms.ts` translator reads identity.tagline; node tests in `frontend/tests/designs/picture-first/cms.test.ts` passed for conflicting SEO and existing empty/nonempty skin behavior. Backend persistence and frontend siteConfig tests accompany this preparation. Most implementation is outside the documented source root `frontend/src/designs/`, preventing Current evidence here. Visitor activation is deferred.
 
 Status: Planned
+
+## Pages from the CMS
+
+### DES-MAP-1
+
+**Each public page of a Picture First site has its Picture First page.**
+For a site path, the designs MUST pick the page from the CMS's own pages and pictures: the home
+page becomes Home; a gallery page with gallery pages under it becomes the gallery index, with
+those pages in menu order and each cover the first picture of its gallery; any other gallery page
+becomes its gallery; a gallery picture's path becomes its picture page, linking back to its
+gallery and asking through the contact page; a content page becomes a story page; a contact page
+becomes the contact page. A path with no page is not found. A page the designs cannot draw
+faithfully is reported and left to Classic, never drawn with parts missing.
+
+*Why:* switching a site must give every one of its pages the new look, and must never lose content.
+
+Status: Planned · Verified by: not built
+
+### DES-MAP-2
+
+**A page shows what the CMS holds, nothing invented and nothing dropped.**
+Story and contact pages MUST be made from the page's own sections in order: a section with a
+photo becomes a picture section, a text section becomes text, a list of links becomes links, and
+contact details (email, phone, address, hours) become the contact details; text is kept exactly
+as written, paragraphs split at blank lines. Pictures beside text are only the photos the page
+itself holds.
+
+*Why:* the operator chose to follow the CMS: what is edited in the admin is what visitors see.
+
+Status: Planned · Verified by: not built
+
+### DES-MAP-3
+
+**Section photos are drawn like gallery pictures, but never shown as pieces.**
+A photo a page section uses MUST be found among the site's public pictures by its file path and
+drawn at its own size and alt text; it never appears in a gallery, on Home or as a picture page.
+
+*Why:* About and Contact show the artist's portrait and the contact photo, which are not for sale.
+
+Status: Planned · Verified by: not built
+
+### DES-TPL-3
+
+**Story and contact pages fit any amount of content.**
+A story page MUST accept zero to four picture sections and any text after them; a contact page
+MAY carry text sections after its details. With three or four picture sections and no contact
+text, the HTML stays exactly the builder's.
+
+*Why:* About has one portrait and many text blocks; Press has no pictures at all.
+
+Status: Planned · Verified by: not built
+
+### DES-PAG-1
+
+**Every Picture First page carries what the site needs around it.**
+Given the page's language, description, canonical address and share details, and a function that
+turns a site path into its address, a page MUST put them in its head and send every site link and
+picture through that function; given none, it MUST stay exactly as drawn today.
+
+*Why:* search engines, sharing and sites served under a path prefix need these on every page.
+
+Status: Planned · Verified by: not built
