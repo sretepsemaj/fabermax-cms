@@ -68,7 +68,7 @@ test("DES-SCR-1: navigation failure is labeled, not a missing browser", async ()
   await assert.rejects(forEachScreen(new URL("./nonexistent-scr-test-1.html", import.meta.url).href, () => {
     assert.fail("must not check failed navigation");
   }), (error: Error) => {
-    assert.match(error.message, /phone.*390.*844.*no-preference/);
+    assert.match(error.message, new RegExp('phone.*390.*844.*no-preference'));
     assert.match(String(error.cause), /ERR_FILE_NOT_FOUND/);
     assert.doesNotMatch(error.message, /browser is missing/);
     return true;

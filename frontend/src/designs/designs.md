@@ -22,8 +22,8 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Screens](#screens) | DES-SCR-1 | 1 Current |
 | [Package](#package) | DES-PKG-1 | 1 Current |
 | [Templates](#templates) | DES-TPL-1, DES-TPL-2 | 2 Current |
-| [Picture page](#picture-page) | DES-PCE-1, DES-PCE-2, DES-PCE-3 | 3 Planned |
-| [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2, DES-CMS-3 | 2 Current, 1 Planned |
+| [Picture page](#picture-page) | DES-PCE-1, DES-PCE-2, DES-PCE-3 | 3 Current |
+| [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2, DES-CMS-3 | 3 Current |
 
 ## Screens
 
@@ -35,7 +35,7 @@ Every page a design draws MUST be checked in a real browser at the five screens 
 
 *Why:* a site is seen on phones and tablets turned either way as often as on a laptop.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/screens/screens.ts` `SCREENS`, `TESTED_SIZES`, `screenFor`, `screensCss`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts` "DES-SCR-1 DES-CMS-1: Mary five renderers at every screen and motion, including below-fold content" (Chromium, ten screen/motion cases); `frontend/tests/designs/picture-first/templates/home.test.ts` "DES-SCR-1 DES-TPL-1: actual documents at ten screen/motion cases and no JavaScript"
+Status: Current · Implemented by: `frontend/src/designs/picture-first/screens/screens.ts` `SCREENS`, `TESTED_SIZES`, `screenFor`, `screensCss`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts` "DES-SCR-1 DES-CMS-1: Mary five renderers at every screen and motion, including below-fold content" (Chromium, ten screen/motion cases); `frontend/tests/designs/picture-first/templates/home.test.ts` "DES-SCR-1 DES-TPL-1: actual documents at ten screen/motion cases and no JavaScript"; `frontend/tests/designs/picture-first/templates/piece-screens.test.ts` "DES-PCE-3 DES-SCR-1: Mary pictures at five screens, both motion settings and no JavaScript" (Chromium, 40 picture/screen/motion/JavaScript cases)
 
 ## Package
 
@@ -88,7 +88,7 @@ still has its page.
 *Why:* on Squarespace each picture carried the artist's own lines (size, medium, price), and
 visitors decide from them.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaPiece`, `MediaPieceContent`, `mediaPieceTemplate` · Verified by: `frontend/tests/designs/picture-first/templates/media-piece.test.ts` "DES-PCE-1 DES-PCE-2: declaration, Mary details, escaping and validation"
 
 ### DES-PCE-2
 
@@ -99,7 +99,7 @@ MUST offer "Ask about this piece" for that picture.
 
 *Why:* visitors browse picture to picture, and the inquiry is what the site is for.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaPiece`, `pieceNeighbours` · Verified by: `frontend/tests/designs/picture-first/templates/media-piece.test.ts` "DES-PCE-2: original neighbours skip other categories and absent pieces without wrapping"
 
 ### DES-PCE-3
 
@@ -110,7 +110,7 @@ picture, on upright screens below it.
 
 *Why:* a painting cut off at the edge of a phone or laptop screen misrepresents it.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/Piece.css.ts`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaPiece` · Verified by: `frontend/tests/designs/picture-first/templates/piece-screens.test.ts` "DES-PCE-3 DES-SCR-1: Mary pictures at five screens, both motion settings and no JavaScript" (Chromium, 40 picture/screen/motion/JavaScript cases)
 
 ## CMS data
 
@@ -146,4 +146,4 @@ gallery category page does not show it.
 
 *Why:* some pictures carry a line the others do not, such as "Limited Edition of 65, Unframed".
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/library.ts` `Piece` · Verified by: `frontend/tests/designs/picture-first/cms-description.test.ts` "DES-CMS-3: description preserved exactly or omitted, with unchanged category HTML"

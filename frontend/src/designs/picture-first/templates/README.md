@@ -14,5 +14,5 @@ status: current
 | [content/](content/README.md) | Current | DES | Story and Contact |
 | [home/](home/README.md) | Current | DES | Clock-driven Home |
 | `index.ts` | Current | — | Public declarations and rendering |
-| [media/](media/README.md) | Current | DES | Gallery index and category |
+| [media/](media/README.md) | Current | DES | Gallery index, category and portable picture page (renderMediaPiece, pieceNeighbours, MediaPieceContent, mediaPieceTemplate) |
 | `template-contract.ts` | Current | — | Template declarations and shallow validation |

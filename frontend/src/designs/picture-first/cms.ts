@@ -9,7 +9,7 @@ const eligible = (item: MediaPublicItem) => item.media_type === 'image' && item.
 
 /**
  * Translate public data without routing or mutating it.
- * @clause DES-CMS-1
+ * @clause DES-CMS-1, DES-CMS-3
  */
 export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicItem[]): { site: SkinSite; library: Library; problems: string[] } {
   const problems: string[] = [];
@@ -23,7 +23,7 @@ export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicIt
     }
     const medium = item.materials.filter(nonblank).map(value => value.trim()).join(', ');
     images.push({ id: String(item.id), original: item.file_path, width, height, title: item.title, category: item.category!, alt: nonblank(item.alt_text) ? item.alt_text : item.title,
-      piece: { ...(medium ? { medium } : {}), ...(nonblank(item.size) ? { size: item.size } : {}), ...(nonblank(item.price) ? { price: item.price } : {}) } });
+      piece: { ...(medium ? { medium } : {}), ...(nonblank(item.size) ? { size: item.size } : {}), ...(nonblank(item.price) ? { price: item.price } : {}), ...(nonblank(item.description) ? { description: item.description } : {}) } });
   }
   return {
     site: { name: site.identity.site_name, tagline: site.seo_defaults?.description?.trim() || '', nav: pages.filter(page => page.published && page.show_in_nav && page.nav_parent_id == null)

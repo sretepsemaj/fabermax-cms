@@ -1,8 +1,9 @@
-/** @clause DES-PKG-1, DES-TPL-2 */
+/** @clause DES-CMS-3, DES-PKG-1, DES-TPL-2 */
 export interface Piece {
   readonly medium?: string;
   readonly size?: string;
   readonly price?: string;
+  readonly description?: string;
 }
 /** @clause DES-PKG-1 */
 export interface LibraryImage {
