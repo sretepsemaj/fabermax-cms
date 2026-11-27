@@ -2,6 +2,7 @@ import { PICTURE_FIRST_CURVE } from "../motion/curve.ts";
 import base from './base.css.ts';
 import Home from './Home.css.ts';
 import Media from './Media.css.ts';
+import Piece from './Piece.css.ts';
 import Content from './Content.css.ts';
 
 /** @clause DES-PKG-1 */
@@ -43,6 +44,6 @@ export const pictureFirst = {
     return `<nav class="h-foot" aria-label="Pages">${links(site)}</nav>`;
   },
   styles: {
-    base, Home, Media, Content,
+    base, Home, Media, Content, Piece,
   },
 };

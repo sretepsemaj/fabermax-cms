@@ -5,7 +5,7 @@ export type SlotType = 'string' | 'number' | 'boolean' | 'array' | 'object';
 export interface TemplateSlot { type: SlotType; required: boolean }
 export type TemplateDeclaration = (
   | { name: 'Home'; view: null }
-  | { name: 'Media'; view: 'index' | 'category' }
+  | { name: 'Media'; view: 'index' | 'category' | 'piece' }
   | { name: 'Content'; view: 'story' | 'contact' }
 ) & {
   slots: Record<string, TemplateSlot>;
@@ -31,7 +31,7 @@ export function defineTemplate(input: unknown): TemplateDeclaration {
   }
   if (!['Home', 'Media', 'Content'].includes(input.name as string)) fail('name', 'must be Home, Media, or Content');
   const validView = input.name === 'Home' ? input.view === null
-    : input.name === 'Media' ? input.view === 'index' || input.view === 'category'
+    : input.name === 'Media' ? input.view === 'index' || input.view === 'category' || input.view === 'piece'
     : input.view === 'story' || input.view === 'contact';
   if (!validView) fail('view', `is invalid for ${name}`);
   if (!record(input.slots)) return fail('slots', 'must be a record');

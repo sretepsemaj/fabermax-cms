@@ -12,8 +12,8 @@ import { checkStylesheets } from '../../../../src/designs/picture-first/screens/
 test('DES-TPL-1, DES-TPL-1: package assets, reference tokens and system-selected CSS', async () => {
   assert.equal(skin.curve, PICTURE_FIRST_CURVE);
   assert.deepEqual(skin.symbols, []);
-  assert.deepEqual(Object.keys(skin.styles), ['base', 'Home', 'Media', 'Content']);
-  assert.equal(new Set(Object.values(skin.styles).map(String)).size, 4);
+  assert.deepEqual(Object.keys(skin.styles), ['base', 'Home', 'Media', 'Content', 'Piece']);
+  assert.equal(new Set(Object.values(skin.styles).map(String)).size, 5);
   const css = skin.styles;
   for (const palette of Object.values(skin.tokens.colors)) for (const [key, value] of Object.entries(palette)) {
     assert.ok(css.base.includes(`--${key}: ${value}`));

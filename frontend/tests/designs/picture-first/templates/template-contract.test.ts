@@ -13,7 +13,7 @@ function sample(): TemplateDeclaration {
 
 test('DES-TPL-1 / DES-TPL-1 identities, both drivers and grid permissions', () => {
   const identities = [{ name: 'Home', view: null }, { name: 'Media', view: 'index' },
-    { name: 'Media', view: 'category' }, { name: 'Content', view: 'story' }, { name: 'Content', view: 'contact' }];
+    { name: 'Media', view: 'category' }, { name: 'Media', view: 'piece' }, { name: 'Content', view: 'story' }, { name: 'Content', view: 'contact' }];
   for (const identity of identities) for (const driver of ['clock', 'scroll']) for (const allowsGrid of [false, true]) {
     const input = { ...sample(), ...identity, driver, allowsGrid };
     if (allowsGrid && !(identity.name === 'Media' && identity.view === 'index')) assert.throws(() => defineTemplate(input), /grid.*(Home|Media|Content)/);
