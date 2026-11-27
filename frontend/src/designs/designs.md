@@ -185,7 +185,8 @@ Status: Planned
 
 **Each public page of a Picture First site has its Picture First page.**
 For a site path, the designs MUST pick the page from the CMS's own pages and pictures: the home
-page becomes Home; a gallery page with gallery pages under it becomes the gallery index, with
+page becomes Home, which shows only the Featured pictures and one link, by design (the home page's
+other sections are not drawn; their content is on About and Contact); a gallery page with gallery pages under it becomes the gallery index, with
 those pages in menu order and each cover the first picture of its gallery; any other gallery page
 becomes its gallery; a gallery picture's path becomes its picture page, linking back to its
 gallery and asking through the contact page; a content page becomes a story page; a contact page
