@@ -14,3 +14,12 @@ status: current
 | `contact.ts` | Current | DES-TPL-1 | Contact renderer |
 | `index.ts` | Current | — | Public declarations and rendering |
 | `story.ts` | Current | DES-TPL-1 | Story renderer |
+| `text.ts` | Current | — | Shared validated text/link rendering and exact blank-line paragraph splitting |
+
+Story accepts zero to four picture sections, followed by ordered text sections.
+Contact optionally draws the same text, questions and links after its static details.
+Bodies split on `\n\n` without trimming; bodies without blank lines retain their
+previous serialization. Contact details retain their static serialization.
+These renderer extensions are covered by
+`frontend/tests/designs/picture-first/templates/content-flexible.test.ts`;
+CMS mapping and document context remain unimplemented.

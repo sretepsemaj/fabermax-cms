@@ -22,7 +22,7 @@ export type TextSection =
 export interface ContentStoryContent {
   title: string;
   intro?: string;
-  /** Three or four picture sections; the renderer enforces length, not the shallow declaration. */
+  /** Zero to four picture sections; the renderer enforces length, not the shallow declaration. */
   sections: StorySection[];
   textSections?: TextSection[];
 }
@@ -35,6 +35,7 @@ export interface ContentContactContent {
   details: ContactDetail[];
   /** Required mailto address, not an optional form alternative. */
   emailLink: string;
+  textSections?: TextSection[];
 }
 
 /**
@@ -51,6 +52,6 @@ export const contentStoryTemplate = defineTemplate({
  */
 export const contentContactTemplate = defineTemplate({
   name: 'Content', view: 'contact', driver: 'scroll', allowsGrid: false,
-  slots: { title: { type: 'string', required: true }, intro: { type: 'string', required: false }, image: { type: 'string', required: true }, details: { type: 'array', required: true }, emailLink: { type: 'string', required: true } },
+  slots: { title: { type: 'string', required: true }, intro: { type: 'string', required: false }, image: { type: 'string', required: true }, details: { type: 'array', required: true }, emailLink: { type: 'string', required: true }, textSections: { type: 'array', required: false } },
   layouts: Object.fromEntries(SCREENS.map(s => [s.name, 'picture-first-content-contact'])),
 });
