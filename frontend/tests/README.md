@@ -20,6 +20,8 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 |---|---|
 | `features/siteConfig/core/normalize.test.ts` | DES-SET-1/2 identity normalization and production wiring |
 | `features/siteConfig/admin/forms/siteConfigForm.test.ts` | DES-SET-1/2 saved form settings and admin controls |
+| `designs/picture-first/public-head.test.ts` | DES-SWT-1: pure metadata precedence, pieces and escaped rendering |
+| `features/pages/public/pictureFirst.test.ts` | DES-SWT-1/2: production Vite boundary tests, eligibility, fallbacks and four branch positions |
 | `designs/picture-first/site.test.ts` | DES-MAP-1..3, DES-PAG-1: published routing, fixture sections, isolated photos, fallbacks, typed sections and SEO precedence |
 | `designs/picture-first/site-screens.test.ts` | DES-SCR-1, DES-MAP-2: mapped Mary About, Press and Contact, ten screen/motion cases, local images and below-fold text |
 | `designs/picture-first/cms.test.ts` | DES-CMS-1, DES-CMS-2: Mary conversion, navigation, diagnostics and Featured selection |
@@ -34,3 +36,25 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/skin/` | DES-TPL-1: chrome escaping, palettes and reduced motion |
 | `designs/picture-first/motion/` | DES-SCR-1: curves, clocks, scroll drivers and real-browser safety |
 | `designs/fixtures/mary/` | Immutable CMS JSON and WebP assets |
+
+## Public switch evidence
+
+Passed `node /fas/acceptance/run-behavior.mjs`: actual-adapter boundary checks,
+the two switch node:test files, five focused backend export tests, focused Ruff,
+Pyright, and Astro check (zero errors). Passed `node /fas/acceptance/run-export.mjs`:
+three real offline Mary builds using temporary writable HOME/Astro/Vite caches,
+`/base`, and `https://visitor.example.test`. Home, About, Press, Contact, Pastels,
+Landscapes and the Chaco picture were Picture First with fixture prose/details,
+canonical/share metadata, prefixed links/images and copied portrait/contact files.
+Classic output matched byte-for-byte against the same snapshot with all four
+carried base route files restored (excluding unpublished prepared export source).
+Full builds are deliberately delegated to this independent acceptance, not repeated
+inside each unit test. All child processes have finite timeouts.
+
+`backend/tests/services/export/test_picture_first.py` proves prepared branches and
+anchors survive the existing patcher, and recursive discovery/copy includes gallery
+and section photos using temporary files. No export production change was needed.
+No sites, defaults or stored settings were switched. The Classic picture route alone
+adds exactly one caught site-settings request, but no new page/media-list requests.
+DES-SWT-1/2 remain Planned: the adapter is outside the documented source root and
+the picture-route exception does not meet DES-SWT-2's zero-extra-load requirement.

@@ -9,11 +9,14 @@ import { mediaPublicHref } from '../features/media/core/mediaPaths';
 import { withBasePath } from '../lib/publicPath';
 import type { ImageMediaItem } from '../features/media/images/core/types';
 import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';
+import { pictureFirstResponse } from '../features/pages/public/pictureFirst';
 import { loadCmsPage } from '../features/pages/public/ssr';
 
 let featured: ImageMediaItem[] = [];
 const apiBaseUrl = getSsrApiBaseUrl(Astro);
 const cmsHome = await loadCmsPage(Astro, '/');
+const pictureFirst = await pictureFirstResponse(Astro, cmsHome.site, '/');
+if (pictureFirst) return pictureFirst;
 const hasCmsHome = cmsHome.page !== null;
 
 try {

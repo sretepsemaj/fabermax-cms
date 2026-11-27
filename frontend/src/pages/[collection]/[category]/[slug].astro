@@ -3,6 +3,8 @@ import Layout from '../../../layouts/BaseLayout.astro';
 
 import { fromSitePath } from '../../../lib/publicPath';
 import { loadCategoryImages } from '../../../features/media/images/public/ssr';
+import { pictureFirstResponse, decodedSitePath } from '../../../features/pages/public/pictureFirst';
+import { loadSiteConfig } from '../../../features/pages/public/ssr';
 import { loadPage } from '../../../features/pages/public/ssr';
 import PieceDetail from '../../../features/media/images/public/components/PieceDetail.astro';
 import type { ImageMediaItem } from '../../../features/media/images/core/types';
@@ -12,6 +14,10 @@ export const prerender = false;
 const collection = Astro.params.collection ? String(Astro.params.collection) : '';
 const category = Astro.params.category ? String(Astro.params.category) : '';
 const slug = Astro.params.slug ? String(Astro.params.slug) : '';
+
+const site = await loadSiteConfig(Astro).catch(() => null);
+const pictureFirst = await pictureFirstResponse(Astro, site, decodedSitePath(`/${collection}/${category}/${slug}`));
+if (pictureFirst) return pictureFirst;
 
 // The piece and the rest of its category (for the arrows and "More ..."), in the site's order.
 let categoryPieces: ImageMediaItem[] = [];

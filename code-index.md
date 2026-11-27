@@ -89,6 +89,14 @@ Tests: `frontend/tests/designs/picture-first/site.test.ts`
 | <a id="frontend-src-designs-picture-first-page-photos-ts--nonblank"></a>`nonblank` | function · exported | — | `frontend/src/designs/picture-first/sections.ts`, `frontend/src/designs/picture-first/site.ts` |
 | <a id="frontend-src-designs-picture-first-page-photos-ts--pagephotos"></a>`pagePhotos` | function · exported | [DES-MAP-3](clause-index.md#des-map-3) | `frontend/src/designs/picture-first/sections.ts` |
 
+## <a id="frontend-src-designs-picture-first-public-head-ts"></a>`frontend/src/designs/picture-first/public-head.ts`
+
+Tests: `frontend/tests/designs/picture-first/public-head.test.ts`
+
+| Declaration | Kind | Clauses | Referenced from |
+|---|---|---|---|
+| <a id="frontend-src-designs-picture-first-public-head-ts--publicpagehead"></a>`publicPageHead` | function · exported | — | — |
+
 ## <a id="frontend-src-designs-picture-first-screens-resolve-screen-media-ts"></a>`frontend/src/designs/picture-first/screens/resolve-screen-media.ts`
 
 Tests: `frontend/tests/designs/picture-first/motion/clock.test.ts`, `frontend/tests/designs/picture-first/motion/scroll.test.ts`, `frontend/tests/designs/picture-first/screens/resolve-screen-media.test.ts`, `frontend/tests/designs/picture-first/skin/picture-first.test.ts`
@@ -283,11 +291,11 @@ Tests: `frontend/tests/designs/picture-first/cms-description.test.ts`, `frontend
 
 ## <a id="frontend-src-designs-picture-first-templates-page-head-ts"></a>`frontend/src/designs/picture-first/templates/page-head.ts`
 
-Tests: `frontend/tests/designs/picture-first/templates/page-head.test.ts`
+Tests: `frontend/tests/designs/picture-first/public-head.test.ts`, `frontend/tests/designs/picture-first/templates/page-head.test.ts`
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
-| <a id="frontend-src-designs-picture-first-templates-page-head-ts--pagehead"></a>`PageHead` | interface · exported | [DES-PAG-1](clause-index.md#des-pag-1) | `frontend/src/designs/picture-first/site.ts` |
+| <a id="frontend-src-designs-picture-first-templates-page-head-ts--pagehead"></a>`PageHead` | interface · exported | [DES-PAG-1](clause-index.md#des-pag-1) | `frontend/src/designs/picture-first/public-head.ts`, `frontend/src/designs/picture-first/site.ts` |
 | <a id="frontend-src-designs-picture-first-templates-page-head-ts--pageoptions"></a>`PageOptions` | interface · exported | [DES-PAG-1](clause-index.md#des-pag-1) | `frontend/src/designs/picture-first/templates/content/contact.ts`, `frontend/src/designs/picture-first/templates/content/story.ts`, `frontend/src/designs/picture-first/templates/home/index.ts`, `frontend/src/designs/picture-first/templates/media/index.ts` |
 | <a id="frontend-src-designs-picture-first-templates-page-head-ts--escape"></a>`escape` | function | — | — |
 | <a id="frontend-src-designs-picture-first-templates-page-head-ts--decode"></a>`decode` | function | — | — |

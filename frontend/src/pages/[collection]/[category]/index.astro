@@ -2,6 +2,7 @@
 import { getSsrApiBaseUrl } from '../../../lib/ssr';
 import CmsPageRenderer from '../../../features/pages/public/components/CmsPageRenderer.astro';
 import CategoryListing from '../../../features/media/images/public/components/CategoryListing.astro';
+import { pictureFirstResponse, decodedSitePath } from '../../../features/pages/public/pictureFirst';
 import { loadCmsPage } from '../../../features/pages/public/ssr';
 
 export const prerender = false;
@@ -14,6 +15,8 @@ const apiBaseUrl = getSsrApiBaseUrl(Astro);
 // is rendered here; without one, the address lists the category.
 const requestedPath = `/${collection}/${category}`;
 const { site, page } = await loadCmsPage(Astro, requestedPath);
+const pictureFirst = await pictureFirstResponse(Astro, site, decodedSitePath(requestedPath));
+if (pictureFirst) return pictureFirst;
 ---
 
 {page ? (
