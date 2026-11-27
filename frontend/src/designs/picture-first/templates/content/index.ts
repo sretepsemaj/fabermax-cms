@@ -1,0 +1,56 @@
+export { renderContentContact } from './contact.ts';
+export { renderContentStory } from './story.ts';
+import { defineTemplate } from '../template-contract.ts';
+import { SCREENS } from '../../screens/screens.ts';
+
+/** Exactly one destination: site path, address, or library document ID. */
+export type Link = { label: string } & (
+  | { path: string; address?: never; document?: never }
+  | { address: string; path?: never; document?: never }
+  | { document: string; path?: never; address?: never }
+);
+/** Short body preferred (long imported prose is preserved), library image ID; alternating sides. */
+export type StorySection = { heading: string; body: string; image: string; link?: Link } & (
+  | { number: number; eyebrow?: never }
+  | { eyebrow: string; number?: never }
+);
+/** Any number follow pictures as plain scrolling text, without the picture curve. */
+export type TextSection =
+  | { kind: 'text'; heading?: string; body: string }
+  | { kind: 'questions'; questions: { question: string; answer: string }[] }
+  | { kind: 'links'; title: string; intro?: string; links: Link[] };
+export interface ContentStoryContent {
+  title: string;
+  intro?: string;
+  /** Three or four picture sections; the renderer enforces length, not the shallow declaration. */
+  sections: StorySection[];
+  textSections?: TextSection[];
+}
+export interface ContactDetail { label: string; text: string }
+export interface ContentContactContent {
+  title: string;
+  intro?: string;
+  /** Library image ID. */
+  image: string;
+  details: ContactDetail[];
+  /** Required mailto address, not an optional form alternative. */
+  emailLink: string;
+}
+
+/**
+ * Declaration only.
+ */
+export const contentStoryTemplate = defineTemplate({
+  name: 'Content', view: 'story', driver: 'scroll', allowsGrid: false,
+  slots: { title: { type: 'string', required: true }, intro: { type: 'string', required: false }, sections: { type: 'array', required: true }, textSections: { type: 'array', required: false } },
+  layouts: Object.fromEntries(SCREENS.map(s => [s.name, 'picture-first-content-story'])),
+});
+
+/**
+ * Declaration only.
+ */
+export const contentContactTemplate = defineTemplate({
+  name: 'Content', view: 'contact', driver: 'scroll', allowsGrid: false,
+  slots: { title: { type: 'string', required: true }, intro: { type: 'string', required: false }, image: { type: 'string', required: true }, details: { type: 'array', required: true }, emailLink: { type: 'string', required: true } },
+  layouts: Object.fromEntries(SCREENS.map(s => [s.name, 'picture-first-content-contact'])),
+});

@@ -1,28 +1,28 @@
 ---
 kind: spec
 domain: DES
-status: planned
+status: current
 appendix: none
 ---
 
 # Five-screen page designs
 
-**Status:** Planned. Governing spec for the `DES` domain
+**Status:** Current. Governing spec for the `DES` domain
 ([registry](../../../architecture.md#domain-code-registry)), covering `frontend/src/designs/`.
 
 The Picture First page designs, moved from the FaberMax CMS builder, draw a site's public pages
 for five screens: phone and tablet, each upright and sideways, and laptop. The builder's code as
-of commit `c8d7663` is kept unchanged in `reference/picture-first/` until the move is finished;
-"as the builder did" below means that code.
+of commit `c8d7663` is the immutable comparison baseline;
+"as the builder did" below means that code. This package is not yet consumed by CMS pages.
 
 ## Contents
 
 | Area | Clauses | Status |
 |---|---|---|
-| [Screens](#screens) | DES-SCR-1 | 1 Planned |
-| [Package](#package) | DES-PKG-1 | 1 Planned |
-| [Templates](#templates) | DES-TPL-1, DES-TPL-2 | 2 Planned |
-| [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2 | 2 Planned |
+| [Screens](#screens) | DES-SCR-1 | 1 Current |
+| [Package](#package) | DES-PKG-1 | 1 Current |
+| [Templates](#templates) | DES-TPL-1, DES-TPL-2 | 2 Current |
+| [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2 | 2 Current |
 
 ## Screens
 
@@ -34,7 +34,7 @@ Every page a design draws MUST be checked in a real browser at the five screens 
 
 *Why:* a site is seen on phones and tablets turned either way as often as on a laptop.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/screens/screens.ts` `SCREENS`, `TESTED_SIZES`, `screenFor`, `screensCss`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts` "DES-SCR-1 DES-CMS-1: Mary five renderers at every screen and motion, including below-fold content" (Chromium, ten screen/motion cases); `frontend/tests/designs/picture-first/templates/home.test.ts` "DES-SCR-1 DES-TPL-1: actual documents at ten screen/motion cases and no JavaScript"
 
 ## Package
 
@@ -49,7 +49,7 @@ that folder; it MAY import CMS types with `import type`.
 
 *Why:* the builder read its stylesheets from disk, which breaks once the CMS is built for live.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/library.ts` `Piece`, `LibraryImage`, `LibraryDocument`, `Library`; `frontend/src/designs/picture-first/screens/stylesheet-check.ts` `checkStylesheet`, `checkStylesheets` · Verified by: `frontend/tests/designs/picture-first/package.test.ts` "DES-PKG-1: embedded styles and runtime imports remain inside designs"; Astro check (zero errors)
 
 ## Templates
 
@@ -63,7 +63,7 @@ as the builder did, except where DES-TPL-2 says otherwise.
 *Why:* the operator approved these pages at five screens in the builder; moving them must not
 change them.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` · Verified by: `frontend/tests/designs/picture-first/templates/content.test.ts` "DES-TPL-1: story escaping, document lookup, three/four pictures and nested validation", "DES-TPL-1: contact validates nested fields and preserves escaped static details"; independent acceptance behavior check (all five renderers invoked against the immutable baseline, exact HTML equality)
 
 ### DES-TPL-2
 
@@ -73,7 +73,7 @@ written; a picture with none of them MUST still appear in its gallery category.
 
 *Why:* in the CMS every gallery picture is a piece, but not every piece has its details filled in.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/library.ts` `Piece` · Verified by: `frontend/tests/designs/picture-first/templates/partial-details.test.ts` "DES-TPL-2: every category piece appears with only its nonblank details in order"
 
 ## CMS data
 
@@ -89,7 +89,7 @@ out and reported by name, never silently.
 
 *Why:* the operator keeps editing in the CMS admin; the designs must show what is saved there.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst` · Verified by: `frontend/tests/designs/picture-first/cms.test.ts` "DES-CMS-1: Mary exact details, public order, labels and immutable input", "DES-CMS-1: eligibility precedes ordered dimension diagnostics", "DES-CMS-1: optional details and tagline preserve only intended whitespace", "DES-CMS-1: navigation filtering, ties, missing orders and labels"
 
 ### DES-CMS-2
 
@@ -99,4 +99,4 @@ three, it MUST add the first other pictures in order until there are three.
 
 *Why:* the Featured checkbox is how the operator chooses Home's pictures.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `featuredPieces` · Verified by: `frontend/tests/designs/picture-first/cms.test.ts` "DES-CMS-2: zero, two, three, seven Featured, filtering and small libraries"
