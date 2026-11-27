@@ -161,7 +161,9 @@ choice as it was.
 
 *Why:* sites move to Picture First one at a time, each after the operator approves it.
 
-Status: Planned · Verified by: not built
+Settings preparation is built in backend identity schema/defaults/serialization and admin siteConfig types, normalization, controls and form parsing. Verification passed: 23 independent backend acceptance tests, 20 focused repository backend API/sites/export tests, 10 frontend node tests (including siteConfig and translator coverage), focused Ruff, Pyright and Astro check (zero errors). Another 46 affected admin settings/serializer tests passed. Most implementation is outside the documented source root `frontend/src/designs/`, so this is not Current evidence under the documentation standard. Visitor activation is deferred.
+
+Status: Planned
 
 ### DES-SET-2
 
@@ -172,4 +174,6 @@ the Picture First designs draw it under the site name, and nothing when it is em
 *Why:* Picture First shows a short line such as "Pastels of New Mexico" that the CMS had nowhere to
 keep.
 
-Status: Planned · Verified by: not built
+Optional tagline storage, validation, admin editing and export transport are built alongside the page design settings. The portable `frontend/src/designs/picture-first/cms.ts` translator reads identity.tagline; node tests in `frontend/tests/designs/picture-first/cms.test.ts` passed for conflicting SEO and existing empty/nonempty skin behavior. Backend persistence and frontend siteConfig tests accompany this preparation. Most implementation is outside the documented source root `frontend/src/designs/`, preventing Current evidence here. Visitor activation is deferred.
+
+Status: Planned

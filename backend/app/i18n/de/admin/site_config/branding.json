@@ -1,4 +1,10 @@
 {
+  "admin.site_config.branding.tagline": "Untertitel (optional)",
+  "admin.site_config.branding.tagline_help": "Bis zu 120 Zeichen. Für Picture First gespeichert; die Aktivierung für Besucher erfolgt später.",
+  "admin.site_config.branding.page_design": "Seitendesigns",
+  "admin.site_config.branding.page_design_help": "Designwahl für eine spätere Aktivierung speichern. Die Darstellung für Besucher bleibt unverändert.",
+  "admin.site_config.branding.page_design_classic": "Klassisch",
+  "admin.site_config.branding.page_design_picture_first": "Picture First",
   "admin.site_config.branding.title": "Branding",
   "admin.site_config.branding.description": "Grundlegende Identität und Marken-Media.",
   "admin.site_config.branding.site_name": "Website-Name",

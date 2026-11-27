@@ -26,7 +26,7 @@ export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicIt
       piece: { ...(medium ? { medium } : {}), ...(nonblank(item.size) ? { size: item.size } : {}), ...(nonblank(item.price) ? { price: item.price } : {}), ...(nonblank(item.description) ? { description: item.description } : {}) } });
   }
   return {
-    site: { name: site.identity.site_name, tagline: site.seo_defaults?.description?.trim() || '', nav: pages.filter(page => page.published && page.show_in_nav && page.nav_parent_id == null)
+    site: { name: site.identity.site_name, tagline: site.identity.tagline?.trim() || '', nav: pages.filter(page => page.published && page.show_in_nav && page.nav_parent_id == null)
       .sort((a, b) => (a.nav_order ?? Infinity) - (b.nav_order ?? Infinity) || a.id - b.id)
       .map(page => ({ label: nonblank(page.nav_label) ? page.nav_label : page.title, path: page.path })) },
     library: { site: String(site.id), images }, problems,

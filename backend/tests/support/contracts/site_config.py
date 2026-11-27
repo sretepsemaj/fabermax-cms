@@ -4,6 +4,8 @@ from typing import Any
 
 SITE_CONFIG_KEYS = {"id", "identity", "theme", "seo_defaults", "updated_at"}
 IDENTITY_KEYS = {
+    "page_design",
+    "tagline",
     "site_name",
     "logo_path",
     "logo_media_key",
@@ -11,7 +13,7 @@ IDENTITY_KEYS = {
     "logo_alt_text",
 }
 # Sent on write; logo_path and logo_thumb_path are read-only.
-WRITABLE_IDENTITY_KEYS = {"site_name", "logo_media_key", "logo_alt_text"}
+WRITABLE_IDENTITY_KEYS = {"site_name", "logo_media_key", "logo_alt_text", "page_design", "tagline"}
 THEME_KEYS = {"preset_key", "fonts", "colors", "layout", "radius", "scale"}
 FONT_KEYS = {"primary", "brand", "nav", "heading"}
 COLOR_SURFACE_KEYS = {

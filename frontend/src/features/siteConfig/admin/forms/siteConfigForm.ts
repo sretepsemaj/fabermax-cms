@@ -1,3 +1,4 @@
+import { parseIdentitySettings } from '../../core/identitySettings';
 import { normalizeHexColor } from '../../../../lib/cssColor';
 import { PALETTE_KEYS } from '../../core/palette';
 import type { PaletteSource, SiteConfigReplacePayload, SiteTheme, SiteThemeColors, SiteThemeFonts, SiteThemePalette, SiteThemeScale } from '../../core/types';
@@ -151,6 +152,7 @@ export function parseSiteConfigForm(form: FormData): SiteConfigReplacePayload {
 
 	return {
 		identity: {
+			...parseIdentitySettings(form),
 			site_name: siteName,
 			logo_media_key: readOptionalString(form, 'logo_media_key'),
 			logo_alt_text: readOptionalString(form, 'logo_alt_text') || siteName,

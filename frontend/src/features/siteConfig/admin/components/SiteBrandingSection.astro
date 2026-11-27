@@ -1,6 +1,7 @@
 ---
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
+import AdminSelect from '../../../../components/admin/fields/Select.astro';
 import AdminInput from '../../../../components/admin/fields/Input.astro';
 import Button from '../../../../components/ui/Button.astro';
 
@@ -32,6 +33,36 @@ const summary = `${site.identity.site_name || 'No name yet'} · ${logoPath.trim(
 >
 	<AdminField label={t('admin.site_config.branding.site_name', 'Site name')} forId="site_name">
 		<AdminInput id="site_name" name="site_name" value={site.identity.site_name} />
+	</AdminField>
+
+	<AdminField label={t('admin.site_config.branding.tagline', 'Tagline (optional)')} forId="tagline" help={t('admin.site_config.branding.tagline_help', 'Up to 120 characters. Saved for Picture First; visitor activation is deferred.')}>
+		<input class="tagline-input" type="text" id="tagline" name="tagline" maxlength={120} value={site.identity.tagline ?? ''} />
+		<style>
+			.tagline-input {
+				background: var(--site-input-bg);
+				border: 1px solid var(--site-input-border);
+				border-radius: var(--site-input-radius, var(--site-radius-input));
+				box-sizing: border-box;
+				color: var(--site-input-text);
+				display: block;
+				font: inherit;
+				font-size: 0.9375rem;
+				line-height: var(--site-line-height-body, 1.5);
+				padding: var(--site-input-padding-y, 0.375rem) var(--site-input-padding-x, 0.625rem);
+				width: 100%;
+			}
+			.tagline-input:focus {
+				border-color: var(--site-input-focus-ring);
+				outline: 2px solid color-mix(in srgb, var(--site-input-focus-ring) 30%, transparent);
+				outline-offset: 1px;
+			}
+		</style>
+	</AdminField>
+	<AdminField label={t('admin.site_config.branding.page_design', 'Page designs')} forId="page_design" help={t('admin.site_config.branding.page_design_help', 'Save a design choice for future activation. Visitor rendering is unchanged.')}>
+		<AdminSelect id="page_design" name="page_design">
+			<option value="classic" selected={site.identity.page_design !== 'picture_first'}>{t('admin.site_config.branding.page_design_classic', 'Classic')}</option>
+			<option value="picture_first" selected={site.identity.page_design === 'picture_first'}>{t('admin.site_config.branding.page_design_picture_first', 'Picture First')}</option>
+		</AdminSelect>
 	</AdminField>
 
 	<div
