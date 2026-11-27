@@ -26,6 +26,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2, DES-CMS-3 | 3 Current |
 | [Site settings](#site-settings) | DES-SET-1, DES-SET-2 | 2 Planned |
 | [Pages from the CMS](#pages-from-the-cms) | DES-MAP-1, DES-MAP-2, DES-MAP-3, DES-TPL-3, DES-PAG-1 | 5 Current |
+| [The switch](#the-switch) | DES-SWT-1, DES-SWT-2 | 2 Planned |
 
 ## Screens
 
@@ -241,3 +242,29 @@ picture through that function; given none, it MUST stay exactly as drawn today.
 *Why:* search engines, sharing and sites served under a path prefix need these on every page.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/page-head.ts` `PageHead`, `PageOptions`, `pageContext` · Verified by: `frontend/tests/designs/picture-first/templates/page-head.test.ts` "DES-PAG-1: Home optional head/href and omitted context equality"; "DES-PAG-1: MediaIndex optional head/href and omitted context equality"; "DES-PAG-1: MediaCategory optional head/href and omitted context equality"; "DES-PAG-1: MediaPiece optional head/href and omitted context equality"; "DES-PAG-1: ContentStory optional head/href and omitted context equality"; "DES-PAG-1: ContentContact optional head/href and omitted context equality"
+
+## The switch
+
+### DES-SWT-1
+
+**A Picture First site's visitors see Picture First pages.**
+When a site's Page designs is Picture First, every public page MUST be served from the Picture
+First designs, both on the CMS and in the site's visitor export, with the page's search and
+sharing details in its head and every link and picture under the site's address prefix. A page
+the designs leave to Classic, a path that is not found, and a demo visitor MUST get exactly what
+Classic gives them today.
+
+*Why:* switching a site is the point of the move; anything the new pages cannot show safely must
+still work.
+
+Status: Planned · Verified by: not built
+
+### DES-SWT-2
+
+**Classic sites do not change at all.**
+For a site whose Page designs is Classic, every public page and the visitor export MUST stay byte
+for byte what they are today, and the CMS MUST not load anything extra for them.
+
+*Why:* Wendy, Joyce and FaberMax stay as they are until each is moved on purpose.
+
+Status: Planned · Verified by: not built
