@@ -7,7 +7,7 @@ import { site, library, content, imageUrl } from './fixture.ts';
 
 test('DES-TPL-1: counts, extra slots and selected metadata', async () => {
   for (const n of [3,4,5,6]) assert.match(await renderHome(site,library,content(n),imageUrl), /<!doctype html>/);
-  for (const ids of [content(2).featuredPieces, Array(7).fill('study-0')]) await assert.rejects(renderHome(site,library,{...content(),featuredPieces:ids},imageUrl), /featuredPieces/);
+  for (const ids of [[], Array(7).fill('study-0')]) await assert.rejects(renderHome(site,library,{...content(),featuredPieces:ids},imageUrl), /featuredPieces/);
   await assert.rejects(renderHome(site,library,{...content(),grid:[]} as any,imageUrl), /grid/);
   await assert.rejects(renderHome(site,library,{...content(),homeLinkPath:'/a/../b'},imageUrl), /homeLinkPath/);
 });

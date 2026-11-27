@@ -13,10 +13,10 @@ test('DES-TPL-1: story escaping, document lookup, three/four pictures and nested
   const render = (content = story, library = lib) => renderContentStory(site, library, content, imageUrl, documentUrl);
   const html = await render();
   assert.deepEqual(story, saved); assert.deepEqual(calls, ['doc']);
-  assert.match(html, /&lt;script&gt;/); assert.match(html, /One\n\nTwo/); assert.match(html, /href="\/documents\/paper.pdf"/);
+  assert.match(html, /&lt;script&gt;/); assert.match(html, /<p>One<\/p><p>Two<\/p>/); assert.match(html, /href="\/documents\/paper.pdf"/);
   assert.equal((html.match(/class="g-track c-track"/g) || []).length, 3);
   await render({ ...story, sections: [...story.sections, story.sections[0]] });
-  for (const change of [x => x.sections = [], x => x.sections[0].number = Infinity, x => x.sections[0].eyebrow = ' ', x => x.sections[0].body = '', x => x.sections[0].image = 'missing', x => x.textSections = [{ kind: 'wrong' }], x => x.textSections = [{ kind: 'questions', questions: [{ question: '?', answer: 3 }] }], x => x.sections[0].link = { label: 'Bad', path: '/ok', address: 'https://example.test' }, x => x.sections[0].link = { label: 'Bad', document: 'missing' }] as ((value: any) => void)[]) {
+  for (const change of [x => x.sections = Array(5).fill(x.sections[0]), x => x.sections[0].number = Infinity, x => x.sections[0].eyebrow = ' ', x => x.sections[0].body = '', x => x.sections[0].image = 'missing', x => x.textSections = [{ kind: 'wrong' }], x => x.textSections = [{ kind: 'questions', questions: [{ question: '?', answer: 3 }] }], x => x.sections[0].link = { label: 'Bad', path: '/ok', address: 'https://example.test' }, x => x.sections[0].link = { label: 'Bad', document: 'missing' }] as ((value: any) => void)[]) {
     const bad = structuredClone(story); change(bad); await assert.rejects(() => render(bad));
   }
   for (const address of ['javascript:bad()', 'data:text/plain,no', 'file:///x', '//example.test', 'https:\\evil', 'java\nscript:bad()']) {

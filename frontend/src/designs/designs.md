@@ -25,7 +25,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Picture page](#picture-page) | DES-PCE-1, DES-PCE-2, DES-PCE-3 | 3 Current |
 | [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2, DES-CMS-3 | 3 Current |
 | [Site settings](#site-settings) | DES-SET-1, DES-SET-2 | 2 Planned |
-| [Pages from the CMS](#pages-from-the-cms) | DES-MAP-1, DES-MAP-2, DES-MAP-3, DES-TPL-3, DES-PAG-1 | 5 Planned |
+| [Pages from the CMS](#pages-from-the-cms) | DES-MAP-1, DES-MAP-2, DES-MAP-3, DES-TPL-3, DES-PAG-1 | 5 Current |
 
 ## Screens
 
@@ -37,7 +37,7 @@ Every page a design draws MUST be checked in a real browser at the five screens 
 
 *Why:* a site is seen on phones and tablets turned either way as often as on a laptop.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/screens/screens.ts` `SCREENS`, `TESTED_SIZES`, `screenFor`, `screensCss`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts` "DES-SCR-1 DES-CMS-1: Mary five renderers at every screen and motion, including below-fold content" (Chromium, ten screen/motion cases); `frontend/tests/designs/picture-first/templates/home.test.ts` "DES-SCR-1 DES-TPL-1: actual documents at ten screen/motion cases and no JavaScript"; `frontend/tests/designs/picture-first/templates/piece-screens.test.ts` "DES-PCE-3 DES-SCR-1: Mary pictures at five screens, both motion settings and no JavaScript" (Chromium, 40 picture/screen/motion/JavaScript cases)
+Status: Current · Implemented by: `frontend/src/designs/picture-first/screens/screens.ts` `SCREENS`, `TESTED_SIZES`, `screenFor`, `screensCss`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts` "DES-SCR-1 DES-CMS-1: Mary five renderers at every screen and motion, including below-fold content" (Chromium, ten screen/motion cases); `frontend/tests/designs/picture-first/templates/home.test.ts` "DES-SCR-1 DES-TPL-1: actual documents at ten screen/motion cases and no JavaScript"; `frontend/tests/designs/picture-first/site-screens.test.ts` "DES-SCR-1 DES-MAP-2: mapped Mary About Press Contact at ten screen/motion cases" (Chromium, local images and below-fold text); `frontend/tests/designs/picture-first/templates/piece-screens.test.ts` "DES-PCE-3 DES-SCR-1: Mary pictures at five screens, both motion settings and no JavaScript" (Chromium, 40 picture/screen/motion/JavaScript cases)
 
 ## Package
 
@@ -195,7 +195,7 @@ faithfully is reported and left to Classic, never drawn with parts missing.
 
 *Why:* switching a site must give every one of its pages the new look, and must never lose content.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-1: Mary routing, Featured selection, menu covers and collection-aware pieces"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"
 
 ### DES-MAP-2
 
@@ -208,7 +208,7 @@ itself holds.
 
 *Why:* the operator chose to follow the CMS: what is edited in the admin is what visitors see.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-2 DES-PAG-1: typed sections, escaping, SEO precedence and prefixed context"
 
 ### DES-MAP-3
 
@@ -218,7 +218,7 @@ drawn at its own size and alt text; it never appears in a gallery, on Home or as
 
 *Why:* About and Contact show the artist's portrait and the contact photo, which are not for sale.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/page-photos.ts` `pagePhotos` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"
 
 ### DES-TPL-3
 
@@ -229,7 +229,7 @@ text, the HTML stays exactly the builder's.
 
 *Why:* About has one portrait and many text blocks; Press has no pictures at all.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/templates/content/text.ts` `bodyHtml`, `renderTextSections` · Verified by: `frontend/tests/designs/picture-first/templates/content-flexible.test.ts` "DES-TPL-3: zero through four pictures, fifth rejected, exact paragraph parts"; "DES-TPL-3: contact trailing text kinds, ordering, links and nested validation"
 
 ### DES-PAG-1
 
@@ -240,4 +240,4 @@ picture through that function; given none, it MUST stay exactly as drawn today.
 
 *Why:* search engines, sharing and sites served under a path prefix need these on every page.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/page-head.ts` `PageHead`, `PageOptions`, `pageContext` · Verified by: `frontend/tests/designs/picture-first/templates/page-head.test.ts` "DES-PAG-1: Home optional head/href and omitted context equality"; "DES-PAG-1: MediaIndex optional head/href and omitted context equality"; "DES-PAG-1: MediaCategory optional head/href and omitted context equality"; "DES-PAG-1: MediaPiece optional head/href and omitted context equality"; "DES-PAG-1: ContentStory optional head/href and omitted context equality"; "DES-PAG-1: ContentContact optional head/href and omitted context equality"
