@@ -1,3 +1,4 @@
+import { pageContext, type PageOptions } from '../page-head.ts';
 import { screensCss } from '../../screens/screens.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';
 import { pictureFirst, type SkinSite } from '../../skin/index.ts';
@@ -15,7 +16,7 @@ const optional = (v: unknown, f: string): string => { if (v === undefined) retur
 /** Render validated story data without reading originals.
  * @clause DES-TPL-1
  */
-export async function renderContentStory(site: SkinSite, library: Library, content: ContentStoryContent, imageUrl: (image: LibraryImage) => string, documentUrl: (document: LibraryDocument) => string, currentPath?: string): Promise<string> {
+export async function renderContentStory(site: SkinSite, library: Library, content: ContentStoryContent, imageUrl: (image: LibraryImage) => string, documentUrl: (document: LibraryDocument) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const errors = checkContent(contentStoryTemplate, content);
   if (errors.length) throw Error(errors.map(e => e.message).join('; '));
   const title = esc(text(content.title, 'title')), intro = optional(content.intro, 'intro');
@@ -36,5 +37,5 @@ export async function renderContentStory(site: SkinSite, library: Library, conte
   }).join('');
   const sections = renderTextSections(content.textSections, link);
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Content);
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head><body class="g-body c-page">${pictureFirst.sharedHeader(site,currentPath)}<section class="s-title"><h1>${title}</h1>${content.intro === undefined ? '' : `<p>${intro}</p>`}</section><main><div class="c-scenes">${scenes}</div><div class="c-text-sections">${sections}</div></main>${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`;
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head><body class="g-body c-page">${pictureFirst.sharedHeader(site,currentPath)}<section class="s-title"><h1>${title}</h1>${content.intro === undefined ? '' : `<p>${intro}</p>`}</section><main><div class="c-scenes">${scenes}</div><div class="c-text-sections">${sections}</div></main>${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);
 }

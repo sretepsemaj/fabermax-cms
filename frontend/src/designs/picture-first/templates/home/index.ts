@@ -1,3 +1,4 @@
+import { pageContext, type PageOptions } from '../page-head.ts';
 import { defineTemplate, checkContent } from '../template-contract.ts';
 import { SCREENS, screensCss } from '../../screens/screens.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';
@@ -21,7 +22,7 @@ const fail = (field: string): never => { throw new Error(`Home: invalid ${field}
 /** Render a standalone document; the caller owns image URL routing.
  * @clause DES-TPL-1
  */
-export async function renderHome(site: SkinSite, library: Library, content: HomeContent, imageUrl: (image: LibraryImage) => string): Promise<string> {
+export async function renderHome(site: SkinSite, library: Library, content: HomeContent, imageUrl: (image: LibraryImage) => string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(homeTemplate, content);
   if (diagnostics.length) throw new Error(diagnostics.map(d => d.message).join('; '));
   for (const key of Reflect.ownKeys(content)) if (typeof key !== 'string' || !Object.hasOwn(homeTemplate.slots, key)) fail(String(key));
@@ -42,5 +43,5 @@ export async function renderHome(site: SkinSite, library: Library, content: Home
   });
   const first = slides[0];
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Home);
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(site.name)}</title><style>${css}</style></head><body class="g-body"><div class="h-page">${pictureFirst.homeHeader(site)}<section class="g-stage h-stage" data-slides="${escape(JSON.stringify(slides))}"><figure class="g-photo"><img src="${escape(first.src)}" alt="${escape(first.alt)}" width="${first.width}" height="${first.height}"></figure><div class="g-words"><p class="g-eyebrow">${escape(first.category)}</p><h2>${escape(first.title)}</h2><p class="g-ask"><a href="${escape(path)}">${escape(content.homeLinkLabel)}</a></p><div class="h-dots" aria-hidden="true">${slides.map((_, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</div></div></section>${pictureFirst.homeFooter(site)}</div><script>${clockScript()}</script></body></html>`;
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(site.name)}</title><style>${css}</style></head><body class="g-body"><div class="h-page">${pictureFirst.homeHeader(site)}<section class="g-stage h-stage" data-slides="${escape(JSON.stringify(slides))}"><figure class="g-photo"><img src="${escape(first.src)}" alt="${escape(first.alt)}" width="${first.width}" height="${first.height}"></figure><div class="g-words"><p class="g-eyebrow">${escape(first.category)}</p><h2>${escape(first.title)}</h2><p class="g-ask"><a href="${escape(path)}">${escape(content.homeLinkLabel)}</a></p><div class="h-dots" aria-hidden="true">${slides.map((_, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</div></div></section>${pictureFirst.homeFooter(site)}</div><script>${clockScript()}</script></body></html>`, options);
 }

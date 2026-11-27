@@ -162,7 +162,7 @@ Tests: none
 
 ## <a id="frontend-src-designs-picture-first-templates-content-index-ts"></a>`frontend/src/designs/picture-first/templates/content/index.ts`
 
-Tests: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `frontend/tests/designs/picture-first/templates/content-flexible.test.ts`, `frontend/tests/designs/picture-first/templates/content.test.ts`
+Tests: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `frontend/tests/designs/picture-first/templates/content-flexible.test.ts`, `frontend/tests/designs/picture-first/templates/content.test.ts`, `frontend/tests/designs/picture-first/templates/page-head.test.ts`
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
@@ -204,7 +204,7 @@ Tests: none
 
 ## <a id="frontend-src-designs-picture-first-templates-home-index-ts"></a>`frontend/src/designs/picture-first/templates/home/index.ts`
 
-Tests: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `frontend/tests/designs/picture-first/templates/home.test.ts`
+Tests: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `frontend/tests/designs/picture-first/templates/home.test.ts`, `frontend/tests/designs/picture-first/templates/page-head.test.ts`
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
@@ -224,7 +224,7 @@ Tests: `frontend/tests/designs/picture-first/templates/media-piece.test.ts`
 
 ## <a id="frontend-src-designs-picture-first-templates-media-index-ts"></a>`frontend/src/designs/picture-first/templates/media/index.ts`
 
-Tests: `frontend/tests/designs/picture-first/cms-description.test.ts`, `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `frontend/tests/designs/picture-first/templates/media-piece.test.ts`, `frontend/tests/designs/picture-first/templates/media-render.test.ts`, `frontend/tests/designs/picture-first/templates/media.test.ts`, `frontend/tests/designs/picture-first/templates/partial-details.test.ts`, `frontend/tests/designs/picture-first/templates/piece-screens.test.ts`
+Tests: `frontend/tests/designs/picture-first/cms-description.test.ts`, `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `frontend/tests/designs/picture-first/templates/media-piece.test.ts`, `frontend/tests/designs/picture-first/templates/media-render.test.ts`, `frontend/tests/designs/picture-first/templates/media.test.ts`, `frontend/tests/designs/picture-first/templates/page-head.test.ts`, `frontend/tests/designs/picture-first/templates/partial-details.test.ts`, `frontend/tests/designs/picture-first/templates/piece-screens.test.ts`
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
@@ -242,6 +242,18 @@ Tests: `frontend/tests/designs/picture-first/cms-description.test.ts`, `frontend
 | <a id="frontend-src-designs-picture-first-templates-media-index-ts--rendermediaindex"></a>`renderMediaIndex` | function · exported | [DES-TPL-1](clause-index.md#des-tpl-1) | — |
 | <a id="frontend-src-designs-picture-first-templates-media-index-ts--mediaindextemplate"></a>`mediaIndexTemplate` | constant · exported | — | `frontend/src/designs/picture-first/templates/index.ts` |
 | <a id="frontend-src-designs-picture-first-templates-media-index-ts--mediacategorytemplate"></a>`mediaCategoryTemplate` | constant · exported | — | `frontend/src/designs/picture-first/templates/index.ts` |
+
+## <a id="frontend-src-designs-picture-first-templates-page-head-ts"></a>`frontend/src/designs/picture-first/templates/page-head.ts`
+
+Tests: `frontend/tests/designs/picture-first/templates/page-head.test.ts`
+
+| Declaration | Kind | Clauses | Referenced from |
+|---|---|---|---|
+| <a id="frontend-src-designs-picture-first-templates-page-head-ts--pagehead"></a>`PageHead` | interface · exported | — | — |
+| <a id="frontend-src-designs-picture-first-templates-page-head-ts--pageoptions"></a>`PageOptions` | interface · exported | — | `frontend/src/designs/picture-first/templates/content/contact.ts`, `frontend/src/designs/picture-first/templates/content/story.ts`, `frontend/src/designs/picture-first/templates/home/index.ts`, `frontend/src/designs/picture-first/templates/media/index.ts` |
+| <a id="frontend-src-designs-picture-first-templates-page-head-ts--escape"></a>`escape` | function | — | — |
+| <a id="frontend-src-designs-picture-first-templates-page-head-ts--decode"></a>`decode` | function | — | — |
+| <a id="frontend-src-designs-picture-first-templates-page-head-ts--pagecontext"></a>`pageContext` | function · exported | — | `frontend/src/designs/picture-first/templates/content/contact.ts`, `frontend/src/designs/picture-first/templates/content/story.ts`, `frontend/src/designs/picture-first/templates/home/index.ts`, `frontend/src/designs/picture-first/templates/media/index.ts` |
 
 ## <a id="frontend-src-designs-picture-first-templates-template-contract-ts"></a>`frontend/src/designs/picture-first/templates/template-contract.ts`
 

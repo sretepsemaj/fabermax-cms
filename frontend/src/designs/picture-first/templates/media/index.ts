@@ -1,3 +1,4 @@
+import { pageContext, type PageOptions } from '../page-head.ts';
 import { screensCss } from '../../screens/screens.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';
 import { pictureFirst, type SkinSite } from '../../skin/index.ts';
@@ -33,7 +34,7 @@ export function pieceNeighbours(library: Library, id: string): { previous?: Libr
 }
 
 /** @clause DES-PCE-1, DES-PCE-2, DES-PCE-3 */
-export async function renderMediaPiece(site: SkinSite, library: Library, content: MediaPieceContent, imageUrl: (image: LibraryImage) => string, pieceUrl: (image: LibraryImage) => string, askUrl: (image: LibraryImage) => string, currentPath?: string): Promise<string> {
+export async function renderMediaPiece(site: SkinSite, library: Library, content: MediaPieceContent, imageUrl: (image: LibraryImage) => string, pieceUrl: (image: LibraryImage) => string, askUrl: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(mediaPieceTemplate, content);
   if (diagnostics.length) throw new Error(diagnostics.map(d => d.message).join('; '));
   text(content.image, 'image'); text(content.backLabel, 'backLabel');
@@ -47,7 +48,7 @@ export async function renderMediaPiece(site: SkinSite, library: Library, content
   const link = (value: LibraryImage | undefined, label: string) => value ? `<a href="${escape(text(pieceUrl(value), `image ${value.id}.pieceUrl`))}">${label}</a>` : '';
   const details = [image.piece!.size, image.piece!.medium, image.piece!.price, image.piece!.description].filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Piece);
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(image.title)} — ${escape(site.name)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<main class="p-piece"><figure class="p-photo"><img src="${escape(src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"></figure><div class="p-words"><h1>${escape(image.title)}</h1>${details.map(value => `<p>${escape(value)}</p>`).join('')}<p><a href="${escape(ask)}">Ask about this piece →</a></p><nav>${link(previous, '← Previous')} ${link(next, 'Next →')}</nav><p><a href="${escape(path)}">Back to ${escape(content.backLabel)}</a></p></div></main>${pictureFirst.sharedFooter(site)}</body></html>`;
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(image.title)} — ${escape(site.name)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<main class="p-piece"><figure class="p-photo"><img src="${escape(src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"></figure><div class="p-words"><h1>${escape(image.title)}</h1>${details.map(value => `<p>${escape(value)}</p>`).join('')}<p><a href="${escape(ask)}">Ask about this piece →</a></p><nav>${link(previous, '← Previous')} ${link(next, 'Next →')}</nav><p><a href="${escape(path)}">Back to ${escape(content.backLabel)}</a></p></div></main>${pictureFirst.sharedFooter(site)}</body></html>`, options);
 }
 
 /** @clause DES-PCE-1 */
@@ -73,7 +74,7 @@ const text = (value: unknown, field: string): string => {
  * URL routing policy belongs to the caller.
  * @clause DES-TPL-1, DES-TPL-2
  */
-export async function renderMediaCategory(site: SkinSite, library: Library, content: MediaCategoryContent, imageUrl: (image: LibraryImage) => string, askUrl: (image: LibraryImage) => string, currentPath?: string): Promise<string> {
+export async function renderMediaCategory(site: SkinSite, library: Library, content: MediaCategoryContent, imageUrl: (image: LibraryImage) => string, askUrl: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(mediaCategoryTemplate, content);
   if (diagnostics.length) throw new Error(diagnostics.map(d => d.message).join('; '));
   text(content.title, 'title'); text(content.category, 'category');
@@ -90,13 +91,13 @@ export async function renderMediaCategory(site: SkinSite, library: Library, cont
     return `<section class="g-track"><div class="g-stage"><figure class="g-photo"><img src="${escape(src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"></figure><div class="g-words"><p class="g-eyebrow">${escape(content.category)}</p><h2>${escape(image.title)}</h2>${metadata.map(value => `<p class="g-meta">${escape(value)}</p>`).join('')}<p class="g-ask"><a href="${escape(ask)}">Ask about this piece →</a></p></div></div></section>`;
   }).join('');
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Media);
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title"><h1>${escape(content.title)}</h1>${content.intro === undefined ? '' : `<p>${escape(content.intro)}</p>`}</section>${scenes}${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`;
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title"><h1>${escape(content.title)}</h1>${content.intro === undefined ? '' : `<p>${escape(content.intro)}</p>`}</section>${scenes}${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);
 }
 
 /** Render ordered covers with ordinary, unchanged site links.
  * @clause DES-TPL-1
  */
-export async function renderMediaIndex(site: SkinSite, library: Library, content: MediaIndexContent, imageUrl: (image: LibraryImage) => string, currentPath?: string): Promise<string> {
+export async function renderMediaIndex(site: SkinSite, library: Library, content: MediaIndexContent, imageUrl: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(mediaIndexTemplate, content);
   if (diagnostics.length) throw new Error(diagnostics.map(d => d.message).join('; '));
   text(content.title, 'title');
@@ -113,7 +114,7 @@ export async function renderMediaIndex(site: SkinSite, library: Library, content
     return `<a class="m-cover" href="${escape(path)}" aria-label="${escape(name)}"><img src="${escape(src)}" width="${image.width}" height="${image.height}" alt="${escape(image.alt)}"><span class="m-name">${escape(name)}</span></a>`;
   }).join('');
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Media);
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title"><h1>${escape(content.title)}</h1></section><main class="m-index">${covers}</main>${pictureFirst.sharedFooter(site)}<script>${mediaIndexScript()}</script></body></html>`;
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title"><h1>${escape(content.title)}</h1></section><main class="m-index">${covers}</main>${pictureFirst.sharedFooter(site)}<script>${mediaIndexScript()}</script></body></html>`, options);
 }
 
 /**
