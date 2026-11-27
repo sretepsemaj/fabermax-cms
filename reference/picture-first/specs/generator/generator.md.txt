@@ -1,0 +1,109 @@
+---
+kind: spec
+domain: GEN
+status: current
+appendix: none
+---
+
+# Generator
+
+**Status:** Current for GEN-BLD-1..2, GEN-OUT-1, GEN-OUT-3 and GEN-OUT-4; GEN-OUT-2 and GEN-OUT-5 are Planned. Governing spec for the `GEN` domain ([registry](../../architecture.md#domain-code-registry)),
+covering `src/generator/`.
+
+The generator joins a site's content, its templates, and its skin into finished pages. Everything
+is built ahead of time, so a visitor gets pages that show the moment they arrive.
+
+The supported build is intentionally partial: Home/null, Media/category, Media/index and Content/story render;
+valid Content/contact renders and successful builds return `{ skipped: [] }`.
+Story document links resolve by library ID and select exactly the originals copied to
+`/documents/<original>`. Errors retain page-file and document-ID provenance; source
+and destination symlinks are rejected. Safe external anchor navigation is enabled only
+for stories, not external resources or default Home/Media checking.
+Story evidence: `tests/generator/story-build.test.mjs` and external bounded About
+build/browser checks across five sizes, both motion modes and disabled JavaScript.
+All pages still undergo site/reference validation. Category originals join the Home
+originals union; inquiry URLs carry piece context but do not implement contact.
+External category build and browser checks passed on the trimmed Mary import.
+Index build/browser evidence: `tests/generator/media-index-build.test.mjs` and
+`tests/generator/media-index-screens.mjs` exercise six imported pages plus a temporary
+outer index with a non-piece cover, ordinary nested links and selected-original copying.
+Gap: nesting uses temporary added content; originals are trimmed test copies;
+Untested historical content, full-image fidelity and complete-site sign-off remain
+pending. Builds remain nontransactional with no stale-output cleanup.
+
+## Contents
+
+| Area | Clauses | Status |
+|---|---|---|
+| [Build](#build) | GEN-BLD-1..2 | 2 Current |
+| [Pages](#pages) | GEN-OUT-1..5 | 3 Current, 2 Planned |
+
+## Build
+
+### GEN-BLD-1
+
+**Every page is built ahead of time.**
+The generator MUST build every page of a site as static HTML and CSS, with the motion script as its
+only JavaScript, and MUST NOT need a server to show a page.
+
+*Why:* a finished page is the fastest page and can be hosted anywhere.
+
+Status: Current · Implemented by: `src/generator/index.ts` `buildSite` (Fabrication fab-cms-17) · Verified by: `tests/generator/build.test.mjs`, `tests/generator/guards.test.mjs`, `tests/generator/screens.test.mjs` and `tests/generator/media-index-build.test.mjs` · Gap: Content and complete-site sign-off remain pending; Mary originals are trimmed test copies
+
+### GEN-BLD-2
+
+**The same input builds the same pages.**
+Building the same content, templates, and skin twice MUST give the same bytes.
+
+*Why:* a change to a page is then always a change someone made.
+
+Status: Current · Implemented by: `src/generator/index.ts` `buildSite` (Fabrication fab-cms-17) · Verified by: `tests/generator/build.test.mjs`, `tests/generator/guards.test.mjs`, `tests/generator/screens.test.mjs` and `tests/generator/media-index-build.test.mjs`, building the same input twice and comparing bytes · Gap: Content and complete-site sign-off remain pending; Mary originals are trimmed test copies
+
+## Pages
+
+### GEN-OUT-1
+
+**Nothing jumps while a page loads.**
+Every image and video MUST carry its size, so the layout does not move as it loads.
+
+*Why:* a jumping page is the first thing that looks unfinished.
+
+Status: Current · Implemented by: `src/generator/check-output.ts` `checkOutput` · Verified by: `tests/generator/build.test.mjs`, `tests/generator/guards.test.mjs`, `tests/generator/screens.test.mjs` and `tests/generator/media-index-build.test.mjs` · Gap: Content, videos and complete-site sign-off remain pending
+
+### GEN-OUT-2
+
+**Each screen gets its own image size.**
+The generator MUST resize each image for every screen into modern formats, and each page MUST let
+the browser choose the size for its screen.
+
+*Why:* a phone should not download a laptop's picture.
+
+Status: Planned · Verified by: not built
+
+### GEN-OUT-3
+
+**A page stays within its budget.**
+Each page MUST carry no more than 4 KB of compressed JavaScript and 16 KB of compressed CSS.
+
+*Why:* the Picture First skin needs about 1.3 KB and 2.3 KB; a budget keeps it that way.
+
+Status: Current · Implemented by: `src/generator/check-output.ts` `checkOutput` · Verified by: `tests/generator/build.test.mjs`, `tests/generator/guards.test.mjs`, `tests/generator/screens.test.mjs` and `tests/generator/media-index-build.test.mjs` · Gap: Content and complete-site sign-off remain pending
+
+### GEN-OUT-4
+
+**A page asks nothing of other sites.**
+A page MUST load its fonts, images, and scripts from its own site only.
+
+*Why:* every outside request is a delay, a failure point, and a privacy leak.
+
+Status: Current · Implemented by: `src/generator/check-output.ts` `checkOutput` · Verified by: `tests/generator/build.test.mjs`, `tests/generator/guards.test.mjs`, `tests/generator/screens.test.mjs` and `tests/generator/media-index-build.test.mjs` · Gap: Content and complete-site sign-off remain pending; fonts are local fallback stacks
+
+### GEN-OUT-5
+
+**Moving between pages fades.**
+Pages MUST fade into each other with the browser's own page transitions, set in CSS, and MUST load
+as normal pages where a browser lacks them.
+
+*Why:* the site feels like one piece without a script running the navigation.
+
+Status: Planned · Verified by: not built

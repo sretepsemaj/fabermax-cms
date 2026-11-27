@@ -1,0 +1,180 @@
+---
+kind: spec
+domain: MOT
+status: current
+appendix: none
+---
+
+# Motion
+
+**Status:** Current for MOT-CUR-1..2, MOT-DRV-1..2 and MOT-SAFE-1..2. Safety evidence covers clock/scroll fixtures, not all-template enforcement; directions and video remain Planned.
+Governing spec for the `MOT` domain ([registry](../../architecture.md#domain-code-registry)),
+covering `src/motion/`.
+
+Motion is one fade curve that every part of a site follows: scenes, the home stage, the gallery,
+video, the header, and the footer. A driver moves it, and a direction says which way it travels. It
+is the only JavaScript a page carries.
+
+## Contents
+
+| Area | Clauses | Status |
+|---|---|---|
+| [Reference](#reference) | — | Non-normative |
+| [Curve](#curve) | MOT-CUR-1..2 | 2 Current |
+| [Drivers](#drivers) | MOT-DRV-1..2 | 1 Planned, 1 Current |
+| [Directions](#directions) | MOT-DIR-1..2 | 2 Planned |
+| [Video](#video) | MOT-VID-1 | 1 Planned |
+| [Safety](#safety) | MOT-SAFE-1..2 | 2 Planned |
+| [Decisions](#decisions) | MOT-OPEN-1 | 1 Open |
+
+## Reference
+
+**Progress.** A scene's progress `p` runs from 0 to 1. The motion script writes two values on the
+scene, `--pic` and `--words`, each from 0 to 1, and the skin's CSS turns them into opacity and
+movement.
+
+**The Picture First curve:**
+
+| Part | Fades in | Fully shown | Fades out |
+|---|---|---|---|
+| Picture (`--pic`) | p 0.04 → 0.24 | 0.24 → 0.82 | 0.82 → 0.95 |
+| Words (`--words`) | p 0.24 → 0.40 | 0.40 → 0.66 | 0.66 → 0.78 |
+
+The picture's scale grows from 0.97 to 1. Words rise 14 px when stacked and slide 18 px in from
+their own side when side by side.
+
+**Scene.** A tall track (250svh for Media, 210svh for Content) holding a sticky stage one screen
+tall. While the reader scrolls through the track, the stage stays pinned and fades.
+
+## Curve
+
+### MOT-CUR-1
+
+**A skin has one curve.**
+A skin MUST define exactly one curve, given as the fade-in, shown, and fade-out windows of the
+picture and of the words, and every moving part of a site MUST use it.
+
+*Why:* one curve is what makes a site feel like one thing.
+
+Status: Current · Implemented by: `src/motion/curve.ts` `FadeWindow`, `ChannelCurve`, `Curve`,
+`CurveSample`, `defineCurve`, `PICTURE_FIRST_CURVE`, `sampleCurve` (Fabrication fab-cms-3) ·
+Verified by: `tests/motion/curve.test.ts`, tests titled MOT-CUR-1; the Tester's sampling and
+validation acceptance checks of fab-cms-3 (45,477 sampling comparisons and 238 invalid curves
+refused by both entry points) · Gap: clock/scroll fixtures consume the shared Picture First curve; real generated-page scroll integration remains unbuilt
+
+### MOT-CUR-2
+
+**The picture arrives first and the words leave first.**
+A curve MUST start the words' fade-in no earlier than the end of the picture's fade-in, and MUST end
+the words' fade-out no later than the start of the picture's fade-out; a curve that breaks this
+MUST be refused.
+
+*Why:* this is the style; words floating without their picture look broken.
+
+Status: Current · Implemented by: `src/motion/curve.ts` `defineCurve`, `sampleCurve`
+(Fabrication fab-cms-3) · Verified by: `tests/motion/curve.test.ts`, the MOT-CUR-2 ordering test;
+the Tester's sampling and validation acceptance checks of fab-cms-3, including independent
+arrival/departure violations, equality at both limits, and refusal of invalid raw curves when
+sampling. Before the run, the acceptance checks passed an operator reference matching 10,201
+samples of the original Picture First skin and rejected 18 broken variants
+
+## Drivers
+
+### MOT-DRV-1
+
+**Scrolling or a clock moves the curve.**
+A scene MUST be driven either by scroll, where `p` is how far the reader has moved through the
+scene's track, or by clock, where `p` is the time through a fixed slot per slide.
+
+*Why:* the same curve then serves scrolling pages and the home stage.
+
+Status: Current · Implemented by: `src/motion/scroll.ts` `scrollFrame`, `scrollScript`; `src/motion/clock.ts` `clockFrame`, `clockScript` · Verified by: `tests/motion/scroll-logic.test.ts`, `tests/motion/scroll.test.ts` and `tests/motion/clock.test.ts` · Gap: scroll template/generator integration is not built; fabricated fixtures only
+
+### MOT-DRV-2
+
+**Every screen shows the same slide at the same moment.**
+A clock driver MUST take its time from the wall clock, so every open screen shows the same slide,
+and MUST swap slides only while both are fully faded out.
+
+*Why:* a swap the reader can see breaks the fade.
+
+Status: Current · Implemented by: `src/motion/clock.ts` `clockFrame`, `clockScript` ·
+Verified by: `tests/motion/clock.test.ts` (MOT-DRV-2), controlled wall-clock samples and
+synchronous hidden-mutation instrumentation at all five sizes and both motion settings ·
+Gap: Home fixture only; real page integration remains unbuilt
+
+## Directions
+
+### MOT-DIR-1
+
+**The curve runs in any of four directions.**
+A scene MUST move up, down, left, or right with the same curve; only the direction of movement
+changes.
+
+*Why:* one engine with a direction setting replaces four separate effects.
+
+Status: Planned · Verified by: not built
+
+### MOT-DIR-2
+
+**Sideways scenes never scroll the page sideways.**
+A left or right scene driven by scroll MUST move its track sideways as the reader scrolls down, and
+the page MUST NOT scroll sideways on any screen.
+
+*Why:* readers scroll down on every device; sideways page scrolling feels broken on phones.
+
+Status: Planned · Verified by: not built
+
+## Video
+
+### MOT-VID-1
+
+**Video follows the curve.**
+A video MUST fade with the picture's curve, show its still frame first, play muted and inline only
+while it is shown, and pause when it fades out.
+
+*Why:* video is a picture that moves; it arrives and leaves the same way.
+
+Status: Planned · Verified by: not built
+
+## Safety
+
+### MOT-SAFE-1
+
+**Reduced motion shows everything still.**
+When the visitor's system asks for reduced motion, every part MUST show at full opacity with no
+movement, and the clock driver MUST stop on the first slide.
+
+*Why:* motion can make some visitors ill; the content must still be all there.
+
+Status: Current · Implemented by: `src/motion/scroll.ts` `scrollFrame`, `scrollScript`; `src/motion/clock.ts` `clockFrame`, `clockScript` ·
+Verified by: `tests/motion/scroll.test.ts`, live preferences and offscreen restoration;
+ `tests/motion/clock.test.ts` (MOT-SAFE-1), first-slide still mode, live preference
+changes, stopped scheduling and actual Picture First opacity/transforms in the Home fixture ·
+Gap: scroll template/generator integration and all-future-moving-part safety remain unbuilt/unproven; no real generated-page evidence
+
+### MOT-SAFE-2
+
+**Without the script, everything shows.**
+Every part MUST be visible when the motion script does not run; only the script may hide content to
+fade it in.
+
+*Why:* a page that waits for JavaScript to show its content is blank when the script fails.
+
+Status: Current · Implemented by: `src/motion/scroll.ts` `scrollScript`; `src/motion/clock.ts` `clockScript` (Home only) validates before
+hiding · Verified by: `tests/motion/scroll.test.ts`, omitted/disabled script with actual skin CSS;
+ `tests/motion/clock.test.ts` (MOT-SAFE-2), omitted/disabled script and
+invalid inputs against existing Picture First CSS with `tests/motion/clock-fixture.html` ·
+Gap: fixture evidence only; scroll template/generator integration and all-future-moving-part safety are not built/proven
+
+## Decisions
+
+### MOT-OPEN-1
+
+**Who picks the direction.**
+Direction chosen: a skin sets one direction for the whole site. Whether a page or a category may
+set its own is open.
+
+*Why:* a fixed direction is simpler; a per-page choice gives more variety.
+
+Status: Open

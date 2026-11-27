@@ -1,0 +1,2703 @@
+{
+  "site": {
+    "id": 1,
+    "identity": {
+      "site_name": "Mary Silverwood",
+      "logo_media_key": null,
+      "logo_alt_text": "Mary Silverwood"
+    },
+    "seo_defaults": {
+      "title": null,
+      "description": null
+    }
+  },
+  "pages": [
+    {
+      "id": 1,
+      "title": "Home",
+      "path": "/",
+      "template": "home",
+      "published": true,
+      "show_in_nav": false,
+      "nav_label": null,
+      "nav_order": null,
+      "nav_parent_id": null,
+      "seo_title": null,
+      "seo_description": null,
+      "content": {
+        "schema": "page.sections.v1",
+        "sections": [
+          {
+            "id": "flow_home_1",
+            "settings": {
+              "heading_level": "h1",
+              "variant": "whole"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.scroll_collection",
+            "content": {
+              "source": "<section class=\"flow\">\n  <header class=\"flow-head fm-reveal\">\n    <h2 class=\"fm-heading-1\" data-slot=\"title\" data-kind=\"text\"></h2>\n    <p class=\"fm-lead\" data-slot=\"intro\" data-kind=\"text\"></p>\n  </header>\n  <ol class=\"fm-dive fm-dive-quick\" data-slot=\"pieces\" data-kind=\"collection\">\n    <li class=\"fm-dive-scene\">\n      <article class=\"fm-dive-stage flow-stage\">\n        <img class=\"fm-dive-photo flow-photo\" data-slot=\"image\" data-kind=\"image\">\n        <div class=\"fm-dive-caption flow-caption\">\n          <a class=\"flow-title fm-card-link\" data-slot=\"link\" data-kind=\"link\"></a>\n          <p class=\"flow-price\" data-slot=\"price\" data-kind=\"text\"></p>\n        </div>\n      </article>\n    </li>\n  </ol>\n  <a class=\"fm-button flow-all\" data-slot=\"action\" data-kind=\"link\"></a>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-section); }\n.flow { display: grid; gap: var(--site-space-5); }\n.flow-head { display: grid; gap: var(--site-space-2); max-width: 44rem; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.flow-head:not(:has(> *)) { display: none; }\n.fm-dive { max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.flow-stage { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)); border-radius: var(--site-radius-card); }\n.flow-photo { object-fit: contain; }\n.flow-caption { z-index: 1; justify-self: center; text-align: center; display: grid; gap: var(--site-space-1); padding: var(--site-space-2) var(--site-space-3); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-bg) 90%, transparent); }\n.flow-title { font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: none; }\n.flow-price { margin: 0; color: var(--site-color-text-muted); font-size: var(--site-text-small); }\n.flow-all { justify-self: center; }\n:scope[data-variant=\"fill\"] .flow-photo { object-fit: cover; }",
+              "values": {
+                "title": "Mary Silverwood",
+                "pieces": {
+                  "collection": "pastels",
+                  "category": null,
+                  "limit": 8,
+                  "show": "categories"
+                }
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "flow"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "flow-head",
+                        "fm-reveal"
+                      ],
+                      "children": [
+                        {
+                          "tag": "h1",
+                          "classes": [
+                            "fm-heading-1"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-lead"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "intro",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "ol",
+                      "classes": [
+                        "fm-dive",
+                        "fm-dive-quick"
+                      ],
+                      "children": [
+                        {
+                          "tag": "li",
+                          "classes": [
+                            "fm-dive-scene"
+                          ],
+                          "children": [
+                            {
+                              "tag": "article",
+                              "classes": [
+                                "fm-dive-stage",
+                                "flow-stage"
+                              ],
+                              "children": [
+                                {
+                                  "tag": "img",
+                                  "classes": [
+                                    "fm-dive-photo",
+                                    "flow-photo"
+                                  ],
+                                  "children": [],
+                                  "slot": {
+                                    "name": "image",
+                                    "kind": "image"
+                                  }
+                                },
+                                {
+                                  "tag": "div",
+                                  "classes": [
+                                    "fm-dive-caption",
+                                    "flow-caption"
+                                  ],
+                                  "children": [
+                                    {
+                                      "tag": "a",
+                                      "classes": [
+                                        "flow-title",
+                                        "fm-card-link"
+                                      ],
+                                      "children": [],
+                                      "slot": {
+                                        "name": "link",
+                                        "kind": "link"
+                                      }
+                                    },
+                                    {
+                                      "tag": "p",
+                                      "classes": [
+                                        "flow-price"
+                                      ],
+                                      "children": [],
+                                      "slot": {
+                                        "name": "price",
+                                        "kind": "text"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "slot": {
+                        "name": "pieces",
+                        "kind": "collection"
+                      }
+                    },
+                    {
+                      "tag": "a",
+                      "classes": [
+                        "fm-button",
+                        "flow-all"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "action",
+                        "kind": "link"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "intro",
+                  "kind": "text"
+                },
+                {
+                  "name": "pieces",
+                  "kind": "collection",
+                  "fields": [
+                    {
+                      "name": "image",
+                      "kind": "image"
+                    },
+                    {
+                      "name": "link",
+                      "kind": "link"
+                    },
+                    {
+                      "name": "price",
+                      "kind": "text"
+                    }
+                  ]
+                },
+                {
+                  "name": "action",
+                  "kind": "link"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"flow_home_1\"] { padding-block: var(--site-space-section) }\n[data-slot-section=\"flow_home_1\"] .flow { display: grid; gap: var(--site-space-5) }\n[data-slot-section=\"flow_home_1\"] .flow-head { display: grid; gap: var(--site-space-2); max-width: 44rem; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"flow_home_1\"] .flow-head:not(:has(> *)) { display: none }\n[data-slot-section=\"flow_home_1\"] .fm-dive { max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"flow_home_1\"] .flow-stage { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)); border-radius: var(--site-radius-card) }\n[data-slot-section=\"flow_home_1\"] .flow-photo { object-fit: contain }\n[data-slot-section=\"flow_home_1\"] .flow-caption { z-index: 1; justify-self: center; text-align: center; display: grid; gap: var(--site-space-1); padding: var(--site-space-2) var(--site-space-3); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-bg) 90%, transparent) }\n[data-slot-section=\"flow_home_1\"] .flow-title { font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: none }\n[data-slot-section=\"flow_home_1\"] .flow-price { margin: 0; color: var(--site-color-text-muted); font-size: var(--site-text-small) }\n[data-slot-section=\"flow_home_1\"] .flow-all { justify-self: center }\n[data-slot-section=\"flow_home_1\"][data-variant=\"fill\"] .flow-photo { object-fit: cover }"
+            }
+          },
+          {
+            "id": "flow_home_2",
+            "settings": {
+              "variant": "whole"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.scroll_collection",
+            "content": {
+              "source": "<section class=\"flow\">\n  <header class=\"flow-head fm-reveal\">\n    <h2 class=\"fm-heading-1\" data-slot=\"title\" data-kind=\"text\"></h2>\n    <p class=\"fm-lead\" data-slot=\"intro\" data-kind=\"text\"></p>\n  </header>\n  <ol class=\"fm-dive fm-dive-quick\" data-slot=\"pieces\" data-kind=\"collection\">\n    <li class=\"fm-dive-scene\">\n      <article class=\"fm-dive-stage flow-stage\">\n        <img class=\"fm-dive-photo flow-photo\" data-slot=\"image\" data-kind=\"image\">\n        <div class=\"fm-dive-caption flow-caption\">\n          <a class=\"flow-title fm-card-link\" data-slot=\"link\" data-kind=\"link\"></a>\n          <p class=\"flow-price\" data-slot=\"price\" data-kind=\"text\"></p>\n        </div>\n      </article>\n    </li>\n  </ol>\n  <a class=\"fm-button flow-all\" data-slot=\"action\" data-kind=\"link\"></a>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-section); }\n.flow { display: grid; gap: var(--site-space-5); }\n.flow-head { display: grid; gap: var(--site-space-2); max-width: 44rem; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.flow-head:not(:has(> *)) { display: none; }\n.fm-dive { max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.flow-stage { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)); border-radius: var(--site-radius-card); }\n.flow-photo { object-fit: contain; }\n.flow-caption { z-index: 1; justify-self: center; text-align: center; display: grid; gap: var(--site-space-1); padding: var(--site-space-2) var(--site-space-3); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-bg) 90%, transparent); }\n.flow-title { font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: none; }\n.flow-price { margin: 0; color: var(--site-color-text-muted); font-size: var(--site-text-small); }\n.flow-all { justify-self: center; }\n:scope[data-variant=\"fill\"] .flow-photo { object-fit: cover; }",
+              "values": {
+                "pieces": {
+                  "collection": "pastels",
+                  "category": null,
+                  "limit": 8
+                },
+                "action": {
+                  "label": "See them all",
+                  "target_type": "external_url",
+                  "page_id": null,
+                  "href": "/pastels"
+                }
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "flow"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "flow-head",
+                        "fm-reveal"
+                      ],
+                      "children": [
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-1"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-lead"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "intro",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "ol",
+                      "classes": [
+                        "fm-dive",
+                        "fm-dive-quick"
+                      ],
+                      "children": [
+                        {
+                          "tag": "li",
+                          "classes": [
+                            "fm-dive-scene"
+                          ],
+                          "children": [
+                            {
+                              "tag": "article",
+                              "classes": [
+                                "fm-dive-stage",
+                                "flow-stage"
+                              ],
+                              "children": [
+                                {
+                                  "tag": "img",
+                                  "classes": [
+                                    "fm-dive-photo",
+                                    "flow-photo"
+                                  ],
+                                  "children": [],
+                                  "slot": {
+                                    "name": "image",
+                                    "kind": "image"
+                                  }
+                                },
+                                {
+                                  "tag": "div",
+                                  "classes": [
+                                    "fm-dive-caption",
+                                    "flow-caption"
+                                  ],
+                                  "children": [
+                                    {
+                                      "tag": "a",
+                                      "classes": [
+                                        "flow-title",
+                                        "fm-card-link"
+                                      ],
+                                      "children": [],
+                                      "slot": {
+                                        "name": "link",
+                                        "kind": "link"
+                                      }
+                                    },
+                                    {
+                                      "tag": "p",
+                                      "classes": [
+                                        "flow-price"
+                                      ],
+                                      "children": [],
+                                      "slot": {
+                                        "name": "price",
+                                        "kind": "text"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "slot": {
+                        "name": "pieces",
+                        "kind": "collection"
+                      }
+                    },
+                    {
+                      "tag": "a",
+                      "classes": [
+                        "fm-button",
+                        "flow-all"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "action",
+                        "kind": "link"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "intro",
+                  "kind": "text"
+                },
+                {
+                  "name": "pieces",
+                  "kind": "collection",
+                  "fields": [
+                    {
+                      "name": "image",
+                      "kind": "image"
+                    },
+                    {
+                      "name": "link",
+                      "kind": "link"
+                    },
+                    {
+                      "name": "price",
+                      "kind": "text"
+                    }
+                  ]
+                },
+                {
+                  "name": "action",
+                  "kind": "link"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"flow_home_2\"] { padding-block: var(--site-space-section) }\n[data-slot-section=\"flow_home_2\"] .flow { display: grid; gap: var(--site-space-5) }\n[data-slot-section=\"flow_home_2\"] .flow-head { display: grid; gap: var(--site-space-2); max-width: 44rem; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"flow_home_2\"] .flow-head:not(:has(> *)) { display: none }\n[data-slot-section=\"flow_home_2\"] .fm-dive { max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"flow_home_2\"] .flow-stage { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)); border-radius: var(--site-radius-card) }\n[data-slot-section=\"flow_home_2\"] .flow-photo { object-fit: contain }\n[data-slot-section=\"flow_home_2\"] .flow-caption { z-index: 1; justify-self: center; text-align: center; display: grid; gap: var(--site-space-1); padding: var(--site-space-2) var(--site-space-3); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-bg) 90%, transparent) }\n[data-slot-section=\"flow_home_2\"] .flow-title { font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: none }\n[data-slot-section=\"flow_home_2\"] .flow-price { margin: 0; color: var(--site-color-text-muted); font-size: var(--site-text-small) }\n[data-slot-section=\"flow_home_2\"] .flow-all { justify-self: center }\n[data-slot-section=\"flow_home_2\"][data-variant=\"fill\"] .flow-photo { object-fit: cover }"
+            }
+          },
+          {
+            "id": "org_home_3",
+            "settings": {
+              "variant": "photo_left"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.feature_split",
+            "content": {
+              "source": "<section class=\"feature\">\n  <img class=\"feature-photo\" data-slot=\"photo\" data-kind=\"image\">\n  <div class=\"feature-copy fm-reveal\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-1\" data-slot=\"title\" data-kind=\"text\"></h2>\n    <div class=\"fm-prose\" data-slot=\"story\" data-kind=\"rich_text\"></div>\n    <a class=\"fm-button\" data-slot=\"action\" data-kind=\"link\"></a>\n  </div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-section); }\n.feature { display: grid; gap: var(--site-space-5); align-items: center; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.feature-photo { width: 100%; height: auto; border-radius: var(--site-radius-card); }\n.feature-copy { display: grid; gap: var(--site-space-3); justify-items: start; }\n@media (min-width: 64rem) { .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); } }\n:scope[data-variant=\"soft_band\"] { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)); }\n@media (min-width: 64rem) { :scope[data-variant=\"photo_right\"] .feature-photo { order: 2; } }",
+              "values": {
+                "photo": {
+                  "source": "path",
+                  "path": "/media/mary/portrait.webp",
+                  "thumb_path": "",
+                  "alt": "Mary Silverwood (1932-2011)",
+                  "shape": "natural",
+                  "link": null
+                },
+                "eyebrow": "About the artist",
+                "title": "Mary Silverwood (1932-2011)",
+                "story": "\"After decades of painting the golden hills, redwoods, fir and pine of Sonoma County, California, I was ready to find some new motifs. A visit to New Mexico in the late 1980s offered everything I was looking for, and I returned every year, finally moving here with the new millennium. I find the high-desert landscape endlessly fascinating. The great configurations of mountains, arroyos, mesas, ravines and compacted vegetation against the azure sky are powerful, and I have drawn strength from them.\"",
+                "action": {
+                  "label": "Read more",
+                  "target_type": "external_url",
+                  "page_id": null,
+                  "href": "/about"
+                }
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "feature"
+                  ],
+                  "children": [
+                    {
+                      "tag": "img",
+                      "classes": [
+                        "feature-photo"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "photo",
+                        "kind": "image"
+                      }
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "feature-copy",
+                        "fm-reveal"
+                      ],
+                      "children": [
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-eyebrow"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "eyebrow",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-1"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "div",
+                          "classes": [
+                            "fm-prose"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "story",
+                            "kind": "rich_text"
+                          }
+                        },
+                        {
+                          "tag": "a",
+                          "classes": [
+                            "fm-button"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "action",
+                            "kind": "link"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "photo",
+                  "kind": "image"
+                },
+                {
+                  "name": "eyebrow",
+                  "kind": "text"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "story",
+                  "kind": "rich_text"
+                },
+                {
+                  "name": "action",
+                  "kind": "link"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_home_3\"] { padding-block: var(--site-space-section) }\n[data-slot-section=\"org_home_3\"] .feature { display: grid; gap: var(--site-space-5); align-items: center; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_home_3\"] .feature-photo { width: 100%; height: auto; border-radius: var(--site-radius-card) }\n[data-slot-section=\"org_home_3\"] .feature-copy { display: grid; gap: var(--site-space-3); justify-items: start }\n@media (min-width: 64rem) { [data-slot-section=\"org_home_3\"] .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6) } }\n[data-slot-section=\"org_home_3\"][data-variant=\"soft_band\"] { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)) }\n@media (min-width: 64rem) { [data-slot-section=\"org_home_3\"][data-variant=\"photo_right\"] .feature-photo { order: 2 } }"
+            }
+          },
+          {
+            "id": "org_home_5",
+            "settings": {
+              "variant": "soft"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.call_to_action",
+            "content": {
+              "source": "<section class=\"invite\">\n  <div class=\"invite-box fm-reveal\">\n    <div class=\"invite-words\">\n      <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n      <p class=\"fm-lead invite-text\" data-slot=\"text\" data-kind=\"text\"></p>\n    </div>\n    <div class=\"invite-actions\">\n      <a class=\"fm-button invite-button\" data-slot=\"action\" data-kind=\"link\"></a>\n      <a class=\"invite-link\" data-slot=\"second_action\" data-kind=\"link\"></a>\n    </div>\n  </div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-6); }\n.invite { max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.invite-box { display: grid; gap: var(--site-space-4); justify-items: center; text-align: center; padding: var(--site-space-6) var(--site-space-4); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)); }\n.invite-words { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.invite-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--site-space-3) var(--site-space-4); }\n.invite-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.3em; }\n:scope[data-variant=\"accent\"] .invite-box { background-color: var(--site-color-accent); }\n:scope[data-variant=\"accent\"] h2, :scope[data-variant=\"accent\"] .invite-text, :scope[data-variant=\"accent\"] .invite-link { color: var(--site-color-accent-contrast); }\n:scope[data-variant=\"accent\"] .invite-button { background-color: var(--site-color-accent-contrast); border-color: var(--site-color-accent-contrast); color: var(--site-color-accent); }\n:scope[data-variant=\"plain\"] .invite-box { background-color: transparent; border-top: 1px solid var(--site-color-border); border-bottom: 1px solid var(--site-color-border); border-radius: 0; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"plain\"] .invite-box { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; text-align: start; padding-inline: 0; }\n  :scope[data-variant=\"plain\"] .invite-actions { justify-content: end; }\n}",
+              "values": {
+                "title": "Get in touch",
+                "text": "Questions about a piece or seeing work in person? Joyce Robins would be glad to hear from you.",
+                "action": {
+                  "label": "Contact Joyce",
+                  "target_type": "external_url",
+                  "page_id": null,
+                  "href": "/contact"
+                },
+                "second_action": {
+                  "label": "See the work",
+                  "target_type": "external_url",
+                  "page_id": null,
+                  "href": "/pastels"
+                }
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "invite"
+                  ],
+                  "children": [
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "invite-box",
+                        "fm-reveal"
+                      ],
+                      "children": [
+                        {
+                          "tag": "div",
+                          "classes": [
+                            "invite-words"
+                          ],
+                          "children": [
+                            {
+                              "tag": "h2",
+                              "classes": [
+                                "fm-heading-2"
+                              ],
+                              "children": [],
+                              "slot": {
+                                "name": "title",
+                                "kind": "text"
+                              }
+                            },
+                            {
+                              "tag": "p",
+                              "classes": [
+                                "fm-lead",
+                                "invite-text"
+                              ],
+                              "children": [],
+                              "slot": {
+                                "name": "text",
+                                "kind": "text"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "div",
+                          "classes": [
+                            "invite-actions"
+                          ],
+                          "children": [
+                            {
+                              "tag": "a",
+                              "classes": [
+                                "fm-button",
+                                "invite-button"
+                              ],
+                              "children": [],
+                              "slot": {
+                                "name": "action",
+                                "kind": "link"
+                              }
+                            },
+                            {
+                              "tag": "a",
+                              "classes": [
+                                "invite-link"
+                              ],
+                              "children": [],
+                              "slot": {
+                                "name": "second_action",
+                                "kind": "link"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "text",
+                  "kind": "text"
+                },
+                {
+                  "name": "action",
+                  "kind": "link"
+                },
+                {
+                  "name": "second_action",
+                  "kind": "link"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_home_5\"] { padding-block: var(--site-space-6) }\n[data-slot-section=\"org_home_5\"] .invite { max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_home_5\"] .invite-box { display: grid; gap: var(--site-space-4); justify-items: center; text-align: center; padding: var(--site-space-6) var(--site-space-4); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)) }\n[data-slot-section=\"org_home_5\"] .invite-words { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_home_5\"] .invite-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--site-space-3) var(--site-space-4) }\n[data-slot-section=\"org_home_5\"] .invite-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.3em }\n[data-slot-section=\"org_home_5\"][data-variant=\"accent\"] .invite-box { background-color: var(--site-color-accent) }\n[data-slot-section=\"org_home_5\"][data-variant=\"accent\"] h2, [data-slot-section=\"org_home_5\"][data-variant=\"accent\"] .invite-text, [data-slot-section=\"org_home_5\"][data-variant=\"accent\"] .invite-link { color: var(--site-color-accent-contrast) }\n[data-slot-section=\"org_home_5\"][data-variant=\"accent\"] .invite-button { background-color: var(--site-color-accent-contrast); border-color: var(--site-color-accent-contrast); color: var(--site-color-accent) }\n[data-slot-section=\"org_home_5\"][data-variant=\"plain\"] .invite-box { background-color: transparent; border-top: 1px solid var(--site-color-border); border-bottom: 1px solid var(--site-color-border); border-radius: 0 }\n@media (min-width: 64rem) { [data-slot-section=\"org_home_5\"][data-variant=\"plain\"] .invite-box { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; text-align: start; padding-inline: 0 } [data-slot-section=\"org_home_5\"][data-variant=\"plain\"] .invite-actions { justify-content: end } }"
+            }
+          }
+        ]
+      },
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "title": "Pastels",
+      "path": "/pastels",
+      "template": "media",
+      "published": true,
+      "show_in_nav": true,
+      "nav_label": "Pastels",
+      "nav_order": 1,
+      "nav_parent_id": null,
+      "seo_title": null,
+      "seo_description": null,
+      "content": {
+        "show_page_header": true,
+        "page_header": {
+          "eyebrow": "",
+          "heading": "Pastels",
+          "intro": ""
+        },
+        "source": {
+          "mode": "filtered",
+          "media_role": "media_image",
+          "collection": "pastels"
+        },
+        "display": {
+          "layout_variant": "flow",
+          "show_title": true,
+          "show_description": false,
+          "show_price": false,
+          "show_collection": false,
+          "show_materials": false
+        },
+        "links": []
+      },
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 3,
+      "title": "Giclees",
+      "path": "/pastels/giclees",
+      "template": "media",
+      "published": true,
+      "show_in_nav": true,
+      "nav_label": "Giclees",
+      "nav_order": 1,
+      "nav_parent_id": 2,
+      "seo_title": null,
+      "seo_description": null,
+      "content": {
+        "show_page_header": true,
+        "page_header": {
+          "eyebrow": "",
+          "heading": "Giclees",
+          "intro": ""
+        },
+        "source": {
+          "mode": "filtered",
+          "media_role": "media_image",
+          "collection": "pastels"
+        },
+        "display": {
+          "layout_variant": "flow",
+          "show_title": true,
+          "show_description": false,
+          "show_price": false,
+          "show_collection": false,
+          "show_materials": false
+        },
+        "links": []
+      },
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 4,
+      "title": "Landscapes of New Mexico",
+      "path": "/pastels/landscapes",
+      "template": "media",
+      "published": true,
+      "show_in_nav": true,
+      "nav_label": "Landscapes of New Mexico",
+      "nav_order": 2,
+      "nav_parent_id": 2,
+      "seo_title": null,
+      "seo_description": null,
+      "content": {
+        "show_page_header": true,
+        "page_header": {
+          "eyebrow": "",
+          "heading": "Landscapes of New Mexico",
+          "intro": ""
+        },
+        "source": {
+          "mode": "filtered",
+          "media_role": "media_image",
+          "collection": "pastels"
+        },
+        "display": {
+          "layout_variant": "flow",
+          "show_title": true,
+          "show_description": false,
+          "show_price": false,
+          "show_collection": false,
+          "show_materials": false
+        },
+        "links": []
+      },
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 5,
+      "title": "Desert Greens (Golf Courses of New Mexico)",
+      "path": "/pastels/small-landscapes",
+      "template": "media",
+      "published": true,
+      "show_in_nav": true,
+      "nav_label": "Desert Greens (Golf Courses of New Mexico)",
+      "nav_order": 3,
+      "nav_parent_id": 2,
+      "seo_title": null,
+      "seo_description": null,
+      "content": {
+        "show_page_header": true,
+        "page_header": {
+          "eyebrow": "",
+          "heading": "Desert Greens (Golf Courses of New Mexico)",
+          "intro": ""
+        },
+        "source": {
+          "mode": "filtered",
+          "media_role": "media_image",
+          "collection": "pastels"
+        },
+        "display": {
+          "layout_variant": "flow",
+          "show_title": true,
+          "show_description": false,
+          "show_price": false,
+          "show_collection": false,
+          "show_materials": false
+        },
+        "links": []
+      },
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 6,
+      "title": "Specific Landscapes: Acoma and Churches",
+      "path": "/pastels/desert-landscapes",
+      "template": "media",
+      "published": true,
+      "show_in_nav": true,
+      "nav_label": "Specific Landscapes: Acoma and Churches",
+      "nav_order": 4,
+      "nav_parent_id": 2,
+      "seo_title": null,
+      "seo_description": null,
+      "content": {
+        "show_page_header": true,
+        "page_header": {
+          "eyebrow": "",
+          "heading": "Specific Landscapes: Acoma and Churches",
+          "intro": ""
+        },
+        "source": {
+          "mode": "filtered",
+          "media_role": "media_image",
+          "collection": "pastels"
+        },
+        "display": {
+          "layout_variant": "flow",
+          "show_title": true,
+          "show_description": false,
+          "show_price": false,
+          "show_collection": false,
+          "show_materials": false
+        },
+        "links": []
+      },
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 7,
+      "title": "About",
+      "path": "/about",
+      "template": "content",
+      "published": true,
+      "show_in_nav": true,
+      "nav_label": "About",
+      "nav_order": 2,
+      "nav_parent_id": null,
+      "seo_title": null,
+      "seo_description": null,
+      "content": {
+        "schema": "page.sections.v1",
+        "sections": [
+          {
+            "id": "org_about_1",
+            "settings": {
+              "variant": "photo_right"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.feature_split",
+            "content": {
+              "source": "<section class=\"feature\">\n  <img class=\"feature-photo\" data-slot=\"photo\" data-kind=\"image\">\n  <div class=\"feature-copy fm-reveal\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-1\" data-slot=\"title\" data-kind=\"text\"></h2>\n    <div class=\"fm-prose\" data-slot=\"story\" data-kind=\"rich_text\"></div>\n    <a class=\"fm-button\" data-slot=\"action\" data-kind=\"link\"></a>\n  </div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-section); }\n.feature { display: grid; gap: var(--site-space-5); align-items: center; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.feature-photo { width: 100%; height: auto; border-radius: var(--site-radius-card); }\n.feature-copy { display: grid; gap: var(--site-space-3); justify-items: start; }\n@media (min-width: 64rem) { .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); } }\n:scope[data-variant=\"soft_band\"] { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)); }\n@media (min-width: 64rem) { :scope[data-variant=\"photo_right\"] .feature-photo { order: 2; } }",
+              "values": {
+                "photo": {
+                  "source": "path",
+                  "path": "/media/mary/portrait.webp",
+                  "thumb_path": "/media/mary/portrait.webp",
+                  "alt": "Mary Silverwood (1932-2011)",
+                  "shape": "natural",
+                  "link": null
+                },
+                "eyebrow": "The artist",
+                "title": "Mary Silverwood (1932-2011)",
+                "story": "\"After decades of painting the golden hills, redwoods, fir and pine of Sonoma County, California, I was ready to find some new motifs. A visit to New Mexico in the late 1980s offered everything I was looking for, and I returned every year, finally moving here with the new millennium. I find the high-desert landscape endlessly fascinating. The great configurations of mountains, arroyos, mesas, ravines and compacted vegetation against the azure sky are powerful, and I have drawn strength from them.\"\n\nComposition and color are the most important aspects of my paintings. I have hundreds of pastel sticks in my studio, and just the colors alone are enough to get me started on a painting. I draw upon the shades and tones of nature, but I like to exaggerate them, dramatizing the emotional exuberance that the landscape conveys to me. Pastels are especially responsive, they allow me to work quickly on black paper, moving from darks to lights as I go.\n\nAlthough representational, my paintings are grounded in the abstract elements of art. Values, textures, scale, line, positive and negative shapes, unity and variety are critical to the success of my paintings. I particularly enjoy using shadows and highlights to create interesting patterns on both the two-dimensional surface of the painting, as well as in the illusion of spatial recession."
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "feature"
+                  ],
+                  "children": [
+                    {
+                      "tag": "img",
+                      "classes": [
+                        "feature-photo"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "photo",
+                        "kind": "image"
+                      }
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "feature-copy",
+                        "fm-reveal"
+                      ],
+                      "children": [
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-eyebrow"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "eyebrow",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-1"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "div",
+                          "classes": [
+                            "fm-prose"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "story",
+                            "kind": "rich_text"
+                          }
+                        },
+                        {
+                          "tag": "a",
+                          "classes": [
+                            "fm-button"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "action",
+                            "kind": "link"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "photo",
+                  "kind": "image"
+                },
+                {
+                  "name": "eyebrow",
+                  "kind": "text"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "story",
+                  "kind": "rich_text"
+                },
+                {
+                  "name": "action",
+                  "kind": "link"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_about_1\"] { padding-block: var(--site-space-section) }\n[data-slot-section=\"org_about_1\"] .feature { display: grid; gap: var(--site-space-5); align-items: center; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_about_1\"] .feature-photo { width: 100%; height: auto; border-radius: var(--site-radius-card) }\n[data-slot-section=\"org_about_1\"] .feature-copy { display: grid; gap: var(--site-space-3); justify-items: start }\n@media (min-width: 64rem) { [data-slot-section=\"org_about_1\"] .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6) } }\n[data-slot-section=\"org_about_1\"][data-variant=\"soft_band\"] { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)) }\n@media (min-width: 64rem) { [data-slot-section=\"org_about_1\"][data-variant=\"photo_right\"] .feature-photo { order: 2 } }"
+            }
+          },
+          {
+            "id": "org_about_2",
+            "settings": {
+              "variant": "left"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.text",
+            "content": {
+              "source": "<section class=\"text\">\n  <header class=\"text-head\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n  </header>\n  <div class=\"fm-prose text-body\" data-slot=\"body\" data-kind=\"rich_text\"></div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-6); }\n.text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.text-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.text-body { max-width: 65ch; }\n:scope[data-variant=\"centered\"] .text { justify-items: center; text-align: center; }\n:scope[data-variant=\"centered\"] .text-head { justify-items: center; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}",
+              "values": {
+                "title": "In her own words",
+                "body": "I don't consider myself a sentimental person, and yet to convey the landscape to others, I must inject into the colors and designs my feelings and my response to what I see. That takes the image beyond decoration or a mere \"reproduction\" of an object or landscape and turns it into an idea that flows from the brain and the heart. ---Mary Silverwood"
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "text"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "text-head"
+                      ],
+                      "children": [
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-eyebrow"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "eyebrow",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-2"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "fm-prose",
+                        "text-body"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "body",
+                        "kind": "rich_text"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "eyebrow",
+                  "kind": "text"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "body",
+                  "kind": "rich_text"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_about_2\"] { padding-block: var(--site-space-6) }\n[data-slot-section=\"org_about_2\"] .text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_about_2\"] .text-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_about_2\"] .text-body { max-width: 65ch }\n[data-slot-section=\"org_about_2\"][data-variant=\"centered\"] .text { justify-items: center; text-align: center }\n[data-slot-section=\"org_about_2\"][data-variant=\"centered\"] .text-head { justify-items: center }\n@media (min-width: 64rem) { [data-slot-section=\"org_about_2\"][data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }"
+            }
+          },
+          {
+            "id": "org_about_3",
+            "settings": {
+              "variant": "title_beside"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.text",
+            "content": {
+              "source": "<section class=\"text\">\n  <header class=\"text-head\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n  </header>\n  <div class=\"fm-prose text-body\" data-slot=\"body\" data-kind=\"rich_text\"></div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-6); }\n.text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.text-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.text-body { max-width: 65ch; }\n:scope[data-variant=\"centered\"] .text { justify-items: center; text-align: center; }\n:scope[data-variant=\"centered\"] .text-head { justify-items: center; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}",
+              "values": {
+                "title": "Background",
+                "body": "BORN 1932 - Bryan, TX\n\nRAISED - Washington, DC, and Fort Worth, TX\n\nUniversity of Texas, Austin, TX, Bachelor of Fine Arts\n\nSonoma State University, CA, and University of Texas, Austin, TX, post graduate studies in teaching, Teaching Certificate 1967"
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "text"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "text-head"
+                      ],
+                      "children": [
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-eyebrow"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "eyebrow",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-2"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "fm-prose",
+                        "text-body"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "body",
+                        "kind": "rich_text"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "eyebrow",
+                  "kind": "text"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "body",
+                  "kind": "rich_text"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_about_3\"] { padding-block: var(--site-space-6) }\n[data-slot-section=\"org_about_3\"] .text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_about_3\"] .text-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_about_3\"] .text-body { max-width: 65ch }\n[data-slot-section=\"org_about_3\"][data-variant=\"centered\"] .text { justify-items: center; text-align: center }\n[data-slot-section=\"org_about_3\"][data-variant=\"centered\"] .text-head { justify-items: center }\n@media (min-width: 64rem) { [data-slot-section=\"org_about_3\"][data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }"
+            }
+          },
+          {
+            "id": "org_about_4",
+            "settings": {
+              "variant": "left"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.text",
+            "content": {
+              "source": "<section class=\"text\">\n  <header class=\"text-head\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n  </header>\n  <div class=\"fm-prose text-body\" data-slot=\"body\" data-kind=\"rich_text\"></div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-6); }\n.text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.text-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.text-body { max-width: 65ch; }\n:scope[data-variant=\"centered\"] .text { justify-items: center; text-align: center; }\n:scope[data-variant=\"centered\"] .text-head { justify-items: center; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}",
+              "values": {
+                "title": "Selected honors",
+                "body": "Selected by the editors as the cover for The Pastel Journal 2009 Calendar\n\nSelected to participate in the Art in the Embassies 2007 Landscapes of the American West Exhibition\n\nSelected by the editors as the featured artist for the 2005 Enchanting New Mexico calendar published by New Mexico Magazine\n\nFour paintings purchased by the State of New Mexico, Art in Public Places, 2004 Acclaimed Artists’ Series\n\nArtist of the Year, Sonoma State University, CA, including cover art for class catalogs, 1995"
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "text"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "text-head"
+                      ],
+                      "children": [
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-eyebrow"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "eyebrow",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-2"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "fm-prose",
+                        "text-body"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "body",
+                        "kind": "rich_text"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "eyebrow",
+                  "kind": "text"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "body",
+                  "kind": "rich_text"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_about_4\"] { padding-block: var(--site-space-6) }\n[data-slot-section=\"org_about_4\"] .text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_about_4\"] .text-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_about_4\"] .text-body { max-width: 65ch }\n[data-slot-section=\"org_about_4\"][data-variant=\"centered\"] .text { justify-items: center; text-align: center }\n[data-slot-section=\"org_about_4\"][data-variant=\"centered\"] .text-head { justify-items: center }\n@media (min-width: 64rem) { [data-slot-section=\"org_about_4\"][data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }"
+            }
+          },
+          {
+            "id": "org_about_5",
+            "settings": {
+              "variant": "title_beside"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.text",
+            "content": {
+              "source": "<section class=\"text\">\n  <header class=\"text-head\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n  </header>\n  <div class=\"fm-prose text-body\" data-slot=\"body\" data-kind=\"rich_text\"></div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-6); }\n.text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.text-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.text-body { max-width: 65ch; }\n:scope[data-variant=\"centered\"] .text { justify-items: center; text-align: center; }\n:scope[data-variant=\"centered\"] .text-head { justify-items: center; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}",
+              "values": {
+                "title": "Museum exhibitions",
+                "body": "Miniatures and More, The Albuquerque Museum, 2010, 2004, 2003, 2002\n\nSo Q, Contemporary Art in Southern NM, Museum of Fine Arts, Santa Fe, 2004\n\nOriginals, Traces of the Journey, sponsored by New Mexico Chapter of the National Museum of Women in the Arts, The Albuquerque Museum, 2003"
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "text"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "text-head"
+                      ],
+                      "children": [
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-eyebrow"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "eyebrow",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-2"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "fm-prose",
+                        "text-body"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "body",
+                        "kind": "rich_text"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "eyebrow",
+                  "kind": "text"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "body",
+                  "kind": "rich_text"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_about_5\"] { padding-block: var(--site-space-6) }\n[data-slot-section=\"org_about_5\"] .text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_about_5\"] .text-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_about_5\"] .text-body { max-width: 65ch }\n[data-slot-section=\"org_about_5\"][data-variant=\"centered\"] .text { justify-items: center; text-align: center }\n[data-slot-section=\"org_about_5\"][data-variant=\"centered\"] .text-head { justify-items: center }\n@media (min-width: 64rem) { [data-slot-section=\"org_about_5\"][data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }"
+            }
+          },
+          {
+            "id": "org_about_6",
+            "settings": {
+              "variant": "left"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.text",
+            "content": {
+              "source": "<section class=\"text\">\n  <header class=\"text-head\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n  </header>\n  <div class=\"fm-prose text-body\" data-slot=\"body\" data-kind=\"rich_text\"></div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-6); }\n.text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.text-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.text-body { max-width: 65ch; }\n:scope[data-variant=\"centered\"] .text { justify-items: center; text-align: center; }\n:scope[data-variant=\"centered\"] .text-head { justify-items: center; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}",
+              "values": {
+                "title": "Solo exhibitions",
+                "body": "2011 Desert Shadows, Ventana Fine Art, Santa Fe\n\n2010 One Woman Show, Ventana El Centro, Santa Fe\n\n2009 One Woman Show, Ventana El Centro, Santa Fe\n\n2008 Colors in Contrast, Joyce Robins Gallery, Santa Fe\n\n2007 Chaco Patterns, Joyce Robins Gallery, Santa Fe\n\n2006 Shapes of Life, Joyce Robins Gallery, Santa Fe\n\n2005 Keeping the Joy, Joyce Robins Gallery, Santa Fe\n\n2004 How I Loved the Day, Joyce Robins Gallery, Santa Fe\n\n2003 Land-Marks, Joyce Robins Gallery, Santa Fe\n\n2002 Vibrant & Vital, Joyce Robins Gallery, Santa Fe\n\n2001 Palette of an Enchanted Land, Joyce Robins Gallery, Santa Fe\n\n2000 Celebrating the Landscape, Joyce Robins Gallery, Santa Fe\n\n1999 The Drama of Landscape, Joyce Robins Gallery, Santa Fe\n\n1998 Passion for Color, Joyce Robins Gallery, Santa Fe\n\nLandscapes in Pastel, Jaggard Clancy Gallery, Healdsburg, CA\n\n1997 Special Places, Joanne Chappell Gallery, San Francisco, CA\n\nCelebration of Color, Robins Hyder Gallery, Santa Fe\n\nNew Works, Peachland Gallery, Sebastopol, CA\n\n1996 Autumn Pastels, Robins Hyder Gallery, Santa Fe\n\nPastels by Mary Silverwood, Paradise Ridge Winery, Santa Rosa, CA\n\n1995 Images from Indian Country, Post Western Gallery, Santa Fe\n\n1994 Mary Silverwood Pastels, Gallery Fair, Mendocino, CA\n\nDesert Landscapes from Indian Country, Post Western Gallery, Santa Fe\n\n1993 Desert Landscapes, Matanzas Creek Winery, Santa Rosa, CA\n\nLandscape in Pastel, Ren Brown Collection, Bodega Bay, CA\n\nDesert Landscapes, Post Western Gallery, Santa Fe\n\n1992 Pastels by Mary Silverwood, Corner Gallery, Palo Alto, CA\n\nPueblo Shadows, Post Western Gallery, Santa Fe\n\n1991 Pastels by Mary Silverwood, Corner Gallery, Palo Alto, CA\n\nDistant Vistas, Post Western Gallery, Santa Fe\n\n1990 Visions of the West, Designers Showroom Petaluma, CA\n\n1989 Mary Silverwood and her color, Matanzas Creek Winery, Santa Rosa, CA"
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "text"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "text-head"
+                      ],
+                      "children": [
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-eyebrow"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "eyebrow",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-2"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "fm-prose",
+                        "text-body"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "body",
+                        "kind": "rich_text"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "eyebrow",
+                  "kind": "text"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "body",
+                  "kind": "rich_text"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_about_6\"] { padding-block: var(--site-space-6) }\n[data-slot-section=\"org_about_6\"] .text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_about_6\"] .text-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_about_6\"] .text-body { max-width: 65ch }\n[data-slot-section=\"org_about_6\"][data-variant=\"centered\"] .text { justify-items: center; text-align: center }\n[data-slot-section=\"org_about_6\"][data-variant=\"centered\"] .text-head { justify-items: center }\n@media (min-width: 64rem) { [data-slot-section=\"org_about_6\"][data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }"
+            }
+          },
+          {
+            "id": "org_about_7",
+            "settings": {
+              "variant": "title_beside"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.text",
+            "content": {
+              "source": "<section class=\"text\">\n  <header class=\"text-head\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n  </header>\n  <div class=\"fm-prose text-body\" data-slot=\"body\" data-kind=\"rich_text\"></div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-6); }\n.text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.text-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.text-body { max-width: 65ch; }\n:scope[data-variant=\"centered\"] .text { justify-items: center; text-align: center; }\n:scope[data-variant=\"centered\"] .text-head { justify-items: center; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}",
+              "values": {
+                "title": "Group exhibitions",
+                "body": "2012 - 2023 Ongoing Representation and Group Shows, Ventana Fine Art, Santa Fe\n\n2011 18 Days, Munoz Waxman Gallery, Center for Contemporary Arts, Santa Fe, NM\n\n2006 A Tribute to 10, Joyce Robins Gallery, Santa Fe\n\n2005 At Home in the Sun, Joyce Robins Gallery, Santa Fe\n\n2004 Salon, An Exhibition by Gallery Artists, Joyce Robins Gallery, Santa Fe\n\n2003 Palette, Joyce Robins Gallery, Santa Fe\n\n2002 Italia, Joyce Robins Gallery, Santa Fe\n\n2001 Small Works, Joyce Robins Gallery, Santa Fe\n\n1998-2001 A Show with Heart, Joyce Robins Gallery Santa Fe\n\n1994 Sonoma County Women’s Art Festival, CA\n\n1990 Vision Sonoma, juried art exhibition, Burbank Center for the Arts, CA"
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "text"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "text-head"
+                      ],
+                      "children": [
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-eyebrow"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "eyebrow",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-2"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "fm-prose",
+                        "text-body"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "body",
+                        "kind": "rich_text"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "eyebrow",
+                  "kind": "text"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "body",
+                  "kind": "rich_text"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_about_7\"] { padding-block: var(--site-space-6) }\n[data-slot-section=\"org_about_7\"] .text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_about_7\"] .text-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_about_7\"] .text-body { max-width: 65ch }\n[data-slot-section=\"org_about_7\"][data-variant=\"centered\"] .text { justify-items: center; text-align: center }\n[data-slot-section=\"org_about_7\"][data-variant=\"centered\"] .text-head { justify-items: center }\n@media (min-width: 64rem) { [data-slot-section=\"org_about_7\"][data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }"
+            }
+          },
+          {
+            "id": "org_about_8",
+            "settings": {
+              "variant": "left"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.text",
+            "content": {
+              "source": "<section class=\"text\">\n  <header class=\"text-head\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n  </header>\n  <div class=\"fm-prose text-body\" data-slot=\"body\" data-kind=\"rich_text\"></div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-6); }\n.text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.text-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.text-body { max-width: 65ch; }\n:scope[data-variant=\"centered\"] .text { justify-items: center; text-align: center; }\n:scope[data-variant=\"centered\"] .text-head { justify-items: center; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}",
+              "values": {
+                "title": "Collections",
+                "body": "State of New Mexico\n\nUS Congress First District Art Collection, Napa, CA\n\nHumana Hospital Suburban, Louisville, KY\n\nKaiser Hospitals, Santa Rosa, CA\n\nKaiser hospitals, San Rafael, CA\n\nFHP Inc., Salt Lake City, UT\n\nF + W Publications, Inc., Cincinnati, OH\n\nParadise Ridge Winery, Santa Rosa, CA\n\nMatanzas Winery, Santa Rosa, CA\n\nCountless Private Collections"
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "text"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "text-head"
+                      ],
+                      "children": [
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-eyebrow"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "eyebrow",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-2"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "fm-prose",
+                        "text-body"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "body",
+                        "kind": "rich_text"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "eyebrow",
+                  "kind": "text"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "body",
+                  "kind": "rich_text"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_about_8\"] { padding-block: var(--site-space-6) }\n[data-slot-section=\"org_about_8\"] .text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_about_8\"] .text-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_about_8\"] .text-body { max-width: 65ch }\n[data-slot-section=\"org_about_8\"][data-variant=\"centered\"] .text { justify-items: center; text-align: center }\n[data-slot-section=\"org_about_8\"][data-variant=\"centered\"] .text-head { justify-items: center }\n@media (min-width: 64rem) { [data-slot-section=\"org_about_8\"][data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }"
+            }
+          },
+          {
+            "id": "org_about_9",
+            "settings": {
+              "variant": "title_beside"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.text",
+            "content": {
+              "source": "<section class=\"text\">\n  <header class=\"text-head\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n  </header>\n  <div class=\"fm-prose text-body\" data-slot=\"body\" data-kind=\"rich_text\"></div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-6); }\n.text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.text-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.text-body { max-width: 65ch; }\n:scope[data-variant=\"centered\"] .text { justify-items: center; text-align: center; }\n:scope[data-variant=\"centered\"] .text-head { justify-items: center; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}",
+              "values": {
+                "title": "Books and catalogs",
+                "body": "The Art of Seeing and Visual Expression, Bold Palette Press, Belen, 2004\n\nLandscapes of the American West, Art in Embassies Exhibition Catalog, U.S. Embassy, Belmopan, Belize, 2007\n\nLandscapes of New Mexico by Suzan Campbell & Suzanne Deats, Fresco Fine Art Publications, Albuquerque, 2006\n\nOriginals, Traces of the Journey, Albuquerque Museum of Art, New Mexico Chapter of the National Museum of Women in the Arts, 2003"
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "text"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "text-head"
+                      ],
+                      "children": [
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-eyebrow"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "eyebrow",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-2"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "fm-prose",
+                        "text-body"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "body",
+                        "kind": "rich_text"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "eyebrow",
+                  "kind": "text"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "body",
+                  "kind": "rich_text"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_about_9\"] { padding-block: var(--site-space-6) }\n[data-slot-section=\"org_about_9\"] .text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_about_9\"] .text-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_about_9\"] .text-body { max-width: 65ch }\n[data-slot-section=\"org_about_9\"][data-variant=\"centered\"] .text { justify-items: center; text-align: center }\n[data-slot-section=\"org_about_9\"][data-variant=\"centered\"] .text-head { justify-items: center }\n@media (min-width: 64rem) { [data-slot-section=\"org_about_9\"][data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }"
+            }
+          },
+          {
+            "id": "org_about_10",
+            "settings": {
+              "variant": "stacked"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.link_list",
+            "content": {
+              "source": "<section class=\"links\">\n  <header class=\"links-head fm-reveal\">\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n    <p class=\"fm-lead\" data-slot=\"intro\" data-kind=\"text\"></p>\n  </header>\n  <ul class=\"links-list\" data-slot=\"links\" data-kind=\"list\">\n    <li class=\"links-item\">\n      <a class=\"links-link\" data-slot=\"link\" data-kind=\"link\"></a>\n      <p class=\"fm-meta\" data-slot=\"note\" data-kind=\"text\"></p>\n    </li>\n  </ul>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-section); }\n.links { display: grid; gap: var(--site-space-5); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.links-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.links-list { display: grid; max-width: 48rem; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--site-color-border); }\n.links-item { display: grid; gap: var(--site-space-1); padding-block: var(--site-space-3); border-bottom: 1px solid var(--site-color-border); }\n.links-link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; }\n.links-link:focus-visible { outline: 2px solid var(--site-color-accent); outline-offset: 2px; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"title_beside\"] .links { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}\n:scope[data-variant=\"soft_band\"] { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)); }",
+              "values": {
+                "title": "Related links",
+                "links": [
+                  {
+                    "link": {
+                      "label": "Selected press",
+                      "target_type": "external_url",
+                      "page_id": null,
+                      "href": "/press"
+                    }
+                  },
+                  {
+                    "link": {
+                      "label": "Ventana Fine Art",
+                      "target_type": "external_url",
+                      "page_id": null,
+                      "href": "https://www.ventanafineart.com"
+                    }
+                  },
+                  {
+                    "link": {
+                      "label": "Joyce Robins",
+                      "target_type": "external_url",
+                      "page_id": null,
+                      "href": "https://joycerobins.com"
+                    }
+                  },
+                  {
+                    "link": {
+                      "label": "Pastels collection",
+                      "target_type": "external_url",
+                      "page_id": null,
+                      "href": "/pastels"
+                    }
+                  }
+                ]
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "links"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "links-head",
+                        "fm-reveal"
+                      ],
+                      "children": [
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-2"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-lead"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "intro",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "ul",
+                      "classes": [
+                        "links-list"
+                      ],
+                      "children": [
+                        {
+                          "tag": "li",
+                          "classes": [
+                            "links-item"
+                          ],
+                          "children": [
+                            {
+                              "tag": "a",
+                              "classes": [
+                                "links-link"
+                              ],
+                              "children": [],
+                              "slot": {
+                                "name": "link",
+                                "kind": "link"
+                              }
+                            },
+                            {
+                              "tag": "p",
+                              "classes": [
+                                "fm-meta"
+                              ],
+                              "children": [],
+                              "slot": {
+                                "name": "note",
+                                "kind": "text"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "slot": {
+                        "name": "links",
+                        "kind": "list"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "intro",
+                  "kind": "text"
+                },
+                {
+                  "name": "links",
+                  "kind": "list",
+                  "fields": [
+                    {
+                      "name": "link",
+                      "kind": "link"
+                    },
+                    {
+                      "name": "note",
+                      "kind": "text"
+                    }
+                  ]
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_about_10\"] { padding-block: var(--site-space-section) }\n[data-slot-section=\"org_about_10\"] .links { display: grid; gap: var(--site-space-5); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_about_10\"] .links-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_about_10\"] .links-list { display: grid; max-width: 48rem; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--site-color-border) }\n[data-slot-section=\"org_about_10\"] .links-item { display: grid; gap: var(--site-space-1); padding-block: var(--site-space-3); border-bottom: 1px solid var(--site-color-border) }\n[data-slot-section=\"org_about_10\"] .links-link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em }\n[data-slot-section=\"org_about_10\"] .links-link:focus-visible { outline: 2px solid var(--site-color-accent); outline-offset: 2px }\n@media (min-width: 64rem) { [data-slot-section=\"org_about_10\"][data-variant=\"title_beside\"] .links { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }\n[data-slot-section=\"org_about_10\"][data-variant=\"soft_band\"] { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)) }"
+            }
+          }
+        ]
+      },
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 8,
+      "title": "Press",
+      "path": "/press",
+      "template": "content",
+      "published": true,
+      "show_in_nav": true,
+      "nav_label": "Press",
+      "nav_order": 3,
+      "nav_parent_id": null,
+      "seo_title": null,
+      "seo_description": null,
+      "content": {
+        "schema": "page.sections.v1",
+        "sections": [
+          {
+            "id": "org_press_1",
+            "settings": {
+              "variant": "stacked"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.link_list",
+            "content": {
+              "source": "<section class=\"links\">\n  <header class=\"links-head fm-reveal\">\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n    <p class=\"fm-lead\" data-slot=\"intro\" data-kind=\"text\"></p>\n  </header>\n  <ul class=\"links-list\" data-slot=\"links\" data-kind=\"list\">\n    <li class=\"links-item\">\n      <a class=\"links-link\" data-slot=\"link\" data-kind=\"link\"></a>\n      <p class=\"fm-meta\" data-slot=\"note\" data-kind=\"text\"></p>\n    </li>\n  </ul>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-section); }\n.links { display: grid; gap: var(--site-space-5); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.links-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.links-list { display: grid; max-width: 48rem; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--site-color-border); }\n.links-item { display: grid; gap: var(--site-space-1); padding-block: var(--site-space-3); border-bottom: 1px solid var(--site-color-border); }\n.links-link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; }\n.links-link:focus-visible { outline: 2px solid var(--site-color-accent); outline-offset: 2px; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"title_beside\"] .links { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}\n:scope[data-variant=\"soft_band\"] { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)); }",
+              "values": {
+                "title": "Selected press",
+                "intro": "click on any publication for full text",
+                "links": [
+                  {
+                    "link": {
+                      "label": "Southwest Art, July 2008",
+                      "target_type": "external_url",
+                      "page_id": null,
+                      "href": "/media/sites/7b85e567-7a81-4e15-9aa1-beb2865221fb/files/southwest-art-july-2008.pdf"
+                    }
+                  },
+                  {
+                    "link": {
+                      "label": "Western Art Collector, June 2008",
+                      "target_type": "external_url",
+                      "page_id": null,
+                      "href": "/media/sites/7b85e567-7a81-4e15-9aa1-beb2865221fb/files/western-art-collector-june-2008.pdf"
+                    }
+                  },
+                  {
+                    "link": {
+                      "label": "Art in Embassies, Belmopan, Belize, 2008",
+                      "target_type": "external_url",
+                      "page_id": null,
+                      "href": "/media/sites/7b85e567-7a81-4e15-9aa1-beb2865221fb/files/art-in-embassies-belmopan-belize-2008.pdf"
+                    }
+                  },
+                  {
+                    "link": {
+                      "label": "American Art Collector, 2006",
+                      "target_type": "external_url",
+                      "page_id": null,
+                      "href": "/media/sites/7b85e567-7a81-4e15-9aa1-beb2865221fb/files/american-art-collector-2006.pdf"
+                    }
+                  },
+                  {
+                    "link": {
+                      "label": "Enchanting New Mexico, 2005",
+                      "target_type": "external_url",
+                      "page_id": null,
+                      "href": "/media/sites/7b85e567-7a81-4e15-9aa1-beb2865221fb/files/enchanting-new-mexico-2005.pdf"
+                    }
+                  },
+                  {
+                    "link": {
+                      "label": "Southwest Art, 2003",
+                      "target_type": "external_url",
+                      "page_id": null,
+                      "href": "/media/sites/7b85e567-7a81-4e15-9aa1-beb2865221fb/files/southwest-art-2003.pdf"
+                    }
+                  },
+                  {
+                    "link": {
+                      "label": "The Pastel Journal, Sept/Oct 2001",
+                      "target_type": "external_url",
+                      "page_id": null,
+                      "href": "/media/sites/7b85e567-7a81-4e15-9aa1-beb2865221fb/files/the-pastel-journal-sept-oct-2001.pdf"
+                    }
+                  },
+                  {
+                    "link": {
+                      "label": "Southwest Art, May 1999",
+                      "target_type": "external_url",
+                      "page_id": null,
+                      "href": "/media/sites/7b85e567-7a81-4e15-9aa1-beb2865221fb/files/southwest-art-may-1999.pdf"
+                    }
+                  }
+                ]
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "links"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "links-head",
+                        "fm-reveal"
+                      ],
+                      "children": [
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-2"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-lead"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "intro",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "ul",
+                      "classes": [
+                        "links-list"
+                      ],
+                      "children": [
+                        {
+                          "tag": "li",
+                          "classes": [
+                            "links-item"
+                          ],
+                          "children": [
+                            {
+                              "tag": "a",
+                              "classes": [
+                                "links-link"
+                              ],
+                              "children": [],
+                              "slot": {
+                                "name": "link",
+                                "kind": "link"
+                              }
+                            },
+                            {
+                              "tag": "p",
+                              "classes": [
+                                "fm-meta"
+                              ],
+                              "children": [],
+                              "slot": {
+                                "name": "note",
+                                "kind": "text"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "slot": {
+                        "name": "links",
+                        "kind": "list"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "intro",
+                  "kind": "text"
+                },
+                {
+                  "name": "links",
+                  "kind": "list",
+                  "fields": [
+                    {
+                      "name": "link",
+                      "kind": "link"
+                    },
+                    {
+                      "name": "note",
+                      "kind": "text"
+                    }
+                  ]
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_press_1\"] { padding-block: var(--site-space-section) }\n[data-slot-section=\"org_press_1\"] .links { display: grid; gap: var(--site-space-5); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_press_1\"] .links-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_press_1\"] .links-list { display: grid; max-width: 48rem; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--site-color-border) }\n[data-slot-section=\"org_press_1\"] .links-item { display: grid; gap: var(--site-space-1); padding-block: var(--site-space-3); border-bottom: 1px solid var(--site-color-border) }\n[data-slot-section=\"org_press_1\"] .links-link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--site-font-heading); font-size: var(--site-text-lead); color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em }\n[data-slot-section=\"org_press_1\"] .links-link:focus-visible { outline: 2px solid var(--site-color-accent); outline-offset: 2px }\n@media (min-width: 64rem) { [data-slot-section=\"org_press_1\"][data-variant=\"title_beside\"] .links { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }\n[data-slot-section=\"org_press_1\"][data-variant=\"soft_band\"] { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)) }"
+            }
+          },
+          {
+            "id": "org_press_2",
+            "settings": {
+              "variant": "left"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.text",
+            "content": {
+              "source": "<section class=\"text\">\n  <header class=\"text-head\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n  </header>\n  <div class=\"fm-prose text-body\" data-slot=\"body\" data-kind=\"rich_text\"></div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-6); }\n.text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.text-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.text-body { max-width: 65ch; }\n:scope[data-variant=\"centered\"] .text { justify-items: center; text-align: center; }\n:scope[data-variant=\"centered\"] .text-head { justify-items: center; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}",
+              "values": {
+                "title": "Press mentions",
+                "body": "New Mexico Magazine, “Paintings of the Land of Enchantment,” Featured Artist, August 2010\n\nNew Mexico Business Weekly, Book of Business Lists 2010, Featured Artist, p 76\n\nTHE Magazine, “Critical Reflections: Contrast in Color” by Erin Smith, August 2008, p 81\n\nSouthwest Art, Best of the West, July 2008 pp 8, 22\n\nSanta Fean, Artists and Exhibitions, June/July 2008, p 85\n\nSouthwest Art, Best of the West, July 2007, p 72\n\nSanta Fean, Artists and Exhibitions, July 2007, p 59\n\nSanta Fe/North , Opening Exhibits, July 20, 2007, p S4\n\nWestern Art Collector, “Colors in Contrast” by the Editor, June 2008, pp 132-135\n\nThe Pastel Journal, “The Thrill of Color” by Anne Hevener, May/June 2008, pp 44-49\n\nAlbuquerque Tribune, The Arts & Entertainment, editor T.B. Mobley-Martinez, Jan 25, 2007 C1\n\nAmerican Art Collector, “Destination Santa Fe,” June 2006, pp 174-175\n\nSanta Fean, Artists & Exhibitions, September 2005, p 74\n\nValencia County News-Bulletin, “New Mexico’s color, shapes enchant Rio Communities artist” by Jane Moorman, December 29, 2004\n\nSanta Fean, Artists & Exhibitions, October 2004\n\nSanta Fe/North, Openings, October 8, 2004\n\nAlbuquerque Journal, Openings, October 2004\n\nNew Mexico Magazine, “Mary Silverwood’s Colorful Vision” by Gussie Fauntleroy, September 2004, pp 65-67\n\nAlbuquerque Tribune, Calendar, June 18, 2004\n\nSouthwest Art, “On the Waterfront” by Richard Mahler, October 2003, p 114\n\nSanta Fe New Mexican Pasatiempo, “Mixed Media” by Paul Weideman, August 2003\n\nAlbuquerque Journal, “Possibilities” by Editors, August 2003, p 1\n\nSanta Fean, Openings & Exhibitions, August 2003\n\nJournal Santa Fe, “Veteran Artist Still as Vibrant as Her NM Landscapes” by Dottie Indyke, September 20, 2002\n\nCrosswinds Weekly, “Septuagenarian Celebration” by Sharon Kayne, September 19-26, 2002\n\nSanta Fe New Mexican, Pasatiempo, “Colors of the Southwest” by Robert Nott, September 20, 2002\n\nSouthwest Art, Best of the West, September 2002, p 74\n\nSanta Fean, Openings & Exhibitions, September 2002, p 72\n\nValencia County News-Bulletin, “Belen Artist Mary Silverwood’s paintings on display at Santa Fe Gallery this week” August 22-23, 2001, 2B\n\nThe Pastel Journal, Cover Article, “Mary Silverwood” by Ruth Summer, September/October 2001\n\nSanta Fe New Mexican, Pasatiempo, “A Bold Palette” by Robert Nott, August 10, 2001\n\nSanta Fe/North, “Pastel Artist Can’t Picture Life without Road Trips” by Craig Sullivan, October 20, 2000\n\nValencia County News Bulletin, “California Artist Trades Sea Waves for Desertscapes” by Kathrine Saltzstein, October 18-19, 2000\n\nSonoma West Times and News, “Mary Doesn’t Live Here Anymore” by Gaye LeBaron, August 17, 2000\n\nLa Vida Arts & Leisure, “California Artist Trades Sea Waves for Desertscapes” by Katherine Saltzstein, October 18-19, 2000\n\nSanta Fe New Mexican, Pasatiempo, “Comings and Goings”, October 15-21, 1999, p 64\n\nSanta Fean, Openings and Exhibitioins, May 1999\n\nSouthwest Art, “A Bold Palette” by Bonnie Gangelhoff, May 1999\n\nCultural Arts Council of Sonoma County, “In the Studio of Mary Silverwood”, June 26, 1999\n\nSanta Fe New Mexican, Pasatiempo, “Mary Silverwood Pastels were a Turning Point” by Craig Smith, October 16, 1998\n\nThe Press Democrate, cover story “Silverwood settles into serenity” by Meg McConahey, April 5, 1998\n\nSanta Fe New Mexican, Pasatiempo, “Taking Delight in the Most Vivid, Vibrant Colors” by Gussie Fauntleroy, October 17, 1997\n\nSanta Fean, Openings and Exhibitions, October 1997\n\nSonoma State University, Cover of Catalogue of Courses, 1996 – 1998\n\nThe Good Life, cover story, “Mary Silverwood: A study in blue pastel” by Richard Paul Hinkle, Supplement to the Business Journal, June 26, 1995\n\nThe Press Democrat, “Mary Silverwood’s Pastel World” by Dan Taylor, June 27, 1993\n\nThe Press Democrat, “Pastels the present, future for Silverwood” by Tim Fish June 27, 1993\n\nSonoma State University, Cover of Extended Education Catalogue, 1993\n\nThe Press Democrat, “Southwest beckons pastel artist” by Tim Fish, 1992, p 02\n\nSonoma State University, Cover of Extended Education Catalogue, 1991\n\nNorth Bay Scene, “Gallery Folio”, June 1990 p 27\n\nAmerica’s Musical Landscape, 2nd edition, by Jean Ferris, Book cover, Brown and Benchmark Publishing, 1990\n\nThe Press Democrat, “Art for the Pastel of It”, October 7, 1989"
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "text"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "text-head"
+                      ],
+                      "children": [
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-eyebrow"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "eyebrow",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-2"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "fm-prose",
+                        "text-body"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "body",
+                        "kind": "rich_text"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "eyebrow",
+                  "kind": "text"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "body",
+                  "kind": "rich_text"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_press_2\"] { padding-block: var(--site-space-6) }\n[data-slot-section=\"org_press_2\"] .text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_press_2\"] .text-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_press_2\"] .text-body { max-width: 65ch }\n[data-slot-section=\"org_press_2\"][data-variant=\"centered\"] .text { justify-items: center; text-align: center }\n[data-slot-section=\"org_press_2\"][data-variant=\"centered\"] .text-head { justify-items: center }\n@media (min-width: 64rem) { [data-slot-section=\"org_press_2\"][data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }"
+            }
+          }
+        ]
+      },
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 9,
+      "title": "Contact",
+      "path": "/contact",
+      "template": "contact",
+      "published": true,
+      "show_in_nav": true,
+      "nav_label": "Contact",
+      "nav_order": 4,
+      "nav_parent_id": null,
+      "seo_title": null,
+      "seo_description": null,
+      "content": {
+        "schema": "page.sections.v1",
+        "sections": [
+          {
+            "id": "org_contact_1",
+            "settings": {
+              "variant": "beside_photo"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.contact_visit",
+            "content": {
+              "source": "<section class=\"visit\">\n  <img class=\"visit-photo\" data-slot=\"photo\" data-kind=\"image\">\n  <div class=\"visit-copy fm-reveal\">\n    <header class=\"visit-head\">\n      <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n      <p class=\"fm-lead\" data-slot=\"intro\" data-kind=\"text\"></p>\n    </header>\n    <div class=\"visit-details\">\n      <div class=\"visit-block\">\n        <h3 class=\"fm-eyebrow\" data-slot=\"reach_label\" data-kind=\"text\"></h3>\n        <a class=\"visit-link\" data-slot=\"email\" data-kind=\"link\"></a>\n        <a class=\"visit-link\" data-slot=\"phone\" data-kind=\"link\"></a>\n      </div>\n      <div class=\"visit-block\">\n        <h3 class=\"fm-eyebrow\" data-slot=\"address_label\" data-kind=\"text\"></h3>\n        <p class=\"visit-text\" data-slot=\"address\" data-kind=\"rich_text\"></p>\n      </div>\n      <div class=\"visit-block\">\n        <h3 class=\"fm-eyebrow\" data-slot=\"hours_label\" data-kind=\"text\"></h3>\n        <p class=\"visit-text\" data-slot=\"hours\" data-kind=\"rich_text\"></p>\n      </div>\n    </div>\n    <a class=\"fm-button\" data-slot=\"action\" data-kind=\"link\"></a>\n  </div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-section); }\n.visit { display: grid; gap: var(--site-space-5); align-items: center; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.visit-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 30%; border-radius: var(--site-radius-card); }\n.visit-copy { display: grid; gap: var(--site-space-5); justify-items: start; }\n.visit-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.visit-details { display: grid; gap: var(--site-space-4); width: 100%; }\n.visit-block { display: grid; gap: var(--site-space-1); align-content: start; }\n.visit-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; overflow-wrap: anywhere; }\n.visit-text { margin: 0; line-height: 1.6; }\n@media (min-width: 48rem) { .visit-details { grid-template-columns: repeat(3, minmax(0, 1fr)); } }\n@media (min-width: 64rem) { :scope[data-variant=\"beside_photo\"] .visit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); } }\n@media (min-width: 64rem) { :scope[data-variant=\"beside_photo\"] .visit-details { grid-template-columns: minmax(0, 1fr); } }\n:scope[data-variant=\"panel\"] .visit-photo { display: none; }\n:scope[data-variant=\"panel\"] .visit-copy { padding: var(--site-space-5); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)); }\n:scope[data-variant=\"in_a_row\"] .visit-photo { aspect-ratio: 21 / 9; }",
+              "values": {
+                "photo": {
+                  "source": "path",
+                  "path": "/media/mary/contact.webp",
+                  "thumb_path": "/media/mary/contact.webp",
+                  "alt": "Joyce Robins, representing the Estate of Mary Silverwood",
+                  "shape": "natural",
+                  "link": null
+                },
+                "title": "Contact",
+                "intro": "Thanks for visiting the website! Please feel free to contact me via email using the form below, or call me directly at 505-920-9307.",
+                "reach_label": "Reach Joyce",
+                "email": {
+                  "label": "joyce@joycerobins.com",
+                  "target_type": "external_url",
+                  "page_id": null,
+                  "href": "mailto:joyce@joycerobins.com"
+                },
+                "phone": {
+                  "label": "505-920-9307",
+                  "target_type": "external_url",
+                  "page_id": null,
+                  "href": "tel:+15059209307"
+                },
+                "action": {
+                  "label": "See the work",
+                  "target_type": "external_url",
+                  "page_id": null,
+                  "href": "/pastels"
+                }
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "visit"
+                  ],
+                  "children": [
+                    {
+                      "tag": "img",
+                      "classes": [
+                        "visit-photo"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "photo",
+                        "kind": "image"
+                      }
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "visit-copy",
+                        "fm-reveal"
+                      ],
+                      "children": [
+                        {
+                          "tag": "header",
+                          "classes": [
+                            "visit-head"
+                          ],
+                          "children": [
+                            {
+                              "tag": "h2",
+                              "classes": [
+                                "fm-heading-2"
+                              ],
+                              "children": [],
+                              "slot": {
+                                "name": "title",
+                                "kind": "text"
+                              }
+                            },
+                            {
+                              "tag": "p",
+                              "classes": [
+                                "fm-lead"
+                              ],
+                              "children": [],
+                              "slot": {
+                                "name": "intro",
+                                "kind": "text"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "div",
+                          "classes": [
+                            "visit-details"
+                          ],
+                          "children": [
+                            {
+                              "tag": "div",
+                              "classes": [
+                                "visit-block"
+                              ],
+                              "children": [
+                                {
+                                  "tag": "h3",
+                                  "classes": [
+                                    "fm-eyebrow"
+                                  ],
+                                  "children": [],
+                                  "slot": {
+                                    "name": "reach_label",
+                                    "kind": "text"
+                                  }
+                                },
+                                {
+                                  "tag": "a",
+                                  "classes": [
+                                    "visit-link"
+                                  ],
+                                  "children": [],
+                                  "slot": {
+                                    "name": "email",
+                                    "kind": "link"
+                                  }
+                                },
+                                {
+                                  "tag": "a",
+                                  "classes": [
+                                    "visit-link"
+                                  ],
+                                  "children": [],
+                                  "slot": {
+                                    "name": "phone",
+                                    "kind": "link"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "div",
+                              "classes": [
+                                "visit-block"
+                              ],
+                              "children": [
+                                {
+                                  "tag": "h3",
+                                  "classes": [
+                                    "fm-eyebrow"
+                                  ],
+                                  "children": [],
+                                  "slot": {
+                                    "name": "address_label",
+                                    "kind": "text"
+                                  }
+                                },
+                                {
+                                  "tag": "p",
+                                  "classes": [
+                                    "visit-text"
+                                  ],
+                                  "children": [],
+                                  "slot": {
+                                    "name": "address",
+                                    "kind": "rich_text"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "div",
+                              "classes": [
+                                "visit-block"
+                              ],
+                              "children": [
+                                {
+                                  "tag": "h3",
+                                  "classes": [
+                                    "fm-eyebrow"
+                                  ],
+                                  "children": [],
+                                  "slot": {
+                                    "name": "hours_label",
+                                    "kind": "text"
+                                  }
+                                },
+                                {
+                                  "tag": "p",
+                                  "classes": [
+                                    "visit-text"
+                                  ],
+                                  "children": [],
+                                  "slot": {
+                                    "name": "hours",
+                                    "kind": "rich_text"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "a",
+                          "classes": [
+                            "fm-button"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "action",
+                            "kind": "link"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "photo",
+                  "kind": "image"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "intro",
+                  "kind": "text"
+                },
+                {
+                  "name": "reach_label",
+                  "kind": "text"
+                },
+                {
+                  "name": "email",
+                  "kind": "link"
+                },
+                {
+                  "name": "phone",
+                  "kind": "link"
+                },
+                {
+                  "name": "address_label",
+                  "kind": "text"
+                },
+                {
+                  "name": "address",
+                  "kind": "rich_text"
+                },
+                {
+                  "name": "hours_label",
+                  "kind": "text"
+                },
+                {
+                  "name": "hours",
+                  "kind": "rich_text"
+                },
+                {
+                  "name": "action",
+                  "kind": "link"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_contact_1\"] { padding-block: var(--site-space-section) }\n[data-slot-section=\"org_contact_1\"] .visit { display: grid; gap: var(--site-space-5); align-items: center; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_contact_1\"] .visit-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 30%; border-radius: var(--site-radius-card) }\n[data-slot-section=\"org_contact_1\"] .visit-copy { display: grid; gap: var(--site-space-5); justify-items: start }\n[data-slot-section=\"org_contact_1\"] .visit-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_contact_1\"] .visit-details { display: grid; gap: var(--site-space-4); width: 100% }\n[data-slot-section=\"org_contact_1\"] .visit-block { display: grid; gap: var(--site-space-1); align-content: start }\n[data-slot-section=\"org_contact_1\"] .visit-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; overflow-wrap: anywhere }\n[data-slot-section=\"org_contact_1\"] .visit-text { margin: 0; line-height: 1.6 }\n@media (min-width: 48rem) { [data-slot-section=\"org_contact_1\"] .visit-details { grid-template-columns: repeat(3, minmax(0, 1fr)) } }\n@media (min-width: 64rem) { [data-slot-section=\"org_contact_1\"][data-variant=\"beside_photo\"] .visit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6) } }\n@media (min-width: 64rem) { [data-slot-section=\"org_contact_1\"][data-variant=\"beside_photo\"] .visit-details { grid-template-columns: minmax(0, 1fr) } }\n[data-slot-section=\"org_contact_1\"][data-variant=\"panel\"] .visit-photo { display: none }\n[data-slot-section=\"org_contact_1\"][data-variant=\"panel\"] .visit-copy { padding: var(--site-space-5); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)) }\n[data-slot-section=\"org_contact_1\"][data-variant=\"in_a_row\"] .visit-photo { aspect-ratio: 21 / 9 }"
+            }
+          },
+          {
+            "id": "org_contact_2",
+            "settings": {
+              "variant": "left"
+            },
+            "type": "slot_section",
+            "layout": "slot_section.text",
+            "content": {
+              "source": "<section class=\"text\">\n  <header class=\"text-head\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n  </header>\n  <div class=\"fm-prose text-body\" data-slot=\"body\" data-kind=\"rich_text\"></div>\n</section>",
+              "css": ":scope { padding-block: var(--site-space-6); }\n.text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.text-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.text-body { max-width: 65ch; }\n:scope[data-variant=\"centered\"] .text { justify-items: center; text-align: center; }\n:scope[data-variant=\"centered\"] .text-head { justify-items: center; }\n@media (min-width: 64rem) {\n  :scope[data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}",
+              "values": {
+                "title": "Joyce Robins",
+                "body": "I started representing Mary Silverwood when I opened my gallery in Santa Fe in 1996. Over the years we became dear friends. When Mary died in December of 2011, she wished that I continue to pass on her legacy - her artwork - to collectors. It is a privilege to still represent her work! She is a nationally-recognized master in the art of pastel!\n\nI feel it is also important that Mary's work be represented in a gallery. Thus I have chosen a fine, established gallery to exhibit her work: Ventana Fine Art, 400 Canyon Road, Santa Fe, NM, 505 983 8815 ventanafineart.com Ventana always has wonderful body of work on view in the gallery.\n\nI closed my bricks-and-mortar gallery in 2009, but have worked part-time at Ventana Fine Art for the last ten years. I enjoy it immensely.\n\nIf you are visiting Santa Fe and would like to see the pieces that I have on my web site joycerobins.com in person, let me know and I can bring those into Ventana for viewing. If you have any questions, please give me a call, 505 920-9307 or send me an email, joyce@joycerobins.com.\n\nI would enjoy seeing you or hearing from you! I miss my collectors of the past!"
+              },
+              "tree": [
+                {
+                  "tag": "section",
+                  "classes": [
+                    "text"
+                  ],
+                  "children": [
+                    {
+                      "tag": "header",
+                      "classes": [
+                        "text-head"
+                      ],
+                      "children": [
+                        {
+                          "tag": "p",
+                          "classes": [
+                            "fm-eyebrow"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "eyebrow",
+                            "kind": "text"
+                          }
+                        },
+                        {
+                          "tag": "h2",
+                          "classes": [
+                            "fm-heading-2"
+                          ],
+                          "children": [],
+                          "slot": {
+                            "name": "title",
+                            "kind": "text"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "div",
+                      "classes": [
+                        "fm-prose",
+                        "text-body"
+                      ],
+                      "children": [],
+                      "slot": {
+                        "name": "body",
+                        "kind": "rich_text"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "slots": [
+                {
+                  "name": "eyebrow",
+                  "kind": "text"
+                },
+                {
+                  "name": "title",
+                  "kind": "text"
+                },
+                {
+                  "name": "body",
+                  "kind": "rich_text"
+                }
+              ],
+              "scoped_css": "[data-slot-section=\"org_contact_2\"] { padding-block: var(--site-space-6) }\n[data-slot-section=\"org_contact_2\"] .text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"org_contact_2\"] .text-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"org_contact_2\"] .text-body { max-width: 65ch }\n[data-slot-section=\"org_contact_2\"][data-variant=\"centered\"] .text { justify-items: center; text-align: center }\n[data-slot-section=\"org_contact_2\"][data-variant=\"centered\"] .text-head { justify-items: center }\n@media (min-width: 64rem) { [data-slot-section=\"org_contact_2\"][data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }"
+            }
+          }
+        ]
+      },
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    }
+  ],
+  "media": [
+    {
+      "id": 1,
+      "file_key": "pastels-desert-landscapes-acoma-no-14-625-068f6439197f4d96ab14b5a75dcd191c",
+      "media_type": "image",
+      "media_role": "media_image",
+      "is_featured": false,
+      "file_path": "/media/mary/acoma-no-14-625.webp",
+      "thumb_path": null,
+      "mime_type": "image/webp",
+      "file_size": null,
+      "width": 1500,
+      "height": 1108,
+      "collection": "pastels",
+      "category": "desert-landscapes",
+      "slug": "acoma-no-14-625",
+      "sort_order": 0,
+      "title": "Acoma no. 14 (625)",
+      "description": "",
+      "alt_text": "Acoma no. 14 (625)",
+      "price": "$ 4,600 - framed",
+      "size": "19 x 26 inches (image size)",
+      "detail_display_preset": "square",
+      "tags": [],
+      "materials": [
+        "PASTEL"
+      ],
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "file_key": "pastels-desert-landscapes-approaching-acoma-139-59fd3927d26a400c8000237668024816",
+      "media_type": "image",
+      "media_role": "media_image",
+      "is_featured": false,
+      "file_path": "/media/mary/approaching-acoma-139.webp",
+      "thumb_path": null,
+      "mime_type": "image/webp",
+      "file_size": null,
+      "width": 1500,
+      "height": 1085,
+      "collection": "pastels",
+      "category": "desert-landscapes",
+      "slug": "approaching-acoma-139",
+      "sort_order": 5,
+      "title": "Approaching Acoma (139)",
+      "description": "",
+      "alt_text": "Approaching Acoma (139)",
+      "price": "$ 4,600 - framed",
+      "size": "21 x 28 inches (image size)",
+      "detail_display_preset": "square",
+      "tags": [],
+      "materials": [
+        "PASTEL"
+      ],
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 3,
+      "file_key": "pastels-giclees-chaco-series-no-74-44a5dd906a3244039d2cb172d433bd0a",
+      "media_type": "image",
+      "media_role": "media_image",
+      "is_featured": false,
+      "file_path": "/media/mary/chaco-series-no-74.webp",
+      "thumb_path": null,
+      "mime_type": "image/webp",
+      "file_size": null,
+      "width": 1109,
+      "height": 1597,
+      "collection": "pastels",
+      "category": "giclees",
+      "slug": "chaco-series-no-74",
+      "sort_order": 0,
+      "title": "Chaco Series no. 74",
+      "description": "Limited Edition of 65, Unframed",
+      "alt_text": "Chaco Series no. 74",
+      "price": "$800",
+      "size": "24\" X 20\"",
+      "detail_display_preset": "square",
+      "tags": [],
+      "materials": [
+        "Giclee on Paper"
+      ],
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 4,
+      "file_key": "pastels-landscapes-navajo-reservation-no-1-88-400bb444789e41748f1ce473fa3f290a",
+      "media_type": "image",
+      "media_role": "media_image",
+      "is_featured": false,
+      "file_path": "/media/mary/navajo-reservation-no-1-88.webp",
+      "thumb_path": null,
+      "mime_type": "image/webp",
+      "file_size": null,
+      "width": 1500,
+      "height": 998,
+      "collection": "pastels",
+      "category": "landscapes",
+      "slug": "navajo-reservation-no-1-88",
+      "sort_order": 12,
+      "title": "Navajo Reservation No. 1 (88)",
+      "description": "",
+      "alt_text": "Navajo Reservation No. 1 (88)",
+      "price": "$4,600 - framed",
+      "size": "20 x 27 inches (image size)",
+      "detail_display_preset": "square",
+      "tags": [],
+      "materials": [
+        "PASTEL"
+      ],
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 5,
+      "file_key": "pastels-landscapes-big-tree-9-adca5be57b934a78941553023e3ad3ab",
+      "media_type": "image",
+      "media_role": "media_image",
+      "is_featured": false,
+      "file_path": "/media/mary/big-tree-9.webp",
+      "thumb_path": null,
+      "mime_type": "image/webp",
+      "file_size": null,
+      "width": 1500,
+      "height": 1272,
+      "collection": "pastels",
+      "category": "landscapes",
+      "slug": "big-tree-9",
+      "sort_order": 28,
+      "title": "Big Tree (9)",
+      "description": "",
+      "alt_text": "Big Tree (9)",
+      "price": "$4,400 - framed",
+      "size": "21 x 24 inches (image size)",
+      "detail_display_preset": "square",
+      "tags": [],
+      "materials": [
+        "PASTEL"
+      ],
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 6,
+      "file_key": "pastels-landscapes-approaching-taos-40-a79aed860c2d4fd898e6aea55ec77798",
+      "media_type": "image",
+      "media_role": "media_image",
+      "is_featured": false,
+      "file_path": "/media/mary/approaching-taos-40.webp",
+      "thumb_path": null,
+      "mime_type": "image/webp",
+      "file_size": null,
+      "width": 1500,
+      "height": 1056,
+      "collection": "pastels",
+      "category": "landscapes",
+      "slug": "approaching-taos-40",
+      "sort_order": 38,
+      "title": "Approaching Taos (40)",
+      "description": "",
+      "alt_text": "Approaching Taos (40)",
+      "price": "$ 4,600 - framed",
+      "size": "20 x 29 inches (image size)",
+      "detail_display_preset": "square",
+      "tags": [],
+      "materials": [
+        "PASTEL"
+      ],
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 7,
+      "file_key": "home-4b2afe8395d84e3a8e192498a34fcf2f",
+      "media_type": "image",
+      "media_role": "home_image",
+      "is_featured": false,
+      "file_path": "/media/mary/portrait.webp",
+      "thumb_path": null,
+      "mime_type": "image/webp",
+      "file_size": null,
+      "width": 165,
+      "height": 177,
+      "collection": null,
+      "category": null,
+      "slug": "home-2",
+      "sort_order": 0,
+      "title": "Home",
+      "description": "",
+      "alt_text": "Mary Silverwood (1932-2011)",
+      "price": null,
+      "size": null,
+      "detail_display_preset": "square",
+      "tags": [],
+      "materials": [],
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": 8,
+      "file_key": "contact-827ce972d56947d3ae67bc2aa2280805",
+      "media_type": "image",
+      "media_role": "contact_image",
+      "is_featured": false,
+      "file_path": "/media/mary/contact.webp",
+      "thumb_path": null,
+      "mime_type": "image/webp",
+      "file_size": null,
+      "width": 165,
+      "height": 165,
+      "collection": null,
+      "category": null,
+      "slug": "contact",
+      "sort_order": 0,
+      "title": "Contact",
+      "description": "",
+      "alt_text": "Joyce Robins, representing the Estate of Mary Silverwood",
+      "price": null,
+      "size": null,
+      "detail_display_preset": "square",
+      "tags": [],
+      "materials": [],
+      "created_at": "2026-11-26T00:00:00Z",
+      "updated_at": "2026-11-27T00:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+---
+kind: spec
+domain: SCR
+status: current
+appendix: none
+---
+
+# Screens
+
+**Status:** Current. Governing spec for the `SCR`
+domain ([registry](../../architecture.md#domain-code-registry)), covering `src/screens/`.
+
+Screens name the layouts a page has, once, for every skin and template. Each screen gets its own
+layout; a page never just shrinks or stretches to fit.
+
+## Contents
+
+| Area | Clauses | Status |
+|---|---|---|
+| [Reference](#reference) | — | Non-normative |
+| [Definition](#definition) | SCR-DEF-1..3 | 3 Current |
+| [Testing](#testing) | SCR-TEST-1 | 1 Current |
+
+## Reference
+
+The screens of the Picture First skin, which these start from. The layout is chosen by both the
+width and the shape of the screen, so a tablet turned sideways (1180 × 820) gets the laptop layout.
+
+| Screen | Media query | Side margin |
+|---|---|---|
+| `phone` (default) | none, base styles | 16 px |
+| `tablet` (upright) | `(min-width: 600px) and (max-aspect-ratio: 5/4)` | 40 px |
+| `sideways` | `(min-aspect-ratio: 5/4) and (min-width: 640px)` | 40 px |
+| `laptop` and up | `(min-aspect-ratio: 5/4) and (min-width: 1100px)` | 64 px |
+
+## Definition
+
+### SCR-DEF-1
+
+**Screens are defined once.**
+The screens, their media queries, and their side margins MUST be defined in one TypeScript module,
+and every stylesheet MUST get them from it as named custom media, such as `@media (--laptop)`.
+
+*Why:* in the first CMS the screens were kept in two copies, Python and JavaScript, that could drift.
+
+Status: Current · Implemented by: `src/screens/screens.ts` `SCREENS`, `screenFor`, `screensCss`
+(Fabrication fab-cms-2) · Verified by: `tests/screens/screens.test.ts`, every test titled
+SCR-DEF-1; the Tester's acceptance checks of fab-cms-2, screens and one-source, whose expected
+screens were taken from real Chromium at each size. Picture First now consumes named queries;
+`src/screens/resolve-screen-media.ts` resolves them for browsers, tested in
+`tests/screens/resolve-screen-media.test.ts`. Gap: no generator integration or real-page coverage.
+
+### SCR-DEF-2
+
+**Name a screen, never write a width.**
+No stylesheet in a template or skin MAY write a width or aspect ratio in a media query; it MUST name
+a screen.
+
+*Why:* a width written by hand is a fifth screen nobody tests.
+
+Status: Current · Implemented by: `src/screens/stylesheet-check.ts` · Verified by:
+`tests/screens/stylesheet-check.test.ts`, SCR-DEF-2 sample and recursive traversal tests,
+and `real template and skin stylesheets (SCR-DEF-2, SCR-DEF-3)`.
+Picture First's authored CSS is included in the real-folder scan. This is not real-page coverage.
+This lexical checker does not resolve custom-media names or compile CSS.
+
+### SCR-DEF-3
+
+**Screen heights use small viewport units.**
+A height tied to the screen MUST use `svh`, never `vh`.
+
+*Why:* on phones the browser toolbar changes `vh`, which pushes a scene off the screen.
+
+Status: Current · Implemented by: `src/screens/stylesheet-check.ts` · Verified by:
+`tests/screens/stylesheet-check.test.ts`, SCR-DEF-3 dimension, source-line and false-positive
+tests, and `real template and skin stylesheets (SCR-DEF-2, SCR-DEF-3)`.
+Picture First's authored CSS is included in the real-folder scan. Enforcement covers authored physical height
+properties only, not indirect custom-property values or logical-size/writing-mode semantics.
+See [checker coverage](README.md#stylesheet-checker-scr-def-2-scr-def-3) for lexical limits.
+
+## Testing
+
+### SCR-TEST-1
+
+**Every page is checked at the five tested sizes.**
+Every generated page MUST be checked at 390 × 844 (phone), 844 × 390 (phone turned), 820 × 1180
+(tablet), 1180 × 820 (tablet turned), and 1440 × 900 (laptop).
+
+*Why:* "looks right on all three screens" is only true if each is looked at, turned both ways.
+
+Status: Current · Implemented by: `src/screens/screens.ts` `TESTED_SIZES` (Fabrication fab-cms-5) · Verified by: the screen helper `tests/screens/screen-helper.ts`, run on generated pages (Fabrication fab-cms-17), in `tests/screens/screen-helper.test.ts` and `tests/generator/screens.test.mjs` · Gap: only Home is built, tested with a made-up site; Media and Content pages and Mary Silverwood's real site (TPL-CON-2) are not built yet

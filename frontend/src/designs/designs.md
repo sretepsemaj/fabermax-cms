@@ -1,23 +1,32 @@
 ---
 kind: spec
 domain: DES
-status: planned
+status: current
 appendix: none
 ---
 
 # Five-screen page designs
 
-**Status:** Planned. Governing spec for the `DES` domain
+**Status:** Current. Governing spec for the `DES` domain
 ([registry](../../../architecture.md#domain-code-registry)), covering `frontend/src/designs/`.
 
 The Picture First page designs, moved from the FaberMax CMS builder, draw a site's public pages
-for five screens: phone and tablet, each upright and sideways, and laptop.
+for five screens: phone and tablet, each upright and sideways, and laptop. The builder's code as
+of commit `c8d7663` is the immutable comparison baseline;
+"as the builder did" below means that code. This package is not yet consumed by CMS pages.
 
 ## Contents
 
 | Area | Clauses | Status |
 |---|---|---|
-| [Screens](#screens) | DES-SCR-1 | 1 Planned |
+| [Screens](#screens) | DES-SCR-1 | 1 Current |
+| [Package](#package) | DES-PKG-1 | 1 Current |
+| [Templates](#templates) | DES-TPL-1, DES-TPL-2 | 2 Current |
+| [Picture page](#picture-page) | DES-PCE-1, DES-PCE-2, DES-PCE-3 | 3 Current |
+| [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2, DES-CMS-3 | 3 Current |
+| [Site settings](#site-settings) | DES-SET-1, DES-SET-2 | 2 Planned |
+| [Pages from the CMS](#pages-from-the-cms) | DES-MAP-1, DES-MAP-2, DES-MAP-3, DES-TPL-3, DES-PAG-1 | 5 Current |
+| [The switch](#the-switch) | DES-SWT-1, DES-SWT-2 | 2 Planned |
 
 ## Screens
 
@@ -25,8 +34,248 @@ for five screens: phone and tablet, each upright and sideways, and laptop.
 
 **Every public page is right on all five screens.**
 Every page a design draws MUST be checked in a real browser at the five screens in
-`backend/app/cms/screens.py`, with no sideways scroll.
+`backend/app/cms/screens.py`, with motion on and reduced, with no sideways scroll.
 
 *Why:* a site is seen on phones and tablets turned either way as often as on a laptop.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/screens/screens.ts` `SCREENS`, `TESTED_SIZES`, `screenFor`, `screensCss`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts` "DES-SCR-1 DES-CMS-1: Mary five renderers at every screen and motion, including below-fold content" (Chromium, ten screen/motion cases); `frontend/tests/designs/picture-first/templates/home.test.ts` "DES-SCR-1 DES-TPL-1: actual documents at ten screen/motion cases and no JavaScript"; `frontend/tests/designs/picture-first/site-screens.test.ts` "DES-SCR-1 DES-MAP-2: mapped Mary About Press Contact at ten screen/motion cases" (Chromium, local images and below-fold text); `frontend/tests/designs/picture-first/templates/piece-screens.test.ts` "DES-PCE-3 DES-SCR-1: Mary pictures at five screens, both motion settings and no JavaScript" (Chromium, 40 picture/screen/motion/JavaScript cases)
+
+## Package
+
+### DES-PKG-1
+
+**The designs run anywhere the CMS runs.**
+The Picture First designs (screens, skin, motion and templates) MUST live in
+`frontend/src/designs/picture-first/` and MUST draw a page without reading any file: styles are
+carried in modules the code imports, so the same code works under plain Node, in tests and in the
+built Astro server. Code in `frontend/src/designs/` MUST import nothing at run time from outside
+that folder; it MAY import CMS types with `import type`.
+
+*Why:* the builder read its stylesheets from disk, which breaks once the CMS is built for live.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/library.ts` `Piece`, `LibraryImage`, `LibraryDocument`, `Library`; `frontend/src/designs/picture-first/screens/stylesheet-check.ts` `checkStylesheet`, `checkStylesheets` · Verified by: `frontend/tests/designs/picture-first/package.test.ts` "DES-PKG-1: embedded styles and runtime imports remain inside designs"; Astro check (zero errors)
+
+## Templates
+
+### DES-TPL-1
+
+**The pages look as the builder drew them.**
+Home, the gallery index, a gallery category, the story page and the contact page MUST keep the
+builder's render function names and parameters, and for the same input MUST produce the same HTML
+as the builder did, except where DES-TPL-2 says otherwise.
+
+*Why:* the operator approved these pages at five screens in the builder; moving them must not
+change them.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` · Verified by: `frontend/tests/designs/picture-first/templates/content.test.ts` "DES-TPL-1: story escaping, document lookup, three/four pictures and nested validation", "DES-TPL-1: contact validates nested fields and preserves escaped static details"; independent acceptance behavior check (all five renderers invoked against the immutable baseline, exact HTML equality)
+
+### DES-TPL-2
+
+**Every picture appears, with only the details it has.**
+A picture's medium, size and price MUST each be shown only when set, in that order, exactly as
+written; a picture with none of them MUST still appear in its gallery category.
+
+*Why:* in the CMS every gallery picture is a piece, but not every piece has its details filled in.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/library.ts` `Piece` · Verified by: `frontend/tests/designs/picture-first/templates/partial-details.test.ts` "DES-TPL-2: every category piece appears with only its nonblank details in order"
+
+## Picture page
+
+### DES-PCE-1
+
+**Each picture has its own page with its details as the artist wrote them.**
+A picture page MUST show the whole picture, its title, and then its size, medium, price and
+description, in that order, each only when set and exactly as written; a picture with none of them
+still has its page.
+
+*Why:* on Squarespace each picture carried the artist's own lines (size, medium, price), and
+visitors decide from them.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaPiece`, `MediaPieceContent`, `mediaPieceTemplate` · Verified by: `frontend/tests/designs/picture-first/templates/media-piece.test.ts` "DES-PCE-1 DES-PCE-2: declaration, Mary details, escaping and validation"
+
+### DES-PCE-2
+
+**A visitor can move through the gallery and ask about a picture.**
+A picture page MUST link to the previous and next picture of the same gallery, in the gallery's
+order, leaving out the link that does not exist at either end; MUST link back to its gallery; and
+MUST offer "Ask about this piece" for that picture.
+
+*Why:* visitors browse picture to picture, and the inquiry is what the site is for.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaPiece`, `pieceNeighbours` · Verified by: `frontend/tests/designs/picture-first/templates/media-piece.test.ts` "DES-PCE-2: original neighbours skip other categories and absent pieces without wrapping"
+
+### DES-PCE-3
+
+**The whole picture is in view on every screen.**
+On all five screens, upright and sideways pictures alike, the whole picture MUST be visible
+without scrolling or cropping when the page opens; on sideways screens the words sit beside the
+picture, on upright screens below it.
+
+*Why:* a painting cut off at the edge of a phone or laptop screen misrepresents it.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/Piece.css.ts`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaPiece` · Verified by: `frontend/tests/designs/picture-first/templates/piece-screens.test.ts` "DES-PCE-3 DES-SCR-1: Mary pictures at five screens, both motion settings and no JavaScript" (Chromium, 40 picture/screen/motion/JavaScript cases)
+
+## CMS data
+
+### DES-CMS-1
+
+**The designs draw from the CMS's own data.**
+A translator MUST turn a site's settings, its pages and its public pictures, as the CMS front end
+loads them, into the site and picture library the designs draw from. Only gallery pictures with a
+collection, category and slug take part, in the CMS's order; their medium is the materials joined
+with ", ", and size and price are kept exactly as written. The menu is the published top-level
+pages shown in the menu, in menu order. A picture that cannot be drawn (no width or height) is left
+out and reported by name, never silently.
+
+*Why:* the operator keeps editing in the CMS admin; the designs must show what is saved there.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst` · Verified by: `frontend/tests/designs/picture-first/cms.test.ts` "DES-CMS-1: Mary exact details, public order, labels and immutable input", "DES-CMS-1: eligibility precedes ordered dimension diagnostics", "DES-CMS-1: optional details and tagline preserve only intended whitespace", "DES-CMS-1: navigation filtering, ties, missing orders and labels"
+
+### DES-CMS-2
+
+**Home shows the pictures marked Featured.**
+Home MUST show the pictures marked Featured, in the CMS's order, at most six; with fewer than
+three, it MUST add the first other pictures in order until there are three.
+
+*Why:* the Featured checkbox is how the operator chooses Home's pictures.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `featuredPieces` · Verified by: `frontend/tests/designs/picture-first/cms.test.ts` "DES-CMS-2: zero, two, three, seven Featured, filtering and small libraries"
+
+### DES-CMS-3
+
+**A picture's description comes from the CMS too.**
+The translator MUST carry each picture's description, when not blank, exactly as written; the
+gallery category page does not show it.
+
+*Why:* some pictures carry a line the others do not, such as "Limited Edition of 65, Unframed".
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/library.ts` `Piece` · Verified by: `frontend/tests/designs/picture-first/cms-description.test.ts` "DES-CMS-3: description preserved exactly or omitted, with unchanged category HTML"
+
+## Site settings
+
+### DES-SET-1
+
+**Each site chooses its page designs.**
+Every site MUST have a "Page designs" setting, Classic or Picture First, saved with the site's
+settings, chosen in the admin site page, and included in the public site settings and the visitor
+export. A site that never chose reads as Classic, and saving any other site setting MUST keep the
+choice as it was.
+
+*Why:* sites move to Picture First one at a time, each after the operator approves it.
+
+Settings preparation is built in backend identity schema/defaults/serialization and admin siteConfig types, normalization, controls and form parsing. Verification passed: 23 independent backend acceptance tests, 20 focused repository backend API/sites/export tests, 10 frontend node tests (including siteConfig and translator coverage), focused Ruff, Pyright and Astro check (zero errors). Another 46 affected admin settings/serializer tests passed. Most implementation is outside the documented source root `frontend/src/designs/`, so this is not Current evidence under the documentation standard. Visitor activation is deferred.
+
+Status: Planned
+
+### DES-SET-2
+
+**A site can have a tagline.**
+Every site MAY have a tagline of at most 120 characters, saved, edited and exported the same way;
+the Picture First designs draw it under the site name, and nothing when it is empty.
+
+*Why:* Picture First shows a short line such as "Pastels of New Mexico" that the CMS had nowhere to
+keep.
+
+Optional tagline storage, validation, admin editing and export transport are built alongside the page design settings. The portable `frontend/src/designs/picture-first/cms.ts` translator reads identity.tagline; node tests in `frontend/tests/designs/picture-first/cms.test.ts` passed for conflicting SEO and existing empty/nonempty skin behavior. Backend persistence and frontend siteConfig tests accompany this preparation. Most implementation is outside the documented source root `frontend/src/designs/`, preventing Current evidence here. Visitor activation is deferred.
+
+Status: Planned
+
+## Pages from the CMS
+
+### DES-MAP-1
+
+**Each public page of a Picture First site has its Picture First page.**
+For a site path, the designs MUST pick the page from the CMS's own pages and pictures: the home
+page becomes Home, which shows only the Featured pictures and one link, by design (the home page's
+other sections are not drawn; their content is on About and Contact); a gallery page with gallery pages under it becomes the gallery index, with
+those pages in menu order and each cover the first picture of its gallery; any other gallery page
+becomes its gallery; a gallery picture's path becomes its picture page, linking back to its
+gallery and asking through the contact page; a content page becomes a story page; a contact page
+becomes the contact page. A path with no page is not found. A page the designs cannot draw
+faithfully is reported and left to Classic, never drawn with parts missing.
+
+*Why:* switching a site must give every one of its pages the new look, and must never lose content.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-1: Mary routing, Featured selection, menu covers and collection-aware pieces"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"
+
+### DES-MAP-2
+
+**A page shows what the CMS holds, nothing invented and nothing dropped.**
+Story and contact pages MUST be made from the page's own sections in order: a section with a
+photo becomes a picture section, a text section becomes text, a list of links becomes links, and
+contact details (email, phone, address, hours) become the contact details; text is kept exactly
+as written, paragraphs split at blank lines. Pictures beside text are only the photos the page
+itself holds.
+
+*Why:* the operator chose to follow the CMS: what is edited in the admin is what visitors see.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-2 DES-PAG-1: typed sections, escaping, SEO precedence and prefixed context"
+
+### DES-MAP-3
+
+**Section photos are drawn like gallery pictures, but never shown as pieces.**
+A photo a page section uses MUST be found among the site's public pictures by its file path and
+drawn at its own size and alt text; it never appears in a gallery, on Home or as a picture page.
+
+*Why:* About and Contact show the artist's portrait and the contact photo, which are not for sale.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/page-photos.ts` `pagePhotos` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"
+
+### DES-TPL-3
+
+**Story and contact pages fit any amount of content.**
+A story page MUST accept zero to four picture sections and any text after them; a contact page
+MAY carry text sections after its details. With three or four picture sections and no contact
+text, the HTML stays exactly the builder's.
+
+*Why:* About has one portrait and many text blocks; Press has no pictures at all.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/templates/content/text.ts` `bodyHtml`, `renderTextSections` · Verified by: `frontend/tests/designs/picture-first/templates/content-flexible.test.ts` "DES-TPL-3: zero through four pictures, fifth rejected, exact paragraph parts"; "DES-TPL-3: contact trailing text kinds, ordering, links and nested validation"
+
+### DES-PAG-1
+
+**Every Picture First page carries what the site needs around it.**
+Given the page's language, description, canonical address and share details, and a function that
+turns a site path into its address, a page MUST put them in its head and send every site link and
+picture through that function; given none, it MUST stay exactly as drawn today.
+
+*Why:* search engines, sharing and sites served under a path prefix need these on every page.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/page-head.ts` `PageHead`, `PageOptions`, `pageContext` · Verified by: `frontend/tests/designs/picture-first/templates/page-head.test.ts` "DES-PAG-1: Home optional head/href and omitted context equality"; "DES-PAG-1: MediaIndex optional head/href and omitted context equality"; "DES-PAG-1: MediaCategory optional head/href and omitted context equality"; "DES-PAG-1: MediaPiece optional head/href and omitted context equality"; "DES-PAG-1: ContentStory optional head/href and omitted context equality"; "DES-PAG-1: ContentContact optional head/href and omitted context equality"
+
+## The switch
+
+### DES-SWT-1
+
+**A Picture First site's visitors see Picture First pages.**
+When a site's Page designs is Picture First, every public page MUST be served from the Picture
+First designs, both on the CMS and in the site's visitor export, with the page's search and
+sharing details in its head and every link and picture under the site's address prefix. A page
+the designs leave to Classic, a path that is not found, and a demo visitor MUST get exactly what
+Classic gives them today.
+
+*Why:* switching a site is the point of the move; anything the new pages cannot show safely must
+still work.
+
+Implementation note: pictureFirstResponse and four public route branches connect explicitly
+opted-in sites; public-head.ts supplies pure metadata. The adapter is outside this spec's
+documented source root, so this is not a Current implementation claim. Test coverage and
+offline export evidence are recorded in frontend/tests/README.md. No sites were switched.
+
+Status: Planned
+
+### DES-SWT-2
+
+**Classic sites do not change at all.**
+For a site whose Page designs is Classic, every public page and the visitor export MUST stay byte
+for byte what they are today, and the CMS MUST not load anything extra for them.
+
+*Why:* Wendy, Joyce and FaberMax stay as they are until each is moved on purpose.
+
+Implementation note: Classic markup is retained. The explicit picture-route exception adds
+one loadSiteConfig settings request, caught to null, and no new page/media-list requests for
+Classic. The zero-extra-load requirement remains unmet. The adapter is outside the documented
+source root. Test coverage and restored-base export comparison are recorded in
+frontend/tests/README.md. No sites were switched.
+
+Status: Planned

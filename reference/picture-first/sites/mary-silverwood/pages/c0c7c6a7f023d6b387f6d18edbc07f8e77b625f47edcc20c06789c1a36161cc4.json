@@ -1,0 +1,30 @@
+{
+  "template": "Media",
+  "view": "index",
+  "path": "/pastels",
+  "content": {
+    "title": "Pastels",
+    "categories": [
+      {
+        "name": "Giclées",
+        "path": "/pastels/giclees",
+        "image": "chaco-series-no-74"
+      },
+      {
+        "name": "Landscapes of New Mexico",
+        "path": "/pastels/landscapes",
+        "image": "forest-341"
+      },
+      {
+        "name": "Desert Greens (Golf Courses of New Mexico)",
+        "path": "/pastels/small-landscapes",
+        "image": "desert-greens-no-4"
+      },
+      {
+        "name": "Specific Landscapes: Acoma and Churches",
+        "path": "/pastels/desert-landscapes",
+        "image": "acoma-no-14-625"
+      }
+    ]
+  }
+}

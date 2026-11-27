@@ -1,0 +1,13 @@
+{
+  "template": "Home",
+  "path": "/gallery/home/",
+  "content": {
+    "featuredPieces": [
+      "piece-2",
+      "piece-0",
+      "piece-1"
+    ],
+    "homeLinkLabel": "See the pictures",
+    "homeLinkPath": "/gallery/home"
+  }
+}

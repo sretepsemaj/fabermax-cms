@@ -1,0 +1,186 @@
+---
+kind: spec
+domain: MED
+status: current
+appendix: none
+---
+
+# Media
+
+**Status:** Current for MED-LIB-1, MED-DOC-1..2 and MED-SIZE-2; other clauses remain Planned. Library records, reader, lookup and soft-image list built; the generator now copies linked story documents. Governing spec for the `MED` domain ([registry](../../architecture.md#domain-code-registry)),
+covering `src/media/`.
+
+Media is each site's images: the original files, kept outside this repository in one folder per
+site, and the library, the record in this repository of every image and piece. Pages never copy an
+image; they pick it from the library by ID, and the generator makes every size from the original.
+
+## Contents
+
+| Area | Clauses | Status |
+|---|---|---|
+| [Reference](#reference) | — | Non-normative |
+| [Store](#store) | MED-STORE-1..3 | 3 Planned |
+| [Library](#library) | MED-LIB-1..2 | 1 Current, 1 Planned |
+| [Sizes](#sizes) | MED-SIZE-1..3 | 1 Current, 2 Planned |
+| [Documents](#documents) | MED-DOC-1..2 | 2 Current |
+
+## Reference
+
+```text
+<state root>/media/                      the media store, outside Git, backed up to the home Pi;
+                                         by default ~/.fabermax/projects/fabermax-cms/media/
+  <site>/originals/<sha256>.<ext>        each original once, exactly as received, named by its fingerprint
+
+fabermax-cms/sites/<site>/library.json   in Git: every image's ID, fingerprint, size, title,
+                                         category, alt text, and for a piece its medium and optional size and price
+```
+
+**Long side.** The larger of an image's width and height in pixels. Screens show 2–3 device pixels
+per CSS pixel, so a picture shown 860 CSS pixels wide on a retina laptop needs about 1700 pixels to
+look sharp.
+
+| Long side | How it looks |
+|---|---|
+| 2000 px and over | Sharp on every screen |
+| 1200–1999 px | Sharp on phones and normal laptops, slightly soft on retina laptops |
+| Under 1200 px | Soft on laptops |
+
+Mary Silverwood's 100 pieces, as imported from Squarespace: 2 under 800 px, 4 at 800–1199, 87 at
+1200–1599, 5 at 1600–1999, and 2 at 2000 or more.
+
+## Store
+
+### MED-STORE-1
+
+**Each site's originals live in its own folder.**
+Each site's original images MUST be kept in `<state root>/media/<site>/originals/`, outside this
+repository, each named by the SHA-256 of its bytes. The state root is the one FAS resolves from this
+project's registration, by default `~/.fabermax/projects/fabermax-cms/`, and no path to the store
+is written in this repository.
+
+*Why:* originals are large; a fingerprint name makes each one unchangeable and stored once; keeping
+them with the project's other state under the FAS home moves them with it to any machine.
+
+Status: Planned · Verified by: not built
+
+### MED-STORE-2
+
+**An original is never changed.**
+An original MUST be stored exactly as received and MUST NOT be edited, resized, or overwritten;
+a new version is a new file.
+
+*Why:* every size and every page can always be rebuilt from the same bytes.
+
+Status: Planned · Verified by: not built
+
+### MED-STORE-3
+
+**A site reads only its own media.**
+Building a site MUST read originals only from that site's folder, and a library entry pointing
+anywhere else MUST stop the build.
+
+*Why:* one account's images must never appear on another account's site.
+
+Status: Planned · Verified by: not built
+
+## Library
+
+### MED-LIB-1
+
+**Every image is entered once, in the library.**
+Each site MUST have one library in `sites/<site>/library.json` in this repository, giving every
+image an ID, the fingerprint of its original, its width and height, title, category, and alt text,
+and for a piece its medium and its size and price when it has them; pages MUST refer to images only by
+library ID.
+
+*Why:* a piece is described once, and every page that shows it stays right when it changes.
+
+Status: Current · Implemented by: `src/media/library.ts` `Piece`, `LibraryImage`, `Library`, `LibraryResult`, `parseLibrary`, `loadLibrary`, `libraryImage` · Verified by: `tests/media/library.test.ts`, `tests/media/documents.test.ts` and `/fas/acceptance/library-documents.mjs` — format validation, optional sizes, all problems, frozen copies, file reading and ID lookup (executed with `node --test` and the acceptance script).
+· Gap: this parser does not verify original bytes, fingerprints or physical media-store placement; complete original verification and import coverage remain outside this library API. Existing page checking and the Home generator are separate implemented surfaces.
+
+### MED-LIB-2
+
+**The library matches the originals.**
+Before building, every library entry's fingerprint, width, and height MUST match its original, and
+any mismatch or missing original MUST stop the build, naming the entry.
+
+*Why:* a record that no longer matches its file shows the wrong picture.
+
+Status: Planned · Verified by: not built
+
+## Sizes
+
+### MED-SIZE-1
+
+**An image is never enlarged.**
+The generator MUST make each screen's size only up to the original's own size, and MUST NOT
+enlarge an image.
+
+*Why:* enlarging adds blur, not detail.
+
+Status: Planned · Verified by: not built
+
+### MED-SIZE-2
+
+**Soft images are flagged, not refused.**
+Every build MUST report each image whose long side is under 1200 px as soft on laptops, and MUST
+still build the site.
+
+*Why:* most real sites start with web-sized images; the site goes live and the report says which
+originals to ask for.
+
+Status: Current · Implemented by: `src/media/library.ts` `SoftImage`, `SOFT_BELOW`, `longSide`, `softImages` · Verified by: `tests/media/library.test.ts` and `/fas/acceptance/library.mjs` acceptance checks — soft-image order, tall and wide images, 1199/1200 boundary and retaining every image.
+· Gap: media store, image sizes, pages and build reporting are not built yet.
+
+### MED-SIZE-3
+
+**A better original replaces an image in place.**
+Changing a library entry's fingerprint to a new original MUST be the only step needed to replace
+an image on every page that shows it.
+
+*Why:* originals arrive later, one at a time, and no page should need editing for each one.
+
+Status: Planned · Verified by: not built
+
+## Documents
+
+The `fabermax_library/1` JSON format accepts optional `documents`, an ordered list of
+records containing exactly `id`, `original`, and `title`. Omission preserves the legacy
+`{ site, images }` result; an explicit empty list is retained and frozen. IDs are lowercase
+hyphen-separated slugs unique across images and documents. Titles are nonblank text.
+Document originals support only `.pdf`: a bare 64-character lowercase SHA-256 filename,
+with no paths, whitespace or suffixes. Originals are entered once. Images are validated
+before documents, and all field-qualified problems are aggregated without partial results.
+Successful records and lists are detached and frozen. This validates names, not MIME types,
+file contents or hashes. Document lookup is separate from image lookup and soft-image reporting;
+document IDs do not satisfy image or piece references. No document-link traversal is added.
+Pieces require medium; size and price may be absent, but if present must be nonblank strings.
+
+### MED-DOC-1
+
+**Documents are kept like originals.**
+A site's documents, such as PDFs of press articles, MUST be stored in the media store by
+fingerprint like originals ([MED-STORE-1](#med-store-1)), and each MUST be entered once in the
+library with an ID, its fingerprint, and a title.
+
+*Why:* a press article is part of the site's history and must not live only inside an old CMS.
+
+Status: Current · Implemented by: `src/media/library.ts` `LibraryDocument`, `Library`, `parseLibrary`, `loadLibrary`, `libraryDocument` · Verified by: `tests/media/documents.test.ts`, `tests/media/library.test.ts`, `tests/content/site-reader.test.ts` — parser, frozen detached records, lookup, loading and content compatibility (`node --test`: 97 passing; `/fas/acceptance/library-documents.mjs`: passed).
+· Gap: physical media-store placement, original-byte/fingerprint verification and future import/generator document handling are not implemented by this API.
+
+### MED-DOC-2
+
+**Pages link documents by ID.**
+A page MUST link a document only by its library ID, and the generator MUST copy into the built site
+exactly the documents its pages link, stopping the build if one is missing.
+
+*Why:* a link to a document that was never copied is a broken page.
+
+Story links select documents by library ID, never filename or image ID. The generator
+copies the linked union once to `/documents/<original>` without altering bytes.
+Unlinked documents and skipped Contact-only links require no store files. Missing IDs,
+missing/unreadable files and source/output symlinks stop builds with page-file and
+ID provenance. Fresh builds contain exactly selected documents; pre-existing output
+is not cleaned. External safe addresses are navigation, not fetched attachments.
+
+Status: Current · Implemented by: `src/generator/index.ts` `buildSite` · Verified by: `tests/generator/story-build.test.mjs`, `tests/generator/story-screens.mjs` and external bounded About build/browser checks (five sizes, both motion modes and disabled JavaScript) · Gap: Contact/complete-site sign-off, trimmed-image fidelity and untested historical content remain pending.

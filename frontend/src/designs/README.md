@@ -6,11 +6,12 @@ status: current
 
 # frontend/src/designs/
 
-The five-screen page designs that draw a site's public pages.
+The five-screen page designs that draw a site's public pages, including portable Picture First picture pages (no route integration).
 
-**Status:** Planned
+**Status:** Current
 **Spec:** [Five-screen page designs](designs.md)
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
-| `designs.md` | Planned | DES | Spec |
+| `designs.md` | Current | DES | Spec |
+| [picture-first/](picture-first/README.md) | Current | DES | Portable renderers, embedded styles and CMS translator (not wired into pages) |
