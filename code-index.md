@@ -140,7 +140,7 @@ Tests: none
 
 ## <a id="frontend-src-designs-picture-first-skin-index-ts"></a>`frontend/src/designs/picture-first/skin/index.ts`
 
-Tests: `frontend/tests/designs/picture-first/motion/clock.test.ts`, `frontend/tests/designs/picture-first/motion/scroll.test.ts`, `frontend/tests/designs/picture-first/package.test.ts`, `frontend/tests/designs/picture-first/skin/picture-first.test.ts`, `frontend/tests/designs/picture-first/templates/media-render.test.ts`, `frontend/tests/designs/picture-first/templates/media.test.ts`, `frontend/tests/designs/picture-first/templates/partial-details.test.ts`
+Tests: `frontend/tests/designs/picture-first/cms.test.ts`, `frontend/tests/designs/picture-first/motion/clock.test.ts`, `frontend/tests/designs/picture-first/motion/scroll.test.ts`, `frontend/tests/designs/picture-first/package.test.ts`, `frontend/tests/designs/picture-first/skin/picture-first.test.ts`, `frontend/tests/designs/picture-first/templates/media-render.test.ts`, `frontend/tests/designs/picture-first/templates/media.test.ts`, `frontend/tests/designs/picture-first/templates/partial-details.test.ts`
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|

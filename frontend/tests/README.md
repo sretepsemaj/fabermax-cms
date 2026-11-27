@@ -14,8 +14,12 @@ Tests of the documented source roots, mirroring them. Policy is in [TESTING.md](
 Run from this folder: `node --test --test-concurrency=1 designs/picture-first/*.test.ts designs/picture-first/{templates,screens,skin,motion}/*.test.ts`.
 Chromium is required; missing browsers fail rather than skip. All image fixtures are local.
 
+Additional settings preparation tests run with `node --test features/siteConfig/core/normalize.test.ts features/siteConfig/admin/forms/siteConfigForm.test.ts`.
+
 | Entry | Purpose |
 |---|---|
+| `features/siteConfig/core/normalize.test.ts` | DES-SET-1/2 identity normalization and production wiring |
+| `features/siteConfig/admin/forms/siteConfigForm.test.ts` | DES-SET-1/2 saved form settings and admin controls |
 | `designs/picture-first/cms.test.ts` | DES-CMS-1, DES-CMS-2: Mary conversion, navigation, diagnostics and Featured selection |
 | `designs/picture-first/cms-description.test.ts` | DES-CMS-3: exact descriptions, omitted keys and unchanged category HTML |
 | `designs/picture-first/templates/media-piece.test.ts` | DES-PCE-1..2: details, declarations, validation and neighbours |

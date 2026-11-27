@@ -112,6 +112,8 @@ export type SiteTheme = {
 
 /** Identity fields a client writes; the logo is chosen by media key only. */
 export type SiteIdentityInput = {
+	page_design?: 'classic' | 'picture_first';
+	tagline?: string | null;
 	site_name: string;
 	logo_media_key?: string | null;
 	logo_alt_text?: string | null;

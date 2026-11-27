@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import type { MediaPublicItem } from '../../../src/features/media/core/types.ts';
 import type { CmsPage } from '../../../src/features/pages/core/types.ts';
 import type { SiteConfig } from '../../../src/features/siteConfig/core/types.ts';
+import { pictureFirst } from '../../../src/designs/picture-first/skin/index.ts';
 import { fromCms, featuredPieces } from '../../../src/designs/picture-first/cms.ts';
 
 const fixture: { site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[] } = JSON.parse(readFileSync(new URL('../fixtures/mary/cms.json', import.meta.url), 'utf8'));
@@ -51,7 +52,19 @@ test('DES-CMS-1: optional details and tagline preserve only intended whitespace'
     assert.deepEqual(image.piece, {}); assert.equal(image.alt, item.title);
     assert.equal(convert(undefined, undefined, { ...fixture.site, seo_defaults: { description: value } }).site.tagline, '');
   }
-  assert.equal(convert(undefined, undefined, { ...fixture.site, seo_defaults: { description: ' Painter & maker \n' } }).site.tagline, 'Painter & maker');
+  assert.equal(convert(undefined, undefined, { ...fixture.site, identity: { ...fixture.site.identity, tagline: ' Painter & maker \n' }, seo_defaults: { description: 'Ignored SEO' } }).site.tagline, 'Painter & maker');
+});
+
+test('DES-SET-2: identity tagline ignores SEO and existing skin omits empty lines', () => {
+  for (const tagline of [undefined, null, '', ' \n', '  Art & craft  ']) {
+    const site = { ...fixture.site, identity: { ...fixture.site.identity, tagline }, seo_defaults: { description: 'Never a tagline' } };
+    const translated = convert(undefined, undefined, site).site;
+    assert.equal(translated.tagline, tagline?.trim() || '');
+    const html = pictureFirst.homeHeader(translated);
+    assert.ok(!html.includes('Never a tagline'));
+    if (translated.tagline) assert.ok(html.includes('Art &amp; craft'));
+    else assert.ok(!html.includes('<p'));
+  }
 });
 
 test('DES-CMS-1: navigation filtering, ties, missing orders and labels', () => {

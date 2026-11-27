@@ -9,6 +9,8 @@ def default_site_config() -> dict[str, Any]:
     return {
         "identity": {
             "site_name": "My Site",
+            "page_design": "classic",
+            "tagline": None,
             "logo_media_key": None,
             "logo_alt_text": None,
         },

@@ -15,6 +15,19 @@ class _SiteConfigValue(BaseModel):
 class SiteIdentity(_SiteConfigValue):
     """Identity fields a client writes. The logo is chosen by media key only."""
 
+    page_design: Literal["classic", "picture_first"] = "classic"
+    tagline: str | None = None
+
+    @field_validator("tagline")
+    @classmethod
+    def normalize_tagline(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if len(value) > 120:
+            raise ValueError("tagline must be at most 120 characters")
+        return value or None
+
     site_name: str = "My Site"
     logo_media_key: str | None = None
     logo_alt_text: str | None = None
@@ -27,6 +40,18 @@ class SiteIdentityRead(SiteIdentity):
 
 
 class SiteIdentityUpdate(_SiteConfigValue):
+    page_design: Literal["classic", "picture_first"] | None = None
+    tagline: str | None = None
+
+    _normalize_tagline = field_validator("tagline")(SiteIdentity.normalize_tagline.__func__)
+
+    @field_validator("page_design")
+    @classmethod
+    def reject_null_page_design(cls, value: str | None) -> str:
+        if value is None:
+            raise ValueError("page_design cannot be null")
+        return value
+
     site_name: str | None = None
     logo_media_key: str | None = None
     logo_alt_text: str | None = None
