@@ -117,6 +117,37 @@ test('DES-MAP-1: repeated categories stay in their collections and published hea
   assert.ok(!index.includes(`class="m-cover" href="${children[0].path}"`));
 });
 
+test('DES-MAP-2: R4-001 saved typed section-image links require Classic', async () => {
+  for (const type of ['content_hero', 'image_link_text']) {
+    const data = fresh();
+    at(data, '/about').content.sections = [{ type, layout: `${type}.image_right`, content: {
+      ...(type === 'content_hero' ? { headline: 'Heading' } : { heading: 'Heading' }),
+      body: 'Saved body', image: { path: '/media/mary/portrait.webp', link: { label: 'Saved destination', href: '/press' } },
+    } }];
+    await classic('/about', data, /section 1.*photo \/media\/mary\/portrait.webp.*link/);
+  }
+});
+
+test('DES-MAP-1: R4-002 invalid double-slash links fall back without masking programming errors', async () => {
+  for (const href of ['//', '/press//']) {
+    for (const path of ['/press', '/contact']) {
+      const data = fresh();
+      if (path === '/press') at(data, path).content.sections[0].content.values.links[0].link.href = href;
+      else at(data, path).content.sections[0].content.values.email.href = href;
+      await classic(path, data, /section 1.*unsafe link/);
+    }
+    const data = fresh();
+    at(data, '/').content.sections = [{ type: 'slot_section', layout: 'slot_section.feature_split', content: { values: { action: { label: 'Invalid saved link', href } } } }];
+    const doc = await html('/', data);
+    assert.match(doc, /See the work/);
+    assert.doesNotMatch(doc, /Invalid saved link/);
+  }
+  for (const key of ['href', 'imageUrl']) {
+    const failure = new Error(`Programming failure in ${key}`);
+    await assert.rejects(render('/about', fixture, { [key]: () => { throw failure; } }), error => error === failure);
+  }
+});
+
 test('DES-MAP-2: typed image text and actual contact schema fields', async () => {
   const data = fresh();
   at(data, '/about').content.sections = [{ type: 'image_link_text', layout: 'image_link_text.image_left', content: { heading: 'Typed image', body: 'Typed body', image: { path: '/media/mary/portrait.webp' } } }];

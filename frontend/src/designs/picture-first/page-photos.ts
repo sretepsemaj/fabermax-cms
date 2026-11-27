@@ -14,8 +14,9 @@ export function pagePhotos(library: Library, media: MediaPublicItem[]) {
   return {
     library: local,
     add(photo: unknown, context: string): string {
-      const value = photo as { path?: unknown; alt?: unknown } | null;
+      const value = photo as { path?: unknown; alt?: unknown; link?: unknown } | null;
       const path = value?.path;
+      if (value?.link != null && value.link !== '') throw new MappingError(`${context}: photo ${String(path)} link cannot be represented`);
       const item = media.find(item => item.media_type === 'image' && item.file_path === path);
       if (!item) throw new MappingError(`${context}: missing photo ${String(path)}`);
       const { width, height } = item;

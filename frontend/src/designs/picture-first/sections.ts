@@ -14,7 +14,7 @@ const required = (value: unknown, field: string): string => {
   if (!nonblank(value)) throw new MappingError(`${field}: missing text`);
   return value;
 };
-export const sitePath = (path: unknown): path is string => typeof path === 'string' && /^\/(?:[A-Za-z0-9_~.\-]+\/)*[A-Za-z0-9_~.\-]*\/?$/.test(path) && path.split('/').every(p => p !== '.' && p !== '..');
+export const sitePath = (path: unknown): path is string => typeof path === 'string' && (path === '/' || /^\/(?:[A-Za-z0-9_~.\-]+\/)*[A-Za-z0-9_~.\-]+\/?$/.test(path)) && path.split('/').every(p => p !== '.' && p !== '..');
 export function mappedLink(value: unknown, context: string): Link {
   const link = object(value, context), label = required(link.label, `${context} label`);
   const href = required(link.href, `${context} href`);
