@@ -27,9 +27,9 @@ test('DES-TPL-1, DES-TPL-1: package assets, reference tokens and system-selected
   assert.match(css.base, /object-fit: contain/);
   assert.doesNotMatch(Object.values(css).join(''), /data-theme|@import|@font-face|url\(|Cormorant|Jost/);
   assert.deepEqual(await checkStylesheets(), []);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ timeout: 10000 });
   try {
-    const page = await browser.newPage();
+    const page = await bounded(browser.newPage(), 'skin styles page');
     await page.route('**/*', () => { throw new Error('Unexpected network request'); });
     await page.setContent(`<style>${resolveScreenMedia(screensCss() + css.base + css.Home)}</style><body class="g-body"><div class="h-page"><div class="g-stage"><div class="g-photo"></div><div class="g-words"></div></div></div>`);
     for (const mode of ['light', 'dark'] as const) {
@@ -45,9 +45,9 @@ test('DES-TPL-1, DES-TPL-1: package assets, reference tokens and system-selected
 test('DES-TPL-1: all fragments escape text once, preserve links and active navigation', async () => {
   const text = `<b>&amp; " '</b>`;
   const site = { name: text, tagline: text, nav: [{ label: text, path: `/x?${text}` }, { label: text, path: '/other' }] };
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ timeout: 10000 });
   try {
-    const page = await browser.newPage();
+    const page = await bounded(browser.newPage(), 'skin fragments page');
     for (const [key, html] of Object.entries({ sharedHeader: skin.sharedHeader(site, site.nav[0].path), sharedFooter: skin.sharedFooter(site), homeHeader: skin.homeHeader(site), homeFooter: skin.homeFooter(site) })) {
       assert.doesNotMatch(html, /<b>/);
       assert.match(html, /&amp;amp;/);

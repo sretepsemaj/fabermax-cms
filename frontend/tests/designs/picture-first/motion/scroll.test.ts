@@ -65,8 +65,8 @@ await forEachScreen(url(html()),async(page,{size,motion})=>{
   // Loading-document startup path; script in head precedes markup.
   await page.emulateMedia({reducedMotion:motion});await page.goto(url(html(scrollScript())));await settle(page);await progress(page,'two',.32);await sample(page,'two',reduced);
   // Source present but JS genuinely disabled: not merely a script-free document.
-  const disabled=await page.context().browser()!.newContext({javaScriptEnabled:false,viewport:{width:size.width,height:size.height},reducedMotion:motion});
-  try{const p=await disabled.newPage();await p.goto(url(html(scrollScript())));await still(p);assert.equal(await p.locator('.g-track').count(),2);}finally{await bounded(disabled.close(), 'disabled cleanup');}
+  const disabled=await bounded(page.context().browser()!.newContext({javaScriptEnabled:false,viewport:{width:size.width,height:size.height},reducedMotion:motion}), 'disabled scroll context');
+  try{const p=await bounded(disabled.newPage(), 'disabled scroll page');await p.goto(url(html(scrollScript())));await still(p);assert.equal(await p.locator('.g-track').count(),2);}finally{await bounded(disabled.close(), 'disabled cleanup');}
   // Empty document has no errors and no self-sustaining work.
   await page.goto(url(html(instrumentation+scrollScript(),'<p>No tracks</p>')));const emptyCount=await page.evaluate(()=>rafCalls);await settle(page);assert.equal(await page.evaluate(()=>rafCalls),emptyCount+2);
   assert.deepEqual(errors,[]);

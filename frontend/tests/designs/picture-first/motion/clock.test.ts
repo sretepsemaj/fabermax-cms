@@ -94,8 +94,8 @@ test('DES-SCR-1 DES-SCR-1 DES-SCR-1: Home fixture across all screens, hidden swa
     // Loading-document path, and genuine disabled JavaScript with source present.
     await page.goto(url(html(fixture, 'Date.now=()=>12000;requestAnimationFrame=()=>1;' + clockScript())));
     assert.equal(await page.locator('h2').textContent(), 'Second title');
-    const context = await page.context().browser()!.newContext({ javaScriptEnabled: false, viewport: size, reducedMotion: motion });
-    try { const disabled = await context.newPage();await disabled.goto(url(html(fixture, clockScript())));rest(await disabled.evaluate(snapshot), motion === 'reduce'); }
+    const context = await bounded(page.context().browser()!.newContext({ javaScriptEnabled: false, viewport: size, reducedMotion: motion }), 'disabled clock context');
+    try { const disabled = await bounded(context.newPage(), 'disabled clock page');await disabled.goto(url(html(fixture, clockScript())));rest(await disabled.evaluate(snapshot), motion === 'reduce'); }
     finally { await bounded(context.close(), 'disabled cleanup'); }
     assert.deepEqual(errors, []);
   });
