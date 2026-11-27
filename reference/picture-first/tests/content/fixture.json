@@ -1,0 +1,5 @@
+{
+  "site": {"name":"Imaginary studio","tagline":"Fabricated reader fixture","nav":[{"label":"Home","path":"/"},{"label":"Work","path":"/work/"},{"label":"Contact","path":"/contact"}]},
+  "library": {"schema":"fabermax_library/1","site":"sample","images":[]},
+  "content": {"title":"Invented page"}
+}

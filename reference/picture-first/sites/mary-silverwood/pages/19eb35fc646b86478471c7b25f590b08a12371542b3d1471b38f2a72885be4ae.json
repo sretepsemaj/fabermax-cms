@@ -1,0 +1,9 @@
+{
+  "template": "Media",
+  "view": "category",
+  "path": "/pastels/giclees",
+  "content": {
+    "title": "Giclées",
+    "category": "giclees"
+  }
+}

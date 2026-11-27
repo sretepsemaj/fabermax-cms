@@ -1,0 +1,251 @@
+---
+kind: spec
+domain: TPL
+status: current
+appendix: none
+---
+
+# Templates
+
+**Status:** Current for TPL-CON-1, TPL-CON-3, Media category/index and Content story rules; Contact rendering is implemented; complete-site human sign-off remains pending. Governing spec for the `TPL` domain ([registry](../../architecture.md#domain-code-registry)),
+covering `src/templates/`.
+
+A template is a kind of page: the slots it fills from content, its layout on each screen, and the
+driver that moves it. It holds no look of its own; the skin supplies the look and the curve. Every
+site uses only these three templates, Home, Media, and Content ([TPL-CON-3](#tpl-con-3)); a contact
+page is Content's contact view, not a template of its own. Pages pick their pieces and images from
+the site's library ([MED-LIB-1](../media/media.md#med-lib-1)).
+
+## Contents
+
+| Area | Clauses | Status |
+|---|---|---|
+| [Reference](#reference) | — | Non-normative |
+| [Contract](#contract) | TPL-CON-1..3 | 2 Current, 1 Planned |
+| [Home](#home) | TPL-HOME-1..2 | 2 Planned |
+| [Gallery](#gallery) | TPL-GAL-1..3 | 3 Superseded |
+| [Media](#media) | TPL-MED-1..5 | 4 Planned, 1 Superseded |
+| [Content](#content) | TPL-CNT-1..3 | 2 Current, 1 Planned |
+| [Decisions](#decisions) | TPL-OPEN-1 | 1 Planned |
+
+## Reference
+
+**The three templates and their views:**
+
+| Template | View | Purpose | Holds |
+|---|---|---|---|
+| Home | — | First impression, one screen | Name, tagline, 3–6 featured pieces on the clock, links into the site |
+| Media | index | Choose a category | One cover image per category, its name hidden until chosen |
+| Media | category | Look at the work | One scene per piece: title, medium, size, price if any, ask link |
+| Content | story | Words about the artist | 3–4 sections of heading, short body, and image |
+| Content | contact | Get in touch | One image, the details, and an email or form link |
+
+**How a visitor moves through a site:**
+
+```text
+Home (clock) ──► Media index (grid of categories) ──► Media category (scenes) ──► piece
+                      ▲                                     │
+                      └── or the Media index of its sub-categories
+Home ──► Content story (About, Press) · Content contact
+```
+
+**Mary Silverwood's pages:** `/` Home; `/pastels` Media index; `/pastels/giclees`,
+`/pastels/landscapes`, `/pastels/small-landscapes`, `/pastels/desert-landscapes` Media category;
+`/about` Content story, which links her press articles
+([MED-DOC-2](../media/media.md#med-doc-2)); `/contact` Content contact.
+
+| Template | Driver | Phone | Laptop |
+|---|---|---|---|
+| Home | clock | Name on top, picture, words, links along the bottom | Name top-left, picture left, words right, links in one line |
+| Media index | scroll | Covers stacked; each name fades in at the middle of the screen | Grid; each name fades in on hover |
+| Media category | scroll | Picture full width, words centered under it | Picture left, words right behind a thin line |
+| Content story | scroll | Image on top, text under it | Image and text side by side, swapping sides each section |
+| Content contact | scroll | Image on top, details under it | Image left, details right |
+
+The [declaration contract](template-contract.ts) uses shallow slot types: `string`, finite
+`number`, `boolean`, `array`, and non-null non-array `object`. Array elements and object
+fields have no schema here. Layout values are opaque nonblank identifiers keyed by every
+`SCREENS` name, not implemented layouts. Home’s declaration view is `null`.
+
+The [aggregate API](index.ts) exports all five declarations in Home, Media index,
+Media category, Content story, Content contact order. See the owning
+[Media contract](media/README.md) and [Content contract](content/README.md) for nested
+TypeScript data shapes and validation boundaries. Declarations remain shallow;
+renderers validate consumed nested data separately. Content/story escapes prose and
+preserves paragraphs with pre-wrap, including long imported bodies without truncation.
+Plain text sections scroll outside the picture curve; safe outgoing addresses are
+navigational anchors, not fetched resources. Executed story evidence includes
+`tests/generator/story-build.test.mjs`, `tests/generator/story-screens.mjs` and the
+external bounded build/browser checks. Contact now renders with the full eight-page site.
+
+## Contract
+
+### TPL-CON-1
+
+**A template declares its slots, layouts, and driver.**
+A template MUST declare, in TypeScript, every content slot it fills with its type and whether it is
+required, a layout for every screen, and its driver.
+
+*Why:* the generator checks content against the slots before building, and the code index then
+lists every template's slots.
+
+Status: Current · Implemented by: `src/templates/template-contract.ts` `defineTemplate`, `checkContent` (Fabrication fab-cms-7; used by the Home template and the generator, fab-cms-16 and fab-cms-17) · Verified by: `tests/templates/template-contract.test.ts` and `tests/generator/build.test.mjs`, `tests/generator/guards.test.mjs` and `tests/generator/screens.test.mjs` · Gap: all five views are declared (see `src/templates/index.ts` and `tests/templates/declarations.test.mjs`); slot types remain shallow (no schema for list items), and final production sign-off remains pending
+
+### TPL-CON-2
+
+**A template is done only when it passes everywhere.**
+A template MUST NOT be marked Current until its pages pass at every tested size
+([SCR-TEST-1](../screens/screens.md#scr-test-1)), with motion and with reduced motion, using Mary
+Silverwood's content.
+
+*Why:* this is the Picture First sign-off checklist made into a rule.
+
+Status: Planned · Verified by: not built
+
+### TPL-CON-3
+
+**Every site uses the same three templates.**
+Every site MUST build its pages only from the Home, Media, and Content templates, with Media's
+index and category views and Content's story and contact views; a page naming any other template
+or view MUST stop the build.
+
+*Why:* every site stays organised the same way, and a new page is new content, not a new layout.
+
+Status: Current · Implemented by: `src/templates/template-contract.ts` `defineTemplate` (Fabrication fab-cms-7) · Verified by: `tests/templates/template-contract.test.ts`, which refuses a template named `Other` and a wrong view, and `tests/content/site-reader.test.ts`, where a page naming a template or view not declared stops the read · Gap: All five views render through `src/generator/index.ts`; external Contact build checks cover full-site output and invalid template/view/content refusals. Final human/production sign-off remains pending. Declarations are tested by `tests/templates/declarations.test.mjs`
+
+## Home
+
+### TPL-HOME-1
+
+**Home fills exactly one screen.**
+Home MUST be exactly one screen tall on every screen, never scroll, show one featured piece at a
+time on the clock driver, and carry the skin's own header and footer.
+
+*Why:* the first thing a visitor sees is one picture, full and still.
+
+Status: Planned · Implemented by: `src/templates/home/index.ts` `homeTemplate`, `renderHome` · Verified by: partial fabricated-site evidence from the
+[Home renderer](home/index.ts) and [browser tests](../../tests/templates/home.test.ts).
+Real-site content and all-size sign-off remain pending.
+
+### TPL-HOME-2
+
+**Home picks its featured pieces and holds nothing else.**
+Home MUST show three to six featured pieces picked by ID from the site's library, and MUST NOT hold
+a grid or text sections.
+
+*Why:* Home is a first impression; the grid belongs to Media and the words to Content.
+
+Status: Planned · Implemented by: `src/templates/home/index.ts` `homeTemplate`, `renderHome` · Verified by: partial fabricated-site evidence from the
+[Home renderer](home/index.ts) and [focused tests](../../tests/templates/home.test.ts).
+Real-site sign-off remains pending.
+
+## Gallery
+
+### TPL-GAL-1
+
+Status: Superseded by [TPL-MED-3](#tpl-med-3) — the grid became the Media index.
+
+### TPL-GAL-2
+
+Status: Superseded by [TPL-MED-4](#tpl-med-4) — the grid became the Media index.
+
+### TPL-GAL-3
+
+Status: Superseded by [TPL-MED-5](#tpl-med-5) — the grid became the Media index.
+
+## Media
+
+### TPL-MED-1
+
+Status: Superseded by [TPL-MED-2](#tpl-med-2) — a category page now takes its pieces from the library.
+
+### TPL-MED-2
+
+**A Media category page is one scene per piece of its category.**
+A Media category page MUST show its title, then one scene for every piece in its category in the
+site's library, in library order, each with its image, title, medium, size, price when it has one,
+and ask link, between the skin's shared header and footer.
+
+*Why:* each piece gets the whole screen to itself, and a piece added to the library appears without
+editing the page.
+
+Status: Current · Implemented by: `src/templates/media/index.ts` `renderMediaCategory` and `mediaCategoryTemplate` · Verified by: `tests/templates/declarations.test.mjs`; executed external category build and browser checks (five screens, both motion preferences, disabled JavaScript) · Gap: trimmed-image fidelity and complete-site sign-off remain pending. Size and price are optional under MED-LIB-1; absent values are omitted. Empty categories render title and chrome with zero tracks.
+
+### TPL-MED-3
+
+**A Media index is a grid of categories.**
+A Media index MUST show one cover image per category, each linking to that category's page.
+
+*Why:* the pictures are the menu.
+
+Status: Current · Implemented by: `src/templates/media/index.ts` `renderMediaIndex` · Verified by: `tests/generator/media-index-build.test.mjs`, `tests/generator/media-index-screens.mjs` · Gap: originals are trimmed test copies; nested layout evidence uses temporary added content; Content/complete-site sign-off remains pending
+
+### TPL-MED-4
+
+**A category's name shows only when its cover is chosen.**
+A cover's name MUST be hidden until the pointer rests on it on a screen with hover, and MUST fade
+in as the cover reaches the middle of the screen on a touch screen, using the skin's curve.
+
+*Why:* the pictures speak first; a phone has no hover, so scrolling does the choosing.
+
+Status: Current · Implemented by: `src/motion/media-index.ts` `mediaIndexScript` · Verified by: `tests/generator/media-index-screens.mjs` · Gap: originals are trimmed test copies; nested layout evidence uses temporary added content; Content/complete-site sign-off remains pending
+
+### TPL-MED-5
+
+**Media indexes nest.**
+A category MUST be able to open onto a Media index of its own sub-categories or onto its Media
+category page, and each level MUST work the same way.
+
+*Why:* the same trick at every level keeps a deep site simple to move through.
+
+Status: Current · Implemented by: `src/templates/media/index.ts` `renderMediaIndex` · Verified by: `tests/generator/media-index-build.test.mjs`, `tests/generator/media-index-screens.mjs` · Gap: nested layout evidence uses temporary added content; originals are trimmed test copies; Content/complete-site sign-off remains pending
+
+## Content
+
+### TPL-CNT-1
+
+**A Content story page is three or four sections.**
+A Content story page MUST show a page title, then three or four sections of a heading, a body of
+about 40 words or fewer, an image, and an optional link; on side-by-side screens, every second
+section MUST swap sides.
+
+*Why:* the body has to fit one phone screen under its image.
+
+Status: Current · Implemented by: `src/templates/content/story.ts` `renderContentStory` · Verified by: `tests/generator/story-build.test.mjs` and external bounded About build/browser checks (five sizes, both motion modes and disabled JavaScript) · Gap: Final human/production sign-off, trimmed-image fidelity and untested historical content remain pending.
+
+### TPL-CNT-2
+
+**A Content contact page is one image and the details.**
+A Content contact page MUST show a page title, one image, the contact details, and an email or form
+link.
+
+*Why:* getting in touch should take one screen and one tap.
+
+Status: Current · Implemented by: `src/templates/content/contact.ts` `renderContentContact` · Verified by: `tests/generator/story-build.test.mjs` full-site integration and external bounded Contact build/browser checks (five sizes, both motion preferences, disabled JavaScript). Gap: trimmed-image fidelity, untested variants and final human/production sign-off remain pending.
+
+### TPL-CNT-3
+
+**A Content story page may end with text sections.**
+After its picture sections, a Content story page MAY show any number of text sections, each one of:
+a text block (an optional heading and a body of any length), a list of questions with their answers,
+or a list of links (a title, an optional intro, and links to pages, addresses or documents by ID).
+They scroll as plain text below the picture sections, without the picture curve.
+
+*Why:* an artist's exhibition history, questions and press articles are part of the story, and
+long text does not fit a picture scene.
+
+Status: Current · Implemented by: `src/templates/content/story.ts` `renderContentStory` · Verified by: `tests/generator/story-build.test.mjs` and external bounded About build/browser checks (five sizes, both motion modes and disabled JavaScript) · Gap: Final human/production sign-off, trimmed-image fidelity and untested historical content remain pending.
+
+## Decisions
+
+### TPL-OPEN-1
+
+**The grid lives only in the Media index.**
+Only a Media index MAY show a grid; Home, Media category, and Content pages MUST NOT.
+
+*Why:* one place for the grid keeps every other page about one thing at a time.
+
+Gap: declarations permit grids only for Media index; Media/Content rendering and generator support are unbuilt. No actual template is Current under TPL-CON-2.
+
+Status: Planned · Verified by: [declaration/content validation](template-contract.ts) and
+[focused tests](../../tests/templates/template-contract.test.ts) only.

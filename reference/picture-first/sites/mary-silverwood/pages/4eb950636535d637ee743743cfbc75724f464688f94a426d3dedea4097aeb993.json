@@ -1,0 +1,21 @@
+{
+  "template": "Content",
+  "view": "contact",
+  "path": "/contact",
+  "content": {
+    "title": "Contact",
+    "intro": "Thanks for visiting the website! Please feel free to email me, or call me directly at 505-920-9307.",
+    "image": "contact",
+    "emailLink": "mailto:joyce@joycerobins.com",
+    "details": [
+      {
+        "label": "Email",
+        "text": "joyce@joycerobins.com"
+      },
+      {
+        "label": "Phone",
+        "text": "505-920-9307"
+      }
+    ]
+  }
+}

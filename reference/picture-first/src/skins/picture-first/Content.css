@@ -1,0 +1,40 @@
+.c-track { height: 210svh; position: relative; }
+.c-track .g-photo img { max-height: 42svh; }
+.c-track .g-words { text-align: left; justify-self: stretch; max-width: 34rem; margin-inline: auto; }
+.c-body { margin: 0.35rem 0 0; text-wrap: pretty; }
+@media (--tablet) {
+  .c-track .g-photo img { max-height: 48svh; }
+}
+@media (--sideways) {
+  .c-track .g-photo img { max-height: 78svh; }
+}
+@media (--sideways) {
+  .c-track:nth-of-type(even) .g-stage { grid-template-columns: minmax(14rem, 1fr) minmax(0, 1.4fr); --wx: -18px; }
+}
+@media (--sideways) {
+  .c-track:nth-of-type(even) .g-photo { order: 2; }
+}
+@media (--laptop) {
+  .c-track:nth-of-type(even) .g-stage { grid-template-columns: minmax(18rem, 1fr) minmax(0, 1.6fr); }
+}
+@media (--laptop) {
+  .c-track:nth-of-type(even) .g-words { padding-left: 0; border-left: 0; padding-right: 2rem; border-right: 1px solid var(--line); }
+}
+
+/* Story-only fallbacks: retain the reference track length, but let imported
+   prose grow instead of clipping it inside a fixed-height sticky stage. */
+.c-page { overflow-wrap: anywhere; }
+.c-page .s-head { flex-wrap: wrap; }
+.c-page .s-foot { grid-template-columns: none; }
+.c-page .c-track { height: auto; min-height: 210svh; }
+.c-page .c-track .g-stage { height: auto; min-height: 100svh; }
+.c-body, .c-text-body, .c-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.c-text-sections { padding: 3rem var(--gx); max-width: 65rem; margin-inline: auto; }
+.c-text-section { margin-block: 3rem; }
+.c-text-section dt { font-weight: bold; margin-top: 2rem; }
+.c-answer { margin: .5rem 0 2rem; }
+.c-text-section li { margin-block: .75rem; }
+
+.c-contact-page .c-details { margin: 0; white-space: pre-wrap; }
+.c-contact-page .c-details dt { font-weight: bold; margin-top: 1rem; }
+.c-contact-page .c-details dd { margin: .35rem 0 1rem; }
