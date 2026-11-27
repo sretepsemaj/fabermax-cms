@@ -24,6 +24,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Templates](#templates) | DES-TPL-1, DES-TPL-2 | 2 Current |
 | [Picture page](#picture-page) | DES-PCE-1, DES-PCE-2, DES-PCE-3 | 3 Current |
 | [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2, DES-CMS-3 | 3 Current |
+| [Site settings](#site-settings) | DES-SET-1, DES-SET-2 | 2 Planned |
 
 ## Screens
 
@@ -147,3 +148,28 @@ gallery category page does not show it.
 *Why:* some pictures carry a line the others do not, such as "Limited Edition of 65, Unframed".
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/library.ts` `Piece` · Verified by: `frontend/tests/designs/picture-first/cms-description.test.ts` "DES-CMS-3: description preserved exactly or omitted, with unchanged category HTML"
+
+## Site settings
+
+### DES-SET-1
+
+**Each site chooses its page designs.**
+Every site MUST have a "Page designs" setting, Classic or Picture First, saved with the site's
+settings, chosen in the admin site page, and included in the public site settings and the visitor
+export. A site that never chose reads as Classic, and saving any other site setting MUST keep the
+choice as it was.
+
+*Why:* sites move to Picture First one at a time, each after the operator approves it.
+
+Status: Planned · Verified by: not built
+
+### DES-SET-2
+
+**A site can have a tagline.**
+Every site MAY have a tagline of at most 120 characters, saved, edited and exported the same way;
+the Picture First designs draw it under the site name, and nothing when it is empty.
+
+*Why:* Picture First shows a short line such as "Pastels of New Mexico" that the CMS had nowhere to
+keep.
+
+Status: Planned · Verified by: not built
