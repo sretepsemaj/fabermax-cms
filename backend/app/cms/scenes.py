@@ -26,10 +26,8 @@ SCENES: tuple[str, ...] = (
 )
 
 
-# The Picture first skin's own scenes (skins/picture-first/): its Home, on a clock, and its
-# Content, three or four sections scrolled through one by one.
+# Classic content scenes: three or four sections scrolled through one by one.
 SKIN_SCENES: tuple[str, ...] = (
-    "slot_section.home_stage",
     "slot_section.picture_scenes",
 )
 

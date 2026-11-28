@@ -7,8 +7,7 @@ the frontend's copy, frontend/src/styles/screens.mjs (for shared styles and
 pages, at build time). tests/cms/test_screens.py keeps the two copies the
 same and fails on a public template that writes a width of its own.
 
-The rules are the Picture first skin's (skins/picture-first/README.md): a
-layout follows the screen's width and its shape, so a tablet turned sideways
+A layout follows the screen's width and its shape, so a tablet turned sideways
 gets the side-by-side layout. A phone is the default; a tablet is upright from
 600px; sideways is wider than 5:4 from 640px (a tablet or a phone turned, a
 small laptop); a laptop is sideways from 1100px.

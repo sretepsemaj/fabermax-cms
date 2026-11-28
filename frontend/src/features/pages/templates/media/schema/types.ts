@@ -5,7 +5,7 @@ export type ImagePageHeader = {
 };
 
 export type ImageSourceMode = 'all' | 'filtered';
-export type ImageGalleryLayout = 'grid' | 'drawer' | 'flow' | 'scenes';
+export type ImageGalleryLayout = 'grid' | 'drawer' | 'flow';
 
 export type ImageGallerySource = {
 	mode: ImageSourceMode;

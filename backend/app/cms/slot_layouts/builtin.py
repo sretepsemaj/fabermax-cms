@@ -24,7 +24,6 @@ from app.cms.slot_layouts.templates.next_step.commissions import COMMISSIONS
 from app.cms.slot_layouts.templates.next_step.contact_visit import CONTACT_VISIT
 from app.cms.slot_layouts.templates.next_step.enquiry_intro import ENQUIRY_INTRO
 from app.cms.slot_layouts.templates.opening.hero import HERO
-from app.cms.slot_layouts.templates.opening.home_stage import HOME_STAGE
 from app.cms.slot_layouts.templates.proof.link_list import LINK_LIST
 from app.cms.slot_layouts.templates.proof.quote import QUOTE
 from app.cms.slot_layouts.templates.proof.testimonials import TESTIMONIALS
@@ -56,8 +55,7 @@ BUILTIN_LAYOUTS: dict[str, BuiltinLayout] = {
         # For makers (templates-plan.md, T3).
         COLLECTIONS, FEATURED_PIECE, PROCESS, COMMISSIONS,
         SERVICE_OVERVIEW, PROCESS_OVERVIEW, ENQUIRY_INTRO,
-        # The Picture first skin's own (skins/picture-first/).
-        HOME_STAGE, PICTURE_SCENES,
+        PICTURE_SCENES,
     )
 }
 

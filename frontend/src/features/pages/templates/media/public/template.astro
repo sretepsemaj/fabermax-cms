@@ -22,7 +22,7 @@ interface Props {
 	apiBaseUrl?: string;
 }
 
-const { page, site, apiBaseUrl } = Astro.props as Props;
+const { page, apiBaseUrl } = Astro.props as Props;
 const content = normalizeImageTemplateContent(page.content);
 const source = content.source;
 const pageHeader = content.page_header;
@@ -35,9 +35,8 @@ const ownFilter = { collection: pathFilter.collection || source.collection, cate
 // A gallery in a menu group (Jewelry > Earrings, Necklaces...) shows buttons
 // for the group; the group's parent shows every piece of the pages under it.
 let group: MediaMenuGroup | null = null;
-let sitePages: CmsPage[] = [];
 try {
-	sitePages = await getCmsPages({ apiBaseUrl });
+	const sitePages = await getCmsPages({ apiBaseUrl });
 	group = mediaMenuGroup(page, sitePages);
 } catch {
 	group = null;
@@ -55,16 +54,6 @@ const media = (
 
 const items = toImageMediaViewItems(media);
 
-// What the Scenes layout says beside each piece: its category's own name, the site's
-// name in the medium line, and the contact page for "Ask about this piece".
-const sceneContext = {
-	categoryNames: Object.fromEntries(sitePages.flatMap((item) => {
-		const parts = item.path.split('/').filter(Boolean);
-		return parts.length === 2 && item.template === 'media' ? [[parts[1], item.nav_label || item.title]] : [];
-	})),
-	siteName: site?.identity?.site_name ?? '',
-	contactHref: sitePages.some((item) => item.path.replace(/\/+$/, '') === '/contact' && item.published) ? fromSitePath('/contact') : null,
-};
 const LayoutComponent = imageGalleryLayoutRegistry[content.display.layout_variant] ?? imageGalleryLayoutRegistry.grid;
 ---
 
@@ -103,6 +92,6 @@ const LayoutComponent = imageGalleryLayoutRegistry[content.display.layout_varian
 			</nav>
 		) : null}
 
-		<LayoutComponent items={items} display={content.display} context={sceneContext} />
+		<LayoutComponent items={items} display={content.display} />
 	</PageContainer>
 </SectionShell>

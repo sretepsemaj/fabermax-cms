@@ -32,11 +32,11 @@ def _story() -> dict[str, Any]:
 
 
 def _told(spec: ApplySpec) -> list[dict[str, Any]]:
-    with_style_pages(spec, STARTERS["picture_first"], ["mesas", "churches"])
+    with_style_pages(spec, STARTERS["gallery_flow"], ["mesas", "churches"])
     return spec.pages[0].content["sections"]
 
 
-def test_picture_first_tells_the_about_as_scenes() -> None:
+def test_gallery_flow_tells_the_about_as_scenes() -> None:
     sections = _told(_about(_story()))
 
     assert sections[0]["layout"] == "slot_section.picture_scenes"
