@@ -35,7 +35,7 @@ const summary = `${site.identity.site_name || 'No name yet'} · ${logoPath.trim(
 		<AdminInput id="site_name" name="site_name" value={site.identity.site_name} />
 	</AdminField>
 
-	<AdminField label={t('admin.site_config.branding.tagline', 'Tagline (optional)')} forId="tagline" help={t('admin.site_config.branding.tagline_help', 'Up to 120 characters. Saved for Picture First; visitor activation is deferred.')}>
+	<AdminField label={t('admin.site_config.branding.tagline', 'Tagline (optional)')} forId="tagline" help={t('admin.site_config.branding.tagline_help', 'Up to 120 characters. Shown under the site name on Picture First pages.')}>
 		<input class="tagline-input" type="text" id="tagline" name="tagline" maxlength={120} value={site.identity.tagline ?? ''} />
 		<style>
 			.tagline-input {
@@ -58,7 +58,7 @@ const summary = `${site.identity.site_name || 'No name yet'} · ${logoPath.trim(
 			}
 		</style>
 	</AdminField>
-	<AdminField label={t('admin.site_config.branding.page_design', 'Page designs')} forId="page_design" help={t('admin.site_config.branding.page_design_help', 'Save a design choice for future activation. Visitor rendering is unchanged.')}>
+	<AdminField label={t('admin.site_config.branding.page_design', 'Page designs')} forId="page_design" help={t('admin.site_config.branding.page_design_help', 'Which look visitors see. Picture First draws every page for phones, tablets and laptops; you can switch back at any time.')}>
 		<AdminSelect id="page_design" name="page_design">
 			<option value="classic" selected={site.identity.page_design !== 'picture_first'}>{t('admin.site_config.branding.page_design_classic', 'Classic')}</option>
 			<option value="picture_first" selected={site.identity.page_design === 'picture_first'}>{t('admin.site_config.branding.page_design_picture_first', 'Picture First')}</option>

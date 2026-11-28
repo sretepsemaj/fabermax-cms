@@ -21,7 +21,7 @@ const decode = (value: string): string => value.replace(/&(amp|lt|gt|quot|#39);/
 /** Apply optional context to the templates' generated document, never stored HTML.
  * Anchors are transformed only after original destination validation by renderers.
  * Images and scripts are deliberately untouched; active navigation is already selected.
- * @clause DES-PAG-1
+ * @clause DES-PAG-1, DES-PAG-2
  */
 export function pageContext(html: string, options?: PageOptions): string {
   if (options?.href) {
@@ -36,7 +36,7 @@ export function pageContext(html: string, options?: PageOptions): string {
   if (!head) return html;
   if (head.lang !== undefined) html = html.replace('<html>', `<html lang="${escape(head.lang)}">`);
   let tags = '';
-  const meta = (attribute: string, name: string, value: string | undefined) => { if (value !== undefined) tags += `<meta ${attribute}="${name}" content="${escape(value)}">`; };
+  const meta = (attribute: string, name: string, value: string | undefined) => { if (value !== undefined && (!name.endsWith('description') || value.trim() !== '')) tags += `<meta ${attribute}="${name}" content="${escape(value)}">`; };
   meta('name', 'description', head.description);
   if (head.canonical !== undefined) tags += `<link rel="canonical" href="${escape(head.canonical)}">`;
   meta('property', 'og:title', head.ogTitle);

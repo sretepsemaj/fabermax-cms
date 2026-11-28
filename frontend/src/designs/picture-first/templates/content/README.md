@@ -12,8 +12,8 @@ status: current
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
 | `contact.ts` | Current | DES-TPL-1, DES-TPL-3 | Contact renderer |
-| `index.ts` | Current | — | Public declarations and rendering |
-| `story.ts` | Current | DES-TPL-1, DES-TPL-3 | Story renderer |
+| `index.ts` | Current | DES-TPL-4 | Public declarations and rendering |
+| `story.ts` | Current | DES-TPL-1, DES-TPL-3..4 | Story renderer |
 | `text.ts` | Current | DES-TPL-3 | Shared validated text/link rendering and exact blank-line paragraph splitting |
 
 Story accepts zero to four picture sections, followed by ordered text sections.

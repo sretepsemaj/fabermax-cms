@@ -27,7 +27,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Site settings](#site-settings) | DES-SET-1, DES-SET-2 | 2 Planned |
 | [Pages from the CMS](#pages-from-the-cms) | DES-MAP-1, DES-MAP-2, DES-MAP-3, DES-TPL-3, DES-PAG-1 | 5 Current |
 | [The switch](#the-switch) | DES-SWT-1, DES-SWT-2 | 2 Planned |
-| [Mary dialled in](#mary-dialled-in) | DES-MAP-4, DES-TPL-4, DES-TPL-5, DES-PAG-2, DES-SWT-3 | 5 Planned |
+| [Mary dialled in](#mary-dialled-in) | DES-MAP-4, DES-TPL-4, DES-TPL-5, DES-PAG-2, DES-SWT-3 | 5 Current |
 
 ## Screens
 
@@ -293,7 +293,7 @@ page of Mary Silverwood's live site MUST be drawn in Picture First, none left to
 
 *Why:* her live About and Contact pages use these sections and were still drawn in Classic.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections` · Verified by: `frontend/tests/designs/picture-first/mary-live.test.ts`; `frontend/tests/designs/picture-first/mary-live-screens.test.ts` (executed and passed; Chromium, ten screen/motion cases)
 
 ### DES-TPL-4
 
@@ -303,7 +303,7 @@ heading; with a heading it stays exactly as today.
 
 *Why:* three of the four parts of her About story have no heading, and none may be invented.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/index.ts` `StorySection`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory` · Verified by: `frontend/tests/designs/picture-first/templates/mary-details.test.ts` (executed and passed); independent acceptance exact HTML comparisons (executed and passed)
 
 ### DES-TPL-5
 
@@ -314,7 +314,7 @@ title, such as "Specific Landscapes: Acoma and Churches", not its web name
 
 *Why:* the web name is for addresses, not for visitors.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/library.ts` `LibraryImage`; `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory` · Verified by: `frontend/tests/designs/picture-first/templates/mary-details.test.ts`; `frontend/tests/designs/picture-first/cms.test.ts` (executed and passed)
 
 ### DES-PAG-2
 
@@ -324,7 +324,7 @@ tags out instead of printing them empty.
 
 *Why:* empty description tags tell search engines the page has nothing to say.
 
-Status: Planned · Verified by: not built
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/page-head.ts` `pageContext` · Verified by: `frontend/tests/designs/picture-first/templates/mary-details.test.ts` (executed and passed across all six renderers)
 
 ### DES-SWT-3
 
@@ -335,4 +335,7 @@ never get it.
 
 *Why:* Classic pages had this bar, and the operator edits while looking at the site.
 
-Status: Planned · Verified by: not built
+The portable builder has no external runtime imports or I/O. Eligibility and insertion are owned
+by `frontend/src/features/pages/public/pictureFirst.ts`, outside this documented source root.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/admin-bar.ts` `renderAdminBar` · Verified by: `frontend/tests/features/pages/public/pictureFirst-admin-bar.test.ts` (pure escaping and actual adapter integration, executed and passed)
