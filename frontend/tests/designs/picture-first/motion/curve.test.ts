@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { defineCurve, PICTURE_FIRST_CURVE, sampleCurve } from "../../../../src/designs/picture-first/motion/curve.ts";
+import { defineCurve, PICTURE_FIRST_CURVE, FLOW_CURVE, sampleCurve } from "../../../../src/designs/picture-first/motion/curve.ts";
 import type { Curve } from "../../../../src/designs/picture-first/motion/curve.ts";
+
+test('DES-MOT-1: flow curve is validated, detached and keeps words strictly inside its plateau', () => {
+  const copy=defineCurve(FLOW_CURVE);
+  assert.deepEqual(copy,FLOW_CURVE);assert.notEqual(copy,FLOW_CURVE);
+  assert.ok(Object.isFrozen(FLOW_CURVE.pic.fadeIn));
+  assert.ok(copy.words.fadeIn[0]>copy.pic.shown[0]);
+  assert.ok(copy.words.fadeOut[1]<copy.pic.shown[1]);
+  assert.ok(copy.pic.shown[1]-copy.pic.shown[0]>=.4);
+});
 
 const fresh = () => ({
   pic: { fadeIn: [0.04, 0.24], shown: [0.24, 0.82], fadeOut: [0.82, 0.95] },

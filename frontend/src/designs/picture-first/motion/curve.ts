@@ -68,6 +68,14 @@ export const PICTURE_FIRST_CURVE: Curve = defineCurve({
   words: { fadeIn: [0.24, 0.40], shown: [0.40, 0.66], fadeOut: [0.66, 0.78] },
 });
 
+/** Complementary adjacent ramps; words are strictly within the picture plateau.
+ * @clause DES-MOT-1
+ */
+export const FLOW_CURVE: Curve = defineCurve({
+  pic: { fadeIn: [0, 0.2], shown: [0.2, 0.8], fadeOut: [0.8, 1] },
+  words: { fadeIn: [0.3, 0.4], shown: [0.4, 0.6], fadeOut: [0.6, 0.7] },
+});
+
 function sampleChannel(channel: ChannelCurve, p: number): number {
   const [a, b] = channel.fadeIn;
   const [c, d] = channel.fadeOut;

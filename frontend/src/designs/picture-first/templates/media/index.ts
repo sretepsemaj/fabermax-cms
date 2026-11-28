@@ -3,7 +3,8 @@ import { screensCss } from '../../screens/screens.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';
 import { pictureFirst, type SkinSite } from '../../skin/index.ts';
 import { mediaIndexScript } from '../../motion/media-index.ts';
-import { scrollScript } from '../../motion/scroll.ts';
+import { galleryScrollScript } from '../../motion/scroll.ts';
+import galleryCss from '../../skin/Gallery.css.ts';
 import type { Library, LibraryImage } from '../../library.ts';
 import { checkContent, defineTemplate } from '../template-contract.ts';
 import { SCREENS } from '../../screens/screens.ts';
@@ -72,7 +73,7 @@ const text = (value: unknown, field: string): string => {
 
 /** Render all matching pieces, or title/chrome alone for an empty category.
  * URL routing policy belongs to the caller.
- * @clause DES-TPL-1, DES-TPL-2, DES-TPL-5
+ * @clause DES-MOT-1, DES-TPL-1, DES-TPL-2, DES-TPL-5
  */
 export async function renderMediaCategory(site: SkinSite, library: Library, content: MediaCategoryContent, imageUrl: (image: LibraryImage) => string, askUrl: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(mediaCategoryTemplate, content);
@@ -88,10 +89,10 @@ export async function renderMediaCategory(site: SkinSite, library: Library, cont
     const metadata = [image.piece.medium, image.piece.size, image.piece.price]
       .filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
     const src = text(imageUrl(image), `${field}.imageUrl`), ask = text(askUrl(image), `${field}.askUrl`);
-    return `<section class="g-track"><div class="g-stage"><figure class="g-photo"><img src="${escape(src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"></figure><div class="g-words"><p class="g-eyebrow">${escape(image.categoryLabel ?? content.category)}</p><h2>${escape(image.title)}</h2>${metadata.map(value => `<p class="g-meta">${escape(value)}</p>`).join('')}<p class="g-ask"><a href="${escape(ask)}">Ask about this piece →</a></p></div></div></section>`;
+    return `<section data-gallery-layer class="g-stage"><figure class="g-photo"><img src="${escape(src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"></figure><div class="g-words"><p class="g-eyebrow">${escape(image.categoryLabel ?? content.category)}</p><h2>${escape(image.title)}</h2>${metadata.map(value => `<p class="g-meta">${escape(value)}</p>`).join('')}<p class="g-ask"><a href="${escape(ask)}">Ask about this piece →</a></p></div></section>`;
   }).join('');
-  const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Media);
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title"><h1>${escape(content.title)}</h1>${content.intro === undefined ? '' : `<p>${escape(content.intro)}</p>`}</section>${scenes}${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);
+  const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + galleryCss);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title"><h1>${escape(content.title)}</h1>${content.intro === undefined ? '' : `<p>${escape(content.intro)}</p>`}</section><main data-gallery-track><div data-gallery-stage>${scenes}</div></main>${pictureFirst.sharedFooter(site)}<script>${galleryScrollScript()}</script></body></html>`, options);
 }
 
 /** Render ordered covers with ordinary, unchanged site links.
