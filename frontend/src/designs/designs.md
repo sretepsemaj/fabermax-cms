@@ -28,6 +28,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Pages from the CMS](#pages-from-the-cms) | DES-MAP-1, DES-MAP-2, DES-MAP-3, DES-TPL-3, DES-PAG-1 | 5 Current |
 | [The switch](#the-switch) | DES-SWT-1, DES-SWT-2 | 2 Planned |
 | [Mary dialled in](#mary-dialled-in) | DES-MAP-4, DES-TPL-4, DES-TPL-5, DES-PAG-2, DES-SWT-3 | 5 Current |
+| [Motion](#motion) | DES-MOT-1 | 1 Planned |
 
 ## Screens
 
@@ -63,7 +64,8 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/inde
 **The pages look as the builder drew them.**
 Home, the gallery index, a gallery category, the story page and the contact page MUST keep the
 builder's render function names and parameters, and for the same input MUST produce the same HTML
-as the builder did, except where DES-TPL-2 says otherwise.
+as the builder did, except where DES-TPL-2 says otherwise and for the gallery and Home motion
+that DES-MOT-1 changes.
 
 *Why:* the operator approved these pages at five screens in the builder; moving them must not
 change them.
@@ -339,3 +341,19 @@ The portable builder has no external runtime imports or I/O. Eligibility and ins
 by `frontend/src/features/pages/public/pictureFirst.ts`, outside this documented source root.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/admin-bar.ts` `renderAdminBar` · Verified by: `frontend/tests/features/pages/public/pictureFirst-admin-bar.test.ts` (pure escaping and actual adapter integration, executed and passed)
+
+## Motion
+
+### DES-MOT-1
+
+**Paintings flow from one to the next with no empty screen.**
+On a gallery page, as one painting fades out the next MUST fade in at the same place, and the Home
+slideshow MUST cross-fade from one painting to the next; at no moment while moving between
+paintings may the picture area be empty, on any of the five screens. Each painting is still shown
+fully for a good stretch, and its words never overlap the next painting's words. With reduced
+motion there are no fades, and paintings follow one another with no empty screen between them.
+
+*Why:* the operator saw a long white gap after each painting and wants them to flow straight into
+one another.
+
+Status: Planned · Verified by: not built
