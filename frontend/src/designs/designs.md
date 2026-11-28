@@ -27,6 +27,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Site settings](#site-settings) | DES-SET-1, DES-SET-2 | 2 Planned |
 | [Pages from the CMS](#pages-from-the-cms) | DES-MAP-1, DES-MAP-2, DES-MAP-3, DES-TPL-3, DES-PAG-1 | 5 Current |
 | [The switch](#the-switch) | DES-SWT-1, DES-SWT-2 | 2 Planned |
+| [Mary dialled in](#mary-dialled-in) | DES-MAP-4, DES-TPL-4, DES-TPL-5, DES-PAG-2, DES-SWT-3 | 5 Planned |
 
 ## Screens
 
@@ -279,3 +280,59 @@ source root. Test coverage and restored-base export comparison are recorded in
 frontend/tests/README.md. No sites were switched.
 
 Status: Planned
+
+## Mary dialled in
+
+### DES-MAP-4
+
+**Every page of a Picture First site that uses the CMS's own sections is drawn in Picture First.**
+Picture scenes (numbered parts, each with a picture and text) MUST become story picture sections,
+a list of questions and answers MUST become a questions section, and a call to action (title, text
+and up to two links) MUST become a links section, each in its place in the page; every published
+page of Mary Silverwood's live site MUST be drawn in Picture First, none left to Classic.
+
+*Why:* her live About and Contact pages use these sections and were still drawn in Classic.
+
+Status: Planned · Verified by: not built
+
+### DES-TPL-4
+
+**A story picture section may have no heading.**
+A picture section whose part has no heading MUST be drawn with its picture and text and no
+heading; with a heading it stays exactly as today.
+
+*Why:* three of the four parts of her About story have no heading, and none may be invented.
+
+Status: Planned · Verified by: not built
+
+### DES-TPL-5
+
+**Galleries are named by their titles.**
+Where a page names a picture's gallery (Home, a gallery page), it MUST show the gallery page's
+title, such as "Specific Landscapes: Acoma and Churches", not its web name
+("desert-landscapes"); a picture with no gallery page keeps today's text.
+
+*Why:* the web name is for addresses, not for visitors.
+
+Status: Planned · Verified by: not built
+
+### DES-PAG-2
+
+**No empty search details.**
+A page with no description MUST leave the description, share description and card description
+tags out instead of printing them empty.
+
+*Why:* empty description tags tell search engines the page has nothing to say.
+
+Status: Planned · Verified by: not built
+
+### DES-SWT-3
+
+**Site members can get to the admin from a Picture First page.**
+A logged-in member of the site MUST see a small bar on Picture First pages with a link to edit
+that page (or to the admin when there is no page to edit); visitors and the visitor export MUST
+never get it.
+
+*Why:* Classic pages had this bar, and the operator edits while looking at the site.
+
+Status: Planned · Verified by: not built
