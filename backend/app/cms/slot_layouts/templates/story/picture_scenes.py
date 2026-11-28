@@ -1,11 +1,11 @@
 from app.cms.slot_layouts.template import BuiltinLayout, Variant, soft_band
 
-# The Picture first skin's Content (skins/picture-first/): three or four short sections,
+# Classic picture scenes: three or four short content sections,
 # each a scene that holds the screen while it is scrolled through, the image first and
 # its words once it has settled, then the words leave and the image. Stacked on a phone
 # and an upright tablet (image on top, words under it); side by side on a sideways
 # screen, swapping sides every section. The motion is the engine's
-# (components/motion/engine.ts), the look the skin's (skins/picture-first.css).
+# (components/motion/engine.ts), with shared styles in styles/skins/picture-first.css.
 PICTURE_SCENES = BuiltinLayout(
     key="slot_section.picture_scenes",
     label="Picture scenes",

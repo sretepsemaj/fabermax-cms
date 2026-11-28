@@ -39,7 +39,7 @@
 
 /* Each scene is a track, --fm-dive-scene tall, whose stage holds the screen while it is
  * scrolled through: 210svh for a story's scenes, 250svh for pieces (fm-dive-quick: the
- * Picture first skin's Content and Media tracks). The motion engine
+ * Classic picture-scene content tracks). The motion engine
  * (components/motion/engine.ts) writes --pic and --words on each scene from how far it
  * has been scrolled, and marks the page html[data-scenes-live]; the rules below turn
  * them into the fades. The picture settles in from 0.97 of its size; the words rise

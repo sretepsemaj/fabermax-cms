@@ -375,4 +375,16 @@ before.
 
 *Why:* no live site uses the old look, and two Picture Firsts in one CMS invite mistakes.
 
+Implementation note: the obsolete Classic opening layout, gallery renderer, family, starter,
+skin source and builder copy have been deleted, with their registry/schema entries and clock
+behavior. Shared Classic scene styles and scroll motion remain; the portable Picture First
+package and its tests are unchanged. The focused acceptance checks passed on a temporary copy:
+38 tests across `test_slot_layouts.py` (including the populated save/read regression),
+`test_outline.py`, `test_style_pages.py` and `services/export/test_picture_first.py`; the new
+Classic gallery registry/picker test and unchanged flow-compatibility test; retained CSS/motion,
+registry/schema and removal/reference checks; and Astro check with zero errors. Another 85
+focused starter, screen, scene-sheet/signoff and starter-import tests passed, as did Ruff,
+Pyright and the Astro build. Implementation and deletion evidence sit outside this documented
+source root, so this is not a Current claim.
+
 Status: Planned

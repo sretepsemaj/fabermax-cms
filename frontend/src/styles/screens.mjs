@@ -1,5 +1,5 @@
 // The screens every scene is designed for: a phone, a tablet and a laptop, upright or
-// sideways (the Picture first skin's rules, skins/picture-first/README.md).
+// sideways. Layouts follow both the screen's width and its shape.
 // The frontend's copy of backend app/cms/screens.py (tests/cms/test_screens.py keeps
 // them the same). Shared styles and pages name a screen, `@media (--laptop) { ... }`,
 // and the build turns the name into its query (namedScreens, in astro.config.mjs).
