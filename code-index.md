@@ -48,27 +48,38 @@ Tests: `frontend/tests/designs/picture-first/motion/clock.test.ts`, `frontend/te
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
-| <a id="frontend-src-designs-picture-first-motion-clock-ts--frame"></a>`frame` | function | — | — |
-| <a id="frontend-src-designs-picture-first-motion-clock-ts--clockframe"></a>`clockFrame` | function · exported | — | — |
-| <a id="frontend-src-designs-picture-first-motion-clock-ts--clockscript"></a>`clockScript` | function · exported | — | `frontend/src/designs/picture-first/templates/home/index.ts` |
+| <a id="frontend-src-designs-picture-first-motion-clock-ts--clockframe"></a>`clockFrame` | constant · exported | — | — |
+| <a id="frontend-src-designs-picture-first-motion-clock-ts--clockscript"></a>`clockScript` | function · exported | [DES-MOT-1](clause-index.md#des-mot-1) | `frontend/src/designs/picture-first/templates/home/index.ts` |
 
 ## <a id="frontend-src-designs-picture-first-motion-curve-ts"></a>`frontend/src/designs/picture-first/motion/curve.ts`
 
-Tests: `frontend/tests/designs/picture-first/motion/clock.test.ts`, `frontend/tests/designs/picture-first/motion/curve.test.ts`, `frontend/tests/designs/picture-first/motion/scroll-logic.test.ts`, `frontend/tests/designs/picture-first/motion/scroll.test.ts`, `frontend/tests/designs/picture-first/skin/picture-first.test.ts`
+Tests: `frontend/tests/designs/picture-first/motion/curve.test.ts`, `frontend/tests/designs/picture-first/motion/handover.test.ts`, `frontend/tests/designs/picture-first/motion/scroll-logic.test.ts`, `frontend/tests/designs/picture-first/motion/scroll.test.ts`, `frontend/tests/designs/picture-first/skin/picture-first.test.ts`
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
 | <a id="frontend-src-designs-picture-first-motion-curve-ts--fadewindow"></a>`FadeWindow` | type · exported | — | — |
 | <a id="frontend-src-designs-picture-first-motion-curve-ts--channelcurve"></a>`ChannelCurve` | interface · exported | — | — |
-| <a id="frontend-src-designs-picture-first-motion-curve-ts--curve"></a>`Curve` | interface · exported | — | `frontend/src/designs/picture-first/motion/clock.ts`, `frontend/src/designs/picture-first/motion/scroll.ts` |
+| <a id="frontend-src-designs-picture-first-motion-curve-ts--curve"></a>`Curve` | interface · exported | — | `frontend/src/designs/picture-first/motion/handover.ts`, `frontend/src/designs/picture-first/motion/scroll.ts` |
 | <a id="frontend-src-designs-picture-first-motion-curve-ts--curvesample"></a>`CurveSample` | interface · exported | — | — |
 | <a id="frontend-src-designs-picture-first-motion-curve-ts--objectwithkeys"></a>`objectWithKeys` | function | — | — |
 | <a id="frontend-src-designs-picture-first-motion-curve-ts--windowcopy"></a>`windowCopy` | function | — | — |
 | <a id="frontend-src-designs-picture-first-motion-curve-ts--channelcopy"></a>`channelCopy` | function | — | — |
 | <a id="frontend-src-designs-picture-first-motion-curve-ts--definecurve"></a>`defineCurve` | function · exported | — | — |
-| <a id="frontend-src-designs-picture-first-motion-curve-ts--picture_first_curve"></a>`PICTURE_FIRST_CURVE` | constant · exported | — | `frontend/src/designs/picture-first/motion/clock.ts`, `frontend/src/designs/picture-first/motion/media-index.ts`, `frontend/src/designs/picture-first/motion/scroll.ts`, `frontend/src/designs/picture-first/skin/index.ts` |
+| <a id="frontend-src-designs-picture-first-motion-curve-ts--picture_first_curve"></a>`PICTURE_FIRST_CURVE` | constant · exported | — | `frontend/src/designs/picture-first/motion/media-index.ts`, `frontend/src/designs/picture-first/motion/scroll.ts`, `frontend/src/designs/picture-first/skin/index.ts` |
+| <a id="frontend-src-designs-picture-first-motion-curve-ts--flow_curve"></a>`FLOW_CURVE` | constant · exported | [DES-MOT-1](clause-index.md#des-mot-1) | `frontend/src/designs/picture-first/motion/clock.ts`, `frontend/src/designs/picture-first/motion/handover.ts`, `frontend/src/designs/picture-first/motion/scroll.ts` |
 | <a id="frontend-src-designs-picture-first-motion-curve-ts--samplechannel"></a>`sampleChannel` | function | — | — |
 | <a id="frontend-src-designs-picture-first-motion-curve-ts--samplecurve"></a>`sampleCurve` | function · exported | — | — |
+
+## <a id="frontend-src-designs-picture-first-motion-handover-ts"></a>`frontend/src/designs/picture-first/motion/handover.ts`
+
+Tests: `frontend/tests/designs/picture-first/motion/handover.test.ts`, `frontend/tests/designs/picture-first/motion/scroll.test.ts`
+
+| Declaration | Kind | Clauses | Referenced from |
+|---|---|---|---|
+| <a id="frontend-src-designs-picture-first-motion-handover-ts--gallerysample"></a>`gallerySample` | function · exported | [DES-MOT-1](clause-index.md#des-mot-1) | `frontend/src/designs/picture-first/motion/scroll.ts` |
+| <a id="frontend-src-designs-picture-first-motion-handover-ts--galleryframe"></a>`galleryFrame` | function · exported | [DES-MOT-1](clause-index.md#des-mot-1) | — |
+| <a id="frontend-src-designs-picture-first-motion-handover-ts--homesample"></a>`homeSample` | function · exported | [DES-MOT-1](clause-index.md#des-mot-1) | `frontend/src/designs/picture-first/motion/clock.ts` |
+| <a id="frontend-src-designs-picture-first-motion-handover-ts--homeframe"></a>`homeFrame` | function · exported | [DES-MOT-1](clause-index.md#des-mot-1) | `frontend/src/designs/picture-first/motion/clock.ts` |
 
 ## <a id="frontend-src-designs-picture-first-motion-media-index-ts"></a>`frontend/src/designs/picture-first/motion/media-index.ts`
 
@@ -84,9 +95,10 @@ Tests: `frontend/tests/designs/picture-first/motion/scroll-logic.test.ts`, `fron
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
+| <a id="frontend-src-designs-picture-first-motion-scroll-ts--galleryscrollscript"></a>`galleryScrollScript` | function · exported | [DES-MOT-1](clause-index.md#des-mot-1) | `frontend/src/designs/picture-first/templates/media/index.ts` |
 | <a id="frontend-src-designs-picture-first-motion-scroll-ts--frame"></a>`frame` | function | — | — |
 | <a id="frontend-src-designs-picture-first-motion-scroll-ts--scrollframe"></a>`scrollFrame` | function · exported | — | — |
-| <a id="frontend-src-designs-picture-first-motion-scroll-ts--scrollscript"></a>`scrollScript` | function · exported | — | `frontend/src/designs/picture-first/templates/content/contact.ts`, `frontend/src/designs/picture-first/templates/content/story.ts`, `frontend/src/designs/picture-first/templates/media/index.ts` |
+| <a id="frontend-src-designs-picture-first-motion-scroll-ts--scrollscript"></a>`scrollScript` | function · exported | — | `frontend/src/designs/picture-first/templates/content/contact.ts`, `frontend/src/designs/picture-first/templates/content/story.ts` |
 
 ## <a id="frontend-src-designs-picture-first-page-photos-ts"></a>`frontend/src/designs/picture-first/page-photos.ts`
 
@@ -116,7 +128,7 @@ Tests: `frontend/tests/designs/picture-first/motion/clock.test.ts`, `frontend/te
 
 ## <a id="frontend-src-designs-picture-first-screens-screens-ts"></a>`frontend/src/designs/picture-first/screens/screens.ts`
 
-Tests: `frontend/tests/designs/picture-first/mary-live-screens.test.ts`, `frontend/tests/designs/picture-first/motion/clock.test.ts`, `frontend/tests/designs/picture-first/motion/scroll.test.ts`, `frontend/tests/designs/picture-first/screens/resolve-screen-media.test.ts`, `frontend/tests/designs/picture-first/screens/screen-helper.test.ts`, `frontend/tests/designs/picture-first/screens/screens.test.ts`, `frontend/tests/designs/picture-first/site-screens.test.ts`, `frontend/tests/designs/picture-first/skin/picture-first.test.ts`, `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `frontend/tests/designs/picture-first/templates/home.test.ts`, `frontend/tests/designs/picture-first/templates/media-piece.test.ts`, `frontend/tests/designs/picture-first/templates/piece-screens.test.ts`, `frontend/tests/designs/picture-first/templates/template-contract.test.ts`
+Tests: `frontend/tests/designs/picture-first/mary-live-screens.test.ts`, `frontend/tests/designs/picture-first/motion/clock.test.ts`, `frontend/tests/designs/picture-first/motion/scroll.test.ts`, `frontend/tests/designs/picture-first/screens/resolve-screen-media.test.ts`, `frontend/tests/designs/picture-first/screens/screen-helper.test.ts`, `frontend/tests/designs/picture-first/screens/screens.test.ts`, `frontend/tests/designs/picture-first/site-screens.test.ts`, `frontend/tests/designs/picture-first/skin/picture-first.test.ts`, `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `frontend/tests/designs/picture-first/templates/flow-screens.test.ts`, `frontend/tests/designs/picture-first/templates/home.test.ts`, `frontend/tests/designs/picture-first/templates/media-piece.test.ts`, `frontend/tests/designs/picture-first/templates/piece-screens.test.ts`, `frontend/tests/designs/picture-first/templates/template-contract.test.ts`
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
@@ -162,7 +174,7 @@ Tests: `frontend/tests/designs/picture-first/mary-live.test.ts`
 
 ## <a id="frontend-src-designs-picture-first-site-ts"></a>`frontend/src/designs/picture-first/site.ts`
 
-Tests: `frontend/tests/designs/picture-first/mary-live-screens.test.ts`, `frontend/tests/designs/picture-first/mary-live.test.ts`, `frontend/tests/designs/picture-first/site-screens.test.ts`, `frontend/tests/designs/picture-first/site.test.ts`
+Tests: `frontend/tests/designs/picture-first/mary-live-screens.test.ts`, `frontend/tests/designs/picture-first/mary-live.test.ts`, `frontend/tests/designs/picture-first/site-screens.test.ts`, `frontend/tests/designs/picture-first/site.test.ts`, `frontend/tests/designs/picture-first/templates/flow-screens.test.ts`
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
@@ -177,9 +189,17 @@ Tests: `frontend/tests/designs/picture-first/mary-live-screens.test.ts`, `fronte
 
 Tests: none
 
+## <a id="frontend-src-designs-picture-first-skin-gallery-css-ts"></a>`frontend/src/designs/picture-first/skin/Gallery.css.ts`
+
+Tests: `frontend/tests/designs/picture-first/motion/scroll.test.ts`
+
 ## <a id="frontend-src-designs-picture-first-skin-home-css-ts"></a>`frontend/src/designs/picture-first/skin/Home.css.ts`
 
 Tests: none
+
+| Declaration | Kind | Clauses | Referenced from |
+|---|---|---|---|
+| <a id="frontend-src-designs-picture-first-skin-home-css-ts--layers"></a>`layers` | constant | — | — |
 
 ## <a id="frontend-src-designs-picture-first-skin-media-css-ts"></a>`frontend/src/designs/picture-first/skin/Media.css.ts`
 
@@ -217,7 +237,7 @@ Tests: none
 
 ## <a id="frontend-src-designs-picture-first-templates-content-index-ts"></a>`frontend/src/designs/picture-first/templates/content/index.ts`
 
-Tests: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `frontend/tests/designs/picture-first/templates/content-flexible.test.ts`, `frontend/tests/designs/picture-first/templates/content.test.ts`, `frontend/tests/designs/picture-first/templates/mary-details.test.ts`, `frontend/tests/designs/picture-first/templates/page-head.test.ts`
+Tests: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `frontend/tests/designs/picture-first/templates/content-flexible.test.ts`, `frontend/tests/designs/picture-first/templates/content.test.ts`, `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts`, `frontend/tests/designs/picture-first/templates/mary-details.test.ts`, `frontend/tests/designs/picture-first/templates/page-head.test.ts`
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
@@ -267,7 +287,7 @@ Tests: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `fr
 | <a id="frontend-src-designs-picture-first-templates-home-index-ts--homecontent"></a>`HomeContent` | interface · exported | — | — |
 | <a id="frontend-src-designs-picture-first-templates-home-index-ts--escape"></a>`escape` | function | — | — |
 | <a id="frontend-src-designs-picture-first-templates-home-index-ts--fail"></a>`fail` | function | — | — |
-| <a id="frontend-src-designs-picture-first-templates-home-index-ts--renderhome"></a>`renderHome` | function · exported | [DES-TPL-1](clause-index.md#des-tpl-1), [DES-TPL-5](clause-index.md#des-tpl-5) | `frontend/src/designs/picture-first/site.ts` |
+| <a id="frontend-src-designs-picture-first-templates-home-index-ts--renderhome"></a>`renderHome` | function · exported | [DES-MOT-1](clause-index.md#des-mot-1), [DES-TPL-1](clause-index.md#des-tpl-1), [DES-TPL-5](clause-index.md#des-tpl-5) | `frontend/src/designs/picture-first/site.ts` |
 
 ## <a id="frontend-src-designs-picture-first-templates-index-ts"></a>`frontend/src/designs/picture-first/templates/index.ts`
 
@@ -279,7 +299,7 @@ Tests: `frontend/tests/designs/picture-first/templates/media-piece.test.ts`
 
 ## <a id="frontend-src-designs-picture-first-templates-media-index-ts"></a>`frontend/src/designs/picture-first/templates/media/index.ts`
 
-Tests: `frontend/tests/designs/picture-first/cms-description.test.ts`, `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `frontend/tests/designs/picture-first/templates/mary-details.test.ts`, `frontend/tests/designs/picture-first/templates/media-piece.test.ts`, `frontend/tests/designs/picture-first/templates/media-render.test.ts`, `frontend/tests/designs/picture-first/templates/media.test.ts`, `frontend/tests/designs/picture-first/templates/page-head.test.ts`, `frontend/tests/designs/picture-first/templates/partial-details.test.ts`, `frontend/tests/designs/picture-first/templates/piece-screens.test.ts`
+Tests: `frontend/tests/designs/picture-first/cms-description.test.ts`, `frontend/tests/designs/picture-first/templates/cms-screens.test.ts`, `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts`, `frontend/tests/designs/picture-first/templates/mary-details.test.ts`, `frontend/tests/designs/picture-first/templates/media-piece.test.ts`, `frontend/tests/designs/picture-first/templates/media-render.test.ts`, `frontend/tests/designs/picture-first/templates/media.test.ts`, `frontend/tests/designs/picture-first/templates/page-head.test.ts`, `frontend/tests/designs/picture-first/templates/partial-details.test.ts`, `frontend/tests/designs/picture-first/templates/piece-screens.test.ts`
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
@@ -293,7 +313,7 @@ Tests: `frontend/tests/designs/picture-first/cms-description.test.ts`, `frontend
 | <a id="frontend-src-designs-picture-first-templates-media-index-ts--mediacategorycontent"></a>`MediaCategoryContent` | interface · exported | — | — |
 | <a id="frontend-src-designs-picture-first-templates-media-index-ts--escape"></a>`escape` | function | — | — |
 | <a id="frontend-src-designs-picture-first-templates-media-index-ts--text"></a>`text` | function | — | — |
-| <a id="frontend-src-designs-picture-first-templates-media-index-ts--rendermediacategory"></a>`renderMediaCategory` | function · exported | [DES-TPL-1](clause-index.md#des-tpl-1), [DES-TPL-2](clause-index.md#des-tpl-2), [DES-TPL-5](clause-index.md#des-tpl-5) | `frontend/src/designs/picture-first/site.ts` |
+| <a id="frontend-src-designs-picture-first-templates-media-index-ts--rendermediacategory"></a>`renderMediaCategory` | function · exported | [DES-MOT-1](clause-index.md#des-mot-1), [DES-TPL-1](clause-index.md#des-tpl-1), [DES-TPL-2](clause-index.md#des-tpl-2), [DES-TPL-5](clause-index.md#des-tpl-5) | `frontend/src/designs/picture-first/site.ts` |
 | <a id="frontend-src-designs-picture-first-templates-media-index-ts--rendermediaindex"></a>`renderMediaIndex` | function · exported | [DES-TPL-1](clause-index.md#des-tpl-1) | `frontend/src/designs/picture-first/site.ts` |
 | <a id="frontend-src-designs-picture-first-templates-media-index-ts--mediaindextemplate"></a>`mediaIndexTemplate` | constant · exported | — | `frontend/src/designs/picture-first/templates/index.ts` |
 | <a id="frontend-src-designs-picture-first-templates-media-index-ts--mediacategorytemplate"></a>`mediaCategoryTemplate` | constant · exported | — | `frontend/src/designs/picture-first/templates/index.ts` |

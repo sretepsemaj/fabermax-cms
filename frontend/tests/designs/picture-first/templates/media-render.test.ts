@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {renderMediaCategory} from '../../../../src/designs/picture-first/templates/media/index.ts';
 import {site} from './fixture.ts';
 import {pictureFirst} from '../../../../src/designs/picture-first/skin/index.ts';
-import {scrollScript} from '../../../../src/designs/picture-first/motion/scroll.ts';
+import {galleryScrollScript} from '../../../../src/designs/picture-first/motion/scroll.ts';
 
 test('DES-TPL-1: category success: escaped content/URLs, optional metadata, ordered selection and immutable inputs', async () => {
   const hostile=`<&"'>`;
@@ -22,7 +22,7 @@ test('DES-TPL-1: category success: escaped content/URLs, optional metadata, orde
   assert.ok(html.includes(`src="/image?x=${escaped}"`));
   assert.ok(html.includes(`href="/contact?x=${escaped}"`));
   assert.ok(html.includes(`alt="${escaped}" width="20" height="30"`));
-  const scenes=html.split('<section class="g-track">').slice(1);
+  const scenes=html.split('<section data-gallery-layer class="g-stage">').slice(1);
   assert.equal(scenes.length,2);
   assert.equal((scenes[0].match(/class="g-meta"/g)||[]).length,1);
   assert.equal((scenes[1].match(/class="g-meta"/g)||[]).length,3);
@@ -31,9 +31,9 @@ test('DES-TPL-1: category success: escaped content/URLs, optional metadata, orde
   assert.doesNotMatch(html.split('<body')[1].split('<script>')[0],/undefined|null/);
   assert.ok(html.includes(pictureFirst.sharedHeader(site,'/paint')));
   assert.ok(html.includes(pictureFirst.sharedFooter(site)));
-  assert.deepEqual([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]),[scrollScript()]);
+  assert.deepEqual([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]),[galleryScrollScript()]);
   const empty=await renderMediaCategory(site,library,{title:'Empty',category:'none'},()=>{throw Error('unexpected image');},()=>{throw Error('unexpected ask');});
-  assert.doesNotMatch(empty,/class="g-track"/);assert.ok(empty.includes('<h1>Empty</h1></section>'));
+  assert.doesNotMatch(empty,/<section data-gallery-layer/);assert.ok(empty.includes('<h1>Empty</h1></section>'));
   const blankIntro=await renderMediaCategory(site,library,{title:'Empty',category:'none',intro:''},()=>'',()=>'');
   assert.ok(blankIntro.includes('<h1>Empty</h1><p></p>'));
 });

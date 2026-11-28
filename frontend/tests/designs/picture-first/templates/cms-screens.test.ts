@@ -61,8 +61,8 @@ test('DES-SCR-1 DES-CMS-1: Mary five renderers at every screen and motion, inclu
         }
         if (path === '/') assert.ok(state.headings.includes(expected.get(path)![0].title));
         if (path === '/category' || path === '/story') {
-          for (const track of await page.locator('.g-track').all()) {
-            await bounded(track.evaluate(element => { const rect = element.getBoundingClientRect(); scrollTo(0, scrollY + rect.top + (rect.height - innerHeight) / 2); }), 'below-fold scroll');
+          for (const [index, track] of (await page.locator(path === '/category' ? '[data-gallery-layer]' : '.g-track').all()).entries()) {
+            await bounded(track.evaluate((element, index) => { const gallery=element.closest('[data-gallery-track]');const rect = (gallery||element).getBoundingClientRect(); scrollTo(0, scrollY + rect.top + (gallery ? index*innerHeight : (rect.height-innerHeight)/2)); }, index), 'below-fold scroll');
             assert.ok(await bounded(page.evaluate(() => document.documentElement.scrollWidth), 'below-fold width') <= size.width);
           }
           if (path === '/story') {
