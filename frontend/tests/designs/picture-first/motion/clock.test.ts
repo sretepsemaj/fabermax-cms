@@ -7,7 +7,7 @@ import { pictureFirst } from '../../../../src/designs/picture-first/skin/index.t
 import { screensCss } from '../../../../src/designs/picture-first/screens/screens.ts';
 import { resolveScreenMedia } from '../../../../src/designs/picture-first/screens/resolve-screen-media.ts';
 
-const times = [-16001,-1,0,800,1600,3200,7999,8000,8320,12000,12000,20000,64000,4000];
+const times = [12000,0,0,800,20000,8000,8800,-16001,-1,0,800,1600,3200,7999,8000,8320,12000,12000,20000,64000,4000];
 test('DES-MOT-1: wall-clock boundaries, repeats, skipped slots and backward jumps', () => {
   const mod=(n:number,d:number)=>((n%d)+d)%d;
   for(const now of times) for(const count of [1,3,6]) {
@@ -69,13 +69,13 @@ test('DES-MOT-1 DES-SCR-1: overlapping Home layers, preferences, malformed data 
     const install=async()=>{await bounded(page.addScriptTag({content:harness}),'harness');await bounded(page.addScriptTag({content:clockScript()}),'driver');await bounded(page.evaluate(()=>new Promise(r=>setTimeout(r,20))),'data image delivery');};
     const check=async(now:number,reduced:boolean)=>{
       await bounded(page.evaluate(`step(${now})`),'clock step');
-      // A second identical sample permits staging after arbitrary skipped/backward times.
-      await bounded(page.evaluate(`step(${now})`),'repeated clock step');
       const s:any=await bounded(page.evaluate(snapshot),'clock state'),f=clockFrame(now,3,reduced);
       assert.equal(s.title,['First','Second','Third'][f.index]+' title');
       assert.equal(s.category,['First','Second','Third'][f.index]+' category');assert.deepEqual(s.dots,[0,1,2].map(i=>i===f.index));
       assert.ok(s.images.some((i:any)=>i.loaded&&i.opacity>=.5));assert.ok(Math.abs(s.words-f.words)<.0002);assert.equal(s.pending,reduced?0:1);
-      if(reduced)rest(s);else {for(const [index,opacity]of [[f.index,f.pic],[f.previous,f.outgoing]])if(opacity>0)assert.ok(s.images.some((i:any)=>i.alt===['First','Second','Third'][index]&&Math.abs(i.opacity-opacity)<.0002));}
+      if(reduced)rest(s);else {for(const [index,opacity]of [[f.index,f.pic],[f.previous,f.outgoing]])if(opacity>0)assert.ok(s.images.some((i:any)=>i.alt===['First','Second','Third'][index]&&Math.abs(i.opacity-opacity)<.0002),`first update at ${now}: ${JSON.stringify(s.images)}`);}
+      await bounded(page.evaluate(`step(${now})`),'repeated clock step');
+      assert.deepEqual(await bounded(page.evaluate(snapshot),'repeated clock state'),s,`identical sample at ${now}`);
     };
     await install();for(const now of times)await check(now,motion==='reduce');
     for(const reduce of [true,false,true,false]){await bounded(page.emulateMedia({reducedMotion:reduce?'reduce':'no-preference'}),'preference');await page.waitForFunction(`queue.size===${reduce?0:1}`,null,{polling:20,timeout:5000});await check(12000,reduce);}

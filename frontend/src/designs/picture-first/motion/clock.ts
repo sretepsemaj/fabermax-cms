@@ -5,7 +5,8 @@ import { homeFrame, homeSample } from './handover.ts';
 export const clockFrame = homeFrame;
 
 /** Standalone classic browser source, strictly below 4,000 UTF-8 bytes.
- * Loaded visible layers are retained while replacements load.
+ * Loaded visible layers are retained while replacements load; ready pairs are
+ * staged and sampled in the same update, even after skipped or backward times.
  * @clause DES-MOT-1
  */
 export function clockScript(): string {
@@ -35,8 +36,8 @@ if(a<0){a=alpha[0]<alpha[1]?0:1;if(!assign(a,f.index)){pending=requestAnimationF
 const b=1-a;
 if(ready(a)){
 if(f.outgoing===0||slides.length===1){opacity(a,1);opacity(b,0);}
-else if(ids[b]!==f.previous){opacity(a,1);assign(b,f.previous);}
-else if(ready(b)){opacity(a,f.pic);opacity(b,f.outgoing);}
+else if((ids[b]===f.previous||assign(b,f.previous))&&ready(b)){opacity(a,f.pic);opacity(b,f.outgoing);}
+else opacity(a,1);
 }else if(ready(b))opacity(b,1);
 pending=requestAnimationFrame(update);
 }
