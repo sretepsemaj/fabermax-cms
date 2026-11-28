@@ -1,8 +1,8 @@
 {
   "admin.site_config.branding.tagline": "Tagline (optional)",
-  "admin.site_config.branding.tagline_help": "Up to 120 characters. Saved for Picture First; visitor activation is deferred.",
+  "admin.site_config.branding.tagline_help": "Up to 120 characters. Shown under the site name on Picture First pages.",
   "admin.site_config.branding.page_design": "Page designs",
-  "admin.site_config.branding.page_design_help": "Save a design choice for future activation. Visitor rendering is unchanged.",
+  "admin.site_config.branding.page_design_help": "Which look visitors see. Picture First draws every page for phones, tablets and laptops; you can switch back at any time.",
   "admin.site_config.branding.page_design_classic": "Classic",
   "admin.site_config.branding.page_design_picture_first": "Picture First",
   "admin.site_config.branding.title": "Name and logo",

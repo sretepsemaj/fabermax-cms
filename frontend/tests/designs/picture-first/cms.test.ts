@@ -22,7 +22,9 @@ test('DES-CMS-1: Mary exact details, public order, labels and immutable input', 
   assert.equal(library.images[2].piece?.medium, 'Giclee on Paper');
   for (const [i, image] of library.images.entries()) {
     const item = fixture.media[i];
-    assert.deepEqual(image, { id: String(item.id), original: item.file_path, width: item.width, height: item.height, title: item.title, category: item.category, alt: item.alt_text, piece: { medium: item.materials.join(', '), size: item.size, price: item.price, ...(typeof item.description === 'string' && item.description.trim() ? { description: item.description } : {}) } });
+    const categoryPage = fixture.pages.find(p => p.published && p.template === 'media' && p.path === `/${item.collection}/${item.category}`);
+    const heading = (categoryPage?.content as any)?.page_header?.heading;
+    assert.deepEqual(image, { ...(categoryPage ? { categoryLabel: typeof heading === 'string' && heading.trim() ? heading : categoryPage.title } : {}), id: String(item.id), original: item.file_path, width: item.width, height: item.height, title: item.title, category: item.category, alt: item.alt_text, piece: { medium: item.materials.join(', '), size: item.size, price: item.price, ...(typeof item.description === 'string' && item.description.trim() ? { description: item.description } : {}) } });
   }
   assert.deepEqual(convert([...fixture.media].reverse()).library.images.map(i => i.id), ['6','5','4','3','2','1']);
   assert.deepEqual(fixture, saved);

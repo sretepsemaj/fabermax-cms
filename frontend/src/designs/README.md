@@ -14,4 +14,4 @@ The five-screen page designs that draw a site's public pages, including portable
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
 | `designs.md` | Current | DES | Spec |
-| [picture-first/](picture-first/README.md) | Current | DES | Portable renderers, embedded styles and CMS translator (not wired into pages) |
+| [picture-first/](picture-first/README.md) | Current | DES | Portable renderers, embedded styles and CMS translator consumed by the public adapter for opted-in sites |

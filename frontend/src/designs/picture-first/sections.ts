@@ -30,11 +30,11 @@ export function sectionsOf(page: CmsPage): RecordValue[] {
 const layouts: Record<string, string[]> = {
   content_hero: ['centered', 'image_right'], rich_text: ['default'], image_link_text: ['image_left', 'image_right'],
   contact_intro: ['left', 'center', 'right'], contact_details: ['left', 'center', 'right'],
-  slot_section: ['feature_split', 'text', 'link_list', 'contact_visit'],
+  slot_section: ['feature_split', 'text', 'link_list', 'contact_visit', 'picture_scenes', 'faq', 'call_to_action'],
 };
 
 /** Map saved values only, preserving section order or reporting incompatibility.
- * @clause DES-MAP-2
+ * @clause DES-MAP-2, DES-MAP-4
  */
 export function mapSections(page: CmsPage, library: Library, media: MediaPublicItem[]) {
   const photos = pagePhotos(library, media);
@@ -51,6 +51,9 @@ export function mapSections(page: CmsPage, library: Library, media: MediaPublicI
       feature_split: ['title', 'heading', 'story', 'body', 'eyebrow', 'photo', 'action'],
       text: ['title', 'heading', 'body', 'eyebrow'],
       link_list: ['title', 'intro', 'links'],
+      picture_scenes: ['title', 'intro', 'sections'],
+      faq: ['title', 'intro', 'questions'],
+      call_to_action: ['title', 'text', 'action', 'second_action'],
       contact_visit: ['title', 'intro', 'photo', 'email', 'phone', 'address', 'address_label', 'hours', 'hours_label', 'reach_label', 'action'],
       content_hero: ['headline', 'body', 'image', 'eyebrow', 'primary_action'],
       rich_text: ['heading', 'body'], image_link_text: ['heading', 'body', 'image'],
@@ -58,6 +61,35 @@ export function mapSections(page: CmsPage, library: Library, media: MediaPublicI
     };
     const allowed = fields[section.type === 'slot_section' ? layout : section.type];
     for (const [key, value] of Object.entries(v)) if (!allowed.includes(key) && value !== null && value !== undefined && value !== '') throw new MappingError(`${context}: unsupported field ${key}`);
+    if (layout === 'picture_scenes' || layout === 'faq') {
+      for (const key of ['title', 'intro']) {
+        if (v[key] != null && typeof v[key] !== 'string') throw new MappingError(`${context}: invalid ${key}`);
+        if (nonblank(v[key]) && !(layout === 'picture_scenes' && key === 'title' && v[key] === page.title)) throw new MappingError(`${context}: unrepresentable ${key}`);
+      }
+      if (layout === 'faq') {
+        if (!Array.isArray(v.questions)) throw new MappingError(`${context}: invalid questions`);
+        texts.push({ kind: 'questions', questions: v.questions.map((value: unknown) => {
+          const q = object(value, context);
+          if (Object.keys(q).some(k => !['question', 'answer'].includes(k) && q[k] != null && q[k] !== '')) throw new MappingError(`${context}: unknown question value`);
+          return { question: required(q.question, context), answer: required(q.answer, context) };
+        }) });
+      } else {
+        if (!Array.isArray(v.sections) || contact || texts.length || story.sections.length + v.sections.length > 4) throw new MappingError(`${context}: unrepresentable pictures`);
+        for (const [position, value] of v.sections.entries()) {
+          const part = object(value, context);
+          if (Object.keys(part).some(k => !['number', 'heading', 'body', 'image', 'link'].includes(k) && part[k] != null && part[k] !== '')) throw new MappingError(`${context}: unknown picture value`);
+          if (part.heading != null && typeof part.heading !== 'string') throw new MappingError(`${context}: invalid heading`);
+          const number = typeof part.number === 'string' && part.number.trim() !== '' && Number.isFinite(Number(part.number)) ? Number(part.number) : position + 1;
+          story.sections.push({ number, ...(nonblank(part.heading) ? { heading: part.heading } : {}), body: required(part.body, context), image: photos.add(part.image, context), ...(part.link != null && part.link !== '' ? { link: mappedLink(part.link, context) } : {}) });
+        }
+      }
+      continue;
+    }
+    if (layout === 'call_to_action') {
+      if (v.text != null && typeof v.text !== 'string') throw new MappingError(`${context}: invalid text`);
+      texts.push({ kind: 'links', title: required(v.title, context), ...(nonblank(v.text) ? { intro: v.text } : {}), links: [v.action, v.second_action].filter(value => value != null && value !== '').map(value => mappedLink(value, context)) });
+      continue;
+    }
     if (layout === 'contact_visit') {
       if (page.template !== 'contact' || contact || index !== 0) throw new MappingError(`${context}: contact section order cannot be represented`);
       const email = mappedLink(v.email, `${context} email`);
