@@ -20,7 +20,7 @@ const escape = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '
 const fail = (field: string): never => { throw new Error(`Home: invalid ${field}`); };
 
 /** Render a standalone document; the caller owns image URL routing.
- * @clause DES-TPL-1
+ * @clause DES-TPL-1, DES-TPL-5
  */
 export async function renderHome(site: SkinSite, library: Library, content: HomeContent, imageUrl: (image: LibraryImage) => string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(homeTemplate, content);
@@ -39,7 +39,7 @@ export async function renderHome(site: SkinSite, library: Library, content: Home
     if (typeof image.alt !== 'string' || !image.alt.trim()) fail(field + '.alt');
     const src = imageUrl(image);
     if (typeof src !== 'string' || !src.trim()) fail(field + '.url');
-    return { src, alt: image.alt, category: image.category, title: image.title, width: image.width, height: image.height };
+    return { src, alt: image.alt, category: image.categoryLabel ?? image.category, title: image.title, width: image.width, height: image.height };
   });
   const first = slides[0];
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Home);

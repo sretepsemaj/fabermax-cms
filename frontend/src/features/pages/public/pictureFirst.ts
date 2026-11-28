@@ -5,6 +5,7 @@ import { getAllMedia } from '../../media/public/api';
 import { getSsrApiBaseUrl } from '../../../lib/ssr';
 import { fromSitePath, withoutBasePath, withBasePath } from '../../../lib/publicPath';
 import { renderSitePage } from '../../../designs/picture-first/site';
+import { renderAdminBar } from '../../../designs/picture-first/admin-bar';
 import { publicPageHead } from '../../../designs/picture-first/public-head';
 
 /** Decoding is optional for Classic fallback, including malformed visitor paths. */
@@ -28,7 +29,11 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
     const canonical = Astro.site ? new URL(fromSitePath(withoutBasePath(Astro.url.pathname)), Astro.site).href : Astro.url.href;
     const result = await renderSitePage({ site, pages, media, path: sitePath,
       page: publicPageHead({ site, page, picture, canonical }), href: fromSitePath, imageUrl: withBasePath });
-    return result.kind === 'page' ? new Response(result.html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }) : null;
+    if (result.kind !== 'page') return null;
+    const preview = /(?:^|\/)admin\/preview(?:\/|$)/.test(Astro.url.pathname);
+    const member = Astro.locals.siteMember === true && Astro.isPrerendered === false && !preview && !process.env.CMS_EXPORT_SNAPSHOT_DIR;
+    const html = member ? result.html.replace(/<body\b[^>]*>/i, tag => tag + renderAdminBar(page ? `/admin/pages/${page.id}` : '/admin')) : result.html;
+    return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
   } catch {
     console.error('Picture First rendering failed; using Classic.');
     return null;

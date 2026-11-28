@@ -23,5 +23,5 @@ SEO document-title selection without altering content headings.
 | [home/](home/README.md) | Current | DES | Clock-driven Home |
 | `index.ts` | Current | — | Public declarations and rendering |
 | [media/](media/README.md) | Current | DES | Gallery index, category and portable picture page (renderMediaPiece, pieceNeighbours, MediaPieceContent, mediaPieceTemplate) |
-| `page-head.ts` | Current | DES-PAG-1 | Optional PageHead/PageOptions and generated-document context shared by all six renderers |
+| `page-head.ts` | Current | DES-PAG-1..2 | Optional PageHead/PageOptions and generated-document context shared by all six renderers |
 | `template-contract.ts` | Current | — | Template declarations and shallow validation |

@@ -11,4 +11,4 @@ status: current
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
-| `index.ts` | Current | DES-TPL-1 | Public declarations and rendering |
+| `index.ts` | Current | DES-TPL-1, DES-TPL-5 | Public declarations and rendering |

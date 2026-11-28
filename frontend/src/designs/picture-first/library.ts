@@ -5,7 +5,7 @@ export interface Piece {
   readonly price?: string;
   readonly description?: string;
 }
-/** @clause DES-PKG-1 */
+/** @clause DES-PKG-1, DES-TPL-5 */
 export interface LibraryImage {
   readonly id: string;
   readonly original: string;
@@ -13,6 +13,7 @@ export interface LibraryImage {
   readonly height: number;
   readonly title: string;
   readonly category: string;
+  readonly categoryLabel?: string;
   readonly alt: string;
   readonly piece?: Piece;
 }

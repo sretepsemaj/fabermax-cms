@@ -9,8 +9,11 @@ export type Link = { label: string } & (
   | { address: string; path?: never; document?: never }
   | { document: string; path?: never; address?: never }
 );
-/** Short body preferred (long imported prose is preserved), library image ID; alternating sides. */
-export type StorySection = { heading: string; body: string; image: string; link?: Link } & (
+/**
+ * Short body preferred (long imported prose is preserved), library image ID; alternating sides.
+ * @clause DES-TPL-4
+ */
+export type StorySection = { heading?: string; body: string; image: string; link?: Link } & (
   | { number: number; eyebrow?: never }
   | { eyebrow: string; number?: never }
 );

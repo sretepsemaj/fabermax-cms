@@ -1,8 +1,8 @@
 {
   "admin.site_config.branding.tagline": "Untertitel (optional)",
-  "admin.site_config.branding.tagline_help": "Bis zu 120 Zeichen. Für Picture First gespeichert; die Aktivierung für Besucher erfolgt später.",
+  "admin.site_config.branding.tagline_help": "Bis zu 120 Zeichen. Wird auf Picture-First-Seiten unter dem Namen der Website angezeigt.",
   "admin.site_config.branding.page_design": "Seitendesigns",
-  "admin.site_config.branding.page_design_help": "Designwahl für eine spätere Aktivierung speichern. Die Darstellung für Besucher bleibt unverändert.",
+  "admin.site_config.branding.page_design_help": "Welches Aussehen Besucher sehen. Picture First zeigt jede Seite passend für Telefone, Tablets und Laptops; Sie können jederzeit zurückwechseln.",
   "admin.site_config.branding.page_design_classic": "Klassisch",
   "admin.site_config.branding.page_design_picture_first": "Picture First",
   "admin.site_config.branding.title": "Branding",
