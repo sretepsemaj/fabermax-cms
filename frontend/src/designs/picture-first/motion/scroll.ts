@@ -1,4 +1,28 @@
-import { PICTURE_FIRST_CURVE, type Curve } from './curve.ts';
+import { PICTURE_FIRST_CURVE, FLOW_CURVE, type Curve } from './curve.ts';
+import { gallerySample } from './handover.ts';
+
+/** Isolated event-driven gallery enhancement, strictly below 2,000 UTF-8 bytes.
+ * @clause DES-MOT-1
+ */
+export function galleryScrollScript(): string {
+  return `(()=>{
+const frame=${gallerySample.toString()},curve=${JSON.stringify(FLOW_CURVE)};
+function start(){
+const track=document.querySelector('[data-gallery-track]');if(!track)return;
+const layers=[...track.querySelectorAll('[data-gallery-layer]')];if(!layers.length)return;
+const still=matchMedia('(prefers-reduced-motion: reduce)');let pending=null;
+function update(){
+pending=null;track.classList.toggle('gallery-motion',!still.matches);
+track.style.setProperty('--steps',layers.length+1);
+const p=-track.getBoundingClientRect().top/innerHeight;
+layers.forEach((layer,i)=>{const f=frame(p,i,layers.length,still.matches,curve);layer.style.setProperty('--pic',f.pic.toFixed(4));layer.style.setProperty('--words',f.words.toFixed(4));layer.style.pointerEvents=still.matches||f.words>0?'':'none';});
+}
+function queue(){if(pending===null)pending=requestAnimationFrame(update);}
+still.addEventListener('change',queue);addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);update();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();`;
+}
 
 // Shared by the pure API and the serialized classic program.
 function frame(p: number, reduced: boolean, curve: Curve) {
