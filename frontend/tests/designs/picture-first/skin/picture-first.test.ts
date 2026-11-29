@@ -32,10 +32,11 @@ test('DES-TPL-1, DES-TPL-1: package assets, reference tokens and system-selected
     const page = await bounded(browser.newPage(), 'skin styles page');
     await page.route('**/*', () => { throw new Error('Unexpected network request'); });
     await page.setContent(`<style>${resolveScreenMedia(screensCss() + css.base + css.Home)}</style><body class="g-body"><div class="h-page"><div class="g-stage"><div class="g-photo"></div><div class="g-words"></div></div></div>`);
+    // DES-HDR-1: the site stays light even when the device asks for dark.
     for (const mode of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: mode });
       const values = await page.evaluate(() => Object.fromEntries(['wall','ink','muted','line','chip','frame'].map(k => [k, getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim()])));
-      assert.deepEqual(values, skin.tokens.colors[mode]);
+      assert.deepEqual(values, skin.tokens.colors.light, mode);
     }
     await page.emulateMedia({ reducedMotion: 'reduce' });
     assert.deepEqual(await page.locator('.g-photo').evaluate(e => [getComputedStyle(e).opacity, getComputedStyle(e).transform]), ['1', 'none']);

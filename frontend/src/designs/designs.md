@@ -397,11 +397,11 @@ Status: Planned
 **The site's logo heads every page, and no page title outgrows it.**
 When a site has a logo (Branding), every Picture First header, Home included, MUST show the logo
 in place of the written name, at one height per screen, linked to Home, with the logo's alt text
-or else the site name; the logo MUST be served like the site's other pictures and MUST stay
-readable in dark mode. Without a logo the header shows the written name as before. On every
+or else the site name; the logo MUST be served like the site's other pictures. The site is always light, on every
+device, even one set to dark mode. Without a logo the header shows the written name as before. On every
 screen a page title MUST NOT be larger than the logo. The footer keeps the written name.
 
-*Why:* the operator wants Mary's own logo on every page, and the page titles were larger than her
-name.
+*Why:* the operator wants Mary's own logo on every page, the page titles were larger than her
+name, and her site should look the same on a phone in dark mode as on a laptop.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/skin/base.css.ts`; `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/skin/header.test.ts` "DES-HDR-1: the logo replaces the name in every header, served like other pictures", "DES-HDR-1: without a logo the header still shows the written name", "DES-HDR-1: page titles are never larger than the logo on any screen"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (markup unchanged without a logo; fingerprints re-captured for the stylesheet). All named evidence executed and passed.
