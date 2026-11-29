@@ -62,6 +62,7 @@ test('DES-HDR-1: page titles are never larger than the logo on any screen', () =
   // A logo stored on a white box takes the wall colour with plain filters, which every
   // browser engine applies (WebKit ignored a blend mode combined with a filter).
   assert.match(base, /\.s-logo img \{[^}]*filter: brightness\(0\.984\);/);
-  assert.match(base, /@media \(prefers-color-scheme: dark\) \{ \.s-logo img \{ filter: invert\(0\.918\); \} \}/);
+  assert.doesNotMatch(base, /prefers-color-scheme/);
+  assert.match(base, /color-scheme: light;/);
   assert.doesNotMatch(base, /mix-blend-mode/);
 });

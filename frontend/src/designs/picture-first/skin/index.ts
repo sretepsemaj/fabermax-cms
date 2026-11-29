@@ -31,7 +31,6 @@ export const pictureFirst = {
   tokens: {
     colors: {
       light: { wall: '#fbfbf9', ink: '#1f1e1c', muted: '#6b6862', line: '#e4e2dc', chip: '#f1efea', frame: '#1f1e1c' },
-      dark: { wall: '#151514', ink: '#ecebe7', muted: '#a29f98', line: '#2c2b29', chip: '#232220', frame: '#3a3936' },
     },
     fonts: { display: '"Iowan Old Style", Georgia, serif', ui: '"Avenir Next", "Segoe UI", system-ui, sans-serif' },
   },
