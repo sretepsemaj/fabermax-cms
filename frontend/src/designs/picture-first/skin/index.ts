@@ -36,7 +36,7 @@ export const pictureFirst = {
   },
   symbols: [],
   sharedHeader(site: SkinSite, currentPath?: string): string {
-    return `<header class="s-head">${brand(site)}<nav class="s-nav" aria-label="Pages">${site.nav.map(n => `<a class="wide${n.path === currentPath ? ' on' : ''}" href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}<a class="menu" href="#menu">Menu</a></nav></header>`;
+    return `<header class="s-head">${brand(site)}<nav class="s-nav" aria-label="Pages">${site.nav.map(n => `<a class="wide${n.path === currentPath ? ' on' : ''}" href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}<details class="menu"><summary>Menu</summary><div class="s-menu">${site.nav.map(n => `<a${n.path === currentPath ? ' class="on" aria-current="page"' : ''} href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}</div></details></nav></header>`;
   },
   sharedFooter(site: SkinSite): string {
     return `<footer class="s-foot">${name(site)}<nav aria-label="Pages">${links(site)}</nav>${site.tagline === '' ? '' : `<p>${escape(site.tagline)}</p>`}</footer>`;

@@ -32,7 +32,7 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
     if (result.kind !== 'page') return null;
     const preview = /(?:^|\/)admin\/preview(?:\/|$)/.test(Astro.url.pathname);
     const member = Astro.locals.siteMember === true && Astro.isPrerendered === false && !preview && !process.env.CMS_EXPORT_SNAPSHOT_DIR;
-    const html = member ? result.html.replace(/<body\b[^>]*>/i, tag => tag + renderAdminBar(page ? `/admin/pages/${page.id}` : '/admin')) : result.html;
+    const html = member ? result.html.replace(/<\/body>/i, end => renderAdminBar(page ? `/admin/pages/${page.id}` : '/admin') + end) : result.html;
     return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
   } catch {
     console.error('Picture First rendering failed; using Classic.');

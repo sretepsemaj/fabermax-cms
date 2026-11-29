@@ -62,7 +62,11 @@ test('DES-TPL-1: all fragments escape text once, preserve links and active navig
         assert.deepEqual(nav.slice(0, 2), site.nav);
         assert.equal(await page.locator('nav').getAttribute('aria-label'), 'Pages');
       }
-      if (key === 'sharedHeader') assert.equal(await page.locator('.on').getAttribute('href'), site.nav[0].path);
+      if (key === 'sharedHeader') {
+        assert.equal(await page.locator('.wide.on').getAttribute('href'), site.nav[0].path);
+        // DES-HDR-1: the phone Menu marks the same page.
+        assert.equal(await page.locator('.s-menu .on').getAttribute('href'), site.nav[0].path);
+      }
     }
     assert.doesNotMatch(skin.sharedHeader(site), /wide on/);
     assert.equal(skin.sharedHeader(site, '<unsafe>'), skin.sharedHeader(site));
