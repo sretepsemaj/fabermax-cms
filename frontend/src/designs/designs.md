@@ -29,6 +29,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [The switch](#the-switch) | DES-SWT-1, DES-SWT-2 | 2 Planned |
 | [Mary dialled in](#mary-dialled-in) | DES-MAP-4, DES-TPL-4, DES-TPL-5, DES-PAG-2, DES-SWT-3 | 5 Current |
 | [Motion](#motion) | DES-MOT-1 | 1 Current |
+| [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Planned |
 
 ## Screens
 
@@ -357,3 +358,33 @@ motion there are no fades, and paintings follow one another with no empty screen
 one another.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/motion/handover.ts` `galleryFrame`, `homeFrame`, `gallerySample`, `homeSample`; `frontend/src/designs/picture-first/motion/curve.ts` `FLOW_CURVE`; `frontend/src/designs/picture-first/motion/scroll.ts` `galleryScrollScript`; `frontend/src/designs/picture-first/motion/clock.ts` `clockScript`; `frontend/src/designs/picture-first/skin/Gallery.css.ts`; `frontend/src/designs/picture-first/skin/Home.css.ts`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome` · Verified by: `frontend/tests/designs/picture-first/motion/handover.test.ts` (dense complementary ramps, maximum opacity at least 0.5, full plateaus, exclusive words, boundaries/wraparound, single/reduced and invalid inputs); `frontend/tests/designs/picture-first/templates/flow-screens.test.ts` "DES-MOT-1 DES-SCR-1: fine-step gallery and complete Home cycle on five screens, reduced and no JavaScript"; `frontend/tests/designs/picture-first/motion/scroll.test.ts` (bounded event-driven gallery, coalescing and resize); `frontend/tests/designs/picture-first/motion/clock.test.ts` (delayed image loading, deterministic wall-clock samples, live preferences and malformed data); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (unchanged complete documents). All named evidence executed and passed.
+
+## One Picture First
+
+### DES-OLD-1
+
+**The CMS carries one Picture First, and Classic is unchanged.**
+The earlier Classic-side picture-first look MUST be removed: the `slot_section.home_stage` layout,
+the `scenes` gallery style (`ImageScenes`), the `picture_first` design family and starter, the old
+skin source in `skins/picture-first/`, the Home and Scenes-only rules of
+`frontend/src/styles/skins/picture-first.css`, and the builder copy in `reference/`. Everything
+a live site stores or edits MUST keep working: the `picture_scenes` and `scroll_collection`
+layouts with their editors and styles, the `grid`, `drawer` and `flow` gallery styles, the shared
+screens, motion engine and scenes list, and `identity.page_design`. Classic pages MUST render as
+before.
+
+*Why:* no live site uses the old look, and two Picture Firsts in one CMS invite mistakes.
+
+Implementation note: the obsolete Classic opening layout, gallery renderer, family, starter,
+skin source and builder copy have been deleted, with their registry/schema entries and clock
+behavior. Shared Classic scene styles and scroll motion remain; the portable Picture First
+package and its tests are unchanged. The focused acceptance checks passed on a temporary copy:
+38 tests across `test_slot_layouts.py` (including the populated save/read regression),
+`test_outline.py`, `test_style_pages.py` and `services/export/test_picture_first.py`; the new
+Classic gallery registry/picker test and unchanged flow-compatibility test; retained CSS/motion,
+registry/schema and removal/reference checks; and Astro check with zero errors. Another 85
+focused starter, screen, scene-sheet/signoff and starter-import tests passed, as did Ruff,
+Pyright and the Astro build. Implementation and deletion evidence sit outside this documented
+source root, so this is not a Current claim.
+
+Status: Planned

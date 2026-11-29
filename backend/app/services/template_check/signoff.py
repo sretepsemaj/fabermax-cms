@@ -1,4 +1,4 @@
-"""The skin's sign-off checklist (skins/picture-first/README.md), checked on the scene sheet's five screens.
+"""The Classic scene sign-off checklist, checked on the scene sheet's five screens.
 
 What a browser can measure, on every page of the built site, on each screen:
 
@@ -6,12 +6,12 @@ What a browser can measure, on every page of the built site, on each screen:
   while the scene holds it.
 - Home fills exactly one screen, with no scroll.
 - Picture first: each scene is scrolled through step by step (the first three of a
-  page), and the Home stage watched through one painting's turn; the words may only
-  show while the picture is whole, so the picture arrives first and leaves last.
+  page); the words may only show while the picture is whole, so the picture arrives
+  first and leaves last.
 - Less motion: with the visitor's system asking for less motion, every picture and its
   words show whole, and nothing moves.
 
-And the content fields the skin asks for: alt text on every picture (or, for a
+And the content fields the scenes ask for: alt text on every picture (or, for a
 picture in a link, words in the link that name it), a Content
 section's few lines (about 40 words), pictures 2000 px on the long side. The last
 item of the checklist, the live preview side by side, stays a person's to tick.
@@ -40,8 +40,8 @@ BODY_WORDS = 40
 _SCENES_A_PAGE = 3
 _STEPS = 40
 
-# One page, motion on: the screen, the Home, each scene scrolled through, the Home's clock.
-_CHECK = """async ([steps, most, clockMs]) => {
+# One page, motion on: the screen, the Home, each scene scrolled through.
+_CHECK = """async ([steps, most]) => {
   const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   const opacity = (el) => Number(getComputedStyle(el).opacity);
   const name = (scene, at) => (scene.querySelector('h2, h3')?.textContent || scene.getAttribute('aria-label') || `scene ${at + 1}`).trim().slice(0, 60);
@@ -72,23 +72,6 @@ _CHECK = """async ([steps, most, clockMs]) => {
     }
     if (wrong) out.order.push(name(scene, at));
   }
-  const stage = document.querySelector('.h-stage[data-clock]');
-  if (stage) {
-    out.scenes += 1;
-    const end = Date.now() + clockMs;
-    let wrong = false;
-    while (Date.now() < end) {
-      await frame();
-      const slide = stage.querySelector('.h-slide[data-on]');
-      const photo = slide?.querySelector('.g-photo');
-      const words = slide?.querySelector('.g-words');
-      if (!photo || !words) continue;
-      const [pic, said] = [opacity(photo), opacity(words)];
-      if (pic < 0.99 || said < 0.99) out.moved = true;
-      if (said > 0.02 && pic < 0.98) wrong = true;
-    }
-    if (wrong) out.order.push('the Home stage');
-  }
   return out;
 }"""
 
@@ -114,13 +97,13 @@ class SignOff:
             self.problems.setdefault(item, {}).setdefault(screen, []).append(problem)
 
     def passes(self, item: str, screen: str) -> bool | None:
-        """True or False, or None when nothing on the site needed it (no Home stage, say)."""
+        """True or False, or None when nothing on the site needed the check."""
         if screen not in self.ran.get(item, set()):
             return None
         return not self.problems.get(item, {}).get(screen)
 
 
-def check_signoff(folder: Path, pages: list[ScenePage], *, clock_ms: int = 8500) -> SignOff:
+def check_signoff(folder: Path, pages: list[ScenePage]) -> SignOff:
     """The checklist on every page of the built site in folder, on each of the five screens."""
     result = SignOff()
     alt = 0
@@ -135,7 +118,7 @@ def check_signoff(folder: Path, pages: list[ScenePage], *, clock_ms: int = 8500)
                 where = site_page.title or site_page.path
                 moving.goto(f"{base}{site_page.path}", wait_until="networkidle")
                 moving.evaluate(LOAD_IMAGES)
-                found = moving.evaluate(_CHECK, [_STEPS, _SCENES_A_PAGE, clock_ms])
+                found = moving.evaluate(_CHECK, [_STEPS, _SCENES_A_PAGE])
                 result.add("screen", screen, f"{where}: scrolls sideways" if found["sideways"] else None)
                 for words in found["words"]:
                     result.add("screen", screen, f"{where}: the words of “{words}” run off the screen")
