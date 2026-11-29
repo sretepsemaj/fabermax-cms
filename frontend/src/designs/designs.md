@@ -30,6 +30,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Mary dialled in](#mary-dialled-in) | DES-MAP-4, DES-TPL-4, DES-TPL-5, DES-PAG-2, DES-SWT-3 | 5 Current |
 | [Motion](#motion) | DES-MOT-1 | 1 Current |
 | [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Planned |
+| [Header](#header) | DES-HDR-1 | 1 Current |
 
 ## Screens
 
@@ -65,8 +66,8 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/inde
 **The pages look as the builder drew them.**
 Home, the gallery index, a gallery category, the story page and the contact page MUST keep the
 builder's render function names and parameters, and for the same input MUST produce the same HTML
-as the builder did, except where DES-TPL-2 says otherwise and for the gallery and Home motion
-that DES-MOT-1 changes.
+as the builder did, except where DES-TPL-2 says otherwise, for the gallery and Home motion
+that DES-MOT-1 changes, and for the header logo and page-title sizes that DES-HDR-1 changes.
 
 *Why:* the operator approved these pages at five screens in the builder; moving them must not
 change them.
@@ -388,3 +389,19 @@ Pyright and the Astro build. Implementation and deletion evidence sit outside th
 source root, so this is not a Current claim.
 
 Status: Planned
+
+## Header
+
+### DES-HDR-1
+
+**The site's logo heads every page, and no page title outgrows it.**
+When a site has a logo (Branding), every Picture First header, Home included, MUST show the logo
+in place of the written name, at one height per screen, linked to Home, with the logo's alt text
+or else the site name; the logo MUST be served like the site's other pictures and MUST stay
+readable in dark mode. Without a logo the header shows the written name as before. On every
+screen a page title MUST NOT be larger than the logo. The footer keeps the written name.
+
+*Why:* the operator wants Mary's own logo on every page, and the page titles were larger than her
+name.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/skin/base.css.ts`; `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/skin/header.test.ts` "DES-HDR-1: the logo replaces the name in every header, served like other pictures", "DES-HDR-1: without a logo the header still shows the written name", "DES-HDR-1: page titles are never larger than the logo on any screen"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (markup unchanged without a logo; fingerprints re-captured for the stylesheet). All named evidence executed and passed.

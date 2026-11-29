@@ -28,7 +28,7 @@ Tests: `frontend/tests/designs/picture-first/cms-description.test.ts`, `frontend
 |---|---|---|---|
 | <a id="frontend-src-designs-picture-first-cms-ts--nonblank"></a>`nonblank` | function | — | — |
 | <a id="frontend-src-designs-picture-first-cms-ts--eligible"></a>`eligible` | function | — | — |
-| <a id="frontend-src-designs-picture-first-cms-ts--fromcms"></a>`fromCms` | function · exported | [DES-CMS-1](clause-index.md#des-cms-1), [DES-CMS-3](clause-index.md#des-cms-3), [DES-TPL-5](clause-index.md#des-tpl-5) | `frontend/src/designs/picture-first/site.ts` |
+| <a id="frontend-src-designs-picture-first-cms-ts--fromcms"></a>`fromCms` | function · exported | [DES-CMS-1](clause-index.md#des-cms-1), [DES-CMS-3](clause-index.md#des-cms-3), [DES-HDR-1](clause-index.md#des-hdr-1), [DES-TPL-5](clause-index.md#des-tpl-5) | `frontend/src/designs/picture-first/site.ts` |
 | <a id="frontend-src-designs-picture-first-cms-ts--featuredpieces"></a>`featuredPieces` | function · exported | [DES-CMS-2](clause-index.md#des-cms-2) | `frontend/src/designs/picture-first/site.ts` |
 
 ## <a id="frontend-src-designs-picture-first-library-ts"></a>`frontend/src/designs/picture-first/library.ts`
@@ -174,7 +174,7 @@ Tests: `frontend/tests/designs/picture-first/mary-live.test.ts`
 
 ## <a id="frontend-src-designs-picture-first-site-ts"></a>`frontend/src/designs/picture-first/site.ts`
 
-Tests: `frontend/tests/designs/picture-first/mary-live-screens.test.ts`, `frontend/tests/designs/picture-first/mary-live.test.ts`, `frontend/tests/designs/picture-first/site-screens.test.ts`, `frontend/tests/designs/picture-first/site.test.ts`, `frontend/tests/designs/picture-first/templates/flow-screens.test.ts`
+Tests: `frontend/tests/designs/picture-first/mary-live-screens.test.ts`, `frontend/tests/designs/picture-first/mary-live.test.ts`, `frontend/tests/designs/picture-first/site-screens.test.ts`, `frontend/tests/designs/picture-first/site.test.ts`, `frontend/tests/designs/picture-first/skin/header.test.ts`, `frontend/tests/designs/picture-first/templates/flow-screens.test.ts`
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
@@ -183,7 +183,7 @@ Tests: `frontend/tests/designs/picture-first/mary-live-screens.test.ts`, `fronte
 | <a id="frontend-src-designs-picture-first-site-ts--order"></a>`order` | function | — | — |
 | <a id="frontend-src-designs-picture-first-site-ts--mediapath"></a>`mediaPath` | function | — | — |
 | <a id="frontend-src-designs-picture-first-site-ts--sitepageresult"></a>`SitePageResult` | type · exported | — | — |
-| <a id="frontend-src-designs-picture-first-site-ts--rendersitepage"></a>`renderSitePage` | function · exported | [DES-MAP-1](clause-index.md#des-map-1) | — |
+| <a id="frontend-src-designs-picture-first-site-ts--rendersitepage"></a>`renderSitePage` | function · exported | [DES-HDR-1](clause-index.md#des-hdr-1), [DES-MAP-1](clause-index.md#des-map-1) | — |
 
 ## <a id="frontend-src-designs-picture-first-skin-content-css-ts"></a>`frontend/src/designs/picture-first/skin/Content.css.ts`
 
@@ -211,7 +211,7 @@ Tests: none
 
 ## <a id="frontend-src-designs-picture-first-skin-base-css-ts"></a>`frontend/src/designs/picture-first/skin/base.css.ts`
 
-Tests: none
+Tests: `frontend/tests/designs/picture-first/skin/header.test.ts`
 
 ## <a id="frontend-src-designs-picture-first-skin-index-ts"></a>`frontend/src/designs/picture-first/skin/index.ts`
 
@@ -219,11 +219,12 @@ Tests: `frontend/tests/designs/picture-first/cms.test.ts`, `frontend/tests/desig
 
 | Declaration | Kind | Clauses | Referenced from |
 |---|---|---|---|
-| <a id="frontend-src-designs-picture-first-skin-index-ts--skinsite"></a>`SkinSite` | interface · exported | [DES-PKG-1](clause-index.md#des-pkg-1) | `frontend/src/designs/picture-first/cms.ts`, `frontend/src/designs/picture-first/templates/content/contact.ts`, `frontend/src/designs/picture-first/templates/content/story.ts`, `frontend/src/designs/picture-first/templates/home/index.ts`, `frontend/src/designs/picture-first/templates/media/index.ts` |
+| <a id="frontend-src-designs-picture-first-skin-index-ts--skinsite"></a>`SkinSite` | interface · exported | [DES-HDR-1](clause-index.md#des-hdr-1), [DES-PKG-1](clause-index.md#des-pkg-1) | `frontend/src/designs/picture-first/cms.ts`, `frontend/src/designs/picture-first/templates/content/contact.ts`, `frontend/src/designs/picture-first/templates/content/story.ts`, `frontend/src/designs/picture-first/templates/home/index.ts`, `frontend/src/designs/picture-first/templates/media/index.ts` |
 | <a id="frontend-src-designs-picture-first-skin-index-ts--escape"></a>`escape` | function | — | — |
 | <a id="frontend-src-designs-picture-first-skin-index-ts--name"></a>`name` | function | — | — |
+| <a id="frontend-src-designs-picture-first-skin-index-ts--brand"></a>`brand` | function | — | — |
 | <a id="frontend-src-designs-picture-first-skin-index-ts--links"></a>`links` | function | — | — |
-| <a id="frontend-src-designs-picture-first-skin-index-ts--picturefirst"></a>`pictureFirst` | constant · exported | [DES-CMS-1](clause-index.md#des-cms-1), [DES-PKG-1](clause-index.md#des-pkg-1) | `frontend/src/designs/picture-first/screens/stylesheet-check.ts`, `frontend/src/designs/picture-first/templates/content/contact.ts`, `frontend/src/designs/picture-first/templates/content/story.ts`, `frontend/src/designs/picture-first/templates/home/index.ts`, `frontend/src/designs/picture-first/templates/media/index.ts` |
+| <a id="frontend-src-designs-picture-first-skin-index-ts--picturefirst"></a>`pictureFirst` | constant · exported | [DES-CMS-1](clause-index.md#des-cms-1), [DES-HDR-1](clause-index.md#des-hdr-1), [DES-PKG-1](clause-index.md#des-pkg-1) | `frontend/src/designs/picture-first/screens/stylesheet-check.ts`, `frontend/src/designs/picture-first/templates/content/contact.ts`, `frontend/src/designs/picture-first/templates/content/story.ts`, `frontend/src/designs/picture-first/templates/home/index.ts`, `frontend/src/designs/picture-first/templates/media/index.ts` |
 
 ## <a id="frontend-src-designs-picture-first-templates-content-contact-ts"></a>`frontend/src/designs/picture-first/templates/content/contact.ts`
 

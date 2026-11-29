@@ -9,7 +9,7 @@ const eligible = (item: MediaPublicItem) => item.media_type === 'image' && item.
 
 /**
  * Translate public data without routing or mutating it.
- * @clause DES-CMS-1, DES-CMS-3, DES-TPL-5
+ * @clause DES-CMS-1, DES-CMS-3, DES-TPL-5, DES-HDR-1
  */
 export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicItem[]): { site: SkinSite; library: Library; problems: string[] } {
   const problems: string[] = [];
@@ -29,7 +29,9 @@ export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicIt
       piece: { ...(medium ? { medium } : {}), ...(nonblank(item.size) ? { size: item.size } : {}), ...(nonblank(item.price) ? { price: item.price } : {}), ...(nonblank(item.description) ? { description: item.description } : {}) } });
   }
   return {
-    site: { name: site.identity.site_name, tagline: site.identity.tagline?.trim() || '', nav: pages.filter(page => page.published && page.show_in_nav && page.nav_parent_id == null)
+    site: { name: site.identity.site_name, tagline: site.identity.tagline?.trim() || '',
+      ...(nonblank(site.identity.logo_path) ? { logo: { src: site.identity.logo_path, alt: nonblank(site.identity.logo_alt_text) ? site.identity.logo_alt_text : site.identity.site_name } } : {}),
+      nav: pages.filter(page => page.published && page.show_in_nav && page.nav_parent_id == null)
       .sort((a, b) => (a.nav_order ?? Infinity) - (b.nav_order ?? Infinity) || a.id - b.id)
       .map(page => ({ label: nonblank(page.nav_label) ? page.nav_label : page.title, path: page.path })) },
     library: { site: String(site.id), images }, problems,

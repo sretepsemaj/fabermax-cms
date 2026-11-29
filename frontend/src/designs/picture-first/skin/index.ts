@@ -10,6 +10,8 @@ export interface SkinSite {
   name: string;
   tagline: string;
   nav: readonly { label: string; path: string }[];
+  /** The site's logo, shown in place of the name in every header. */
+  logo?: { src: string; alt: string };
 }
 
 // Text input only. Attribute escaping is not URL scheme validation.
@@ -17,9 +19,12 @@ function escape(value: string): string {
   return value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 const name = (site: SkinSite) => `<a class="s-name" href="/">${escape(site.name)}</a>`;
+// Headers show the logo when the site has one; the footer keeps the written name.
+const brand = (site: SkinSite) => site.logo === undefined ? name(site)
+  : `<a class="s-name s-logo" href="/"><img src="${escape(site.logo.src)}" alt="${escape(site.logo.alt)}"></a>`;
 const links = (site: SkinSite) => site.nav.map(n => `<a href="${escape(n.path)}">${escape(n.label)}</a>`).join('');
 
-/** @clause DES-CMS-1, DES-PKG-1 */
+/** @clause DES-CMS-1, DES-PKG-1, DES-HDR-1 */
 export const pictureFirst = {
   curve: PICTURE_FIRST_CURVE,
   /** @clause DES-PKG-1*/
@@ -32,13 +37,13 @@ export const pictureFirst = {
   },
   symbols: [],
   sharedHeader(site: SkinSite, currentPath?: string): string {
-    return `<header class="s-head">${name(site)}<nav class="s-nav" aria-label="Pages">${site.nav.map(n => `<a class="wide${n.path === currentPath ? ' on' : ''}" href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}<a class="menu" href="#menu">Menu</a></nav></header>`;
+    return `<header class="s-head">${brand(site)}<nav class="s-nav" aria-label="Pages">${site.nav.map(n => `<a class="wide${n.path === currentPath ? ' on' : ''}" href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}<a class="menu" href="#menu">Menu</a></nav></header>`;
   },
   sharedFooter(site: SkinSite): string {
     return `<footer class="s-foot">${name(site)}<nav aria-label="Pages">${links(site)}</nav>${site.tagline === '' ? '' : `<p>${escape(site.tagline)}</p>`}</footer>`;
   },
   homeHeader(site: SkinSite): string {
-    return `<header class="h-head">${name(site)}${site.tagline === '' ? '' : `<p class="g-eyebrow">${escape(site.tagline)}</p>`}</header>`;
+    return `<header class="h-head">${brand(site)}${site.tagline === '' ? '' : `<p class="g-eyebrow">${escape(site.tagline)}</p>`}</header>`;
   },
   homeFooter(site: SkinSite): string {
     return `<nav class="h-foot" aria-label="Pages">${links(site)}</nav>`;
