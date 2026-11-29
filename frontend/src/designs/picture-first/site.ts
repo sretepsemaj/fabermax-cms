@@ -22,13 +22,16 @@ const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.categor
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-MAP-1
+ * @clause DES-MAP-1, DES-HDR-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
   page?: PageHead; href?: (sitePath: string) => string; imageUrl?: (filePath: string) => string;
 }): Promise<SitePageResult> {
-  const { site, library } = fromCms(input.site, input.pages, input.media);
+  const translated = fromCms(input.site, input.pages, input.media), library = translated.library;
+  // The logo is served like every other picture (DES-HDR-1).
+  const site = translated.site.logo !== undefined && input.imageUrl
+    ? { ...translated.site, logo: { ...translated.site.logo, src: input.imageUrl(translated.site.logo.src) } } : translated.site;
   const pages = input.pages.filter(page => page.published);
   const page = pages.find(page => page.path === input.path);
   const options = { head: input.page, href: input.href };
