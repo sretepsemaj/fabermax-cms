@@ -59,5 +59,7 @@ test('DES-HDR-1: page titles are never larger than the logo on any screen', () =
     const logo = size('.s-logo img', 'height', applies), title = size('.s-title h1', 'font-size', applies);
     assert.ok(title <= logo, `${screen}: title ${title}rem is larger than the logo ${logo}rem`);
   }
-  assert.match(base, /@media \(prefers-color-scheme: dark\) \{ \.s-logo img \{ filter: invert\(1\); \} \}/);
+  // A logo stored on a white box blends into the wall in both colour schemes.
+  assert.match(base, /\.s-logo img \{[^}]*mix-blend-mode: multiply;/);
+  assert.match(base, /@media \(prefers-color-scheme: dark\) \{ \.s-logo img \{ filter: invert\(1\); mix-blend-mode: screen; \} \}/);
 });
