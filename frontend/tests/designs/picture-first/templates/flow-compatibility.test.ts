@@ -6,8 +6,8 @@ import { renderContentStory, renderContentContact } from '../../../../src/design
 import { site, library, imageUrl } from './fixture.ts';
 
 // SHA-256 of complete base documents, captured before the motion implementation and
-// re-captured for DES-HDR-1 (stylesheet only: logo sizes and smaller page titles).
-const golden = ['e595cb69be2a03fb9816b4ffc562ec0b55f4331b446bff9b5d4144ed017df28f','067347935bdc0dc819ecb40b784f2f3a1d21292b2e9b7d4baa0e936182c55663','0033ea48607b6b5d215298b484091cb47191ab23c139ac874b9d34a84c9fb1aa','c9998342fdea4b0b31312fd465be1680986c1f6f699124db256a589c89a6acf1','42e4356d30f3f263b988061b4bfb50d076ede78e7718d7f9f05c7570719fa1bb'];
+// re-captured for DES-HDR-1 (logo, smaller page titles, always light, working phone Menu).
+const golden = ['a4a436fe84a51f47f0d9bfcaafe7be00765d501a24d91e824275195980f5f61e','87e346a19269bb5b866b8e144e2930a53e9a5eb45b840d09b4b1ba1731f75505','f48826e83252f423950c9a4696588e00699e4e037662daa460bafae60f29a6bf','81b9058a90f26b14a17c6703117758f812e18e85ca9fcdc613424164778b9359','755730b5679b941840d6c2799fa6c26f3d1898c98aaa131a7b642a046c5eec87'];
 test('DES-TPL-1: complete unchanged renderer bytes including styles and scripts', async () => {
   const documents = [
     await renderMediaIndex(site, library, { title: 'Studies', categories: library.images.slice(0,3).map(i => ({ name:i.title, path:'/work/'+i.id, image:i.id })) }, imageUrl),

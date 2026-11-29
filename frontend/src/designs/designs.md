@@ -335,7 +335,8 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/templates
 **Site members can get to the admin from a Picture First page.**
 A logged-in member of the site MUST see a small bar on Picture First pages with a link to edit
 that page (or to the admin when there is no page to edit); visitors and the visitor export MUST
-never get it.
+never get it. The bar and the room it keeps free come after the page, so the page still starts at
+the top of the screen.
 
 *Why:* Classic pages had this bar, and the operator edits while looking at the site.
 
@@ -400,6 +401,8 @@ in place of the written name, at one height per screen, linked to Home, with the
 or else the site name; the logo MUST be served like the site's other pictures. The site is always light, on every
 device, even one set to dark mode. Without a logo the header shows the written name as before. On every
 screen a page title MUST NOT be larger than the logo. The footer keeps the written name.
+Where the page links do not fit in the header (an upright phone), Menu MUST open the list of
+pages below the header, without script.
 
 *Why:* the operator wants Mary's own logo on every page, the page titles were larger than her
 name, and her site should look the same on a phone in dark mode as on a laptop.

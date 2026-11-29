@@ -32,7 +32,11 @@ test('DES-SWT-3: actual adapter member visitor prerender preview export eligibil
     for(const path of ['/about',`/${fixture.media[0].collection}/${fixture.media[0].category}/${fixture.media[0].slug}`]) {
       const response = await bounded(pictureFirstResponse(astro,site,path)) as Response;
       assert.ok(response); const html=await bounded(response.text());
-      assert.match(html,/<body[^>]*><div class="fm-admin-bar-room"/);
+      // DES-SWT-3: the bar and its room come last, so the page itself still starts at the top.
+      assert.match(html,/<div class="fm-admin-bar-room" aria-hidden="true"><\/div><nav class="fm-admin-bar"[\s\S]*<\/style><\/body>/);
+      assert.ok(html.indexOf('<header') < html.indexOf('fm-admin-bar-room'));
+      // The page's own link colour must not win over the bar's light text.
+      assert.ok(html.includes('.fm-admin-bar .fm-admin-bar__link{'));
       assert.ok(html.includes(`href="${path === '/about' ? '/admin/pages/'+page.id : '/admin'}">Edit this page`));
     }
     for(const patch of [{locals:{}},{locals:{siteMember:false}},{locals:{siteMember:'true'}},{isPrerendered:true},{isPrerendered:undefined},{url:new URL('https://example.test/admin/preview')},{url:new URL('https://example.test/base/admin/preview/123')}]) {
