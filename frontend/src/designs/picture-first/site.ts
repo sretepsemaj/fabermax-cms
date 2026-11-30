@@ -22,7 +22,7 @@ const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.categor
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-MAP-1, DES-HDR-1
+ * @clause DES-HDR-1, DES-MAP-1, DES-SUB-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
@@ -100,9 +100,15 @@ export async function renderSitePage(input: {
     }
     if (page.template === 'content' || page.template === 'contact') {
       const mapped = mapSections(page, library, input.media);
+      const parent = pages.find(candidate => candidate.id === page.nav_parent_id) ?? page;
+      const children = pages.filter(child => child.nav_parent_id === parent.id && child.show_in_nav).sort(order);
+      const navigation = children.length ? { navigation: [parent, ...children].map(entry => ({
+        label: nonblank(entry.nav_label) ? entry.nav_label : entry.title,
+        path: entry.path, current: entry.id === page.id,
+      })) } : {};
       const html = mapped.contact
-        ? await renderContentContact(site, mapped.library, mapped.contact, imageUrl, input.path, options)
-        : await renderContentStory(site, mapped.library, mapped.story, imageUrl, document => document.original, input.path, options);
+        ? await renderContentContact(site, mapped.library, { ...mapped.contact, ...navigation }, imageUrl, input.path, options)
+        : await renderContentStory(site, mapped.library, { ...mapped.story, ...navigation }, imageUrl, document => document.original, input.path, options);
       return result(html, page);
     }
     throw new MappingError(`unsupported template ${page.template}`);

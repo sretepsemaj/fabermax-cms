@@ -9,7 +9,7 @@ const eligible = (item: MediaPublicItem) => item.media_type === 'image' && item.
 
 /**
  * Translate public data without routing or mutating it.
- * @clause DES-CMS-1, DES-CMS-3, DES-TPL-5, DES-HDR-1
+ * @clause DES-CMS-1, DES-CMS-3, DES-HDR-1, DES-TPL-5
  */
 export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicItem[]): { site: SkinSite; library: Library; problems: string[] } {
   const problems: string[] = [];

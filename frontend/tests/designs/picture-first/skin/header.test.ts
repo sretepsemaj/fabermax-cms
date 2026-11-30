@@ -54,22 +54,34 @@ test('DES-HDR-1: without a logo the header still shows the written name', async 
 
 test('DES-HDR-1: page titles are never larger than the logo on any screen', () => {
   // Last value wins in source order; laptop is also sideways, as the screen queries say.
-  const screens: Record<string, string[]> = { phone: [], tablet: ['tablet'], sideways: ['sideways'], laptop: ['sideways', 'laptop'] };
-  const size = (selector: string, property: string, applies: string[]) => {
+  const screens = [{ name: 'phone', media: [], height: 844 }, { name: 'tablet', media: ['tablet'], height: 1180 }, { name: 'short sideways', media: ['sideways'], height: 390 }, { name: 'tall sideways', media: ['sideways'], height: 820 }, { name: 'laptop', media: ['sideways', 'laptop'], height: 900 }];
+  const size = (selector: string, property: string, applies: string[], height: number) => {
     let value: number | undefined;
-    const block = /(?:@media \(--(\w+)\) \{\s*)?([^{}@]+)\{([^{}]*)\}/g;
-    for (const [, media, selectors, body] of base.matchAll(block)) {
-      if (media !== undefined && !applies.includes(media)) continue;
-      if (!selectors.split(',').some(s => s.trim() === selector)) continue;
-      const found = body.match(new RegExp(`${property}:\\s*([\\d.]+)rem`));
-      if (found) value = Number(found[1]);
-    }
+    const visit = (css: string) => {
+      for (let start = 0; start < css.length;) {
+        const open = css.indexOf('{', start); if (open < 0) break;
+        let end = open + 1, depth = 1;
+        while (end < css.length && depth) { if (css[end] === '{') depth++; if (css[end] === '}') depth--; end++; }
+        const selectorText = css.slice(start, open).trim(), body = css.slice(open + 1, end - 1);
+        if (selectorText.startsWith('@media')) {
+          const media = selectorText.match(/\(--(\w+)\)/)?.[1];
+          const max = selectorText.match(/max-height:\s*(\d+)px/)?.[1];
+          if (media && applies.includes(media) && (max === undefined || height <= Number(max))) visit(body);
+        } else if (selectorText.split(',').some(s => s.trim() === selector)) {
+          const found = body.match(new RegExp(`${property}:\\s*([\\d.]+)rem`));
+          if (found) value = Number(found[1]);
+        }
+        start = end;
+      }
+    };
+    visit(base);
     assert.ok(value !== undefined, `${selector} ${property}`);
     return value!;
   };
-  for (const [screen, applies] of Object.entries(screens)) {
-    const logo = size('.s-logo img', 'height', applies), title = size('.s-title h1', 'font-size', applies);
-    assert.ok(title <= logo, `${screen}: title ${title}rem is larger than the logo ${logo}rem`);
+  for (const screen of screens) {
+    const logo = size('.s-logo img', 'height', screen.media, screen.height), title = size('.s-title h1', 'font-size', screen.media, screen.height);
+    assert.ok(title <= logo, `${screen.name}: title ${title}rem is larger than the logo ${logo}rem`);
+    assert.equal(logo, screen.height === 390 ? 2.5 : screen.name === 'phone' ? 3.3 : screen.name === 'tall sideways' ? 3.4 : 4.2);
   }
   // A logo stored on a white box takes the wall colour with plain filters, which every
   // browser engine applies (WebKit ignored a blend mode combined with a filter).

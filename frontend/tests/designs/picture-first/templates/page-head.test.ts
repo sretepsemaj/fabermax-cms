@@ -44,6 +44,6 @@ for (const [name, render] of Object.entries(renderers)) {
     if (name === 'Home') {
       const slides = html.match(/data-slides="([^"]+)"/)![1];
       assert.doesNotMatch(slides, /&quot;src&quot;:&quot;\/(?!base)/);
-    } else assert.match(html, /class="wide on" href="\/base\/work\/"/);
+    } else assert.match(html, /class="wide on" aria-current="page" href="\/base\/work\/"/);
   });
 }
