@@ -6,7 +6,7 @@ import { scrollScript } from '../../motion/scroll.ts';
 import type { Library, LibraryImage } from '../../library.ts';
 import { checkContent } from '../template-contract.ts';
 import { contentContactTemplate, type ContentContactContent } from './index.ts';
-import { safeAddress, contentLink, renderTextSections } from './text.ts';
+import { safeAddress, contentLink, renderTextSections, renderContentNavigation } from './text.ts';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const text = (v: unknown, field: string): string => {
@@ -14,7 +14,7 @@ const text = (v: unknown, field: string): string => {
   return v;
 };
 /** One library image and ordered static contact details.
- * @clause DES-TPL-1, DES-TPL-3
+ * @clause DES-CNT-1, DES-SUB-1, DES-TPL-1, DES-TPL-3
  */
 export async function renderContentContact(site: SkinSite, library: Library, content: ContentContactContent, imageUrl: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const errors = checkContent(contentContactTemplate, content);
@@ -32,8 +32,8 @@ export async function renderContentContact(site: SkinSite, library: Library, con
     if (!d || typeof d !== 'object' || Array.isArray(d)) throw Error(`Content: invalid ${field}`);
     return `<dt>${esc(text(d.label, `${field}.label`))}</dt><dd>${esc(text(d.text, `${field}.text`))}</dd>`;
   }).join('');
-  const sections = renderTextSections(content.textSections, contentLink(library, document => document.original));
+  const sections = renderTextSections(content.textSections, contentLink(library, document => document.original), content.title);
   const src = esc(text(imageUrl(image), 'image URL'));
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Content);
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head><body class="g-body c-page c-contact-page">${pictureFirst.sharedHeader(site,currentPath)}<section class="s-title"><h1>${title}</h1>${content.intro === undefined ? '' : `<p>${esc(content.intro)}</p>`}</section><main><div class="c-scenes"><section class="g-track c-track"><div class="g-stage"><figure class="g-photo"><img src="${src}" width="${image.width}" height="${image.height}" alt="${esc(image.alt)}"></figure><div class="g-words"><dl class="c-details">${details}</dl><p class="g-ask"><a href="${esc(email)}">Email →</a></p></div></div></section></div>${content.textSections === undefined ? '' : `<div class="c-text-sections">${sections}</div>`}</main>${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head><body class="g-body c-page c-contact-page">${pictureFirst.sharedHeader(site,currentPath)}<section class="s-title"><h1>${title}</h1>${renderContentNavigation(content.navigation)}${content.intro === undefined ? '' : `<p>${esc(content.intro)}</p>`}</section><main><div class="c-scenes"><section class="g-track c-track"><div class="g-stage"><figure class="g-photo"><img src="${src}" width="${image.width}" height="${image.height}" alt="${esc(image.alt)}"></figure><div class="g-words"><dl class="c-details">${details}</dl><p class="g-ask"><a href="${esc(email)}">Email →</a></p></div></div></section></div>${content.textSections === undefined ? '' : `<div class="c-text-sections">${sections}</div>`}</main>${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);
 }

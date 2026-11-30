@@ -38,9 +38,9 @@ async function still(page: Page,vars=false){
   for(const e of state){if(vars)for(const v of e.vars)assert.equal(Number(v),1);for(const p of e.parts){assert.equal(p.opacity,1);assert.ok(['none','matrix(1, 0, 0, 1, 0, 0)'].includes(p.transform),p.transform);}}
 }
 async function sample(page: Page,id: string,reduced: boolean){
-  const s=await bounded(page.locator('#'+id).evaluate(e=>{const b=e.getBoundingClientRect(),style=getComputedStyle(e);return {p:Math.max(0,Math.min(1,-b.top/(b.height-innerHeight))),values:['--pic','--words'].map(k=>parseFloat(style.getPropertyValue(k))),opacity:[...e.querySelectorAll('.g-photo,.g-words')].map(x=>+getComputedStyle(x).opacity)};}),'sample');
+  const s=await bounded(page.locator('#'+id).evaluate(e=>{const b=e.getBoundingClientRect(),style=getComputedStyle(e);return {content:e.classList.contains('c-track'),p:Math.max(0,Math.min(1,-b.top/(b.height-innerHeight))),values:['--pic','--words'].map(k=>parseFloat(style.getPropertyValue(k))),opacity:[...e.querySelectorAll('.g-photo,.g-words')].map(x=>+getComputedStyle(x).opacity)};}),'sample');
   const expected=reduced?{pic:1,words:1}:sampleCurve(PICTURE_FIRST_CURVE,s.p);
-  for(const [i,v] of [expected.pic,expected.words].entries()){assert.ok(Math.abs(s.values[i]-v)<.002,JSON.stringify(s));assert.ok(Math.abs(s.opacity[i]-v)<.002,JSON.stringify(s));}
+  for(const [i,v] of [expected.pic,expected.words].entries()){assert.ok(Math.abs(s.values[i]-v)<.002,JSON.stringify(s));assert.ok(Math.abs(s.opacity[i]-(s.content ? Math.max(.5,v) : v))<.002,JSON.stringify(s));}
 }
 async function progress(page: Page,id: string,p: number){await bounded(page.locator('#'+id).evaluate((e,p)=>{const b=e.getBoundingClientRect();scrollTo(0,scrollY+b.top+(b.height-innerHeight)*p);},p),'scroll');await settle(page);}
 test('DES-SCR-1 DES-SCR-1 DES-SCR-1: scroll fixtures at every screen and preference', async()=>{
@@ -78,7 +78,7 @@ await forEachScreen(url(html()),async(page,{size,motion})=>{
   await settle(page);const burst=await bounded(page.evaluate(()=>{const before=rafCalls;for(let i=0;i<30;i++)dispatchEvent(new Event('scroll'));return rafCalls-before;}),'coalescing');assert.ok(burst<=1,`Uncoalesced scroll work: ${burst}`);
   await settle(page);const count=await bounded(page.evaluate(()=>rafCalls),'count');await settle(page);await settle(page);assert.equal(await bounded(page.evaluate(()=>rafCalls),'idle count'),count+4,'idle rAF loop');
   // Degenerate geometry fails open rather than producing NaN/Infinity or invisibility.
-  for(const height of ['100svh','50svh']){await bounded(page.locator('#two').evaluate((e,h)=>e.style.height=h,height),'short track');await bounded(page.evaluate(()=>dispatchEvent(new Event('resize'))),'resize event');await settle(page);const v=await bounded(page.locator('#two').evaluate(e=>['--pic','--words'].map(k=>Number(e.style.getPropertyValue(k)))),'short state');assert.deepEqual(v,[1,1]);}
+  for(const height of ['100svh','50svh']){await bounded(page.locator('#two').evaluate((e,h)=>{e.style.minHeight='0';e.style.height=h;},height),'short track');await bounded(page.evaluate(()=>dispatchEvent(new Event('resize'))),'resize event');await settle(page);const v=await bounded(page.locator('#two').evaluate(e=>['--pic','--words'].map(k=>Number(e.style.getPropertyValue(k)))),'short state');assert.deepEqual(v,[1,1]);}
   // Loading-document startup path; script in head precedes markup.
   await bounded(page.emulateMedia({reducedMotion:motion}),'preference');await page.goto(url(html(scrollScript())),{timeout:5000});await settle(page);await progress(page,'two',.32);await sample(page,'two',reduced);
   // Source present but JS genuinely disabled: not merely a script-free document.

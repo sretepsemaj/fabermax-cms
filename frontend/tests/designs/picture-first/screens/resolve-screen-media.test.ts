@@ -27,6 +27,12 @@ test('DES-TPL-1: resolver preserves balanced custom-property values but resolves
   }
 });
 
+test('DES-SID-1: compound named screen max-height resolves without changing other media', () => {
+  const query = SCREENS.find(s => s.name === 'sideways')!.query;
+  assert.equal(resolveScreenMedia('@media (--sideways) and (max-height: 500px) { a { color: red; } }'), `@media ${query} and (max-height: 500px) { a { color: red; } }`);
+  assert.throws(() => resolveScreenMedia('@media (--sideways) and (max-width: 500px) {}'), /Compound/);
+});
+
 test('DES-TPL-1: resolver preserves lexical false positives and preference conditions', () => {
   const inert = `/* @media (--bogus) */
 .x[data-note="@media (--laptop)"] { content: '@media (--tablet)'; --note: @media (--unknown); background: url(data:text/plain,@media(--unknown)); }

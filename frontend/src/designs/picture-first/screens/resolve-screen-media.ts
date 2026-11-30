@@ -1,8 +1,8 @@
 import { SCREENS } from './screens.ts';
 
 /**
- * Resolve standalone named screen media; not a general CSS compiler.
- * @clause DES-SCR-1
+ * Resolve named screens, optionally constrained by max-height; not a general CSS compiler.
+ * @clause DES-SCR-1, DES-SID-1
  */
 export function resolveScreenMedia(css: string): string {
   let output = '', i = 0, start = true;
@@ -43,10 +43,10 @@ export function resolveScreenMedia(css: string): string {
         const names = [...prelude.matchAll(/\(\s*--([\w-]+)\s*\)/g)];
         for (const [, n] of names) if (!SCREENS.some(s => s.name === n)) throw new Error(`Unknown screen: ${n}`);
         if (names.length) {
-          const single = /^\(\s*--([\w-]+)\s*\)$/.exec(prelude);
+          const single = /^\(\s*--([\w-]+)\s*\)(\s+and\s+\(max-height:\s*\d+(?:\.\d+)?px\))?$/.exec(prelude);
           if (!single) throw new Error('Compound named screen conditions are unsupported');
           const screen = SCREENS.find(s => s.name === single[1])!;
-          output += `@media ${screen.query ?? 'all'} `;
+          output += `@media ${screen.query ?? 'all'}${single[2] ?? ''} `;
           i = end; continue;
         }
       }

@@ -28,7 +28,9 @@ test('DES-MAP-4: all live paths, exact About and Contact text, pictures, order a
     const texts: string[] = [];
     function visit(value: any) { if (!value || typeof value !== 'object') return; for (const [key, item] of Object.entries(value)) { if (['title','intro','heading','body','question','answer','text','label'].includes(key) && typeof item === 'string' && item.trim()) texts.push(...item.split('\n\n')); else if (!['image','photo'].includes(key)) visit(item); } }
     for (const section of page.content.sections) visit(section.content.values);
-    for (const text of texts) assert.ok(result.html.includes(esc(text)), text);
+    // DES-CNT-2 puts years in spans without losing any original escaped prose.
+    const prose = result.html.replace(/<span class="c-year(?:-rest)?">|<\/span>/g, '');
+    for (const text of texts) assert.ok(prose.includes(esc(text)), text);
     if (page === contact) { let last = -1; for (const label of ['Email', 'Phone', 'See the work', 'View pastels', 'About Mary']) { const index = result.html.indexOf(label, last + 1); assert.ok(index > last); last = index; } assert.ok(result.html.includes('contact.webp')); }
   }
   assert.deepEqual(f, saved);
@@ -50,12 +52,12 @@ test('DES-MAP-4: scene rejection, aggregate limits, numbering, optional headings
     assert.equal(mapped.story.sections[0].number,number === '09' ? 9 : 1); assert.equal(mapped.story.sections[0].heading,undefined);
     await variant(sections);
   }
-  const r = await variant([slot('text',{body:'No heading\n\nSecond'})]); if(r.kind === 'page') assert.ok(r.html.includes('<p>No heading</p><p>Second</p>'));
+  const r = await variant([slot('text',{body:'No heading\n\nSecond'})]); if(r.kind === 'page') assert.ok(r.html.includes('<p>No heading</p>\n\n<p>Second</p>'));
 });
 test('DES-MAP-4: FAQ and CTA validation, safe links, zero/one/two actions and contact ordering', async () => {
   await variant([slot('faq',{questions:[]})]);
   const faq = await variant([slot('faq',{questions:[{question:'Why < &?',answer:'  First\n\nSecond  '}]})]);
-  if(faq.kind === 'page') assert.ok(faq.html.includes('<p>  First</p><p>Second  </p>'));
+  if(faq.kind === 'page') assert.ok(faq.html.includes('<p>  First</p>\n\n<p>Second  </p>'));
   for(const values of [{title:'FAQ',questions:[]},{intro:'Intro',questions:[]},{questions:null},{questions:[{question:'Q',answer:3}]},{questions:[{question:'',answer:'A'}]}]) await variant([slot('faq',values)],'classic');
   const a = {label:'First < &',href:'/pastels'}, b = {label:'Second',href:'https://example.test/?a=1&b=2'};
   for(const actions of [{},{action:a},{second_action:b},{action:a,second_action:b}]) {

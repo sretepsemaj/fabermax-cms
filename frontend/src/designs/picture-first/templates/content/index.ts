@@ -22,7 +22,13 @@ export type TextSection =
   | { kind: 'text'; heading?: string; body: string }
   | { kind: 'questions'; questions: { question: string; answer: string }[] }
   | { kind: 'links'; title: string; intro?: string; links: Link[] };
+/**
+ * Title-local parent and children in menu order.
+ * @clause DES-SUB-1
+ */
+export interface ContentNavigation { label: string; path: string; current: boolean }
 export interface ContentStoryContent {
+  navigation?: ContentNavigation[];
   title: string;
   intro?: string;
   /** Zero to four picture sections; the renderer enforces length, not the shallow declaration. */
@@ -31,6 +37,7 @@ export interface ContentStoryContent {
 }
 export interface ContactDetail { label: string; text: string }
 export interface ContentContactContent {
+  navigation?: ContentNavigation[];
   title: string;
   intro?: string;
   /** Library image ID. */
@@ -46,7 +53,7 @@ export interface ContentContactContent {
  */
 export const contentStoryTemplate = defineTemplate({
   name: 'Content', view: 'story', driver: 'scroll', allowsGrid: false,
-  slots: { title: { type: 'string', required: true }, intro: { type: 'string', required: false }, sections: { type: 'array', required: true }, textSections: { type: 'array', required: false } },
+  slots: { title: { type: 'string', required: true }, intro: { type: 'string', required: false }, sections: { type: 'array', required: true }, navigation: { type: 'array', required: false }, textSections: { type: 'array', required: false } },
   layouts: Object.fromEntries(SCREENS.map(s => [s.name, 'picture-first-content-story'])),
 });
 
@@ -55,6 +62,6 @@ export const contentStoryTemplate = defineTemplate({
  */
 export const contentContactTemplate = defineTemplate({
   name: 'Content', view: 'contact', driver: 'scroll', allowsGrid: false,
-  slots: { title: { type: 'string', required: true }, intro: { type: 'string', required: false }, image: { type: 'string', required: true }, details: { type: 'array', required: true }, emailLink: { type: 'string', required: true }, textSections: { type: 'array', required: false } },
+  slots: { title: { type: 'string', required: true }, intro: { type: 'string', required: false }, image: { type: 'string', required: true }, details: { type: 'array', required: true }, emailLink: { type: 'string', required: true }, navigation: { type: 'array', required: false }, textSections: { type: 'array', required: false } },
   layouts: Object.fromEntries(SCREENS.map(s => [s.name, 'picture-first-content-contact'])),
 });
