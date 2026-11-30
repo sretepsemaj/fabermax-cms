@@ -31,6 +31,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Motion](#motion) | DES-MOT-1 | 1 Current |
 | [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Planned |
 | [Header](#header) | DES-HDR-1 | 1 Current |
+| [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-SID-1 | 4 Planned |
 
 ## Screens
 
@@ -67,7 +68,8 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/inde
 Home, the gallery index, a gallery category, the story page and the contact page MUST keep the
 builder's render function names and parameters, and for the same input MUST produce the same HTML
 as the builder did, except where DES-TPL-2 says otherwise, for the gallery and Home motion
-that DES-MOT-1 changes, and for the header logo and page-title sizes that DES-HDR-1 changes.
+that DES-MOT-1 changes, for the header logo and page-title sizes that DES-HDR-1 changes,
+and for the story and contact changes of DES-SUB-1, DES-CNT-1, DES-CNT-2 and DES-SID-1.
 
 *Why:* the operator approved these pages at five screens in the builder; moving them must not
 change them.
@@ -408,3 +410,68 @@ pages below the header, without script.
 name, and her site should look the same on a phone in dark mode as on a laptop.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/skin/base.css.ts`; `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/skin/header.test.ts` "DES-HDR-1: the logo replaces the name in every header, served like other pictures", "DES-HDR-1: without a logo the header still shows the written name", "DES-HDR-1: page titles are never larger than the logo on any screen"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (markup unchanged without a logo; fingerprints re-captured for the stylesheet). All named evidence executed and passed.
+
+## About and Contact
+
+### DES-SUB-1
+
+**A page with pages under it links to them from its title.**
+When a published story or contact page has published pages under it in the menu (Mary's About
+has Selected press), that page and each page under it MUST show, below the page title, one row
+of links: the parent first, then each page under it in menu order, with the page being viewed
+marked as current. On a page under another, the parent's link in the header and in Menu MUST be
+marked as current. Pages under another do not appear in the header or Menu themselves. A page
+with nothing under it shows no row.
+
+*Why:* the operator split Mary's About into About and Selected press; visitors need to move
+between them, and the stopgap "Read the press" link at the end of About goes once this row
+exists (a data step the operator runs after release).
+
+Status: Planned
+
+### DES-CNT-1
+
+**About and Contact never scroll through an empty screen.**
+On Mary's About and Contact pages, at every tested screen size, with and without reduced motion,
+every scroll position from top to bottom (sampled at most a tenth of a screen apart) MUST show
+some of the page's own words or pictures, other than the header and footer, at least half
+visible. Each picture scene MUST take no more than one and a half screens of scrolling. Without
+script, every picture and all words still show.
+
+*Why:* the operator found About and Contact "discombobulated": each picture scene took about two
+screens of scrolling, which on a sideways phone meant swiping through blank screens.
+
+Status: Planned
+
+### DES-CNT-2
+
+**Text on About, Contact and Selected press reads as set out, not as a wall.**
+On story and contact pages, every text-section heading, list question (Mary's CV headings such as
+"Solo exhibitions") and link-list title MUST be set in the display face at least 1.3 times the
+body text size, with clear space above it. Each paragraph of a list answer MUST be its own item.
+A paragraph that begins with a year or a year range ("2011", "2012 - 2023") MUST show that year in
+its own column, the years aligned under one another, with the rest of the line beside it. Text
+lines MUST NOT run wider than 40rem. Link lists (Selected press, "See the work") MUST show as
+links without bullets, each at least 44px tall and visibly a link; the links and their targets
+are unchanged. A text-section heading that is the same as the page title, ignoring case, MUST NOT
+be shown a second time.
+
+*Why:* the CV and press lists were many screens of same-size text in which the headings barely
+stood out, and "See the work" looked like a plain bullet list.
+
+Status: Planned
+
+### DES-SID-1
+
+**A sideways phone gets a header and scenes sized for a short screen.**
+On a sideways screen no taller than 500px (the tested phone turned, 844 by 390), the header MUST
+take no more than 18% of the screen height, with the logo, or else the written name, sized to
+fit; its page links MUST be at least 13px text with at least 44px to tap. DES-HDR-1 still holds:
+no page title larger than the logo. In each picture scene the picture and its words MUST both fit
+fully on the screen at once, with body text no smaller than 15px. Taller sideways screens (tablet
+turned, laptop) keep their header.
+
+*Why:* on Mary's site turned sideways, the header took about a quarter of the 390px screen, the
+page links were tiny, and pictures and words were squeezed into what was left.
+
+Status: Planned

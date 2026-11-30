@@ -16,5 +16,5 @@ status: current
 | `Home.css.ts` | Current | DES-MOT-1 | Two co-located picture layers; second hidden without enhancement or with reduced motion |
 | `Media.css.ts` | Current | — | Embedded stylesheet text |
 | `Piece.css.ts` | Current | DES-PCE-3 | Isolated picture page CSS text, exposed as pictureFirst.styles.Piece; whole image with screen custom media and svh |
-| `base.css.ts` | Current | — | Embedded stylesheet text |
-| `index.ts` | Current | DES-CMS-1, DES-PKG-1 | Public declarations and rendering |
+| `base.css.ts` | Current | DES-HDR-1 | Embedded stylesheet text |
+| `index.ts` | Current | DES-CMS-1, DES-HDR-1, DES-PKG-1 | Public declarations and rendering |

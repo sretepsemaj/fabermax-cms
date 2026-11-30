@@ -5,7 +5,7 @@ import Media from './Media.css.ts';
 import Piece from './Piece.css.ts';
 import Content from './Content.css.ts';
 
-/** @clause DES-PKG-1 */
+/** @clause DES-HDR-1, DES-PKG-1 */
 export interface SkinSite {
   name: string;
   tagline: string;
@@ -24,7 +24,7 @@ const brand = (site: SkinSite) => site.logo === undefined ? name(site)
   : `<a class="s-name s-logo" href="/"><img src="${escape(site.logo.src)}" alt="${escape(site.logo.alt)}"></a>`;
 const links = (site: SkinSite) => site.nav.map(n => `<a href="${escape(n.path)}">${escape(n.label)}</a>`).join('');
 
-/** @clause DES-CMS-1, DES-PKG-1, DES-HDR-1 */
+/** @clause DES-CMS-1, DES-HDR-1, DES-PKG-1 */
 export const pictureFirst = {
   curve: PICTURE_FIRST_CURVE,
   /** @clause DES-PKG-1*/
