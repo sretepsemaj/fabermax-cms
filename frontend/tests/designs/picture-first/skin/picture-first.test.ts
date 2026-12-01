@@ -21,7 +21,8 @@ test('DES-TPL-1, DES-TPL-1: package assets, reference tokens and system-selected
   assert.deepEqual(skin.tokens.fonts, { display: '"Iowan Old Style", Georgia, serif', ui: '"Avenir Next", "Segoe UI", system-ui, sans-serif' });
   assert.match(css.Home, /height: 100svh; overflow: hidden/);
   assert.match(css.Media, /height: 250svh/);
-  assert.match(css.Content, /height: 210svh/);
+  assert.match(css.Content, /min-height: 125svh/); // DES-CNT-1 content-only shorter tracks
+  assert.doesNotMatch(css.Content, /210svh/);
   assert.match(css.Content, /nth-of-type\(even\)/);
   assert.match(css.base, /position: sticky/);
   assert.match(css.base, /object-fit: contain/);

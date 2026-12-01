@@ -31,6 +31,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Motion](#motion) | DES-MOT-1 | 1 Current |
 | [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Planned |
 | [Header](#header) | DES-HDR-1 | 1 Current |
+| [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-SID-1 | 4 Current |
 
 ## Screens
 
@@ -67,12 +68,15 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/inde
 Home, the gallery index, a gallery category, the story page and the contact page MUST keep the
 builder's render function names and parameters, and for the same input MUST produce the same HTML
 as the builder did, except where DES-TPL-2 says otherwise, for the gallery and Home motion
-that DES-MOT-1 changes, and for the header logo and page-title sizes that DES-HDR-1 changes.
+that DES-MOT-1 changes, for the header logo and page-title sizes that DES-HDR-1 changes,
+for the sharedHeader ancestor-current marking of DES-SUB-1, for the story and contact changes
+of DES-SUB-1, DES-CNT-1 and DES-CNT-2, and for the short-screen header and scene styles of
+DES-SID-1 (including embedded shared base and Home stylesheet changes).
 
 *Why:* the operator approved these pages at five screens in the builder; moving them must not
 change them.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` · Verified by: `frontend/tests/designs/picture-first/templates/content.test.ts` "DES-TPL-1: story escaping, document lookup, three/four pictures and nested validation", "DES-TPL-1: contact validates nested fields and preserves escaped static details"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` "DES-TPL-1: complete unchanged renderer bytes including styles and scripts" (executed and passed; pre-edit complete-document hashes for index, three/four-section story, contact and piece). Home/category motion uses the DES-MOT-1 exception; unchanged motion HTML is not claimed
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` · Verified by: `frontend/tests/designs/picture-first/templates/content.test.ts` "DES-TPL-1: story escaping, document lookup, three/four pictures and nested validation", "DES-TPL-1: contact validates nested fields and preserves escaped static details"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` "DES-TPL-1: complete documents with reviewed content and shared stylesheet exceptions", "DES-TPL-1: Home, index, category and picture preserve pre-edit markup, content and scripts" (executed and passed; full-document hashes re-captured after reviewing the authorized CSS diff; separate pre-edit style-stripped fingerprints retain all markup/content/scripts). `frontend/tests/designs/picture-first/content-reading.test.ts` verifies the authorized story/contact markup and sharedHeader current-link changes (executed and passed). Base provenance verified: the saved pre-edit snapshot reconstructs Git tree `32e0060d1ac1db5b61fc919e331b840d422b7b71`, exactly the tree identified for commit `2d479fb` by the supplied FAS context. Its existing complete-document goldens also passed. The style-stripped expectations were captured from this base snapshot before implementation, not from candidate output.
 
 ### DES-TPL-2
 
@@ -359,7 +363,7 @@ motion there are no fades, and paintings follow one another with no empty screen
 *Why:* the operator saw a long white gap after each painting and wants them to flow straight into
 one another.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/motion/handover.ts` `galleryFrame`, `homeFrame`, `gallerySample`, `homeSample`; `frontend/src/designs/picture-first/motion/curve.ts` `FLOW_CURVE`; `frontend/src/designs/picture-first/motion/scroll.ts` `galleryScrollScript`; `frontend/src/designs/picture-first/motion/clock.ts` `clockScript`; `frontend/src/designs/picture-first/skin/Gallery.css.ts`; `frontend/src/designs/picture-first/skin/Home.css.ts`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome` · Verified by: `frontend/tests/designs/picture-first/motion/handover.test.ts` (dense complementary ramps, maximum opacity at least 0.5, full plateaus, exclusive words, boundaries/wraparound, single/reduced and invalid inputs); `frontend/tests/designs/picture-first/templates/flow-screens.test.ts` "DES-MOT-1 DES-SCR-1: fine-step gallery and complete Home cycle on five screens, reduced and no JavaScript"; `frontend/tests/designs/picture-first/motion/scroll.test.ts` (bounded event-driven gallery, coalescing and resize); `frontend/tests/designs/picture-first/motion/clock.test.ts` (delayed image loading, deterministic wall-clock samples, live preferences and malformed data); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (unchanged complete documents). All named evidence executed and passed.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/motion/handover.ts` `galleryFrame`, `homeFrame`, `gallerySample`, `homeSample`; `frontend/src/designs/picture-first/motion/curve.ts` `FLOW_CURVE`; `frontend/src/designs/picture-first/motion/scroll.ts` `galleryScrollScript`; `frontend/src/designs/picture-first/motion/clock.ts` `clockScript`; `frontend/src/designs/picture-first/skin/Gallery.css.ts`; `frontend/src/designs/picture-first/skin/Home.css.ts`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome` · Verified by: `frontend/tests/designs/picture-first/motion/handover.test.ts` (dense complementary ramps, maximum opacity at least 0.5, full plateaus, exclusive words, boundaries/wraparound, single/reduced and invalid inputs); `frontend/tests/designs/picture-first/templates/flow-screens.test.ts` "DES-MOT-1 DES-SCR-1: fine-step gallery and complete Home cycle on five screens, reduced and no JavaScript"; `frontend/tests/designs/picture-first/motion/scroll.test.ts` (bounded event-driven gallery, coalescing and resize); `frontend/tests/designs/picture-first/motion/clock.test.ts` (delayed image loading, deterministic wall-clock samples, live preferences and malformed data); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (reviewed shared styles and preserved pre-edit Home/category structure, content and scripts). All named evidence executed and passed.
 
 ## One Picture First
 
@@ -407,4 +411,69 @@ pages below the header, without script.
 *Why:* the operator wants Mary's own logo on every page, the page titles were larger than her
 name, and her site should look the same on a phone in dark mode as on a laptop.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/skin/base.css.ts`; `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/skin/header.test.ts` "DES-HDR-1: the logo replaces the name in every header, served like other pictures", "DES-HDR-1: without a logo the header still shows the written name", "DES-HDR-1: page titles are never larger than the logo on any screen"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (markup unchanged without a logo; fingerprints re-captured for the stylesheet). All named evidence executed and passed.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/skin/base.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Home.css.ts` `shortHeader`; `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/skin/header.test.ts` "DES-HDR-1: the logo replaces the name in every header, served like other pictures", "DES-HDR-1: without a logo the header still shows the written name", "DES-HDR-1: page titles are never larger than the logo on any screen"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (pre-edit markup/content/scripts preserved for representative inputs without ancestor-current changes; reviewed shared stylesheet fingerprints); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` "DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, both motion settings and without JavaScript" (including logo and written-name headers at 844x390). The title-versus-logo unit test now interprets compound max-height conditions and independently checks tall sideways headers remain unchanged. All named tests executed and passed.
+
+## About and Contact
+
+### DES-SUB-1
+
+**A page with pages under it links to them from its title.**
+When a published story or contact page has published pages under it in the menu (Mary's About
+has Selected press), that page and each page under it MUST show, below the page title, one row
+of links: the parent first, then each page under it in menu order, with the page being viewed
+marked as current. On a page under another, the parent's link in the header and in Menu MUST be
+marked as current. Pages under another do not appear in the header or Menu themselves. A page
+with nothing under it shows no row.
+
+*Why:* the operator split Mary's About into About and Selected press; visitors need to move
+between them, and the stopgap "Read the press" link at the end of About goes once this row
+exists (a data step the operator runs after release).
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContentNavigation`; `frontend/src/designs/picture-first/templates/content/text.ts` `renderContentNavigation`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` · Verified by: `frontend/tests/designs/picture-first/content-reading.test.ts` (parent/child ordering/current state, menu/publication filtering, ID ties, childless/Contact omission, unchanged top-level navigation, escaping and href context); independent acceptance navigation checks. Executed and passed. Tests clone and split cms-live.json; fixtures and live data, including stopgap CTAs, are unchanged.
+
+### DES-CNT-1
+
+**About and Contact never scroll through an empty screen.**
+On Mary's About and Contact pages, at every tested screen size, with and without reduced motion,
+every scroll position from top to bottom (sampled at most a tenth of a screen apart) MUST show
+some of the page's own words or pictures, other than the header and footer, at least half
+visible. Each picture scene MUST take no more than one and a half screens of scrolling. Without
+script, every picture and all words still show.
+
+*Why:* the operator found About and Contact "discombobulated": each picture scene took about two
+screens of scrolling, which on a sideways phone meant swiping through blank screens.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` · Verified by: `frontend/tests/designs/picture-first/content-reading-screens.test.ts` "DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, both motion settings and without JavaScript" (executed and passed: local HTTP images, every endpoint and <=10%-viewport steps, bounded animation frames, real text/image intersections and ancestor opacity, scene heights <=1.5 viewports, no overflow, no-script reachability); `frontend/tests/designs/picture-first/motion/scroll.test.ts` (content-only effective opacity floor; unchanged driver values). Independent acceptance repeated phone-turned/laptop motion and no-script checks and passed. Tracks use 125svh minimum, 100svh on short sideways screens; arbitrary longer imported prose grows naturally without a height cap or clipping.
+
+### DES-CNT-2
+
+**Text on About, Contact and Selected press reads as set out, not as a wall.**
+On story and contact pages, every text-section heading, list question (Mary's CV headings such as
+"Solo exhibitions") and link-list title MUST be set in the display face at least 1.3 times the
+body text size, with clear space above it. Each paragraph of a list answer MUST be its own item.
+A paragraph that begins with a year or a year range ("2011", "2012 - 2023") MUST show that year in
+its own column, the years aligned under one another, with the rest of the line beside it. Text
+lines MUST NOT run wider than 40rem. Link lists (Selected press, "See the work") MUST show as
+links without bullets, each at least 44px tall and visibly a link; the links and their targets
+are unchanged. A text-section heading that is the same as the page title, ignoring case, MUST NOT
+be shown a second time.
+
+*Why:* the CV and press lists were many screens of same-size text in which the headings barely
+stood out, and "See the work" looked like a plain bullet list.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/text.ts` `bodyHtml`, `renderTextSections`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` · Verified by: `frontend/tests/designs/picture-first/content-reading.test.ts` (single/ranged year columns, exact escaped prose including separators, separate paragraphs, validated repeated-heading suppression, ordered press hrefs/labels); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (display headings >=1.3 body size, spacing, aligned fixed-width year columns, <=40rem prose, unbulleted underlined >=44px link rows at five screens and both motion settings); `frontend/tests/designs/picture-first/templates/content.test.ts`; `frontend/tests/designs/picture-first/templates/content-flexible.test.ts`. All named tests executed and passed.
+
+### DES-SID-1
+
+**A sideways phone gets a header and scenes sized for a short screen.**
+On a sideways screen no taller than 500px (the tested phone turned, 844 by 390), the header MUST
+take no more than 18% of the screen height, with the logo, or else the written name, sized to
+fit; its page links MUST be at least 13px text with at least 44px to tap. DES-HDR-1 still holds:
+no page title larger than the logo. In each picture scene the picture and its words MUST both fit
+fully on the screen at once, with body text no smaller than 15px. Taller sideways screens (tablet
+turned, laptop) keep their header.
+
+*Why:* on Mary's site turned sideways, the header took about a quarter of the 390px screen, the
+page links were tiny, and pictures and words were squeezed into what was left.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/base.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Home.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (844x390 headers <=70.2px with logo and written name, >=13px/44px page links, >=15px body, each image and its words fully inside the viewport together); `frontend/tests/designs/picture-first/skin/header.test.ts` (compound short rule does not change tall sideways logo/title sizing); `frontend/tests/designs/picture-first/screens/resolve-screen-media.test.ts`; `frontend/tests/designs/picture-first/screens/stylesheet-check.test.ts`; independent acceptance short-screen checks. All named tests executed and passed.

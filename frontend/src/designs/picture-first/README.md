@@ -27,14 +27,29 @@ The adapter tests exercise the actual public adapter outside this portable sourc
 Independent acceptance also passed exact legacy HTML comparisons, adapter integration,
 local-image screen checks and Astro check (zero errors). No site was activated.
 
+Content reading (DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-SID-1): executed
+`content-reading.test.ts` and `content-reading-screens.test.ts` under
+`frontend/tests/designs/picture-first/` prove the proposed About/Contact/Selected press split,
+parent navigation, exact prose and links, readable year columns, shortened opaque scenes,
+short headers, five screens with both motion settings, and no-script reachability. The tests
+clone the immutable live fixture; production mapping never moves data or removes the stopgap CTA.
+Independent acceptance repeated navigation, press destinations, short headers and dense
+phone-turned/laptop scroll checks and passed. Focused content/mapping/header/package/stylesheet,
+motion and compatibility tests passed, as did Astro check with zero errors, in temporary copies.
+The compatibility test preserves pre-edit markup/content/scripts separately from reviewed
+shared stylesheet changes. Baseline provenance was verified despite the dangling `.git`
+reference: reconstructing the saved pre-edit snapshot produced Git tree
+`32e0060d1ac1db5b61fc919e331b840d422b7b71`, exactly the tree for `2d479fb`
+in the supplied FAS context. Its existing complete-document goldens also passed.
+
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
 | `public-head.ts` | Current | — | Pure public metadata precedence, pieces and canonical passthrough |
-| `site.ts` | Current | DES-MAP-1 | renderSitePage portable routing, collection-aware galleries, explicit fallbacks and SEO title precedence |
+| `site.ts` | Current | DES-HDR-1, DES-MAP-1, DES-SUB-1 | renderSitePage portable routing, collection-aware galleries, explicit fallbacks and SEO title precedence |
 | `admin-bar.ts` | Current | DES-SWT-3 | Pure escaped member bar markup and scoped styles; adapter owns eligibility |
 | `sections.ts` | Current | DES-MAP-2, DES-MAP-4 | Saved section values, ordered text/links/contact details, typed sections and compatibility checks |
 | `page-photos.ts` | Current | DES-MAP-3 | Isolated pagePhotos resolution, dimensions and alt priority; MappingError |
-| `cms.ts` | Current | DES-CMS-1..3, DES-TPL-5 | Translate public CMS data, preserve nonblank descriptions and select Featured pictures |
+| `cms.ts` | Current | DES-CMS-1..3, DES-HDR-1, DES-TPL-5 | Translate public CMS data, preserve nonblank descriptions and select Featured pictures |
 | `library.ts` | Current | DES-CMS-3, DES-PKG-1, DES-TPL-2, DES-TPL-5 | Portable picture and document types |
 | [motion/](motion/README.md) | Current | DES | Pure curves and standalone browser drivers |
 | [screens/](screens/README.md) | Current | DES | Five-screen registry, resolution and style checks |

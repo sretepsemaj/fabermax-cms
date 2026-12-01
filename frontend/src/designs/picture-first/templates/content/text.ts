@@ -1,5 +1,5 @@
 import type { Library } from '../../library.ts';
-import type { TextSection } from './index.ts';
+import type { TextSection, ContentNavigation } from './index.ts';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const text = (v: unknown, f: string): string => { if (typeof v !== 'string' || !v.trim()) throw Error(`Content: invalid ${f}`); return v; };
@@ -8,10 +8,31 @@ const optional = (v: unknown, f: string): string => { if (v === undefined) retur
 
 /**
  * Blank-line bodies retain every part exactly; single-part bodies retain legacy markup.
- * @clause DES-TPL-3
+ * @clause DES-CNT-2, DES-TPL-3
  */
 export function bodyHtml(value: string): string {
-  return value.includes('\n\n') ? value.split('\n\n').map(part => `<p>${esc(part)}</p>`).join('') : esc(value);
+  const parts = value.split(/((?:\r?\n)[\t ]*(?:\r?\n))/);
+  const paragraph = (part: string): string => {
+    const year = /^(\d{4}(?:\s*[-–]\s*\d{4})?)(\s+)(.*)$/s.exec(part);
+    return year ? `<p class="c-year-row"><span class="c-year">${esc(year[1])}</span><span class="c-year-rest">${esc(year[2])}${esc(year[3])}</span></p>` : `<p>${esc(part)}</p>`;
+  };
+  if (parts.length === 1 && !/^(\d{4}(?:\s*[-–]\s*\d{4})?)\s+(.*)$/s.test(value)) return esc(value);
+  // Keep the original paragraph separators too: textContent remains exact prose.
+  return parts.map((part, i) => i % 2 ? esc(part) : paragraph(part)).join('');
+}
+
+/**
+ * Escaped title-local navigation; pageContext transforms its hrefs.
+ * @clause DES-SUB-1
+ */
+export function renderContentNavigation(entries: ContentNavigation[] | undefined): string {
+  if (entries === undefined) return '';
+  if (!Array.isArray(entries)) throw Error('Content: invalid navigation');
+  return `<nav class="c-navigation" aria-label="Related pages">${entries.map((value, i) => {
+    const entry = object(value, `navigation[${i}]`);
+    if (typeof entry.current !== 'boolean') throw Error('Content: invalid navigation.current');
+    return `<a href="${esc(text(entry.path, 'navigation.path'))}"${entry.current ? ' aria-current="page"' : ''}>${esc(text(entry.label, 'navigation.label'))}</a>`;
+  }).join('')}</nav>`;
 }
 
 export const safeAddress = (s: string): boolean => {
@@ -36,12 +57,12 @@ export function contentLink(library: Library, documentUrl: (document: NonNullabl
 
 /**
  * Shared ordered, nested-validated story/contact trailing text markup.
- * @clause DES-TPL-3
+ * @clause DES-CNT-2, DES-TPL-3
  */
-export function renderTextSections(sections: TextSection[] | undefined, link: (value: unknown, field: string) => string): string {
+export function renderTextSections(sections: TextSection[] | undefined, link: (value: unknown, field: string) => string, pageTitle?: string): string {
   return Array.from(sections ?? []).map((value, i) => {
     const f = `textSections[${i}]`, s = object(value, f); let body: string;
-    if (s.kind === 'text') body = `${s.heading === undefined ? '' : `<h2>${esc(text(s.heading, `${f}.heading`))}</h2>`}<div class="c-text-body">${bodyHtml(text(s.body, `${f}.body`))}</div>`;
+    if (s.kind === 'text') body = `${s.heading === undefined || text(s.heading, `${f}.heading`).toLowerCase() === pageTitle?.toLowerCase() ? '' : `<h2>${esc(s.heading)}</h2>`}<div class="c-text-body">${bodyHtml(text(s.body, `${f}.body`))}</div>`;
     else if (s.kind === 'questions') { if (!Array.isArray(s.questions)) throw Error(`Content: invalid ${f}.questions`); body = `<dl>${Array.from(s.questions).map((v: unknown, j: number) => { const qf = `${f}.questions[${j}]`, q = object(v,qf); return `<dt>${esc(text(q.question,`${qf}.question`))}</dt><dd class="c-answer">${bodyHtml(text(q.answer,`${qf}.answer`))}</dd>`; }).join('')}</dl>`; }
     else if (s.kind === 'links') { if (!Array.isArray(s.links)) throw Error(`Content: invalid ${f}.links`); body = `<h2>${esc(text(s.title,`${f}.title`))}</h2>${s.intro === undefined ? '' : `<p>${optional(s.intro,`${f}.intro`)}</p>`}<ul>${Array.from(s.links).map((l: unknown,j: number) => `<li>${link(l,`${f}.links[${j}]`)}</li>`).join('')}</ul>`; }
     else throw Error(`Content: invalid ${f}.kind`);

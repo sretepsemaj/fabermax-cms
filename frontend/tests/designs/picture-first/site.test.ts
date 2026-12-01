@@ -43,7 +43,8 @@ test('DES-MAP-1: Mary routing, Featured selection, menu covers and collection-aw
 test('DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation', async () => {
   const before = fresh();
   for (const path of ['/about', '/press', '/contact']) {
-    const doc = await html(path); let pos = doc.indexOf('<body');
+    // DES-CNT-2 year columns preserve prose and order across span boundaries.
+    const doc = (await html(path)).replace(/<span class="c-year(?:-rest)?">|<\/span>/g, ''); let pos = doc.indexOf('<body');
     const count = (doc.match(/<img /g) ?? []).length; assert.equal(count, path === '/press' ? 0 : 1);
     for (const section of at(fixture, path).content.sections) {
       const v = section.content.values;
@@ -54,7 +55,7 @@ test('DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos a
       if (section.layout !== 'slot_section.contact_visit' && v.action) values.push(v.action.label);
       for (const entry of v.links ?? []) { values.push((entry.link ?? entry).label); assert.ok(doc.includes(`href="${esc((entry.link ?? entry).href)}"`)); }
       for (const value of values) { const next = doc.indexOf(esc(value), pos); assert.ok(next >= pos, value); pos = next + esc(value).length; }
-      if ((v.story || v.body)?.includes('\n\n')) for (const part of (v.story || v.body).split('\n\n')) assert.ok(doc.includes(`<p>${esc(part)}</p>`));
+      if ((v.story || v.body)?.includes('\n\n')) for (const part of (v.story || v.body).split('\n\n')) assert.ok(doc.includes(`<p>${esc(part)}</p>`) || doc.includes(`<p class="c-year-row">${esc(part)}</p>`));
     }
     if (path === '/contact') { assert.match(doc, /<dt>Email<\/dt>/); assert.match(doc, /<dt>Phone<\/dt>/); assert.match(doc, /mailto:joyce@joycerobins.com/); assert.ok(doc.indexOf('class="c-details"') < doc.indexOf('I started representing Mary')); }
   }
