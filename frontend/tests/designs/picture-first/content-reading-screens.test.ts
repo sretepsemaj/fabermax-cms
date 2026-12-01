@@ -35,12 +35,15 @@ async function typography(page: Page) {
       display: getComputedStyle(document.documentElement).getPropertyValue('--display').trim(),
       text: [...document.querySelectorAll('.c-text-body, .c-answer, .c-body')].map(e => e.getBoundingClientRect().width),
       rem: size(document.documentElement),
+      // Space between one CV entry and the next: the blank line between them must not show as an extra line.
+      gaps: [...document.querySelectorAll('.c-answer')].flatMap(a => { const ps = [...a.querySelectorAll(':scope > p')].map(p => p.getBoundingClientRect()); return ps.slice(1).map((r, i) => ({ gap: r.top - ps[i].bottom, body: size(a) })); }),
       years: [...document.querySelectorAll('.c-year')].map(e => ({ left: e.getBoundingClientRect().left, width: e.getBoundingClientRect().width })),
       links: [...document.querySelectorAll('.c-text-section li a')].map(e => ({ height: e.getBoundingClientRect().height, decoration: getComputedStyle(e).textDecorationLine, list: getComputedStyle(e.closest('ul')!).listStyleType })),
     };
   }), 'typography');
   for (const h of values.headings) { assert.ok(h.size >= h.body * 1.3); assert.equal(h.font, values.display); assert.ok(h.gap >= h.body); }
   for (const width of values.text) assert.ok(width <= 40 * values.rem + 1);
+  for (const g of values.gaps) assert.ok(g.gap >= 0 && g.gap <= g.body, `DES-CNT-2 CV entries ${g.gap}px apart`);
   for (const year of values.years) { assert.ok(Math.abs(year.left - values.years[0].left) <= 1); assert.ok(Math.abs(year.width - values.years[0].width) <= 1); }
   for (const l of values.links) { assert.ok(l.height >= 44); assert.equal(l.list, 'none'); assert.ok(l.decoration.includes('underline')); }
 }

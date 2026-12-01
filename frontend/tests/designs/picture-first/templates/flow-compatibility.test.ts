@@ -7,10 +7,11 @@ import { renderContentStory, renderContentContact } from '../../../../src/design
 import { site, library, imageUrl, content } from './fixture.ts';
 
 // Complete documents re-captured only after reviewing the authorized stylesheet diff:
-// shared short header (DES-SID-1/HDR-1), content track/opacity and typography (CNT-1/2).
+// shared short header (DES-SID-1/HDR-1), content track/opacity and typography (CNT-1/2),
+// and grid-spaced paragraphs with the row-headed hidden title (CNT-2/SUB-1).
 // Renderer structure and scripts remain guarded independently below. Story/contact
 // markup exceptions (SUB-1/CNT-2) have exact semantic tests in content-reading.test.ts.
-const golden = ['146ba7dfc7a46eaa86e847bd619555311ef71da1d372b8c91daaadfc8507016e','dd288d2c8d453d14cda3b4c1088e96bf35a3e4e4a1e42f5d30972a4f1647861d','8a7191a3fdb9d55884f79413e3690b88a8505d31d0b71ab8d4cf8364356b2be7','8f10ec87ad36af5df69fb66bcca632120aa181d6f6a100447a3ccd0e81c9021d','2451cc8dd678a1e7006f4935bfe4cde161157f41166bae6a80294d57d5335eb6'];
+const golden = ['146ba7dfc7a46eaa86e847bd619555311ef71da1d372b8c91daaadfc8507016e','27a4bfbc207f08dc06ae5fa33f1d09727a0947de6b5faa82990856d75412f5f2','70653955d441e22ab7c35bbadefae05299cd8d992566bb134447af05c9e63f7a','6201822aeb9d3d80fe26a39fe5d4721911d4fe1146740fb11d9f5acdf46c94a0','2451cc8dd678a1e7006f4935bfe4cde161157f41166bae6a80294d57d5335eb6'];
 test('DES-TPL-1: complete documents with reviewed content and shared stylesheet exceptions', async () => {
   const documents = [
     await renderMediaIndex(site, library, { title: 'Studies', categories: library.images.slice(0,3).map(i => ({ name:i.title, path:'/work/'+i.id, image:i.id })) }, imageUrl),

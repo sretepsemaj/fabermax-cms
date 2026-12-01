@@ -12,7 +12,7 @@ const contentStyles = `
 .c-track .g-photo img { max-height: 42svh; }
 .c-body { margin: .35rem 0 0; text-wrap: pretty; }
 .c-body, .c-text-body, .c-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
-.c-body p, .c-text-body p, .c-answer p { margin: 0; }
+.c-body p, .c-text-body p, .c-answer p { margin: 0; }\n.c-body, .c-text-body, .c-answer { display: grid; align-content: start; row-gap: 1em; }\n.c-answer { row-gap: .55rem; }\n.s-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n.s-title:has(> .s-hidden) .c-navigation { font-family: var(--display); font-size: 1.3rem; letter-spacing: 0; text-transform: none; gap: 0 1.6rem; }
 .c-text-sections { padding: 1rem var(--gx); max-width: 40rem; margin-inline: auto; }
 .c-text-sections:empty { padding: 0; }
 .c-text-section { margin-block: 2rem; }

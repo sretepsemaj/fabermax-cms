@@ -417,19 +417,21 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/inde
 
 ### DES-SUB-1
 
-**A page with pages under it links to them from its title.**
+**A page with pages under it is headed by a row of links to them.**
 When a published story or contact page has published pages under it in the menu (Mary's About
-has Selected press), that page and each page under it MUST show, below the page title, one row
-of links: the parent first, then each page under it in menu order, with the page being viewed
-marked as current. On a page under another, the parent's link in the header and in Menu MUST be
+has Background and study and Selected press), that page and each page under it MUST be headed by
+one row of links in the display face: the parent first, then each page under it in menu order,
+with the page being viewed marked as current. The row takes the place of the visible page title,
+so no page shows its name twice; the title stays for screen readers. On a page under another, the parent's link in the header and in Menu MUST be
 marked as current. Pages under another do not appear in the header or Menu themselves. A page
 with nothing under it shows no row.
 
-*Why:* the operator split Mary's About into About and Selected press; visitors need to move
-between them, and the stopgap "Read the press" link at the end of About goes once this row
-exists (a data step the operator runs after release).
+*Why:* the operator split Mary's About into About, Background and study, and Selected press;
+visitors need to move between them, the stopgap "Read the press" link at the end of About goes
+once this row exists (a data step the operator runs), and "About" above "ABOUT" read as the
+same word twice.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContentNavigation`; `frontend/src/designs/picture-first/templates/content/text.ts` `renderContentNavigation`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` · Verified by: `frontend/tests/designs/picture-first/content-reading.test.ts` (parent/child ordering/current state, menu/publication filtering, ID ties, childless/Contact omission, unchanged top-level navigation, escaping and href context); independent acceptance navigation checks. Executed and passed. Tests clone and split cms-live.json; fixtures and live data, including stopgap CTAs, are unchanged.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContentNavigation`; `frontend/src/designs/picture-first/templates/content/text.ts` `renderContentNavigation`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` · Verified by: `frontend/tests/designs/picture-first/content-reading.test.ts` (parent/child ordering/current state, row-headed hidden title, menu/publication filtering, ID ties, childless/Contact omission, unchanged top-level navigation, escaping and href context); independent acceptance navigation checks. Executed and passed. Tests clone and split cms-live.json; fixtures and live data, including stopgap CTAs, are unchanged.
 
 ### DES-CNT-1
 
@@ -450,7 +452,8 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/Cont
 **Text on About, Contact and Selected press reads as set out, not as a wall.**
 On story and contact pages, every text-section heading, list question (Mary's CV headings such as
 "Solo exhibitions") and link-list title MUST be set in the display face at least 1.3 times the
-body text size, with clear space above it. Each paragraph of a list answer MUST be its own item.
+body text size, with clear space above it. Each paragraph of a list answer MUST be its own item, with no more than one line of body text
+between one item and the next.
 A paragraph that begins with a year or a year range ("2011", "2012 - 2023") MUST show that year in
 its own column, the years aligned under one another, with the rest of the line beside it. Text
 lines MUST NOT run wider than 40rem. Link lists (Selected press, "See the work") MUST show as
@@ -461,7 +464,7 @@ be shown a second time.
 *Why:* the CV and press lists were many screens of same-size text in which the headings barely
 stood out, and "See the work" looked like a plain bullet list.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/text.ts` `bodyHtml`, `renderTextSections`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` · Verified by: `frontend/tests/designs/picture-first/content-reading.test.ts` (single/ranged year columns, exact escaped prose including separators, separate paragraphs, validated repeated-heading suppression, ordered press hrefs/labels); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (display headings >=1.3 body size, spacing, aligned fixed-width year columns, <=40rem prose, unbulleted underlined >=44px link rows at five screens and both motion settings); `frontend/tests/designs/picture-first/templates/content.test.ts`; `frontend/tests/designs/picture-first/templates/content-flexible.test.ts`. All named tests executed and passed.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/text.ts` `bodyHtml`, `renderTextSections`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` · Verified by: `frontend/tests/designs/picture-first/content-reading.test.ts` (single/ranged year columns, exact escaped prose including separators, separate paragraphs, validated repeated-heading suppression, ordered press hrefs/labels); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (display headings >=1.3 body size, spacing, CV entries at most one body line apart, aligned fixed-width year columns, <=40rem prose, unbulleted underlined >=44px link rows at five screens and both motion settings); `frontend/tests/designs/picture-first/templates/content.test.ts`; `frontend/tests/designs/picture-first/templates/content-flexible.test.ts`. All named tests executed and passed.
 
 ### DES-SID-1
 
