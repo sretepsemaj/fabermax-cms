@@ -23,13 +23,15 @@ test('DES-SUB-1: split parent/child order, current header and Menu, no Contact r
   for (const path of ['/about', '/about/selected-press']) {
     const html = await render(data, path);
     assert.equal(row(html), `<a href="/about"${path === '/about' ? ' aria-current="page"' : ''}>About</a><a href="/about/selected-press"${path.endsWith('selected-press') ? ' aria-current="page"' : ''}>Selected press</a>`);
-    assert.match(html, /<h1>[^<]+<\/h1><nav class="c-navigation"/);
+    // The row heads the page; the title stays for screen readers only, so the name is not shown twice.
+    assert.match(html, /<h1 class="s-hidden">[^<]+<\/h1><nav class="c-navigation"/);
     const header = html.match(/<header[^>]*>.*?<\/header>/)![0];
     assert.equal((header.match(/aria-current="page" href="\/about"/g) ?? []).length, 2);
     assert.doesNotMatch(header, /href="\/about\/selected-press"/);
   }
   assert.equal(row(await render(data, '/contact')), undefined);
   assert.equal(row(await render(original, '/about')), undefined);
+  for (const html of [await render(data, '/contact'), await render(original, '/about')]) assert.match(html, /<section class="s-title"><h1>[^<]+<\/h1>/);
   assert.deepEqual(data, before);
   assert.equal(contact.content.sections[1].id, 'imp_about_more_3');
   assert.ok(!about.content.sections.some((s: any) => ['imp_about_more_3', 'org_about_11'].includes(s.id)));
