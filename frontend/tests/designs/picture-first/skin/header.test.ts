@@ -32,6 +32,17 @@ test('DES-HDR-1: the logo replaces the name in every header, served like other p
   assert.match(await html(withLogo('Mary Silverwood logo'), '/about'), /<img src="[^"]+" alt="Mary Silverwood logo">/);
 });
 
+test('DES-HDR-1: the footer hides the written name when its settings say so', async () => {
+  const name = fixture.site.identity.site_name;
+  for (const path of ['/pastels', '/about', '/contact']) {
+    const hidden = (await html(withLogo(), path, { footer: { show_site_name: false } })).match(/<footer class="s-foot">(.*?)<\/footer>/)?.[1] ?? '';
+    assert.ok(hidden.startsWith('<nav aria-label="Pages">'), `${path}: footer starts with the page links`);
+    assert.ok(!hidden.includes(name), `${path}: name hidden`);
+    const shown = (await html(withLogo(), path, { footer: { show_site_name: true } })).match(/<footer class="s-foot">(.*?)<\/footer>/)?.[1] ?? '';
+    assert.ok(shown.includes(`<a class="s-name" href="/">${name}</a>`), `${path}: name shown`);
+  }
+});
+
 test('DES-HDR-1: Menu opens every page link under the header without script', async () => {
   for (const path of ['/pastels', '/about', '/contact']) {
     const doc = await html(fixture, path);

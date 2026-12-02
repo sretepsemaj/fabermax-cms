@@ -27,11 +27,14 @@ export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kin
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
   page?: PageHead; href?: (sitePath: string) => string; imageUrl?: (filePath: string) => string;
+  /** The site's footer settings; only whether to show the written name is used. */
+  footer?: { show_site_name: boolean };
 }): Promise<SitePageResult> {
   const translated = fromCms(input.site, input.pages, input.media), library = translated.library;
   // The logo is served like every other picture (DES-HDR-1).
   const site = translated.site.logo !== undefined && input.imageUrl
     ? { ...translated.site, logo: { ...translated.site.logo, src: input.imageUrl(translated.site.logo.src) } } : translated.site;
+  if (input.footer?.show_site_name === false) site.footerName = false;
   const pages = input.pages.filter(page => page.published);
   const page = pages.find(page => page.path === input.path);
   const options = { head: input.page, href: input.href };

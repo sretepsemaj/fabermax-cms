@@ -12,6 +12,8 @@ export interface SkinSite {
   nav: readonly { label: string; path: string }[];
   /** The site's logo, shown in place of the name in every header. */
   logo?: { src: string; alt: string };
+  /** False when the site's footer settings hide the written name. */
+  footerName?: boolean;
 }
 
 // Text input only. Attribute escaping is not URL scheme validation.
@@ -19,7 +21,7 @@ function escape(value: string): string {
   return value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 const name = (site: SkinSite) => `<a class="s-name" href="/">${escape(site.name)}</a>`;
-// Headers show the logo when the site has one; the footer keeps the written name.
+// Headers show the logo when the site has one; the footer shows the written name unless its settings hide it.
 const brand = (site: SkinSite) => site.logo === undefined ? name(site)
   : `<a class="s-name s-logo" href="/"><img src="${escape(site.logo.src)}" alt="${escape(site.logo.alt)}"></a>`;
 const links = (site: SkinSite) => site.nav.map(n => `<a href="${escape(n.path)}">${escape(n.label)}</a>`).join('');
@@ -40,7 +42,7 @@ export const pictureFirst = {
     return `<header class="s-head">${brand(site)}<nav class="s-nav" aria-label="Pages">${site.nav.map(n => `<a class="wide${current(n.path) ? ' on' : ''}"${current(n.path) ? ' aria-current="page"' : ''} href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}<details class="menu"><summary>Menu</summary><div class="s-menu">${site.nav.map(n => `<a${current(n.path) ? ' class="on" aria-current="page"' : ''} href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}</div></details></nav></header>`;
   },
   sharedFooter(site: SkinSite): string {
-    return `<footer class="s-foot">${name(site)}<nav aria-label="Pages">${links(site)}</nav>${site.tagline === '' ? '' : `<p>${escape(site.tagline)}</p>`}</footer>`;
+    return `<footer class="s-foot">${site.footerName === false ? '' : name(site)}<nav aria-label="Pages">${links(site)}</nav>${site.tagline === '' ? '' : `<p>${escape(site.tagline)}</p>`}</footer>`;
   },
   homeHeader(site: SkinSite): string {
     return `<header class="h-head">${brand(site)}${site.tagline === '' ? '' : `<p class="g-eyebrow">${escape(site.tagline)}</p>`}</header>`;

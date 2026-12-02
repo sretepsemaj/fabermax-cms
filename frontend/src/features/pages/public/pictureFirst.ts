@@ -2,6 +2,7 @@ import type { AstroGlobal } from 'astro';
 import type { SiteConfig } from '../../siteConfig/core/types';
 import { getCmsPages } from './api';
 import { getAllMedia } from '../../media/public/api';
+import { getFooterSettings } from '../../footer/public/api';
 import { getSsrApiBaseUrl } from '../../../lib/ssr';
 import { fromSitePath, withoutBasePath, withBasePath } from '../../../lib/publicPath';
 import { renderSitePage } from '../../../designs/picture-first/site';
@@ -18,7 +19,8 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
     (process.env.CMS_LOCAL_DEMO === 'true' && Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR))) return null;
   try {
     const apiBaseUrl = getSsrApiBaseUrl(Astro);
-    const [pages, media] = await Promise.all([getCmsPages({ apiBaseUrl }), getAllMedia({ apiBaseUrl })]);
+    const [pages, media, footer] = await Promise.all([getCmsPages({ apiBaseUrl }), getAllMedia({ apiBaseUrl }),
+      getFooterSettings({ apiBaseUrl }).catch(() => undefined)]);
     const sitePath = path.replace(/\/+$/, '') || '/';
     const page = pages.find(item => item.published && item.path === sitePath);
     const picture = !pages.some(item => item.path === sitePath) ? media.find(item =>
@@ -28,7 +30,8 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
       `/${item.collection}/${item.category}/${item.slug}` === sitePath) : undefined;
     const canonical = Astro.site ? new URL(fromSitePath(withoutBasePath(Astro.url.pathname)), Astro.site).href : Astro.url.href;
     const result = await renderSitePage({ site, pages, media, path: sitePath,
-      page: publicPageHead({ site, page, picture, canonical }), href: fromSitePath, imageUrl: withBasePath });
+      page: publicPageHead({ site, page, picture, canonical }), href: fromSitePath, imageUrl: withBasePath,
+      ...(footer ? { footer } : {}) });
     if (result.kind !== 'page') return null;
     const preview = /(?:^|\/)admin\/preview(?:\/|$)/.test(Astro.url.pathname);
     const member = Astro.locals.siteMember === true && Astro.isPrerendered === false && !preview && !process.env.CMS_EXPORT_SNAPSHOT_DIR;
