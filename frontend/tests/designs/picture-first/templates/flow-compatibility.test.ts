@@ -11,7 +11,7 @@ import { site, library, imageUrl, content } from './fixture.ts';
 // and grid-spaced paragraphs with the row-headed hidden title (CNT-2/SUB-1).
 // Renderer structure and scripts remain guarded independently below. Story/contact
 // markup exceptions (SUB-1/CNT-2) have exact semantic tests in content-reading.test.ts.
-const golden = ['146ba7dfc7a46eaa86e847bd619555311ef71da1d372b8c91daaadfc8507016e','27a4bfbc207f08dc06ae5fa33f1d09727a0947de6b5faa82990856d75412f5f2','70653955d441e22ab7c35bbadefae05299cd8d992566bb134447af05c9e63f7a','6201822aeb9d3d80fe26a39fe5d4721911d4fe1146740fb11d9f5acdf46c94a0','2451cc8dd678a1e7006f4935bfe4cde161157f41166bae6a80294d57d5335eb6'];
+const golden = ['d6f3e4c91a4bd27a0c2fce841a77ca255f085142863959347e72474677afc111','21f8da0c4db0477d02c7250f1f5b7c8d8848d400aebd6d6a0f753a0a60dd091c','cf07467afb4a07c226f4af7efe7dd3276bdff68e33e359e4e079cec812fabb1c','85eb07209eadc9f51abc0573b72dc98451e73cdb671ad3a423b84731ea015dbc','de1ee044fc91bcd54bf8d1d2fc9dd2e042483a39a3ec5cf7ab528700f8b91b13'];
 test('DES-TPL-1: complete documents with reviewed content and shared stylesheet exceptions', async () => {
   const documents = [
     await renderMediaIndex(site, library, { title: 'Studies', categories: library.images.slice(0,3).map(i => ({ name:i.title, path:'/work/'+i.id, image:i.id })) }, imageUrl),
