@@ -440,13 +440,15 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` 
 On Mary's About and Contact pages, at every tested screen size, with and without reduced motion,
 every scroll position from top to bottom (sampled at most a tenth of a screen apart) MUST show
 some of the page's own words or pictures, other than the header and footer, at least half
-visible. Each picture scene MUST take no more than one and a half screens of scrolling. Without
+visible. Each picture scene MUST take no more than one and a half screens of scrolling. Pictures
+on About and Contact MUST NOT fade in or out while scrolling; they stay fully shown. Without
 script, every picture and all words still show.
 
 *Why:* the operator found About and Contact "discombobulated": each picture scene took about two
-screens of scrolling, which on a sideways phone meant swiping through blank screens.
+screens of scrolling, which on a sideways phone meant swiping through blank screens. Later the
+operator asked for the pictures on these two pages to stop fading in and out.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` · Verified by: `frontend/tests/designs/picture-first/content-reading-screens.test.ts` "DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, both motion settings and without JavaScript" (executed and passed: local HTTP images, every endpoint and <=10%-viewport steps, bounded animation frames, real text/image intersections and ancestor opacity, scene heights <=1.5 viewports, no overflow, no-script reachability); `frontend/tests/designs/picture-first/motion/scroll.test.ts` (content-only effective opacity floor; unchanged driver values). Independent acceptance repeated phone-turned/laptop motion and no-script checks and passed. Tracks use 125svh minimum, 100svh on short sideways screens; arbitrary longer imported prose grows naturally without a height cap or clipping.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` · Verified by: `frontend/tests/designs/picture-first/content-reading-screens.test.ts` "DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, both motion settings and without JavaScript" (executed and passed: local HTTP images, every endpoint and <=10%-viewport steps, bounded animation frames, real text/image intersections and ancestor opacity, scene heights <=1.5 viewports, no overflow, no-script reachability); `frontend/tests/designs/picture-first/motion/scroll.test.ts` (content pictures fully opaque, content words keep the opacity floor; unchanged driver values). Independent acceptance repeated phone-turned/laptop motion and no-script checks and passed. Tracks use 125svh minimum, 100svh on short sideways screens; arbitrary longer imported prose grows naturally without a height cap or clipping.
 
 ### DES-CNT-2
 

@@ -40,7 +40,7 @@ async function still(page: Page,vars=false){
 async function sample(page: Page,id: string,reduced: boolean){
   const s=await bounded(page.locator('#'+id).evaluate(e=>{const b=e.getBoundingClientRect(),style=getComputedStyle(e);return {content:e.classList.contains('c-track'),p:Math.max(0,Math.min(1,-b.top/(b.height-innerHeight))),values:['--pic','--words'].map(k=>parseFloat(style.getPropertyValue(k))),opacity:[...e.querySelectorAll('.g-photo,.g-words')].map(x=>+getComputedStyle(x).opacity)};}),'sample');
   const expected=reduced?{pic:1,words:1}:sampleCurve(PICTURE_FIRST_CURVE,s.p);
-  for(const [i,v] of [expected.pic,expected.words].entries()){assert.ok(Math.abs(s.values[i]-v)<.002,JSON.stringify(s));assert.ok(Math.abs(s.opacity[i]-(s.content ? Math.max(.5,v) : v))<.002,JSON.stringify(s));}
+  for(const [i,v] of [expected.pic,expected.words].entries()){assert.ok(Math.abs(s.values[i]-v)<.002,JSON.stringify(s));assert.ok(Math.abs(s.opacity[i]-(s.content ? (i===0 ? 1 : Math.max(.5,v)) : v))<.002,JSON.stringify(s));}
 }
 async function progress(page: Page,id: string,p: number){await bounded(page.locator('#'+id).evaluate((e,p)=>{const b=e.getBoundingClientRect();scrollTo(0,scrollY+b.top+(b.height-innerHeight)*p);},p),'scroll');await settle(page);}
 test('DES-SCR-1 DES-SCR-1 DES-SCR-1: scroll fixtures at every screen and preference', async()=>{

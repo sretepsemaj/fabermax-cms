@@ -1,4 +1,4 @@
-/** Reading scenes grow for imported prose; only content changes its opacity floor.
+/** Reading scenes grow for imported prose; content pictures stay fully shown and only words keep an opacity floor.
  * @clause DES-CNT-1, DES-CNT-2, DES-SID-1, DES-SUB-1
  */
 const contentStyles = `
@@ -7,7 +7,7 @@ const contentStyles = `
 .c-page .s-head { flex-wrap: wrap; }
 .c-page .s-foot { grid-template-columns: none; }
 .c-page .c-track .g-stage { height: auto; min-height: 100svh; }
-.c-track .g-photo { opacity: max(.5, var(--pic, 1)); transform: none; }
+.c-track .g-photo { opacity: 1; transform: none; }
 .c-track .g-words { opacity: max(.5, var(--words, 1)); transform: none; text-align: left; justify-self: stretch; max-width: 34rem; margin-inline: auto; }
 .c-track .g-photo img { max-height: 42svh; }
 .c-body { margin: .35rem 0 0; text-wrap: pretty; }
