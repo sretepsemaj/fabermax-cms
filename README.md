@@ -2,7 +2,7 @@
 kind: readme
 domain: none
 status: current
-standard: 1.2.0
+standard: 1.3.0
 ---
 
 # FaberMax CMS
