@@ -34,6 +34,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-SID-1 | 4 Current |
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
 | [Picture First everywhere](#picture-first-everywhere) | DES-ALL-1, DES-TPL-6 | 2 Planned |
+| [Page title](#page-title) | DES-TTL-1 | 1 Planned |
 
 ## Screens
 
@@ -590,5 +591,23 @@ first page with a contact section; [DES-MAP-2](#des-map-2) covers content pages 
 details moving into [DES-CON-1](#des-con-1); [DES-TPL-1](#des-tpl-1), [DES-TPL-3](#des-tpl-3),
 [DES-SUB-1](#des-sub-1) and [DES-CNT-2](#des-cnt-2) say "content page" instead of "story or
 contact page".
+
+Status: Planned
+
+## Page title
+
+### DES-TTL-1
+
+**Each page chooses whether its title shows on the page.**
+Every page of a Picture First site MUST have a "Show the title on the page" setting, on unless
+turned off, saved with the page and set in the admin page editor; the admin MUST offer it only for
+Picture First sites. When it is off, the page's title MUST NOT be shown on the page on any of the
+five screens, and the page's own sections start right under the site header; the title MUST stay
+in the menu, the browser tab and the search-engine title, and MUST stay on the page as its main
+heading for screen readers, hidden from sight as DES-SUB-1 hides it. The page's title stays
+required. Classic sites draw exactly as before (DES-SWT-2).
+
+*Why:* on Mary's Contact page the big "Contact" title repeats what the visitor just tapped; the
+operator wants to choose this page by page, since another site may want the title shown.
 
 Status: Planned

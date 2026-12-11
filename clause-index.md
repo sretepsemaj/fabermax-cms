@@ -34,6 +34,7 @@ or an area to go to its rules below.
 |                     | [About and Contact](#about-and-contact)               | 4 | 4 | 0  | 0 |
 |                     | [Contact section](#contact-section)                   | 3 | 2 | 1  | 0 |
 |                     | [Picture First everywhere](#picture-first-everywhere) | 2 | 0 | 2  | 0 |
+|                     | [Page title](#page-title)                             | 1 | 0 | 1  | 0 |
 
 ## Every clause
 
@@ -275,3 +276,11 @@ Written in [designs.md, Picture First everywhere](frontend/src/designs/designs.m
 |---|---|---|---|---|
 | <a id="des-all-1"></a>[DES-ALL-1](frontend/src/designs/designs.md#des-all-1) | `9b59a1fd9bb5` | Planned | A Picture First site never shows a Classic page. | — |
 | <a id="des-tpl-6"></a>[DES-TPL-6](frontend/src/designs/designs.md#des-tpl-6) | `baf538f78265` | Planned | Pages use three templates: home, media and content. | — |
+
+#### Page title
+
+Written in [designs.md, Page title](frontend/src/designs/designs.md#page-title).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-ttl-1"></a>[DES-TTL-1](frontend/src/designs/designs.md#des-ttl-1) | `dc2cee4bd72d` | Planned | Each page chooses whether its title shows on the page. | — |
