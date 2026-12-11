@@ -32,7 +32,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Planned |
 | [Header](#header) | DES-HDR-1 | 1 Current |
 | [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-SID-1 | 4 Current |
-| [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 3 Planned |
+| [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
 | [Picture First everywhere](#picture-first-everywhere) | DES-ALL-1, DES-TPL-6 | 2 Planned |
 
 ## Screens
@@ -73,12 +73,16 @@ as the builder did, except where DES-TPL-2 says otherwise, for the gallery and H
 that DES-MOT-1 changes, for the header logo and page-title sizes that DES-HDR-1 changes,
 for the sharedHeader ancestor-current marking of DES-SUB-1, for the story and contact changes
 of DES-SUB-1, DES-CNT-1 and DES-CNT-2, and for the short-screen header and scene styles of
-DES-SID-1 (including embedded shared base and Home stylesheet changes).
+DES-SID-1 (including embedded shared base and Home stylesheet changes), and for DES-CON-2's
+ordered optional contact sections and their styles. CMS contact-template pages now use the same
+story drawing as content pages, preserving the saved order and page identity; the CMS contact
+template and choices remain. The public renderContentContact API remains supported, but is no
+longer the CMS route implementation.
 
 *Why:* the operator approved these pages at five screens in the builder; moving them must not
 change them.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` · Verified by: `frontend/tests/designs/picture-first/templates/content.test.ts` "DES-TPL-1: story escaping, document lookup, three/four pictures and nested validation", "DES-TPL-1: contact validates nested fields and preserves escaped static details"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` "DES-TPL-1: complete documents with reviewed content and shared stylesheet exceptions", "DES-TPL-1: Home, index, category and picture preserve pre-edit markup, content and scripts" (executed and passed; full-document hashes re-captured after reviewing the authorized CSS diff; separate pre-edit style-stripped fingerprints retain all markup/content/scripts). `frontend/tests/designs/picture-first/content-reading.test.ts` verifies the authorized story/contact markup and sharedHeader current-link changes (executed and passed). Base provenance verified: the saved pre-edit snapshot reconstructs Git tree `32e0060d1ac1db5b61fc919e331b840d422b7b71`, exactly the tree identified for commit `2d479fb` by the supplied FAS context. Its existing complete-document goldens also passed. The style-stripped expectations were captured from this base snapshot before implementation, not from candidate output.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` · Verified by: `frontend/tests/designs/picture-first/templates/content.test.ts` "DES-TPL-1: story escaping, document lookup, three/four pictures and nested validation", "DES-TPL-1: contact validates nested fields and preserves escaped static details"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` "DES-TPL-1: complete documents with reviewed content and shared stylesheet exceptions", "DES-TPL-1: Home, index, category and picture preserve pre-edit markup, content and scripts" (executed and passed; full-document hashes re-captured after reviewing the authorized CSS diff; separate pre-edit style-stripped fingerprints retain all markup/content/scripts). `frontend/tests/designs/picture-first/content-reading.test.ts` verifies the authorized story/contact markup and sharedHeader current-link changes (executed and passed). Base provenance verified: the saved pre-edit snapshot reconstructs Git tree `32e0060d1ac1db5b61fc919e331b840d422b7b71`, exactly the tree identified for commit `2d479fb` by the supplied FAS context. Its existing complete-document goldens also passed. The style-stripped expectations were captured from this base snapshot before implementation, not from candidate output. The DES-CON-2 stylesheet-only update retains those fingerprints and all five pre-edit full-document goldens in the same test by removing only its explicitly enumerated additive contact CSS before comparison. `frontend/tests/designs/picture-first/contact-sections.test.ts` verifies the newly authorized CMS route and order.
 
 ### DES-TPL-2
 
@@ -202,46 +206,55 @@ other sections are not drawn; their content is on About and Contact); a gallery 
 those pages in menu order and each cover the first picture of its gallery; any other gallery page
 becomes its gallery; a gallery picture's path becomes its picture page, linking back to its
 gallery and asking through the contact page; a content page becomes a story page; a contact page
-becomes the contact page. A path with no page is not found. A page the designs cannot draw
+uses the same story drawing with its ordered optional contact sections (DES-CON-2), retaining the
+CMS contact template. A path with no page is not found. A page the designs cannot draw
 faithfully is reported and left to Classic, never drawn with parts missing.
 
 *Why:* switching a site must give every one of its pages the new look, and must never lose content.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-1: Mary routing, Featured selection, menu covers and collection-aware pieces"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-1: Mary routing, Featured selection, menu covers and collection-aware pieces"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (ordered contacts on both CMS page templates; unrelated picture/text fallbacks retained).
 
 ### DES-MAP-2
 
 **A page shows what the CMS holds, nothing invented and nothing dropped.**
 Story and contact pages MUST be made from the page's own sections in order: a section with a
 photo becomes a picture section, a text section becomes text, a list of links becomes links, and
-contact details (email, phone, address, hours) become the contact details; text is kept exactly
-as written, paragraphs split at blank lines. Pictures beside text are only the photos the page
-itself holds.
+contact_visit sections from both content and contact pages become ordered contact sections, with
+all fields optional (DES-CON-1). They may repeat before, between or after supported sections;
+contact sections themselves impose no position, count or required-field restrictions. Older typed
+contact_intro and contact_details content is retained. Text is kept exactly as written, paragraphs
+split at blank lines. Pictures beside text are only the photos the page itself holds. The unrelated
+four-picture limit and picture-after-prose fallback remain; contact sections neither count as
+story pictures nor cause that fallback.
 
 *Why:* the operator chose to follow the CMS: what is edited in the admin is what visitors see.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-2 DES-PAG-1: typed sections, escaping, SEO precedence and prefixed context"
+Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-2 DES-PAG-1: typed sections, escaping, SEO precedence and prefixed context"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (moved Mary, order, repetition, empty values, nested security and immutable input).
 
 ### DES-MAP-3
 
 **Section photos are drawn like gallery pictures, but never shown as pieces.**
 A photo a page section uses MUST be found among the site's public pictures by its file path and
-drawn at its own size and alt text; it never appears in a gallery, on Home or as a picture page.
+drawn at its own size and alt text (a contact section's explicit alt takes precedence over the
+media record's alt); it never appears in a gallery, on Home or as a picture page.
 
 *Why:* About and Contact show the artist's portrait and the contact photo, which are not for sale.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/page-photos.ts` `pagePhotos` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"
+Status: Current · Implemented by: `frontend/src/designs/picture-first/page-photos.ts` `pagePhotos` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (contact photo alt and image callback).
 
 ### DES-TPL-3
 
 **Story and contact pages fit any amount of content.**
 A story page MUST accept zero to four picture sections and any text after them; a contact page
-MAY carry text sections after its details. With three or four picture sections and no contact
-text, the HTML stays exactly the builder's.
+MAY carry text before or after its contact sections, drawn through the same story renderer.
+Contact sections remain ordered among supported pictures and text without relaxing the unrelated
+picture/text restrictions. With three or four picture sections and no contact text, the HTML
+stays exactly the builder's except the styles and reading changes authorized by DES-TPL-1.
+The public renderContentContact renderer still accepts its legacy details and trailing text.
 
 *Why:* About has one portrait and many text blocks; Press has no pictures at all.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/templates/content/text.ts` `bodyHtml`, `renderTextSections` · Verified by: `frontend/tests/designs/picture-first/templates/content-flexible.test.ts` "DES-TPL-3: zero through four pictures, fifth rejected, exact paragraph parts"; "DES-TPL-3: contact trailing text kinds, ordering, links and nested validation"
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/templates/content/text.ts` `bodyHtml`, `renderTextSections` · Verified by: `frontend/tests/designs/picture-first/templates/content-flexible.test.ts` "DES-TPL-3: zero through four pictures, fifth rejected, exact paragraph parts"; "DES-TPL-3: contact trailing text kinds, ordering, links and nested validation"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (ordered contact/text and contact/picture interleaving; no fifth-picture or general picture reordering expansion).
 
 ### DES-PAG-1
 
@@ -303,7 +316,7 @@ page of Mary Silverwood's live site MUST be drawn in Picture First, none left to
 
 *Why:* her live About and Contact pages use these sections and were still drawn in Classic.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections` · Verified by: `frontend/tests/designs/picture-first/mary-live.test.ts`; `frontend/tests/designs/picture-first/mary-live-screens.test.ts` (executed and passed; Chromium, ten screen/motion cases)
+Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections` · Verified by: `frontend/tests/designs/picture-first/mary-live.test.ts`; `frontend/tests/designs/picture-first/mary-live-screens.test.ts` (executed and passed; Chromium, ten screen/motion cases); `frontend/tests/designs/picture-first/contact-sections.test.ts` and `frontend/tests/designs/picture-first/content-reading-screens.test.ts` verify the additionally authorized moved contact without changing picture-scene, question or CTA mapping.
 
 ### DES-TPL-4
 
@@ -313,7 +326,7 @@ heading; with a heading it stays exactly as today.
 
 *Why:* three of the four parts of her About story have no heading, and none may be invented.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/index.ts` `StorySection`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory` · Verified by: `frontend/tests/designs/picture-first/templates/mary-details.test.ts` (executed and passed); independent acceptance exact HTML comparisons (executed and passed)
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/index.ts` `StorySection`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory` · Verified by: `frontend/tests/designs/picture-first/templates/mary-details.test.ts` (executed and passed); independent acceptance exact HTML comparisons (executed and passed); `frontend/tests/designs/picture-first/contact-sections.test.ts` verifies the unchanged picture behavior while contacts interleave without becoming picture scenes.
 
 ### DES-TPL-5
 
@@ -414,7 +427,7 @@ pages below the header, without script.
 *Why:* the operator wants Mary's own logo on every page, the page titles were larger than her
 name, and her site should look the same on a phone in dark mode as on a laptop.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/skin/base.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Home.css.ts` `shortHeader`; `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/skin/header.test.ts` "DES-HDR-1: the logo replaces the name in every header, served like other pictures", "DES-HDR-1: without a logo the header still shows the written name", "DES-HDR-1: the footer hides the written name when its settings say so", "DES-HDR-1: page titles are never larger than the logo on any screen"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (pre-edit markup/content/scripts preserved for representative inputs without ancestor-current changes; reviewed shared stylesheet fingerprints); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` "DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, both motion settings and without JavaScript" (including logo and written-name headers at 844x390). The title-versus-logo unit test now interprets compound max-height conditions and independently checks tall sideways headers remain unchanged. All named tests executed and passed.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/skin/base.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Home.css.ts` `shortHeader`; `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/skin/header.test.ts` "DES-HDR-1: the logo replaces the name in every header, served like other pictures", "DES-HDR-1: without a logo the header still shows the written name", "DES-HDR-1: the footer hides the written name when its settings say so", "DES-HDR-1: page titles are never larger than the logo on any screen"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (pre-edit markup/content/scripts preserved for representative inputs without ancestor-current changes; reviewed shared stylesheet fingerprints); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` "DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, both motion settings and without JavaScript" (including logo and written-name headers at 844x390). The title-versus-logo unit test now interprets compound max-height conditions and independently checks tall sideways headers remain unchanged. All named tests executed and passed. CMS contact pages now share story drawing; the moved-contact browser matrix in `frontend/tests/designs/picture-first/content-reading-screens.test.ts` retains the title/logo and short-header checks.
 
 ## About and Contact
 
@@ -434,7 +447,7 @@ visitors need to move between them, the stopgap "Read the press" link at the end
 once this row exists (a data step the operator runs), and "About" above "ABOUT" read as the
 same word twice.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContentNavigation`; `frontend/src/designs/picture-first/templates/content/text.ts` `renderContentNavigation`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` · Verified by: `frontend/tests/designs/picture-first/content-reading.test.ts` (parent/child ordering/current state, row-headed hidden title, menu/publication filtering, ID ties, childless/Contact omission, unchanged top-level navigation, escaping and href context); independent acceptance navigation checks. Executed and passed. Tests clone and split cms-live.json; fixtures and live data, including stopgap CTAs, are unchanged.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContentNavigation`; `frontend/src/designs/picture-first/templates/content/text.ts` `renderContentNavigation`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` · Verified by: `frontend/tests/designs/picture-first/content-reading.test.ts` (parent/child ordering/current state, row-headed hidden title, menu/publication filtering, ID ties, childless/Contact omission, unchanged top-level navigation, escaping and href context); independent acceptance navigation checks. Executed and passed. Tests clone and split cms-live.json; fixtures and live data, including stopgap CTAs, are unchanged. CMS contact navigation is now drawn by renderContentStory; renderContentContact retains the public renderer contract. `frontend/tests/designs/picture-first/contact-sections.test.ts` verifies page identity is not replaced by contact headings.
 
 ### DES-CNT-1
 
@@ -450,7 +463,7 @@ script, every picture and all words still show.
 screens of scrolling, which on a sideways phone meant swiping through blank screens. Later the
 operator asked for the pictures on these two pages to stop fading in and out.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` · Verified by: `frontend/tests/designs/picture-first/content-reading-screens.test.ts` "DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, both motion settings and without JavaScript" (executed and passed: local HTTP images, every endpoint and <=10%-viewport steps, bounded animation frames, real text/image intersections and ancestor opacity, scene heights <=1.5 viewports, no overflow, no-script reachability); `frontend/tests/designs/picture-first/motion/scroll.test.ts` (content pictures fully opaque, content words keep the opacity floor; unchanged driver values). Independent acceptance repeated phone-turned/laptop motion and no-script checks and passed. Tracks use 125svh minimum, 100svh on short sideways screens; arbitrary longer imported prose grows naturally without a height cap or clipping.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` (public API); `frontend/src/designs/picture-first/templates/content/text.ts` `renderTextSections` (ordered CMS contacts) · Verified by: `frontend/tests/designs/picture-first/content-reading-screens.test.ts` "DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, both motion settings and without JavaScript" (executed and passed: local HTTP images, every endpoint and <=10%-viewport steps, bounded animation frames, real text/image intersections and ancestor opacity, scene heights <=1.5 viewports, no overflow, no-script reachability); `frontend/tests/designs/picture-first/motion/scroll.test.ts` (content pictures fully opaque, content words keep the opacity floor; unchanged driver values). Independent acceptance repeated phone-turned/laptop motion and no-script checks and passed. Tracks use 125svh minimum, 100svh on short sideways screens; arbitrary longer imported prose grows naturally without a height cap or clipping. Ordered CMS contact sections use normal-flow, fully opaque photos in renderTextSections; renderContentContact remains the public legacy renderer, not the CMS route. The same browser test now moves Mary's contact after text and checks every photo has effective opacity 1.
 
 ### DES-CNT-2
 
@@ -469,7 +482,7 @@ be shown a second time.
 *Why:* the CV and press lists were many screens of same-size text in which the headings barely
 stood out, and "See the work" looked like a plain bullet list.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/text.ts` `bodyHtml`, `renderTextSections`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` · Verified by: `frontend/tests/designs/picture-first/content-reading.test.ts` (single/ranged year columns, exact escaped prose including separators, separate paragraphs, validated repeated-heading suppression, ordered press hrefs/labels); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (display headings >=1.3 body size, spacing, CV entries at most one body line apart, aligned fixed-width year columns, <=40rem prose, unbulleted underlined >=44px link rows at five screens and both motion settings); `frontend/tests/designs/picture-first/templates/content.test.ts`; `frontend/tests/designs/picture-first/templates/content-flexible.test.ts`. All named tests executed and passed.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/text.ts` `bodyHtml`, `renderTextSections`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` · Verified by: `frontend/tests/designs/picture-first/content-reading.test.ts` (single/ranged year columns, exact escaped prose including separators, separate paragraphs, validated repeated-heading suppression, ordered press hrefs/labels); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (display headings >=1.3 body size, spacing, CV entries at most one body line apart, aligned fixed-width year columns, <=40rem prose, unbulleted underlined >=44px link rows at five screens and both motion settings); `frontend/tests/designs/picture-first/templates/content.test.ts`; `frontend/tests/designs/picture-first/templates/content-flexible.test.ts`; `frontend/tests/designs/picture-first/contact-sections.test.ts`. The moved-contact browser matrix also checks contact headings, prose and all links; legacy public-renderer assertions remain. All named tests executed and passed.
 
 ### DES-SID-1
 
@@ -484,7 +497,7 @@ turned, laptop) keep their header.
 *Why:* on Mary's site turned sideways, the header took about a quarter of the 390px screen, the
 page links were tiny, and pictures and words were squeezed into what was left.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/base.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Home.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (844x390 headers <=70.2px with logo and written name, >=13px/44px page links, >=15px body, each image and its words fully inside the viewport together); `frontend/tests/designs/picture-first/skin/header.test.ts` (compound short rule does not change tall sideways logo/title sizing); `frontend/tests/designs/picture-first/screens/resolve-screen-media.test.ts`; `frontend/tests/designs/picture-first/screens/stylesheet-check.test.ts`; independent acceptance short-screen checks. All named tests executed and passed.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/base.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Home.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (844x390 headers <=70.2px with logo and written name, >=13px/44px page links, >=15px body, each image and its words fully inside the viewport together); `frontend/tests/designs/picture-first/skin/header.test.ts` (compound short rule does not change tall sideways logo/title sizing); `frontend/tests/designs/picture-first/screens/resolve-screen-media.test.ts`; `frontend/tests/designs/picture-first/screens/stylesheet-check.test.ts`; independent acceptance short-screen checks. The browser test now additionally checks ordered contact link targets, photo/details arrangement and fully opaque photos, retaining About and Selected press regressions. All named tests executed and passed.
 
 ## Contact section
 
@@ -494,7 +507,7 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/base
 A content page MAY hold a contact section, anywhere among its other sections. Its fields are a
 heading, text, a picture with its alt text, a name, a phone number, an email address, an address,
 opening hours (or words such as "by appointment"), any number of social links (each a label and
-a link), a button (a label and a link), and whether to show a map of the address. Every field,
+a link), and a button (a label and a link). Every field,
 the heading included, MAY be left empty, and a section with every field empty MUST save like any
 other, with no warning. The backend MUST check each field's kind on every save (an email address
 is an email address, a link is a safe link) and MUST refuse fields it does not know. The admin
@@ -505,7 +518,7 @@ sections, with no new database columns.
 operator wants one simple contact section that can hold everything a contact page needs and sit
 wherever it is put.
 
-Status: Planned
+Status: Current · Implemented by: backend/app/cms/slot_layouts/templates/next_step/contact_visit.py (CONTACT_VISIT, optional slots and generated-form metadata); backend/app/schemas/page_content/slot_section.py (SlotSection.compile_layout, strict contact-only unknown-field and mailto/tel validation); backend/app/cms/slot_layouts/values.py (check_values, unchanged shared nested kind and safe-link validation); `frontend/src/designs/picture-first/sections.ts` `mapSections` · Spans: `backend/app/cms/slot_layouts`, `backend/app/schemas/page_content` · Verified by: backend/tests/schemas/page_content/test_contact_visit.py (temporary-database create/update/read, optional slot kinds and admin metadata, malformed/unknown/unsafe rejection, frozen d60c529 versus saved Classic Astro output including scoped CSS for all three variants); `frontend/tests/designs/picture-first/contact-sections.test.ts` (empty, populated and malformed nested values). Executed and passed; no new columns or admin form code.
 
 ### DES-CON-2
 
@@ -520,11 +533,12 @@ page keeps its own title, description and address for search engines.
 *Why:* the five-screen look is the reason Picture First exists; a contact section that only works
 in one position or with every field filled in is what broke Mary's Contact page.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContactSection`; `frontend/src/designs/picture-first/templates/content/text.ts` `renderTextSections`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` · Verified by: `frontend/tests/designs/picture-first/contact-sections.test.ts` (moved Mary, content/contact pages, ordered/repeated/empty/phone-only/full contacts, photo alt, escaping, nested security, callbacks and unchanged page metadata); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (real Chromium, all five exact sizes, both motion settings, <=10% scroll samples, no overflow, opaque photos, readable headings/prose/links, 44px contact links, wide/upright arrangement, short header and scene fit, no-script reachability, About and Selected press regressions). Executed and passed; Astro check reports zero errors and Astro build completes.
 
 ### DES-CON-3
 
 **The map loads only when asked for.**
+A contact section MAY choose whether to show a map of the address.
 When a contact section has an address and its map is turned on, it MUST show a small map
 picture of the address with an "Open in Maps" link; a live map MUST load only after the visitor
 taps it, so the page makes no request to a map service before then. With no address, no map is

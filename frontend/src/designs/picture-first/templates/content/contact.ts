@@ -32,7 +32,11 @@ export async function renderContentContact(site: SkinSite, library: Library, con
     if (!d || typeof d !== 'object' || Array.isArray(d)) throw Error(`Content: invalid ${field}`);
     return `<dt>${esc(text(d.label, `${field}.label`))}</dt><dd>${esc(text(d.text, `${field}.text`))}</dd>`;
   }).join('');
-  const sections = renderTextSections(content.textSections, contentLink(library, document => document.original), content.title);
+  const sections = renderTextSections(content.textSections, contentLink(library, document => document.original), content.title, id => {
+    const image = library.images.find(im => im.id === id);
+    if (!image) throw Error(`Content: missing contact image ${id}`);
+    return { image, src: imageUrl(image) };
+  });
   const src = esc(text(imageUrl(image), 'image URL'));
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Content);
   return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head><body class="g-body c-page c-contact-page">${pictureFirst.sharedHeader(site,currentPath)}<section class="s-title"><h1${content.navigation === undefined ? '' : ' class="s-hidden"'}>${title}</h1>${renderContentNavigation(content.navigation)}${content.intro === undefined ? '' : `<p>${esc(content.intro)}</p>`}</section><main><div class="c-scenes"><section class="g-track c-track"><div class="g-stage"><figure class="g-photo"><img src="${src}" width="${image.width}" height="${image.height}" alt="${esc(image.alt)}"></figure><div class="g-words"><dl class="c-details">${details}</dl><p class="g-ask"><a href="${esc(email)}">Email →</a></p></div></div></section></div>${content.textSections === undefined ? '' : `<div class="c-text-sections">${sections}</div>`}</main>${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);

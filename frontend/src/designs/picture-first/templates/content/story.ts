@@ -14,7 +14,7 @@ const text = (v: unknown, f: string): string => { if (typeof v !== 'string' || !
 const object = (v: unknown, f: string): any => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw Error(`Content: invalid ${f}`); return v; };
 const optional = (v: unknown, f: string): string => { if (v === undefined) return ''; if (typeof v !== 'string') throw Error(`Content: invalid ${f}`); return esc(v); };
 /** Render validated story data without reading originals.
- * @clause DES-CNT-1, DES-SUB-1, DES-TPL-1, DES-TPL-3, DES-TPL-4
+ * @clause DES-CNT-1, DES-CON-2, DES-SUB-1, DES-TPL-1, DES-TPL-3, DES-TPL-4
  */
 export async function renderContentStory(site: SkinSite, library: Library, content: ContentStoryContent, imageUrl: (image: LibraryImage) => string, documentUrl: (document: LibraryDocument) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const errors = checkContent(contentStoryTemplate, content);
@@ -34,8 +34,32 @@ export async function renderContentStory(site: SkinSite, library: Library, conte
     for (const key of ['width','height'] as const) if (!Number.isInteger(image[key]) || image[key] <= 0) throw Error(`Content: invalid ${f}.image.${key}`);
     const src = text(imageUrl(image), `${f}.image URL`);
     return `<section class="g-track c-track"><div class="g-stage"><figure class="g-photo"><img src="${esc(src)}" width="${image.width}" height="${image.height}" alt="${esc(image.alt)}"></figure><div class="g-words"><p class="g-eyebrow">${esc(label)}</p>${heading}<div class="c-body">${body}</div>${s.link === undefined ? '' : `<p class="g-ask">${link(s.link, `${f}.link`)}</p>`}</div></div></section>`;
-  }).join('');
-  const sections = renderTextSections(content.textSections, link, content.title);
+  });
+  const photo = (id: string) => {
+    const image = library.images.find(im => im.id === id);
+    if (!image) throw Error(`Content: missing contact image ${id}`);
+    return { image, src: imageUrl(image) };
+  };
+  const sections = (content.textSections ?? []).map(s => renderTextSections([s], link, content.title, photo));
+  let main = `<div class="c-scenes">${scenes.join('')}</div><div class="c-text-sections">${sections.join('')}</div>`;
+  if (content.order !== undefined) {
+    if (!Array.isArray(content.order) || content.order.length !== scenes.length + sections.length) throw Error('Content: invalid section order');
+    const next = { picture: 0, text: 0 };
+    let proseSeen = false;
+    const groups: { kind: 'picture' | 'text'; html: string }[] = [];
+    for (const entry of content.order) {
+      if (!entry || !['picture', 'text'].includes(entry.kind) || !Number.isInteger(entry.index) || entry.index !== next[entry.kind]++) throw Error('Content: invalid section order entry');
+      if (entry.kind === 'picture' && proseSeen) throw Error('Content: picture after prose cannot be reordered');
+      if (entry.kind === 'text' && content.textSections![entry.index]?.kind !== 'contact') proseSeen = true;
+      const html = (entry.kind === 'picture' ? scenes : sections)[entry.index];
+      if (html === undefined) throw Error('Content: missing section order entry');
+      if (!html) continue;
+      const last = groups.at(-1);
+      if (last?.kind === entry.kind) last.html += html;
+      else groups.push({ kind: entry.kind, html });
+    }
+    main = groups.map(g => `<div class="${g.kind === 'picture' ? 'c-scenes' : 'c-text-sections'}">${g.html}</div>`).join('');
+  }
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Content);
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head><body class="g-body c-page">${pictureFirst.sharedHeader(site,currentPath)}<section class="s-title"><h1${content.navigation === undefined ? '' : ' class="s-hidden"'}>${title}</h1>${renderContentNavigation(content.navigation)}${content.intro === undefined ? '' : `<p>${intro}</p>`}</section><main><div class="c-scenes">${scenes}</div><div class="c-text-sections">${sections}</div></main>${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head><body class="g-body c-page">${pictureFirst.sharedHeader(site,currentPath)}<section class="s-title"><h1${content.navigation === undefined ? '' : ' class="s-hidden"'}>${title}</h1>${renderContentNavigation(content.navigation)}${content.intro === undefined ? '' : `<p>${intro}</p>`}</section><main>${main}</main>${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);
 }

@@ -1,5 +1,5 @@
 /** Reading scenes grow for imported prose; content pictures stay fully shown and only words keep an opacity floor.
- * @clause DES-CNT-1, DES-CNT-2, DES-SID-1, DES-SUB-1
+ * @clause DES-CNT-1, DES-CNT-2, DES-CON-2, DES-SID-1, DES-SUB-1
  */
 const contentStyles = `
 .c-track { height: auto; min-height: 125svh; position: relative; }
@@ -15,6 +15,17 @@ const contentStyles = `
 .c-body p, .c-text-body p, .c-answer p { margin: 0; }\n.c-body, .c-text-body, .c-answer { display: grid; align-content: start; row-gap: 1em; }\n.c-answer { row-gap: .55rem; }\n.s-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n.s-title:has(> .s-hidden) .c-navigation { font-family: var(--display); font-size: 1.3rem; letter-spacing: 0; text-transform: none; gap: 0 1.6rem; }
 .c-text-sections { padding: 1rem var(--gx); max-width: 40rem; margin-inline: auto; }
 .c-text-sections:empty { padding: 0; }
+.c-text-sections:has([data-kind="contact"]) { max-width: none; }
+.c-text-sections:has([data-kind="contact"]) > .c-text-section { max-width: 40rem; margin-inline: auto; }
+.c-text-sections > .c-text-section[data-kind="contact"] { max-width: 76rem; display: grid; gap: 2rem; align-items: center; }
+.c-contact-photo { margin: 0; opacity: 1; transform: none; }
+.c-contact-photo img { display: block; width: auto; height: auto; max-width: 100%; max-height: 70svh; margin-inline: auto; object-fit: contain; opacity: 1; }
+.c-contact-details { min-width: 0; max-width: 40rem; }
+.c-contact-details .c-text-body { margin-block: .75rem; }
+.c-contact-details a { display: flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
+@media (--sideways) {
+  .c-text-section[data-kind="contact"]:has(.c-contact-photo):has(.c-contact-details) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+}
 .c-text-section { margin-block: 2rem; }
 .c-text-section h2, .c-text-section dt { font-family: var(--display); font-size: 1.5rem; font-weight: 500; line-height: 1.2; margin: 2rem 0 .75rem; }
 .c-answer { margin: .5rem 0 2rem; }

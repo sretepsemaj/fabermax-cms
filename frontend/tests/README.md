@@ -22,6 +22,8 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `features/siteConfig/admin/forms/siteConfigForm.test.ts` | DES-SET-1/2 saved form settings and admin controls |
 | `designs/picture-first/public-head.test.ts` | DES-SWT-1: pure metadata precedence, pieces and escaped rendering |
 | `features/pages/public/pictureFirst.test.ts` | DES-SWT-1/2: production Vite boundary tests, eligibility, fallbacks and four branch positions |
+| `designs/picture-first/contact-sections.test.ts` | DES-CON-1/2: cloned cms-live moved contact, both page templates, ordered/repeated/empty/phone-only/full sections, nested security, callbacks, metadata and unchanged picture restrictions |
+| `designs/picture-first/content-reading-screens.test.ts` | DES-CON-2, DES-CNT-1/2, DES-SID-1: moved Contact plus About/Selected press, five sizes and both motion settings, dense sampling, opaque photos, 44px links, arrangement and no-script reachability |
 | `designs/picture-first/site.test.ts` | DES-MAP-1..3, DES-PAG-1: published routing, fixture sections, isolated photos, fallbacks, typed sections and SEO precedence |
 | `designs/picture-first/site-screens.test.ts` | DES-SCR-1, DES-MAP-2: mapped Mary About, Press and Contact, ten screen/motion cases, local images and below-fold text |
 | `designs/picture-first/cms.test.ts` | DES-CMS-1, DES-CMS-2: Mary conversion, navigation, diagnostics and Featured selection |
@@ -58,3 +60,40 @@ No sites, defaults or stored settings were switched. The Classic picture route a
 adds exactly one caught site-settings request, but no new page/media-list requests.
 DES-SWT-1/2 remain Planned: the adapter is outside the documented source root and
 the picture-route exception does not meet DES-SWT-2's zero-extra-load requirement.
+
+## Optional ordered contact evidence — fab-fmcms-17, 2026-12-11
+
+Executed offline, with temporary databases and writable copies under `/tmp`:
+
+- Backend gate: `cd backend && python -m pytest`: 2186 passed, 3 existing PostgreSQL-only
+  skips (no PostgreSQL test URL), including 26 new contact cases. No browser or type check skipped.
+- Backend lint gate: `cd backend && ruff check .` and `pyright`; the initial new-test import
+  formatting and email-pattern grouping findings were corrected, then both passed with zero errors.
+- Frontend check gate: `npm run check` (Astro, zero errors) and `npm run build`.
+- Frontend tests gate: the documented design-suite command above, 132 passed, none skipped,
+  including real Chromium. This gate is separate from the focused acceptance commands.
+- `node /fas/acceptance/run.mjs backend` passed: independent temporary-database API tests and
+  a real Astro build compared saved Classic output byte-for-byte in all three variants.
+- `node /fas/acceptance/run.mjs frontend` passed: independent behavior, seven specifically named
+  regression files and Astro check with zero errors.
+- `node /fas/acceptance/run.mjs screens`: independent moved-contact behavior, the ten-case
+  Chromium matrix and the named repository content-reading browser regression passed. Its final
+  documentation stage is **blocked by the immutable script**, not counted as passing: in
+  `/fas/acceptance/run.mjs`, `clause()` searches `rest.slice(1)` for a heading, which matches the
+  remaining `## DES-CON-1` at offset zero, so it returns only `#` for every clause. The first
+  Current assertion therefore fails regardless of the actual spec. The supplied input was not
+  edited. This extraction defect needs an operator correction before that acceptance can pass.
+- FAS `index --root /work` regenerated clause hashes, declaration tags and source README
+  mappings; `check --root /work` passed. Built/Rebuilt history records the final clause hashes.
+
+The backend regression is `backend/tests/schemas/page_content/test_contact_visit.py`. Its frozen
+source/CSS fixture comes from d60c529 as supplied in the independent acceptance input (and matches
+our pre-edit layout), never from the extended layout. Its Classic build exists only in a temporary
+copy. Shared validation and the Classic renderer are unchanged. Backend implementation paths and
+Python declaration names are explicit in DES-CON-1; generated declaration mappings cover the
+repository's documented TypeScript source root, with the backend folders declared as Spans.
+
+The public-renderer compatibility test retains all pre-edit full-document hashes, stripping only
+an explicitly enumerated additive contact stylesheet before comparison; it does not regenerate
+expectations from candidate markup. Existing provenance-based style-stripped fingerprints remain.
+All Mary JSON and image fixtures remain immutable. No map is implemented or requested.
