@@ -13,7 +13,7 @@ export function pagePhotos(library: Library, media: MediaPublicItem[]) {
   const local: Library = { ...library, images };
   return {
     library: local,
-    add(photo: unknown, context: string): string {
+    add(photo: unknown, context: string, preferSectionAlt = false): string {
       const value = photo as { path?: unknown; alt?: unknown; link?: unknown } | null;
       const path = value?.path;
       if (value?.link != null && value.link !== '') throw new MappingError(`${context}: photo ${String(path)} link cannot be represented`);
@@ -21,7 +21,7 @@ export function pagePhotos(library: Library, media: MediaPublicItem[]) {
       if (!item) throw new MappingError(`${context}: missing photo ${String(path)}`);
       const { width, height } = item;
       if (!Number.isInteger(width) || !Number.isInteger(height) || width! <= 0 || height! <= 0) throw new MappingError(`${context}: photo ${String(path)} has unusable dimensions`);
-      const alt = nonblank(item.alt_text) ? item.alt_text : nonblank(value?.alt) ? value.alt : item.title;
+      const alt = preferSectionAlt && nonblank(value?.alt) ? value.alt : nonblank(item.alt_text) ? item.alt_text : nonblank(value?.alt) ? value.alt : item.title;
       if (!nonblank(alt)) throw new MappingError(`${context}: photo ${String(path)} has no usable alt text or title`);
       let id = `page-photo:${item.id}:${local.images.length}`;
       while (local.images.some(image => image.id === id)) id += ':';

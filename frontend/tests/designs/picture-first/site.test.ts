@@ -57,7 +57,7 @@ test('DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos a
       for (const value of values) { const next = doc.indexOf(esc(value), pos); assert.ok(next >= pos, value); pos = next + esc(value).length; }
       if ((v.story || v.body)?.includes('\n\n')) for (const part of (v.story || v.body).split('\n\n')) assert.ok(doc.includes(`<p>${esc(part)}</p>`) || doc.includes(`<p class="c-year-row">${esc(part)}</p>`));
     }
-    if (path === '/contact') { assert.match(doc, /<dt>Email<\/dt>/); assert.match(doc, /<dt>Phone<\/dt>/); assert.match(doc, /mailto:joyce@joycerobins.com/); assert.ok(doc.indexOf('class="c-details"') < doc.indexOf('I started representing Mary')); }
+    if (path === '/contact') { assert.match(doc, /<a href="mailto:joyce@joycerobins.com">/); assert.match(doc, /<a href="tel:[^"]+">/); assert.ok(doc.indexOf('class="c-contact-details"') < doc.indexOf('I started representing Mary')); }
   }
   assert.deepEqual(fixture, before);
   const alt = fresh(), portrait = alt.media.find((i: any) => i.file_path.endsWith('/portrait.webp'));
@@ -89,7 +89,7 @@ test('DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries', async (
     (p: any) => p.content.sections.push({ type: 'thumbnail_grid', layout: 'thumbnail_grid.grid', content: {} }),
     (p: any) => p.content.sections.push(p.content.sections[0]),
   ]) { const data = fresh(); change(at(data, '/about')); await classic('/about', data, /unsupported|order/); }
-  const email = fresh(); delete at(email, '/contact').content.sections[0].content.values.email; await classic('/contact', email, /email/);
+  const email = fresh(); delete at(email, '/contact').content.sections[0].content.values.email; const optionalEmail = await html('/contact', email); assert.doesNotMatch(optionalEmail, /href="mailto:/); assert.match(optionalEmail, /href="tel:/);
   for (const bad of ['absent', 'dimensions']) { const data = fresh(); const photo = data.media.find((i: any) => i.file_path.endsWith('/portrait.webp')); if (bad === 'absent') data.media = data.media.filter((i: any) => i !== photo); else photo.width = 0; await classic('/about', data, /photo|dimensions/); }
   for (const count of [0, 1, 2]) { const data = fresh(); data.media = data.media.filter((i: any) => i.media_role === 'media_image').slice(0, count); if (!count) await classic('/', data, /pictures/); else assert.equal((await render('/', data)).kind, 'page'); }
   const empty = fresh(); empty.media = []; await classic('/pastels', empty, /children.*pictures/);

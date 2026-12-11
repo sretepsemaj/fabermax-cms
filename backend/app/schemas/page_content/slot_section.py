@@ -106,9 +106,22 @@ class SlotSection(SectionBase):
         self.content.tree = heading_tree(compiled.tree, heading_level)
         self.content.slots = compiled.slots
         self.content.scoped_css = scoped_css(self.content.css, f'[data-slot-section="{self.id}"]')
-        # After a layout change, values for slots it no longer has are dropped, not refused.
+        # Other layouts intentionally drop stale slots after a layout change.
+        # Contact is strict: even an empty unknown field must be refused on save.
         known = {slot["name"] for slot in compiled.slots}
-        values = {name: value for name, value in self.content.values.items() if name in known}
+        values = self.content.values if self.layout == "slot_section.contact_visit" else {
+            name: value for name, value in self.content.values.items() if name in known
+        }
         # A built-in layout's card names the fields in messages ("Card link" rather than "Link").
         self.content.values = check_values(values, compiled.slots, builtin.field_label if builtin is not None else None)
+        if self.layout == "slot_section.contact_visit":
+            # Contact destinations have a meaning beyond the shared safe-link kind.
+            for field, pattern in (
+                ("email", (r"mailto:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
+                           r"@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?")),
+                ("phone", r"tel:\+?[0-9][0-9().-]*"),
+            ):
+                link = self.content.values.get(field)
+                if link is not None and not re.fullmatch(pattern, link["href"], re.IGNORECASE):
+                    raise ValueError(f"{field}: use a valid {'mailto email' if field == 'email' else 'tel phone'} destination")
         return self

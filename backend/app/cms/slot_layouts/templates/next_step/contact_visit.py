@@ -9,6 +9,7 @@ CONTACT_VISIT = BuiltinLayout(
   <div class="visit-copy fm-after">
     <header class="visit-head">
       <h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2>
+      <p class="visit-text" data-slot="name" data-kind="text"></p>
       <p class="fm-lead" data-slot="intro" data-kind="text"></p>
     </header>
     <div class="visit-details">
@@ -26,6 +27,9 @@ CONTACT_VISIT = BuiltinLayout(
         <p class="visit-text" data-slot="hours" data-kind="rich_text"></p>
       </div>
     </div>
+    <ul data-slot="socials" data-kind="list">
+      <li><a class="visit-link" data-slot="link" data-kind="link"></a></li>
+    </ul>
     <a class="fm-button" data-slot="action" data-kind="link"></a>
   </div>
 </section>""",
@@ -50,9 +54,13 @@ CONTACT_VISIT = BuiltinLayout(
     page_kinds=("contact", "home", "about"),
     use_when="how to reach and find them: email, phone, address, hours, with a photo",
     avoid_when="a single button to another page (call to action)",
-    labels={"reach_label": "Heading above email and phone", "email": "Email", "phone": "Phone", "address_label": "Heading above the address", "address": "Address", "hours_label": "Heading above the hours", "hours": "Opening hours", "action": "Button (directions, booking)"},
+    labels={"name": "Name", "socials": "Social links", "socials.link": "Social link", "reach_label": "Heading above email and phone", "email": "Email", "phone": "Phone", "address_label": "Heading above the address", "address": "Address", "hours_label": "Heading above the hours", "hours": "Opening hours", "action": "Button (directions, booking)"},
+    item_names={"socials": "social link"},
     tags=("contact", "visit", "hours"),
     hints={
+        "name": "Optional: your name or the studio's name.",
+        "socials": "Optional: one item per social profile.",
+        "socials.link": "The profile's label and safe website address, such as https://instagram.com/yourstudio.",
         "photo": "Optional: the studio, the shop or you.",
         "title": "The title: a few words.",
         "intro": "One sentence: how you like to be reached.",
@@ -66,6 +74,9 @@ CONTACT_VISIT = BuiltinLayout(
         "action": "Optional: a button, such as directions or a booking page.",
     },
     examples={
+        "name": "Mary Silverwood",
+        "socials": "Instagram, Facebook and LinkedIn",
+        "socials.link": "Instagram",
         "title": "Visit the studio",
         "intro": "Write any time; visits by appointment.",
         "reach_label": "Get in touch",

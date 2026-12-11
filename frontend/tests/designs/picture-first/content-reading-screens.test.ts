@@ -19,7 +19,7 @@ function state() {
     if (!t.textContent?.trim() || !t.parentElement || t.parentElement.closest('script,style,header,footer') || alpha(t.parentElement) < .5) continue;
     const range = document.createRange(); range.selectNodeContents(t); visible = [...range.getClientRects()].some(intersects);
   }
-  return { visible, y: scrollY, overflow: document.documentElement.scrollWidth > innerWidth + 1, tracks: [...main.querySelectorAll('.c-track')].map(e => {
+  return { visible, y: scrollY, photos: [...main.querySelectorAll('img')].map(alpha), overflow: document.documentElement.scrollWidth > innerWidth + 1, tracks: [...main.querySelectorAll('.c-track')].map(e => {
     const img = e.querySelector('img')!, words = e.querySelector('.g-words')!;
     return { height: e.getBoundingClientRect().height, fit: inside(img.getBoundingClientRect()) && inside(words.getBoundingClientRect()) && alpha(img) >= .5 && alpha(words) >= .5, pic: alpha(img), words: alpha(words) };
   }) };
@@ -38,7 +38,7 @@ async function typography(page: Page) {
       // Space between one CV entry and the next: the blank line between them must not show as an extra line.
       gaps: [...document.querySelectorAll('.c-answer')].flatMap(a => { const ps = [...a.querySelectorAll(':scope > p')].map(p => p.getBoundingClientRect()); return ps.slice(1).map((r, i) => ({ gap: r.top - ps[i].bottom, body: size(a) })); }),
       years: [...document.querySelectorAll('.c-year')].map(e => ({ left: e.getBoundingClientRect().left, width: e.getBoundingClientRect().width })),
-      links: [...document.querySelectorAll('.c-text-section li a')].map(e => ({ height: e.getBoundingClientRect().height, decoration: getComputedStyle(e).textDecorationLine, list: getComputedStyle(e.closest('ul')!).listStyleType })),
+      links: [...document.querySelectorAll('.c-text-section li a, .c-contact-details > a')].map(e => ({ height: e.getBoundingClientRect().height, decoration: getComputedStyle(e).textDecorationLine, list: e.closest('ul') ? getComputedStyle(e.closest('ul')!).listStyleType : 'none' })),
     };
   }), 'typography');
   for (const h of values.headings) { assert.ok(h.size >= h.body * 1.3); assert.equal(h.font, values.display); assert.ok(h.gap >= h.body); }
@@ -59,6 +59,13 @@ async function shortHeader(page: Page) {
 
 test('DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, both motion settings and without JavaScript', { timeout: 220000 }, async () => {
   const { data } = readingFixture(), documents = new Map<string, string>();
+  const contact = data.pages.find((p: any) => p.path === '/contact');
+  const at = contact.content.sections.findIndex((s: any) => s.layout === 'slot_section.contact_visit');
+  const [visit] = contact.content.sections.splice(at, 1);
+  contact.content.sections.push(visit); // Mary's actual edit: text before contact.
+  visit.content.values.name = 'Mary browser contact';
+  visit.content.values.socials = [{ link: { label: 'Social profile', href: 'https://example.test/profile' } }];
+  visit.content.values.action = { label: 'Book a visit', href: '/about' };
   const paths = ['/about', '/contact', '/about/selected-press'];
   for (const path of paths) {
     const result = await bounded(renderSitePage({ ...data, path, imageUrl: (p: string) => '/images/' + basename(p) }), 'render');
@@ -87,12 +94,24 @@ test('DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, bo
       for (const path of paths) {
         await load(page, path); await typography(page);
         if (size.height === 390) await shortHeader(page);
+        if (path === '/contact') {
+          const photo = await page.locator('.c-contact-photo').boundingBox();
+          const details = await page.locator('.c-contact-details').boundingBox();
+          assert.ok(photo && details);
+          if (size.width === 390) assert.ok(photo.y + photo.height <= details.y + 1);
+          if (size.width >= 1180) assert.ok(photo.x + photo.width <= details.x + 1);
+          assert.equal(await page.locator('main a[href^="mailto:"]').count(), 1);
+          assert.equal(await page.locator('main a[href^="tel:"]').count(), 1);
+          assert.equal(await page.getByRole('link', { name: 'Social profile', exact: true }).count(), 1);
+          assert.equal(await page.getByRole('link', { name: 'Book a visit', exact: true }).count(), 1);
+        }
         const max = await bounded(page.evaluate(() => Math.max(0, document.documentElement.scrollHeight - innerHeight)), 'scroll extent');
         const step = Math.floor(size.height * .1); assert.ok(max / step < 2500);
         const fit: boolean[] = [];
         for (let y = 0;; y = Math.min(max, y + step)) {
           await scroll(page, y); const s = await bounded(page.evaluate(state), 'content state');
           assert.ok(!s.overflow, path + ' overflow');
+          for (const opacity of s.photos) assert.equal(opacity, 1, path + ' photo must stay fully opaque');
           if (path !== '/about/selected-press') assert.ok(s.visible, `${path} ${size.name} ${motion} empty at ${s.y}`);
           for (const [i, track] of s.tracks.entries()) { assert.ok(track.height <= size.height * 1.5 + 1, `${path} track ${i}: ${track.height}`); assert.ok(track.pic >= .5 && track.words >= .5); fit[i] ||= track.fit; }
           if (y === max) break;

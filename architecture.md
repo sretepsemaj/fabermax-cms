@@ -26,7 +26,7 @@ in [CLAUDE.md](CLAUDE.md); new work is documented in the source roots named in
 
 | Code | Spec |
 |---|---|
-| `DOC` | The FAS Documentation Standard 1.2.0, kept in FAS |
+| `DOC` | The FAS Documentation Standard 1.3.0, kept in FAS |
 | `ARCH` | Layout and rules (this document) |
 | `TST` | [Testing policy](TESTING.md) |
 | `MED` | [Picture details](backend/app/services/media/media.md) |

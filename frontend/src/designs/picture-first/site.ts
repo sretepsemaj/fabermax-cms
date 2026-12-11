@@ -6,7 +6,7 @@ import type { PageHead } from './templates/page-head.ts';
 import { fromCms, featuredPieces } from './cms.ts';
 import { renderHome } from './templates/home/index.ts';
 import { renderMediaCategory, renderMediaIndex, renderMediaPiece } from './templates/media/index.ts';
-import { renderContentContact, renderContentStory } from './templates/content/index.ts';
+import { renderContentStory } from './templates/content/index.ts';
 import { MappingError, nonblank } from './page-photos.ts';
 import { mapSections, sectionsOf, sitePath } from './sections.ts';
 
@@ -22,7 +22,7 @@ const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.categor
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-HDR-1, DES-MAP-1, DES-SUB-1
+ * @clause DES-CON-2, DES-HDR-1, DES-MAP-1, DES-SUB-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
@@ -109,9 +109,7 @@ export async function renderSitePage(input: {
         label: nonblank(entry.nav_label) ? entry.nav_label : entry.title,
         path: entry.path, current: entry.id === page.id,
       })) } : {};
-      const html = mapped.contact
-        ? await renderContentContact(site, mapped.library, { ...mapped.contact, ...navigation }, imageUrl, input.path, options)
-        : await renderContentStory(site, mapped.library, { ...mapped.story, ...navigation }, imageUrl, document => document.original, input.path, options);
+      const html = await renderContentStory(site, mapped.library, { ...mapped.story, ...navigation }, imageUrl, document => document.original, input.path, options);
       return result(html, page);
     }
     throw new MappingError(`unsupported template ${page.template}`);
