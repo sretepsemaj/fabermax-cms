@@ -16,22 +16,24 @@ Each area ends with its history: every change to its rules, newest first.
 Each area and how much of it is built: R rules, B built, NB not built, O open. Click a folder
 or an area to go to its rules below.
 
-| Folder              | Area                                      | R | B | NB | O |
-|---------------------|-------------------------------------------|---|---|----|---|
-| [media](#media)     | [Details](#details)                       | 2 | 0 | 2  | 0 |
-| [designs](#designs) | [Screens](#screens)                       | 1 | 1 | 0  | 0 |
-|                     | [Package](#package)                       | 1 | 1 | 0  | 0 |
-|                     | [Templates](#templates)                   | 2 | 2 | 0  | 0 |
-|                     | [Picture page](#picture-page)             | 3 | 3 | 0  | 0 |
-|                     | [CMS data](#cms-data)                     | 3 | 3 | 0  | 0 |
-|                     | [Site settings](#site-settings)           | 2 | 0 | 2  | 0 |
-|                     | [Pages from the CMS](#pages-from-the-cms) | 5 | 5 | 0  | 0 |
-|                     | [The switch](#the-switch)                 | 2 | 0 | 2  | 0 |
-|                     | [Mary dialled in](#mary-dialled-in)       | 5 | 5 | 0  | 0 |
-|                     | [Motion](#motion)                         | 1 | 1 | 0  | 0 |
-|                     | [One Picture First](#one-picture-first)   | 1 | 0 | 1  | 0 |
-|                     | [Header](#header)                         | 1 | 1 | 0  | 0 |
-|                     | [About and Contact](#about-and-contact)   | 4 | 4 | 0  | 0 |
+| Folder              | Area                                                  | R | B | NB | O |
+|---------------------|-------------------------------------------------------|---|---|----|---|
+| [media](#media)     | [Details](#details)                                   | 2 | 0 | 2  | 0 |
+| [designs](#designs) | [Screens](#screens)                                   | 1 | 1 | 0  | 0 |
+|                     | [Package](#package)                                   | 1 | 1 | 0  | 0 |
+|                     | [Templates](#templates)                               | 2 | 2 | 0  | 0 |
+|                     | [Picture page](#picture-page)                         | 3 | 3 | 0  | 0 |
+|                     | [CMS data](#cms-data)                                 | 3 | 3 | 0  | 0 |
+|                     | [Site settings](#site-settings)                       | 2 | 0 | 2  | 0 |
+|                     | [Pages from the CMS](#pages-from-the-cms)             | 5 | 5 | 0  | 0 |
+|                     | [The switch](#the-switch)                             | 2 | 0 | 2  | 0 |
+|                     | [Mary dialled in](#mary-dialled-in)                   | 5 | 5 | 0  | 0 |
+|                     | [Motion](#motion)                                     | 1 | 1 | 0  | 0 |
+|                     | [One Picture First](#one-picture-first)               | 1 | 0 | 1  | 0 |
+|                     | [Header](#header)                                     | 1 | 1 | 0  | 0 |
+|                     | [About and Contact](#about-and-contact)               | 4 | 4 | 0  | 0 |
+|                     | [Contact section](#contact-section)                   | 3 | 0 | 3  | 0 |
+|                     | [Picture First everywhere](#picture-first-everywhere) | 2 | 0 | 2  | 0 |
 
 ## Every clause
 
@@ -237,3 +239,22 @@ History, newest first:
 - 2026-11-30 [DES-CNT-2](#des-cnt-2) Built (fab-fmcms-16, @3f429c698a17): Made About, Selected press and Contact readable on all five screens.
 - 2026-11-30 [DES-SID-1](#des-sid-1) Built (fab-fmcms-16, @cff63ece49d6): Made About, Selected press and Contact readable on all five screens.
 - 2026-11-30 [DES-SUB-1](#des-sub-1) Built (fab-fmcms-16, @baa9859efd56): Made About, Selected press and Contact readable on all five screens.
+
+#### Contact section
+
+Written in [designs.md, Contact section](frontend/src/designs/designs.md#contact-section).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-con-1"></a>[DES-CON-1](frontend/src/designs/designs.md#des-con-1) | `93625ba0deaf` | Planned | A content page can hold a contact section, with every field optional. | — |
+| <a id="des-con-2"></a>[DES-CON-2](frontend/src/designs/designs.md#des-con-2) | `9e5076c151aa` | Planned | The contact section draws what is filled in, wherever it is, on all five screens. | — |
+| <a id="des-con-3"></a>[DES-CON-3](frontend/src/designs/designs.md#des-con-3) | `d6c8366a0179` | Planned | The map loads only when asked for. | — |
+
+#### Picture First everywhere
+
+Written in [designs.md, Picture First everywhere](frontend/src/designs/designs.md#picture-first-everywhere).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-all-1"></a>[DES-ALL-1](frontend/src/designs/designs.md#des-all-1) | `884d765c2e29` | Planned | A Picture First site never shows a Classic page. | — |
+| <a id="des-tpl-6"></a>[DES-TPL-6](frontend/src/designs/designs.md#des-tpl-6) | `baf538f78265` | Planned | Pages use three templates: home, media and content. | — |

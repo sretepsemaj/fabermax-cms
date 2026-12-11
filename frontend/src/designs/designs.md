@@ -32,6 +32,8 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Planned |
 | [Header](#header) | DES-HDR-1 | 1 Current |
 | [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-SID-1 | 4 Current |
+| [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 3 Planned |
+| [Picture First everywhere](#picture-first-everywhere) | DES-ALL-1, DES-TPL-6 | 2 Planned |
 
 ## Screens
 
@@ -483,3 +485,94 @@ turned, laptop) keep their header.
 page links were tiny, and pictures and words were squeezed into what was left.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/base.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Home.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (844x390 headers <=70.2px with logo and written name, >=13px/44px page links, >=15px body, each image and its words fully inside the viewport together); `frontend/tests/designs/picture-first/skin/header.test.ts` (compound short rule does not change tall sideways logo/title sizing); `frontend/tests/designs/picture-first/screens/resolve-screen-media.test.ts`; `frontend/tests/designs/picture-first/screens/stylesheet-check.test.ts`; independent acceptance short-screen checks. All named tests executed and passed.
+
+## Contact section
+
+### DES-CON-1
+
+**A content page can hold a contact section, with every field optional.**
+A content page MAY hold a contact section, anywhere among its other sections. Its fields are a
+heading, text, a picture with its alt text, a name, a phone number, an email address, an address,
+opening hours (or words such as "by appointment"), any number of social links (each a label and
+a link), a button (a label and a link), and whether to show a map of the address. Every field,
+the heading included, MAY be left empty, and a section with every field empty MUST save like any
+other, with no warning. The backend MUST check each field's kind on every save (an email address
+is an email address, a link is a safe link) and MUST refuse fields it does not know. The admin
+MUST offer a form with each of these fields, and the section is saved with the page's other
+sections, with no new database columns.
+
+*Why:* Mary's Contact page fell back to Classic when the operator moved one of its blocks; the
+operator wants one simple contact section that can hold everything a contact page needs and sit
+wherever it is put.
+
+Status: Planned
+
+### DES-CON-2
+
+**The contact section draws what is filled in, wherever it is, on all five screens.**
+On a Picture First site, a contact section MUST be drawn on all five screens (DES-SCR-1) in its
+place among the page's other sections, whatever comes before or after it, showing only the fields
+that are filled in; an empty section MUST draw nothing. The phone number MUST open a call when
+tapped and the email address MUST open mail. Social links and the button MUST be links at least
+44px tall. The picture MUST carry its alt text and MUST NOT fade while scrolling (DES-CNT-1). The
+page keeps its own title, description and address for search engines.
+
+*Why:* the five-screen look is the reason Picture First exists; a contact section that only works
+in one position or with every field filled in is what broke Mary's Contact page.
+
+Status: Planned
+
+### DES-CON-3
+
+**The map loads only when asked for.**
+When a contact section has an address and its map is turned on, it MUST show a small map
+picture of the address with an "Open in Maps" link; a live map MUST load only after the visitor
+taps it, so the page makes no request to a map service before then. With no address, no map is
+shown.
+
+*Why:* the operator wants a map, and a live map on every visit would slow the page on phones.
+
+Status: Planned
+
+## Picture First everywhere
+
+### DES-ALL-1
+
+**A Picture First site never shows a Classic page.**
+Every published page and picture page of a Picture First site MUST be drawn in Picture First,
+never in Classic. A page whose content Picture First cannot draw is a gap in Picture First, fixed
+by teaching Picture First and the backend to hold it; until then the visitor MUST get a Picture
+First page saying the page is not available, and the log MUST name the page, the section and the
+reason. This replaces "left to Classic" in DES-MAP-1 once built.
+
+*Why:* moving one block on Mary's Contact page silently drew that page in Classic, so her site
+showed two looks; the five screens matter more than any one page's content.
+
+When built, the same run updates the rules this changes, so none goes stale:
+[DES-MAP-4](#des-map-4) becomes "Superseded by DES-ALL-1", its picture scenes, questions and calls
+to action moving into [DES-MAP-2](#des-map-2); [DES-MAP-1](#des-map-1) and
+[DES-SWT-1](#des-swt-1) drop "left to Classic"; [DES-TPL-3](#des-tpl-3)'s limit of four picture
+sections, which also sends a page to Classic, is lifted or kept by the operator's decision.
+
+Status: Planned
+
+### DES-TPL-6
+
+**Pages use three templates: home, media and content.**
+Every page MUST use the home, media or content template. Each existing contact page MUST become a
+content page whose contact block, contact details and other sections become one contact section
+(DES-CON-1) and its other sections, in the same order, losing nothing; Mary's Contact page
+included. The admin MUST no longer offer the contact template. Picture pages ask through the first
+published page that holds a contact section.
+
+*Why:* the operator wants content pages to do the heavy lifting for every site, and one fewer
+template means one fewer set of special rules to break.
+
+When built, the same run updates the rules this changes, so none goes stale:
+[DES-MAP-1](#des-map-1) drops "a contact page becomes the contact page" and asks through the
+first page with a contact section; [DES-MAP-2](#des-map-2) covers content pages only, its contact
+details moving into [DES-CON-1](#des-con-1); [DES-TPL-1](#des-tpl-1), [DES-TPL-3](#des-tpl-3),
+[DES-SUB-1](#des-sub-1) and [DES-CNT-2](#des-cnt-2) say "content page" instead of "story or
+contact page".
+
+Status: Planned
