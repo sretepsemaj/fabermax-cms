@@ -41,11 +41,17 @@ def _validation_details(exc: ValidationError) -> list[ApiErrorDetail]:
 def prepare_template_content(
     definition: PageTemplateDefinition, content: dict[str, Any] | None
 ) -> dict[str, Any]:
-    """The content to store: the template default for None or {}, else validated content."""
+    """Store the title default without filling unrelated section defaults. @clause DES-TTL-1"""
     if not content:
-        return definition.get_default_content()
+        content = definition.get_default_content()
+        if definition.value in {"content", "contact"}:
+            content.setdefault("show_page_header", True)
+        return content
     try:
-        return definition.validate_content(content)
+        validated = definition.validate_content(content)
+        if definition.value in {"content", "contact"}:
+            validated.setdefault("show_page_header", True)
+        return validated
     except ValidationError as exc:
         raise content_invalid(_validation_details(exc), plain_problems(exc, content)) from exc
 
@@ -112,5 +118,8 @@ def prepare_update_fields(
             template_registry.normalize_template_value(current_template), definition.value
         )
 
+    # Home has no page title. Carry sections, not the content/contact-only setting.
+    if definition.value == "home" and current_template in {"content", "contact"} and current_content:
+        current_content = {key: value for key, value in current_content.items() if key != "show_page_header"}
     data["content"] = prepare_template_content(definition, current_content)
     return data

@@ -125,7 +125,7 @@ class DiagnosticBoundaryTests(unittest.TestCase):
         kept = _templates.prepare_update_fields(CmsPageUpdate(template="content"), current_template="content", current_content=current)
         self.assertNotIn("content", kept)
         reset = _templates.prepare_update_fields(CmsPageUpdate(template="content", content=None), current_template="content", current_content=current)
-        self.assertEqual(reset["content"], content_template.DEFAULT_CONTENT)
+        self.assertEqual(reset["content"], {**content_template.DEFAULT_CONTENT, "show_page_header": True})
 
     def test_best_effort_telemetry_cannot_break_requests(self) -> None:
         cases = (

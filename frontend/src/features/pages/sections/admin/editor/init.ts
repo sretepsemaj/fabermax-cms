@@ -9,6 +9,7 @@ import { handleAskClick, initAskOrion, type AskHandlers } from './ask';
 import { bindSaveChecks, checkChangedField } from './checks';
 import { handleLinkKindChange, type SitePage } from './slotLink';
 
+/** Keep the title choice across every section operation and submission. @clause DES-TTL-1 */
 function sync(editor: HTMLElement): void {
 	// Keep both sets of fields in the DOM so switching layouts does not discard
 	// unsaved text or an existing image. Only the active layout is displayed.
@@ -19,7 +20,14 @@ function sync(editor: HTMLElement): void {
 	});
 	const hidden = editor.querySelector('#contentJson') as HTMLTextAreaElement | null;
 	if (!hidden) return;
-	hidden.value = JSON.stringify({ schema: 'page.sections.v1', sections: readSections(editor) }, null, 2);
+	const saved = JSON.parse(hidden.value);
+	const toggle = editor.querySelector<HTMLInputElement>('[data-page-title-toggle] input[type="checkbox"]');
+	const show = toggle ? toggle.checked : saved.show_page_header;
+	hidden.value = JSON.stringify({
+		schema: 'page.sections.v1',
+		...(typeof show === 'boolean' ? { show_page_header: show } : {}),
+		sections: readSections(editor),
+	}, null, 2);
 	refreshSummaries(editor);
 }
 

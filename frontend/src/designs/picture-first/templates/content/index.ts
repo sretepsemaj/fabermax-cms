@@ -38,7 +38,9 @@ export interface ContactSection {
  * @clause DES-SUB-1
  */
 export interface ContentNavigation { label: string; path: string; current: boolean }
+/** @clause DES-TTL-1 */
 export interface ContentStoryContent {
+  show_page_header?: boolean;
   navigation?: ContentNavigation[];
   title: string;
   intro?: string;

@@ -35,11 +35,13 @@ export function normalizePageSection(value: unknown): PageSection | null {
 	};
 }
 
+/** Preserve the supplied title choice through action-route normalization. @clause DES-TTL-1 */
 export function normalizePageSectionsContent(value: unknown): PageSectionsContent {
 	const raw = asObject(value);
 	const rawSections = Array.isArray(raw.sections) ? raw.sections : [];
 	return {
 		schema: PAGE_SECTIONS_SCHEMA,
+		...(typeof raw.show_page_header === 'boolean' ? { show_page_header: raw.show_page_header } : {}),
 		sections: rawSections
 			.map((section) => normalizePageSection(section))
 			.filter((section): section is PageSection => Boolean(section)),

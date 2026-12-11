@@ -10,10 +10,12 @@ import type { CmsPage } from '../../../core/types';
 
 type Props = {
 	page: CmsPage;
+	pictureFirst?: boolean;
 	t: (key: string, fallback: string) => string;
 };
 
-const { page, t } = Astro.props;
+// @clause DES-TTL-1 — reuse the media checkbox and its existing serialization.
+const { page, pictureFirst = false, t } = Astro.props;
 const content = normalizeImageTemplateContent(page.content);
 ---
 
@@ -25,7 +27,7 @@ const content = normalizeImageTemplateContent(page.content);
 		<ToggleRow
 			id="image-show-page-header"
 			name="image_show_page_header"
-			label={t('admin.pages.edit.templates.media.page_header.show', 'Show page header')}
+			label={pictureFirst ? 'Show the title on the page' : t('admin.pages.edit.templates.media.page_header.show', 'Show page header')}
 			help={t('admin.pages.edit.templates.media.page_header.show_help', 'Turn this off when the gallery should start directly with images.')}
 			checked={content.show_page_header}
 			data-image-header-toggle

@@ -7,6 +7,10 @@ from app.models import CmsPage
 
 
 def serialize_page_row(page: CmsPage) -> dict[str, Any]:
+    """Read legacy content without schema validation or storage writes. @clause DES-TTL-1"""
+    content = with_current_layouts(page.content_json or {})
+    if page.template in {"content", "contact"}:
+        content = {"show_page_header": True, **content}
     return {
         "id": page.id,
         "title": page.title,
@@ -20,7 +24,7 @@ def serialize_page_row(page: CmsPage) -> dict[str, Any]:
         "seo_title": page.seo_title,
         "seo_description": page.seo_description,
         # Built-in sections are drawn with their template as it is now (slot_layouts/current.py).
-        "content": with_current_layouts(page.content_json or {}),
+        "content": content,
         "created_at": page.created_at,
         "updated_at": page.updated_at,
     }

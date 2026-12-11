@@ -45,7 +45,7 @@ in the supplied FAS context. Its existing complete-document goldens also passed.
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
 | `public-head.ts` | Current | — | Pure public metadata precedence, pieces and canonical passthrough |
-| `site.ts` | Current | DES-CON-2, DES-HDR-1, DES-MAP-1, DES-SUB-1 | renderSitePage portable routing, collection-aware galleries, explicit fallbacks and SEO title precedence |
+| `site.ts` | Current | DES-CON-2, DES-HDR-1, DES-MAP-1, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, collection-aware galleries, explicit fallbacks and SEO title precedence |
 | `admin-bar.ts` | Current | DES-SWT-3 | Pure escaped member bar markup and scoped styles; adapter owns eligibility |
 | `sections.ts` | Current | DES-CON-1..2, DES-MAP-2, DES-MAP-4 | Saved section values, ordered text/links/contact details, typed sections and compatibility checks |
 | `page-photos.ts` | Current | DES-MAP-3 | Isolated pagePhotos resolution, dimensions and alt priority; MappingError |

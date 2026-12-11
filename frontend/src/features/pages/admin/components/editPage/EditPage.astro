@@ -9,6 +9,7 @@ import PageContentSection from './PageContentSection.astro';
 import PageEditorActions from './PageEditorActions.astro';
 import ImagesPageHeaderEditor from '../../../templates/media/admin/pageHeaderEditor.astro';
 import ImagesSeoEditor from '../../../templates/media/admin/seoEditor.astro';
+import { loadAdminSiteConfig } from '../../../../siteConfig/admin/ssr';
 
 import type { AdminMediaImageItem } from '../../../../media/core/types';
 import type { MediaCollectionOption } from '../../../../media/core/collections';
@@ -52,6 +53,9 @@ const {
 	errorMessage = '',
 	t,
 } = Astro.props;
+// @clause DES-TTL-1 — resolve once here, with the real request/cookies.
+const siteConfig = await loadAdminSiteConfig(Astro);
+const pictureFirst = siteConfig?.identity?.page_design === 'picture_first';
 const usesPageSectionsTemplate = page.template === 'home' || page.template === 'content' || page.template === 'contact';
 
 ---
@@ -78,7 +82,7 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 
 	{page.template === 'media' ? (
 		<AdminCard>
-			<ImagesPageHeaderEditor page={page} t={t} />
+			<ImagesPageHeaderEditor page={page} pictureFirst={pictureFirst} t={t} />
 		</AdminCard>
 	) : null}
 
@@ -87,6 +91,7 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 			page={page}
 			templateMeta={templateMeta}
 			selectedContent={selectedContent}
+			pictureFirst={pictureFirst}
 			images={images}
 			collectionOptions={collectionOptions}
 			siteProfile={siteProfile}
