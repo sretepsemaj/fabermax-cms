@@ -599,9 +599,10 @@ Status: Planned
 ### DES-TTL-1
 
 **Each page chooses whether its title shows on the page.**
-Every page of a Picture First site MUST have a "Show the title on the page" setting, on unless
-turned off, saved with the page and set in the admin page editor; the admin MUST offer it only for
-Picture First sites. When it is off, the page's title MUST NOT be shown on the page on any of the
+Every content, contact and gallery page of a Picture First site MUST have a "Show the title on
+the page" setting, on unless turned off, saved with the page and set in the admin page editor; the
+admin MUST offer it only for Picture First sites. Home (which shows no title) and each picture's
+own page (which has no page of its own in the editor) are not covered. When it is off, the page's title MUST NOT be shown on the page on any of the
 five screens, and the page's own sections start right under the site header; the title MUST stay
 in the menu, the browser tab and the search-engine title, and MUST stay on the page as its main
 heading for screen readers, hidden from sight as DES-SUB-1 hides it. The page's title stays

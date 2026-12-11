@@ -283,4 +283,4 @@ Written in [designs.md, Page title](frontend/src/designs/designs.md#page-title).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-ttl-1"></a>[DES-TTL-1](frontend/src/designs/designs.md#des-ttl-1) | `dc2cee4bd72d` | Planned | Each page chooses whether its title shows on the page. | — |
+| <a id="des-ttl-1"></a>[DES-TTL-1](frontend/src/designs/designs.md#des-ttl-1) | `729f1ea9d393` | Planned | Each page chooses whether its title shows on the page. | — |
