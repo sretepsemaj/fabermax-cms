@@ -541,9 +541,9 @@ Status: Planned
 **A Picture First site never shows a Classic page.**
 Every published page and picture page of a Picture First site MUST be drawn in Picture First,
 never in Classic. A page whose content Picture First cannot draw is a gap in Picture First, fixed
-by teaching Picture First and the backend to hold it; until then the visitor MUST get a Picture
-First page saying the page is not available, and the log MUST name the page, the section and the
-reason. This replaces "left to Classic" in DES-MAP-1 once built.
+by teaching Picture First and the backend to hold it; until then visitors MUST keep getting the
+page's last good version (a page never drawn before is not found), and the admin and the log MUST
+name the page, the section and the reason. This replaces "left to Classic" in DES-MAP-1 once built.
 
 *Why:* moving one block on Mary's Contact page silently drew that page in Classic, so her site
 showed two looks; the five screens matter more than any one page's content.
@@ -552,7 +552,9 @@ When built, the same run updates the rules this changes, so none goes stale:
 [DES-MAP-4](#des-map-4) becomes "Superseded by DES-ALL-1", its picture scenes, questions and calls
 to action moving into [DES-MAP-2](#des-map-2); [DES-MAP-1](#des-map-1) and
 [DES-SWT-1](#des-swt-1) drop "left to Classic"; [DES-TPL-3](#des-tpl-3)'s limit of four picture
-sections, which also sends a page to Classic, is lifted or kept by the operator's decision.
+sections, which also sends a page to Classic, stays, but is kept by the backend and the admin (a
+fifth picture section cannot be added or saved) instead of sending the page to Classic; text may
+come before, between or after the picture sections.
 
 Status: Planned
 

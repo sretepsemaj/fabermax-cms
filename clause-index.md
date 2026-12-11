@@ -256,5 +256,5 @@ Written in [designs.md, Picture First everywhere](frontend/src/designs/designs.m
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-all-1"></a>[DES-ALL-1](frontend/src/designs/designs.md#des-all-1) | `884d765c2e29` | Planned | A Picture First site never shows a Classic page. | — |
+| <a id="des-all-1"></a>[DES-ALL-1](frontend/src/designs/designs.md#des-all-1) | `9b59a1fd9bb5` | Planned | A Picture First site never shows a Classic page. | — |
 | <a id="des-tpl-6"></a>[DES-TPL-6](frontend/src/designs/designs.md#des-tpl-6) | `baf538f78265` | Planned | Pages use three templates: home, media and content. | — |
