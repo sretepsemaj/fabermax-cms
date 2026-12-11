@@ -5,6 +5,23 @@ import { renderHome } from '../../../../src/designs/picture-first/templates/home
 import { renderMediaIndex, renderMediaCategory, renderMediaPiece } from '../../../../src/designs/picture-first/templates/media/index.ts';
 import { renderContentStory, renderContentContact } from '../../../../src/designs/picture-first/templates/content/index.ts';
 import { site, library, imageUrl, content } from './fixture.ts';
+import { resolveScreenMedia } from '../../../../src/designs/picture-first/screens/resolve-screen-media.ts';
+
+// fab-fmcms-17: this exact additive stylesheet is the only public-renderer
+// exception. Remove it before comparing the UNCHANGED pre-edit full-document
+// fingerprints below, preserving provenance rather than blessing candidate HTML.
+const contactAddition = resolveScreenMedia(`.c-text-sections:has([data-kind="contact"]) { max-width: none; }
+.c-text-sections:has([data-kind="contact"]) > .c-text-section { max-width: 40rem; margin-inline: auto; }
+.c-text-sections > .c-text-section[data-kind="contact"] { max-width: 76rem; display: grid; gap: 2rem; align-items: center; }
+.c-contact-photo { margin: 0; opacity: 1; transform: none; }
+.c-contact-photo img { display: block; width: auto; height: auto; max-width: 100%; max-height: 70svh; margin-inline: auto; object-fit: contain; opacity: 1; }
+.c-contact-details { min-width: 0; max-width: 40rem; }
+.c-contact-details .c-text-body { margin-block: .75rem; }
+.c-contact-details a { display: flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
+@media (--sideways) {
+  .c-text-section[data-kind="contact"]:has(.c-contact-photo):has(.c-contact-details) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+}
+`);
 
 // Complete documents re-captured only after reviewing the authorized stylesheet diff:
 // shared short header (DES-SID-1/HDR-1), content track/opacity and typography (CNT-1/2),
@@ -19,7 +36,8 @@ test('DES-TPL-1: complete documents with reviewed content and shared stylesheet 
     await renderContentContact(site, library, { title:'Contact', image:library.images[0].id, details:[{label:'Email',text:'artist@example.test'}], emailLink:'mailto:artist@example.test' }, imageUrl),
     await renderMediaPiece(site, library, {image:library.images[1].id,backLabel:'Studies',backPath:'/work'}, imageUrl, i => '/work/'+i.id, () => '/contact'),
   ];
-  const hashes = documents.map(html => createHash('sha256').update(html).digest('hex'));
+  for (const html of documents.slice(1, 4)) assert.ok(html.includes(contactAddition));
+  const hashes = documents.map(html => createHash('sha256').update(html.replace(contactAddition, '')).digest('hex'));
   assert.deepEqual(hashes, golden);
 });
 

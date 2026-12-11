@@ -21,7 +21,18 @@ export type StorySection = { heading?: string; body: string; image: string; link
 export type TextSection =
   | { kind: 'text'; heading?: string; body: string }
   | { kind: 'questions'; questions: { question: string; answer: string }[] }
-  | { kind: 'links'; title: string; intro?: string; links: Link[] };
+  | { kind: 'links'; title: string; intro?: string; links: Link[] }
+  | ContactSection;
+/** Optional saved contact fields, in the page's section order.
+ * @clause DES-CON-2
+ */
+export interface ContactSection {
+  kind: 'contact';
+  title?: string; name?: string; intro?: string; image?: string;
+  email?: Link; phone?: Link; address?: string; hours?: string;
+  reach_label?: string; address_label?: string; hours_label?: string;
+  socials?: Link[]; action?: Link;
+}
 /**
  * Title-local parent and children in menu order.
  * @clause DES-SUB-1
@@ -34,6 +45,8 @@ export interface ContentStoryContent {
   /** Zero to four picture sections; the renderer enforces length, not the shallow declaration. */
   sections: StorySection[];
   textSections?: TextSection[];
+  /** CMS contact interleaving only; other picture/text ordering rules stay unchanged. */
+  order?: { kind: 'picture' | 'text'; index: number }[];
 }
 export interface ContactDetail { label: string; text: string }
 export interface ContentContactContent {

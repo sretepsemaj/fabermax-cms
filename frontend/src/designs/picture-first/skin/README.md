@@ -11,7 +11,7 @@ status: current
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
-| `Content.css.ts` | Current | DES-CNT-1..2, DES-SID-1, DES-SUB-1 | Embedded stylesheet text |
+| `Content.css.ts` | Current | DES-CNT-1..2, DES-CON-2, DES-SID-1, DES-SUB-1 | Embedded stylesheet text |
 | `Gallery.css.ts` | Current | DES-MOT-1 | Category-only compact normal flow and enhanced single sticky stack |
 | `Home.css.ts` | Current | DES-HDR-1, DES-MOT-1, DES-SID-1 | Two co-located picture layers; second hidden without enhancement or with reduced motion |
 | `Media.css.ts` | Current | — | Embedded stylesheet text |

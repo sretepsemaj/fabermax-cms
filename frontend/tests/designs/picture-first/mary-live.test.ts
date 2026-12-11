@@ -31,7 +31,7 @@ test('DES-MAP-4: all live paths, exact About and Contact text, pictures, order a
     // DES-CNT-2 puts years in spans without losing any original escaped prose.
     const prose = result.html.replace(/<span class="c-year(?:-rest)?">|<\/span>/g, '');
     for (const text of texts) assert.ok(prose.includes(esc(text)), text);
-    if (page === contact) { let last = -1; for (const label of ['Email', 'Phone', 'See the work', 'View pastels', 'About Mary']) { const index = result.html.indexOf(label, last + 1); assert.ok(index > last); last = index; } assert.ok(result.html.includes('contact.webp')); }
+    if (page === contact) { let last = -1; for (const label of [contact.content.sections[0].content.values.email.label, contact.content.sections[0].content.values.phone.label, 'See the work', 'View pastels', 'About Mary']) { const index = result.html.indexOf(label, last + 1); assert.ok(index > last); last = index; } assert.ok(result.html.includes('contact.webp')); }
   }
   assert.deepEqual(f, saved);
 });
@@ -65,6 +65,6 @@ test('DES-MAP-4: FAQ and CTA validation, safe links, zero/one/two actions and co
     if(r.kind === 'page') for(const action of Object.values(actions)) assert.ok(r.html.includes(`href="${esc(action.href)}">${esc(action.label)}</a>`));
   }
   for(const values of [{title:''},{title:'CTA',text:42},{title:'CTA',action:{label:'Bad',href:'javascript:alert(1)'}},{title:'CTA',second_action:{href:'/about'}},{title:'CTA',extra:'lost'}]) await variant([slot('call_to_action',values)],'classic');
-  await variant([slot('call_to_action',{title:'Before'}),contact.content.sections[0]],'classic','/contact');
+  await variant([slot('call_to_action',{title:'Before'}),contact.content.sections[0]],'page','/contact');
   await variant([contact.content.sections[0],slot('call_to_action',{title:'After',action:a})],'page','/contact');
 });

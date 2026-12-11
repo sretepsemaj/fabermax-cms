@@ -12,9 +12,9 @@ status: current
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
 | `contact.ts` | Current | DES-CNT-1, DES-SUB-1, DES-TPL-1, DES-TPL-3 | Contact renderer |
-| `index.ts` | Current | DES-SUB-1, DES-TPL-4 | Public declarations and rendering |
-| `story.ts` | Current | DES-CNT-1, DES-SUB-1, DES-TPL-1, DES-TPL-3..4 | Story renderer |
-| `text.ts` | Current | DES-CNT-2, DES-SUB-1, DES-TPL-3 | Shared validated text/link rendering and exact blank-line paragraph splitting |
+| `index.ts` | Current | DES-CON-2, DES-SUB-1, DES-TPL-4 | Public declarations and rendering |
+| `story.ts` | Current | DES-CNT-1, DES-CON-2, DES-SUB-1, DES-TPL-1, DES-TPL-3..4 | Story renderer |
+| `text.ts` | Current | DES-CNT-1..2, DES-CON-2, DES-SUB-1, DES-TPL-3 | Shared validated text/link rendering and exact blank-line paragraph splitting |
 
 Story accepts zero to four picture sections, followed by ordered text sections.
 Contact optionally draws the same text, questions and links after its static details.

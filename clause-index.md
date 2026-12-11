@@ -32,7 +32,7 @@ or an area to go to its rules below.
 |                     | [One Picture First](#one-picture-first)               | 1 | 0 | 1  | 0 |
 |                     | [Header](#header)                                     | 1 | 1 | 0  | 0 |
 |                     | [About and Contact](#about-and-contact)               | 4 | 4 | 0  | 0 |
-|                     | [Contact section](#contact-section)                   | 3 | 0 | 3  | 0 |
+|                     | [Contact section](#contact-section)                   | 3 | 2 | 1  | 0 |
 |                     | [Picture First everywhere](#picture-first-everywhere) | 2 | 0 | 2  | 0 |
 
 ## Every clause
@@ -84,11 +84,12 @@ Written in [designs.md, Templates](frontend/src/designs/designs.md#templates).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-tpl-1"></a>[DES-TPL-1](frontend/src/designs/designs.md#des-tpl-1) | `020c5f59abe0` | Current | The pages look as the builder drew them. | [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts) |
+| <a id="des-tpl-1"></a>[DES-TPL-1](frontend/src/designs/designs.md#des-tpl-1) | `5ad0dfa99935` | Current | The pages look as the builder drew them. | [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts) |
 | <a id="des-tpl-2"></a>[DES-TPL-2](frontend/src/designs/designs.md#des-tpl-2) | `5a443959ef0d` | Current | Every picture appears, with only the details it has. | [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [Piece](frontend/src/designs/picture-first/library.ts) |
 
 History, newest first:
 
+- 2026-12-11 [DES-TPL-1](#des-tpl-1) Rebuilt (fab-fmcms-17, @5ad0dfa99935): CMS contacts use story drawing while public renderer fingerprints retain the reviewed additive CSS exception.
 - 2026-11-27 [DES-TPL-1](#des-tpl-1) Built (fab-fmcms-4, @48c76456bfca): Ported the Picture First designs and translated the CMS's data for them.
 - 2026-11-27 [DES-TPL-2](#des-tpl-2) Built (fab-fmcms-4, @5a443959ef0d): Ported the Picture First designs and translated the CMS's data for them.
 
@@ -139,14 +140,18 @@ Written in [designs.md, Pages from the CMS](frontend/src/designs/designs.md#page
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-map-1"></a>[DES-MAP-1](frontend/src/designs/designs.md#des-map-1) | `9ff83535719a` | Current | Each public page of a Picture First site has its Picture First page. | [renderSitePage](frontend/src/designs/picture-first/site.ts) |
-| <a id="des-map-2"></a>[DES-MAP-2](frontend/src/designs/designs.md#des-map-2) | `1f5ef00fa98b` | Current | A page shows what the CMS holds, nothing invented and nothing dropped. | [mapSections](frontend/src/designs/picture-first/sections.ts) |
-| <a id="des-map-3"></a>[DES-MAP-3](frontend/src/designs/designs.md#des-map-3) | `cb938b161824` | Current | Section photos are drawn like gallery pictures, but never shown as pieces. | [pagePhotos](frontend/src/designs/picture-first/page-photos.ts) |
-| <a id="des-tpl-3"></a>[DES-TPL-3](frontend/src/designs/designs.md#des-tpl-3) | `5d921f4f9588` | Current | Story and contact pages fit any amount of content. | [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [bodyHtml](frontend/src/designs/picture-first/templates/content/text.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts) |
+| <a id="des-map-1"></a>[DES-MAP-1](frontend/src/designs/designs.md#des-map-1) | `6eb850c4b0ef` | Current | Each public page of a Picture First site has its Picture First page. | [renderSitePage](frontend/src/designs/picture-first/site.ts) |
+| <a id="des-map-2"></a>[DES-MAP-2](frontend/src/designs/designs.md#des-map-2) | `16fc77802f19` | Current | A page shows what the CMS holds, nothing invented and nothing dropped. | [mapSections](frontend/src/designs/picture-first/sections.ts) |
+| <a id="des-map-3"></a>[DES-MAP-3](frontend/src/designs/designs.md#des-map-3) | `7a21f9714b60` | Current | Section photos are drawn like gallery pictures, but never shown as pieces. | [pagePhotos](frontend/src/designs/picture-first/page-photos.ts) |
+| <a id="des-tpl-3"></a>[DES-TPL-3](frontend/src/designs/designs.md#des-tpl-3) | `54737c19fb1e` | Current | Story and contact pages fit any amount of content. | [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [bodyHtml](frontend/src/designs/picture-first/templates/content/text.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts) |
 | <a id="des-pag-1"></a>[DES-PAG-1](frontend/src/designs/designs.md#des-pag-1) | `dfba7dc11218` | Current | Every Picture First page carries what the site needs around it. | [PageHead](frontend/src/designs/picture-first/templates/page-head.ts), [PageOptions](frontend/src/designs/picture-first/templates/page-head.ts), [pageContext](frontend/src/designs/picture-first/templates/page-head.ts) |
 
 History, newest first:
 
+- 2026-12-11 [DES-MAP-1](#des-map-1) Rebuilt (fab-fmcms-17, @6eb850c4b0ef): Both content and contact templates route through story drawing without changing unrelated fallbacks.
+- 2026-12-11 [DES-MAP-2](#des-map-2) Rebuilt (fab-fmcms-17, @16fc77802f19): Optional repeated contacts retain saved order and nested validation.
+- 2026-12-11 [DES-MAP-3](#des-map-3) Rebuilt (fab-fmcms-17, @7a21f9714b60): Isolated contact photos prefer their explicit section alt while keeping image callbacks.
+- 2026-12-11 [DES-TPL-3](#des-tpl-3) Rebuilt (fab-fmcms-17, @54737c19fb1e): Text may precede and follow ordered contacts without relaxing picture limits.
 - 2026-11-27 [DES-MAP-1](#des-map-1) Built (fab-fmcms-8, @9ff83535719a): Mapped the CMS's pages into the Picture First designs.
 - 2026-11-27 [DES-MAP-2](#des-map-2) Built (fab-fmcms-8, @1f5ef00fa98b): Mapped the CMS's pages into the Picture First designs.
 - 2026-11-27 [DES-MAP-3](#des-map-3) Built (fab-fmcms-8, @cb938b161824): Mapped the CMS's pages into the Picture First designs.
@@ -168,14 +173,16 @@ Written in [designs.md, Mary dialled in](frontend/src/designs/designs.md#mary-di
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-map-4"></a>[DES-MAP-4](frontend/src/designs/designs.md#des-map-4) | `7a0474829fe6` | Current | Every page of a Picture First site that uses the CMS's own sections is drawn in Picture First. | [mapSections](frontend/src/designs/picture-first/sections.ts) |
-| <a id="des-tpl-4"></a>[DES-TPL-4](frontend/src/designs/designs.md#des-tpl-4) | `5d708cf2fbc7` | Current | A story picture section may have no heading. | [StorySection](frontend/src/designs/picture-first/templates/content/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
+| <a id="des-map-4"></a>[DES-MAP-4](frontend/src/designs/designs.md#des-map-4) | `edefb7fe4e2d` | Current | Every page of a Picture First site that uses the CMS's own sections is drawn in Picture First. | [mapSections](frontend/src/designs/picture-first/sections.ts) |
+| <a id="des-tpl-4"></a>[DES-TPL-4](frontend/src/designs/designs.md#des-tpl-4) | `702fa79d31fb` | Current | A story picture section may have no heading. | [StorySection](frontend/src/designs/picture-first/templates/content/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
 | <a id="des-tpl-5"></a>[DES-TPL-5](frontend/src/designs/designs.md#des-tpl-5) | `08e9f2094b63` | Current | Galleries are named by their titles. | [LibraryImage](frontend/src/designs/picture-first/library.ts), [fromCms](frontend/src/designs/picture-first/cms.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts) |
 | <a id="des-pag-2"></a>[DES-PAG-2](frontend/src/designs/designs.md#des-pag-2) | `db559bd1348c` | Current | No empty search details. | [pageContext](frontend/src/designs/picture-first/templates/page-head.ts) |
 | <a id="des-swt-3"></a>[DES-SWT-3](frontend/src/designs/designs.md#des-swt-3) | `41bcd6256489` | Current | Site members can get to the admin from a Picture First page. | [renderAdminBar](frontend/src/designs/picture-first/admin-bar.ts) |
 
 History, newest first:
 
+- 2026-12-11 [DES-MAP-4](#des-map-4) Rebuilt (fab-fmcms-17, @edefb7fe4e2d): Mary's moved contact remains Picture First alongside unchanged scene question and CTA behavior.
+- 2026-12-11 [DES-TPL-4](#des-tpl-4) Rebuilt (fab-fmcms-17, @702fa79d31fb): Optional picture headings remain unchanged when contacts interleave.
 - 2026-11-29 [DES-SWT-3](#des-swt-3) Rebuilt (manual, @41bcd6256489): The members' admin bar comes after the page, so the page still starts at the top.
 - 2026-11-28 [DES-MAP-4](#des-map-4) Built (fab-fmcms-12, @7a0474829fe6): Completed Mary Silverwood's pages in Picture First.
 - 2026-11-28 [DES-PAG-2](#des-pag-2) Built (fab-fmcms-12, @db559bd1348c): Completed Mary Silverwood's pages in Picture First.
@@ -209,10 +216,11 @@ Written in [designs.md, Header](frontend/src/designs/designs.md#header).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-hdr-1"></a>[DES-HDR-1](frontend/src/designs/designs.md#des-hdr-1) | `24dc9e45a3f0` | Current | The site's logo heads every page, and no page title outgrows it. | [pictureFirst](frontend/src/designs/picture-first/skin/index.ts), [SkinSite](frontend/src/designs/picture-first/skin/index.ts), [shortHeader](frontend/src/designs/picture-first/skin/base.css.ts), [shortHeader](frontend/src/designs/picture-first/skin/Home.css.ts), [fromCms](frontend/src/designs/picture-first/cms.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
+| <a id="des-hdr-1"></a>[DES-HDR-1](frontend/src/designs/designs.md#des-hdr-1) | `93d343e21b0a` | Current | The site's logo heads every page, and no page title outgrows it. | [pictureFirst](frontend/src/designs/picture-first/skin/index.ts), [SkinSite](frontend/src/designs/picture-first/skin/index.ts), [shortHeader](frontend/src/designs/picture-first/skin/base.css.ts), [shortHeader](frontend/src/designs/picture-first/skin/Home.css.ts), [fromCms](frontend/src/designs/picture-first/cms.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 
 History, newest first:
 
+- 2026-12-11 [DES-HDR-1](#des-hdr-1) Rebuilt (fab-fmcms-17, @93d343e21b0a): Story-routed contacts retain the page title logo sizing and short header checks.
 - 2026-12-02 [DES-HDR-1](#des-hdr-1) Rebuilt (manual, @24dc9e45a3f0): The footer hides the written name when the site's footer settings turn it off.
 - 2026-11-29 [DES-HDR-1](#des-hdr-1) Rebuilt (manual, @b778812de42c): The header logo was made larger, given 20px from the top, and coloured to blend with the page in Safari.
 - 2026-11-29 [DES-HDR-1](#des-hdr-1) Rebuilt (manual, @b778812de42c): On an upright phone, Menu opens the list of pages below the header, without script.
@@ -225,13 +233,17 @@ Written in [designs.md, About and Contact](frontend/src/designs/designs.md#about
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-sub-1"></a>[DES-SUB-1](frontend/src/designs/designs.md#des-sub-1) | `0b8e8eb50171` | Current | A page with pages under it is headed by a row of links to them. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [ContentNavigation](frontend/src/designs/picture-first/templates/content/index.ts), [renderContentNavigation](frontend/src/designs/picture-first/templates/content/text.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [pictureFirst](frontend/src/designs/picture-first/skin/index.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts) |
-| <a id="des-cnt-1"></a>[DES-CNT-1](frontend/src/designs/designs.md#des-cnt-1) | `ea1ea48abcf2` | Current | About and Contact never scroll through an empty screen. | [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts) |
-| <a id="des-cnt-2"></a>[DES-CNT-2](frontend/src/designs/designs.md#des-cnt-2) | `6890e3398a08` | Current | Text on About, Contact and Selected press reads as set out, not as a wall. | [bodyHtml](frontend/src/designs/picture-first/templates/content/text.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts) |
-| <a id="des-sid-1"></a>[DES-SID-1](frontend/src/designs/designs.md#des-sid-1) | `cff63ece49d6` | Current | A sideways phone gets a header and scenes sized for a short screen. | [shortHeader](frontend/src/designs/picture-first/skin/base.css.ts), [shortHeader](frontend/src/designs/picture-first/skin/Home.css.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [resolveScreenMedia](frontend/src/designs/picture-first/screens/resolve-screen-media.ts) |
+| <a id="des-sub-1"></a>[DES-SUB-1](frontend/src/designs/designs.md#des-sub-1) | `b47353b5adf5` | Current | A page with pages under it is headed by a row of links to them. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [ContentNavigation](frontend/src/designs/picture-first/templates/content/index.ts), [renderContentNavigation](frontend/src/designs/picture-first/templates/content/text.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [pictureFirst](frontend/src/designs/picture-first/skin/index.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts) |
+| <a id="des-cnt-1"></a>[DES-CNT-1](frontend/src/designs/designs.md#des-cnt-1) | `117affe74836` | Current | About and Contact never scroll through an empty screen. | [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts) |
+| <a id="des-cnt-2"></a>[DES-CNT-2](frontend/src/designs/designs.md#des-cnt-2) | `8bf48efa21e8` | Current | Text on About, Contact and Selected press reads as set out, not as a wall. | [bodyHtml](frontend/src/designs/picture-first/templates/content/text.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts) |
+| <a id="des-sid-1"></a>[DES-SID-1](frontend/src/designs/designs.md#des-sid-1) | `fc459ea955ed` | Current | A sideways phone gets a header and scenes sized for a short screen. | [shortHeader](frontend/src/designs/picture-first/skin/base.css.ts), [shortHeader](frontend/src/designs/picture-first/skin/Home.css.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [resolveScreenMedia](frontend/src/designs/picture-first/screens/resolve-screen-media.ts) |
 
 History, newest first:
 
+- 2026-12-11 [DES-CNT-1](#des-cnt-1) Rebuilt (fab-fmcms-17, @117affe74836): Normal-flow ordered contact photos stay opaque throughout dense scrolling and without script.
+- 2026-12-11 [DES-CNT-2](#des-cnt-2) Rebuilt (fab-fmcms-17, @8bf48efa21e8): Ordered contacts retain readable headings prose and visibly usable links.
+- 2026-12-11 [DES-SID-1](#des-sid-1) Rebuilt (fab-fmcms-17, @fc459ea955ed): The moved-contact browser regression retains short-header and picture-scene fit coverage.
+- 2026-12-11 [DES-SUB-1](#des-sub-1) Rebuilt (fab-fmcms-17, @b47353b5adf5): CMS contact navigation uses story drawing while the public contact API remains supported.
 - 2026-12-03 [DES-CNT-1](#des-cnt-1) Rebuilt (manual, @ea1ea48abcf2): Pictures on About and Contact no longer fade while scrolling, as the operator asked.
 - 2026-12-01 [DES-CNT-2](#des-cnt-2) Rebuilt (manual, @6890e3398a08): CV entries sit closer, with at most one line of text between one item and the next.
 - 2026-12-01 [DES-SUB-1](#des-sub-1) Rebuilt (manual, @0b8e8eb50171): The link row takes the place of the page title, so no About page shows its name twice.
@@ -246,9 +258,14 @@ Written in [designs.md, Contact section](frontend/src/designs/designs.md#contact
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-con-1"></a>[DES-CON-1](frontend/src/designs/designs.md#des-con-1) | `93625ba0deaf` | Planned | A content page can hold a contact section, with every field optional. | — |
-| <a id="des-con-2"></a>[DES-CON-2](frontend/src/designs/designs.md#des-con-2) | `9e5076c151aa` | Planned | The contact section draws what is filled in, wherever it is, on all five screens. | — |
-| <a id="des-con-3"></a>[DES-CON-3](frontend/src/designs/designs.md#des-con-3) | `d6c8366a0179` | Planned | The map loads only when asked for. | — |
+| <a id="des-con-1"></a>[DES-CON-1](frontend/src/designs/designs.md#des-con-1) | `6cf409c1a51a` | Current | A content page can hold a contact section, with every field optional. | [mapSections](frontend/src/designs/picture-first/sections.ts) |
+| <a id="des-con-2"></a>[DES-CON-2](frontend/src/designs/designs.md#des-con-2) | `a8b5de6a964e` | Current | The contact section draws what is filled in, wherever it is, on all five screens. | [mapSections](frontend/src/designs/picture-first/sections.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts), [ContactSection](frontend/src/designs/picture-first/templates/content/index.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts) |
+| <a id="des-con-3"></a>[DES-CON-3](frontend/src/designs/designs.md#des-con-3) | `7d24c3221adf` | Planned | The map loads only when asked for. | — |
+
+History, newest first:
+
+- 2026-12-11 [DES-CON-1](#des-con-1) Built (fab-fmcms-17, @6cf409c1a51a): Optional saved name and social links validate through the generated form with frozen Classic compatibility proof.
+- 2026-12-11 [DES-CON-2](#des-con-2) Built (fab-fmcms-17, @a8b5de6a964e): Ordered optional contact sections render on all five screens without replacing page identity.
 
 #### Picture First everywhere
 
