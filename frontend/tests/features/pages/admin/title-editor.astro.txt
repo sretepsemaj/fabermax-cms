@@ -1,0 +1,31 @@
+---
+import EditPage from '../../src/features/pages/admin/components/editPage/EditPage.astro';
+export function getStaticPaths() {
+  const cases = [];
+  for (const design of ['pf', 'classic', 'missing', 'unknown']) for (const template of ['content', 'contact', 'media', 'home']) for (const state of ['absent', 'on', 'off']) {
+    const sectionType = template === 'contact' ? 'contact_intro' : 'rich_text';
+    const content = template === 'media' ? {
+      page_header: {eyebrow:'', heading:'Editor page', intro:''},
+      source:{mode:'filtered',media_role:'media_image',collection:'work'},
+      display:{layout_variant:'grid',show_title:true,show_description:false,show_price:true,show_collection:false,show_materials:false},links:[],
+    } : {schema:'page.sections.v1',sections:template === 'home' ? [] : [
+      {id:'first',type:sectionType,layout:sectionType+'.'+(template==='contact'?'left':'default'),content:{heading:'First section',body:'Editable first body'}},
+      {id:'second',type:sectionType,layout:sectionType+'.'+(template==='contact'?'left':'default'),content:{heading:'Second section',body:'Editable second body'}},
+    ]};
+    if (state !== 'absent' && template !== 'home') Object.assign(content,{show_page_header:state==='on'});
+    const page = {id:18,title:'Editor page',path:template==='home'?'/':template==='media'?'/work':'/editor',template,published:true,show_in_nav:true,nav_label:'Menu stays',nav_order:1,nav_parent_id:null,seo_title:'SEO stays',seo_description:'Description stays',content,created_at:'2026-01-01',updated_at:'2026-01-01'};
+    cases.push({params:{case:design+'-'+template+'-'+state},props:{page}});
+  }
+  return cases;
+}
+const {page} = Astro.props;
+const templateMeta = {value:page.template,label:page.template,description:'Offline real editor',content_schema:{}};
+const t = (_key:string, fallback:string) => fallback;
+---
+<!doctype html><html><head><meta charset="utf-8" /><title>Offline editor</title></head><body>
+<EditPage page={page} templateMeta={templateMeta} templateLabel={page.template} selectedContent={page.content} normalizedPath={page.path} images={[]} collectionOptions={[]} menuParents={{hasChildren:false,options:[]}} t={t} />
+<script>
+ import { initAdminPagesEditor } from '../../src/features/pages/admin/pagesEditor';
+ initAdminPagesEditor();
+</script>
+</body></html>

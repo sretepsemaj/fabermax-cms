@@ -13,7 +13,9 @@ It does not process stored HTML, image URLs, scripts or external destinations.
 Image callbacks remain caller-owned. Omitted, undefined and empty options preserve
 the same renderer's document byte for byte. The DES-MOT-1 motion-only exception
 changes Home and category output, not index, story, contact or piece documents. `../site.ts` provides CMS routing and separate
-SEO document-title selection without altering content headings.
+SEO document-title selection without altering content headings. DES-TTL-1 adds a
+false-only clipped heading and empty-title-band removal for story and gallery pages;
+true/absent title settings retain all base bytes. Populated intros and related navigation stay.
 
 **Status:** Current
 **Spec:** [Five-screen page designs](../../designs.md)
@@ -26,6 +28,7 @@ SEO document-title selection without altering content headings.
 | [media/](media/README.md) | Current | DES | Gallery index, category and portable picture page (renderMediaPiece, pieceNeighbours, MediaPieceContent, mediaPieceTemplate) |
 | `page-head.ts` | Current | DES-PAG-1..2 | Optional PageHead/PageOptions and generated-document context shared by all six renderers |
 | `template-contract.ts` | Current | — | Template declarations and shallow validation |
+| `title.ts` | Current | DES-TTL-1 | Conditional clipped heading and zero-height empty title wrapper |
 
 ## Executed motion evidence
 

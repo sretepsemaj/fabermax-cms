@@ -71,6 +71,12 @@ test('DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, bo
     const result = await bounded(renderSitePage({ ...data, path, imageUrl: (p: string) => '/images/' + basename(p) }), 'render');
     assert.equal(result.kind, 'page'); if (result.kind !== 'page') throw Error('Not rendered'); documents.set(path, result.html);
   }
+  const titleOff = structuredClone(data);
+  titleOff.pages.find((p: any) => p.path === '/contact').content.show_page_header = false;
+  const hidden = await bounded(renderSitePage({ ...titleOff, path: '/contact', imageUrl: (p: string) => '/images/' + basename(p) }), 'title-off render');
+  assert.equal(hidden.kind, 'page');
+  if (hidden.kind === 'page') documents.set('/contact-title-off', hidden.html);
+  paths.push('/contact-title-off');
   const logo = structuredClone(data); logo.site.identity.logo_path = data.media.find((i: any) => i.media_type === 'image').file_path;
   const logoResult = await bounded(renderSitePage({ ...logo, path: '/about', imageUrl: (p: string) => '/images/' + basename(p) }), 'logo render');
   assert.equal(logoResult.kind, 'page'); if (logoResult.kind === 'page') documents.set('/logo-about', logoResult.html);
@@ -94,16 +100,36 @@ test('DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, bo
       for (const path of paths) {
         await load(page, path); await typography(page);
         if (size.height === 390) await shortHeader(page);
-        if (path === '/contact') {
-          const photo = await page.locator('.c-contact-photo').boundingBox();
-          const details = await page.locator('.c-contact-details').boundingBox();
+        if (path === '/contact-title-off') {
+          const h1 = page.getByRole('heading', { level: 1, name: 'Contact', exact: true });
+          assert.equal(await bounded(h1.count(), 'accessible title count'), 1);
+          const title = await bounded(h1.evaluate(e => {
+            const s = getComputedStyle(e), r = e.getBoundingClientRect();
+            let accessible = true;
+            for (let p: Element | null = e; p; p = p.parentElement) {
+              const style = getComputedStyle(p);
+              if (p.hasAttribute('hidden') || p.getAttribute('aria-hidden') === 'true' || style.display === 'none' || style.visibility === 'hidden') accessible = false;
+            }
+            return { accessible, first: document.querySelector('h1') === e, hidden: e.classList.contains('s-hidden'), width: r.width, height: r.height, clip: s.clip, clipPath: s.clipPath, position: s.position,
+              band: e.parentElement!.getBoundingClientRect().height,
+              gap: document.querySelector('main')!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom };
+          }), 'title-off geometry');
+          assert.ok(title.accessible && title.first && title.hidden);
+          assert.ok(title.width <= 1 && title.height <= 1);
+          assert.ok(title.clip !== 'auto' || title.clipPath !== 'none');
+          assert.equal(title.position, 'absolute');
+          assert.ok(title.band <= 1 && Math.abs(title.gap) <= 1, 'no empty title band');
+        }
+        if (path === '/contact' || path === '/contact-title-off') {
+          const photo = await bounded(page.locator('.c-contact-photo').boundingBox(), 'contact photo box');
+          const details = await bounded(page.locator('.c-contact-details').boundingBox(), 'contact details box');
           assert.ok(photo && details);
           if (size.width === 390) assert.ok(photo.y + photo.height <= details.y + 1);
           if (size.width >= 1180) assert.ok(photo.x + photo.width <= details.x + 1);
-          assert.equal(await page.locator('main a[href^="mailto:"]').count(), 1);
-          assert.equal(await page.locator('main a[href^="tel:"]').count(), 1);
-          assert.equal(await page.getByRole('link', { name: 'Social profile', exact: true }).count(), 1);
-          assert.equal(await page.getByRole('link', { name: 'Book a visit', exact: true }).count(), 1);
+          assert.equal(await bounded(page.locator('main a[href^="mailto:"]').count(), 'email link count'), 1);
+          assert.equal(await bounded(page.locator('main a[href^="tel:"]').count(), 'phone link count'), 1);
+          assert.equal(await bounded(page.getByRole('link', { name: 'Social profile', exact: true }).count(), 'social link count'), 1);
+          assert.equal(await bounded(page.getByRole('link', { name: 'Book a visit', exact: true }).count(), 'visit link count'), 1);
         }
         const max = await bounded(page.evaluate(() => Math.max(0, document.documentElement.scrollHeight - innerHeight)), 'scroll extent');
         const step = Math.floor(size.height * .1); assert.ok(max / step < 2500);

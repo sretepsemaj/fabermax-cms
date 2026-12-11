@@ -55,7 +55,11 @@ def assert_default_content_contract(template: str, content: Any) -> None:
 
 
 def _assert_sections_content(template: str, content: dict[str, Any]) -> None:
-    assert set(content.keys()) == {"schema", "sections"}
+    keys = {"schema", "sections"}
+    if template in {"content", "contact"}:
+        keys.add("show_page_header")
+        assert content["show_page_header"] is True
+    assert set(content.keys()) == keys
     assert content["schema"] == PAGE_SECTIONS_SCHEMA
     sections = content["sections"]
     assert isinstance(sections, list)

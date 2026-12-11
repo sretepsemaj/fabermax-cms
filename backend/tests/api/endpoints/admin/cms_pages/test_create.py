@@ -41,6 +41,8 @@ def test_create_page_returns_201_with_page(admin_client: TestClient) -> None:
     body = assert_api_success(res, resource=RESOURCE, action="create", status_code=201)
     page = assert_page_data(body["data"])
     for key, expected in payload.items():
+        if key == "content":
+            expected = {**expected, "show_page_header": True}
         assert page[key] == expected, key
 
 
@@ -211,7 +213,8 @@ def test_create_page_stores_valid_content_unchanged(
 
     page = create_page(admin_client, {**page_payload("/page", template=template), "content": content})
 
-    assert page["content"] == content
+    expected = {**content, "show_page_header": True} if template in {"content", "contact"} else content
+    assert page["content"] == expected
 
 
 def test_create_page_rejects_misspelled_field(admin_client: TestClient) -> None:

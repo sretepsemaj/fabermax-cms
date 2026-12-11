@@ -34,6 +34,8 @@ export type PageSection = {
 
 export type PageSectionsContent = {
 	schema: typeof PAGE_SECTIONS_SCHEMA;
+	/** Content/contact only; absent on legacy pages and Home. */
+	show_page_header?: boolean;
 	sections: PageSection[];
 };
 

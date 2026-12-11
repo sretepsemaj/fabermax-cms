@@ -22,7 +22,7 @@ const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.categor
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-CON-2, DES-HDR-1, DES-MAP-1, DES-SUB-1
+ * @clause DES-CON-2, DES-HDR-1, DES-MAP-1, DES-SUB-1, DES-TTL-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
@@ -67,6 +67,7 @@ export async function renderSitePage(input: {
         ?? pages.find(page => page.template === 'media' && page.path === `/${item.collection}`);
       return result(await renderMediaPiece(site, checked(collectionLibrary(item.collection!, item.category!)), { image: image.id, backLabel: back ? heading(back) : site.name, backPath: back?.path ?? '/' }, imageUrl, image => mediaPath(itemFor(image)), () => ask, input.path, options));
     }
+    const showPageHeader = Array.isArray(page.content) || page.content?.show_page_header !== false;
     if (page.template === 'home' && input.path === '/') {
       const ids = featuredPieces(input.media, library);
       if (!ids.length) throw new MappingError('Home has no available gallery pictures');
@@ -94,12 +95,12 @@ export async function renderSitePage(input: {
           return [{ name: nonblank(child.nav_label) ? child.nav_label : child.title, path: child.path, image: image.id }];
         });
         if (!categories.length) throw new MappingError(`empty gallery children without pictures: ${children.map(child => child.path).join(', ')}`);
-        return result(await renderMediaIndex(site, library, { title: heading(page), categories }, imageUrl, input.path, options), page);
+        return result(await renderMediaIndex(site, library, { title: heading(page), categories, show_page_header: showPageHeader }, imageUrl, input.path, options), page);
       }
       const parts = page.path.slice(1).split('/');
       if (parts.length !== 2) throw new MappingError('media page has no gallery children or category path');
       const intro = (page.content as { page_header?: { intro?: unknown } })?.page_header?.intro;
-      return result(await renderMediaCategory(site, checked(collectionLibrary(parts[0], parts[1])),  { title: heading(page), category: parts[1], ...(nonblank(intro) ? { intro } : {}) }, imageUrl, () => ask, input.path, options), page);
+      return result(await renderMediaCategory(site, checked(collectionLibrary(parts[0], parts[1])),  { title: heading(page), show_page_header: showPageHeader, category: parts[1], ...(nonblank(intro) ? { intro } : {}) }, imageUrl, () => ask, input.path, options), page);
     }
     if (page.template === 'content' || page.template === 'contact') {
       const mapped = mapSections(page, library, input.media);
@@ -109,7 +110,7 @@ export async function renderSitePage(input: {
         label: nonblank(entry.nav_label) ? entry.nav_label : entry.title,
         path: entry.path, current: entry.id === page.id,
       })) } : {};
-      const html = await renderContentStory(site, mapped.library, { ...mapped.story, ...navigation }, imageUrl, document => document.original, input.path, options);
+      const html = await renderContentStory(site, mapped.library, { ...mapped.story, ...navigation, show_page_header: showPageHeader }, imageUrl, document => document.original, input.path, options);
       return result(html, page);
     }
     throw new MappingError(`unsupported template ${page.template}`);

@@ -61,7 +61,9 @@ def test_patch_page_without_content_keeps_stored_content_it_would_reject(
     res = admin_client.patch(page_url(row.id), json={"title": "Renamed", "template": "content"})
 
     page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]
-    assert (page["title"], page["content"]) == ("Renamed", legacy)
+    assert (page["title"], page["content"]) == ("Renamed", {**legacy, "show_page_header": True})
+    db.refresh(row)
+    assert row.content_json == legacy
 
 
 def test_patch_template_among_sectioned_templates_carries_sections_over(
@@ -120,7 +122,10 @@ def test_patch_template_between_media_and_sections_with_content_succeeds(
     )
 
     page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]
-    assert (page["template"], page["content"]) == (new, page_content(new))
+    expected = page_content(new)
+    if new in {"content", "contact"}:
+        expected["show_page_header"] = True
+    assert (page["template"], page["content"]) == (new, expected)
 
 
 @pytest.mark.parametrize(("current", "new"), [("media", "home"), ("contact", "media")])
