@@ -16,6 +16,7 @@ type Props = {
 	page: CmsPage;
 	templateMeta: CmsPageTemplateMetadata;
 	selectedContent: Record<string, unknown>;
+	pictureFirst?: boolean;
 	images: AdminMediaImageItem[];
 	collectionOptions?: MediaCollectionOption[];
 	siteProfile?: SiteProfile;
@@ -26,7 +27,7 @@ type Props = {
 	t: (key: string, fallback: string) => string;
 };
 
-const { page, templateMeta, collectionOptions = [], siteProfile, canEditLayouts = false, slotLayouts = [], sitePages = [], t } = Astro.props;
+const { page, templateMeta, pictureFirst = false, collectionOptions = [], siteProfile, canEditLayouts = false, slotLayouts = [], sitePages = [], t } = Astro.props;
 const collections = collectionOptions.map((option) => option.value);
 const sectionTitle = t('admin.pages.edit.content.content_title', 'Content');
 const sectionDescription = templateMeta.description;
@@ -35,9 +36,9 @@ const sectionDescription = templateMeta.description;
 {page.template === 'home' ? (
 	<PageSectionsEditor content={page.content} registry={homeSectionRegistry} template="home" canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
 ) : page.template === 'content' ? (
-	<PageSectionsEditor content={page.content} registry={contentSectionRegistry} template="content" canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
+	<PageSectionsEditor content={page.content} registry={contentSectionRegistry} template="content" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
 ) : page.template === 'contact' ? (
-	<PageSectionsEditor content={page.content} registry={contactSectionRegistry} template="contact" canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
+	<PageSectionsEditor content={page.content} registry={contactSectionRegistry} template="contact" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
 ) : (
 	<AdminSection title={sectionTitle} description={sectionDescription}>
 		{page.template === 'media' ? (

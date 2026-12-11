@@ -22,8 +22,11 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `features/siteConfig/admin/forms/siteConfigForm.test.ts` | DES-SET-1/2 saved form settings and admin controls |
 | `designs/picture-first/public-head.test.ts` | DES-SWT-1: pure metadata precedence, pieces and escaped rendering |
 | `features/pages/public/pictureFirst.test.ts` | DES-SWT-1/2: production Vite boundary tests, eligibility, fallbacks and four branch positions |
+| `features/pages/admin/page-title-editor.test.ts` | DES-TTL-1: offline full EditPage build, real Chromium controls and section events, submitted JSON through the unchanged action route; only the existing settings loader and API boundary stubbed |
+| `designs/picture-first/page-title.test.ts` | DES-TTL-1: frozen base Contact comparison, both gallery routes, metadata/navigation/intro preservation and excluded Home/pictures |
+| `designs/picture-first/page-title-screens.test.ts` | DES-TTL-1: both galleries at five sizes and both motion settings, clipped accessible headings with no empty title band |
 | `designs/picture-first/contact-sections.test.ts` | DES-CON-1/2: cloned cms-live moved contact, both page templates, ordered/repeated/empty/phone-only/full sections, nested security, callbacks, metadata and unchanged picture restrictions |
-| `designs/picture-first/content-reading-screens.test.ts` | DES-CON-2, DES-CNT-1/2, DES-SID-1: moved Contact plus About/Selected press, five sizes and both motion settings, dense sampling, opaque photos, 44px links, arrangement and no-script reachability |
+| `designs/picture-first/content-reading-screens.test.ts` | DES-CON-2, DES-CNT-1/2, DES-SID-1: moved and title-off Contact plus About/Selected press, five sizes and both motion settings, dense sampling, opaque photos, 44px links, arrangement and no-script reachability |
 | `designs/picture-first/site.test.ts` | DES-MAP-1..3, DES-PAG-1: published routing, fixture sections, isolated photos, fallbacks, typed sections and SEO precedence |
 | `designs/picture-first/site-screens.test.ts` | DES-SCR-1, DES-MAP-2: mapped Mary About, Press and Contact, ten screen/motion cases, local images and below-fold text |
 | `designs/picture-first/cms.test.ts` | DES-CMS-1, DES-CMS-2: Mary conversion, navigation, diagnostics and Featured selection |
@@ -92,6 +95,38 @@ our pre-edit layout), never from the extended layout. Its Classic build exists o
 copy. Shared validation and the Classic renderer are unchanged. Backend implementation paths and
 Python declaration names are explicit in DES-CON-1; generated declaration mappings cover the
 repository's documented TypeScript source root, with the backend folders declared as Spans.
+
+## Per-page title evidence — fab-fmcms-18, 2026-12-11
+
+Executed in temporary copies with writable HOME/cache paths, no network or live database:
+
+- Backend gate: `cd backend && python -m pytest`: 2207 passed, 3 existing PostgreSQL-only
+  skips (no PostgreSQL test URL). The new `schemas/page_content/test_page_title.py` cases
+  include direct pre-change rows, strict booleans, stored defaults, false round trips through
+  both serializers, unchanged section data and non-mutating reads of unrelated legacy fields.
+- Backend lint gate: `ruff check .` and `pyright`: clean, zero type errors.
+- Frontend check gate: `npm run check`: zero errors; `npm run build`: completed.
+- Frontend tests gate: the documented design-suite command above: 136 passed, none skipped.
+  The extended content-reading browser matrix retains every previous assertion and adds
+  title-off Contact at all ten screen/motion cases and without JavaScript.
+- Additional named frontend run: `features/pages/admin/page-title-editor.test.ts`,
+  `features/pages/public/pictureFirst.test.ts`, `features/pages/public/pictureFirst-admin-bar.test.ts`,
+  `features/pages/templates/media/layouts.test.ts`, `features/siteConfig/core/normalize.test.ts`
+  and `features/siteConfig/admin/forms/siteConfigForm.test.ts`: 9 passed. The real editor test
+  builds 48 cases, including unknown design, exercises checkbox and section edit/move/add/
+  remove/undo events, and sends the serialized form through the actual unchanged update action.
+- Independent `node /fas/acceptance/run.mjs editor`, `render` and `screens`: passed. These
+  checks are additional to the gates, not substitutes. Browser and child-process operations
+  are bounded; missing Chromium fails. Generated routes/configuration exist only under `/tmp`.
+- FAS docs `index --root /work` regenerated clause hashes and source mappings; `check --root
+  /work` passed. DES-TTL-1 is Current with spans and Built history; affected Current rules
+  retain narrow compatibility promises and have Rebuilt history at their final hashes.
+
+Static inspection confirmed no route, migration, Classic renderer, visitor-export implementation
+or immutable Mary asset changes. `title-base-story.ts` is the frozen a0828bf renderer supplied
+by acceptance, with import paths relocated only, not a recaptured candidate baseline. The
+Mary tests use structuredClone. False-only presentation adds no bytes to true/absent output.
+The existing immutable compatibility fingerprints remain unchanged.
 
 The public-renderer compatibility test retains all pre-edit full-document hashes, stripping only
 an explicitly enumerated additive contact stylesheet before comparison; it does not regenerate

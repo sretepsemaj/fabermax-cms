@@ -1,4 +1,5 @@
 import { pageContext, type PageOptions } from '../page-head.ts';
+import { hiddenTitleStyles } from '../title.ts';
 import { screensCss } from '../../screens/screens.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';
 import { pictureFirst, type SkinSite } from '../../skin/index.ts';
@@ -14,7 +15,7 @@ const text = (v: unknown, f: string): string => { if (typeof v !== 'string' || !
 const object = (v: unknown, f: string): any => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw Error(`Content: invalid ${f}`); return v; };
 const optional = (v: unknown, f: string): string => { if (v === undefined) return ''; if (typeof v !== 'string') throw Error(`Content: invalid ${f}`); return esc(v); };
 /** Render validated story data without reading originals.
- * @clause DES-CNT-1, DES-CON-2, DES-SUB-1, DES-TPL-1, DES-TPL-3, DES-TPL-4
+ * @clause DES-CNT-1, DES-CON-2, DES-SUB-1, DES-TPL-1, DES-TPL-3, DES-TPL-4, DES-TTL-1
  */
 export async function renderContentStory(site: SkinSite, library: Library, content: ContentStoryContent, imageUrl: (image: LibraryImage) => string, documentUrl: (document: LibraryDocument) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const errors = checkContent(contentStoryTemplate, content);
@@ -60,6 +61,8 @@ export async function renderContentStory(site: SkinSite, library: Library, conte
     }
     main = groups.map(g => `<div class="${g.kind === 'picture' ? 'c-scenes' : 'c-text-sections'}">${g.html}</div>`).join('');
   }
-  const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Content);
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head><body class="g-body c-page">${pictureFirst.sharedHeader(site,currentPath)}<section class="s-title"><h1${content.navigation === undefined ? '' : ' class="s-hidden"'}>${title}</h1>${renderContentNavigation(content.navigation)}${content.intro === undefined ? '' : `<p>${intro}</p>`}</section><main>${main}</main>${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);
+  const titleOff = content.show_page_header === false;
+  const emptyTitle = titleOff && !content.navigation?.length && !content.intro?.trim();
+  const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Content + (titleOff ? hiddenTitleStyles : ''));
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head><body class="g-body c-page">${pictureFirst.sharedHeader(site,currentPath)}<section class="s-title${emptyTitle ? ' s-title-empty' : ''}"><h1${titleOff || content.navigation !== undefined ? ' class="s-hidden"' : ''}>${title}</h1>${renderContentNavigation(content.navigation)}${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${intro}</p>`}</section><main>${main}</main>${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);
 }

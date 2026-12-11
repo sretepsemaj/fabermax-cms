@@ -70,7 +70,7 @@ def test_edited_page_switches_and_keeps_content_that_fits(db: Session) -> None:
 
     template, content = _sync_and_reload(db, page)
 
-    assert (template, content) == ("contact", EDITED_EMPTY_SECTIONS)
+    assert (template, content) == ("contact", {**EDITED_EMPTY_SECTIONS, "show_page_header": True})
 
 
 def test_sync_updates_title_and_menu_even_when_template_is_kept(db: Session) -> None:

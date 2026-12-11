@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, StrictBool, field_validator
 
 from ._anchors import check_anchors
 from ._common import SectionBase, StrictModel
@@ -56,6 +56,9 @@ ContactSection = Annotated[
 
 
 class ContactPageContent(StrictModel):
+    """Contact content and its per-page title choice. @clause DES-TTL-1"""
+
+    show_page_header: StrictBool = True
     schema_: Literal["page.sections.v1"] = Field(alias="schema")
     sections: list[ContactSection]
 

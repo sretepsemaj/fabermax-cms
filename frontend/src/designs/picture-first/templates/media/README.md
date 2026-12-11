@@ -11,7 +11,7 @@ status: current
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
-| `index.ts` | Current | DES-MOT-1, DES-PCE-1..3, DES-TPL-1..2, DES-TPL-5 | Gallery and picture page declarations and rendering |
+| `index.ts` | Current | DES-MOT-1, DES-PCE-1..3, DES-TPL-1..2, DES-TPL-5, DES-TTL-1 | Gallery and picture page declarations and rendering |
 
 `mediaPieceTemplate` declares Media/piece with required `image`, `backLabel`, `backPath`
 string slots. `MediaPieceContent` is its portable input. `renderMediaPiece(site, library,
