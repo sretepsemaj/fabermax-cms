@@ -4,7 +4,7 @@ domain: DES
 status: current
 ---
 
-# Admin page drawing diagnostics
+# Admin page drawing diagnostics and capabilities
 
 **Status:** Current
 **Spec:** [Five-screen page designs](../../../designs/designs.md)
@@ -32,11 +32,13 @@ are unchanged; no diagnostic script or endpoint is exposed to the browser.
 | `pageIndexView.ts` | Current | — | Existing Pages view preparation |
 | `pagesEditor.ts` | Current | — | Existing menu browser controls |
 | `ssr/` | Current | DES-ALL-2 | Existing admin loaders and read-only drawing diagnosis |
-| `components/` | Current | DES-ALL-2, DES-ORD-1, DES-TTL-1 | Existing forms/cards plus diagnostic notices and list marks |
+| `components/` | Current | DES-ALL-2, DES-ALL-3, DES-ORD-1, DES-TTL-1 | Existing forms/cards plus diagnostic notices and list marks |
 | `ssr/drawing.ts` | Current | DES-ALL-2 | Public-equivalent snapshots, original structured failures, owner labels and read-only editor/list diagnosis |
 | `components/editPage/EditPage.astro` | Current | DES-ALL-2, DES-ORD-1, DES-TTL-1 | Existing single settings gate, notice above unchanged title/picture-limited form |
 | `components/createPage/CreatePage.astro` | Current | DES-ALL-2 | Share the list diagnosis across existing Pages cards |
 | `components/createPage/PageListSection.astro` | Current | DES-ALL-2 | Escaped failed-page marks with existing row links, counts and draft tags |
+
+DES-ALL-3 reuses this same settings result for Home/content/contact sections and media editing. Picture First offers only recursively drawn fields and supported layouts, with no Show all, older-type group, Look or custom-layout escape hatch. Unsupported saved sections are opaque read-only items with Delete/Undo; supported sections have undrawn values removed from content_json. Home links use site paths and effective-source guards; media keeps heading/intro/title plus normal page administration. Classic controls/serialization and DES-ALL-2 notices remain unchanged. `frontend/tests/features/pages/admin/draws-editor.test.mjs` builds the real components with backend metadata faked offline and tests actual action payloads, allowed edits, nested list operations, operator restrictions and legacy undo.
 
 Evidence: `frontend/tests/features/pages/admin/drawing-notices.test.mjs` builds all three
 real Astro components with a fake backend and observes the actual renderer in Chromium.

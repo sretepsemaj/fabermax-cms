@@ -6,6 +6,8 @@
 import { escapeHtml } from './fields';
 import { registryData } from './read';
 import { refreshPictureLimit } from './pictureLimit';
+import { sectionDraws } from '../../../../../designs/picture-first/draws';
+import { refreshHomeChoices } from './drawPolicy';
 
 export type TemplateCard = {
 	label?: string;
@@ -39,15 +41,20 @@ function option(value: string, label: string): string {
 export function renderPicker(editor: HTMLElement, cards: Record<string, TemplateCard>, canEditLayouts: boolean): void {
 	const choice = select(editor, 'data-template-select');
 	if (!choice || !Object.keys(cards).length) return;
-	const all = Boolean(editor.querySelector<HTMLInputElement>('[data-section-picker-card] [data-template-all]')?.checked);
+	const pictureFirst = editor.dataset.pictureFirst === 'true';
+	const template = editor.dataset.sectionTemplate || 'content';
+	const all = !pictureFirst && Boolean(editor.querySelector<HTMLInputElement>('[data-section-picker-card] [data-template-all]')?.checked);
 	const fits = FITS[editor.dataset.sectionTemplate || 'content'] ?? FITS.content;
-	const templates = Object.entries(cards).filter(([key, card]) => key !== CUSTOM && (all || (card.page_kinds ?? []).some((kind) => fits.includes(kind))));
+	const templates = Object.entries(cards).filter(([key, card]) => key !== CUSTOM && (pictureFirst ? Boolean(sectionDraws(template, 'slot_section', key)) : (all || (card.page_kinds ?? []).some((kind) => fits.includes(kind)))));
 	const scenes = templates.filter(([, card]) => card.scene).map(([key, card]) => option(`slot:${key}`, card.label || key));
 	const groups = [scenes.length ? `<optgroup label="Scenes">${scenes.join('')}</optgroup>` : ''];
 	groups.push(...JOBS.map(([job, name]) => {
 		const options = templates.filter(([, card]) => card.job === job && !card.scene).map(([key, card]) => option(`slot:${key}`, card.label || key));
 		return options.length ? `<optgroup label="${name}">${options.join('')}</optgroup>` : '';
 	}));
+	if (pictureFirst) {
+		groups.push(...Object.values(registryData(editor)).filter(entry => entry.type !== 'slot_section' && sectionDraws(template, entry.type, entry.defaultLayout)).map(entry => option(`type:${entry.type}`, entry.label)));
+	}
 	if (all) {
 		const older = Object.values(registryData(editor))
 			.filter((entry) => entry.type !== 'slot_section')
@@ -71,6 +78,7 @@ export function updatePickerDetails(editor: HTMLElement, cards: Record<string, T
 		looks.disabled = !card?.variants?.length;
 	}
 	refreshPictureLimit(editor);
+	refreshHomeChoices(editor);
 	const info = editor.querySelector<HTMLElement>('[data-section-picker-card] [data-template-info]');
 	if (!info) return;
 	if (card) {

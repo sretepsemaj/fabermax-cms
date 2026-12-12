@@ -33,9 +33,9 @@ const content = normalizeImageTemplateContent(page.content);
 			data-image-header-toggle
 		/>
 
-		<AdminField label={t('admin.pages.edit.templates.media.page_header.eyebrow', 'Eyebrow')} forId="image-page-header-eyebrow" help={t('admin.pages.edit.templates.media.page_header.eyebrow_help', 'Small optional label above the page heading.')}>
+		{!pictureFirst && <AdminField label={t('admin.pages.edit.templates.media.page_header.eyebrow', 'Eyebrow')} forId="image-page-header-eyebrow" help={t('admin.pages.edit.templates.media.page_header.eyebrow_help', 'Small optional label above the page heading.')}>
 			<AdminInput id="image-page-header-eyebrow" value={content.page_header.eyebrow} placeholder={t('admin.pages.edit.templates.media.page_header.eyebrow_placeholder', 'Gallery')} data-image-header-field="eyebrow" />
-		</AdminField>
+		</AdminField>}
 
 		<AdminField label={t('admin.pages.edit.templates.media.page_header.heading', 'Heading')} forId="image-page-header-heading">
 			<AdminInput id="image-page-header-heading" value={content.page_header.heading} placeholder={t('admin.pages.edit.templates.media.page_header.heading_placeholder', 'Gallery')} data-image-header-field="heading" />

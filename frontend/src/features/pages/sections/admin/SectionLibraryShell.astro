@@ -12,8 +12,8 @@ import AdminSection from '../../../../components/admin/layout/Section.astro';
 import Button from '../../../../components/ui/Button.astro';
 
 import type { PageSectionRegistry } from '../core/types';
-type Props = { registry: PageSectionRegistry; hasTemplates?: boolean };
-const { registry, hasTemplates = false } = Astro.props as Props;
+type Props = { registry: PageSectionRegistry; hasTemplates?: boolean; pictureFirst?: boolean };
+const { registry, hasTemplates = false, pictureFirst = false } = Astro.props as Props;
 const definitions = Object.values(registry);
 ---
 <AdminCard as="section" data-section-picker-card>
@@ -32,15 +32,15 @@ const definitions = Object.values(registry);
 						{!hasTemplates && definitions.map((definition) => <option value={`type:${definition.type}`}>{definition.label}</option>)}
 					</AdminSelect>
 				</AdminField>
-				<AdminField label="Look" forId="sectionLookSelect">
+				{!pictureFirst && <AdminField label="Look" forId="sectionLookSelect">
 					<AdminSelect id="sectionLookSelect" includeName={false} data-look-select></AdminSelect>
-				</AdminField>
+				</AdminField>}
 			</div>
 			<div class="grid gap-1 rounded-[var(--site-radius-card)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-3 text-sm" data-template-info aria-live="polite"></div>
-			<label class="flex items-center gap-2 text-sm">
+			{!pictureFirst && <label class="flex items-center gap-2 text-sm">
 				<input type="checkbox" data-template-all />
 				Show all templates, and the older kinds of section
-			</label>
+			</label>}
 			<Button type="button" class="w-fit" data-add-page-section>Add section</Button>
 		</div>
 	</AdminSection>

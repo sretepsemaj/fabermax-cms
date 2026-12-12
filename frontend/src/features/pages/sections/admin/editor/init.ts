@@ -10,6 +10,8 @@ import { bindSaveChecks, checkChangedField } from './checks';
 import { handleLinkKindChange, type SitePage } from './slotLink';
 import { pictureChoice } from '../../core/pictureSections';
 import { pictureCapacityFull, pictureIncreaseAllowed, refreshPictureLimit } from './pictureLimit';
+import { sectionDraws } from '../../../../../designs/picture-first/draws';
+import { homeChangesAllowed, refreshHomeChoices } from './drawPolicy';
 
 const restoreSections = new WeakMap<HTMLElement, (sections: Record<string, any>[]) => void>();
 
@@ -26,9 +28,17 @@ function sync(editor: HTMLElement): void {
 	if (!hidden) return;
 	const saved = JSON.parse(hidden.value);
 	const sections = readSections(editor);
-	if (!pictureIncreaseAllowed(editor, saved.sections ?? [], sections)) {
+	if (editor.dataset.pictureFirst === 'true') {
+		editor.querySelectorAll<HTMLElement>('[data-section-editor-card][data-section-type="content_hero"]').forEach(card => {
+			const pictured = Boolean(card.querySelector<HTMLInputElement>('[data-section-image-field="path"]')?.value);
+			card.querySelector('[data-section-field="eyebrow"]')?.closest('label')?.classList.toggle('hidden', !pictured);
+			card.querySelector('[data-section-action="primary_action"]')?.classList.toggle('hidden', !pictured);
+		});
+	}
+	if (!pictureIncreaseAllowed(editor, saved.sections ?? [], sections) || !homeChangesAllowed(editor, saved.sections ?? [], sections)) {
 		restoreSections.get(editor)?.(saved.sections ?? []);
 		refreshPictureLimit(editor);
+		refreshHomeChoices(editor);
 		return;
 	}
 	const toggle = editor.querySelector<HTMLInputElement>('[data-page-title-toggle] input[type="checkbox"]');
@@ -40,6 +50,7 @@ function sync(editor: HTMLElement): void {
 	}, null, 2);
 	refreshSummaries(editor);
 	refreshPictureLimit(editor);
+	refreshHomeChoices(editor);
 }
 
 // A deleted section leaves a line in its place with Undo, until the page is saved.
@@ -110,6 +121,8 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		editor.dataset.initialized = 'true';
 		const registry = registryData(editor);
 		const template = editor.dataset.sectionTemplate || '';
+		const pictureFirst = editor.dataset.pictureFirst === 'true';
+		const makeSection = (section: Record<string, any>) => sectionItem(section, registry, template, pictureFirst);
 		const form = editor.closest('form');
 		const list = editor.querySelector('[data-page-section-list]') as HTMLElement | null;
 		let collections: string[] = [];
@@ -130,7 +143,11 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		} catch {
 			pages = [];
 		}
-		const slotOptions = { canEditLayouts: editor.dataset.canEditLayouts === 'true', collections, template, layouts: slotLayouts, pages };
+		if (pictureFirst && list) {
+			const saved = JSON.parse(editor.querySelector<HTMLTextAreaElement>('#contentJson')!.value);
+			list.replaceChildren(...saved.sections.map(makeSection));
+		}
+		const slotOptions = { pictureFirst, canEditLayouts: editor.dataset.canEditLayouts === 'true', collections, template, layouts: slotLayouts, pages };
 		buildSlotEditors(editor, slotOptions);
 
 		// Switching a slot section to another ready-made layout shows that layout's
@@ -150,8 +167,8 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		if (!list) return;
 		restoreSections.set(editor, (sections) => {
 			list.replaceChildren(...sections.map(section => {
-				const slots = slotLayouts[section.layout]?.slots;
-				return sectionItem(slots ? { ...section, content: { ...section.content, slots } } : section, registry, template);
+				const slots = (!pictureFirst || sectionDraws(template, section.type, section.layout)) ? slotLayouts[section.layout]?.slots : undefined;
+				return makeSection(slots ? { ...section, content: { ...section.content, slots } } : section);
 			}));
 			buildSlotEditors(list, slotOptions);
 			updateMoveButtons(editor);
@@ -184,7 +201,8 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		// A new section goes below the one that is open, or at the end of the page.
 		const appendSection = (section: Record<string, any>, below?: Element | null) => {
 			if (pictureCapacityFull(editor) && pictureChoice(section.type, section.layout)) return;
-			const item = sectionItem(section, registry, template);
+			if (pictureFirst && !sectionDraws(template, section.type, section.layout, section.content?.values ?? section.content)) return;
+			const item = makeSection(section);
 			if (below) below.after(item);
 			else list.appendChild(item);
 			buildSlotEditors(list, slotOptions);
@@ -216,7 +234,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			add: appendSection,
 			read: () => readSections(editor),
 			replaceAll: (sections) => {
-				list.replaceChildren(...sections.map((section) => sectionItem(section, registry, template)));
+				list.replaceChildren(...sections.map(makeSection));
 				buildSlotEditors(list, slotOptions);
 				(window as any).initImagePathPickers?.(list);
 				updateMoveButtons(editor);
@@ -231,6 +249,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			const target = event.target as HTMLElement | null;
 			if (!target) return;
 			if (target.closest('[data-add-page-section]')) {
+				if (pictureFirst && editor.querySelector<HTMLSelectElement>('[data-template-select]')?.selectedOptions[0]?.disabled) return;
 				const choice = pickerChoice(editor);
 				const entry = choice ? registry[choice.type] : undefined;
 				if (!choice || !entry) return;

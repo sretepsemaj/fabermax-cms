@@ -122,10 +122,12 @@ def test_classic_and_missing_design_unchanged(operator_client, db, design, templ
 
 
 def test_other_templates_and_effective_update_template(operator_client, db):
-    set_design(db, "picture_first")
+    # Legacy Home predates DES-ALL-3's new-write capability restriction.
+    set_design(db, "classic")
     home = create_page(operator_client, payload(5, "home", "/"))
-    assert count_picture_sections(home["content"]) == 5
     media = create_page(operator_client, page_payload("/gallery", template="media"))
+    set_design(db, "picture_first")
+    assert count_picture_sections(home["content"]) == 5
     assert media["template"] == "media"
     url = f"/api/admin/v1/pages/{media['id']}"
     assert_refused(operator_client.patch(url, json={"template": "content", "content": pictures(5)}), 5)
