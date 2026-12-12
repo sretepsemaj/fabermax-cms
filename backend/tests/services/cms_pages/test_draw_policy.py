@@ -1,17 +1,26 @@
 """DES-ALL-3: raw service writes and real HTTP writes on disposable databases."""
-from copy import deepcopy
 import json
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
 
 from app.cms.picture_first_draws import DRAWS
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
-from app.services.cms_pages.commands import build_page_row_db, create_admin_page_db, update_admin_page_db
+from app.services.cms_pages.commands import (
+    build_page_row_db,
+    create_admin_page_db,
+    update_admin_page_db,
+)
 from app.services.cms_pages.errors import CmsPageError
 from app.services.site_config.commands import ensure_site_config_row
 from app.services.sites.context import use_site
-from tests.support.payloads.cms_pages import create_page, page_payload, sections_content, seed_page_row
+from tests.support.payloads.cms_pages import (
+    create_page,
+    page_payload,
+    sections_content,
+    seed_page_row,
+)
 
 ROOT = Path(__file__).resolve().parents[4]
 URL = "/api/admin/v1/pages"

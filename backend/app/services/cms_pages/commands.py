@@ -6,8 +6,11 @@ from sqlalchemy.orm import Session
 
 from app.models import CmsPage
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
+from app.services.cms_pages._draw_policy import (
+    check_draw_policy_db,
+    default_draw_content_db,
+)
 from app.services.cms_pages._layouts import check_layout_changes
-from app.services.cms_pages._draw_policy import check_draw_policy_db, default_draw_content_db
 from app.services.cms_pages._nav import release_nav_children_db, validate_nav_parent_db
 from app.services.cms_pages._paths import validate_page_path_db
 from app.services.cms_pages._picture_limit import check_picture_limit_db

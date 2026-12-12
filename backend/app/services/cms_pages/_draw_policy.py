@@ -4,10 +4,10 @@ Grandfathering consumes exact violation occurrences, not a count budget. Section
 positions are diagnostics, not identity. Compiler transport is deliberately excluded
 from identity; schema/security validation is never bypassed by this policy.
 """
-from collections import Counter
-from copy import deepcopy
 import json
 import re
+from collections import Counter
+from copy import deepcopy
 from typing import Any
 
 from sqlalchemy import select
