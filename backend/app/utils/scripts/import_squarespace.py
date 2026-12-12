@@ -48,6 +48,14 @@ a run folder) instead of --orion:
     ops/live.sh import_squarespace.py --site mary-silverwood --from marysilverwood.com \
         --starter maker_studio --collection pastels --galleries-as-series --outline latest --apply --fresh
 
+From an earlier import's saved pages and assets, without requesting any old page:
+
+    ops/live.sh import_squarespace.py --site joyce-robins \
+        --saved /path/to/imports/sites/site/run --apply
+
+Saved imports acquire every image and document before changing the site. The
+new plan is saved in a separate run; the saved source is never changed.
+
 From a folder of the artist's own files instead of a website
 (services/site_import/folder): each subfolder of photos is a series, named
 pieces without prices; a subfolder with a .txt file is a page:
@@ -99,6 +107,7 @@ from app.services.site_import.apply.outline import (  # noqa: E402
 from app.services.site_import.apply.specs import ApplySpec  # noqa: E402
 from app.services.site_import.apply.writer import (  # noqa: E402
     ImportAlreadyApplied,
+    _download_url,
     apply_spec,
     collections_in_use,
 )
@@ -108,9 +117,15 @@ from app.services.site_import.colors import (  # noqa: E402
     palette_from_old_site,
     read_old_site_colors,
 )
-from app.services.site_import.fetch import Fetcher, HttpFetcher, ImportFetchError  # noqa: E402
+from app.services.site_import.fetch import (  # noqa: E402
+    DOCUMENT_MAX_BYTES,
+    Fetcher,
+    HttpFetcher,
+    ImportFetchError,
+)
 from app.services.site_import.folder.reader import FolderFetcher, read_folder  # noqa: E402
 from app.services.site_import.preview import preview_lines  # noqa: E402
+from app.services.site_import.saved import SavedFetcher, saved_source_url  # noqa: E402
 from app.services.site_import.squarespace.reader import (  # noqa: E402
     read_squarespace_site,
     site_base_url,
@@ -136,6 +151,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--site", required=True, help="The FaberMax site to import into (its slug).")
     parser.add_argument("--from", dest="source", default=None, help="The Squarespace site's address.")
     parser.add_argument("--folder", type=Path, default=None, help="Or a folder of the artist's own files.")
+    parser.add_argument("--saved", type=Path, default=None, metavar="RUN_FOLDER", help="Or an earlier import's saved run.")
     parser.add_argument("--apply", action="store_true", help="Download the images and create the pages.")
     parser.add_argument(
         "--replace", action="store_true", help="With --apply: remove what an earlier import made, then import again."
@@ -163,8 +179,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="With --starter: apply the plan saved by an earlier --orion run: latest, or that run's folder.",
     )
     args = parser.parse_args(argv)
-    if (args.source is None) == (args.folder is None):
-        parser.error("give the old site with --from, or a folder with --folder")
+    if sum(value is not None for value in (args.source, args.folder, args.saved)) != 1:
+        parser.error("give exactly one of --from, --folder and --saved")
     if args.collection and not args.starter:
         # A maker's site, with a collection, is built from the default Style (Gallery flow).
         args.starter = DEFAULT_STARTER
@@ -199,21 +215,33 @@ def main(argv: list[str] | None = None) -> int:
             print(f"No site with the slug {args.site!r}", file=sys.stderr)
             return 1
         workspace = import_workspace(site.public_id, make_import_run_id())
-        fetcher: Fetcher = FolderFetcher(args.folder) if args.folder else HttpFetcher(workspace / "raw")
+        fetcher: Fetcher
+        if args.saved is not None:
+            fetcher = SavedFetcher(args.saved)
+            try:
+                args.source = saved_source_url(args.saved)
+            except ImportFetchError as exc:
+                print(f"Could not read {args.saved}: {exc}", file=sys.stderr)
+                return 1
+            print(f"Reading saved folder {args.saved} (source {args.source})")
+        else:
+            fetcher = FolderFetcher(args.folder) if args.folder else HttpFetcher(workspace / "raw")
         outline = None
         if args.outline:
             saved = latest_run_with(site.public_id, OUTLINE_FILE) if args.outline == "latest" else Path(args.outline)
-            if saved is None or not (saved / OUTLINE_FILE).is_file() or not (saved / PLAN_FILE).is_file():
+            if (saved is None or not (saved / OUTLINE_FILE).is_file()
+                    or (args.saved is None and not (saved / PLAN_FILE).is_file())):
                 print(f"No saved Orion plan at {args.outline!r}; run with --orion first.", file=sys.stderr)
                 return 1
-            plan = load_plan(saved)
             outline = json.loads((saved / OUTLINE_FILE).read_text(encoding="utf-8"))
-            plan_path = saved / PLAN_FILE
-        else:
+            if args.saved is None:
+                plan = load_plan(saved)
+                plan_path = saved / PLAN_FILE
+        if not args.outline or args.saved is not None:
             try:
                 plan = read_folder(args.folder) if args.folder else read_squarespace_site(args.source, fetcher)
             except (ImportFetchError, ValueError) as exc:
-                print(f"Could not read {args.folder or args.source}: {exc}", file=sys.stderr)
+                print(f"Could not read {args.saved or args.folder or args.source}: {exc}", file=sys.stderr)
                 return 1
             plan_path = save_plan(workspace, plan)
         if args.starter:
@@ -255,6 +283,11 @@ def main(argv: list[str] | None = None) -> int:
                 after = " To apply this plan: the same command with --outline latest --apply instead of --orion." if args.orion else ""
                 print(f"Nothing was changed on the site. Add --apply to import it.{after}")
                 return 0
+            if args.saved is not None:
+                failures = _saved_preflight(spec, fetcher)
+                if failures:
+                    print("Saved import stopped before changing the site:\n" + "\n".join(failures), file=sys.stderr)
+                    return 1
             if args.fresh:
                 cleared = clear_site_content_db(db)
                 print(f"Started over: removed {cleared.pages} pages and {cleared.images} images.")
@@ -279,6 +312,22 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def _saved_preflight(spec: ApplySpec, fetcher: Fetcher) -> list[str]:
+    """Acquire the final spec before any destructive or committing service runs."""
+    failures = []
+    for media in spec.media:
+        try:
+            fetcher.get_file(_download_url(media.image_url))
+        except ImportFetchError as exc:
+            failures.append(f"  Image unavailable: {media.title or media.image_url} ({exc})")
+    for document in spec.documents:
+        try:
+            fetcher.get_file(document.url, max_bytes=DOCUMENT_MAX_BYTES)
+        except ImportFetchError as exc:
+            failures.append(f"  Document unavailable: {document.title or document.url} ({exc})")
+    return failures
+
+
 def _old_colors(
     args: argparse.Namespace, fetcher: Fetcher, workspace: Path, starter: SiteStarter | None,
 ) -> tuple[dict | None, list[str]]:
@@ -288,7 +337,8 @@ def _old_colors(
         return None, []
     try:
         found, notes = read_old_site_colors(
-            site_base_url(args.source), fetcher, HttpFetcher(workspace / "raw", opener=public_opener()),
+            site_base_url(args.source), fetcher,
+            fetcher if args.saved is not None else HttpFetcher(workspace / "raw", opener=public_opener()),
         )
     except (ImportFetchError, ValueError) as exc:
         return None, ["", f"Old site colors not read ({exc}); the design's own colors stay."]
