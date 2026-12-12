@@ -19,7 +19,7 @@ export function decodedSitePath(path: string): string {
 
 /** Ordinary opted-in visitors always receive Picture First, even when drawing fails.
  * Portable classic/not_found results remain unchanged for previews and exports.
- * @clause DES-ALL-1, DES-SWT-3
+ * @clause DES-ALL-1, DES-ALL-2, DES-SWT-3
  */
 export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig | null, path: string): Promise<Response | null> {
   if (site?.identity.page_design !== 'picture_first' || Astro.locals.demoSignupUrl ||
@@ -30,6 +30,7 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
   const ordinary = !preview && !Astro.isPrerendered && !process.env.CMS_EXPORT_SNAPSHOT_DIR;
   const member = ordinary && Astro.locals.siteMember === true && Astro.isPrerendered === false;
   let pages: CmsPage[] = [], page: CmsPage | undefined;
+  let failureReason: string | undefined;
   let footer: Awaited<ReturnType<typeof getFooterSettings>> | undefined;
   const response = (html: string, status: number, drawnAt?: string) => {
     if (member) html = html.replace(/<\/body>/i, end => renderAdminBar(page ? `/admin/pages/${page.id}` : '/admin') + end);
@@ -79,7 +80,8 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
     if (result.kind !== 'page') {
       if (!ordinary) return null;
       if (result.kind === 'not_found') return missing();
-      throw Error(result.reason);
+      failureReason = result.reason;
+      throw result.error;
     }
     if (ordinary) {
       try { pictureFirstCopies(Astro, site, sitePath).save(result.html); }
@@ -88,7 +90,7 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
     return response(result.html, 200);
   } catch (error) {
     if (!ordinary) { console.error('Picture First rendering failed.'); return null; }
-    copyFailure(identity, sitePath, error);
+    copyFailure(identity, sitePath, error, failureReason);
     try {
       const copy = await pictureFirstCopies(Astro, site, sitePath).read();
       if (copy) return response(copy.html, 200, copy.drawn_at);

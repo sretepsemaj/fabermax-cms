@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { MappingError } from '../../../designs/picture-first/page-photos';
 import type { AstroGlobal } from 'astro';
 import type { SiteConfig } from '../../siteConfig/core/types';
 import { getSsrApiBaseUrl } from '../../../lib/ssr';
@@ -12,15 +13,22 @@ interface SaveState {
 const saves = new Map<string, SaveState>();
 export interface KeptCopy { html: string; drawn_at: string }
 
-/** One-line diagnostics: never print stacks, URL credentials or request cookies. */
-export function copyFailure(host: string, path: string, error: unknown): void {
+/** One-line diagnostics: never print stacks, URL credentials or request cookies.
+ * @clause DES-ALL-2
+ */
+export function copyFailure(host: string, path: string, error: unknown, technicalMessage?: string): void {
   const clean = (value: string) => value
     .replace(/[\r\n\x00-\x1f\x7f]/g, ' ')
     .replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, '[URL]')
     .replace(/\b(cookie|authorization|password|token|secret)\s*[:=]\s*[^;,]*/gi, '$1=[redacted]')
     .replace(/\b(?:Bearer|Basic)\s+[A-Za-z0-9+/_=.\-]+/gi, '[credentials]')
     .slice(0, 500);
-  console.error(`Picture First site=${clean(host)} path=${clean(path)}: ${clean(error instanceof Error ? error.message : String(error))}`);
+  const details = error instanceof MappingError ? [
+    error.sectionPosition !== undefined ? ` section=${clean(String(error.sectionPosition))}` : '',
+    error.sectionId !== undefined ? ` section_id=${clean(String(error.sectionId))}` : '',
+    error.reasonCode !== undefined ? ` reason=${clean(String(error.reasonCode))}` : '',
+  ].join('') : '';
+  console.error(`Picture First site=${clean(host)} path=${clean(path)}${details}: ${clean(technicalMessage ?? (error instanceof Error ? error.message : String(error)))}`);
 }
 
 /** Server-only boundary; visitor origin never selects the internal API origin.

@@ -33,10 +33,17 @@ Network waits, including response-body reads, are bounded to two seconds. Only
 successful draw HTML is persisted, before member-bar insertion. The process map is
 an optimization; copies survive restarts in the existing backend database.
 
+DES-ALL-2 adds only structured recovery diagnostics: the original MappingError crosses
+from the portable classic result, and `copyFailure` adds section position, saved ID and
+reason code when present. Every added field uses the existing one-line credential/secret
+cleaning. The existing technical message, visitor response decisions and bytes remain;
+no diagnostic fetch or copy write is added to the response path. Unknown errors have no
+invented section. Admin diagnostics reuse only the existing copy reader, not its saver.
+
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
-| `pictureFirst.ts` | Current | DES-ALL-1, DES-HOM-1, DES-MAP-1, DES-SWT-3 | Eligibility, data/absence precedence, drawing, failure recovery and member bar |
-| `pictureFirstCopies.ts` | Current | DES-ALL-1 | Server-only internal HTTP and hash deduplication |
+| `pictureFirst.ts` | Current | DES-ALL-1..2, DES-HOM-1, DES-MAP-1, DES-SWT-3 | Eligibility, data/absence precedence, drawing, failure recovery and member bar |
+| `pictureFirstCopies.ts` | Current | DES-ALL-1..2 | Server-only internal HTTP and hash deduplication |
 | `api.ts` | Current | — | Public page API; explicit ordinary Picture First SSR projection selection |
 | `pictureFirstPages.ts` | Current | DES-ALL-1 | Bounded host-only internal page projection and unpublished marker |
 | `ssr.ts` | Current | — | Existing site/page SSR loads |
@@ -45,7 +52,9 @@ an optimization; copies survive restarts in the existing backend database.
 | `registry.ts` | Current | — | Existing Classic renderer registry |
 | `components/` | Current | — | Unchanged Classic page components |
 
-Evidence: frontend/tests/features/pages/public/pictureFirst-copies.test.mjs,
+Evidence: frontend/tests/features/pages/public/pictureFirst-reasons.test.mjs
+(real structured mapper/log fields, cleaning and unchanged kept response),
+frontend/tests/features/pages/public/pictureFirst-copies.test.mjs,
 pictureFirst-regressions.test.mjs (real page loader and reverse-completion saves),
 pictureFirst.test.ts and pictureFirst-admin-bar.test.ts; portable 404 geometry in
 frontend/tests/designs/picture-first/not-found-screens.test.mjs. No live data or
