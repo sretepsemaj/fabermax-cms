@@ -33,7 +33,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Header](#header) | DES-HDR-1 | 1 Current |
 | [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-SID-1 | 4 Current |
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
-| [Picture First everywhere](#picture-first-everywhere) | DES-ALL-1, DES-TPL-6 | 2 Planned |
+| [Picture First everywhere](#picture-first-everywhere) | DES-ORD-1, DES-ALL-1, DES-ALL-2, DES-ALL-3, DES-ALL-4, DES-TPL-6 | 6 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
 | [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1 | 2 Current |
 
@@ -572,14 +572,32 @@ Status: Planned
 
 ## Picture First everywhere
 
+### DES-ORD-1
+
+**Pictures and text may come in any order.**
+A content or contact page of a Picture First site MAY hold its picture sections and its text
+sections in any order: text before, between or after the pictures, drawn in that order on all
+five screens (DES-SCR-1). It MAY hold at most four picture sections; the admin MUST NOT let a
+fifth be added, and the backend MUST refuse to save one with a message saying so, so a page never
+fails to draw because of either.
+
+*Why:* a moved site keeps its pages as they were, and text before a picture today sends the whole
+page to Classic; four pictures is plenty for a content page, but the limit must be kept where the
+page is edited, not discovered by visitors.
+
+When built, the same run updates [DES-TPL-3](#des-tpl-3) (any order, the limit kept by the admin
+and backend) and [DES-MAP-2](#des-map-2) (drops the picture-after-prose fallback).
+
+Status: Planned
+
 ### DES-ALL-1
 
-**A Picture First site never shows a Classic page.**
+**A Picture First site never shows a Classic page; visitors get the last good version.**
 Every published page and picture page of a Picture First site MUST be drawn in Picture First,
-never in Classic. A page whose content Picture First cannot draw is a gap in Picture First, fixed
-by teaching Picture First and the backend to hold it; until then visitors MUST keep getting the
-page's last good version (a page never drawn before is not found), and the admin and the log MUST
-name the page, the section and the reason. This replaces "left to Classic" in DES-MAP-1 once built.
+never in Classic. Each time a page is drawn successfully, a copy of it MUST be kept in the
+database, one per site and address, so it survives deploys and is in the nightly backup. When a
+page cannot be drawn, visitors MUST get its kept copy; a page with no kept copy is not found.
+Classic sites are unchanged (DES-SWT-2).
 
 *Why:* moving one block on Mary's Contact page silently drew that page in Classic, so her site
 showed two looks; the five screens matter more than any one page's content.
@@ -587,10 +605,46 @@ showed two looks; the five screens matter more than any one page's content.
 When built, the same run updates the rules this changes, so none goes stale:
 [DES-MAP-4](#des-map-4) becomes "Superseded by DES-ALL-1", its picture scenes, questions and calls
 to action moving into [DES-MAP-2](#des-map-2); [DES-MAP-1](#des-map-1) and
-[DES-SWT-1](#des-swt-1) drop "left to Classic"; [DES-TPL-3](#des-tpl-3)'s limit of four picture
-sections, which also sends a page to Classic, stays, but is kept by the backend and the admin (a
-fifth picture section cannot be added or saved) instead of sending the page to Classic; text may
-come before, between or after the picture sections.
+[DES-SWT-1](#des-swt-1) drop "left to Classic".
+
+Status: Planned
+
+### DES-ALL-2
+
+**When a page cannot be drawn, everyone who needs to know is told.**
+When a page of a Picture First site cannot be drawn, the log MUST name the site, the page, the
+section and the reason. The page's editor in the admin MUST show the same reason in plain words
+and the date of the copy visitors are getting (or that they get "not found"), and the admin's
+Pages list MUST mark the page until it draws again.
+
+*Why:* today the only trace is one log line, "Picture First rendering failed; using Classic.",
+naming nothing; the owner must be able to see and fix the page.
+
+Status: Planned
+
+### DES-ALL-3
+
+**The admin offers only what Picture First draws.**
+On a Picture First site, the admin MUST offer, for each kind of page, only the sections and
+fields Picture First draws on that page, and the backend MUST refuse any other on save. Home
+offers only what Home draws: its own pictures or the Featured ones, and its one link.
+
+*Why:* Mary's Home editor shows a portrait story and a "Get in touch" box that Picture First never
+draws, so edits there silently change nothing; preventing such content keeps DES-ALL-1's kept
+copies for true accidents.
+
+Status: Planned
+
+### DES-ALL-4
+
+**A Picture First site's export is all Picture First.**
+The visitor export of a Picture First site MUST draw every page and picture page in Picture First,
+as on the live site, and work as plain files without the CMS. If any page cannot be drawn, the
+export MUST stop, deliver nothing, and name each page and the reason (DES-ALL-2); it never falls
+back to Classic or to a kept copy.
+
+*Why:* the export is how a customer takes their site with them if they leave FaberMax; what they
+take must be the site they had, complete and current.
 
 Status: Planned
 

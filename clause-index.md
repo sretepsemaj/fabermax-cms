@@ -37,7 +37,7 @@ or an area to go to its rules below.
 |                             | [Header](#header)                                             | 1 | 1 | 0  | 0 |
 |                             | [About and Contact](#about-and-contact)                       | 4 | 4 | 0  | 0 |
 |                             | [Contact section](#contact-section)                           | 3 | 2 | 1  | 0 |
-|                             | [Picture First everywhere](#picture-first-everywhere)         | 2 | 0 | 2  | 0 |
+|                             | [Picture First everywhere](#picture-first-everywhere)         | 6 | 0 | 6  | 0 |
 |                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
 |                             | [Moved sites](#moved-sites)                                   | 2 | 2 | 0  | 0 |
 
@@ -346,7 +346,11 @@ Written in [designs.md, Picture First everywhere](frontend/src/designs/designs.m
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-all-1"></a>[DES-ALL-1](frontend/src/designs/designs.md#des-all-1) | `9b59a1fd9bb5` | Planned | A Picture First site never shows a Classic page. | — |
+| <a id="des-ord-1"></a>[DES-ORD-1](frontend/src/designs/designs.md#des-ord-1) | `ea2fa58f2caa` | Planned | Pictures and text may come in any order. | — |
+| <a id="des-all-1"></a>[DES-ALL-1](frontend/src/designs/designs.md#des-all-1) | `7794a7c69a00` | Planned | A Picture First site never shows a Classic page; visitors get the last good version. | — |
+| <a id="des-all-2"></a>[DES-ALL-2](frontend/src/designs/designs.md#des-all-2) | `9f3aa5dcbcc8` | Planned | When a page cannot be drawn, everyone who needs to know is told. | — |
+| <a id="des-all-3"></a>[DES-ALL-3](frontend/src/designs/designs.md#des-all-3) | `8f647f6c94a8` | Planned | The admin offers only what Picture First draws. | — |
+| <a id="des-all-4"></a>[DES-ALL-4](frontend/src/designs/designs.md#des-all-4) | `43ee5051042a` | Planned | A Picture First site's export is all Picture First. | — |
 | <a id="des-tpl-6"></a>[DES-TPL-6](frontend/src/designs/designs.md#des-tpl-6) | `baf538f78265` | Planned | Pages use three templates: home, media and content. | — |
 
 #### Page title
