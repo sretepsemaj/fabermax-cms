@@ -33,12 +33,17 @@ beside the existing `mary-silverwood`, which stays untouched.
 **A site can be imported from the copy an earlier import saved.**
 The importer MUST be able to import from the raw pages an earlier run saved
 (`imports/sites/<site>/<run>/raw/`), without asking the old site for any page, exactly as if it
-had read them from the old site. Pictures are still downloaded from where the saved pages say
-they are; if any picture cannot be downloaded, the import MUST stop before saving anything and
-name every picture it could not get.
+had read them from the old site. Each picture MUST come from the pictures saved beside the copy
+(`pictures/`, listed in its `manifest.json` by the address each came from) when it is there, and
+otherwise be downloaded from where the saved pages say it is; each linked document (such as a
+press article's PDF) likewise comes from `documents/` and its `manifest.json`. If any picture or
+document cannot be got, the import MUST stop before saving anything and name every one it could
+not get.
 
 *Why:* Mary's Squarespace site has expired; the copy saved on 3 November 2026 is the only one
-left, and her pictures still download from Squarespace's picture server for now.
+left. Her 115 pictures were downloaded beside it on 12 December 2026, while Squarespace's picture
+server still sent them; her 8 press articles, no longer on the expired site, were copied beside it
+from an earlier import.
 
 Status: Planned
 

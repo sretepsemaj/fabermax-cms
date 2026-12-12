@@ -66,7 +66,7 @@ Written in [site-import.md, Saved copy](backend/app/services/site_import/site-im
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-sav-1"></a>[IMP-SAV-1](backend/app/services/site_import/site-import.md#imp-sav-1) | `94efdd577d26` | Planned | A site can be imported from the copy an earlier import saved. | — |
+| <a id="imp-sav-1"></a>[IMP-SAV-1](backend/app/services/site_import/site-import.md#imp-sav-1) | `119fd4f9e708` | Planned | A site can be imported from the copy an earlier import saved. | — |
 
 #### Every page as it was
 
