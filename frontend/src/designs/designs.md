@@ -35,6 +35,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
 | [Picture First everywhere](#picture-first-everywhere) | DES-ALL-1, DES-TPL-6 | 2 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
+| [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1 | 2 Planned |
 
 ## Screens
 
@@ -625,3 +626,37 @@ introductions and meaningful related navigation remain. True/absent documents ar
 to the base, including styles and scripts. No routes, migrations or Classic drawing changed.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContentStoryContent`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/media/index.ts` `MediaIndexContent`, `MediaCategoryContent`, `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/title.ts` `hiddenTitleStyles`; backend/app/schemas/page_content/content.py (ContentPageContent); backend/app/schemas/page_content/contact.py (ContactPageContent); backend/app/services/cms_pages/_serializers.py (serialize_page_row); backend/app/services/cms_pages/_templates.py (prepare_template_content, prepare_update_fields); frontend/src/features/pages/admin/components/editPage/EditPage.astro; frontend/src/features/pages/admin/components/editPage/PageContentSection.astro; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; frontend/src/features/pages/sections/admin/PageSectionsEditor.astro; frontend/src/features/pages/sections/admin/editor/init.ts (sync); frontend/src/features/pages/sections/core/normalize.ts (normalizePageSectionsContent); frontend/src/features/pages/sections/core/types.ts (PageSectionsContent) · Spans: `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/features/pages` · Verified by: backend/tests/schemas/page_content/test_page_title.py (temporary-database defaults, strict rejection, false create/update/admin/public reads, unrelated settings, direct legacy rows and non-mutating legacy reads); `frontend/tests/features/pages/admin/page-title-editor.test.ts` "DES-TTL-1: real editor events and action normalization preserve the title choice" (real full editor build with only the existing settings loader stubbed, Picture First/Classic/missing/unknown design, content/contact/media/Home, absent/on/off, section edit/move/add/remove/undo and actual action payload); `frontend/tests/designs/picture-first/page-title.test.ts` (frozen base Contact, exact true/absent equality, preserved metadata/menu/sections, related navigation, introductions, both galleries and excluded Home/pictures); `frontend/tests/designs/picture-first/page-title-screens.test.ts` (both galleries, five screens and both motion settings, accessible clipped first heading, no title band or sideways overflow); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (title-off Contact at all ten screen/motion cases, retaining About, moved contact, typography, short-header, opacity, dense-scroll and no-script assertions); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (unchanged immutable complete-document fingerprints). Executed offline with bounded browser/process timeouts and required Chromium; fixtures cloned with structuredClone, never edited.
+
+## Moved sites
+
+### DES-HOM-1
+
+**Home can show its own pictures.**
+Home MAY hold its own pictures, in order, up to twelve, instead of the pictures marked Featured;
+Picture First MUST draw them on all five screens (DES-SCR-1) as it draws the Featured pictures
+today, with a picture that has no title shown without one. Each picture MUST carry alt text.
+A Home without its own pictures shows the Featured pictures as before (DES-CMS-2).
+
+*Why:* Mary's Squarespace home is a slideshow of 8 pictures, most without titles, that are not
+in any gallery; Home today shows at most six gallery pictures, each with a title.
+
+When built, the same run updates the rules this changes, so none goes stale:
+[DES-CMS-2](#des-cms-2) says it applies to a Home without its own pictures, and
+[DES-MAP-1](#des-map-1) says Home shows its own pictures or the Featured ones.
+
+Status: Planned
+
+### DES-GAL-1
+
+**A gallery with no pictures still has its page.**
+A gallery page with no pictures MUST be drawn on all five screens with its title and its words,
+such as "White Sands National Monument Series is SOLD OUT", and no pictures. On its collection's
+page it MUST be listed by name, with no cover picture.
+
+*Why:* Mary's sold-out White Sands gallery has no pictures left; Picture First today cannot draw
+an empty gallery, and the operator wants every page moved as it was.
+
+When built, the same run updates [DES-MAP-1](#des-map-1), which today covers each gallery with
+its first picture.
+
+Status: Planned

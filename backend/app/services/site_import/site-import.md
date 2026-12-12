@@ -1,0 +1,145 @@
+---
+kind: spec
+domain: IMP
+status: planned
+appendix: none
+---
+
+# Moving a site into FaberMax
+
+**Status:** Planned. Governing spec for the `IMP` domain
+([registry](../../../../architecture.md#domain-code-registry)), covering the site importer in
+`backend/app/services/site_import/` and its script `backend/app/utils/scripts/import_squarespace.py`.
+
+A site moving to FaberMax comes across almost exactly as it was: every page, its words, its
+pictures and its menu. The owner tidies up afterwards, in the admin. On a Picture First site,
+every page is drawn in Picture First from the first import, and every page has words for search
+engines. The first site moved this way is Mary Silverwood's, into a new site `marysilverwood`
+beside the existing `mary-silverwood`, which stays untouched.
+
+## Contents
+
+| Area | Clauses | Status |
+|---|---|---|
+| [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned |
+| [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3 | 3 Planned |
+| [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned |
+| [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
+
+## Saved copy
+
+### IMP-SAV-1
+
+**A site can be imported from the copy an earlier import saved.**
+The importer MUST be able to import from the raw pages an earlier run saved
+(`imports/sites/<site>/<run>/raw/`), without asking the old site for any page, exactly as if it
+had read them from the old site. Pictures are still downloaded from where the saved pages say
+they are; if any picture cannot be downloaded, the import MUST stop before saving anything and
+name every picture it could not get.
+
+*Why:* Mary's Squarespace site has expired; the copy saved on 3 November 2026 is the only one
+left, and her pictures still download from Squarespace's picture server for now.
+
+Status: Planned
+
+## Every page as it was
+
+### IMP-PAG-1
+
+**Every page of the old site becomes its own page.**
+Every public page of the old site MUST become its own page, with the same name, the same words
+in the same order, the same pictures, and the same place, label and order in the menu. Nothing
+is merged, dropped or invented: a page with no words or pictures is imported empty, and a gallery
+with no pictures is imported with its name and words and no pictures. Pages the old site served
+twice (Squarespace's home and its `/slideshow`) become one page. The owner removes or merges
+pages later, in the admin.
+
+*Why:* people moving their site want it to look like theirs on the first day; deciding what to
+keep is their job, not the importer's. Mary's site has pages that look unused or finished, such
+as an empty "Joyce Robins continued" and a sold-out White Sands gallery, and they come across too.
+
+For Mary this gives: Home (the 8-picture slideshow), Portfolios, the galleries Landscapes of New
+Mexico, Giclees, Specific Landscapes: Acoma and Churches, Desert Greens and White Sands National
+Monument (sold out, no pictures), About, Mary Silverwood continued, Joyce Robins continued
+(empty), Selected Press and Contact.
+
+Status: Planned
+
+### IMP-PAG-2
+
+**Pages move to Picture First addresses, and every old address still works.**
+On a Picture First site, galleries MUST live at `/<collection>/<gallery>` and each picture at
+`/<collection>/<gallery>/<picture>`, as Picture First needs (DES-MAP-1); the page that links to
+every gallery (Mary's Portfolios) becomes the collection's page, keeping its name and its own
+address as the collection's name. Every other page keeps its old address. Every old address that
+changes, each picture's old address included, MUST get a redirect to its new page, saved with the
+import.
+
+*Why:* Picture First finds a gallery's pictures from its address; links and search results that
+point at the old addresses must still land on the right page.
+
+Status: Planned
+
+### IMP-PAG-3
+
+**What cannot move is kept as words and listed.**
+A part of an old page that FaberMax cannot do yet, such as a Squarespace form, MUST NOT be
+dropped silently: the words around it are kept in place, a contact form becomes an email link to
+the contact address given with the import, and the import's report MUST list each such part by
+page as "not moved".
+
+*Why:* Mary's Contact page has a Squarespace form that sends to an email address the page does
+not show; until FaberMax has forms, visitors still need a way to write.
+
+Status: Planned
+
+## Picture First from the start
+
+### IMP-PF-1
+
+**An import into a Picture First site is checked before anything is saved.**
+When the site is a Picture First site, the importer MUST make only pages Picture First can draw,
+and before saving anything it MUST draw every page and picture page in Picture First, on the
+same rules visitors get. If a page could not be drawn, or any word or picture imported onto it
+would not appear on it, the import MUST stop, save nothing, and name the page, the part and the
+reason.
+
+*Why:* the first Mary import made parts Picture First ignores (Home's portrait story) or cannot
+draw (the Contact page that fell back to Classic), and nobody saw it until the site was live.
+
+It depends on Picture First drawing what Mary's pages hold: [DES-HOM-1](../../../../frontend/src/designs/designs.md#des-hom-1)
+(Home's own pictures), [DES-GAL-1](../../../../frontend/src/designs/designs.md#des-gal-1)
+(a gallery with no pictures) and [DES-ALL-1](../../../../frontend/src/designs/designs.md#des-all-1)
+(pictures and text in any order).
+
+Status: Planned
+
+## Search engines
+
+### IMP-SEO-1
+
+**Every page and picture gets words for search engines.**
+The import MUST give every page a search-engine title and description, and the site a default
+description, written from the page's own name and words and the site's name, never inventing
+facts; a title or description the old site had MUST be kept when it reads as words (not an
+address). No two pages may get the same title. Titles MUST stay within 60 characters and
+descriptions within 160, cut at a whole word. Each picture's own page MUST get a title and
+description from the picture's title, gallery, medium and size and the site's name, such as
+"Approaching Taos (40), pastel by Mary Silverwood".
+
+*Why:* Mary's Squarespace site had almost none: no page description, one title that was an
+address, and nothing on any of about 100 pictures.
+
+Status: Planned
+
+### IMP-SEO-2
+
+**The Pages list shows which pages' SEO has not been checked.**
+Each page an import creates MUST be marked "SEO not checked yet", shown next to the page in the
+admin's Pages list, until someone saves that page's search-engine settings in its editor. Pages
+made by hand and pictures are never marked. The mark is shown only in the admin.
+
+*Why:* the import's wording is a draft nobody reviewed during the import; the owner needs to see
+at a glance which pages they have not read yet.
+
+Status: Planned

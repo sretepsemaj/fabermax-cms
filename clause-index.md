@@ -16,25 +16,30 @@ Each area ends with its history: every change to its rules, newest first.
 Each area and how much of it is built: R rules, B built, NB not built, O open. Click a folder
 or an area to go to its rules below.
 
-| Folder              | Area                                                  | R | B | NB | O |
-|---------------------|-------------------------------------------------------|---|---|----|---|
-| [media](#media)     | [Details](#details)                                   | 2 | 0 | 2  | 0 |
-| [designs](#designs) | [Screens](#screens)                                   | 1 | 1 | 0  | 0 |
-|                     | [Package](#package)                                   | 1 | 1 | 0  | 0 |
-|                     | [Templates](#templates)                               | 2 | 2 | 0  | 0 |
-|                     | [Picture page](#picture-page)                         | 3 | 3 | 0  | 0 |
-|                     | [CMS data](#cms-data)                                 | 3 | 3 | 0  | 0 |
-|                     | [Site settings](#site-settings)                       | 2 | 0 | 2  | 0 |
-|                     | [Pages from the CMS](#pages-from-the-cms)             | 5 | 5 | 0  | 0 |
-|                     | [The switch](#the-switch)                             | 2 | 0 | 2  | 0 |
-|                     | [Mary dialled in](#mary-dialled-in)                   | 5 | 5 | 0  | 0 |
-|                     | [Motion](#motion)                                     | 1 | 1 | 0  | 0 |
-|                     | [One Picture First](#one-picture-first)               | 1 | 0 | 1  | 0 |
-|                     | [Header](#header)                                     | 1 | 1 | 0  | 0 |
-|                     | [About and Contact](#about-and-contact)               | 4 | 4 | 0  | 0 |
-|                     | [Contact section](#contact-section)                   | 3 | 2 | 1  | 0 |
-|                     | [Picture First everywhere](#picture-first-everywhere) | 2 | 0 | 2  | 0 |
-|                     | [Page title](#page-title)                             | 1 | 1 | 0  | 0 |
+| Folder                      | Area                                                          | R | B | NB | O |
+|-----------------------------|---------------------------------------------------------------|---|---|----|---|
+| [media](#media)             | [Details](#details)                                           | 2 | 0 | 2  | 0 |
+| [site_import](#site_import) | [Saved copy](#saved-copy)                                     | 1 | 0 | 1  | 0 |
+|                             | [Every page as it was](#every-page-as-it-was)                 | 3 | 0 | 3  | 0 |
+|                             | [Picture First from the start](#picture-first-from-the-start) | 1 | 0 | 1  | 0 |
+|                             | [Search engines](#search-engines)                             | 2 | 0 | 2  | 0 |
+| [designs](#designs)         | [Screens](#screens)                                           | 1 | 1 | 0  | 0 |
+|                             | [Package](#package)                                           | 1 | 1 | 0  | 0 |
+|                             | [Templates](#templates)                                       | 2 | 2 | 0  | 0 |
+|                             | [Picture page](#picture-page)                                 | 3 | 3 | 0  | 0 |
+|                             | [CMS data](#cms-data)                                         | 3 | 3 | 0  | 0 |
+|                             | [Site settings](#site-settings)                               | 2 | 0 | 2  | 0 |
+|                             | [Pages from the CMS](#pages-from-the-cms)                     | 5 | 5 | 0  | 0 |
+|                             | [The switch](#the-switch)                                     | 2 | 0 | 2  | 0 |
+|                             | [Mary dialled in](#mary-dialled-in)                           | 5 | 5 | 0  | 0 |
+|                             | [Motion](#motion)                                             | 1 | 1 | 0  | 0 |
+|                             | [One Picture First](#one-picture-first)                       | 1 | 0 | 1  | 0 |
+|                             | [Header](#header)                                             | 1 | 1 | 0  | 0 |
+|                             | [About and Contact](#about-and-contact)                       | 4 | 4 | 0  | 0 |
+|                             | [Contact section](#contact-section)                           | 3 | 2 | 1  | 0 |
+|                             | [Picture First everywhere](#picture-first-everywhere)         | 2 | 0 | 2  | 0 |
+|                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
+|                             | [Moved sites](#moved-sites)                                   | 2 | 0 | 2  | 0 |
 
 ## Every clause
 
@@ -50,6 +55,45 @@ Written in [media.md, Details](backend/app/services/media/media.md#details).
 |---|---|---|---|---|
 | <a id="med-size-1"></a>[MED-SIZE-1](backend/app/services/media/media.md#med-size-1) | `0b17b8320ed7` | Planned | A picture has a size, kept as written. | — |
 | <a id="med-sqs-1"></a>[MED-SQS-1](backend/app/services/media/media.md#med-sqs-1) | `94d0e2215ea3` | Planned | A site's picture details can be recovered from Squarespace. | — |
+
+### site_import
+
+Folder: `backend/app/services/site_import` · Spec: [site-import.md](backend/app/services/site_import/site-import.md)
+
+#### Saved copy
+
+Written in [site-import.md, Saved copy](backend/app/services/site_import/site-import.md#saved-copy).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="imp-sav-1"></a>[IMP-SAV-1](backend/app/services/site_import/site-import.md#imp-sav-1) | `94efdd577d26` | Planned | A site can be imported from the copy an earlier import saved. | — |
+
+#### Every page as it was
+
+Written in [site-import.md, Every page as it was](backend/app/services/site_import/site-import.md#every-page-as-it-was).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="imp-pag-1"></a>[IMP-PAG-1](backend/app/services/site_import/site-import.md#imp-pag-1) | `57637dad57b3` | Planned | Every page of the old site becomes its own page. | — |
+| <a id="imp-pag-2"></a>[IMP-PAG-2](backend/app/services/site_import/site-import.md#imp-pag-2) | `950c1b3d308f` | Planned | Pages move to Picture First addresses, and every old address still works. | — |
+| <a id="imp-pag-3"></a>[IMP-PAG-3](backend/app/services/site_import/site-import.md#imp-pag-3) | `2430edc52575` | Planned | What cannot move is kept as words and listed. | — |
+
+#### Picture First from the start
+
+Written in [site-import.md, Picture First from the start](backend/app/services/site_import/site-import.md#picture-first-from-the-start).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="imp-pf-1"></a>[IMP-PF-1](backend/app/services/site_import/site-import.md#imp-pf-1) | `d219642ea6af` | Planned | An import into a Picture First site is checked before anything is saved. | — |
+
+#### Search engines
+
+Written in [site-import.md, Search engines](backend/app/services/site_import/site-import.md#search-engines).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="imp-seo-1"></a>[IMP-SEO-1](backend/app/services/site_import/site-import.md#imp-seo-1) | `19225728f10d` | Planned | Every page and picture gets words for search engines. | — |
+| <a id="imp-seo-2"></a>[IMP-SEO-2](backend/app/services/site_import/site-import.md#imp-seo-2) | `aeeb98451be1` | Planned | The Pages list shows which pages' SEO has not been checked. | — |
 
 ### designs
 
@@ -302,3 +346,12 @@ Written in [designs.md, Page title](frontend/src/designs/designs.md#page-title).
 History, newest first:
 
 - 2026-12-11 [DES-TTL-1](#des-ttl-1) Built (fab-fmcms-18, @400c3e680099): Save per-page title visibility in existing JSON, expose it only for Picture First, and clip accessible headings without empty title bands or default-document changes.
+
+#### Moved sites
+
+Written in [designs.md, Moved sites](frontend/src/designs/designs.md#moved-sites).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-hom-1"></a>[DES-HOM-1](frontend/src/designs/designs.md#des-hom-1) | `206134b4ef68` | Planned | Home can show its own pictures. | — |
+| <a id="des-gal-1"></a>[DES-GAL-1](frontend/src/designs/designs.md#des-gal-1) | `1723f5f66062` | Planned | A gallery with no pictures still has its page. | — |
