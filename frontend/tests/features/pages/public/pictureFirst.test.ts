@@ -8,9 +8,11 @@ import { createServer } from 'vite';
 const root = resolve(import.meta.dirname, '../../../../');
 const fixture = JSON.parse(readFileSync(root + '/tests/designs/fixtures/mary/cms.json', 'utf8'));
 
-test('DES-SWT-1/2 production gates, loading, head, responses and sanitized fallback', { timeout: 20000 }, async () => {
+test('DES-SWT-1/2 production gates, loading, head and exempt export results', { timeout: 20000 }, async () => {
   const cacheDir = mkdtempSync(tmpdir() + '/picture-first-');
   const modules = new Map([
+    [root + '/src/features/pages/public/pictureFirstCopies', 'export const pictureFirstCopies = () => ({save() {}, read: async () => null}); export const copyFailure = () => {}'],
+    [root + '/src/features/footer/public/api', 'export const getFooterSettings = async () => ({show_site_name:true})'],
     [root + '/src/features/pages/public/api', "export const getCmsPages = o => globalThis.__pictureTest.load('pages', o)"],
     [root + '/src/features/media/public/api', "export const getAllMedia = o => globalThis.__pictureTest.load('media', o)"],
     [root + '/src/designs/picture-first/site', 'export const renderSitePage = i => globalThis.__pictureTest.render(i)'],

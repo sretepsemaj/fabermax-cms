@@ -13,7 +13,8 @@ appendix: none
 The Picture First page designs, moved from the FaberMax CMS builder, draw a site's public pages
 for five screens: phone and tablet, each upright and sideways, and laptop. The builder's code as
 of commit `c8d7663` is the immutable comparison baseline;
-"as the builder did" below means that code. This package is not yet consumed by CMS pages.
+"as the builder did" below means that code. The public adapter consumes this package for
+explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 
 ## Contents
 
@@ -27,13 +28,13 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Site settings](#site-settings) | DES-SET-1, DES-SET-2 | 2 Planned |
 | [Pages from the CMS](#pages-from-the-cms) | DES-MAP-1, DES-MAP-2, DES-MAP-3, DES-TPL-3, DES-PAG-1 | 5 Current |
 | [The switch](#the-switch) | DES-SWT-1, DES-SWT-2 | 2 Planned |
-| [Mary dialled in](#mary-dialled-in) | DES-MAP-4, DES-TPL-4, DES-TPL-5, DES-PAG-2, DES-SWT-3 | 5 Current |
+| [Mary dialled in](#mary-dialled-in) | DES-MAP-4, DES-TPL-4, DES-TPL-5, DES-PAG-2, DES-SWT-3 | 4 Current, 1 Superseded |
 | [Motion](#motion) | DES-MOT-1 | 1 Current |
 | [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Planned |
 | [Header](#header) | DES-HDR-1 | 1 Current |
 | [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-SID-1 | 4 Current |
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
-| [Picture First everywhere](#picture-first-everywhere) | DES-ORD-1, DES-ALL-1, DES-ALL-2, DES-ALL-3, DES-ALL-4, DES-TPL-6 | 1 Current, 5 Planned |
+| [Picture First everywhere](#picture-first-everywhere) | DES-ORD-1, DES-ALL-1, DES-ALL-2, DES-ALL-3, DES-ALL-4, DES-TPL-6 | 2 Current, 4 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
 | [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1 | 2 Current |
 
@@ -47,7 +48,7 @@ Every page a design draws MUST be checked in a real browser at the five screens 
 
 *Why:* a site is seen on phones and tablets turned either way as often as on a laptop.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/screens/screens.ts` `SCREENS`, `TESTED_SIZES`, `screenFor`, `screensCss`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory` (saved-order content); `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts` "DES-SCR-1 DES-CMS-1: Mary five renderers at every screen and motion, including below-fold content" (Chromium, ten screen/motion cases); `frontend/tests/designs/picture-first/templates/home.test.ts` "DES-SCR-1 DES-TPL-1: actual documents at ten screen/motion cases and no JavaScript"; `frontend/tests/designs/picture-first/site-screens.test.ts` "DES-SCR-1 DES-MAP-2: mapped Mary About Press Contact at ten screen/motion cases" (Chromium, local images and below-fold text); `frontend/tests/designs/picture-first/templates/piece-screens.test.ts` "DES-PCE-3 DES-SCR-1: Mary pictures at five screens, both motion settings and no JavaScript" (Chromium, 40 picture/screen/motion/JavaScript cases); `frontend/tests/designs/picture-first/templates/flow-screens.test.ts` "DES-MOT-1 DES-SCR-1: fine-step gallery and complete Home cycle on five screens, reduced and no JavaScript" (executed and passed; local HTTP, four cms-live paintings, at most 5%-screen scroll steps, 100-ms Home samples, effective ancestor opacity, compact fallbacks); `frontend/tests/designs/picture-first/page-title-screens.test.ts` (DES-TTL-1 both galleries with clipped accessible headings and no empty title band); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` additionally verifies title-off Contact and both interleaved content/contact templates across all ten screen/motion cases, with no overlap, no overflow and no-script reachability. `frontend/tests/designs/picture-first/home-gallery-screens.test.ts` "DES-HOM-1 DES-GAL-1 DES-SCR-1 DES-MOT-1: own pictures and empty galleries at ten screen/motion cases" verifies own slides, empty categories and name-only covers at the same five exact sizes with both motion settings.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound`; `frontend/src/designs/picture-first/screens/screens.ts` `SCREENS`, `TESTED_SIZES`, `screenFor`, `screensCss`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory` (saved-order content); `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts` "DES-SCR-1 DES-CMS-1: Mary five renderers at every screen and motion, including below-fold content" (Chromium, ten screen/motion cases); `frontend/tests/designs/picture-first/templates/home.test.ts` "DES-SCR-1 DES-TPL-1: actual documents at ten screen/motion cases and no JavaScript"; `frontend/tests/designs/picture-first/site-screens.test.ts` "DES-SCR-1 DES-MAP-2: mapped Mary About Press Contact at ten screen/motion cases" (Chromium, local images and below-fold text); `frontend/tests/designs/picture-first/templates/piece-screens.test.ts` "DES-PCE-3 DES-SCR-1: Mary pictures at five screens, both motion settings and no JavaScript" (Chromium, 40 picture/screen/motion/JavaScript cases); `frontend/tests/designs/picture-first/templates/flow-screens.test.ts` "DES-MOT-1 DES-SCR-1: fine-step gallery and complete Home cycle on five screens, reduced and no JavaScript" (executed and passed; local HTTP, four cms-live paintings, at most 5%-screen scroll steps, 100-ms Home samples, effective ancestor opacity, compact fallbacks); `frontend/tests/designs/picture-first/page-title-screens.test.ts` (DES-TTL-1 both galleries with clipped accessible headings and no empty title band); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` additionally verifies title-off Contact and both interleaved content/contact templates across all ten screen/motion cases, with no overlap, no overflow and no-script reachability. `frontend/tests/designs/picture-first/home-gallery-screens.test.ts` "DES-HOM-1 DES-GAL-1 DES-SCR-1 DES-MOT-1: own pictures and empty galleries at ten screen/motion cases" verifies own slides, empty categories and name-only covers at the same five exact sizes with both motion settings. `frontend/tests/designs/picture-first/not-found-screens.test.mjs` verifies missing and failed addresses with Picture First chrome, visible words and Home link, no overflow and no script errors at all ten screen/motion cases.
 
 ## Package
 
@@ -62,7 +63,7 @@ that folder; it MAY import CMS types with `import type`.
 
 *Why:* the builder read its stylesheets from disk, which breaks once the CMS is built for live.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/library.ts` `Piece`, `LibraryImage`, `LibraryDocument`, `Library`; `frontend/src/designs/picture-first/screens/stylesheet-check.ts` `checkStylesheet`, `checkStylesheets` · Verified by: `frontend/tests/designs/picture-first/package.test.ts` "DES-PKG-1: embedded styles and runtime imports remain inside designs"; Astro check (zero errors)
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` (embedded styles and no I/O); `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/library.ts` `Piece`, `LibraryImage`, `LibraryDocument`, `Library`; `frontend/src/designs/picture-first/screens/stylesheet-check.ts` `checkStylesheet`, `checkStylesheets` · Verified by: `frontend/tests/designs/picture-first/package.test.ts` "DES-PKG-1: embedded styles and runtime imports remain inside designs"; Astro check (zero errors)
 
 ## Templates
 
@@ -222,12 +223,15 @@ picture of its gallery, retaining empty galleries by name without a cover; any o
 becomes its gallery; a gallery picture's path becomes its picture page, linking back to its
 gallery and asking through the contact page; a content page becomes a story page; a contact page
 uses the same story drawing with its ordered optional contact sections (DES-CON-2), retaining the
-CMS contact template. A path with no page is not found. A page the designs cannot draw
-faithfully is reported and left to Classic, never drawn with parts missing.
+CMS contact template. A missing public address gets the Picture First not-found page. A page
+the designs cannot draw faithfully is reported and gets its kept copy, or the Picture First
+not-found page when no copy is available (DES-ALL-1), never drawn with parts missing.
+The pure renderer retains kind: classic as a compatibility result for exempt consumers;
+ordinary visitors interpret it as a drawing failure, not permission to draw Classic.
 
 *Why:* switching a site must give every one of its pages the new look, and must never lose content.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage` (routes ordered content and contact stories) · Verified by: `frontend/tests/designs/picture-first/picture-order.test.ts`; `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-1: Mary routing, Featured selection, menu covers and collection-aware pieces"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (ordered contacts on both CMS page templates; unrelated validation retained); `frontend/tests/designs/picture-first/page-title.test.ts` verifies the saved title choice on content/contact and both gallery routes, with Home and pictures unchanged. `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos" and "DES-GAL-1 DES-TTL-1: empty introductions, ordered name-only covers, all-empty and invalid references" verify the new branches, unchanged link precedence, publishing/menu order and immutable inputs.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage` (portable routing results); frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse, visitor recovery) · Spans: `frontend/src/features/pages/public` · Verified by: `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` (absence precedence, MappingError and exception recovery, exempt exports); `frontend/tests/designs/picture-first/picture-order.test.ts`; `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-1: Mary routing, Featured selection, menu covers and collection-aware pieces"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (ordered contacts on both CMS page templates; unrelated validation retained); `frontend/tests/designs/picture-first/page-title.test.ts` verifies the saved title choice on content/contact and both gallery routes, with Home and pictures unchanged. `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos" and "DES-GAL-1 DES-TTL-1: empty introductions, ordered name-only covers, all-empty and invalid references" verify the new branches, unchanged link precedence, publishing/menu order and immutable inputs.
 
 ### DES-MAP-2
 
@@ -241,11 +245,14 @@ contact_intro and contact_details content is retained. Text is kept exactly as w
 split at blank lines. Pictures beside text are only the photos the page itself holds. The unrelated
 four-picture limit remains, enforced by the admin and backend under DES-ORD-1; pictures and
 text may occur in any order. Contact-section photos do not count as story pictures. Invalid
-fields, unsupported content and unsafe references still fail explicitly.
+fields, unsupported content and unsafe references still fail explicitly. Picture scenes
+(numbered parts, each with a picture and text) become story picture sections; a list of
+questions and answers becomes a questions section; and a call to action (title, text and up
+to two links) becomes a links section, each in its saved place.
 
 *Why:* the operator chose to follow the CMS: what is edited in the admin is what visitors see.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections` (all saved picture/text orders; validation retained) · Verified by: `frontend/tests/designs/picture-first/picture-order.test.ts` (both photo branches and shared counts); `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-2 DES-PAG-1: typed sections, escaping, SEO precedence and prefixed context"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (moved Mary, order, repetition, empty values, nested security and immutable input).
+Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections` (picture scenes, questions, calls to action and all saved picture/text orders; validation retained) · Verified by: `frontend/tests/designs/picture-first/mary-live.test.ts`; `frontend/tests/designs/picture-first/mary-live-screens.test.ts` (retained scene/question/CTA evidence from DES-MAP-4); `frontend/tests/designs/picture-first/picture-order.test.ts` (both photo branches and shared counts); `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-2 DES-PAG-1: typed sections, escaping, SEO precedence and prefixed context"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (moved Mary, order, repetition, empty values, nested security and immutable input).
 
 ### DES-MAP-3
 
@@ -293,17 +300,20 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/templates
 **A Picture First site's visitors see Picture First pages.**
 When a site's Page designs is Picture First, every public page MUST be served from the Picture
 First designs, both on the CMS and in the site's visitor export, with the page's search and
-sharing details in its head and every link and picture under the site's address prefix. A page
-the designs leave to Classic, a path that is not found, and a demo visitor MUST get exactly what
-Classic gives them today.
+sharing details in its head and every link and picture under the site's address prefix. For
+ordinary public requests, a drawing failure gets its kept copy or the Picture First not-found
+page; missing addresses get that 404 directly (DES-ALL-1). Demo visitors retain Classic gates.
+Admin previews and prerender/export builds do not access kept copies. Export activation and
+failure semantics remain deferred to DES-ALL-4; today's portable failure/null behavior stays.
 
 *Why:* switching a site is the point of the move; anything the new pages cannot show safely must
 still work.
 
 Implementation note: pictureFirstResponse and four public route branches connect explicitly
-opted-in sites; public-head.ts supplies pure metadata. The adapter is outside this spec's
-documented source root, so this is not a Current implementation claim. Test coverage and
-offline export evidence are recorded in frontend/tests/README.md. No sites were switched.
+opted-in sites; public-head.ts supplies pure metadata. DES-ALL-1 makes ordinary visitor recovery
+Current through explicit Spans; this broader switch rule remains Planned because export
+activation/failure policy is not built here. Test coverage and offline export evidence are
+recorded in frontend/tests/README.md. No sites were switched.
 
 Status: Planned
 
@@ -327,15 +337,7 @@ Status: Planned
 
 ### DES-MAP-4
 
-**Every page of a Picture First site that uses the CMS's own sections is drawn in Picture First.**
-Picture scenes (numbered parts, each with a picture and text) MUST become story picture sections,
-a list of questions and answers MUST become a questions section, and a call to action (title, text
-and up to two links) MUST become a links section, each in its place in the page; every published
-page of Mary Silverwood's live site MUST be drawn in Picture First, none left to Classic.
-
-*Why:* her live About and Contact pages use these sections and were still drawn in Classic.
-
-Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections` (picture_scenes also accepts preceding prose) · Verified by: `frontend/tests/designs/picture-first/picture-order.test.ts`; `frontend/tests/designs/picture-first/mary-live.test.ts`; `frontend/tests/designs/picture-first/mary-live-screens.test.ts` (executed and passed; Chromium, ten screen/motion cases); `frontend/tests/designs/picture-first/contact-sections.test.ts` and `frontend/tests/designs/picture-first/content-reading-screens.test.ts` verify the additionally authorized moved contact while retaining question and CTA mapping. `frontend/tests/designs/picture-first/picture-order.test.ts` additionally verifies picture_scenes after prose without broadening supported fields.
+Status: Superseded by [DES-ALL-1](#des-all-1)
 
 ### DES-TPL-4
 
@@ -383,7 +385,7 @@ the top of the screen.
 The portable builder has no external runtime imports or I/O. Eligibility and insertion are owned
 by `frontend/src/features/pages/public/pictureFirst.ts`, outside this documented source root.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/admin-bar.ts` `renderAdminBar` · Verified by: `frontend/tests/features/pages/public/pictureFirst-admin-bar.test.ts` (pure escaping and actual adapter integration, executed and passed)
+Status: Current · Implemented by: `frontend/src/designs/picture-first/admin-bar.ts` `renderAdminBar`; frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse, fresh/kept/not-found responses; bar never persisted) · Spans: `frontend/src/features/pages/public` · Verified by: `frontend/tests/features/pages/public/pictureFirst-admin-bar.test.ts` (pure escaping and actual adapter integration); `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` (fresh/copy member insertion, persisted HTML excludes the bar; preview/export exclusions).
 
 ## Motion
 
@@ -611,12 +613,20 @@ Classic sites are unchanged (DES-SWT-2).
 *Why:* moving one block on Mary's Contact page silently drew that page in Classic, so her site
 showed two looks; the five screens matter more than any one page's content.
 
-When built, the same run updates the rules this changes, so none goes stale:
-[DES-MAP-4](#des-map-4) becomes "Superseded by DES-ALL-1", its picture scenes, questions and calls
-to action moving into [DES-MAP-2](#des-map-2); [DES-MAP-1](#des-map-1) and
-[DES-SWT-1](#des-swt-1) drop "left to Classic".
+This item covers ordinary public visitors, including site members; it excludes demo gates,
+admin previews, prerender/export builds and the admin. Exempt consumers retain the portable
+renderer result contract, including kind: classic and not_found, and today's null behavior.
+Successful visitor HTML is stored before member-bar insertion, asynchronously with bounded
+network waits. Copies live in the existing database/backup, not a filesystem or process cache.
+Identical hashes cause no rewrite; the process cache only deduplicates successful saves.
+Known unpublished/deleted/missing addresses never resurrect a stale copy; inability to load
+pages/media is a failure, not proof of deletion. Copy responses are 200 HTML with
+X-Picture-First-Copy set to drawn_at. A missing/unreadable copy gets the portable Picture First
+404; if its drawing fails too, a minimal plain HTML 404 is the last resort. No Classic drawing
+is used. The internal host-scoped HTTP boundary is outside /api and accepts no browser/admin
+credentials; unknown/unserved hosts are rejected before permissive public host resolution.
 
-Status: Planned
+Status: Current · Implemented by: backend/app/models/picture_first_page_copy.py (PictureFirstPageCopy); backend/app/models/__init__.py (model registration); backend/app/db/migrations/versions/20261212_0018_picture_first_page_copies.py (upgrade, downgrade; SQLite copy-only delete trigger preserves cascade on existing connections); backend/app/services/picture_first_copies.py (save_copy, read_copy); backend/app/schemas/picture_first_copies.py (CopyPath, CopyWrite, CopyRead, check_site_path, check_html); backend/app/api/endpoints/internal/picture_first_copies.py (copy_site, put_copy, get_copy); backend/app/main.py (app.include_router); frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/features/pages/public/pictureFirstCopies.ts (pictureFirstCopies); `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound`; frontend/src/pages/index.astro, frontend/src/pages/[...path].astro, frontend/src/pages/[collection]/[category]/index.astro and frontend/src/pages/[collection]/[category]/[slug].astro (existing early-response branches) · Spans: `backend/app`, `backend/app/models`, `backend/app/db/migrations`, `backend/app/services`, `backend/app/schemas`, `backend/app/api`, `frontend/src/features/pages/public`, `frontend/src/features/pages/core`, `frontend/src/features/media/public`, `frontend/src/features/footer/public`, `frontend/src/features/siteConfig/core`, `frontend/src/lib`, `frontend/src/pages` · Verified by: backend/tests/db/migrations/test_picture_first_page_copies.py (disposable upgrade/downgrade/re-upgrade); backend/tests/models/test_picture_first_page_copy.py (unique key and cascade); backend/tests/services/test_picture_first_copies.py (digest, non-rewrite audit, replacement, restarted session, concurrent upserts and tenant isolation); backend/tests/api/endpoints/internal/test_picture_first_copies.py (both endpoints, registered/forwarded hosts, strict refusals and no /api routes); `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` (fake backend, nonblocking saves and retry, failure recovery, known absence and exclusions); `frontend/tests/features/pages/public/pictureFirst.test.ts` (four early branches and exempt compatibility); `frontend/tests/designs/picture-first/not-found-screens.test.mjs` (real Chromium, five exact screens and both motion settings); `frontend/tests/designs/picture-first/not-found.test.ts` (escaping, prefixes, logo/footer settings and immutable/empty inputs); `frontend/tests/designs/picture-first/package.test.ts` (portable imports); Astro check and build.
 
 ### DES-ALL-2
 
@@ -725,14 +735,15 @@ in any gallery; Home today shows at most six gallery pictures, each with a title
 The first slot_section.gallery_strip with a nonempty Photos list supplies all slides in saved
 order, without sorting, concatenation or deduplication. Each entry requires an explicit nonblank
 photo path and alt, matched public media and positive integer dimensions. Invalid entries or
-more than twelve produce a section/picture MappingError through the explicit Classic result,
-not a Featured fallback. Empty strips do not select own-picture mode. Only populated item title
+more than twelve produce a section/picture MappingError through the portable kind: classic
+compatibility result, not a Featured fallback. Ordinary visitors recover with a kept copy or
+the Picture First not-found page under DES-ALL-1; exempt preview/export semantics are unchanged. Empty strips do not select own-picture mode. Only populated item title
 and label are passed, independently: absent fields draw no element or reserved space. No media
 title, gallery, caption, per-item link or site-name substitution is made. Photos remain outside
 the gallery library and have no individual piece pages. Image/href callbacks and immutable
 inputs remain supported; ordinary Home section compatibility is otherwise unchanged.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/home-photos.ts` `homePhotos`; `frontend/src/designs/picture-first/templates/home/own.ts` `OwnHomeSlide`, `renderOwnHome`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/motion/own-clock.ts` `ownHomeSample`, `ownClockScript`; `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos", "DES-HOM-1: selected broken photos fail explicitly rather than falling back to Featured", "DES-TPL-1 DES-CMS-2: complete base Featured, pictured index and category bytes"; `frontend/tests/designs/picture-first/home-gallery-screens.test.ts` "DES-HOM-1 DES-GAL-1 DES-SCR-1 DES-MOT-1: own pictures and empty galleries at ten screen/motion cases" (real Chromium, local immutable images, ordered slides, correct alt/dimensions, no blank headings or picture handovers, reduced Next control and no-script first frame).
+Status: Current · Implemented by: frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse, visitor recovery); `frontend/src/designs/picture-first/home-photos.ts` `homePhotos`; `frontend/src/designs/picture-first/templates/home/own.ts` `OwnHomeSlide`, `renderOwnHome`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/motion/own-clock.ts` `ownHomeSample`, `ownClockScript`; `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Spans: `frontend/src/features/pages/public` · Verified by: `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` (portable failure result becomes copy/404 for ordinary visitors); `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos", "DES-HOM-1: selected broken photos fail explicitly rather than falling back to Featured", "DES-TPL-1 DES-CMS-2: complete base Featured, pictured index and category bytes"; `frontend/tests/designs/picture-first/home-gallery-screens.test.ts` "DES-HOM-1 DES-GAL-1 DES-SCR-1 DES-MOT-1: own pictures and empty galleries at ten screen/motion cases" (real Chromium, local immutable images, ordered slides, correct alt/dimensions, no blank headings or picture handovers, reduced Next control and no-script first frame).
 
 ### DES-GAL-1
 

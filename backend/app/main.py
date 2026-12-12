@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.endpoints.internal import picture_first_copies
 from app.api.endpoints.internal import tls as internal_tls
 from app.api.exception_handlers import register_exception_handlers
 from app.api.routers.admin import api_router_admin
@@ -83,3 +84,4 @@ app.include_router(api_router_public, prefix="/api")
 app.include_router(api_router_admin, prefix="/api")
 app.include_router(api_router_orion, prefix="/api")
 app.include_router(internal_tls.router, prefix="/internal")
+app.include_router(picture_first_copies.router, prefix="/internal")

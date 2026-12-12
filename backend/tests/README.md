@@ -31,6 +31,25 @@ No server is needed; tests call the app directly. They never touch
 The rules (paths mirror `app/`, one behavior per test, helpers never copied)
 are in the repo's `CLAUDE.md`.
 
+## Durable Picture First copies — fab-fmcms-22
+
+DES-ALL-1 tests use the existing fresh migrated temporary database and anonymous
+TestClient; no real database, server filesystem copy or browser credentials:
+
+- `db/migrations/test_picture_first_page_copies.py`: upgrade/downgrade/re-upgrade,
+  columns, unique site/path key and cascading foreign key.
+- `models/test_picture_first_page_copy.py`: actual uniqueness and site-delete cascade,
+  including SQLite installations whose connections do not enable foreign_keys.
+- `services/test_picture_first_copies.py`: SHA-256, UTC date, changed replacement,
+  trigger-observed non-rewrite, restarted session and concurrent tenant-scoped upserts.
+- `api/endpoints/internal/test_picture_first_copies.py`: both internal methods,
+  registered domains, forwarded hosts, tenant isolation, unknown hosts/designs,
+  strict body/query validation, unsafe/encoded paths, UTF-8 size limit and no /api route.
+
+Run these four named files plus `db/test_migrate.py` with pytest. Focused Ruff and
+Pyright accompany them; the four supplied acceptance checks run once at the end.
+No full backend suite or PostgreSQL server is required for this stage's SQLite proof.
+
 ## Saved-copy imports — fab-fmcms-19, 2026-12-12
 
 Requirement: [IMP-SAV-1](../app/services/site_import/site-import.md#imp-sav-1).

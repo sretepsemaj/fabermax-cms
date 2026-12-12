@@ -21,7 +21,11 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `features/siteConfig/core/normalize.test.ts` | DES-SET-1/2 identity normalization and production wiring |
 | `features/siteConfig/admin/forms/siteConfigForm.test.ts` | DES-SET-1/2 saved form settings and admin controls |
 | `designs/picture-first/public-head.test.ts` | DES-SWT-1: pure metadata precedence, pieces and escaped rendering |
-| `features/pages/public/pictureFirst.test.ts` | DES-SWT-1/2: production Vite boundary tests, eligibility, fallbacks and four branch positions |
+| `features/pages/public/pictureFirst.test.ts` | DES-SWT-1/2: production Vite boundary tests, eligibility, exempt export results and four early Picture First branch positions |
+| `features/pages/public/pictureFirst-copies.test.mjs` | DES-ALL-1: fake internal backend, store-once/change/isolation/retry/nonblocking saves, exceptions/MappingError/load failures, kept-copy headers, stale-copy absence precedence, emergency 404, member bar and exemptions |
+| `support/picture-first-copies.mjs` | Bounded Vite/fake-backend harness with cloned immutable Mary inputs; no external network |
+| `designs/picture-first/not-found.test.ts` | DES-ALL-1: portable escaping, prefix, logo/footer settings, immutable/empty inputs |
+| `designs/picture-first/not-found-screens.test.mjs` | DES-ALL-1 DES-SCR-1: real missing/failed pages, Chromium at five exact screens and two motion settings, visible heading/Home/chrome and no overflow |
 | `features/pages/admin/picture-limit-editor.test.ts` | DES-ORD-1: compiled EditPage in Chromium, single settings load, both templates, Show all, scene capacity, guarded photo/layout edits, removal/undo, legacy and Classic behavior |
 | `designs/picture-first/picture-order.test.ts` | DES-ORD-1: cloned Mary both mapper branches/templates, shared picture-section-counts.json and complete pre-edit base documents in fixtures/picture-order-base with provenance |
 | `features/pages/admin/page-title-editor.test.ts` | DES-TTL-1: offline full EditPage build, real Chromium controls and section events, submitted JSON through the unchanged action route; only the existing settings loader and API boundary stubbed |
@@ -47,6 +51,31 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/motion/` | DES-SCR-1: curves, clocks, scroll drivers and real-browser safety |
 | `designs/fixtures/mary/` | Immutable CMS JSON and WebP assets |
 
+## Durable Picture First copies — fab-fmcms-22
+
+Focused commands (from frontend, never a live backend):
+
+- `node --test --test-concurrency=1 tests/features/pages/public/pictureFirst.test.ts tests/features/pages/public/pictureFirst-admin-bar.test.ts tests/features/pages/public/pictureFirst-copies.test.mjs tests/designs/picture-first/not-found.test.ts tests/designs/picture-first/not-found-screens.test.mjs tests/designs/picture-first/package.test.ts tests/designs/picture-first/site.test.ts tests/designs/picture-first/templates/flow-compatibility.test.ts`.
+- Named browser test: "DES-ALL-1 DES-SCR-1 real missing and failed pages have Picture First chrome on five screens"; Chromium at 390x844, 844x390, 820x1180, 1180x820 and 1440x900, each normal/reduced motion, with bounded waits and local immutable fixture assets.
+- `astro build` completed in a disposable /tmp worktree with temporary HOME/Vite caches.
+  Existing compatibility goldens and all fixture inputs are unchanged.
+- Focused frontend run: 18 tests passed. All four supplied checks passed: backend
+  (16 tests including migration regressions), public adapter, Chromium matrix and
+  docs/ASTRO. The docs check initially caught an implicit-any in the new test;
+  after its annotation fix it reported 0 errors, 0 warnings and 25 existing hints.
+  The adapter check also passed after strengthening missing-address precedence
+  over an unrelated media failure. No full backend/frontend suite was run.
+- FAS docs `index --root /work` regenerated hashes/cells/tags, and
+  `check --root /work` passed after final-hash Built/Rebuilt history was added.
+
+The new tests exercise the actual adapter with fake boundary services and a fake
+internal backend. Copy GET/PUT origins and forwarded tenant hosts are asserted;
+non-settling writes do not delay responses. Synchronous and asynchronous store
+failures are retryable. Known unpublished/deleted/unknown addresses never read a
+stale copy, including unpublished precedence over media failure and picture collisions.
+The admin bar is appended to fresh/copy responses but excluded from stored HTML.
+Classic/demo gates, previews, prerender and exports do not access copies.
+
 ## Public switch evidence
 
 Passed `node /fas/acceptance/run-behavior.mjs`: actual-adapter boundary checks,
@@ -66,8 +95,10 @@ anchors survive the existing patcher, and recursive discovery/copy includes gall
 and section photos using temporary files. No export production change was needed.
 No sites, defaults or stored settings were switched. The Classic picture route alone
 adds exactly one caught site-settings request, but no new page/media-list requests.
-DES-SWT-1/2 remain Planned: the adapter is outside the documented source root and
-the picture-route exception does not meet DES-SWT-2's zero-extra-load requirement.
+DES-SWT-1/2 remain Planned: export activation/failure policy is deferred, and the
+picture-route exception does not meet DES-SWT-2's zero-extra-load requirement.
+DES-ALL-1 explicitly spans the public adapter/backend for ordinary visitor recovery;
+it does not change demo, admin-preview or export behavior.
 
 ## Optional ordered contact evidence — fab-fmcms-17, 2026-12-11
 

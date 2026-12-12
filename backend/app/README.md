@@ -12,14 +12,14 @@ invoked by `utils/scripts/import_squarespace.py`.
 | Entry | Purpose |
 |---|---|
 | `__init__.py` | Package |
-| `main.py` | Application entry point |
+| `main.py` | Application entry point; internal Picture First copy router mounted only under /internal |
 | `api/` | API endpoints |
 | `cms/` | CMS definitions and starters |
 | `core/` | Configuration |
-| `db/` | Database setup and migrations |
+| `db/` | Database setup and migrations; 0018 adds durable Picture First copies and copy-only SQLite site-delete cascade |
 | `i18n/` | Translations |
-| `models/` | Database models |
-| `schemas/` | Validated input/output shapes |
+| `models/` | Database models, including tenant/address-keyed PictureFirstPageCopy |
+| `schemas/` | Validated input/output shapes; copy paths reject unsafe/encoded traversal and HTML is limited to 5 MiB UTF-8 |
 | [services/](services/README.md) | Domain operations, including site import |
 | `utils/` | Shared utilities and command-line scripts |
 | `requirements.txt` | Runtime dependencies |

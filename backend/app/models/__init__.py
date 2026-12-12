@@ -11,6 +11,7 @@ from app.models.header_nav import HeaderNavSettings
 from app.models.media import Media
 from app.models.menu_change import MenuChange
 from app.models.mixins import SiteOwnedMixin, TimestampMixin
+from app.models.picture_first_page_copy import PictureFirstPageCopy
 from app.models.site import Site
 from app.models.site_config import SiteConfig
 from app.models.site_domain import SiteDomain
@@ -30,6 +31,7 @@ __all__ = [
     "HeaderNavSettings",
     "Media",
     "MenuChange",
+    "PictureFirstPageCopy",
     "Site",
     "SiteConfig",
     "SiteDomain",
