@@ -13,11 +13,14 @@ status: current
 |---|---|---|---|
 | `contact.ts` | Current | DES-CNT-1, DES-SUB-1, DES-TPL-1, DES-TPL-3 | Contact renderer |
 | `index.ts` | Current | DES-CON-2, DES-SUB-1, DES-TPL-4, DES-TTL-1 | Public declarations and rendering |
-| `story.ts` | Current | DES-CNT-1, DES-CON-2, DES-SUB-1, DES-TPL-1, DES-TPL-3..4, DES-TTL-1 | Story renderer |
+| `story.ts` | Current | DES-CNT-1..2, DES-CON-2, DES-ORD-1, DES-SCR-1, DES-SUB-1, DES-TPL-1, DES-TPL-3..4, DES-TTL-1 | Story renderer |
 | `text.ts` | Current | DES-CNT-1..2, DES-CON-2, DES-SUB-1, DES-TPL-3 | Shared validated text/link rendering and exact blank-line paragraph splitting |
 
-Story accepts zero to four picture sections, followed by ordered text sections.
-Contact optionally draws the same text, questions and links after its static details.
+Story accepts zero to four picture sections and text in any saved order. `ContentStoryContent.order`
+is supplied only for non-natural order, keeping complete natural-order HTML unchanged. CMS content
+and contact pages both use this renderer; optional/repeated/empty contacts retain their positions.
+The public legacy Contact renderer optionally draws text, questions and links after static details.
+Admin/backend enforcement owns the four-picture editing limit, excluding contact photos.
 Bodies and FAQ answers split on blank lines without trimming or losing separators.
 Year-led paragraphs use a fixed-width year column and a separate rest element, preserving
 all original whitespace. Non-year bodies without blank lines retain their previous

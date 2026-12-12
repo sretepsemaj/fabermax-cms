@@ -34,7 +34,7 @@ const registryForClient = Object.fromEntries(Object.values(registry).map((defini
 	defaultContent: definition.defaultContent(),
 }])) as Record<string, unknown>;
 ---
-<div class="grid gap-6" data-page-sections-editor data-section-template={template} data-section-registry={JSON.stringify(registryForClient)} data-can-edit-layouts={canEditLayouts ? 'true' : 'false'} data-collection-options={JSON.stringify(collections)} data-slot-layouts={JSON.stringify(slotLayoutsForClient)} data-page-title={pageTitle} data-page-path={pagePath} data-site-pages={JSON.stringify(sitePages)}>
+<div class="grid gap-6" data-page-sections-editor data-picture-limit={pictureFirst && (template === 'content' || template === 'contact') ? 'true' : undefined} data-section-template={template} data-section-registry={JSON.stringify(registryForClient)} data-can-edit-layouts={canEditLayouts ? 'true' : 'false'} data-collection-options={JSON.stringify(collections)} data-slot-layouts={JSON.stringify(slotLayoutsForClient)} data-page-title={pageTitle} data-page-path={pagePath} data-site-pages={JSON.stringify(sitePages)}>
 	{/* @clause DES-TTL-1: Home never receives the new field or control. */}
 	{pictureFirst && (template === 'content' || template === 'contact') && (
 		<ToggleRow id="show-page-title" name="show_page_header" label="Show the title on the page" checked={normalized.show_page_header !== false} data-page-title-toggle />

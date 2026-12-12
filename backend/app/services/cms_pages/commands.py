@@ -9,6 +9,7 @@ from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.services.cms_pages._layouts import check_layout_changes
 from app.services.cms_pages._nav import release_nav_children_db, validate_nav_parent_db
 from app.services.cms_pages._paths import validate_page_path_db
+from app.services.cms_pages._picture_limit import check_picture_limit_db
 from app.services.cms_pages._serializers import serialize_page_row
 from app.services.cms_pages._templates import (
     prepare_create_fields,
@@ -34,6 +35,7 @@ def build_page_row_db(db: Session, payload: CmsPageCreate) -> CmsPage:
     """A new page checked like any create, not yet added or committed, so a
     larger change (such as grouping pages in the menu) can include it."""
     data = prepare_create_fields(payload)
+    check_picture_limit_db(db, data["template"], data["content"])
     normalized_path = validate_page_path_db(
         db,
         data["path"],
@@ -68,6 +70,9 @@ def update_admin_page_db(
         payload,
         current_template=page.template,
         current_content=page.content_json,
+    )
+    check_picture_limit_db(
+        db, data.get("template", page.template), data.get("content", page.content_json), page=page,
     )
     if "content" in data:
         check_layout_changes(page.content_json, data["content"], may_edit_layouts=may_edit_layouts)

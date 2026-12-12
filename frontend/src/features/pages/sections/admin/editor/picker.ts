@@ -5,6 +5,7 @@
 // kinds of section. Then the template's look, and what it is for.
 import { escapeHtml } from './fields';
 import { registryData } from './read';
+import { refreshPictureLimit } from './pictureLimit';
 
 export type TemplateCard = {
 	label?: string;
@@ -69,6 +70,7 @@ export function updatePickerDetails(editor: HTMLElement, cards: Record<string, T
 		looks.innerHTML = (card?.variants ?? []).map((variant) => option(variant.key, variant.label)).join('');
 		looks.disabled = !card?.variants?.length;
 	}
+	refreshPictureLimit(editor);
 	const info = editor.querySelector<HTMLElement>('[data-section-picker-card] [data-template-info]');
 	if (!info) return;
 	if (card) {

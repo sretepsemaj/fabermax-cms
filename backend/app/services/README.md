@@ -16,7 +16,7 @@ Saved-copy import behavior is documented in
 | `__init__.py` | Package |
 | `errors.py` | Domain errors |
 | `auth/` | Authentication and access |
-| `cms_pages/` | Page operations |
+| `cms_pages/` | Page operations; DES-ORD-1 picture counting and tenant-scoped create/update limit, with non-increasing legacy-page repairs |
 | `custom_domain/` | Domain configuration |
 | `export/` | Visitor-site export |
 | `footer/` | Footer settings |

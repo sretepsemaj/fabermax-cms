@@ -1,0 +1,308 @@
+[
+  {
+    "name": "empty",
+    "count": 0,
+    "sections": []
+  },
+  {
+    "name": "plain-and-contact-photo",
+    "count": 0,
+    "sections": [
+      {
+        "id": "t",
+        "type": "rich_text",
+        "layout": "rich_text.default",
+        "content": {
+          "heading": "Words",
+          "body": "Plain words."
+        }
+      },
+      {
+        "id": "c",
+        "type": "slot_section",
+        "layout": "slot_section.contact_visit",
+        "content": {
+          "values": {
+            "photo": {
+              "source": "path",
+              "path": "PHOTO",
+              "alt": "Contact photograph"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "feature",
+    "count": 1,
+    "sections": [
+      {
+        "id": "f",
+        "type": "slot_section",
+        "layout": "slot_section.feature_split",
+        "content": {
+          "values": {
+            "title": "Feature",
+            "story": "Feature words.",
+            "photo": {
+              "source": "path",
+              "path": "PHOTO",
+              "alt": "Feature photograph"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "legacy-image",
+    "count": 1,
+    "sections": [
+      {
+        "id": "i",
+        "type": "image_link_text",
+        "layout": "image_link_text.image_left",
+        "content": {
+          "heading": "Legacy picture",
+          "body": "Legacy words.",
+          "image": {
+            "source": "path",
+            "path": "PHOTO",
+            "alt": "Legacy photograph"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "hero-photo",
+    "count": 1,
+    "sections": [
+      {
+        "id": "h",
+        "type": "content_hero",
+        "layout": "content_hero.image_right",
+        "content": {
+          "headline": "Hero",
+          "body": "Hero words.",
+          "image": {
+            "source": "path",
+            "path": "PHOTO",
+            "alt": "Hero photograph"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "hero-no-photo",
+    "count": 0,
+    "sections": [
+      {
+        "id": "h",
+        "type": "content_hero",
+        "layout": "content_hero.centered",
+        "content": {
+          "headline": "Hero",
+          "body": "Hero words."
+        }
+      }
+    ]
+  },
+  {
+    "name": "scene-parts",
+    "count": 2,
+    "sections": [
+      {
+        "id": "s",
+        "type": "slot_section",
+        "layout": "slot_section.picture_scenes",
+        "content": {
+          "values": {
+            "sections": [
+              {
+                "number": "1",
+                "body": "First picture.",
+                "image": {
+                  "source": "path",
+                  "path": "PHOTO",
+                  "alt": "First"
+                }
+              },
+              {
+                "number": "2",
+                "body": "Second picture.",
+                "image": {
+                  "source": "path",
+                  "path": "PHOTO",
+                  "alt": "Second"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "empty-scenes",
+    "count": 0,
+    "sections": [
+      {
+        "id": "s",
+        "type": "slot_section",
+        "layout": "slot_section.picture_scenes",
+        "content": {
+          "values": {
+            "sections": []
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "mixed-four-repeated-image",
+    "count": 4,
+    "sections": [
+      {
+        "id": "f",
+        "type": "slot_section",
+        "layout": "slot_section.feature_split",
+        "content": {
+          "values": {
+            "title": "Feature",
+            "story": "Feature words.",
+            "photo": {
+              "source": "path",
+              "path": "PHOTO",
+              "alt": "Feature photograph"
+            }
+          }
+        }
+      },
+      {
+        "id": "i",
+        "type": "image_link_text",
+        "layout": "image_link_text.image_left",
+        "content": {
+          "heading": "Legacy picture",
+          "body": "Legacy words.",
+          "image": {
+            "source": "path",
+            "path": "PHOTO",
+            "alt": "Legacy photograph"
+          }
+        }
+      },
+      {
+        "id": "s",
+        "type": "slot_section",
+        "layout": "slot_section.picture_scenes",
+        "content": {
+          "values": {
+            "sections": [
+              {
+                "number": "1",
+                "body": "First picture.",
+                "image": {
+                  "source": "path",
+                  "path": "PHOTO",
+                  "alt": "First"
+                }
+              },
+              {
+                "number": "2",
+                "body": "Second picture.",
+                "image": {
+                  "source": "path",
+                  "path": "PHOTO",
+                  "alt": "Second"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "mixed-five",
+    "count": 5,
+    "sections": [
+      {
+        "id": "f",
+        "type": "slot_section",
+        "layout": "slot_section.feature_split",
+        "content": {
+          "values": {
+            "title": "Feature",
+            "story": "Feature words.",
+            "photo": {
+              "source": "path",
+              "path": "PHOTO",
+              "alt": "Feature photograph"
+            }
+          }
+        }
+      },
+      {
+        "id": "i",
+        "type": "image_link_text",
+        "layout": "image_link_text.image_left",
+        "content": {
+          "heading": "Legacy picture",
+          "body": "Legacy words.",
+          "image": {
+            "source": "path",
+            "path": "PHOTO",
+            "alt": "Legacy photograph"
+          }
+        }
+      },
+      {
+        "id": "s",
+        "type": "slot_section",
+        "layout": "slot_section.picture_scenes",
+        "content": {
+          "values": {
+            "sections": [
+              {
+                "number": "1",
+                "body": "First picture.",
+                "image": {
+                  "source": "path",
+                  "path": "PHOTO",
+                  "alt": "First"
+                }
+              },
+              {
+                "number": "2",
+                "body": "Second picture.",
+                "image": {
+                  "source": "path",
+                  "path": "PHOTO",
+                  "alt": "Second"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "h",
+        "type": "content_hero",
+        "layout": "content_hero.image_right",
+        "content": {
+          "headline": "Hero",
+          "body": "Hero words.",
+          "image": {
+            "source": "path",
+            "path": "PHOTO",
+            "alt": "Hero photograph"
+          }
+        }
+      }
+    ]
+  }
+]
