@@ -4,6 +4,7 @@ import { SCREENS, screensCss } from '../../screens/screens.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';
 import { pictureFirst, type SkinSite } from '../../skin/index.ts';
 import { clockScript } from '../../motion/clock.ts';
+import { renderOwnHome, type OwnHomeContent } from './own.ts';
 import type { Library, LibraryImage } from '../../library.ts';
 
 export const homeTemplate = defineTemplate({
@@ -20,9 +21,10 @@ const escape = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '
 const fail = (field: string): never => { throw new Error(`Home: invalid ${field}`); };
 
 /** Render a standalone document; the caller owns image URL routing.
- * @clause DES-MOT-1, DES-TPL-1, DES-TPL-5
+ * @clause DES-HOM-1, DES-MOT-1, DES-TPL-1, DES-TPL-5
  */
-export async function renderHome(site: SkinSite, library: Library, content: HomeContent, imageUrl: (image: LibraryImage) => string, options?: PageOptions): Promise<string> {
+export async function renderHome(site: SkinSite, library: Library, content: HomeContent | OwnHomeContent, imageUrl: (image: LibraryImage) => string, options?: PageOptions): Promise<string> {
+  if ('ownPictures' in content) return renderOwnHome(site, content, options);
   const diagnostics = checkContent(homeTemplate, content);
   if (diagnostics.length) throw new Error(diagnostics.map(d => d.message).join('; '));
   for (const key of Reflect.ownKeys(content)) if (typeof key !== 'string' || !Object.hasOwn(homeTemplate.slots, key)) fail(String(key));

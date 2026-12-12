@@ -15,7 +15,11 @@ the same renderer's document byte for byte. The DES-MOT-1 motion-only exception
 changes Home and category output, not index, story, contact or piece documents. `../site.ts` provides CMS routing and separate
 SEO document-title selection without altering content headings. DES-TTL-1 adds a
 false-only clipped heading and empty-title-band removal for story and gallery pages;
-true/absent title settings retain all base bytes. Populated intros and related navigation stay.
+true/absent title settings retain all base bytes outside the own-picture and empty-gallery
+exceptions of DES-HOM-1 and DES-GAL-1. Populated intros and related navigation stay.
+Own Home rendering is isolated from Featured. Empty categories have no gallery stage or script;
+name-only index links do not carry the pictured-cover class targeted by the name-fading script.
+Fully pictured indices and nonempty categories retain all base bytes.
 
 **Status:** Current
 **Spec:** [Five-screen page designs](../../designs.md)

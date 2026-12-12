@@ -35,7 +35,7 @@ of commit `c8d7663` is the immutable comparison baseline;
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
 | [Picture First everywhere](#picture-first-everywhere) | DES-ALL-1, DES-TPL-6 | 2 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
-| [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1 | 2 Planned |
+| [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1 | 2 Current |
 
 ## Screens
 
@@ -47,7 +47,7 @@ Every page a design draws MUST be checked in a real browser at the five screens 
 
 *Why:* a site is seen on phones and tablets turned either way as often as on a laptop.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/screens/screens.ts` `SCREENS`, `TESTED_SIZES`, `screenFor`, `screensCss`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts` "DES-SCR-1 DES-CMS-1: Mary five renderers at every screen and motion, including below-fold content" (Chromium, ten screen/motion cases); `frontend/tests/designs/picture-first/templates/home.test.ts` "DES-SCR-1 DES-TPL-1: actual documents at ten screen/motion cases and no JavaScript"; `frontend/tests/designs/picture-first/site-screens.test.ts` "DES-SCR-1 DES-MAP-2: mapped Mary About Press Contact at ten screen/motion cases" (Chromium, local images and below-fold text); `frontend/tests/designs/picture-first/templates/piece-screens.test.ts` "DES-PCE-3 DES-SCR-1: Mary pictures at five screens, both motion settings and no JavaScript" (Chromium, 40 picture/screen/motion/JavaScript cases); `frontend/tests/designs/picture-first/templates/flow-screens.test.ts` "DES-MOT-1 DES-SCR-1: fine-step gallery and complete Home cycle on five screens, reduced and no JavaScript" (executed and passed; local HTTP, four cms-live paintings, at most 5%-screen scroll steps, 100-ms Home samples, effective ancestor opacity, compact fallbacks); `frontend/tests/designs/picture-first/page-title-screens.test.ts` (DES-TTL-1 both galleries with clipped accessible headings and no empty title band); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` additionally verifies title-off Contact across all ten screen/motion cases.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/screens/screens.ts` `SCREENS`, `TESTED_SIZES`, `screenFor`, `screensCss`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` · Verified by: `frontend/tests/designs/picture-first/templates/cms-screens.test.ts` "DES-SCR-1 DES-CMS-1: Mary five renderers at every screen and motion, including below-fold content" (Chromium, ten screen/motion cases); `frontend/tests/designs/picture-first/templates/home.test.ts` "DES-SCR-1 DES-TPL-1: actual documents at ten screen/motion cases and no JavaScript"; `frontend/tests/designs/picture-first/site-screens.test.ts` "DES-SCR-1 DES-MAP-2: mapped Mary About Press Contact at ten screen/motion cases" (Chromium, local images and below-fold text); `frontend/tests/designs/picture-first/templates/piece-screens.test.ts` "DES-PCE-3 DES-SCR-1: Mary pictures at five screens, both motion settings and no JavaScript" (Chromium, 40 picture/screen/motion/JavaScript cases); `frontend/tests/designs/picture-first/templates/flow-screens.test.ts` "DES-MOT-1 DES-SCR-1: fine-step gallery and complete Home cycle on five screens, reduced and no JavaScript" (executed and passed; local HTTP, four cms-live paintings, at most 5%-screen scroll steps, 100-ms Home samples, effective ancestor opacity, compact fallbacks); `frontend/tests/designs/picture-first/page-title-screens.test.ts` (DES-TTL-1 both galleries with clipped accessible headings and no empty title band); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` additionally verifies title-off Contact across all ten screen/motion cases. `frontend/tests/designs/picture-first/home-gallery-screens.test.ts` "DES-HOM-1 DES-GAL-1 DES-SCR-1 DES-MOT-1: own pictures and empty galleries at ten screen/motion cases" verifies own slides, empty categories and name-only covers at the same five exact sizes with both motion settings.
 
 ## Package
 
@@ -71,14 +71,18 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/inde
 **The pages look as the builder drew them.**
 Home, the gallery index, a gallery category, the story page and the contact page MUST keep the
 builder's render function names and parameters, and for the same input MUST produce the same HTML
-as the builder did, except where DES-TPL-2 says otherwise, for the gallery and Home motion
+as the builder did, except for DES-HOM-1's explicitly selected own-picture mode and
+DES-GAL-1's empty categories and name-only index entries, and where DES-TPL-2 says otherwise, for the gallery and Home motion
 that DES-MOT-1 changes, for the header logo and page-title sizes that DES-HDR-1 changes,
 for the sharedHeader ancestor-current marking of DES-SUB-1, for the story and contact changes
 of DES-SUB-1, DES-CNT-1 and DES-CNT-2, and for the short-screen header and scene styles of
 DES-SID-1 (including embedded shared base and Home stylesheet changes), and for DES-CON-2's
 ordered optional contact sections and their styles. DES-TTL-1 additionally permits conditional
 hidden-heading presentation only when show_page_header is false; missing and true preserve
-all base document bytes, including styles and scripts. CMS contact-template pages now use the same
+all base document bytes, including styles and scripts, except for the independent own-picture
+and empty-gallery cases above. Featured Home, fully pictured indices and nonempty categories
+retain their complete pre-fab-fmcms-20 bytes, not merely style-stripped fingerprints.
+CMS contact-template pages now use the same
 story drawing as content pages, preserving the saved order and page identity; the CMS contact
 template and choices remain. The public renderContentContact API remains supported, but is no
 longer the CMS route implementation.
@@ -86,7 +90,7 @@ longer the CMS route implementation.
 *Why:* the operator approved these pages at five screens in the builder; moving them must not
 change them.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` · Verified by: `frontend/tests/designs/picture-first/templates/content.test.ts` "DES-TPL-1: story escaping, document lookup, three/four pictures and nested validation", "DES-TPL-1: contact validates nested fields and preserves escaped static details"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` "DES-TPL-1: complete documents with reviewed content and shared stylesheet exceptions", "DES-TPL-1: Home, index, category and picture preserve pre-edit markup, content and scripts" (executed and passed; full-document hashes re-captured after reviewing the authorized CSS diff; separate pre-edit style-stripped fingerprints retain all markup/content/scripts). `frontend/tests/designs/picture-first/content-reading.test.ts` verifies the authorized story/contact markup and sharedHeader current-link changes (executed and passed). Base provenance verified: the saved pre-edit snapshot reconstructs Git tree `32e0060d1ac1db5b61fc919e331b840d422b7b71`, exactly the tree identified for commit `2d479fb` by the supplied FAS context. Its existing complete-document goldens also passed. The style-stripped expectations were captured from this base snapshot before implementation, not from candidate output. The DES-CON-2 stylesheet-only update retains those fingerprints and all five pre-edit full-document goldens in the same test by removing only its explicitly enumerated additive contact CSS before comparison. `frontend/tests/designs/picture-first/contact-sections.test.ts` verifies the newly authorized CMS route and order. For DES-TTL-1, `frontend/tests/designs/picture-first/page-title.test.ts` compares Mary's true/absent Contact with the frozen a0828bf story renderer and checks both gallery routes; the unchanged compatibility fingerprints above still pass.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact` · Verified by: `frontend/tests/designs/picture-first/templates/content.test.ts` "DES-TPL-1: story escaping, document lookup, three/four pictures and nested validation", "DES-TPL-1: contact validates nested fields and preserves escaped static details"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` "DES-TPL-1: complete documents with reviewed content and shared stylesheet exceptions", "DES-TPL-1: Home, index, category and picture preserve pre-edit markup, content and scripts" (executed and passed; full-document hashes re-captured after reviewing the authorized CSS diff; separate pre-edit style-stripped fingerprints retain all markup/content/scripts). `frontend/tests/designs/picture-first/content-reading.test.ts` verifies the authorized story/contact markup and sharedHeader current-link changes (executed and passed). Base provenance verified: the saved pre-edit snapshot reconstructs Git tree `32e0060d1ac1db5b61fc919e331b840d422b7b71`, exactly the tree identified for commit `2d479fb` by the supplied FAS context. Its existing complete-document goldens also passed. The style-stripped expectations were captured from this base snapshot before implementation, not from candidate output. The DES-CON-2 stylesheet-only update retains those fingerprints and all five pre-edit full-document goldens in the same test by removing only its explicitly enumerated additive contact CSS before comparison. `frontend/tests/designs/picture-first/contact-sections.test.ts` verifies the newly authorized CMS route and order. For DES-TTL-1, `frontend/tests/designs/picture-first/page-title.test.ts` compares Mary's true/absent Contact with the frozen a0828bf story renderer and checks both gallery routes; the unchanged compatibility fingerprints above still pass. `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-TPL-1 DES-CMS-2: complete base Featured, pictured index and category bytes" adds complete-document fingerprints captured from the untouched contract base; no legacy fingerprints or shared CSS/scripts were refreshed.
 
 ### DES-TPL-2
 
@@ -96,7 +100,7 @@ written; a picture with none of them MUST still appear in its gallery category.
 
 *Why:* in the CMS every gallery picture is a piece, but not every piece has its details filled in.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/library.ts` `Piece` · Verified by: `frontend/tests/designs/picture-first/templates/partial-details.test.ts` "DES-TPL-2: every category piece appears with only its nonblank details in order"; `frontend/tests/designs/picture-first/page-title.test.ts` verifies title-off leaves gallery artwork markup and metadata unchanged.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/library.ts` `Piece` · Verified by: `frontend/tests/designs/picture-first/templates/partial-details.test.ts` "DES-TPL-2: every category piece appears with only its nonblank details in order"; `frontend/tests/designs/picture-first/page-title.test.ts` verifies title-off leaves gallery artwork markup and metadata unchanged. `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-TPL-1 DES-CMS-2: complete base Featured, pictured index and category bytes" retains the complete nonempty category document while empty categories draw no invented pictures.
 
 ## Picture page
 
@@ -140,25 +144,27 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/Piec
 
 **The designs draw from the CMS's own data.**
 A translator MUST turn a site's settings, its pages and its public pictures, as the CMS front end
-loads them, into the site and picture library the designs draw from. Only gallery pictures with a
+loads them, into the site and gallery picture library the designs draw from. Only gallery pictures with a
 collection, category and slug take part, in the CMS's order; their medium is the materials joined
 with ", ", and size and price are kept exactly as written. The menu is the published top-level
 pages shown in the menu, in menu order. A picture that cannot be drawn (no width or height) is left
-out and reported by name, never silently.
+out and reported by name, never silently. Explicit own Home photos (DES-HOM-1) are resolved
+separately by file path with required section alt and dimensions; they do not broaden gallery
+eligibility or become pieces.
 
 *Why:* the operator keeps editing in the CMS admin; the designs must show what is saved there.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst` · Verified by: `frontend/tests/designs/picture-first/cms.test.ts` "DES-CMS-1: Mary exact details, public order, labels and immutable input", "DES-CMS-1: eligibility precedes ordered dimension diagnostics", "DES-CMS-1: optional details and tagline preserve only intended whitespace", "DES-CMS-1: navigation filtering, ties, missing orders and labels"
+Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst` · Verified by: `frontend/tests/designs/picture-first/cms.test.ts` "DES-CMS-1: Mary exact details, public order, labels and immutable input", "DES-CMS-1: eligibility precedes ordered dimension diagnostics", "DES-CMS-1: optional details and tagline preserve only intended whitespace", "DES-CMS-1: navigation filtering, ties, missing orders and labels"; `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos" proves own photos do not broaden the gallery library.
 
 ### DES-CMS-2
 
-**Home shows the pictures marked Featured.**
-Home MUST show the pictures marked Featured, in the CMS's order, at most six; with fewer than
+**Home without its own pictures shows the pictures marked Featured.**
+Home without its own pictures (DES-HOM-1) MUST show the pictures marked Featured, in the CMS's order, at most six; with fewer than
 three, it MUST add the first other pictures in order until there are three.
 
 *Why:* the Featured checkbox is how the operator chooses Home's pictures.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `featuredPieces` · Verified by: `frontend/tests/designs/picture-first/cms.test.ts` "DES-CMS-2: zero, two, three, seven Featured, filtering and small libraries"
+Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `featuredPieces` · Verified by: `frontend/tests/designs/picture-first/cms.test.ts` "DES-CMS-2: zero, two, three, seven Featured, filtering and small libraries"; `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-TPL-1 DES-CMS-2: complete base Featured, pictured index and category bytes" proves absent/empty own strips retain the full Featured output.
 
 ### DES-CMS-3
 
@@ -205,9 +211,12 @@ Status: Planned
 
 **Each public page of a Picture First site has its Picture First page.**
 For a site path, the designs MUST pick the page from the CMS's own pages and pictures: the home
-page becomes Home, which shows only the Featured pictures and one link, by design (the home page's
-other sections are not drawn; their content is on About and Contact); a gallery page with gallery pages under it becomes the gallery index, with
-those pages in menu order and each cover the first picture of its gallery; any other gallery page
+page becomes Home, which shows its own pictures from the first nonempty gallery_strip Photos
+list, or the Featured pictures, and one link. The link still comes from the first top-level
+section value with a label and site-path href, then the existing gallery fallback; item links
+never select it. Other Home sections are not drawn. A gallery page with gallery pages under it
+becomes the gallery index, with those published pages in menu order and each cover the first
+picture of its gallery, retaining empty galleries by name without a cover; any other gallery page
 becomes its gallery; a gallery picture's path becomes its picture page, linking back to its
 gallery and asking through the contact page; a content page becomes a story page; a contact page
 uses the same story drawing with its ordered optional contact sections (DES-CON-2), retaining the
@@ -216,7 +225,7 @@ faithfully is reported and left to Classic, never drawn with parts missing.
 
 *Why:* switching a site must give every one of its pages the new look, and must never lose content.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-1: Mary routing, Featured selection, menu covers and collection-aware pieces"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (ordered contacts on both CMS page templates; unrelated picture/text fallbacks retained); `frontend/tests/designs/picture-first/page-title.test.ts` verifies the saved title choice on content/contact and both gallery routes, with Home and pictures unchanged.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-1: Mary routing, Featured selection, menu covers and collection-aware pieces"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (ordered contacts on both CMS page templates; unrelated picture/text fallbacks retained); `frontend/tests/designs/picture-first/page-title.test.ts` verifies the saved title choice on content/contact and both gallery routes, with Home and pictures unchanged. `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos" and "DES-GAL-1 DES-TTL-1: empty introductions, ordered name-only covers, all-empty and invalid references" verify the new branches, unchanged link precedence, publishing/menu order and immutable inputs.
 
 ### DES-MAP-2
 
@@ -240,11 +249,13 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.
 **Section photos are drawn like gallery pictures, but never shown as pieces.**
 A photo a page section uses MUST be found among the site's public pictures by its file path and
 drawn at its own size and alt text (a contact section's explicit alt takes precedence over the
-media record's alt); it never appears in a gallery, on Home or as a picture page.
+media record's alt); it never becomes a gallery piece or picture page. Section use alone does
+not select it for Home: only an explicit Home Photos selection (DES-HOM-1) can do that, with
+its own required alt text rather than the story-photo fallback.
 
 *Why:* About and Contact show the artist's portrait and the contact photo, which are not for sale.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/page-photos.ts` `pagePhotos` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (contact photo alt and image callback).
+Status: Current · Implemented by: `frontend/src/designs/picture-first/page-photos.ts` `pagePhotos` · Verified by: `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (contact photo alt and image callback); `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos" verifies only explicit own selections can use ordinary public media on Home, without piece pages.
 
 ### DES-TPL-3
 
@@ -270,7 +281,7 @@ picture through that function; given none, it MUST stay exactly as drawn today.
 
 *Why:* search engines, sharing and sites served under a path prefix need these on every page.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/page-head.ts` `PageHead`, `PageOptions`, `pageContext` · Verified by: `frontend/tests/designs/picture-first/templates/page-head.test.ts` "DES-PAG-1: Home optional head/href and omitted context equality"; "DES-PAG-1: MediaIndex optional head/href and omitted context equality"; "DES-PAG-1: MediaCategory optional head/href and omitted context equality"; "DES-PAG-1: MediaPiece optional head/href and omitted context equality"; "DES-PAG-1: ContentStory optional head/href and omitted context equality"; "DES-PAG-1: ContentContact optional head/href and omitted context equality"
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/page-head.ts` `PageHead`, `PageOptions`, `pageContext` · Verified by: `frontend/tests/designs/picture-first/templates/page-head.test.ts` "DES-PAG-1: Home optional head/href and omitted context equality"; "DES-PAG-1: MediaIndex optional head/href and omitted context equality"; "DES-PAG-1: MediaCategory optional head/href and omitted context equality"; "DES-PAG-1: MediaPiece optional head/href and omitted context equality"; "DES-PAG-1: ContentStory optional head/href and omitted context equality"; "DES-PAG-1: ContentContact optional head/href and omitted context equality"; `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos" and "DES-GAL-1 DES-TTL-1: empty introductions, ordered name-only covers, all-empty and invalid references" cover own-image processing, escaping and prefixed name-only links.
 
 ## The switch
 
@@ -336,13 +347,15 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/templates
 ### DES-TPL-5
 
 **Galleries are named by their titles.**
-Where a page names a picture's gallery (Home, a gallery page), it MUST show the gallery page's
+Where a page names a gallery picture's gallery (Featured Home, a gallery page), it MUST show the gallery page's
 title, such as "Specific Landscapes: Acoma and Churches", not its web name
-("desert-landscapes"); a picture with no gallery page keeps today's text.
+("desert-landscapes"); a gallery picture with no gallery page keeps today's text.
+Own Home photos have only their explicitly supplied title and independent label (DES-HOM-1),
+never inherited gallery or media titles.
 
 *Why:* the web name is for addresses, not for visitors.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/library.ts` `LibraryImage`; `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory` · Verified by: `frontend/tests/designs/picture-first/templates/mary-details.test.ts`; `frontend/tests/designs/picture-first/cms.test.ts` (executed and passed); `frontend/tests/designs/picture-first/page-title.test.ts` verifies title-off preserves gallery labels and artwork titles.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/library.ts` `LibraryImage`; `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory` · Verified by: `frontend/tests/designs/picture-first/templates/mary-details.test.ts`; `frontend/tests/designs/picture-first/cms.test.ts` (executed and passed); `frontend/tests/designs/picture-first/page-title.test.ts` verifies title-off preserves gallery labels and artwork titles. `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos" proves own labels and titles are independent of gallery eligibility.
 
 ### DES-PAG-2
 
@@ -379,11 +392,15 @@ slideshow MUST cross-fade from one painting to the next; at no moment while movi
 paintings may the picture area be empty, on any of the five screens. Each painting is still shown
 fully for a good stretch, and its words never overlap the next painting's words. With reduced
 motion there are no fades, and paintings follow one another with no empty screen between them.
+Own Home's one to twelve slides use an isolated clock and two loaded layers; reduced motion
+advances only through the accessible Next picture button. Its first picture and Home link
+remain usable without JavaScript. Featured Home keeps its six-picture clock and complete
+serialized script unchanged. Empty categories have no motion stage or script.
 
 *Why:* the operator saw a long white gap after each painting and wants them to flow straight into
 one another.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/motion/handover.ts` `galleryFrame`, `homeFrame`, `gallerySample`, `homeSample`; `frontend/src/designs/picture-first/motion/curve.ts` `FLOW_CURVE`; `frontend/src/designs/picture-first/motion/scroll.ts` `galleryScrollScript`; `frontend/src/designs/picture-first/motion/clock.ts` `clockScript`; `frontend/src/designs/picture-first/skin/Gallery.css.ts`; `frontend/src/designs/picture-first/skin/Home.css.ts`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome` · Verified by: `frontend/tests/designs/picture-first/motion/handover.test.ts` (dense complementary ramps, maximum opacity at least 0.5, full plateaus, exclusive words, boundaries/wraparound, single/reduced and invalid inputs); `frontend/tests/designs/picture-first/templates/flow-screens.test.ts` "DES-MOT-1 DES-SCR-1: fine-step gallery and complete Home cycle on five screens, reduced and no JavaScript"; `frontend/tests/designs/picture-first/motion/scroll.test.ts` (bounded event-driven gallery, coalescing and resize); `frontend/tests/designs/picture-first/motion/clock.test.ts` (delayed image loading, deterministic wall-clock samples, live preferences and malformed data); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (reviewed shared styles and preserved pre-edit Home/category structure, content and scripts). All named evidence executed and passed. `frontend/tests/designs/picture-first/page-title.test.ts` verifies DES-TTL-1 leaves gallery scenes and motion script bytes unchanged; `frontend/tests/designs/picture-first/page-title-screens.test.ts` exercises both motion settings with title-off.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/motion/handover.ts` `galleryFrame`, `homeFrame`, `gallerySample`, `homeSample`; `frontend/src/designs/picture-first/motion/curve.ts` `FLOW_CURVE`; `frontend/src/designs/picture-first/motion/scroll.ts` `galleryScrollScript`; `frontend/src/designs/picture-first/motion/clock.ts` `clockScript`; `frontend/src/designs/picture-first/motion/own-clock.ts` `ownHomeSample`, `ownClockScript`; `frontend/src/designs/picture-first/templates/home/own.ts` `renderOwnHome`;  `frontend/src/designs/picture-first/skin/Gallery.css.ts`; `frontend/src/designs/picture-first/skin/Home.css.ts`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome` · Verified by: `frontend/tests/designs/picture-first/motion/handover.test.ts` (dense complementary ramps, maximum opacity at least 0.5, full plateaus, exclusive words, boundaries/wraparound, single/reduced and invalid inputs); `frontend/tests/designs/picture-first/templates/flow-screens.test.ts` "DES-MOT-1 DES-SCR-1: fine-step gallery and complete Home cycle on five screens, reduced and no JavaScript"; `frontend/tests/designs/picture-first/motion/scroll.test.ts` (bounded event-driven gallery, coalescing and resize); `frontend/tests/designs/picture-first/motion/clock.test.ts` (delayed image loading, deterministic wall-clock samples, live preferences and malformed data); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (reviewed shared styles and preserved pre-edit Home/category structure, content and scripts). All named evidence executed and passed. `frontend/tests/designs/picture-first/page-title.test.ts` verifies DES-TTL-1 leaves gallery scenes and motion script bytes unchanged; `frontend/tests/designs/picture-first/page-title-screens.test.ts` exercises both motion settings with title-off. `frontend/tests/designs/picture-first/home-gallery-screens.test.ts` "DES-HOM-1 DES-GAL-1 DES-SCR-1 DES-MOT-1: own pictures and empty galleries at ten screen/motion cases" samples the full eight-slide cycle every 200ms, requires visible loaded images through every handover, checks all reduced-motion slides by Next picture, and verifies a usable no-script first frame.
 
 ## One Picture First
 
@@ -622,10 +639,12 @@ The feature-level EditPage loads the site's configuration once with the real Ast
 only identity.page_design === 'picture_first' enables the new labelled control. Section editor
 sync and action normalization preserve supplied booleans without adding the field to Home.
 False-only CSS clips the first h1 and removes an otherwise empty title band; populated
-introductions and meaningful related navigation remain. True/absent documents are byte-identical
-to the base, including styles and scripts. No routes, migrations or Classic drawing changed.
+introductions and meaningful related navigation remain, including empty galleries (DES-GAL-1).
+True/absent documents are byte-identical to the base, including styles and scripts, except for
+DES-HOM-1's own-picture mode and DES-GAL-1's empty-gallery presentation. No routes, migrations
+or Classic drawing changed.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContentStoryContent`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/media/index.ts` `MediaIndexContent`, `MediaCategoryContent`, `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/title.ts` `hiddenTitleStyles`; backend/app/schemas/page_content/content.py (ContentPageContent); backend/app/schemas/page_content/contact.py (ContactPageContent); backend/app/services/cms_pages/_serializers.py (serialize_page_row); backend/app/services/cms_pages/_templates.py (prepare_template_content, prepare_update_fields); frontend/src/features/pages/admin/components/editPage/EditPage.astro; frontend/src/features/pages/admin/components/editPage/PageContentSection.astro; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; frontend/src/features/pages/sections/admin/PageSectionsEditor.astro; frontend/src/features/pages/sections/admin/editor/init.ts (sync); frontend/src/features/pages/sections/core/normalize.ts (normalizePageSectionsContent); frontend/src/features/pages/sections/core/types.ts (PageSectionsContent) · Spans: `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/features/pages` · Verified by: backend/tests/schemas/page_content/test_page_title.py (temporary-database defaults, strict rejection, false create/update/admin/public reads, unrelated settings, direct legacy rows and non-mutating legacy reads); `frontend/tests/features/pages/admin/page-title-editor.test.ts` "DES-TTL-1: real editor events and action normalization preserve the title choice" (real full editor build with only the existing settings loader stubbed, Picture First/Classic/missing/unknown design, content/contact/media/Home, absent/on/off, section edit/move/add/remove/undo and actual action payload); `frontend/tests/designs/picture-first/page-title.test.ts` (frozen base Contact, exact true/absent equality, preserved metadata/menu/sections, related navigation, introductions, both galleries and excluded Home/pictures); `frontend/tests/designs/picture-first/page-title-screens.test.ts` (both galleries, five screens and both motion settings, accessible clipped first heading, no title band or sideways overflow); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (title-off Contact at all ten screen/motion cases, retaining About, moved contact, typography, short-header, opacity, dense-scroll and no-script assertions); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (unchanged immutable complete-document fingerprints). Executed offline with bounded browser/process timeouts and required Chromium; fixtures cloned with structuredClone, never edited.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContentStoryContent`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/media/index.ts` `MediaIndexContent`, `MediaCategoryContent`, `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/title.ts` `hiddenTitleStyles`; backend/app/schemas/page_content/content.py (ContentPageContent); backend/app/schemas/page_content/contact.py (ContactPageContent); backend/app/services/cms_pages/_serializers.py (serialize_page_row); backend/app/services/cms_pages/_templates.py (prepare_template_content, prepare_update_fields); frontend/src/features/pages/admin/components/editPage/EditPage.astro; frontend/src/features/pages/admin/components/editPage/PageContentSection.astro; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; frontend/src/features/pages/sections/admin/PageSectionsEditor.astro; frontend/src/features/pages/sections/admin/editor/init.ts (sync); frontend/src/features/pages/sections/core/normalize.ts (normalizePageSectionsContent); frontend/src/features/pages/sections/core/types.ts (PageSectionsContent) · Spans: `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/features/pages` · Verified by: backend/tests/schemas/page_content/test_page_title.py (temporary-database defaults, strict rejection, false create/update/admin/public reads, unrelated settings, direct legacy rows and non-mutating legacy reads); `frontend/tests/features/pages/admin/page-title-editor.test.ts` "DES-TTL-1: real editor events and action normalization preserve the title choice" (real full editor build with only the existing settings loader stubbed, Picture First/Classic/missing/unknown design, content/contact/media/Home, absent/on/off, section edit/move/add/remove/undo and actual action payload); `frontend/tests/designs/picture-first/page-title.test.ts` (frozen base Contact, exact true/absent equality, preserved metadata/menu/sections, related navigation, introductions, both galleries and excluded Home/pictures); `frontend/tests/designs/picture-first/page-title-screens.test.ts` (both galleries, five screens and both motion settings, accessible clipped first heading, no title band or sideways overflow); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (title-off Contact at all ten screen/motion cases, retaining About, moved contact, typography, short-header, opacity, dense-scroll and no-script assertions); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (unchanged immutable complete-document fingerprints). Executed offline with bounded browser/process timeouts and required Chromium; fixtures cloned with structuredClone, never edited. `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-GAL-1 DES-TTL-1: empty introductions, ordered name-only covers, all-empty and invalid references" retains the hidden main heading and populated intro on empty galleries.
 
 ## Moved sites
 
@@ -640,11 +659,17 @@ A Home without its own pictures shows the Featured pictures as before (DES-CMS-2
 *Why:* Mary's Squarespace home is a slideshow of 8 pictures, most without titles, that are not
 in any gallery; Home today shows at most six gallery pictures, each with a title.
 
-When built, the same run updates the rules this changes, so none goes stale:
-[DES-CMS-2](#des-cms-2) says it applies to a Home without its own pictures, and
-[DES-MAP-1](#des-map-1) says Home shows its own pictures or the Featured ones.
+The first slot_section.gallery_strip with a nonempty Photos list supplies all slides in saved
+order, without sorting, concatenation or deduplication. Each entry requires an explicit nonblank
+photo path and alt, matched public media and positive integer dimensions. Invalid entries or
+more than twelve produce a section/picture MappingError through the explicit Classic result,
+not a Featured fallback. Empty strips do not select own-picture mode. Only populated item title
+and label are passed, independently: absent fields draw no element or reserved space. No media
+title, gallery, caption, per-item link or site-name substitution is made. Photos remain outside
+the gallery library and have no individual piece pages. Image/href callbacks and immutable
+inputs remain supported; ordinary Home section compatibility is otherwise unchanged.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/home-photos.ts` `homePhotos`; `frontend/src/designs/picture-first/templates/home/own.ts` `OwnHomeSlide`, `renderOwnHome`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/motion/own-clock.ts` `ownHomeSample`, `ownClockScript`; `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Verified by: `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos", "DES-HOM-1: selected broken photos fail explicitly rather than falling back to Featured", "DES-TPL-1 DES-CMS-2: complete base Featured, pictured index and category bytes"; `frontend/tests/designs/picture-first/home-gallery-screens.test.ts` "DES-HOM-1 DES-GAL-1 DES-SCR-1 DES-MOT-1: own pictures and empty galleries at ten screen/motion cases" (real Chromium, local immutable images, ordered slides, correct alt/dimensions, no blank headings or picture handovers, reduced Next control and no-script first frame).
 
 ### DES-GAL-1
 
@@ -656,7 +681,11 @@ page it MUST be listed by name, with no cover picture.
 *Why:* Mary's sold-out White Sands gallery has no pictures left; Picture First today cannot draw
 an empty gallery, and the operator wants every page moved as it was.
 
-When built, the same run updates [DES-MAP-1](#des-map-1), which today covers each gallery with
-its first picture.
+The saved page_header.intro is retained without invented text. show_page_header=false keeps
+an accessible hidden h1 under DES-TTL-1. Empty categories have no viewport-sized stage or
+motion script. An empty child's image is optional, its name-only link has no placeholder,
+is at least 44px tall and remains visible without hover/focus; the pictured-cover name fading
+script does not target it. All-empty indices work. Invalid populated references remain invalid.
+Fully pictured indices and nonempty categories retain complete base HTML bytes.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/media/index.ts` `MediaIndexCategory`, `renderMediaIndex`, `renderMediaCategory` · Verified by: `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-GAL-1 DES-TTL-1: empty introductions, ordered name-only covers, all-empty and invalid references", "DES-TPL-1 DES-CMS-2: complete base Featured, pictured index and category bytes"; `frontend/tests/designs/picture-first/home-gallery-screens.test.ts` "DES-HOM-1 DES-GAL-1 DES-SCR-1 DES-MOT-1: own pictures and empty galleries at ten screen/motion cases" (White Sands title and introduction, ordered visible 44px name-only links, all-empty indices, no blank stage, overflow or script errors).

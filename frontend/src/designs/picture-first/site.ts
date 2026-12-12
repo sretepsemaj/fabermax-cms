@@ -5,6 +5,7 @@ import type { Library, LibraryImage } from './library.ts';
 import type { PageHead } from './templates/page-head.ts';
 import { fromCms, featuredPieces } from './cms.ts';
 import { renderHome } from './templates/home/index.ts';
+import { homePhotos } from './home-photos.ts';
 import { renderMediaCategory, renderMediaIndex, renderMediaPiece } from './templates/media/index.ts';
 import { renderContentStory } from './templates/content/index.ts';
 import { MappingError, nonblank } from './page-photos.ts';
@@ -22,7 +23,7 @@ const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.categor
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-CON-2, DES-HDR-1, DES-MAP-1, DES-SUB-1, DES-TTL-1
+ * @clause DES-CON-2, DES-GAL-1, DES-HDR-1, DES-HOM-1, DES-MAP-1, DES-SUB-1, DES-TTL-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
@@ -69,38 +70,45 @@ export async function renderSitePage(input: {
     }
     const showPageHeader = Array.isArray(page.content) || page.content?.show_page_header !== false;
     if (page.template === 'home' && input.path === '/') {
-      const ids = featuredPieces(input.media, library);
-      if (!ids.length) throw new MappingError('Home has no available gallery pictures');
-      checked({ ...library, images: library.images.filter(image => ids.includes(image.id)) });
+      let ownPictures: ReturnType<typeof homePhotos> | undefined;
       let chosen: { label: string; href: string } | undefined;
-      for (const section of sectionsOf(page)) {
-        if (section.type !== 'slot_section' || !['slot_section.scroll_collection', 'slot_section.feature_split', 'slot_section.call_to_action'].includes(section.layout)) throw new MappingError(`Home unsupported type/layout ${section.type} ${section.layout}`);
+      for (const [index, section] of sectionsOf(page).entries()) {
+        if (section.type !== 'slot_section' || !['slot_section.scroll_collection', 'slot_section.feature_split', 'slot_section.call_to_action', 'slot_section.gallery_strip'].includes(section.layout)) throw new MappingError(`Home unsupported type/layout ${section.type} ${section.layout}`);
         const values = section.content?.values;
         if (!values || typeof values !== 'object') throw new MappingError('Home invalid slot values');
+        if (!ownPictures && section.layout === 'slot_section.gallery_strip' && Array.isArray(values.photos) && values.photos.length) {
+          ownPictures = homePhotos(values.photos, input.media, `Home section ${index + 1} (${section.id ?? section.layout})`, input.imageUrl ?? (path => path));
+        }
         if (!chosen) chosen = Object.values(values).find((value: any) => value && nonblank(value.label) && sitePath(value.href)) as typeof chosen;
       }
       const fallback = [...pages].sort(order).find(page => page.template === 'media' && page.nav_parent_id == null);
       if (!chosen && !fallback) throw new MappingError('Home has no usable link or top-level media page');
-      return result(await renderHome(site, library, { featuredPieces: ids, homeLinkLabel: chosen?.label ?? 'See the work', homeLinkPath: chosen?.href ?? fallback!.path }, imageUrl, options), page);
+      const link = { homeLinkLabel: chosen?.label ?? 'See the work', homeLinkPath: chosen?.href ?? fallback!.path };
+      if (ownPictures) return result(await renderHome(site, library, { ownPictures, ...link }, imageUrl, options), page);
+      const ids = featuredPieces(input.media, library);
+      if (!ids.length) throw new MappingError('Home has no available gallery pictures');
+      checked({ ...library, images: library.images.filter(image => ids.includes(image.id)) });
+      return result(await renderHome(site, library, { featuredPieces: ids, ...link }, imageUrl, options), page);
     }
     if (page.template === 'media') {
       const children = pages.filter(child => child.template === 'media' && child.nav_parent_id === page.id).sort(order);
       if (children.length) {
-        const categories = children.flatMap(child => {
+        const categories = children.map(child => {
           const parts = child.path.slice(1).split('/');
           const image = collectionLibrary(parts[0], parts.at(-1)).images[0];
-          if (!image) return [];
-          checked({ ...library, images: [image] });
+          if (image) checked({ ...library, images: [image] });
+          else if (input.media.some(item => item.media_type === 'image' && item.media_role === 'media_image' && item.collection === parts[0] && item.category === parts.at(-1) && nonblank(item.slug))) throw new MappingError(`${child.path}: invalid cover picture dimensions`);
           if (!nonblank(child.nav_label) && !nonblank(child.title)) throw new MappingError(`${child.path}: missing cover label/title`);
-          return [{ name: nonblank(child.nav_label) ? child.nav_label : child.title, path: child.path, image: image.id }];
+          return { name: nonblank(child.nav_label) ? child.nav_label : child.title, path: child.path, ...(image ? { image: image.id } : {}) };
         });
-        if (!categories.length) throw new MappingError(`empty gallery children without pictures: ${children.map(child => child.path).join(', ')}`);
         return result(await renderMediaIndex(site, library, { title: heading(page), categories, show_page_header: showPageHeader }, imageUrl, input.path, options), page);
       }
       const parts = page.path.slice(1).split('/');
       if (parts.length !== 2) throw new MappingError('media page has no gallery children or category path');
+      const categoryLibrary = checked(collectionLibrary(parts[0], parts[1]));
+      if (!categoryLibrary.images.length && input.media.some(item => item.media_type === 'image' && item.media_role === 'media_image' && item.collection === parts[0] && item.category === parts[1] && nonblank(item.slug))) throw new MappingError(`${page.path}: invalid picture dimensions`);
       const intro = (page.content as { page_header?: { intro?: unknown } })?.page_header?.intro;
-      return result(await renderMediaCategory(site, checked(collectionLibrary(parts[0], parts[1])),  { title: heading(page), show_page_header: showPageHeader, category: parts[1], ...(nonblank(intro) ? { intro } : {}) }, imageUrl, () => ask, input.path, options), page);
+      return result(await renderMediaCategory(site, categoryLibrary,  { title: heading(page), show_page_header: showPageHeader, category: parts[1], ...(nonblank(intro) ? { intro } : {}) }, imageUrl, () => ask, input.path, options), page);
     }
     if (page.template === 'content' || page.template === 'contact') {
       const mapped = mapSections(page, library, input.media);

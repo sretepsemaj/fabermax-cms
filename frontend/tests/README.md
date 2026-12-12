@@ -27,6 +27,9 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/page-title-screens.test.ts` | DES-TTL-1: both galleries at five sizes and both motion settings, clipped accessible headings with no empty title band |
 | `designs/picture-first/contact-sections.test.ts` | DES-CON-1/2: cloned cms-live moved contact, both page templates, ordered/repeated/empty/phone-only/full sections, nested security, callbacks, metadata and unchanged picture restrictions |
 | `designs/picture-first/content-reading-screens.test.ts` | DES-CON-2, DES-CNT-1/2, DES-SID-1: moved and title-off Contact plus About/Selected press, five sizes and both motion settings, dense sampling, opaque photos, 44px links, arrangement and no-script reachability |
+| `designs/picture-first/home-gallery-fixture.ts` | Structured clones of immutable cms-live.json, own photos and empty White Sands child |
+| `designs/picture-first/home-gallery.test.ts` | DES-HOM-1, DES-GAL-1: first nonempty strip, one/eight/twelve/thirteen, strict photos, optional independent words, callbacks/links, immutable input, empty/all-empty galleries and unchanged complete base documents |
+| `designs/picture-first/home-gallery-screens.test.ts` | DES-SCR-1, DES-MOT-1: real Chromium five exact screens, normal/reduced motion, every own slide, continuous cross-fades, no blank word space, dimensions/alt, 44px visible empty covers, no overflow/script errors and no-script first frame |
 | `designs/picture-first/site.test.ts` | DES-MAP-1..3, DES-PAG-1: published routing, fixture sections, isolated photos, fallbacks, typed sections and SEO precedence |
 | `designs/picture-first/site-screens.test.ts` | DES-SCR-1, DES-MAP-2: mapped Mary About, Press and Contact, ten screen/motion cases, local images and below-fold text |
 | `designs/picture-first/cms.test.ts` | DES-CMS-1, DES-CMS-2: Mary conversion, navigation, diagnostics and Featured selection |
@@ -132,3 +135,42 @@ The public-renderer compatibility test retains all pre-edit full-document hashes
 an explicitly enumerated additive contact stylesheet before comparison; it does not regenerate
 expectations from candidate markup. Existing provenance-based style-stripped fingerprints remain.
 All Mary JSON and image fixtures remain immutable. No map is implemented or requested.
+
+## Own Home and empty galleries — fab-fmcms-20, 2026-12-12
+
+Executed evidence (not proposed):
+
+- Both supplied acceptance commands were first run against the untouched base. Each failed
+  in its behavioral preflight with `Home has no available gallery pictures`, proving the
+  missing own-picture feature rather than a missing browser or tooling dependency.
+- Focused `node --test --test-concurrency=1`, from `frontend`, passed 44 tests in these
+  specifically named files under `tests/designs/picture-first/`: `home-gallery.test.ts`,
+  `home-gallery-screens.test.ts`, `site.test.ts`, `cms.test.ts`, `templates/home.test.ts`,
+  `templates/media-render.test.ts`, `templates/partial-details.test.ts`,
+  `templates/flow-compatibility.test.ts`, `templates/flow-screens.test.ts`,
+  `templates/page-head.test.ts`, `page-title.test.ts`, `page-title-screens.test.ts`,
+  `motion/clock.test.ts`, `motion/handover.test.ts`, and `package.test.ts`.
+- The new Chromium test checks 390x844, 844x390, 820x1180, 1180x820 and 1440x900 with normal
+  and reduced motion. Eight fixture photos reach full visibility with matching alt/dimensions,
+  independent optional words and no blank heading space. Every 200ms of a complete normal cycle
+  retains a loaded visible picture; reduced mode advances by Next picture, not time. Empty
+  White Sands keeps its words, name-only covers stay visible and at least 44px tall without
+  interaction, all-empty indices work, and no overflow or script errors occur. Each normal-mode
+  size additionally checks the first frame with JavaScript disabled. The final five-test own/empty
+  rerun also passes hidden-title empty galleries with their populated introduction at all ten
+  cases. Existing Featured motion, no-script and title-choice browser regressions remain intact.
+- Complete SHA-256 documents for actual Mary Featured Home, pictured index and nonempty category
+  were captured from the untouched base before editing. They pass unchanged, alongside existing
+  compatibility fingerprints; no fixture, asset or compatibility baseline was refreshed.
+- `astro check`: zero errors; `astro build`: completed. No backend, admin, route, importer,
+  Classic renderer, database or live-system changes. Whole gates are delegated to FAS; the
+  local iteration uses only the named affected files above.
+- Final supplied acceptance, each run once against the completed implementation:
+  `node /fas/acceptance/run.mjs behavior` and `node /fas/acceptance/run.mjs screens` both pass.
+  Behavior includes independent validation, frozen legacy documents, 33 named regression tests,
+  zero-error Astro check and wording/hash/history assertions. Screens repeats independent behavior
+  and passes its own Chromium ten-case own-slide/empty-gallery matrix. No browser was skipped.
+- FAS docs `index --root /work` regenerated declaration tags, applicable source README cells
+  and clause-index.md; `check --root /work` passed. Built/Rebuilt history uses actual final clause
+  hashes. Tests are indexed here only, with no nested test READMEs.
+

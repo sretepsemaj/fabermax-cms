@@ -12,6 +12,7 @@ status: current
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
 | `clock.ts` | Current | DES-MOT-1 | Two reusable loaded Home layers, 8-second wall-clock driver |
+| `own-clock.ts` | Current | DES-HOM-1, DES-MOT-1 | Isolated twelve-slide clock and reduced-motion manual Next picture |
 | `curve.ts` | Current | DES-MOT-1 | Immutable validated legacy and complementary flow curves |
 | `handover.ts` | Current | DES-MOT-1 | Pure galleryFrame/homeFrame and shared serialized kernels |
 | `media-index.ts` | Current | — | Gallery cover motion |
@@ -33,7 +34,10 @@ previous painting during the first 20% of each slot, including wraparound.
 One picture is always still. Each reusable layer has detached, preloaded image
 buffers: only complete images with nonzero natural width enter a hidden layer.
 Until an incoming buffer loads, the loaded visible picture stays. Reduced motion
-selects the first painting and cancels the clock loop. Gallery has no idle loop.
+selects the first painting and cancels the Featured clock loop. Own Home instead uses its
+separate one-to-twelve kernel and an accessible Next picture button with no automatic fades
+in reduced mode. The legacy clockScript and serialized homeSample are untouched. Gallery
+has no idle loop; empty categories have no stage or script at all.
 
 Executed with `node --test` from `frontend/tests`:
 - `designs/picture-first/motion/handover.test.ts`: dense handovers, exact boundaries,
@@ -47,4 +51,9 @@ Executed with `node --test` from `frontend/tests`:
   dimension validation and dimensionless legacy payloads.
 
 Measured UTF-8 driver sizes: legacy scroll 1,562 bytes, gallery scroll 1,782 bytes,
-Home clock 3,330 bytes. Limits remain strictly below 2,000 / 4,000 bytes.
+Featured Home clock 3,330 bytes. Legacy limits remain strictly below 2,000 / 4,000 bytes.
+The own-only helper is separate and never serialized into Featured documents.
+
+Executed `designs/picture-first/home-gallery-screens.test.ts`: eight own photos remain
+reachable at all ten screen/motion combinations, with continuous loaded-picture handovers,
+manual reduced-mode advancement, independent optional words and a no-script first frame.
