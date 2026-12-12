@@ -21,8 +21,8 @@ test('DES-MAP-1: Mary routing, Featured selection, menu covers and collection-aw
   for (const id of featuredPieces(fixture.media, library)) assert.ok(home.includes(esc(library.images.find(i => i.id === id)!.title)));
   const parent = at(fixture, '/pastels');
   const children = fixture.pages.filter((p: any) => p.published && p.nav_parent_id === parent.id && p.template === 'media').sort((a: any, b: any) => (a.nav_order ?? Infinity) - (b.nav_order ?? Infinity) || a.id - b.id);
-  const covers = (doc: string) => [...doc.matchAll(/<a class="m-cover" href="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(covers(await html('/pastels')), children.filter((p: any) => library.images.some(i => i.category === p.path.split('/').at(-1))).map((p: any) => p.path));
+  const covers = (doc: string) => [...doc.matchAll(/<a class="m-(?:cover|empty)" href="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(covers(await html('/pastels')), children.map((p: any) => p.path));
   const four = fresh();
   for (const child of children) if (!four.media.some((i: any) => i.category === child.path.split('/').at(-1))) four.media.push({ ...four.media[0], id: 900 + child.id, category: child.path.split('/').at(-1), slug: 'extra' });
   four.pages.reverse(); assert.equal(covers(await html('/pastels', four)).length, 4);
@@ -92,7 +92,7 @@ test('DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries', async (
   const email = fresh(); delete at(email, '/contact').content.sections[0].content.values.email; const optionalEmail = await html('/contact', email); assert.doesNotMatch(optionalEmail, /href="mailto:/); assert.match(optionalEmail, /href="tel:/);
   for (const bad of ['absent', 'dimensions']) { const data = fresh(); const photo = data.media.find((i: any) => i.file_path.endsWith('/portrait.webp')); if (bad === 'absent') data.media = data.media.filter((i: any) => i !== photo); else photo.width = 0; await classic('/about', data, /photo|dimensions/); }
   for (const count of [0, 1, 2]) { const data = fresh(); data.media = data.media.filter((i: any) => i.media_role === 'media_image').slice(0, count); if (!count) await classic('/', data, /pictures/); else assert.equal((await render('/', data)).kind, 'page'); }
-  const empty = fresh(); empty.media = []; await classic('/pastels', empty, /children.*pictures/);
+  const empty = fresh(); empty.media = []; assert.match(await html('/pastels', empty), /class="m-empty"/);
   const noLinks = fresh(); at(noLinks, '/').content.sections = []; assert.match(await html('/', noLinks), /See the work/);
   noLinks.pages = noLinks.pages.filter((p: any) => p.template !== 'media'); await classic('/', noLinks, /link/);
   const unsafe = fresh(); at(unsafe, '/press').content.sections[0].content.values.links[0].link.href = 'javascript:alert(1)'; await classic('/press', unsafe, /unsafe link/);

@@ -39,7 +39,7 @@ or an area to go to its rules below.
 |                             | [Contact section](#contact-section)                           | 3 | 2 | 1  | 0 |
 |                             | [Picture First everywhere](#picture-first-everywhere)         | 2 | 0 | 2  | 0 |
 |                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
-|                             | [Moved sites](#moved-sites)                                   | 2 | 0 | 2  | 0 |
+|                             | [Moved sites](#moved-sites)                                   | 2 | 2 | 0  | 0 |
 
 ## Every clause
 
@@ -109,10 +109,11 @@ Written in [designs.md, Screens](frontend/src/designs/designs.md#screens).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-scr-1"></a>[DES-SCR-1](frontend/src/designs/designs.md#des-scr-1) | `b41f04de26e6` | Current | Every public page is right on all five screens. | [SCREENS](frontend/src/designs/picture-first/screens/screens.ts), [TESTED_SIZES](frontend/src/designs/picture-first/screens/screens.ts), [screenFor](frontend/src/designs/picture-first/screens/screens.ts), [screensCss](frontend/src/designs/picture-first/screens/screens.ts), [resolveScreenMedia](frontend/src/designs/picture-first/screens/resolve-screen-media.ts) |
+| <a id="des-scr-1"></a>[DES-SCR-1](frontend/src/designs/designs.md#des-scr-1) | `b229d7424e86` | Current | Every public page is right on all five screens. | [SCREENS](frontend/src/designs/picture-first/screens/screens.ts), [TESTED_SIZES](frontend/src/designs/picture-first/screens/screens.ts), [screenFor](frontend/src/designs/picture-first/screens/screens.ts), [screensCss](frontend/src/designs/picture-first/screens/screens.ts), [resolveScreenMedia](frontend/src/designs/picture-first/screens/resolve-screen-media.ts) |
 
 History, newest first:
 
+- 2026-12-12 [DES-SCR-1](#des-scr-1) Rebuilt (fab-fmcms-20, @b229d7424e86): Own Home and empty galleries pass real Chromium at five exact sizes with normal and reduced motion, plus a no-script first frame.
 - 2026-12-11 [DES-SCR-1](#des-scr-1) Rebuilt (fab-fmcms-18, @b41f04de26e6): Title-off Contact and both galleries pass the five-screen motion matrix with clipped accessible headings.
 - 2026-11-27 [DES-SCR-1](#des-scr-1) Built (fab-fmcms-4, @c85c814a24c3): Ported the Picture First designs and translated the CMS's data for them.
 
@@ -134,11 +135,13 @@ Written in [designs.md, Templates](frontend/src/designs/designs.md#templates).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-tpl-1"></a>[DES-TPL-1](frontend/src/designs/designs.md#des-tpl-1) | `38f5b7776e81` | Current | The pages look as the builder drew them. | [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts) |
-| <a id="des-tpl-2"></a>[DES-TPL-2](frontend/src/designs/designs.md#des-tpl-2) | `2a7c74a13923` | Current | Every picture appears, with only the details it has. | [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [Piece](frontend/src/designs/picture-first/library.ts) |
+| <a id="des-tpl-1"></a>[DES-TPL-1](frontend/src/designs/designs.md#des-tpl-1) | `e4b1b52c3207` | Current | The pages look as the builder drew them. | [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts) |
+| <a id="des-tpl-2"></a>[DES-TPL-2](frontend/src/designs/designs.md#des-tpl-2) | `24bdf8f51367` | Current | Every picture appears, with only the details it has. | [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [Piece](frontend/src/designs/picture-first/library.ts) |
 
 History, newest first:
 
+- 2026-12-12 [DES-TPL-1](#des-tpl-1) Rebuilt (fab-fmcms-20, @e4b1b52c3207): Isolate own-picture and empty-gallery exceptions; complete Featured, pictured-index and nonempty-category base fingerprints remain unchanged.
+- 2026-12-12 [DES-TPL-2](#des-tpl-2) Rebuilt (fab-fmcms-20, @24bdf8f51367): Empty categories draw no invented pictures while complete nonempty category bytes remain unchanged.
 - 2026-12-11 [DES-TPL-1](#des-tpl-1) Rebuilt (fab-fmcms-18, @38f5b7776e81): False-only title presentation preserves all default bytes and immutable compatibility fingerprints.
 - 2026-12-11 [DES-TPL-1](#des-tpl-1) Rebuilt (fab-fmcms-17, @5ad0dfa99935): CMS contacts use story drawing while public renderer fingerprints retain the reviewed additive CSS exception.
 - 2026-12-11 [DES-TPL-2](#des-tpl-2) Rebuilt (fab-fmcms-18, @2a7c74a13923): Hiding a gallery page title leaves its artwork details unchanged.
@@ -167,12 +170,14 @@ Written in [designs.md, CMS data](frontend/src/designs/designs.md#cms-data).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-cms-1"></a>[DES-CMS-1](frontend/src/designs/designs.md#des-cms-1) | `c027aaa00280` | Current | The designs draw from the CMS's own data. | [fromCms](frontend/src/designs/picture-first/cms.ts), [pictureFirst](frontend/src/designs/picture-first/skin/index.ts) |
-| <a id="des-cms-2"></a>[DES-CMS-2](frontend/src/designs/designs.md#des-cms-2) | `def5ec92face` | Current | Home shows the pictures marked Featured. | [featuredPieces](frontend/src/designs/picture-first/cms.ts) |
+| <a id="des-cms-1"></a>[DES-CMS-1](frontend/src/designs/designs.md#des-cms-1) | `647afe23dd0c` | Current | The designs draw from the CMS's own data. | [fromCms](frontend/src/designs/picture-first/cms.ts), [pictureFirst](frontend/src/designs/picture-first/skin/index.ts) |
+| <a id="des-cms-2"></a>[DES-CMS-2](frontend/src/designs/designs.md#des-cms-2) | `8a597e0b4be4` | Current | Home without its own pictures shows the pictures marked Featured. | [featuredPieces](frontend/src/designs/picture-first/cms.ts) |
 | <a id="des-cms-3"></a>[DES-CMS-3](frontend/src/designs/designs.md#des-cms-3) | `e630b2022660` | Current | A picture's description comes from the CMS too. | [fromCms](frontend/src/designs/picture-first/cms.ts), [Piece](frontend/src/designs/picture-first/library.ts) |
 
 History, newest first:
 
+- 2026-12-12 [DES-CMS-1](#des-cms-1) Rebuilt (fab-fmcms-20, @647afe23dd0c): Distinguish the unchanged gallery-only library from explicitly selected public Home photos.
+- 2026-12-12 [DES-CMS-2](#des-cms-2) Rebuilt (fab-fmcms-20, @8a597e0b4be4): Featured applies only without own pictures; empty strips preserve selection and complete output.
 - 2026-11-27 [DES-CMS-1](#des-cms-1) Built (fab-fmcms-4, @c027aaa00280): Ported the Picture First designs and translated the CMS's data for them.
 - 2026-11-27 [DES-CMS-2](#des-cms-2) Built (fab-fmcms-4, @def5ec92face): Ported the Picture First designs and translated the CMS's data for them.
 - 2026-11-27 [DES-CMS-3](#des-cms-3) Built (fab-fmcms-6, @e630b2022660): Added the Picture First picture pages.
@@ -192,14 +197,17 @@ Written in [designs.md, Pages from the CMS](frontend/src/designs/designs.md#page
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-map-1"></a>[DES-MAP-1](frontend/src/designs/designs.md#des-map-1) | `a67f80a47a8d` | Current | Each public page of a Picture First site has its Picture First page. | [renderSitePage](frontend/src/designs/picture-first/site.ts) |
+| <a id="des-map-1"></a>[DES-MAP-1](frontend/src/designs/designs.md#des-map-1) | `d4cb60660507` | Current | Each public page of a Picture First site has its Picture First page. | [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-map-2"></a>[DES-MAP-2](frontend/src/designs/designs.md#des-map-2) | `16fc77802f19` | Current | A page shows what the CMS holds, nothing invented and nothing dropped. | [mapSections](frontend/src/designs/picture-first/sections.ts) |
-| <a id="des-map-3"></a>[DES-MAP-3](frontend/src/designs/designs.md#des-map-3) | `7a21f9714b60` | Current | Section photos are drawn like gallery pictures, but never shown as pieces. | [pagePhotos](frontend/src/designs/picture-first/page-photos.ts) |
+| <a id="des-map-3"></a>[DES-MAP-3](frontend/src/designs/designs.md#des-map-3) | `6abddd625d83` | Current | Section photos are drawn like gallery pictures, but never shown as pieces. | [pagePhotos](frontend/src/designs/picture-first/page-photos.ts) |
 | <a id="des-tpl-3"></a>[DES-TPL-3](frontend/src/designs/designs.md#des-tpl-3) | `9c23fd716db2` | Current | Story and contact pages fit any amount of content. | [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [bodyHtml](frontend/src/designs/picture-first/templates/content/text.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts) |
-| <a id="des-pag-1"></a>[DES-PAG-1](frontend/src/designs/designs.md#des-pag-1) | `dfba7dc11218` | Current | Every Picture First page carries what the site needs around it. | [PageHead](frontend/src/designs/picture-first/templates/page-head.ts), [PageOptions](frontend/src/designs/picture-first/templates/page-head.ts), [pageContext](frontend/src/designs/picture-first/templates/page-head.ts) |
+| <a id="des-pag-1"></a>[DES-PAG-1](frontend/src/designs/designs.md#des-pag-1) | `34527ad48dbb` | Current | Every Picture First page carries what the site needs around it. | [PageHead](frontend/src/designs/picture-first/templates/page-head.ts), [PageOptions](frontend/src/designs/picture-first/templates/page-head.ts), [pageContext](frontend/src/designs/picture-first/templates/page-head.ts) |
 
 History, newest first:
 
+- 2026-12-12 [DES-MAP-1](#des-map-1) Rebuilt (fab-fmcms-20, @d4cb60660507): Select the first nonempty own strip or Featured, retain link precedence, and keep empty children by name in menu order.
+- 2026-12-12 [DES-MAP-3](#des-map-3) Rebuilt (fab-fmcms-20, @6abddd625d83): Only explicit Home selection can show section media on Home, without adding gallery pieces or picture pages.
+- 2026-12-12 [DES-PAG-1](#des-pag-1) Rebuilt (fab-fmcms-20, @34527ad48dbb): Own photos and name-only links retain escaping and caller-owned image, metadata and path-prefix processing.
 - 2026-12-11 [DES-MAP-1](#des-map-1) Rebuilt (fab-fmcms-18, @a67f80a47a8d): Route the saved title choice to stories and both galleries without changing Home or picture pages.
 - 2026-12-11 [DES-MAP-1](#des-map-1) Rebuilt (fab-fmcms-17, @6eb850c4b0ef): Both content and contact templates route through story drawing without changing unrelated fallbacks.
 - 2026-12-11 [DES-MAP-2](#des-map-2) Rebuilt (fab-fmcms-17, @16fc77802f19): Optional repeated contacts retain saved order and nested validation.
@@ -229,12 +237,13 @@ Written in [designs.md, Mary dialled in](frontend/src/designs/designs.md#mary-di
 |---|---|---|---|---|
 | <a id="des-map-4"></a>[DES-MAP-4](frontend/src/designs/designs.md#des-map-4) | `edefb7fe4e2d` | Current | Every page of a Picture First site that uses the CMS's own sections is drawn in Picture First. | [mapSections](frontend/src/designs/picture-first/sections.ts) |
 | <a id="des-tpl-4"></a>[DES-TPL-4](frontend/src/designs/designs.md#des-tpl-4) | `98afd8488cf1` | Current | A story picture section may have no heading. | [StorySection](frontend/src/designs/picture-first/templates/content/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
-| <a id="des-tpl-5"></a>[DES-TPL-5](frontend/src/designs/designs.md#des-tpl-5) | `f27e31bec473` | Current | Galleries are named by their titles. | [LibraryImage](frontend/src/designs/picture-first/library.ts), [fromCms](frontend/src/designs/picture-first/cms.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts) |
+| <a id="des-tpl-5"></a>[DES-TPL-5](frontend/src/designs/designs.md#des-tpl-5) | `9868da8a519a` | Current | Galleries are named by their titles. | [LibraryImage](frontend/src/designs/picture-first/library.ts), [fromCms](frontend/src/designs/picture-first/cms.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts) |
 | <a id="des-pag-2"></a>[DES-PAG-2](frontend/src/designs/designs.md#des-pag-2) | `db559bd1348c` | Current | No empty search details. | [pageContext](frontend/src/designs/picture-first/templates/page-head.ts) |
 | <a id="des-swt-3"></a>[DES-SWT-3](frontend/src/designs/designs.md#des-swt-3) | `41bcd6256489` | Current | Site members can get to the admin from a Picture First page. | [renderAdminBar](frontend/src/designs/picture-first/admin-bar.ts) |
 
 History, newest first:
 
+- 2026-12-12 [DES-TPL-5](#des-tpl-5) Rebuilt (fab-fmcms-20, @9868da8a519a): Gallery naming remains Featured-only on Home; own title and label are independent saved fields.
 - 2026-12-11 [DES-MAP-4](#des-map-4) Rebuilt (fab-fmcms-17, @edefb7fe4e2d): Mary's moved contact remains Picture First alongside unchanged scene question and CTA behavior.
 - 2026-12-11 [DES-TPL-4](#des-tpl-4) Rebuilt (fab-fmcms-18, @98afd8488cf1): The page-title setting leaves optional story picture headings unchanged.
 - 2026-12-11 [DES-TPL-4](#des-tpl-4) Rebuilt (fab-fmcms-17, @702fa79d31fb): Optional picture headings remain unchanged when contacts interleave.
@@ -252,10 +261,11 @@ Written in [designs.md, Motion](frontend/src/designs/designs.md#motion).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-mot-1"></a>[DES-MOT-1](frontend/src/designs/designs.md#des-mot-1) | `d70340887ba3` | Current | Paintings flow from one to the next with no empty screen. | [galleryFrame](frontend/src/designs/picture-first/motion/handover.ts), [homeFrame](frontend/src/designs/picture-first/motion/handover.ts), [gallerySample](frontend/src/designs/picture-first/motion/handover.ts), [homeSample](frontend/src/designs/picture-first/motion/handover.ts), [FLOW_CURVE](frontend/src/designs/picture-first/motion/curve.ts), [galleryScrollScript](frontend/src/designs/picture-first/motion/scroll.ts), [clockScript](frontend/src/designs/picture-first/motion/clock.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts) |
+| <a id="des-mot-1"></a>[DES-MOT-1](frontend/src/designs/designs.md#des-mot-1) | `811e7f67716e` | Current | Paintings flow from one to the next with no empty screen. | [galleryFrame](frontend/src/designs/picture-first/motion/handover.ts), [homeFrame](frontend/src/designs/picture-first/motion/handover.ts), [gallerySample](frontend/src/designs/picture-first/motion/handover.ts), [homeSample](frontend/src/designs/picture-first/motion/handover.ts), [FLOW_CURVE](frontend/src/designs/picture-first/motion/curve.ts), [galleryScrollScript](frontend/src/designs/picture-first/motion/scroll.ts), [clockScript](frontend/src/designs/picture-first/motion/clock.ts), [ownHomeSample](frontend/src/designs/picture-first/motion/own-clock.ts), [ownClockScript](frontend/src/designs/picture-first/motion/own-clock.ts), [renderOwnHome](frontend/src/designs/picture-first/templates/home/own.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts) |
 
 History, newest first:
 
+- 2026-12-12 [DES-MOT-1](#des-mot-1) Rebuilt (fab-fmcms-20, @811e7f67716e): Separate twelve-slide clock keeps loaded cross-fade layers and manual reduced-motion reachability without changing Featured scripts.
 - 2026-12-11 [DES-MOT-1](#des-mot-1) Rebuilt (fab-fmcms-18, @d70340887ba3): Conditional title presentation keeps gallery scene and motion script bytes intact.
 - 2026-11-28 [DES-MOT-1](#des-mot-1) Built (fab-fmcms-14, @0a4ffa723d85): Mary's paintings cross-fade from one to the next with no empty screen.
 
@@ -345,10 +355,11 @@ Written in [designs.md, Page title](frontend/src/designs/designs.md#page-title).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-ttl-1"></a>[DES-TTL-1](frontend/src/designs/designs.md#des-ttl-1) | `400c3e680099` | Current | Each page chooses whether its title shows on the page. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [ContentStoryContent](frontend/src/designs/picture-first/templates/content/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [MediaIndexContent](frontend/src/designs/picture-first/templates/media/index.ts), [MediaCategoryContent](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [hiddenTitleStyles](frontend/src/designs/picture-first/templates/title.ts) |
+| <a id="des-ttl-1"></a>[DES-TTL-1](frontend/src/designs/designs.md#des-ttl-1) | `44dce65e4d11` | Current | Each page chooses whether its title shows on the page. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [ContentStoryContent](frontend/src/designs/picture-first/templates/content/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [MediaIndexContent](frontend/src/designs/picture-first/templates/media/index.ts), [MediaCategoryContent](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [hiddenTitleStyles](frontend/src/designs/picture-first/templates/title.ts) |
 
 History, newest first:
 
+- 2026-12-12 [DES-TTL-1](#des-ttl-1) Rebuilt (fab-fmcms-20, @44dce65e4d11): Empty galleries preserve introductory words and the accessible hidden main heading when the title is off.
 - 2026-12-11 [DES-TTL-1](#des-ttl-1) Built (fab-fmcms-18, @400c3e680099): Save per-page title visibility in existing JSON, expose it only for Picture First, and clip accessible headings without empty title bands or default-document changes.
 
 #### Moved sites
@@ -357,5 +368,10 @@ Written in [designs.md, Moved sites](frontend/src/designs/designs.md#moved-sites
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-hom-1"></a>[DES-HOM-1](frontend/src/designs/designs.md#des-hom-1) | `206134b4ef68` | Planned | Home can show its own pictures. | — |
-| <a id="des-gal-1"></a>[DES-GAL-1](frontend/src/designs/designs.md#des-gal-1) | `1723f5f66062` | Planned | A gallery with no pictures still has its page. | — |
+| <a id="des-hom-1"></a>[DES-HOM-1](frontend/src/designs/designs.md#des-hom-1) | `51127f9ce9c1` | Current | Home can show its own pictures. | [homePhotos](frontend/src/designs/picture-first/home-photos.ts), [OwnHomeSlide](frontend/src/designs/picture-first/templates/home/own.ts), [renderOwnHome](frontend/src/designs/picture-first/templates/home/own.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [ownHomeSample](frontend/src/designs/picture-first/motion/own-clock.ts), [ownClockScript](frontend/src/designs/picture-first/motion/own-clock.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
+| <a id="des-gal-1"></a>[DES-GAL-1](frontend/src/designs/designs.md#des-gal-1) | `a431c242cb33` | Current | A gallery with no pictures still has its page. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [MediaIndexCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts) |
+
+History, newest first:
+
+- 2026-12-12 [DES-GAL-1](#des-gal-1) Built (fab-fmcms-20, @a431c242cb33): Empty galleries retain title choice and introduction without a blank stage; ordered name-only child links stay visible and at least 44px tall, including all-empty indices.
+- 2026-12-12 [DES-HOM-1](#des-hom-1) Built (fab-fmcms-20, @51127f9ce9c1): Draw one to twelve explicitly validated own Home photos with independent optional words, unchanged Home link and Featured bytes, cross-fades and reduced-motion Next picture.

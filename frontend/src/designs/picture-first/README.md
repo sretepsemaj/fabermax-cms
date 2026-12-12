@@ -13,7 +13,7 @@ Portable Picture First package, including `renderMediaPiece`, `MediaPieceContent
 `pieceNeighbours` and `mediaPieceTemplate` in templates/media; `Piece` includes an
 optional readonly description. Picture page styling is isolated in skin/Piece.css.ts.
 
-Portable Picture First package; the public response adapter now consumes it for explicitly opted-in sites. `renderSitePage` maps published CMS pages and gallery pieces, reporting unsupported data as Classic and absent paths as not found. It does not inspect page_design or activate a site. Callers own image and site-address callbacks. Home accepts one to six selected pictures without fabrication; `featuredPieces` selection is unchanged.
+Portable Picture First package; the public response adapter now consumes it for explicitly opted-in sites. `renderSitePage` maps published CMS pages and gallery pieces, reporting unsupported data as Classic and absent paths as not found. It does not inspect page_design or activate a site. Callers own image and site-address callbacks. Home accepts one to six Featured gallery pieces or one to twelve explicitly selected own photos; `featuredPieces` selection and complete default documents are unchanged. Own Photos are resolved separately, never added to the gallery library. Empty categories retain their title choice and introduction; every published child remains in menu order, with a name-only link when it has no cover.
 
 Section mapping reads saved values, never slot HTML/CSS/tree. Story pictures precede ordered text; unrepresentable ordering falls back explicitly. Page photos use a copied library and collision-free local IDs. `MappingError` denotes data incompatibility; renderer and callback failures propagate. SEO titles are selected separately from content headings. Optional PageHead and href context is forwarded to all renderers. Saved picture scenes, FAQ and CTA values now map without invented headings; gallery labels use the matching published media page. Blank descriptions are omitted.
 
@@ -45,9 +45,10 @@ in the supplied FAS context. Its existing complete-document goldens also passed.
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
 | `public-head.ts` | Current | — | Pure public metadata precedence, pieces and canonical passthrough |
-| `site.ts` | Current | DES-CON-2, DES-HDR-1, DES-MAP-1, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, collection-aware galleries, explicit fallbacks and SEO title precedence |
+| `site.ts` | Current | DES-CON-2, DES-GAL-1, DES-HDR-1, DES-HOM-1, DES-MAP-1, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, collection-aware galleries, explicit fallbacks and SEO title precedence |
 | `admin-bar.ts` | Current | DES-SWT-3 | Pure escaped member bar markup and scoped styles; adapter owns eligibility |
 | `sections.ts` | Current | DES-CON-1..2, DES-MAP-2, DES-MAP-4 | Saved section values, ordered text/links/contact details, typed sections and compatibility checks |
+| `home-photos.ts` | Current | DES-HOM-1 | Strict first-strip own Home photo resolution without gallery eligibility or mutation |
 | `page-photos.ts` | Current | DES-MAP-3 | Isolated pagePhotos resolution, dimensions and alt priority; MappingError |
 | `cms.ts` | Current | DES-CMS-1..3, DES-HDR-1, DES-TPL-5 | Translate public CMS data, preserve nonblank descriptions and select Featured pictures |
 | `library.ts` | Current | DES-CMS-3, DES-PKG-1, DES-TPL-2, DES-TPL-5 | Portable picture and document types |
