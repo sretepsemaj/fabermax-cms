@@ -1,17 +1,22 @@
 ---
 kind: spec
 domain: IMP
-status: planned
+status: current
 appendix: none
 ---
 
 # Moving a site into FaberMax
 
-**Status:** Planned. Governing spec for the `IMP` domain
+**Status:** 1 Current (saved-copy imports), 6 Planned (page fidelity, Picture First and SEO).
+Governing spec for the `IMP` domain
 ([registry](../../../../architecture.md#domain-code-registry)), covering the site importer in
 `backend/app/services/site_import/` and its script `backend/app/utils/scripts/import_squarespace.py`.
 
-A site moving to FaberMax comes across almost exactly as it was: every page, its words, its
+Saved-copy imports are implemented: raw pages are reread without page/style HTTP requests,
+assets are acquired before any site mutation, and the source run stays read-only. The remaining
+page-fidelity, Picture First and SEO requirements below are Planned, not promises of the current importer.
+
+The planned destination is that a site moving to FaberMax comes across almost exactly as it was: every page, its words, its
 pictures and its menu. The owner tidies up afterwards, in the admin. On a Picture First site,
 every page is drawn in Picture First from the first import, and every page has words for search
 engines. The first site moved this way is Mary Silverwood's, into a new site `marysilverwood`
@@ -21,7 +26,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 
 | Area | Clauses | Status |
 |---|---|---|
-| [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned |
+| [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Current |
 | [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3 | 3 Planned |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
@@ -45,7 +50,7 @@ left. Her 115 pictures were downloaded beside it on 12 December 2026, while Squa
 server still sent them; her 8 press articles, no longer on the expired site, were copied beside it
 from an earlier import.
 
-Status: Planned
+Status: Current · Implemented by: `backend/app/services/site_import/saved.py` `SavedFetcher`, `saved_source_url`; `backend/app/utils/scripts/import_squarespace.py` `parse_args`, `main`, `_saved_preflight`, `_old_colors` · Spans: `backend/app/utils/scripts` · Verified by: `backend/tests/services/site_import/test_saved.py` (exact plans and raw bodies, source discovery, optional-page notes, local bytes/types, query/size/cache behavior, controlled fallback, unsafe/missing/unreadable files and malformed manifests); `backend/tests/utils/scripts/test_import_squarespace_saved.py` (CLI exclusivity, separate read-only workspaces, colors, real live/saved apply equivalence with generated file identities normalized, all-failure preflight preservation, outline reuse and live best-effort compatibility); `backend/tests/utils/scripts/test_import_squarespace.py` (existing live and folder regressions). All cited repository tests executed and passed with synthetic sources and temporary databases.
 
 ## Every page as it was
 

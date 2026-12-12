@@ -1,0 +1,36 @@
+---
+kind: readme
+domain: none
+status: current
+---
+
+# Backend services
+
+Saved-copy import behavior is documented in
+[site_import/](site_import/README.md) and its governing
+[spec](site_import/site-import.md). The CLI lives at
+`backend/app/utils/scripts/import_squarespace.py`.
+
+| Entry | Purpose |
+|---|---|
+| `__init__.py` | Package |
+| `errors.py` | Domain errors |
+| `auth/` | Authentication and access |
+| `cms_pages/` | Page operations |
+| `custom_domain/` | Domain configuration |
+| `export/` | Visitor-site export |
+| `footer/` | Footer settings |
+| `header_nav/` | Header settings |
+| `i18n/` | Translation services |
+| `media/` | Media acquisition, storage and administration |
+| `menu/` | Menu operations |
+| `orion/` | Assisted planning |
+| `page_templates/` | Page templates |
+| `redirects/` | Old-address redirects |
+| `site_config/` | Site configuration |
+| `site_demos/` | Demonstration setup |
+| [site_import/](site_import/README.md) | Live, artist-folder and saved-run import |
+| `site_profile/` | Site profiles |
+| `site_starters/` | Starter configuration |
+| `sites/` | Site context and lifecycle |
+| `template_check/` | Template validation |

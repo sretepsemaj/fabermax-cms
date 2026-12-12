@@ -19,7 +19,7 @@ or an area to go to its rules below.
 | Folder                      | Area                                                          | R | B | NB | O |
 |-----------------------------|---------------------------------------------------------------|---|---|----|---|
 | [media](#media)             | [Details](#details)                                           | 2 | 0 | 2  | 0 |
-| [site_import](#site_import) | [Saved copy](#saved-copy)                                     | 1 | 0 | 1  | 0 |
+| [site_import](#site_import) | [Saved copy](#saved-copy)                                     | 1 | 1 | 0  | 0 |
 |                             | [Every page as it was](#every-page-as-it-was)                 | 3 | 0 | 3  | 0 |
 |                             | [Picture First from the start](#picture-first-from-the-start) | 1 | 0 | 1  | 0 |
 |                             | [Search engines](#search-engines)                             | 2 | 0 | 2  | 0 |
@@ -66,7 +66,11 @@ Written in [site-import.md, Saved copy](backend/app/services/site_import/site-im
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-sav-1"></a>[IMP-SAV-1](backend/app/services/site_import/site-import.md#imp-sav-1) | `119fd4f9e708` | Planned | A site can be imported from the copy an earlier import saved. | — |
+| <a id="imp-sav-1"></a>[IMP-SAV-1](backend/app/services/site_import/site-import.md#imp-sav-1) | `24ea69aab712` | Current | A site can be imported from the copy an earlier import saved. | `SavedFetcher`, `saved_source_url`, `parse_args`, `main`, `_saved_preflight`, `_old_colors` |
+
+History, newest first:
+
+- 2026-12-12 [IMP-SAV-1](#imp-sav-1) Built (fab-fmcms-19, @24ea69aab712): Added read-only saved acquisition, CLI source discovery and cached all-asset preflight before site mutation; verified with synthetic saved-run and temporary-database tests.
 
 #### Every page as it was
 
