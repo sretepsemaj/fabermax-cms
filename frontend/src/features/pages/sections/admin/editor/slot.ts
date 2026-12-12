@@ -5,6 +5,7 @@
 import { escapeHtml, imageFields, mediaLabel, uploadCollection, uploadMediaRole } from './fields';
 import { orionChangeHtml } from './orion';
 import { linkFieldHtml, linkHref, type SitePage } from './slotLink';
+import { pictureCapacityFull } from './pictureLimit';
 
 export type SlotKind = 'text' | 'rich_text' | 'image' | 'link' | 'list' | 'collection';
 export type SlotDef = { name: string; kind: SlotKind; fields?: SlotDef[] };
@@ -211,6 +212,7 @@ export function handleSlotListClick(target: HTMLElement, editor: HTMLElement): b
 	if (!wrapper || !items) return true;
 	const action = button.dataset.slotListAction;
 	if (action === 'add') {
+		if (wrapper.dataset.slotValue === 'sections' && cardLayout(wrapper) === 'slot_section.picture_scenes' && pictureCapacityFull(editor)) return true;
 		const template = wrapper.querySelector<HTMLTemplateElement>(':scope > template[data-slot-item-template]');
 		if (template) items.appendChild(template.content.cloneNode(true));
 		(window as any).initImagePathPickers?.(items);

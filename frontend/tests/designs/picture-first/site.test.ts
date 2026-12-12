@@ -87,8 +87,9 @@ test('DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries', async (
     (p: any) => p.content.sections[0].layout = 'slot_section.unknown',
     (p: any) => p.content.sections[0].type = 'unknown',
     (p: any) => p.content.sections.push({ type: 'thumbnail_grid', layout: 'thumbnail_grid.grid', content: {} }),
-    (p: any) => p.content.sections.push(p.content.sections[0]),
-  ]) { const data = fresh(); change(at(data, '/about')); await classic('/about', data, /unsupported|order/); }
+  ]) { const data = fresh(); change(at(data, '/about')); await classic('/about', data, /unsupported/); }
+  const interleaved = fresh(); at(interleaved, '/about').content.sections.push(structuredClone(at(interleaved, '/about').content.sections[0]));
+  assert.equal((await render('/about', interleaved)).kind, 'page');
   const email = fresh(); delete at(email, '/contact').content.sections[0].content.values.email; const optionalEmail = await html('/contact', email); assert.doesNotMatch(optionalEmail, /href="mailto:/); assert.match(optionalEmail, /href="tel:/);
   for (const bad of ['absent', 'dimensions']) { const data = fresh(); const photo = data.media.find((i: any) => i.file_path.endsWith('/portrait.webp')); if (bad === 'absent') data.media = data.media.filter((i: any) => i !== photo); else photo.width = 0; await classic('/about', data, /photo|dimensions/); }
   for (const count of [0, 1, 2]) { const data = fresh(); data.media = data.media.filter((i: any) => i.media_role === 'media_image').slice(0, count); if (!count) await classic('/', data, /pictures/); else assert.equal((await render('/', data)).kind, 'page'); }

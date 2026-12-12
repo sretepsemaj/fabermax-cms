@@ -8,6 +8,10 @@ import { handleOrionClick, type OrionHandlers } from './orion';
 import { handleAskClick, initAskOrion, type AskHandlers } from './ask';
 import { bindSaveChecks, checkChangedField } from './checks';
 import { handleLinkKindChange, type SitePage } from './slotLink';
+import { pictureChoice } from '../../core/pictureSections';
+import { pictureCapacityFull, pictureIncreaseAllowed, refreshPictureLimit } from './pictureLimit';
+
+const restoreSections = new WeakMap<HTMLElement, (sections: Record<string, any>[]) => void>();
 
 /** Keep the title choice across every section operation and submission. @clause DES-TTL-1 */
 function sync(editor: HTMLElement): void {
@@ -21,14 +25,21 @@ function sync(editor: HTMLElement): void {
 	const hidden = editor.querySelector('#contentJson') as HTMLTextAreaElement | null;
 	if (!hidden) return;
 	const saved = JSON.parse(hidden.value);
+	const sections = readSections(editor);
+	if (!pictureIncreaseAllowed(editor, saved.sections ?? [], sections)) {
+		restoreSections.get(editor)?.(saved.sections ?? []);
+		refreshPictureLimit(editor);
+		return;
+	}
 	const toggle = editor.querySelector<HTMLInputElement>('[data-page-title-toggle] input[type="checkbox"]');
 	const show = toggle ? toggle.checked : saved.show_page_header;
 	hidden.value = JSON.stringify({
 		schema: 'page.sections.v1',
 		...(typeof show === 'boolean' ? { show_page_header: show } : {}),
-		sections: readSections(editor),
+		sections,
 	}, null, 2);
 	refreshSummaries(editor);
+	refreshPictureLimit(editor);
 }
 
 // A deleted section leaves a line in its place with Undo, until the page is saved.
@@ -137,6 +148,15 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			buildSlotEditors(card, slotOptions);
 		});
 		if (!list) return;
+		restoreSections.set(editor, (sections) => {
+			list.replaceChildren(...sections.map(section => {
+				const slots = slotLayouts[section.layout]?.slots;
+				return sectionItem(slots ? { ...section, content: { ...section.content, slots } } : section, registry, template);
+			}));
+			buildSlotEditors(list, slotOptions);
+			updateMoveButtons(editor);
+			refreshSummaries(editor);
+		});
 
 		editor.querySelector('[data-section-picker-card] [data-template-select]')?.addEventListener('change', () => updatePickerDetails(editor, slotLayouts));
 		editor.querySelector('[data-section-picker-card] [data-template-all]')?.addEventListener('change', () => renderPicker(editor, slotLayouts, slotOptions.canEditLayouts));
@@ -163,6 +183,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 
 		// A new section goes below the one that is open, or at the end of the page.
 		const appendSection = (section: Record<string, any>, below?: Element | null) => {
+			if (pictureCapacityFull(editor) && pictureChoice(section.type, section.layout)) return;
 			const item = sectionItem(section, registry, template);
 			if (below) below.after(item);
 			else list.appendChild(item);

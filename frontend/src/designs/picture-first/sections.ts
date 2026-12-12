@@ -34,14 +34,13 @@ const layouts: Record<string, string[]> = {
 };
 
 /** Map saved values only, preserving section order or reporting incompatibility.
- * @clause DES-CON-1, DES-CON-2, DES-MAP-2, DES-MAP-4
+ * @clause DES-CON-1, DES-CON-2, DES-MAP-2, DES-MAP-4, DES-ORD-1
  */
 export function mapSections(page: CmsPage, library: Library, media: MediaPublicItem[]) {
   const photos = pagePhotos(library, media);
   const story: ContentStoryContent = { title: required(page.title, `${page.path} title`), sections: [], textSections: [] };
   const texts = story.textSections!;
   const order: NonNullable<ContentStoryContent['order']> = [];
-  const hasText = () => texts.some(s => s.kind !== 'contact');
   const addText = (s: TextSection) => { order.push({ kind: 'text', index: texts.length }); texts.push(s); };
   const populated = (v: unknown) => v !== undefined && v !== null && v !== '';
   for (const [index, section] of sectionsOf(page).entries()) {
@@ -77,7 +76,7 @@ export function mapSections(page: CmsPage, library: Library, media: MediaPublicI
           return { question: required(q.question, context), answer: required(q.answer, context) };
         }) });
       } else {
-        if (!Array.isArray(v.sections) || hasText() || story.sections.length + v.sections.length > 4) throw new MappingError(`${context}: unrepresentable pictures`);
+        if (!Array.isArray(v.sections) || story.sections.length + v.sections.length > 4) throw new MappingError(`${context}: unrepresentable pictures`);
         for (const [position, value] of v.sections.entries()) {
           const part = object(value, context);
           if (Object.keys(part).some(k => !['number', 'heading', 'body', 'image', 'link'].includes(k) && part[k] != null && part[k] !== '')) throw new MappingError(`${context}: unknown picture value`);
@@ -159,7 +158,6 @@ export function mapSections(page: CmsPage, library: Library, media: MediaPublicI
     const body = required(v.story ?? v.body, `${context} body`);
     const photo = v.photo ?? v.image;
     if (photo) {
-      if (hasText()) throw new MappingError(`${context}: picture after text cannot be represented in order`);
       if (story.sections.length === 4) throw new MappingError(`${context}: more than four picture sections`);
       order.push({ kind: 'picture', index: story.sections.length });
       story.sections.push({ heading: required(heading, `${context} heading`), body, image: photos.add(photo, context), ...(nonblank(v.eyebrow) ? { eyebrow: v.eyebrow } : { number: index + 1 }), ...(v.action || v.primary_action ? { link: mappedLink(v.action ?? v.primary_action, context) } : {}) });
@@ -170,6 +168,7 @@ export function mapSections(page: CmsPage, library: Library, media: MediaPublicI
       addText(text);
     }
   }
-  if (texts.some(s => s.kind === 'contact' && Object.entries(s).some(([key, value]) => key !== 'kind' && (Array.isArray(value) ? value.length > 0 : !!value))) && story.sections.length) story.order = order;
+  // Leave the natural branch byte-for-byte unchanged, including empty contacts.
+  if (order.some((entry, i) => entry.kind === 'picture' && order.slice(0, i).some(previous => previous.kind === 'text'))) story.order = order;
   return { library: photos.library, story };
 }
