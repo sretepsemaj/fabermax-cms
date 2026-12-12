@@ -31,6 +31,22 @@ No server is needed; tests call the app directly. They never touch
 The rules (paths mirror `app/`, one behavior per test, helpers never copied)
 are in the repo's `CLAUDE.md`.
 
+## Home choice reservations — fab-fmcms-24, R3-001
+
+services/cms_pages/test_draw_policy.py adds repeated prepended CTA/strip attempts through
+both update_admin_page_db and real temporary-database HTTP saves. It checks field/section
+messages, atomic title/path/content refusal, fresh and duplicate identities, saved-choice
+reordering/removal, identity-exchange refusal and effective-choice edits/replacement.
+The existing Mary fixture test still verifies her allowed CTA edit and legacy reorder.
+
+Executed: this file plus services/cms_pages/test_picture_sections.py,
+schemas/page_content/test_page_title.py and schemas/page_content/test_contact_visit.py:
+102 passed, including a second_action diagnostic-precedence regression. All six new
+prepend/exchange cases failed before the policy fix and passed after it. Focused Ruff
+and Pyright passed. Only named tests ran, using existing disposable-database fixtures.
+The supplied backend acceptance passed all 23 tests after correcting the field-message
+precedence exposed by its initial run.
+
 ## Durable Picture First copies — fab-fmcms-22
 
 DES-ALL-1 tests use the existing fresh migrated temporary database and anonymous

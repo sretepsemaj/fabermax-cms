@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from app.cms.picture_first_draws import DRAWS
+from app.models import CmsPage
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.services.cms_pages.commands import (
     build_page_row_db,
@@ -69,6 +70,7 @@ BAD = [
     ("home", slot("gallery_strip", {"photos": [{"photo": PHOTO, "caption": "Ignored"}]}), "caption"),
     ("home", slot("gallery_strip", {"photos": [{"photo": PHOTO, "link": LINK}]}), "link"),
     ("home", slot("call_to_action", {"action": LINK, "text": "Ignored"}), "text"),
+    ("home", slot("call_to_action", {"action": LINK, "second_action": LINK}), "second_action"),
     ("home", slot("call_to_action", {"action": {**LINK, "href": "https://example.test"}}), "href"),
 ]
 
@@ -206,6 +208,66 @@ def test_legacy_choices_cannot_be_duplicated_or_newly_shadowed(db, operator_clie
     # No explicit new content: the destination template still sees raw stored values.
     text = create_page(operator_client, payload("content", slot("text", {"body": "Text"})))
     assert operator_client.patch(f"{URL}/{text['id']}", json={"template": "home", "path": "/"}).status_code == 422
+
+
+@pytest.mark.parametrize("layout,field,values", [
+    ("call_to_action", "action", {"action": LINK}),
+    ("gallery_strip", "photos", {"photos": [{"photo": PHOTO}]}),
+])
+@pytest.mark.parametrize("boundary", ["service", "http"])
+def test_home_prepend_cannot_reserve_new_choices(db, operator_client, layout, field, values, boundary):
+    design(db)
+    page = create_page(operator_client, payload("home", slot(layout, values)))
+    row = db.get(CmsPage, page["id"])
+    assert row is not None
+    original = deepcopy(row.content_json)
+    title, path = row.title, row.path
+    url = f"{URL}/{row.id}"
+    # Retry both a fresh identity and a duplicated saved identity. Failed saves
+    # must not seed reservations that let the next prepended choice through.
+    for new_id in ["new-first", "another-first", "section", "new-first"]:
+        candidate = deepcopy(original)
+        candidate["sections"].insert(0, slot(layout, deepcopy(values), new_id))
+        update = {"title": "Must not mutate", "path": "/changed", "content": candidate}
+        if boundary == "service":
+            with pytest.raises(CmsPageError, match=rf"Section [12]:.*{field}") as error:
+                update_admin_page_db(db, row, CmsPageUpdate(**update))
+            assert error.value.status_code == 422
+        else:
+            response = operator_client.patch(url, json=update)
+            assert response.status_code == 422, response.text
+            message = response.json()["error"]["message"]
+            assert "Section " in message and field in message
+        db.refresh(row)
+        assert (row.title, row.path, row.content_json) == (title, path, original)
+        assert operator_client.get(url).json()["data"]["page"]["content"] == page["content"]
+
+
+@pytest.mark.parametrize("layout,values", [
+    ("call_to_action", {"action": LINK}),
+    ("gallery_strip", {"photos": [{"photo": PHOTO}]}),
+])
+def test_saved_home_choices_reorder_remove_but_not_exchange(db, operator_client, layout, values):
+    design(db, "classic")
+    page = create_page(operator_client, payload("home", slot(layout, values, "first"), slot(layout, values, "second")))
+    design(db)
+    url = f"{URL}/{page['id']}"
+    candidate = deepcopy(page["content"])
+    candidate["sections"].reverse()
+    assert operator_client.patch(url, json={"content": candidate}).status_code == 200
+    exchanged = deepcopy(candidate)
+    exchanged["sections"][0]["id"] = "replacement"
+    assert operator_client.patch(url, json={"content": exchanged}).status_code == 422
+    candidate["sections"].pop()
+    assert operator_client.patch(url, json={"content": candidate}).status_code == 200
+    # The remaining effective choice is editable, and can be replaced outright.
+    key = "action" if layout == "call_to_action" else "photos"
+    candidate["sections"][0]["content"]["values"][key] = (
+        {**LINK, "label": "Edited"} if key == "action" else [{"photo": PHOTO, "title": "Edited"}]
+    )
+    assert operator_client.patch(url, json={"content": candidate}).status_code == 200
+    candidate["sections"][0]["id"] = "replacement"
+    assert operator_client.patch(url, json={"content": candidate}).status_code == 200
 
 
 def test_tenant_and_schema_security_are_not_grandfathered(db, sites):

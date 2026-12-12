@@ -17,7 +17,11 @@ schema-generated defaults remain valid transport; controls do not advertise them
 Grandfathering consumes exact saved violation occurrences by identity/type/layout/field/value.
 It permits metadata saves, unchanged legacy sections, moves/removal and allowed-field edits,
 including Mary's old Home CTA action. Existing Home choices reserve occurrences, not new
-shadowed sources or duplicate sections. A prior violation is not a budget for another one.
+shadowed sources or duplicate sections. Above the normal single-choice capacity, every
+populated choice must match a saved identity/type/layout/field occurrence, including the
+first choice. Prepending a new choice cannot spend the old effective choice's reservation
+as a shadow; duplicate identities consume separate occurrences. The value-level checks
+still protect undrawn fields and shadowed photos. A prior violation is not a budget for another one.
 Unsupported custom source/CSS remain part of their opaque identity. Nothing repairs live data.
 Normal schema/security, layout-ownership and DES-ORD-1 checks are not bypassed. Classic,
 missing and unknown designs retain existing normalization and acceptance.
@@ -44,5 +48,8 @@ missing and unknown designs retain existing normalization and acceptance.
 Evidence: backend/tests/services/cms_pages/test_draw_policy.py covers direct services,
 real temporary-database HTTP paths, nested/raw refusals, messages, all templates, allowed
 writes, atomicity, legacy changes/exchanges/duplication, tenant isolation and security.
+R3-001 regressions repeat prepended CTA/strip writes through direct services and HTTP,
+assert unchanged title/path/content after refusals, and retain legacy reorder/removal,
+effective-choice edits, outright replacement and Mary's saved CTA edits.
 The named picture_sections, page_title and contact_visit regressions retain their assertions;
 legacy Home/media fixtures are seeded before opting in, not accepted as new ignored content.

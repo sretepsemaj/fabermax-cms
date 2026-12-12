@@ -8,6 +8,7 @@ import json
 import re
 from collections import Counter
 from copy import deepcopy
+from itertools import chain
 from typing import Any
 
 from sqlalchemy import select
@@ -137,6 +138,46 @@ def _violations(template: str, content: Any):
                     yield identity, position, key + " (shadowed)", True
 
 
+def _home_choices(content: Any):
+    """Enumerate populated sources, including the effective first occurrence."""
+    sections = content.get("sections", []) if isinstance(content, dict) else []
+    if not isinstance(sections, list):
+        return
+    for position, section in enumerate(sections, 1):
+        if not isinstance(section, dict):
+            continue
+        values = section.get("content") or {}
+        if section.get("type") == "slot_section" and isinstance(values, dict):
+            values = values.get("values", {})
+        if not isinstance(values, dict):
+            continue
+        if section.get("layout") == "slot_section.gallery_strip" and isinstance(values.get("photos"), list) and values["photos"]:
+            yield "maxPhotoStrips", _identity(section), position, "photos"
+        for field, value in values.items():
+            if isinstance(value, dict) and value.get("label") and _site_path(value.get("href")):
+                yield "maxLinks", _identity(section), position, field
+
+
+def _new_home_choices(content: Any, stored: Any):
+    """Beyond normal capacity, every choice must match a saved occurrence.
+
+    The effective first choice must not get a free pass while a saved effective
+    choice spends its reservation as a shadow. Match identities here; the normal
+    violation pass still checks undrawn values and shadowed photo contents.
+    """
+    choices = list(_home_choices(content))
+    counts = Counter(kind for kind, _, _, _ in choices)
+    saved = Counter(_token(identity, field, kind) for kind, identity, _, field in _home_choices(stored))
+    for kind, identity, position, field in choices:
+        if counts[kind] <= DRAWS["write"]["conditions"]["home"][kind]:
+            continue
+        token = _token(identity, field, kind)
+        if saved[token]:
+            saved[token] -= 1
+        else:
+            yield identity, position, field + " (additional choice)", True
+
+
 def _token(identity, field, value):
     return json.dumps([identity, field, value], sort_keys=True, separators=(",", ":"))
 
@@ -198,7 +239,11 @@ def check_draw_policy_db(db: Session, template: str, content: Any, *, page: CmsP
                     first_link = True
                     token = _token(_identity(section), key + " (shadowed)", True)
                     if previous[token]: previous[token] -= 1
-    for identity, position, field, value in _violations(template, content):
+    choice_violations = _new_home_choices(
+        content, page.content_json if page and page.template == template else None,
+    ) if template == "home" else ()
+    # Keep the existing field/layout diagnostics ahead of the capacity check.
+    for identity, position, field, value in chain(_violations(template, content), choice_violations):
         token = _token(identity, field, value)
         if previous[token]:
             previous[token] -= 1

@@ -74,6 +74,23 @@ Focused offline evidence:
 - FAS docs index/check regenerated declaration tags and README cells and validated final-hash Built/Rebuilt history. Git status is unavailable because the supplied worktree pointer is dangling; Git metadata was not changed. No whole backend/frontend suite was run.
 - Final supplied acceptance: backend passed 23 tests; render passed 10 including complete Mary equivalence; docs/history passed and its Astro check reported 0 errors; the real-editor admin check passed. The admin command initially stopped before tests because its absolute-path export_layouts.py helper could not import app. Retrying only that startup failure as `PYTHONPATH=. node /fas/acceptance/check.mjs admin` let the helper import from the disposable backend cwd and all browser/action assertions passed. No acceptance file or application import behavior was changed. The other three checks ran once.
 
+### R3-001 follow-up — fab-fmcms-24
+
+Home choice enforcement now matches every populated occurrence when above normal
+capacity, including the effective first choice. The six new backend regressions failed
+before the fix and pass after it: repeated prepended CTA/strip saves through direct services
+and HTTP, atomic refusal, and retained legacy reorder/removal/editing without identity
+exchange. The four named backend files listed above now pass 102 tests, including
+second_action diagnostic precedence; focused Ruff and Pyright passed. No editor or
+visitor drawing code, Mary fixture or golden changed.
+
+The supplied render (10 tests), real-editor admin and docs/history checks passed once;
+Astro reported 0 errors, 0 warnings and 29 hints. The backend check initially exposed
+changed field-message precedence, corrected with an added regression; its sole rerun
+passed all 23 tests. The admin helper used PYTHONPATH=. as documented above. The required
+frontend build passed in a disposable copy. FAS docs index/check regenerated and validated
+the final DES-ALL-3 hash and preserved earlier history. No whole suite was run.
+
 ## Drawing diagnostics — fab-fmcms-23
 
 Executed focused evidence (from frontend):
