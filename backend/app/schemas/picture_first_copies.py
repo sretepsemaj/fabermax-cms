@@ -6,6 +6,8 @@ from urllib.parse import unquote
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
+from app.schemas.cms_pages import CmsPageRead
+
 MAX_HTML_BYTES = 5 * 1024 * 1024
 
 
@@ -43,6 +45,11 @@ class CopyWrite(CopyPath):
     html: str
 
     _html = field_validator("html")(check_html)
+
+
+class PictureFirstPagesRead(BaseModel):
+    items: list[CmsPageRead]
+    unpublished: bool
 
 
 class CopyRead(BaseModel):

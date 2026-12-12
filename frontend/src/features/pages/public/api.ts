@@ -6,8 +6,14 @@ import { normalizeCmsPage } from '../core/normalize';
 import { normalizeCmsPagePath } from '../core/pagePaths';
 import type { CmsPage } from '../core/types';
 
-export async function getCmsPages(options: BaseOptions = {}): Promise<CmsPage[]> {
+/** Ordinary Picture First SSR may request a content-free draft-address marker. */
+export async function getCmsPages(options: BaseOptions & { pictureFirstAddress?: { host: string; path: string } } = {}): Promise<CmsPage[]> {
 	if (isExportSnapshotMode()) return getExportPages();
+	if (options.pictureFirstAddress) {
+		if (!import.meta.env.SSR || !options.apiBaseUrl) throw Error('Picture First pages require SSR');
+		const { pictureFirstPages } = await import('./pictureFirstPages');
+		return pictureFirstPages(options.apiBaseUrl, options.pictureFirstAddress.host, options.pictureFirstAddress.path);
+	}
 
 	const data = await apiFetch<{ items?: unknown[] }>('/public/v1/pages', {
 		apiBaseUrl: options.apiBaseUrl,

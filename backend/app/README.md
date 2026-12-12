@@ -13,13 +13,13 @@ invoked by `utils/scripts/import_squarespace.py`.
 |---|---|
 | `__init__.py` | Package |
 | `main.py` | Application entry point; internal Picture First copy router mounted only under /internal |
-| `api/` | API endpoints |
+| `api/` | API endpoints; internal Picture First page projection returns published pages and an unpublished-requested-address boolean without draft content, using the copy boundary's tenant/design/path guards |
 | `cms/` | CMS definitions and starters |
 | `core/` | Configuration |
 | `db/` | Database setup and migrations; 0018 adds durable Picture First copies and copy-only SQLite site-delete cascade |
 | `i18n/` | Translations |
 | `models/` | Database models, including tenant/address-keyed PictureFirstPageCopy |
-| `schemas/` | Validated input/output shapes; copy paths reject unsafe/encoded traversal and HTML is limited to 5 MiB UTF-8 |
+| `schemas/` | Validated input/output shapes; copy/page-projection paths reject unsafe/encoded traversal, HTML is limited to 5 MiB UTF-8 and PictureFirstPagesRead exposes no draft fields |
 | [services/](services/README.md) | Domain operations, including site import |
 | `utils/` | Shared utilities and command-line scripts |
 | `requirements.txt` | Runtime dependencies |

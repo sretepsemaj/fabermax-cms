@@ -201,7 +201,7 @@ Written in [designs.md, Pages from the CMS](frontend/src/designs/designs.md#page
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-map-1"></a>[DES-MAP-1](frontend/src/designs/designs.md#des-map-1) | `23cbfd2245f2` | Current | Each public page of a Picture First site has its Picture First page. | [renderSitePage](frontend/src/designs/picture-first/site.ts) |
+| <a id="des-map-1"></a>[DES-MAP-1](frontend/src/designs/designs.md#des-map-1) | `b9a5c66b6340` | Current | Each public page of a Picture First site has its Picture First page. | [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-map-2"></a>[DES-MAP-2](frontend/src/designs/designs.md#des-map-2) | `395cb0ff5616` | Current | A page shows what the CMS holds, nothing invented and nothing dropped. | [mapSections](frontend/src/designs/picture-first/sections.ts) |
 | <a id="des-map-3"></a>[DES-MAP-3](frontend/src/designs/designs.md#des-map-3) | `1001e5b16943` | Current | Section photos are drawn like gallery pictures, but never shown as pieces. | [pagePhotos](frontend/src/designs/picture-first/page-photos.ts) |
 | <a id="des-tpl-3"></a>[DES-TPL-3](frontend/src/designs/designs.md#des-tpl-3) | `f83cda42953f` | Current | Story and contact pages fit any amount of content. | [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [bodyHtml](frontend/src/designs/picture-first/templates/content/text.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts) |
@@ -209,6 +209,7 @@ Written in [designs.md, Pages from the CMS](frontend/src/designs/designs.md#page
 
 History, newest first:
 
+- 2026-12-12 [DES-MAP-1](#des-map-1) Rebuilt (fab-fmcms-22, @b9a5c66b6340): Enforce unpublished-address precedence through a tenant-scoped internal projection instead of relying on the published-only public list, with real-boundary and colliding-picture regression tests.
 - 2026-12-12 [DES-MAP-1](#des-map-1) Rebuilt (fab-fmcms-22, @23cbfd2245f2): Ordinary drawing failures use kept copies or Picture First not-found while known absence returns that 404 directly and portable export results stay compatible.
 - 2026-12-12 [DES-MAP-1](#des-map-1) Rebuilt (fab-fmcms-21, @af4b6fb82d90): Both CMS templates now route arbitrary supported picture/text order without Classic fallback.
 - 2026-12-12 [DES-MAP-1](#des-map-1) Rebuilt (fab-fmcms-20, @d4cb60660507): Select the first nonempty own strip or Featured, retain link precedence, and keep empty children by name in menu order.
@@ -250,12 +251,13 @@ Written in [designs.md, Mary dialled in](frontend/src/designs/designs.md#mary-di
 | <a id="des-tpl-4"></a>[DES-TPL-4](frontend/src/designs/designs.md#des-tpl-4) | `77c8eff6f1d4` | Current | A story picture section may have no heading. | [StorySection](frontend/src/designs/picture-first/templates/content/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
 | <a id="des-tpl-5"></a>[DES-TPL-5](frontend/src/designs/designs.md#des-tpl-5) | `9868da8a519a` | Current | Galleries are named by their titles. | [LibraryImage](frontend/src/designs/picture-first/library.ts), [fromCms](frontend/src/designs/picture-first/cms.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts) |
 | <a id="des-pag-2"></a>[DES-PAG-2](frontend/src/designs/designs.md#des-pag-2) | `db559bd1348c` | Current | No empty search details. | [pageContext](frontend/src/designs/picture-first/templates/page-head.ts) |
-| <a id="des-swt-3"></a>[DES-SWT-3](frontend/src/designs/designs.md#des-swt-3) | `8eddc4f9831a` | Current | Site members can get to the admin from a Picture First page. | [renderAdminBar](frontend/src/designs/picture-first/admin-bar.ts) |
+| <a id="des-swt-3"></a>[DES-SWT-3](frontend/src/designs/designs.md#des-swt-3) | `1dc2ce9757ac` | Current | Site members can get to the admin from a Picture First page. | [renderAdminBar](frontend/src/designs/picture-first/admin-bar.ts) |
 
 History, newest first:
 
 - 2026-12-12 [DES-MAP-4](#des-map-4) Rebuilt (fab-fmcms-22, @15346ae1791c): Superseded by DES-ALL-1 with section requirements and evidence moved into DES-MAP-2 and the original ID retained as a tombstone.
 - 2026-12-12 [DES-MAP-4](#des-map-4) Rebuilt (fab-fmcms-21, @1a3b635d4e4a): Picture scenes map after prose with each part still counting toward the four-picture limit.
+- 2026-12-12 [DES-SWT-3](#des-swt-3) Rebuilt (fab-fmcms-22, @1dc2ce9757ac): Verify an unpublished colliding address gives members a Picture First 404 and generic admin link without draft identity or a stale copy.
 - 2026-12-12 [DES-SWT-3](#des-swt-3) Rebuilt (fab-fmcms-22, @8eddc4f9831a): Insert the member bar on fresh and kept visitor responses without persisting it and retain preview and export exclusions.
 - 2026-12-12 [DES-TPL-4](#des-tpl-4) Rebuilt (fab-fmcms-21, @77c8eff6f1d4): Ordered story groups retain optional picture headings without inventing text.
 - 2026-12-12 [DES-TPL-5](#des-tpl-5) Rebuilt (fab-fmcms-20, @9868da8a519a): Gallery naming remains Featured-only on Home; own title and label are independent saved fields.
@@ -369,7 +371,7 @@ Written in [designs.md, Picture First everywhere](frontend/src/designs/designs.m
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-ord-1"></a>[DES-ORD-1](frontend/src/designs/designs.md#des-ord-1) | `268e41b30700` | Current | Pictures and text may come in any order. | [mapSections](frontend/src/designs/picture-first/sections.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
-| <a id="des-all-1"></a>[DES-ALL-1](frontend/src/designs/designs.md#des-all-1) | `4d918bb89551` | Current | A Picture First site never shows a Classic page; visitors get the last good version. | [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts) |
+| <a id="des-all-1"></a>[DES-ALL-1](frontend/src/designs/designs.md#des-all-1) | `863eecd7464b` | Current | A Picture First site never shows a Classic page; visitors get the last good version. | [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts) |
 | <a id="des-all-2"></a>[DES-ALL-2](frontend/src/designs/designs.md#des-all-2) | `9f3aa5dcbcc8` | Planned | When a page cannot be drawn, everyone who needs to know is told. | — |
 | <a id="des-all-3"></a>[DES-ALL-3](frontend/src/designs/designs.md#des-all-3) | `8f647f6c94a8` | Planned | The admin offers only what Picture First draws. | — |
 | <a id="des-all-4"></a>[DES-ALL-4](frontend/src/designs/designs.md#des-all-4) | `43ee5051042a` | Planned | A Picture First site's export is all Picture First. | — |
@@ -377,6 +379,7 @@ Written in [designs.md, Picture First everywhere](frontend/src/designs/designs.m
 
 History, newest first:
 
+- 2026-12-12 [DES-ALL-1](#des-all-1) Built (fab-fmcms-22, @863eecd7464b): Complete unpublished-address precedence with a content-free internal projection and serialize copy writes per tenant/address so successful hash deduplication cannot conceal reverse-completion overwrites.
 - 2026-12-12 [DES-ALL-1](#des-all-1) Built (fab-fmcms-22, @4d918bb89551): Keep atomic tenant-address database copies through an internal host-guarded boundary and serve kept HTML or a portable Picture First 404 on visitor drawing failures without Classic fallback.
 - 2026-12-12 [DES-ORD-1](#des-ord-1) Built (fab-fmcms-21, @268e41b30700): Render saved picture/text order and enforce four-picture editing capacity in the real editor and tenant-scoped backend while allowing non-increasing legacy repairs.
 
@@ -400,11 +403,12 @@ Written in [designs.md, Moved sites](frontend/src/designs/designs.md#moved-sites
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-hom-1"></a>[DES-HOM-1](frontend/src/designs/designs.md#des-hom-1) | `dcdc7ffcbf38` | Current | Home can show its own pictures. | [homePhotos](frontend/src/designs/picture-first/home-photos.ts), [OwnHomeSlide](frontend/src/designs/picture-first/templates/home/own.ts), [renderOwnHome](frontend/src/designs/picture-first/templates/home/own.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [ownHomeSample](frontend/src/designs/picture-first/motion/own-clock.ts), [ownClockScript](frontend/src/designs/picture-first/motion/own-clock.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
+| <a id="des-hom-1"></a>[DES-HOM-1](frontend/src/designs/designs.md#des-hom-1) | `7802ddd46df6` | Current | Home can show its own pictures. | [homePhotos](frontend/src/designs/picture-first/home-photos.ts), [OwnHomeSlide](frontend/src/designs/picture-first/templates/home/own.ts), [renderOwnHome](frontend/src/designs/picture-first/templates/home/own.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [ownHomeSample](frontend/src/designs/picture-first/motion/own-clock.ts), [ownClockScript](frontend/src/designs/picture-first/motion/own-clock.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-gal-1"></a>[DES-GAL-1](frontend/src/designs/designs.md#des-gal-1) | `a431c242cb33` | Current | A gallery with no pictures still has its page. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [MediaIndexCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts) |
 
 History, newest first:
 
 - 2026-12-12 [DES-GAL-1](#des-gal-1) Built (fab-fmcms-20, @a431c242cb33): Empty galleries retain title choice and introduction without a blank stage; ordered name-only child links stay visible and at least 44px tall, including all-empty indices.
+- 2026-12-12 [DES-HOM-1](#des-hom-1) Rebuilt (fab-fmcms-22, @7802ddd46df6): Retain portable Home mapping and failure semantics while the shared visitor adapter uses the guarded page projection and serialized durable saves.
 - 2026-12-12 [DES-HOM-1](#des-hom-1) Rebuilt (fab-fmcms-22, @dcdc7ffcbf38): Clarify that portable Home MappingError results recover through copies or Picture First not-found for ordinary visitors without changing exempt renderer semantics.
 - 2026-12-12 [DES-HOM-1](#des-hom-1) Built (fab-fmcms-20, @51127f9ce9c1): Draw one to twelve explicitly validated own Home photos with independent optional words, unchanged Home link and Featured bytes, cross-fades and reduced-motion Next picture.

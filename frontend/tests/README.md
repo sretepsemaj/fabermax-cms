@@ -23,7 +23,8 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/public-head.test.ts` | DES-SWT-1: pure metadata precedence, pieces and escaped rendering |
 | `features/pages/public/pictureFirst.test.ts` | DES-SWT-1/2: production Vite boundary tests, eligibility, exempt export results and four early Picture First branch positions |
 | `features/pages/public/pictureFirst-copies.test.mjs` | DES-ALL-1: fake internal backend, store-once/change/isolation/retry/nonblocking saves, exceptions/MappingError/load failures, kept-copy headers, stale-copy absence precedence, emergency 404, member bar and exemptions |
-| `support/picture-first-copies.mjs` | Bounded Vite/fake-backend harness with cloned immutable Mary inputs; no external network |
+| `features/pages/public/pictureFirst-regressions.test.mjs` | R2-001/R2-002: actual page loader with published-only boundary semantics, content-free draft reservation, colliding picture and stale copy, member 404/exempt callers, serialized writes against reverse-completion backend |
+| `support/picture-first-copies.mjs` | Bounded Vite/fake-backend harness with cloned immutable Mary inputs, optional real page API loader and controlled durable commits; no external network |
 | `designs/picture-first/not-found.test.ts` | DES-ALL-1: portable escaping, prefix, logo/footer settings, immutable/empty inputs |
 | `designs/picture-first/not-found-screens.test.mjs` | DES-ALL-1 DES-SCR-1: real missing/failed pages, Chromium at five exact screens and two motion settings, visible heading/Home/chrome and no overflow |
 | `features/pages/admin/picture-limit-editor.test.ts` | DES-ORD-1: compiled EditPage in Chromium, single settings load, both templates, Show all, scene capacity, guarded photo/layout edits, removal/undo, legacy and Classic behavior |
@@ -68,7 +69,24 @@ Focused commands (from frontend, never a live backend):
 - FAS docs `index --root /work` regenerated hashes/cells/tags, and
   `check --root /work` passed after final-hash Built/Rebuilt history was added.
 
-The new tests exercise the actual adapter with fake boundary services and a fake
+Review regressions R2-001/R2-002 run with
+`node --test --test-concurrency=1 tests/features/pages/public/pictureFirst-regressions.test.mjs`.
+The first uses the actual page API loader against a fake backend that excludes draft
+rows from its public projection, returning only the internal reservation boolean.
+The second attempts newest-first completion: B must remain queued until A commits,
+and a subsequent B draw must agree with durable storage without delaying visitors.
+Backend boundary evidence is `backend/tests/api/endpoints/internal/test_picture_first_pages.py`:
+real public-list filtering, no draft content, stale-copy setup, tenant/registered/forwarded
+host isolation, strict schema refusals and no browser `/api` route.
+Review validation passed: 31 focused backend tests; seven focused adapter/member/gate
+and regression tests; focused Ruff and Pyright; disposable Astro build; all four
+supplied acceptance checks, run once at the end (16 backend tests, adapter, ten-case
+Chromium matrix, docs/Astro). Astro reported 0 errors, 0 warnings and 25 existing hints.
+FAS docs index/check passed with final-hash history; no full project suite was run.
+Git status/diff inspection was unavailable because the supplied `.git` points to a
+missing worktree directory; that metadata was left unchanged.
+
+The tests exercise the actual adapter with fake boundary services and a fake
 internal backend. Copy GET/PUT origins and forwarded tenant hosts are asserted;
 non-settling writes do not delay responses. Synchronous and asynchronous store
 failures are retryable. Known unpublished/deleted/unknown addresses never read a

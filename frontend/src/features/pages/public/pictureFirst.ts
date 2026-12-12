@@ -50,7 +50,10 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
     // Settle independently: known unpublished/absent addresses outrank unrelated failures.
     // The microtask wrapper also captures synchronous boundary failures.
     const [loadedPages, loadedMedia, loadedFooter] = await Promise.allSettled([
-      Promise.resolve().then(() => getCmsPages({ apiBaseUrl })),
+      Promise.resolve().then(() => getCmsPages({ apiBaseUrl, ...(ordinary ? { pictureFirstAddress: {
+        path: sitePath,
+        host: Astro.request?.headers.get('x-forwarded-host') || Astro.request?.headers.get('host') || Astro.url.host,
+      } } : {}) })),
       Promise.resolve().then(() => getAllMedia({ apiBaseUrl })),
       Promise.resolve().then(() => getFooterSettings({ apiBaseUrl })),
     ]);

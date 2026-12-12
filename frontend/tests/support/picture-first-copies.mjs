@@ -27,12 +27,12 @@ export function notFound(response, html, chrome = true) {
   assert.doesNotMatch(html, /CLASSIC_SENTINEL|class="fm-page|class="fm-section|class="fm-dive|data-page-template=/i);
   if (chrome) { assert.match(html, /<header\b/); assert.match(html, /<footer\b/); assert.match(html, /class="s-head"/); assert.match(html, /class="s-foot"/); assert.match(html, /href="\/"/); }
 }
-export async function start(stubRenderer = true) {
+export async function start(stubRenderer = true, realPages = false) {
   const cacheDir = mkdtempSync(resolve(tmpdir(), 'picture-first-copies-'));
   const previous = { fetch: globalThis.fetch, forwarded: globalThis.__cmsForwardedRequestHeaders, error: console.error };
   const savedEnv = Object.fromEntries(['CMS_EXPORT_SNAPSHOT_DIR', 'CMS_LOCAL_DEMO'].map(key => [key, process.env[key]]));
   delete process.env.CMS_EXPORT_SNAPSHOT_DIR; delete process.env.CMS_LOCAL_DEMO;
-  const state = { pages: structuredClone(fixture.pages), media: structuredClone(fixture.media), loads: [], puts: [], gets: [], logs: [], kept: new Map(), kind: 'page', html: '<!doctype html><html><body><main>Fresh controlled page</main></body></html>', failLoad: '', putFailure: false, holdPut: false, pending: [], host: 'mary.localhost:3000', getFailure: false, holdGet: false, notFoundFailure: false, syncPutFailure: false };
+  const state = { pages: structuredClone(fixture.pages), media: structuredClone(fixture.media), loads: [], puts: [], gets: [], pageGets: [], commits: [], logs: [], kept: new Map(), kind: 'page', html: '<!doctype html><html><body><main>Fresh controlled page</main></body></html>', failLoad: '', putFailure: false, holdPut: false, pending: [], host: 'mary.localhost:3000', getFailure: false, holdGet: false, notFoundFailure: false, syncPutFailure: false };
   const site = { ...structuredClone(fixture.site), identity: { ...fixture.site.identity, page_design: 'picture_first' } };
   console.error = (...args) => state.logs.push(args.map(value => value instanceof Error ? value.message : typeof value === 'string' ? value : JSON.stringify(value)).join(' '));
   globalThis.__cmsForwardedRequestHeaders = () => ({ 'x-forwarded-host': state.host });
@@ -45,16 +45,34 @@ export async function start(stubRenderer = true) {
     const request = new Request(input, init);
     const url = new URL(request.url);
     assert.equal(url.origin, 'http://backend.invalid:4200', 'Internal API uses the server-side API origin');
-    assert.equal(url.pathname, '/internal/picture-first/copies', 'Internal endpoint is not under /api');
     const host = request.headers.get('x-forwarded-host');
     assert.equal(host, state.host, 'The visitor host selects the tenant');
+    if (url.pathname === '/internal/picture-first/pages' || url.pathname === '/api/public/v1/pages') {
+      state.loads.push('pages');
+      if (state.failLoad === 'pages') throw Error('pages unavailable');
+      // Match the real backend: public lists never contain unpublished rows.
+      const data = { items: state.pages.filter(page => page.published) };
+      if (url.pathname === '/internal/picture-first/pages') {
+        assert.equal(request.headers.get('cookie'), null);
+        assert.equal(request.headers.get('authorization'), null);
+        const path = url.searchParams.get('path'); state.pageGets.push({ host, path });
+        data.unpublished = state.pages.some(page => page.path === path && !page.published);
+      }
+      return Response.json(data);
+    }
+    assert.equal(url.pathname, '/internal/picture-first/copies', 'Internal endpoint is not under /api');
     if (request.method === 'PUT') {
       const body = await request.json();
       assert.equal(typeof body.path, 'string'); assert.equal(typeof body.html, 'string');
       state.puts.push({ host, ...body });
       if (state.putFailure) throw Error('copy store unavailable');
-      if (state.holdPut) return new Promise(resolve => state.pending.push(() => resolve(new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } }))));
-      return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+      const commit = () => {
+        state.commits.push(body.html);
+        state.kept.set(host + '|' + body.path, { html: body.html, drawn_at: new Date().toISOString() });
+        return Response.json({});
+      };
+      if (state.holdPut) return new Promise(resolve => state.pending.push(() => resolve(commit())));
+      return commit();
     }
     assert.equal(request.method, 'GET');
     const path = url.searchParams.get('path'); state.gets.push({ host, path });
@@ -75,6 +93,10 @@ export async function start(stubRenderer = true) {
     [root + '/src/lib/ssr', "export const getSsrApiBaseUrl = () => 'http://backend.invalid:4200/api/'; export const forwardCookieHeaders = () => ({cookie:''})"],
     [root + '/src/lib/publicPath', 'export const fromSitePath = p => p; export const withBasePath = p => p; export const withoutBasePath = p => p'],
   ]);
+  if (realPages) {
+    modules.delete(root + '/src/features/pages/public/api');
+    modules.set(root + '/src/features/export/data', `export const isExportSnapshotMode = () => Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR); export const getExportPages = () => globalThis.__fasKept22.load('pages'); export const getExportPageByPath = () => null;`);
+  }
   if (stubRenderer) {
     modules.set(root + '/src/designs/picture-first/site', 'export const renderSitePage = input => globalThis.__fasKept22.render(input)');
     modules.set(root + '/src/designs/picture-first/templates/not-found', `import { renderNotFound as real } from ${JSON.stringify(root + '/src/designs/picture-first/templates/not-found.ts')}; export const renderNotFound = input => { globalThis.__fasKept22.notFound(); return real(input); };`);

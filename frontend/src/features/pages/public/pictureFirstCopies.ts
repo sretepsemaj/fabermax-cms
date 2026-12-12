@@ -4,7 +4,12 @@ import type { SiteConfig } from '../../siteConfig/core/types';
 import { getSsrApiBaseUrl } from '../../../lib/ssr';
 
 const WAIT_MS = 2000;
-const saves = new Map<string, { hash: string; pending: boolean }>();
+interface SaveState {
+  hash?: string;
+  pending: boolean;
+  next?: { hash: string; write: () => Promise<KeptCopy | null> };
+}
+const saves = new Map<string, SaveState>();
 export interface KeptCopy { html: string; drawn_at: string }
 
 /** One-line diagnostics: never print stacks, URL credentials or request cookies. */
@@ -55,11 +60,22 @@ export function pictureFirstCopies(Astro: AstroGlobal, site: SiteConfig, path: s
     save(html: string): void {
       void Promise.resolve().then(async () => {
         const hash = createHash('sha256').update(html, 'utf8').digest('hex');
-        if (saves.get(key)?.hash === hash) return;
-        const entry = { hash, pending: true };
-        saves.set(key, entry);
-        try { await request('PUT', html); entry.pending = false; }
-        catch (error) { if (saves.get(key) === entry) saves.delete(key); throw error; }
+        let entry = saves.get(key);
+        if (!entry) { entry = { pending: false }; saves.set(key, entry); }
+        // Keep only the latest draw while a write is in flight. Never start a
+        // second PUT for this key until the first settles: completion order must
+        // agree with the successful-hash cache and the database.
+        entry.next = { hash, write: () => request('PUT', html) };
+        if (entry.pending) return;
+        entry.pending = true;
+        while (entry.next) {
+          const next = entry.next;
+          entry.next = undefined;
+          if (entry.hash === next.hash) continue;
+          try { await next.write(); entry.hash = next.hash; }
+          catch (error) { entry.hash = undefined; copyFailure(host, path, error); }
+        }
+        entry.pending = false;
         // Bound the process optimization, not the durable database copies.
         if (saves.size > 512) for (const [oldKey, old] of saves) {
           if (!old.pending && oldKey !== key) { saves.delete(oldKey); break; }
