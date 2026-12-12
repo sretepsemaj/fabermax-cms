@@ -1,0 +1,47 @@
+---
+kind: readme
+domain: DES
+status: current
+---
+
+# Admin page drawing diagnostics
+
+**Status:** Current
+**Spec:** [Five-screen page designs](../../../designs/designs.md)
+
+DES-ALL-2 diagnostics are server-only, request-local and limited to published Picture First
+pages. The editor reuses its single settings load and supplied slot-layout labels; its saved
+page is checked with full public pages, media, footer, metadata and URL/image callbacks.
+Only a failed draw reads a kept copy, via `pictureFirstCopies(...).read()`. The admin uses
+only its timestamp, never its HTML. Escaped technical details sit behind a native summary.
+Drafts have no visitor-copy notice. A failed loader/renderer gets generic owner language.
+
+The Pages screen reuses the existing full pages prop and loads shared public rendering
+inputs once, not per row. Each published page is drawn once; drafts never are. A label
+lookup is shared when needed. Marks disappear after repair on the next load, with no
+stored error state or cross-tenant cache. Classic/missing/unknown designs perform no
+diagnostic page, media, footer, label or copy I/O. Forms, authorization and action routes
+are unchanged; no diagnostic script or endpoint is exposed to the browser.
+
+| Entry | Status | Clauses | Purpose |
+|---|---|---|---|
+| `api.ts` | Current | — | Existing admin page API |
+| `errors.ts` | Current | — | Existing admin error messages |
+| `menuParents.ts` | Current | — | Existing menu parent choices |
+| `pageEditView.ts` | Current | — | Existing editor view preparation |
+| `pageIndexView.ts` | Current | — | Existing Pages view preparation |
+| `pagesEditor.ts` | Current | — | Existing menu browser controls |
+| `ssr/` | Current | DES-ALL-2 | Existing admin loaders and read-only drawing diagnosis |
+| `components/` | Current | DES-ALL-2, DES-ORD-1, DES-TTL-1 | Existing forms/cards plus diagnostic notices and list marks |
+| `ssr/drawing.ts` | Current | DES-ALL-2 | Public-equivalent snapshots, original structured failures, owner labels and read-only editor/list diagnosis |
+| `components/editPage/EditPage.astro` | Current | DES-ALL-2, DES-ORD-1, DES-TTL-1 | Existing single settings gate, notice above unchanged title/picture-limited form |
+| `components/createPage/CreatePage.astro` | Current | DES-ALL-2 | Share the list diagnosis across existing Pages cards |
+| `components/createPage/PageListSection.astro` | Current | DES-ALL-2 | Escaped failed-page marks with existing row links, counts and draft tags |
+
+Evidence: `frontend/tests/features/pages/admin/drawing-notices.test.mjs` builds all three
+real Astro components with a fake backend and observes the actual renderer in Chromium.
+It covers successful/broken/repaired pages, copy dates and failed lookups, backend failure,
+escaping and keyboard summary access, shared load/draw counts, Classic/unknown/draft
+exclusions, and no kept HTML, copy writes or browser diagnostic I/O. The existing
+`page-title-editor.test.ts` and `picture-limit-editor.test.ts` retain editing/control checks
+with additional public diagnostic requests faked offline.

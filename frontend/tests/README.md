@@ -18,6 +18,13 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 
 | Entry | Purpose |
 |---|---|
+| `designs/picture-first/failure.test.ts` | DES-ALL-2: constructor/message compatibility, every owner reason, cloned Mary structured failures, nested validators, CMS scene position, Home/page-level failures and programming-error propagation |
+| `features/pages/public/pictureFirst-reasons.test.mjs` | DES-ALL-2: actual mapper/adapter logs once with sanitized section/ID/reason fields, preserving kept HTML/status/header and no writes |
+| `features/pages/admin/drawing-notices.test.mjs` | DES-ALL-2: compiled EditPage/CreatePage/PageListSection in Chromium, failed/good/repaired editors/list, kept dates/no copy/failed lookup, backend failures, escaped keyboard details, draft/Classic/unknown exclusion, shared loads/draws, no browser diagnostic I/O or kept HTML |
+| `features/pages/admin/drawing-editor.astro.txt` | Real feature-component build fixture for read-only drawing diagnostics |
+| `support/drawing-failures.mjs` | Structured clones of immutable Mary data for mapping and public/admin diagnosis tests |
+| `support/drawing-admin.mjs` | Fake backend, controlled IDs/timestamp and per-request renderer/load journal for the real Astro diagnostic build |
+| `support/editor-drawing.mjs` | Offline public page/media/footer/copy reads for existing title and four-picture editor harnesses |
 | `features/siteConfig/core/normalize.test.ts` | DES-SET-1/2 identity normalization and production wiring |
 | `features/siteConfig/admin/forms/siteConfigForm.test.ts` | DES-SET-1/2 saved form settings and admin controls |
 | `designs/picture-first/public-head.test.ts` | DES-SWT-1: pure metadata precedence, pieces and escaped rendering |
@@ -51,6 +58,17 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/skin/` | DES-TPL-1: chrome escaping, palettes and reduced motion |
 | `designs/picture-first/motion/` | DES-SCR-1: curves, clocks, scroll drivers and real-browser safety |
 | `designs/fixtures/mary/` | Immutable CMS JSON and WebP assets |
+
+## Drawing diagnostics — fab-fmcms-23
+
+Executed focused evidence (from frontend):
+
+- `node --test tests/features/pages/admin/drawing-notices.test.mjs tests/features/pages/admin/page-title-editor.test.ts tests/features/pages/admin/picture-limit-editor.test.ts`: all three passed. These build the real Astro components in temporary copies with offline fake backends, then exercise Chromium. No live service or dependency installation is used.
+- `node --test --test-concurrency=1` with named files `tests/designs/picture-first/failure.test.ts`, `site.test.ts`, `home-gallery.test.ts`, `contact-sections.test.ts`, `picture-order.test.ts`, `page-title.test.ts`, `mary-live.test.ts`, `content-reading.test.ts`, `skin/header.test.ts`, `package.test.ts`, `templates/flow-compatibility.test.ts`, and `tests/features/pages/public/pictureFirst.test.ts`, `pictureFirst-admin-bar.test.ts`, `pictureFirst-copies.test.mjs`, `pictureFirst-regressions.test.mjs`, `pictureFirst-reasons.test.mjs`: 52 tests passed. All names after a directory refer to that directory. Compatibility goldens and immutable Mary JSON are unchanged.
+- `npm run check` reported 0 errors, 0 warnings and 25 existing hints; `npm run build` completed. No whole backend/frontend suite was run. Git inspection remains unavailable because the supplied `.git` points to a missing worktree directory; that metadata was not changed.
+- Supplied acceptance was run once at the end: `node /fas/acceptance/check.mjs reasons`, `admin` and `docs` all passed. The independent real-component build confirmed shared server loads, one draw per published row, copy dates/no-copy state, repair and Classic exclusions. Its Astro check reported 0 errors and 0 warnings (26 hints including one in the supplied test). FAS docs index/check passed with final-hash Built/Rebuilt history for fab-fmcms-23.
+- Shared copy-test mocks now preserve the additive original error on classic results; their Vite server disables HMR to prevent irrelevant WebSocket port diagnostics in log assertions.
+- The diagnostic build checks controlled IDs and a fixed kept timestamp, not generated form IDs, media slugs, asset names or current timestamps. Copy HTML and scripts are never inserted into admin output. Draft editor checks are deliberately omitted so no stale-copy notice is claimed for an unpublished page.
 
 ## Durable Picture First copies — fab-fmcms-22
 

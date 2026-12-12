@@ -5,6 +5,7 @@ import AdminCard from '../../../../../components/admin/cards/Card.astro';
 import PageCreateSection from './PageCreateSection.astro';
 import PageListSection from './PageListSection.astro';
 import PageStatusMessage from './PageStatusMessage.astro';
+import { pageDrawingFailures } from '../../ssr/drawing';
 
 import type { CmsPage } from '../../../core/types';
 import type { CmsTemplateCardDefinition } from '../../../core/templates';
@@ -26,13 +27,15 @@ const {
 	errorMessage = '',
 	t,
 } = Astro.props;
+// @clause DES-ALL-2 — request-local snapshot, shared by published rows only.
+const drawingFailures = await pageDrawingFailures(Astro, pages);
 ---
 
 <PageStatusMessage statusMessage={statusMessage} errorMessage={errorMessage} />
 
 <div class="grid gap-6">
 	<AdminCard>
-		<PageListSection pages={pages} t={t} />
+		<PageListSection pages={pages} drawingFailures={drawingFailures} t={t} />
 	</AdminCard>
 
 	<AdminCard>
