@@ -1,13 +1,13 @@
 ---
 kind: spec
 domain: IMP
-status: current
+status: planned
 appendix: none
 ---
 
 # Moving a site into FaberMax
 
-**Status:** 1 Current (saved-copy imports), 6 Planned (page fidelity, Picture First and SEO).
+**Status:** Planned (the saved-copy import is built, with focused checks passing; the FAS docs tool cannot cite Python code yet).
 Governing spec for the `IMP` domain
 ([registry](../../../../architecture.md#domain-code-registry)), covering the site importer in
 `backend/app/services/site_import/` and its script `backend/app/utils/scripts/import_squarespace.py`.
@@ -26,7 +26,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 
 | Area | Clauses | Status |
 |---|---|---|
-| [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Current |
+| [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
 | [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3 | 3 Planned |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
@@ -50,7 +50,9 @@ left. Her 115 pictures were downloaded beside it on 12 December 2026, while Squa
 server still sent them; her 8 press articles, no longer on the expired site, were copied beside it
 from an earlier import.
 
-Status: Current · Implemented by: `backend/app/services/site_import/saved.py` `SavedFetcher`, `saved_source_url`; `backend/app/utils/scripts/import_squarespace.py` `parse_args`, `main`, `_saved_preflight`, `_old_colors` · Spans: `backend/app/utils/scripts` · Verified by: `backend/tests/services/site_import/test_saved.py` (exact plans and raw bodies, source discovery, optional-page notes, local bytes/types, query/size/cache behavior, controlled fallback, unsafe/missing/unreadable files and malformed manifests); `backend/tests/utils/scripts/test_import_squarespace_saved.py` (CLI exclusivity, separate read-only workspaces, colors, real live/saved apply equivalence with generated file identities normalized, all-failure preflight preservation, outline reuse and live best-effort compatibility); `backend/tests/utils/scripts/test_import_squarespace.py` (existing live and folder regressions). All cited repository tests executed and passed with synthetic sources and temporary databases.
+Status: Planned · Partial evidence: built by fab-fmcms-19, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/saved.py (SavedFetcher, saved_source_url); backend/app/utils/scripts/import_squarespace.py (parse_args, main, _saved_preflight, _old_colors)
+Focused verification: `backend/tests/services/site_import/test_saved.py` (exact plans and raw bodies, source discovery, optional-page notes, local bytes/types, query/size/cache behavior, controlled fallback, unsafe/missing/unreadable files and malformed manifests); `backend/tests/utils/scripts/test_import_squarespace_saved.py` (CLI exclusivity, separate read-only workspaces, colors, real live/saved apply equivalence with generated file identities normalized, all-failure preflight preservation, outline reuse and live best-effort compatibility); `backend/tests/utils/scripts/test_import_squarespace.py` (existing live and folder regressions). All cited repository tests executed and passed with synthetic sources and temporary databases.
 
 ## Every page as it was
 
