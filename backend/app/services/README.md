@@ -26,6 +26,7 @@ Saved-copy import behavior is documented in
 | `menu/` | Menu operations |
 | `orion/` | Assisted planning |
 | `page_templates/` | Page templates |
+| `picture_first_copies.py` | DES-ALL-1 save_copy/read_copy: atomic tenant/path upsert, SHA-256 conditional non-rewrite, UTC draw time; caller commits |
 | `redirects/` | Old-address redirects |
 | `site_config/` | Site configuration |
 | `site_demos/` | Demonstration setup |

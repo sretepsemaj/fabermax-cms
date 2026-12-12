@@ -6,7 +6,7 @@ status: current
 
 # frontend/src/designs/
 
-The five-screen page designs that draw a site's public pages, including portable Picture First picture pages (no route integration).
+The five-screen page designs that draw a site's public pages, including portable Picture First picture pages and not-found documents. The public adapter keeps durable visitor copies under DES-ALL-1; Classic drawing and exempt export semantics are unchanged.
 
 **Status:** Current
 **Spec:** [Five-screen page designs](designs.md)

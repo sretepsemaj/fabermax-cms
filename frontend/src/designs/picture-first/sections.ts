@@ -34,7 +34,7 @@ const layouts: Record<string, string[]> = {
 };
 
 /** Map saved values only, preserving section order or reporting incompatibility.
- * @clause DES-CON-1, DES-CON-2, DES-MAP-2, DES-MAP-4, DES-ORD-1
+ * @clause DES-CON-1, DES-CON-2, DES-MAP-2, DES-ORD-1
  */
 export function mapSections(page: CmsPage, library: Library, media: MediaPublicItem[]) {
   const photos = pagePhotos(library, media);
