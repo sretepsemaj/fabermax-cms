@@ -19,7 +19,7 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | Entry | Purpose |
 |---|---|
 | `designs/picture-first/failure.test.ts` | DES-ALL-2: constructor/message compatibility, every owner reason, cloned Mary structured failures, nested validators, CMS scene position, Home/page-level failures and programming-error propagation |
-| `features/pages/public/pictureFirst-reasons.test.mjs` | DES-ALL-2: actual mapper/adapter logs once with sanitized section/ID/reason fields, preserving kept HTML/status/header and no writes |
+| `features/pages/public/pictureFirst-reasons.test.mjs` | DES-ALL-2: actual mapper/adapter logs once with sanitized section/ID/reason fields, preserving kept HTML/status/header and no writes; occupied default Vite WebSocket port regression for S1-001 |
 | `features/pages/admin/drawing-notices.test.mjs` | DES-ALL-2: compiled EditPage/CreatePage/PageListSection in Chromium, failed/good/repaired editors/list, kept dates/no copy/failed lookup, backend failures, escaped keyboard details, draft/Classic/unknown exclusion, shared loads/draws, no browser diagnostic I/O or kept HTML |
 | `features/pages/admin/drawing-editor.astro.txt` | Real feature-component build fixture for read-only drawing diagnostics |
 | `support/drawing-failures.mjs` | Structured clones of immutable Mary data for mapping and public/admin diagnosis tests |
@@ -31,7 +31,7 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `features/pages/public/pictureFirst.test.ts` | DES-SWT-1/2: production Vite boundary tests, eligibility, exempt export results and four early Picture First branch positions |
 | `features/pages/public/pictureFirst-copies.test.mjs` | DES-ALL-1: fake internal backend, store-once/change/isolation/retry/nonblocking saves, exceptions/MappingError/load failures, kept-copy headers, stale-copy absence precedence, emergency 404, member bar and exemptions |
 | `features/pages/public/pictureFirst-regressions.test.mjs` | R2-001/R2-002: actual page loader with published-only boundary semantics, content-free draft reservation, colliding picture and stale copy, member 404/exempt callers, serialized writes against reverse-completion backend |
-| `support/picture-first-copies.mjs` | Bounded Vite/fake-backend harness with cloned immutable Mary inputs, optional real page API loader and controlled durable commits; no external network |
+| `support/picture-first-copies.mjs` | Bounded Vite/fake-backend harness with cloned immutable Mary inputs, optional real page API loader and controlled durable commits; no external network or Vite WebSocket listener |
 | `designs/picture-first/not-found.test.ts` | DES-ALL-1: portable escaping, prefix, logo/footer settings, immutable/empty inputs |
 | `designs/picture-first/not-found-screens.test.mjs` | DES-ALL-1 DES-SCR-1: real missing/failed pages, Chromium at five exact screens and two motion settings, visible heading/Home/chrome and no overflow |
 | `features/pages/admin/picture-limit-editor.test.ts` | DES-ORD-1: compiled EditPage in Chromium, single settings load, both templates, Show all, scene capacity, guarded photo/layout edits, removal/undo, legacy and Classic behavior |
@@ -67,8 +67,26 @@ Executed focused evidence (from frontend):
 - `node --test --test-concurrency=1` with named files `tests/designs/picture-first/failure.test.ts`, `site.test.ts`, `home-gallery.test.ts`, `contact-sections.test.ts`, `picture-order.test.ts`, `page-title.test.ts`, `mary-live.test.ts`, `content-reading.test.ts`, `skin/header.test.ts`, `package.test.ts`, `templates/flow-compatibility.test.ts`, and `tests/features/pages/public/pictureFirst.test.ts`, `pictureFirst-admin-bar.test.ts`, `pictureFirst-copies.test.mjs`, `pictureFirst-regressions.test.mjs`, `pictureFirst-reasons.test.mjs`: 52 tests passed. All names after a directory refer to that directory. Compatibility goldens and immutable Mary JSON are unchanged.
 - `npm run check` reported 0 errors, 0 warnings and 25 existing hints; `npm run build` completed. No whole backend/frontend suite was run. Git inspection remains unavailable because the supplied `.git` points to a missing worktree directory; that metadata was not changed.
 - Supplied acceptance was run once at the end: `node /fas/acceptance/check.mjs reasons`, `admin` and `docs` all passed. The independent real-component build confirmed shared server loads, one draw per published row, copy dates/no-copy state, repair and Classic exclusions. Its Astro check reported 0 errors and 0 warnings (26 hints including one in the supplied test). FAS docs index/check passed with final-hash Built/Rebuilt history for fab-fmcms-23.
-- Shared copy-test mocks now preserve the additive original error on classic results; their Vite server disables HMR to prevent irrelevant WebSocket port diagnostics in log assertions.
+- Shared copy-test mocks preserve the additive original error on classic results. S1-001 exposed that disabling HMR alone still starts Vite's WebSocket listener; the SSR-only harness now also sets `server.ws: false`, without filtering or weakening the application log assertions.
 - The diagnostic build checks controlled IDs and a fixed kept timestamp, not generated form IDs, media slugs, asset names or current timestamps. Copy HTML and scripts are never inserted into admin output. Draft editor checks are deliberately omitted so no stale-copy notice is claimed for an unpublished page.
+
+### S1-001 follow-up — fab-fmcms-23
+
+The structured-log test now occupies Vite's default port 24678 (or confirms it is already
+occupied), reproducing parallel-worker contention deterministically. Before the harness fix,
+the regression failed with an extra WebSocket port error. With the listener disabled, the
+harness starts without logs and each real public failure still produces exactly one line.
+No production code, visitor response, fixture or compatibility golden changed.
+
+Validation: the five named public files `pictureFirst-reasons.test.mjs`,
+`pictureFirst-copies.test.mjs`, `pictureFirst-regressions.test.mjs`,
+`pictureFirst-admin-bar.test.ts` and `pictureFirst.test.ts` passed all eight tests together
+with Node's default parallel execution. Astro check reported 0 errors, 0 warnings and
+25 existing hints; frontend build completed in a disposable copy. Full suites remain
+with FAS; this follow-up ran only named tests. All three supplied acceptance checks
+(`reasons`, `admin`, `docs`) passed once after the fix, including the real admin build
+and zero-error Astro check. FAS docs index/check passed; existing clause hashes and
+fab-fmcms-23 Built/Rebuilt history remain unchanged.
 
 ## Durable Picture First copies — fab-fmcms-22
 

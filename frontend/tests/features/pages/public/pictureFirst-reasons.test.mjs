@@ -1,11 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { start, astro } from '../../../support/picture-first-copies.mjs';
+import { createServer } from 'node:net';
+import { start, astro, bounded } from '../../../support/picture-first-copies.mjs';
 import { broken } from '../../../support/drawing-failures.mjs';
 
 test('DES-ALL-2 DES-ALL-1: real public mapping logs cleaned structured fields once without changing kept responses', { timeout: 30000 }, async () => {
-  const h = await start(false), copy = { html: '<html><body>Kept visitor page</body></html>', drawn_at: '2026-04-05T06:07:08Z' };
+  // Reproduce parallel Vite workers: the default WebSocket port is already taken.
+  const occupied = createServer();
+  let h;
+  const copy = { html: '<html><body>Kept visitor page</body></html>', drawn_at: '2026-04-05T06:07:08Z' };
   try {
+    await bounded(new Promise((resolve, reject) => {
+      occupied.once('error', error => error.code === 'EADDRINUSE' ? resolve() : reject(error));
+      occupied.listen(24678, resolve);
+    }), 'occupy default Vite WebSocket port');
+    h = await start(false);
+    assert.deepEqual(h.state.logs, [], 'SSR-only harness must not emit WebSocket port errors');
     const { data, page } = broken();
     h.state.pages = data.pages; h.state.media = data.media;
     h.state.kept.set(h.state.host + '|/about', copy);
@@ -28,5 +38,8 @@ test('DES-ALL-2 DES-ALL-1: real public mapping logs cleaned structured fields on
     h.state.logs.length = 0; h.state.failLoad = 'media';
     response = await h.respond(astro(h.state.host), site); assert.equal(await response.text(), copy.html);
     assert.equal(h.state.logs.length, 1); assert.match(h.state.logs[0], /media unavailable/); assert.doesNotMatch(h.state.logs[0], /section=|section_id=|reason=/);
-  } finally { await h.close(); }
+  } finally {
+    try { await h?.close(); }
+    finally { if (occupied.listening) await bounded(new Promise((resolve, reject) => occupied.close(error => error ? reject(error) : resolve())), 'release WebSocket port'); }
+  }
 });
