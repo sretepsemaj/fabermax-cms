@@ -599,7 +599,8 @@ A content or contact page of a Picture First site MAY hold its picture sections 
 sections in any order: text before, between or after the pictures, drawn in that order on all
 five screens (DES-SCR-1). It MAY hold at most four picture sections; the admin MUST NOT let a
 fifth be added, and the backend MUST refuse to save one with a message saying so, so a page never
-fails to draw because of either.
+fails to draw because of either. A picture section MAY stand on its own, with no heading and
+no words; a picture section with a heading MUST still have words.
 
 *Why:* a moved site keeps its pages as they were, and text before a picture today sends the whole
 page to Classic; four pictures is plenty for a content page, but the limit must be kept where the
