@@ -19,8 +19,12 @@ projection. It contains published pages plus only an unpublished-address boolean
 This avoids trusting the browser-facing published-only list to reveal drafts and
 prevents a colliding picture from bypassing an unpublished page. No draft content
 or identity is returned. Classic/browser/preview/export page loading is unchanged.
-The portable renderer retains its result contract for
-exempt preview/export consumers; Classic and demo gates still return null.
+The portable renderer retains its result contract for previews and unrelated prerender.
+Real visitor snapshot exports use the shared export drawing helper: required-page failures
+throw structured page-naming issues, while absent addresses get Picture First 404. No export
+accesses kept copies or inserts a member bar. Rejected page, media or footer loads fail
+visitor exports with a structured page issue; live and preview footer defaults are unchanged.
+Classic and demo gates still return null.
 
 `pictureFirstCopies` is server-only (Node crypto, no browser imports). It selects the
 internal endpoint from the SSR API origin and forwards only the visitor host, not
@@ -58,4 +62,6 @@ frontend/tests/features/pages/public/pictureFirst-copies.test.mjs,
 pictureFirst-regressions.test.mjs (real page loader and reverse-completion saves),
 pictureFirst.test.ts and pictureFirst-admin-bar.test.ts; portable 404 geometry in
 frontend/tests/designs/picture-first/not-found-screens.test.mjs. No live data or
-compatibility goldens are changed.
+compatibility goldens are changed. DES-ALL-4 adds frontend/tests/features/export/picture-first.test.mjs
+for the actual CLI and snapshot adapter, and backend/tests/services/export/test_picture_first_export.py
+for precheck/build protocol, cleanup and static artifact/browser evidence.

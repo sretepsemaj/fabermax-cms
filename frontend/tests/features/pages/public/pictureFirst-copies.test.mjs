@@ -137,7 +137,12 @@ test('DES-ALL-1 public adapter persistence, recovery, absence and exempt callers
     delete process.env.CMS_LOCAL_DEMO;
     let io = [s.puts.length, s.gets.length];
     response = await h.respond(); assert.ok(response); assert.equal(response.status, 200); await settle(); assert.deepEqual([s.puts.length, s.gets.length], io);
-    for (const kind of ['throw', 'classic', 'not_found']) { s.kind = kind; assert.equal(await h.respond(), null, 'export preserves its old result'); }
+    for (const kind of ['throw', 'classic', 'not_found']) {
+      s.kind = kind;
+      await assert.rejects(h.respond(), error => {
+        assert.equal(error.issue.code, 'picture_first_page'); assert.equal(error.issue.location, '/about'); return true;
+      }, 'required visitor-export pages fail closed');
+    }
     assert.deepEqual([s.puts.length, s.gets.length], io); delete process.env.CMS_EXPORT_SNAPSHOT_DIR;
     s.kind = 'page'; io = [s.puts.length, s.gets.length];
     response = await h.respond(astro(s.host, '/admin/preview/123', { siteMember: true })); assert.ok(response); assert.equal(response.status, 200);

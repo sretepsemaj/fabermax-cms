@@ -11,6 +11,7 @@ import { renderNotFound } from '../../../designs/picture-first/templates/not-fou
 import { renderAdminBar } from '../../../designs/picture-first/admin-bar';
 import { publicPageHead } from '../../../designs/picture-first/public-head';
 import { pictureFirstCopies, copyFailure } from './pictureFirstCopies';
+import { drawPictureFirstExport, PictureFirstExportError } from '../../export/pictureFirst';
 
 /** Decoding is optional for Classic fallback, including malformed visitor paths. */
 export function decodedSitePath(path: string): string {
@@ -18,8 +19,8 @@ export function decodedSitePath(path: string): string {
 }
 
 /** Ordinary opted-in visitors always receive Picture First, even when drawing fails.
- * Portable classic/not_found results remain unchanged for previews and exports.
- * @clause DES-ALL-1, DES-ALL-2, DES-SWT-3
+ * Visitor snapshot exports fail closed; previews retain portable compatibility results.
+ * @clause DES-ALL-1, DES-ALL-2, DES-ALL-4, DES-SWT-3
  */
 export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig | null, path: string): Promise<Response | null> {
   if (site?.identity.page_design !== 'picture_first' || Astro.locals.demoSignupUrl ||
@@ -27,6 +28,7 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
   const sitePath = path.replace(/\/+$/, '') || '/';
   const identity = `${site.id}@${Astro.request?.headers.get('x-forwarded-host') || Astro.url.host}`;
   const preview = /(?:^|\/)admin\/preview(?:\/|$)/.test(Astro.url.pathname);
+  const visitorExport = !preview && Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR);
   const ordinary = !preview && !Astro.isPrerendered && !process.env.CMS_EXPORT_SNAPSHOT_DIR;
   const member = ordinary && Astro.locals.siteMember === true && Astro.isPrerendered === false;
   let pages: CmsPage[] = [], page: CmsPage | undefined;
@@ -73,7 +75,12 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
         (loadedMedia.status === 'fulfilled' && !picture))))) return missing();
     if (loadedPages.status === 'rejected') throw loadedPages.reason;
     if (loadedMedia.status === 'rejected') throw loadedMedia.reason;
+    if (visitorExport && loadedFooter.status === 'rejected') throw loadedFooter.reason;
     const canonical = Astro.site ? new URL(fromSitePath(withoutBasePath(Astro.url.pathname)), Astro.site).href : Astro.url.href;
+    if (visitorExport) {
+      const drawn = await drawPictureFirstExport({ site, pages, media, footer }, sitePath, canonical);
+      return response(drawn.html, drawn.status);
+    }
     const result = await renderSitePage({ site, pages, media, path: sitePath,
       page: publicPageHead({ site, page, picture, canonical }), href: fromSitePath, imageUrl: withBasePath,
       ...(footer ? { footer } : {}) });
@@ -89,6 +96,7 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
     }
     return response(result.html, 200);
   } catch (error) {
+    if (visitorExport) throw error instanceof PictureFirstExportError ? error : new PictureFirstExportError(sitePath, error, page);
     if (!ordinary) { console.error('Picture First rendering failed.'); return null; }
     copyFailure(identity, sitePath, error, failureReason);
     try {

@@ -1,7 +1,7 @@
 import { MappingError } from './page-photos.ts';
 
 /** Plain owner guidance, separate from technical messages and saved identifiers.
- * @clause DES-ALL-2
+ * @clause DES-ALL-2, DES-ALL-4
  */
 export function ownerFailureMessage(error: unknown, sectionLabel?: string): string {
   const generic = "This page can't be shown in Picture First right now.";
