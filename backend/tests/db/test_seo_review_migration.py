@@ -15,7 +15,7 @@ from app.services.sites.queries import get_default_site
 def test_review_column_upgrade_downgrade_and_omitted_insert_default(db):
     site = get_default_site(db)
     with use_site(site.id):
-        create_admin_page_db(db, CmsPageCreate(title="Existing page", path="/existing", template="content"))
+        create_admin_page_db(db, CmsPageCreate(title="Existing page", path="/existing", template="content", nav_label=None, seo_title=None, seo_description=None))
     db.close()
     config = Config()
     config.set_main_option("script_location", str(MIGRATIONS_DIR))

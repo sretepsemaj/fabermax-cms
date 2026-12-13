@@ -108,11 +108,12 @@ Written in [site-import.md, Search engines](backend/app/services/site_import/sit
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="imp-seo-1"></a>[IMP-SEO-1](backend/app/services/site_import/site-import.md#imp-seo-1) | `4d9528adeb8e` | Planned | Every page and picture gets words for search engines. | — |
-| <a id="imp-seo-2"></a>[IMP-SEO-2](backend/app/services/site_import/site-import.md#imp-seo-2) | `7b143668ba8e` | Planned | The Pages list shows which pages' SEO has not been checked. | — |
+| <a id="imp-seo-2"></a>[IMP-SEO-2](backend/app/services/site_import/site-import.md#imp-seo-2) | `0fa5cf53e01a` | Planned | The Pages list shows which pages' SEO has not been checked. | — |
 
 History, newest first:
 
 - 2026-12-13 [IMP-SEO-1](#imp-seo-1) Built (fab-fmcms-28, @4d9528adeb8e): Prepared factual unique imported SEO and site defaults before drawing; focused live/saved gate checks and visitor/export head-only compatibility pass.
+- 2026-12-13 [IMP-SEO-2](#imp-seo-2) Rebuilt (fab-fmcms-29, @0fa5cf53e01a): Preserve review marks on unchanged full-form saves; clear for actual SEO changes or explicit acknowledgement, with private editor wiring, real HTTP/Chromium regressions, migration 0018 isolation and clean backend lint.
 - 2026-12-13 [IMP-SEO-2](#imp-seo-2) Built (fab-fmcms-28, @7b143668ba8e): Added reversible private review state and admin list labels; migrated database, explicit-save, tenant/privacy and real Chromium list checks pass.
 
 ### designs

@@ -4,7 +4,14 @@ import type { BaseOptions } from '../../../lib/types';
 import { normalizeCmsPage } from '../core/normalize';
 import type { CmsPage } from '../core/types';
 
-import type { AdminPageListItem } from './types';
+import type { AdminPage, AdminPageListItem } from './types';
+
+function normalizeAdminPage(item: unknown): AdminPage {
+	return {
+		...normalizeCmsPage(item),
+		seo_unchecked: typeof item === 'object' && item !== null && 'seo_unchecked' in item && item.seo_unchecked === true,
+	};
+}
 
 export async function getAdminPages(options: BaseOptions = {}): Promise<AdminPageListItem[]> {
 	const data = await apiFetch<{ items?: unknown[] }>('/admin/v1/pages', {
@@ -12,19 +19,16 @@ export async function getAdminPages(options: BaseOptions = {}): Promise<AdminPag
 		headers: options.headers,
 	});
 
-	return Array.isArray(data.items) ? data.items.map((item) => ({
-		...normalizeCmsPage(item),
-		seo_unchecked: typeof item === 'object' && item !== null && 'seo_unchecked' in item && item.seo_unchecked === true,
-	})) : [];
+	return Array.isArray(data.items) ? data.items.map(normalizeAdminPage) : [];
 }
 
-export async function getAdminPage(id: number, options: BaseOptions = {}): Promise<CmsPage> {
+export async function getAdminPage(id: number, options: BaseOptions = {}): Promise<AdminPage> {
 	const data = await apiFetch<{ page?: unknown }>(`/admin/v1/pages/${encodeURIComponent(String(id))}`, {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
 
-	return normalizeCmsPage(data.page);
+	return normalizeAdminPage(data.page);
 }
 
 /** The page as it would look with this content, checked as a save would be; nothing is saved. */

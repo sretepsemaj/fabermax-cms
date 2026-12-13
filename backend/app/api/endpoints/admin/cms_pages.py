@@ -19,7 +19,7 @@ from app.schemas.api_response import (
     PageData,
 )
 from app.schemas.cms_pages import (
-    CmsPageAdminListRead,
+    CmsPageAdminRead,
     CmsPageCreate,
     CmsPageRead,
     CmsPageUpdate,
@@ -59,7 +59,7 @@ def page_not_found(action: ApiAction) -> ApiException:
 
 @router.get(
     "",
-    response_model=ApiResponse[ApiListData[CmsPageAdminListRead]],
+    response_model=ApiResponse[ApiListData[CmsPageAdminRead]],
     name="admin.pages:list",
 )
 def get_pages(
@@ -78,7 +78,7 @@ def get_pages(
 
 @router.get(
     "/{id}",
-    response_model=ApiResponse[PageData[CmsPageRead]],
+    response_model=ApiResponse[PageData[CmsPageAdminRead]],
     name="admin.pages:get",
 )
 def get_page(
@@ -93,7 +93,7 @@ def get_page(
 
     return ApiResponse(
         ok=True,
-        data=PageData(page=serialize_page_row(page)),
+        data=PageData(page={**serialize_page_row(page), "seo_unchecked": page.seo_unchecked}),
         meta=page_meta("get"),
         error=None,
     )

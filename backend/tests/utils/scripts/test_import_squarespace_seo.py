@@ -34,7 +34,7 @@ def test_seo_is_checked_saved_and_not_written_on_dry_run_or_gate_failure(db, tmp
     monkeypatch.setattr(helper, "picture_first_source", lambda: (bodies, assets, definitions))
     site, args, runs, _ = helper.gate_setup(db, tmp_path, monkeypatch, source)
     with use_site(site.id):
-        create_admin_page_db(db, CmsPageCreate(title="Sentinel", path="/sentinel", template="content", seo_title="Shared old title", seo_description="Owner description words."))
+        create_admin_page_db(db, CmsPageCreate(title="Sentinel", path="/sentinel", template="content", nav_label=None, seo_title="Shared old title", seo_description="Owner description words."))
     before = helper.exact_state(db, site)
     assert cli.main(args) == 0
     assert helper.exact_state(db, site) == before
