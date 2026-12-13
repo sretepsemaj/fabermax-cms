@@ -81,6 +81,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			...(form.has('nav_parent_id') ? { nav_parent_id: template === 'home' ? null : parseOptionalNumber(form.get('nav_parent_id')) } : {}),
 			seo_title: String(form.get('seo_title') || '').trim() || null,
 			seo_description: String(form.get('seo_description') || '').trim() || null,
+			...(parseBool(form, 'seo_checked') ? { seo_checked: true } : {}),
 		};
 
 		if (template === 'content' || template === 'media' || template === 'home' || template === 'contact') {

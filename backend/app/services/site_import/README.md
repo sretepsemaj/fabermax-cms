@@ -100,9 +100,12 @@ proposes site defaults. The checked snapshot and saved SEO agree; previews and f
 leave defaults, metadata and review marks unchanged. Classic, folder and starter mappings
 retain their existing behavior. Preview/apply print page and retained-source SEO counts.
 
-Imported pages are marked for review only after the gate succeeds. A valid explicit SEO save
-clears the private flag, including same-value/null saves; other edits retain it. Only the admin
-list projection carries it. Picture metadata is computed at drawing time for all Picture First
+Imported pages are marked for review only after the gate succeeds. A successful admin save
+clears the private flag only for an actual SEO title/description change or seo_checked: true.
+Comparison trims both sides and equates empty/whitespace with None; same-value full-form,
+content-only and unrelated saves retain the mark. Only private admin list/detail projections
+carry it; marked-page editors offer an initially unticked acknowledgement in the existing form.
+Picture metadata is computed at drawing time for all Picture First
 pictures, including later additions, using the routed published gallery title and first material.
 
 Focused verification: backend/tests/services/site_import/apply/test_seo.py;
@@ -115,7 +118,22 @@ These checks run offline with temporary migrated databases and real drawing/Chro
 compatibility removes only the permitted head tags against the prior head formula, not body,
 styles, scripts or other metadata. Existing goldens are unchanged.
 
-### Executed validation and acceptance blocker
+### Review-state follow-up — fab-fmcms-29
+
+Executed focused verification: backend/tests/api/endpoints/admin/cms_pages/test_seo_review.py,
+test_read.py, test_update.py and test_update_content.py; backend/tests/db/migrations/test_picture_first_page_copies.py;
+backend/tests/db/test_seo_review_migration.py; backend/tests/utils/scripts/test_import_squarespace_seo.py;
+frontend/tests/features/pages/admin/seo-review-editor.test.mjs and seo-list.test.mjs.
+These cover real HTTP updates, unchanged/changed/cleared metadata, transient acknowledgement,
+validation rollback, tenant scoping, private editor detail and public/internal/export separation,
+actual compiled editor/action behavior, and migration 0018's own parent with 0019 present.
+Ruff followed by root Pyright passed. Astro check in a disposable copy reported zero errors
+and zero warnings (28 hints). Import/generation behavior and production migrations/models were
+not changed; static review confirms only the two existing creation test calls gained their
+intended optional metadata arguments. The four fixed full checks remain FAS's post-commit checks;
+no whole suite was run during this stage. Git metadata still points outside the container.
+
+### Earlier executed validation and acceptance blocker — fab-fmcms-28
 
 The focused SEO tests above pass, as do the named existing import/gate, admin read/update,
 migration and public/internal projection checks. Focused Ruff and Pyright pass; Astro check

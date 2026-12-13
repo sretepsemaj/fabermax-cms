@@ -25,8 +25,8 @@ are unchanged; no diagnostic script or endpoint is exposed to the browser.
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
-| `api.ts` | Current | — | Existing admin page API |
-| `types.ts` | Current | — | Private admin list projection with the imported SEO review flag |
+| `api.ts` | Current | — | Admin API with private list/detail review-state normalization |
+| `types.ts` | Current | — | Private admin list/detail projection with the imported SEO review flag |
 | `errors.ts` | Current | — | Existing admin error messages |
 | `menuParents.ts` | Current | — | Existing menu parent choices |
 | `pageEditView.ts` | Current | — | Existing editor view preparation |
@@ -40,6 +40,16 @@ are unchanged; no diagnostic script or endpoint is exposed to the browser.
 | `components/createPage/PageListSection.astro` | Current | DES-ALL-2 | Escaped failed-page marks with existing row links, counts and draft tags |
 
 DES-ALL-3 reuses this same settings result for Home/content/contact sections and media editing. Picture First offers only recursively drawn fields and supported layouts, with no Show all, older-type group, Look or custom-layout escape hatch. Unsupported saved sections are opaque read-only items with Delete/Undo; supported sections have undrawn values removed from content_json. Home links use site paths and effective-source guards; media keeps heading/intro/title plus normal page administration. Classic controls/serialization and DES-ALL-2 notices remain unchanged. `frontend/tests/features/pages/admin/draws-editor.test.mjs` builds the real components with backend metadata faked offline and tests actual action payloads, allowed edits, nested list operations, operator restrictions and legacy undo.
+
+The private imported-SEO mark also reaches the real editor through getAdminPage, not the
+shared public CmsPage normalizer. PageSeoSection offers an initially unticked review checkbox
+only on marked pages, inside the existing EditPage form (including the media SEO wrapper).
+The update action sends seo_checked: true only when ticked; normal full-form saves still send
+SEO values but are not themselves confirmation. Executed verification:
+frontend/tests/features/pages/admin/seo-review-editor.test.mjs compiles the real editors,
+loads the actual private API normalizer and update action against a fake network, and checks
+content/contact/Home/media plus legacy pages in Chromium. The existing
+frontend/tests/features/pages/admin/seo-list.test.mjs also passed with draft/drawing labels unchanged.
 
 Evidence: `frontend/tests/features/pages/admin/drawing-notices.test.mjs` builds all three
 real Astro components with a fake backend and observes the actual renderer in Chromium.

@@ -84,7 +84,9 @@ def test_get_page_returns_page(admin_client: TestClient) -> None:
     res = admin_client.get(page_url(created["id"]))
 
     body = assert_api_success(res, resource=RESOURCE, action="get")
-    page = assert_page_data(body["data"])
+    private_page = body["data"]["page"]
+    assert private_page["seo_unchecked"] is False
+    page = assert_page_data({"page": {key: value for key, value in private_page.items() if key != "seo_unchecked"}})
     assert page["id"] == created["id"]
     assert page["path"] == "/about"
 

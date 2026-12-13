@@ -1,0 +1,25 @@
+---
+import EditPage from '../../src/features/pages/admin/components/editPage/EditPage.astro';
+import pages from '../pages.json';
+export function getStaticPaths() {
+	return pages.map((page) => ({ params: { case: page.fixtureCase }, props: { page } }));
+}
+const { page } = Astro.props;
+const meta = { value: page.template, label: page.template, description: 'Synthetic editor', content_schema: {} };
+---
+<!doctype html>
+<html lang="en">
+	<head><meta charset="utf-8" /><title>SEO review fixture</title></head>
+	<body>
+		<EditPage
+			page={page} templateMeta={meta} templateLabel={page.template}
+			selectedContent={page.content} normalizedPath={page.path}
+			images={[]} collectionOptions={[]} menuParents={{ hasChildren: false, options: [] }}
+			slotLayouts={[]} t={(_key, fallback) => fallback}
+		/>
+		<script>
+			import { initAdminPagesEditor } from '../../src/features/pages/admin/pagesEditor';
+			initAdminPagesEditor();
+		</script>
+	</body>
+</html>

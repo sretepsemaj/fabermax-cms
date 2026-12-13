@@ -124,6 +124,13 @@ def update_admin_page_db(
     if "nav_parent_id" in data:
         page.nav_parent_id = validate_nav_parent_db(db, data["nav_parent_id"], page_id=page.id)
 
+    # Compare before assignment: the editor sends SEO even on content-only saves.
+    # Only edge whitespace and empty/None are equivalent; case and inner spaces matter.
+    seo_changed = any(
+        (data[field] or "").strip() != (getattr(page, field) or "").strip()
+        for field in ("seo_title", "seo_description") if field in data
+    )
+
     if "seo_title" in data:
         page.seo_title = data["seo_title"]
 
@@ -133,7 +140,7 @@ def update_admin_page_db(
     if "content" in data:
         page.content_json = data["content"]
 
-    if {"seo_title", "seo_description"} & payload.model_fields_set:
+    if seo_changed or payload.seo_checked:
         page.seo_unchecked = False
 
     db.commit() if commit else db.flush()
