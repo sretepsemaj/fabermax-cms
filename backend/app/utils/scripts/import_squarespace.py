@@ -91,6 +91,7 @@ from app.services.orion.site_organizer import organize_import  # noqa: E402
 from app.services.redirects.commands import save_redirects  # noqa: E402
 from app.services.redirects.from_import import redirects_from_plan  # noqa: E402
 from app.services.site_import.acquired import AcquiredFetcher  # noqa: E402
+from app.services.site_import.apply.descriptions import prepare_descriptions  # noqa: E402
 from app.services.site_import.apply.drawing import check_import, save_check_report  # noqa: E402
 from app.services.site_import.apply.fresh import (  # noqa: E402
     clear_site_content_db,
@@ -255,6 +256,7 @@ def main(argv: list[str] | None = None) -> int:
             plan_path = save_plan(workspace, plan)
         if picture_first:
             spec = build_picture_first_spec(plan, contact_email=args.contact_email)
+            prepare_descriptions(spec, identity.get("site_name") or site.name)
             (workspace / "not-moved.json").write_text(json.dumps(spec.not_moved, indent=2) + "\n", encoding="utf-8")
             fetcher = AcquiredFetcher(fetcher)
         elif args.starter:
@@ -352,7 +354,7 @@ def main(argv: list[str] | None = None) -> int:
 def _not_moved(spec: ApplySpec) -> None:
     for record in spec.not_moved:
         identity = ": ".join(record[key] for key in ("item", "part") if record.get(key))
-        print(f"{record['page']}: {record['reason']} ({identity})")
+        print(f"{record['page']}: {record['reason']} ({identity})" + (f" — {record['text']}" if record.get("text") else ""))
 
 
 def _saved_preflight(spec: ApplySpec, fetcher: Fetcher) -> list[str]:

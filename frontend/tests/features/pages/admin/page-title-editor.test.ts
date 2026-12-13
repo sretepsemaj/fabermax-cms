@@ -106,7 +106,30 @@ export default {output:'static',srcDir:'.title-src',publicDir:'.empty',outDir:'.
         assert.equal(output.content.show_page_header, value);
         assert.equal(output.title, 'Editor page'); assert.equal(output.nav_label, 'Menu stays'); assert.equal(output.seo_title, 'SEO stays');
       }
-      if (template === 'media') continue;
+      if (template === 'media') {
+        // DES-GAL-2: exercise the actual repeatable form and unchanged action.
+        const labels = page.getByLabel('Link label', { exact: true });
+        const addresses = page.getByLabel('Link address', { exact: true });
+        await page.getByRole('button', { name: 'Add link', exact: true }).click();
+        await labels.first().fill('First resource');
+        await addresses.first().fill('https://outside.example/old');
+        await page.getByRole('button', { name: 'Add link', exact: true }).click();
+        await labels.nth(1).fill('Studio notes');
+        await addresses.nth(1).fill('/notes');
+        await labels.first().fill('Edited resource');
+        await addresses.first().fill('https://outside.example/new?a=1&b=2');
+        await page.getByRole('button', { name: 'Add link', exact: true }).click();
+        assert.equal(await labels.count(), 3);
+        await page.getByRole('button', { name: 'Remove link', exact: true }).last().click();
+        await page.locator('[data-image-header-field="intro"]').fill('Collection introduction.');
+        const output = await save(await collect(), template);
+        assert.deepEqual(output.content.page_header.links, [{ label: 'Edited resource', href: 'https://outside.example/new?a=1&b=2' }, { label: 'Studio notes', href: '/notes' }]);
+        assert.equal(output.content.page_header.intro, 'Collection introduction.');
+        assert.equal(output.content.page_header.heading, before.page_header.heading);
+        assert.equal(output.content.show_page_header, false);
+        assert.equal(output.seo_title, 'SEO stays');
+        continue;
+      }
       const field = page.locator('[data-section-editor-card] textarea').first();
       await bounded(field.evaluate((e: HTMLTextAreaElement) => { e.value += ' edited'; e.dispatchEvent(new Event('input', { bubbles: true })); }), 'edit section');
       assert.ok(JSON.stringify((await save(await collect(), template)).content.sections).includes(' edited'));

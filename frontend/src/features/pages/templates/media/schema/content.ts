@@ -1,4 +1,4 @@
-import { resolveImageGalleryLayout } from '../layouts';
+import { resolveImageGalleryLayout } from '../layouts.ts';
 import type { ImageGalleryDisplay, ImageGalleryLink, ImageGallerySource, ImagePageHeader, ImageTemplateContent } from './types';
 
 export const DEFAULT_IMAGE_GALLERY_SOURCE: ImageGallerySource = {
@@ -62,6 +62,10 @@ function normalizePageHeader(value: unknown, fallback: ImagePageHeader = DEFAULT
 		eyebrow: asString(raw.eyebrow, fallback.eyebrow),
 		heading: asString(raw.heading, fallback.heading),
 		intro: asString(raw.intro, fallback.intro),
+		...(Array.isArray(raw.links) ? { links: raw.links.map(value => {
+			const link = asObject(value);
+			return { label: asString(link.label), href: asString(link.href) };
+		}) } : {}),
 	};
 }
 

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
-from pydantic import ConfigDict, Field, model_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 
 from app.schemas.media_vocabulary import MediaRole
 
@@ -19,10 +21,35 @@ class _MediaModel(StrictModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
+class MediaHeaderLink(_MediaModel):
+    """Public collection navigation, separate from Classic's section actions."""
+
+    label: str = Field(min_length=1)
+    href: str = Field(min_length=1)
+
+    @field_validator("href")
+    @classmethod
+    def safe_destination(cls, value: str) -> str:
+        path = value == "/" or (re.fullmatch(r"/(?:[A-Za-z0-9_~.\-]+/)*[A-Za-z0-9_~.\-]+/?", value)
+                                and all(part not in {".", ".."} for part in value.split("/")))
+        external = False
+        if re.fullmatch(r"https?://[^\s\\]+", value, re.IGNORECASE):
+            try:
+                url = urlsplit(value)
+                external = bool(url.hostname) and not url.username and not url.password
+                _ = url.port
+            except ValueError:
+                pass
+        if not path and not external:
+            raise ValueError("Link address must be a site path or http(s) URL")
+        return value
+
+
 class MediaPageHeader(_MediaModel):
     eyebrow: str = ""
     heading: str = "Gallery"
     intro: str = ""
+    links: list[MediaHeaderLink] = Field(default_factory=list, exclude_if=lambda value: not value)
 
 
 class MediaPageSource(_MediaModel):

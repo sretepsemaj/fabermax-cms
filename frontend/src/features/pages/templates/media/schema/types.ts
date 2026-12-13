@@ -2,6 +2,7 @@ export type ImagePageHeader = {
 	eyebrow: string;
 	heading: string;
 	intro: string;
+	links?: { label: string; href: string }[];
 };
 
 export type ImageSourceMode = 'all' | 'filtered';

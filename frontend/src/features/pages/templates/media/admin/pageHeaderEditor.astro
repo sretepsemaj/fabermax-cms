@@ -1,4 +1,5 @@
 ---
+import HeaderLinks from './headerLinks.astro';
 import AdminSection from '../../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../../components/admin/fields/Input.astro';
@@ -44,5 +45,6 @@ const content = normalizeImageTemplateContent(page.content);
 		<AdminField label={t('admin.pages.edit.templates.media.page_header.intro', 'Intro')} forId="image-page-header-intro">
 			<AdminTextarea id="image-page-header-intro" rows={4} value={content.page_header.intro} placeholder={t('admin.pages.edit.templates.media.page_header.intro_placeholder', 'A short intro for this gallery.')} data-image-header-field="intro" />
 		</AdminField>
+		{pictureFirst && <HeaderLinks links={content.page_header.links ?? []} />}
 	</div>
 </AdminSection>

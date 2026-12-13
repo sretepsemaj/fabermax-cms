@@ -1,4 +1,5 @@
 import { pageContext, type PageOptions } from '../page-head.ts';
+import { headerIntro, headerLinks, type MediaHeaderLink } from './header.ts';
 import { hiddenTitleStyles } from '../title.ts';
 import { screensCss } from '../../screens/screens.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';
@@ -65,13 +66,13 @@ export const mediaPieceTemplate = defineTemplate({
  * @clause DES-GAL-1
  */
 export interface MediaIndexCategory { name: string; path: string; image?: string }
-/** @clause DES-TTL-1 */
-export interface MediaIndexContent { title: string; categories: MediaIndexCategory[]; show_page_header?: boolean }
+/** @clause DES-GAL-2, DES-TTL-1 */
+export interface MediaIndexContent { title: string; intro?: string; links?: MediaHeaderLink[]; categories: MediaIndexCategory[]; show_page_header?: boolean }
 /**
  * category names a library category; no per-page pieces list.
- * @clause DES-TTL-1
+ * @clause DES-GAL-2, DES-TTL-1
  */
-export interface MediaCategoryContent { title: string; intro?: string; category: string; show_page_header?: boolean }
+export interface MediaCategoryContent { title: string; intro?: string; links?: MediaHeaderLink[]; category: string; show_page_header?: boolean }
 
 const escape = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const text = (value: unknown, field: string): string => {
@@ -81,13 +82,14 @@ const text = (value: unknown, field: string): string => {
 
 /** Render all matching pieces, or title/chrome alone for an empty category.
  * URL routing policy belongs to the caller.
- * @clause DES-GAL-1, DES-MOT-1, DES-TPL-1, DES-TPL-2, DES-TPL-5, DES-TTL-1
+ * @clause DES-GAL-1, DES-GAL-2, DES-MOT-1, DES-TPL-1, DES-TPL-2, DES-TPL-5, DES-TTL-1
  */
 export async function renderMediaCategory(site: SkinSite, library: Library, content: MediaCategoryContent, imageUrl: (image: LibraryImage) => string, askUrl: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(mediaCategoryTemplate, content);
   if (diagnostics.length) throw new Error(diagnostics.map(d => d.message).join('; '));
   text(content.title, 'title'); text(content.category, 'category');
   if (content.intro !== undefined && typeof content.intro !== 'string') throw new Error('Media: invalid intro');
+  const links = headerLinks(content.links);
   const scenes = library.images.filter(image => image.piece !== undefined && image.category === content.category).map(image => {
     const field = `image ${image.id}`;
     text(image.id, `${field}.id`);
@@ -101,16 +103,17 @@ export async function renderMediaCategory(site: SkinSite, library: Library, cont
   }).join('');
   const titleOff = content.show_page_header === false;
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + galleryCss + (titleOff ? hiddenTitleStyles : ''));
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title${titleOff && !content.intro?.trim() ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${escape(content.title)}</h1>${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${escape(content.intro)}</p>`}</section>${scenes ? `<main data-gallery-track><div data-gallery-stage>${scenes}</div></main>` : '<main></main>'}${pictureFirst.sharedFooter(site)}${scenes ? `<script>${galleryScrollScript()}</script>` : ''}</body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title${titleOff && !content.intro?.trim() && !links ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${escape(content.title)}</h1>${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${escape(content.intro)}</p>`}${links}</section>${scenes ? `<main data-gallery-track><div data-gallery-stage>${scenes}</div></main>` : '<main></main>'}${pictureFirst.sharedFooter(site)}${scenes ? `<script>${galleryScrollScript()}</script>` : ''}</body></html>`, options);
 }
 
 /** Render ordered covers with ordinary, unchanged site links.
- * @clause DES-GAL-1, DES-TPL-1, DES-TTL-1
+ * @clause DES-GAL-1, DES-GAL-2, DES-TPL-1, DES-TTL-1
  */
 export async function renderMediaIndex(site: SkinSite, library: Library, content: MediaIndexContent, imageUrl: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(mediaIndexTemplate, content);
   if (diagnostics.length) throw new Error(diagnostics.map(d => d.message).join('; '));
   text(content.title, 'title');
+  const introduction = headerIntro(content.intro) + headerLinks(content.links);
   const covers = content.categories.map((category, i) => {
     const field = `categories[${i}]`;
     if (!category || typeof category !== 'object' || Array.isArray(category)) throw new Error(`Media: invalid ${field}`);
@@ -126,7 +129,7 @@ export async function renderMediaIndex(site: SkinSite, library: Library, content
   }).join('');
   const titleOff = content.show_page_header === false;
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Media + (content.categories.some(category => category.image === undefined) ? '\n.m-empty { display: grid; align-items: center; align-self: start; min-height: 44px; min-width: 0; text-decoration: underline !important; }\n' : '') + (titleOff ? hiddenTitleStyles : ''));
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title${titleOff ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${escape(content.title)}</h1></section><main class="m-index">${covers}</main>${pictureFirst.sharedFooter(site)}<script>${mediaIndexScript()}</script></body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title${titleOff && !introduction ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${escape(content.title)}</h1>${introduction}</section><main class="m-index">${covers}</main>${pictureFirst.sharedFooter(site)}<script>${mediaIndexScript()}</script></body></html>`, options);
 }
 
 /**

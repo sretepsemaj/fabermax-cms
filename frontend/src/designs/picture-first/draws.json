@@ -38,7 +38,7 @@
       "home": {"schema": true, "sections": true},
       "content": {"schema": true, "show_page_header": true, "sections": true},
       "contact": {"schema": true, "show_page_header": true, "sections": true},
-      "media": {"show_page_header": true, "page_header": {"heading": true, "intro": true}}
+      "media": {"show_page_header": true, "page_header": {"heading": true, "intro": true, "links": true}}
     },
     "home": {
       "slot_section.gallery_strip": {"photos": [{"photo": "image", "title": true, "label": true}]},

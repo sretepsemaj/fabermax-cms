@@ -10,6 +10,12 @@ function readPageHeader(editor: HTMLElement): Record<string, unknown> {
 		if (!key) return;
 		header[key] = asInputValue(field);
 	});
+	if (editor.dataset.pictureFirst === 'true') {
+		header.links = Array.from(editor.querySelectorAll('[data-header-link]')).map(row => ({
+			label: asInputValue(row.querySelector('[data-header-link-label]')),
+			href: asInputValue(row.querySelector('[data-header-link-address]')),
+		}));
+	}
 	return header;
 }
 

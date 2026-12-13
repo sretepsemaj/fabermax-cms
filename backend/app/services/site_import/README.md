@@ -6,7 +6,7 @@ status: current
 
 # Site import
 
-**Status:** Saved-copy import (IMP-SAV-1), Picture First page fidelity (IMP-PAG-1/2/3) and draw-before-save (IMP-PF-1) are built with focused checks passing. Their clauses remain Planned because the FAS docs tool cannot cite Python yet. R3-001 is the explicit gallery menu-place limit below. IMP-SEO-1/2 are implemented and remain Planned for the same documentation-tool limitation.
+**Status:** Saved-copy import (IMP-SAV-1), Picture First page fidelity (IMP-PAG-1/2/3/4/5) and draw-before-save (IMP-PF-1) are built with focused checks passing. Their clauses remain Planned because the FAS docs tool cannot cite Python yet. R3-001 is the explicit gallery menu-place limit below. IMP-SEO-1/2 are implemented and remain Planned for the same documentation-tool limitation.
 **Spec:** [Moving a site into FaberMax](site-import.md)
 The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py).
 
@@ -25,6 +25,10 @@ The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py
 | `folder/` | Artist-owned file imports |
 | `apply/` | Classic/starter/outline mapping, Picture First source-led mapping and shared validated writer |
 | `apply/prepared.py` | Read-only upload/page preparation, reserved identities and their persistence |
+| `apply/descriptions.py` | Source-priority picture descriptions and page/part review advice |
+| `apply/text_chunks.py` | Whole-word rich-text splitting within serialized field limits |
+| `apply/collection_header.py` | Hub words and links, with existing document acquisition/rewriting |
+| `squarespace/fidelity_structure.py` | Layout/content classification and source structure |
 | `apply/seo.py` | Factual bounded draft SEO, collisions, defaults and retained-source summary |
 | `apply/drawing.py` | Prospective visitor snapshot, real checker and picture-first-check.json |
 | `apply/visibility.py` | Compare imported words and resolved images to each route's HTML |
@@ -91,6 +95,46 @@ refused; content rejection still returns 0 for a completed preview, while operat
 return 1. Apply rejection returns 1 before destructive work, even with --fresh or --replace.
 No rollback-based staging, target-site files or rows are used to check a prospective import.
 Those earlier checks cover fidelity and the drawing gate; the SEO-focused checks below cover the additional draft metadata and private review state.
+
+## Saved-copy fidelity corrections — fab-fmcms-30
+
+Layout, moved-image, spacer and divider wrappers do not create omission failures; real
+unsupported descendants still do. Missing picture descriptions use source title, nearby
+section heading or numbered page/site words. Generated descriptions are advice records in
+not-moved.json (`description written, please check`, with page, part and actual text), not
+`not moved:` failures. They are prepared before drawing and persisted unchanged, without
+inventing Home captions. Long prose uses paragraph-first bounded rich-text chunks, with
+sentence/whole-word fallback for oversized paragraphs and adjacent pictured-text spill.
+The four-story-picture limit and draw-before-save checker are unchanged.
+
+Collection hubs keep their captions in page_header.intro and their non-cover links in
+page_header.links. Documents use the existing acquisition and rewriting helpers. Classic
+imports retain their separate mapping and link shapes.
+
+Executed focused evidence: backend/tests/services/site_import/test_fidelity_corrections.py;
+backend/tests/utils/scripts/test_import_squarespace_fidelity.py;
+backend/tests/services/site_import/test_picture_first.py;
+backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py;
+backend/tests/utils/scripts/test_import_squarespace_picture_first.py;
+backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py;
+backend/tests/utils/scripts/test_import_squarespace.py;
+backend/tests/schemas/page_content/test_collection_links.py;
+backend/tests/schemas/page_content/test_media.py. These use synthetic/fake-network sources
+and temporary databases, including actual live/saved preview/apply and the real checker.
+Git metadata still points to an unavailable external worktree; it was not altered.
+
+All three supplied fab-fmcms-30 acceptance commands ran once. Collection drawing/editor
+acceptance passed (including actual action payload persistence, strict backend validation,
+five-screen browser checks, frozen base comparison and unchanged fingerprints). Clause
+history/Astro acceptance passed with zero errors and warnings. Import acceptance reported
+16 passed and two failures: both live/saved cases passed their real CLI preview/apply,
+checker, ordered descriptions/reports/text, omission and persisted hub/document assertions,
+then failed at the additional redraw call. Its read-only test_import.py line 140 uses
+Path(__file__).resolve().parents[5]/frontend, resolving outside the copied worktree to
+/tmp/<acceptance-run>/frontend instead of /tmp/<acceptance-run>/work/frontend. The resulting
+FileNotFoundError is an acceptance-path blocker, not recorded as a pass. Acceptance files
+and the export service were not modified or bypassed. The four fixed full checks remain
+FAS's post-commit responsibility; missing external Git metadata prevents a local commit.
 
 ## SEO and private review — fab-fmcms-28
 

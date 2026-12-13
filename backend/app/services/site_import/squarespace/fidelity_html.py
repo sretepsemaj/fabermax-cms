@@ -6,22 +6,25 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin
 
 from app.schemas.site_import import ImportBlock, ImportLink
+from app.services.site_import.squarespace.fidelity_structure import Node, Structure
 
 _BREAKS = {"p", "div", "section", "li", "blockquote", "figure", "h1", "h2", "h3", "h4", "h5", "h6"}
 _SKIP = {"script", "style", "template", "noscript", "form", "button", "svg"}
 _VOID = {"img", "input", "br", "hr", "meta", "link", "source", "embed"}
 _INLINE = {"a", "strong", "em", "b", "i", "u", "sup", "sub"}
-_SUPPORTED = {"html", "image", "gallery", "markdown", "form", "spacer", "text"}
+
 
 
 class FidelityHTML(HTMLParser):
-    def __init__(self, base: str) -> None:
+    def __init__(self, base: str, structure: Structure) -> None:
         super().__init__(convert_charrefs=True)
         self.base = base
+        self.nodes = iter(structure.starts)
+        self.image_context = _image_context(structure)
         self.blocks: list[ImportBlock] = []
         self.links: list[ImportLink] = []
         self.omissions: list[dict[str, str]] = []
-        self.stack: list[tuple[str, bool, bool]] = []
+        self.stack: list[tuple[str, bool, str]] = []
         self.text: list[str] = []
         self.markup: list[str] = []
         self.kind = "paragraph"
@@ -39,20 +42,14 @@ class FidelityHTML(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
         skipped = any(s for _, s, _ in self.stack)
-        reported = any(r for _, _, r in self.stack)
-        reason = "form" if tag == "form" else ""
-        for cls in (values.get("class") or "").split():
-            if cls == "sqs-block-form":
-                reason = "form"
-            elif cls.startswith("sqs-block-") and cls.removeprefix("sqs-block-") not in _SUPPORTED:
-                reason = cls.removeprefix("sqs-block-")
-        if tag in {"iframe", "video", "audio", "object", "embed", "table"}:
-            reason = reason or tag
+        node = next(self.nodes)
+        reason = node.omission()
+        reported = any(r == reason or (r in {"embed", "video", "audio"} and reason in {"iframe", "object", "embed"}) for _, _, r in self.stack)
         if reason and not reported and not skipped:
             self.omissions.append({"reason": f"not moved: {reason}",
                                    "part": values.get("id") or f"{tag}-{len(self.omissions) + 1}"})
         if tag not in _VOID:
-            self.stack.append((tag, skipped or tag in _SKIP, reported or bool(reason)))
+            self.stack.append((tag, skipped or tag in _SKIP, reason))
         if skipped or tag in _SKIP:
             self.flush()
             return
@@ -67,7 +64,10 @@ class FidelityHTML(HTMLParser):
             url = values.get("data-src") or values.get("data-image") or values.get("src")
             if url:
                 self.blocks.append(ImportBlock(type="image", image_url=urljoin(self.base, url),
-                                               alt=values.get("alt") or "", href=self.href))
+                                               alt=values.get("alt") or "", href=self.href,
+                                               source_id=self.image_context[id(node)][0],
+                                               source_data={"title": values.get("title") or "",
+                                                            "nearby_heading": self.image_context[id(node)][1]}))
         elif tag == "a":
             self.href = values.get("href") or ""
             self.link_words = []
@@ -101,8 +101,37 @@ class FidelityHTML(HTMLParser):
             self.link_words.append(data)
 
 
+def _image_context(structure: Structure) -> dict[int, tuple[str, str]]:
+    positions = {id(node): index for index, node in enumerate(structure.starts)}
+    sections: dict[int, int | None] = {}
+    parts: dict[int, str] = {}
+
+    def visit(node: Node, section: int | None = None, part: str = "") -> None:
+        if node.tag == "section" or "page-section" in node.attrs.get("class", "").split():
+            section = id(node)
+        part = node.attrs.get("id") or part
+        sections[id(node)] = section
+        parts[id(node)] = part
+        for child in node.nodes():
+            visit(child, section, part)
+
+    visit(structure.root)
+    headings = [node for node in structure.starts if node.tag in {"h1", "h2", "h3", "h4", "h5", "h6"} and node.words()]
+    result = {}
+    for node in structure.starts:
+        if node.tag != "img":
+            continue
+        position = positions[id(node)]
+        same = [heading for heading in headings if sections[id(node)] is not None and sections[id(heading)] == sections[id(node)]]
+        preceding = [heading for heading in headings if positions[id(heading)] < position
+                     and sections[id(heading)] is None]
+        heading = min(same, key=lambda h: abs(positions[id(h)] - position)) if same else (preceding[-1] if preceding else None)
+        result[id(node)] = (parts[id(node)] or f"picture-{position + 1}", heading.words() if heading else "")
+    return result
+
+
 def read_fidelity_html(html: str, base: str) -> FidelityHTML:
-    reader = FidelityHTML(base)
+    reader = FidelityHTML(base, Structure(html))
     reader.feed(html)
     reader.close()
     reader.flush()

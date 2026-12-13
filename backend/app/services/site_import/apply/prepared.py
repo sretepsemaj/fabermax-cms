@@ -38,9 +38,11 @@ from app.services.media.documents import (
 from app.services.media.images._processing import open_uploaded_image
 from app.services.media.images._staging import stage_webp_image
 from app.services.media.images.uploads import new_file_base
+from app.services.site_import.apply.descriptions import prepare_descriptions
 from app.services.site_import.apply.fresh import _removable
 from app.services.site_import.apply.seo import prepare_seo
 from app.services.site_import.apply.specs import ApplySpec, DocumentSpec
+from app.services.site_import.apply.text_chunks import bounded_sections
 from app.services.site_import.apply.writer import (
     _download_url,
     earlier_import_images,
@@ -97,6 +99,9 @@ class PreparedImport:
 def prepare_import(db: Session, spec: ApplySpec, fetcher: Fetcher, *, fresh: bool, replace: bool) -> PreparedImport:
     prepared = PreparedImport()
     site = active_site(db)
+    cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site.id))
+    identity = cfg.identity_json if cfg else {}
+    prepare_descriptions(spec, identity.get("site_name") or site.name)
     previous = list(db.scalars(select(Media).where(Media.site_id == site.id, Media.is_deleted.is_(False))))
     removed = {m.id for m in earlier_import_images(db, spec)} if replace else set()
     if fresh:
@@ -145,12 +150,12 @@ def prepare_import(db: Session, spec: ApplySpec, fetcher: Fetcher, *, fresh: boo
         prepared.documents[document.key] = document, raw, path
         documents[document.key] = path
     existing = {} if fresh else {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == site.id))}
-    cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site.id))
-    identity = cfg.identity_json if cfg else {}
     seo, prepared.seo_defaults, prepared.seo_summary = prepare_seo(spec, identity.get("site_name") or site.name, existing)
     ids = {p.path: existing[p.path].id if p.path in existing else -i for i, p in enumerate(spec.pages, 1)}
     for page in spec.pages:
         raw_fields = {**resolved_page_fields(page, spec, stored, documents), **seo[page.path]}
+        if page.template in {"content", "contact"}:
+            raw_fields["content"]["sections"] = bounded_sections(raw_fields["content"].get("sections", []))
         prepared.expected[page.path] = raw_fields
         try:
             fields = prepare_create_fields(CmsPageCreate.model_validate(raw_fields))
