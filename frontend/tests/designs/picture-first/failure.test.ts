@@ -58,7 +58,9 @@ test('DES-ALL-2: structured Mary mapping and portable reason strings are additiv
 test('DES-ALL-2: nested validators retain the CMS section, not a scene or photo index', async () => {
   const cases: [any, MappingReason][] = [
     [{ sections: [{ body: 'Words', image: { path: '/missing' } }] }, 'missing_photo'],
-    [{ sections: [{ body: '', image: {} }] }, 'missing_text'],
+    // DES-ORD-1: a picture may stand alone; with a heading it still needs words.
+    [{ sections: [{ heading: 'Heading', body: '', image: {} }] }, 'missing_text'],
+    [{ sections: [{ body: '', image: {} }] }, 'missing_photo'],
     [{ sections: [null] }, 'invalid_value'],
     [{ sections: Array.from({ length: 5 }, () => ({})) }, 'too_many_pictures'],
   ];

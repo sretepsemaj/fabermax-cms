@@ -3,6 +3,7 @@
 // layout's HTML and CSS. The slots come from the backend, which compiles the
 // layout on save; after a layout change, saving brings the new fields.
 import { escapeHtml, imageFields, mediaLabel, uploadCollection, uploadMediaRole } from './fields';
+import { paragraphField, paragraphHelpHtml } from './paragraphHelp';
 import { orionChangeHtml } from './orion';
 import { linkFieldHtml, linkHref, type SitePage } from './slotLink';
 import { pictureCapacityFull } from './pictureLimit';
@@ -42,12 +43,13 @@ function valueField(slot: SlotDef, value: unknown, options: SlotEditorOptions, g
 	const exampleText = guide.examples?.[path] ?? '';
 	const example = exampleText ? `<span class="text-xs font-normal text-[var(--site-color-text-muted)]">Example: ${escapeHtml(exampleText)}</span>` : '';
 	const name = guide.labels?.[path] ?? label(slot.name);
+	const linkHelp = paragraphHelpHtml(!!options.pictureFirst && options.template !== 'home' && paragraphField(slot.name));
 	const title = `<div class="grid gap-0.5"><div class="text-sm font-semibold">${escapeHtml(name)}</div>${hint}</div>`;
 	if (slot.kind === 'text') {
-		return `${head}<label class="grid gap-1 text-sm font-semibold">${escapeHtml(name)}${hint}<input class="${field} font-normal" maxlength="300" data-slot-input value="${escapeHtml(value)}" />${example}</label></div>`;
+		return `${head}<label class="grid gap-1 text-sm font-semibold">${escapeHtml(name)}${hint}<input class="${field} font-normal" maxlength="300" data-slot-input value="${escapeHtml(value)}" />${linkHelp}${example}</label></div>`;
 	}
 	if (slot.kind === 'rich_text') {
-		return `${head}<label class="grid gap-1 text-sm font-semibold">${escapeHtml(name)}${hint}<textarea class="${field} font-normal" rows="5" maxlength="5000" data-slot-input data-preserve-text>${escapeHtml(value)}</textarea><span class="text-xs font-normal text-[var(--site-color-text-muted)]">A blank line starts a new paragraph.</span>${example}</label></div>`;
+		return `${head}<label class="grid gap-1 text-sm font-semibold">${escapeHtml(name)}${hint}<textarea class="${field} font-normal" rows="5" maxlength="5000" data-slot-input data-preserve-text>${escapeHtml(value)}</textarea><span class="text-xs font-normal text-[var(--site-color-text-muted)]">A blank line starts a new paragraph.</span>${linkHelp}${example}</label></div>`;
 	}
 	if (slot.kind === 'image') {
 		const image = asObject(value);

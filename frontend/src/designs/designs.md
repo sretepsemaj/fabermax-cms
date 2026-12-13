@@ -37,6 +37,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Picture First everywhere](#picture-first-everywhere) | DES-ORD-1, DES-ALL-1, DES-ALL-2, DES-ALL-3, DES-ALL-4, DES-TPL-6 | 5 Current, 1 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
 | [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1, DES-GAL-2 | 3 Current |
+| [Links in text](#links-in-text) | DES-LNK-1 | 1 Current |
 
 ## Screens
 
@@ -598,7 +599,8 @@ A content or contact page of a Picture First site MAY hold its picture sections 
 sections in any order: text before, between or after the pictures, drawn in that order on all
 five screens (DES-SCR-1). It MAY hold at most four picture sections; the admin MUST NOT let a
 fifth be added, and the backend MUST refuse to save one with a message saying so, so a page never
-fails to draw because of either.
+fails to draw because of either. A picture section MAY stand on its own, with no heading and
+no words; a picture section with a heading MUST still have words.
 
 *Why:* a moved site keeps its pages as they were, and text before a picture today sends the whole
 page to Classic; four pictures is plenty for a content page, but the limit must be kept where the
@@ -838,3 +840,20 @@ Architectural Series is sold out", and a link to Ventana Fine Art's collection o
 first dry run of her import found Picture First would drop them.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/header.ts` `headerIntro`, `headerLinks`, `MediaHeaderLink`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`, `MediaIndexContent`, `MediaCategoryContent`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; frontend/src/features/pages/templates/media/admin/headerLinks.astro; frontend/src/features/pages/templates/media/admin/templateEditor.ts; frontend/src/features/pages/templates/media/admin/json/readImageJson.ts; frontend/src/features/pages/templates/media/schema/content.ts; backend/app/schemas/page_content/media.py; backend/app/services/site_import/apply/collection_header.py · Spans: `frontend/src/features/pages`, `frontend/src/features/export`, `backend/app/schemas/page_content`, `backend/app/cms`, `backend/app/services/cms_pages`, `backend/app/services/site_import` · Verified by: `frontend/tests/designs/picture-first/collection-header.test.ts` "DES-GAL-2: optional header bytes, safety, callbacks, normalization and CMS routing", "DES-GAL-2: collection words and links precede covers on five screens with hidden title" (synthetic Chromium checks, all five sizes and both motion settings, escaped intro/labels, rejected unsafe destinations, ordinary document-path callbacks and unchanged external URLs); `frontend/tests/features/pages/admin/page-title-editor.test.ts` "DES-TTL-1: real editor events and action normalization preserve the title choice" (actual Picture First form add/edit/remove links and intro, existing action, retained heading/title visibility/SEO, unchanged Classic controls); backend/tests/schemas/page_content/test_collection_links.py (strict backend destinations and required labels, actual page-service persistence and unchanged Classic default shapes); backend/tests/utils/scripts/test_import_squarespace_fidelity.py (synthetic live/saved hub captions, escaped external URLs, stored documents, unchanged real checker and checked/saved equality); `frontend/tests/designs/picture-first/home-gallery.test.ts`; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (existing complete-document fingerprints retained unchanged). All named checks executed and passed; no real source or database was used.
+
+## Links in text
+
+### DES-LNK-1
+
+**Text can hold links inside its sentences.**
+Wherever Picture First draws words as paragraphs, a link written as `[words](address)` MUST be
+drawn as those words, linked, inside the sentence, on all five screens, for visitors and in the
+export alike. The address MUST be a page of the site, an `http` or `https` address, an email
+(`mailto:`) or a phone number (`tel:`); anything else, or a bracket that is not a whole link, is
+drawn as the words exactly as written. Nothing else in the text becomes markup. The admin's text
+boxes MUST say how to write a link.
+
+*Why:* Mary's About page links "( full bio )", Selected Press, Joyce Robins and Ventana Fine Art,
+the gallery that holds her work, inside its sentences; Picture First could only show the words.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/text.ts` `inlineHtml`, `inlineAddress`, `bodyHtml`, `renderTextSections`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/templates/media/header.ts` `headerIntro`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/page-head.ts` `pageContext`; frontend/src/features/pages/sections/admin/editor/paragraphHelp.ts (paragraphHelpHtml, helpTypedParagraphs); frontend/src/features/pages/sections/admin/editor/slot.ts and cards.ts; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; backend/app/services/site_import/apply/plain_text.py · Spans: `frontend/src/features/pages`, `backend/app/services/site_import` · Verified by: `frontend/tests/designs/picture-first/sentence-links.test.ts` (strict whole tokens, literal unsafe/partial syntax, escaped labels/attributes, year rows and unchanged paragraph separators; all paragraph paths in Chromium at 390x844, 844x390, 820x1180, 1180x820 and 1440x900, both motion preferences); `frontend/tests/features/pages/public/sentence-links.test.mjs` (actual visitor response and real export checker with one prefix transformation); `frontend/tests/features/pages/admin/draws-editor.test.mjs` (compiled Picture First controls, nested and newly added paragraph help, media introductions, typed fields and unchanged Classic forms/action serialization); `frontend/tests/designs/picture-first/templates/content.test.ts`, `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts`, `frontend/tests/designs/picture-first/home-gallery.test.ts`, `frontend/tests/designs/picture-first/picture-order.test.ts`, `frontend/tests/designs/picture-first/collection-header.test.ts` (existing complete-document fingerprints and no-link behavior retained without recapture). All named focused checks executed and passed; Astro check reported zero errors and warnings. Paragraph drawing uses the existing link styles and document context; no stylesheet or motion script changed.

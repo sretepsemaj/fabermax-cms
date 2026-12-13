@@ -20,7 +20,7 @@ or an area to go to its rules below.
 |-----------------------------|---------------------------------------------------------------|---|---|----|---|
 | [media](#media)             | [Details](#details)                                           | 2 | 0 | 2  | 0 |
 | [site_import](#site_import) | [Saved copy](#saved-copy)                                     | 1 | 0 | 1  | 0 |
-|                             | [Every page as it was](#every-page-as-it-was)                 | 5 | 0 | 5  | 0 |
+|                             | [Every page as it was](#every-page-as-it-was)                 | 6 | 0 | 6  | 0 |
 |                             | [Picture First from the start](#picture-first-from-the-start) | 1 | 0 | 1  | 0 |
 |                             | [Search engines](#search-engines)                             | 2 | 0 | 2  | 0 |
 | [designs](#designs)         | [Screens](#screens)                                           | 1 | 1 | 0  | 0 |
@@ -40,6 +40,7 @@ or an area to go to its rules below.
 |                             | [Picture First everywhere](#picture-first-everywhere)         | 6 | 5 | 1  | 0 |
 |                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
 |                             | [Moved sites](#moved-sites)                                   | 3 | 3 | 0  | 0 |
+|                             | [Links in text](#links-in-text)                               | 1 | 1 | 0  | 0 |
 
 ## Every clause
 
@@ -83,6 +84,7 @@ Written in [site-import.md, Every page as it was](backend/app/services/site_impo
 | <a id="imp-pag-3"></a>[IMP-PAG-3](backend/app/services/site_import/site-import.md#imp-pag-3) | `b348801d821f` | Planned | What cannot move is kept as words and listed. | — |
 | <a id="imp-pag-4"></a>[IMP-PAG-4](backend/app/services/site_import/site-import.md#imp-pag-4) | `5286187f98c2` | Planned | Every imported picture has a description. | — |
 | <a id="imp-pag-5"></a>[IMP-PAG-5](backend/app/services/site_import/site-import.md#imp-pag-5) | `6579776cb1b1` | Planned | Long text moves whole. | — |
+| <a id="imp-pag-6"></a>[IMP-PAG-6](backend/app/services/site_import/site-import.md#imp-pag-6) | `2b78dd2fc2af` | Planned | Imported words are plain words, with their links kept in place. | — |
 
 History, newest first:
 
@@ -93,6 +95,7 @@ History, newest first:
 - 2026-12-13 [IMP-PAG-3](#imp-pag-3) Built (fab-fmcms-26, @f0a99d74eecf): Retain surrounding words and report forms, overflow pictures and unsupported blocks by page in final summaries and new-run not-moved.json; focused preview/apply and read-only saved-run checks pass.
 - 2026-12-13 [IMP-PAG-4](#imp-pag-4) Built (fab-fmcms-30, @5286187f98c2): Fill genuinely missing descriptions from source words and effective site identity before drawing, report actual generated text by page and part, and save the checked values without invented captions.
 - 2026-12-13 [IMP-PAG-5](#imp-pag-5) Built (fab-fmcms-30, @6579776cb1b1): Split serialized rich text at paragraphs, sentences and whole words within existing limits, retaining anchors and adjacent pictured-text spill; focused no-loss and four-picture checks pass.
+- 2026-12-13 [IMP-PAG-6](#imp-pag-6) Built (fab-fmcms-31, @2b78dd2fc2af): Write plain paragraphs and sentence links, rewrite reserved page/item identities inside site_import, retain documents and report unsafe links; focused live/saved drawing, token-safe splitting and Classic regressions pass.
 
 #### Picture First from the start
 
@@ -100,10 +103,11 @@ Written in [site-import.md, Picture First from the start](backend/app/services/s
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-pf-1"></a>[IMP-PF-1](backend/app/services/site_import/site-import.md#imp-pf-1) | `9697351fd658` | Planned | An import into a Picture First site is checked before anything is saved. | — |
+| <a id="imp-pf-1"></a>[IMP-PF-1](backend/app/services/site_import/site-import.md#imp-pf-1) | `cf24e4e4a395` | Planned | An import into a Picture First site is checked before anything is saved. | — |
 
 History, newest first:
 
+- 2026-12-13 [IMP-PF-1](#imp-pf-1) Rebuilt (fab-fmcms-31, @cf24e4e4a395): Reject visible code and unconverted drawable links with page/section/part identity while counting actual anchor labels; real pre-mutation gate and exact state-preservation checks pass.
 - 2026-12-13 [IMP-PF-1](#imp-pf-1) Built (fab-fmcms-27, @9697351fd658): Added read-only prospective visitor snapshots with reserved file identities, real drawing and HTML content comparisons before mutation; focused live/saved, preview, refusal/preservation and checker compatibility checks pass.
 
 #### Search engines
@@ -412,7 +416,7 @@ Written in [designs.md, Picture First everywhere](frontend/src/designs/designs.m
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-ord-1"></a>[DES-ORD-1](frontend/src/designs/designs.md#des-ord-1) | `a477c78457ef` | Current | Pictures and text may come in any order. | [mapSections](frontend/src/designs/picture-first/sections.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
+| <a id="des-ord-1"></a>[DES-ORD-1](frontend/src/designs/designs.md#des-ord-1) | `3402fd945d45` | Current | Pictures and text may come in any order. | [mapSections](frontend/src/designs/picture-first/sections.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
 | <a id="des-all-1"></a>[DES-ALL-1](frontend/src/designs/designs.md#des-all-1) | `a3012cf426e8` | Current | A Picture First site never shows a Classic page; visitors get the last good version. | [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts) |
 | <a id="des-all-2"></a>[DES-ALL-2](frontend/src/designs/designs.md#des-all-2) | `b6f44725d183` | Current | When a page cannot be drawn, everyone who needs to know is told. | [MappingError](frontend/src/designs/picture-first/page-photos.ts), [pagePhotos](frontend/src/designs/picture-first/page-photos.ts), [ownerFailureMessage](frontend/src/designs/picture-first/failure.ts), [mapSections](frontend/src/designs/picture-first/sections.ts), [sectionsOf](frontend/src/designs/picture-first/sections.ts), [mappedLink](frontend/src/designs/picture-first/sections.ts), [homePhotos](frontend/src/designs/picture-first/home-photos.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts), [SitePageResult](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-all-3"></a>[DES-ALL-3](frontend/src/designs/designs.md#des-all-3) | `cb165f91e7b0` | Current | The admin offers only what Picture First draws. | [pictureFirstDraws](frontend/src/designs/picture-first/draws.ts), [sectionDraws](frontend/src/designs/picture-first/draws.ts), [projectDrawn](frontend/src/designs/picture-first/draws.ts), [projectSection](frontend/src/designs/picture-first/draws.ts), [projectMedia](frontend/src/designs/picture-first/draws.ts), [mapSections](frontend/src/designs/picture-first/sections.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
@@ -428,6 +432,7 @@ History, newest first:
 - 2026-12-13 [DES-ALL-4](#des-all-4) Built (fab-fmcms-25, @a12fbc045a8f): Check every required snapshot address before Astro, preserve structured page failures and run-local cleanup, retain Picture First 404 through shaping and verify offline static output plus Classic and demo compatibility.
 - 2026-12-13 [DES-ALL-4](#des-all-4) Built (fab-fmcms-25, @5bf1ab290df2): Fix R3-001 by rejecting visitor-export footer load failures with structured page issues instead of default-footer HTML.
 - 2026-12-13 [DES-ALL-4](#des-all-4) Rebuilt (fab-fmcms-25, @5bf1ab290df2): Add the rejected-footer response regression and preserve live and preview footer behavior.
+- 2026-12-13 [DES-ORD-1](#des-ord-1) Rebuilt (fab-fmcms-31, @3402fd945d45): Let a picture section stand alone with no heading or words, still refusing a headed picture without words; failure test updated.
 - 2026-12-12 [DES-ALL-1](#des-all-1) Rebuilt (fab-fmcms-23, @4b7071e680ee): Carry original failure metadata into existing recovery logging while preserving copies, headers, absence precedence, member bars, serialization, retries and exemptions.
 - 2026-12-12 [DES-ALL-1](#des-all-1) Built (fab-fmcms-22, @863eecd7464b): Complete unpublished-address precedence with a content-free internal projection and serialize copy writes per tenant/address so successful hash deduplication cannot conceal reverse-completion overwrites.
 - 2026-12-12 [DES-ALL-1](#des-all-1) Built (fab-fmcms-22, @4d918bb89551): Keep atomic tenant-address database copies through an internal host-guarded boundary and serve kept HTML or a portable Picture First 404 on visitor drawing failures without Classic fallback.
@@ -479,3 +484,15 @@ History, newest first:
 - 2026-12-12 [DES-HOM-1](#des-hom-1) Rebuilt (fab-fmcms-22, @7802ddd46df6): Retain portable Home mapping and failure semantics while the shared visitor adapter uses the guarded page projection and serialized durable saves.
 - 2026-12-12 [DES-HOM-1](#des-hom-1) Rebuilt (fab-fmcms-22, @dcdc7ffcbf38): Clarify that portable Home MappingError results recover through copies or Picture First not-found for ordinary visitors without changing exempt renderer semantics.
 - 2026-12-12 [DES-HOM-1](#des-hom-1) Built (fab-fmcms-20, @51127f9ce9c1): Draw one to twelve explicitly validated own Home photos with independent optional words, unchanged Home link and Featured bytes, cross-fades and reduced-motion Next picture.
+
+#### Links in text
+
+Written in [designs.md, Links in text](frontend/src/designs/designs.md#links-in-text).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-lnk-1"></a>[DES-LNK-1](frontend/src/designs/designs.md#des-lnk-1) | `3cc1cbd3f317` | Current | Text can hold links inside its sentences. | [inlineHtml](frontend/src/designs/picture-first/templates/content/text.ts), [inlineAddress](frontend/src/designs/picture-first/templates/content/text.ts), [bodyHtml](frontend/src/designs/picture-first/templates/content/text.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [headerIntro](frontend/src/designs/picture-first/templates/media/header.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [pageContext](frontend/src/designs/picture-first/templates/page-head.ts) |
+
+History, newest first:
+
+- 2026-12-13 [DES-LNK-1](#des-lnk-1) Built (fab-fmcms-31, @3cc1cbd3f317): Draw safe sentence links through shared escaping and page context, add per-paragraph Picture First editor help, and verify visitor/export responses, all five screens and both motion settings without recapturing no-link fingerprints.

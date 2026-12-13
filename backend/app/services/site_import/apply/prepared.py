@@ -38,11 +38,13 @@ from app.services.media.documents import (
 from app.services.media.images._processing import open_uploaded_image
 from app.services.media.images._staging import stage_webp_image
 from app.services.media.images.uploads import new_file_base
+from app.services.redirects.import_identity import destinations
 from app.services.site_import.apply.descriptions import prepare_descriptions
 from app.services.site_import.apply.fresh import _removable
+from app.services.site_import.apply.plain_text import rewrite_inline
 from app.services.site_import.apply.seo import prepare_seo
 from app.services.site_import.apply.specs import ApplySpec, DocumentSpec
-from app.services.site_import.apply.text_chunks import bounded_sections
+from app.services.site_import.apply.text_chunks import TextLimitError, bounded_sections
 from app.services.site_import.apply.writer import (
     _download_url,
     earlier_import_images,
@@ -154,8 +156,17 @@ def prepare_import(db: Session, spec: ApplySpec, fetcher: Fetcher, *, fresh: boo
     ids = {p.path: existing[p.path].id if p.path in existing else -i for i, p in enumerate(spec.pages, 1)}
     for page in spec.pages:
         raw_fields = {**resolved_page_fields(page, spec, stored, documents), **seo[page.path]}
+        def rejected(address: str, part: str, path: str = page.source_path or page.path) -> None:
+            spec.not_moved.append({"page": path, "part": part,
+                                   "reason": f"link not moved: {address}"})
+        raw_fields["content"] = rewrite_inline(raw_fields["content"], spec.source_url + (page.source_path or page.path),
+                                               destinations(spec, stored, documents), rejected)
         if page.template in {"content", "contact"}:
-            raw_fields["content"]["sections"] = bounded_sections(raw_fields["content"].get("sections", []))
+            try:
+                raw_fields["content"]["sections"] = bounded_sections(raw_fields["content"].get("sections", []))
+            except TextLimitError as exc:
+                prepared.issues.append({"location": page.path, "message": str(exc),
+                                        "details": {"part": "page content", "sectionId": exc.section_id}})
         prepared.expected[page.path] = raw_fields
         try:
             fields = prepare_create_fields(CmsPageCreate.model_validate(raw_fields))

@@ -30,7 +30,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 | Area | Clauses | Status |
 |---|---|---|
 | [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
-| [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3, IMP-PAG-4, IMP-PAG-5 | 5 Planned (built, focused checks passing) |
+| [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3, IMP-PAG-4, IMP-PAG-5, IMP-PAG-6 | 6 Planned (built, focused checks passing) |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
 
@@ -147,6 +147,22 @@ Status: Planned · Partial evidence: built by fab-fmcms-30, focused checks passi
 Implemented in backend/app/services/site_import/apply/text_chunks.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/services/site_import/apply/prepared.py
 Focused verification: backend/tests/services/site_import/test_fidelity_corrections.py; backend/tests/utils/scripts/test_import_squarespace_fidelity.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py (paragraph-preferred splitting, sentence/whole-word fallback for one oversized paragraph, retained safe anchors/entities, serialized markup limits, adjacent pictured-text spill without repeated title/photo, unchanged four-picture cap and unchanged real draw-before-save checker).
 
+### IMP-PAG-6
+
+**Imported words are plain words, with their links kept in place.**
+The words the import puts on a page MUST be plain text, paragraphs separated by a blank line,
+never web code. A link inside the old page's words MUST stay in its sentence, written as
+`[words](address)` ([DES-LNK-1](../../../../frontend/src/designs/designs.md#des-lnk-1)), with the
+address rewritten to the new page when it pointed at the old site; a link Picture First cannot
+draw keeps its words and is listed as not moved.
+
+*Why:* the first import of Mary's site wrote her About page as web code, which Picture First
+showed as writing, `<a href=...>` and all.
+
+Status: Planned · Partial evidence: built by fab-fmcms-31, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/plain_text.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/services/site_import/apply/collection_header.py; backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/apply/text_chunks.py; backend/app/services/site_import/apply/prepared.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/services/site_import/apply/test_plain_text.py; backend/tests/services/site_import/test_sentence_import.py; backend/tests/services/site_import/test_picture_first.py; backend/tests/services/site_import/test_fidelity_corrections.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_fidelity.py; backend/tests/utils/scripts/test_import_squarespace.py (executed offline: plain paragraphs, decoded entities and whitespace, sentence links and rejection records, reserved page/item identities, acquired documents and surrounding words, gallery/collection introductions, paragraph-first token-safe splitting with unsplittable-token errors, adjacent picture spill and unchanged four-picture cap, actual live/saved drawing and persistence, unchanged Classic regressions). Lengths are rechecked after reserved-identity rewriting inside site_import, without changing redirects. Headingless pictures with no adjacent short prose use an empty body rather than fake HTML words; their overflowing paragraphs remain adjacent. No Home slots or page routes are added.
+
 ## Picture First from the start
 
 ### IMP-PF-1
@@ -156,7 +172,8 @@ When the site is a Picture First site, the importer MUST make only pages Picture
 and before saving anything it MUST draw every page and picture page in Picture First, on the
 same rules visitors get. If a page could not be drawn, or any word or picture imported onto it
 would not appear on it, the import MUST stop, save nothing, and name the page, the part and the
-reason.
+reason. Code that would show as writing, such as `<p>` or `<a href="...">` in a page's
+visible words, counts as a word that does not appear.
 
 *Why:* the first Mary import made parts Picture First ignores (Home's portrait story) or cannot
 draw (the Contact page that fell back to Classic), and nobody saw it until the site was live.
@@ -166,9 +183,9 @@ It depends on Picture First drawing what Mary's pages hold: [DES-HOM-1](../../..
 (a gallery with no pictures) and [DES-ALL-1](../../../../frontend/src/designs/designs.md#des-all-1)
 (pictures and text in any order).
 
-Status: Planned · Partial evidence: built by fab-fmcms-27, focused checks passing; the FAS docs tool cannot cite Python code yet.
-Implemented in backend/app/services/site_import/apply/drawing.py; backend/app/services/site_import/apply/prepared.py; backend/app/services/site_import/apply/visibility.py; backend/app/services/site_import/apply/writer.py; backend/app/services/export/picture_first.py; backend/app/utils/scripts/import_squarespace.py
-Focused verification: backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py; backend/tests/services/site_import/apply/test_visibility.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py; backend/tests/utils/scripts/test_import_squarespace.py (real checker, same reserved/stored file identities and decoded dimensions, cached acquisition, all-page drawing and missing-content reports, non-mutating preview, refusal before apply/fresh/replace, exact state/bytes preservation, protocol/process failures, unchanged Classic behavior).
+Status: Planned · Partial evidence: rebuilt by fab-fmcms-31, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/drawing.py; backend/app/services/site_import/apply/prepared.py; backend/app/services/site_import/apply/visibility.py; backend/app/services/site_import/apply/plain_text.py; backend/app/services/site_import/apply/writer.py; backend/app/services/export/picture_first.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/services/site_import/apply/test_plain_text.py; backend/tests/services/site_import/test_sentence_import.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py; backend/tests/services/site_import/apply/test_visibility.py; backend/tests/utils/scripts/test_import_squarespace.py (executed with synthetic inputs and disposable databases: visible escaped tags/attributes/entities and undrawn drawable tokens fail as Code shown as words with page/section/part identity; actual anchors contribute labels, not addresses; invalid/partial tokens remain literal; head/style/script and legitimate attributes are excluded, unknown imported values remain inspected. The real visitor/export checker, all-page pre-mutation gate, reserved/stored identities, acquisition cache, non-mutating preview, apply/fresh/replace refusal, exact rows/files preservation and Classic regressions remain intact).
 
 ## Search engines
 
