@@ -32,7 +32,7 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `features/siteConfig/core/normalize.test.ts` | DES-SET-1/2 identity normalization and production wiring |
 | `features/siteConfig/admin/forms/siteConfigForm.test.ts` | DES-SET-1/2 saved form settings and admin controls |
 | `designs/picture-first/public-head.test.ts` | DES-SWT-1: pure metadata precedence, pieces and escaped rendering |
-| `features/pages/public/pictureFirst.test.ts` | DES-SWT-1/2: production Vite boundary tests, eligibility, exempt export results and four early Picture First branch positions |
+| `features/pages/public/pictureFirst.test.ts` | DES-SWT-1/2: production Vite boundary tests, eligibility, strict real visitor-export failures, retained preview/demo gates and four early Picture First branch positions |
 | `features/pages/public/pictureFirst-copies.test.mjs` | DES-ALL-1: fake internal backend, store-once/change/isolation/retry/nonblocking saves, exceptions/MappingError/load failures, kept-copy headers, stale-copy absence precedence, emergency 404, member bar and exemptions |
 | `features/pages/public/pictureFirst-regressions.test.mjs` | R2-001/R2-002: actual page loader with published-only boundary semantics, content-free draft reservation, colliding picture and stale copy, member 404/exempt callers, serialized writes against reverse-completion backend |
 | `support/picture-first-copies.mjs` | Bounded Vite/fake-backend harness with cloned immutable Mary inputs, optional real page API loader and controlled durable commits; no external network or Vite WebSocket listener |
@@ -62,6 +62,15 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/skin/` | DES-TPL-1: chrome escaping, palettes and reduced motion |
 | `designs/picture-first/motion/` | DES-SCR-1: curves, clocks, scroll drivers and real-browser safety |
 | `designs/fixtures/mary/` | Immutable CMS JSON and WebP assets |
+
+## Complete visitor exports — fab-fmcms-25
+
+- `features/export/picture-first.test.mjs`: actual Node CLI on cloned Mary snapshots, all failures, broken eligible picture dimensions, drafts/collisions, Classic/demo gates and malformed input; actual snapshot response success, identical structured issues, missing-address Picture First 404 and no CMS/copy/admin dependency.
+- backend/tests/services/export/test_picture_first_export.py: disposable DB/media/workspaces, real checker-to-ExportRun failures before Astro/shaping, build-marker validation before truncation, malformed checker/process failures and timeout cleanup without touching previous runs; real Astro build under `/folio`, final repo 404/media/documents and controlled Classic/demo comparisons against the base null gate, resolving generated asset references by contents rather than filenames.
+- `features/export/static-browser.test.mjs` is invoked by that real backend build test with its temporary artifact. Chromium blocks everything except the static host, checks page headers, canonical metadata, images/links and the not-found document at all five sizes with both motion settings. A standalone invocation without that artifact skips; the backend invocation exercises it, not a skip.
+- The named public adapter/copies/regressions/reasons/admin-bar tests, portable failure/package/not-found tests and existing not-found five-screen test retain live/preview/demo assertions. Only real visitor-export failure assertions changed. Existing Mary JSON and drawing goldens are untouched.
+- Source staging and build/cache inputs are disposable; no dependencies or live services are used. Git status remains unavailable due to the supplied dangling worktree pointer; Git metadata was not modified.
+- Executed: 32 focused backend tests plus 21 subtests; 24 named frontend tests including the existing live/admin diagnostics regressions; real static builds and Chromium; focused Ruff; Astro check with 0 errors, 0 warnings and 28 hints. The four supplied acceptance checks (`backend`, `artifacts`, `frontend`, `docs`) each ran once and all passed, including the independent real static build, Classic/demo document compatibility, five-screen not-found browser checks and another zero-error Astro check. No whole backend/frontend suite was run. FAS docs index/check regenerated and validated final-hash history and declaration tags.
 
 ## Drawing capabilities — fab-fmcms-24
 

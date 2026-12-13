@@ -25,6 +25,8 @@ def test_normal_export_cannot_inherit_demo_mode(tmp_path: Path, monkeypatch: pyt
     monkeypatch.setenv("CMS_LOCAL_DEMO", "true")
     source = tmp_path / "source"
     source.mkdir()
+    (tmp_path / "snapshot").mkdir()
+    (tmp_path / "snapshot/site.json").write_text('{"site_config":{"identity":{"page_design":"classic"}}}')
     with (
         patch.object(builder, "prepare_static_export_src", return_value=source),
         patch.object(builder.subprocess, "run", return_value=CompletedProcess([], 0, "", "")) as run,

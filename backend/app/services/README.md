@@ -18,7 +18,7 @@ Saved-copy import behavior is documented in
 | `auth/` | Authentication and access |
 | [cms_pages/](cms_pages/README.md) | Page operations; DES-ALL-3 raw capability enforcement and exact legacy-occurrence grandfathering, plus DES-ORD-1 tenant-scoped picture limits |
 | `custom_domain/` | Domain configuration |
-| `export/` | Visitor-site export |
+| [export/](export/README.md) | Visitor-site export; DES-ALL-4 drawing precheck, structured failures and run-local cleanup |
 | `footer/` | Footer settings |
 | `header_nav/` | Header settings |
 | `i18n/` | Translation services |

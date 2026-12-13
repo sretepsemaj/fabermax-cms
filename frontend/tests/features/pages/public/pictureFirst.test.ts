@@ -8,7 +8,7 @@ import { createServer } from 'vite';
 const root = resolve(import.meta.dirname, '../../../../');
 const fixture = JSON.parse(readFileSync(root + '/tests/designs/fixtures/mary/cms.json', 'utf8'));
 
-test('DES-SWT-1/2 production gates, loading, head and exempt export results', { timeout: 20000 }, async () => {
+test('DES-SWT-1/2 production gates, loading, head and strict visitor export results', { timeout: 20000 }, async () => {
   const cacheDir = mkdtempSync(tmpdir() + '/picture-first-');
   const modules = new Map([
     [root + '/src/features/pages/public/pictureFirstCopies', 'export const pictureFirstCopies = () => ({save() {}, read: async () => null}); export const copyFailure = () => {}'],
@@ -51,9 +51,15 @@ test('DES-SWT-1/2 production gates, loading, head and exempt export results', { 
     assert.equal(input.page.canonical, 'https://visitor/base/about/');
     assert.equal(input.href('/pastels'), '/base/pastels'); assert.equal(input.imageUrl('/media/a'), '/base/media/a');
     assert.ok(calls.every(([, options]) => options.apiBaseUrl === 'http://ssr/api' && options.media_role === undefined));
-    for (kind of ['not_found', 'classic']) assert.equal(await pictureFirstResponse(astro, site, '/about'), null);
+    for (kind of ['not_found', 'classic']) await assert.rejects(pictureFirstResponse(astro, site, '/about'), (error: any) => {
+      assert.equal(error.issue.location, '/about'); assert.equal(error.issue.code, 'picture_first_page'); return true;
+    });
     for (failure of ['pages', 'media', 'render']) {
-      logs = []; assert.equal(await pictureFirstResponse(astro, site, '/about'), null); assert.equal(logs.length, 1); assert.ok(!JSON.stringify(logs).includes('secret'));
+      await assert.rejects(pictureFirstResponse(astro, site, '/about'), /PICTURE_FIRST_EXPORT_ISSUE /);
+      // Previews and unrelated prerender retain the previous null compatibility gate.
+      logs = [];
+      assert.equal(await pictureFirstResponse({ ...astro, url: new URL('https://cms/admin/preview/1') }, site, '/about'), null);
+      assert.equal(logs.length, 1); assert.ok(!JSON.stringify(logs).includes('secret'));
     }
   } finally {
     console.error = oldError; delete (globalThis as any).__pictureTest;
