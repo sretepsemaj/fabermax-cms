@@ -31,8 +31,14 @@ def site_base_url(address: str) -> str:
     return f"{parts.scheme}://{parts.netloc.lower()}"
 
 
-def read_squarespace_site(address: str, fetcher: Fetcher) -> ImportPlan:
+def read_squarespace_site(address: str, fetcher: Fetcher, *, picture_first: bool = False) -> ImportPlan:
     base = site_base_url(address)
+    if picture_first:
+        from app.services.site_import.squarespace.picture_first import (
+            read_picture_first,
+        )
+
+        return read_picture_first(base, fetcher)
     top, children = split_sections(sitemap_paths(fetcher.get_text(f"{base}/sitemap.xml")))
     home_data = _json(fetcher, base, "/")
     website = home_data.get("website") or {}

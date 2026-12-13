@@ -6,7 +6,7 @@ status: current
 
 # Backend
 
-The saved-copy import requirements and evidence are in
+The saved-copy and Picture First page-fidelity import requirements and evidence are in
 [site import](app/services/site_import/README.md); CLI entry points are under
 `app/utils/scripts/`. Backend tests use temporary databases, never real data.
 

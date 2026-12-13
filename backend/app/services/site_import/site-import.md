@@ -7,14 +7,16 @@ appendix: none
 
 # Moving a site into FaberMax
 
-**Status:** Planned (the saved-copy import is built, with focused checks passing; the FAS docs tool cannot cite Python code yet).
+**Status:** Planned (saved-copy import and Picture First page fidelity are built, with focused checks passing; the FAS docs tool cannot cite Python code yet).
 Governing spec for the `IMP` domain
 ([registry](../../../../architecture.md#domain-code-registry)), covering the site importer in
 `backend/app/services/site_import/` and its script `backend/app/utils/scripts/import_squarespace.py`.
 
 Saved-copy imports are implemented: raw pages are reread without page/style HTTP requests,
-assets are acquired before any site mutation, and the source run stays read-only. The remaining
-page-fidelity, Picture First and SEO requirements below are Planned, not promises of the current importer.
+assets are acquired before any site mutation, and the source run stays read-only. Picture First
+page fidelity, exact stored-address redirects and not-moved reports are implemented without a
+provider. The draw-before-save gate (IMP-PF-1) and SEO requirements remain Planned, not promises
+of the current importer.
 
 The planned destination is that a site moving to FaberMax comes across almost exactly as it was: every page, its words, its
 pictures and its menu. The owner tidies up afterwards, in the admin. On a Picture First site,
@@ -27,7 +29,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 | Area | Clauses | Status |
 |---|---|---|
 | [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
-| [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3 | 3 Planned |
+| [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3 | 3 Planned (built, focused checks passing) |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
 
@@ -75,7 +77,9 @@ Mexico, Giclees, Specific Landscapes: Acoma and Churches, Desert Greens and Whit
 Monument (sold out, no pictures), About, Mary Silverwood continued, Joyce Robins continued
 (empty), Selected Press and Contact.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-26, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/squarespace/picture_first.py; backend/app/services/site_import/squarespace/fidelity_html.py; backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py (synthetic source pages, ordered words/photos, recursive drawable fields, navigation, empty pages/galleries, documents and contact; real live/saved CLI persistence with starter/outline precedence).
 
 ### IMP-PAG-2
 
@@ -90,7 +94,9 @@ import.
 *Why:* Picture First finds a gallery's pictures from its address; links and search results that
 point at the old addresses must still land on the right page.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-26, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/apply/specs.py; backend/app/services/site_import/apply/writer.py; backend/app/services/redirects/import_identity.py
+Focused verification: backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py (source-led hub detection, unchanged source slugs, ordered structural children, rewritten links and persisted redirects to actual within-run media slugs, including slideshow).
 
 ### IMP-PAG-3
 
@@ -103,7 +109,9 @@ page as "not moved".
 *Why:* Mary's Contact page has a Squarespace form that sends to an email address the page does
 not show; until FaberMax has forms, visitors still need a way to write.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-26, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/squarespace/fidelity_html.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py (forms, individual excess pictures, unsupported video, retained surrounding words, preview/apply summaries and new-workspace not-moved.json; read-only saved source and all-asset preflight).
 
 ## Picture First from the start
 

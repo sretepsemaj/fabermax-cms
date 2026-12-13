@@ -31,6 +31,58 @@ No server is needed; tests call the app directly. They never touch
 The rules (paths mirror `app/`, one behavior per test, helpers never copied)
 are in the repo's `CLAUDE.md`.
 
+## Picture First imports — fab-fmcms-26
+
+Written tests: services/site_import/test_picture_first.py and
+utils/scripts/test_import_squarespace_picture_first.py, with new synthetic JSON/HTML
+fixtures under fixtures/site_import/squarespace and shared helper
+support/helpers/site_import_picture_first.py. These exercise source-led mapping and
+real live/saved CLI/writer persistence, including starter/outline precedence, ordered
+words/photos/menu, empty pages/galleries, documents, contact/email, exact source-address
+redirects and links, recursive drawable-field checks and persisted not-moved reports.
+Additional regressions cover nonidentical slideshow, equal empty pages, nested pages,
+renamed hubs, source metadata, unsupported blocks, overflow words, inline document words
+and preflight failure before mutation. Network is denied; only synthetic bytes and each
+test's temporary database are used. No provider is required.
+
+Executed evidence: the two new files plus named existing reader, page, writer, saved,
+CLI and saved-CLI files passed together (110 tests). Focused Ruff and Pyright passed.
+No whole suite or frontend execution was performed for this backend-only stage.
+Static inspection: the new reader mode leaves Classic extraction unchanged; the target
+identity selects mapping before starters/outlines, and structural parents are written
+without the menu grouping operation. This is not evidence for IMP-PF-1 or IMP-SEO-1/2.
+Independent acceptance executed once per supplied command: fidelity passed (4 tests);
+rules passed (79 tests), including current Built hashes and named Classic/saved regressions.
+The FAS documentation check passed (52 clauses, 84 documents). Full fixed gates remain
+for FAS; these focused and independent results do not claim a whole-suite/frontend run.
+
+### Picture First import review — R3-001, R3-002, R3-003
+
+Written: services/site_import/test_picture_first.py adds alias equivalence with
+unsupported blocks and gallery-description omission/ordered-word checks.
+utils/scripts/test_import_squarespace_picture_first_findings.py adds real live/saved
+CLI persistence with --starter, alias redirects, reports for both alias addresses,
+and gallery-item video/iframe/form reports in preview/apply summaries and JSON.
+The additive picture-first-unsupported.html fixture and focused helper preserve
+existing fixture meanings. Network remains denied; databases and assets are temporary.
+
+Executed: these two files, the existing Picture First CLI file and named Classic
+reader/page files: 40 passed, 2 strict xfails. Focused Ruff and Pyright passed.
+The xfails are the unresolved R3-001 live/saved visible-gallery menu regression;
+--runxfail confirms both fail at the expected flat-menu assertion after real writer
+persistence, not during setup. They are not passing acceptance evidence.
+
+Static inspection: CmsPage and Picture First rendering share nav_parent_id/nav_order
+between collection structure/order and menu nesting/order. R3-001 requires separating
+those concerns in out-of-scope persistence and consumers; no importer-only workaround
+was applied that would break collection parentage or order. R3-002 and R3-003 are fixed.
+No whole suite or frontend execution was performed for this review stage.
+Both supplied acceptance commands ran once: fidelity passed (4 tests), rules passed
+(79 tests, including named Classic/writer/saved regressions). They do not exercise
+the visible-gallery menu conflict and therefore do not resolve R3-001. The docs
+check passed (52 clauses, 84 documents); existing clause hashes/Built history remain
+unchanged because the normative spec and its evidence lines were not edited.
+
 ## Home choice reservations — fab-fmcms-24, R3-001
 
 services/cms_pages/test_draw_policy.py adds repeated prepended CTA/strip attempts through

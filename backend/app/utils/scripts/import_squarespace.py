@@ -84,12 +84,13 @@ if __name__ == "__main__":
 
 from app.cms.starters import DEFAULT_STARTER, STARTERS, SiteStarter  # noqa: E402
 from app.db import SessionLocal, init_db  # noqa: E402
-from app.models import Site  # noqa: E402
+from app.models import Site, SiteConfig  # noqa: E402
 from app.schemas.site_import import ImportPlan  # noqa: E402
 from app.services.errors import DomainError  # noqa: E402
 from app.services.orion.site_organizer import organize_import  # noqa: E402
 from app.services.redirects.commands import save_redirects  # noqa: E402
 from app.services.redirects.from_import import redirects_from_plan  # noqa: E402
+from app.services.site_import.acquired import AcquiredFetcher  # noqa: E402
 from app.services.site_import.apply.fresh import (  # noqa: E402
     clear_site_content_db,
     count_site_content_db,
@@ -104,6 +105,7 @@ from app.services.site_import.apply.outline import (  # noqa: E402
     OutlineRefused,
     build_outlined_spec,
 )
+from app.services.site_import.apply.picture_first import build_picture_first_spec  # noqa: E402
 from app.services.site_import.apply.specs import ApplySpec  # noqa: E402
 from app.services.site_import.apply.writer import (  # noqa: E402
     ImportAlreadyApplied,
@@ -214,6 +216,12 @@ def main(argv: list[str] | None = None) -> int:
         if site is None:
             print(f"No site with the slug {args.site!r}", file=sys.stderr)
             return 1
+        identity = db.scalar(select(SiteConfig.identity_json).where(SiteConfig.site_id == site.id)) or {}
+        picture_first = identity.get("page_design") == "picture_first" and args.folder is None
+        # The source topology wins over an optional organizer outline or starter.
+        if picture_first:
+            args.outline = None
+            args.orion = False
         workspace = import_workspace(site.public_id, make_import_run_id())
         fetcher: Fetcher
         if args.saved is not None:
@@ -239,12 +247,16 @@ def main(argv: list[str] | None = None) -> int:
                 plan_path = saved / PLAN_FILE
         if not args.outline or args.saved is not None:
             try:
-                plan = read_folder(args.folder) if args.folder else read_squarespace_site(args.source, fetcher)
+                plan = read_folder(args.folder) if args.folder else read_squarespace_site(args.source, fetcher, picture_first=picture_first)
             except (ImportFetchError, ValueError) as exc:
                 print(f"Could not read {args.saved or args.folder or args.source}: {exc}", file=sys.stderr)
                 return 1
             plan_path = save_plan(workspace, plan)
-        if args.starter:
+        if picture_first:
+            spec = build_picture_first_spec(plan, contact_email=args.contact_email)
+            (workspace / "not-moved.json").write_text(json.dumps(spec.not_moved, indent=2) + "\n", encoding="utf-8")
+            fetcher = AcquiredFetcher(fetcher)
+        elif args.starter:
             collection = slugify(args.collection, fallback="collection")
             label = args.collection_label or collection.replace("-", " ").capitalize()
             target = CollectionTarget(key=collection, label=label, galleries_as_series=args.galleries_as_series)
@@ -268,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
         else:
             spec = build_apply_spec(plan, site_name=site.name, contact_email=args.contact_email)
-        starter = STARTERS[args.starter] if args.starter else None
+        starter = STARTERS[args.starter] if args.starter and not picture_first else None
         dressed = starter is not None and bool(starter.family_key) and not args.keep_design
         palette, colors_lines = _old_colors(args, fetcher, workspace, starter) if dressed else (None, [])
         print("\n".join(preview_lines(plan) + _spec_lines(spec) + colors_lines))
@@ -282,8 +294,9 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"Already imported: {', '.join(taken)}. Add --replace to swap that import for this one.")
                 after = " To apply this plan: the same command with --outline latest --apply instead of --orion." if args.orion else ""
                 print(f"Nothing was changed on the site. Add --apply to import it.{after}")
+                _not_moved(spec)
                 return 0
-            if args.saved is not None:
+            if args.saved is not None or picture_first:
                 failures = _saved_preflight(spec, fetcher)
                 if failures:
                     print("Saved import stopped before changing the site:\n" + "\n".join(failures), file=sys.stderr)
@@ -297,8 +310,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Refused: {exc}", file=sys.stderr)
                 return 1
             # Old links keep working: each old address and where its page is now.
-            saved = save_redirects(db, redirects_from_plan(db, plan))
-            report = [*report, f"Old links: {saved} old addresses now lead to their new pages."]
+            if not picture_first:
+                saved = save_redirects(db, redirects_from_plan(db, plan))
+                report = [*report, f"Old links: {saved} old addresses now lead to their new pages."]
             # One command, a finished look: the starter's family dresses the site,
             # in the old site's colours.
             if dressed and starter is not None:
@@ -309,7 +323,14 @@ def main(argv: list[str] | None = None) -> int:
                 colours = "the old site's colours" if palette is not None else "its own colours"
                 report = [*report, f"Design: the {starter.label} look (header, footer, fonts) is on the site, in {colours}."]
     print("\n".join(["", *report, f"Imported into {args.site}. Review it in the admin before publishing."]))
+    _not_moved(spec)
     return 0
+
+
+def _not_moved(spec: ApplySpec) -> None:
+    for record in spec.not_moved:
+        identity = ": ".join(record[key] for key in ("item", "part") if record.get(key))
+        print(f"{record['page']}: {record['reason']} ({identity})")
 
 
 def _saved_preflight(spec: ApplySpec, fetcher: Fetcher) -> list[str]:
