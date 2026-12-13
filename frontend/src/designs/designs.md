@@ -36,7 +36,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
 | [Picture First everywhere](#picture-first-everywhere) | DES-ORD-1, DES-ALL-1, DES-ALL-2, DES-ALL-3, DES-ALL-4, DES-TPL-6 | 5 Current, 1 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
-| [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1 | 2 Current |
+| [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1, DES-GAL-2 | 2 Current, 1 Planned |
 
 ## Screens
 
@@ -824,3 +824,17 @@ The diagnostic extension changes only failure metadata in `renderSitePage`. `fro
 DES-ALL-3 compatibility evidence: `frontend/tests/designs/picture-first/draws.test.ts` adds complete base gallery document comparisons, while existing home-gallery and page-title tests retain empty introductions, name-only children and hidden-title assertions. Media editing now omits ignored controls; path-derived gallery routing is unchanged.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/media/index.ts` `MediaIndexCategory`, `renderMediaIndex`, `renderMediaCategory` · Verified by: `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-GAL-1 DES-TTL-1: empty introductions, ordered name-only covers, all-empty and invalid references", "DES-TPL-1 DES-CMS-2: complete base Featured, pictured index and category bytes"; `frontend/tests/designs/picture-first/home-gallery-screens.test.ts` "DES-HOM-1 DES-GAL-1 DES-SCR-1 DES-MOT-1: own pictures and empty galleries at ten screen/motion cases" (White Sands title and introduction, ordered visible 44px name-only links, all-empty indices, no blank stage, overflow or script errors).
+
+### DES-GAL-2
+
+**A collection page shows its own words and links.**
+A collection page (Mary's Portfolios) MUST draw its introduction under its title, as a gallery
+page does, and any links saved with it below that, on all five screens, before its gallery covers;
+with neither, it MUST stay exactly as drawn today. The admin's editor for that page MUST offer the
+introduction and the links.
+
+*Why:* Mary's Portfolios page has words beside its gallery links, such as "Landscapes
+Architectural Series is sold out", and a link to Ventana Fine Art's collection of her work; the
+first dry run of her import found Picture First would drop them.
+
+Status: Planned

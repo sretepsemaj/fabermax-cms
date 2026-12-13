@@ -20,7 +20,7 @@ or an area to go to its rules below.
 |-----------------------------|---------------------------------------------------------------|---|---|----|---|
 | [media](#media)             | [Details](#details)                                           | 2 | 0 | 2  | 0 |
 | [site_import](#site_import) | [Saved copy](#saved-copy)                                     | 1 | 0 | 1  | 0 |
-|                             | [Every page as it was](#every-page-as-it-was)                 | 3 | 0 | 3  | 0 |
+|                             | [Every page as it was](#every-page-as-it-was)                 | 5 | 0 | 5  | 0 |
 |                             | [Picture First from the start](#picture-first-from-the-start) | 1 | 0 | 1  | 0 |
 |                             | [Search engines](#search-engines)                             | 2 | 0 | 2  | 0 |
 | [designs](#designs)         | [Screens](#screens)                                           | 1 | 1 | 0  | 0 |
@@ -39,7 +39,7 @@ or an area to go to its rules below.
 |                             | [Contact section](#contact-section)                           | 3 | 2 | 1  | 0 |
 |                             | [Picture First everywhere](#picture-first-everywhere)         | 6 | 5 | 1  | 0 |
 |                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
-|                             | [Moved sites](#moved-sites)                                   | 2 | 2 | 0  | 0 |
+|                             | [Moved sites](#moved-sites)                                   | 3 | 2 | 1  | 0 |
 
 ## Every clause
 
@@ -80,7 +80,9 @@ Written in [site-import.md, Every page as it was](backend/app/services/site_impo
 |---|---|---|---|---|
 | <a id="imp-pag-1"></a>[IMP-PAG-1](backend/app/services/site_import/site-import.md#imp-pag-1) | `741272a58fbb` | Planned | Every page of the old site becomes its own page. | — |
 | <a id="imp-pag-2"></a>[IMP-PAG-2](backend/app/services/site_import/site-import.md#imp-pag-2) | `73f18ad46ec2` | Planned | Pages move to Picture First addresses, and every old address still works. | — |
-| <a id="imp-pag-3"></a>[IMP-PAG-3](backend/app/services/site_import/site-import.md#imp-pag-3) | `f0a99d74eecf` | Planned | What cannot move is kept as words and listed. | — |
+| <a id="imp-pag-3"></a>[IMP-PAG-3](backend/app/services/site_import/site-import.md#imp-pag-3) | `02e44e25a330` | Planned | What cannot move is kept as words and listed. | — |
+| <a id="imp-pag-4"></a>[IMP-PAG-4](backend/app/services/site_import/site-import.md#imp-pag-4) | `dc4f3be941ff` | Planned | Every imported picture has a description. | — |
+| <a id="imp-pag-5"></a>[IMP-PAG-5](backend/app/services/site_import/site-import.md#imp-pag-5) | `40e2834feb44` | Planned | Long text moves whole. | — |
 
 History, newest first:
 
@@ -459,6 +461,7 @@ Written in [designs.md, Moved sites](frontend/src/designs/designs.md#moved-sites
 |---|---|---|---|---|
 | <a id="des-hom-1"></a>[DES-HOM-1](frontend/src/designs/designs.md#des-hom-1) | `41bde9eccaca` | Current | Home can show its own pictures. | [homePhotos](frontend/src/designs/picture-first/home-photos.ts), [OwnHomeSlide](frontend/src/designs/picture-first/templates/home/own.ts), [renderOwnHome](frontend/src/designs/picture-first/templates/home/own.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [ownHomeSample](frontend/src/designs/picture-first/motion/own-clock.ts), [ownClockScript](frontend/src/designs/picture-first/motion/own-clock.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-gal-1"></a>[DES-GAL-1](frontend/src/designs/designs.md#des-gal-1) | `872a1f81005f` | Current | A gallery with no pictures still has its page. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [MediaIndexCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts) |
+| <a id="des-gal-2"></a>[DES-GAL-2](frontend/src/designs/designs.md#des-gal-2) | `5b42fdcf6efc` | Planned | A collection page shows its own words and links. | — |
 
 History, newest first:
 
