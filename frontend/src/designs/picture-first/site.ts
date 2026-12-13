@@ -7,6 +7,7 @@ import { fromCms, featuredPieces } from './cms.ts';
 import { renderHome } from './templates/home/index.ts';
 import { homePhotos } from './home-photos.ts';
 import { renderMediaCategory, renderMediaIndex, renderMediaPiece } from './templates/media/index.ts';
+import type { MediaHeaderLink } from './templates/media/header.ts';
 import { renderContentStory } from './templates/content/index.ts';
 import { MappingError, nonblank } from './page-photos.ts';
 import { mapSections, sectionsOf, sitePath } from './sections.ts';
@@ -98,7 +99,7 @@ export async function renderSitePage(input: {
       return result(await renderHome(site, library, { featuredPieces: ids, ...link }, imageUrl, options), page);
     }
     if (page.template === 'media') {
-      const header = (page.content as { page_header?: { intro?: string; links?: import('./templates/media/header.ts').MediaHeaderLink[] } })?.page_header;
+      const header = (page.content as { page_header?: { intro?: string; links?: MediaHeaderLink[] } })?.page_header;
       const children = pages.filter(child => child.template === 'media' && child.nav_parent_id === page.id).sort(order);
       if (children.length) {
         const categories = children.map(child => {
