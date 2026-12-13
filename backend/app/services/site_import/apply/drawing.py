@@ -55,6 +55,7 @@ def check_import(db: Session, spec: ApplySpec, fetcher: Fetcher, workspace: Path
             "footer": {"show_site_name": footer.show_site_name if footer else True},
             "pages": prepared.snapshot_pages, "media": prepared.snapshot_media,
         }
+        snapshot["site_config"]["seo_defaults"] = prepared.seo_defaults
         directory = workspace / "picture-first-snapshot"
         write_export_snapshot_files(snapshot=snapshot, snapshot_dir=directory, run_id=workspace.name,
                                     settings=ExportSettings(public_site_url="https://import.invalid"),

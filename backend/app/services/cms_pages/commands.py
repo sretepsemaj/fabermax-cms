@@ -133,6 +133,9 @@ def update_admin_page_db(
     if "content" in data:
         page.content_json = data["content"]
 
+    if {"seo_title", "seo_description"} & payload.model_fields_set:
+        page.seo_unchecked = False
+
     db.commit() if commit else db.flush()
     db.refresh(page)
 

@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 from app.models import CmsPage, Media
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.schemas.media import MediaUploadFields
+from app.schemas.site_config import SiteConfigUpdate
 from app.services.cms_pages.commands import create_admin_page_db, update_admin_page_db
 from app.services.media.commands import delete_admin_media_db
 from app.services.media.documents import DocumentRefused, store_document
@@ -32,6 +33,7 @@ from app.services.media.images.uploads import process_upload_db
 from app.services.menu.operations import group_pages
 from app.services.redirects.commands import save_redirects
 from app.services.redirects.import_identity import destinations, rewrite_links
+from app.services.site_config.commands import update_site_config
 from app.services.site_config.style_guide import get_style_guide, set_style_guide
 from app.services.site_import.apply.specs import (
     ApplySpec,
@@ -137,6 +139,13 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
         else:
             update_admin_page_db(db, current, CmsPageUpdate.model_validate(fields))
             report.append(f"Updated {page.path} ({page.title})")
+    if prepared:
+        # Import-owned review state is never accepted in ordinary creation inputs.
+        written_pages = db.scalars(select(CmsPage).where(
+            CmsPage.site_id == active_site_id(db), CmsPage.path.in_(prepared.pages)))
+        for written_page in written_pages:
+            written_page.seo_unchecked = True
+        update_site_config(db, SiteConfigUpdate.model_validate({"seo_defaults": prepared.seo_defaults}))
     if spec.source_url:
         # Structural parentage is not menu membership. Never use group_pages here.
         written = {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == active_site_id(db)))}

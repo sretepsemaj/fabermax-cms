@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 from app.schemas.site_import import ImportBlock, ImportPage, ImportPlan
 from app.services.site_import.fetch import Fetcher, ImportFetchError
 from app.services.site_import.html_blocks import find_emails, find_phones
+from app.services.site_import.seo_words import source_words
 from app.services.site_import.squarespace.fidelity_html import (
     main_navigation,
     read_fidelity_html,
@@ -37,6 +38,8 @@ def fidelity_page(data: dict, base: str, path: str) -> ImportPage:
     phones = find_phones(blocks)
     return ImportPage(source_url=base + path, path=path, title=collection.get("title") or "",
                       kind=_kind(path, collection.get("typeName"), html, emails, phones),
+                      seo_title=source_words(collection.get("seoTitle"), data.get("seoTitle")),
+                      seo_description=source_words(collection.get("seoDescription"), data.get("seoDescription")),
                       blocks=blocks, links=reader.links, emails=emails, phones=phones,
                       not_moved=[{"page": path, **record} for record in reader.omissions])
 
@@ -47,8 +50,10 @@ def read_picture_first(base: str, fetcher: Fetcher) -> ImportPlan:
 
     paths = sitemap_paths(fetcher.get_text(base + "/sitemap.xml"))
     home = _json(fetcher, base, "/")
+    website = home.get("website") or {}
     plan = ImportPlan(source="squarespace", source_url=base,
-                      site_title=(home.get("website") or {}).get("siteTitle") or "",
+                      site_title=source_words(website.get("seoTitle"), website.get("siteTitle")),
+                      site_description=source_words(website.get("seoDescription"), website.get("siteDescription")),
                       pages=[fidelity_page(home, base, "/")])
     try:
         plan.navigation = main_navigation(fetcher.get_text(base + "/"))

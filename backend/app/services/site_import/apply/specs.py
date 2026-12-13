@@ -56,6 +56,10 @@ class PageSpec:
     show_in_nav: bool = True
     parent_path: str | None = None
     source_path: str = ""
+    source_seo_title: str = ""
+    source_seo_description: str = ""
+    source_prose: str = ""
+    picture_count: int = 0
 
 
 @dataclass
@@ -82,3 +86,5 @@ class ApplySpec:
     destinations: dict[str, str] = field(default_factory=dict)
     item_destinations: dict[str, str] = field(default_factory=dict)
     not_moved: list[dict[str, str]] = field(default_factory=list)
+    source_site_title: str = ""
+    source_site_description: str = ""

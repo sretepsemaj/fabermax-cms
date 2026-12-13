@@ -327,6 +327,8 @@ and failure policy; this work does not promote the broader switch rule or the un
 zero-extra-load requirement in DES-SWT-2. Test coverage and real offline static export evidence
 are recorded in frontend/tests/README.md. No sites were switched.
 
+fab-fmcms-28 intentionally changes only picture title/description/share head values, verified against the prior head formula with every other document byte preserved in frontend/tests/features/pages/public/pictureFirst-seo.test.mjs; non-picture metadata and existing reference goldens remain unchanged.
+
 Status: Planned
 
 ### DES-SWT-2

@@ -45,6 +45,8 @@ class ImportPage(BaseModel):
     emails: list[str] = Field(default_factory=list)
     phones: list[str] = Field(default_factory=list)
     not_moved: list[dict[str, str]] = Field(default_factory=list)
+    seo_title: str = ""
+    seo_description: str = ""
 
 
 class ImportProduct(BaseModel):
@@ -74,6 +76,7 @@ class ImportPlan(BaseModel):
     source: Literal["squarespace", "folder"]
     source_url: str
     site_title: str
+    site_description: str = ""
     navigation: list[ImportLink] = Field(default_factory=list)
     aliases: dict[str, str] = Field(default_factory=dict)
     pages: list[ImportPage] = Field(default_factory=list)

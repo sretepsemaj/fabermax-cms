@@ -16,7 +16,8 @@ Saved-copy imports are implemented: raw pages are reread without page/style HTTP
 assets are acquired before any site mutation, and the source run stays read-only. Picture First
 page fidelity, exact stored-address redirects and not-moved reports are implemented without a
 provider. The draw-before-save gate (IMP-PF-1) checks live and saved prospective imports before
-mutation. SEO requirements remain Planned and unimplemented.
+mutation. Imported SEO, private admin review marks and drawing-time picture metadata are implemented;
+the SEO clauses remain Planned because the FAS docs tool cannot cite Python code yet.
 
 The planned destination is that a site moving to FaberMax comes across almost exactly as it was: every page, its words, its
 pictures and its menu. The owner tidies up afterwards, in the admin. On a Picture First site,
@@ -147,14 +148,14 @@ The import MUST give every page a search-engine title and description, and the s
 description, written from the page's own name and words and the site's name, never inventing
 facts; a title or description the old site had MUST be kept when it reads as words (not an
 address). No two pages may get the same title. Titles MUST stay within 60 characters and
-descriptions within 160, cut at a whole word. Each picture's own page MUST get a title and
-description from the picture's title, gallery, medium and size and the site's name, such as
-"Approaching Taos (40), pastel by Mary Silverwood".
+descriptions within 160, cut at a whole word. Each picture's own page in Picture First MUST get a title and description built when it is drawn from the picture's title, gallery, medium and size and the site's name, such as "Approaching Taos (40), pastel by Mary Silverwood", so pictures added later get them too; a picture's own description, when it has one, stays its description.
 
 *Why:* Mary's Squarespace site had almost none: no page description, one title that was an
 address, and nothing on any of about 100 pictures.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-28, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/seo_words.py; backend/app/services/site_import/squarespace/picture_first.py; backend/app/services/site_import/apply/seo.py; backend/app/services/site_import/apply/prepared.py; backend/app/services/site_import/apply/drawing.py; backend/app/services/site_import/apply/writer.py; frontend/src/designs/picture-first/public-head.ts; frontend/src/designs/picture-first/templates/page-head.ts; frontend/src/features/pages/public/pictureFirst.ts; frontend/src/features/export/pictureFirst.ts
+Focused verification: backend/tests/services/site_import/apply/test_seo.py; backend/tests/utils/scripts/test_import_squarespace_seo.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py; frontend/tests/designs/picture-first/public-head.test.ts; frontend/tests/features/pages/public/pictureFirst-seo.test.mjs (synthetic live/saved imports, factual words and collisions, checked/saved SEO equality, preview/refused-write preservation, actual visitor/export agreement and head-only prior-document comparison; existing non-picture goldens retained).
 
 ### IMP-SEO-2
 
@@ -166,4 +167,6 @@ made by hand and pictures are never marked. The mark is shown only in the admin.
 *Why:* the import's wording is a draft nobody reviewed during the import; the owner needs to see
 at a glance which pages they have not read yet.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-28, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/models/cms_pages.py; backend/app/db/migrations/versions/20261213_0019_page_seo_review.py; backend/app/services/site_import/apply/writer.py; backend/app/services/cms_pages/commands.py; backend/app/services/cms_pages/queries.py; backend/app/schemas/cms_pages.py; backend/app/api/endpoints/admin/cms_pages.py; frontend/src/features/pages/admin/api.ts; frontend/src/features/pages/admin/components/createPage/PageListSection.astro
+Focused verification: backend/tests/db/test_seo_review_migration.py; backend/tests/api/endpoints/admin/cms_pages/test_seo_review.py; backend/tests/utils/scripts/test_import_squarespace_seo.py; frontend/tests/features/pages/admin/seo-list.test.mjs (migrated temporary databases, reversible default, private tenant-scoped projection, valid explicit SEO saves only, imported versus manual pages, unchanged Classic imports, real Pages list compiled and checked in Chromium with marked drafts and unchanged drawing notices).

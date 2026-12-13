@@ -6,7 +6,7 @@ status: current
 
 # Site import
 
-**Status:** Saved-copy import (IMP-SAV-1), Picture First page fidelity (IMP-PAG-1/2/3) and draw-before-save (IMP-PF-1) are built with focused checks passing. Their clauses remain Planned because the FAS docs tool cannot cite Python yet. R3-001 is the explicit gallery menu-place limit below. IMP-SEO-1/2 remain Planned and unimplemented.
+**Status:** Saved-copy import (IMP-SAV-1), Picture First page fidelity (IMP-PAG-1/2/3) and draw-before-save (IMP-PF-1) are built with focused checks passing. Their clauses remain Planned because the FAS docs tool cannot cite Python yet. R3-001 is the explicit gallery menu-place limit below. IMP-SEO-1/2 are implemented and remain Planned for the same documentation-tool limitation.
 **Spec:** [Moving a site into FaberMax](site-import.md)
 The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py).
 
@@ -20,10 +20,12 @@ The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py
 | `workspace.py` | Separate run workspaces and saved plans/outlines |
 | `preview.py` | Import summaries |
 | `html_blocks.py` | Source HTML content extraction |
+| `seo_words.py` | Plain meaningful source SEO and equivalent-field selection |
 | `squarespace/` | Classic reader plus explicit Picture First fidelity HTML, navigation and source identities |
 | `folder/` | Artist-owned file imports |
 | `apply/` | Classic/starter/outline mapping, Picture First source-led mapping and shared validated writer |
 | `apply/prepared.py` | Read-only upload/page preparation, reserved identities and their persistence |
+| `apply/seo.py` | Factual bounded draft SEO, collisions, defaults and retained-source summary |
 | `apply/drawing.py` | Prospective visitor snapshot, real checker and picture-first-check.json |
 | `apply/visibility.py` | Compare imported words and resolved images to each route's HTML |
 | `colors/` | Old-site palette recovery |
@@ -88,7 +90,51 @@ Every completed check writes picture-first-check.json beside plan.json, with an 
 refused; content rejection still returns 0 for a completed preview, while operational errors
 return 1. Apply rejection returns 1 before destructive work, even with --fresh or --replace.
 No rollback-based staging, target-site files or rows are used to check a prospective import.
-These checks do not implement SEO.
+Those earlier checks cover fidelity and the drawing gate; the SEO-focused checks below cover the additional draft metadata and private review state.
+
+## SEO and private review — fab-fmcms-28
+
+Picture First live/saved imports carry source SEO through the plan and spec. Before drawing,
+prepare_seo builds factual bounded page titles/descriptions, reserves surviving titles and
+proposes site defaults. The checked snapshot and saved SEO agree; previews and failed gates
+leave defaults, metadata and review marks unchanged. Classic, folder and starter mappings
+retain their existing behavior. Preview/apply print page and retained-source SEO counts.
+
+Imported pages are marked for review only after the gate succeeds. A valid explicit SEO save
+clears the private flag, including same-value/null saves; other edits retain it. Only the admin
+list projection carries it. Picture metadata is computed at drawing time for all Picture First
+pictures, including later additions, using the routed published gallery title and first material.
+
+Focused verification: backend/tests/services/site_import/apply/test_seo.py;
+backend/tests/utils/scripts/test_import_squarespace_seo.py;
+backend/tests/api/endpoints/admin/cms_pages/test_seo_review.py;
+backend/tests/db/test_seo_review_migration.py;
+frontend/tests/features/pages/public/pictureFirst-seo.test.mjs;
+frontend/tests/features/pages/admin/seo-list.test.mjs.
+These checks run offline with temporary migrated databases and real drawing/Chromium; picture
+compatibility removes only the permitted head tags against the prior head formula, not body,
+styles, scripts or other metadata. Existing goldens are unchanged.
+
+### Executed validation and acceptance blocker
+
+The focused SEO tests above pass, as do the named existing import/gate, admin read/update,
+migration and public/internal projection checks. Focused Ruff and Pyright pass; Astro check
+reports zero errors and zero warnings. Existing complete-document fingerprints pass unchanged.
+
+All three supplied fab-fmcms-28 acceptance commands ran once. admin-docs passed, including
+Chromium labels, final clause hashes/history and Astro check. Backend acceptance reported
+20 passed and three failures during fixture creation: /fas/acceptance/test_seo.py creates
+Sentinel and Migration page with content={"sections": []}, omitting the required
+schema="page.sections.v1". Picture acceptance passed its picture cases, then failed at its
+non-picture reference assertion: /fas/acceptance/frontend.mjs supplies /about sections without
+that same required schema, so the existing mapper returns classic instead of page. The
+immutable fixtures need the schema field; accepting those invalid shapes would change the
+validation and non-picture drawing behavior this contract explicitly preserves. Acceptance
+files were not edited or bypassed. These two commands are not recorded as passing.
+
+Git inspection/commit and baseline-commit execution remain unavailable because /work/.git
+points to a missing external worktree directory; Git metadata was not changed. FAS retains
+responsibility for the four fixed full checks; no whole suite was run during implementation.
 
 ## Review findings
 

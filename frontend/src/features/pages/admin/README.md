@@ -26,6 +26,7 @@ are unchanged; no diagnostic script or endpoint is exposed to the browser.
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
 | `api.ts` | Current | — | Existing admin page API |
+| `types.ts` | Current | — | Private admin list projection with the imported SEO review flag |
 | `errors.ts` | Current | — | Existing admin error messages |
 | `menuParents.ts` | Current | — | Existing menu parent choices |
 | `pageEditView.ts` | Current | — | Existing editor view preparation |

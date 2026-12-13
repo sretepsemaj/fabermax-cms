@@ -17,7 +17,7 @@ from app.core.config import (
     MAX_UPLOAD_SIZE_MB,
     MEDIA_URL_PREFIX,
 )
-from app.models import CmsPage, Media
+from app.models import CmsPage, Media, SiteConfig
 from app.schemas.cms_pages import CmsPageCreate
 from app.services.cms_pages._serializers import serialize_page_row
 from app.services.cms_pages._templates import prepare_create_fields
@@ -39,6 +39,7 @@ from app.services.media.images._processing import open_uploaded_image
 from app.services.media.images._staging import stage_webp_image
 from app.services.media.images.uploads import new_file_base
 from app.services.site_import.apply.fresh import _removable
+from app.services.site_import.apply.seo import prepare_seo
 from app.services.site_import.apply.specs import ApplySpec, DocumentSpec
 from app.services.site_import.apply.writer import (
     _download_url,
@@ -62,6 +63,8 @@ class PreparedImport:
     snapshot_media: list[dict[str, Any]] = field(default_factory=list)
     issues: list[dict[str, Any]] = field(default_factory=list)
     removed_media_keys: set[str] = field(default_factory=set)
+    seo_defaults: dict[str, str] = field(default_factory=dict)
+    seo_summary: str = ""
 
     def store_image(self, db: Session, key: str) -> dict[str, Any]:
         row, raw = self.images[key]
@@ -142,9 +145,12 @@ def prepare_import(db: Session, spec: ApplySpec, fetcher: Fetcher, *, fresh: boo
         prepared.documents[document.key] = document, raw, path
         documents[document.key] = path
     existing = {} if fresh else {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == site.id))}
+    cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site.id))
+    identity = cfg.identity_json if cfg else {}
+    seo, prepared.seo_defaults, prepared.seo_summary = prepare_seo(spec, identity.get("site_name") or site.name, existing)
     ids = {p.path: existing[p.path].id if p.path in existing else -i for i, p in enumerate(spec.pages, 1)}
     for page in spec.pages:
-        raw_fields = resolved_page_fields(page, spec, stored, documents)
+        raw_fields = {**resolved_page_fields(page, spec, stored, documents), **seo[page.path]}
         prepared.expected[page.path] = raw_fields
         try:
             fields = prepare_create_fields(CmsPageCreate.model_validate(raw_fields))
@@ -155,14 +161,10 @@ def prepare_import(db: Session, spec: ApplySpec, fetcher: Fetcher, *, fresh: boo
                                     "details": {"part": "page content"}})
             fields = raw_fields
         prepared.pages[page.path] = fields
-        # Preserve existing SEO fields, as the writer does; no SEO is invented.
-        old = existing.get(page.path)
-        row = CmsPage(**{k: v for k, v in fields.items() if k not in {"content", "nav_parent_id", "seo_title", "seo_description"}},
+        row = CmsPage(**{k: v for k, v in fields.items() if k not in {"content", "nav_parent_id"}},
                       id=ids[page.path], site_id=site.id, content_json=fields["content"],
-                      nav_parent_id=ids.get(page.parent_path) if page.parent_path else None,
-                      seo_title=old.seo_title if old else None, seo_description=old.seo_description if old else None)
-        # The schema's create defaults must not reset old SEO on update.
-        prepared.pages[page.path] = {k: v for k, v in fields.items() if k not in {"seo_title", "seo_description", "nav_parent_id"}}
+                      nav_parent_id=ids.get(page.parent_path) if page.parent_path else None)
+        prepared.pages[page.path] = {k: v for k, v in fields.items() if k != "nav_parent_id"}
         prepared.snapshot_pages.append(serialize_page_row(row))
     prepared.snapshot_pages.extend(serialize_page_row(p) for path, p in existing.items() if path not in ids)
     prepared.snapshot_media = [row_to_media_public_read(m) for m in survivors if m.status == "published"] + list(stored.values())

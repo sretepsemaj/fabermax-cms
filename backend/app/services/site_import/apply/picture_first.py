@@ -60,7 +60,8 @@ def _gallery(page: ImportPage, collection: str, spec: ApplySpec) -> None:
 
 
 def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = None) -> ApplySpec:
-    spec = ApplySpec(source_url=plan.source_url, destinations=dict(plan.aliases))
+    spec = ApplySpec(source_url=plan.source_url, destinations=dict(plan.aliases),
+                     source_site_title=plan.site_title, source_site_description=plan.site_description)
     galleries = [p for p in plan.pages if p.kind == "gallery"]
     hub, gallery_order = _hub(plan, galleries)
     collection = hub.path.strip("/") if hub else ""
@@ -119,5 +120,8 @@ def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = No
             content = story(page, spec, contact_email or (page.emails[0] if page.emails else site_email))
         spec.pages.append(PageSpec(title=page.title, path=destination, template=template, nav_label=nav[1] if nav else None,
                                    nav_order=order, show_in_nav=nav is not None, parent_path=parent,
-                                   source_path=page.path, content=content))
+                                   source_path=page.path, content=content,
+                                   source_seo_title=page.seo_title, source_seo_description=page.seo_description,
+                                   source_prose=" ".join(b.text for b in page.blocks if b.type != "image"),
+                                   picture_count=sum(b.type == "image" for b in page.blocks)))
     return spec
