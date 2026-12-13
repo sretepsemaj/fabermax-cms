@@ -84,6 +84,7 @@ class ApplySpec:
     style_guide: str = ""
     # Exact source identities; item destinations are resolved from uploader results.
     source_url: str = ""
+    source_hosts: list[str] = field(default_factory=list)
     destinations: dict[str, str] = field(default_factory=dict)
     item_destinations: dict[str, str] = field(default_factory=dict)
     not_moved: list[dict[str, str]] = field(default_factory=list)

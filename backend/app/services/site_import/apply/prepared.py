@@ -160,7 +160,8 @@ def prepare_import(db: Session, spec: ApplySpec, fetcher: Fetcher, *, fresh: boo
             spec.not_moved.append({"page": path, "part": part,
                                    "reason": f"link not moved: {address}"})
         raw_fields["content"] = rewrite_inline(raw_fields["content"], spec.source_url + (page.source_path or page.path),
-                                               destinations(spec, stored, documents), rejected)
+                                               destinations(spec, stored, documents), rejected,
+                                               hosts=spec.source_hosts)
         if page.template in {"content", "contact"}:
             try:
                 raw_fields["content"]["sections"] = bounded_sections(raw_fields["content"].get("sections", []))

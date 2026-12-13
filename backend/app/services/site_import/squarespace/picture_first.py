@@ -51,7 +51,9 @@ def read_picture_first(base: str, fetcher: Fetcher) -> ImportPlan:
     paths = sitemap_paths(fetcher.get_text(base + "/sitemap.xml"))
     home = _json(fetcher, base, "/")
     website = home.get("website") or {}
+    internal = urlsplit(website.get("internalUrl") or "").netloc.lower()
     plan = ImportPlan(source="squarespace", source_url=base,
+                      source_hosts=[internal] if internal.endswith(".squarespace.com") else [],
                       site_title=source_words(website.get("seoTitle"), website.get("siteTitle")),
                       site_description=source_words(website.get("seoDescription"), website.get("siteDescription")),
                       pages=[fidelity_page(home, base, "/")])

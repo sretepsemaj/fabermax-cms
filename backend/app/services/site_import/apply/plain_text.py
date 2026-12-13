@@ -11,6 +11,7 @@ from app.services.site_import.squarespace.fidelity_structure import Node, Struct
 
 TOKEN = re.compile(r"\[([^\[\]]+)\]\(([^()\r\n]*)\)")
 CANDIDATE = re.compile(r"\[[^\]]*\](?:\([^)\r\n]*\))?")
+ADJACENT = re.compile(r"\[([^\[\]]+)\]\(([^()\r\n]*)\)([ \t]*)\[([^\[\]]+)\]\(\2\)")
 MAILBOX = re.compile(r"mailto:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", re.IGNORECASE)
 
 
@@ -66,26 +67,33 @@ def plain_html(value: str, base: str, rejected: Callable[[str], None] = lambda a
             label = " ".join(words.replace("[", "").replace("]", "").split())
             # Relative old-site links are resolved before the reserved-identity pass.
             target = urljoin(base, address)
+            # Spaces at a link's edges belong to the sentence, not the label.
+            before = " " if words[:1].isspace() else ""
+            after = " " if words[-1:].isspace() else ""
             if address and drawable(target) and not re.search(r"[()]", target) and label:
-                return f"[{label}]({target})"
+                return f"{before}[{label}]({target}){after}"
             rejected(address)
-            return label
+            return f"{before}{label}{after}"
         return f"\n\n{words}\n\n" if node.tag in paragraphs else words
 
     words = walk(Structure(value).root)
+    # Builders often split one link into neighbours with the same address
+    # (Squarespace: "Click " + "here to view ..."); keep it one link.
+    while (joined := ADJACENT.sub(lambda m: f"[{m[1]}{m[3]}{m[4]}]({m[2]})", words)) != words:
+        words = joined
     return "\n\n".join(" ".join(p.split()) for p in re.split(r"\n\s*\n", words) if p.strip())
 
 
 def rewrite_inline(value: Any, base: str, targets: dict[str, str], rejected: Callable[[str, str], None],
-                   part: str = "content") -> Any:
+                   part: str = "content", hosts: tuple[str, ...] | list[str] = ()) -> Any:
     """Adapt the identity service for inline tokens, after reserved slugs exist."""
     if isinstance(value, dict):
-        return {k: rewrite_inline(v, base, targets, rejected, f"{part}.{k}") for k, v in value.items()}
+        return {k: rewrite_inline(v, base, targets, rejected, f"{part}.{k}", hosts) for k, v in value.items()}
     if isinstance(value, list):
-        return [rewrite_inline(v, base, targets, rejected, f"{part}[{i}]") for i, v in enumerate(value, 1)]
+        return [rewrite_inline(v, base, targets, rejected, f"{part}[{i}]", hosts) for i, v in enumerate(value, 1)]
     if isinstance(value, str):
         def replace(label: str, address: str) -> str:
-            target = rewrite_links({"href": address}, base, targets)["href"]
+            target = rewrite_links({"href": address}, base, targets, hosts)["href"]
             if drawable(target) and not re.search(r"[()]", target):
                 return f"[{label}]({target})"
             rejected(address, part)
