@@ -129,8 +129,10 @@ def test_classic_missing_and_demo_exclude_checker(tmp_path, monkeypatch, design,
         return subprocess.CompletedProcess(argv, 0, "", "")
 
     monkeypatch.setattr(builder.subprocess, "run", child)
+    public_site_url = "http://127.0.0.1" if demo else SETTINGS.public_site_url
+    assert public_site_url is not None
     builder.build_static_astro_export(snapshot_dir=workspace / "snapshot", public_dir=workspace / "public",
-                                     dist_dir=workspace / "dist", workspace=workspace, public_site_url="http://127.0.0.1" if demo else SETTINGS.public_site_url,
+                                     dist_dir=workspace / "dist", workspace=workspace, public_site_url=public_site_url,
                                      base_path="/folio", local_demo=demo)
     assert len(calls) == 1
 
