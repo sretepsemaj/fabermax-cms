@@ -81,6 +81,44 @@ def save_picture_first_source(folder, bodies, assets):
         (dest / "manifest.json").write_text(json.dumps({key: entries}))
 
 
+def unsupported_description():
+    return (SQUARESPACE / "picture-first-unsupported.html").read_text()
+
+
+def run_picture_first_cli(db, tmp_path, monkeypatch, bodies, assets, *, source, apply=True):
+    """Real CLI with fake live acquisition or a read-only saved source."""
+    from app.services.site_config.commands import ensure_site_config_row
+    from app.services.sites.commands import create_site
+    from app.services.sites.context import use_site
+    from app.utils.scripts import import_squarespace as cli
+    from tests.support.helpers.site_import_saved import snapshot
+
+    monkeypatch.setattr(cli, "HttpFetcher", lambda *a, **k: PictureFirstFetcher(overrides=bodies))
+    workspace = tmp_path / "new-run"
+    workspace.mkdir()
+    monkeypatch.setattr(cli, "import_workspace", lambda *a: workspace)
+    site = create_site(db, name="Finding regression")
+    with use_site(site.id):
+        cfg = ensure_site_config_row(db)
+        cfg.identity_json = {**cfg.identity_json, "page_design": "picture_first"}
+        db.commit()
+    args = ["--site", site.slug, "--starter", "maker_studio", "--collection", "ignored",
+            "--contact-email", "owner@example.test"]
+    folder = tmp_path / "source"
+    before = None
+    if source == "saved":
+        save_picture_first_source(folder, bodies, assets)
+        before = snapshot(folder)
+        args += ["--saved", str(folder)]
+    else:
+        args += ["--from", BASE]
+    assert cli.main(args + (["--apply"] if apply else [])) == 0
+    if before is not None:
+        assert snapshot(folder) == before
+    db.expire_all()
+    return site, workspace
+
+
 def dictionaries(value: object) -> Iterator[dict[str, Any]]:
     if isinstance(value, dict):
         yield value

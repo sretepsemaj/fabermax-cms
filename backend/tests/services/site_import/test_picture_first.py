@@ -15,6 +15,7 @@ from tests.support.helpers.site_import_picture_first import (
     NAV,
     PictureFirstFetcher,
     picture_first_source,
+    unsupported_description,
 )
 
 
@@ -38,6 +39,41 @@ def test_only_identical_home_slideshow_is_merged():
     spec = build_picture_first_spec(plan)
     assert any(p.path == "/portfolios/slideshow" for p in spec.pages)
     assert [p.content["sections"] for p in spec.pages if p.path in {"/empty", "/empty-copy"}] == [[], []]
+
+
+def test_identical_home_alias_with_unsupported_blocks_merges_and_keeps_reports():
+    bodies, _, _ = picture_first_source()
+    for path in ("/", "/slideshow"):
+        data = json.loads(bodies[path + "?format=json"])
+        data["mainContent"] = '<video id="home-video"></video>'
+        bodies[path + "?format=json"] = json.dumps(data)
+    plan = read(bodies)
+    assert plan.aliases["/slideshow"] == "/"
+    assert "/slideshow" not in {p.path for p in plan.pages}
+    spec = build_picture_first_spec(plan)
+    assert [r for r in spec.not_moved if r["part"] == "home-video"] == [
+        {"page": path, "reason": "not moved: video", "part": "home-video"}
+        for path in ("/", "/slideshow")]
+    # Different unsupported content must still prevent the merge.
+    data["mainContent"] = '<form id="home-video"></form>'
+    bodies["/slideshow?format=json"] = json.dumps(data)
+    assert "/slideshow" in {p.path for p in read(bodies).pages}
+
+
+def test_gallery_description_omissions_keep_item_identity_and_words():
+    bodies, _, _ = picture_first_source()
+    data = json.loads(bodies["/landscapes-series?format=json"])
+    for item in data["items"]:
+        item["body"] = unsupported_description()
+    bodies["/landscapes-series?format=json"] = json.dumps(data)
+    spec = build_picture_first_spec(read(bodies))
+    records = [r for r in spec.not_moved if r["page"] == "/landscapes-series"]
+    assert [(r["item"], r["reason"], r["part"]) for r in records] == [
+        (item["fullUrl"], f"not moved: {kind}", f"item-{part}")
+        for item in data["items"] for kind, part in [("video", "video"), ("iframe", "frame"), ("form", "form")]]
+    for media in (m for m in spec.media if m.category == "landscapes-series"):
+        assert media.description == (
+            "Before the video.\n\nVideo caption.\n\nBetween video and frame.\n\nBefore the form.\n\nAfter the form.")
 
 
 def test_hub_is_identified_from_linked_images_not_title_or_fixed_address():

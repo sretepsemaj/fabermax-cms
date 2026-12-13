@@ -329,7 +329,8 @@ def main(argv: list[str] | None = None) -> int:
 
 def _not_moved(spec: ApplySpec) -> None:
     for record in spec.not_moved:
-        print(f"{record['page']}: {record['reason']} ({record.get('part', '')})")
+        identity = ": ".join(record[key] for key in ("item", "part") if record.get(key))
+        print(f"{record['page']}: {record['reason']} ({identity})")
 
 
 def _saved_preflight(spec: ApplySpec, fetcher: Fetcher) -> list[str]:

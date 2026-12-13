@@ -43,7 +43,10 @@ def _gallery(page: ImportPage, collection: str, spec: ApplySpec) -> None:
         data = block.source_data
         key = f"gallery:{page.path}:{block.source_id or index}"
         description = data.get("body") or data.get("description") or ""
-        words = "\n\n".join(b.text for b in read_fidelity_html(description, page.source_url).blocks)
+        reader = read_fidelity_html(description, page.source_url)
+        words = "\n\n".join(b.text for b in reader.blocks)
+        spec.not_moved.extend({"page": page.path, "item": block.source_path or block.source_id or key, **record}
+                              for record in reader.omissions)
         materials = data.get("materials") or []
         if isinstance(materials, str):
             materials = [materials]

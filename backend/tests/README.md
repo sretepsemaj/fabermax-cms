@@ -56,6 +56,33 @@ rules passed (79 tests), including current Built hashes and named Classic/saved 
 The FAS documentation check passed (52 clauses, 84 documents). Full fixed gates remain
 for FAS; these focused and independent results do not claim a whole-suite/frontend run.
 
+### Picture First import review — R3-001, R3-002, R3-003
+
+Written: services/site_import/test_picture_first.py adds alias equivalence with
+unsupported blocks and gallery-description omission/ordered-word checks.
+utils/scripts/test_import_squarespace_picture_first_findings.py adds real live/saved
+CLI persistence with --starter, alias redirects, reports for both alias addresses,
+and gallery-item video/iframe/form reports in preview/apply summaries and JSON.
+The additive picture-first-unsupported.html fixture and focused helper preserve
+existing fixture meanings. Network remains denied; databases and assets are temporary.
+
+Executed: these two files, the existing Picture First CLI file and named Classic
+reader/page files: 40 passed, 2 strict xfails. Focused Ruff and Pyright passed.
+The xfails are the unresolved R3-001 live/saved visible-gallery menu regression;
+--runxfail confirms both fail at the expected flat-menu assertion after real writer
+persistence, not during setup. They are not passing acceptance evidence.
+
+Static inspection: CmsPage and Picture First rendering share nav_parent_id/nav_order
+between collection structure/order and menu nesting/order. R3-001 requires separating
+those concerns in out-of-scope persistence and consumers; no importer-only workaround
+was applied that would break collection parentage or order. R3-002 and R3-003 are fixed.
+No whole suite or frontend execution was performed for this review stage.
+Both supplied acceptance commands ran once: fidelity passed (4 tests), rules passed
+(79 tests, including named Classic/writer/saved regressions). They do not exercise
+the visible-gallery menu conflict and therefore do not resolve R3-001. The docs
+check passed (52 clauses, 84 documents); existing clause hashes/Built history remain
+unchanged because the normative spec and its evidence lines were not edited.
+
 ## Home choice reservations — fab-fmcms-24, R3-001
 
 services/cms_pages/test_draw_policy.py adds repeated prepended CTA/strip attempts through

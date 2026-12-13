@@ -6,7 +6,7 @@ status: current
 
 # Site import
 
-**Status:** Saved-copy import (IMP-SAV-1) and Picture First page fidelity (IMP-PAG-1/2/3) are built with focused checks passing. Their clauses remain Planned because the FAS docs tool cannot cite Python yet. IMP-PF-1 (draw-before-save) and IMP-SEO-1/2 remain Planned and unimplemented.
+**Status:** Saved-copy import (IMP-SAV-1) and Picture First page fidelity (IMP-PAG-1/2/3) are built with focused checks passing, except the known visible-gallery navigation blocker R3-001 described below. Their clauses remain Planned because the FAS docs tool cannot cite Python yet. IMP-PF-1 (draw-before-save) and IMP-SEO-1/2 remain Planned and unimplemented.
 **Spec:** [Moving a site into FaberMax](site-import.md)
 The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py).
 
@@ -72,13 +72,30 @@ and in not-moved.json beside the new plan.json. Source runs remain read-only. Pi
 First live imports also acquire all final-spec assets before mutation and reuse cached
 bytes. This is drawable-content mapping, not IMP-PF-1's draw-before-save gate or SEO.
 
+## Review findings
+
+R3-002 is fixed: Home/slideshow equivalence ignores the omission record's page address,
+while retaining reports under both original addresses when the alias merges.
+R3-003 is fixed: unsupported gallery-item description parts retain their surrounding
+words and are reported with gallery, item and part identity in saved reports and summaries.
+
+R3-001 remains blocked: a visible gallery's menu parent/order cannot currently be
+independent of its collection parent/order. CmsPage has only nav_parent_id and nav_order;
+both menu levels and the Picture First collection renderer consume those fields.
+Clearing the gallery's menu parent or replacing its order would break collection
+parentage/order. A complete fix needs an approved independent persisted representation
+and corresponding menu/renderer changes, outside this import-only scope (which excludes
+model migrations and frontend changes). The live/saved CLI regression in
+backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py is marked
+strict xfail for this unresolved finding, not counted as passing evidence.
+
 ## Verification
 
 Synthetic fixtures and temporary databases only; no provider or real source:
 
 ```bash
 cd backend
-python -m pytest -q tests/services/site_import/test_picture_first.py tests/utils/scripts/test_import_squarespace_picture_first.py
+python -m pytest -q tests/services/site_import/test_picture_first.py tests/utils/scripts/test_import_squarespace_picture_first.py tests/utils/scripts/test_import_squarespace_picture_first_findings.py
 python -m pytest -q tests/services/site_import/test_saved.py tests/utils/scripts/test_import_squarespace_saved.py
 python -m pytest -q tests/services/site_import/test_fetch.py tests/services/site_import/apply/test_writer.py tests/utils/scripts/test_import_squarespace.py
 ```

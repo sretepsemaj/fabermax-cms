@@ -76,6 +76,9 @@ def read_picture_first(base: str, fetcher: Fetcher) -> ImportPlan:
         # Only the known home alias may merge. Equal empty or text pages stay distinct.
         if path == "/slideshow" and _same_home(page, plan.pages[0]):
             plan.aliases[path] = "/"
+            # The alias is not a second page, but its omissions still belong in
+            # the report under their original source address.
+            plan.pages[0].not_moved.extend(page.not_moved)
             for block in page.blocks:
                 if block.source_path:
                     plan.aliases[block.source_path] = "/"
@@ -91,4 +94,8 @@ def _same_home(alias: ImportPage, home: ImportPage) -> bool:
                  {key: block.source_data.get(key) for key in ("title", "body", "description", "price", "size", "materials")})
                 for block in page.blocks]
 
-    return content(alias) == content(home) and alias.not_moved == home.not_moved
+    def omissions(page: ImportPage) -> list[dict[str, str]]:
+        return [{key: value for key, value in record.items() if key != "page"}
+                for record in page.not_moved]
+
+    return content(alias) == content(home) and omissions(alias) == omissions(home)
