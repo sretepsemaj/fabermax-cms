@@ -7,7 +7,7 @@ appendix: none
 
 # Moving a site into FaberMax
 
-**Status:** Planned (saved-copy import and Picture First page fidelity are built, with focused checks passing; the FAS docs tool cannot cite Python code yet).
+**Status:** Planned (saved-copy import, Picture First page fidelity and draw-before-save are built, with focused checks passing; the FAS docs tool cannot cite Python code yet).
 Governing spec for the `IMP` domain
 ([registry](../../../../architecture.md#domain-code-registry)), covering the site importer in
 `backend/app/services/site_import/` and its script `backend/app/utils/scripts/import_squarespace.py`.
@@ -15,8 +15,8 @@ Governing spec for the `IMP` domain
 Saved-copy imports are implemented: raw pages are reread without page/style HTTP requests,
 assets are acquired before any site mutation, and the source run stays read-only. Picture First
 page fidelity, exact stored-address redirects and not-moved reports are implemented without a
-provider. The draw-before-save gate (IMP-PF-1) and SEO requirements remain Planned, not promises
-of the current importer.
+provider. The draw-before-save gate (IMP-PF-1) checks live and saved prospective imports before
+mutation. SEO requirements remain Planned and unimplemented.
 
 The planned destination is that a site moving to FaberMax comes across almost exactly as it was: every page, its words, its
 pictures and its menu. The owner tidies up afterwards, in the admin. On a Picture First site,
@@ -30,7 +30,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 |---|---|---|
 | [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
 | [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3 | 3 Planned (built, focused checks passing) |
-| [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned |
+| [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
 
 ## Saved copy
@@ -68,6 +68,8 @@ with no pictures is imported with its name and words and no pictures. Pages the 
 twice (Squarespace's home and its `/slideshow`) become one page. The owner removes or merges
 pages later, in the admin.
 
+A gallery that was in the old menu stays under its collection, and the import lists its menu place as not moved.
+
 *Why:* people moving their site want it to look like theirs on the first day; deciding what to
 keep is their job, not the importer's. Mary's site has pages that look unused or finished, such
 as an empty "Joyce Robins continued" and a sold-out White Sands gallery, and they come across too.
@@ -77,9 +79,9 @@ Mexico, Giclees, Specific Landscapes: Acoma and Churches, Desert Greens and Whit
 Monument (sold out, no pictures), About, Mary Silverwood continued, Joyce Robins continued
 (empty), Selected Press and Contact.
 
-Status: Planned · Partial evidence: built by fab-fmcms-26, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Status: Planned · Partial evidence: built by fab-fmcms-27, focused checks passing; the FAS docs tool cannot cite Python code yet.
 Implemented in backend/app/services/site_import/squarespace/picture_first.py; backend/app/services/site_import/squarespace/fidelity_html.py; backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/utils/scripts/import_squarespace.py
-Focused verification: backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py (synthetic source pages, ordered words/photos, recursive drawable fields, navigation, empty pages/galleries, documents and contact; real live/saved CLI persistence with starter/outline precedence).
+Focused verification: backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py (fab-fmcms-27: real live/saved drawing and persistence, decided gallery menu-place reports with collection-derived parent/order, no expected failures; retained source words/photos, empty pages, documents and contact).
 
 ### IMP-PAG-2
 
@@ -132,7 +134,9 @@ It depends on Picture First drawing what Mary's pages hold: [DES-HOM-1](../../..
 (a gallery with no pictures) and [DES-ALL-1](../../../../frontend/src/designs/designs.md#des-all-1)
 (pictures and text in any order).
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-27, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/drawing.py; backend/app/services/site_import/apply/prepared.py; backend/app/services/site_import/apply/visibility.py; backend/app/services/site_import/apply/writer.py; backend/app/services/export/picture_first.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py; backend/tests/services/site_import/apply/test_visibility.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py; backend/tests/utils/scripts/test_import_squarespace.py (real checker, same reserved/stored file identities and decoded dimensions, cached acquisition, all-page drawing and missing-content reports, non-mutating preview, refusal before apply/fresh/replace, exact state/bytes preservation, protocol/process failures, unchanged Classic behavior).
 
 ## Search engines
 

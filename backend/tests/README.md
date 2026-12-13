@@ -31,6 +31,49 @@ No server is needed; tests call the app directly. They never touch
 The rules (paths mirror `app/`, one behavior per test, helpers never copied)
 are in the repo's `CLAUDE.md`.
 
+## Picture First draw-before-save — fab-fmcms-27
+
+The current implementation adds import-owned read-only preparation and a real visitor/export
+checker gate for live and saved Picture First imports. No renderer, schema or model changes.
+The R3-001 menu conflict below is now an explicit limit: galleries remain under their collection,
+in collection order, with a printed/saved not-moved menu-place record. The two live/saved
+findings cases are ordinary passing tests, not expected failures.
+
+Written evidence: utils/scripts/test_import_squarespace_picture_first_gate.py and
+services/site_import/apply/test_visibility.py, using support/helpers/site_import_gate.py
+and the existing synthetic Mary-like source helpers. Tests observe the real bounded Node
+subprocess before any mutation; checked file paths/slugs/dimensions match persistence.
+They cover cached acquisition, clean/rejected preview, refused apply/fresh/replace on populated
+sites, unchanged rows/deletion state/document bytes/redirects/design, multiple bad pages,
+ignored paragraphs, missing pictures/titles, malformed protocol, missing HTML and process
+failure/timeout. No mocked success replaces real drawing. All acquisition is fake or saved
+synthetic bytes; databases and storage are disposable.
+
+Executed commands from /work (with PYTHONPATH=backend and ASTRO_TELEMETRY_DISABLED=1):
+
+```bash
+python -m pytest -q backend/tests/services/site_import/test_picture_first.py backend/tests/services/site_import/apply/test_visibility.py backend/tests/utils/scripts/test_import_squarespace_picture_first.py backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py backend/tests/utils/scripts/test_import_squarespace.py backend/tests/services/site_import/apply/test_writer.py backend/tests/utils/scripts/test_import_squarespace_saved.py
+python -m pytest -q backend/tests/services/export/test_picture_first_export.py
+cd frontend && node --test --test-concurrency=1 tests/features/export/picture-first.test.mjs
+```
+
+Observed: 97 focused import tests, 16 existing export tests, and 4 frontend export tests passed.
+The export tests include literal default success stdout, default/opt-in issue-byte equivalence,
+real static export and offline browser verification. Targeted Ruff and Pyright passed with
+zero errors/warnings. After the final fresh-import logo-preservation correction, reran
+`python -m pytest -q backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py backend/tests/services/site_import/apply/test_visibility.py`: 21 passed, including clean non-mutating preview and the retained logo in the prospective snapshot. Targeted Ruff/Pyright passed again.
+No whole backend/frontend suite is claimed; FAS runs its fixed gates.
+
+Both supplied acceptance commands were executed once against temporary writable copies:
+`node /fas/acceptance/run.mjs gate` passed (29 tests), and
+`node /fas/acceptance/run.mjs docs-export` passed (final clause hashes/history, 4 frontend
+export regressions, literal default success stdout, Astro check: 614 files, 0 errors,
+0 warnings, 28 hints). `node /fas/docs/scripts/docs/cli.ts index --root /work` regenerated
+the index; `node /fas/docs/scripts/docs/cli.ts check --root /work` passed (52 clauses,
+84 documents) after removing generated Python bytecode directories, not documenting them.
+The supplied .git pointer names an absent external worktree directory, so Git status/commit
+operations are unavailable in this container; changes remain in the provided worktree.
+
 ## Picture First imports — fab-fmcms-26
 
 Written tests: services/site_import/test_picture_first.py and

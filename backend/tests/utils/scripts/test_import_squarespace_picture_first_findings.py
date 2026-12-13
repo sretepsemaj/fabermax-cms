@@ -25,25 +25,31 @@ def offline(monkeypatch):
 
 
 @pytest.mark.parametrize("source", ["live", "saved"])
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="R3-001: independent structural/menu parent and order require out-of-scope schema and renderer changes")
-def test_visible_gallery_keeps_flat_source_menu_without_changing_hub_order(db, tmp_path, monkeypatch, source):
+def test_visible_gallery_reports_menu_limit_without_changing_hub_order(db, tmp_path, monkeypatch, capsys, source):
     bodies, assets, _ = picture_first_source()
     # Landscapes is second in the hub, but first in the flat source menu.
     nav = [("/landscapes-series", "Start with landscapes"), ("/portfolios", "All work"),
            ("/desert-greens", "Then greens")]
     bodies["/"] = '<header><nav id="mainNavigation">' + "".join(
         f'<a href="{path}">{label}</a>' for path, label in nav) + "</nav></header>"
-    site, _ = run_picture_first_cli(db, tmp_path, monkeypatch, bodies, assets, source=source)
+    site, workspace = run_picture_first_cli(db, tmp_path, monkeypatch, bodies, assets, source=source)
     pages = {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == site.id))}
     galleries = [pages["/portfolios" + path] for path in GALLERIES]
     assert all(p.nav_parent_id == pages["/portfolios"].id for p in galleries)
     assert sorted(galleries, key=lambda p: p.nav_order) == galleries
     with use_site(site.id):
         menu = get_menu_db(db)
-    assert [(p.path, p.label) for p in menu.items] == [
-        ("/portfolios" + path if path in GALLERIES else path, label) for path, label in nav]
-    assert all(not p.children for p in menu.items)
+    assert [(p.path, p.label) for p in menu.items] == [("/portfolios", "All work")]
+    assert [(p.path, p.label) for p in menu.items[0].children] == [
+        ("/portfolios/desert-greens", "Then greens"), ("/portfolios/landscapes-series", "Start with landscapes")]
+    reason = "menu place not moved: this gallery was in the old menu; it is listed under Portfolios"
+    records = json.loads((workspace / "not-moved.json").read_text())
+    output = capsys.readouterr().out
+    for path in ("/landscapes-series", "/desert-greens"):
+        found = [r for r in records if r["page"] == path and r["reason"] == reason]
+        assert len(found) == 1 and "menu" in found[0]["part"]
+        assert f"{path}: {reason}" in output
+    assert not any(r["page"] == "/white-sands" and r["reason"] == reason for r in records)
 
 
 @pytest.mark.parametrize("source", ["live", "saved"])

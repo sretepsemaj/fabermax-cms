@@ -19,6 +19,11 @@ Stdout contains exactly one JSON object with `issues`. Drawing failures exit 0 w
 malformed input, crashes and timeouts exit nonzero. Vite has a disposable writable cache,
 no watch/WebSocket listener, and a process deadline. Diagnostics go to stderr.
 
+Import-only opt-in: pass a second argument `--include-html` to also return `routes`, an object
+mapping each successfully drawn site-relative route to its HTML. Failures keep the same ordered
+`issues` envelopes. Without that argument, stdout remains exactly the original protocol,
+including `{"issues":[]}\n` on success. No rendering rules or visitor output change.
+
 The same helper serves the real visitor-export response branch, using the portable renderer,
 public head, footer and base-path callbacks. Required failures throw an error with `issue`
 and a single-line `PICTURE_FIRST_EXPORT_ISSUE ` JSON marker. No copied page or member bar is

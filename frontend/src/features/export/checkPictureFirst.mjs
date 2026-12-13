@@ -10,7 +10,8 @@ console.log = console.info = console.warn = console.error = (...args) => process
 const deadline = setTimeout(() => { console.error('Picture First checker timed out'); process.exit(1); }, 25000);
 let server, cache;
 try {
-  if (process.argv.length !== 3) throw Error('Usage: checkPictureFirst.mjs <snapshot-directory>');
+  const includeHtml = process.argv.length === 4 && process.argv[3] === '--include-html';
+  if (process.argv.length !== 3 && !includeHtml) throw Error('Usage: checkPictureFirst.mjs <snapshot-directory> [--include-html]');
   const directory = resolve(process.argv[2]);
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const read = name => JSON.parse(readFileSync(join(directory, name + '.json'), 'utf8'));
@@ -36,9 +37,10 @@ try {
   server = await createServer({ root, base, configFile: false, envFile: false, cacheDir: cache,
     logLevel: 'error', server: { middlewareMode: true, watch: null, ws: false, hmr: false } });
   const { checkPictureFirstSnapshot } = await server.ssrLoadModule(resolve(root, 'src/features/export/pictureFirst.ts'));
-  const issues = await checkPictureFirstSnapshot();
+  const routes = includeHtml ? {} : undefined;
+  const issues = await checkPictureFirstSnapshot(routes);
   await server.close(); server = undefined;
-  process.stdout.write(JSON.stringify({ issues }) + '\n');
+  process.stdout.write(JSON.stringify(includeHtml ? { issues, routes } : { issues }) + '\n');
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

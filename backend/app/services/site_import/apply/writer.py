@@ -13,7 +13,10 @@ the first one's.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from app.services.site_import.apply.prepared import PreparedImport
 
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -65,8 +68,8 @@ def collections_in_use(db: Session, spec: ApplySpec) -> list[str]:
     return sorted(collection for collection in rows if collection)
 
 
-def remove_earlier_import(db: Session, spec: ApplySpec) -> int:
-    """Soft-delete the images an earlier import of the same site made; returns how many."""
+def earlier_import_images(db: Session, spec: ApplySpec) -> list[Media]:
+    """Read-only replacement selection, shared with prospective preparation."""
     site_id = active_site_id(db)
     collections = {media.collection for media in spec.media if media.collection}
     paths = {page.path for page in spec.pages}
@@ -76,16 +79,22 @@ def remove_earlier_import(db: Session, spec: ApplySpec) -> int:
     rows = db.execute(
         select(Media).where(Media.site_id == site_id, Media.is_deleted.is_(False))
     ).scalars().all()
-    earlier = [
+    return [
         row for row in rows
         if row.collection in collections or (row.media_role in _PAGE_IMAGE_ROLES and row.file_path in shown)
     ]
+
+
+def remove_earlier_import(db: Session, spec: ApplySpec) -> int:
+    """Soft-delete the images an earlier import of the same site made; returns how many."""
+    earlier = earlier_import_images(db, spec)
     for row in earlier:
         delete_admin_media_db(db, row.file_key)
     return len(earlier)
 
 
-def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool = False) -> list[str]:
+def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool = False,
+               prepared: PreparedImport | None = None) -> list[str]:
     """Store the images and write the pages; returns what happened, line by line."""
     report: list[str] = []
     if replace:
@@ -99,7 +108,7 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
     stored: dict[str, dict[str, Any]] = {}
     for media in spec.media:
         try:
-            stored[media.key] = _store_image(db, media, fetcher)
+            stored[media.key] = prepared.store_image(db, media.key) if prepared else _store_image(db, media, fetcher)
         except (ImportFetchError, HTTPException) as exc:
             detail = exc.detail if isinstance(exc, HTTPException) else str(exc)
             report.append(f"Image left out: {media.title or media.image_url} ({detail})")
@@ -107,7 +116,7 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
     documents: dict[str, str] = {}
     for document in spec.documents:
         try:
-            documents[document.key] = _store_document(db, document, fetcher)
+            documents[document.key] = prepared.store_document(db, document.key) if prepared else _store_document(db, document, fetcher)
         except (ImportFetchError, DocumentRefused) as exc:
             # The link goes on to the old site's copy, which works while the old site lasts.
             documents[document.key] = document.url
@@ -118,9 +127,9 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
     existing = {page.path: page for page in db.execute(select(CmsPage).where(CmsPage.site_id == active_site_id(db))).scalars()}
     targets = destinations(spec, stored, documents)
     for page in spec.pages:
-        fields = _page_fields(page, stored, documents)
-        if spec.source_url:
-            fields["content"] = rewrite_links(fields["content"], spec.source_url + (page.source_path or page.path), targets)
+        fields = resolved_page_fields(page, spec, stored, documents)
+        if prepared:
+            fields = prepared.pages[page.path]
         current = existing.get(page.path)
         if current is None:
             create_admin_page_db(db, CmsPageCreate.model_validate(fields))
@@ -166,7 +175,12 @@ def _download_url(url: str) -> str:
 
 def _store_image(db: Session, media: MediaSpec, fetcher: Fetcher) -> dict[str, Any]:
     raw, content_type = fetcher.get_file(_download_url(media.image_url))
-    fields = MediaUploadFields(
+    fields = image_fields(media)
+    return process_upload_db(db, request=fields, raw=raw, content_type=content_type)
+
+
+def image_fields(media: MediaSpec) -> MediaUploadFields:
+    return MediaUploadFields(
         media_role=media.media_role,
         status="published",
         title=media.title,
@@ -180,7 +194,6 @@ def _store_image(db: Session, media: MediaSpec, fetcher: Fetcher) -> dict[str, A
         size=media.size,
         materials=", ".join(media.materials),
     )
-    return process_upload_db(db, request=fields, raw=raw, content_type=content_type)
 
 
 def _store_document(db: Session, document: DocumentSpec, fetcher: Fetcher) -> str:
@@ -213,6 +226,15 @@ def _with_files(value: Any, stored: dict[str, dict[str, Any]], documents: dict[s
     if isinstance(value, list):
         return [_with_files(item, stored, documents) for item in value]
     return value
+
+
+def resolved_page_fields(page: PageSpec, spec: ApplySpec, stored: dict[str, dict[str, Any]],
+                         documents: dict[str, str]) -> dict[str, Any]:
+    fields = _page_fields(page, stored, documents)
+    if spec.source_url:
+        fields["content"] = rewrite_links(fields["content"], spec.source_url + (page.source_path or page.path),
+                                           destinations(spec, stored, documents))
+    return fields
 
 
 def _page_fields(page: PageSpec, stored: dict[str, dict[str, Any]], documents: dict[str, str]) -> dict[str, Any]:
