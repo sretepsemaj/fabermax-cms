@@ -27,6 +27,8 @@ from app.services.media.commands import delete_admin_media_db
 from app.services.media.documents import DocumentRefused, store_document
 from app.services.media.images.uploads import process_upload_db
 from app.services.menu.operations import group_pages
+from app.services.redirects.commands import save_redirects
+from app.services.redirects.import_identity import destinations, rewrite_links
 from app.services.site_config.style_guide import get_style_guide, set_style_guide
 from app.services.site_import.apply.specs import (
     ApplySpec,
@@ -114,8 +116,11 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
         kept = sum(1 for document in spec.documents if documents[document.key] != document.url)
         report.append(f"Stored {kept} of {len(spec.documents)} documents.")
     existing = {page.path: page for page in db.execute(select(CmsPage).where(CmsPage.site_id == active_site_id(db))).scalars()}
+    targets = destinations(spec, stored, documents)
     for page in spec.pages:
         fields = _page_fields(page, stored, documents)
+        if spec.source_url:
+            fields["content"] = rewrite_links(fields["content"], spec.source_url + (page.source_path or page.path), targets)
         current = existing.get(page.path)
         if current is None:
             create_admin_page_db(db, CmsPageCreate.model_validate(fields))
@@ -123,6 +128,15 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
         else:
             update_admin_page_db(db, current, CmsPageUpdate.model_validate(fields))
             report.append(f"Updated {page.path} ({page.title})")
+    if spec.source_url:
+        # Structural parentage is not menu membership. Never use group_pages here.
+        written = {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == active_site_id(db)))}
+        for page in spec.pages:
+            parent_id = written[page.parent_path].id if page.parent_path else None
+            update_admin_page_db(db, written[page.path], CmsPageUpdate(nav_parent_id=parent_id))
+        redirects = {old: new for old, new in targets.items() if old.startswith("/") and old != new}
+        count = save_redirects(db, redirects)
+        report.append(f"Old links: {count} old addresses now lead to their new pages.")
     if spec.menu_group is not None:
         report.append(_group_in_menu(db, spec.menu_group))
     if spec.style_guide and not get_style_guide(db).style_guide:
@@ -163,6 +177,8 @@ def _store_image(db: Session, media: MediaSpec, fetcher: Fetcher) -> dict[str, A
         category=media.category,
         sort_order=media.sort_order,
         tags=", ".join(media.tags),
+        size=media.size,
+        materials=", ".join(media.materials),
     )
     return process_upload_db(db, request=fields, raw=raw, content_type=content_type)
 

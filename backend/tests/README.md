@@ -31,6 +31,31 @@ No server is needed; tests call the app directly. They never touch
 The rules (paths mirror `app/`, one behavior per test, helpers never copied)
 are in the repo's `CLAUDE.md`.
 
+## Picture First imports — fab-fmcms-26
+
+Written tests: services/site_import/test_picture_first.py and
+utils/scripts/test_import_squarespace_picture_first.py, with new synthetic JSON/HTML
+fixtures under fixtures/site_import/squarespace and shared helper
+support/helpers/site_import_picture_first.py. These exercise source-led mapping and
+real live/saved CLI/writer persistence, including starter/outline precedence, ordered
+words/photos/menu, empty pages/galleries, documents, contact/email, exact source-address
+redirects and links, recursive drawable-field checks and persisted not-moved reports.
+Additional regressions cover nonidentical slideshow, equal empty pages, nested pages,
+renamed hubs, source metadata, unsupported blocks, overflow words, inline document words
+and preflight failure before mutation. Network is denied; only synthetic bytes and each
+test's temporary database are used. No provider is required.
+
+Executed evidence: the two new files plus named existing reader, page, writer, saved,
+CLI and saved-CLI files passed together (110 tests). Focused Ruff and Pyright passed.
+No whole suite or frontend execution was performed for this backend-only stage.
+Static inspection: the new reader mode leaves Classic extraction unchanged; the target
+identity selects mapping before starters/outlines, and structural parents are written
+without the menu grouping operation. This is not evidence for IMP-PF-1 or IMP-SEO-1/2.
+Independent acceptance executed once per supplied command: fidelity passed (4 tests);
+rules passed (79 tests), including current Built hashes and named Classic/saved regressions.
+The FAS documentation check passed (52 clauses, 84 documents). Full fixed gates remain
+for FAS; these focused and independent results do not claim a whole-suite/frontend run.
+
 ## Home choice reservations — fab-fmcms-24, R3-001
 
 services/cms_pages/test_draw_policy.py adds repeated prepended CTA/strip attempts through

@@ -6,7 +6,7 @@ status: current
 
 # Backend services
 
-Saved-copy import behavior is documented in
+Saved-copy and Picture First page-fidelity import behavior is documented in
 [site_import/](site_import/README.md) and its governing
 [spec](site_import/site-import.md). The CLI lives at
 `backend/app/utils/scripts/import_squarespace.py`.
