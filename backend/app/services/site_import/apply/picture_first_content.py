@@ -7,9 +7,11 @@ from typing import Any
 from urllib.parse import urljoin
 
 from app.schemas.site_import import ImportBlock, ImportPage
+from app.services.site_import.apply.descriptions import description_source
 from app.services.site_import.apply.documents import page_documents
 from app.services.site_import.apply.mapping import link_to
 from app.services.site_import.apply.specs import ApplySpec, MediaSpec
+from app.services.site_import.apply.text_chunks import bounded_sections
 
 
 def section(kind: str, values: dict[str, Any], index: int) -> dict[str, Any]:
@@ -20,6 +22,7 @@ def section(kind: str, values: dict[str, Any], index: int) -> dict[str, Any]:
 def image(block: ImportBlock, page: ImportPage, spec: ApplySpec, *, home: bool = False) -> dict[str, str]:
     key = f"page:{page.path}:{len(spec.media)}"
     spec.media.append(MediaSpec(key=key, image_url=block.image_url or "", alt_text=block.alt,
+                               description_source=description_source(block, page),
                                title=block.source_data.get("title") or block.alt,
                                media_role="home_image" if home else "contact_image" if page.kind == "contact" else "content_image"))
     return {"media": key}
@@ -108,4 +111,4 @@ def story(page: ImportPage, spec: ApplySpec, email: str) -> dict[str, Any]:
         else:
             spec.notes.append(f"{page.path}: no source email; supply --contact-email.")
         sections.append(section("contact_visit", visit, len(sections)))
-    return {"schema": "page.sections.v1", "sections": sections}
+    return {"schema": "page.sections.v1", "sections": bounded_sections(sections)}

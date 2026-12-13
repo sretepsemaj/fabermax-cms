@@ -1,0 +1,21 @@
+---
+type Props = { links: { label: string; href: string }[] };
+const { links } = Astro.props;
+---
+<div data-header-links>
+  <div data-header-link-rows>
+    {links.map(link => <div data-header-link>
+      <label>Link label<input class="w-full" data-header-link-label value={link.label} /></label>
+      <label>Link address<input class="w-full" data-header-link-address value={link.href} /></label>
+      <button type="button" data-remove-header-link>Remove link</button>
+    </div>)}
+  </div>
+  <template data-header-link-template>
+    <div data-header-link>
+      <label>Link label<input class="w-full" data-header-link-label /></label>
+      <label>Link address<input class="w-full" data-header-link-address /></label>
+      <button type="button" data-remove-header-link>Remove link</button>
+    </div>
+  </template>
+  <button type="button" data-add-header-link>Add link</button>
+</div>

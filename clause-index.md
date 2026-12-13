@@ -39,7 +39,7 @@ or an area to go to its rules below.
 |                             | [Contact section](#contact-section)                           | 3 | 2 | 1  | 0 |
 |                             | [Picture First everywhere](#picture-first-everywhere)         | 6 | 5 | 1  | 0 |
 |                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
-|                             | [Moved sites](#moved-sites)                                   | 3 | 2 | 1  | 0 |
+|                             | [Moved sites](#moved-sites)                                   | 3 | 3 | 0  | 0 |
 
 ## Every clause
 
@@ -80,16 +80,19 @@ Written in [site-import.md, Every page as it was](backend/app/services/site_impo
 |---|---|---|---|---|
 | <a id="imp-pag-1"></a>[IMP-PAG-1](backend/app/services/site_import/site-import.md#imp-pag-1) | `741272a58fbb` | Planned | Every page of the old site becomes its own page. | — |
 | <a id="imp-pag-2"></a>[IMP-PAG-2](backend/app/services/site_import/site-import.md#imp-pag-2) | `73f18ad46ec2` | Planned | Pages move to Picture First addresses, and every old address still works. | — |
-| <a id="imp-pag-3"></a>[IMP-PAG-3](backend/app/services/site_import/site-import.md#imp-pag-3) | `02e44e25a330` | Planned | What cannot move is kept as words and listed. | — |
-| <a id="imp-pag-4"></a>[IMP-PAG-4](backend/app/services/site_import/site-import.md#imp-pag-4) | `dc4f3be941ff` | Planned | Every imported picture has a description. | — |
-| <a id="imp-pag-5"></a>[IMP-PAG-5](backend/app/services/site_import/site-import.md#imp-pag-5) | `40e2834feb44` | Planned | Long text moves whole. | — |
+| <a id="imp-pag-3"></a>[IMP-PAG-3](backend/app/services/site_import/site-import.md#imp-pag-3) | `b348801d821f` | Planned | What cannot move is kept as words and listed. | — |
+| <a id="imp-pag-4"></a>[IMP-PAG-4](backend/app/services/site_import/site-import.md#imp-pag-4) | `5286187f98c2` | Planned | Every imported picture has a description. | — |
+| <a id="imp-pag-5"></a>[IMP-PAG-5](backend/app/services/site_import/site-import.md#imp-pag-5) | `6579776cb1b1` | Planned | Long text moves whole. | — |
 
 History, newest first:
 
 - 2026-12-13 [IMP-PAG-1](#imp-pag-1) Rebuilt (fab-fmcms-27, @741272a58fbb): Decided and reported the gallery menu-place limit while retaining collection parentage/order; ordinary live/saved findings tests and real drawing/persistence checks pass.
 - 2026-12-13 [IMP-PAG-1](#imp-pag-1) Built (fab-fmcms-26, @3b7c1b550c3d): Added identity-selected source-led Picture First pages, ordered words/photos/navigation, documents and contact; focused synthetic live/saved CLI persistence and recursive drawable-field checks pass.
 - 2026-12-13 [IMP-PAG-2](#imp-pag-2) Built (fab-fmcms-26, @73f18ad46ec2): Preserve source hub/gallery addresses and exact identities through upload, rewrite internal links and persist redirects using actual stored slugs; focused temporary-database checks pass.
+- 2026-12-13 [IMP-PAG-3](#imp-pag-3) Rebuilt (fab-fmcms-30, @b348801d821f): Classify layout and moved content structurally while retaining genuine nested omissions and source identities; synthetic live/saved preview and apply pass the real checker.
 - 2026-12-13 [IMP-PAG-3](#imp-pag-3) Built (fab-fmcms-26, @f0a99d74eecf): Retain surrounding words and report forms, overflow pictures and unsupported blocks by page in final summaries and new-run not-moved.json; focused preview/apply and read-only saved-run checks pass.
+- 2026-12-13 [IMP-PAG-4](#imp-pag-4) Built (fab-fmcms-30, @5286187f98c2): Fill genuinely missing descriptions from source words and effective site identity before drawing, report actual generated text by page and part, and save the checked values without invented captions.
+- 2026-12-13 [IMP-PAG-5](#imp-pag-5) Built (fab-fmcms-30, @6579776cb1b1): Split serialized rich text at paragraphs, sentences and whole words within existing limits, retaining anchors and adjacent pictured-text spill; focused no-loss and four-picture checks pass.
 
 #### Picture First from the start
 
@@ -461,10 +464,11 @@ Written in [designs.md, Moved sites](frontend/src/designs/designs.md#moved-sites
 |---|---|---|---|---|
 | <a id="des-hom-1"></a>[DES-HOM-1](frontend/src/designs/designs.md#des-hom-1) | `41bde9eccaca` | Current | Home can show its own pictures. | [homePhotos](frontend/src/designs/picture-first/home-photos.ts), [OwnHomeSlide](frontend/src/designs/picture-first/templates/home/own.ts), [renderOwnHome](frontend/src/designs/picture-first/templates/home/own.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [ownHomeSample](frontend/src/designs/picture-first/motion/own-clock.ts), [ownClockScript](frontend/src/designs/picture-first/motion/own-clock.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-gal-1"></a>[DES-GAL-1](frontend/src/designs/designs.md#des-gal-1) | `872a1f81005f` | Current | A gallery with no pictures still has its page. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [MediaIndexCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts) |
-| <a id="des-gal-2"></a>[DES-GAL-2](frontend/src/designs/designs.md#des-gal-2) | `5b42fdcf6efc` | Planned | A collection page shows its own words and links. | — |
+| <a id="des-gal-2"></a>[DES-GAL-2](frontend/src/designs/designs.md#des-gal-2) | `469dd50bdb19` | Current | A collection page shows its own words and links. | [headerIntro](frontend/src/designs/picture-first/templates/media/header.ts), [headerLinks](frontend/src/designs/picture-first/templates/media/header.ts), [MediaHeaderLink](frontend/src/designs/picture-first/templates/media/header.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [MediaIndexContent](frontend/src/designs/picture-first/templates/media/index.ts), [MediaCategoryContent](frontend/src/designs/picture-first/templates/media/index.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 
 History, newest first:
 
+- 2026-12-13 [DES-GAL-2](#des-gal-2) Built (fab-fmcms-30, @469dd50bdb19): Draw safe collection introductions and links before covers, retain absent-feature bytes, and expose real repeatable editor controls; five-screen, action-save, backend persistence and unchanged fingerprint checks pass.
 - 2026-12-13 [DES-HOM-1](#des-hom-1) Rebuilt (fab-fmcms-25, @83f972b1a9b8): Apply strict visitor-export failure handling without changing portable Home drawing and verify the real offline Home document and retained live recovery.
 - 2026-12-13 [DES-HOM-1](#des-hom-1) Rebuilt (fab-fmcms-25, @41bde9eccaca): Refresh shared-adapter load-failure evidence without changing portable Home drawing or live recovery.
 - 2026-12-12 [DES-GAL-1](#des-gal-1) Rebuilt (fab-fmcms-24, @872a1f81005f): Retain path-derived empty and populated galleries while media editing omits ignored controls and values.

@@ -16,6 +16,7 @@ class MediaSpec:
     title: str = ""
     description: str = ""
     alt_text: str = ""
+    description_source: dict[str, str] = field(default_factory=dict)
     price: str | None = None
     collection: str | None = None
     # With a collection, a category gives the image its own page: /<collection>/<category>/<slug>.
