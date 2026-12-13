@@ -62,7 +62,7 @@ def _gallery(page: ImportPage, collection: str, spec: ApplySpec) -> None:
 
 
 def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = None) -> ApplySpec:
-    spec = ApplySpec(source_url=plan.source_url, destinations=dict(plan.aliases),
+    spec = ApplySpec(source_url=plan.source_url, source_hosts=list(plan.source_hosts), destinations=dict(plan.aliases),
                      source_site_title=plan.site_title, source_site_description=plan.site_description)
     galleries = [p for p in plan.pages if p.kind == "gallery"]
     hub, gallery_order = _hub(plan, galleries)

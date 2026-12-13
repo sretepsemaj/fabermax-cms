@@ -77,6 +77,8 @@ class ImportPlan(BaseModel):
     source_url: str
     site_title: str
     site_description: str = ""
+    # Other addresses the old site answered at (Squarespace's own <name>.squarespace.com).
+    source_hosts: list[str] = Field(default_factory=list)
     navigation: list[ImportLink] = Field(default_factory=list)
     aliases: dict[str, str] = Field(default_factory=dict)
     pages: list[ImportPage] = Field(default_factory=list)

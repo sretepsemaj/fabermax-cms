@@ -242,7 +242,7 @@ def resolved_page_fields(page: PageSpec, spec: ApplySpec, stored: dict[str, dict
     fields = _page_fields(page, stored, documents)
     if spec.source_url:
         fields["content"] = rewrite_links(fields["content"], spec.source_url + (page.source_path or page.path),
-                                           destinations(spec, stored, documents))
+                                           destinations(spec, stored, documents), spec.source_hosts)
     return fields
 
 

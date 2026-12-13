@@ -66,3 +66,29 @@ def test_link_labels_are_prose_not_urls_and_real_markup_is_not_code():
     assert page_missing_parts('/about', content('Read [the words](/about).'), html) == []
     for literal in ['[bad](javascript:alert(1))', '[partial](/about', '[bad](relative)']:
         assert page_missing_parts('/about', content(literal), '<p>' + escape(literal) + '</p>') == []
+
+
+def test_split_links_to_one_address_become_one_link_with_sentence_spaces():
+    # IMP-PAG-6: Mary's Portfolios splits one link into "Click " + "here ...".
+    html = ('<h3><a href="http://ventanafineart.com/mary-silverwood" target="_blank">Click </a>'
+            '<a href="http://ventanafineart.com/mary-silverwood">here to view the collection&nbsp;</a></h3>')
+    assert plain_html(html, "https://old.example/portfolios") == (
+        "[Click here to view the collection](http://ventanafineart.com/mary-silverwood)")
+    # Different addresses stay separate links, with the sentence's own spacing kept.
+    html = '<p>See <a href="/a">one</a> and <a href="/b">two</a>.</p>'
+    assert plain_html(html, "https://old.example/") == (
+        "See [one](https://old.example/a) and [two](https://old.example/b).")
+
+
+def test_links_to_the_builders_own_address_move_to_the_new_page():
+    # IMP-PAG-6: Mary's "( full bio )" used marysilverwood.squarespace.com, not marysilverwood.com.
+    value = "Read the [( full bio )](https://marysilverwood.squarespace.com/mary-silverwood-about-continued)."
+    targets = {"/mary-silverwood-about-continued": "/mary-silverwood-about-continued"}
+    rejected = []
+    moved = rewrite_inline(value, "https://marysilverwood.com/about", targets,
+                           lambda address, part: rejected.append(address),
+                           hosts=["marysilverwood.squarespace.com"])
+    assert moved == "Read the [( full bio )](/mary-silverwood-about-continued)."
+    # Without the site's own builder address, another host stays an outside link.
+    kept = rewrite_inline(value, "https://marysilverwood.com/about", targets, lambda address, part: None)
+    assert kept == value and rejected == []
