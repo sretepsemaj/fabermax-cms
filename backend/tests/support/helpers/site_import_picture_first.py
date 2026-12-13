@@ -4,7 +4,9 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Iterator
 from html import unescape
+from typing import Any
 
 from app.cms.picture_first_draws import DRAWS
 from app.services.site_import.fetch import ImportFetchError
@@ -79,7 +81,7 @@ def save_picture_first_source(folder, bodies, assets):
         (dest / "manifest.json").write_text(json.dumps({key: entries}))
 
 
-def dictionaries(value):
+def dictionaries(value: object) -> Iterator[dict[str, Any]]:
     if isinstance(value, dict):
         yield value
         for child in value.values():
