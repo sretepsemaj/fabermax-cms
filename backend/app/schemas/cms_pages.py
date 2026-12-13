@@ -96,6 +96,12 @@ class CmsPageRead(BaseModel):
     updated_at: datetime
 
 
+class CmsPageAdminListRead(CmsPageRead):
+    """Private list projection; never use for visitor or export content."""
+
+    seo_unchecked: bool = False
+
+
 class PagePreviewRequest(BaseModel):
     """Content to see a page with, before saving it."""
     model_config = ConfigDict(extra="forbid")

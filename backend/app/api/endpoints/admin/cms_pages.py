@@ -19,6 +19,7 @@ from app.schemas.api_response import (
     PageData,
 )
 from app.schemas.cms_pages import (
+    CmsPageAdminListRead,
     CmsPageCreate,
     CmsPageRead,
     CmsPageUpdate,
@@ -58,7 +59,7 @@ def page_not_found(action: ApiAction) -> ApiException:
 
 @router.get(
     "",
-    response_model=ApiResponse[ApiListData[CmsPageRead]],
+    response_model=ApiResponse[ApiListData[CmsPageAdminListRead]],
     name="admin.pages:list",
 )
 def get_pages(

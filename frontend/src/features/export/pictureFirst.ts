@@ -5,7 +5,7 @@ import { artworkRoute } from '../media/core/publicRoutes';
 import { renderSitePage } from '../../designs/picture-first/site';
 import { MappingError } from '../../designs/picture-first/page-photos';
 import { ownerFailureMessage } from '../../designs/picture-first/failure';
-import { publicPageHead } from '../../designs/picture-first/public-head';
+import { publicPageHead, pictureGalleryTitle } from '../../designs/picture-first/public-head';
 import { renderNotFound } from '../../designs/picture-first/templates/not-found';
 import { fromSitePath, withBasePath } from '../../lib/publicPath';
 import { contentSectionRegistry } from '../pages/templates/content/sections/registry';
@@ -91,7 +91,7 @@ export async function drawPictureFirstExport(snapshot: ExportDrawingSnapshot, pa
   }) : undefined;
   try {
     const result = await renderSitePage({ ...snapshot, path,
-      page: publicPageHead({ site: snapshot.site, page: page?.published ? page : undefined, picture, canonical }),
+      page: publicPageHead({ site: snapshot.site, page: page?.published ? page : undefined, picture, galleryTitle: pictureGalleryTitle(snapshot.pages, picture), canonical }),
       href: fromSitePath, imageUrl: withBasePath });
     if (result.kind === 'page') return result;
     if (result.kind === 'classic') throw result.error;

@@ -8,6 +8,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -38,7 +39,8 @@ class CmsPage(Base, SiteOwnedMixin, TimestampMixin):
         ForeignKey("cms_pages.id", ondelete="SET NULL"), nullable=True, index=True
     )
 
-    # SEO
+    # SEO: review state is private to the admin list.
+    seo_unchecked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
     seo_title: Mapped[str | None] = mapped_column(String(255), nullable=True)
     seo_description: Mapped[str | None] = mapped_column(Text, nullable=True)
 

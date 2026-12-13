@@ -4,13 +4,18 @@ import type { BaseOptions } from '../../../lib/types';
 import { normalizeCmsPage } from '../core/normalize';
 import type { CmsPage } from '../core/types';
 
-export async function getAdminPages(options: BaseOptions = {}): Promise<CmsPage[]> {
+import type { AdminPageListItem } from './types';
+
+export async function getAdminPages(options: BaseOptions = {}): Promise<AdminPageListItem[]> {
 	const data = await apiFetch<{ items?: unknown[] }>('/admin/v1/pages', {
 		apiBaseUrl: options.apiBaseUrl,
 		headers: options.headers,
 	});
 
-	return Array.isArray(data.items) ? data.items.map((item) => normalizeCmsPage(item)) : [];
+	return Array.isArray(data.items) ? data.items.map((item) => ({
+		...normalizeCmsPage(item),
+		seo_unchecked: typeof item === 'object' && item !== null && 'seo_unchecked' in item && item.seo_unchecked === true,
+	})) : [];
 }
 
 export async function getAdminPage(id: number, options: BaseOptions = {}): Promise<CmsPage> {

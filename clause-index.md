@@ -107,8 +107,13 @@ Written in [site-import.md, Search engines](backend/app/services/site_import/sit
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-seo-1"></a>[IMP-SEO-1](backend/app/services/site_import/site-import.md#imp-seo-1) | `19225728f10d` | Planned | Every page and picture gets words for search engines. | — |
-| <a id="imp-seo-2"></a>[IMP-SEO-2](backend/app/services/site_import/site-import.md#imp-seo-2) | `aeeb98451be1` | Planned | The Pages list shows which pages' SEO has not been checked. | — |
+| <a id="imp-seo-1"></a>[IMP-SEO-1](backend/app/services/site_import/site-import.md#imp-seo-1) | `4d9528adeb8e` | Planned | Every page and picture gets words for search engines. | — |
+| <a id="imp-seo-2"></a>[IMP-SEO-2](backend/app/services/site_import/site-import.md#imp-seo-2) | `7b143668ba8e` | Planned | The Pages list shows which pages' SEO has not been checked. | — |
+
+History, newest first:
+
+- 2026-12-13 [IMP-SEO-1](#imp-seo-1) Built (fab-fmcms-28, @4d9528adeb8e): Prepared factual unique imported SEO and site defaults before drawing; focused live/saved gate checks and visitor/export head-only compatibility pass.
+- 2026-12-13 [IMP-SEO-2](#imp-seo-2) Built (fab-fmcms-28, @7b143668ba8e): Added reversible private review state and admin list labels; migrated database, explicit-save, tenant/privacy and real Chromium list checks pass.
 
 ### designs
 
@@ -257,7 +262,7 @@ Written in [designs.md, The switch](frontend/src/designs/designs.md#the-switch).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-swt-1"></a>[DES-SWT-1](frontend/src/designs/designs.md#des-swt-1) | `f7d3dca61510` | Planned | A Picture First site's visitors see Picture First pages. | — |
+| <a id="des-swt-1"></a>[DES-SWT-1](frontend/src/designs/designs.md#des-swt-1) | `6af95b710054` | Planned | A Picture First site's visitors see Picture First pages. | — |
 | <a id="des-swt-2"></a>[DES-SWT-2](frontend/src/designs/designs.md#des-swt-2) | `21d7e1d54633` | Planned | Classic sites do not change at all. | — |
 
 #### Mary dialled in

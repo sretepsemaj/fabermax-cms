@@ -9,7 +9,7 @@ import { fromSitePath, withoutBasePath, withBasePath } from '../../../lib/public
 import { renderSitePage } from '../../../designs/picture-first/site';
 import { renderNotFound } from '../../../designs/picture-first/templates/not-found';
 import { renderAdminBar } from '../../../designs/picture-first/admin-bar';
-import { publicPageHead } from '../../../designs/picture-first/public-head';
+import { publicPageHead, pictureGalleryTitle } from '../../../designs/picture-first/public-head';
 import { pictureFirstCopies, copyFailure } from './pictureFirstCopies';
 import { drawPictureFirstExport, PictureFirstExportError } from '../../export/pictureFirst';
 
@@ -82,7 +82,7 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
       return response(drawn.html, drawn.status);
     }
     const result = await renderSitePage({ site, pages, media, path: sitePath,
-      page: publicPageHead({ site, page, picture, canonical }), href: fromSitePath, imageUrl: withBasePath,
+      page: publicPageHead({ site, page, picture, galleryTitle: pictureGalleryTitle(pages, picture), canonical }), href: fromSitePath, imageUrl: withBasePath,
       ...(footer ? { footer } : {}) });
     if (result.kind !== 'page') {
       if (!ordinary) return null;

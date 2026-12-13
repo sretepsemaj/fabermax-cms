@@ -65,7 +65,11 @@ def assert_page_list_data(body: dict[str, Any]) -> list[dict[str, Any]]:
     assert isinstance(items, list), "data.items must be a list"
     assert body["meta"]["count"] == len(items), "meta.count must equal len(items)"
     for item in items:
-        assert_page_contract(item)
+        if body["meta"]["resource"] == "admin.pages":
+            assert isinstance(item["seo_unchecked"], bool)
+            assert_page_contract({key: value for key, value in item.items() if key != "seo_unchecked"})
+        else:
+            assert_page_contract(item)
     return items
 
 

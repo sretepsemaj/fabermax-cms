@@ -299,6 +299,8 @@ def main(argv: list[str] | None = None) -> int:
                     return 1
                 prepared, issues, operational = check_import(
                     db, spec, fetcher, workspace, fresh=args.fresh, replace=args.replace)
+                if prepared:
+                    print(prepared.seo_summary)
                 if issues:
                     for issue in issues:
                         print(f"{issue['location']}: {issue['message']} ({issue['details']})", file=sys.stderr)
