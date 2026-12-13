@@ -18,6 +18,10 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 
 | Entry | Purpose |
 |---|---|
+| `designs/picture-first/draws.test.ts` | DES-ALL-3: exact JSON mirror parity, recursive admin projections, immutable inputs and complete Mary page/picture output against the frozen e3a32c75 routing/mapping reference |
+| `designs/picture-first/offer-base.mjs` | Frozen successful routing/mapping reference supplied with ctr-fmcms-24; only imports relocated to unchanged drawing dependencies, no candidate goldens captured |
+| `features/pages/admin/draws-editor.test.mjs` | DES-ALL-3: real temporary Astro build/Chromium and action payload, all template policies versus Classic, recursive controls/list operations, operator restrictions, allowed fields and legacy delete/undo |
+| `features/pages/admin/draws-editor.astro.txt` | Actual EditPage fixture with real backend built-in metadata exported offline, controlled page/media values and no diagnostic requests for drafts |
 | `designs/picture-first/failure.test.ts` | DES-ALL-2: constructor/message compatibility, every owner reason, cloned Mary structured failures, nested validators, CMS scene position, Home/page-level failures and programming-error propagation |
 | `features/pages/public/pictureFirst-reasons.test.mjs` | DES-ALL-2: actual mapper/adapter logs once with sanitized section/ID/reason fields, preserving kept HTML/status/header and no writes; occupied default Vite WebSocket port regression for S1-001 |
 | `features/pages/admin/drawing-notices.test.mjs` | DES-ALL-2: compiled EditPage/CreatePage/PageListSection in Chromium, failed/good/repaired editors/list, kept dates/no copy/failed lookup, backend failures, escaped keyboard details, draft/Classic/unknown exclusion, shared loads/draws, no browser diagnostic I/O or kept HTML |
@@ -34,7 +38,7 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `support/picture-first-copies.mjs` | Bounded Vite/fake-backend harness with cloned immutable Mary inputs, optional real page API loader and controlled durable commits; no external network or Vite WebSocket listener |
 | `designs/picture-first/not-found.test.ts` | DES-ALL-1: portable escaping, prefix, logo/footer settings, immutable/empty inputs |
 | `designs/picture-first/not-found-screens.test.mjs` | DES-ALL-1 DES-SCR-1: real missing/failed pages, Chromium at five exact screens and two motion settings, visible heading/Home/chrome and no overflow |
-| `features/pages/admin/picture-limit-editor.test.ts` | DES-ORD-1: compiled EditPage in Chromium, single settings load, both templates, Show all, scene capacity, guarded photo/layout edits, removal/undo, legacy and Classic behavior |
+| `features/pages/admin/picture-limit-editor.test.ts` | DES-ORD-1: compiled EditPage in Chromium, single settings load, both templates, Classic-only Show all, scene capacity, guarded photo/layout edits, removal/undo, legacy and Classic behavior |
 | `designs/picture-first/picture-order.test.ts` | DES-ORD-1: cloned Mary both mapper branches/templates, shared picture-section-counts.json and complete pre-edit base documents in fixtures/picture-order-base with provenance |
 | `features/pages/admin/page-title-editor.test.ts` | DES-TTL-1: offline full EditPage build, real Chromium controls and section events, submitted JSON through the unchanged action route; only the existing settings loader and API boundary stubbed |
 | `designs/picture-first/page-title.test.ts` | DES-TTL-1: frozen base Contact comparison, both gallery routes, metadata/navigation/intro preservation and excluded Home/pictures |
@@ -58,6 +62,34 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/skin/` | DES-TPL-1: chrome escaping, palettes and reduced motion |
 | `designs/picture-first/motion/` | DES-SCR-1: curves, clocks, scroll drivers and real-browser safety |
 | `designs/fixtures/mary/` | Immutable CMS JSON and WebP assets |
+
+## Drawing capabilities — fab-fmcms-24
+
+Focused offline evidence:
+
+- Backend named files: services/cms_pages/test_draw_policy.py, test_picture_sections.py, schemas/page_content/test_page_title.py and test_contact_visit.py: 95 tests passed on disposable databases. The new cases cover raw refusals before slot stripping, nested fields, all templates, defaults, direct service and HTTP saves, atomicity, tenant/design isolation, unchanged Mary Home, exact legacy occurrence matching, edits/repairs, duplication/exchange attempts and retained schema security.
+- Frontend named portable files: draws.test.ts, home-gallery.test.ts, site.test.ts, failure.test.ts, contact-sections.test.ts, picture-order.test.ts, page-title.test.ts, mary-live.test.ts, content-reading.test.ts, skin/header.test.ts, package.test.ts and templates/flow-compatibility.test.ts. All 46 named portable tests passed. The new complete-document comparison uses the supplied frozen e3a32c75 successful-routing/mapping reference, not captured candidate output. Existing goldens and Mary cms-live.json remain untouched.
+- Actual compiled EditPage browser tests: draws-editor.test.mjs, drawing-notices.test.mjs, picture-limit-editor.test.ts and page-title-editor.test.ts: all four passed. They use temporary Astro builds, real Chromium, local/fake backend replies and the actual action route; no run-dependent IDs, filenames or timestamps are compared. New coverage includes all template pickers versus Classic, nested fields after list operations and layout switches, typed editing, operator restrictions, effective Home choices, media payloads and opaque legacy delete/undo. The existing limit test now requires Show all only on Classic while retaining all its guard assertions.
+- Astro check reported 0 errors, 0 warnings and 28 hints; the required frontend build completed in a disposable copy. Package isolation now permits only the explicitly imported capability JSON, retaining no-filesystem and no-outside-runtime-import assertions.
+- FAS docs index/check regenerated declaration tags and README cells and validated final-hash Built/Rebuilt history. Git status is unavailable because the supplied worktree pointer is dangling; Git metadata was not changed. No whole backend/frontend suite was run.
+- Final supplied acceptance: backend passed 23 tests; render passed 10 including complete Mary equivalence; docs/history passed and its Astro check reported 0 errors; the real-editor admin check passed. The admin command initially stopped before tests because its absolute-path export_layouts.py helper could not import app. Retrying only that startup failure as `PYTHONPATH=. node /fas/acceptance/check.mjs admin` let the helper import from the disposable backend cwd and all browser/action assertions passed. No acceptance file or application import behavior was changed. The other three checks ran once.
+
+### R3-001 follow-up — fab-fmcms-24
+
+Home choice enforcement now matches every populated occurrence when above normal
+capacity, including the effective first choice. The six new backend regressions failed
+before the fix and pass after it: repeated prepended CTA/strip saves through direct services
+and HTTP, atomic refusal, and retained legacy reorder/removal/editing without identity
+exchange. The four named backend files listed above now pass 102 tests, including
+second_action diagnostic precedence; focused Ruff and Pyright passed. No editor or
+visitor drawing code, Mary fixture or golden changed.
+
+The supplied render (10 tests), real-editor admin and docs/history checks passed once;
+Astro reported 0 errors, 0 warnings and 29 hints. The backend check initially exposed
+changed field-message precedence, corrected with an added regression; its sole rerun
+passed all 23 tests. The admin helper used PYTHONPATH=. as documented above. The required
+frontend build passed in a disposable copy. FAS docs index/check regenerated and validated
+the final DES-ALL-3 hash and preserved earlier history. No whole suite was run.
 
 ## Drawing diagnostics — fab-fmcms-23
 

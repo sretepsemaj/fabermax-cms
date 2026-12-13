@@ -50,7 +50,8 @@ test('DES-ORD-1 DES-TTL-1: real editor capacity, guards, undo, legacy editing an
     for (const design of ['pf', 'classic']) for (const template of ['content', 'contact']) for (const count of [4, 3, 5]) {
       await page.goto(`${origin}/${design}-${template}-${count}/`, { waitUntil: 'load', timeout: 10000 });
       await page.waitForFunction(() => document.querySelector('[data-page-sections-editor]')?.getAttribute('data-initialized') === 'true', null, { timeout: 5000 });
-      await bounded(page.evaluate(() => { document.querySelectorAll('details').forEach(e => e.open = true); const all = document.querySelector<HTMLInputElement>('[data-template-all]')!; all.checked = true; all.dispatchEvent(new Event('change', { bubbles: true })); }), 'Show all');
+      assert.equal(await page.locator('[data-template-all]').count(), design === 'pf' ? 0 : 1);
+      await bounded(page.evaluate(() => { document.querySelectorAll('details').forEach(e => e.open = true); const all = document.querySelector<HTMLInputElement>('[data-template-all]'); if (all) { all.checked = true; all.dispatchEvent(new Event('change', { bubbles: true })); } }), 'Classic Show all');
       const limited = design === 'pf' && count >= 4;
       assert.equal(countPictureSections((await content()).sections), count, 'contact photo excluded');
       const pictureOptions = ['slot:slot_section.feature_split', 'slot:slot_section.picture_scenes', ...(template === 'content' ? ['type:image_link_text', 'type:content_hero'] : [])];

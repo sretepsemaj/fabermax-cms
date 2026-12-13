@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "description": "Picture First drawing capabilities. rendering is immutable compatibility, never a write projection. write is the new-content policy; stored violations may only round-trip by occurrence, identity, type, layout, field and value.",
+  "rendering": {
+    "homeLayouts": ["slot_section.scroll_collection", "slot_section.feature_split", "slot_section.call_to_action", "slot_section.gallery_strip"],
+    "homeLink": "First top-level value with nonblank label and site-path href, then gallery fallback; item links never select it.",
+    "homePhotos": "First nonempty gallery_strip photos, one to twelve; Featured otherwise.",
+    "layouts": {
+      "content_hero": ["centered", "image_right"], "rich_text": ["default"], "image_link_text": ["image_left", "image_right"],
+      "contact_intro": ["left", "center", "right"], "contact_details": ["left", "center", "right"],
+      "slot_section": ["feature_split", "text", "link_list", "contact_visit", "picture_scenes", "faq", "call_to_action"]
+    },
+    "fields": {
+      "feature_split": ["title", "heading", "story", "body", "eyebrow", "photo", "action"],
+      "text": ["title", "heading", "body", "eyebrow"], "link_list": ["title", "intro", "links"],
+      "picture_scenes": ["title", "intro", "sections"], "faq": ["title", "intro", "questions"],
+      "call_to_action": ["title", "text", "action", "second_action"],
+      "contact_visit": ["title", "name", "socials", "intro", "photo", "email", "phone", "address", "address_label", "hours", "hours_label", "reach_label", "action"],
+      "content_hero": ["headline", "body", "image", "eyebrow", "primary_action"], "rich_text": ["heading", "body"],
+      "image_link_text": ["heading", "body", "image"], "contact_intro": ["eyebrow", "heading", "body"], "contact_details": ["email", "phone", "location"]
+    }
+  },
+  "transport": {
+    "section": ["id", "type", "layout", "settings"],
+    "slotContent": ["source", "css", "tree", "slots", "scoped_css"],
+    "opaqueIgnoredSettings": ["variant"],
+    "opaqueSourceLayouts": ["slot_section.custom"],
+    "opaqueSourceFields": ["source", "css"],
+    "image": {"source": true, "path": true, "thumb_path": true, "alt": true},
+    "link": {"label": true, "href": true, "target_type": true, "page_id": true},
+    "defaults": {"shape": "natural", "source": "path", "target_type": "external_url", "page_id": null},
+    "explanation": "Identity, settings, schema, compiler source/tree/slots/CSS and image/link addressing are transport, not editable drawing choices. Existing schema/security/layout ownership checks still apply. Natural shape and empty link defaults are accepted but not offered; compiler metadata and injected variant defaults are not content violations. Unsupported custom layouts additionally retain source/CSS in their opaque identity because those are user-authored, not built-in compiler output."
+  },
+  "write": {
+    "defaultSections": {"schema": "page.sections.v1", "sections": []},
+    "defaultSectionsExplanation": "When a Picture First section page is created/reset without content, start with no sections, rather than injecting an undrawn Classic starter. Featured Home needs no section.",
+    "pages": {
+      "home": {"schema": true, "sections": true},
+      "content": {"schema": true, "show_page_header": true, "sections": true},
+      "contact": {"schema": true, "show_page_header": true, "sections": true},
+      "media": {"show_page_header": true, "page_header": {"heading": true, "intro": true}}
+    },
+    "home": {
+      "slot_section.gallery_strip": {"photos": [{"photo": "image", "title": true, "label": true}]},
+      "slot_section.call_to_action": {"action": "siteLink"}
+    },
+    "story": {
+      "slot_section.feature_split": {"title": true, "story": true, "eyebrow": true, "photo": "image", "action": "link"},
+      "slot_section.text": {"title": true, "body": true},
+      "slot_section.link_list": {"title": true, "intro": true, "links": [{"link": "link"}]},
+      "slot_section.contact_visit": {"title": true, "name": true, "intro": true, "photo": "image", "email": "link", "phone": "link", "address": true, "address_label": true, "hours": true, "hours_label": true, "reach_label": true, "action": "link", "socials": [{"link": "link"}]},
+      "slot_section.picture_scenes": {"sections": [{"number": true, "heading": true, "body": true, "image": "image", "link": "link"}]},
+      "slot_section.faq": {"questions": [{"question": true, "answer": true}]},
+      "slot_section.call_to_action": {"title": true, "text": true, "action": "link", "second_action": "link"},
+      "content_hero": {"headline": true, "body": true, "image": "image", "eyebrow": true, "primary_action": "link"},
+      "rich_text": {"heading": true, "body": true},
+      "image_link_text": {"heading": true, "body": true, "image": "image"},
+      "contact_intro": {"heading": true, "body": true},
+      "contact_details": {"email": true, "phone": true, "location": true}
+    },
+    "conditions": {
+      "picturedFields": {"content_hero": {"image": "image", "fields": ["eyebrow", "primary_action"]}},
+      "home": {"maxPhotoStrips": 1, "maxLinks": 1, "maxPhotos": 12, "sitePathOnly": true},
+      "legacyHomeChoices": "Saved populated strips reserve one exact occurrence across moves/removal. Saved CTA action occurrences remain editable allowed fields, including Mary's previously shadowed CTA; this permits neither a new shadowed action nor duplicate occurrences. Unsupported legacy sections and undrawn fields still require exact identity and values. New content starts with one effective strip and one site link.",
+      "explanation": "Only the effective Home strip and top-level site link are writable. Home external links and new shadowed values are refused. Text-only content_hero cannot have eyebrow/action. Scenes title equal to page title, feature heading/body aliases, text heading aliases and flat link-list entries remain rendering compatibility only; do not silently translate old public input. FAQ title/intro, scene title/intro, image crop/link, and list notes are not drawing choices."
+    },
+    "mediaDefaults": {
+      "source": {"mode": "filtered", "media_role": "media_image", "collection": ""},
+      "display": {"layout_variant": "grid", "show_title": true, "show_description": false, "show_price": true, "show_collection": false, "show_materials": false},
+      "links": []
+    },
+    "defaultExplanation": "Media schema-injected default source/display/links objects (or subsets with exactly default values) are tolerated, not offered or serialized by the Picture First editor. Galleries still derive only from paths/public pictures. Empty optional undrawn values remain empty, subject to existing strict schemas."
+  }
+}

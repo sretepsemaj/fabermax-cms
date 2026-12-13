@@ -14,7 +14,7 @@ invoked by `utils/scripts/import_squarespace.py`.
 | `__init__.py` | Package |
 | `main.py` | Application entry point; internal Picture First copy router mounted only under /internal |
 | `api/` | API endpoints; internal Picture First page projection returns published pages and an unpublished-requested-address boolean without draft content, using the copy boundary's tenant/design/path guards |
-| `cms/` | CMS definitions and starters |
+| [cms/](cms/README.md) | CMS definitions and starters; byte-mirrored Picture First drawing/write capabilities |
 | `core/` | Configuration |
 | `db/` | Database setup and migrations; 0018 adds durable Picture First copies and copy-only SQLite site-delete cascade |
 | `i18n/` | Translations |

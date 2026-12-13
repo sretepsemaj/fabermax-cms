@@ -1,5 +1,6 @@
 ---
 import { normalizePageSectionsContent } from '../core/normalize';
+import { projectSection } from '../../../../designs/picture-first/draws';
 import type { PageSectionRegistry } from '../core/types';
 import ToggleRow from '../../../../components/admin/fields/ToggleRow.astro';
 import ImagePathPicker from '../../../media/images/admin/components/ImagePathPicker.astro';
@@ -23,8 +24,9 @@ const slotLayoutsForClient = Object.fromEntries(slotLayouts.map((layout) => [lay
 	use_when: layout.use_when, labels: layout.labels, item_names: layout.item_names, scene: layout.scene,
 }]));
 const normalized = normalizePageSectionsContent(content);
+if (pictureFirst) normalized.sections = normalized.sections.map(section => projectSection(template, section)) as typeof normalized.sections;
 // Orion builds slot sections, so only where they are allowed, and for operators for now.
-const showOrion = canEditLayouts && 'slot_section' in baseRegistry;
+const showOrion = !pictureFirst && canEditLayouts && 'slot_section' in baseRegistry;
 const registryForClient = Object.fromEntries(Object.values(registry).map((definition) => [definition.type, {
 	type: definition.type,
 	label: definition.label,
@@ -34,7 +36,7 @@ const registryForClient = Object.fromEntries(Object.values(registry).map((defini
 	defaultContent: definition.defaultContent(),
 }])) as Record<string, unknown>;
 ---
-<div class="grid gap-6" data-page-sections-editor data-picture-limit={pictureFirst && (template === 'content' || template === 'contact') ? 'true' : undefined} data-section-template={template} data-section-registry={JSON.stringify(registryForClient)} data-can-edit-layouts={canEditLayouts ? 'true' : 'false'} data-collection-options={JSON.stringify(collections)} data-slot-layouts={JSON.stringify(slotLayoutsForClient)} data-page-title={pageTitle} data-page-path={pagePath} data-site-pages={JSON.stringify(sitePages)}>
+<div class="grid gap-6" data-page-sections-editor data-picture-first={pictureFirst ? 'true' : undefined} data-picture-limit={pictureFirst && (template === 'content' || template === 'contact') ? 'true' : undefined} data-section-template={template} data-section-registry={JSON.stringify(registryForClient)} data-can-edit-layouts={!pictureFirst && canEditLayouts ? 'true' : 'false'} data-collection-options={JSON.stringify(collections)} data-slot-layouts={JSON.stringify(slotLayoutsForClient)} data-page-title={pageTitle} data-page-path={pagePath} data-site-pages={JSON.stringify(sitePages)}>
 	{/* @clause DES-TTL-1: Home never receives the new field or control. */}
 	{pictureFirst && (template === 'content' || template === 'contact') && (
 		<ToggleRow id="show-page-title" name="show_page_header" label="Show the title on the page" checked={normalized.show_page_header !== false} data-page-title-toggle />
@@ -44,8 +46,8 @@ const registryForClient = Object.fromEntries(Object.values(registry).map((defini
 		<ImagePathPicker fieldName="__unused_section_image_picker" fieldValue="" />
 	</div>
 	{showOrion && <AskOrionCard />}
-	<SectionEditorShell sections={normalized.sections} registry={registry} template={template} />
-	<SectionLibraryShell registry={libraryRegistry} hasTemplates={slotLayouts.length > 0} />
+	<SectionEditorShell sections={normalized.sections} registry={registry} template={template} pictureFirst={pictureFirst} />
+	<SectionLibraryShell registry={libraryRegistry} pictureFirst={pictureFirst} hasTemplates={slotLayouts.length > 0} />
 	{showOrion && <SectionBuilderCard />}
 </div>
 

@@ -10,6 +10,7 @@ import { renderMediaCategory, renderMediaIndex, renderMediaPiece } from './templ
 import { renderContentStory } from './templates/content/index.ts';
 import { MappingError, nonblank } from './page-photos.ts';
 import { mapSections, sectionsOf, sitePath } from './sections.ts';
+import { pictureFirstDraws } from './draws.ts';
 
 const esc = (value: string) => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const heading = (page: CmsPage): string => {
@@ -24,7 +25,7 @@ const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.categor
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string; error: MappingError };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-ALL-2, DES-CON-2, DES-GAL-1, DES-HDR-1, DES-HOM-1, DES-MAP-1, DES-SUB-1, DES-TTL-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-HDR-1, DES-HOM-1, DES-MAP-1, DES-SUB-1, DES-TTL-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
@@ -75,7 +76,7 @@ export async function renderSitePage(input: {
       let chosen: { label: string; href: string } | undefined;
       for (const [index, section] of sectionsOf(page).entries()) {
         try {
-          if (section.type !== 'slot_section' || !['slot_section.scroll_collection', 'slot_section.feature_split', 'slot_section.call_to_action', 'slot_section.gallery_strip'].includes(section.layout)) throw new MappingError(`Home unsupported type/layout ${section.type} ${section.layout}`, { reasonCode: 'unsupported_section' });
+          if (section.type !== 'slot_section' || !pictureFirstDraws.rendering.homeLayouts.includes(section.layout)) throw new MappingError(`Home unsupported type/layout ${section.type} ${section.layout}`, { reasonCode: 'unsupported_section' });
           const values = section.content?.values;
           if (!values || typeof values !== 'object') throw new MappingError('Home invalid slot values', { reasonCode: 'invalid_value' });
           if (!ownPictures && section.layout === 'slot_section.gallery_strip' && Array.isArray(values.photos) && values.photos.length) {

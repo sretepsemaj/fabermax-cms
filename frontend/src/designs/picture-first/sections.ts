@@ -4,6 +4,7 @@ import type { Library } from './library.ts';
 import type { ContactSection, ContentStoryContent, Link, TextSection } from './templates/content/index.ts';
 import { contactAddress, safeAddress } from './templates/content/text.ts';
 import { MappingError, nonblank, pagePhotos } from './page-photos.ts';
+import { renderingLayouts as layouts, renderingFields as fields } from './draws.ts';
 
 type RecordValue = Record<string, any>;
 const object = (value: unknown, field: string): RecordValue => {
@@ -40,14 +41,9 @@ export function sectionsOf(page: CmsPage): RecordValue[] {
     throw error;
   }
 }
-const layouts: Record<string, string[]> = {
-  content_hero: ['centered', 'image_right'], rich_text: ['default'], image_link_text: ['image_left', 'image_right'],
-  contact_intro: ['left', 'center', 'right'], contact_details: ['left', 'center', 'right'],
-  slot_section: ['feature_split', 'text', 'link_list', 'contact_visit', 'picture_scenes', 'faq', 'call_to_action'],
-};
 
 /** Map saved values only, preserving section order or reporting incompatibility.
- * @clause DES-ALL-2, DES-CON-1, DES-CON-2, DES-MAP-2, DES-ORD-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-1, DES-CON-2, DES-MAP-2, DES-ORD-1
  */
 export function mapSections(page: CmsPage, library: Library, media: MediaPublicItem[]) {
   const photos = pagePhotos(library, media);
@@ -64,18 +60,6 @@ export function mapSections(page: CmsPage, library: Library, media: MediaPublicI
     const content = object(section.content, context);
     const v = section.type === 'slot_section' ? object(content.values, context) : content;
     const layout = section.layout.split('.').at(-1);
-    const fields: Record<string, string[]> = {
-      feature_split: ['title', 'heading', 'story', 'body', 'eyebrow', 'photo', 'action'],
-      text: ['title', 'heading', 'body', 'eyebrow'],
-      link_list: ['title', 'intro', 'links'],
-      picture_scenes: ['title', 'intro', 'sections'],
-      faq: ['title', 'intro', 'questions'],
-      call_to_action: ['title', 'text', 'action', 'second_action'],
-      contact_visit: ['title', 'name', 'socials', 'intro', 'photo', 'email', 'phone', 'address', 'address_label', 'hours', 'hours_label', 'reach_label', 'action'],
-      content_hero: ['headline', 'body', 'image', 'eyebrow', 'primary_action'],
-      rich_text: ['heading', 'body'], image_link_text: ['heading', 'body', 'image'],
-      contact_intro: ['eyebrow', 'heading', 'body'], contact_details: ['email', 'phone', 'location'],
-    };
     const allowed = fields[section.type === 'slot_section' ? layout : section.type];
     for (const [key, value] of Object.entries(v)) if (!allowed.includes(key) && (layout === 'contact_visit' || (value !== null && value !== undefined && value !== ''))) throw new MappingError(`${context}: unsupported field ${key}`, { reasonCode: 'invalid_value' });
     if (layout === 'picture_scenes' || layout === 'faq') {

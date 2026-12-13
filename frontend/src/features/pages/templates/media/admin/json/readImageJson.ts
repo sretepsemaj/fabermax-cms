@@ -1,6 +1,7 @@
 import { DEFAULT_IMAGE_GALLERY_LINK, DEFAULT_IMAGE_TEMPLATE_CONTENT, normalizeImageTemplateContent } from '../../schema/content';
 
 import { asInputValue, fieldValue, setPath } from './imageDom';
+import { projectMedia } from '../../../../../../designs/picture-first/draws';
 
 function readPageHeader(editor: HTMLElement): Record<string, unknown> {
 	const header: Record<string, unknown> = {};
@@ -48,5 +49,5 @@ export function readImageJson(editor: HTMLElement) {
 	next.display.layout_variant = readLayoutVariant(editor) || DEFAULT_IMAGE_TEMPLATE_CONTENT.display.layout_variant;
 	next.links = readLinks(editor);
 
-	return normalizeImageTemplateContent(next);
+	return editor.dataset.pictureFirst === 'true' ? projectMedia(next) : normalizeImageTemplateContent(next);
 }

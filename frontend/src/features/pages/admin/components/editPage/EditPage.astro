@@ -95,10 +95,11 @@ const drawingNotice = await editorDrawingNotice(Astro, siteConfig, page, slotLay
 	method="POST"
 	action="/admin/action/pages/update"
 	data-image-template-editor={page.template === 'media' ? '' : undefined}
+	data-picture-first={pictureFirst ? 'true' : undefined}
 >
 	<input type="hidden" name="id" value={page.id} />
 
-	{page.template === 'media' ? (
+	{page.template === 'media' && !pictureFirst ? (
 		<AdminCard>
 			<ImagesPageHeaderEditor page={page} pictureFirst={pictureFirst} t={t} />
 		</AdminCard>
@@ -124,6 +125,7 @@ const drawingNotice = await editorDrawingNotice(Astro, siteConfig, page, slotLay
 				page={page}
 				templateMeta={templateMeta}
 				selectedContent={selectedContent}
+				pictureFirst={pictureFirst}
 				images={images}
 				collectionOptions={collectionOptions}
 				siteProfile={siteProfile}

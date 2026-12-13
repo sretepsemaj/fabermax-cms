@@ -6,6 +6,7 @@ import { escapeHtml, imageFields, mediaLabel, uploadCollection, uploadMediaRole 
 import { orionChangeHtml } from './orion';
 import { linkFieldHtml, linkHref, type SitePage } from './slotLink';
 import { pictureCapacityFull } from './pictureLimit';
+import { sectionDraws, type DrawFields } from '../../../../../designs/picture-first/draws';
 
 export type SlotKind = 'text' | 'rich_text' | 'image' | 'link' | 'list' | 'collection';
 export type SlotDef = { name: string; kind: SlotKind; fields?: SlotDef[] };
@@ -20,7 +21,7 @@ export type LayoutGuide = {
 	labels?: Record<string, string>;
 	item_names?: Record<string, string>;
 };
-export type SlotEditorOptions = { canEditLayouts: boolean; collections: string[]; template: string; layouts?: Record<string, LayoutGuide>; pages?: SitePage[] };
+export type SlotEditorOptions = { pictureFirst?: boolean; canEditLayouts: boolean; collections: string[]; template: string; layouts?: Record<string, LayoutGuide>; pages?: SitePage[] };
 
 const field = 'rounded border px-3 py-2';
 
@@ -50,10 +51,10 @@ function valueField(slot: SlotDef, value: unknown, options: SlotEditorOptions, g
 	}
 	if (slot.kind === 'image') {
 		const image = asObject(value);
-		return `${head}${title}${imageFields(image, mediaLabel(options.template), uploadMediaRole(options.template), uploadCollection(options.template), '', false, true)}</div>`;
+		return `${head}${title}${imageFields(image, mediaLabel(options.template), uploadMediaRole(options.template), uploadCollection(options.template), '', false, true, options.pictureFirst)}</div>`;
 	}
 	if (slot.kind === 'link') {
-		return `${head}${linkFieldHtml(title, asObject(value), options.pages ?? [], exampleText)}</div>`;
+		return `${head}${linkFieldHtml(title, asObject(value), options.pages ?? [], exampleText, options.pictureFirst && options.template === 'home')}</div>`;
 	}
 	if (slot.kind === 'collection') {
 		const source = asObject(value);
@@ -117,7 +118,7 @@ export function slotEditorHtml(content: SlotContent, options: SlotEditorOptions,
 	const form = slots.length
 		? `<div class="grid gap-4" data-slot-fields>${slots.map((slot) => valueField(slot, values[slot.name], options, guide)).join('')}</div>`
 		: '<p class="text-sm text-[var(--site-color-text-muted)]" data-slot-fields>Save the page to see this layout’s fields.</p>';
-	return `${lookField(guide, settings.variant)}${form}${layoutEditor(content, options.canEditLayouts)}`;
+	return `${options.pictureFirst ? '' : lookField(guide, settings.variant)}${form}${layoutEditor(content, options.canEditLayouts && !options.pictureFirst)}`;
 }
 
 function parsed(text: string | undefined): Record<string, any> {
@@ -134,12 +135,23 @@ function cardLayout(mount: HTMLElement): string {
 	return card?.querySelector<HTMLSelectElement>('[data-section-layout-select]')?.value || card?.dataset.sectionLayout || '';
 }
 
+/** Filter list schemas too, so newly cloned items have only drawable controls. */
+function drawnSlots(slots: SlotDef[], fields: DrawFields): SlotDef[] {
+	return slots.filter(slot => slot.name in fields).map(slot => ({ ...slot,
+		...(slot.kind === 'list' && Array.isArray(fields[slot.name]) ? { fields: drawnSlots(slot.fields ?? [], (fields[slot.name] as DrawFields[])[0]) } : {}),
+	}));
+}
+
 /** Fill every slot editor mount under `root` that is not built yet. */
 export function buildSlotEditors(root: ParentNode, options: Omit<SlotEditorOptions, 'template'> & { template: string }): void {
 	root.querySelectorAll<HTMLElement>('[data-slot-editor]:not([data-slot-built])').forEach((mount) => {
 		const content = parsed(mount.dataset.slotContent) as SlotContent;
 		const card = mount.closest<HTMLElement>('[data-section-editor-card]');
 		const guide = options.layouts?.[cardLayout(mount)] ?? {};
+		if (options.pictureFirst) {
+			const fields = sectionDraws(options.template, 'slot_section', cardLayout(mount), content.values) ?? {};
+			content.slots = drawnSlots(content.slots ?? [], fields);
+		}
 		mount.innerHTML = slotEditorHtml(content, options, guide, parsed(card?.dataset.sectionSettings));
 		mount.dataset.slotBuilt = '';
 		numberListItems(mount);

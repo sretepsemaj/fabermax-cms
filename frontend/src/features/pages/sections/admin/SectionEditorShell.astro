@@ -15,8 +15,8 @@ import ContactIntroSectionEditor from '../../templates/contact/sections/admin/Co
 import ContactDetailsSectionEditor from '../../templates/contact/sections/admin/ContactDetailsSectionEditor.astro';
 import ContactFormBlockSectionEditor from '../../templates/contact/sections/admin/ContactFormBlockSectionEditor.astro';
 
-type Props = { sections: PageSection[]; registry: PageSectionRegistry; template: string };
-const { sections, registry, template } = Astro.props as Props;
+type Props = { sections: PageSection[]; registry: PageSectionRegistry; template: string; pictureFirst?: boolean };
+const { sections, registry, template, pictureFirst = false } = Astro.props as Props;
 function preview(section: PageSection): string {
 	const definition = registry[section.type];
 	return definition?.summarize(section) || section.type;
@@ -98,6 +98,7 @@ function actionStatus(section: PageSection): string {
 					</div>
 
 					<div class="hidden grid gap-4 border-t border-[var(--admin-color-field-border)] pt-4" data-section-editor-card data-section-id={section.id} data-section-type={section.type} data-section-layout={section.layout} data-section-settings={JSON.stringify(section.settings ?? {})} data-active="false">
+						{pictureFirst ? <p>Loading section editor…</p> : <>
 						<div class="grid gap-2 md:grid-cols-[1fr_14rem] md:items-end">
 							<div>
 								<div class="text-sm font-semibold">Edit {section.type === 'slot_section' ? 'section' : registry[section.type]?.label || section.type}</div>
@@ -134,6 +135,7 @@ function actionStatus(section: PageSection): string {
 						) : (
 							<div class="rounded border border-dashed p-3 text-sm text-[var(--site-color-text-muted)]">No editor for {section.type}.</div>
 						)}
+						</>}
 					</div>
 				</div>
 			))}

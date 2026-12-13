@@ -1,5 +1,6 @@
 // Reads the editor's form back into page section data.
 import { readSectionSettings, readSlotContent } from './slot';
+import { projectSection } from '../../../../../designs/picture-first/draws';
 
 export type RegistryLayout = {
 	key: string;
@@ -79,13 +80,17 @@ export function readContent(card: Element): Record<string, unknown> {
 }
 
 export function readSections(editor: HTMLElement): Array<Record<string, unknown>> {
-	return Array.from(editor.querySelectorAll('[data-section-editor-card]')).map((card) => ({
+	return Array.from(editor.querySelectorAll<HTMLElement>('[data-section-editor-card]')).map((card) => {
+		if (editor.dataset.pictureFirst === 'true' && card.dataset.legacySection) return JSON.parse(card.dataset.legacySection);
+		const section = ({
 		id: (card as HTMLElement).dataset.sectionId || sectionId(),
 		type: (card as HTMLElement).dataset.sectionType || 'hero',
 		layout: inputValue(card.querySelector('[data-section-layout-select]')) || (card as HTMLElement).dataset.sectionLayout || 'hero.centered',
 		content: (card as HTMLElement).dataset.sectionType === 'slot_section' ? readSlotContent(card) : readContent(card),
 		settings: readSectionSettings(card),
-	}));
+	});
+		return editor.dataset.pictureFirst === 'true' ? projectSection(editor.dataset.sectionTemplate || '', section) : section;
+	});
 }
 
 export function registryData(editor: HTMLElement): Record<string, RegistryEntry> {
