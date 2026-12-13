@@ -40,7 +40,7 @@ or an area to go to its rules below.
 |                             | [Picture First everywhere](#picture-first-everywhere)         | 6 | 5 | 1  | 0 |
 |                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
 |                             | [Moved sites](#moved-sites)                                   | 3 | 3 | 0  | 0 |
-|                             | [Links in text](#links-in-text)                               | 1 | 0 | 1  | 0 |
+|                             | [Links in text](#links-in-text)                               | 1 | 1 | 0  | 0 |
 
 ## Every clause
 
@@ -84,7 +84,7 @@ Written in [site-import.md, Every page as it was](backend/app/services/site_impo
 | <a id="imp-pag-3"></a>[IMP-PAG-3](backend/app/services/site_import/site-import.md#imp-pag-3) | `b348801d821f` | Planned | What cannot move is kept as words and listed. | — |
 | <a id="imp-pag-4"></a>[IMP-PAG-4](backend/app/services/site_import/site-import.md#imp-pag-4) | `5286187f98c2` | Planned | Every imported picture has a description. | — |
 | <a id="imp-pag-5"></a>[IMP-PAG-5](backend/app/services/site_import/site-import.md#imp-pag-5) | `6579776cb1b1` | Planned | Long text moves whole. | — |
-| <a id="imp-pag-6"></a>[IMP-PAG-6](backend/app/services/site_import/site-import.md#imp-pag-6) | `f996f8b02417` | Planned | Imported words are plain words, with their links kept in place. | — |
+| <a id="imp-pag-6"></a>[IMP-PAG-6](backend/app/services/site_import/site-import.md#imp-pag-6) | `2b78dd2fc2af` | Planned | Imported words are plain words, with their links kept in place. | — |
 
 History, newest first:
 
@@ -95,6 +95,7 @@ History, newest first:
 - 2026-12-13 [IMP-PAG-3](#imp-pag-3) Built (fab-fmcms-26, @f0a99d74eecf): Retain surrounding words and report forms, overflow pictures and unsupported blocks by page in final summaries and new-run not-moved.json; focused preview/apply and read-only saved-run checks pass.
 - 2026-12-13 [IMP-PAG-4](#imp-pag-4) Built (fab-fmcms-30, @5286187f98c2): Fill genuinely missing descriptions from source words and effective site identity before drawing, report actual generated text by page and part, and save the checked values without invented captions.
 - 2026-12-13 [IMP-PAG-5](#imp-pag-5) Built (fab-fmcms-30, @6579776cb1b1): Split serialized rich text at paragraphs, sentences and whole words within existing limits, retaining anchors and adjacent pictured-text spill; focused no-loss and four-picture checks pass.
+- 2026-12-13 [IMP-PAG-6](#imp-pag-6) Built (fab-fmcms-31, @2b78dd2fc2af): Write plain paragraphs and sentence links, rewrite reserved page/item identities inside site_import, retain documents and report unsafe links; focused live/saved drawing, token-safe splitting and Classic regressions pass.
 
 #### Picture First from the start
 
@@ -102,10 +103,11 @@ Written in [site-import.md, Picture First from the start](backend/app/services/s
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-pf-1"></a>[IMP-PF-1](backend/app/services/site_import/site-import.md#imp-pf-1) | `b9160858c79b` | Planned | An import into a Picture First site is checked before anything is saved. | — |
+| <a id="imp-pf-1"></a>[IMP-PF-1](backend/app/services/site_import/site-import.md#imp-pf-1) | `cf24e4e4a395` | Planned | An import into a Picture First site is checked before anything is saved. | — |
 
 History, newest first:
 
+- 2026-12-13 [IMP-PF-1](#imp-pf-1) Rebuilt (fab-fmcms-31, @cf24e4e4a395): Reject visible code and unconverted drawable links with page/section/part identity while counting actual anchor labels; real pre-mutation gate and exact state-preservation checks pass.
 - 2026-12-13 [IMP-PF-1](#imp-pf-1) Built (fab-fmcms-27, @9697351fd658): Added read-only prospective visitor snapshots with reserved file identities, real drawing and HTML content comparisons before mutation; focused live/saved, preview, refusal/preservation and checker compatibility checks pass.
 
 #### Search engines
@@ -488,4 +490,8 @@ Written in [designs.md, Links in text](frontend/src/designs/designs.md#links-in-
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-lnk-1"></a>[DES-LNK-1](frontend/src/designs/designs.md#des-lnk-1) | `a4c2939eabfa` | Planned | Text can hold links inside its sentences. | — |
+| <a id="des-lnk-1"></a>[DES-LNK-1](frontend/src/designs/designs.md#des-lnk-1) | `3cc1cbd3f317` | Current | Text can hold links inside its sentences. | [inlineHtml](frontend/src/designs/picture-first/templates/content/text.ts), [inlineAddress](frontend/src/designs/picture-first/templates/content/text.ts), [bodyHtml](frontend/src/designs/picture-first/templates/content/text.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [headerIntro](frontend/src/designs/picture-first/templates/media/header.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [pageContext](frontend/src/designs/picture-first/templates/page-head.ts) |
+
+History, newest first:
+
+- 2026-12-13 [DES-LNK-1](#des-lnk-1) Built (fab-fmcms-31, @3cc1cbd3f317): Draw safe sentence links through shared escaping and page context, add per-paragraph Picture First editor help, and verify visitor/export responses, all five screens and both motion settings without recapturing no-link fingerprints.

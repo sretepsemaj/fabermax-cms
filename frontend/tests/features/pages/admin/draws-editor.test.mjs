@@ -56,6 +56,24 @@ test('DES-ALL-3: compiled editors offer drawn controls recursively and preserve 
      assert.ok(await page.locator('optgroup[label="Older kinds of section"]').count());
     }
    }
+   // DES-LNK-1: help belongs to each paragraph control, never Classic controls.
+   const help = await page.evaluate(() => {
+    const fields = ['body','story','intro','text','answer','name','address','hours','location'];
+    return [...document.querySelectorAll('[data-slot-input], [data-section-field], [data-image-header-field="intro"]')].filter(e => fields.includes(e.dataset.sectionField || e.closest('[data-slot-value]')?.dataset.slotValue || e.dataset.imageHeaderField)).map(e => {
+     for (let p=e.parentElement,n=0;p&&n<6;p=p.parentElement,n++) {
+      if(p.querySelectorAll('textarea,input:not([type="hidden"])').length>1)break;
+      if(p.textContent.includes('To add a link, write [words](address)'))return true;
+     }
+     return false;
+    });
+   });
+   if(template!=='home'){assert.ok(help.length);assert.ok(help.every(present=>present===pf));}
+   if(['content','contact'].includes(template)) {
+    // Picture First supports both legacy types. Classic's server-rendered
+    // template-specific controls intentionally remain as before.
+    assert.equal(await page.locator('[data-section-id="legacy-intro"] textarea[data-section-field="body"]').count(),pf||template==='contact'?1:0);
+    assert.equal(await page.locator('[data-section-id="legacy-rich"] textarea[data-section-field="body"]').count(),pf||template==='content'?1:0);
+   }
    let content=await submit(template);
    if(template==='home'){
     const values=content.sections[0].content.values;
@@ -85,6 +103,7 @@ test('DES-ALL-3: compiled editors offer drawn controls recursively and preserve 
      assert.deepEqual(await page.locator('[data-section-editor-card][data-active="true"] [data-slot-fields] > [data-slot-value]').evaluateAll(es=>es.map(e=>e.dataset.slotValue)),['questions']);
      await page.locator('[data-section-editor-card][data-active="true"] [data-section-layout-select]').evaluate(e=>{e.value='slot_section.text';e.dispatchEvent(new Event('change',{bubbles:true}));});
      assert.deepEqual(await page.locator('[data-section-editor-card][data-active="true"] [data-slot-fields] > [data-slot-value]').evaluateAll(es=>es.map(e=>e.dataset.slotValue).sort()),['body','title']);
+     assert.ok(await page.locator('[data-section-editor-card][data-active="true"] [data-slot-value="body"]').textContent().then(text=>text.includes('To add a link, write [words](address)')));
      await choose(template==='content'?'type:content_hero':'type:contact_intro');await click('[data-add-page-section]');
      if(template==='content'){
       const active='[data-section-editor-card][data-active="true"]';

@@ -1,3 +1,5 @@
+import { inlineHtml } from '../content/text.ts';
+
 /** Optional collection/gallery navigation. Never accepts stored markup.
  * @clause DES-GAL-2
  */
@@ -23,9 +25,9 @@ export function headerLinks(value: unknown): string {
   return links.length ? `<nav aria-label="Related links">${links.join('')}</nav>` : '';
 }
 
-/** @clause DES-GAL-2 */
+/** @clause DES-GAL-2, DES-LNK-1 */
 export function headerIntro(value: unknown): string {
   if (value === undefined || value === '') return '';
   if (typeof value !== 'string') throw Error('Media: invalid intro');
-  return value.trim() ? `<p style="overflow-wrap:anywhere">${escape(value)}</p>` : '';
+  return value.trim() ? `<p style="overflow-wrap:anywhere">${inlineHtml(value)}</p>` : '';
 }

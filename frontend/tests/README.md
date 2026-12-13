@@ -18,9 +18,11 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 
 | Entry | Purpose |
 |---|---|
+| `designs/picture-first/sentence-links.test.ts` | DES-LNK-1: strict tokens and literal bytes, every paragraph path at the five exact screens and both motion preferences |
+| `features/pages/public/sentence-links.test.mjs` | DES-LNK-1: actual visitor response and export checker, inline anchors and export prefix applied once |
 | `designs/picture-first/draws.test.ts` | DES-ALL-3: exact JSON mirror parity, recursive admin projections, immutable inputs and complete Mary page/picture output against the frozen e3a32c75 routing/mapping reference |
 | `designs/picture-first/offer-base.mjs` | Frozen successful routing/mapping reference supplied with ctr-fmcms-24; only imports relocated to unchanged drawing dependencies, no candidate goldens captured |
-| `features/pages/admin/draws-editor.test.mjs` | DES-ALL-3: real temporary Astro build/Chromium and action payload, all template policies versus Classic, recursive controls/list operations, operator restrictions, allowed fields and legacy delete/undo |
+| `features/pages/admin/draws-editor.test.mjs` | DES-LNK-1: per-control paragraph help including generated/nested/new controls and media intro; DES-ALL-3: real temporary Astro build/Chromium and action payload, all template policies versus Classic, recursive controls/list operations, operator restrictions, allowed fields and legacy delete/undo |
 | `features/pages/admin/draws-editor.astro.txt` | Actual EditPage fixture with real backend built-in metadata exported offline, controlled page/media values and no diagnostic requests for drafts |
 | `designs/picture-first/failure.test.ts` | DES-ALL-2: constructor/message compatibility, every owner reason, cloned Mary structured failures, nested validators, CMS scene position, Home/page-level failures and programming-error propagation |
 | `features/pages/public/pictureFirst-reasons.test.mjs` | DES-ALL-2: actual mapper/adapter logs once with sanitized section/ID/reason fields, preserving kept HTML/status/header and no writes; occupied default Vite WebSocket port regression for S1-001 |
@@ -62,6 +64,36 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/skin/` | DES-TPL-1: chrome escaping, palettes and reduced motion |
 | `designs/picture-first/motion/` | DES-SCR-1: curves, clocks, scroll drivers and real-browser safety |
 | `designs/fixtures/mary/` | Immutable CMS JSON and WebP assets |
+
+## Sentence links — fab-fmcms-31
+
+Executed focused verification: sentence-links.test.ts (portable paragraph matrix at all five
+exact sizes and both motion preferences), features/pages/public/sentence-links.test.mjs
+(real visitor and export), features/pages/admin/draws-editor.test.mjs (compiled controls,
+per-field help, nested/new/typed paragraphs and unchanged Classic/action behavior), plus
+the existing content, collection-header, home-gallery, picture-order and flow-compatibility
+tests. All passed; no fingerprints were recaptured. Astro check passed with zero errors,
+zero warnings and 28 hints. No whole frontend suite was run.
+
+The three supplied acceptance commands each ran once. Sentence rendering initially failed
+on adjacent malformed fragments; the candidate scanner now consumes the whole malformed
+candidate, and the added literal/paragraph/browser regression passes. Import acceptance
+reported 26 passed and two failures on rechecking persisted compiler metadata as prose;
+that issue is corrected with schema-position-specific metadata exclusion, tested against
+actual saved pages while unknown value keys remain inspected. Neither initial acceptance
+failure is recorded as a pass, and the commands were not repeatedly rerun.
+
+Named acceptance blocker: /fas/acceptance/admin.mjs requires both `Probe typed` (a
+contact_intro body) and `Probe rich` (a rich_text body) on every Classic content/contact
+page. The unchanged SectionEditorShell.astro renders contact_intro only on Classic contact
+and rich_text only on Classic content. The acceptance run reaches Classic content and
+fails `Probe typed missing editor`. A bounded Chromium probe confirms all fields exist on
+both Picture First templates, but those two cross-template Classic fields do not exist.
+The expanded repository compiled-editor regression verifies exactly that baseline and
+passes. Creating those Classic controls would violate this contract's explicit unchanged
+Classic-controls requirement. The acceptance fixture/assertions need correction; production
+Classic controls and serialization were left unchanged. The four fixed full checks remain
+FAS's post-commit responsibility.
 
 ## Complete visitor exports — fab-fmcms-25
 

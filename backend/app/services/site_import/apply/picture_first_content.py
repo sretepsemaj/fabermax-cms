@@ -10,8 +10,9 @@ from app.schemas.site_import import ImportBlock, ImportPage
 from app.services.site_import.apply.descriptions import description_source
 from app.services.site_import.apply.documents import page_documents
 from app.services.site_import.apply.mapping import link_to
+from app.services.site_import.apply.plain_text import plain_html
 from app.services.site_import.apply.specs import ApplySpec, MediaSpec
-from app.services.site_import.apply.text_chunks import bounded_sections
+from app.services.site_import.apply.text_chunks import TextLimitError, bounded_sections
 
 
 def section(kind: str, values: dict[str, Any], index: int) -> dict[str, Any]:
@@ -45,11 +46,18 @@ def story(page: ImportPage, spec: ApplySpec, email: str) -> dict[str, Any]:
         if pending:
             kind = "feature_split" if "photo" in pending else "text"
             if kind == "text" and "title" in pending and "body" not in pending:
-                pending["body"] = f"<h2>{escape(pending.pop('title'))}</h2>"
+                pending["body"] = pending.pop("title")
             if kind == "feature_split" and "body" in pending:
                 pending["story"] = pending.pop("body")
             sections.append(section(kind, pending, len(sections)))
         pending = {}
+
+    def words(html: str, part: str) -> str:
+        return plain_html(html, page.source_url, lambda address: omit(spec, page, f"link not moved: {address}", part))
+
+    def append(value: str) -> None:
+        if value:
+            pending["body"] = "\n\n".join(filter(None, [pending.get("body", ""), value]))
 
     for index, block in enumerate(page.blocks):
         if block.type == "image":
@@ -77,8 +85,7 @@ def story(page: ImportPage, spec: ApplySpec, email: str) -> dict[str, Any]:
             cursor = 0
             for match in anchors:
                 before = block.html[cursor:match.start()]
-                if re.sub("<[^>]+>", "", before).strip():
-                    pending["body"] = pending.get("body", "") + f"<p>{before}</p>"
+                append(words(before, str(index)))
                 flush()
                 document = documents[urljoin(page.source_url, unescape(match[1]))]
                 label = unescape(re.sub("<[^>]+>", "", match[2]))
@@ -89,8 +96,7 @@ def story(page: ImportPage, spec: ApplySpec, email: str) -> dict[str, Any]:
                     sections.append(section("link_list", {"title": page.title, "links": [{"link": ref}]}, len(sections)))
                 cursor = match.end()
             after = block.html[cursor:]
-            if re.sub("<[^>]+>", "", after).strip():
-                pending["body"] = f"<p>{after}</p>"
+            append(words(after, str(index)))
             continue
         if block.type == "heading":
             if "title" in pending or "body" in pending:
@@ -98,9 +104,7 @@ def story(page: ImportPage, spec: ApplySpec, email: str) -> dict[str, Any]:
             if "<a " not in block.html:
                 pending["title"] = block.text
                 continue
-        words = block.html or escape(block.text)
-        tag = "h2" if block.type == "heading" else "p"
-        pending["body"] = pending.get("body", "") + f"<{tag}>{words}</{tag}>"
+        append(words(block.html or escape(block.text), str(index)))
     flush()
     if page.kind == "contact":
         visit: dict[str, Any] = {}
@@ -111,4 +115,9 @@ def story(page: ImportPage, spec: ApplySpec, email: str) -> dict[str, Any]:
         else:
             spec.notes.append(f"{page.path}: no source email; supply --contact-email.")
         sections.append(section("contact_visit", visit, len(sections)))
-    return {"schema": "page.sections.v1", "sections": bounded_sections(sections)}
+    try:
+        bounded = bounded_sections(sections)
+    except TextLimitError as exc:
+        exc.page = page.path
+        raise
+    return {"schema": "page.sections.v1", "sections": bounded}

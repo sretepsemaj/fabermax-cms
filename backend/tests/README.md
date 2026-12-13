@@ -31,6 +31,21 @@ No server is needed; tests call the app directly. They never touch
 The rules (paths mirror `app/`, one behavior per test, helpers never copied)
 are in the repo's `CLAUDE.md`.
 
+## Plain sentence imports and code refusal — fab-fmcms-31
+
+Executed focused tests: services/site_import/apply/test_plain_text.py and
+services/site_import/test_sentence_import.py cover paragraph conversion, strict sentence
+links, page/item identity rewriting, documents and surrounding words, token-safe splitting,
+visible-code refusal, live/saved real drawing and exact pre-fresh state preservation.
+Retained regressions passed in services/site_import/apply/test_visibility.py,
+services/site_import/test_picture_first.py, services/site_import/test_fidelity_corrections.py,
+utils/scripts/test_import_squarespace_picture_first_gate.py,
+utils/scripts/test_import_squarespace_fidelity.py,
+utils/scripts/test_import_squarespace_picture_first.py and
+utils/scripts/test_import_squarespace.py. Old HTML-prose assertions now require plain
+paragraphs and inline tokens; Classic assertions and drawing goldens were not weakened.
+Only fake acquisition and disposable databases/files are used.
+
 ## Picture First draw-before-save — fab-fmcms-27
 
 The current implementation adds import-owned read-only preparation and a real visitor/export

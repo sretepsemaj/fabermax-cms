@@ -1,7 +1,6 @@
 """Source-led Picture First ApplySpec. No starter recipes or provider decisions."""
 from __future__ import annotations
 
-from html import escape
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
@@ -15,6 +14,7 @@ from app.services.site_import.apply.picture_first_content import (
     section,
     story,
 )
+from app.services.site_import.apply.plain_text import plain_html
 from app.services.site_import.apply.specs import ApplySpec, MediaSpec, PageSpec
 from app.services.site_import.squarespace.fidelity_html import read_fidelity_html
 
@@ -96,7 +96,7 @@ def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = No
                     photo: dict[str, Any] = {"photo": image(block, page, spec, home=True)}
                     title = block.source_data.get("title") or block.alt
                     if title:
-                        photo["title"] = title
+                        photo["title"] = plain_html(title, page.source_url, lambda address, page=page, index=index: omit(spec, page, f"link not moved: {address}", str(index)))
                     photos.append(photo)
                     if block.source_path:
                         spec.destinations[block.source_path] = "/"
@@ -106,10 +106,7 @@ def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = No
             content = {"schema": "page.sections.v1", "sections": sections}
         elif page in galleries or page is hub:
             template = "media"
-            content = {"page_header": {"heading": page.title,
-                       "intro": "".join(f'<p>{b.html or escape(b.text)}</p>' for b in page.blocks if b.type != "image")}}
-            if page is hub:
-                content = {"page_header": collection_header(page, galleries, spec)}
+            content = {"page_header": collection_header(page, galleries, spec)}
             if page in galleries:
                 _gallery(page, collection or page.path.strip("/"), spec)
                 if hub:

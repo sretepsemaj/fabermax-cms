@@ -1,4 +1,5 @@
 import { pageContext, type PageOptions } from '../page-head.ts';
+import { inlineHtml } from '../content/text.ts';
 import { headerIntro, headerLinks, type MediaHeaderLink } from './header.ts';
 import { hiddenTitleStyles } from '../title.ts';
 import { screensCss } from '../../screens/screens.ts';
@@ -82,7 +83,7 @@ const text = (value: unknown, field: string): string => {
 
 /** Render all matching pieces, or title/chrome alone for an empty category.
  * URL routing policy belongs to the caller.
- * @clause DES-GAL-1, DES-GAL-2, DES-MOT-1, DES-TPL-1, DES-TPL-2, DES-TPL-5, DES-TTL-1
+ * @clause DES-GAL-1, DES-GAL-2, DES-LNK-1, DES-MOT-1, DES-TPL-1, DES-TPL-2, DES-TPL-5, DES-TTL-1
  */
 export async function renderMediaCategory(site: SkinSite, library: Library, content: MediaCategoryContent, imageUrl: (image: LibraryImage) => string, askUrl: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(mediaCategoryTemplate, content);
@@ -103,7 +104,7 @@ export async function renderMediaCategory(site: SkinSite, library: Library, cont
   }).join('');
   const titleOff = content.show_page_header === false;
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + galleryCss + (titleOff ? hiddenTitleStyles : ''));
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title${titleOff && !content.intro?.trim() && !links ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${escape(content.title)}</h1>${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${escape(content.intro)}</p>`}${links}</section>${scenes ? `<main data-gallery-track><div data-gallery-stage>${scenes}</div></main>` : '<main></main>'}${pictureFirst.sharedFooter(site)}${scenes ? `<script>${galleryScrollScript()}</script>` : ''}</body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title${titleOff && !content.intro?.trim() && !links ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${escape(content.title)}</h1>${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${inlineHtml(content.intro)}</p>`}${links}</section>${scenes ? `<main data-gallery-track><div data-gallery-stage>${scenes}</div></main>` : '<main></main>'}${pictureFirst.sharedFooter(site)}${scenes ? `<script>${galleryScrollScript()}</script>` : ''}</body></html>`, options);
 }
 
 /** Render ordered covers with ordinary, unchanged site links.

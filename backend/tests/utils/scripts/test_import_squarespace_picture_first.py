@@ -101,7 +101,7 @@ def test_cli_preserves_source_pages_and_actual_stored_addresses(db, tmp_path, mo
                                         "Second chapter", "Second paragraph in order.", "the landscapes", "the mesa picture", "the slideshow"])
     about = page_values(pages["/about"])
     assert [d["alt"] for d in dictionaries(about) if d.get("source") == "path" and d.get("path")] == ["First portrait", "Second portrait"]
-    links = re.findall(r'href=\\?"([^"\\]+)', json.dumps(about))
+    links = re.findall(r'\]\(([^)]+)\)', json.dumps(about))
     destination = f"/portfolios/landscapes-series/{mesa.slug}"
     assert all(link in links for link in ["https://outside.example/story", "/portfolios/landscapes-series", destination, "/"])
     press = pages["/selected-press"]
