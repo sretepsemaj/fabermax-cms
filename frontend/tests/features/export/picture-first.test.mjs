@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'vite';
+import { astro, start } from '../../support/picture-first-copies.mjs';
 
 const root = resolve(import.meta.dirname, '../../..');
 const fixtureFile = resolve(root, 'tests/designs/fixtures/mary/cms-live.json');
@@ -68,6 +69,36 @@ test('DES-ALL-4 real CLI: all pages, broken eligible pictures, drafts, collision
     writeFileSync(resolve(good, 'pages.json'), '{}'); assert.notEqual(child(good).status, 0);
     assert.equal(readFileSync(fixtureFile, 'utf8'), original);
   } finally { rmSync(temp, { recursive: true, force: true }); }
+});
+
+test('DES-ALL-4 rejected footer load names the export page; live and preview retain default footer', { timeout: 30000 }, async () => {
+  const h = await start(false);
+  try {
+    const data = structuredClone(fixture);
+    data.site.identity.page_design = 'picture_first';
+    h.state.pages = data.pages; h.state.media = data.media;
+    const respond = (context = astro(h.state.host)) => h.respond(context, data.site, '/about');
+    const expected = await (await respond()).text();
+    const previewContext = astro(h.state.host, '/admin/preview/123');
+    const expectedPreview = await (await respond(previewContext)).text();
+    h.state.failLoad = 'footer';
+    const live = await respond();
+    assert.equal(live.status, 200); assert.equal(await live.text(), expected);
+    process.env.CMS_EXPORT_SNAPSHOT_DIR = '/controlled-snapshot';
+    const preview = await respond(previewContext);
+    assert.equal(preview.status, 200); assert.equal(await preview.text(), expectedPreview);
+    const io = [h.state.puts.length, h.state.gets.length];
+    await assert.rejects(respond({ ...astro(h.state.host, '/about', { siteMember: true }), isPrerendered: true }), error => {
+      assert.deepEqual(error.issue, {
+        code: 'picture_first_page', severity: 'error', location: '/about',
+        message: "This page can't be shown in Picture First right now.",
+        details: { technicalMessage: 'footer unavailable' },
+      });
+      assert.equal(error.message, 'PICTURE_FIRST_EXPORT_ISSUE ' + JSON.stringify(error.issue));
+      return true;
+    });
+    assert.deepEqual([h.state.puts.length, h.state.gets.length], io, 'export never accesses copies');
+  } finally { await h.close(); }
 });
 
 test('DES-ALL-4 actual snapshot response: success, structured throwing, absent 404, no CMS/copies/admin', { timeout: 30000 }, async () => {

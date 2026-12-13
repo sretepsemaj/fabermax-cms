@@ -75,6 +75,7 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
         (loadedMedia.status === 'fulfilled' && !picture))))) return missing();
     if (loadedPages.status === 'rejected') throw loadedPages.reason;
     if (loadedMedia.status === 'rejected') throw loadedMedia.reason;
+    if (visitorExport && loadedFooter.status === 'rejected') throw loadedFooter.reason;
     const canonical = Astro.site ? new URL(fromSitePath(withoutBasePath(Astro.url.pathname)), Astro.site).href : Astro.url.href;
     if (visitorExport) {
       const drawn = await drawPictureFirstExport({ site, pages, media, footer }, sitePath, canonical);

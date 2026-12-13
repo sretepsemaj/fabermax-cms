@@ -72,6 +72,23 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 - Source staging and build/cache inputs are disposable; no dependencies or live services are used. Git status remains unavailable due to the supplied dangling worktree pointer; Git metadata was not modified.
 - Executed: 32 focused backend tests plus 21 subtests; 24 named frontend tests including the existing live/admin diagnostics regressions; real static builds and Chromium; focused Ruff; Astro check with 0 errors, 0 warnings and 28 hints. The four supplied acceptance checks (`backend`, `artifacts`, `frontend`, `docs`) each ran once and all passed, including the independent real static build, Classic/demo document compatibility, five-screen not-found browser checks and another zero-error Astro check. No whole backend/frontend suite was run. FAS docs index/check regenerated and validated final-hash history and declaration tags.
 
+### R3-001 follow-up — fab-fmcms-25
+
+The named rejected-footer regression in `features/export/picture-first.test.mjs` failed
+before the fix with a missing expected rejection. Visitor exports now throw the exact
+page-naming issue and marker, preserving the technical error without invented section
+metadata or copy access. Complete live and preview documents remain equal to successful
+default-footer loads. The shared boundary harness can now reject footer loads.
+
+The export test and five named public adapter/copy/recovery/reasons/admin-bar files passed
+all 11 tests. Immutable Mary cms-live.json is cloned, not edited; no goldens were changed.
+All four supplied acceptance checks ran once and passed, including real static Astro builds,
+Classic/demo document compatibility and static-only Chromium with five-screen 404 coverage.
+Astro check reported 0 errors, 0 warnings and 28 hints. FAS docs index/check regenerated and
+validated final-hash history and declaration tags. No whole suite or live service was used.
+Git inspection remains unavailable because the supplied worktree pointer is dangling;
+Git metadata was left unchanged.
+
 ## Drawing capabilities — fab-fmcms-24
 
 Focused offline evidence:

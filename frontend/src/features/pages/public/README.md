@@ -22,7 +22,9 @@ or identity is returned. Classic/browser/preview/export page loading is unchange
 The portable renderer retains its result contract for previews and unrelated prerender.
 Real visitor snapshot exports use the shared export drawing helper: required-page failures
 throw structured page-naming issues, while absent addresses get Picture First 404. No export
-accesses kept copies or inserts a member bar. Classic and demo gates still return null.
+accesses kept copies or inserts a member bar. Rejected page, media or footer loads fail
+visitor exports with a structured page issue; live and preview footer defaults are unchanged.
+Classic and demo gates still return null.
 
 `pictureFirstCopies` is server-only (Node crypto, no browser imports). It selects the
 internal endpoint from the SSR API origin and forwards only the visitor host, not

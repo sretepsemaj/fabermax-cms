@@ -89,7 +89,7 @@ export async function start(stubRenderer = true, realPages = false) {
   const modules = new Map([
     [root + '/src/features/pages/public/api', "export const getCmsPages = () => globalThis.__fasKept22.load('pages')"],
     [root + '/src/features/media/public/api', "export const getAllMedia = () => globalThis.__fasKept22.load('media')"],
-    [root + '/src/features/footer/public/api', "export const getFooterSettings = async () => ({show_site_name:true})"],
+    [root + '/src/features/footer/public/api', "export const getFooterSettings = async () => { globalThis.__fasKept22.load('footer'); return {show_site_name:true}; }"],
     [root + '/src/lib/ssr', "export const getSsrApiBaseUrl = () => 'http://backend.invalid:4200/api/'; export const forwardCookieHeaders = () => ({cookie:''})"],
     [root + '/src/lib/publicPath', 'export const fromSitePath = p => p; export const withBasePath = p => p; export const withoutBasePath = p => p'],
   ]);
