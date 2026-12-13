@@ -6,6 +6,8 @@ from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 from app.schemas.site_import import ImportPage, ImportPlan
+from app.services.site_import.apply.collection_header import collection_header
+from app.services.site_import.apply.descriptions import description_source
 from app.services.site_import.apply.mapping import link_to
 from app.services.site_import.apply.picture_first_content import (
     image,
@@ -52,7 +54,7 @@ def _gallery(page: ImportPage, collection: str, spec: ApplySpec) -> None:
             materials = [materials]
         spec.media.append(MediaSpec(key=key, image_url=block.image_url or "", media_role="media_image",
                                     title=data.get("title") or block.alt, description=words,
-                                    alt_text=block.alt, collection=collection, category=category, sort_order=index,
+                                    alt_text=block.alt, description_source=description_source(block, page), collection=collection, category=category, sort_order=index,
                                     price=str(data["price"]) if data.get("price") is not None else None,
                                     size=data.get("size"), materials=materials))
         if block.source_path:
@@ -106,6 +108,8 @@ def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = No
             template = "media"
             content = {"page_header": {"heading": page.title,
                        "intro": "".join(f'<p>{b.html or escape(b.text)}</p>' for b in page.blocks if b.type != "image")}}
+            if page is hub:
+                content = {"page_header": collection_header(page, galleries, spec)}
             if page in galleries:
                 _gallery(page, collection or page.path.strip("/"), spec)
                 if hub:

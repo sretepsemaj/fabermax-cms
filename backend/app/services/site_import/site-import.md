@@ -30,7 +30,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 | Area | Clauses | Status |
 |---|---|---|
 | [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
-| [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3 | 3 Planned (built, focused checks passing) |
+| [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3, IMP-PAG-4, IMP-PAG-5 | 5 Planned (built, focused checks passing) |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
 
@@ -107,14 +107,45 @@ Focused verification: backend/tests/services/site_import/test_picture_first.py; 
 A part of an old page that FaberMax cannot do yet, such as a Squarespace form, MUST NOT be
 dropped silently: the words around it are kept in place, a contact form becomes an email link to
 the contact address given with the import, and the import's report MUST list each such part by
-page as "not moved".
+page as "not moved". Only real content is listed: a picture that moved, a spacer, a divider
+line and Squarespace's layout wrappers are not "not moved" and MUST NOT be listed.
 
 *Why:* Mary's Contact page has a Squarespace form that sends to an email address the page does
-not show; until FaberMax has forms, visitors still need a way to write.
+not show; until FaberMax has forms, visitors still need a way to write. The first dry run of Mary's site listed 38 parts, of which only
+the form was real content; a list that long hides the one entry that matters.
 
-Status: Planned · Partial evidence: built by fab-fmcms-26, focused checks passing; the FAS docs tool cannot cite Python code yet.
-Implemented in backend/app/services/site_import/squarespace/fidelity_html.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/utils/scripts/import_squarespace.py
-Focused verification: backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py (forms, individual excess pictures, unsupported video, retained surrounding words, preview/apply summaries and new-workspace not-moved.json; read-only saved source and all-asset preflight).
+Status: Planned · Partial evidence: built by fab-fmcms-30, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/squarespace/fidelity_structure.py; backend/app/services/site_import/squarespace/fidelity_html.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/services/site_import/test_fidelity_corrections.py; backend/tests/utils/scripts/test_import_squarespace_fidelity.py; backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py (nested layout, placed-image, spacer and divider exclusions; genuine form/video/audio/embed/code/unknown omissions; item identity, alias deduplication, retained words and email replacement; synthetic live/saved preview/apply with the real checker and read-only saved source).
+
+### IMP-PAG-4
+
+**Every imported picture has a description.**
+Each picture the import places on a page MUST have a description (alt text), because Picture
+First needs one. The import keeps the old site's description when it has one; otherwise it writes
+one from real words only, in this order: the picture's own title, then the heading next to it on
+the page, then "<page name>, picture <n> — <site name>". The report MUST list every description the
+import wrote, by page, as "description written, please check".
+
+*Why:* Mary's Squarespace site had no descriptions on Home's 8 pictures, Contact's picture or
+About's 2 photos, so Picture First refused those pages in the first dry run.
+
+Status: Planned · Partial evidence: built by fab-fmcms-30, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/descriptions.py; backend/app/services/site_import/squarespace/fidelity_html.py; backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/services/site_import/apply/prepared.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/services/site_import/test_fidelity_corrections.py; backend/tests/utils/scripts/test_import_squarespace_fidelity.py (own-title, same-section following heading and preceding-heading priority, source-alt preservation, whole-word bounds, effective site identity, eight untitled Home photos without invented captions, contact and About photos, actual generated text in page/part advice records, checked/saved equality and read-only sources).
+
+### IMP-PAG-5
+
+**Long text moves whole.**
+Words too long for one text section MUST be split into as many text sections as needed, in the
+same order, breaking only between paragraphs, so every word is kept and the page reads the same.
+
+*Why:* "Mary Silverwood continued" has about 9,000 characters of text and a text section holds at
+most 5,000.
+
+Status: Planned · Partial evidence: built by fab-fmcms-30, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/text_chunks.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/services/site_import/apply/prepared.py
+Focused verification: backend/tests/services/site_import/test_fidelity_corrections.py; backend/tests/utils/scripts/test_import_squarespace_fidelity.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py (paragraph-preferred splitting, sentence/whole-word fallback for one oversized paragraph, retained safe anchors/entities, serialized markup limits, adjacent pictured-text spill without repeated title/photo, unchanged four-picture cap and unchanged real draw-before-save checker).
 
 ## Picture First from the start
 

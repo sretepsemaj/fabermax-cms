@@ -83,7 +83,7 @@ def test_gallery_item_omissions_persist_and_end_summary_with_item_identity(db, t
     bodies["/landscapes-series?format=json"] = json.dumps(data)
     site, workspace = run_picture_first_cli(db, tmp_path, monkeypatch, bodies, assets, source=source, apply=apply)
     records = json.loads((workspace / "not-moved.json").read_text())
-    records = [r for r in records if r["page"] == "/landscapes-series"]
+    records = [r for r in records if r["page"] == "/landscapes-series" and r["reason"].startswith("not moved:")]
     assert records == [
         {"page": "/landscapes-series", "item": item["fullUrl"], "reason": f"not moved: {kind}", "part": f"item-{part}"}
         for item in data["items"] for kind, part in [("video", "video"), ("iframe", "frame"), ("form", "form")]]
