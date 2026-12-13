@@ -10,14 +10,16 @@ import PageEditorActions from './PageEditorActions.astro';
 import ImagesPageHeaderEditor from '../../../templates/media/admin/pageHeaderEditor.astro';
 import ImagesSeoEditor from '../../../templates/media/admin/seoEditor.astro';
 import { loadAdminSiteConfig } from '../../../../siteConfig/admin/ssr';
+import { editorDrawingNotice } from '../../ssr/drawing';
 
 import type { AdminMediaImageItem } from '../../../../media/core/types';
 import type { MediaCollectionOption } from '../../../../media/core/collections';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
-import type { CmsPage, CmsPageTemplateMetadata } from '../../../core/types';
+import type { CmsPageTemplateMetadata } from '../../../core/types';
+import type { AdminPage } from '../../types';
 
 type Props = {
-	page: CmsPage;
+	page: AdminPage;
 	templateMeta: CmsPageTemplateMetadata;
 	templateLabel: string;
 	selectedContent: Record<string, unknown>;
@@ -54,9 +56,11 @@ const {
 	t,
 } = Astro.props;
 // @clause DES-TTL-1 — resolve once here, with the real request/cookies.
-const siteConfig = await loadAdminSiteConfig(Astro);
+const siteConfig = await loadAdminSiteConfig(Astro).catch(() => null);
 const pictureFirst = siteConfig?.identity?.page_design === 'picture_first';
 const usesPageSectionsTemplate = page.template === 'home' || page.template === 'content' || page.template === 'contact';
+// @clause DES-ALL-2 — saved public-equivalent inputs, not picker rows or thumbnails.
+const drawingNotice = await editorDrawingNotice(Astro, siteConfig, page, slotLayouts);
 
 ---
 
@@ -72,15 +76,31 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 	</AdminAlert>
 )}
 
+{drawingNotice && (
+	<AdminAlert variant="error">
+		<p>{drawingNotice.message}</p>
+		{drawingNotice.drawnAt ? (
+			<p>Visitors are seeing the version from <time datetime={drawingNotice.drawnAt}>{new Date(drawingNotice.drawnAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'long', timeZone: 'UTC' })}</time></p>
+		) : (
+			<p>Visitors get 'Page not found' until this is fixed</p>
+		)}
+		<details class="mt-2 text-xs">
+			<summary class="cursor-pointer">Technical details</summary>
+			<p class="break-words">{drawingNotice.technical}</p>
+		</details>
+	</AdminAlert>
+)}
+
 <form
 	class="grid gap-6"
 	method="POST"
 	action="/admin/action/pages/update"
 	data-image-template-editor={page.template === 'media' ? '' : undefined}
+	data-picture-first={pictureFirst ? 'true' : undefined}
 >
 	<input type="hidden" name="id" value={page.id} />
 
-	{page.template === 'media' ? (
+	{page.template === 'media' && !pictureFirst ? (
 		<AdminCard>
 			<ImagesPageHeaderEditor page={page} pictureFirst={pictureFirst} t={t} />
 		</AdminCard>
@@ -106,6 +126,7 @@ const usesPageSectionsTemplate = page.template === 'home' || page.template === '
 				page={page}
 				templateMeta={templateMeta}
 				selectedContent={selectedContent}
+				pictureFirst={pictureFirst}
 				images={images}
 				collectionOptions={collectionOptions}
 				siteProfile={siteProfile}

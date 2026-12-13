@@ -22,6 +22,8 @@ class MediaSpec:
     category: str | None = None
     sort_order: int = 0
     tags: list[str] = field(default_factory=list)
+    size: str | None = None
+    materials: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -52,6 +54,12 @@ class PageSpec:
     content: dict[str, Any]
     # Home stays out of the menu: the site's name and logo already link to it.
     show_in_nav: bool = True
+    parent_path: str | None = None
+    source_path: str = ""
+    source_seo_title: str = ""
+    source_seo_description: str = ""
+    source_prose: str = ""
+    picture_count: int = 0
 
 
 @dataclass
@@ -73,3 +81,10 @@ class ApplySpec:
     notes: list[str] = field(default_factory=list)
     # Set as the site's style guide when it has none (an import onto a starter).
     style_guide: str = ""
+    # Exact source identities; item destinations are resolved from uploader results.
+    source_url: str = ""
+    destinations: dict[str, str] = field(default_factory=dict)
+    item_destinations: dict[str, str] = field(default_factory=dict)
+    not_moved: list[dict[str, str]] = field(default_factory=list)
+    source_site_title: str = ""
+    source_site_description: str = ""

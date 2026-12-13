@@ -1,0 +1,15 @@
+{
+  "base": "5f0a21d36527be9bbb29aaac2e8dc2274a466155",
+  "capture": "Untouched supplied worktree, before implementation. Git metadata points to unavailable host; commit identity is supplied by contract, not independently verified.",
+  "fixture": "cms-live.json, original and structuredClone readingFixture split; renderSitePage with default callbacks, no timestamps",
+  "sha256": {
+    "original-about": "dec78e2ff1b20852781050c86cfd8e76edfff33bf552b330647c4214f02c3b89",
+    "split-about": "261b2ad0bb1ef8d2d2e4f9d491ca7ddce7b63eabb88c5d7b728dc2b47f0304da",
+    "selected-press": "dc3440bc3648584c6aa18dd1474c71540ddcfa166b0e840da608981bd7f9370a"
+  },
+  "sources": {
+    "sections.ts": "e0038787ee69aa4cafcc3592bff9f31b60e4abb2ec87e25a66a872b2a7c293fd",
+    "templates/content/story.ts": "8aa4d30a7d0a236b9f8aeccf08370faa403a3bf31e7fc09f76b871ce75918652",
+    "skin/Content.css.ts": "f8b1a5a31a7588bbed32523dca021412282e3aac27adac8e33280e88f89d62d9"
+  }
+}

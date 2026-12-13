@@ -53,6 +53,8 @@ class CmsPageUpdate(BaseModel):
 
     seo_title: str | None = Field(default=None, max_length=70)
     seo_description: str | None = Field(default=None, max_length=180)
+    # Transient acknowledgement, never stored as page content.
+    seo_checked: bool = False
 
     # null or {} resets to the template's default content; omitted keeps it.
     content: dict[str, Any] | None = None
@@ -94,6 +96,12 @@ class CmsPageRead(BaseModel):
     id: int
     created_at: datetime
     updated_at: datetime
+
+
+class CmsPageAdminRead(CmsPageRead):
+    """Private list/detail projection; never use for visitor or export content."""
+
+    seo_unchecked: bool = False
 
 
 class PagePreviewRequest(BaseModel):

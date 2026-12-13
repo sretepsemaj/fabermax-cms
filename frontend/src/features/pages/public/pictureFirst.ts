@@ -1,44 +1,108 @@
 import type { AstroGlobal } from 'astro';
 import type { SiteConfig } from '../../siteConfig/core/types';
+import type { CmsPage } from '../core/types';
 import { getCmsPages } from './api';
 import { getAllMedia } from '../../media/public/api';
 import { getFooterSettings } from '../../footer/public/api';
 import { getSsrApiBaseUrl } from '../../../lib/ssr';
 import { fromSitePath, withoutBasePath, withBasePath } from '../../../lib/publicPath';
 import { renderSitePage } from '../../../designs/picture-first/site';
+import { renderNotFound } from '../../../designs/picture-first/templates/not-found';
 import { renderAdminBar } from '../../../designs/picture-first/admin-bar';
-import { publicPageHead } from '../../../designs/picture-first/public-head';
+import { publicPageHead, pictureGalleryTitle } from '../../../designs/picture-first/public-head';
+import { pictureFirstCopies, copyFailure } from './pictureFirstCopies';
+import { drawPictureFirstExport, PictureFirstExportError } from '../../export/pictureFirst';
 
 /** Decoding is optional for Classic fallback, including malformed visitor paths. */
 export function decodedSitePath(path: string): string {
   try { return decodeURIComponent(path); } catch { return path; }
 }
 
+/** Ordinary opted-in visitors always receive Picture First, even when drawing fails.
+ * Visitor snapshot exports fail closed; previews retain portable compatibility results.
+ * @clause DES-ALL-1, DES-ALL-2, DES-ALL-4, DES-SWT-3
+ */
 export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig | null, path: string): Promise<Response | null> {
   if (site?.identity.page_design !== 'picture_first' || Astro.locals.demoSignupUrl ||
     (process.env.CMS_LOCAL_DEMO === 'true' && Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR))) return null;
+  const sitePath = path.replace(/\/+$/, '') || '/';
+  const identity = `${site.id}@${Astro.request?.headers.get('x-forwarded-host') || Astro.url.host}`;
+  const preview = /(?:^|\/)admin\/preview(?:\/|$)/.test(Astro.url.pathname);
+  const visitorExport = !preview && Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR);
+  const ordinary = !preview && !Astro.isPrerendered && !process.env.CMS_EXPORT_SNAPSHOT_DIR;
+  const member = ordinary && Astro.locals.siteMember === true && Astro.isPrerendered === false;
+  let pages: CmsPage[] = [], page: CmsPage | undefined;
+  let failureReason: string | undefined;
+  let footer: Awaited<ReturnType<typeof getFooterSettings>> | undefined;
+  const response = (html: string, status: number, drawnAt?: string) => {
+    if (member) html = html.replace(/<\/body>/i, end => renderAdminBar(page ? `/admin/pages/${page.id}` : '/admin') + end);
+    return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...(drawnAt ? { 'X-Picture-First-Copy': drawnAt } : {}) } });
+  };
+  const missing = () => {
+    try { return response(renderNotFound({ site, pages, path: sitePath, href: fromSitePath, imageUrl: withBasePath, ...(footer ? { footer } : {}) }), 404); }
+    catch {
+      // Even corrupt chrome/settings must never send visitors back to Classic.
+      let homePath = '/';
+      try { homePath = fromSitePath('/'); } catch { /* Emergency document has no dependencies. */ }
+      const home = homePath.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+      return response(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found</title></head><body><h1>Page not found</h1><a href="${home}">Home</a></body></html>`, 404);
+    }
+  };
   try {
     const apiBaseUrl = getSsrApiBaseUrl(Astro);
-    const [pages, media, footer] = await Promise.all([getCmsPages({ apiBaseUrl }), getAllMedia({ apiBaseUrl }),
-      getFooterSettings({ apiBaseUrl }).catch(() => undefined)]);
-    const sitePath = path.replace(/\/+$/, '') || '/';
-    const page = pages.find(item => item.published && item.path === sitePath);
-    const picture = !pages.some(item => item.path === sitePath) ? media.find(item =>
-      item.media_type === 'image' && item.media_role === 'media_image' &&
-      item.collection && item.category && item.slug &&
-      Number.isInteger(item.width) && Number.isInteger(item.height) && item.width! > 0 && item.height! > 0 &&
-      `/${item.collection}/${item.category}/${item.slug}` === sitePath) : undefined;
+    // Settle independently: known unpublished/absent addresses outrank unrelated failures.
+    // The microtask wrapper also captures synchronous boundary failures.
+    const [loadedPages, loadedMedia, loadedFooter] = await Promise.allSettled([
+      Promise.resolve().then(() => getCmsPages({ apiBaseUrl, ...(ordinary ? { pictureFirstAddress: {
+        path: sitePath,
+        host: Astro.request?.headers.get('x-forwarded-host') || Astro.request?.headers.get('host') || Astro.url.host,
+      } } : {}) })),
+      Promise.resolve().then(() => getAllMedia({ apiBaseUrl })),
+      Promise.resolve().then(() => getFooterSettings({ apiBaseUrl })),
+    ]);
+    if (loadedFooter.status === 'fulfilled') footer = loadedFooter.value;
+    if (loadedPages.status === 'fulfilled') pages = loadedPages.value;
+    const knownPage = pages.find(item => item.path === sitePath);
+    page = knownPage?.published ? knownPage : undefined;
+    const media = loadedMedia.status === 'fulfilled' ? loadedMedia.value : [];
+    const picture = !knownPage ? media.find(item => item.media_type === 'image' && item.media_role === 'media_image' &&
+      item.collection && item.category && item.slug && `/${item.collection}/${item.category}/${item.slug}` === sitePath) : undefined;
+    // Only /collection/category/slug can be a picture address. A missing ordinary
+    // page at any other shape is already known absent even if media loading failed.
+    const canBePicture = /^\/[^/]+\/[^/]+\/[^/]+$/.test(sitePath);
+    if (ordinary && ((knownPage && !knownPage.published) ||
+      (loadedPages.status === 'fulfilled' && !page && (!canBePicture ||
+        (loadedMedia.status === 'fulfilled' && !picture))))) return missing();
+    if (loadedPages.status === 'rejected') throw loadedPages.reason;
+    if (loadedMedia.status === 'rejected') throw loadedMedia.reason;
+    if (visitorExport && loadedFooter.status === 'rejected') throw loadedFooter.reason;
     const canonical = Astro.site ? new URL(fromSitePath(withoutBasePath(Astro.url.pathname)), Astro.site).href : Astro.url.href;
+    if (visitorExport) {
+      const drawn = await drawPictureFirstExport({ site, pages, media, footer }, sitePath, canonical);
+      return response(drawn.html, drawn.status);
+    }
     const result = await renderSitePage({ site, pages, media, path: sitePath,
-      page: publicPageHead({ site, page, picture, canonical }), href: fromSitePath, imageUrl: withBasePath,
+      page: publicPageHead({ site, page, picture, galleryTitle: pictureGalleryTitle(pages, picture), canonical }), href: fromSitePath, imageUrl: withBasePath,
       ...(footer ? { footer } : {}) });
-    if (result.kind !== 'page') return null;
-    const preview = /(?:^|\/)admin\/preview(?:\/|$)/.test(Astro.url.pathname);
-    const member = Astro.locals.siteMember === true && Astro.isPrerendered === false && !preview && !process.env.CMS_EXPORT_SNAPSHOT_DIR;
-    const html = member ? result.html.replace(/<\/body>/i, end => renderAdminBar(page ? `/admin/pages/${page.id}` : '/admin') + end) : result.html;
-    return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
-  } catch {
-    console.error('Picture First rendering failed; using Classic.');
-    return null;
+    if (result.kind !== 'page') {
+      if (!ordinary) return null;
+      if (result.kind === 'not_found') return missing();
+      failureReason = result.reason;
+      throw result.error;
+    }
+    if (ordinary) {
+      try { pictureFirstCopies(Astro, site, sitePath).save(result.html); }
+      catch (error) { copyFailure(identity, sitePath, error); }
+    }
+    return response(result.html, 200);
+  } catch (error) {
+    if (visitorExport) throw error instanceof PictureFirstExportError ? error : new PictureFirstExportError(sitePath, error, page);
+    if (!ordinary) { console.error('Picture First rendering failed.'); return null; }
+    copyFailure(identity, sitePath, error, failureReason);
+    try {
+      const copy = await pictureFirstCopies(Astro, site, sitePath).read();
+      if (copy) return response(copy.html, 200, copy.drawn_at);
+    } catch { /* A failed copy lookup is also a Picture First 404, never Classic. */ }
+    return missing();
   }
 }

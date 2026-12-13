@@ -26,7 +26,7 @@ function parse(href: string): { kind: LinkKind; text: string } {
 	return { kind: 'web', text: href };
 }
 
-export function linkFieldHtml(title: string, link: Record<string, any>, pages: SitePage[], example: string): string {
+export function linkFieldHtml(title: string, link: Record<string, any>, pages: SitePage[], example: string, siteOnly = false): string {
 	const { kind, text } = parse(String(link.href ?? ''));
 	const known = pages.some((page) => page.path === text);
 	// An address no page has (a document, a part of a page) stays a choice, so it is kept.
@@ -34,7 +34,7 @@ export function linkFieldHtml(title: string, link: Record<string, any>, pages: S
 	const pageOptions = pages
 		.map((page) => `<option value="${escapeHtml(page.path)}" ${kind === 'page' && page.path === text ? 'selected' : ''}>${escapeHtml(page.title)} (${escapeHtml(page.path)})</option>`)
 		.join('');
-	const kinds = KINDS.map(([value, label]) => `<option value="${value}" ${value === kind ? 'selected' : ''}>${label}</option>`).join('');
+	const kinds = KINDS.filter(([value]) => !siteOnly || value === '' || value === 'page').map(([value, label]) => `<option value="${value}" ${value === kind ? 'selected' : ''}>${label}</option>`).join('');
 	const exampleLine = example ? `<span class="text-xs font-normal text-[var(--site-color-text-muted)]">Example: ${escapeHtml(example)}</span>` : '';
 	return `${title}<div class="grid gap-2 sm:grid-cols-2">
 		<label class="grid gap-1 text-sm">Words on the button or link<input class="${field}" data-slot-link="label" value="${escapeHtml(link.label)}" />${exampleLine}</label>

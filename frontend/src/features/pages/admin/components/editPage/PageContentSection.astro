@@ -34,7 +34,7 @@ const sectionDescription = templateMeta.description;
 ---
 
 {page.template === 'home' ? (
-	<PageSectionsEditor content={page.content} registry={homeSectionRegistry} template="home" canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
+	<PageSectionsEditor content={page.content} registry={homeSectionRegistry} template="home" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
 ) : page.template === 'content' ? (
 	<PageSectionsEditor content={page.content} registry={contentSectionRegistry} template="content" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
 ) : page.template === 'contact' ? (
@@ -42,7 +42,7 @@ const sectionDescription = templateMeta.description;
 ) : (
 	<AdminSection title={sectionTitle} description={sectionDescription}>
 		{page.template === 'media' ? (
-			<ImageTemplateEditor page={page} collectionOptions={collectionOptions} siteProfile={siteProfile} t={t} />
+			<ImageTemplateEditor page={page} pictureFirst={pictureFirst} collectionOptions={collectionOptions} siteProfile={siteProfile} t={t} />
 		) : (
 			<div
 				class="rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-4 text-sm text-[var(--site-color-text-muted)]"

@@ -6,6 +6,7 @@ import { basename } from 'node:path';
 import type { Page } from 'playwright';
 import { renderSitePage } from '../../../src/designs/picture-first/site.ts';
 import { readingFixture } from './content-reading-fixture.ts';
+import { interleavedFixture, orderWords, assertWordOrder } from './picture-order-fixture.ts';
 import { bounded, forEachScreen } from './screens/screen-helper.ts';
 
 function state() {
@@ -77,6 +78,12 @@ test('DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, bo
   assert.equal(hidden.kind, 'page');
   if (hidden.kind === 'page') documents.set('/contact-title-off', hidden.html);
   paths.push('/contact-title-off');
+  for (const template of ['content', 'contact']) {
+    const ordered = interleavedFixture(template);
+    const result = await bounded(renderSitePage({ ...ordered.data, path: ordered.page.path, imageUrl: (p: string) => '/images/' + basename(p) }), 'interleaved render');
+    assert.equal(result.kind, 'page');
+    if (result.kind === 'page') { assertWordOrder(result.html); documents.set('/ordered-' + template, result.html); paths.push('/ordered-' + template); }
+  }
   const logo = structuredClone(data); logo.site.identity.logo_path = data.media.find((i: any) => i.media_type === 'image').file_path;
   const logoResult = await bounded(renderSitePage({ ...logo, path: '/about', imageUrl: (p: string) => '/images/' + basename(p) }), 'logo render');
   assert.equal(logoResult.kind, 'page'); if (logoResult.kind === 'page') documents.set('/logo-about', logoResult.html);
@@ -100,6 +107,13 @@ test('DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, bo
       for (const path of paths) {
         await load(page, path); await typography(page);
         if (size.height === 390) await shortHeader(page);
+        if (path.startsWith('/ordered-')) {
+          const blocks = await bounded(page.evaluate(words => words.map(word => {
+            const el = [...document.querySelectorAll('main .c-body, main .c-text-body')].find(e => e.textContent === word)!;
+            const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+          }), orderWords), 'interleaved geometry');
+          for (const [i, block] of blocks.entries()) { assert.ok(block.width > 0 && block.height > 0); if (i) assert.ok(block.top >= blocks[i - 1].bottom - 1, 'ordered blocks never overlap'); }
+        }
         if (path === '/contact-title-off') {
           const h1 = page.getByRole('heading', { level: 1, name: 'Contact', exact: true });
           assert.equal(await bounded(h1.count(), 'accessible title count'), 1);

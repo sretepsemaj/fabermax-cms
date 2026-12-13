@@ -1,0 +1,37 @@
+---
+import EditPage from '../../src/features/pages/admin/components/editPage/EditPage.astro';
+export function getStaticPaths() {
+  const field = (name, kind) => ({name, kind});
+  const layouts = [
+    {key:'slot_section.feature_split',label:'Feature picture',job:'story',slots:[field('title','text'),field('story','rich_text'),field('photo','image')]},
+    {key:'slot_section.picture_scenes',label:'Picture scenes',job:'story',slots:[{name:'sections',kind:'list',fields:[field('number','text'),field('body','rich_text'),field('image','image')]}],item_names:{sections:'picture'}},
+    {key:'slot_section.text',label:'Plain text',job:'information',slots:[field('title','text'),field('body','rich_text')]},
+    {key:'slot_section.contact_visit',label:'Contact details',job:'next_step',slots:[field('title','text'),field('photo','image')]},
+  ].map(l => ({...l,description:l.label,source:'<section></section>',css:'',page_kinds:['content','contact'],variants:[{key:'default',label:'Default'}]}));
+  const photo = {source:'path',path:'/media/offline.webp',alt:'Offline photo'};
+  const section = (key, values, id) => {
+    const layout = layouts.find(l => l.key === 'slot_section.'+key);
+    return {id,type:'slot_section',layout:layout.key,content:{source:layout.source,css:layout.css,slots:layout.slots,values}};
+  };
+  const cases = [];
+  for (const design of ['pf','classic']) for (const template of ['content','contact']) for (const count of [3,4,5]) {
+    const sections = [section('feature_split',{title:'First',story:'Editable words',photo},'first'),section('feature_split',{title:'Second',story:'Second words',photo},'second'),
+      section('picture_scenes',{sections:Array.from({length:count-2},(_,i)=>({number:String(i+1),body:'Scene words',image:photo}))},'scenes'),
+      section('contact_visit',{title:'Contact',photo},'contact'),section('feature_split',{title:'Empty photo',story:'Waiting for a photo'},'empty'),section('text',{body:'Uncounted words'},'text')];
+    if (template === 'content') sections.push({id:'hero',type:'content_hero',layout:'content_hero.centered',content:{headline:'No photo yet',body:'Legacy hero words'}});
+    const page = {id:18,title:'Editor page',path:'/editor',template,published:true,show_in_nav:true,nav_label:'Editor',nav_order:1,nav_parent_id:null,seo_title:'Editor',seo_description:'Offline',created_at:'2026-01-01',updated_at:'2026-01-01',content:{schema:'page.sections.v1',show_page_header:false,sections}};
+    cases.push({params:{case:design+'-'+template+'-'+count},props:{page,layouts}});
+  }
+  return cases;
+}
+const {page,layouts}=Astro.props;
+const templateMeta={value:page.template,label:page.template,description:'Offline actual editor',content_schema:{}};
+const t=(_key:string,fallback:string)=>fallback;
+---
+<!doctype html><html><head><meta charset="utf-8"/><title>Picture limit editor</title></head><body>
+<EditPage page={page} templateMeta={templateMeta} templateLabel={page.template} selectedContent={page.content} normalizedPath={page.path} images={[]} collectionOptions={[]} menuParents={{hasChildren:false,options:[]}} slotLayouts={layouts} t={t}/>
+<script>
+import {initAdminPagesEditor} from '../../src/features/pages/admin/pagesEditor';
+initAdminPagesEditor();
+</script>
+</body></html>

@@ -4,10 +4,11 @@ import AdminField from '../../../../../components/admin/fields/Field.astro';
 import AdminInput from '../../../../../components/admin/fields/Input.astro';
 import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
 
-import type { CmsPage } from '../../../core/types';
+import AdminToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
+import type { AdminPage } from '../../types';
 
 type Props = {
-	page: CmsPage;
+	page: AdminPage;
 	t: (key: string, fallback: string) => string;
 };
 
@@ -43,4 +44,7 @@ const { page, t } = Astro.props;
 			value={page.seo_description ?? ''}
 		/>
 	</AdminField>
+	{page.seo_unchecked === true && (
+		<AdminToggleRow id="seo_checked" name="seo_checked" value="true" hiddenFalse={false} label="I've checked this page's SEO" />
+	)}
 </AdminSection>

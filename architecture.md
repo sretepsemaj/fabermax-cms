@@ -31,3 +31,4 @@ in [CLAUDE.md](CLAUDE.md); new work is documented in the source roots named in
 | `TST` | [Testing policy](TESTING.md) |
 | `MED` | [Picture details](backend/app/services/media/media.md) |
 | `DES` | [Five-screen page designs](frontend/src/designs/designs.md) |
+| `IMP` | [Moving a site into FaberMax](backend/app/services/site_import/site-import.md) |

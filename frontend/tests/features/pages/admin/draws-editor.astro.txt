@@ -1,0 +1,25 @@
+---
+import EditPage from '../../src/features/pages/admin/components/editPage/EditPage.astro';
+import {readFileSync} from 'node:fs';
+export function getStaticPaths() {
+ const layouts=JSON.parse(readFileSync('.offer-src/layouts.json','utf8'));
+ const link=(label='Drawn link',href='/work')=>({label,href,target_type:'external_url',page_id:null});
+ const photo={source:'path',path:'/media/photo.webp',alt:'Saved alt',shape:'square',link:link('Ignored image link')};
+ const section=(key,values,id)=>{const l=layouts.find(l=>l.key==='slot_section.'+key);return{id,type:'slot_section',layout:l.key,content:{source:l.source,css:l.css,slots:l.slots,values}};};
+ return ['pf','classic'].flatMap(design=>['home','content','contact','media'].map(template=>{
+  const sections=template==='home'?[section('gallery_strip',{title:'Ignored strip title',intro:'Ignored intro',photos:[{photo,title:'Drawn title',label:'Drawn label',caption:'Ignored caption',link:link('Ignored item link')}]},'photos'),section('call_to_action',{title:'Ignored CTA title',text:'Ignored CTA text',action:link(),second_action:link('Ignored second')},'cta'),section('feature_split',{title:'Legacy',story:'Opaque legacy words',photo},'legacy')]:[section('text',{title:'Heading',body:'Editable body',eyebrow:'Ignored eyebrow'},'text'),section('faq',{title:'Ignored FAQ title',intro:'Ignored FAQ intro',questions:[{question:'Question',answer:'Answer'}]},'faq'),section('feature_split',{title:'Picture',story:'Story',photo,eyebrow:'Drawn eyebrow',action:link()},'feature'),section('picture_scenes',{title:'Ignored scene title',sections:[{number:'7',heading:'Part',body:'Part body',image:photo,link:link()}]},'scenes')];
+  const content=template==='media'?{show_page_header:false,page_header:{eyebrow:'Ignored media eyebrow',heading:'Drawn gallery',intro:'Drawn intro'},display:{layout_variant:'flow'},source:{collection:'work'},links:[link()]}:{schema:'page.sections.v1',...(template==='home'?{}:{show_page_header:false}),sections};
+  const page={id:18,title:'Editor',path:template==='home'?'/':template==='media'?'/work/pictures':'/editor',template,published:false,show_in_nav:true,nav_label:'Menu',nav_order:1,nav_parent_id:null,seo_title:'SEO',seo_description:'Description',content};
+  return{params:{case:design+'-'+template},props:{page,layouts}};
+ }));
+}
+const {page,layouts}=Astro.props;
+const t=(_key,fallback)=>fallback;
+---
+<!doctype html><html><head><meta charset="utf-8"/><title>Drawing capabilities</title></head><body>
+<EditPage page={page} templateMeta={{value:page.template,label:page.template,description:'Offline',content_schema:{}}} templateLabel={page.template} selectedContent={page.content} normalizedPath={page.path} images={[]} collectionOptions={[]} menuParents={{hasChildren:false,options:[]}} slotLayouts={layouts} sitePages={[{path:'/work',title:'Work'},{path:'/about',title:'About'}]} canEditLayouts={true} t={t}/>
+<script>
+import {initAdminPagesEditor} from '../../src/features/pages/admin/pagesEditor';
+initAdminPagesEditor();
+</script>
+</body></html>

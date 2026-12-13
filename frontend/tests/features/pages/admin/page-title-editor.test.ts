@@ -9,7 +9,7 @@ import { chromium } from 'playwright';
 import { createServer as createViteServer } from 'vite';
 import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
 
-// Build the actual feature boundary. Only its existing configuration loader is stubbed.
+// Build the actual feature boundary, with settings and public diagnostic I/O kept offline.
 // All generated routes/configuration, assets, caches and API mocks live under /tmp.
 test('DES-TTL-1: real editor events and action normalization preserve the title choice', { timeout: 240000 }, async () => {
   const tmp = mkdtempSync('/tmp/page-title-editor-'), root = join(tmp, 'frontend');
@@ -19,13 +19,15 @@ test('DES-TTL-1: real editor events and action normalization preserve the title 
   mkdirSync(join(root, '.title-src/pages'), { recursive: true });
   cpSync(new URL('./title-editor.astro.txt', import.meta.url), join(root, '.title-src/pages/[case].astro'));
   writeFileSync(join(root, '.title-src/config.ts'), `
+import { editorDrawingBackend } from '../tests/support/editor-drawing.mjs';
 const seen = new Set();
 export async function loadAdminSiteConfig(Astro) {
   if (!(Astro.request instanceof Request)) throw Error('Real Astro request required');
   const p = Astro.url.pathname;
   if (seen.has(p)) throw Error('Configuration loaded twice');
   seen.add(p);
-  return {identity: {page_design: p.includes('/pf-') ? 'picture_first' : p.includes('/classic-') ? 'classic' : p.includes('/unknown-') ? 'unknown' : undefined}};
+  const site = editorDrawingBackend();
+  return {...site, identity: {...site.identity, page_design: p.includes('/pf-') ? 'picture_first' : p.includes('/classic-') ? 'classic' : p.includes('/unknown-') ? 'unknown' : undefined}};
 }`);
   writeFileSync(join(root, '.title.config.mjs'), `
 import {resolve, dirname} from 'node:path';
@@ -43,8 +45,9 @@ export default {output:'static',srcDir:'.title-src',publicDir:'.empty',outDir:'.
       if (path.endsWith('/')) path += 'index.html';
       const file = resolve(dist, '.' + path);
       assert.ok(file.startsWith(dist + '/'));
+      const body = readFileSync(file);
       res.writeHead(200, { 'Content-Type': extname(file) === '.js' ? 'text/javascript' : extname(file) === '.css' ? 'text/css' : 'text/html' });
-      res.end(readFileSync(file));
+      res.end(body);
     } catch { res.writeHead(404); res.end(); }
   });
   server.requestTimeout = 5000; server.headersTimeout = 5000;

@@ -21,6 +21,12 @@ class ImportBlock(BaseModel):
     # Images: the full-size address on the old site, and its description.
     image_url: str | None = None
     alt: str = ""
+    # Picture First fidelity; Classic extraction remains unchanged.
+    html: str = ""
+    href: str = ""
+    source_path: str = ""
+    source_id: str = ""
+    source_data: dict = Field(default_factory=dict)
 
 
 class ImportLink(BaseModel):
@@ -38,6 +44,9 @@ class ImportPage(BaseModel):
     links: list[ImportLink] = Field(default_factory=list)
     emails: list[str] = Field(default_factory=list)
     phones: list[str] = Field(default_factory=list)
+    not_moved: list[dict[str, str]] = Field(default_factory=list)
+    seo_title: str = ""
+    seo_description: str = ""
 
 
 class ImportProduct(BaseModel):
@@ -67,6 +76,9 @@ class ImportPlan(BaseModel):
     source: Literal["squarespace", "folder"]
     source_url: str
     site_title: str
+    site_description: str = ""
+    navigation: list[ImportLink] = Field(default_factory=list)
+    aliases: dict[str, str] = Field(default_factory=dict)
     pages: list[ImportPage] = Field(default_factory=list)
     collections: list[ImportCollection] = Field(default_factory=list)
     # Things the reader skipped or could not place, for the person reviewing.

@@ -22,7 +22,7 @@ def list_admin_pages_db(db: Session) -> list[dict[str, Any]]:
         .all()
     )
 
-    return [serialize_page_row(page) for page in pages]
+    return [{**serialize_page_row(page), "seo_unchecked": page.seo_unchecked} for page in pages]
 
 
 def get_admin_page_by_id_db(db: Session, page_id: int) -> CmsPage | None:

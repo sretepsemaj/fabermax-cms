@@ -1,0 +1,13 @@
+---
+import EditPage from '../../src/features/pages/admin/components/editPage/EditPage.astro';
+import CreatePage from '../../src/features/pages/admin/components/createPage/CreatePage.astro';
+import { cases, setup, layouts } from '../../tests/support/drawing-admin.mjs';
+export function getStaticPaths() { return cases.map(key => ({ params: { case: key }, props: { key } })); }
+const {key} = Astro.props;
+const {page, pages} = setup(key);
+const t = (_key: string, fallback: string) => fallback;
+const meta = {value:'content',label:'Content',description:'Offline diagnostics',content_schema:{}};
+---
+<!doctype html><html><head><meta charset="utf-8"/><title>Drawing diagnostics</title></head><body>
+{key.startsWith('editor-') ? <EditPage page={page} templateMeta={meta} templateLabel="Content" selectedContent={page.content} normalizedPath={page.path} images={[]} menuParents={{hasChildren:false,options:[]}} slotLayouts={layouts} sitePages={pages.map(p=>({path:p.path,title:p.title}))} statusMessage="Existing success notice" t={t}/> : <CreatePage pages={pages} templates={[]} openCreate={false} t={t}><p>Existing Menu card</p></CreatePage>}
+</body></html>

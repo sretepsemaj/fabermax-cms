@@ -1,0 +1,172 @@
+---
+kind: spec
+domain: IMP
+status: planned
+appendix: none
+---
+
+# Moving a site into FaberMax
+
+**Status:** Planned (saved-copy import, Picture First page fidelity and draw-before-save are built, with focused checks passing; the FAS docs tool cannot cite Python code yet).
+Governing spec for the `IMP` domain
+([registry](../../../../architecture.md#domain-code-registry)), covering the site importer in
+`backend/app/services/site_import/` and its script `backend/app/utils/scripts/import_squarespace.py`.
+
+Saved-copy imports are implemented: raw pages are reread without page/style HTTP requests,
+assets are acquired before any site mutation, and the source run stays read-only. Picture First
+page fidelity, exact stored-address redirects and not-moved reports are implemented without a
+provider. The draw-before-save gate (IMP-PF-1) checks live and saved prospective imports before
+mutation. Imported SEO, private admin review marks and drawing-time picture metadata are implemented;
+the SEO clauses remain Planned because the FAS docs tool cannot cite Python code yet.
+
+The planned destination is that a site moving to FaberMax comes across almost exactly as it was: every page, its words, its
+pictures and its menu. The owner tidies up afterwards, in the admin. On a Picture First site,
+every page is drawn in Picture First from the first import, and every page has words for search
+engines. The first site moved this way is Mary Silverwood's, into a new site `marysilverwood`
+beside the existing `mary-silverwood`, which stays untouched.
+
+## Contents
+
+| Area | Clauses | Status |
+|---|---|---|
+| [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
+| [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3 | 3 Planned (built, focused checks passing) |
+| [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
+| [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
+
+## Saved copy
+
+### IMP-SAV-1
+
+**A site can be imported from the copy an earlier import saved.**
+The importer MUST be able to import from the raw pages an earlier run saved
+(`imports/sites/<site>/<run>/raw/`), without asking the old site for any page, exactly as if it
+had read them from the old site. Each picture MUST come from the pictures saved beside the copy
+(`pictures/`, listed in its `manifest.json` by the address each came from) when it is there, and
+otherwise be downloaded from where the saved pages say it is; each linked document (such as a
+press article's PDF) likewise comes from `documents/` and its `manifest.json`. If any picture or
+document cannot be got, the import MUST stop before saving anything and name every one it could
+not get.
+
+*Why:* Mary's Squarespace site has expired; the copy saved on 3 November 2026 is the only one
+left. Her 115 pictures were downloaded beside it on 12 December 2026, while Squarespace's picture
+server still sent them; her 8 press articles, no longer on the expired site, were copied beside it
+from an earlier import.
+
+Status: Planned · Partial evidence: built by fab-fmcms-19, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/saved.py (SavedFetcher, saved_source_url); backend/app/utils/scripts/import_squarespace.py (parse_args, main, _saved_preflight, _old_colors)
+Focused verification: `backend/tests/services/site_import/test_saved.py` (exact plans and raw bodies, source discovery, optional-page notes, local bytes/types, query/size/cache behavior, controlled fallback, unsafe/missing/unreadable files and malformed manifests); `backend/tests/utils/scripts/test_import_squarespace_saved.py` (CLI exclusivity, separate read-only workspaces, colors, real live/saved apply equivalence with generated file identities normalized, all-failure preflight preservation, outline reuse and live best-effort compatibility); `backend/tests/utils/scripts/test_import_squarespace.py` (existing live and folder regressions). All cited repository tests executed and passed with synthetic sources and temporary databases.
+
+## Every page as it was
+
+### IMP-PAG-1
+
+**Every page of the old site becomes its own page.**
+Every public page of the old site MUST become its own page, with the same name, the same words
+in the same order, the same pictures, and the same place, label and order in the menu. Nothing
+is merged, dropped or invented: a page with no words or pictures is imported empty, and a gallery
+with no pictures is imported with its name and words and no pictures. Pages the old site served
+twice (Squarespace's home and its `/slideshow`) become one page. The owner removes or merges
+pages later, in the admin.
+
+A gallery that was in the old menu stays under its collection, and the import lists its menu place as not moved.
+
+*Why:* people moving their site want it to look like theirs on the first day; deciding what to
+keep is their job, not the importer's. Mary's site has pages that look unused or finished, such
+as an empty "Joyce Robins continued" and a sold-out White Sands gallery, and they come across too.
+
+For Mary this gives: Home (the 8-picture slideshow), Portfolios, the galleries Landscapes of New
+Mexico, Giclees, Specific Landscapes: Acoma and Churches, Desert Greens and White Sands National
+Monument (sold out, no pictures), About, Mary Silverwood continued, Joyce Robins continued
+(empty), Selected Press and Contact.
+
+Status: Planned · Partial evidence: built by fab-fmcms-27, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/squarespace/picture_first.py; backend/app/services/site_import/squarespace/fidelity_html.py; backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py (fab-fmcms-27: real live/saved drawing and persistence, decided gallery menu-place reports with collection-derived parent/order, no expected failures; retained source words/photos, empty pages, documents and contact).
+
+### IMP-PAG-2
+
+**Pages move to Picture First addresses, and every old address still works.**
+On a Picture First site, galleries MUST live at `/<collection>/<gallery>` and each picture at
+`/<collection>/<gallery>/<picture>`, as Picture First needs (DES-MAP-1); the page that links to
+every gallery (Mary's Portfolios) becomes the collection's page, keeping its name and its own
+address as the collection's name. Every other page keeps its old address. Every old address that
+changes, each picture's old address included, MUST get a redirect to its new page, saved with the
+import.
+
+*Why:* Picture First finds a gallery's pictures from its address; links and search results that
+point at the old addresses must still land on the right page.
+
+Status: Planned · Partial evidence: built by fab-fmcms-26, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/apply/specs.py; backend/app/services/site_import/apply/writer.py; backend/app/services/redirects/import_identity.py
+Focused verification: backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py (source-led hub detection, unchanged source slugs, ordered structural children, rewritten links and persisted redirects to actual within-run media slugs, including slideshow).
+
+### IMP-PAG-3
+
+**What cannot move is kept as words and listed.**
+A part of an old page that FaberMax cannot do yet, such as a Squarespace form, MUST NOT be
+dropped silently: the words around it are kept in place, a contact form becomes an email link to
+the contact address given with the import, and the import's report MUST list each such part by
+page as "not moved".
+
+*Why:* Mary's Contact page has a Squarespace form that sends to an email address the page does
+not show; until FaberMax has forms, visitors still need a way to write.
+
+Status: Planned · Partial evidence: built by fab-fmcms-26, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/squarespace/fidelity_html.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py (forms, individual excess pictures, unsupported video, retained surrounding words, preview/apply summaries and new-workspace not-moved.json; read-only saved source and all-asset preflight).
+
+## Picture First from the start
+
+### IMP-PF-1
+
+**An import into a Picture First site is checked before anything is saved.**
+When the site is a Picture First site, the importer MUST make only pages Picture First can draw,
+and before saving anything it MUST draw every page and picture page in Picture First, on the
+same rules visitors get. If a page could not be drawn, or any word or picture imported onto it
+would not appear on it, the import MUST stop, save nothing, and name the page, the part and the
+reason.
+
+*Why:* the first Mary import made parts Picture First ignores (Home's portrait story) or cannot
+draw (the Contact page that fell back to Classic), and nobody saw it until the site was live.
+
+It depends on Picture First drawing what Mary's pages hold: [DES-HOM-1](../../../../frontend/src/designs/designs.md#des-hom-1)
+(Home's own pictures), [DES-GAL-1](../../../../frontend/src/designs/designs.md#des-gal-1)
+(a gallery with no pictures) and [DES-ALL-1](../../../../frontend/src/designs/designs.md#des-all-1)
+(pictures and text in any order).
+
+Status: Planned · Partial evidence: built by fab-fmcms-27, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/drawing.py; backend/app/services/site_import/apply/prepared.py; backend/app/services/site_import/apply/visibility.py; backend/app/services/site_import/apply/writer.py; backend/app/services/export/picture_first.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py; backend/tests/services/site_import/apply/test_visibility.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py; backend/tests/utils/scripts/test_import_squarespace.py (real checker, same reserved/stored file identities and decoded dimensions, cached acquisition, all-page drawing and missing-content reports, non-mutating preview, refusal before apply/fresh/replace, exact state/bytes preservation, protocol/process failures, unchanged Classic behavior).
+
+## Search engines
+
+### IMP-SEO-1
+
+**Every page and picture gets words for search engines.**
+The import MUST give every page a search-engine title and description, and the site a default
+description, written from the page's own name and words and the site's name, never inventing
+facts; a title or description the old site had MUST be kept when it reads as words (not an
+address). No two pages may get the same title. Titles MUST stay within 60 characters and
+descriptions within 160, cut at a whole word. Each picture's own page in Picture First MUST get a title and description built when it is drawn from the picture's title, gallery, medium and size and the site's name, such as "Approaching Taos (40), pastel by Mary Silverwood", so pictures added later get them too; a picture's own description, when it has one, stays its description.
+
+*Why:* Mary's Squarespace site had almost none: no page description, one title that was an
+address, and nothing on any of about 100 pictures.
+
+Status: Planned · Partial evidence: built by fab-fmcms-28, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/seo_words.py; backend/app/services/site_import/squarespace/picture_first.py; backend/app/services/site_import/apply/seo.py; backend/app/services/site_import/apply/prepared.py; backend/app/services/site_import/apply/drawing.py; backend/app/services/site_import/apply/writer.py; frontend/src/designs/picture-first/public-head.ts; frontend/src/designs/picture-first/templates/page-head.ts; frontend/src/features/pages/public/pictureFirst.ts; frontend/src/features/export/pictureFirst.ts
+Focused verification: backend/tests/services/site_import/apply/test_seo.py; backend/tests/utils/scripts/test_import_squarespace_seo.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py; frontend/tests/designs/picture-first/public-head.test.ts; frontend/tests/features/pages/public/pictureFirst-seo.test.mjs (synthetic live/saved imports, factual words and collisions, checked/saved SEO equality, preview/refused-write preservation, actual visitor/export agreement and head-only prior-document comparison; existing non-picture goldens retained).
+
+### IMP-SEO-2
+
+**The Pages list shows which pages' SEO has not been checked.**
+Each page an import creates MUST be marked "SEO not checked yet", shown next to the page in the
+admin's Pages list, until someone saves that page's search-engine settings in its editor. Pages
+made by hand and pictures are never marked. The mark is shown only in the admin.
+
+*Why:* the import's wording is a draft nobody reviewed during the import; the owner needs to see
+at a glance which pages they have not read yet.
+
+Status: Planned · Partial evidence: built by fab-fmcms-29, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/models/cms_pages.py; backend/app/db/migrations/versions/20261213_0019_page_seo_review.py; backend/app/services/site_import/apply/writer.py; backend/app/services/cms_pages/commands.py; backend/app/services/cms_pages/queries.py; backend/app/schemas/cms_pages.py; backend/app/api/endpoints/admin/cms_pages.py; frontend/src/features/pages/admin/api.ts; frontend/src/features/pages/admin/types.ts; frontend/src/features/pages/admin/components/createPage/PageListSection.astro; frontend/src/features/pages/admin/components/editPage/EditPage.astro; frontend/src/features/pages/admin/components/editPage/PageSeoSection.astro; frontend/src/pages/admin/action/pages/update.ts
+Focused verification: backend/tests/api/endpoints/admin/cms_pages/test_create.py; backend/tests/schemas/page_content/test_page_title.py; backend/tests/api/endpoints/admin/cms_pages/test_seo_review.py; backend/tests/api/endpoints/admin/cms_pages/test_read.py; backend/tests/api/endpoints/admin/cms_pages/test_update.py; backend/tests/api/endpoints/admin/cms_pages/test_update_content.py; backend/tests/db/migrations/test_picture_first_page_copies.py; backend/tests/db/test_seo_review_migration.py; backend/tests/utils/scripts/test_import_squarespace_seo.py; frontend/tests/features/pages/admin/seo-review-editor.test.mjs; frontend/tests/features/pages/admin/seo-review-editor.astro.txt; frontend/tests/features/pages/admin/seo-list.test.mjs (executed with synthetic pages, fake network boundaries, temporary migrated databases and disposable builds: actual title/description changes or transient checked acknowledgement clear the mark; same-value full-form/content-only saves, trimming, empty/None equivalence and omitted/false acknowledgement preserve it; invalid and other-tenant saves preserve metadata and review state; manual pages remain unmarked; private admin detail/list and actual getAdminPage retain the flag without public/internal/export leakage; compiled real content/contact/Home/media editors show only an initially unticked marked-page checkbox and the actual action sends true only when checked; existing Pages labels, draft/drawing notices and revision 0018 downgrade/re-upgrade assertions pass with 0019 present). Follow-up S1-001: executed both create and page-title test files (72 passing), retaining full-field persistence and invalid-save equality assertions with the private detail-only false review flag; production create responses and public contract assertions remain unchanged.

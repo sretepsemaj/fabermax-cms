@@ -23,6 +23,12 @@ from app.services.export.manifest import (
     make_export_run_id,
 )
 from app.services.export.media import copy_media_urls, iter_media_urls
+from app.services.export.picture_first import (
+    PictureFirstExportFailure,
+    check_picture_first,
+    issues_from_build_output,
+    picture_first_snapshot,
+)
 from app.services.export.preflight import analyze_export_state
 from app.services.export.repo import shape_static_export_repo
 from app.services.export.snapshot import (
@@ -126,6 +132,7 @@ def create_static_build_placeholder_db(
         )
     except Exception as exc:
         logger.exception("Static export build failed")
+        _remove_deliverables(workspace, dist_dir)
         return create_export_run(
             db,
             run_id=run_id,
@@ -133,7 +140,7 @@ def create_static_build_placeholder_db(
             stage="static_export_build",
             settings=export_settings,
             warnings=preflight.warnings,
-            errors=[
+            errors=exc.issues if isinstance(exc, PictureFirstExportFailure) else [
                 ExportIssue(
                     code="EXPORT_STATIC_BUILD_FAILED",
                     severity="error",
@@ -148,6 +155,7 @@ def create_static_build_placeholder_db(
         repo_dir = shape_static_export_repo(workspace=workspace, run_id=run_id)
     except Exception as exc:
         logger.exception("Export repository shaping failed")
+        _remove_deliverables(workspace, dist_dir)
         return create_export_run(
             db,
             run_id=run_id,
@@ -211,8 +219,37 @@ def build_static_astro_export(
         shutil.rmtree(dist_dir)
     dist_dir.parent.mkdir(parents=True, exist_ok=True)
     public_dir.mkdir(parents=True, exist_ok=True)
-    export_src_dir = prepare_static_export_src(workspace)
+    export_src_dir: Path | None = None
+    try:
+        picture_first = not local_demo and picture_first_snapshot(snapshot_dir)
+        if picture_first:
+            check_picture_first(frontend=FRONTEND_ROOT, snapshot_dir=snapshot_dir,
+                                base_path=destination.base_path, public_site_url=destination.public_site_url)
+        export_src_dir = prepare_static_export_src(workspace)
+        if picture_first:
+            (export_src_dir / "pages" / "404.astro").write_text(
+                "---\nimport { exportNotFound } from '../features/export/pictureFirst';\n"
+                "export const prerender = true;\nreturn exportNotFound();\n---\n", encoding="utf-8")
+        _run_static_build(snapshot_dir=snapshot_dir, public_dir=public_dir, dist_dir=dist_dir,
+                          export_src_dir=export_src_dir, destination=destination,
+                          local_demo=local_demo, preview_kind=preview_kind)
+    except BaseException:
+        _remove_deliverables(workspace, dist_dir)
+        raise
+    finally:
+        if export_src_dir is not None:
+            shutil.rmtree(export_src_dir, ignore_errors=True)
 
+
+def _remove_deliverables(workspace: Path, dist_dir: Path) -> None:
+    for path in (dist_dir, workspace / "repo"):
+        if path.exists():
+            shutil.rmtree(path)
+
+
+def _run_static_build(*, snapshot_dir: Path, public_dir: Path, dist_dir: Path,
+                      export_src_dir: Path, destination: ExportBuildSettings,
+                      local_demo: bool, preview_kind: str) -> None:
     env = {
         **os.environ,
         "CMS_EXPORT_SNAPSHOT_DIR": str(snapshot_dir),
@@ -227,7 +264,9 @@ def build_static_astro_export(
         "ASTRO_CHECK_ORIGIN": "false",
     }
     result = subprocess.run(
-        ["npm", "run", "build"],
+        # Invoke Astro directly: on timeout subprocess.run kills the actual build,
+        # not an npm parent that could leave a writer running after cleanup.
+        ["node", str(_astro_cli()), "build"],
         cwd=FRONTEND_ROOT,
         env=env,
         text=True,
@@ -235,11 +274,20 @@ def build_static_astro_export(
         timeout=120,
         check=False,
     )
-    if export_src_dir.exists():
-        shutil.rmtree(export_src_dir)
     if result.returncode != 0:
         output = "\n".join(part for part in [result.stdout, result.stderr] if part).strip()
+        issues = issues_from_build_output(output)
+        if issues:
+            raise PictureFirstExportFailure(issues)
         raise RuntimeError(output[-4000:] or f"Astro build exited with {result.returncode}")
+
+
+def _astro_cli() -> Path:
+    for directory in (FRONTEND_ROOT, *FRONTEND_ROOT.parents):
+        cli = directory / "node_modules" / "astro" / "astro.js"
+        if cli.is_file():
+            return cli
+    raise RuntimeError("Installed Astro CLI was not found")
 
 
 # How a page says it runs on the server, never in a static build.
@@ -250,13 +298,17 @@ def prepare_static_export_src(workspace: Path) -> Path:
     export_src_dir = FRONTEND_ROOT / ".astro" / "export-src" / workspace.name
     if export_src_dir.exists():
         shutil.rmtree(export_src_dir)
-    shutil.copytree(FRONTEND_ROOT / "src", export_src_dir, ignore=_ignore_static_export_src)
-    _patch_static_export_pages(export_src_dir)
-    _drop_server_only_pages(export_src_dir)
-    admin_pages = export_src_dir / "pages" / "admin"
-    if admin_pages.exists():
-        shutil.rmtree(admin_pages)
-    return export_src_dir
+    try:
+        shutil.copytree(FRONTEND_ROOT / "src", export_src_dir, ignore=_ignore_static_export_src)
+        _patch_static_export_pages(export_src_dir)
+        _drop_server_only_pages(export_src_dir)
+        admin_pages = export_src_dir / "pages" / "admin"
+        if admin_pages.exists():
+            shutil.rmtree(admin_pages)
+        return export_src_dir
+    except BaseException:
+        shutil.rmtree(export_src_dir, ignore_errors=True)
+        raise
 
 
 def _ignore_static_export_src(directory: str, names: list[str]) -> set[str]:

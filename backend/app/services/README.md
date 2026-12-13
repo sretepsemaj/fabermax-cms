@@ -1,0 +1,37 @@
+---
+kind: readme
+domain: none
+status: current
+---
+
+# Backend services
+
+Saved-copy and Picture First page-fidelity import behavior is documented in
+[site_import/](site_import/README.md) and its governing
+[spec](site_import/site-import.md). The CLI lives at
+`backend/app/utils/scripts/import_squarespace.py`.
+
+| Entry | Purpose |
+|---|---|
+| `__init__.py` | Package |
+| `errors.py` | Domain errors |
+| `auth/` | Authentication and access |
+| [cms_pages/](cms_pages/README.md) | Page operations; DES-ALL-3 raw capability enforcement and exact legacy-occurrence grandfathering, plus DES-ORD-1 tenant-scoped picture limits |
+| `custom_domain/` | Domain configuration |
+| [export/](export/README.md) | Visitor-site export; DES-ALL-4 drawing precheck, structured failures and run-local cleanup |
+| `footer/` | Footer settings |
+| `header_nav/` | Header settings |
+| `i18n/` | Translation services |
+| `media/` | Media acquisition, storage and administration |
+| `menu/` | Menu operations |
+| `orion/` | Assisted planning |
+| `page_templates/` | Page templates |
+| `picture_first_copies.py` | DES-ALL-1 save_copy/read_copy: atomic tenant/path upsert, SHA-256 conditional non-rewrite, UTC draw time; caller commits |
+| `redirects/` | Old-address redirects |
+| `site_config/` | Site configuration |
+| `site_demos/` | Demonstration setup |
+| [site_import/](site_import/README.md) | Live, artist-folder and saved-run import |
+| `site_profile/` | Site profiles |
+| `site_starters/` | Starter configuration |
+| `sites/` | Site context and lifecycle |
+| `template_check/` | Template validation |

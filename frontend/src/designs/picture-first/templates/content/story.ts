@@ -15,7 +15,7 @@ const text = (v: unknown, f: string): string => { if (typeof v !== 'string' || !
 const object = (v: unknown, f: string): any => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw Error(`Content: invalid ${f}`); return v; };
 const optional = (v: unknown, f: string): string => { if (v === undefined) return ''; if (typeof v !== 'string') throw Error(`Content: invalid ${f}`); return esc(v); };
 /** Render validated story data without reading originals.
- * @clause DES-CNT-1, DES-CON-2, DES-SUB-1, DES-TPL-1, DES-TPL-3, DES-TPL-4, DES-TTL-1
+ * @clause DES-CNT-1, DES-CNT-2, DES-CON-2, DES-ORD-1, DES-SCR-1, DES-SUB-1, DES-TPL-1, DES-TPL-3, DES-TPL-4, DES-TTL-1
  */
 export async function renderContentStory(site: SkinSite, library: Library, content: ContentStoryContent, imageUrl: (image: LibraryImage) => string, documentUrl: (document: LibraryDocument) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const errors = checkContent(contentStoryTemplate, content);
@@ -46,12 +46,9 @@ export async function renderContentStory(site: SkinSite, library: Library, conte
   if (content.order !== undefined) {
     if (!Array.isArray(content.order) || content.order.length !== scenes.length + sections.length) throw Error('Content: invalid section order');
     const next = { picture: 0, text: 0 };
-    let proseSeen = false;
     const groups: { kind: 'picture' | 'text'; html: string }[] = [];
     for (const entry of content.order) {
       if (!entry || !['picture', 'text'].includes(entry.kind) || !Number.isInteger(entry.index) || entry.index !== next[entry.kind]++) throw Error('Content: invalid section order entry');
-      if (entry.kind === 'picture' && proseSeen) throw Error('Content: picture after prose cannot be reordered');
-      if (entry.kind === 'text' && content.textSections![entry.index]?.kind !== 'contact') proseSeen = true;
       const html = (entry.kind === 'picture' ? scenes : sections)[entry.index];
       if (html === undefined) throw Error('Content: missing section order entry');
       if (!html) continue;

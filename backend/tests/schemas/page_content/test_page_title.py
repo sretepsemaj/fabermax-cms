@@ -43,7 +43,10 @@ def test_title_rejects_non_boolean_on_create_and_update(admin_client, template, 
     page = create_page(admin_client, page_payload("/valid", template=template))
     response = admin_client.patch(f"/api/admin/v1/pages/{page['id']}", json={"content": payload["content"]})
     assert response.status_code in (400, 422), response.text
-    assert admin_client.get(f"/api/admin/v1/pages/{page['id']}").json()["data"]["page"] == page
+    # Invalid content must preserve every field, including private review state.
+    assert admin_client.get(f"/api/admin/v1/pages/{page['id']}").json()["data"]["page"] == {
+        **page, "seo_unchecked": False,
+    }
 
 
 @pytest.mark.parametrize("template", ["content", "contact"])

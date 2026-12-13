@@ -44,7 +44,8 @@ test('DES-MAP-4: scene rejection, aggregate limits, numbering, optional headings
     assert.equal((await renderSitePage({...data,path:'/about'})).kind,'classic');
   }
   await variant([slot('picture_scenes',{sections:parts}),slot('picture_scenes',{sections:[parts[0]]})], 'classic');
-  await variant([slot('text',{body:'First'}),slot('picture_scenes',{sections:parts})], 'classic');
+  const ordered = await variant([slot('text',{body:'First'}),slot('picture_scenes',{sections:parts})]);
+  if (ordered.kind === 'page') assert.ok(ordered.html.indexOf('First') < ordered.html.indexOf('<figure'));
   for (const title of [undefined,'','  ',about.title]) await variant([slot('picture_scenes',{title,sections:parts})]);
   for (const number of ['01','09','bad',undefined]) {
     const sections = [slot('picture_scenes',{sections:[{...parts[0],heading:undefined,number}]})];

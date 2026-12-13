@@ -16,6 +16,8 @@ test('DES-SWT-3: portable bar escapes href and scopes visual rules', () => {
 test('DES-SWT-3: actual adapter member visitor prerender preview export eligibility and insertion', {timeout:30000}, async () => {
   const cacheDir = mkdtempSync(tmpdir()+'/bar-test-');
   const modules = new Map([
+    [root+'/src/features/pages/public/pictureFirstCopies', 'export const pictureFirstCopies = () => ({save() {}, read: async () => null}); export const copyFailure = () => {}'],
+    [root+'/src/features/footer/public/api', 'export const getFooterSettings = async () => ({show_site_name:true})'],
     [root+'/src/features/pages/public/api','export const getCmsPages = () => globalThis.__barFixture.pages'],
     [root+'/src/features/media/public/api','export const getAllMedia = () => globalThis.__barFixture.media'],
     [root+'/src/lib/ssr',"export const getSsrApiBaseUrl = () => 'http://ssr/api'"],

@@ -101,8 +101,9 @@ test('DES-CON-2: contact does not reorder or count against supported picture sce
   assert.ok(html.indexOf('FIRST CONTACT') < firstImage);
   assert.ok(firstImage < html.indexOf('MIDDLE CONTACT') && html.indexOf('MIDDLE CONTACT') < secondImage);
   assert.ok(secondImage < html.indexOf('LAST TEXT'));
-  const invalid = fixture([text('Still unsupported'), picture], 'content').data;
-  assert.equal((await renderSitePage({ ...invalid, path: '/contact' })).kind, 'classic');
+  const ordered = fixture([text('Now supported'), picture], 'content').data;
+  const orderedHtml = main(await render(ordered));
+  assert.ok(orderedHtml.indexOf('Now supported') < orderedHtml.indexOf('<img'));
 });
 
 test('DES-CON-1 DES-CON-2: malformed populated and nested unsafe values are not empty', async () => {
@@ -114,7 +115,7 @@ test('DES-CON-1 DES-CON-2: malformed populated and nested unsafe values are not 
     const data = fixture([slot(values)]).data;
     assert.equal((await renderSitePage({ ...data, path: '/contact' })).kind, 'classic', JSON.stringify(values));
   }
-  await assert.rejects(renderContentStory(site, library, { title: 'Page', sections: [{ number: 1, body: 'Picture', image: library.images[0].id }], textSections: [{ kind: 'text', body: 'Prose' }], order: [{ kind: 'text', index: 0 }, { kind: 'picture', index: 0 }] }, imageUrl, d => d.original), /picture after prose/);
+  await assert.rejects(renderContentStory(site, library, { title: 'Page', sections: [{ number: 1, body: 'Picture', image: library.images[0].id }], textSections: [{ kind: 'text', body: 'Prose' }], order: [{ kind: 'text', index: 1 }, { kind: 'picture', index: 0 }] }, imageUrl, d => d.original), /invalid section order entry/);
   for (const contact of [{ kind: 'contact', phone: { label: 'bad', address: 'https://example.test' } }, { kind: 'contact', socials: [{ label: 'bad', address: 'javascript:alert(1)' }] }, { kind: 'contact', name: 42 }]) {
     await assert.rejects(renderContentStory(site, library, { title: 'Page', sections: [], textSections: [contact as any] }, imageUrl, d => d.original));
   }

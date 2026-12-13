@@ -1,5 +1,6 @@
 /** @clause DES-PAG-1 */
 export interface PageHead {
+  title?: string;
   lang?: string;
   description?: string;
   canonical?: string;
@@ -34,6 +35,7 @@ export function pageContext(html: string, options?: PageOptions): string {
   }
   const head = options?.head;
   if (!head) return html;
+  if (head.title !== undefined) html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${escape(head.title!)}</title>`);
   if (head.lang !== undefined) html = html.replace('<html>', `<html lang="${escape(head.lang)}">`);
   let tags = '';
   const meta = (attribute: string, name: string, value: string | undefined) => { if (value !== undefined && (!name.endsWith('description') || value.trim() !== '')) tags += `<meta ${attribute}="${name}" content="${escape(value)}">`; };

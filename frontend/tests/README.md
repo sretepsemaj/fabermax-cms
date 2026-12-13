@@ -18,15 +18,36 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 
 | Entry | Purpose |
 |---|---|
+| `designs/picture-first/draws.test.ts` | DES-ALL-3: exact JSON mirror parity, recursive admin projections, immutable inputs and complete Mary page/picture output against the frozen e3a32c75 routing/mapping reference |
+| `designs/picture-first/offer-base.mjs` | Frozen successful routing/mapping reference supplied with ctr-fmcms-24; only imports relocated to unchanged drawing dependencies, no candidate goldens captured |
+| `features/pages/admin/draws-editor.test.mjs` | DES-ALL-3: real temporary Astro build/Chromium and action payload, all template policies versus Classic, recursive controls/list operations, operator restrictions, allowed fields and legacy delete/undo |
+| `features/pages/admin/draws-editor.astro.txt` | Actual EditPage fixture with real backend built-in metadata exported offline, controlled page/media values and no diagnostic requests for drafts |
+| `designs/picture-first/failure.test.ts` | DES-ALL-2: constructor/message compatibility, every owner reason, cloned Mary structured failures, nested validators, CMS scene position, Home/page-level failures and programming-error propagation |
+| `features/pages/public/pictureFirst-reasons.test.mjs` | DES-ALL-2: actual mapper/adapter logs once with sanitized section/ID/reason fields, preserving kept HTML/status/header and no writes; occupied default Vite WebSocket port regression for S1-001 |
+| `features/pages/admin/drawing-notices.test.mjs` | DES-ALL-2: compiled EditPage/CreatePage/PageListSection in Chromium, failed/good/repaired editors/list, kept dates/no copy/failed lookup, backend failures, escaped keyboard details, draft/Classic/unknown exclusion, shared loads/draws, no browser diagnostic I/O or kept HTML |
+| `features/pages/admin/drawing-editor.astro.txt` | Real feature-component build fixture for read-only drawing diagnostics |
+| `support/drawing-failures.mjs` | Structured clones of immutable Mary data for mapping and public/admin diagnosis tests |
+| `support/drawing-admin.mjs` | Fake backend, controlled IDs/timestamp and per-request renderer/load journal for the real Astro diagnostic build |
+| `support/editor-drawing.mjs` | Offline public page/media/footer/copy reads for existing title and four-picture editor harnesses |
 | `features/siteConfig/core/normalize.test.ts` | DES-SET-1/2 identity normalization and production wiring |
 | `features/siteConfig/admin/forms/siteConfigForm.test.ts` | DES-SET-1/2 saved form settings and admin controls |
 | `designs/picture-first/public-head.test.ts` | DES-SWT-1: pure metadata precedence, pieces and escaped rendering |
-| `features/pages/public/pictureFirst.test.ts` | DES-SWT-1/2: production Vite boundary tests, eligibility, fallbacks and four branch positions |
+| `features/pages/public/pictureFirst.test.ts` | DES-SWT-1/2: production Vite boundary tests, eligibility, strict real visitor-export failures, retained preview/demo gates and four early Picture First branch positions |
+| `features/pages/public/pictureFirst-copies.test.mjs` | DES-ALL-1: fake internal backend, store-once/change/isolation/retry/nonblocking saves, exceptions/MappingError/load failures, kept-copy headers, stale-copy absence precedence, emergency 404, member bar and exemptions |
+| `features/pages/public/pictureFirst-regressions.test.mjs` | R2-001/R2-002: actual page loader with published-only boundary semantics, content-free draft reservation, colliding picture and stale copy, member 404/exempt callers, serialized writes against reverse-completion backend |
+| `support/picture-first-copies.mjs` | Bounded Vite/fake-backend harness with cloned immutable Mary inputs, optional real page API loader and controlled durable commits; no external network or Vite WebSocket listener |
+| `designs/picture-first/not-found.test.ts` | DES-ALL-1: portable escaping, prefix, logo/footer settings, immutable/empty inputs |
+| `designs/picture-first/not-found-screens.test.mjs` | DES-ALL-1 DES-SCR-1: real missing/failed pages, Chromium at five exact screens and two motion settings, visible heading/Home/chrome and no overflow |
+| `features/pages/admin/picture-limit-editor.test.ts` | DES-ORD-1: compiled EditPage in Chromium, single settings load, both templates, Classic-only Show all, scene capacity, guarded photo/layout edits, removal/undo, legacy and Classic behavior |
+| `designs/picture-first/picture-order.test.ts` | DES-ORD-1: cloned Mary both mapper branches/templates, shared picture-section-counts.json and complete pre-edit base documents in fixtures/picture-order-base with provenance |
 | `features/pages/admin/page-title-editor.test.ts` | DES-TTL-1: offline full EditPage build, real Chromium controls and section events, submitted JSON through the unchanged action route; only the existing settings loader and API boundary stubbed |
 | `designs/picture-first/page-title.test.ts` | DES-TTL-1: frozen base Contact comparison, both gallery routes, metadata/navigation/intro preservation and excluded Home/pictures |
 | `designs/picture-first/page-title-screens.test.ts` | DES-TTL-1: both galleries at five sizes and both motion settings, clipped accessible headings with no empty title band |
-| `designs/picture-first/contact-sections.test.ts` | DES-CON-1/2: cloned cms-live moved contact, both page templates, ordered/repeated/empty/phone-only/full sections, nested security, callbacks, metadata and unchanged picture restrictions |
-| `designs/picture-first/content-reading-screens.test.ts` | DES-CON-2, DES-CNT-1/2, DES-SID-1: moved and title-off Contact plus About/Selected press, five sizes and both motion settings, dense sampling, opaque photos, 44px links, arrangement and no-script reachability |
+| `designs/picture-first/contact-sections.test.ts` | DES-CON-1/2: cloned cms-live moved contact, both page templates, ordered/repeated/empty/phone-only/full sections, nested security, callbacks, metadata, saved picture/text order and unrelated validation |
+| `designs/picture-first/content-reading-screens.test.ts` | DES-CON-2, DES-CNT-1/2, DES-SID-1: moved and title-off Contact plus About/Selected press and both interleaved templates, no overlap, five sizes and both motion settings, dense sampling, opaque photos, 44px links, arrangement and no-script reachability |
+| `designs/picture-first/home-gallery-fixture.ts` | Structured clones of immutable cms-live.json, own photos and empty White Sands child |
+| `designs/picture-first/home-gallery.test.ts` | DES-HOM-1, DES-GAL-1: first nonempty strip, one/eight/twelve/thirteen, strict photos, optional independent words, callbacks/links, immutable input, empty/all-empty galleries and unchanged complete base documents |
+| `designs/picture-first/home-gallery-screens.test.ts` | DES-SCR-1, DES-MOT-1: real Chromium five exact screens, normal/reduced motion, every own slide, continuous cross-fades, no blank word space, dimensions/alt, 44px visible empty covers, no overflow/script errors and no-script first frame |
 | `designs/picture-first/site.test.ts` | DES-MAP-1..3, DES-PAG-1: published routing, fixture sections, isolated photos, fallbacks, typed sections and SEO precedence |
 | `designs/picture-first/site-screens.test.ts` | DES-SCR-1, DES-MAP-2: mapped Mary About, Press and Contact, ten screen/motion cases, local images and below-fold text |
 | `designs/picture-first/cms.test.ts` | DES-CMS-1, DES-CMS-2: Mary conversion, navigation, diagnostics and Featured selection |
@@ -41,6 +62,131 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/skin/` | DES-TPL-1: chrome escaping, palettes and reduced motion |
 | `designs/picture-first/motion/` | DES-SCR-1: curves, clocks, scroll drivers and real-browser safety |
 | `designs/fixtures/mary/` | Immutable CMS JSON and WebP assets |
+
+## Complete visitor exports — fab-fmcms-25
+
+- `features/export/picture-first.test.mjs`: actual Node CLI on cloned Mary snapshots, all failures, broken eligible picture dimensions, drafts/collisions, Classic/demo gates and malformed input; actual snapshot response success, identical structured issues, missing-address Picture First 404 and no CMS/copy/admin dependency.
+- backend/tests/services/export/test_picture_first_export.py: disposable DB/media/workspaces, real checker-to-ExportRun failures before Astro/shaping, build-marker validation before truncation, malformed checker/process failures and timeout cleanup without touching previous runs; real Astro build under `/folio`, final repo 404/media/documents and controlled Classic/demo comparisons against the base null gate, resolving generated asset references by contents rather than filenames.
+- `features/export/static-browser.test.mjs` is invoked by that real backend build test with its temporary artifact. Chromium blocks everything except the static host, checks page headers, canonical metadata, images/links and the not-found document at all five sizes with both motion settings. A standalone invocation without that artifact skips; the backend invocation exercises it, not a skip.
+- The named public adapter/copies/regressions/reasons/admin-bar tests, portable failure/package/not-found tests and existing not-found five-screen test retain live/preview/demo assertions. Only real visitor-export failure assertions changed. Existing Mary JSON and drawing goldens are untouched.
+- Source staging and build/cache inputs are disposable; no dependencies or live services are used. Git status remains unavailable due to the supplied dangling worktree pointer; Git metadata was not modified.
+- Executed: 32 focused backend tests plus 21 subtests; 24 named frontend tests including the existing live/admin diagnostics regressions; real static builds and Chromium; focused Ruff; Astro check with 0 errors, 0 warnings and 28 hints. The four supplied acceptance checks (`backend`, `artifacts`, `frontend`, `docs`) each ran once and all passed, including the independent real static build, Classic/demo document compatibility, five-screen not-found browser checks and another zero-error Astro check. No whole backend/frontend suite was run. FAS docs index/check regenerated and validated final-hash history and declaration tags.
+
+### R3-001 follow-up — fab-fmcms-25
+
+The named rejected-footer regression in `features/export/picture-first.test.mjs` failed
+before the fix with a missing expected rejection. Visitor exports now throw the exact
+page-naming issue and marker, preserving the technical error without invented section
+metadata or copy access. Complete live and preview documents remain equal to successful
+default-footer loads. The shared boundary harness can now reject footer loads.
+
+The export test and five named public adapter/copy/recovery/reasons/admin-bar files passed
+all 11 tests. Immutable Mary cms-live.json is cloned, not edited; no goldens were changed.
+All four supplied acceptance checks ran once and passed, including real static Astro builds,
+Classic/demo document compatibility and static-only Chromium with five-screen 404 coverage.
+Astro check reported 0 errors, 0 warnings and 28 hints. FAS docs index/check regenerated and
+validated final-hash history and declaration tags. No whole suite or live service was used.
+Git inspection remains unavailable because the supplied worktree pointer is dangling;
+Git metadata was left unchanged.
+
+## Drawing capabilities — fab-fmcms-24
+
+Focused offline evidence:
+
+- Backend named files: services/cms_pages/test_draw_policy.py, test_picture_sections.py, schemas/page_content/test_page_title.py and test_contact_visit.py: 95 tests passed on disposable databases. The new cases cover raw refusals before slot stripping, nested fields, all templates, defaults, direct service and HTTP saves, atomicity, tenant/design isolation, unchanged Mary Home, exact legacy occurrence matching, edits/repairs, duplication/exchange attempts and retained schema security.
+- Frontend named portable files: draws.test.ts, home-gallery.test.ts, site.test.ts, failure.test.ts, contact-sections.test.ts, picture-order.test.ts, page-title.test.ts, mary-live.test.ts, content-reading.test.ts, skin/header.test.ts, package.test.ts and templates/flow-compatibility.test.ts. All 46 named portable tests passed. The new complete-document comparison uses the supplied frozen e3a32c75 successful-routing/mapping reference, not captured candidate output. Existing goldens and Mary cms-live.json remain untouched.
+- Actual compiled EditPage browser tests: draws-editor.test.mjs, drawing-notices.test.mjs, picture-limit-editor.test.ts and page-title-editor.test.ts: all four passed. They use temporary Astro builds, real Chromium, local/fake backend replies and the actual action route; no run-dependent IDs, filenames or timestamps are compared. New coverage includes all template pickers versus Classic, nested fields after list operations and layout switches, typed editing, operator restrictions, effective Home choices, media payloads and opaque legacy delete/undo. The existing limit test now requires Show all only on Classic while retaining all its guard assertions.
+- Astro check reported 0 errors, 0 warnings and 28 hints; the required frontend build completed in a disposable copy. Package isolation now permits only the explicitly imported capability JSON, retaining no-filesystem and no-outside-runtime-import assertions.
+- FAS docs index/check regenerated declaration tags and README cells and validated final-hash Built/Rebuilt history. Git status is unavailable because the supplied worktree pointer is dangling; Git metadata was not changed. No whole backend/frontend suite was run.
+- Final supplied acceptance: backend passed 23 tests; render passed 10 including complete Mary equivalence; docs/history passed and its Astro check reported 0 errors; the real-editor admin check passed. The admin command initially stopped before tests because its absolute-path export_layouts.py helper could not import app. Retrying only that startup failure as `PYTHONPATH=. node /fas/acceptance/check.mjs admin` let the helper import from the disposable backend cwd and all browser/action assertions passed. No acceptance file or application import behavior was changed. The other three checks ran once.
+
+### R3-001 follow-up — fab-fmcms-24
+
+Home choice enforcement now matches every populated occurrence when above normal
+capacity, including the effective first choice. The six new backend regressions failed
+before the fix and pass after it: repeated prepended CTA/strip saves through direct services
+and HTTP, atomic refusal, and retained legacy reorder/removal/editing without identity
+exchange. The four named backend files listed above now pass 102 tests, including
+second_action diagnostic precedence; focused Ruff and Pyright passed. No editor or
+visitor drawing code, Mary fixture or golden changed.
+
+The supplied render (10 tests), real-editor admin and docs/history checks passed once;
+Astro reported 0 errors, 0 warnings and 29 hints. The backend check initially exposed
+changed field-message precedence, corrected with an added regression; its sole rerun
+passed all 23 tests. The admin helper used PYTHONPATH=. as documented above. The required
+frontend build passed in a disposable copy. FAS docs index/check regenerated and validated
+the final DES-ALL-3 hash and preserved earlier history. No whole suite was run.
+
+## Drawing diagnostics — fab-fmcms-23
+
+Executed focused evidence (from frontend):
+
+- `node --test tests/features/pages/admin/drawing-notices.test.mjs tests/features/pages/admin/page-title-editor.test.ts tests/features/pages/admin/picture-limit-editor.test.ts`: all three passed. These build the real Astro components in temporary copies with offline fake backends, then exercise Chromium. No live service or dependency installation is used.
+- `node --test --test-concurrency=1` with named files `tests/designs/picture-first/failure.test.ts`, `site.test.ts`, `home-gallery.test.ts`, `contact-sections.test.ts`, `picture-order.test.ts`, `page-title.test.ts`, `mary-live.test.ts`, `content-reading.test.ts`, `skin/header.test.ts`, `package.test.ts`, `templates/flow-compatibility.test.ts`, and `tests/features/pages/public/pictureFirst.test.ts`, `pictureFirst-admin-bar.test.ts`, `pictureFirst-copies.test.mjs`, `pictureFirst-regressions.test.mjs`, `pictureFirst-reasons.test.mjs`: 52 tests passed. All names after a directory refer to that directory. Compatibility goldens and immutable Mary JSON are unchanged.
+- `npm run check` reported 0 errors, 0 warnings and 25 existing hints; `npm run build` completed. No whole backend/frontend suite was run. Git inspection remains unavailable because the supplied `.git` points to a missing worktree directory; that metadata was not changed.
+- Supplied acceptance was run once at the end: `node /fas/acceptance/check.mjs reasons`, `admin` and `docs` all passed. The independent real-component build confirmed shared server loads, one draw per published row, copy dates/no-copy state, repair and Classic exclusions. Its Astro check reported 0 errors and 0 warnings (26 hints including one in the supplied test). FAS docs index/check passed with final-hash Built/Rebuilt history for fab-fmcms-23.
+- Shared copy-test mocks preserve the additive original error on classic results. S1-001 exposed that disabling HMR alone still starts Vite's WebSocket listener; the SSR-only harness now also sets `server.ws: false`, without filtering or weakening the application log assertions.
+- The diagnostic build checks controlled IDs and a fixed kept timestamp, not generated form IDs, media slugs, asset names or current timestamps. Copy HTML and scripts are never inserted into admin output. Draft editor checks are deliberately omitted so no stale-copy notice is claimed for an unpublished page.
+
+### S1-001 follow-up — fab-fmcms-23
+
+The structured-log test now occupies Vite's default port 24678 (or confirms it is already
+occupied), reproducing parallel-worker contention deterministically. Before the harness fix,
+the regression failed with an extra WebSocket port error. With the listener disabled, the
+harness starts without logs and each real public failure still produces exactly one line.
+No production code, visitor response, fixture or compatibility golden changed.
+
+Validation: the five named public files `pictureFirst-reasons.test.mjs`,
+`pictureFirst-copies.test.mjs`, `pictureFirst-regressions.test.mjs`,
+`pictureFirst-admin-bar.test.ts` and `pictureFirst.test.ts` passed all eight tests together
+with Node's default parallel execution. Astro check reported 0 errors, 0 warnings and
+25 existing hints; frontend build completed in a disposable copy. Full suites remain
+with FAS; this follow-up ran only named tests. All three supplied acceptance checks
+(`reasons`, `admin`, `docs`) passed once after the fix, including the real admin build
+and zero-error Astro check. FAS docs index/check passed; existing clause hashes and
+fab-fmcms-23 Built/Rebuilt history remain unchanged.
+
+## Durable Picture First copies — fab-fmcms-22
+
+Focused commands (from frontend, never a live backend):
+
+- `node --test --test-concurrency=1 tests/features/pages/public/pictureFirst.test.ts tests/features/pages/public/pictureFirst-admin-bar.test.ts tests/features/pages/public/pictureFirst-copies.test.mjs tests/designs/picture-first/not-found.test.ts tests/designs/picture-first/not-found-screens.test.mjs tests/designs/picture-first/package.test.ts tests/designs/picture-first/site.test.ts tests/designs/picture-first/templates/flow-compatibility.test.ts`.
+- Named browser test: "DES-ALL-1 DES-SCR-1 real missing and failed pages have Picture First chrome on five screens"; Chromium at 390x844, 844x390, 820x1180, 1180x820 and 1440x900, each normal/reduced motion, with bounded waits and local immutable fixture assets.
+- `astro build` completed in a disposable /tmp worktree with temporary HOME/Vite caches.
+  Existing compatibility goldens and all fixture inputs are unchanged.
+- Focused frontend run: 18 tests passed. All four supplied checks passed: backend
+  (16 tests including migration regressions), public adapter, Chromium matrix and
+  docs/ASTRO. The docs check initially caught an implicit-any in the new test;
+  after its annotation fix it reported 0 errors, 0 warnings and 25 existing hints.
+  The adapter check also passed after strengthening missing-address precedence
+  over an unrelated media failure. No full backend/frontend suite was run.
+- FAS docs `index --root /work` regenerated hashes/cells/tags, and
+  `check --root /work` passed after final-hash Built/Rebuilt history was added.
+
+Review regressions R2-001/R2-002 run with
+`node --test --test-concurrency=1 tests/features/pages/public/pictureFirst-regressions.test.mjs`.
+The first uses the actual page API loader against a fake backend that excludes draft
+rows from its public projection, returning only the internal reservation boolean.
+The second attempts newest-first completion: B must remain queued until A commits,
+and a subsequent B draw must agree with durable storage without delaying visitors.
+Backend boundary evidence is `backend/tests/api/endpoints/internal/test_picture_first_pages.py`:
+real public-list filtering, no draft content, stale-copy setup, tenant/registered/forwarded
+host isolation, strict schema refusals and no browser `/api` route.
+Review validation passed: 31 focused backend tests; seven focused adapter/member/gate
+and regression tests; focused Ruff and Pyright; disposable Astro build; all four
+supplied acceptance checks, run once at the end (16 backend tests, adapter, ten-case
+Chromium matrix, docs/Astro). Astro reported 0 errors, 0 warnings and 25 existing hints.
+FAS docs index/check passed with final-hash history; no full project suite was run.
+Git status/diff inspection was unavailable because the supplied `.git` points to a
+missing worktree directory; that metadata was left unchanged.
+
+The tests exercise the actual adapter with fake boundary services and a fake
+internal backend. Copy GET/PUT origins and forwarded tenant hosts are asserted;
+non-settling writes do not delay responses. Synchronous and asynchronous store
+failures are retryable. Known unpublished/deleted/unknown addresses never read a
+stale copy, including unpublished precedence over media failure and picture collisions.
+The admin bar is appended to fresh/copy responses but excluded from stored HTML.
+Classic/demo gates, previews, prerender and exports do not access copies.
 
 ## Public switch evidence
 
@@ -61,8 +207,10 @@ anchors survive the existing patcher, and recursive discovery/copy includes gall
 and section photos using temporary files. No export production change was needed.
 No sites, defaults or stored settings were switched. The Classic picture route alone
 adds exactly one caught site-settings request, but no new page/media-list requests.
-DES-SWT-1/2 remain Planned: the adapter is outside the documented source root and
-the picture-route exception does not meet DES-SWT-2's zero-extra-load requirement.
+DES-SWT-1/2 remain Planned: export activation/failure policy is deferred, and the
+picture-route exception does not meet DES-SWT-2's zero-extra-load requirement.
+DES-ALL-1 explicitly spans the public adapter/backend for ordinary visitor recovery;
+it does not change demo, admin-preview or export behavior.
 
 ## Optional ordered contact evidence — fab-fmcms-17, 2026-12-11
 
@@ -132,3 +280,42 @@ The public-renderer compatibility test retains all pre-edit full-document hashes
 an explicitly enumerated additive contact stylesheet before comparison; it does not regenerate
 expectations from candidate markup. Existing provenance-based style-stripped fingerprints remain.
 All Mary JSON and image fixtures remain immutable. No map is implemented or requested.
+
+## Own Home and empty galleries — fab-fmcms-20, 2026-12-12
+
+Executed evidence (not proposed):
+
+- Both supplied acceptance commands were first run against the untouched base. Each failed
+  in its behavioral preflight with `Home has no available gallery pictures`, proving the
+  missing own-picture feature rather than a missing browser or tooling dependency.
+- Focused `node --test --test-concurrency=1`, from `frontend`, passed 44 tests in these
+  specifically named files under `tests/designs/picture-first/`: `home-gallery.test.ts`,
+  `home-gallery-screens.test.ts`, `site.test.ts`, `cms.test.ts`, `templates/home.test.ts`,
+  `templates/media-render.test.ts`, `templates/partial-details.test.ts`,
+  `templates/flow-compatibility.test.ts`, `templates/flow-screens.test.ts`,
+  `templates/page-head.test.ts`, `page-title.test.ts`, `page-title-screens.test.ts`,
+  `motion/clock.test.ts`, `motion/handover.test.ts`, and `package.test.ts`.
+- The new Chromium test checks 390x844, 844x390, 820x1180, 1180x820 and 1440x900 with normal
+  and reduced motion. Eight fixture photos reach full visibility with matching alt/dimensions,
+  independent optional words and no blank heading space. Every 200ms of a complete normal cycle
+  retains a loaded visible picture; reduced mode advances by Next picture, not time. Empty
+  White Sands keeps its words, name-only covers stay visible and at least 44px tall without
+  interaction, all-empty indices work, and no overflow or script errors occur. Each normal-mode
+  size additionally checks the first frame with JavaScript disabled. The final five-test own/empty
+  rerun also passes hidden-title empty galleries with their populated introduction at all ten
+  cases. Existing Featured motion, no-script and title-choice browser regressions remain intact.
+- Complete SHA-256 documents for actual Mary Featured Home, pictured index and nonempty category
+  were captured from the untouched base before editing. They pass unchanged, alongside existing
+  compatibility fingerprints; no fixture, asset or compatibility baseline was refreshed.
+- `astro check`: zero errors; `astro build`: completed. No backend, admin, route, importer,
+  Classic renderer, database or live-system changes. Whole gates are delegated to FAS; the
+  local iteration uses only the named affected files above.
+- Final supplied acceptance, each run once against the completed implementation:
+  `node /fas/acceptance/run.mjs behavior` and `node /fas/acceptance/run.mjs screens` both pass.
+  Behavior includes independent validation, frozen legacy documents, 33 named regression tests,
+  zero-error Astro check and wording/hash/history assertions. Screens repeats independent behavior
+  and passes its own Chromium ten-case own-slide/empty-gallery matrix. No browser was skipped.
+- FAS docs `index --root /work` regenerated declaration tags, applicable source README cells
+  and clause-index.md; `check --root /work` passed. Built/Rebuilt history uses actual final clause
+  hashes. Tests are indexed here only, with no nested test READMEs.
+

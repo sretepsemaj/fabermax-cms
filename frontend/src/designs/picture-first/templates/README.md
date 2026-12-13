@@ -15,7 +15,11 @@ the same renderer's document byte for byte. The DES-MOT-1 motion-only exception
 changes Home and category output, not index, story, contact or piece documents. `../site.ts` provides CMS routing and separate
 SEO document-title selection without altering content headings. DES-TTL-1 adds a
 false-only clipped heading and empty-title-band removal for story and gallery pages;
-true/absent title settings retain all base bytes. Populated intros and related navigation stay.
+true/absent title settings retain all base bytes outside the own-picture and empty-gallery
+exceptions of DES-HOM-1 and DES-GAL-1. Populated intros and related navigation stay.
+Own Home rendering is isolated from Featured. Empty categories have no gallery stage or script;
+name-only index links do not carry the pictured-cover class targeted by the name-fading script.
+Fully pictured indices and nonempty categories retain all base bytes.
 
 **Status:** Current
 **Spec:** [Five-screen page designs](../../designs.md)
@@ -26,6 +30,7 @@ true/absent title settings retain all base bytes. Populated intros and related n
 | [home/](home/README.md) | Current | DES | Clock-driven Home |
 | `index.ts` | Current | — | Public declarations and rendering |
 | [media/](media/README.md) | Current | DES | Gallery index, category and portable picture page (renderMediaPiece, pieceNeighbours, MediaPieceContent, mediaPieceTemplate) |
+| `not-found.ts` | Current | DES-ALL-1, DES-PKG-1, DES-SCR-1 | Portable Picture First missing-address document, shared header/footer, prefixed Home link, no I/O |
 | `page-head.ts` | Current | DES-PAG-1..2 | Optional PageHead/PageOptions and generated-document context shared by all six renderers |
 | `template-contract.ts` | Current | — | Template declarations and shallow validation |
 | `title.ts` | Current | DES-TTL-1 | Conditional clipped heading and zero-height empty title wrapper |

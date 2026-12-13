@@ -4,14 +4,15 @@
 // admin cards, open at first, its bar counting the pages.
 import AdminSection from '../../../../../components/admin/layout/Section.astro';
 
-import type { CmsPage } from '../../../core/types';
+import type { AdminPageListItem } from '../../types';
 
 type Props = {
-	pages: CmsPage[];
+	pages: AdminPageListItem[];
+	drawingFailures?: Map<number, string>;
 	t: (key: string, fallback: string) => string;
 };
 
-const { pages, t } = Astro.props;
+const { pages, t, drawingFailures = new Map<number, string>() } = Astro.props;
 const sorted = [...pages].sort((a, b) => Number(b.path === '/') - Number(a.path === '/'));
 const drafts = pages.filter((page) => !page.published).length;
 const summary = [
@@ -38,6 +39,10 @@ const summary = [
 					>
 						<span class="font-medium">{page.title || t('admin.pages.list.untitled', 'Untitled Page')}</span>
 						<span class="min-w-0 flex-1 truncate text-[var(--admin-color-field-placeholder)]">{page.path}</span>
+						{page.seo_unchecked && <span class="shrink-0 text-xs">SEO not checked yet</span>}
+						{page.published && drawingFailures.has(page.id) && (
+							<span class="shrink-0 text-xs" title={drawingFailures.get(page.id)}>Can't be shown</span>
+						)}
 						{page.published ? null : (
 							<span class="shrink-0 rounded-full border border-[var(--admin-color-field-border)] px-2 text-xs text-[var(--admin-color-field-placeholder)]">
 								{t('admin.pages.list.draft', 'Draft')}

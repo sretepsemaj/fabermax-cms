@@ -6,9 +6,14 @@ from sqlalchemy.orm import Session
 
 from app.models import CmsPage
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
+from app.services.cms_pages._draw_policy import (
+    check_draw_policy_db,
+    default_draw_content_db,
+)
 from app.services.cms_pages._layouts import check_layout_changes
 from app.services.cms_pages._nav import release_nav_children_db, validate_nav_parent_db
 from app.services.cms_pages._paths import validate_page_path_db
+from app.services.cms_pages._picture_limit import check_picture_limit_db
 from app.services.cms_pages._serializers import serialize_page_row
 from app.services.cms_pages._templates import (
     prepare_create_fields,
@@ -33,7 +38,11 @@ def create_admin_page_db(
 def build_page_row_db(db: Session, payload: CmsPageCreate) -> CmsPage:
     """A new page checked like any create, not yet added or committed, so a
     larger change (such as grouping pages in the menu) can include it."""
+    payload = payload.model_copy(update={"content": default_draw_content_db(db, payload.template, payload.content)})
+    check_draw_policy_db(db, payload.template, payload.content)
     data = prepare_create_fields(payload)
+    check_draw_policy_db(db, data["template"], data["content"])
+    check_picture_limit_db(db, data["template"], data["content"])
     normalized_path = validate_page_path_db(
         db,
         data["path"],
@@ -64,10 +73,22 @@ def update_admin_page_db(
     may_edit_layouts: bool = True,
     commit: bool = True,
 ) -> dict[str, Any]:
+    raw = payload.model_dump(exclude_unset=True)
+    effective_template = raw.get("template", page.template)
+    effective_content = raw.get("content", page.content_json)
+    if "content" in raw:
+        effective_content = default_draw_content_db(db, effective_template, effective_content)
+        payload = payload.model_copy(update={"content": effective_content})
+    if "content" not in raw and effective_template == "home" and page.template in {"content", "contact"} and effective_content:
+        effective_content = {k: v for k, v in effective_content.items() if k != "show_page_header"}
+    check_draw_policy_db(db, effective_template, effective_content, page=page)
     data = prepare_update_fields(
         payload,
         current_template=page.template,
         current_content=page.content_json,
+    )
+    check_picture_limit_db(
+        db, data.get("template", page.template), data.get("content", page.content_json), page=page,
     )
     if "content" in data:
         check_layout_changes(page.content_json, data["content"], may_edit_layouts=may_edit_layouts)
@@ -103,6 +124,13 @@ def update_admin_page_db(
     if "nav_parent_id" in data:
         page.nav_parent_id = validate_nav_parent_db(db, data["nav_parent_id"], page_id=page.id)
 
+    # Compare before assignment: the editor sends SEO even on content-only saves.
+    # Only edge whitespace and empty/None are equivalent; case and inner spaces matter.
+    seo_changed = any(
+        (data[field] or "").strip() != (getattr(page, field) or "").strip()
+        for field in ("seo_title", "seo_description") if field in data
+    )
+
     if "seo_title" in data:
         page.seo_title = data["seo_title"]
 
@@ -111,6 +139,9 @@ def update_admin_page_db(
 
     if "content" in data:
         page.content_json = data["content"]
+
+    if seo_changed or payload.seo_checked:
+        page.seo_unchecked = False
 
     db.commit() if commit else db.flush()
     db.refresh(page)
