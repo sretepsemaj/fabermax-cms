@@ -51,8 +51,9 @@ def test_create_page_persists(admin_client: TestClient) -> None:
 
     res = admin_client.get(page_url(created["id"]))
 
-    page = assert_page_data(assert_api_success(res, resource=RESOURCE, action="get")["data"])
-    assert page == created
+    page = assert_api_success(res, resource=RESOURCE, action="get")["data"]["page"]
+    # Detail includes private review state; ordinary creation remains unmarked.
+    assert page == {**created, "seo_unchecked": False}
 
 
 def test_create_page_defaults_to_unpublished(admin_client: TestClient) -> None:
