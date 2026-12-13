@@ -20,7 +20,7 @@ or an area to go to its rules below.
 |-----------------------------|---------------------------------------------------------------|---|---|----|---|
 | [media](#media)             | [Details](#details)                                           | 2 | 0 | 2  | 0 |
 | [site_import](#site_import) | [Saved copy](#saved-copy)                                     | 1 | 0 | 1  | 0 |
-|                             | [Every page as it was](#every-page-as-it-was)                 | 5 | 0 | 5  | 0 |
+|                             | [Every page as it was](#every-page-as-it-was)                 | 6 | 0 | 6  | 0 |
 |                             | [Picture First from the start](#picture-first-from-the-start) | 1 | 0 | 1  | 0 |
 |                             | [Search engines](#search-engines)                             | 2 | 0 | 2  | 0 |
 | [designs](#designs)         | [Screens](#screens)                                           | 1 | 1 | 0  | 0 |
@@ -40,6 +40,7 @@ or an area to go to its rules below.
 |                             | [Picture First everywhere](#picture-first-everywhere)         | 6 | 5 | 1  | 0 |
 |                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
 |                             | [Moved sites](#moved-sites)                                   | 3 | 3 | 0  | 0 |
+|                             | [Links in text](#links-in-text)                               | 1 | 0 | 1  | 0 |
 
 ## Every clause
 
@@ -83,6 +84,7 @@ Written in [site-import.md, Every page as it was](backend/app/services/site_impo
 | <a id="imp-pag-3"></a>[IMP-PAG-3](backend/app/services/site_import/site-import.md#imp-pag-3) | `b348801d821f` | Planned | What cannot move is kept as words and listed. | — |
 | <a id="imp-pag-4"></a>[IMP-PAG-4](backend/app/services/site_import/site-import.md#imp-pag-4) | `5286187f98c2` | Planned | Every imported picture has a description. | — |
 | <a id="imp-pag-5"></a>[IMP-PAG-5](backend/app/services/site_import/site-import.md#imp-pag-5) | `6579776cb1b1` | Planned | Long text moves whole. | — |
+| <a id="imp-pag-6"></a>[IMP-PAG-6](backend/app/services/site_import/site-import.md#imp-pag-6) | `f996f8b02417` | Planned | Imported words are plain words, with their links kept in place. | — |
 
 History, newest first:
 
@@ -100,7 +102,7 @@ Written in [site-import.md, Picture First from the start](backend/app/services/s
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-pf-1"></a>[IMP-PF-1](backend/app/services/site_import/site-import.md#imp-pf-1) | `9697351fd658` | Planned | An import into a Picture First site is checked before anything is saved. | — |
+| <a id="imp-pf-1"></a>[IMP-PF-1](backend/app/services/site_import/site-import.md#imp-pf-1) | `b9160858c79b` | Planned | An import into a Picture First site is checked before anything is saved. | — |
 
 History, newest first:
 
@@ -479,3 +481,11 @@ History, newest first:
 - 2026-12-12 [DES-HOM-1](#des-hom-1) Rebuilt (fab-fmcms-22, @7802ddd46df6): Retain portable Home mapping and failure semantics while the shared visitor adapter uses the guarded page projection and serialized durable saves.
 - 2026-12-12 [DES-HOM-1](#des-hom-1) Rebuilt (fab-fmcms-22, @dcdc7ffcbf38): Clarify that portable Home MappingError results recover through copies or Picture First not-found for ordinary visitors without changing exempt renderer semantics.
 - 2026-12-12 [DES-HOM-1](#des-hom-1) Built (fab-fmcms-20, @51127f9ce9c1): Draw one to twelve explicitly validated own Home photos with independent optional words, unchanged Home link and Featured bytes, cross-fades and reduced-motion Next picture.
+
+#### Links in text
+
+Written in [designs.md, Links in text](frontend/src/designs/designs.md#links-in-text).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-lnk-1"></a>[DES-LNK-1](frontend/src/designs/designs.md#des-lnk-1) | `a4c2939eabfa` | Planned | Text can hold links inside its sentences. | — |

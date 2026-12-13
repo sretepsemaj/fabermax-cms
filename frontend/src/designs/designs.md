@@ -37,6 +37,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Picture First everywhere](#picture-first-everywhere) | DES-ORD-1, DES-ALL-1, DES-ALL-2, DES-ALL-3, DES-ALL-4, DES-TPL-6 | 5 Current, 1 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
 | [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1, DES-GAL-2 | 3 Current |
+| [Links in text](#links-in-text) | DES-LNK-1 | 1 Planned |
 
 ## Screens
 
@@ -838,3 +839,20 @@ Architectural Series is sold out", and a link to Ventana Fine Art's collection o
 first dry run of her import found Picture First would drop them.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/header.ts` `headerIntro`, `headerLinks`, `MediaHeaderLink`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`, `MediaIndexContent`, `MediaCategoryContent`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; frontend/src/features/pages/templates/media/admin/headerLinks.astro; frontend/src/features/pages/templates/media/admin/templateEditor.ts; frontend/src/features/pages/templates/media/admin/json/readImageJson.ts; frontend/src/features/pages/templates/media/schema/content.ts; backend/app/schemas/page_content/media.py; backend/app/services/site_import/apply/collection_header.py · Spans: `frontend/src/features/pages`, `frontend/src/features/export`, `backend/app/schemas/page_content`, `backend/app/cms`, `backend/app/services/cms_pages`, `backend/app/services/site_import` · Verified by: `frontend/tests/designs/picture-first/collection-header.test.ts` "DES-GAL-2: optional header bytes, safety, callbacks, normalization and CMS routing", "DES-GAL-2: collection words and links precede covers on five screens with hidden title" (synthetic Chromium checks, all five sizes and both motion settings, escaped intro/labels, rejected unsafe destinations, ordinary document-path callbacks and unchanged external URLs); `frontend/tests/features/pages/admin/page-title-editor.test.ts` "DES-TTL-1: real editor events and action normalization preserve the title choice" (actual Picture First form add/edit/remove links and intro, existing action, retained heading/title visibility/SEO, unchanged Classic controls); backend/tests/schemas/page_content/test_collection_links.py (strict backend destinations and required labels, actual page-service persistence and unchanged Classic default shapes); backend/tests/utils/scripts/test_import_squarespace_fidelity.py (synthetic live/saved hub captions, escaped external URLs, stored documents, unchanged real checker and checked/saved equality); `frontend/tests/designs/picture-first/home-gallery.test.ts`; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (existing complete-document fingerprints retained unchanged). All named checks executed and passed; no real source or database was used.
+
+## Links in text
+
+### DES-LNK-1
+
+**Text can hold links inside its sentences.**
+Wherever Picture First draws words as paragraphs, a link written as `[words](address)` MUST be
+drawn as those words, linked, inside the sentence, on all five screens, for visitors and in the
+export alike. The address MUST be a page of the site, an `http` or `https` address, an email
+(`mailto:`) or a phone number (`tel:`); anything else, or a bracket that is not a whole link, is
+drawn as the words exactly as written. Nothing else in the text becomes markup. The admin's text
+boxes MUST say how to write a link.
+
+*Why:* Mary's About page links "( full bio )", Selected Press, Joyce Robins and Ventana Fine Art,
+the gallery that holds her work, inside its sentences; Picture First could only show the words.
+
+Status: Planned

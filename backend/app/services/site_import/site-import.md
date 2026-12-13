@@ -30,7 +30,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 | Area | Clauses | Status |
 |---|---|---|
 | [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
-| [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3, IMP-PAG-4, IMP-PAG-5 | 5 Planned (built, focused checks passing) |
+| [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3, IMP-PAG-4, IMP-PAG-5, IMP-PAG-6 | 5 Planned (built, focused checks passing), 1 Planned |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
 
@@ -147,6 +147,20 @@ Status: Planned · Partial evidence: built by fab-fmcms-30, focused checks passi
 Implemented in backend/app/services/site_import/apply/text_chunks.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/services/site_import/apply/prepared.py
 Focused verification: backend/tests/services/site_import/test_fidelity_corrections.py; backend/tests/utils/scripts/test_import_squarespace_fidelity.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py (paragraph-preferred splitting, sentence/whole-word fallback for one oversized paragraph, retained safe anchors/entities, serialized markup limits, adjacent pictured-text spill without repeated title/photo, unchanged four-picture cap and unchanged real draw-before-save checker).
 
+### IMP-PAG-6
+
+**Imported words are plain words, with their links kept in place.**
+The words the import puts on a page MUST be plain text, paragraphs separated by a blank line,
+never web code. A link inside the old page's words MUST stay in its sentence, written as
+`[words](address)` ([DES-LNK-1](../../../../frontend/src/designs/designs.md#des-lnk-1)), with the
+address rewritten to the new page when it pointed at the old site; a link Picture First cannot
+draw keeps its words and is listed as not moved.
+
+*Why:* the first import of Mary's site wrote her About page as web code, which Picture First
+showed as writing, `<a href=...>` and all.
+
+Status: Planned
+
 ## Picture First from the start
 
 ### IMP-PF-1
@@ -156,7 +170,8 @@ When the site is a Picture First site, the importer MUST make only pages Picture
 and before saving anything it MUST draw every page and picture page in Picture First, on the
 same rules visitors get. If a page could not be drawn, or any word or picture imported onto it
 would not appear on it, the import MUST stop, save nothing, and name the page, the part and the
-reason.
+reason. Code that would show as writing, such as `<p>` or `<a href="...">` in a page's
+visible words, counts as a word that does not appear.
 
 *Why:* the first Mary import made parts Picture First ignores (Home's portrait story) or cannot
 draw (the Contact page that fell back to Classic), and nobody saw it until the site was live.
