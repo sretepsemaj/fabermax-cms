@@ -117,7 +117,7 @@ def test_all_bad_pages_and_lost_paragraphs_refuse_before_apply_fresh_replace_and
     assert len(calls) == 4 and all(s == signatures[0] for s in signatures)
 
 
-@pytest.mark.parametrize("fault", ["paragraph", "image", "picture-title"])
+@pytest.mark.parametrize("fault", ["paragraph", "image", "picture-title", "paragraph-substring", "picture-title-substring"])
 def test_missing_content_in_real_drawn_html_is_refused(db, tmp_path, monkeypatch, fault):
     site, args, runs, _ = gate_setup(db, tmp_path, monkeypatch, "live")
     before = exact_state(db, site)
@@ -132,7 +132,7 @@ def test_missing_content_in_real_drawn_html_is_refused(db, tmp_path, monkeypatch
         directory = Path(argv[-2])
         media = json.loads((directory / "media.json").read_text())["items"]
         picture = next(m for m in media if m["category"] == "landscapes-series")
-        if fault == "paragraph":
+        if fault.startswith("paragraph"):
             route, value = "/about", "First paragraph in order."
         elif fault == "image":
             route, value = "/about", next(m["file_path"] for m in media if m["title"] == "First portrait")
@@ -140,7 +140,8 @@ def test_missing_content_in_real_drawn_html_is_refused(db, tmp_path, monkeypatch
             route = f'/{picture["collection"]}/{picture["category"]}/{picture["slug"]}'
             value = picture["title"]
         assert value in data["routes"][route]
-        data["routes"][route] = data["routes"][route].replace(value, "REMOVED")
+        replacement = f"prefix{value}suffix" if fault.endswith("-substring") else "REMOVED"
+        data["routes"][route] = data["routes"][route].replace(value, replacement)
         return subprocess.CompletedProcess(argv, 0, json.dumps(data), result.stderr)
 
     monkeypatch.setattr(checker.subprocess, "run", child)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from html import unescape
 from html.parser import HTMLParser
 from typing import Any
@@ -30,7 +31,9 @@ class DrawnContent(HTMLParser):
                 self.images.add(slide["src"])
                 self.alts.append(slide.get("alt", ""))
                 self.words.extend([" ", slide.get("title", ""), " ", slide.get("label", ""), " "])
-        if tag in {"p", "div", "br", "li", "h1", "h2", "h3", "section"}:
+        # Links are separate labels (navigation anchors may have no intervening
+        # whitespace in the HTML); do not concatenate their words.
+        if tag in {"a", "p", "div", "br", "li", "h1", "h2", "h3", "section"}:
             self.words.append(" ")
         if tag in {"img", "source"}:
             if src := attributes.get("src"):
@@ -43,7 +46,7 @@ class DrawnContent(HTMLParser):
     def handle_endtag(self, tag):
         if tag in {"head", "script", "style"}:
             self.hidden = max(0, self.hidden - 1)
-        if not self.hidden and tag not in {"a", "span", "strong", "em", "b", "i"}:
+        if not self.hidden and tag not in {"span", "strong", "em", "b", "i"}:
             self.words.append(" ")
 
     def handle_data(self, data):
@@ -92,7 +95,10 @@ def missing_parts(path: str, value: Any, html: str, *, details: dict | None = No
     issues = []
     for kind, wanted, part in imported_parts(value):
         text = normalize(" ".join(drawn.alts)) if part.endswith((".alt", ".alt_text")) else drawn_words
-        missing = wanted not in drawn.images if kind == "picture" else wanted not in text
+        # Match normalized prose at Unicode word boundaries: "art" must not
+        # count as visible merely because the renderer drew "earth" or "arts".
+        missing = (wanted not in drawn.images if kind == "picture"
+                   else re.search(r"(?<!\w)" + re.escape(wanted) + r"(?!\w)", text) is None)
         if missing:
             message = f'Missing picture: {wanted}.' if kind == "picture" else f'Missing text: {wanted}'
             issues.append({"location": path, "message": message,

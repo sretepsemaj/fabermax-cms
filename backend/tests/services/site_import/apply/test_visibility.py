@@ -1,4 +1,10 @@
-from app.services.site_import.apply.visibility import missing_parts, page_missing_parts
+import pytest
+
+from app.services.site_import.apply.visibility import (
+    missing_parts,
+    page_missing_parts,
+    picture_parts,
+)
 
 
 def test_unknown_fields_are_prose_and_rich_text_is_compared_as_words():
@@ -11,6 +17,36 @@ def test_unknown_fields_are_prose_and_rich_text_is_compared_as_words():
     assert len(issues) == 1
     assert issues[0]["message"] == "Missing text: Earth & sky. The blue horizon."
     assert issues[0]["details"]["part"] == "content.unrendered_paragraph"
+
+
+@pytest.mark.parametrize("visible", ["earth", "cart", "arts", "éart", "arté", "e<em>art</em>h"])
+def test_ignored_paragraph_must_match_whole_words(visible):
+    content = {"sections": [{"id": "story", "content": {"ignored_paragraph": "<p>art</p>"}}]}
+    assert page_missing_parts("/about", content, f"<html><body>{visible}</body></html>") == [
+        {"location": "/about", "message": "Missing text: art",
+         "details": {"sectionPosition": 1, "sectionId": "story", "part": "content.content.ignored_paragraph"}}
+    ]
+
+
+@pytest.mark.parametrize("visible", ["earth", "cart", "arts"])
+def test_picture_title_must_match_whole_words(visible):
+    picture = {"file_path": "/media/art.webp", "title": "art"}
+    html = f'<html><body><img src="/media/art.webp"><h1>{visible}</h1></body></html>'
+    assert missing_parts("/work/gallery/art", picture_parts(picture), html) == [
+        {"location": "/work/gallery/art", "message": "Missing text: art", "details": {"part": "content.title"}}
+    ]
+
+
+def test_whole_word_matches_preserve_punctuation_rich_text_and_whitespace_normalization():
+    value = {"ignored_paragraph": "<p>art &amp; <em>sky</em></p>"}
+    html = '<html><body><p>Other words: (art &amp;\n<strong>sky</strong>), more words.</p></body></html>'
+    assert missing_parts("/about", value, html) == []
+
+
+def test_adjacent_navigation_links_have_separate_word_boundaries():
+    html = '<html><body><nav><a>Home</a><a>See the work</a><a>Write to the studio</a></nav></body></html>'
+    assert missing_parts("/", {"labels": ["Home", "See the work", "Write to the studio"]}, html) == []
+    assert missing_parts("/", {"ignored_paragraph": "workWrite"}, html)[0]["message"] == "Missing text: workWrite"
 
 
 def test_head_script_and_link_urls_do_not_count_as_visible_words_or_images():
