@@ -27,8 +27,8 @@ function snapshot(dir, { broken = false, design = 'picture_first' } = {}) {
   writeFileSync(resolve(dir, 'manifest.json'), JSON.stringify({ settings: { base_path: '/folio', public_site_url: 'https://static.example' } }));
   return data;
 }
-function child(dir, env = {}) {
-  return spawnSync(process.execPath, [resolve(root, 'src/features/export/checkPictureFirst.mjs'), dir], {
+function child(dir, env = {}, args = []) {
+  return spawnSync(process.execPath, [resolve(root, 'src/features/export/checkPictureFirst.mjs'), dir, ...args], {
     cwd: resolve(root, '..'), encoding: 'utf8', timeout: 30000,
     env: { ...process.env, CMS_EXPORT_BASE_PATH: '/folio', CMS_EXPORT_SITE_URL: 'https://static.example', CMS_LOCAL_DEMO: 'false', ...env },
   });
@@ -68,6 +68,30 @@ test('DES-ALL-4 real CLI: all pages, broken eligible pictures, drafts, collision
     snapshot(broken, { broken: true }); assert.deepEqual(check(broken, { CMS_LOCAL_DEMO: 'true' }), []);
     writeFileSync(resolve(good, 'pages.json'), '{}'); assert.notEqual(child(good).status, 0);
     assert.equal(readFileSync(fixtureFile, 'utf8'), original);
+  } finally { rmSync(temp, { recursive: true, force: true }); }
+});
+
+test('import HTML mode is opt-in; default protocol bytes and drawing issues are unchanged', { timeout: 30000 }, () => {
+  const temp = mkdtempSync(resolve(tmpdir(), 'import-html-check-'));
+  try {
+    const data = snapshot(temp);
+    assert.equal(child(temp).stdout, '{"issues":[]}\n');
+    const withHtml = child(temp, {}, ['--include-html']);
+    assert.ifError(withHtml.error); assert.equal(withHtml.status, 0, withHtml.stderr);
+    const result = JSON.parse(withHtml.stdout);
+    assert.deepEqual(result.issues, []);
+    for (const page of data.pages.filter(p => p.published)) assert.match(result.routes[page.path], /<!doctype html>/i);
+    for (const item of data.media.filter(m => m.media_type === 'image' && m.media_role === 'media_image' && m.collection && m.category && m.slug)) {
+      const path = `/${item.collection}/${item.category}/${item.slug}`;
+      if (!data.pages.some(p => p.path === path)) assert.ok(result.routes[path].includes(item.file_path));
+    }
+    snapshot(temp, { broken: true });
+    const normal = child(temp), html = child(temp, {}, ['--include-html']);
+    assert.equal(normal.status, 0); assert.equal(html.status, 0);
+    const broken = JSON.parse(html.stdout);
+    assert.equal(normal.stdout, JSON.stringify({ issues: broken.issues }) + '\n');
+    assert.ok(!('/about' in broken.routes) && !('/contact' in broken.routes));
+    assert.ok('/' in broken.routes, 'later/other pages still draw');
   } finally { rmSync(temp, { recursive: true, force: true }); }
 });
 

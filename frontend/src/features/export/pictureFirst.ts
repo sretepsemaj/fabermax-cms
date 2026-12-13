@@ -113,12 +113,15 @@ export function exportNotFound(): Response {
   });
 }
 
-export async function checkPictureFirstSnapshot(): Promise<PictureFirstExportIssue[]> {
+export async function checkPictureFirstSnapshot(routes?: Record<string, string>): Promise<PictureFirstExportIssue[]> {
   const snapshot = exportDrawingSnapshot();
   if (snapshot.site.identity.page_design !== 'picture_first' || process.env.CMS_LOCAL_DEMO === 'true') return [];
   const issues: PictureFirstExportIssue[] = [];
   for (const path of requiredPictureFirstPaths(snapshot)) {
-    try { await drawPictureFirstExport(snapshot, path, new URL(fromSitePath(path), process.env.CMS_EXPORT_SITE_URL).href); }
+    try {
+      const result = await drawPictureFirstExport(snapshot, path, new URL(fromSitePath(path), process.env.CMS_EXPORT_SITE_URL).href);
+      if (routes) routes[path] = result.html;
+    }
     catch (error) {
       if (!(error instanceof PictureFirstExportError)) throw error;
       issues.push(error.issue);

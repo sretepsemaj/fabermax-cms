@@ -58,9 +58,11 @@ def issues_from_build_output(output: str) -> list[ExportIssue]:
     return issues
 
 
-def check_picture_first(*, frontend: Path, snapshot_dir: Path, base_path: str, public_site_url: str) -> None:
+def _run_checker(*, frontend: Path, snapshot_dir: Path, base_path: str, public_site_url: str,
+                 include_html: bool = False) -> object:
     result = subprocess.run(
-        ["node", str(frontend / "src/features/export/checkPictureFirst.mjs"), str(snapshot_dir)],
+        ["node", str(frontend / "src/features/export/checkPictureFirst.mjs"), str(snapshot_dir),
+         *(["--include-html"] if include_html else [])],
         cwd=frontend,
         env={**os.environ, "CMS_EXPORT_SNAPSHOT_DIR": str(snapshot_dir), "CMS_LOCAL_DEMO": "false",
              "CMS_EXPORT_BASE_PATH": base_path, "CMS_EXPORT_SITE_URL": public_site_url},
@@ -68,7 +70,28 @@ def check_picture_first(*, frontend: Path, snapshot_dir: Path, base_path: str, p
     )
     if result.returncode:
         raise RuntimeError(f"Picture First checker failed ({result.returncode}): {result.stderr[-4000:]}")
-    data = json.loads(result.stdout)
+    return json.loads(result.stdout)
+
+
+def draw_picture_first(*, frontend: Path, snapshot_dir: Path) -> tuple[list[ExportIssue], dict[str, str]]:
+    """Opt-in import protocol. Never accept malformed or missing drawing results."""
+    data = _run_checker(frontend=frontend, snapshot_dir=snapshot_dir, base_path="/",
+                        public_site_url="https://import.invalid", include_html=True)
+    if (not isinstance(data, dict) or set(data) != {"issues", "routes"}
+            or not isinstance(data["issues"], list) or not isinstance(data["routes"], dict)):
+        raise ValueError("Invalid Picture First checker HTML protocol")
+    issues = [validate_picture_first_issue(issue) for issue in data["issues"]]
+    for path, html in data["routes"].items():
+        if (not isinstance(path, str) or not path.startswith("/") or path.startswith("//")
+                or any(c in path for c in "\r\n") or not isinstance(html, str)
+                or "<html" not in html.lower() or "</html>" not in html.lower()):
+            raise ValueError("Invalid Picture First checker route HTML")
+    return issues, data["routes"]
+
+
+def check_picture_first(*, frontend: Path, snapshot_dir: Path, base_path: str, public_site_url: str) -> None:
+    data = _run_checker(frontend=frontend, snapshot_dir=snapshot_dir, base_path=base_path,
+                        public_site_url=public_site_url)
     if not isinstance(data, dict) or set(data) != {"issues"} or not isinstance(data["issues"], list):
         raise ValueError("Invalid Picture First checker protocol")
     issues = [validate_picture_first_issue(issue) for issue in data["issues"]]

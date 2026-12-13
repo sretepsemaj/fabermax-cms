@@ -41,6 +41,8 @@ def story(page: ImportPage, spec: ApplySpec, email: str) -> dict[str, Any]:
         nonlocal pending
         if pending:
             kind = "feature_split" if "photo" in pending else "text"
+            if kind == "text" and "title" in pending and "body" not in pending:
+                pending["body"] = f"<h2>{escape(pending.pop('title'))}</h2>"
             if kind == "feature_split" and "body" in pending:
                 pending["story"] = pending.pop("body")
             sections.append(section(kind, pending, len(sections)))
@@ -54,7 +56,10 @@ def story(page: ImportPage, spec: ApplySpec, email: str) -> dict[str, Any]:
                 else:
                     omit(spec, page, "more than one contact picture", str(index))
                 continue
-            flush()
+            # A source heading immediately before a picture belongs to that
+            # picture's story, not an undrawable heading-only section.
+            if set(pending) != {"title"}:
+                flush()
             picture_count += 1
             if picture_count <= 4:
                 pending["photo"] = image(block, page, spec)
@@ -78,7 +83,7 @@ def story(page: ImportPage, spec: ApplySpec, email: str) -> dict[str, Any]:
                 if sections and sections[-1]["layout"] == "slot_section.link_list":
                     sections[-1]["content"]["values"]["links"].append({"link": ref})
                 else:
-                    sections.append(section("link_list", {"links": [{"link": ref}]}, len(sections)))
+                    sections.append(section("link_list", {"title": page.title, "links": [{"link": ref}]}, len(sections)))
                 cursor = match.end()
             after = block.html[cursor:]
             if re.sub("<[^>]+>", "", after).strip():

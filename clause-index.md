@@ -78,12 +78,13 @@ Written in [site-import.md, Every page as it was](backend/app/services/site_impo
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-pag-1"></a>[IMP-PAG-1](backend/app/services/site_import/site-import.md#imp-pag-1) | `3b7c1b550c3d` | Planned | Every page of the old site becomes its own page. | — |
+| <a id="imp-pag-1"></a>[IMP-PAG-1](backend/app/services/site_import/site-import.md#imp-pag-1) | `741272a58fbb` | Planned | Every page of the old site becomes its own page. | — |
 | <a id="imp-pag-2"></a>[IMP-PAG-2](backend/app/services/site_import/site-import.md#imp-pag-2) | `73f18ad46ec2` | Planned | Pages move to Picture First addresses, and every old address still works. | — |
 | <a id="imp-pag-3"></a>[IMP-PAG-3](backend/app/services/site_import/site-import.md#imp-pag-3) | `f0a99d74eecf` | Planned | What cannot move is kept as words and listed. | — |
 
 History, newest first:
 
+- 2026-12-13 [IMP-PAG-1](#imp-pag-1) Rebuilt (fab-fmcms-27, @741272a58fbb): Decided and reported the gallery menu-place limit while retaining collection parentage/order; ordinary live/saved findings tests and real drawing/persistence checks pass.
 - 2026-12-13 [IMP-PAG-1](#imp-pag-1) Built (fab-fmcms-26, @3b7c1b550c3d): Added identity-selected source-led Picture First pages, ordered words/photos/navigation, documents and contact; focused synthetic live/saved CLI persistence and recursive drawable-field checks pass.
 - 2026-12-13 [IMP-PAG-2](#imp-pag-2) Built (fab-fmcms-26, @73f18ad46ec2): Preserve source hub/gallery addresses and exact identities through upload, rewrite internal links and persist redirects using actual stored slugs; focused temporary-database checks pass.
 - 2026-12-13 [IMP-PAG-3](#imp-pag-3) Built (fab-fmcms-26, @f0a99d74eecf): Retain surrounding words and report forms, overflow pictures and unsupported blocks by page in final summaries and new-run not-moved.json; focused preview/apply and read-only saved-run checks pass.
@@ -94,7 +95,11 @@ Written in [site-import.md, Picture First from the start](backend/app/services/s
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-pf-1"></a>[IMP-PF-1](backend/app/services/site_import/site-import.md#imp-pf-1) | `d219642ea6af` | Planned | An import into a Picture First site is checked before anything is saved. | — |
+| <a id="imp-pf-1"></a>[IMP-PF-1](backend/app/services/site_import/site-import.md#imp-pf-1) | `9697351fd658` | Planned | An import into a Picture First site is checked before anything is saved. | — |
+
+History, newest first:
+
+- 2026-12-13 [IMP-PF-1](#imp-pf-1) Built (fab-fmcms-27, @9697351fd658): Added read-only prospective visitor snapshots with reserved file identities, real drawing and HTML content comparisons before mutation; focused live/saved, preview, refusal/preservation and checker compatibility checks pass.
 
 #### Search engines
 

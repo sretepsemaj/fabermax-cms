@@ -91,6 +91,7 @@ from app.services.orion.site_organizer import organize_import  # noqa: E402
 from app.services.redirects.commands import save_redirects  # noqa: E402
 from app.services.redirects.from_import import redirects_from_plan  # noqa: E402
 from app.services.site_import.acquired import AcquiredFetcher  # noqa: E402
+from app.services.site_import.apply.drawing import check_import, save_check_report  # noqa: E402
 from app.services.site_import.apply.fresh import (  # noqa: E402
     clear_site_content_db,
     count_site_content_db,
@@ -286,6 +287,25 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(preview_lines(plan) + _spec_lines(spec) + colors_lines))
         print(f"\nPlan saved to {plan_path}")
         with use_site(site.id):
+            prepared = None
+            if picture_first:
+                failures = _saved_preflight(spec, fetcher)
+                if failures:
+                    save_check_report(workspace, [{"location": "/", "message": failure.strip(),
+                                                  "details": {"part": "asset acquisition"}} for failure in failures])
+                    print("Picture First import stopped before changing the site:\n" + "\n".join(failures), file=sys.stderr)
+                    print("--apply would be refused.")
+                    _not_moved(spec)
+                    return 1
+                prepared, issues, operational = check_import(
+                    db, spec, fetcher, workspace, fresh=args.fresh, replace=args.replace)
+                if issues:
+                    for issue in issues:
+                        print(f"{issue['location']}: {issue['message']} ({issue['details']})", file=sys.stderr)
+                    print("Nothing was changed on the site. --apply would be refused by the Picture First check.")
+                    _not_moved(spec)
+                    return 1 if args.apply or operational else 0
+                print("Picture First check passed; applying is allowed by this check.")
             if not args.apply:
                 now = count_site_content_db(db)
                 print(f"The site has {now.pages} pages and {now.images} images now; --apply --fresh would remove them first.")
@@ -296,7 +316,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Nothing was changed on the site. Add --apply to import it.{after}")
                 _not_moved(spec)
                 return 0
-            if args.saved is not None or picture_first:
+            if args.saved is not None and not picture_first:
                 failures = _saved_preflight(spec, fetcher)
                 if failures:
                     print("Saved import stopped before changing the site:\n" + "\n".join(failures), file=sys.stderr)
@@ -305,7 +325,7 @@ def main(argv: list[str] | None = None) -> int:
                 cleared = clear_site_content_db(db)
                 print(f"Started over: removed {cleared.pages} pages and {cleared.images} images.")
             try:
-                report = apply_spec(db, spec, fetcher, replace=args.replace)
+                report = apply_spec(db, spec, fetcher, replace=args.replace, **({"prepared": prepared} if picture_first else {}))
             except (ImportAlreadyApplied, DomainError) as exc:
                 print(f"Refused: {exc}", file=sys.stderr)
                 return 1

@@ -20,7 +20,10 @@ PICTURE_FIRST_EXPORT_ISSUE payloads are validated before output truncation. Fail
 run's staged source and partial dist/repo, retaining diagnostic records and the input snapshot,
 without touching previous successful runs. Repository shaping preserves the generated Picture
 First 404.html, while Classic keeps its Home redirect and old-address redirects remain intact.
-Media discovery/copy, publishing targets, importer and live copy storage are unchanged.
+Media discovery/copy, publishing targets and live copy storage are unchanged.
+The Picture First importer now calls draw_picture_first with the explicit --include-html
+protocol, validating both ordered drawing issues and successful route HTML before any import
+mutation. Existing check_picture_first callers retain their original protocol and behavior.
 
 | Entry | Purpose |
 |---|---|

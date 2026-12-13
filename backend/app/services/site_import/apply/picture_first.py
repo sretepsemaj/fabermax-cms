@@ -110,6 +110,10 @@ def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = No
                 if hub:
                     parent = hub.path
                     order = gallery_order.index(page.path)
+                    if nav is not None:
+                        spec.not_moved.append({"page": page.path, "part": "main navigation menu place",
+                                               "reason": "menu place not moved: this gallery was in the old menu; "
+                                               f"it is listed under {hub.title}"})
         else:
             template = "contact" if page.kind == "contact" else "content"
             content = story(page, spec, contact_email or (page.emails[0] if page.emails else site_email))
