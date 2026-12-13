@@ -91,10 +91,9 @@ def test_whole_fidelity_preview_and_apply(db, tmp_path, monkeypatch, capsys, sou
     for paragraph in PARAGRAPHS:
         assert sum(paragraph in v.get("body", "") for v in page_values(pages["/page-3"])) == 1
     header = pages["/portfolios"].content_json["page_header"]
-    assert header["intro"] == CAPTION
+    assert header["intro"] == CAPTION + f"\n\n[Outside collection]({EXTERNAL})"
     links = {link["label"]: link["href"] for link in header["links"]}
-    assert links["Outside collection"] == EXTERNAL
     assert (config.MEDIA_DIR / links["Studio article"].removeprefix("/media/")).read_bytes().startswith(b"%PDF")
-    assert len(links) == 2
+    assert len(links) == 1
     if source == "saved":
         assert snapshot(saved) == before

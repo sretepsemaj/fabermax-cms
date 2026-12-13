@@ -11,6 +11,7 @@ import {
 } from './fields';
 import type { RegistryEntry } from './read';
 import { layoutLabel } from './summary';
+import { helpTypedParagraphs } from './paragraphHelp';
 import { sectionDraws } from '../../../../../designs/picture-first/draws';
 
 function editorCard(section: Record<string, any>, registry: Record<string, RegistryEntry>, template: string, pictureFirst = false): HTMLElement {
@@ -101,6 +102,7 @@ export function sectionItem(section: Record<string, any>, registry: Record<strin
 		});
 		card.querySelectorAll('[data-section-image-link]').forEach(link => link.remove());
 		card.querySelector('[data-section-image-field="shape"]')?.closest('label')?.remove();
+		helpTypedParagraphs(card);
 	}
 	return item;
 }

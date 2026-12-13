@@ -176,7 +176,7 @@ def test_inline_documents_keep_surrounding_words_in_order():
     sections = press.content["sections"]
     assert [s["layout"] for s in sections] == ["slot_section.text", "slot_section.link_list", "slot_section.text",
                                               "slot_section.link_list", "slot_section.text"]
-    assert [s["content"]["values"].get("body") for s in sections[::2]] == ["<p>Read </p>", "<p> then </p>", "<p> today.</p>"]
+    assert [s["content"]["values"].get("body") for s in sections[::2]] == ["Read", "then", "today."]
     assert [s["content"]["values"]["links"][0]["link"]["label"] for s in sections[1::2]] == ["First publication", "Second publication"]
 
 

@@ -109,6 +109,7 @@ from app.services.site_import.apply.outline import (  # noqa: E402
 )
 from app.services.site_import.apply.picture_first import build_picture_first_spec  # noqa: E402
 from app.services.site_import.apply.specs import ApplySpec  # noqa: E402
+from app.services.site_import.apply.text_chunks import TextLimitError  # noqa: E402
 from app.services.site_import.apply.writer import (  # noqa: E402
     ImportAlreadyApplied,
     _download_url,
@@ -255,7 +256,13 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             plan_path = save_plan(workspace, plan)
         if picture_first:
-            spec = build_picture_first_spec(plan, contact_email=args.contact_email)
+            try:
+                spec = build_picture_first_spec(plan, contact_email=args.contact_email)
+            except TextLimitError as exc:
+                save_check_report(workspace, [{"location": exc.page, "message": str(exc),
+                                              "details": {"sectionId": exc.section_id, "part": "text body"}}])
+                print(f"{exc.page}: {exc}. Nothing was changed on the site.", file=sys.stderr)
+                return 1
             prepare_descriptions(spec, identity.get("site_name") or site.name)
             (workspace / "not-moved.json").write_text(json.dumps(spec.not_moved, indent=2) + "\n", encoding="utf-8")
             fetcher = AcquiredFetcher(fetcher)

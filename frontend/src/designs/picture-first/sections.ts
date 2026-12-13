@@ -82,7 +82,7 @@ export function mapSections(page: CmsPage, library: Library, media: MediaPublicI
           if (part.heading != null && typeof part.heading !== 'string') throw new MappingError(`${context}: invalid heading`, { reasonCode: 'invalid_value' });
           const number = typeof part.number === 'string' && part.number.trim() !== '' && Number.isFinite(Number(part.number)) ? Number(part.number) : position + 1;
           order.push({ kind: 'picture', index: story.sections.length });
-          story.sections.push({ number, ...(nonblank(part.heading) ? { heading: part.heading } : {}), body: required(part.body, context), image: photos.add(part.image, context), ...(part.link != null && part.link !== '' ? { link: mappedLink(part.link, context) } : {}) });
+          story.sections.push({ number, ...(nonblank(part.heading) ? { heading: part.heading } : {}), body: part.body === '' ? '' : required(part.body, context), image: photos.add(part.image, context), ...(part.link != null && part.link !== '' ? { link: mappedLink(part.link, context) } : {}) });
         }
       }
       continue;

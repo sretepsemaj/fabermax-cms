@@ -8,14 +8,14 @@ import type { Library, LibraryImage, LibraryDocument } from '../../library.ts';
 import { checkContent } from '../template-contract.ts';
 import { contentStoryTemplate, type ContentStoryContent } from './index.ts';
 
-import { bodyHtml, contentLink, renderTextSections, renderContentNavigation } from './text.ts';
+import { inlineHtml, bodyHtml, contentLink, renderTextSections, renderContentNavigation } from './text.ts';
 export { safeAddress } from './text.ts';
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const text = (v: unknown, f: string): string => { if (typeof v !== 'string' || !v.trim()) throw Error(`Content: invalid ${f}`); return v; };
 const object = (v: unknown, f: string): any => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw Error(`Content: invalid ${f}`); return v; };
-const optional = (v: unknown, f: string): string => { if (v === undefined) return ''; if (typeof v !== 'string') throw Error(`Content: invalid ${f}`); return esc(v); };
+const optional = (v: unknown, f: string): string => { if (v === undefined) return ''; if (typeof v !== 'string') throw Error(`Content: invalid ${f}`); return inlineHtml(v); };
 /** Render validated story data without reading originals.
- * @clause DES-CNT-1, DES-CNT-2, DES-CON-2, DES-ORD-1, DES-SCR-1, DES-SUB-1, DES-TPL-1, DES-TPL-3, DES-TPL-4, DES-TTL-1
+ * @clause DES-CNT-1, DES-CNT-2, DES-CON-2, DES-LNK-1, DES-ORD-1, DES-SCR-1, DES-SUB-1, DES-TPL-1, DES-TPL-3, DES-TPL-4, DES-TTL-1
  */
 export async function renderContentStory(site: SkinSite, library: Library, content: ContentStoryContent, imageUrl: (image: LibraryImage) => string, documentUrl: (document: LibraryDocument) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const errors = checkContent(contentStoryTemplate, content);
@@ -25,7 +25,7 @@ export async function renderContentStory(site: SkinSite, library: Library, conte
   if (content.sections.length > 4) throw Error('Content: sections must contain zero to four pictures');
   const scenes = Array.from(content.sections).map((value, i) => {
     const f = `sections[${i}]`, s = object(value, f);
-    const heading = s.heading === undefined ? '' : `<h2>${esc(text(s.heading, `${f}.heading`))}</h2>`, body = bodyHtml(text(s.body, `${f}.body`));
+    const heading = s.heading === undefined ? '' : `<h2>${esc(text(s.heading, `${f}.heading`))}</h2>`, body = bodyHtml(s.body === '' && s.heading === undefined ? '' : text(s.body, `${f}.body`));
     const number = Object.hasOwn(s,'number'), eyebrow = Object.hasOwn(s,'eyebrow');
     if (number === eyebrow || (number && (typeof s.number !== 'number' || !Number.isFinite(s.number)))) throw Error(`Content: invalid ${f}.number/eyebrow`);
     const label = number ? String(s.number) : text(s.eyebrow, `${f}.eyebrow`);

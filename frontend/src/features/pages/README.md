@@ -17,6 +17,11 @@ The new-write projection never runs on public input. Backend policy remains auth
 Classic pickers, forms and serialized content are unchanged. Title and four-picture guards
 still run on whole-page edits. No diagnostic requests or notices were added.
 
+DES-LNK-1 adds per-paragraph help on Picture First only: paragraphHelp.ts supplies the
+sentence to generated slot controls (including nested list templates), typed legacy
+controls and the server-rendered media introduction. It reuses the same design flag;
+no new settings request, editor syntax or serialization is introduced.
+
 | Entry | Purpose |
 |---|---|
 | [admin/](admin/README.md) | Settings handoff, editing and unchanged drawing diagnostics |

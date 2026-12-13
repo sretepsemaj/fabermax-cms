@@ -22,7 +22,7 @@ const decode = (value: string): string => value.replace(/&(amp|lt|gt|quot|#39);/
 /** Apply optional context to the templates' generated document, never stored HTML.
  * Anchors are transformed only after original destination validation by renderers.
  * Images and scripts are deliberately untouched; active navigation is already selected.
- * @clause DES-PAG-1, DES-PAG-2
+ * @clause DES-LNK-1, DES-PAG-1, DES-PAG-2
  */
 export function pageContext(html: string, options?: PageOptions): string {
   if (options?.href) {

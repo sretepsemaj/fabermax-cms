@@ -1,4 +1,4 @@
-"""Bound serialized rich text without cutting words, entities or inline elements."""
+"""Bound plain Picture First prose; retain the separate legacy rich-text utility."""
 from __future__ import annotations
 
 import re
@@ -6,9 +6,17 @@ from html import escape
 from typing import Any
 
 from app.cms.slot_layouts.values import MAX_RICH_TEXT, MAX_TEXT
+from app.services.site_import.apply.plain_text import CANDIDATE
 from app.services.site_import.squarespace.fidelity_structure import Node, Structure
 
 _INLINE = {"a", "strong", "em", "b", "i", "u", "sup", "sub"}
+
+
+class TextLimitError(ValueError):
+    def __init__(self, section_id: str, message: str):
+        super().__init__(f"Section {section_id}: {message}")
+        self.section_id = section_id
+        self.page = "/"
 
 
 def opening(node: Node) -> str:
@@ -110,6 +118,62 @@ def split_rich_text(value: str, limit: int) -> list[str]:
     return result
 
 
+def split_plain_text(value: str, limit: int) -> list[str]:
+    """Prefer whole paragraphs; oversized paragraphs split at sentences/whole atoms.
+
+    A complete inline token is one atom even when its label contains spaces.
+    No HTML wrapper consumes the field's plain-text allowance.
+    """
+    if len(value) <= limit:
+        return [value] if value else []
+    paragraphs = re.split(r"\n\s*\n", value)
+    pieces = []
+    for paragraph in paragraphs:
+        if len(paragraph) <= limit:
+            pieces.append(paragraph)
+            continue
+        # Protect whole link-shaped candidates, including literal invalid ones.
+        atoms, current, cursor = [], "", 0
+
+        def literal(text: str, atoms: list[str] = atoms) -> None:
+            nonlocal current
+            for fragment in re.findall(r"\s+|\S+", text):
+                if fragment.isspace():
+                    if current:
+                        atoms.append(current)
+                        current = ""
+                else:
+                    current += fragment
+
+        for match in CANDIDATE.finditer(paragraph):
+            literal(paragraph[cursor:match.start()])
+            current += match[0]
+            cursor = match.end()
+        literal(paragraph[cursor:])
+        if current:
+            atoms.append(current)
+        start = 0
+        while start < len(atoms):
+            end, sentence = start, start
+            while end < len(atoms) and len(" ".join(atoms[start:end + 1])) <= limit:
+                end += 1
+                if re.search(r'[.!?]["\u201d\u2019\')]*$', atoms[end - 1]):
+                    sentence = end
+            if end == start:
+                raise ValueError(f"Unsplittable text token exceeds {limit} characters: {atoms[start][:120]}")
+            if end < len(atoms) and sentence > start:
+                end = sentence
+            pieces.append(" ".join(atoms[start:end]))
+            start = end
+    result = []
+    for paragraph in pieces:
+        if result and len(result[-1]) + 2 + len(paragraph) <= limit:
+            result[-1] += "\n\n" + paragraph
+        elif paragraph:
+            result.append(paragraph)
+    return result
+
+
 def bounded_sections(sections: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Keep the first section's picture and heading; spill only its following words."""
     result = []
@@ -129,13 +193,19 @@ def bounded_sections(sections: list[dict[str, Any]]) -> list[dict[str, Any]]:
         values = dict(section["content"]["values"])
         field = "story" if section["layout"] == "slot_section.feature_split" else "body"
         body = values.pop(field, "")
+        if field == "story" and not body and values.get("title"):
+            # A picture with only a heading still has those words, not fake <p></p> prose.
+            body = values.pop("title")
         if len(values.get("title", "")) > MAX_TEXT:
-            body = f'<h2>{escape(values.pop("title"))}</h2>' + body
-        chunks = split_rich_text(body, MAX_RICH_TEXT)
+            body = values.pop("title") + "\n\n" + body
+        try:
+            chunks = split_plain_text(body, MAX_RICH_TEXT)
+        except ValueError as exc:
+            raise TextLimitError(section["id"], str(exc)) from exc
         if field == "story" and not values.get("title"):
             # Picture scenes allow an absent heading, but their body is a text
             # slot (300), not rich_text (5000). Do not invent a visible title.
-            first = chunks.pop(0) if chunks and len(chunks[0]) <= MAX_TEXT else "<p></p>"
+            first = chunks.pop(0) if chunks and len(chunks[0]) <= MAX_TEXT else ""
             result.append({**section, "layout": "slot_section.picture_scenes",
                            "content": {"values": {"sections": [{"image": values["photo"], "body": first}]}}})
             overflow = chunks

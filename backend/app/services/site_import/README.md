@@ -6,7 +6,7 @@ status: current
 
 # Site import
 
-**Status:** Saved-copy import (IMP-SAV-1), Picture First page fidelity (IMP-PAG-1/2/3/4/5) and draw-before-save (IMP-PF-1) are built with focused checks passing. Their clauses remain Planned because the FAS docs tool cannot cite Python yet. R3-001 is the explicit gallery menu-place limit below. IMP-SEO-1/2 are implemented and remain Planned for the same documentation-tool limitation.
+**Status:** Saved-copy import (IMP-SAV-1), Picture First page fidelity (IMP-PAG-1/2/3/4/5/6) and draw-before-save (IMP-PF-1) are built with focused checks passing. Their clauses remain Planned because the FAS docs tool cannot cite Python yet. R3-001 is the explicit gallery menu-place limit below. IMP-SEO-1/2 are implemented and remain Planned for the same documentation-tool limitation.
 **Spec:** [Moving a site into FaberMax](site-import.md)
 The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py).
 
@@ -26,8 +26,9 @@ The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py
 | `apply/` | Classic/starter/outline mapping, Picture First source-led mapping and shared validated writer |
 | `apply/prepared.py` | Read-only upload/page preparation, reserved identities and their persistence |
 | `apply/descriptions.py` | Source-priority picture descriptions and page/part review advice |
-| `apply/text_chunks.py` | Whole-word rich-text splitting within serialized field limits |
-| `apply/collection_header.py` | Hub words and links, with existing document acquisition/rewriting |
+| `apply/text_chunks.py` | Paragraph-first plain splitting with indivisible link tokens, named unsplittable errors and adjacent picture spill; retained legacy rich-text utility |
+| `apply/plain_text.py` | Plain paragraphs, strict sentence links, label comparisons and import-owned reserved-identity rewriting |
+| `apply/collection_header.py` | Collection/gallery sentence prose and separate acquired document links |
 | `squarespace/fidelity_structure.py` | Layout/content classification and source structure |
 | `apply/seo.py` | Factual bounded draft SEO, collisions, defaults and retained-source summary |
 | `apply/drawing.py` | Prospective visitor snapshot, real checker and picture-first-check.json |
@@ -96,6 +97,37 @@ return 1. Apply rejection returns 1 before destructive work, even with --fresh o
 No rollback-based staging, target-site files or rows are used to check a prospective import.
 Those earlier checks cover fidelity and the drawing gate; the SEO-focused checks below cover the additional draft metadata and private review state.
 
+## Sentence links and code refusal — fab-fmcms-31
+
+Picture First words are now plain paragraphs, not HTML. Inline nondocument anchors keep
+sentence position as `[words](address)`; undrawable targets keep their labels and get a
+page/part report. Internal tokens are rewritten inside site_import after reserved item
+slugs exist, using the existing identity service without modifying redirects. Collection
+and gallery introductions use the same conversion. Documents remain acquired and listed;
+words around them remain in order. Home mapping and picture descriptions are unchanged.
+
+Plain field limits exclude obsolete wrappers, prefer paragraph boundaries and preserve
+whole link tokens during oversized-paragraph fallback. Rewriting is followed by another
+length check; unsplittable tokens fail with a named page/section report. Pictures without
+short adjacent prose use empty bodies, never fake HTML. The four-picture cap remains.
+
+The real pre-save visitor/export checker now rejects visible escaped code and unconverted
+drawable tokens with `Code shown as words:`, retaining page/section/part identity. Actual
+anchor labels count as prose, not their URLs. Invalid/partial tokens remain literal, and
+unknown imported fields remain inspected. Head/style/script and anchor attributes do not
+count as visible words. The all-before-mutation gate is unchanged.
+
+Executed: backend/tests/services/site_import/apply/test_plain_text.py;
+backend/tests/services/site_import/test_sentence_import.py;
+backend/tests/services/site_import/apply/test_visibility.py;
+backend/tests/services/site_import/test_picture_first.py;
+backend/tests/services/site_import/test_fidelity_corrections.py;
+backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py;
+backend/tests/utils/scripts/test_import_squarespace_fidelity.py;
+backend/tests/utils/scripts/test_import_squarespace_picture_first.py;
+backend/tests/utils/scripts/test_import_squarespace.py. These focused tests passed offline,
+including synthetic live/saved imports, actual drawing and exact refusal-state preservation.
+
 ## Saved-copy fidelity corrections — fab-fmcms-30
 
 Layout, moved-image, spacer and divider wrappers do not create omission failures; real
@@ -107,8 +139,9 @@ inventing Home captions. Long prose uses paragraph-first bounded rich-text chunk
 sentence/whole-word fallback for oversized paragraphs and adjacent pictured-text spill.
 The four-story-picture limit and draw-before-save checker are unchanged.
 
-Collection hubs keep their captions in page_header.intro and their non-cover links in
-page_header.links. Documents use the existing acquisition and rewriting helpers. Classic
+The original fab-fmcms-30 representation kept collection captions in page_header.intro
+and non-cover links in page_header.links. fab-fmcms-31 above replaces nondocument links
+with inline tokens while retaining the document list. Documents use the existing acquisition and rewriting helpers. Classic
 imports retain their separate mapping and link shapes.
 
 Executed focused evidence: backend/tests/services/site_import/test_fidelity_corrections.py;

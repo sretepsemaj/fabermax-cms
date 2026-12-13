@@ -11,8 +11,8 @@ status: current
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
-| `index.ts` | Current | DES-GAL-1..2, DES-MOT-1, DES-PCE-1..3, DES-TPL-1..2, DES-TPL-5, DES-TTL-1 | Gallery and picture page declarations and rendering |
-| `header.ts` | Current | DES-GAL-2 | Escaped optional introduction and strict collection/gallery links |
+| `index.ts` | Current | DES-GAL-1..2, DES-LNK-1, DES-MOT-1, DES-PCE-1..3, DES-TPL-1..2, DES-TPL-5, DES-TTL-1 | Gallery and picture page declarations and rendering |
+| `header.ts` | Current | DES-GAL-2, DES-LNK-1 | Escaped optional introduction and strict collection/gallery links |
 
 `mediaPieceTemplate` declares Media/piece with required `image`, `backLabel`, `backPath`
 string slots. `MediaPieceContent` is its portable input. `renderMediaPiece(site, library,
