@@ -37,7 +37,9 @@ test('DES-MAP-1: Mary routing, Featured selection, menu covers and collection-aw
   const fallbacks = fresh(); fallbacks.pages = fallbacks.pages.filter((p: any) => p.path !== '/pastels/giclees');
   assert.match(await html(path, fallbacks), /href="\/pastels"/);
   fallbacks.pages = fallbacks.pages.filter((p: any) => p.path !== '/pastels' && p.template !== 'contact');
-  assert.match(await html(path, fallbacks), /href="\/">Ask about this piece/);
+  const fallbackPiece = await html(path, fallbacks);
+  assert.doesNotMatch(fallbackPiece, /Ask about this piece|g-ask/);
+  assert.match(fallbackPiece, /href="\/">Back to Mary Silverwood/);
 });
 
 test('DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation', async () => {

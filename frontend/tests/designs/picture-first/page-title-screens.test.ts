@@ -42,16 +42,13 @@ test('DES-TTL-1 DES-SCR-1: both galleries have accessible clipped titles and no 
         }
         return { accessible, first: h === document.querySelector('h1'), hidden: h.classList.contains('s-hidden'), width: r.width, height: r.height, clip: s.clip, clipPath: s.clipPath, position: s.position,
           band: h.parentElement!.getBoundingClientRect().height, gap: document.querySelector('main')!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom,
-          switchHeight: document.querySelector('.g-view-row')?.getBoundingClientRect().height ?? 0,
           overflow: document.documentElement.scrollWidth > innerWidth + 1 };
       }), 'gallery title geometry');
       assert.ok(result.accessible && result.first && result.hidden);
       assert.ok(result.width <= 1 && result.height <= 1 && (result.clip !== 'auto' || result.clipPath !== 'none'));
       assert.equal(result.position, 'absolute');
-      // DES-GAL-4 adds only the 44px switch row to a nonempty category.
-      // The hidden title itself must still reserve no band; collections are unchanged.
-      assert.ok(result.switchHeight === 0 || result.switchHeight === 44);
-      assert.ok(result.band <= 1 && Math.abs(result.gap - result.switchHeight) <= 1, 'no reserved title band beyond the view switch');
+      // DES-GAL-4 is inside navigation and reserves no content row.
+      assert.ok(result.band <= 1 && Math.abs(result.gap) <= 1, 'no reserved title or switch band');
       assert.ok(!result.overflow);
     }
   });

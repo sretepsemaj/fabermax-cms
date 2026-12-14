@@ -19,8 +19,10 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | Entry | Purpose |
 |---|---|
 | `designs/picture-first/gallery-all-fixture.ts` | Synthetic public gallery with twelve ordered mixed-aspect pictures, shared by focused grid tests |
-| `designs/picture-first/gallery-all.test.ts` | DES-GAL-3/4: routing, eligibility, legacy all collision, explicit failures, metadata and exact symbol-only category additions |
-| `designs/picture-first/gallery-all-screens.test.ts` | DES-GAL-3/4: whole images, titles, picture/Back links and accessible switches at all five sizes, both motion preferences and JavaScript on/off |
+| `designs/picture-first/gallery-all.test.ts` | DES-GAL-3/4, DES-PCE-2: routing/metadata, optional header API, escaping and outline symbols, ignored ask callbacks, first/middle/last details, complete independent base remainders and script bytes |
+| `designs/picture-first/navigation-base.ts` | Same-Node-loader comparison helper; exact switch/enquiry removals only, never broad style/script/header stripping |
+| `fixtures/nav-base/` | Verbatim pre-edit skin/index, site, media index/all/view-switch sources; supplied-file provenance because Git metadata was unavailable |
+| `designs/picture-first/gallery-all-screens.test.ts` | DES-GAL-3/4: whole images, titles, picture/Back links and accessible switches at all five sizes, both motion/colour preferences and JavaScript on/off, open phone Menu, nav position/colour/scale, outline-only shapes, target/focus and no overlap/overflow |
 | `features/pages/public/gallery-all.test.mjs` | Actual visitor/preview grids, real page loader, draft/absence precedence and explicit broken-grid recovery |
 | `features/export/gallery-all.test.mjs` | Real static enumeration/checker, prefixed grids, legacy deduplication and Classic/demo exclusions |
 | `designs/picture-first/sentence-links.test.ts` | DES-LNK-1: strict tokens and literal bytes, every paragraph path at the five exact screens and both motion preferences |
@@ -70,18 +72,50 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/motion/` | DES-SCR-1: curves, clocks, scroll drivers and real-browser safety |
 | `designs/fixtures/mary/` | Immutable CMS JSON and WebP assets |
 
-## All pictures — fab-fmcms-32
+## Navigation switches and no picture enquiries — fab-fmcms-33
+
+`gallery-all-screens.test.ts` passed all forty screen/motion/JavaScript/colour combinations,
+including open phone Menu, hidden gallery titles and retained grid whole-image/order/column/Back
+checks. The focused gallery/header/picture API tests and complete-document regressions passed.
+`site.test.ts`, `page-title-screens.test.ts`, `templates/flow-screens.test.ts` and
+`templates/piece-screens.test.ts` retain routing, title-off, gallery motion and whole-picture checks.
+No gallery or picture enquiry remains. Both exported renderers retain ignored optional `askUrl`
+parameters in their old positions, followed by unchanged `currentPath` and `options` slots.
+
+Base provenance: `git show 2a9b300:<path>` was unavailable because the supplied `.git` points to
+missing task-worktree metadata. Before edits, sources were saved in `/tmp/fmcms33-base`;
+`fixtures/nav-base` retains the five verbatim production sources needed for independent rendering.
+`navigation-base.ts` copies immutable drawing dependencies and overlays those frozen sources.
+Base and candidate both use Node type stripping, not mismatched Node/Vite serialization.
+Every changed fingerprint test compares complete documents after only exact switch markup/CSS
+and obsolete enquiry paragraph/rule removal, and separately compares complete script strings.
+Home, collection, content/contact and not-found comparisons remain unchanged. No shared CSS,
+screen, motion, grid layout, Home/content/not-found or production adapter/exporter was edited.
+
+Final executed commands/results: `node /fas/acceptance/run.mjs nav.mjs` passed independent
+complete-document compatibility, the forty-case Chromium matrix, Astro check (zero errors,
+zero warnings; 30 hints) and 25 named repository regressions. Its first attempt caught the
+grid's remaining obsolete enquiry rule; that exact rule was then filtered locally and the
+failed command rerun successfully. `node /fas/acceptance/run.mjs export.mjs` passed on its
+single run: real production static builder, synthetic prefixed gallery/grid/picture artifacts,
+the same forty-case offline Chromium matrix, Rebuilt history checks, and both
+`features/export/gallery-all.test.mjs` and `features/pages/public/gallery-all.test.mjs`.
+The separate named focused regression command passed 35 tests, including whole-picture and
+motion browsers. `node /fas/docs/scripts/docs/cli.ts check --root /work` passed. FAS-managed
+post-commit full checks are not claimed as executed here; no whole suite was run.
+
+## All pictures — fab-fmcms-32 (historical; switch drawing superseded by fab-fmcms-33)
 
 Executed the five new focused test files above, named existing CMS/routing/package/title,
 Home/gallery, picture-order, complete-document and public-copy/export regressions, plus the
 real backend production-stager/build test and its offline browser. The built-grid browser
 also navigates to a picture and Back with JavaScript disabled. All passed. Astro check:
-zero errors, zero warnings, 28 existing hints. Shared skin/screen/motion directories compare
-byte-for-byte with the preserved pre-edit source. Of the seventeen successful Mary documents,
+zero errors, zero warnings, 28 existing hints. Current source boundaries and the changed
+shared-header wiring are documented above. At that historical stage, of seventeen Mary documents,
 thirteen are byte-identical; four categories differ only by exact symbol markup and its CSS.
 Only the routable /pastels/landscapes fingerprint changed; its old full-document hash remains
 asserted after removing precisely those additions. The existing title-off geometry assertion
-now permits exactly the measured 44px symbol row, never a hidden-title band.
+now requires zero extra space: the symbol lives inside navigation, never in a content row.
 
 The supplied export.mjs and slugs.mjs acceptance commands each ran once and passed. grid.mjs
 ran once and stopped in compatibility.mjs before its visitor/browser matrix: three legacy

@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { baseHome, baseMedia, assertDocument } from '../navigation-base.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { renderHome } from '../../../../src/designs/picture-first/templates/home/index.ts';
@@ -28,7 +29,7 @@ const contactAddition = resolveScreenMedia(`.c-text-sections:has([data-kind="con
 // and grid-spaced paragraphs with the row-headed hidden title (CNT-2/SUB-1).
 // Renderer structure and scripts remain guarded independently below. Story/contact
 // markup exceptions (SUB-1/CNT-2) have exact semantic tests in content-reading.test.ts.
-const golden = ['d6f3e4c91a4bd27a0c2fce841a77ca255f085142863959347e72474677afc111','25d2588f33e1a9bd5feebd5fe398f37217ad398d0fc6dfc7956a730802b26447','2b37ef0732c0f73e67052a5ac7226dca6dda50964426760e3e8717784d1ab143','ce7412eefbb5d07f6ad211e7a7d58570cf6cab28e45ea32ea2d793d20b9877ff','de1ee044fc91bcd54bf8d1d2fc9dd2e042483a39a3ec5cf7ab528700f8b91b13'];
+const golden = ['d6f3e4c91a4bd27a0c2fce841a77ca255f085142863959347e72474677afc111','25d2588f33e1a9bd5feebd5fe398f37217ad398d0fc6dfc7956a730802b26447','2b37ef0732c0f73e67052a5ac7226dca6dda50964426760e3e8717784d1ab143','ce7412eefbb5d07f6ad211e7a7d58570cf6cab28e45ea32ea2d793d20b9877ff','8c26b5e8144f3ab7af528af8a697c56b6ce649b41d62008686cf4fba17ecad0e'];
 test('DES-TPL-1: complete documents with reviewed content and shared stylesheet exceptions', async () => {
   const documents = [
     await renderMediaIndex(site, library, { title: 'Studies', categories: library.images.slice(0,3).map(i => ({ name:i.title, path:'/work/'+i.id, image:i.id })) }, imageUrl),
@@ -39,20 +40,16 @@ test('DES-TPL-1: complete documents with reviewed content and shared stylesheet 
   for (const html of documents.slice(1, 4)) assert.ok(html.includes(contactAddition));
   const hashes = documents.map(html => createHash('sha256').update(html.replace(contactAddition, '')).digest('hex'));
   assert.deepEqual(hashes, golden);
+  assertDocument(documents[4], await baseMedia.renderMediaPiece(site, library, { image: library.images[1].id, backLabel: 'Studies', backPath: '/work' }, imageUrl, (i: { id: string }) => '/work/' + i.id, () => '/contact'));
 });
 
-// Captured BEFORE implementation from base 2d479fb's supplied worktree snapshot.
-// Provenance: rebuilding its Git tree (excluding only the harness .git pointer and
-// our temporary capture script) yielded 32e0060d1ac1db5b61fc919e331b840d422b7b71,
-// exactly the base tree in /fas/in/context.json. Its five old full-document goldens
-// also passed unchanged. These are NOT candidate-generated expectations.
-// No ancestor-current input is used;
-// that authorized header/Menu difference is tested separately in content-reading.
-const markupGolden = [
-  '3b5f48355842282723186fde49deeefe7c5a5e4e81b5cf19a39b2d46c5795bf1',
-  '347fb77330b20c89c125be335bc8ab3f08de441cefe74a35ef72eddd4eca155b',
-  '7024409d8024e942435aa2181bc639321a9c1aa5f6d6ecba3240da3bfda5bdf8',
-  'ea62a0d2e24914ebc2356129de9cbd8c4f1f52898ed29e3be30432dc1f35c168',
+// Replace the historical style-stripped check with complete documents. Home/index
+// values come from preserved base sources; category/picture permit only DES-PCE-2.
+const completeGolden = [
+  '2fe117593cba60ae4a82d948b43b0e1b15556c8d594d3c8c3878e89762182e41',
+  'd6f3e4c91a4bd27a0c2fce841a77ca255f085142863959347e72474677afc111',
+  '558e5263b2f550ad8311957454208b32bc5c68a5e41f23f6c615d627919823a8',
+  '8c26b5e8144f3ab7af528af8a697c56b6ce649b41d62008686cf4fba17ecad0e',
 ];
 test('DES-TPL-1: Home, index, category and picture preserve pre-edit markup, content and scripts', async () => {
   const documents = [
@@ -61,5 +58,9 @@ test('DES-TPL-1: Home, index, category and picture preserve pre-edit markup, con
     await renderMediaCategory(site, library, { title: 'Studies', category: 'studies' }, imageUrl, () => '/contact'),
     await renderMediaPiece(site, library, { image:library.images[1].id, backLabel:'Studies', backPath:'/work' }, imageUrl, i => '/work/'+i.id, () => '/contact'),
   ];
-  assert.deepEqual(documents.map(html => createHash('sha256').update(html.replace(/<style>[^]*?<\/style>/g, '<style></style>')).digest('hex')), markupGolden);
+  assert.equal(documents[0], await baseHome.renderHome(site, library, content(), imageUrl));
+  assert.equal(documents[1], await baseMedia.renderMediaIndex(site, library, { title: 'Studies', categories: library.images.slice(0, 3).map(i => ({ name: i.title, path: '/work/' + i.id, image: i.id })) }, imageUrl));
+  assertDocument(documents[2], await baseMedia.renderMediaCategory(site, library, { title: 'Studies', category: 'studies' }, imageUrl, () => '/contact'));
+  assertDocument(documents[3], await baseMedia.renderMediaPiece(site, library, { image: library.images[1].id, backLabel: 'Studies', backPath: '/work' }, imageUrl, (i: { id: string }) => '/work/' + i.id, () => '/contact'));
+  assert.deepEqual(documents.map(html => createHash('sha256').update(html).digest('hex')), completeGolden);
 });

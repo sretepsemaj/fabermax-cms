@@ -27,9 +27,9 @@ test('DES-PCE-1 DES-PCE-2: declaration, Mary details, escaping and validation', 
   assert.match(html, /Back to Prints &amp; art/); assert.match(html, /\?a=1&amp;b=2/);
   for (const piece of [{}, { size: '', medium: ' \t', price: '\n', description: ' ' }, { size: ' <size> ', medium: ' &medium ', price: ' "price" ', description: " 'description'\n " }]) {
     const doc = await render({ ...library, images: [{ ...image, piece }] });
-    assert.match(doc, /Ask about this piece →/);
+    assert.doesNotMatch(doc, /Ask about this piece|g-ask/);
     if (piece.size) { assert.match(doc, /<p> &lt;size&gt; <\/p>/); assert.match(doc, /<p> &amp;medium <\/p>/); assert.match(doc, /<p> &quot;price&quot; <\/p>/); assert.match(doc, /<p> &#39;description&#39;\n <\/p>/); }
-    else assert.doesNotMatch(doc.slice(doc.indexOf('<h1>'), doc.indexOf('Ask about')), /<p>\s*<\/p>/);
+    else assert.doesNotMatch(doc.slice(doc.indexOf('<h1>'), doc.indexOf('<nav>', doc.indexOf('<h1>'))), /<p>\s*<\/p>/);
   }
   for (const key of ['image', 'backLabel', 'backPath']) {
     const missing: Record<string, unknown> = { ...content }; delete missing[key];
@@ -41,7 +41,8 @@ test('DES-PCE-1 DES-PCE-2: declaration, Mary details, escaping and validation', 
   for (const backPath of ['/', '/a-b_1/~part.x/', '/gallery']) assert.ok(await render(library, { ...content, backPath }));
   for (const patch of [{ title: '' }, { alt: ' ' }, { width: 0 }, { width: 1.5 }, { height: -1 }, { piece: null }, { piece: [] }]) await assert.rejects(render({ ...library, images: [{ ...image, ...patch }] }), /invalid image/);
   await assert.rejects(render(library, content, () => ' '), /imageUrl/);
-  await assert.rejects(render(library, content, url, url, () => ''), /askUrl/);
+  assert.equal(await render(library, content, url, url, () => { throw Error('obsolete callback'); }), html);
+  assert.equal(await renderMediaPiece(site, library, content, url, url, undefined), html);
 });
 
 test('DES-PCE-2: original neighbours skip other categories and absent pieces without wrapping', async () => {

@@ -19,7 +19,10 @@ true/absent title settings retain all base bytes outside the own-picture and emp
 exceptions of DES-HOM-1 and DES-GAL-1. Populated intros and related navigation stay.
 Own Home rendering is isolated from Featured. Empty categories have no gallery stage or script;
 name-only index links do not carry the pictured-cover class targeted by the name-fading script.
-Fully pictured indices and nonempty categories retain all base bytes.
+Fully pictured indices retain all base bytes. DES-GAL-4 moves the category/grid switch into
+shared navigation; DES-PCE-2 removes only gallery/picture enquiry markup and locally filters
+its obsolete CSS. Both exported renderers retain ignored optional `askUrl` compatibility slots
+before unchanged `currentPath` and `options` arguments.
 
 **Status:** Current
 **Spec:** [Five-screen page designs](../../designs.md)
