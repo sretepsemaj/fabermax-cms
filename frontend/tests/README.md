@@ -64,6 +64,8 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/templates/page-head.test.ts` | DES-PAG-1 renderer context: all six optional APIs, escaped metadata, anchor prefixing and unchanged omitted context |
 | `designs/picture-first/templates/content-flexible.test.ts` | DES-TPL-3 renderer extensions: zero through four pictures, exact paragraphs and contact trailing text |
 | `designs/picture-first/templates/media-piece.test.ts` | DES-PCE-1..2: details, declarations, validation and neighbours |
+| `designs/picture-first/templates/media-render.test.ts` | DES-TPL-1, DES-PCE-2: escaped category details/images, ordered selection, immutable inputs and script bytes; ignored enquiry callback and no enquiry markup/CSS |
+| `designs/picture-first/templates/media.test.ts` | DES-TPL-1, DES-PCE-2: consumed metadata/image callback validation before chrome; legacy enquiry callbacks never invoked, including invalid returns and exceptions, with complete-document equality to omission |
 | `designs/picture-first/templates/piece-screens.test.ts` | DES-PCE-3, DES-SCR-1: two Mary pictures, five screens, both motion settings, with and without JavaScript |
 | `designs/picture-first/package.test.ts` | DES-PKG-1: embedded CSS and isolated imports |
 | `designs/picture-first/templates/` | DES-TPL-1, DES-TPL-2: renderer contracts, escaping and optional details; DES-SCR-1: Mary five-renderer Chromium matrix and Home no-JS coverage |
@@ -103,6 +105,35 @@ the same forty-case offline Chromium matrix, Rebuilt history checks, and both
 The separate named focused regression command passed 35 tests, including whole-picture and
 motion browsers. `node /fas/docs/scripts/docs/cli.ts check --root /work` passed. FAS-managed
 post-commit full checks are not claimed as executed here; no whole suite was run.
+
+### S1-001 follow-up — fab-fmcms-33
+
+The two reported frontend failures reproduce in `templates/media-render.test.ts` and
+`templates/media.test.ts`: their old expectations required enquiry callback invocation and
+validation. Those assertions now require zero invocations, no enquiry markup or obsolete CSS,
+and complete-document equality for omitted/undefined callbacks and callbacks that would return
+invalid values or throw. All consumed metadata/image URL validation, escaping, selection order,
+immutable-input, chrome and gallery-script assertions remain. No production code, fixture,
+fingerprint, clause wording or clause hash changed. Both exported renderers still retain the
+ignored optional `askUrl` slot before the unchanged `currentPath` and `options` positions.
+
+Git metadata remains unavailable. Verbatim supplied pre-edit test/README/index copies and their
+SHA-256 checksums were saved before editing in `/tmp/fmcms33-s1-001-before`; the independent
+`fixtures/nav-base` sources remain untouched.
+
+Executed the two failing files before editing (two failures), then the focused command
+`node --test` with `templates/media-render.test.ts`, `templates/media.test.ts`,
+`templates/media-piece.test.ts`, `templates/page-head.test.ts`,
+`templates/partial-details.test.ts` and `templates/flow-compatibility.test.ts`
+under `frontend/tests/designs/picture-first/`: all 15 tests passed. The supplied
+`node /fas/acceptance/run.mjs nav.mjs` passed independent document/script comparisons,
+Chromium checks and 25 named regressions; Astro check reported zero errors, zero warnings
+and 29 hints. Its initial run caught missing `site`/`original` type fields in the new synthetic
+fixture; those were added before rerunning the failed check successfully.
+`node /fas/acceptance/run.mjs export.mjs` passed on its single run: production static export,
+prefixed gallery/grid/picture artifacts, Chromium matrix, Rebuilt history and two adapter tests.
+The FAS docs index was regenerated and docs check passed. Full fixed suites remain
+FAS's responsibility; this follow-up does not claim a whole-suite run.
 
 ## All pictures — fab-fmcms-32 (historical; switch drawing superseded by fab-fmcms-33)
 
