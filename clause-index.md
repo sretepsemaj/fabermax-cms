@@ -188,7 +188,7 @@ Written in [designs.md, Picture page](frontend/src/designs/designs.md#picture-pa
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-pce-1"></a>[DES-PCE-1](frontend/src/designs/designs.md#des-pce-1) | `0963117dff2f` | Current | Each picture has its own page with its details as the artist wrote them. | [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts), [MediaPieceContent](frontend/src/designs/picture-first/templates/media/index.ts), [mediaPieceTemplate](frontend/src/designs/picture-first/templates/media/index.ts) |
-| <a id="des-pce-2"></a>[DES-PCE-2](frontend/src/designs/designs.md#des-pce-2) | `8e9a5e04f244` | Current | A visitor can move through the gallery from picture to picture. | [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts), [pieceNeighbours](frontend/src/designs/picture-first/templates/media/index.ts) |
+| <a id="des-pce-2"></a>[DES-PCE-2](frontend/src/designs/designs.md#des-pce-2) | `a55e6a823280` | Current | A visitor can move through the gallery from picture to picture. | [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts), [pieceNeighbours](frontend/src/designs/picture-first/templates/media/index.ts) |
 | <a id="des-pce-3"></a>[DES-PCE-3](frontend/src/designs/designs.md#des-pce-3) | `701cced2992f` | Current | The whole picture is in view on every screen. | [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts) |
 
 History, newest first:

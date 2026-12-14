@@ -126,7 +126,8 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/templates
 **A visitor can move through the gallery from picture to picture.**
 A picture page MUST link to the previous and next picture of the same gallery, in the gallery's
 order, leaving out the link that does not exist at either end, and MUST link back to its gallery.
-It MUST NOT offer a way to ask about that picture (no "Ask about this piece"), on any site.
+Neither a picture page nor a picture shown in a gallery may offer a way to ask about that
+picture (no "Ask about this piece"), on any site.
 
 *Why:* visitors browse picture to picture; the operator does not want a question on every
 painting, and the Contact page in the menu is the way to get in touch.
