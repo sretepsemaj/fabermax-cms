@@ -41,6 +41,7 @@ or an area to go to its rules below.
 |                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
 |                             | [Moved sites](#moved-sites)                                   | 3 | 3 | 0  | 0 |
 |                             | [Links in text](#links-in-text)                               | 1 | 1 | 0  | 0 |
+|                             | [All pictures](#all-pictures)                                 | 2 | 0 | 2  | 0 |
 
 ## Every clause
 
@@ -496,3 +497,12 @@ Written in [designs.md, Links in text](frontend/src/designs/designs.md#links-in-
 History, newest first:
 
 - 2026-12-13 [DES-LNK-1](#des-lnk-1) Built (fab-fmcms-31, @3cc1cbd3f317): Draw safe sentence links through shared escaping and page context, add per-paragraph Picture First editor help, and verify visitor/export responses, all five screens and both motion settings without recapturing no-link fingerprints.
+
+#### All pictures
+
+Written in [designs.md, All pictures](frontend/src/designs/designs.md#all-pictures).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-gal-3"></a>[DES-GAL-3](frontend/src/designs/designs.md#des-gal-3) | `b9e8edfb4294` | Planned | Each gallery has an "all pictures" page: a still grid of every picture. | — |
+| <a id="des-gal-4"></a>[DES-GAL-4](frontend/src/designs/designs.md#des-gal-4) | `ab70fe890a6f` | Planned | A small four-squares symbol switches between the gallery and its grid. | — |

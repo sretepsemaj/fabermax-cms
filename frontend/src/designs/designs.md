@@ -38,6 +38,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
 | [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1, DES-GAL-2 | 3 Current |
 | [Links in text](#links-in-text) | DES-LNK-1 | 1 Current |
+| [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4 | 2 Planned |
 
 ## Screens
 
@@ -857,3 +858,39 @@ boxes MUST say how to write a link.
 the gallery that holds her work, inside its sentences; Picture First could only show the words.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/text.ts` `inlineHtml`, `inlineAddress`, `bodyHtml`, `renderTextSections`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/templates/media/header.ts` `headerIntro`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/page-head.ts` `pageContext`; frontend/src/features/pages/sections/admin/editor/paragraphHelp.ts (paragraphHelpHtml, helpTypedParagraphs); frontend/src/features/pages/sections/admin/editor/slot.ts and cards.ts; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; backend/app/services/site_import/apply/plain_text.py · Spans: `frontend/src/features/pages`, `backend/app/services/site_import` · Verified by: `frontend/tests/designs/picture-first/sentence-links.test.ts` (strict whole tokens, literal unsafe/partial syntax, escaped labels/attributes, year rows and unchanged paragraph separators; all paragraph paths in Chromium at 390x844, 844x390, 820x1180, 1180x820 and 1440x900, both motion preferences); `frontend/tests/features/pages/public/sentence-links.test.mjs` (actual visitor response and real export checker with one prefix transformation); `frontend/tests/features/pages/admin/draws-editor.test.mjs` (compiled Picture First controls, nested and newly added paragraph help, media introductions, typed fields and unchanged Classic forms/action serialization); `frontend/tests/designs/picture-first/templates/content.test.ts`, `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts`, `frontend/tests/designs/picture-first/home-gallery.test.ts`, `frontend/tests/designs/picture-first/picture-order.test.ts`, `frontend/tests/designs/picture-first/collection-header.test.ts` (existing complete-document fingerprints and no-link behavior retained without recapture). All named focused checks executed and passed; Astro check reported zero errors and warnings. Paragraph drawing uses the existing link styles and document context; no stylesheet or motion script changed.
+
+## All pictures
+
+### DES-GAL-3
+
+**Each gallery has an "all pictures" page: a still grid of every picture.**
+Every gallery page MUST have an "all pictures" page at its own address plus `/all` (Mary's Giclees:
+`/portfolios/giclees/all`), in the admin preview and on the published site, with no JavaScript
+needed. It MUST show every picture of that gallery, in the gallery's order, each whole and never
+cropped, with its title in small text under it, and nothing fading or moving. Across the screen
+there MUST be 1 picture on an upright phone, 2 on a sideways phone, 2 on an upright tablet, 3 on a
+sideways tablet and 4 on a laptop, on both motion settings. Clicking a picture MUST open that
+picture's own page (DES-PCE-1), so the browser's Back returns to the grid. The page MUST have its
+own title, such as "Giclees — all pictures | Mary Silverwood", and a description; it MUST NOT be
+added to the menu. A picture MUST NOT take the address `all` within a gallery, so no picture page
+and "all pictures" page ever share an address. A gallery with no pictures has no such page.
+
+*Why:* the fading gallery is the site's look, but a visitor looking for one painting among a
+hundred wants to see them all at once and pick; Mary's galleries hold up to 70 pictures.
+
+Status: Planned
+
+### DES-GAL-4
+
+**A small four-squares symbol switches between the gallery and its grid.**
+A gallery page with pictures MUST show, at its top on all five screens, a small symbol of four
+squares (two by two) and no word, linking to its "all pictures" page (DES-GAL-3). The "all
+pictures" page MUST show, in the same place, a symbol of one square linking back to the gallery
+page. Each symbol MUST carry a name for screen readers and a hover tooltip ("View all pictures",
+"Back to the gallery"), be easy to tap on a phone, and leave the gallery's pictures, words and
+motion exactly as drawn today.
+
+*Why:* the operator wants the way to the grid to be small and quiet, not a word competing with
+the paintings.
+
+Status: Planned
