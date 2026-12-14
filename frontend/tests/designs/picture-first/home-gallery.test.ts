@@ -4,12 +4,22 @@ import { createHash } from 'node:crypto';
 import { renderSitePage } from '../../../src/designs/picture-first/site.ts';
 import { renderMediaIndex } from '../../../src/designs/picture-first/templates/media/index.ts';
 import { fromCms } from '../../../src/designs/picture-first/cms.ts';
+import { renderViewSwitch, viewSwitchStyles } from '../../../src/designs/picture-first/templates/media/view-switch.ts';
 import { fixture, own, strip, at, html, slides, emptyGallery, emptyPath, emptyTitle, emptyIntro, children, decode } from './home-gallery-fixture.ts';
 
 // Full-document hashes captured from the untouched contract base before implementation.
 const base = { '/': 'b843e3b70f67d57fd966586ea69e9f6edd9016aebb7fae8b1ffdcf00a7377a6e', '/pastels': '786feadbf68ab93daf48fed36a9c0d66218415c976f2413096d9d76a52db2729', '/pastels/landscapes': '62f94b75c0826a8bf853598a84c5c41c63d70c53b233af829c185c18a3195f36' };
 test('DES-TPL-1 DES-CMS-2: complete base Featured, pictured index and category bytes', async () => {
-  for (const [path, digest] of Object.entries(base)) assert.equal(createHash('sha256').update(await html(fixture, path)).digest('hex'), digest);
+  for (const [path, digest] of Object.entries(base)) {
+    const document = await html(fixture, path);
+    const hash = (value: string) => createHash('sha256').update(value).digest('hex');
+    if (path === '/pastels/landscapes') {
+      // fab-fmcms-32: only this routable nonempty gallery acquires the symbol.
+      // Keep the original complete-document oracle after removing exactly those additions.
+      assert.equal(hash(document), '451d273d86eda0a10ea7c0d2836b11db69cb6dbf5cafb7370283372ced9dc5a0');
+      assert.equal(hash(document.replace(viewSwitchStyles, '').replace(renderViewSwitch(path + '/all', true), '')), digest);
+    } else assert.equal(hash(document), digest);
+  }
   const data = structuredClone(fixture); at(data, '/').content.sections.unshift(strip([]));
   assert.equal(await html(data, '/'), await html(fixture, '/'));
 });

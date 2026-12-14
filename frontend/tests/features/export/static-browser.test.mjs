@@ -15,20 +15,22 @@ test('DES-ALL-4 real exported pages and five-screen 404 have no CMS dependency',
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     context.setDefaultTimeout(5000); context.setDefaultNavigationTimeout(10000);
     const forbidden = [], errors = [];
-    await context.route('**/*', async route => {
+    const artifact = async route => {
       const url = new URL(route.request().url());
       if (url.origin !== origin || /\/(?:api|internal)(?:\/|$)/.test(url.pathname) || !url.pathname.startsWith(base + '/')) {
         forbidden.push(url.href); return route.fulfill({ status: 404, body: '' });
       }
       let relative = decodeURIComponent(url.pathname.slice(base.length));
       if (relative.endsWith('/')) relative += 'index.html';
+      else if (!extname(relative)) relative += '/index.html';
       const file = resolve(repo, '.' + relative);
       let body;
       try { if (!file.startsWith(repo + sep)) throw Error('outside fixture'); body = readFileSync(file); }
       catch { return route.fulfill({ status: 404, body: '' }); }
       const contentType = ({ '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' })[extname(file)] || 'text/html';
       return route.fulfill({ status: 200, contentType, body });
-    });
+    };
+    await context.route('**/*', artifact);
     const page = await context.newPage(); page.on('pageerror', error => errors.push(error.message));
     for (const path of paths) {
       await page.goto(origin + base + (path === '/' ? '/' : path + '/'), { waitUntil: 'load' });
@@ -53,5 +55,23 @@ test('DES-ALL-4 real exported pages and five-screen 404 have no CMS dependency',
     }
     assert.deepEqual(forbidden, []); assert.deepEqual(errors, []);
     await context.close();
+    // DES-GAL-3: browse the actual built grid with scripting disabled, then Back.
+    const gridPath = paths.find(path => path.endsWith('/all'));
+    assert.ok(gridPath, 'the build test must supply a grid artifact');
+    const still = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+    still.setDefaultTimeout(5000); still.setDefaultNavigationTimeout(10000);
+    try {
+      await still.route('**/*', artifact);
+      const grid = await still.newPage();
+      await grid.goto(origin + base + gridPath + '/', { waitUntil: 'load' });
+      const first = grid.locator('main.g-all a').first();
+      assert.ok(await first.isVisible());
+      const title = await first.innerText(), target = await first.getAttribute('href');
+      await first.click(); await grid.waitForURL(origin + target);
+      assert.equal(await grid.locator('main h1').innerText(), title);
+      await grid.goBack({ waitUntil: 'load' });
+      assert.ok(await grid.getByRole('link', { name: 'Back to the gallery', exact: true }).isVisible());
+      assert.deepEqual(forbidden, []);
+    } finally { await still.close(); }
   } finally { await browser.close(); }
 });

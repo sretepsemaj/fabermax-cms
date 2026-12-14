@@ -38,7 +38,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
 | [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1, DES-GAL-2 | 3 Current |
 | [Links in text](#links-in-text) | DES-LNK-1 | 1 Current |
-| [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4 | 2 Planned |
+| [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4 | 2 Current |
 
 ## Screens
 
@@ -878,7 +878,21 @@ and "all pictures" page ever share an address. A gallery with no pictures has no
 *Why:* the fading gallery is the site's look, but a visitor looking for one painting among a
 hundred wants to see them all at once and pick; Mary's galleries hold up to 70 pictures.
 
-Status: Planned
+The raw public-library eligibility is shared with the grid address resolver before dimensions
+are checked: a broken picture fails drawing instead of disappearing. Only published two-part
+leaf galleries with pictures acquire grids. Visitor responses, admin previews, the strict
+export checker and the staged three-part Astro route use this same address rule. Grid-only
+styles distinguish the sideways tablet from the laptop without changing shared screen rules.
+Images use the existing original-image callback (the gallery library has no srcset variants),
+with intrinsic dimensions, whole aspect ratios and native lazy loading after the first image.
+
+The shared backend reservation applies only when allocating a gallery slug. Existing `all`
+rows remain unchanged on reads and unrelated saves; changed slug inputs use the next free
+suffix. In a published gallery the grid wins a legacy `all` collision: that picture remains
+in the grid, with its existing address, but has no independently routed picture page there.
+There is no migration, redirect, derivative service or menu entry.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/all.ts` `renderMediaAll`, `mediaAllStyles`; `frontend/src/designs/picture-first/gallery.ts` `galleryForAll`, `galleryAllPaths`, `galleryPictures`; `frontend/src/designs/picture-first/cms.ts` `galleryPicture`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/features/export/pictureFirst.ts (requiredPictureFirstPaths); frontend/src/features/export/data.ts (getExportMediaDetailRoutes); backend/app/services/media/_paths.py (ensure_unique_slug_db, RESERVED_GALLERY_SLUGS); backend/app/services/site_import/apply/prepared.py (prepare_import) · Spans: `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/media`, `backend/app/services/site_import` · Verified by: `frontend/tests/designs/picture-first/gallery-all.test.ts` (eligibility, legacy collision, order, isolation, metadata and explicit broken-picture failures); `frontend/tests/designs/picture-first/gallery-all-screens.test.ts` (five exact screens, both motion preferences, JavaScript on/off, whole images, titles, links and browser Back); `frontend/tests/features/pages/public/gallery-all.test.mjs` (actual visitor/preview, draft/absence precedence and failure recovery); `frontend/tests/features/export/gallery-all.test.mjs` (actual enumeration, duplicate legacy address, real CLI, prefixes and Classic/demo gates); backend/tests/services/media/test_gallery_all.py (uploads, renames, legacy unrelated saves, namespaces, tenant isolation, deleted/excluded rows and read-only import batch reservations); backend/tests/services/export/test_picture_first_export.py::test_real_picture_first_export_final_not_found_and_offline_browser (real production stager/build and prefix-correct grid artifacts without CMS access). All named checks executed and passed; Astro check reported zero errors and warnings. Existing public copy/recovery, export, CMS, routing, package, page-title, picture-order and flow-compatibility regressions also passed.
 
 ### DES-GAL-4
 
@@ -893,4 +907,17 @@ motion exactly as drawn today.
 *Why:* the operator wants the way to the grid to be small and quiet, not a word competing with
 the paintings.
 
-Status: Planned
+The symbols occupy their own 44px flow row immediately after the normal header, before the
+title, so neither title visibility nor scene motion controls them. No destination is invented
+for the legacy direct category renderer without a two-part current gallery address.
+Only symbol markup and its conditional isolated CSS are added to existing category output.
+The single updated complete-document fingerprint in home-gallery.test.ts is the routable,
+nonempty /pastels/landscapes case; the original hash is still asserted after removing exactly
+those two additions. The existing title-off screen test subtracts only that measured 44px
+switch row; its zero-height hidden title assertion and collection geometry stay unchanged.
+Home and collection hashes, picture/content/contact fingerprints and
+complete motion scripts remain unchanged. A direct comparison with the preserved pre-edit
+source found 13 byte-identical Mary documents and four gallery documents differing only by
+those additions (giclees, landscapes, small-landscapes and desert-landscapes).
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/view-switch.ts` `renderViewSwitch`, `viewSwitchStyles`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/media/all.ts` `renderMediaAll` · Spans: `frontend/src/features/pages/public`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/gallery-all.test.ts` (legacy API and exact additive markup/CSS, complete script bytes); `frontend/tests/designs/picture-first/gallery-all-screens.test.ts` (both named/titled SVG links, shape counts, 44px targets, focus visibility, no overlap, same position and hidden gallery title at all twenty screen/motion/JavaScript cases); `frontend/tests/designs/picture-first/home-gallery.test.ts` (reviewed gallery-only fingerprint and unchanged base remainder); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts`, `frontend/tests/designs/picture-first/picture-order.test.ts`, `frontend/tests/designs/picture-first/page-title.test.ts` (unchanged complete-document fingerprints and title behavior). All named tests executed and passed; shared skin, screen and motion source directories compare byte-for-byte with the preserved base.

@@ -22,7 +22,7 @@ Saved-copy and Picture First page-fidelity import behavior is documented in
 | `footer/` | Footer settings |
 | `header_nav/` | Header settings |
 | `i18n/` | Translation services |
-| `media/` | Media acquisition, storage and administration |
+| `media/` | Media acquisition, storage and administration; _paths.py reserves gallery slug all at allocation only (DES-GAL-3), retaining tenant/deleted/excluded-row suffix behavior and legacy unrelated saves |
 | `menu/` | Menu operations |
 | `orion/` | Assisted planning |
 | `page_templates/` | Page templates |

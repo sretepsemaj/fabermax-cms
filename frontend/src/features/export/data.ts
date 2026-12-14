@@ -1,3 +1,4 @@
+import { galleryAllPaths } from '../../designs/picture-first/gallery';
 import { normalizeMediaPublicItem } from '../media/core/normalize';
 import { artworkRoute } from '../media/core/publicRoutes';
 import type { MediaPublicItem } from '../media/core/types';
@@ -93,6 +94,7 @@ export function getExportMediaCategoryRoutes(): Array<{ collection: string; cate
 	return routes;
 }
 
+/** Production three-part route inputs, including eligible Picture First grids. @clause DES-GAL-3 */
 export function getExportMediaDetailRoutes(): Array<{ collection: string; category: string; slug: string }> {
 	const seen = new Set<string>();
 	const routes: Array<{ collection: string; category: string; slug: string }> = [];
@@ -104,6 +106,17 @@ export function getExportMediaDetailRoutes(): Array<{ collection: string; catego
 		if (seen.has(key)) continue;
 		seen.add(key);
 		routes.push({ collection, category, slug });
+	}
+	// The production stager already includes the three-part Astro route.
+	// Feed grids to that route, without changing Classic or local demo exports.
+	if (getExportSiteConfig().identity.page_design === 'picture_first' && process.env.CMS_LOCAL_DEMO !== 'true') {
+		for (const path of galleryAllPaths(getExportPages(), getExportMedia())) {
+			const [collection, category, slug] = path.slice(1).split('/');
+			const key = `${collection}\n${category}\n${slug}`;
+			if (seen.has(key)) continue; // Includes legacy pictures named all.
+			seen.add(key);
+			routes.push({ collection, category, slug });
+		}
 	}
 	return routes;
 }

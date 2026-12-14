@@ -18,6 +18,11 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 
 | Entry | Purpose |
 |---|---|
+| `designs/picture-first/gallery-all-fixture.ts` | Synthetic public gallery with twelve ordered mixed-aspect pictures, shared by focused grid tests |
+| `designs/picture-first/gallery-all.test.ts` | DES-GAL-3/4: routing, eligibility, legacy all collision, explicit failures, metadata and exact symbol-only category additions |
+| `designs/picture-first/gallery-all-screens.test.ts` | DES-GAL-3/4: whole images, titles, picture/Back links and accessible switches at all five sizes, both motion preferences and JavaScript on/off |
+| `features/pages/public/gallery-all.test.mjs` | Actual visitor/preview grids, real page loader, draft/absence precedence and explicit broken-grid recovery |
+| `features/export/gallery-all.test.mjs` | Real static enumeration/checker, prefixed grids, legacy deduplication and Classic/demo exclusions |
 | `designs/picture-first/sentence-links.test.ts` | DES-LNK-1: strict tokens and literal bytes, every paragraph path at the five exact screens and both motion preferences |
 | `features/pages/public/sentence-links.test.mjs` | DES-LNK-1: actual visitor response and export checker, inline anchors and export prefix applied once |
 | `designs/picture-first/draws.test.ts` | DES-ALL-3: exact JSON mirror parity, recursive admin projections, immutable inputs and complete Mary page/picture output against the frozen e3a32c75 routing/mapping reference |
@@ -64,6 +69,33 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/skin/` | DES-TPL-1: chrome escaping, palettes and reduced motion |
 | `designs/picture-first/motion/` | DES-SCR-1: curves, clocks, scroll drivers and real-browser safety |
 | `designs/fixtures/mary/` | Immutable CMS JSON and WebP assets |
+
+## All pictures — fab-fmcms-32
+
+Executed the five new focused test files above, named existing CMS/routing/package/title,
+Home/gallery, picture-order, complete-document and public-copy/export regressions, plus the
+real backend production-stager/build test and its offline browser. The built-grid browser
+also navigates to a picture and Back with JavaScript disabled. All passed. Astro check:
+zero errors, zero warnings, 28 existing hints. Shared skin/screen/motion directories compare
+byte-for-byte with the preserved pre-edit source. Of the seventeen successful Mary documents,
+thirteen are byte-identical; four categories differ only by exact symbol markup and its CSS.
+Only the routable /pastels/landscapes fingerprint changed; its old full-document hash remains
+asserted after removing precisely those additions. The existing title-off geometry assertion
+now permits exactly the measured 44px symbol row, never a hidden-title band.
+
+The supplied export.mjs and slugs.mjs acceptance commands each ran once and passed. grid.mjs
+ran once and stopped in compatibility.mjs before its visitor/browser matrix: three legacy
+content/contact fingerprints differ because the expected hashes come from Node's type-stripped
+function serialization while the check loads those renderers through Vite. A separate bounded
+diagnostic rendered the same story from both the preserved pre-edit source and the changed
+source through Vite: their complete documents are identical. Comparing the same base renderer
+under Node exposes only the existing serialized frame function's whitespace and quote changes.
+The existing Node complete-document regression passes unchanged. Fixing this acceptance
+mismatch requires correcting the read-only runner's execution mode or expected fingerprints;
+changing legacy content motion scripts to accommodate it is forbidden by this contract.
+This is a named acceptance blocker, not a claimed pass. The new repository grid browser matrix
+executed independently and passed all twenty screen/motion/JavaScript cases. Full fixed checks
+remain FAS's responsibility; no whole suite was run here.
 
 ## Sentence links — fab-fmcms-31
 

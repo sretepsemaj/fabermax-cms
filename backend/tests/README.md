@@ -31,6 +31,24 @@ No server is needed; tests call the app directly. They never touch
 The rules (paths mirror `app/`, one behavior per test, helpers never copied)
 are in the repo's `CLAUDE.md`.
 
+## All pictures addresses — fab-fmcms-32
+
+Executed services/media/test_gallery_all.py and test_paths.py: reservation, uploads and renames,
+unchanged legacy `all` on unrelated saves, normal suffix collisions, excluded/deleted rows,
+case-insensitive namespaces, tenant isolation and read-only importer batch/fresh preparation.
+Only synthetic images and disposable databases/files are used. The frontend explicitly tests
+that a legacy `all` picture remains in the grid but has no separate picture route there.
+
+Executed services/export/test_picture_first_export.py::test_real_picture_first_export_final_not_found_and_offline_browser:
+the unmodified production stager/build emits every eligible grid artifact with `/folio` links
+and own canonical metadata, and the existing offline browser verifies built paths without CMS
+access. The test's grid assertions extend, not replace, the existing page/picture/404 checks.
+Focused Ruff and Pyright checks passed for changed backend implementation/test files.
+The named import-gate and visibility regressions also passed (34 tests). The gate's original
+fourteen-route assertion remains after subtracting exactly the newly expected gallery grid
+addresses; each additional route must actually contain the grid, and checked/persisted picture
+identities, read-only preparation and failure-before-write assertions remain unchanged.
+
 ## Plain sentence imports and code refusal — fab-fmcms-31
 
 Executed focused tests: services/site_import/apply/test_plain_text.py and

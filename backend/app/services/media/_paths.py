@@ -8,6 +8,9 @@ from app.models import Media
 from app.services.media._strings import slugify
 from app.services.sites.context import active_site_id
 
+# Address allocation only: reads and unrelated saves never rewrite legacy slugs.
+RESERVED_GALLERY_SLUGS = frozenset({"all"})
+
 
 def normalize_file_key(file_key: str) -> str:
     key = str(file_key or "").strip()
@@ -52,7 +55,8 @@ def ensure_unique_slug_db(
             query = query.where(Media.id != exclude_id)
         existing = db.execute(query.limit(1)).scalar_one_or_none()
 
-        if existing is None:
+        reserved = bool(collection and category) and candidate in RESERVED_GALLERY_SLUGS
+        if existing is None and not reserved:
             return candidate
 
         candidate = f"{base}-{n}"

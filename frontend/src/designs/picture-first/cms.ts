@@ -5,7 +5,11 @@ import type { SkinSite } from './skin/index.ts';
 import type { Library, LibraryImage } from './library.ts';
 
 const nonblank = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
-const eligible = (item: MediaPublicItem) => item.media_type === 'image' && item.media_role === 'media_image' && nonblank(item.collection) && nonblank(item.category) && nonblank(item.slug);
+/**
+ * Shared public-library eligibility, before dimension diagnostics.
+ * @clause DES-GAL-3
+ */
+export const galleryPicture = (item: MediaPublicItem) => item.media_type === 'image' && item.media_role === 'media_image' && nonblank(item.collection) && nonblank(item.category) && nonblank(item.slug);
 
 /**
  * Translate public data without routing or mutating it.
@@ -15,7 +19,7 @@ export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicIt
   const problems: string[] = [];
   const images: LibraryImage[] = [];
   for (const item of media) {
-    if (!eligible(item)) continue;
+    if (!galleryPicture(item)) continue;
     const { width, height } = item;
     if (width === null || height === null || !Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0) {
       problems.push(`${item.title}: no width or height`);
@@ -43,7 +47,7 @@ export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicIt
  * @clause DES-CMS-2
  */
 export function featuredPieces(media: MediaPublicItem[], library: Library): string[] {
-  const featured = new Set(media.filter(item => eligible(item) && item.is_featured).map(item => String(item.id)));
+  const featured = new Set(media.filter(item => galleryPicture(item) && item.is_featured).map(item => String(item.id)));
   const ids = [...new Set(library.images.map(image => image.id))];
   const selected = ids.filter(id => featured.has(id)).slice(0, 6);
   for (const id of ids) {
