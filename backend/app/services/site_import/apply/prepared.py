@@ -22,6 +22,7 @@ from app.schemas.cms_pages import CmsPageCreate
 from app.services.cms_pages._serializers import serialize_page_row
 from app.services.cms_pages._templates import prepare_create_fields
 from app.services.errors import DomainError
+from app.services.media._paths import RESERVED_GALLERY_SLUGS
 from app.services.media._serializers import row_to_media_public_read, row_to_media_read
 from app.services.media._storage import (
     IMAGE_PURPOSE_BY_ROLE,
@@ -126,7 +127,7 @@ def prepare_import(db: Session, spec: ApplySpec, fetcher: Fetcher, *, fresh: boo
         namespace = ((request.collection or "").lower(), (request.category or "").lower())
         slug_base = slugify(request.title or base)
         slug, number = slug_base, 2
-        while (*namespace, slug) in occupied:
+        while (*namespace, slug) in occupied or (all(namespace) and slug in RESERVED_GALLERY_SLUGS):
             slug, number = f"{slug_base}-{number}", number + 1
         occupied.add((*namespace, slug))
         purpose = IMAGE_PURPOSE_BY_ROLE.get(request.media_role, "general")

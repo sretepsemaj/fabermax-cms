@@ -3,6 +3,7 @@ import type { MediaPublicItem } from '../media/core/types';
 import type { SiteConfig } from '../siteConfig/core/types';
 import { artworkRoute } from '../media/core/publicRoutes';
 import { renderSitePage } from '../../designs/picture-first/site';
+import { galleryAllPaths, galleryForAll } from '../../designs/picture-first/gallery';
 import { MappingError } from '../../designs/picture-first/page-photos';
 import { ownerFailureMessage } from '../../designs/picture-first/failure';
 import { publicPageHead, pictureGalleryTitle } from '../../designs/picture-first/public-head';
@@ -56,7 +57,7 @@ export interface ExportDrawingSnapshot {
 
 /** Enumerate routes before translation so broken dimensions cannot erase a picture.
  * An existing CMS page, including a draft reservation, takes precedence over a picture.
- * @clause DES-ALL-4
+ * @clause DES-ALL-4, DES-GAL-3
  */
 export function requiredPictureFirstPaths({ pages, media }: ExportDrawingSnapshot): string[] {
   const paths = new Set(pages.filter(page => page.published).map(page => page.path));
@@ -66,6 +67,7 @@ export function requiredPictureFirstPaths({ pages, media }: ExportDrawingSnapsho
     const path = `/${route.collection}/${route.category}/${route.slug}`;
     if (!pages.some(page => page.path === path)) paths.add(path);
   }
+  for (const path of galleryAllPaths(pages, media)) paths.add(path);
   return [...paths];
 }
 
@@ -95,7 +97,7 @@ export async function drawPictureFirstExport(snapshot: ExportDrawingSnapshot, pa
       href: fromSitePath, imageUrl: withBasePath });
     if (result.kind === 'page') return result;
     if (result.kind === 'classic') throw result.error;
-    if (snapshot.pages.some(item => item.path === path && item.published) || (!page && picture)) throw Error(`Required published address ${path} was not found by the Picture First renderer`);
+    if (snapshot.pages.some(item => item.path === path && item.published) || (!page && picture) || galleryForAll(snapshot.pages, snapshot.media, path)) throw Error(`Required published address ${path} was not found by the Picture First renderer`);
     return { html: pictureFirstExportNotFound(snapshot, path), status: 404 };
   } catch (error) { throw new PictureFirstExportError(path, error, page); }
 }

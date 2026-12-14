@@ -41,6 +41,7 @@ or an area to go to its rules below.
 |                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
 |                             | [Moved sites](#moved-sites)                                   | 3 | 3 | 0  | 0 |
 |                             | [Links in text](#links-in-text)                               | 1 | 1 | 0  | 0 |
+|                             | [All pictures](#all-pictures)                                 | 2 | 2 | 0  | 0 |
 
 ## Every clause
 
@@ -496,3 +497,17 @@ Written in [designs.md, Links in text](frontend/src/designs/designs.md#links-in-
 History, newest first:
 
 - 2026-12-13 [DES-LNK-1](#des-lnk-1) Built (fab-fmcms-31, @3cc1cbd3f317): Draw safe sentence links through shared escaping and page context, add per-paragraph Picture First editor help, and verify visitor/export responses, all five screens and both motion settings without recapturing no-link fingerprints.
+
+#### All pictures
+
+Written in [designs.md, All pictures](frontend/src/designs/designs.md#all-pictures).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-gal-3"></a>[DES-GAL-3](frontend/src/designs/designs.md#des-gal-3) | `4599b0c4a804` | Current | Each gallery has an "all pictures" page: a still grid of every picture. | [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts), [mediaAllStyles](frontend/src/designs/picture-first/templates/media/all.ts), [galleryForAll](frontend/src/designs/picture-first/gallery.ts), [galleryAllPaths](frontend/src/designs/picture-first/gallery.ts), [galleryPictures](frontend/src/designs/picture-first/gallery.ts), [galleryPicture](frontend/src/designs/picture-first/cms.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
+| <a id="des-gal-4"></a>[DES-GAL-4](frontend/src/designs/designs.md#des-gal-4) | `32a06d933319` | Current | A small four-squares symbol switches between the gallery and its grid. | [renderViewSwitch](frontend/src/designs/picture-first/templates/media/view-switch.ts), [viewSwitchStyles](frontend/src/designs/picture-first/templates/media/view-switch.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts) |
+
+History, newest first:
+
+- 2026-12-14 [DES-GAL-3](#des-gal-3) Built (fab-fmcms-32, @4599b0c4a804): Draw still ordered whole-picture grids through visitor, preview and real static exports; reserve new all slugs without rewriting legacy rows, with explicit collision and broken-picture tests.
+- 2026-12-14 [DES-GAL-4](#des-gal-4) Built (fab-fmcms-32, @32a06d933319): Add named four-square and one-square anchors with isolated 44px focus-visible styling; verify all screens, title-off and unchanged gallery scene/script bytes and non-gallery fingerprints.

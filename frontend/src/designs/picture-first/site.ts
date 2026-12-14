@@ -12,6 +12,8 @@ import { renderContentStory } from './templates/content/index.ts';
 import { MappingError, nonblank } from './page-photos.ts';
 import { mapSections, sectionsOf, sitePath } from './sections.ts';
 import { pictureFirstDraws } from './draws.ts';
+import { galleryForAll, galleryPictures } from './gallery.ts';
+import { renderMediaAll } from './templates/media/all.ts';
 
 const esc = (value: string) => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const heading = (page: CmsPage): string => {
@@ -26,7 +28,7 @@ const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.categor
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string; error: MappingError };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-HDR-1, DES-HOM-1, DES-MAP-1, DES-SUB-1, DES-TTL-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-HDR-1, DES-HOM-1, DES-MAP-1, DES-SUB-1, DES-TTL-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
@@ -64,6 +66,14 @@ export async function renderSitePage(input: {
     if (!page) {
       // An unpublished ordinary page remains absent even if a picture has the same path.
       if (input.pages.some(page => page.path === input.path)) return { kind: 'not_found' };
+      const gallery = galleryForAll(input.pages, input.media, input.path);
+      if (gallery) {
+        const [collection, category] = gallery.path.slice(1).split('/');
+        const pictures = checked(collectionLibrary(collection, category));
+        if (pictures.images.length !== galleryPictures(input.media, gallery.path).length) throw new MappingError(`${gallery.path}: invalid picture dimensions`, { reasonCode: 'missing_photo' });
+        // A legacy picture named all stays in the library, but the grid owns its route.
+        return result(await renderMediaAll(site, pictures, { title: heading(gallery), category, galleryPath: gallery.path }, imageUrl, image => mediaPath(itemFor(image)), options));
+      }
       const image = library.images.find(image => mediaPath(itemFor(image)) === input.path);
       if (!image) return { kind: 'not_found' };
       const item = itemFor(image);
