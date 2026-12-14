@@ -15,12 +15,12 @@ test('DES-TPL-1: category success: escaped content/URLs, optional metadata, orde
   const before=structuredClone({site,library,content});
   const seen: string[]=[],asked: string[]=[];
   const html=await renderMediaCategory(site,library,content,i=>{seen.push(i.id);return '/image?x='+hostile;},i=>{asked.push(i.id);return '/contact?x='+hostile;},'/paint');
-  assert.deepEqual(seen,['second','first']);assert.deepEqual(asked,seen);
+  assert.deepEqual(seen,['second','first']);assert.deepEqual(asked,[]);
   assert.deepEqual({site,library,content},before);
   assert.ok(html.includes(`<title>${escaped}</title>`));
   assert.ok(html.includes(`<h1>${escaped}</h1><p>${escaped}</p>`));
   assert.ok(html.includes(`src="/image?x=${escaped}"`));
-  assert.ok(html.includes(`href="/contact?x=${escaped}"`));
+  assert.doesNotMatch(html, /Ask about this piece|g-ask|href="\/contact\?x=/);
   assert.ok(html.includes(`alt="${escaped}" width="20" height="30"`));
   const scenes=html.split('<section data-gallery-layer class="g-stage">').slice(1);
   assert.equal(scenes.length,2);

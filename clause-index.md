@@ -188,11 +188,12 @@ Written in [designs.md, Picture page](frontend/src/designs/designs.md#picture-pa
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-pce-1"></a>[DES-PCE-1](frontend/src/designs/designs.md#des-pce-1) | `0963117dff2f` | Current | Each picture has its own page with its details as the artist wrote them. | [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts), [MediaPieceContent](frontend/src/designs/picture-first/templates/media/index.ts), [mediaPieceTemplate](frontend/src/designs/picture-first/templates/media/index.ts) |
-| <a id="des-pce-2"></a>[DES-PCE-2](frontend/src/designs/designs.md#des-pce-2) | `a55e6a823280` | Current | A visitor can move through the gallery from picture to picture. | [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts), [pieceNeighbours](frontend/src/designs/picture-first/templates/media/index.ts) |
+| <a id="des-pce-2"></a>[DES-PCE-2](frontend/src/designs/designs.md#des-pce-2) | `0f998ca8474f` | Current | A visitor can move through the gallery from picture to picture. | [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [pieceNeighbours](frontend/src/designs/picture-first/templates/media/index.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-pce-3"></a>[DES-PCE-3](frontend/src/designs/designs.md#des-pce-3) | `701cced2992f` | Current | The whole picture is in view on every screen. | [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts) |
 
 History, newest first:
 
+- 2026-12-14 [DES-PCE-2](#des-pce-2) Rebuilt (fab-fmcms-33, @0f998ca8474f): Remove gallery and picture enquiries and obsolete local CSS, retain ignored positional ask callbacks and unchanged neighbours, and verify details plus complete independent base remainders.
 - 2026-11-27 [DES-PCE-1](#des-pce-1) Built (fab-fmcms-6, @0963117dff2f): Added the Picture First picture pages.
 - 2026-11-27 [DES-PCE-2](#des-pce-2) Built (fab-fmcms-6, @231f8585d934): Added the Picture First picture pages.
 - 2026-11-27 [DES-PCE-3](#des-pce-3) Built (fab-fmcms-6, @701cced2992f): Added the Picture First picture pages.
@@ -505,9 +506,10 @@ Written in [designs.md, All pictures](frontend/src/designs/designs.md#all-pictur
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-gal-3"></a>[DES-GAL-3](frontend/src/designs/designs.md#des-gal-3) | `4599b0c4a804` | Current | Each gallery has an "all pictures" page: a still grid of every picture. | [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts), [mediaAllStyles](frontend/src/designs/picture-first/templates/media/all.ts), [galleryForAll](frontend/src/designs/picture-first/gallery.ts), [galleryAllPaths](frontend/src/designs/picture-first/gallery.ts), [galleryPictures](frontend/src/designs/picture-first/gallery.ts), [galleryPicture](frontend/src/designs/picture-first/cms.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
-| <a id="des-gal-4"></a>[DES-GAL-4](frontend/src/designs/designs.md#des-gal-4) | `9f4f2af531cb` | Current | A small four-squares symbol in the nav bar switches between the gallery and its grid. | [renderViewSwitch](frontend/src/designs/picture-first/templates/media/view-switch.ts), [viewSwitchStyles](frontend/src/designs/picture-first/templates/media/view-switch.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts) |
+| <a id="des-gal-4"></a>[DES-GAL-4](frontend/src/designs/designs.md#des-gal-4) | `dca173266771` | Current | A small four-squares symbol in the nav bar switches between the gallery and its grid. | [sharedHeader](frontend/src/designs/picture-first/skin/index.ts), [renderViewSwitch](frontend/src/designs/picture-first/templates/media/view-switch.ts), [viewSwitchStyles](frontend/src/designs/picture-first/templates/media/view-switch.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts) |
 
 History, newest first:
 
 - 2026-12-14 [DES-GAL-3](#des-gal-3) Built (fab-fmcms-32, @4599b0c4a804): Draw still ordered whole-picture grids through visitor, preview and real static exports; reserve new all slugs without rewriting legacy rows, with explicit collision and broken-picture tests.
+- 2026-12-14 [DES-GAL-4](#des-gal-4) Rebuilt (fab-fmcms-33, @dca173266771): Wire outline-only symbols through sharedHeader after Menu with local navigation targets, verify forty Chromium combinations and retain independent complete-document and script comparisons.
 - 2026-12-14 [DES-GAL-4](#des-gal-4) Built (fab-fmcms-32, @32a06d933319): Add named four-square and one-square anchors with isolated 44px focus-visible styling; verify all screens, title-off and unchanged gallery scene/script bytes and non-gallery fingerprints.

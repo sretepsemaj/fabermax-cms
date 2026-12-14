@@ -28,7 +28,7 @@ const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.categor
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string; error: MappingError };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-HDR-1, DES-HOM-1, DES-MAP-1, DES-SUB-1, DES-TTL-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-HDR-1, DES-HOM-1, DES-MAP-1, DES-PCE-2, DES-SUB-1, DES-TTL-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
@@ -54,7 +54,6 @@ export async function renderSitePage(input: {
     for (const image of value.images) if (!nonblank(image.title) || !nonblank(image.alt) || !nonblank(image.original)) throw new MappingError(`picture ${image.id}: missing title, alt or file path`, { reasonCode: 'invalid_value' });
     return value;
   };
-  const ask = pages.find(page => page.template === 'contact')?.path ?? '/';
   const result = (html: string, cmsPage?: CmsPage): SitePageResult => {
     if (cmsPage) {
       const title = [cmsPage.seo_title, input.site.seo_defaults?.title, cmsPage.title, site.name].find(nonblank)!;
@@ -79,7 +78,7 @@ export async function renderSitePage(input: {
       const item = itemFor(image);
       const back = pages.find(page => page.template === 'media' && page.path === `/${item.collection}/${item.category}`)
         ?? pages.find(page => page.template === 'media' && page.path === `/${item.collection}`);
-      return result(await renderMediaPiece(site, checked(collectionLibrary(item.collection!, item.category!)), { image: image.id, backLabel: back ? heading(back) : site.name, backPath: back?.path ?? '/' }, imageUrl, image => mediaPath(itemFor(image)), () => ask, input.path, options));
+      return result(await renderMediaPiece(site, checked(collectionLibrary(item.collection!, item.category!)), { image: image.id, backLabel: back ? heading(back) : site.name, backPath: back?.path ?? '/' }, imageUrl, image => mediaPath(itemFor(image)), undefined, input.path, options));
     }
     const showPageHeader = Array.isArray(page.content) || page.content?.show_page_header !== false;
     if (page.template === 'home' && input.path === '/') {
@@ -127,7 +126,7 @@ export async function renderSitePage(input: {
       const categoryLibrary = checked(collectionLibrary(parts[0], parts[1]));
       if (!categoryLibrary.images.length && input.media.some(item => item.media_type === 'image' && item.media_role === 'media_image' && item.collection === parts[0] && item.category === parts[1] && nonblank(item.slug))) throw new MappingError(`${page.path}: invalid picture dimensions`, { reasonCode: 'missing_photo' });
       const intro = (page.content as { page_header?: { intro?: unknown } })?.page_header?.intro;
-      return result(await renderMediaCategory(site, categoryLibrary,  { title: heading(page), show_page_header: showPageHeader, category: parts[1], links: header?.links, ...(nonblank(intro) ? { intro } : {}) }, imageUrl, () => ask, input.path, options), page);
+      return result(await renderMediaCategory(site, categoryLibrary,  { title: heading(page), show_page_header: showPageHeader, category: parts[1], links: header?.links, ...(nonblank(intro) ? { intro } : {}) }, imageUrl, undefined, input.path, options), page);
     }
     if (page.template === 'content' || page.template === 'contact') {
       const mapped = mapSections(page, library, input.media);

@@ -1,5 +1,6 @@
 import { PICTURE_FIRST_CURVE } from "../motion/curve.ts";
 import base from './base.css.ts';
+import { renderViewSwitch } from '../templates/media/view-switch.ts';
 import Home from './Home.css.ts';
 import Media from './Media.css.ts';
 import Piece from './Piece.css.ts';
@@ -37,9 +38,10 @@ export const pictureFirst = {
     fonts: { display: '"Iowan Old Style", Georgia, serif', ui: '"Avenir Next", "Segoe UI", system-ui, sans-serif' },
   },
   symbols: [],
-  sharedHeader(site: SkinSite, currentPath?: string): string {
+  /** @clause DES-GAL-4 */
+  sharedHeader(site: SkinSite, currentPath?: string, viewSwitch?: { href: string; all: boolean }): string {
     const current = (path: string) => path === currentPath || currentPath?.startsWith(path + '/') === true;
-    return `<header class="s-head">${brand(site)}<nav class="s-nav" aria-label="Pages">${site.nav.map(n => `<a class="wide${current(n.path) ? ' on' : ''}"${current(n.path) ? ' aria-current="page"' : ''} href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}<details class="menu"><summary>Menu</summary><div class="s-menu">${site.nav.map(n => `<a${current(n.path) ? ' class="on" aria-current="page"' : ''} href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}</div></details></nav></header>`;
+    return `<header class="s-head">${brand(site)}<nav class="s-nav" aria-label="Pages">${site.nav.map(n => `<a class="wide${current(n.path) ? ' on' : ''}"${current(n.path) ? ' aria-current="page"' : ''} href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}<details class="menu"><summary>Menu</summary><div class="s-menu">${site.nav.map(n => `<a${current(n.path) ? ' class="on" aria-current="page"' : ''} href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}</div></details>${viewSwitch === undefined ? '' : renderViewSwitch(viewSwitch.href, viewSwitch.all)}</nav></header>`;
   },
   sharedFooter(site: SkinSite): string {
     return `<footer class="s-foot">${site.footerName === false ? '' : name(site)}<nav aria-label="Pages">${links(site)}</nav>${site.tagline === '' ? '' : `<p>${escape(site.tagline)}</p>`}</footer>`;
