@@ -7,6 +7,7 @@ import { getFooterSettings } from '../../footer/public/api';
 import { getSsrApiBaseUrl } from '../../../lib/ssr';
 import { fromSitePath, withoutBasePath, withBasePath } from '../../../lib/publicPath';
 import { renderSitePage } from '../../../designs/picture-first/site';
+import { galleryForAll } from '../../../designs/picture-first/gallery';
 import { renderNotFound } from '../../../designs/picture-first/templates/not-found';
 import { renderAdminBar } from '../../../designs/picture-first/admin-bar';
 import { publicPageHead, pictureGalleryTitle } from '../../../designs/picture-first/public-head';
@@ -20,7 +21,7 @@ export function decodedSitePath(path: string): string {
 
 /** Ordinary opted-in visitors always receive Picture First, even when drawing fails.
  * Visitor snapshot exports fail closed; previews retain portable compatibility results.
- * @clause DES-ALL-1, DES-ALL-2, DES-ALL-4, DES-SWT-3
+ * @clause DES-ALL-1, DES-ALL-2, DES-ALL-4, DES-GAL-3, DES-SWT-3
  */
 export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig | null, path: string): Promise<Response | null> {
   if (site?.identity.page_design !== 'picture_first' || Astro.locals.demoSignupUrl ||
@@ -70,13 +71,15 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
     // Only /collection/category/slug can be a picture address. A missing ordinary
     // page at any other shape is already known absent even if media loading failed.
     const canBePicture = /^\/[^/]+\/[^/]+\/[^/]+$/.test(sitePath);
+    const grid = galleryForAll(pages, media, sitePath);
     if (ordinary && ((knownPage && !knownPage.published) ||
       (loadedPages.status === 'fulfilled' && !page && (!canBePicture ||
-        (loadedMedia.status === 'fulfilled' && !picture))))) return missing();
+        (loadedMedia.status === 'fulfilled' && !picture && !grid))))) return missing();
     if (loadedPages.status === 'rejected') throw loadedPages.reason;
     if (loadedMedia.status === 'rejected') throw loadedMedia.reason;
     if (visitorExport && loadedFooter.status === 'rejected') throw loadedFooter.reason;
-    const canonical = Astro.site ? new URL(fromSitePath(withoutBasePath(Astro.url.pathname)), Astro.site).href : Astro.url.href;
+    const canonical = grid ? new URL(fromSitePath(sitePath), Astro.site ?? Astro.url).href
+      : Astro.site ? new URL(fromSitePath(withoutBasePath(Astro.url.pathname)), Astro.site).href : Astro.url.href;
     if (visitorExport) {
       const drawn = await drawPictureFirstExport({ site, pages, media, footer }, sitePath, canonical);
       return response(drawn.html, drawn.status);

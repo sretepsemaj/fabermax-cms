@@ -9,6 +9,14 @@ status: current
 **Status:** Current
 **Spec:** [Five-screen page designs](../designs.md)
 
+DES-GAL-3/4: nonempty published two-part galleries offer a still `/all` grid and accessible
+SVG view switches. The raw eligibility helper also feeds visitor and export routing, so broken
+pictures fail explicitly. Legacy picture slug `all` is retained in the library, but the grid
+wins that address; it has no separately routed picture page. No shared screen, skin or motion
+rules change. Focused gallery-all routing/browser/visitor/export tests pass, including the
+five-screen, both-motion, JavaScript-off matrix. The one changed gallery fingerprint retains
+its old complete-document assertion after removing exactly the switch markup and CSS.
+
 Portable Picture First package, including `renderMediaPiece`, `MediaPieceContent`,
 `pieceNeighbours` and `mediaPieceTemplate` in templates/media; `Piece` includes an
 optional readonly description. Picture page styling is isolated in skin/Piece.css.ts.
@@ -46,16 +54,17 @@ in the supplied FAS context. Its existing complete-document goldens also passed.
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
+| `gallery.ts` | Current | DES-GAL-3 | Shared raw-picture eligibility and published leaf-gallery grid address resolution/enumeration |
 | `draws.json` | Current | — | Shared nested capability data: new-write policy separate from unchanged rendering compatibility; byte mirror in backend/app/cms |
 | `draws.ts` | Current | DES-ALL-3 | Portable accessors and recursive admin-only projections |
 | `failure.ts` | Current | DES-ALL-2, DES-ALL-4 | Portable owner sentences for structured mapping failures and generic unknown errors |
 | `public-head.ts` | Current | — | Pure public metadata precedence, pieces and canonical passthrough |
-| `site.ts` | Current | DES-ALL-2..3, DES-CON-2, DES-GAL-1..2, DES-HDR-1, DES-HOM-1, DES-MAP-1, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, collection-aware galleries, explicit fallbacks and SEO title precedence |
+| `site.ts` | Current | DES-ALL-2..3, DES-CON-2, DES-GAL-1..3, DES-HDR-1, DES-HOM-1, DES-MAP-1, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, collection-aware galleries, explicit fallbacks and SEO title precedence |
 | `admin-bar.ts` | Current | DES-SWT-3 | Pure escaped member bar markup and scoped styles; adapter owns eligibility |
 | `sections.ts` | Current | DES-ALL-2..3, DES-CON-1..2, DES-MAP-2, DES-ORD-1 | Saved section values, ordered text/links/contact details, typed sections and compatibility checks |
 | `home-photos.ts` | Current | DES-ALL-2, DES-HOM-1 | Strict first-strip own Home photo resolution without gallery eligibility or mutation |
 | `page-photos.ts` | Current | DES-ALL-2, DES-MAP-3 | Isolated pagePhotos resolution, dimensions and alt priority; MappingError |
-| `cms.ts` | Current | DES-CMS-1..3, DES-HDR-1, DES-TPL-5 | Translate public CMS data, preserve nonblank descriptions and select Featured pictures |
+| `cms.ts` | Current | DES-CMS-1..3, DES-GAL-3, DES-HDR-1, DES-TPL-5 | Translate public CMS data, preserve nonblank descriptions and select Featured pictures |
 | `library.ts` | Current | DES-CMS-3, DES-PKG-1, DES-TPL-2, DES-TPL-5 | Portable picture and document types |
 | [motion/](motion/README.md) | Current | DES | Pure curves and standalone browser drivers |
 | [screens/](screens/README.md) | Current | DES | Five-screen registry, resolution and style checks |

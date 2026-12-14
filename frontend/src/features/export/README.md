@@ -15,6 +15,14 @@ The CLI validates the snapshot envelope and export destination, normalizes with 
 snapshot loaders, and draws all unique published pages and eligible pictures. Broken dimensions
 do not erase a required picture; CMS pages take precedence over colliding pictures.
 
+DES-GAL-3: requiredPictureFirstPaths and data.ts both use the portable gallery address helper.
+The existing staged three-part Astro route receives each eligible `all` slug once, including
+legacy picture collisions; Classic/demo enumeration does not gain grids. The grid wins such a
+legacy picture address without rewriting the stored picture. Executed evidence:
+frontend/tests/features/export/gallery-all.test.mjs checks actual route enumeration and the
+real checker; the real backend export/build test additionally verifies prefix-correct grid
+artifacts and offline browser access. Empty, draft and collection pages gain no grid.
+
 Stdout contains exactly one JSON object with `issues`. Drawing failures exit 0 with issues;
 malformed input, crashes and timeouts exit nonzero. Vite has a disposable writable cache,
 no watch/WebSocket listener, and a process deadline. Diagnostics go to stderr.

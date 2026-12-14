@@ -36,6 +36,13 @@ The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py
 | `colors/` | Old-site palette recovery |
 | `web/` | Public web address checks |
 
+DES-GAL-3 address allocation: apply/prepared.py shares media/_paths.py's reserved gallery
+slug `all`. Read-only preparation chooses the normal next suffix using surviving same-tenant,
+same-namespace rows and earlier batch reservations; fresh/replacement/deleted-row semantics
+are retained. This does not rewrite existing rows or change acquisition, redirects or imports
+beyond allocating that reserved address. Executed evidence: backend/tests/services/media/
+test_gallery_all.py covers batch/survivor and fresh preparation without database mutation.
+
 ## Saved runs
 
 ```bash

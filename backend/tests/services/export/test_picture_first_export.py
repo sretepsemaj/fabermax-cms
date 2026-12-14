@@ -165,6 +165,19 @@ def test_real_picture_first_export_final_not_found_and_offline_browser(db, tmp_p
     assert "Page not found" in not_found and 'href="/folio/"' in not_found
     assert "location.replace" not in not_found and 'http-equiv="refresh"' not in not_found
     paths = list(dict.fromkeys([p["path"] for p in data["pages"]] + [f"/{m['collection']}/{m['category']}/{m['slug']}" for m in data["media"] if m.get("media_type") == "image" and m.get("media_role") == "media_image" and m.get("collection") and m.get("category") and m.get("slug")]))
+    # DES-GAL-3: the real stager must build grids, not merely precheck them.
+    galleries = [p for p in data["pages"] if p["published"] and p["template"] == "media"
+                 and len(p["path"].strip("/").split("/")) == 2
+                 and any(f"/{m.get('collection')}/{m.get('category')}" == p["path"]
+                         and m.get("media_role") == "media_image" and m.get("slug") for m in data["media"])]
+    assert galleries
+    paths.extend(p["path"] + "/all" for p in galleries)
+    for gallery in galleries:
+        grid = (repo / gallery["path"].strip("/") / "all/index.html").read_text()
+        assert " — all pictures | " in grid and 'class="g-all"' in grid
+        assert f'href="/folio{gallery["path"]}" aria-label="Back to the gallery"' in grid
+        assert f'https://static.example/folio{gallery["path"]}/all' in grid
+        assert "<script" not in grid and "data-gallery-track" not in grid
     for path in paths:
         html = (repo / path.strip("/") / "index.html").read_text()
         assert 'class="s-head"' in html or 'class="h-head"' in html

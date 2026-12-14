@@ -45,7 +45,18 @@ def test_real_gate_saves_the_checked_snapshot_and_reuses_acquisition(db, tmp_pat
         result = actual(argv, **kwargs)
         assert result.returncode == 0, result.stderr
         html = json.loads(result.stdout)
-        assert html["issues"] == [] and len(html["routes"]) == 14
+        assert html["issues"] == []
+        # DES-GAL-3 adds grids to the shared checker, without changing the fourteen
+        # original pages/pictures or the importer's checked identities.
+        galleries = {f"/{m['collection']}/{m['category']}" for m in data["media"]["items"]
+                     if m.get("media_type") == "image" and m.get("media_role") == "media_image"
+                     and m.get("collection") and m.get("category") and m.get("slug")}
+        grids = {p["path"] + "/all" for p in data["pages"]["items"]
+                 if p["published"] and p["template"] == "media" and p["path"] in galleries}
+        assert grids and grids <= html["routes"].keys()
+        assert len(html["routes"].keys() - grids) == 14
+        for path in grids:
+            assert 'class="g-all"' in html["routes"][path]
         assert "First paragraph in order." in html["routes"]["/about"]
         seen.append(data)
         return result
