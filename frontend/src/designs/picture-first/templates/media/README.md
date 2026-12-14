@@ -13,22 +13,28 @@ status: current
 |---|---|---|---|
 | `index.ts` | Current | DES-GAL-1..2, DES-GAL-4, DES-LNK-1, DES-MOT-1, DES-PCE-1..3, DES-TPL-1..2, DES-TPL-5, DES-TTL-1 | Gallery and picture page declarations and rendering |
 | `all.ts` | Current | DES-GAL-3..4 | Portable still whole-picture grid, intrinsic dimensions, native lazy loading, own metadata and local column rules |
-| `view-switch.ts` | Current | DES-GAL-4 | Accessible SVG anchors and isolated 44px flow-row/focus styles |
+| `view-switch.ts` | Current | DES-GAL-4 | Outline-only nav anchors and navigation-local 44px targets, em-sized symbols and native focus outlines |
 | `header.ts` | Current | DES-GAL-2, DES-LNK-1 | Escaped optional introduction and strict collection/gallery links |
 
 `renderMediaAll` takes the isolated gallery library, existing image/picture URL callbacks and
 page context. Its grid-local 1280px threshold distinguishes the turned tablet from the laptop;
 shared screen rules remain untouched. `renderViewSwitch` emits four squares toward `/all` and
-one square back; neither uses scripts or visible words. The direct `renderMediaCategory` API
-adds nothing unless it has pictures and a routable two-part current address. Existing scenes,
-words, images and serialized motion scripts are unchanged. `gallery-all.test.ts` and
+one square back, both outline-only; neither uses scripts or visible words. `pictureFirst.sharedHeader`
+appends the anchor after Menu, outside its fold. The direct `renderMediaCategory` API
+adds a switch only with pictures and a routable two-part current address. All remaining scenes,
+words, images and serialized motion scripts are unchanged after removing the enquiry paragraphs. `gallery-all.test.ts` and
 `gallery-all-screens.test.ts` under frontend/tests/designs/picture-first verify these contracts,
-including title-off, all five screens, both motion preferences and JavaScript disabled.
+including title-off, all five screens, both motion and colour preferences, JavaScript disabled
+and open Menu. Styles are emitted only into gallery/grid documents with a switch.
 
 `mediaPieceTemplate` declares Media/piece with required `image`, `backLabel`, `backPath`
 string slots. `MediaPieceContent` is its portable input. `renderMediaPiece(site, library,
-content, imageUrl, pieceUrl, askUrl, currentPath?)` returns a complete document;
-callers own URLs. `pieceNeighbours(library, id)` returns original previous/next
+content, imageUrl, pieceUrl, askUrl?, currentPath?, options?)` returns a complete document;
+callers own URLs. `renderMediaCategory(site, library, content, imageUrl, askUrl?, currentPath?, options?)`
+retains the same positional API. Both `askUrl` parameters are ignored optional compatibility
+slots, never invoked; pass `undefined` to reach the unchanged current-path/options slots.
+Neither renderer offers per-picture enquiries. Gallery, grid and picture documents filter the
+exact obsolete enquiry CSS rule locally; shared base CSS is unchanged. `pieceNeighbours(library, id)` returns original previous/next
 same-category pieces in library order, without wrapping. Unknown IDs and missing
 pieces are errors. Details preserve artist text in size, medium, price, description
 order; empty details still have a page. `backPath` must be an absolute site path.
@@ -45,4 +51,5 @@ Executed evidence: frontend/tests/designs/picture-first/collection-header.test.t
 five-screen drawing, both motion settings, safety, callbacks and byte equality),
 frontend/tests/features/pages/admin/page-title-editor.test.ts (real form/action add/edit/remove
 and save), frontend/tests/designs/picture-first/home-gallery.test.ts and
-frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts (unchanged goldens).
+frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts (unchanged unrelated
+goldens; gallery/picture changes separately compare complete preserved-base remainders).

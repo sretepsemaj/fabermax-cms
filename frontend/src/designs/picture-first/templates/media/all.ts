@@ -3,7 +3,7 @@ import { pictureFirst, type SkinSite } from '../../skin/index.ts';
 import { screensCss } from '../../screens/screens.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';
 import { pageContext, type PageOptions } from '../page-head.ts';
-import { renderViewSwitch, viewSwitchStyles } from './view-switch.ts';
+import { viewSwitchStyles } from './view-switch.ts';
 
 const escape = (value: string) => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const text = (value: string) => { if (typeof value !== 'string' || !value.trim()) throw Error('MediaAll: missing picture value'); return escape(value); };
@@ -39,6 +39,8 @@ export async function renderMediaAll(site: SkinSite, library: Library, content: 
   const description = `All pictures in ${content.title}, by ${site.name}. Select a picture to see its details.`;
   const path = `${content.galleryPath}/all`;
   const head = { ...options?.head, title, description, ogTitle: title, ogDescription: description, canonical: options?.head?.canonical ?? options?.href?.(path) ?? path, ogUrl: options?.head?.canonical ?? options?.href?.(path) ?? path };
-  const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + viewSwitchStyles + mediaAllStyles);
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, content.galleryPath)}${renderViewSwitch(content.galleryPath, false)}<section class="s-title"><h1>${text(content.title)} — all pictures</h1></section><main class="g-all">${tiles}</main>${pictureFirst.sharedFooter(site)}</body></html>`, { ...options, head });
+  // The still gallery also omits enquiry CSS, without changing the shared stylesheet.
+  const base = pictureFirst.styles.base.replace('.g-ask { margin: 0.5rem 0 0; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; }\n', '');
+  const css = resolveScreenMedia(screensCss() + base + viewSwitchStyles + mediaAllStyles);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, content.galleryPath, { href: content.galleryPath, all: false })}<section class="s-title"><h1>${text(content.title)} — all pictures</h1></section><main class="g-all">${tiles}</main>${pictureFirst.sharedFooter(site)}</body></html>`, { ...options, head });
 }

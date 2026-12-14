@@ -188,11 +188,12 @@ Written in [designs.md, Picture page](frontend/src/designs/designs.md#picture-pa
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-pce-1"></a>[DES-PCE-1](frontend/src/designs/designs.md#des-pce-1) | `0963117dff2f` | Current | Each picture has its own page with its details as the artist wrote them. | [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts), [MediaPieceContent](frontend/src/designs/picture-first/templates/media/index.ts), [mediaPieceTemplate](frontend/src/designs/picture-first/templates/media/index.ts) |
-| <a id="des-pce-2"></a>[DES-PCE-2](frontend/src/designs/designs.md#des-pce-2) | `231f8585d934` | Current | A visitor can move through the gallery and ask about a picture. | [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts), [pieceNeighbours](frontend/src/designs/picture-first/templates/media/index.ts) |
+| <a id="des-pce-2"></a>[DES-PCE-2](frontend/src/designs/designs.md#des-pce-2) | `0f998ca8474f` | Current | A visitor can move through the gallery from picture to picture. | [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [pieceNeighbours](frontend/src/designs/picture-first/templates/media/index.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-pce-3"></a>[DES-PCE-3](frontend/src/designs/designs.md#des-pce-3) | `701cced2992f` | Current | The whole picture is in view on every screen. | [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts) |
 
 History, newest first:
 
+- 2026-12-14 [DES-PCE-2](#des-pce-2) Rebuilt (fab-fmcms-33, @0f998ca8474f): Remove gallery and picture enquiries and obsolete local CSS, retain ignored positional ask callbacks and unchanged neighbours, and verify details plus complete independent base remainders.
 - 2026-11-27 [DES-PCE-1](#des-pce-1) Built (fab-fmcms-6, @0963117dff2f): Added the Picture First picture pages.
 - 2026-11-27 [DES-PCE-2](#des-pce-2) Built (fab-fmcms-6, @231f8585d934): Added the Picture First picture pages.
 - 2026-11-27 [DES-PCE-3](#des-pce-3) Built (fab-fmcms-6, @701cced2992f): Added the Picture First picture pages.
@@ -230,7 +231,7 @@ Written in [designs.md, Pages from the CMS](frontend/src/designs/designs.md#page
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-map-1"></a>[DES-MAP-1](frontend/src/designs/designs.md#des-map-1) | `3d2a9d0e9fa5` | Current | Each public page of a Picture First site has its Picture First page. | [renderSitePage](frontend/src/designs/picture-first/site.ts) |
+| <a id="des-map-1"></a>[DES-MAP-1](frontend/src/designs/designs.md#des-map-1) | `c3db99d894ef` | Current | Each public page of a Picture First site has its Picture First page. | [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-map-2"></a>[DES-MAP-2](frontend/src/designs/designs.md#des-map-2) | `37fb0284d7f9` | Current | A page shows what the CMS holds, nothing invented and nothing dropped. | [mapSections](frontend/src/designs/picture-first/sections.ts) |
 | <a id="des-map-3"></a>[DES-MAP-3](frontend/src/designs/designs.md#des-map-3) | `e2aa96cc8a79` | Current | Section photos are drawn like gallery pictures, but never shown as pieces. | [pagePhotos](frontend/src/designs/picture-first/page-photos.ts) |
 | <a id="des-tpl-3"></a>[DES-TPL-3](frontend/src/designs/designs.md#des-tpl-3) | `f83cda42953f` | Current | Story and contact pages fit any amount of content. | [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [bodyHtml](frontend/src/designs/picture-first/templates/content/text.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts) |
@@ -422,7 +423,7 @@ Written in [designs.md, Picture First everywhere](frontend/src/designs/designs.m
 | <a id="des-all-2"></a>[DES-ALL-2](frontend/src/designs/designs.md#des-all-2) | `b6f44725d183` | Current | When a page cannot be drawn, everyone who needs to know is told. | [MappingError](frontend/src/designs/picture-first/page-photos.ts), [pagePhotos](frontend/src/designs/picture-first/page-photos.ts), [ownerFailureMessage](frontend/src/designs/picture-first/failure.ts), [mapSections](frontend/src/designs/picture-first/sections.ts), [sectionsOf](frontend/src/designs/picture-first/sections.ts), [mappedLink](frontend/src/designs/picture-first/sections.ts), [homePhotos](frontend/src/designs/picture-first/home-photos.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts), [SitePageResult](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-all-3"></a>[DES-ALL-3](frontend/src/designs/designs.md#des-all-3) | `cb165f91e7b0` | Current | The admin offers only what Picture First draws. | [pictureFirstDraws](frontend/src/designs/picture-first/draws.ts), [sectionDraws](frontend/src/designs/picture-first/draws.ts), [projectDrawn](frontend/src/designs/picture-first/draws.ts), [projectSection](frontend/src/designs/picture-first/draws.ts), [projectMedia](frontend/src/designs/picture-first/draws.ts), [mapSections](frontend/src/designs/picture-first/sections.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-all-4"></a>[DES-ALL-4](frontend/src/designs/designs.md#des-all-4) | `5bf1ab290df2` | Current | A Picture First site's export is all Picture First. | [ownerFailureMessage](frontend/src/designs/picture-first/failure.ts) |
-| <a id="des-tpl-6"></a>[DES-TPL-6](frontend/src/designs/designs.md#des-tpl-6) | `baf538f78265` | Planned | Pages use three templates: home, media and content. | — |
+| <a id="des-tpl-6"></a>[DES-TPL-6](frontend/src/designs/designs.md#des-tpl-6) | `6c14779d0a59` | Planned | Pages use three templates: home, media and content. | — |
 
 History, newest first:
 
@@ -505,9 +506,10 @@ Written in [designs.md, All pictures](frontend/src/designs/designs.md#all-pictur
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-gal-3"></a>[DES-GAL-3](frontend/src/designs/designs.md#des-gal-3) | `4599b0c4a804` | Current | Each gallery has an "all pictures" page: a still grid of every picture. | [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts), [mediaAllStyles](frontend/src/designs/picture-first/templates/media/all.ts), [galleryForAll](frontend/src/designs/picture-first/gallery.ts), [galleryAllPaths](frontend/src/designs/picture-first/gallery.ts), [galleryPictures](frontend/src/designs/picture-first/gallery.ts), [galleryPicture](frontend/src/designs/picture-first/cms.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
-| <a id="des-gal-4"></a>[DES-GAL-4](frontend/src/designs/designs.md#des-gal-4) | `32a06d933319` | Current | A small four-squares symbol switches between the gallery and its grid. | [renderViewSwitch](frontend/src/designs/picture-first/templates/media/view-switch.ts), [viewSwitchStyles](frontend/src/designs/picture-first/templates/media/view-switch.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts) |
+| <a id="des-gal-4"></a>[DES-GAL-4](frontend/src/designs/designs.md#des-gal-4) | `dca173266771` | Current | A small four-squares symbol in the nav bar switches between the gallery and its grid. | [sharedHeader](frontend/src/designs/picture-first/skin/index.ts), [renderViewSwitch](frontend/src/designs/picture-first/templates/media/view-switch.ts), [viewSwitchStyles](frontend/src/designs/picture-first/templates/media/view-switch.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts) |
 
 History, newest first:
 
 - 2026-12-14 [DES-GAL-3](#des-gal-3) Built (fab-fmcms-32, @4599b0c4a804): Draw still ordered whole-picture grids through visitor, preview and real static exports; reserve new all slugs without rewriting legacy rows, with explicit collision and broken-picture tests.
+- 2026-12-14 [DES-GAL-4](#des-gal-4) Rebuilt (fab-fmcms-33, @dca173266771): Wire outline-only symbols through sharedHeader after Menu with local navigation targets, verify forty Chromium combinations and retain independent complete-document and script comparisons.
 - 2026-12-14 [DES-GAL-4](#des-gal-4) Built (fab-fmcms-32, @32a06d933319): Add named four-square and one-square anchors with isolated 44px focus-visible styling; verify all screens, title-off and unchanged gallery scene/script bytes and non-gallery fingerprints.

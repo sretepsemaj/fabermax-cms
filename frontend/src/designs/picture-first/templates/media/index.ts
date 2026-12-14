@@ -2,7 +2,7 @@ import { pageContext, type PageOptions } from '../page-head.ts';
 import { inlineHtml } from '../content/text.ts';
 import { headerIntro, headerLinks, type MediaHeaderLink } from './header.ts';
 import { hiddenTitleStyles } from '../title.ts';
-import { renderViewSwitch, viewSwitchStyles } from './view-switch.ts';
+import { viewSwitchStyles } from './view-switch.ts';
 import { screensCss } from '../../screens/screens.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';
 import { pictureFirst, type SkinSite } from '../../skin/index.ts';
@@ -38,8 +38,13 @@ export function pieceNeighbours(library: Library, id: string): { previous?: Libr
   return { ...(index > 0 ? { previous: images[index - 1] } : {}), ...(index + 1 < images.length ? { next: images[index + 1] } : {}) };
 }
 
-/** @clause DES-PCE-1, DES-PCE-2, DES-PCE-3 */
-export async function renderMediaPiece(site: SkinSite, library: Library, content: MediaPieceContent, imageUrl: (image: LibraryImage) => string, pieceUrl: (image: LibraryImage) => string, askUrl: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
+// Remove only the obsolete enquiry rule locally; unrelated documents retain base bytes.
+const withoutEnquiry = (css: string) => css.replace('.g-ask { margin: 0.5rem 0 0; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; }\n', '');
+
+/** askUrl is an ignored optional positional compatibility slot; never invoked.
+ * @clause DES-PCE-1, DES-PCE-2, DES-PCE-3
+ */
+export async function renderMediaPiece(site: SkinSite, library: Library, content: MediaPieceContent, imageUrl: (image: LibraryImage) => string, pieceUrl: (image: LibraryImage) => string, askUrl?: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(mediaPieceTemplate, content);
   if (diagnostics.length) throw new Error(diagnostics.map(d => d.message).join('; '));
   text(content.image, 'image'); text(content.backLabel, 'backLabel');
@@ -48,12 +53,12 @@ export async function renderMediaPiece(site: SkinSite, library: Library, content
   const image = selectedPiece(library, content.image), field = `image ${image.id}`;
   text(image.id, `${field}.id`); text(image.title, `${field}.title`); text(image.alt, `${field}.alt`);
   for (const key of ['width', 'height'] as const) if (!Number.isInteger(image[key]) || image[key] <= 0) throw new Error(`Media: invalid ${field}.${key}`);
-  const src = text(imageUrl(image), `${field}.imageUrl`), ask = text(askUrl(image), `${field}.askUrl`);
+  const src = text(imageUrl(image), `${field}.imageUrl`);
   const { previous, next } = pieceNeighbours(library, image.id);
   const link = (value: LibraryImage | undefined, label: string) => value ? `<a href="${escape(text(pieceUrl(value), `image ${value.id}.pieceUrl`))}">${label}</a>` : '';
   const details = [image.piece!.size, image.piece!.medium, image.piece!.price, image.piece!.description].filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
-  const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Piece);
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(image.title)} — ${escape(site.name)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<main class="p-piece"><figure class="p-photo"><img src="${escape(src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"></figure><div class="p-words"><h1>${escape(image.title)}</h1>${details.map(value => `<p>${escape(value)}</p>`).join('')}<p><a href="${escape(ask)}">Ask about this piece →</a></p><nav>${link(previous, '← Previous')} ${link(next, 'Next →')}</nav><p><a href="${escape(path)}">Back to ${escape(content.backLabel)}</a></p></div></main>${pictureFirst.sharedFooter(site)}</body></html>`, options);
+  const css = resolveScreenMedia(screensCss() + withoutEnquiry(pictureFirst.styles.base) + pictureFirst.styles.Piece);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(image.title)} — ${escape(site.name)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<main class="p-piece"><figure class="p-photo"><img src="${escape(src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"></figure><div class="p-words"><h1>${escape(image.title)}</h1>${details.map(value => `<p>${escape(value)}</p>`).join('')}<nav>${link(previous, '← Previous')} ${link(next, 'Next →')}</nav><p><a href="${escape(path)}">Back to ${escape(content.backLabel)}</a></p></div></main>${pictureFirst.sharedFooter(site)}</body></html>`, options);
 }
 
 /** @clause DES-PCE-1 */
@@ -83,10 +88,10 @@ const text = (value: unknown, field: string): string => {
 };
 
 /** Render all matching pieces, or title/chrome alone for an empty category.
- * URL routing policy belongs to the caller.
- * @clause DES-GAL-1, DES-GAL-2, DES-GAL-4, DES-LNK-1, DES-MOT-1, DES-TPL-1, DES-TPL-2, DES-TPL-5, DES-TTL-1
+ * URL routing policy belongs to the caller. askUrl is an ignored optional legacy slot.
+ * @clause DES-GAL-1, DES-GAL-2, DES-GAL-4, DES-LNK-1, DES-MOT-1, DES-PCE-2, DES-TPL-1, DES-TPL-2, DES-TPL-5, DES-TTL-1
  */
-export async function renderMediaCategory(site: SkinSite, library: Library, content: MediaCategoryContent, imageUrl: (image: LibraryImage) => string, askUrl: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
+export async function renderMediaCategory(site: SkinSite, library: Library, content: MediaCategoryContent, imageUrl: (image: LibraryImage) => string, askUrl?: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(mediaCategoryTemplate, content);
   if (diagnostics.length) throw new Error(diagnostics.map(d => d.message).join('; '));
   text(content.title, 'title'); text(content.category, 'category');
@@ -100,13 +105,13 @@ export async function renderMediaCategory(site: SkinSite, library: Library, cont
     if (!image.piece || typeof image.piece !== 'object' || Array.isArray(image.piece)) throw new Error(`Media: invalid ${field}.piece`);
     const metadata = [image.piece.medium, image.piece.size, image.piece.price]
       .filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
-    const src = text(imageUrl(image), `${field}.imageUrl`), ask = text(askUrl(image), `${field}.askUrl`);
-    return `<section data-gallery-layer class="g-stage"><figure class="g-photo"><img src="${escape(src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"></figure><div class="g-words"><p class="g-eyebrow">${escape(image.categoryLabel ?? content.category)}</p><h2>${escape(image.title)}</h2>${metadata.map(value => `<p class="g-meta">${escape(value)}</p>`).join('')}<p class="g-ask"><a href="${escape(ask)}">Ask about this piece →</a></p></div></section>`;
+    const src = text(imageUrl(image), `${field}.imageUrl`);
+    return `<section data-gallery-layer class="g-stage"><figure class="g-photo"><img src="${escape(src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"></figure><div class="g-words"><p class="g-eyebrow">${escape(image.categoryLabel ?? content.category)}</p><h2>${escape(image.title)}</h2>${metadata.map(value => `<p class="g-meta">${escape(value)}</p>`).join('')}</div></section>`;
   }).join('');
   const titleOff = content.show_page_header === false;
   const switchPath = scenes && currentPath && /^\/(?:[A-Za-z0-9_~.\-]+)\/(?:[A-Za-z0-9_~.\-]+)\/?$/.test(currentPath) && currentPath.split('/').every(part => part !== '.' && part !== '..') ? `${currentPath.replace(/\/$/, '')}/all` : undefined;
-  const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + galleryCss + (titleOff ? hiddenTitleStyles : '') + (switchPath ? viewSwitchStyles : ''));
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}${switchPath ? renderViewSwitch(switchPath, true) : ''}<section class="s-title${titleOff && !content.intro?.trim() && !links ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${escape(content.title)}</h1>${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${inlineHtml(content.intro)}</p>`}${links}</section>${scenes ? `<main data-gallery-track><div data-gallery-stage>${scenes}</div></main>` : '<main></main>'}${pictureFirst.sharedFooter(site)}${scenes ? `<script>${galleryScrollScript()}</script>` : ''}</body></html>`, options);
+  const css = resolveScreenMedia(screensCss() + withoutEnquiry(pictureFirst.styles.base) + galleryCss + (titleOff ? hiddenTitleStyles : '') + (switchPath ? viewSwitchStyles : ''));
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath, switchPath ? { href: switchPath, all: true } : undefined)}<section class="s-title${titleOff && !content.intro?.trim() && !links ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${escape(content.title)}</h1>${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${inlineHtml(content.intro)}</p>`}${links}</section>${scenes ? `<main data-gallery-track><div data-gallery-stage>${scenes}</div></main>` : '<main></main>'}${pictureFirst.sharedFooter(site)}${scenes ? `<script>${galleryScrollScript()}</script>` : ''}</body></html>`, options);
 }
 
 /** Render ordered covers with ordinary, unchanged site links.

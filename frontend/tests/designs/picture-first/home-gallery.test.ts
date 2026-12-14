@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { renderSitePage } from '../../../src/designs/picture-first/site.ts';
 import { renderMediaIndex } from '../../../src/designs/picture-first/templates/media/index.ts';
 import { fromCms } from '../../../src/designs/picture-first/cms.ts';
-import { renderViewSwitch, viewSwitchStyles } from '../../../src/designs/picture-first/templates/media/view-switch.ts';
+import { baseSite, assertDocument } from './navigation-base.ts';
 import { fixture, own, strip, at, html, slides, emptyGallery, emptyPath, emptyTitle, emptyIntro, children, decode } from './home-gallery-fixture.ts';
 
 // Full-document hashes captured from the untouched contract base before implementation.
@@ -14,10 +14,11 @@ test('DES-TPL-1 DES-CMS-2: complete base Featured, pictured index and category b
     const document = await html(fixture, path);
     const hash = (value: string) => createHash('sha256').update(value).digest('hex');
     if (path === '/pastels/landscapes') {
-      // fab-fmcms-32: only this routable nonempty gallery acquires the symbol.
-      // Keep the original complete-document oracle after removing exactly those additions.
-      assert.equal(hash(document), '451d273d86eda0a10ea7c0d2836b11db69cb6dbf5cafb7370283372ced9dc5a0');
-      assert.equal(hash(document.replace(viewSwitchStyles, '').replace(renderViewSwitch(path + '/all', true), '')), digest);
+      const original = await baseSite.renderSitePage({ ...fixture, path });
+      assert.equal(original.kind, 'page');
+      assert.equal(hash(original.html), '451d273d86eda0a10ea7c0d2836b11db69cb6dbf5cafb7370283372ced9dc5a0');
+      assert.equal(hash(document), '0ea9d3e79531bdb0536655d5e1aa88015b3331d3f39b4532a9881dd62410967b');
+      assertDocument(document, original.html);
     } else assert.equal(hash(document), digest);
   }
   const data = structuredClone(fixture); at(data, '/').content.sections.unshift(strip([]));

@@ -50,7 +50,7 @@ test('DES-MOT-1 DES-SCR-1: fine-step gallery and complete Home cycle on five scr
     for(const [n,item]of state.items.entries()) {
       const expected=paintings[n];assert.ok(item.loaded);assert.equal(item.alt,expected.alt_text||expected.title);assert.equal(item.fit,'contain');
       for(const text of [expected.title,expected.materials.join(', '),expected.size,expected.price].filter(Boolean))assert.ok(item.text.includes(text),'Lost detail '+text);
-      assert.ok(item.links.some(([label,href])=>label.includes('Ask about this piece')&&href==='/contact'));
+      assert.ok(!item.links.some(([label])=>label.includes('Ask about this piece')));
     }
   };
   const compact=async(page:Page,size:ScreenCase['size'])=>{

@@ -123,14 +123,16 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/templates
 
 ### DES-PCE-2
 
-**A visitor can move through the gallery and ask about a picture.**
+**A visitor can move through the gallery from picture to picture.**
 A picture page MUST link to the previous and next picture of the same gallery, in the gallery's
-order, leaving out the link that does not exist at either end; MUST link back to its gallery; and
-MUST offer "Ask about this piece" for that picture.
+order, leaving out the link that does not exist at either end, and MUST link back to its gallery.
+Neither a picture page nor a picture shown in a gallery may offer a way to ask about that
+picture (no "Ask about this piece"), on any site.
 
-*Why:* visitors browse picture to picture, and the inquiry is what the site is for.
+*Why:* visitors browse picture to picture; the operator does not want a question on every
+painting, and the Contact page in the menu is the way to get in touch.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaPiece`, `pieceNeighbours` · Verified by: `frontend/tests/designs/picture-first/templates/media-piece.test.ts` "DES-PCE-2: original neighbours skip other categories and absent pieces without wrapping"
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaPiece`, `renderMediaCategory`, `pieceNeighbours` (enquiries removed and exact obsolete CSS filtered locally); `frontend/src/designs/picture-first/site.ts` `renderSitePage` (no contact-path computation or ask callbacks) · Spans: `frontend/src/features/pages/public`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/templates/media-piece.test.ts` (details, escaping, ignored callbacks and unchanged neighbours); `frontend/tests/designs/picture-first/gallery-all.test.ts` (synthetic first/middle/last navigation, all details, prefixes, absence on galleries and pictures, complete independent base remainders); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts`, `frontend/tests/designs/picture-first/home-gallery.test.ts` (updated gallery/picture fingerprints retain complete-document comparisons after exact authorized removals, with separate script strings); `frontend/tests/designs/picture-first/gallery-all-screens.test.ts`, `frontend/tests/designs/picture-first/templates/piece-screens.test.ts`, `frontend/tests/designs/picture-first/templates/flow-screens.test.ts` (Chromium navigation, whole pictures and retained gallery motion). The ignored optional `askUrl` compatibility slots retain the following `currentPath` and `options` positions. All named tests executed and passed. Base provenance: verbatim supplied pre-edit sources in `frontend/tests/fixtures/nav-base`, captured before editing because task-worktree Git metadata was unavailable; both sides render through the same Node type-stripping loader.
 
 ### DES-PCE-3
 
@@ -223,7 +225,7 @@ never select it. Other Home sections are not drawn. A gallery page with gallery 
 becomes the gallery index, with those published pages in menu order and each cover the first
 picture of its gallery, retaining empty galleries by name without a cover; any other gallery page
 becomes its gallery; a gallery picture's path becomes its picture page, linking back to its
-gallery and asking through the contact page; a content page becomes a story page; a contact page
+gallery; a content page becomes a story page; a contact page
 uses the same story drawing with its ordered optional contact sections (DES-CON-2), retaining the
 CMS contact template. A missing public address gets the Picture First not-found page. A page
 the designs cannot draw faithfully is reported and gets its kept copy, or the Picture First
@@ -732,15 +734,13 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/failure.t
 Every page MUST use the home, media or content template. Each existing contact page MUST become a
 content page whose contact block, contact details and other sections become one contact section
 (DES-CON-1) and its other sections, in the same order, losing nothing; Mary's Contact page
-included. The admin MUST no longer offer the contact template. Picture pages ask through the first
-published page that holds a contact section.
+included. The admin MUST no longer offer the contact template.
 
 *Why:* the operator wants content pages to do the heavy lifting for every site, and one fewer
 template means one fewer set of special rules to break.
 
 When built, the same run updates the rules this changes, so none goes stale:
-[DES-MAP-1](#des-map-1) drops "a contact page becomes the contact page" and asks through the
-first page with a contact section; [DES-MAP-2](#des-map-2) covers content pages only, its contact
+[DES-MAP-1](#des-map-1) drops "a contact page becomes the contact page"; [DES-MAP-2](#des-map-2) covers content pages only, its contact
 details moving into [DES-CON-1](#des-con-1); [DES-TPL-1](#des-tpl-1), [DES-TPL-3](#des-tpl-3),
 [DES-SUB-1](#des-sub-1) and [DES-CNT-2](#des-cnt-2) say "content page" instead of "story or
 contact page".
@@ -896,28 +896,18 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/templates
 
 ### DES-GAL-4
 
-**A small four-squares symbol switches between the gallery and its grid.**
-A gallery page with pictures MUST show, at its top on all five screens, a small symbol of four
-squares (two by two) and no word, linking to its "all pictures" page (DES-GAL-3). The "all
-pictures" page MUST show, in the same place, a symbol of one square linking back to the gallery
-page. Each symbol MUST carry a name for screen readers and a hover tooltip ("View all pictures",
-"Back to the gallery"), be easy to tap on a phone, and leave the gallery's pictures, words and
-motion exactly as drawn today.
+**A small four-squares symbol in the nav bar switches between the gallery and its grid.**
+A gallery page with pictures MUST show, in the nav bar after the last menu link, a small symbol
+of four open squares (two by two, outline only, no fill) and no word, linking to its "all
+pictures" page (DES-GAL-3). The "all pictures" page MUST show, in the same place, one open square
+linking back to the gallery page. The symbols MUST be drawn in the same colour and line weight as
+the nav bar's writing, in light and dark mode, and react to hover and keyboard focus as the nav
+links do. On a screen where the menu links fold into Menu (DES-HDR-1), the symbol MUST stay
+visible beside Menu, not inside it. No other page shows a symbol. Each symbol MUST carry a name
+for screen readers and a hover tooltip ("View all pictures", "Back to the gallery"), be easy to
+tap on a phone, and leave the gallery's pictures, words and motion exactly as drawn today.
 
-*Why:* the operator wants the way to the grid to be small and quiet, not a word competing with
-the paintings.
+*Why:* the operator wants the way to the grid to be small and quiet, part of the navigation
+rather than a black mark or a word competing with the paintings.
 
-The symbols occupy their own 44px flow row immediately after the normal header, before the
-title, so neither title visibility nor scene motion controls them. No destination is invented
-for the legacy direct category renderer without a two-part current gallery address.
-Only symbol markup and its conditional isolated CSS are added to existing category output.
-The single updated complete-document fingerprint in home-gallery.test.ts is the routable,
-nonempty /pastels/landscapes case; the original hash is still asserted after removing exactly
-those two additions. The existing title-off screen test subtracts only that measured 44px
-switch row; its zero-height hidden title assertion and collection geometry stay unchanged.
-Home and collection hashes, picture/content/contact fingerprints and
-complete motion scripts remain unchanged. A direct comparison with the preserved pre-edit
-source found 13 byte-identical Mary documents and four gallery documents differing only by
-those additions (giclees, landscapes, small-landscapes and desert-landscapes).
-
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/view-switch.ts` `renderViewSwitch`, `viewSwitchStyles`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/media/all.ts` `renderMediaAll` · Spans: `frontend/src/features/pages/public`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/gallery-all.test.ts` (legacy API and exact additive markup/CSS, complete script bytes); `frontend/tests/designs/picture-first/gallery-all-screens.test.ts` (both named/titled SVG links, shape counts, 44px targets, focus visibility, no overlap, same position and hidden gallery title at all twenty screen/motion/JavaScript cases); `frontend/tests/designs/picture-first/home-gallery.test.ts` (reviewed gallery-only fingerprint and unchanged base remainder); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts`, `frontend/tests/designs/picture-first/picture-order.test.ts`, `frontend/tests/designs/picture-first/page-title.test.ts` (unchanged complete-document fingerprints and title behavior). All named tests executed and passed; shared skin, screen and motion source directories compare byte-for-byte with the preserved base.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `sharedHeader` (optional third argument, last anchor outside Menu; omission preserves complete header bytes); `frontend/src/designs/picture-first/templates/media/view-switch.ts` `renderViewSwitch`, `viewSwitchStyles` (named/titled outline SVG anchors, em-sized drawing and navigation-local 44px targets without a content row); `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/media/all.ts` `renderMediaAll` · Spans: `frontend/src/features/pages/public`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/gallery-all.test.ts` (absent/present header argument, escaping, last-position anchors, eligibility, independent complete gallery/grid/picture remainders and unchanged script strings); `frontend/tests/designs/picture-first/gallery-all-screens.test.ts` (Chromium at five exact sizes, both motion and colour preferences, JavaScript on/off: forty combinations with open phone Menu, outline shapes, nav colour, text scale, targets, hover/focus, no overlaps/overflow, title-off and retained grid order/whole-image/Back checks); `frontend/tests/designs/picture-first/home-gallery.test.ts`, `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (updated fingerprints with exact authorized removals against preserved base); `frontend/tests/designs/picture-first/picture-order.test.ts`, `frontend/tests/designs/picture-first/page-title.test.ts`, `frontend/tests/designs/picture-first/skin/header.test.ts` (unchanged unrelated documents and title/header behavior). All named tests executed and passed. Verbatim pre-edit source fixtures in `frontend/tests/fixtures/nav-base` use the same Node loader on both sides; shared stylesheet, screen and motion sources remain unchanged, while `skin/index.ts` supplies the new wiring.
