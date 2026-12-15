@@ -14,6 +14,10 @@ from app.services.export.manifest import latest_export_run
 from app.services.export.targets import get_publish_target
 from app.services.sites.stage import may_go_public, site_not_public_yet
 
+# Local git steps are quick; talking to GitHub moves a whole site's pictures and can be slow.
+LOCAL_GIT_TIMEOUT_SECONDS = 120
+REMOTE_GIT_TIMEOUT_SECONDS = 600
+
 
 class ExportPublishError(RuntimeError):
     """A publish failure with a message that is safe to show the user.
@@ -100,7 +104,14 @@ def push_repo_to_remote(
         shutil.rmtree(publish_root)
     publish_root.parent.mkdir(parents=True, exist_ok=True)
     env = _git_env(private_key_path)
-    _run_git(["git", "clone", remote_url, str(publish_root)], cwd=repo_path, env=env)
+    # Only the latest version is needed: every publish replaces the whole tree, and a full
+    # clone grows with each publish because the history keeps every earlier set of pictures.
+    _run_git(
+        ["git", "clone", "--depth", "1", "--single-branch", "--no-tags", remote_url, str(publish_root)],
+        cwd=repo_path,
+        env=env,
+        timeout=REMOTE_GIT_TIMEOUT_SECONDS,
+    )
     _run_git(["git", "checkout", "-B", branch], cwd=publish_root, env=env)
     _replace_tree(repo_path, publish_root)
     if custom_domain:
@@ -112,7 +123,7 @@ def push_repo_to_remote(
         return ExportPublishResult(status="unchanged", message="GitHub repository already matches the latest export. No new commit was pushed. Check GitHub Pages for deployment status.", blockers=[], run_id=run.id, repo_path=str(repo_path), remote_url=remote_url, branch=branch)
     _run_git(["git", "-c", "user.name=FaberMax Deploy", "-c", "user.email=deploy@fabermax.local", "commit", "-m", f"Publish CMS export {run.id}"], cwd=publish_root, env=env)
     commit = _run_git(["git", "rev-parse", "HEAD"], cwd=publish_root, env=env).strip()
-    _run_git(["git", "push", "origin", branch], cwd=publish_root, env=env)
+    _run_git(["git", "push", "origin", branch], cwd=publish_root, env=env, timeout=REMOTE_GIT_TIMEOUT_SECONDS)
     return ExportPublishResult(status="published", message="Export pushed to GitHub. Check GitHub Pages for deployment status.", blockers=[], run_id=run.id, repo_path=str(repo_path), remote_url=remote_url, branch=branch, commit=commit)
 
 
@@ -150,8 +161,15 @@ def _git_env(private_key_path: Path) -> dict[str, str]:
     return dict(os.environ)
 
 
-def _run_git(command: list[str], *, cwd: Path, env: dict[str, str]) -> str:
-    result = subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True, check=False, timeout=120)
+def _run_git(command: list[str], *, cwd: Path, env: dict[str, str], timeout: int = LOCAL_GIT_TIMEOUT_SECONDS) -> str:
+    try:
+        result = subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True, check=False, timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        raise ExportPublishError(
+            f"GitHub took too long to answer during `git {_git_step(command)}`. "
+            "Nothing new was published; try Publish again.",
+            detail=f"Timed out after {timeout} seconds: {' '.join(command)}",
+        ) from exc
     if result.returncode != 0:
         output = "\n".join(part for part in [result.stdout, result.stderr] if part).strip()
         raise ExportPublishError(
