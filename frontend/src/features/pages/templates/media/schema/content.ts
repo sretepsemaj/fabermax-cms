@@ -114,6 +114,7 @@ export function normalizeImageTemplateContent(value: unknown): ImageTemplateCont
 		: [];
 
 	return {
+		...(Object.hasOwn(raw, 'opens_as') ? { opens_as: raw.opens_as as ImageTemplateContent['opens_as'] } : {}),
 		show_page_header: asBool(raw.show_page_header, DEFAULT_IMAGE_TEMPLATE_CONTENT.show_page_header),
 		page_header: normalizePageHeader(raw.page_header),
 		source: normalizeSource(raw.source),

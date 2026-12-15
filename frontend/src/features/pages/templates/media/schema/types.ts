@@ -32,6 +32,7 @@ export type ImageGalleryLink = {
 };
 
 export type ImageTemplateContent = {
+	opens_as?: 'gallery' | 'grid';
 	show_page_header: boolean;
 	page_header: ImagePageHeader;
 	source: ImageGallerySource;

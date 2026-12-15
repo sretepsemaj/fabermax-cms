@@ -50,6 +50,8 @@ export function readImageJson(editor: HTMLElement) {
 		setPath(next, path, fieldValue(field));
 	});
 
+	const opensAs = editor.querySelector<HTMLSelectElement>('[data-opens-as]');
+	if (opensAs && (opensAs.dataset.saved === 'true' || opensAs.value !== 'gallery')) next.opens_as = opensAs.value;
 	next.show_page_header = readShowPageHeader(editor);
 	next.page_header = readPageHeader(editor);
 	next.display.layout_variant = readLayoutVariant(editor) || DEFAULT_IMAGE_TEMPLATE_CONTENT.display.layout_variant;

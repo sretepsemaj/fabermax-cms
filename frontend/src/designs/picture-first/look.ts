@@ -22,7 +22,6 @@ export function applyOwnLook(html: string, site: SiteConfig, header?: LookHeader
 }
 
 /** The own-look stylesheet before named screens are resolved; checked like Picture First's own.
- * @clause DES-LOOK-1, DES-LOOK-2, DES-LOOK-3, DES-SCR-1
  */
 export function ownLookCss(site: SiteConfig, header?: LookHeader, href: (path: string) => string = path => path): string {
   const palette = site.theme.colors?.palette;

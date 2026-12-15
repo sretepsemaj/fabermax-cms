@@ -36,9 +36,9 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
 | [Picture First everywhere](#picture-first-everywhere) | DES-ORD-1, DES-ALL-1, DES-ALL-2, DES-ALL-3, DES-ALL-4, DES-TPL-6 | 5 Current, 1 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
-| [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1, DES-GAL-2 | 3 Current |
+| [Moved sites](#moved-sites) | DES-HOM-1, DES-HOM-2, DES-GAL-1, DES-GAL-2 | 4 Current |
 | [Links in text](#links-in-text) | DES-LNK-1 | 1 Current |
-| [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4 | 2 Current |
+| [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4, DES-GAL-5 | 3 Current |
 | [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
 
 ## Screens
@@ -806,6 +806,30 @@ inputs remain supported; ordinary Home section compatibility is otherwise unchan
 
 Status: Current · Implemented by: frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse, visitor recovery); `frontend/src/designs/picture-first/home-photos.ts` `homePhotos`; `frontend/src/designs/picture-first/templates/home/own.ts` `OwnHomeSlide`, `renderOwnHome`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/motion/own-clock.ts` `ownHomeSample`, `ownClockScript`; `frontend/src/designs/picture-first/site.ts` `renderSitePage` · Spans: `frontend/src/features/pages/public` · Verified by: `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` (portable failure result becomes copy/404 for ordinary visitors); `frontend/tests/features/pages/public/pictureFirst-regressions.test.mjs` (shared adapter address-boundary and serialized persistence regressions; portable Home mapping unchanged); `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos", "DES-HOM-1: selected broken photos fail explicitly rather than falling back to Featured", "DES-TPL-1 DES-CMS-2: complete base Featured, pictured index and category bytes"; `frontend/tests/designs/picture-first/home-gallery-screens.test.ts` "DES-HOM-1 DES-GAL-1 DES-SCR-1 DES-MOT-1: own pictures and empty galleries at ten screen/motion cases" (real Chromium, local immutable images, ordered slides, correct alt/dimensions, no blank headings or picture handovers, reduced Next control and no-script first frame). Additive diagnostic evidence: `frontend/tests/designs/picture-first/failure.test.ts` verifies Home section positions/IDs and explicit overflow, missing-photo and no-picture reasons, without prescribing a four-story-picture limit for Home. `frontend/tests/designs/picture-first/home-gallery.test.ts` retains first-strip selection, the twelve-photo limit and complete Featured compatibility documents. Public adapter recovery regressions and structured logging tests were rerun without changing visitor behavior. DES-ALL-3 compatibility evidence: `frontend/tests/designs/picture-first/draws.test.ts` proves complete Mary Home bytes against the frozen base; existing home-gallery tests retain first-nonempty-strip/link precedence, Featured behavior and all photo limits. The shared description separates Home's new-write slots from its legacy layouts; no public input is pruned. DES-ALL-4 implementation/evidence: `frontend/src/features/export/pictureFirst.ts` `drawPictureFirstExport` uses the same Home renderer and context in the CLI and public export branch. `frontend/tests/features/export/picture-first.test.mjs` checks immutable Mary CLI drawing; backend/tests/services/export/test_picture_first_export.py and `frontend/tests/features/export/static-browser.test.mjs` verify the real offline Home artifact. Additional Spans: `frontend/src/features/export`, `backend/app/services/export`. Ordinary-live copy/recovery and preview/demo regressions were rerun; portable Home drawing is unchanged. The shared adapter's rejected-footer regression in `frontend/tests/features/export/picture-first.test.mjs` additionally verifies export load failure without altering live/preview default-footer handling.
 
+### DES-HOM-2
+
+**Home can be a front door: pictures side by side, each with its own button.**
+Home MAY hold doors instead of its own pictures (DES-HOM-1) or the Featured pictures, from one to
+four. Each door is a picture with alt text, a title, the words on its button and where the button
+leads: a page of the site or another website's https address. Picture First MUST draw every door
+at once, with no motion: side by side, all the same height, on a tablet, a sideways phone and a
+laptop, and one above the other on an upright phone (DES-SCR-1). The first door MUST be on top when
+they are stacked and on the left when they are side by side, the rest following in order. Each
+picture is shown whole, never cropped, and the picture and its title lead where its button does.
+The header and footer stay as on every Home. The admin's Home editor MUST let the owner add,
+remove, reorder and edit doors: picture, title, button words and link. A Home without doors is
+drawn exactly as today.
+
+*Why:* Joyce's home page lets a visitor choose between her jewelry and Mary Silverwood's
+paintings, and the operator wants that choice managed from Home; a slideshow with one button
+cannot offer two ways in.
+
+For Joyce this gives the necklace, "Joyce Robins Jewelry", with "See the jewelry" leading to
+`/jewelry`, on top or on the left; and the pastel "Clouds", "Mary Silverwood Estate", with "Visit
+Mary Silverwood Estate" leading to `https://www.marysilverwood.com`.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/home/doors.ts` `homeDoors`, `renderDoorways`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/draws.ts` `sectionDraws`, `projectSection`; backend/app/cms/slot_layouts/templates/showcase/doorways.py (DOORWAYS); backend/app/schemas/page_content/slot_section.py (check_doors); backend/app/services/cms_pages/_draw_policy.py (check_draw_policy_db); frontend/src/features/pages/sections/admin/editor/slot.ts and drawPolicy.ts (recursive controls and capacity); frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `backend/app/cms`, `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/features/pages`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/doorways-grid.test.mjs` (strict public data and empty selection, one/three doors without JavaScript, two/four doors and gallery grids at all five exact screens with both motion and JavaScript settings, default/own look with loaded local Ubuntu, whole pictures, order, equal heights, links and overflow, actual prefixed export drawing, complete baseline Vite documents); `frontend/tests/features/pages/admin/doorways-grid-editor.test.mjs` (real compiled Home editor and picture chooser, two/four doors, every field, reorder/remove, action and saved reload); backend/tests/services/cms_pages/test_doorways_grid.py (HTTP and direct service saves, atomic refusals, bounds, nested unknown fields, unsafe destinations, duplicate sections and tenant ownership). Untouched e27ec12083d62df804d980a501bd90be568416c1 sources were frozen before editing at frontend/tests/fixtures/fmcms38-base; both sides use vite.ssrLoadModule, including serialized scripts. Existing goldens and shared motion remain unchanged.
+
 ### DES-GAL-1
 
 **A gallery with no pictures still has its page.**
@@ -912,6 +936,24 @@ tap on a phone, and leave the gallery's pictures, words and motion exactly as dr
 rather than a black mark or a word competing with the paintings.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `sharedHeader` (optional third argument, last anchor outside Menu; omission preserves complete header bytes); `frontend/src/designs/picture-first/templates/media/view-switch.ts` `renderViewSwitch`, `viewSwitchStyles` (named/titled outline SVG anchors, em-sized drawing and navigation-local 44px targets without a content row); `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/media/all.ts` `renderMediaAll` · Spans: `frontend/src/features/pages/public`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/gallery-all.test.ts` (absent/present header argument, escaping, last-position anchors, eligibility, independent complete gallery/grid/picture remainders and unchanged script strings); `frontend/tests/designs/picture-first/gallery-all-screens.test.ts` (Chromium at five exact sizes, both motion and colour preferences, JavaScript on/off: forty combinations with open phone Menu, outline shapes, nav colour, text scale, targets, hover/focus, no overlaps/overflow, title-off and retained grid order/whole-image/Back checks); `frontend/tests/designs/picture-first/home-gallery.test.ts`, `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (updated fingerprints with exact authorized removals against preserved base); `frontend/tests/designs/picture-first/picture-order.test.ts`, `frontend/tests/designs/picture-first/page-title.test.ts`, `frontend/tests/designs/picture-first/skin/header.test.ts` (unchanged unrelated documents and title/header behavior). All named tests executed and passed. Verbatim pre-edit source fixtures in `frontend/tests/fixtures/nav-base` use the same Node loader on both sides; shared stylesheet, screen and motion sources remain unchanged, while `skin/index.ts` supplies the new wiring.
+
+### DES-GAL-5
+
+**A gallery can open as its grid.**
+Each gallery page MUST have an "Opens as" setting, the fading gallery (as today) or the grid,
+chosen in the admin's editor for that gallery. A gallery that opens as the grid MUST show, at its
+own address, its title and words as today and then the grid exactly as its "all pictures" page
+draws it (DES-GAL-3): every picture whole, in order, its title under it, 1, 2, 2, 3 and 4 across on
+the five screens, nothing moving and no JavaScript needed. It has no four-squares symbol (DES-GAL-4)
+and no fading view. Clicking a picture opens its own page with its details (DES-PCE-1), whose "Back
+to the gallery" returns to the grid; its `/all` address still works and shows the same grid. A
+gallery that never chose opens as the fading gallery, drawn exactly as today.
+
+*Why:* Joyce's jewelry is many small pieces looked at side by side, like a shop; a visitor scans
+the grid and opens a piece for its size, price and description. Mary's paintings stay one at a
+time.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/all.ts` `renderGalleryGrid`, `renderMediaTiles`, `renderMediaAll`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/draws.ts` `projectMedia`; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro and json/readImageJson.ts (labelled Opens as choice); frontend/src/features/pages/templates/media/schema/content.ts (normalizeImageTemplateContent); backend/app/schemas/page_content/media.py (MediaPageContent); frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `backend/app/cms`, `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/features/pages`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/doorways-grid.test.mjs` (one tile implementation at gallery and /all, exact column counts at all five screens with both motion/JavaScript settings and default/own look, whole ordered loaded pictures, picture Back, local fonts and prefixed export byte equality, title-off introductions and related links, safe empty galleries, complete unchanged gallery/all/picture documents through the same Vite loader); `frontend/tests/features/pages/admin/doorways-grid-editor.test.mjs` (compiled choice, real update action, grid/gallery saved reload, title/SEO, missing default and Classic isolation); backend/tests/services/cms_pages/test_doorways_grid.py (HTTP choices/defaults, strict invalid values and atomic saves). Missing opens_as remains absent in serialized defaults; collection-index routing and picture Back addresses are unchanged. No existing drawing golden was refreshed.
 
 ## Each site's own look
 

@@ -18,6 +18,10 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 
 | Entry | Purpose |
 |---|---|
+| `designs/picture-first/doorways-grid.test.mjs` | DES-HOM-2 / DES-GAL-5: strict public data and empty choices, one/three doors plus two/four-door and gallery-grid matrices at all exact screens, both motion/JavaScript settings, default/own look, actual local Ubuntu loading, callbacks, prefixed export drawing byte equality, whole pictures/columns/Back, title-off/empty grids and complete same-Vite baseline documents |
+| `features/pages/admin/doorways-grid-editor.test.mjs`, `doorways-grid-editor.astro.txt` | Real offline compiled EditPage, normal picture chooser, two/four doors, every field, reorder/remove, real action, persisted fixture reload, both Opens as choices, title/SEO, default/Classic isolation and named HTTP/service backend tests |
+| `fixtures/fmcms38-base/` | Immutable recursive e27ec12083d62df804d980a501bd90be568416c1 Picture First sources and spec, frozen before edits; provenance records the shared vite.ssrLoadModule loader, not candidate output |
+| `fixtures/features/` | Type-only forwarding modules resolving original frozen-source relative type imports without modifying the baseline or adding runtime dependencies |
 | `features/siteConfig/own-look-admin.test.mjs` | Compiled own-look site/header controls, catalogue-only choices, actual save-action payloads and live/preview header API wiring in an isolated copied frontend; executed and passed |
 | `features/siteConfig/own-look-admin-run.mjs`, `own-look-adapter.mjs`, `own-look-support.mjs` | Bounded offline compiled-form and adapter fixtures used by the own-look integration test |
 | `features/export/own-look-browser.mjs` | Invoked by backend test_own_look_export.py: production static pages and 404 under /folio, JavaScript off, dark preference, local fonts, owner colours/header and no outside requests |

@@ -53,10 +53,10 @@ function valueField(slot: SlotDef, value: unknown, options: SlotEditorOptions, g
 	}
 	if (slot.kind === 'image') {
 		const image = asObject(value);
-		return `${head}${title}${imageFields(image, mediaLabel(options.template), uploadMediaRole(options.template), uploadCollection(options.template), '', false, true, options.pictureFirst)}</div>`;
+		return `${head}${title}${imageFields(image, mediaLabel(options.template), uploadMediaRole(options.template), uploadCollection(options.template), '', false, true, options.pictureFirst || path === 'doors.photo')}</div>`;
 	}
 	if (slot.kind === 'link') {
-		return `${head}${linkFieldHtml(title, asObject(value), options.pages ?? [], exampleText, options.pictureFirst && options.template === 'home')}</div>`;
+		return `${head}${linkFieldHtml(title, asObject(value), options.pages ?? [], exampleText, path === 'doors.action' ? 'door' : options.pictureFirst && options.template === 'home')}</div>`;
 	}
 	if (slot.kind === 'collection') {
 		const source = asObject(value);
@@ -226,6 +226,7 @@ export function handleSlotListClick(target: HTMLElement, editor: HTMLElement): b
 	if (!wrapper || !items) return true;
 	const action = button.dataset.slotListAction;
 	if (action === 'add') {
+		if (wrapper.dataset.slotValue === 'doors' && cardLayout(wrapper) === 'slot_section.doorways' && items.children.length >= 4) return true;
 		if (wrapper.dataset.slotValue === 'sections' && cardLayout(wrapper) === 'slot_section.picture_scenes' && pictureCapacityFull(editor)) return true;
 		const template = wrapper.querySelector<HTMLTemplateElement>(':scope > template[data-slot-item-template]');
 		if (template) items.appendChild(template.content.cloneNode(true));

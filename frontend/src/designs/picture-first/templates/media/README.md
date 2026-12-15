@@ -12,7 +12,7 @@ status: current
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
 | `index.ts` | Current | DES-GAL-1..2, DES-GAL-4, DES-LNK-1, DES-MOT-1, DES-PCE-1..3, DES-TPL-1..2, DES-TPL-5, DES-TTL-1 | Gallery and picture page declarations and rendering |
-| `all.ts` | Current | DES-GAL-3..4 | Portable still whole-picture grid, intrinsic dimensions, native lazy loading, own metadata and local column rules |
+| `all.ts` | Current | DES-GAL-3..5 | Portable still whole-picture grid, intrinsic dimensions, native lazy loading, own metadata and local column rules |
 | `view-switch.ts` | Current | DES-GAL-4 | Outline-only nav anchors and navigation-local 44px targets, em-sized symbols and native focus outlines |
 | `header.ts` | Current | DES-GAL-2, DES-LNK-1 | Escaped optional introduction and strict collection/gallery links |
 

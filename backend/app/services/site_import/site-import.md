@@ -31,7 +31,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 |---|---|---|
 | [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
 | [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3, IMP-PAG-4, IMP-PAG-5, IMP-PAG-6 | 6 Planned (built, focused checks passing) |
-| [Shops](#shops) | IMP-SHP-1, IMP-SHP-2, IMP-SHP-3, IMP-SHP-4 | 4 Planned (built, focused checks passing) |
+| [Shops](#shops) | IMP-SHP-1, IMP-SHP-2, IMP-SHP-3, IMP-SHP-4, IMP-SHP-5 | 5 Planned (3 built, focused checks passing) |
 | [The old site's look](#the-old-sites-look) | IMP-LOOK-1, IMP-LOOK-2, IMP-LOOK-3 | 3 Planned |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
@@ -225,28 +225,36 @@ Focused verification: backend/tests/services/site_import/test_picture_first_shop
 
 ### IMP-SHP-4
 
-**A home page that only leads elsewhere becomes a slideshow with one button.**
+**A home page that only leads elsewhere becomes a front door.**
 When the old home page is pictures that link elsewhere, with a few words naming each link, Home
-MUST show those pictures as its own pictures (DES-HOM-1), in order, each titled with the words
-that named its link (without words such as "please click here"), and its one button MUST lead to
-the collection's page ("See the jewelry"). Each other website the home page linked to MUST get its
-own page in the menu, named with the words that named the link, holding the pictures that linked
-there and a sentence linking to that website (DES-LNK-1). The import MUST list the links it
-moved this way.
+MUST become doors (DES-HOM-2), one per link, in the old order: each door's picture is the first
+picture of that link, its title the words that named the link (without words such as "please click
+here", capitals as written turned into ordinary title case), and its button leads where the link
+did. A link into the site leads to the page that replaced its target, the collection's page for a
+gallery the shop joined ("See the jewelry"); a link to another website leads straight there
+("Visit Mary Silverwood Estate"), with no page made for it. Any other picture of a link is listed as not
+moved. The import MUST list the links it moved this way.
 
 *Why:* Joyce's home page is a front door: "Joyce Robins Jewelry, please click here" over a
 necklace, and "Mary Silverwood Estate, please click here" over two of Mary's pastels, linking to
-Mary's site. Picture First's Home cannot make a picture a link and its menu lists only the site's
-own pages; the operator chose a simple slideshow with a page for Mary's estate over building
-clickable pictures.
+Mary's site. The operator wants Home to be where a visitor chooses between the two.
 
-For Joyce this gives Home with the necklace and the two pastels, its button to `/jewelry`, and a
-page "Mary Silverwood Estate" with "Clouds" and "From Taos" and a link to
-`https://www.marysilverwood.com`.
+For Joyce this gives two doors: the necklace to `/jewelry`, and "Clouds" to
+`https://www.marysilverwood.com`; "From Taos" is listed as not moved, and there is no "Mary
+Silverwood Estate" page.
 
-Status: Planned · Partial evidence: built by fab-fmcms-34, focused checks passing; the FAS docs tool cannot cite Python code yet.
-Implemented in backend/app/services/site_import/apply/picture_first_home.py; backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/squarespace/fidelity_structure.py
-Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py (executed offline with disposable databases: ordered Home photos, following captions, source alt, one collection button, outside website page with two unlinked following images and sentence link, internal http/https/www equivalence, moved-link advice, genuine unsupported-content reporting, actual live/saved drawing and checked/saved page fields).
+Status: Planned
+
+### IMP-SHP-5
+
+**A shop's galleries open as a grid.**
+Every gallery the import makes from a shop page, and every gallery that joins a shop's collection,
+MUST open as the grid (DES-GAL-5); other galleries open as the fading gallery.
+
+*Why:* a shop's pieces are looked at side by side; the operator wants Joyce's jewelry shown as a
+grid, with each piece's details on its own page.
+
+Status: Planned
 
 ## The old site's look
 
