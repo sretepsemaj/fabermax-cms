@@ -114,7 +114,7 @@ def read_picture_first(base: str, fetcher: Fetcher) -> ImportPlan:
 def _same_home(alias: ImportPage, home: ImportPage) -> bool:
     """Compare displayed content, not Squarespace item IDs or duplicated addresses."""
     def content(page: ImportPage) -> list[tuple]:
-        return [(block.type, block.text, block.html, block.image_url, block.alt, block.href,
+        return [(block.type, " ".join(block.text.split()), block.image_url, block.alt, block.href,
                  {key: block.source_data.get(key) for key in ("title", "body", "description", "price", "size", "materials")})
                 for block in page.blocks]
 
@@ -122,4 +122,9 @@ def _same_home(alias: ImportPage, home: ImportPage) -> bool:
         return [{key: value for key, value in record.items() if key not in {"page", "part", "item"}}
                 for record in page.not_moved]
 
-    return content(alias) == content(home) and omissions(alias) == omissions(home)
+    def links(page: ImportPage) -> list[tuple[str, str]]:
+        # Formatting is not displayed content, but link destinations still matter.
+        return [(" ".join(link.text.split()), link.href) for link in page.links]
+
+    return (content(alias) == content(home) and links(alias) == links(home)
+            and omissions(alias) == omissions(home))

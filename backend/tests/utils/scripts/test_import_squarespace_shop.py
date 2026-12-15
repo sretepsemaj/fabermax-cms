@@ -42,8 +42,32 @@ def offline(monkeypatch):
     deny_network(monkeypatch)
 
 
-def setup(db, tmp_path, monkeypatch, mode="live"):
+def setup(db, tmp_path, monkeypatch, mode="live", inline_markup=False):
     bodies, assets, expected = source()
+    if inline_markup:
+        # Same displayed Home, different whitespace and inline formatting on its copy.
+        alias = json.loads(bodies["/thanks?format=json"])
+        for caption in CAPTIONS:
+            alias["mainContent"] = alias["mainContent"].replace(
+                caption, "<strong>" + caption.replace(" ", "  ") + "</strong>",
+            )
+        bodies["/thanks?format=json"] = json.dumps(alias)
+        banners = [
+            " <strong>- CODE: SAVE at checkout.</strong>",
+            " - <strong>CODE: SAVE at checkout.</strong>",
+            " <span>– CODE:</span><em> SAVE at checkout.</em>",
+            " — <b>code: SAVE</b> at checkout.",
+        ]
+        for (path, title), banner in zip(SHOPS, banners, strict=True):
+            data = json.loads(bodies[path + "?format=json"])
+            data["collection"].update(
+                description="<p>" + title + banner + "</p>",
+                seoTitle=title + " pictures" + banner,
+                seoDescription="<p>" + title + " studio pictures" + banner + "</p>",
+            )
+            for item in data["items"]:
+                item["body"] = item["body"].replace("</p>", banner + "</p>", 1)
+            bodies[path + "?format=json"] = json.dumps(data)
     fetcher = ShopFetcher(bodies, assets)
     monkeypatch.setattr(cli, "HttpFetcher", lambda *a, **k: fetcher)
     site = create_site(db, name="Synthetic Jewelry Studio")
@@ -98,10 +122,11 @@ def test_reader_keeps_products_and_merges_any_exact_home_copy():
 
 
 @pytest.mark.parametrize("mode", ["live", "saved"])
+@pytest.mark.parametrize("inline_markup", [False, True])
 def test_actual_preview_apply_gate_fields_home_and_redirects(
-    db, tmp_path, monkeypatch, capsys, mode
+    db, tmp_path, monkeypatch, capsys, mode, inline_markup
 ):
-    site, args, runs, expected, saved = setup(db, tmp_path, monkeypatch, mode)
+    site, args, runs, expected, saved = setup(db, tmp_path, monkeypatch, mode, inline_markup)
     args += ["--collection", "jewelry"]
     before = exact_state(db, site)
     saved_before = snapshot(saved) if saved else None
@@ -314,6 +339,13 @@ def test_actual_preview_apply_gate_fields_home_and_redirects(
         default=str,
     )
     assert "CODE:" not in persisted.upper() and "CHECKOUT" not in persisted.upper()
+    assert "SAVE" not in persisted.upper()
+    if inline_markup:
+        for path, title in SHOPS:
+            gallery = pages["/jewelry/" + ("bracelets" if path == "/bracelets-1" else path[1:])]
+            assert gallery.content_json["page_header"]["intro"] == title
+            assert gallery.seo_title == title + " pictures"
+            assert gallery.seo_description == title + " studio pictures"
     records = json.loads((runs[-1] / "not-moved.json").read_text())
     titles = [r for r in records if r["reason"] == "title written, please check"]
     assert len(titles) == 12

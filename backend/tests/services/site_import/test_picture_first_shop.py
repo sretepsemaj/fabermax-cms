@@ -13,6 +13,8 @@ from app.services.site_import.apply.picture_first_shop import (
     picture_fields,
 )
 from app.services.site_import.apply.specs import ApplySpec
+from app.services.site_import.squarespace.fidelity_html import read_fidelity_html
+from app.services.site_import.squarespace.picture_first_shop import clean_banner
 from app.services.site_import.squarespace.reader import read_squarespace_site
 from tests.support.helpers.site_import import BASE
 from tests.support.helpers.site_import_picture_first import (
@@ -139,6 +141,57 @@ def test_only_home_copies_merge_and_alias_never_becomes_a_hub():
         p.path for p in plan.pages
     }
     assert "/thanks" not in plan.aliases
+
+
+@pytest.mark.parametrize("copy", [
+    "<p>Hello  world</p>",
+    "<p><strong>Hello</strong> <em>world</em></p>",
+    "<p>Hello\n<span>world</span></p>",
+])
+def test_home_copy_ignores_inline_formatting_but_keeps_words_pictures_and_links(copy):
+    bodies, assets, _ = source()
+    home = json.loads(bodies["/?format=json"])
+    tail = '<p><a href="/latest">See pictures</a></p><img src="https://images.example/doorway-1.png">'
+    home["mainContent"] = "<p>Hello world</p>" + tail
+    bodies["/?format=json"] = json.dumps(home)
+    alias = {**home, "mainContent": copy + tail}
+    bodies["/thanks?format=json"] = json.dumps(alias)
+    plan = read(bodies, assets)
+    assert plan.aliases["/thanks"] == "/"
+    spec = build_picture_first_spec(plan, collection="jewelry")
+    assert spec.destinations["/thanks"] == "/"
+    assert "/thanks" not in {page.path for page in spec.pages}
+    for old, new in [("world", "elsewhere"), ("doorway-1", "doorway-2"), ('href="/latest"', 'href="/about"')]:
+        bodies["/thanks?format=json"] = json.dumps({
+            **alias, "mainContent": alias["mainContent"].replace(old, new),
+        })
+        changed = read(bodies, assets)
+        assert "/thanks" not in changed.aliases
+        assert "/thanks" in {page.path for page in changed.pages}
+
+
+@pytest.mark.parametrize("banner", [
+    " <strong>- CODE: SAVE at checkout.</strong>",
+    " - <strong>CODE: SAVE at checkout.</strong>",
+    " <span>— co</span><em>de:</em> SAVE at checkout.",
+    " &ndash; <b>CODE:</b> SAVE\nat checkout.",
+])
+def test_banner_suffix_crosses_inline_markup_not_paragraphs(banner):
+    original = ('<p>Earrings &amp; silver' + banner + '</p>'
+                '<p>Keep <a href="/about">the story</a>.</p>'
+                '<img src="https://images.example/photo.png">')
+    cleaned = clean_banner(original)
+    reader = read_fidelity_html(cleaned, BASE)
+    assert [block.text for block in reader.blocks if block.text] == [
+        "Earrings & silver", "Keep the story.",
+    ]
+    assert [(link.text, link.href) for link in reader.links] == [("the story", "/about")]
+    assert reader.blocks[-1].image_url == "https://images.example/photo.png"
+    assert "SAVE" not in cleaned and "checkout" not in cleaned
+    assert not read_fidelity_html(clean_banner("<p>" + banner + "</p>"), BASE).blocks
+    assert clean_banner(" - CODE: SAVE") == ""
+    untouched = '<p>Code: meaningful words <em>and formatting</em>.</p>'
+    assert clean_banner(untouched) == untouched
 
 
 def test_missing_titles_do_not_use_alt_and_descriptions_keep_priority():
