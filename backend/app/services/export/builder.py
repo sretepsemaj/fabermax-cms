@@ -223,7 +223,9 @@ def build_static_astro_export(
     try:
         picture_first = not local_demo and picture_first_snapshot(snapshot_dir)
         if picture_first:
-            shutil.copytree(FRONTEND_ROOT / "public" / "fonts", public_dir / "fonts", dirs_exist_ok=True)
+            # Default Look retains its original font-loading policy and needs no local assets.
+            if picture_first_snapshot(snapshot_dir, own_look=True):
+                shutil.copytree(FRONTEND_ROOT / "public" / "fonts", public_dir / "fonts", dirs_exist_ok=True)
             check_picture_first(frontend=FRONTEND_ROOT, snapshot_dir=snapshot_dir,
                                 base_path=destination.base_path, public_site_url=destination.public_site_url)
         export_src_dir = prepare_static_export_src(workspace)

@@ -1,13 +1,58 @@
 """DES-LOOK-1..3: production exporter owns local font staging, offline under /folio."""
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
+from pathlib import Path
 
-from app.schemas.export import ExportBuildSettings, ExportPreflightResult, ExportPreflightSummary
+import pytest
+
+from app.schemas.export import (
+    ExportBuildSettings,
+    ExportPreflightResult,
+    ExportPreflightSummary,
+)
 from app.services.export import builder
 from app.services.export.snapshot import write_export_snapshot_files
+from tests.services.export.picture_first_fixture import snapshot, write_snapshot
+
+
+@pytest.mark.parametrize('look', ['absent', 'picture_first', 'obsolete', None, 'own'])
+def test_only_own_look_requires_font_assets(tmp_path, monkeypatch, look):
+    data = snapshot()
+    if look != 'absent':
+        data['site_config']['identity']['look'] = look
+    write_snapshot(data, tmp_path / 'snapshot')
+    # A default export's source installation does not need the new font package.
+    # Own Look, however, must fail closed rather than publish missing local fonts.
+    frontend = tmp_path / 'frontend'
+    monkeypatch.setattr(builder, 'FRONTEND_ROOT', frontend)
+    calls = []
+    monkeypatch.setattr(builder, 'check_picture_first', lambda **kwargs: calls.append('check'))
+    monkeypatch.setattr(builder, '_run_static_build', lambda **kwargs: calls.append('build'))
+
+    def source(workspace):
+        path = workspace / 'source'
+        (path / 'pages').mkdir(parents=True)
+        return path
+
+    monkeypatch.setattr(builder, 'prepare_static_export_src', source)
+
+    def build():
+        builder.build_static_astro_export(snapshot_dir=tmp_path / 'snapshot', public_dir=tmp_path / 'public',
+                                         dist_dir=tmp_path / 'dist', workspace=tmp_path,
+                                         public_site_url='https://look.test', base_path='/folio')
+
+    if look == 'own':
+        with pytest.raises(FileNotFoundError):
+            build()
+        assert calls == []
+        assert not (tmp_path / 'dist').exists()
+        assert not (tmp_path / 'repo').exists()
+    else:
+        build()
+        assert calls == ['check', 'build']
+        assert not (tmp_path / 'public/fonts').exists()
 
 
 def test_production_own_look_export_stages_original_fonts(tmp_path, monkeypatch):

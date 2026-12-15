@@ -9,6 +9,7 @@
     "key": "arial",
     "label": "Arial",
     "stack": "Arial, Helvetica, sans-serif",
+    "aliases": ["\"Helvetica Neue\", Arial, \"DejaVu Sans\", sans-serif"],
     "category": "sans"
   },
   {
@@ -27,6 +28,7 @@
     "key": "georgia",
     "label": "Georgia",
     "stack": "Georgia, serif",
+    "aliases": ["Georgia, \"DejaVu Serif\", serif"],
     "category": "serif"
   },
   {

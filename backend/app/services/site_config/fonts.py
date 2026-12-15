@@ -13,7 +13,8 @@ def _normalized(value: str) -> str:
 NAMES = {
     _normalized(name)
     for font in CATALOGUE
-    for name in (font["key"], font["label"], font["stack"], font.get("family", ""), font["stack"].split(",")[0])
+    for name in (font["key"], font["label"], font["stack"], font.get("family", ""),
+                 font["stack"].split(",")[0], *font.get("aliases", []))
     if name
 }
 

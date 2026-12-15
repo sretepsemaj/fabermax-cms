@@ -36,6 +36,17 @@ test('DES-LOOK-1..3 additive drawing, safe values, local fonts and original moti
  for(const path of lookPaths){const input={...lookFixture(),path};const own=await renderSitePage(input);assert.equal(own.kind,'page');const original=await base({...input,site:{...input.site,identity:{...input.site.identity,look:undefined}}});assert.equal(style(own.html).length,style(original.html).length+1);assert.deepEqual(style(own.html).slice(0,-1),style(original.html));assert.deepEqual(scripts(own.html),scripts(original.html));assert.equal(own.html.match(/data-site-look="own"/g).length,1);assert.doesNotMatch(own.html,/fonts\.(googleapis|gstatic)\.com/);}
  const input={...lookFixture(),path:'/about',href:p=>'/folio'+p};input.site.theme.fonts.heading='bad</style><script>alert(1)</script>';input.site.theme.fonts.brand='https://bad.invalid/font.ttf';input.site.theme.colors.palette.text='red;}body{display:none}';const {html}=await renderSitePage(input);assert.doesNotMatch(html,/bad.invalid|alert\(1\)|red;}body/);assert.match(html,/--ink:#1f1e1c/);assert.match(html,/\/folio\/fonts\//);assert.doesNotMatch(html,/\/folio\/folio/);assert.match(renderNotFound(input),/data-site-look="own"/);
 });
+test('DES-LOOK-2 existing template-check stacks resolve only to catalogue CSS',()=>{
+ for(const font of lookFonts)for(const alias of font.aliases??[]){
+  assert.equal(lookFont(alias)?.key,font.key);
+  const input=lookFixture();input.site.theme.fonts={primary:alias,heading:alias,brand:alias,nav:alias};
+  const css=applyOwnLook('<head></head>',input.site);
+  assert.ok(css.includes('font-family:'+font.stack));assert.ok(!css.includes(alias));
+  assert.equal(lookFont(alias+'; color:red'),undefined);
+  assert.equal(lookFont(alias+', Unlisted Font'),undefined);
+ }
+ for(const value of ['Georgia, "Unlisted Font", serif','DejaVu Sans','url(https://outside.invalid/font)'])assert.equal(lookFont(value),undefined);
+});
 test('DES-LOOK-2 catalogue packaged parity, original allowed formats and individual licences',()=>{
  const canonical=readFileSync(new URL('../../../src/designs/picture-first/fonts.json',import.meta.url));assert.deepEqual(canonical,readFileSync(new URL('../../../../backend/app/services/site_config/fonts.json',import.meta.url)));
  for(const font of lookFonts){assert.equal(lookFont(font.stack)?.key,font.key);assert.equal(lookFont(font.label)?.key,font.key);if(!font.faces)continue;const license=readFileSync(new URL('../../../public'+font.license,import.meta.url),'utf8');assert.equal([/SIL OPEN FONT LICENSE[,\s]+Version\s+1\.1/i,/Apache License[\s\S]{0,100}Version 2\.0/i,/UBUNTU FONT LICENCE\s+Version\s+1\.0/i].filter(pattern=>pattern.test(license)).length,1);if(font.key==='ubuntu')assert.match(license,/UBUNTU FONT LICENCE/);for(const face of font.faces){const bytes=readFileSync(new URL('../../../public'+face.path,import.meta.url));assert.ok(bytes.length>1000);assert.equal(face.path.split('/').at(-1),decodeURIComponent(new URL(face.source).pathname.split('/').at(-1)));assert.ok(face.format==='woff2'?bytes.subarray(0,4).toString()==='wOF2':face.format==='truetype'&&(bytes.readUInt32BE(0)===0x10000||bytes.subarray(0,4).toString()==='true'));}}

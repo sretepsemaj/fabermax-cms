@@ -5,8 +5,8 @@ import pytest
 from sqlalchemy import select
 
 from app.models import SiteConfig
-from app.services.site_config.sync_fonts import sync_fonts
 from app.services.export.snapshot import build_export_snapshot_db
+from app.services.site_config.sync_fonts import sync_fonts
 
 ADMIN = '/api/admin/v1/site-config'
 PUBLIC = '/api/public/v1/site-config'
@@ -34,6 +34,20 @@ def test_invalid_look_atomic(admin_client, value):
     assert data(admin_client.get(ADMIN)) == before
 
 
+@pytest.mark.parametrize('value', [
+    'Georgia, "Unlisted Font", serif',
+    'Georgia, "DejaVu Serif", serif; color:red',
+    '"Helvetica Neue", Arial, "DejaVu Sans", sans-serif, url(https://outside.invalid/font)',
+    'DejaVu Sans',
+])
+def test_system_stack_aliases_do_not_allow_arbitrary_fonts(admin_client, value):
+    before = data(admin_client.get(ADMIN))
+    for role in ['primary', 'heading', 'brand', 'nav']:
+        response = admin_client.patch(ADMIN, json={'theme': {'fonts': {role: value}}})
+        assert response.status_code == 422
+        assert data(admin_client.get(ADMIN)) == before
+
+
 def test_legacy_reads_and_changed_font_only_validation(admin_client, client, db):
     data(admin_client.get(ADMIN))
     row = db.scalars(select(SiteConfig)).one()
@@ -52,5 +66,5 @@ def test_legacy_reads_and_changed_font_only_validation(admin_client, client, db)
     sync_fonts()
     catalogue = json.loads(files('app.services.site_config').joinpath('fonts.json').read_text())
     for font in catalogue:
-        for spelling in [font['key'], font['label'], font['stack']]:
+        for spelling in [font['key'], font['label'], font['stack'], *font.get('aliases', [])]:
             assert data(admin_client.patch(ADMIN, json={'theme': {'fonts': {'primary': spelling}}}))['theme']['fonts']['primary'] == spelling

@@ -10,8 +10,8 @@ from app.services.site_config._serializers import (
     normalize_theme_payload,
     serialize_site_config,
 )
-from app.services.site_config.palette import check_palette
 from app.services.site_config.fonts import check_changed_fonts
+from app.services.site_config.palette import check_palette
 from app.services.sites.context import active_site_id
 
 

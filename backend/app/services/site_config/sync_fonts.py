@@ -1,6 +1,6 @@
 """Mechanically package the authoritative frontend catalogue. Run with --write to refresh."""
-from pathlib import Path
 import sys
+from pathlib import Path
 
 
 def sync_fonts(*, write: bool = False) -> None:

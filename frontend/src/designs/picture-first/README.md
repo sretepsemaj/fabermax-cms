@@ -25,7 +25,12 @@ Own Look (`applyOwnLook`) is a single additive style element after the original 
 Absent/default Look never enters it. Seven palette values are restricted to hex colours;
 unlisted fonts never reach CSS. `fonts.json` is the one authoritative catalogue; backend
 `services/site_config/sync_fonts.py` mechanically mirrors it into a packaged JSON resource,
-with parity tests. Admin selectors use the designs wrapper, not Classic's font-loading code.
+with parity tests. Optional `aliases` recognize exact existing system stacks from the
+production template-check themes: `Georgia, "DejaVu Serif", serif` resolves to Georgia;
+`"Helvetica Neue", Arial, "DejaVu Sans", sans-serif` resolves to Arial. These are aliases of
+existing choices, not additional families or arbitrary fallback-list parsing. Own Look emits
+only the catalogue's canonical stack; Classic keeps its saved stack unchanged.
+Admin selectors use the designs wrapper, not Classic's font-loading code.
 Fonts and original per-family licences live in `frontend/public/fonts/`; published pages and
 exports use only local URLs. See that folder's README for acquisition, weights and provenance.
 
