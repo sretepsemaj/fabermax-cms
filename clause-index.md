@@ -21,7 +21,7 @@ or an area to go to its rules below.
 | [media](#media)             | [Details](#details)                                           | 2 | 0 | 2  | 0 |
 | [site_import](#site_import) | [Saved copy](#saved-copy)                                     | 1 | 0 | 1  | 0 |
 |                             | [Every page as it was](#every-page-as-it-was)                 | 6 | 0 | 6  | 0 |
-|                             | [Shops](#shops)                                               | 4 | 0 | 4  | 0 |
+|                             | [Shops](#shops)                                               | 5 | 0 | 5  | 0 |
 |                             | [The old site's look](#the-old-sites-look)                    | 3 | 0 | 3  | 0 |
 |                             | [Picture First from the start](#picture-first-from-the-start) | 1 | 0 | 1  | 0 |
 |                             | [Search engines](#search-engines)                             | 2 | 0 | 2  | 0 |
@@ -41,9 +41,9 @@ or an area to go to its rules below.
 |                             | [Contact section](#contact-section)                           | 3 | 2 | 1  | 0 |
 |                             | [Picture First everywhere](#picture-first-everywhere)         | 6 | 5 | 1  | 0 |
 |                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
-|                             | [Moved sites](#moved-sites)                                   | 3 | 3 | 0  | 0 |
+|                             | [Moved sites](#moved-sites)                                   | 4 | 3 | 1  | 0 |
 |                             | [Links in text](#links-in-text)                               | 1 | 1 | 0  | 0 |
-|                             | [All pictures](#all-pictures)                                 | 2 | 2 | 0  | 0 |
+|                             | [All pictures](#all-pictures)                                 | 3 | 2 | 1  | 0 |
 |                             | [Each site's own look](#each-sites-own-look)                  | 3 | 3 | 0  | 0 |
 
 ## Every clause
@@ -112,7 +112,8 @@ Written in [site-import.md, Shops](backend/app/services/site_import/site-import.
 | <a id="imp-shp-1"></a>[IMP-SHP-1](backend/app/services/site_import/site-import.md#imp-shp-1) | `a5f051815da7` | Planned | A shop's products become pictures in galleries under one collection. | — |
 | <a id="imp-shp-2"></a>[IMP-SHP-2](backend/app/services/site_import/site-import.md#imp-shp-2) | `688104f8c490` | Planned | A product's price and size go in their own boxes. | — |
 | <a id="imp-shp-3"></a>[IMP-SHP-3](backend/app/services/site_import/site-import.md#imp-shp-3) | `7a6e6b71527a` | Planned | Every imported picture has a title. | — |
-| <a id="imp-shp-4"></a>[IMP-SHP-4](backend/app/services/site_import/site-import.md#imp-shp-4) | `f9e7aff5f279` | Planned | A home page that only leads elsewhere becomes a slideshow with one button. | — |
+| <a id="imp-shp-4"></a>[IMP-SHP-4](backend/app/services/site_import/site-import.md#imp-shp-4) | `d3657a124a6d` | Planned | A home page that only leads elsewhere becomes a front door. | — |
+| <a id="imp-shp-5"></a>[IMP-SHP-5](backend/app/services/site_import/site-import.md#imp-shp-5) | `230d06dbbd14` | Planned | A shop's galleries open as a grid. | — |
 
 History, newest first:
 
@@ -504,6 +505,7 @@ Written in [designs.md, Moved sites](frontend/src/designs/designs.md#moved-sites
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-hom-1"></a>[DES-HOM-1](frontend/src/designs/designs.md#des-hom-1) | `41bde9eccaca` | Current | Home can show its own pictures. | [homePhotos](frontend/src/designs/picture-first/home-photos.ts), [OwnHomeSlide](frontend/src/designs/picture-first/templates/home/own.ts), [renderOwnHome](frontend/src/designs/picture-first/templates/home/own.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [ownHomeSample](frontend/src/designs/picture-first/motion/own-clock.ts), [ownClockScript](frontend/src/designs/picture-first/motion/own-clock.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
+| <a id="des-hom-2"></a>[DES-HOM-2](frontend/src/designs/designs.md#des-hom-2) | `db4c317bb786` | Planned | Home can be a front door: pictures side by side, each with its own button. | — |
 | <a id="des-gal-1"></a>[DES-GAL-1](frontend/src/designs/designs.md#des-gal-1) | `872a1f81005f` | Current | A gallery with no pictures still has its page. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [MediaIndexCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts) |
 | <a id="des-gal-2"></a>[DES-GAL-2](frontend/src/designs/designs.md#des-gal-2) | `469dd50bdb19` | Current | A collection page shows its own words and links. | [headerIntro](frontend/src/designs/picture-first/templates/media/header.ts), [headerLinks](frontend/src/designs/picture-first/templates/media/header.ts), [MediaHeaderLink](frontend/src/designs/picture-first/templates/media/header.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [MediaIndexContent](frontend/src/designs/picture-first/templates/media/index.ts), [MediaCategoryContent](frontend/src/designs/picture-first/templates/media/index.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 
@@ -541,6 +543,7 @@ Written in [designs.md, All pictures](frontend/src/designs/designs.md#all-pictur
 |---|---|---|---|---|
 | <a id="des-gal-3"></a>[DES-GAL-3](frontend/src/designs/designs.md#des-gal-3) | `4599b0c4a804` | Current | Each gallery has an "all pictures" page: a still grid of every picture. | [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts), [mediaAllStyles](frontend/src/designs/picture-first/templates/media/all.ts), [galleryForAll](frontend/src/designs/picture-first/gallery.ts), [galleryAllPaths](frontend/src/designs/picture-first/gallery.ts), [galleryPictures](frontend/src/designs/picture-first/gallery.ts), [galleryPicture](frontend/src/designs/picture-first/cms.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-gal-4"></a>[DES-GAL-4](frontend/src/designs/designs.md#des-gal-4) | `dca173266771` | Current | A small four-squares symbol in the nav bar switches between the gallery and its grid. | [sharedHeader](frontend/src/designs/picture-first/skin/index.ts), [renderViewSwitch](frontend/src/designs/picture-first/templates/media/view-switch.ts), [viewSwitchStyles](frontend/src/designs/picture-first/templates/media/view-switch.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts) |
+| <a id="des-gal-5"></a>[DES-GAL-5](frontend/src/designs/designs.md#des-gal-5) | `f540aee5f334` | Planned | A gallery can open as its grid. | — |
 
 History, newest first:
 
