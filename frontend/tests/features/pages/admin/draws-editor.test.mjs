@@ -42,7 +42,7 @@ test('DES-ALL-3: compiled editors offer drawn controls recursively and preserve 
     assert.equal(await page.locator('[data-template-all]').count(),pf?0:1);
     const initial=await options();
     if(pf){
-     const expected=template==='home'?['gallery_strip','call_to_action']:['feature_split','text','link_list','contact_visit','picture_scenes','faq','call_to_action'];
+     const expected=template==='home'?['gallery_strip','call_to_action','doorways']:['feature_split','text','link_list','contact_visit','picture_scenes','faq','call_to_action'];
      assert.deepEqual(initial.filter(x=>x.startsWith('slot:')).sort(),expected.map(x=>'slot:slot_section.'+x).sort());
      assert.equal(await page.locator('optgroup[label="Older kinds of section"], [data-slot-source], [data-slot-css], [data-slot-variant], [data-look-select], [data-orion-builder]').count(),0);
      assert.equal(await page.locator('[data-section-image-link], [data-section-image-field="shape"]').count(),0);

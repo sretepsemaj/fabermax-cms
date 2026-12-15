@@ -197,6 +197,11 @@ def check_draw_policy_db(db: Session, template: str, content: Any, *, page: CmsP
     site_id = active_site_id(db)
     if page is not None and page.site_id != site_id:
         raise CmsPageError(code="ADMIN_PAGE_NOT_FOUND", message="Page not found", status_code=404)
+    sections = content.get("sections", []) if isinstance(content, dict) else []
+    doors = [s for s in sections if isinstance(s, dict) and s.get("layout") == "slot_section.doorways"] if isinstance(sections, list) else []
+    if doors and (template != "home" or len(doors) > 1):
+        raise CmsPageError(code="ADMIN_PAGE_UNDRAWN_CONTENT", status_code=422,
+                           message="Only Home may have Doorways, with at most one Doorways section.")
     config = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site_id))
     if config is None or (config.identity_json or {}).get("page_design") != "picture_first":
         return

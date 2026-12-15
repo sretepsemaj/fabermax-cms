@@ -26,6 +26,13 @@ const content = normalizeImageTemplateContent(page.content);
 	description={t('admin.pages.edit.templates.media.page_header.description', 'Optional top message for the whole image gallery page.')}
 >
 	<div class="grid gap-4" data-image-page-header>
+		{pictureFirst && <div class="grid gap-1 text-sm font-semibold">
+			<label for="gallery-opens-as">Opens as</label>
+			<select id="gallery-opens-as" class="rounded border px-3 py-2" data-opens-as data-saved={content.opens_as !== undefined ? 'true' : 'false'}>
+				<option value="gallery" selected={content.opens_as !== 'grid'}>Gallery</option>
+				<option value="grid" selected={content.opens_as === 'grid'}>Grid</option>
+			</select>
+		</div>}
 		<ToggleRow
 			id="image-show-page-header"
 			name="image_show_page_header"

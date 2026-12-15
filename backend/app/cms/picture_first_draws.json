@@ -2,7 +2,7 @@
   "version": 1,
   "description": "Picture First drawing capabilities. rendering is immutable compatibility, never a write projection. write is the new-content policy; stored violations may only round-trip by occurrence, identity, type, layout, field and value.",
   "rendering": {
-    "homeLayouts": ["slot_section.scroll_collection", "slot_section.feature_split", "slot_section.call_to_action", "slot_section.gallery_strip"],
+    "homeLayouts": ["slot_section.scroll_collection", "slot_section.feature_split", "slot_section.call_to_action", "slot_section.gallery_strip", "slot_section.doorways"],
     "homeLink": "First top-level value with nonblank label and site-path href, then gallery fallback; item links never select it.",
     "homePhotos": "First nonempty gallery_strip photos, one to twelve; Featured otherwise.",
     "layouts": {
@@ -38,9 +38,10 @@
       "home": {"schema": true, "sections": true},
       "content": {"schema": true, "show_page_header": true, "sections": true},
       "contact": {"schema": true, "show_page_header": true, "sections": true},
-      "media": {"show_page_header": true, "page_header": {"heading": true, "intro": true, "links": true}}
+      "media": {"opens_as": true, "show_page_header": true, "page_header": {"heading": true, "intro": true, "links": true}}
     },
     "home": {
+      "slot_section.doorways": {"doors": [{"photo": "image", "title": true, "action": "link"}]},
       "slot_section.gallery_strip": {"photos": [{"photo": "image", "title": true, "label": true}]},
       "slot_section.call_to_action": {"action": "siteLink"}
     },

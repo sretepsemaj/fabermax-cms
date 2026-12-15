@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator, model_validator
 
@@ -35,6 +36,7 @@ SlotLayoutKey = Literal[
     "slot_section.moving_gallery",
     "slot_section.scroll_collection",
     "slot_section.gallery_strip",
+    "slot_section.doorways",
     "slot_section.quote",
     "slot_section.testimonials",
     "slot_section.faq",
@@ -50,6 +52,40 @@ SlotLayoutKey = Literal[
     "slot_section.enquiry_intro",
     "slot_section.picture_scenes",
 ]
+
+
+def check_doors(values: dict[str, Any]) -> None:
+    """Validate raw editable values before compilation can discard anything. @clause DES-HOM-2"""
+    if set(values) != {"doors"}:
+        raise ValueError("Doorways needs only a doors list")
+    doors = values["doors"]
+    if not isinstance(doors, list) or not 1 <= len(doors) <= 4:
+        raise ValueError("Doorways needs one to four complete doors")
+    for door in doors:
+        if not isinstance(door, dict) or set(door) != {"photo", "title", "action"}:
+            raise ValueError("Each door needs a photo, title and action")
+        photo, action = door["photo"], door["action"]
+        if not isinstance(photo, dict) or set(photo) - {"source", "path", "alt", "thumb_path", "shape", "link"}:
+            raise ValueError("Invalid door photo fields")
+        if photo.get("source") != "path" or photo.get("shape", "natural") != "natural" or photo.get("link") is not None:
+            raise ValueError("A door photo uses a path, with no crop or separate link")
+        if not isinstance(action, dict) or set(action) - {"label", "href", "target_type", "page_id"}:
+            raise ValueError("Invalid door action fields")
+        for value in [photo.get("path"), photo.get("alt"), door["title"], action.get("label"), action.get("href")]:
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError("Each door needs a picture path, explicit alt, title, button words and destination")
+        href = action["href"]
+        path = bool(re.fullmatch(r"/(?:[A-Za-z0-9_~.\-]+/)*[A-Za-z0-9_~.\-]+/?", href) or href == "/") and all(p not in {".", ".."} for p in href.split("/"))
+        external = False
+        if re.fullmatch(r"https://[^\s\\]+", href, re.IGNORECASE):
+            try:
+                url = urlsplit(href)
+                external = bool(url.hostname) and not url.username and not url.password
+                _ = url.port
+            except ValueError:
+                pass
+        if not path and not external:
+            raise ValueError("Door destination must be a safe site path or absolute https URL")
 
 
 class SlotSectionContent(StrictModel):
@@ -78,6 +114,8 @@ class SlotSection(SectionBase):
     def compile_layout(self) -> SlotSection:
         if not _SECTION_ID.fullmatch(self.id):
             raise ValueError("a slot section's id is letters, digits, - and _ only")
+        if self.layout == "slot_section.doorways":
+            check_doors(self.content.values)
         builtin = BUILTIN_LAYOUTS.get(self.layout)
         variant = self.settings.get("variant")
         self.settings = {name: value for name, value in self.settings.items() if name != "variant"}

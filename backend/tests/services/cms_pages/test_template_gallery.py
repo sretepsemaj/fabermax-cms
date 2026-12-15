@@ -14,13 +14,14 @@ from tests.support.payloads.section_builder import PIECE_PATH, seed_piece
 
 def test_the_gallery_has_every_template_in_every_look(db: Session) -> None:
     sections = gallery_sections_db(db)
-    assert len(sections) == sum(len(layout.variants) for layout in BUILTIN_LAYOUTS.values())
+    assert all(s["layout"] != "slot_section.doorways" for s in sections)
+    assert len(sections) == sum(len(layout.variants) for key, layout in BUILTIN_LAYOUTS.items() if key != "slot_section.doorways")
 
 
 def test_first_looks_gives_each_template_once_in_its_first_look(db: Session) -> None:
     sections = gallery_sections_db(db, first_looks=True)
 
-    assert [section["settings"]["variant"] for section in sections] == [layout.variants[0].key for layout in BUILTIN_LAYOUTS.values()]
+    assert [section["settings"]["variant"] for section in sections] == [layout.variants[0].key for key, layout in BUILTIN_LAYOUTS.items() if key != "slot_section.doorways"]
 
 
 def test_the_gallery_uses_the_sites_own_photos_and_collection(db: Session) -> None:

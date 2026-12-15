@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import CmsPage
@@ -19,6 +20,7 @@ from app.services.cms_pages._templates import (
     prepare_create_fields,
     prepare_update_fields,
 )
+from app.services.cms_pages.errors import CmsPageError
 from app.services.sites.context import active_site_id
 
 
@@ -67,12 +69,19 @@ def build_page_row_db(db: Session, payload: CmsPageCreate) -> CmsPage:
 
 def update_admin_page_db(
     db: Session,
-    page: CmsPage,
+    page: CmsPage | dict[str, Any],
     payload: CmsPageUpdate,
     *,
     may_edit_layouts: bool = True,
     commit: bool = True,
 ) -> dict[str, Any]:
+    # A caller may pass the serialized create result. Trust only its identity,
+    # resolve it within the active tenant, and validate against the stored row.
+    if isinstance(page, dict):
+        stored = db.scalar(select(CmsPage).where(CmsPage.id == page.get("id"), CmsPage.site_id == active_site_id(db)))
+        if stored is None:
+            raise CmsPageError(code="ADMIN_PAGE_NOT_FOUND", message="Page not found", status_code=404)
+        page = stored
     raw = payload.model_dump(exclude_unset=True)
     effective_template = raw.get("template", page.template)
     effective_content = raw.get("content", page.content_json)

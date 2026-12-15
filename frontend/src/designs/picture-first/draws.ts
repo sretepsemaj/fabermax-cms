@@ -11,7 +11,7 @@ export const renderingFields: Record<string, string[]> = description.rendering.f
 
 /**
  * New-write fields, distinct from the renderer's legacy acceptance.
- * @clause DES-ALL-3
+ * @clause DES-ALL-3, DES-HOM-2
  */
 export function sectionDraws(template: string, type: string, layout: string, values: Record<string, any> = {}): DrawFields | undefined {
   if (template === 'home') return type === 'slot_section' ? (description.write.home as Record<string, DrawFields>)[layout] : undefined;
@@ -40,7 +40,7 @@ export function projectDrawn(value: any, node: DrawNode): any {
   return Object.fromEntries(Object.entries(value).filter(([key]) => key in node).map(([key, item]) => [key, projectDrawn(item, (node as DrawFields)[key])]));
 }
 
-/** @clause DES-ALL-3 */
+/** @clause DES-ALL-3, DES-HOM-2 */
 export function projectSection(template: string, section: Record<string, any>): Record<string, any> {
   const values = section.type === 'slot_section' ? section.content?.values : section.content;
   const fields = sectionDraws(template, section.type, section.layout, values);
@@ -49,7 +49,7 @@ export function projectSection(template: string, section: Record<string, any>): 
   return { ...section, content: section.type === 'slot_section' ? { ...section.content, values: projectDrawn(values, fields) } : projectDrawn(values, fields) };
 }
 
-/** @clause DES-ALL-3 */
+/** @clause DES-ALL-3, DES-GAL-5 */
 export function projectMedia(value: unknown): any {
   return projectDrawn(value, description.write.pages.media);
 }

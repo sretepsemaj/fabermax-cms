@@ -36,9 +36,9 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
 | [Picture First everywhere](#picture-first-everywhere) | DES-ORD-1, DES-ALL-1, DES-ALL-2, DES-ALL-3, DES-ALL-4, DES-TPL-6 | 5 Current, 1 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
-| [Moved sites](#moved-sites) | DES-HOM-1, DES-HOM-2, DES-GAL-1, DES-GAL-2 | 3 Current, 1 Planned |
+| [Moved sites](#moved-sites) | DES-HOM-1, DES-HOM-2, DES-GAL-1, DES-GAL-2 | 4 Current |
 | [Links in text](#links-in-text) | DES-LNK-1 | 1 Current |
-| [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4, DES-GAL-5 | 2 Current, 1 Planned |
+| [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4, DES-GAL-5 | 3 Current |
 | [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
 
 ## Screens
@@ -828,7 +828,7 @@ For Joyce this gives the necklace, "Joyce Robins Jewelry", with "See the jewelry
 `/jewelry`, on top or on the left; and the pastel "Clouds", "Mary Silverwood Estate", with "Visit
 Mary Silverwood Estate" leading to `https://www.marysilverwood.com`.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/home/doors.ts` `homeDoors`, `renderDoorways`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/draws.ts` `sectionDraws`, `projectSection`; backend/app/cms/slot_layouts/templates/showcase/doorways.py (DOORWAYS); backend/app/schemas/page_content/slot_section.py (check_doors); backend/app/services/cms_pages/_draw_policy.py (check_draw_policy_db); frontend/src/features/pages/sections/admin/editor/slot.ts and drawPolicy.ts (recursive controls and capacity); frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `backend/app/cms`, `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/features/pages`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/doorways-grid.test.mjs` (strict public data and empty selection, one/three doors without JavaScript, two/four doors and gallery grids at all five exact screens with both motion and JavaScript settings, default/own look with loaded local Ubuntu, whole pictures, order, equal heights, links and overflow, actual prefixed export drawing, complete baseline Vite documents); `frontend/tests/features/pages/admin/doorways-grid-editor.test.mjs` (real compiled Home editor and picture chooser, two/four doors, every field, reorder/remove, action and saved reload); backend/tests/services/cms_pages/test_doorways_grid.py (HTTP and direct service saves, atomic refusals, bounds, nested unknown fields, unsafe destinations, duplicate sections and tenant ownership). Untouched e27ec12083d62df804d980a501bd90be568416c1 sources were frozen before editing at frontend/tests/fixtures/fmcms38-base; both sides use vite.ssrLoadModule, including serialized scripts. Existing goldens and shared motion remain unchanged.
 
 ### DES-GAL-1
 
@@ -953,7 +953,7 @@ gallery that never chose opens as the fading gallery, drawn exactly as today.
 the grid and opens a piece for its size, price and description. Mary's paintings stay one at a
 time.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/all.ts` `renderGalleryGrid`, `renderMediaTiles`, `renderMediaAll`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/draws.ts` `projectMedia`; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro and json/readImageJson.ts (labelled Opens as choice); frontend/src/features/pages/templates/media/schema/content.ts (normalizeImageTemplateContent); backend/app/schemas/page_content/media.py (MediaPageContent); frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `backend/app/cms`, `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/features/pages`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/doorways-grid.test.mjs` (one tile implementation at gallery and /all, exact column counts at all five screens with both motion/JavaScript settings and default/own look, whole ordered loaded pictures, picture Back, local fonts and prefixed export byte equality, title-off introductions and related links, safe empty galleries, complete unchanged gallery/all/picture documents through the same Vite loader); `frontend/tests/features/pages/admin/doorways-grid-editor.test.mjs` (compiled choice, real update action, grid/gallery saved reload, title/SEO, missing default and Classic isolation); backend/tests/services/cms_pages/test_doorways_grid.py (HTTP choices/defaults, strict invalid values and atomic saves). Missing opens_as remains absent in serialized defaults; collection-index routing and picture Back addresses are unchanged. No existing drawing golden was refreshed.
 
 ## Each site's own look
 

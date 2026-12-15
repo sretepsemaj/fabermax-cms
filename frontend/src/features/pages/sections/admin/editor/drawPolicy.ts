@@ -10,6 +10,7 @@ const home = (editor: HTMLElement) => editor.dataset.pictureFirst === 'true' && 
 /** Guard effective Home choices, allowing saved occurrences to move or be removed. */
 export function homeChangesAllowed(editor: HTMLElement, before: Section[], after: Section[]): boolean {
  if (!home(editor)) return true;
+ if (after.filter(s => s.layout === 'slot_section.doorways').length > 1 || after.some(s => s.layout === 'slot_section.doorways' && values(s).doors?.length > 4)) return false;
  const reservations = before.map(s => ({ key: identity(s), photos: values(s).photos, action: values(s).action }));
  let strip = false, link = false;
  for (const section of after) {
@@ -37,6 +38,8 @@ export function refreshHomeChoices(editor: HTMLElement): void {
  editor.querySelectorAll<HTMLOptionElement>('[data-template-select] option').forEach(option => { option.disabled = taken(option.value.replace(/^slot:/, '')); });
  editor.querySelectorAll<HTMLElement>('[data-section-editor-card]').forEach(card => {
   card.querySelectorAll<HTMLOptionElement>('[data-section-layout-select] option').forEach(option => { option.disabled = option.value !== card.dataset.sectionLayout && taken(option.value, card.dataset.sectionId); });
+  const doors = card.querySelector('[data-slot-value="doors"]');
+  doors?.querySelector<HTMLButtonElement>(':scope > [data-slot-list-action="add"]')?.toggleAttribute('disabled', (doors.querySelector(':scope > [data-slot-items]')?.children.length ?? 0) >= 4);
   const list = card.querySelector('[data-slot-value="photos"]');
   list?.querySelector<HTMLButtonElement>(':scope > [data-slot-list-action="add"]')?.toggleAttribute('disabled', (list.querySelector(':scope > [data-slot-items]')?.children.length ?? 0) >= limit);
  });
