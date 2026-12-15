@@ -6,13 +6,12 @@ import Button from '../../../../components/ui/Button.astro';
 
 import type { SiteConfig } from '../../core/types';
 import { DEFAULT_SITE_THEME } from '../../core/theme/defaults';
+import { KEEP_SAVED_FONT } from '../forms/themeFields';
 import { THEME_CONTRASTS, THEME_TEXT_SIZES } from '../../../../components/tokens/scale';
-import {
-	DEFAULT_SITE_FONT_KEY,
-	resolveSiteFontKey,
-	SITE_FONT_OPTIONS,
-	siteFontLabelForValue,
-} from '../../core/theme';
+import { lookFonts as SITE_FONT_OPTIONS, lookFont } from '../../../../designs/picture-first/fonts';
+const DEFAULT_SITE_FONT_KEY = 'system-sans';
+const resolveSiteFontKey = (value: unknown) => lookFont(value)?.key;
+const siteFontLabelForValue = (value: unknown) => lookFont(value)?.label ?? 'Saved font';
 
 type Props = {
 	site: SiteConfig;
@@ -24,11 +23,11 @@ const themeFonts = site.theme.fonts ?? {};
 const scale = { ...DEFAULT_SITE_THEME.scale, ...(site.theme.scale ?? {}) };
 
 function primaryFontValue(value: string | null | undefined): string {
-	return resolveSiteFontKey(value) ?? DEFAULT_SITE_FONT_KEY;
+	return resolveSiteFontKey(value) ?? (value ? KEEP_SAVED_FONT : DEFAULT_SITE_FONT_KEY);
 }
 
 function optionalFontValue(value: string | null | undefined): string {
-	return resolveSiteFontKey(value) ?? '';
+	return resolveSiteFontKey(value) ?? (value ? KEEP_SAVED_FONT : '');
 }
 
 // The fonts in use, each named once: "Lora · Inter".
@@ -48,7 +47,9 @@ const summary = [...new Set(fontNames)].join(' · ');
 		forId="primary_font"
 		help={t('admin.site_config.typography.primary_font_help', 'Used for body text and headings across the site.')}
 	>
+		{themeFonts.primary && !resolveSiteFontKey(themeFonts.primary) && <input type="hidden" name="saved_primary_font" value={themeFonts.primary} />}
 		<AdminSelect id="primary_font" name="primary_font">
+			{themeFonts.primary && !resolveSiteFontKey(themeFonts.primary) && <option value={KEEP_SAVED_FONT} selected>Keep saved font</option>}
 			{SITE_FONT_OPTIONS.map((option) => (
 				<option value={option.key} selected={primaryFontValue(themeFonts.primary ?? '') === option.key}>
 					{option.label}
@@ -62,7 +63,9 @@ const summary = [...new Set(fontNames)].join(' · ');
 		forId="brand_font"
 		help={t('admin.site_config.typography.brand_font_help', 'Used when rendering the site name as text. Leave blank to inherit the primary font.')}
 	>
+		{themeFonts.brand && !resolveSiteFontKey(themeFonts.brand) && <input type="hidden" name="saved_brand_font" value={themeFonts.brand} />}
 		<AdminSelect id="brand_font" name="brand_font">
+			{optionalFontValue(themeFonts.brand) === KEEP_SAVED_FONT && <option value={KEEP_SAVED_FONT} selected>Keep saved font</option>}
 			<option value="" selected={optionalFontValue(themeFonts.brand ?? '') === ''}>
 				{t('admin.site_config.typography.inherit_primary', 'Inherit primary')}
 			</option>
@@ -79,7 +82,9 @@ const summary = [...new Set(fontNames)].join(' · ');
 		forId="nav_font"
 		help={t('admin.site_config.typography.nav_font_help', 'Used for header nav items. Leave blank to inherit the primary font.')}
 	>
+		{themeFonts.nav && !resolveSiteFontKey(themeFonts.nav) && <input type="hidden" name="saved_nav_font" value={themeFonts.nav} />}
 		<AdminSelect id="nav_font" name="nav_font">
+			{optionalFontValue(themeFonts.nav) === KEEP_SAVED_FONT && <option value={KEEP_SAVED_FONT} selected>Keep saved font</option>}
 			<option value="" selected={optionalFontValue(themeFonts.nav ?? '') === ''}>
 				{t('admin.site_config.typography.inherit_primary', 'Inherit primary')}
 			</option>
@@ -88,6 +93,15 @@ const summary = [...new Set(fontNames)].join(' · ');
 					{option.label}
 				</option>
 			))}
+		</AdminSelect>
+	</AdminField>
+
+	<AdminField label="Heading font (optional)" forId="heading_font">
+		{themeFonts.heading && !resolveSiteFontKey(themeFonts.heading) && <input type="hidden" name="saved_heading_font" value={themeFonts.heading} />}
+		<AdminSelect id="heading_font" name="heading_font">
+			{optionalFontValue(themeFonts.heading) === KEEP_SAVED_FONT && <option value={KEEP_SAVED_FONT} selected>Keep saved font</option>}
+			<option value="" selected={optionalFontValue(themeFonts.heading) === ''}>Inherit primary</option>
+			{SITE_FONT_OPTIONS.map(option => <option value={option.key} selected={resolveSiteFontKey(themeFonts.heading) === option.key}>{option.label}</option>)}
 		</AdminSelect>
 	</AdminField>
 

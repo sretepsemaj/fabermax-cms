@@ -16,6 +16,7 @@ class SiteIdentity(_SiteConfigValue):
     """Identity fields a client writes. The logo is chosen by media key only."""
 
     page_design: Literal["classic", "picture_first"] = "classic"
+    look: Literal["picture_first", "own"] = "picture_first"
     tagline: str | None = None
 
     @field_validator("tagline")
@@ -41,6 +42,14 @@ class SiteIdentityRead(SiteIdentity):
 
 class SiteIdentityUpdate(_SiteConfigValue):
     page_design: Literal["classic", "picture_first"] | None = None
+    look: Literal["picture_first", "own"] | None = None
+
+    @field_validator("look")
+    @classmethod
+    def reject_null_look(cls, value: str | None) -> str:
+        if value is None:
+            raise ValueError("look cannot be null")
+        return value
     tagline: str | None = None
 
     _normalize_tagline = field_validator("tagline")(SiteIdentity.normalize_tagline.__func__)

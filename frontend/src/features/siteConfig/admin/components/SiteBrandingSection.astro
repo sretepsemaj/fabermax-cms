@@ -58,6 +58,13 @@ const summary = `${site.identity.site_name || 'No name yet'} · ${logoPath.trim(
 			}
 		</style>
 	</AdminField>
+	<AdminField label="Look" forId="look">
+		<AdminSelect id="look" name="look">
+			<option value="picture_first" selected={site.identity.look !== 'own'}>Picture First's own</option>
+			<option value="own" selected={site.identity.look === 'own'}>Site's own</option>
+		</AdminSelect>
+	</AdminField>
+	<a href="/admin/headerNav">Header settings</a>
 	<AdminField label={t('admin.site_config.branding.page_design', 'Page designs')} forId="page_design" help={t('admin.site_config.branding.page_design_help', 'Which look visitors see. Picture First draws every page for phones, tablets and laptops; you can switch back at any time.')}>
 		<AdminSelect id="page_design" name="page_design">
 			<option value="classic" selected={site.identity.page_design !== 'picture_first'}>{t('admin.site_config.branding.page_design_classic', 'Classic')}</option>

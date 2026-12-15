@@ -17,7 +17,7 @@ status: current
 | `Media.css.ts` | Current | — | Embedded stylesheet text |
 | `Piece.css.ts` | Current | DES-PCE-3 | Isolated picture page CSS text, exposed as pictureFirst.styles.Piece; whole image with screen custom media and svh |
 | `base.css.ts` | Current | DES-HDR-1, DES-SID-1 | Embedded stylesheet text |
-| `index.ts` | Current | DES-CMS-1, DES-GAL-4, DES-HDR-1, DES-PKG-1, DES-SUB-1 | Public chrome; optional last nav switch via the pure media helper |
+| `index.ts` | Current | DES-CMS-1, DES-GAL-4, DES-HDR-1, DES-LOOK-3, DES-PKG-1, DES-SUB-1 | Public chrome; optional last nav switch via the pure media helper |
 
 `pictureFirst.sharedHeader(site, currentPath?, { href, all }?)` preserves its complete output
 when the third argument is omitted. Only gallery/grid renderers supply it. The ordinary anchor

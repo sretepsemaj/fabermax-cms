@@ -52,6 +52,8 @@ export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
 	}
 
 	setInputValue(elements.siteNameInput, formDisplay.site.identity.site_name);
+	setInputValue(root.querySelector<HTMLSelectElement>('#look'), formDisplay.site.identity.look ?? 'picture_first');
+	setInputValue(root.querySelector<HTMLSelectElement>('#heading_font'), optionalFontValue(formDisplay.site.theme.fonts?.heading));
 	setInputValue(elements.logoPathInput, formDisplay.site.identity.logo_path ?? '');
 	setInputValue(elements.logoAltTextInput, formDisplay.site.identity.logo_alt_text ?? '');
 	updateBrandingPreview(

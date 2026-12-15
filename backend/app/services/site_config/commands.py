@@ -10,6 +10,7 @@ from app.services.site_config._serializers import (
     normalize_theme_payload,
     serialize_site_config,
 )
+from app.services.site_config.fonts import check_changed_fonts
 from app.services.site_config.palette import check_palette
 from app.services.sites.context import active_site_id
 
@@ -84,12 +85,18 @@ def replace_site_config(
     row = ensure_site_config_row(db)
     defaults = default_site_config()
 
+    check_changed_fonts(payload.theme.model_dump(exclude_unset=True), row.theme_json or {})
     _check_sent_palette(payload.theme.model_dump())
-    row.identity_json = payload.identity.model_dump()
-    row.theme_json = normalize_theme_payload(
-        payload.theme.model_dump(),
-        defaults_theme=defaults["theme"],
-    )
+    identity = payload.identity.model_dump()
+    if "look" not in payload.identity.model_fields_set:
+        identity["look"] = "own" if (row.identity_json or {}).get("look") == "own" else "picture_first"
+    row.identity_json = identity
+    theme = payload.theme.model_dump()
+    if "fonts" not in payload.theme.model_fields_set:
+        theme["fonts"] = (row.theme_json or {}).get("fonts")
+    elif payload.theme.fonts is not None:
+        theme["fonts"] = _merge_patch((row.theme_json or {}).get("fonts") or {}, payload.theme.fonts.model_dump(exclude_unset=True))
+    row.theme_json = normalize_theme_payload(theme, defaults_theme=defaults["theme"])
     row.seo_defaults_json = payload.seo_defaults.model_dump()
 
     db.commit()
@@ -107,6 +114,8 @@ def update_site_config(
     row = ensure_site_config_row(db, commit=commit)
     defaults = default_site_config()
 
+    if payload.theme is not None:
+        check_changed_fonts(payload.theme.model_dump(exclude_unset=True), row.theme_json or {})
     if payload.identity is not None:
         row.identity_json = _merge_patch(
             dict(row.identity_json or {}),

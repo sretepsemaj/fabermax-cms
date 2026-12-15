@@ -1,6 +1,8 @@
 import { apiFetch } from '../../../lib/api';
 import type { BaseOptions } from '../../../lib/types';
-import { normalizeSiteConfig } from '../core/normalize';
+import { normalizeSiteConfig as normalizeConfig } from '../core/normalize';
+// Admin forms retain stored legacy choices; public Classic normalization is unchanged.
+const normalizeSiteConfig = (input: unknown) => normalizeConfig(input, true);
 import type { ReadyPalette, SiteConfig, SiteConfigReplacePayload } from '../core/types';
 
 export async function getAdminSiteConfig(options: BaseOptions = {}): Promise<SiteConfig> {

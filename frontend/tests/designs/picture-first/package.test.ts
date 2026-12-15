@@ -16,7 +16,7 @@ test('DES-PKG-1: embedded styles and runtime imports remain inside designs', asy
       if (match[1].startsWith('type ')) continue;
       assert.ok(resolve(dirname(path), match[2]).startsWith(root));
       // The shared capability JSON is a portable module import, not runtime I/O.
-      assert.ok(match[2].endsWith('.ts') || (path.endsWith('/picture-first/draws.ts') && match[2] === './draws.json'));
+      assert.ok(match[2].endsWith('.ts') || (['draws', 'fonts'].some(name => path.endsWith(`/picture-first/${name}.ts`) && match[2] === `./${name}.json`)));
       if (match[2].endsWith('.json')) assert.match(text, /with \{ type: 'json' \}/);
     }
   }

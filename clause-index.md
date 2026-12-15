@@ -44,7 +44,7 @@ or an area to go to its rules below.
 |                             | [Moved sites](#moved-sites)                                   | 3 | 3 | 0  | 0 |
 |                             | [Links in text](#links-in-text)                               | 1 | 1 | 0  | 0 |
 |                             | [All pictures](#all-pictures)                                 | 2 | 2 | 0  | 0 |
-|                             | [Each site's own look](#each-sites-own-look)                  | 3 | 0 | 3  | 0 |
+|                             | [Each site's own look](#each-sites-own-look)                  | 3 | 3 | 0  | 0 |
 
 ## Every clause
 
@@ -554,6 +554,12 @@ Written in [designs.md, Each site's own look](frontend/src/designs/designs.md#ea
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-look-1"></a>[DES-LOOK-1](frontend/src/designs/designs.md#des-look-1) | `754c70d19738` | Planned | A site can wear its own look instead of Picture First's. | — |
-| <a id="des-look-2"></a>[DES-LOOK-2](frontend/src/designs/designs.md#des-look-2) | `02e8b4125177` | Planned | With its own look, a site uses its own fonts. | — |
-| <a id="des-look-3"></a>[DES-LOOK-3](frontend/src/designs/designs.md#des-look-3) | `a4456c9f752f` | Planned | With its own look, the header follows the site's header settings. | — |
+| <a id="des-look-1"></a>[DES-LOOK-1](frontend/src/designs/designs.md#des-look-1) | `52116cc9aacd` | Current | A site can wear its own look instead of Picture First's. | [applyOwnLook](frontend/src/designs/picture-first/look.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts), [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts) |
+| <a id="des-look-2"></a>[DES-LOOK-2](frontend/src/designs/designs.md#des-look-2) | `d740c20aa352` | Current | With its own look, a site uses its own fonts. | [lookFonts](frontend/src/designs/picture-first/fonts.ts), [lookFont](frontend/src/designs/picture-first/fonts.ts), [applyOwnLook](frontend/src/designs/picture-first/look.ts) |
+| <a id="des-look-3"></a>[DES-LOOK-3](frontend/src/designs/designs.md#des-look-3) | `fecba760abfc` | Current | With its own look, the header follows the site's header settings. | [applyOwnLook](frontend/src/designs/picture-first/look.ts), [centeredHeader](frontend/src/designs/picture-first/look.ts), [LookHeader](frontend/src/designs/picture-first/look.ts), [pictureFirst](frontend/src/designs/picture-first/skin/index.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts), [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts) |
+
+History, newest first:
+
+- 2026-12-15 [DES-LOOK-1](#des-look-1) Built (fab-fmcms-37, @52116cc9aacd): Persist optional own Look with safe defaults and additive owner palette CSS; verify full default documents against preserved pre-edit sources and all five screens without changing drawing goldens.
+- 2026-12-15 [DES-LOOK-2](#des-look-2) Built (fab-fmcms-37, @d740c20aa352): Carry one packaged catalogue, changed-font-only validation and original locally served licensed faces; verify safe fallbacks, packaging parity, local loading and unchanged historical choices.
+- 2026-12-15 [DES-LOOK-3](#des-look-3) Built (fab-fmcms-37, @fecba760abfc): Draw owner header presets, typography and native phone Menu on all pages including Home, with snapshot export wiring and retained outside outline switches.

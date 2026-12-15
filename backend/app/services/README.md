@@ -28,7 +28,7 @@ Saved-copy and Picture First page-fidelity import behavior is documented in
 | `page_templates/` | Page templates |
 | `picture_first_copies.py` | DES-ALL-1 save_copy/read_copy: atomic tenant/path upsert, SHA-256 conditional non-rewrite, UTC draw time; caller commits |
 | `redirects/` | Old-address redirects |
-| `site_config/` | Site configuration |
+| [site_config/](site_config/README.md) | Site configuration, Look preservation and generated font catalogue resource |
 | `site_demos/` | Demonstration setup |
 | [site_import/](site_import/README.md) | Live, artist-folder and saved-run import |
 | `site_profile/` | Site profiles |

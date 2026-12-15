@@ -18,6 +18,13 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 
 | Entry | Purpose |
 |---|---|
+| `features/siteConfig/own-look-admin.test.mjs` | Compiled own-look site/header controls, catalogue-only choices, actual save-action payloads and live/preview header API wiring in an isolated copied frontend; executed and passed |
+| `features/siteConfig/own-look-admin-run.mjs`, `own-look-adapter.mjs`, `own-look-support.mjs` | Bounded offline compiled-form and adapter fixtures used by the own-look integration test |
+| `features/export/own-look-browser.mjs` | Invoked by backend test_own_look_export.py: production static pages and 404 under /folio, JavaScript off, dark preference, local fonts, owner colours/header and no outside requests |
+| `designs/picture-first/own-look.test.mjs` | DES-LOOK-1..3: same-Node-loader complete pre-edit default comparisons, original styles/scripts, safe values, prefix-once URLs, catalogue packaging parity and original font/licence checks |
+| `designs/picture-first/own-look-screens.test.mjs` | Eight synthetic page types including not-found at all five screens, both headers, motion, JavaScript and colour-scheme preferences; local fonts, native phone Menu, named outside 44px switches and no overflow |
+| `designs/picture-first/look-fixture.mjs` | Synthetic own-look palette, fonts, header settings, pages and pictures |
+| `fixtures/look-base/` | Verbatim pre-edit portable TS/JSON sources, captured before editing because Git metadata was unavailable; .ts.txt files restored without edits for same-loader comparisons |
 | `designs/picture-first/gallery-all-fixture.ts` | Synthetic public gallery with twelve ordered mixed-aspect pictures, shared by focused grid tests |
 | `designs/picture-first/gallery-all.test.ts` | DES-GAL-3/4, DES-PCE-2: routing/metadata, optional header API, escaping and outline symbols, ignored ask callbacks, first/middle/last details, complete independent base remainders and script bytes |
 | `designs/picture-first/navigation-base.ts` | Same-Node-loader comparison helper; exact switch/enquiry removals only, never broad style/script/header stripping |

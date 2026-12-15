@@ -15,6 +15,13 @@ comes from this run's site.json, not a default site. Classic/missing-design and 
 skip this gate. Every drawing issue is recorded on the ExportRun; malformed checker output or
 process failure is also a failed run, never permission to build.
 
+Only an explicit own-look Picture First snapshot stages `frontend/public/fonts` into the
+exporter's temporary public directory; Astro carries those original files and per-family
+licences into the artifact. Default, absent and invalid historical Look choices retain the
+original font-loading policy and do not require that asset package. A missing font package
+still fails an own-look export closed. `test_own_look_export.py` checks both the gate and real
+production staging with byte-for-byte asset checks; callers do not copy fonts into publicDir.
+
 Astro runs directly so a timeout terminates the build rather than only an npm parent. Structured
 PICTURE_FIRST_EXPORT_ISSUE payloads are validated before output truncation. Failure removes this
 run's staged source and partial dist/repo, retaining diagnostic records and the input snapshot,
