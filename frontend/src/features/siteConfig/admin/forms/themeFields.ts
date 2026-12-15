@@ -1,5 +1,8 @@
 import type { ResolvedSiteTheme, SiteThemeLayout, SiteThemeRadius } from '../../core/types';
 
+// Form-only choice: distinct from the empty optional-font value (inherit primary).
+export const KEEP_SAVED_FONT = '__keep_saved_font__';
+
 export type SiteThemeColorKey =
 	| 'page_bg'
 	| 'page_panel'

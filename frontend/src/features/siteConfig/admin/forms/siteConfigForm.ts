@@ -4,6 +4,7 @@ import { PALETTE_KEYS } from '../../core/palette';
 import type { PaletteSource, SiteConfigReplacePayload, SiteTheme, SiteThemeColors, SiteThemeFonts, SiteThemePalette, SiteThemeScale } from '../../core/types';
 import type { ThemeContrast, ThemeMotion, ThemePictures, ThemeSpacing, ThemeTextSize } from '../../../../components/tokens/scale';
 import {
+	KEEP_SAVED_FONT,
 	SITE_THEME_COLOR_KEYS,
 	SITE_THEME_LAYOUT_KEYS,
 	SITE_THEME_RADIUS_KEYS,
@@ -103,7 +104,10 @@ function parsePalette(form: FormData): SiteThemePalette | null {
 }
 
 function parseThemeFonts(form: FormData): SiteThemeFonts | null {
-	const font = (role: string) => readOptionalString(form, `${role}_font`) || readOptionalString(form, `saved_${role}_font`);
+	const font = (role: string) => {
+		const value = readOptionalString(form, `${role}_font`);
+		return value === KEEP_SAVED_FONT ? readOptionalString(form, `saved_${role}_font`) : value;
+	};
 	const primary = font('primary') || 'system-sans';
 	const brand = font('brand');
 	const nav = font('nav');
