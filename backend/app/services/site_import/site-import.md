@@ -32,6 +32,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 | [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
 | [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3, IMP-PAG-4, IMP-PAG-5, IMP-PAG-6 | 6 Planned (built, focused checks passing) |
 | [Shops](#shops) | IMP-SHP-1, IMP-SHP-2, IMP-SHP-3, IMP-SHP-4 | 4 Planned (built, focused checks passing) |
+| [The old site's look](#the-old-sites-look) | IMP-LOOK-1, IMP-LOOK-2, IMP-LOOK-3 | 3 Planned |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
 
@@ -246,6 +247,54 @@ page "Mary Silverwood Estate" with "Clouds" and "From Taos" and a link to
 Status: Planned · Partial evidence: built by fab-fmcms-34, focused checks passing; the FAS docs tool cannot cite Python code yet.
 Implemented in backend/app/services/site_import/apply/picture_first_home.py; backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/squarespace/fidelity_structure.py
 Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py (executed offline with disposable databases: ordered Home photos, following captions, source alt, one collection button, outside website page with two unlinked following images and sentence link, internal http/https/www equivalence, moved-link advice, genuine unsupported-content reporting, actual live/saved drawing and checked/saved page fields).
+
+## The old site's look
+
+### IMP-LOOK-1
+
+**The import reads the old site's own look.**
+The importer MUST read what the owner chose for their old site, from its pages and the style sheets
+they load: the colours by role (page, words, headings, links and their hover, buttons, footer), the
+fonts of the body, headings, site name and menu, the site name exactly as written or the logo
+picture, and the header's layout (name left with the menu beside it, or centred with the menu
+below) with the name's and menu's letter case and spacing. It reads only these choices; it MUST
+NOT copy the old site builder's style sheets, template code or font files.
+
+*Why:* the goal is a site that looks like the owner's on the first day. The owner's colours, fonts,
+name and header choices are theirs; Squarespace's template code is not, and the site the owner
+publishes to GitHub must be theirs to keep.
+
+Status: Planned
+
+### IMP-LOOK-2
+
+**The import gives the new site that look, and says how close it came.**
+On a Picture First site the import MUST set the site's own look (DES-LOOK-1): the seven-colour
+palette made from the old colours, every colour kept readable as the colour editor requires; the
+fonts, each one on FaberMax's list (DES-LOOK-2) or else the nearest one on it; and the header
+settings (DES-LOOK-3). It MUST print and save a look report: each thing read, what was found, what
+was set, and anything it could not match and why, such as a font not on the list.
+
+*Why:* nobody can check a look from a list of pages; the report says what moved, so the operator
+fixes the rest in the admin rather than guessing.
+
+For Joyce this gives a white page, grey words, teal links, Ubuntu throughout, and "joyce robins
+gallery" in lowercase on the left.
+
+Status: Planned
+
+### IMP-LOOK-3
+
+**The look can be taken again without importing again.**
+The importer MUST be able to take only the look of the old site, live or from an import's saved
+copy, and set it on an existing site, changing nothing else: no page, picture, redirect, menu or
+hand edit.
+
+*Why:* a site whose owner has already edited it by hand (Mary's) cannot be imported again without
+losing that work, but can still take its old look; and trying the look again after an importer fix
+should not mean re-importing.
+
+Status: Planned
 
 ## Picture First from the start
 

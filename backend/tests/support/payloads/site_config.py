@@ -12,6 +12,7 @@ SITE_CONFIG_UPDATE: dict[str, Any] = {
     "identity": {
         "site_name": "Example Studio",
         "page_design": "picture_first",
+        "look": "own",
         "tagline": "Art for everyone",
         "logo_media_key": None,
         "logo_alt_text": "Example Studio logo",
@@ -19,9 +20,9 @@ SITE_CONFIG_UPDATE: dict[str, Any] = {
     "theme": {
         "preset_key": "example-dark",
         "fonts": {
-            "primary": "Inter, system-ui, sans-serif",
+            "primary": "ubuntu",
             "brand": "Georgia, serif",
-            "nav": "Space Grotesk, sans-serif",
+            "nav": "jost",
             "heading": "Georgia, serif",
         },
         "colors": {

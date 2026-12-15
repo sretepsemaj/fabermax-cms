@@ -6,7 +6,9 @@ import { renderNotFound } from '../../../src/designs/picture-first/templates/not
 import { TESTED_SIZES } from '../../../src/designs/picture-first/screens/screens.ts';
 import { gridFixture, gridSvg } from './gallery-all-fixture.ts';
 
-test('DES-GAL-3 DES-GAL-4: five screens, both motion preferences and JavaScript off; whole ordered images and accessible switches', { timeout: 180000 }, async () => {
+// Bound each screen independently: the complete matrix can exceed one test's
+// deadline when Node runs the other browser test files concurrently.
+for (const [index, viewport] of TESTED_SIZES.entries()) test(`DES-GAL-3 DES-GAL-4: ${viewport.width}x${viewport.height}, both motion preferences and JavaScript off; whole ordered images and accessible switches`, { timeout: 120000 }, async () => {
   const data = gridFixture(), docs = new Map<string, string>();
   data.pages[4].show_in_nav = true;
   data.pages.push({ ...data.pages[4], id: 6, path: '/about', title: 'About', template: 'content' });
@@ -19,7 +21,7 @@ test('DES-GAL-3 DES-GAL-4: five screens, both motion preferences and JavaScript 
   const browser = await chromium.launch({ headless: true, timeout: 15000, args: ['--no-sandbox'] });
   const geometry = new Map<number, unknown>();
   try {
-    for (const [index, viewport] of TESTED_SIZES.entries()) for (const reducedMotion of ['no-preference', 'reduce'] as const) for (const javaScriptEnabled of [true, false]) for (const colorScheme of ['light', 'dark'] as const) {
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) for (const javaScriptEnabled of [true, false]) for (const colorScheme of ['light', 'dark'] as const) {
       const context = await browser.newContext({ viewport, reducedMotion, javaScriptEnabled, colorScheme }); context.setDefaultTimeout(5000); context.setDefaultNavigationTimeout(10000);
       try {
         await context.route('**/*', async route => {

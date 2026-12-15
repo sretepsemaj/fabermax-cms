@@ -1,3 +1,4 @@
+import type { LookHeader } from '../../designs/picture-first/look';
 import type { CmsPage } from '../pages/core/types';
 import type { MediaPublicItem } from '../media/core/types';
 import type { SiteConfig } from '../siteConfig/core/types';
@@ -12,7 +13,7 @@ import { fromSitePath, withBasePath } from '../../lib/publicPath';
 import { contentSectionRegistry } from '../pages/templates/content/sections/registry';
 import { contactSectionRegistry } from '../pages/templates/contact/sections/registry';
 import { homeSectionRegistry } from '../pages/templates/home/sections/registry';
-import { getExportSiteConfig, getExportPages, getExportMedia, getExportFooter } from './data';
+import { getExportSiteConfig, getExportPages, getExportMedia, getExportFooter, getExportHeaderNav } from './data';
 
 export interface PictureFirstExportIssue {
   code: 'picture_first_page'; severity: 'error'; location: string; message: string;
@@ -53,6 +54,7 @@ export class PictureFirstExportError extends Error {
 export interface ExportDrawingSnapshot {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[];
   footer?: { show_site_name: boolean };
+  header?: LookHeader;
 }
 
 /** Enumerate routes before translation so broken dimensions cannot erase a picture.
@@ -103,7 +105,7 @@ export async function drawPictureFirstExport(snapshot: ExportDrawingSnapshot, pa
 }
 
 export function exportDrawingSnapshot(): ExportDrawingSnapshot {
-  return { site: getExportSiteConfig(), pages: getExportPages(), media: getExportMedia(), footer: getExportFooter() };
+  return { site: getExportSiteConfig(), pages: getExportPages(), media: getExportMedia(), footer: getExportFooter(), header: getExportHeaderNav() };
 }
 
 /** Used only by the deliberately staged visitor-export 404 route.

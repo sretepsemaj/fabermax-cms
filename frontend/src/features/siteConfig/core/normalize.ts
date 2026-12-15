@@ -3,7 +3,7 @@ import type { SiteConfig, SiteTheme } from './types';
 import { asString, asNumber, asObject } from '../../../lib/normalize';
 import { DEFAULT_SITE_FONT_KEY, resolveSiteFontKey } from './theme';
 
-export function normalizeSiteConfig(input: unknown): SiteConfig {
+export function normalizeSiteConfig(input: unknown, preserveFonts = false): SiteConfig {
 	const data = asObject(input);
 	const identity = asObject(data.identity);
 	const seoDefaults = asObject(data.seo_defaults);
@@ -14,6 +14,9 @@ export function normalizeSiteConfig(input: unknown): SiteConfig {
 	const themeFonts = groupedTheme.fonts && typeof groupedTheme.fonts === 'object' && !Array.isArray(groupedTheme.fonts)
 		? groupedTheme.fonts
 		: undefined;
+
+	const fontValue = (value: unknown) => preserveFonts || identity.look === 'own'
+		? asString(value) : resolveSiteFontKey(asString(value));
 
 	return {
 		id: asNumber(data.id) ?? 1,
@@ -28,10 +31,10 @@ export function normalizeSiteConfig(input: unknown): SiteConfig {
 		theme: {
 			...groupedTheme,
 			fonts: {
-				primary: resolveSiteFontKey(asString(themeFonts?.primary) || '') || DEFAULT_SITE_FONT_KEY,
-				brand: resolveSiteFontKey(asString(themeFonts?.brand) || '') || null,
-				nav: resolveSiteFontKey(asString(themeFonts?.nav) || '') || null,
-				heading: resolveSiteFontKey(asString(themeFonts?.heading) || '') || null,
+				primary: fontValue(themeFonts?.primary) || DEFAULT_SITE_FONT_KEY,
+				brand: fontValue(themeFonts?.brand) || null,
+				nav: fontValue(themeFonts?.nav) || null,
+				heading: fontValue(themeFonts?.heading) || null,
 			},
 		},
 		seo_defaults: {

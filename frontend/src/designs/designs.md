@@ -39,6 +39,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1, DES-GAL-2 | 3 Current |
 | [Links in text](#links-in-text) | DES-LNK-1 | 1 Current |
 | [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4 | 2 Current |
+| [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
 
 ## Screens
 
@@ -911,3 +912,54 @@ tap on a phone, and leave the gallery's pictures, words and motion exactly as dr
 rather than a black mark or a word competing with the paintings.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `sharedHeader` (optional third argument, last anchor outside Menu; omission preserves complete header bytes); `frontend/src/designs/picture-first/templates/media/view-switch.ts` `renderViewSwitch`, `viewSwitchStyles` (named/titled outline SVG anchors, em-sized drawing and navigation-local 44px targets without a content row); `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/media/all.ts` `renderMediaAll` · Spans: `frontend/src/features/pages/public`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/gallery-all.test.ts` (absent/present header argument, escaping, last-position anchors, eligibility, independent complete gallery/grid/picture remainders and unchanged script strings); `frontend/tests/designs/picture-first/gallery-all-screens.test.ts` (Chromium at five exact sizes, both motion and colour preferences, JavaScript on/off: forty combinations with open phone Menu, outline shapes, nav colour, text scale, targets, hover/focus, no overlaps/overflow, title-off and retained grid order/whole-image/Back checks); `frontend/tests/designs/picture-first/home-gallery.test.ts`, `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (updated fingerprints with exact authorized removals against preserved base); `frontend/tests/designs/picture-first/picture-order.test.ts`, `frontend/tests/designs/picture-first/page-title.test.ts`, `frontend/tests/designs/picture-first/skin/header.test.ts` (unchanged unrelated documents and title/header behavior). All named tests executed and passed. Verbatim pre-edit source fixtures in `frontend/tests/fixtures/nav-base` use the same Node loader on both sides; shared stylesheet, screen and motion sources remain unchanged, while `skin/index.ts` supplies the new wiring.
+
+## Each site's own look
+
+### DES-LOOK-1
+
+**A site can wear its own look instead of Picture First's.**
+Every Picture First site MUST have a "Look" setting: Picture First's own (as today) or the site's
+own, saved with the site's settings, chosen in the admin site page, and included in the public
+site settings and the visitor export. A site that never chose has Picture First's own look, and
+every page of it MUST stay exactly as it is today. With the site's own look, every page on all
+five screens (DES-SCR-1) MUST take its colours from the site's seven-colour palette, the same
+palette Classic sites use and the admin's colour editor changes: the page from Background,
+words from Text, quieter words such as sizes and captions from Soft text, lines and panels from
+Surface, links, the menu's current page and hover from Accent, and dark bands from Dark. The site's
+colours show whatever the visitor's device is set to, dark mode included, because the owner chose
+them. Nothing else changes: layout, pictures, motion and every address stay as Picture First draws
+them.
+
+*Why:* a site moved from Squarespace should look like its owner's site on the first day, not like
+Mary's; Picture First drew every site in one set of colours.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/look.ts` `applyOwnLook`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Spans: `backend/app/schemas`, `backend/app/services/site_config`, `frontend/src/features/siteConfig`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look.test.mjs` (complete absent/default documents against verbatim pre-edit sources with the same Node loader, original style/script retention and safe colours); `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (eight documents including not-found, five exact screens, both layouts, motion, colour preferences and JavaScript on/off); backend/tests/services/site_config/test_look.py (defaults, atomic invalid writes, PUT/PATCH preservation, public and visitor snapshots). These named tests executed and passed; no existing drawing golden was changed. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (compiled controls, actual save-action payloads, live/preview header loading) and backend/tests/services/export/test_own_look_export.py (real production checker/build, offline prefixed colours/header and original assets).
+
+### DES-LOOK-2
+
+**With its own look, a site uses its own fonts.**
+With the site's own look, headings MUST use the site's heading font, other words its body font, the
+site name its brand font and the menu its menu font, each falling back to the body font when not
+set. Fonts come only from a list FaberMax carries, every one free to publish, starting with the
+fonts Classic offers and Ubuntu; their files MUST be served from the site itself, live and in the
+export, never fetched from a font service, so the published site keeps working on its own. A font
+not on the list MUST NOT be saved, and the admin offers only fonts on the list.
+
+*Why:* Joyce's site is set in Ubuntu; a site that moves should keep its lettering, and a site that
+is published to the owner's GitHub must not depend on someone else's server for it.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/fonts.ts` `lookFonts`, `lookFont`; `frontend/src/designs/picture-first/look.ts` `applyOwnLook` · Spans: `backend/app/services/site_config`, `frontend/src/features/siteConfig`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look.test.mjs` (catalogue/resource byte parity, individual licences, original filenames and WOFF2 or TrueType signatures, strict safe resolution and prefixed URLs); `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (real local font loading with no outside requests); backend/tests/services/site_config/test_look.py (changed-choice-only validation, unchanged historical values, every catalogue key/label/stack and importlib.resources packaging). These named tests executed and passed. Acquired original latin/latin-ext WOFF2 faces retain upstream Unicode ranges; six individual OFL files and Ubuntu's UFL.txt were verified against google/fonts commit 99c71a05dd6b9e1224bd42d3ecef52ad91f72f65. Rubik Storm uses regular weight synthesis; Ubuntu uses its available 400/500/700 faces. No licence or font bytes were modified. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (catalogue-only role controls and actual action payloads) and backend/tests/services/export/test_own_look_export.py (production-owned staging, every original font/licence byte and real offline font loading).
+
+### DES-LOOK-3
+
+**With its own look, the header follows the site's header settings.**
+With the site's own look, the header MUST show the site name exactly as written, never changing its
+capitals, and follow the site's header settings: the name on the left with the menu beside it, or
+the name centred with the menu below it; the name's size, weight and letter spacing; and the menu's
+letter case and spacing. It MUST still fold the menu on small screens (DES-HDR-1) and keep the
+grid symbol (DES-GAL-4).
+
+*Why:* Joyce's site shows "joyce robins gallery" in lowercase on the left; that is her choice, and
+the header is the first thing a returning visitor recognises.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/look.ts` `applyOwnLook`, `centeredHeader`, `LookHeader`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Spans: `frontend/src/features/siteConfig`, `frontend/src/features/headerNav`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (both layouts, written case, name size/weight, local menu/brand fonts, no overlap/overflow, native phone Menu and outside named 44px switches, including Home and not-found); `frontend/tests/designs/picture-first/own-look.test.mjs` (original stylesheet and serialized motion bytes retained). These named tests executed and passed. The package README documents every preset mapping and Classic-compatible control values. Live/preview use loaded header_nav and export drawing uses the snapshot header_nav; portable modules perform no API or filesystem I/O. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (real header save-action payload and live/preview loading) and backend/tests/services/export/test_own_look_export.py (snapshot header in real offline built pages).

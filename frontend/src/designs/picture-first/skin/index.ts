@@ -1,3 +1,4 @@
+import type { LookHeader } from '../look.ts';
 import { PICTURE_FIRST_CURVE } from "../motion/curve.ts";
 import base from './base.css.ts';
 import { renderViewSwitch } from '../templates/media/view-switch.ts';
@@ -10,6 +11,8 @@ import Content from './Content.css.ts';
 export interface SkinSite {
   name: string;
   tagline: string;
+  ownLook?: boolean;
+  header?: LookHeader;
   nav: readonly { label: string; path: string }[];
   /** The site's logo, shown in place of the name in every header. */
   logo?: { src: string; alt: string };
@@ -27,7 +30,7 @@ const brand = (site: SkinSite) => site.logo === undefined ? name(site)
   : `<a class="s-name s-logo" href="/"><img src="${escape(site.logo.src)}" alt="${escape(site.logo.alt)}"></a>`;
 const links = (site: SkinSite) => site.nav.map(n => `<a href="${escape(n.path)}">${escape(n.label)}</a>`).join('');
 
-/** @clause DES-CMS-1, DES-HDR-1, DES-PKG-1, DES-SUB-1 */
+/** @clause DES-CMS-1, DES-HDR-1, DES-LOOK-3, DES-PKG-1, DES-SUB-1 */
 export const pictureFirst = {
   curve: PICTURE_FIRST_CURVE,
   /** @clause DES-PKG-1*/
@@ -47,6 +50,7 @@ export const pictureFirst = {
     return `<footer class="s-foot">${site.footerName === false ? '' : name(site)}<nav aria-label="Pages">${links(site)}</nav>${site.tagline === '' ? '' : `<p>${escape(site.tagline)}</p>`}</footer>`;
   },
   homeHeader(site: SkinSite): string {
+    if (site.ownLook) return pictureFirst.sharedHeader(site, '/').replace('class="s-head"', 'class="s-head h-head"').replace(brand(site), `<div class="h-brand">${brand(site)}${site.tagline ? `<p class="g-eyebrow">${escape(site.tagline)}</p>` : ''}</div>`);
     return `<header class="h-head">${brand(site)}${site.tagline === '' ? '' : `<p class="g-eyebrow">${escape(site.tagline)}</p>`}</header>`;
   },
   homeFooter(site: SkinSite): string {

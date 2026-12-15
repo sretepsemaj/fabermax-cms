@@ -17,9 +17,10 @@ class PictureFirstExportFailure(RuntimeError):
         super().__init__("\n".join(f"{issue.location}: {issue.message}" for issue in issues))
 
 
-def picture_first_snapshot(snapshot_dir: Path) -> bool:
+def picture_first_snapshot(snapshot_dir: Path, *, own_look: bool = False) -> bool:
     site = json.loads((snapshot_dir / "site.json").read_text(encoding="utf-8"))
-    return site.get("site_config", {}).get("identity", {}).get("page_design") == "picture_first"
+    identity = site.get("site_config", {}).get("identity", {})
+    return identity.get("page_design") == "picture_first" and (not own_look or identity.get("look") == "own")
 
 
 def validate_picture_first_issue(value: object) -> ExportIssue:

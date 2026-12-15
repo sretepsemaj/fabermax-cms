@@ -8,6 +8,7 @@ test('DES-SET-1 DES-SET-2: defaults, choices and trimmed optional tagline', () =
     for (const tagline of [undefined, null, '', ' \n', '  Art  ']) {
       assert.deepEqual(normalizeIdentitySettings({ page_design, tagline }), {
         page_design: page_design === 'picture_first' ? page_design : 'classic',
+        look: 'picture_first',
         tagline: tagline?.trim() || null,
       });
     }

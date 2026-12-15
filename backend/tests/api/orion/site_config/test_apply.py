@@ -34,7 +34,7 @@ def test_admin_save_persists_reviewed_grouped_site_config() -> None:
                 identity=SiteIdentity(site_name="Northline Electric", logo_alt_text="Northline mark"),
                 theme=SiteTheme(
                     preset_key="dark",
-                    fonts=SiteThemeFonts(primary="Inter, system-ui, sans-serif", brand="Montserrat Display, system-ui, sans-serif", nav="Montserrat, system-ui, sans-serif"),
+                    fonts=SiteThemeFonts(primary="ubuntu", brand="montserrat", nav="montserrat"),
                     colors=SiteThemeColors(
                         page=SiteThemePageColors(bg="#0f172a", panel="#111827", text="#f8fafc", text_muted="#cbd5e1", border="#b45309"),
                         header=SiteThemeHeaderColors(bg="#020617", text="#f8fafc", border="#92400e"),
@@ -72,20 +72,20 @@ def test_admin_save_allows_optional_typography_fonts_to_clear() -> None:
         with Session(engine) as db:
             initial = SiteConfigReplace(
                 identity=SiteIdentity(site_name="Hello World"),
-                theme=SiteTheme(fonts=SiteThemeFonts(primary="Inter, system-ui, sans-serif", brand="Playfair Display, system-ui, sans-serif", nav="Montserrat, system-ui, sans-serif")),
+                theme=SiteTheme(fonts=SiteThemeFonts(primary="ubuntu", brand="cormorant", nav="montserrat")),
             )
             put_admin_site_config(initial, None, db)
             # Null is an explicit user choice; it must not be replaced by old fonts.
             updated = SiteConfigReplace(
                 identity=initial.identity,
-                theme=SiteTheme(fonts=SiteThemeFonts(primary="Inter, system-ui, sans-serif", brand=None, nav=None)),
+                theme=SiteTheme(fonts=SiteThemeFonts(primary="ubuntu", brand=None, nav=None)),
             )
             response = put_admin_site_config(updated, None, db)
             assert response.data is not None
             saved = get_site_config(db)
             assert saved == response.data
             assert saved.theme.fonts is not None
-            assert saved.theme.fonts.primary == "Inter, system-ui, sans-serif"
+            assert saved.theme.fonts.primary == "ubuntu"
             assert saved.theme.fonts.brand is None
             assert saved.theme.fonts.nav is None
     finally:

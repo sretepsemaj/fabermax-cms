@@ -1,3 +1,4 @@
+import { applyOwnLook, type LookHeader } from './look.ts';
 import type { SiteConfig } from '../../features/siteConfig/core/types.ts';
 import type { CmsPage } from '../../features/pages/core/types.ts';
 import type { MediaPublicItem } from '../../features/media/core/types.ts';
@@ -28,15 +29,16 @@ const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.categor
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string; error: MappingError };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-HDR-1, DES-HOM-1, DES-MAP-1, DES-PCE-2, DES-SUB-1, DES-TTL-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-HDR-1, DES-HOM-1, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-SUB-1, DES-TTL-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
   page?: PageHead; href?: (sitePath: string) => string; imageUrl?: (filePath: string) => string;
   /** The site's footer settings; only whether to show the written name is used. */
   footer?: { show_site_name: boolean };
+  header?: LookHeader;
 }): Promise<SitePageResult> {
-  const translated = fromCms(input.site, input.pages, input.media), library = translated.library;
+  const translated = fromCms(input.site, input.pages, input.media, input.header), library = translated.library;
   // The logo is served like every other picture (DES-HDR-1).
   const site = translated.site.logo !== undefined && input.imageUrl
     ? { ...translated.site, logo: { ...translated.site.logo, src: input.imageUrl(translated.site.logo.src) } } : translated.site;
@@ -59,7 +61,7 @@ export async function renderSitePage(input: {
       const title = [cmsPage.seo_title, input.site.seo_defaults?.title, cmsPage.title, site.name].find(nonblank)!;
       html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`);
     }
-    return { kind: 'page', status: 200, html };
+    return { kind: 'page', status: 200, html: applyOwnLook(html, input.site, site.header, input.href) };
   };
   try {
     if (!page) {
