@@ -22,6 +22,7 @@ or an area to go to its rules below.
 | [site_import](#site_import) | [Saved copy](#saved-copy)                                     | 1 | 0 | 1  | 0 |
 |                             | [Every page as it was](#every-page-as-it-was)                 | 6 | 0 | 6  | 0 |
 |                             | [Shops](#shops)                                               | 4 | 0 | 4  | 0 |
+|                             | [The old site's look](#the-old-sites-look)                    | 3 | 0 | 3  | 0 |
 |                             | [Picture First from the start](#picture-first-from-the-start) | 1 | 0 | 1  | 0 |
 |                             | [Search engines](#search-engines)                             | 2 | 0 | 2  | 0 |
 | [designs](#designs)         | [Screens](#screens)                                           | 1 | 1 | 0  | 0 |
@@ -43,6 +44,7 @@ or an area to go to its rules below.
 |                             | [Moved sites](#moved-sites)                                   | 3 | 3 | 0  | 0 |
 |                             | [Links in text](#links-in-text)                               | 1 | 1 | 0  | 0 |
 |                             | [All pictures](#all-pictures)                                 | 2 | 2 | 0  | 0 |
+|                             | [Each site's own look](#each-sites-own-look)                  | 3 | 0 | 3  | 0 |
 
 ## Every clause
 
@@ -119,6 +121,16 @@ History, newest first:
 - 2026-12-15 [IMP-SHP-2](#imp-shp-2) Built (fab-fmcms-34, @688104f8c490): Keep only positive prices and extract trailing inch sizes without stock state; focused separator, case, missing-variant and checked/saved media tests pass.
 - 2026-12-15 [IMP-SHP-3](#imp-shp-3) Built (fab-fmcms-34, @7a6e6b71527a): Generate numbered gallery/product titles from real gallery names and report each actual draft by page and item; focused nine-picture and three-product live/saved checks pass.
 - 2026-12-15 [IMP-SHP-4](#imp-shp-4) Built (fab-fmcms-34, @f9e7aff5f279): Place named Home doorways as own photos with one collection button and outside-site stories, retaining captions and alt while reporting moved links; focused actual drawing and unsupported-content checks pass.
+
+#### The old site's look
+
+Written in [site-import.md, The old site's look](backend/app/services/site_import/site-import.md#the-old-sites-look).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="imp-look-1"></a>[IMP-LOOK-1](backend/app/services/site_import/site-import.md#imp-look-1) | `b53797a92d44` | Planned | The import reads the old site's own look. | — |
+| <a id="imp-look-2"></a>[IMP-LOOK-2](backend/app/services/site_import/site-import.md#imp-look-2) | `f5a5401a973a` | Planned | The import gives the new site that look, and says how close it came. | — |
+| <a id="imp-look-3"></a>[IMP-LOOK-3](backend/app/services/site_import/site-import.md#imp-look-3) | `c49030595288` | Planned | The look can be taken again without importing again. | — |
 
 #### Picture First from the start
 
@@ -535,3 +547,13 @@ History, newest first:
 - 2026-12-14 [DES-GAL-3](#des-gal-3) Built (fab-fmcms-32, @4599b0c4a804): Draw still ordered whole-picture grids through visitor, preview and real static exports; reserve new all slugs without rewriting legacy rows, with explicit collision and broken-picture tests.
 - 2026-12-14 [DES-GAL-4](#des-gal-4) Rebuilt (fab-fmcms-33, @dca173266771): Wire outline-only symbols through sharedHeader after Menu with local navigation targets, verify forty Chromium combinations and retain independent complete-document and script comparisons.
 - 2026-12-14 [DES-GAL-4](#des-gal-4) Built (fab-fmcms-32, @32a06d933319): Add named four-square and one-square anchors with isolated 44px focus-visible styling; verify all screens, title-off and unchanged gallery scene/script bytes and non-gallery fingerprints.
+
+#### Each site's own look
+
+Written in [designs.md, Each site's own look](frontend/src/designs/designs.md#each-sites-own-look).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-look-1"></a>[DES-LOOK-1](frontend/src/designs/designs.md#des-look-1) | `754c70d19738` | Planned | A site can wear its own look instead of Picture First's. | — |
+| <a id="des-look-2"></a>[DES-LOOK-2](frontend/src/designs/designs.md#des-look-2) | `02e8b4125177` | Planned | With its own look, a site uses its own fonts. | — |
+| <a id="des-look-3"></a>[DES-LOOK-3](frontend/src/designs/designs.md#des-look-3) | `a4456c9f752f` | Planned | With its own look, the header follows the site's header settings. | — |
