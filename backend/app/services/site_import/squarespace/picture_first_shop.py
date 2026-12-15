@@ -12,7 +12,6 @@ from app.services.site_import.squarespace.products import (
     read_product,
 )
 
-
 _BANNER = re.compile(r"\s*[-–—]\s*CODE:", re.IGNORECASE)
 _INLINE = {"a", "abbr", "b", "bdi", "bdo", "cite", "em", "i", "mark", "s",
            "small", "span", "strong", "sub", "sup", "time", "u", "wbr"}
@@ -40,7 +39,7 @@ class _BannerHTML(HTMLParser):
     def handle_starttag(self, tag: str, attrs) -> None:
         if tag not in _INLINE:
             self.flush()
-        self.parts.append(self.get_starttag_text())
+        self.parts.append(self.get_starttag_text() or "")
 
     def handle_endtag(self, tag: str) -> None:
         if tag not in _INLINE:
