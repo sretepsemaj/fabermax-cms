@@ -826,7 +826,7 @@ cannot offer two ways in.
 
 For Joyce this gives the necklace, "Joyce Robins Jewelry", with "See the jewelry" leading to
 `/jewelry`, on top or on the left; and the pastel "Clouds", "Mary Silverwood Estate", with "Visit
-Mary Silverwood" leading to `https://www.marysilverwood.com`.
+Mary Silverwood Estate" leading to `https://www.marysilverwood.com`.
 
 Status: Planned
 

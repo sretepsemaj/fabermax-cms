@@ -232,7 +232,7 @@ picture of that link, its title the words that named the link (without words suc
 here", capitals as written turned into ordinary title case), and its button leads where the link
 did. A link into the site leads to the page that replaced its target, the collection's page for a
 gallery the shop joined ("See the jewelry"); a link to another website leads straight there
-("Visit Mary Silverwood"), with no page made for it. Any other picture of a link is listed as not
+("Visit Mary Silverwood Estate"), with no page made for it. Any other picture of a link is listed as not
 moved. The import MUST list the links it moved this way.
 
 *Why:* Joyce's home page is a front door: "Joyce Robins Jewelry, please click here" over a
