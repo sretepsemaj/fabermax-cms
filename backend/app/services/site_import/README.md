@@ -21,9 +21,9 @@ The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py
 | `preview.py` | Import summaries |
 | `html_blocks.py` | Source HTML content extraction |
 | `seo_words.py` | Plain meaningful source SEO and equivalent-field selection |
-| `squarespace/` | Classic reader plus explicit Picture First fidelity HTML, navigation and source identities |
+| [squarespace/](squarespace/README.md) | Classic reader plus explicit Picture First fidelity HTML, navigation, shop adaptation and source identities |
 | `folder/` | Artist-owned file imports |
-| `apply/` | Classic/starter/outline mapping, Picture First source-led mapping and shared validated writer |
+| [apply/](apply/README.md) | Classic/starter/outline mapping, Picture First source-led mapping and shared validated writer |
 | `apply/prepared.py` | Read-only upload/page preparation, reserved identities and their persistence |
 | `apply/descriptions.py` | Source-priority picture descriptions and page/part review advice |
 | `apply/text_chunks.py` | Paragraph-first plain splitting with indivisible link tokens, named unsplittable errors and adjacent picture spill; retained legacy rich-text utility |
@@ -42,6 +42,34 @@ same-namespace rows and earlier batch reservations; fresh/replacement/deleted-ro
 are retained. This does not rewrite existing rows or change acquisition, redirects or imports
 beyond allocating that reserved address. Executed evidence: backend/tests/services/media/
 test_gallery_all.py covers batch/survivor and fresh preparation without database mutation.
+
+## Shops and Home doorways — fab-fmcms-34
+
+Picture First reads shops as ordered galleries through the existing product reader. An actual
+source collection hub wins unchanged; otherwise --collection names a new parent and occupies
+the first gallery's previous menu position. Shop banners and new-collection numeric slug suffixes
+are removed without changing raw archives. Empty shops also require a collection; refusal precedes
+fresh/replace work. Prices are positive strings, trailing inch sizes have their own field, and
+no stock state is mapped. Missing gallery/product titles have numbered, page-specific review advice.
+
+Home's genuine displayed copies become aliases, including /thanks. Named linked doorways use
+Home's own photos and one collection button, with outside websites placed as ordinary content
+pages after the old menu. Captions and source alt survive; moved links are reported with Home
+context and the safe source address. Unsupported content still reports normally. Classic and
+Mary's source-hub results, shared schema/writer, renderer and drawing gate are unchanged.
+
+Focused test files: backend/tests/services/site_import/test_picture_first_shop.py;
+backend/tests/utils/scripts/test_import_squarespace_shop.py. Their synthetic fixture is
+backend/tests/support/helpers/site_import_shop.py; no real database or network is used.
+Executed: the two new test files passed (37 tests); existing test_picture_first.py,
+test_fidelity_corrections.py, test_import_squarespace_fidelity.py and
+test_import_squarespace_picture_first_findings.py passed. The supplied acceptance commands
+node /fas/acceptance/run.mjs shop and node /fas/acceptance/run.mjs compat each ran once and
+passed (7 and 73 tests respectively). Compatibility compares complete reader/mapper results,
+persisted semantics and printed output to frozen base functions for Mary-like Picture First
+and Classic imports, normalizing only generated identities. Focused Ruff and Pyright passed.
+Git metadata was unavailable; pre-edit copies were preserved outside the worktree instead.
+The four fixed full checks remain FAS's responsibility; no whole suite was run here.
 
 ## Saved runs
 

@@ -31,6 +31,21 @@ No server is needed; tests call the app directly. They never touch
 The rules (paths mirror `app/`, one behavior per test, helpers never copied)
 are in the repo's `CLAUDE.md`.
 
+## Shops and Home doorways — fab-fmcms-34
+
+[Service tests](services/site_import/README.md) add test_picture_first_shop.py for product size
+and price rules, empty-shop provenance, real Home-copy comparison, source-hub precedence and
+title/description advice. [Script tests](utils/scripts/README.md) add
+test_import_squarespace_shop.py for synthetic live/saved preview/apply through the actual drawing
+gate, all redirects, menu order, captions, positive/zero/missing-variant prices, sold-out products,
+nine untitled gallery photos, checked/saved fields and pre-fresh/replace refusal.
+[Shared helpers](support/helpers/README.md) include site_import_shop.py, with fixed source-led
+expectations and uniquely coloured images. All network access is denied and databases disposable.
+The two new test files passed: 37 tests. Named existing reader/fidelity/findings tests also passed.
+The supplied shop and compatibility acceptance commands ran once each, passing 7 and 73 tests;
+the latter includes frozen-base reader/mapper, full semantic persistence and printed-output
+comparisons for both Mary-like Picture First and Classic imports. Focused Ruff and Pyright passed.
+
 ## All pictures addresses — fab-fmcms-32
 
 Executed services/media/test_gallery_all.py and test_paths.py: reservation, uploads and renames,
