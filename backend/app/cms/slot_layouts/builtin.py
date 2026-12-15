@@ -31,6 +31,7 @@ from app.cms.slot_layouts.templates.showcase.collection_showcase import (
     COLLECTION_SHOWCASE,
 )
 from app.cms.slot_layouts.templates.showcase.collections import COLLECTIONS
+from app.cms.slot_layouts.templates.showcase.doorways import DOORWAYS
 from app.cms.slot_layouts.templates.showcase.featured_piece import FEATURED_PIECE
 from app.cms.slot_layouts.templates.showcase.gallery_strip import GALLERY_STRIP
 from app.cms.slot_layouts.templates.showcase.moving_gallery import MOVING_GALLERY
@@ -55,7 +56,7 @@ BUILTIN_LAYOUTS: dict[str, BuiltinLayout] = {
         # For makers (templates-plan.md, T3).
         COLLECTIONS, FEATURED_PIECE, PROCESS, COMMISSIONS,
         SERVICE_OVERVIEW, PROCESS_OVERVIEW, ENQUIRY_INTRO,
-        PICTURE_SCENES,
+        PICTURE_SCENES, DOORWAYS,
     )
 }
 

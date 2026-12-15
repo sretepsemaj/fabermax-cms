@@ -95,6 +95,16 @@ class MediaPageLink(SectionAction):
 
 
 class MediaPageContent(_MediaModel):
+    # Absence means gallery, without changing Classic/old serialized shapes.
+    opens_as: Literal["gallery", "grid"] | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @field_validator("opens_as", mode="before")
+    @classmethod
+    def check_opens_as(cls, value: Any) -> Any:
+        if value not in ("gallery", "grid"):
+            raise ValueError("Opens as must be gallery or grid")
+        return value
+
     show_page_header: bool = True
     page_header: MediaPageHeader = Field(default_factory=MediaPageHeader)
     source: MediaPageSource = Field(default_factory=MediaPageSource)

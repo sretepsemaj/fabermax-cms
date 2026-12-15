@@ -1,0 +1,25 @@
+---
+import EditPage from '../../src/features/pages/admin/components/editPage/EditPage.astro';
+import {readFileSync} from 'node:fs';
+export function getStaticPaths() {
+ const layouts=JSON.parse(readFileSync('.offer-src/layouts.json','utf8'));
+ const saved=JSON.parse(readFileSync('.offer-src/state.json','utf8'));
+ return ['pf-home','pf-media','classic-media'].map(key=>{
+  const template=key.endsWith('home')?'home':'media';
+  const content=saved[key]??(template==='home'?{schema:'page.sections.v1',sections:[]}:{show_page_header:false,page_header:{heading:'Studies',intro:'Saved introduction'},...(key.startsWith('classic')?{display:{layout_variant:'flow'}}:{})});
+  // The HTTP service compiles built-ins on read/save; supply its actual exported metadata.
+  for(const section of content.sections??[]){const layout=layouts.find(l=>l.key===section.layout);if(layout)section.content={...section.content,source:layout.source,css:layout.css,slots:layout.slots};}
+  const page={id:18,title:'Editor',path:template==='home'?'/':'/work/studies',template,published:false,show_in_nav:true,nav_label:'Menu',nav_order:1,nav_parent_id:null,seo_title:'SEO',seo_description:'Description',content};
+  return {params:{case:key},props:{page,layouts}};
+ });
+}
+const {page,layouts}=Astro.props;
+const t=(_key,fallback)=>fallback;
+---
+<!doctype html><html><head><meta charset="utf-8"/><title>Doorways editor</title></head><body>
+<EditPage page={page} templateMeta={{value:page.template,label:page.template,description:'Offline',content_schema:{}}} templateLabel={page.template} selectedContent={page.content} normalizedPath={page.path} images={[]} collectionOptions={[]} menuParents={{hasChildren:false,options:[]}} slotLayouts={layouts} sitePages={[{path:'/work/studies',title:'Studies'},{path:'/about',title:'About'}]} canEditLayouts={true} t={t}/>
+<script>
+import {initAdminPagesEditor} from '../../src/features/pages/admin/pagesEditor';
+initAdminPagesEditor();
+</script>
+</body></html>

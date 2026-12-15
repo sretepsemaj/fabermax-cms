@@ -39,6 +39,10 @@ def gallery_sections_db(db: Session, *, long_words: bool = False, first_looks: b
     photos, collection = site_samples_db(db)
     sections = []
     for layout in BUILTIN_LAYOUTS.values():
+        # Doorways has a hard Home-only write contract, unlike the older
+        # page_kinds recommendations. This reference page is a content page.
+        if layout.key == "slot_section.doorways":
+            continue
         values = sample_values(layout, photos, collection, long_words=long_words)
         for variant in layout.variants[:1] if first_looks else layout.variants:
             sections.append({

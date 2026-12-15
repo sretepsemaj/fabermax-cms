@@ -7,6 +7,7 @@ import type { PageHead } from './templates/page-head.ts';
 import { fromCms, featuredPieces } from './cms.ts';
 import { renderHome } from './templates/home/index.ts';
 import { homePhotos } from './home-photos.ts';
+import { homeDoors, renderDoorways } from './templates/home/doors.ts';
 import { renderMediaCategory, renderMediaIndex, renderMediaPiece } from './templates/media/index.ts';
 import type { MediaHeaderLink } from './templates/media/header.ts';
 import { renderContentStory } from './templates/content/index.ts';
@@ -14,7 +15,7 @@ import { MappingError, nonblank } from './page-photos.ts';
 import { mapSections, sectionsOf, sitePath } from './sections.ts';
 import { pictureFirstDraws } from './draws.ts';
 import { galleryForAll, galleryPictures } from './gallery.ts';
-import { renderMediaAll } from './templates/media/all.ts';
+import { renderMediaAll, renderGalleryGrid } from './templates/media/all.ts';
 
 const esc = (value: string) => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const heading = (page: CmsPage): string => {
@@ -29,7 +30,7 @@ const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.categor
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string; error: MappingError };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-HDR-1, DES-HOM-1, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-SUB-1, DES-TTL-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-GAL-5, DES-HDR-1, DES-HOM-1, DES-HOM-2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-SUB-1, DES-TTL-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
@@ -84,6 +85,18 @@ export async function renderSitePage(input: {
     }
     const showPageHeader = Array.isArray(page.content) || page.content?.show_page_header !== false;
     if (page.template === 'home' && input.path === '/') {
+      let doors: ReturnType<typeof homeDoors>;
+      for (const [index, section] of sectionsOf(page).entries()) {
+        if (section.type !== 'slot_section' || section.layout !== 'slot_section.doorways') continue;
+        try {
+          const selected = homeDoors(section.content?.values, input.media, input.imageUrl ?? (path => path));
+          if (selected && doors) throw new MappingError('Home: duplicate doorways selection', { reasonCode: 'invalid_value' });
+          if (selected) doors = selected;
+        } catch (error) {
+          if (error instanceof MappingError) error.withContext({ sectionPosition: index + 1, ...(section.id != null ? { sectionId: section.id } : {}) });
+          throw error;
+        }
+      }
       let ownPictures: ReturnType<typeof homePhotos> | undefined;
       let chosen: { label: string; href: string } | undefined;
       for (const [index, section] of sectionsOf(page).entries()) {
@@ -91,7 +104,7 @@ export async function renderSitePage(input: {
           if (section.type !== 'slot_section' || !pictureFirstDraws.rendering.homeLayouts.includes(section.layout)) throw new MappingError(`Home unsupported type/layout ${section.type} ${section.layout}`, { reasonCode: 'unsupported_section' });
           const values = section.content?.values;
           if (!values || typeof values !== 'object') throw new MappingError('Home invalid slot values', { reasonCode: 'invalid_value' });
-          if (!ownPictures && section.layout === 'slot_section.gallery_strip' && Array.isArray(values.photos) && values.photos.length) {
+          if (!doors && !ownPictures && section.layout === 'slot_section.gallery_strip' && Array.isArray(values.photos) && values.photos.length) {
             ownPictures = homePhotos(values.photos, input.media, `Home section ${index + 1} (${section.id ?? section.layout})`, input.imageUrl ?? (path => path));
           }
           if (!chosen) chosen = Object.values(values).find((value: any) => value && nonblank(value.label) && sitePath(value.href)) as typeof chosen;
@@ -100,6 +113,7 @@ export async function renderSitePage(input: {
           throw error;
         }
       }
+      if (doors) return result(renderDoorways(site, doors, options), page);
       const fallback = [...pages].sort(order).find(page => page.template === 'media' && page.nav_parent_id == null);
       if (!chosen && !fallback) throw new MappingError('Home has no usable link or top-level media page', { reasonCode: 'unsafe_link' });
       const link = { homeLinkLabel: chosen?.label ?? 'See the work', homeLinkPath: chosen?.href ?? fallback!.path };
@@ -128,6 +142,12 @@ export async function renderSitePage(input: {
       const categoryLibrary = checked(collectionLibrary(parts[0], parts[1]));
       if (!categoryLibrary.images.length && input.media.some(item => item.media_type === 'image' && item.media_role === 'media_image' && item.collection === parts[0] && item.category === parts[1] && nonblank(item.slug))) throw new MappingError(`${page.path}: invalid picture dimensions`, { reasonCode: 'missing_photo' });
       const intro = (page.content as { page_header?: { intro?: unknown } })?.page_header?.intro;
+      const opensAs = (page.content as { opens_as?: unknown })?.opens_as;
+      if (opensAs !== undefined && opensAs !== 'gallery' && opensAs !== 'grid') throw new MappingError('Gallery: invalid opens_as', { reasonCode: 'invalid_value' });
+      if (opensAs === 'grid' && categoryLibrary.images.length) {
+        if (categoryLibrary.images.length !== galleryPictures(input.media, page.path).length) throw new MappingError(`${page.path}: invalid picture dimensions`, { reasonCode: 'missing_photo' });
+        return result(renderGalleryGrid(site, categoryLibrary, { title: heading(page), show_page_header: showPageHeader, category: parts[1], links: header?.links, ...(nonblank(intro) ? { intro } : {}) }, imageUrl, image => mediaPath(itemFor(image)), input.path, options), page);
+      }
       return result(await renderMediaCategory(site, categoryLibrary,  { title: heading(page), show_page_header: showPageHeader, category: parts[1], links: header?.links, ...(nonblank(intro) ? { intro } : {}) }, imageUrl, undefined, input.path, options), page);
     }
     if (page.template === 'content' || page.template === 'contact') {
