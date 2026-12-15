@@ -106,7 +106,7 @@ def test_get_header_nav_does_not_change_with_site_theme(admin_client: TestClient
 
     admin_client.patch(
         "/api/admin/v1/site-config",
-        json={"theme": {"colors": {"header": {"bg": "#123456"}}, "fonts": {"nav": "Inter"}}},
+        json={"theme": {"colors": {"header": {"bg": "#123456"}}, "fonts": {"nav": "ubuntu"}}},
     )
 
     assert _get_header_nav(admin_client) == before

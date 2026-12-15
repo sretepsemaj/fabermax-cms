@@ -15,7 +15,7 @@ export const galleryPicture = (item: MediaPublicItem) => item.media_type === 'im
  * Translate public data without routing or mutating it.
  * @clause DES-CMS-1, DES-CMS-3, DES-HDR-1, DES-TPL-5
  */
-export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicItem[]): { site: SkinSite; library: Library; problems: string[] } {
+export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicItem[], header?: SkinSite['header']): { site: SkinSite; library: Library; problems: string[] } {
   const problems: string[] = [];
   const images: LibraryImage[] = [];
   for (const item of media) {
@@ -33,7 +33,7 @@ export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicIt
       piece: { ...(medium ? { medium } : {}), ...(nonblank(item.size) ? { size: item.size } : {}), ...(nonblank(item.price) ? { price: item.price } : {}), ...(nonblank(item.description) ? { description: item.description } : {}) } });
   }
   return {
-    site: { name: site.identity.site_name, tagline: site.identity.tagline?.trim() || '',
+    site: { ...(site.identity.look === 'own' ? { ownLook: true, header } : {}), name: site.identity.site_name, tagline: site.identity.tagline?.trim() || '',
       ...(nonblank(site.identity.logo_path) ? { logo: { src: site.identity.logo_path, alt: nonblank(site.identity.logo_alt_text) ? site.identity.logo_alt_text : site.identity.site_name } } : {}),
       nav: pages.filter(page => page.published && page.show_in_nav && page.nav_parent_id == null)
       .sort((a, b) => (a.nav_order ?? Infinity) - (b.nav_order ?? Infinity) || a.id - b.id)

@@ -72,6 +72,7 @@ def _resolve_identity_payload(
             if identity_data.get("page_design") in ("classic", "picture_first")
             else "classic"
         ),
+        "look": "own" if identity_data.get("look") == "own" else "picture_first",
         "tagline": _string(identity_data.get("tagline")) or None,
         "logo_media_key": identity_data.get("logo_media_key"),
         "logo_alt_text": identity_data.get("logo_alt_text"),

@@ -3,6 +3,7 @@ import type { SiteConfig } from '../../siteConfig/core/types';
 import type { CmsPage } from '../core/types';
 import { getCmsPages } from './api';
 import { getAllMedia } from '../../media/public/api';
+import { getHeaderNavSettings } from '../../headerNav/public/api';
 import { getFooterSettings } from '../../footer/public/api';
 import { getSsrApiBaseUrl } from '../../../lib/ssr';
 import { fromSitePath, withoutBasePath, withBasePath } from '../../../lib/publicPath';
@@ -35,12 +36,13 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
   let pages: CmsPage[] = [], page: CmsPage | undefined;
   let failureReason: string | undefined;
   let footer: Awaited<ReturnType<typeof getFooterSettings>> | undefined;
+  let header: Awaited<ReturnType<typeof getHeaderNavSettings>> | undefined;
   const response = (html: string, status: number, drawnAt?: string) => {
     if (member) html = html.replace(/<\/body>/i, end => renderAdminBar(page ? `/admin/pages/${page.id}` : '/admin') + end);
     return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...(drawnAt ? { 'X-Picture-First-Copy': drawnAt } : {}) } });
   };
   const missing = () => {
-    try { return response(renderNotFound({ site, pages, path: sitePath, href: fromSitePath, imageUrl: withBasePath, ...(footer ? { footer } : {}) }), 404); }
+    try { return response(renderNotFound({ site, pages, header, path: sitePath, href: fromSitePath, imageUrl: withBasePath, ...(footer ? { footer } : {}) }), 404); }
     catch {
       // Even corrupt chrome/settings must never send visitors back to Classic.
       let homePath = '/';
@@ -53,14 +55,16 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
     const apiBaseUrl = getSsrApiBaseUrl(Astro);
     // Settle independently: known unpublished/absent addresses outrank unrelated failures.
     // The microtask wrapper also captures synchronous boundary failures.
-    const [loadedPages, loadedMedia, loadedFooter] = await Promise.allSettled([
+    const [loadedPages, loadedMedia, loadedFooter, loadedHeader] = await Promise.allSettled([
       Promise.resolve().then(() => getCmsPages({ apiBaseUrl, ...(ordinary ? { pictureFirstAddress: {
         path: sitePath,
         host: Astro.request?.headers.get('x-forwarded-host') || Astro.request?.headers.get('host') || Astro.url.host,
       } } : {}) })),
       Promise.resolve().then(() => getAllMedia({ apiBaseUrl })),
       Promise.resolve().then(() => getFooterSettings({ apiBaseUrl })),
+      Promise.resolve().then(() => site.identity.look === 'own' ? getHeaderNavSettings({ apiBaseUrl }) : undefined),
     ]);
+    if (loadedHeader.status === 'fulfilled') header = loadedHeader.value;
     if (loadedFooter.status === 'fulfilled') footer = loadedFooter.value;
     if (loadedPages.status === 'fulfilled') pages = loadedPages.value;
     const knownPage = pages.find(item => item.path === sitePath);
@@ -77,14 +81,15 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
         (loadedMedia.status === 'fulfilled' && !picture && !grid))))) return missing();
     if (loadedPages.status === 'rejected') throw loadedPages.reason;
     if (loadedMedia.status === 'rejected') throw loadedMedia.reason;
+    if (loadedHeader.status === 'rejected') throw loadedHeader.reason;
     if (visitorExport && loadedFooter.status === 'rejected') throw loadedFooter.reason;
     const canonical = grid ? new URL(fromSitePath(sitePath), Astro.site ?? Astro.url).href
       : Astro.site ? new URL(fromSitePath(withoutBasePath(Astro.url.pathname)), Astro.site).href : Astro.url.href;
     if (visitorExport) {
-      const drawn = await drawPictureFirstExport({ site, pages, media, footer }, sitePath, canonical);
+      const drawn = await drawPictureFirstExport({ site, pages, media, footer, header }, sitePath, canonical);
       return response(drawn.html, drawn.status);
     }
-    const result = await renderSitePage({ site, pages, media, path: sitePath,
+    const result = await renderSitePage({ site, pages, media, header, path: sitePath,
       page: publicPageHead({ site, page, picture, galleryTitle: pictureGalleryTitle(pages, picture), canonical }), href: fromSitePath, imageUrl: withBasePath,
       ...(footer ? { footer } : {}) });
     if (result.kind !== 'page') {

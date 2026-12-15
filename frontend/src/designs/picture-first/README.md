@@ -21,6 +21,24 @@ five screens, both motion/colour preferences and JavaScript on/off. Updated gall
 fingerprints also compare complete preserved-base documents after only exact switch/enquiry
 removal, with separate complete script comparisons.
 
+Own Look (`applyOwnLook`) is a single additive style element after the original styles.
+Absent/default Look never enters it. Seven palette values are restricted to hex colours;
+unlisted fonts never reach CSS. `fonts.json` is the one authoritative catalogue; backend
+`services/site_config/sync_fonts.py` mechanically mirrors it into a packaged JSON resource,
+with parity tests. Admin selectors use the designs wrapper, not Classic's font-loading code.
+Fonts and original per-family licences live in `frontend/public/fonts/`; published pages and
+exports use only local URLs. See that folder's README for acquisition, weights and provenance.
+
+Header preset mapping (own Look only): `logo-site-center-links-below-center` and
+`stacked-centered` centre the name with links below; `logo-site-inline-split`,
+`logo-left-links-below-site-left`, `theme_inline_split`, `brand_action`, and unknown stored
+presets use left name with links beside it. Brand sm/md/lg/xl = 1/1.25/1.5/1.75rem;
+normal/medium/semibold/bold = 400/500/600/700; narrow/normal/wide spacing = -.01/0/.08em;
+tight/normal/wide link gaps = 12/20/32px. Nav size sm/md/lg = .875/1/1.125rem.
+Brand case is always none; menu none retains the supplied words. Home adds the same native
+Menu header without changing slide data, motion scripts, pictures or action destination.
+Live/preview load header settings; the export checker and build use snapshot header_nav.
+
 Portable Picture First package, including `renderMediaPiece`, `MediaPieceContent`,
 `pieceNeighbours` and `mediaPieceTemplate` in templates/media; `Piece` includes an
 optional readonly description. Picture page styling is isolated in skin/Piece.css.ts.
@@ -58,12 +76,15 @@ in the supplied FAS context. Its existing complete-document goldens also passed.
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
+| `fonts.json` | Current | — | Authoritative licensed local font catalogue |
+| `fonts.ts` | Current | DES-LOOK-2 | Portable catalogue and safe family/stack resolution |
+| `look.ts` | Current | DES-LOOK-1..3 | Additive palette, local faces and header settings |
 | `gallery.ts` | Current | DES-GAL-3 | Shared raw-picture eligibility and published leaf-gallery grid address resolution/enumeration |
 | `draws.json` | Current | — | Shared nested capability data: new-write policy separate from unchanged rendering compatibility; byte mirror in backend/app/cms |
 | `draws.ts` | Current | DES-ALL-3 | Portable accessors and recursive admin-only projections |
 | `failure.ts` | Current | DES-ALL-2, DES-ALL-4 | Portable owner sentences for structured mapping failures and generic unknown errors |
 | `public-head.ts` | Current | — | Pure public metadata precedence, pieces and canonical passthrough |
-| `site.ts` | Current | DES-ALL-2..3, DES-CON-2, DES-GAL-1..3, DES-HDR-1, DES-HOM-1, DES-MAP-1, DES-PCE-2, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, collection-aware galleries, explicit fallbacks and SEO title precedence |
+| `site.ts` | Current | DES-ALL-2..3, DES-CON-2, DES-GAL-1..3, DES-HDR-1, DES-HOM-1, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, collection-aware galleries, explicit fallbacks and SEO title precedence |
 | `admin-bar.ts` | Current | DES-SWT-3 | Pure escaped member bar markup and scoped styles; adapter owns eligibility |
 | `sections.ts` | Current | DES-ALL-2..3, DES-CON-1..2, DES-MAP-2, DES-ORD-1 | Saved section values, ordered text/links/contact details, typed sections and compatibility checks |
 | `home-photos.ts` | Current | DES-ALL-2, DES-HOM-1 | Strict first-strip own Home photo resolution without gallery eligibility or mutation |

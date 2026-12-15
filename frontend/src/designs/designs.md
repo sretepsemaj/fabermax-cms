@@ -39,7 +39,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Moved sites](#moved-sites) | DES-HOM-1, DES-GAL-1, DES-GAL-2 | 3 Current |
 | [Links in text](#links-in-text) | DES-LNK-1 | 1 Current |
 | [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4 | 2 Current |
-| [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Planned |
+| [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
 
 ## Screens
 
@@ -933,7 +933,7 @@ them.
 *Why:* a site moved from Squarespace should look like its owner's site on the first day, not like
 Mary's; Picture First drew every site in one set of colours.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/look.ts` `applyOwnLook`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Spans: `backend/app/schemas`, `backend/app/services/site_config`, `frontend/src/features/siteConfig`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look.test.mjs` (complete absent/default documents against verbatim pre-edit sources with the same Node loader, original style/script retention and safe colours); `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (eight documents including not-found, five exact screens, both layouts, motion, colour preferences and JavaScript on/off); backend/tests/services/site_config/test_look.py (defaults, atomic invalid writes, PUT/PATCH preservation, public and visitor snapshots). These named tests executed and passed; no existing drawing golden was changed. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (compiled controls, actual save-action payloads, live/preview header loading) and backend/tests/services/export/test_own_look_export.py (real production checker/build, offline prefixed colours/header and original assets).
 
 ### DES-LOOK-2
 
@@ -948,7 +948,7 @@ not on the list MUST NOT be saved, and the admin offers only fonts on the list.
 *Why:* Joyce's site is set in Ubuntu; a site that moves should keep its lettering, and a site that
 is published to the owner's GitHub must not depend on someone else's server for it.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/fonts.ts` `lookFonts`, `lookFont`; `frontend/src/designs/picture-first/look.ts` `applyOwnLook` · Spans: `backend/app/services/site_config`, `frontend/src/features/siteConfig`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look.test.mjs` (catalogue/resource byte parity, individual licences, original filenames and WOFF2 or TrueType signatures, strict safe resolution and prefixed URLs); `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (real local font loading with no outside requests); backend/tests/services/site_config/test_look.py (changed-choice-only validation, unchanged historical values, every catalogue key/label/stack and importlib.resources packaging). These named tests executed and passed. Acquired original latin/latin-ext WOFF2 faces retain upstream Unicode ranges; six individual OFL files and Ubuntu's UFL.txt were verified against google/fonts commit 99c71a05dd6b9e1224bd42d3ecef52ad91f72f65. Rubik Storm uses regular weight synthesis; Ubuntu uses its available 400/500/700 faces. No licence or font bytes were modified. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (catalogue-only role controls and actual action payloads) and backend/tests/services/export/test_own_look_export.py (production-owned staging, every original font/licence byte and real offline font loading).
 
 ### DES-LOOK-3
 
@@ -962,4 +962,4 @@ grid symbol (DES-GAL-4).
 *Why:* Joyce's site shows "joyce robins gallery" in lowercase on the left; that is her choice, and
 the header is the first thing a returning visitor recognises.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/look.ts` `applyOwnLook`, `centeredHeader`, `LookHeader`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Spans: `frontend/src/features/siteConfig`, `frontend/src/features/headerNav`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (both layouts, written case, name size/weight, local menu/brand fonts, no overlap/overflow, native phone Menu and outside named 44px switches, including Home and not-found); `frontend/tests/designs/picture-first/own-look.test.mjs` (original stylesheet and serialized motion bytes retained). These named tests executed and passed. The package README documents every preset mapping and Classic-compatible control values. Live/preview use loaded header_nav and export drawing uses the snapshot header_nav; portable modules perform no API or filesystem I/O. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (real header save-action payload and live/preview loading) and backend/tests/services/export/test_own_look_export.py (snapshot header in real offline built pages).

@@ -103,14 +103,16 @@ function parsePalette(form: FormData): SiteThemePalette | null {
 }
 
 function parseThemeFonts(form: FormData): SiteThemeFonts | null {
-	const primary = readOptionalString(form, 'primary_font') || 'system-sans';
-	const brand = readOptionalString(form, 'brand_font');
-	const nav = readOptionalString(form, 'nav_font');
+	const font = (role: string) => readOptionalString(form, `${role}_font`) || readOptionalString(form, `saved_${role}_font`);
+	const primary = font('primary') || 'system-sans';
+	const brand = font('brand');
+	const nav = font('nav');
 	if (!primary && !brand && !nav) return null;
 	return {
 		primary,
 		brand,
 		nav,
+		...(form.has('heading_font') ? { heading: font('heading') } : {}),
 	};
 }
 
