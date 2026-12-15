@@ -1,6 +1,8 @@
 import type { SiteConfig } from '../../features/siteConfig/core/types.ts';
 import type { HeaderNavSettings } from '../../features/headerNav/core/types.ts';
 import { lookFont, type LookFont } from './fonts.ts';
+import { resolveScreenMedia } from './screens/resolve-screen-media.ts';
+import { screensCss } from './screens/screens.ts';
 
 /** @clause DES-LOOK-3 */
 export type LookHeader = Partial<HeaderNavSettings>;
@@ -14,6 +16,15 @@ export const centeredHeader = (header?: LookHeader) => ['logo-site-center-links-
  */
 export function applyOwnLook(html: string, site: SiteConfig, header?: LookHeader, href: (path: string) => string = path => path): string {
   if (site.identity.look !== 'own') return html;
+  // Named screens only (DES-SCR-1), resolved like every other Picture First stylesheet.
+  const css = resolveScreenMedia(screensCss() + ownLookCss(site, header, href));
+  return html.replace('</head>', `<style data-site-look="own">${css}</style></head>`);
+}
+
+/** The own-look stylesheet before named screens are resolved; checked like Picture First's own.
+ * @clause DES-LOOK-1, DES-LOOK-2, DES-LOOK-3, DES-SCR-1
+ */
+export function ownLookCss(site: SiteConfig, header?: LookHeader, href: (path: string) => string = path => path): string {
   const palette = site.theme.colors?.palette;
   const fonts = site.theme.fonts;
   const primary = lookFont(fonts?.primary);
@@ -50,8 +61,8 @@ body.g-body{background:var(--wall);color:var(--ink);font-family:var(--ui);}
 .g-body .s-logo{max-width:60%;}
 .g-body .s-logo img{max-width:100%;object-fit:contain;}
 .g-body .h-head.s-head{grid-area:auto;}
-@media(min-width:768px),(orientation:landscape){.g-body .s-nav .wide{display:flex;}}
-@media(max-width:599px){.g-body .s-head{padding-inline:16px;}.g-body .s-nav .wide{display:none;}.g-body .s-nav .menu{display:block;}}
+@media (--tablet){.g-body .s-nav .wide{display:flex;}}
+@media (--sideways){.g-body .s-nav .wide{display:flex;}}
 `;
-  return html.replace('</head>', `<style data-site-look="own">${css}</style></head>`);
+  return css;
 }

@@ -52,3 +52,16 @@ test('DES-LOOK-2 catalogue packaged parity, original allowed formats and individ
  for(const font of lookFonts){assert.equal(lookFont(font.stack)?.key,font.key);assert.equal(lookFont(font.label)?.key,font.key);if(!font.faces)continue;const license=readFileSync(new URL('../../../public'+font.license,import.meta.url),'utf8');assert.equal([/SIL OPEN FONT LICENSE[,\s]+Version\s+1\.1/i,/Apache License[\s\S]{0,100}Version 2\.0/i,/UBUNTU FONT LICENCE\s+Version\s+1\.0/i].filter(pattern=>pattern.test(license)).length,1);if(font.key==='ubuntu')assert.match(license,/UBUNTU FONT LICENCE/);for(const face of font.faces){const bytes=readFileSync(new URL('../../../public'+face.path,import.meta.url));assert.ok(bytes.length>1000);assert.equal(face.path.split('/').at(-1),decodeURIComponent(new URL(face.source).pathname.split('/').at(-1)));assert.ok(face.format==='woff2'?bytes.subarray(0,4).toString()==='wOF2':face.format==='truetype'&&(bytes.readUInt32BE(0)===0x10000||bytes.subarray(0,4).toString()==='true'));}}
  assert.equal(lookFont('Arial; color:red'),undefined);
 });
+test('DES-LOOK-3 DES-SCR-1 the own look uses only the named screens, resolved like every Picture First stylesheet',async()=>{
+ const {checkStylesheet}=await import('../../../src/designs/picture-first/screens/stylesheet-check.ts');
+ const {ownLookCss}=await import('../../../src/designs/picture-first/look.ts');
+ for(const preset of ['logo-site-inline-split','logo-site-center-links-below-center']){
+  const input=lookFixture();
+  const raw=ownLookCss(input.site,{layout_preset:preset});
+  assert.deepEqual(checkStylesheet(raw,'look.css'),[]);
+  assert.match(raw,/@media \(--tablet\)/);assert.match(raw,/@media \(--sideways\)/);
+  const drawn=applyOwnLook('<head></head>',input.site,{layout_preset:preset});
+  assert.doesNotMatch(drawn,/--tablet|--sideways|--laptop|@custom-media|max-width:599px|min-width:768px/);
+  assert.match(drawn,/min-width: 600px/);
+ }
+});
