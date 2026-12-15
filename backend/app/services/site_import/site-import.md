@@ -31,7 +31,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 |---|---|---|
 | [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
 | [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3, IMP-PAG-4, IMP-PAG-5, IMP-PAG-6 | 6 Planned (built, focused checks passing) |
-| [Shops](#shops) | IMP-SHP-1, IMP-SHP-2, IMP-SHP-3, IMP-SHP-4 | 4 Planned |
+| [Shops](#shops) | IMP-SHP-1, IMP-SHP-2, IMP-SHP-3, IMP-SHP-4 | 4 Planned (built, focused checks passing) |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
 
@@ -82,9 +82,9 @@ Mexico, Giclees, Specific Landscapes: Acoma and Churches, Desert Greens and Whit
 Monument (sold out, no pictures), About, Mary Silverwood continued, Joyce Robins continued
 (empty), Selected Press and Contact.
 
-Status: Planned · Partial evidence: built by fab-fmcms-27, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Status: Planned · Partial evidence: built by fab-fmcms-34, focused checks passing; the FAS docs tool cannot cite Python code yet.
 Implemented in backend/app/services/site_import/squarespace/picture_first.py; backend/app/services/site_import/squarespace/fidelity_html.py; backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/utils/scripts/import_squarespace.py
-Focused verification: backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py (fab-fmcms-27: real live/saved drawing and persistence, decided gallery menu-place reports with collection-derived parent/order, no expected failures; retained source words/photos, empty pages, documents and contact).
+Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py; backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py (fab-fmcms-34: executed offline with disposable databases; genuine Home copies including /thanks, distinct empty/text pages, source-hub precedence, new collection menu placement, actual live/saved drawing and checked/saved fields). Follow-up R2-001: the shop test files also verify Home aliases and saved redirects across differing inline formatting and whitespace, while differing words, pictures and link destinations remain distinct. Retained fab-fmcms-27 evidence: backend/tests/utils/scripts/test_import_squarespace_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py (real live/saved drawing and persistence, decided gallery menu-place reports with collection-derived parent/order, retained source words/photos, empty pages, documents and contact).
 
 ### IMP-PAG-2
 
@@ -187,7 +187,9 @@ deletes sold-out pieces afterwards, in the admin, if they are not wanted.
 
 For Joyce this gives `/jewelry` with Latest, Earrings, Necklaces, Bracelets and Tagua Line.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-34, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/squarespace/picture_first.py; backend/app/services/site_import/squarespace/picture_first_shop.py; backend/app/services/site_import/apply/picture_first.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py (executed offline with disposable databases: four ordered shops, banner cleanup, numeric suffix, empty-shop provenance, source-hub precedence, required-collection refusal, structural parents and menu labels, every old product/gallery redirect, live/saved actual drawing and checked/saved semantics). Follow-up R2-002: the same focused tests verify banner suffixes split across inline markup, including banner-only nodes, retained following paragraphs and links, and actual live/saved prose and SEO without discount text; saved raw source stays unchanged.
 
 ### IMP-SHP-2
 
@@ -202,7 +204,9 @@ checkout is kept.
 hand, picture by picture; Joyce's titles all end with the length. Tagua Line pieces are listed at
 $0, which means no price, not free.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-34, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/squarespace/picture_first_shop.py; backend/app/services/site_import/apply/picture_first_shop.py; backend/app/services/site_import/apply/picture_first.py
+Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py (executed offline: positive, zero and absent prices including missing variants; sold-out pictures retain prices without tags; hyphen, en dash and em dash with integer/decimal inch sizes in mixed case; nontrailing and non-inch titles unchanged; real checked/saved media fields).
 
 ### IMP-SHP-3
 
@@ -214,7 +218,9 @@ the import wrote, by page, as "title written, please check".
 *Why:* Picture First refuses a picture without a title. Joyce's Latest gallery has 9 pictures
 with no title, and 3 of her products have none.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-34, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/picture_first_shop.py; backend/app/services/site_import/apply/picture_first.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py (executed offline: nine untitled Welcome pictures and three untitled products, numbering among all pictures, independent Latest menu label, retained source alt and description priority, actual generated title advice saved and printed, real drawing and persisted titles).
 
 ### IMP-SHP-4
 
@@ -237,7 +243,9 @@ For Joyce this gives Home with the necklace and the two pastels, its button to `
 page "Mary Silverwood Estate" with "Clouds" and "From Taos" and a link to
 `https://www.marysilverwood.com`.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-34, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/picture_first_home.py; backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/squarespace/fidelity_structure.py
+Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py (executed offline with disposable databases: ordered Home photos, following captions, source alt, one collection button, outside website page with two unlinked following images and sentence link, internal http/https/www equivalence, moved-link advice, genuine unsupported-content reporting, actual live/saved drawing and checked/saved page fields).
 
 ## Picture First from the start
 

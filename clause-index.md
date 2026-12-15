@@ -81,7 +81,7 @@ Written in [site-import.md, Every page as it was](backend/app/services/site_impo
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-pag-1"></a>[IMP-PAG-1](backend/app/services/site_import/site-import.md#imp-pag-1) | `1e4a14debe75` | Planned | Every page of the old site becomes its own page. | — |
+| <a id="imp-pag-1"></a>[IMP-PAG-1](backend/app/services/site_import/site-import.md#imp-pag-1) | `0c8d023380d3` | Planned | Every page of the old site becomes its own page. | — |
 | <a id="imp-pag-2"></a>[IMP-PAG-2](backend/app/services/site_import/site-import.md#imp-pag-2) | `73f18ad46ec2` | Planned | Pages move to Picture First addresses, and every old address still works. | — |
 | <a id="imp-pag-3"></a>[IMP-PAG-3](backend/app/services/site_import/site-import.md#imp-pag-3) | `b348801d821f` | Planned | What cannot move is kept as words and listed. | — |
 | <a id="imp-pag-4"></a>[IMP-PAG-4](backend/app/services/site_import/site-import.md#imp-pag-4) | `5286187f98c2` | Planned | Every imported picture has a description. | — |
@@ -90,6 +90,8 @@ Written in [site-import.md, Every page as it was](backend/app/services/site_impo
 
 History, newest first:
 
+- 2026-12-15 [IMP-PAG-1](#imp-pag-1) Rebuilt (fab-fmcms-34, @0c8d023380d3): R2-001 ignores inline markup and whitespace in displayed Home comparisons while retaining differing words, pictures and links; focused offline live/saved drawing and persisted alias redirects pass.
+- 2026-12-15 [IMP-PAG-1](#imp-pag-1) Rebuilt (fab-fmcms-34, @ee41a3c93819): Merge genuine displayed Home copies including /thanks, retain distinct empty/text pages and source-hub precedence, and verify collection menu placement with actual live/saved drawing and persistence.
 - 2026-12-13 [IMP-PAG-1](#imp-pag-1) Rebuilt (fab-fmcms-27, @741272a58fbb): Decided and reported the gallery menu-place limit while retaining collection parentage/order; ordinary live/saved findings tests and real drawing/persistence checks pass.
 - 2026-12-13 [IMP-PAG-1](#imp-pag-1) Built (fab-fmcms-26, @3b7c1b550c3d): Added identity-selected source-led Picture First pages, ordered words/photos/navigation, documents and contact; focused synthetic live/saved CLI persistence and recursive drawable-field checks pass.
 - 2026-12-13 [IMP-PAG-2](#imp-pag-2) Built (fab-fmcms-26, @73f18ad46ec2): Preserve source hub/gallery addresses and exact identities through upload, rewrite internal links and persist redirects using actual stored slugs; focused temporary-database checks pass.
@@ -105,10 +107,18 @@ Written in [site-import.md, Shops](backend/app/services/site_import/site-import.
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-shp-1"></a>[IMP-SHP-1](backend/app/services/site_import/site-import.md#imp-shp-1) | `e3aad18e4b46` | Planned | A shop's products become pictures in galleries under one collection. | — |
-| <a id="imp-shp-2"></a>[IMP-SHP-2](backend/app/services/site_import/site-import.md#imp-shp-2) | `67360113240a` | Planned | A product's price and size go in their own boxes. | — |
-| <a id="imp-shp-3"></a>[IMP-SHP-3](backend/app/services/site_import/site-import.md#imp-shp-3) | `2846235f749c` | Planned | Every imported picture has a title. | — |
-| <a id="imp-shp-4"></a>[IMP-SHP-4](backend/app/services/site_import/site-import.md#imp-shp-4) | `673730a40e54` | Planned | A home page that only leads elsewhere becomes a slideshow with one button. | — |
+| <a id="imp-shp-1"></a>[IMP-SHP-1](backend/app/services/site_import/site-import.md#imp-shp-1) | `a5f051815da7` | Planned | A shop's products become pictures in galleries under one collection. | — |
+| <a id="imp-shp-2"></a>[IMP-SHP-2](backend/app/services/site_import/site-import.md#imp-shp-2) | `688104f8c490` | Planned | A product's price and size go in their own boxes. | — |
+| <a id="imp-shp-3"></a>[IMP-SHP-3](backend/app/services/site_import/site-import.md#imp-shp-3) | `7a6e6b71527a` | Planned | Every imported picture has a title. | — |
+| <a id="imp-shp-4"></a>[IMP-SHP-4](backend/app/services/site_import/site-import.md#imp-shp-4) | `f9e7aff5f279` | Planned | A home page that only leads elsewhere becomes a slideshow with one button. | — |
+
+History, newest first:
+
+- 2026-12-15 [IMP-SHP-1](#imp-shp-1) Built (fab-fmcms-34, @a5f051815da7): R2-002 removes banner suffixes across inline nodes, retaining later paragraphs and links; focused offline live/saved drawing confirms clean persisted prose and SEO without rewriting raw source.
+- 2026-12-15 [IMP-SHP-1](#imp-shp-1) Built (fab-fmcms-34, @d7060a0c3a72): Read ordered shops as galleries under an explicit collection when no source hub exists, clean banners and new numeric suffixes, retain exact item redirects and refuse missing collections before mutation; focused offline live/saved checks pass.
+- 2026-12-15 [IMP-SHP-2](#imp-shp-2) Built (fab-fmcms-34, @688104f8c490): Keep only positive prices and extract trailing inch sizes without stock state; focused separator, case, missing-variant and checked/saved media tests pass.
+- 2026-12-15 [IMP-SHP-3](#imp-shp-3) Built (fab-fmcms-34, @7a6e6b71527a): Generate numbered gallery/product titles from real gallery names and report each actual draft by page and item; focused nine-picture and three-product live/saved checks pass.
+- 2026-12-15 [IMP-SHP-4](#imp-shp-4) Built (fab-fmcms-34, @f9e7aff5f279): Place named Home doorways as own photos with one collection button and outside-site stories, retaining captions and alt while reporting moved links; focused actual drawing and unsupported-content checks pass.
 
 #### Picture First from the start
 
