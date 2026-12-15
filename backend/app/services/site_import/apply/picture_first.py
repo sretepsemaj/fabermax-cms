@@ -14,9 +14,16 @@ from app.services.site_import.apply.picture_first_content import (
     section,
     story,
 )
+from app.services.site_import.apply.picture_first_home import doorways
+from app.services.site_import.apply.picture_first_shop import (
+    CollectionRequired,
+    gallery_category,
+    picture_fields,
+)
 from app.services.site_import.apply.plain_text import plain_html
 from app.services.site_import.apply.specs import ApplySpec, MediaSpec, PageSpec
 from app.services.site_import.squarespace.fidelity_html import read_fidelity_html
+from app.utils.slug import slugify
 
 
 def source_path(href: str, base: str) -> str | None:
@@ -39,8 +46,8 @@ def _hub(plan: ImportPlan, galleries: list[ImportPage]) -> tuple[ImportPage | No
     return max(candidates, key=lambda candidate: len(candidate[1])) if candidates else (None, [])
 
 
-def _gallery(page: ImportPage, collection: str, spec: ApplySpec) -> None:
-    category = page.path.rstrip("/").rsplit("/", 1)[-1]
+def _gallery(page: ImportPage, collection: str, spec: ApplySpec, *, new_collection: bool = False) -> None:
+    category = gallery_category(page, new_collection=new_collection)
     for index, block in enumerate(b for b in page.blocks if b.type == "image"):
         data = block.source_data
         key = f"gallery:{page.path}:{block.source_id or index}"
@@ -49,35 +56,66 @@ def _gallery(page: ImportPage, collection: str, spec: ApplySpec) -> None:
         words = "\n\n".join(b.text for b in reader.blocks)
         spec.not_moved.extend({"page": page.path, "item": block.source_path or block.source_id or key, **record}
                               for record in reader.omissions)
+        if data.get("product"):
+            words = plain_html(description, page.source_url,
+                               lambda address, part=block.source_id: omit(spec, page, f"link not moved: {address}", part))
+        title, price, size = picture_fields(block, page, index, spec)
         materials = data.get("materials") or []
         if isinstance(materials, str):
             materials = [materials]
         spec.media.append(MediaSpec(key=key, image_url=block.image_url or "", media_role="media_image",
-                                    title=data.get("title") or block.alt, description=words,
+                                    title=title, description=words,
                                     alt_text=block.alt, description_source=description_source(block, page), collection=collection, category=category, sort_order=index,
-                                    price=str(data["price"]) if data.get("price") is not None else None,
-                                    size=data.get("size"), materials=materials))
+                                    price=price, size=size, materials=materials))
         if block.source_path:
             spec.item_destinations[block.source_path] = key
 
 
-def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = None) -> ApplySpec:
+def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = None,
+                             collection: str | None = None) -> ApplySpec:
     spec = ApplySpec(source_url=plan.source_url, source_hosts=list(plan.source_hosts), destinations=dict(plan.aliases),
                      source_site_title=plan.site_title, source_site_description=plan.site_description)
     galleries = [p for p in plan.pages if p.kind == "gallery"]
     hub, gallery_order = _hub(plan, galleries)
+    new_collection = hub is None and bool(collection)
+    if plan.collections and hub is None and not collection:
+        raise CollectionRequired("Picture First shops need a collection. Add --collection <name> before importing.")
+    pages = list(plan.pages)
+    if new_collection:
+        collection = slugify(collection or "", fallback="collection")
+        path = "/" + collection
+        if any(page.path == path for page in pages):
+            raise CollectionRequired(f"Collection address {path} is already a source page; choose another --collection.")
+        hub = ImportPage(source_url=plan.source_url + path, path=path,
+                         title=collection.replace("-", " ").capitalize(), kind="text")
+        pages.append(hub)
     collection = hub.path.strip("/") if hub else ""
     gallery_order += [p.path for p in galleries if p.path not in gallery_order]
-    # Without a source hub there is no permission to invent a collection page.
-    # Standalone galleries retain their address, with their own collection key.
-    for page in plan.pages:
-        category = page.path.rstrip("/").rsplit("/", 1)[-1]
+    # Without a hub or explicit collection, ordinary standalone galleries stay put.
+    for page in pages:
+        category = gallery_category(page, new_collection=new_collection)
         spec.destinations[page.path] = f"/{collection}/{category}" if page in galleries and hub else page.path
     navigation = {spec.destinations.get(path, path): (index, link.text)
                   for index, link in reversed(list(enumerate(plan.navigation)))
                   if (path := source_path(link.href, plan.source_url)) is not None}
+    if new_collection and hub:
+        old_places = [navigation[spec.destinations[p.path]][0] for p in galleries
+                      if spec.destinations[p.path] in navigation]
+        navigation[hub.path] = (min(old_places) if old_places else len(plan.navigation), hub.title)
+    if hub:
+        home = next((page for page in pages if page.path == "/"), None)
+        if home:
+            moved_home, outside, advice = doorways(home, hub.path, plan.source_hosts)
+            pages[pages.index(home)] = moved_home
+            for index, page in enumerate(outside, len(plan.navigation) + 1):
+                if any(existing.path == page.path for existing in pages):
+                    raise CollectionRequired(f"Moved Home doorway address {page.path} is already in use.")
+                pages.append(page)
+                spec.destinations[page.path] = page.path
+                navigation[page.path] = (index, page.title)
+            spec.not_moved.extend(advice)
     site_email = next((email for page in plan.pages for email in page.emails), "")
-    for page in plan.pages:
+    for page in pages:
         spec.not_moved.extend(page.not_moved)
         destination = spec.destinations[page.path]
         nav = navigation.get(destination)
@@ -102,13 +140,14 @@ def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = No
                         spec.destinations[block.source_path] = "/"
             sections = [section("gallery_strip", {"photos": photos}, 0)] if photos else []
             if hub:
-                sections.append(section("call_to_action", {"action": link_to(hub.title, hub.path)}, 1))
+                sections.append(section("call_to_action", {"action": link_to(
+                    f"See the {hub.title.lower()}" if new_collection else hub.title, hub.path)}, 1))
             content = {"schema": "page.sections.v1", "sections": sections}
         elif page in galleries or page is hub:
             template = "media"
             content = {"page_header": collection_header(page, galleries, spec)}
             if page in galleries:
-                _gallery(page, collection or page.path.strip("/"), spec)
+                _gallery(page, collection or page.path.strip("/"), spec, new_collection=new_collection)
                 if hub:
                     parent = hub.path
                     order = gallery_order.index(page.path)

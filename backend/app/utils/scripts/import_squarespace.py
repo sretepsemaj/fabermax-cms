@@ -108,6 +108,7 @@ from app.services.site_import.apply.outline import (  # noqa: E402
     build_outlined_spec,
 )
 from app.services.site_import.apply.picture_first import build_picture_first_spec  # noqa: E402
+from app.services.site_import.apply.picture_first_shop import CollectionRequired  # noqa: E402
 from app.services.site_import.apply.specs import ApplySpec  # noqa: E402
 from app.services.site_import.apply.text_chunks import TextLimitError  # noqa: E402
 from app.services.site_import.apply.writer import (  # noqa: E402
@@ -163,7 +164,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--contact-email", default=None, help="The email for the contact page, when the old site hides it.")
     parser.add_argument("--starter", choices=sorted(STARTERS), default=None, help="Build the pages from this starter's templates; with --collection, gallery_flow unless named.")
-    parser.add_argument("--collection", default=None, help="With --starter: the collection the shop's collections become categories of (jewelry).")
+    parser.add_argument("--collection", default=None, help="Collection for Picture First shops without a source hub, or for --starter (jewelry).")
     parser.add_argument("--collection-label", default=None, help="Its name in the menu; defaults to the collection, capitalized.")
     parser.add_argument("--fresh", action="store_true", help="With --apply: remove every page and image of the site first.")
     parser.add_argument(
@@ -257,7 +258,10 @@ def main(argv: list[str] | None = None) -> int:
             plan_path = save_plan(workspace, plan)
         if picture_first:
             try:
-                spec = build_picture_first_spec(plan, contact_email=args.contact_email)
+                spec = build_picture_first_spec(plan, contact_email=args.contact_email, collection=args.collection)
+            except CollectionRequired as exc:
+                print(f"{exc} Nothing was changed on the site.", file=sys.stderr)
+                return 1
             except TextLimitError as exc:
                 save_check_report(workspace, [{"location": exc.page, "message": str(exc),
                                               "details": {"sectionId": exc.section_id, "part": "text body"}}])

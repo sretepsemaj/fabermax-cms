@@ -31,6 +31,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 |---|---|---|
 | [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
 | [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3, IMP-PAG-4, IMP-PAG-5, IMP-PAG-6 | 6 Planned (built, focused checks passing) |
+| [Shops](#shops) | IMP-SHP-1, IMP-SHP-2, IMP-SHP-3, IMP-SHP-4 | 4 Planned (built, focused checks passing) |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
 
@@ -66,8 +67,9 @@ Every public page of the old site MUST become its own page, with the same name, 
 in the same order, the same pictures, and the same place, label and order in the menu. Nothing
 is merged, dropped or invented: a page with no words or pictures is imported empty, and a gallery
 with no pictures is imported with its name and words and no pictures. Pages the old site served
-twice (Squarespace's home and its `/slideshow`) become one page. The owner removes or merges
-pages later, in the admin.
+twice become one page: Squarespace's home and its `/slideshow`, and any other page that shows
+exactly the home page's words and pictures (Joyce's `/thanks`), whose address then leads to Home.
+The owner removes or merges pages later, in the admin.
 
 A gallery that was in the old menu stays under its collection, and the import lists its menu place as not moved.
 
@@ -80,9 +82,9 @@ Mexico, Giclees, Specific Landscapes: Acoma and Churches, Desert Greens and Whit
 Monument (sold out, no pictures), About, Mary Silverwood continued, Joyce Robins continued
 (empty), Selected Press and Contact.
 
-Status: Planned · Partial evidence: built by fab-fmcms-27, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Status: Planned · Partial evidence: built by fab-fmcms-34, focused checks passing; the FAS docs tool cannot cite Python code yet.
 Implemented in backend/app/services/site_import/squarespace/picture_first.py; backend/app/services/site_import/squarespace/fidelity_html.py; backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/utils/scripts/import_squarespace.py
-Focused verification: backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py (fab-fmcms-27: real live/saved drawing and persistence, decided gallery menu-place reports with collection-derived parent/order, no expected failures; retained source words/photos, empty pages, documents and contact).
+Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py; backend/tests/services/site_import/test_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py (fab-fmcms-34: executed offline with disposable databases; genuine Home copies including /thanks, distinct empty/text pages, source-hub precedence, new collection menu placement, actual live/saved drawing and checked/saved fields). Follow-up R2-001: the shop test files also verify Home aliases and saved redirects across differing inline formatting and whitespace, while differing words, pictures and link destinations remain distinct. Retained fab-fmcms-27 evidence: backend/tests/utils/scripts/test_import_squarespace_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py (real live/saved drawing and persistence, decided gallery menu-place reports with collection-derived parent/order, retained source words/photos, empty pages, documents and contact).
 
 ### IMP-PAG-2
 
@@ -162,6 +164,88 @@ showed as writing, `<a href=...>` and all.
 Status: Planned · Partial evidence: built by fab-fmcms-31, focused checks passing; the FAS docs tool cannot cite Python code yet.
 Implemented in backend/app/services/site_import/apply/plain_text.py; backend/app/services/site_import/apply/picture_first_content.py; backend/app/services/site_import/apply/collection_header.py; backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/apply/text_chunks.py; backend/app/services/site_import/apply/prepared.py; backend/app/utils/scripts/import_squarespace.py
 Focused verification: backend/tests/services/site_import/apply/test_plain_text.py; backend/tests/services/site_import/test_sentence_import.py; backend/tests/services/site_import/test_picture_first.py; backend/tests/services/site_import/test_fidelity_corrections.py; backend/tests/utils/scripts/test_import_squarespace_picture_first.py; backend/tests/utils/scripts/test_import_squarespace_fidelity.py; backend/tests/utils/scripts/test_import_squarespace.py (executed offline: plain paragraphs, decoded entities and whitespace, sentence links and rejection records, reserved page/item identities, acquired documents and surrounding words, gallery/collection introductions, paragraph-first token-safe splitting with unsplittable-token errors, adjacent picture spill and unchanged four-picture cap, actual live/saved drawing and persistence, unchanged Classic regressions). Lengths are rechecked after reserved-identity rewriting inside site_import, without changing redirects. Headingless pictures with no adjacent short prose use an empty body rather than fake HTML words; their overflowing paragraphs remain adjacent. No Home slots or page routes are added.
+
+## Shops
+
+### IMP-SHP-1
+
+**A shop's products become pictures in galleries under one collection.**
+On a Picture First site, every product of every Squarespace shop page MUST become a picture, sold
+out or not, in the shop's order, with its photo, its title and its description as plain words
+(IMP-PAG-6). Each shop page becomes a gallery of the collection named with the import (for Joyce,
+`jewelry`), at `/<collection>/<gallery>`, and the collection gets its own page, named from the
+collection ("Jewelry"), in the menu in place of the shop pages; the old site's photo galleries
+join the same collection. A gallery's address and name drop what Squarespace added: a number
+ending such as `-1`, and a shop banner such as " - CODE: Covid—19 to apply 30% discount at
+checkout." No discount code is kept anywhere. Every old address, each product's included, MUST
+lead to its new page (IMP-PAG-2).
+
+*Why:* Joyce's site is a Squarespace shop: 188 pieces of jewelry in Earrings, Necklaces,
+Bracelets and Tagua Line, and no page that links to every gallery the way Mary's Portfolios did.
+GitHub Pages cannot sell, so each piece is shown like one of Mary's pictures. The operator
+deletes sold-out pieces afterwards, in the admin, if they are not wanted.
+
+For Joyce this gives `/jewelry` with Latest, Earrings, Necklaces, Bracelets and Tagua Line.
+
+Status: Planned · Partial evidence: built by fab-fmcms-34, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/squarespace/picture_first.py; backend/app/services/site_import/squarespace/picture_first_shop.py; backend/app/services/site_import/apply/picture_first.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py (executed offline with disposable databases: four ordered shops, banner cleanup, numeric suffix, empty-shop provenance, source-hub precedence, required-collection refusal, structural parents and menu labels, every old product/gallery redirect, live/saved actual drawing and checked/saved semantics). Follow-up R2-002: the same focused tests verify banner suffixes split across inline markup, including banner-only nodes, retained following paragraphs and links, and actual live/saved prose and SEO without discount text; saved raw source stays unchanged.
+
+### IMP-SHP-2
+
+**A product's price and size go in their own boxes.**
+A product's price MUST go in the picture's price box, and only when it is more than zero. A size
+written at the end of a product's title, such as "Dyed Slices Tagua Nuts (Red/Black) - 3 inches",
+MUST go in the size box ("3 inches") and leave the title without it ("Dyed Slices Tagua Nuts
+(Red/Black)"); a title with no size at its end stays as it was. Nothing about stock, sold out or
+checkout is kept.
+
+*Why:* on Mary's site the operator moved size and price out of the words into their boxes by
+hand, picture by picture; Joyce's titles all end with the length. Tagua Line pieces are listed at
+$0, which means no price, not free.
+
+Status: Planned · Partial evidence: built by fab-fmcms-34, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/squarespace/picture_first_shop.py; backend/app/services/site_import/apply/picture_first_shop.py; backend/app/services/site_import/apply/picture_first.py
+Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py (executed offline: positive, zero and absent prices including missing variants; sold-out pictures retain prices without tags; hyphen, en dash and em dash with integer/decimal inch sizes in mixed case; nontrailing and non-inch titles unchanged; real checked/saved media fields).
+
+### IMP-SHP-3
+
+**Every imported picture has a title.**
+A picture or product with no title on the old site MUST get one written from real words:
+"<gallery name>, picture <n>", numbered in the gallery's order. The report MUST list every title
+the import wrote, by page, as "title written, please check".
+
+*Why:* Picture First refuses a picture without a title. Joyce's Latest gallery has 9 pictures
+with no title, and 3 of her products have none.
+
+Status: Planned · Partial evidence: built by fab-fmcms-34, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/picture_first_shop.py; backend/app/services/site_import/apply/picture_first.py; backend/app/utils/scripts/import_squarespace.py
+Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py (executed offline: nine untitled Welcome pictures and three untitled products, numbering among all pictures, independent Latest menu label, retained source alt and description priority, actual generated title advice saved and printed, real drawing and persisted titles).
+
+### IMP-SHP-4
+
+**A home page that only leads elsewhere becomes a slideshow with one button.**
+When the old home page is pictures that link elsewhere, with a few words naming each link, Home
+MUST show those pictures as its own pictures (DES-HOM-1), in order, each titled with the words
+that named its link (without words such as "please click here"), and its one button MUST lead to
+the collection's page ("See the jewelry"). Each other website the home page linked to MUST get its
+own page in the menu, named with the words that named the link, holding the pictures that linked
+there and a sentence linking to that website (DES-LNK-1). The import MUST list the links it
+moved this way.
+
+*Why:* Joyce's home page is a front door: "Joyce Robins Jewelry, please click here" over a
+necklace, and "Mary Silverwood Estate, please click here" over two of Mary's pastels, linking to
+Mary's site. Picture First's Home cannot make a picture a link and its menu lists only the site's
+own pages; the operator chose a simple slideshow with a page for Mary's estate over building
+clickable pictures.
+
+For Joyce this gives Home with the necklace and the two pastels, its button to `/jewelry`, and a
+page "Mary Silverwood Estate" with "Clouds" and "From Taos" and a link to
+`https://www.marysilverwood.com`.
+
+Status: Planned · Partial evidence: built by fab-fmcms-34, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/picture_first_home.py; backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/squarespace/fidelity_structure.py
+Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py (executed offline with disposable databases: ordered Home photos, following captions, source alt, one collection button, outside website page with two unlinked following images and sentence link, internal http/https/www equivalence, moved-link advice, genuine unsupported-content reporting, actual live/saved drawing and checked/saved page fields).
 
 ## Picture First from the start
 

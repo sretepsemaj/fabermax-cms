@@ -39,7 +39,10 @@ class Node:
         has_blocks = any(node.tag == "section" or any(c.startswith("sqs-block-") for c in node.attrs.get("class", "").split()) for node in descendants)
         media = any(node.tag in {"img", "video", "audio", "iframe", "embed", "object"} for node in descendants)
         placed_image = any(node.tag == "img" and any(node.attrs.get(key) for key in ("data-src", "data-image", "src")) for node in descendants)
-        if unknown == ["website-component"] and "image" in kinds and placed_image:
+        if unknown == ["website-component"] and (
+                ("image" in kinds and placed_image) or any(kind in kinds for kind in ("html", "text", "markdown"))):
+            # A known text/image block's component class is layout, not content.
+            # Unsupported descendants still report their own omissions.
             unknown = []
         if unknown and not has_blocks and (self.words() or media):
             return unknown[0]

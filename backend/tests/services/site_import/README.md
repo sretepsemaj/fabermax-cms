@@ -1,0 +1,27 @@
+---
+kind: readme
+domain: none
+status: current
+---
+
+# Site import service tests
+
+Synthetic, network-denied sources; database tests use the disposable database from conftest.py.
+See [test organization](../../README.md) and [importer requirements](../../../app/services/site_import/site-import.md).
+
+| Entry | Purpose |
+|---|---|
+| `test_picture_first_shop.py` | Product sizes/prices, empty-shop provenance, aliases, title advice and hub precedence |
+| `test_picture_first.py` | Existing source fidelity and exact address mapping |
+| `test_fidelity_corrections.py` | Structural omissions, descriptions and long prose |
+| `test_sentence_import.py` | Sentence-link mapping and real drawing |
+| `test_fetch.py` | Acquisition boundaries |
+| `test_html_blocks.py` | Classic HTML extraction |
+| `test_preview.py` | Human summaries |
+| `test_saved.py` | Read-only saved sources |
+| `test_workspace.py` | Import workspaces |
+| `apply/` | Mapping, writer, preparation and visibility tests |
+| `squarespace/` | Classic reader fixtures and tests |
+| `folder/` | Artist-folder sources |
+| `colors/` | Source color extraction |
+| `web/` | Address safety |
