@@ -21,6 +21,7 @@ or an area to go to its rules below.
 | [media](#media)             | [Details](#details)                                           | 2 | 0 | 2  | 0 |
 | [site_import](#site_import) | [Saved copy](#saved-copy)                                     | 1 | 0 | 1  | 0 |
 |                             | [Every page as it was](#every-page-as-it-was)                 | 6 | 0 | 6  | 0 |
+|                             | [Shops](#shops)                                               | 4 | 0 | 4  | 0 |
 |                             | [Picture First from the start](#picture-first-from-the-start) | 1 | 0 | 1  | 0 |
 |                             | [Search engines](#search-engines)                             | 2 | 0 | 2  | 0 |
 | [designs](#designs)         | [Screens](#screens)                                           | 1 | 1 | 0  | 0 |
@@ -80,7 +81,7 @@ Written in [site-import.md, Every page as it was](backend/app/services/site_impo
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-pag-1"></a>[IMP-PAG-1](backend/app/services/site_import/site-import.md#imp-pag-1) | `741272a58fbb` | Planned | Every page of the old site becomes its own page. | — |
+| <a id="imp-pag-1"></a>[IMP-PAG-1](backend/app/services/site_import/site-import.md#imp-pag-1) | `1e4a14debe75` | Planned | Every page of the old site becomes its own page. | — |
 | <a id="imp-pag-2"></a>[IMP-PAG-2](backend/app/services/site_import/site-import.md#imp-pag-2) | `73f18ad46ec2` | Planned | Pages move to Picture First addresses, and every old address still works. | — |
 | <a id="imp-pag-3"></a>[IMP-PAG-3](backend/app/services/site_import/site-import.md#imp-pag-3) | `b348801d821f` | Planned | What cannot move is kept as words and listed. | — |
 | <a id="imp-pag-4"></a>[IMP-PAG-4](backend/app/services/site_import/site-import.md#imp-pag-4) | `5286187f98c2` | Planned | Every imported picture has a description. | — |
@@ -97,6 +98,17 @@ History, newest first:
 - 2026-12-13 [IMP-PAG-4](#imp-pag-4) Built (fab-fmcms-30, @5286187f98c2): Fill genuinely missing descriptions from source words and effective site identity before drawing, report actual generated text by page and part, and save the checked values without invented captions.
 - 2026-12-13 [IMP-PAG-5](#imp-pag-5) Built (fab-fmcms-30, @6579776cb1b1): Split serialized rich text at paragraphs, sentences and whole words within existing limits, retaining anchors and adjacent pictured-text spill; focused no-loss and four-picture checks pass.
 - 2026-12-13 [IMP-PAG-6](#imp-pag-6) Built (fab-fmcms-31, @2b78dd2fc2af): Write plain paragraphs and sentence links, rewrite reserved page/item identities inside site_import, retain documents and report unsafe links; focused live/saved drawing, token-safe splitting and Classic regressions pass.
+
+#### Shops
+
+Written in [site-import.md, Shops](backend/app/services/site_import/site-import.md#shops).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="imp-shp-1"></a>[IMP-SHP-1](backend/app/services/site_import/site-import.md#imp-shp-1) | `e3aad18e4b46` | Planned | A shop's products become pictures in galleries under one collection. | — |
+| <a id="imp-shp-2"></a>[IMP-SHP-2](backend/app/services/site_import/site-import.md#imp-shp-2) | `67360113240a` | Planned | A product's price and size go in their own boxes. | — |
+| <a id="imp-shp-3"></a>[IMP-SHP-3](backend/app/services/site_import/site-import.md#imp-shp-3) | `2846235f749c` | Planned | Every imported picture has a title. | — |
+| <a id="imp-shp-4"></a>[IMP-SHP-4](backend/app/services/site_import/site-import.md#imp-shp-4) | `673730a40e54` | Planned | A home page that only leads elsewhere becomes a slideshow with one button. | — |
 
 #### Picture First from the start
 
