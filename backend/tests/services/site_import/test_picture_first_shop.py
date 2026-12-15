@@ -219,3 +219,44 @@ def test_home_reports_unsupported_descendants_but_not_component_wrappers():
         r["reason"] == "not moved: Home words have no drawable slot" for r in records
     )
     assert not any("website-component" in r["reason"] for r in records)
+
+
+def test_doorway_named_by_the_heading_above_its_link_and_heading_captions():
+    """Joyce's real Home: each name, its "please click here" link and each caption are separate blocks."""
+    from tests.support.helpers.site_import_shop import CAPTIONS, OUTSIDE, wrapper
+
+    def words(text, number):
+        return wrapper("html", f"<h3><strong>{text}</strong></h3>", number)
+
+    def picture(number, link=""):
+        img = f'<img src="https://images.example/doorway-{number}.png">'
+        return wrapper("image", f'<figure>{f"<a href={chr(34)}{link}{chr(34)}>{img}</a>" if link else img}</figure>', 10 + number)
+
+    split = "".join([
+        words("JOYCE ROBINS JEWELRY", 1),
+        wrapper("html", '<p><a href="/latest"><strong>PLEASE CLICK HERE</strong></a></p>', 2),
+        picture(1, "http://www.studio.example/latest"),
+        words("MARY SILVERWOOD ESTATE", 3),
+        wrapper("html", f'<p><a href="{OUTSIDE}"><strong>PLEASE CLICK HERE</strong></a></p>', 4),
+        picture(2), words(CAPTIONS[0], 5),
+        picture(3), words(CAPTIONS[1], 6),
+    ])
+    bodies, assets, _ = source()
+    for path in ("/", "/thanks"):
+        page = json.loads(bodies[f"{path}?format=json"])
+        page["mainContent"] = split.replace("block-", "alias-block-") if path == "/thanks" else split
+        bodies[f"{path}?format=json"] = json.dumps(page)
+    spec = build_picture_first_spec(read(bodies, assets), collection="jewelry")
+
+    home = next(p for p in spec.pages if p.path == "/")
+    sections = home.content["sections"]
+    strip = next(s for s in sections if s["layout"] == "slot_section.gallery_strip")
+    assert [photo.get("title") for photo in strip["content"]["values"]["photos"]] == ["Joyce Robins Jewelry", *CAPTIONS]
+    estate = next(p for p in spec.pages if p.path == "/mary-silverwood-estate")
+    assert estate.title == "Mary Silverwood Estate" and estate.show_in_nav
+    assert estate.picture_count == 2
+    text = json.dumps(estate.content)
+    assert all(caption in text for caption in CAPTIONS) and OUTSIDE in text
+    moved = [r for r in spec.not_moved if r.get("page") == "/"]
+    assert not any("no drawable slot" in r.get("reason", "") for r in moved)
+    assert "PLEASE CLICK HERE" not in json.dumps(home.content).upper()
