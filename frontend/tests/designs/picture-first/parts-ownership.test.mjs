@@ -23,16 +23,31 @@ const fields = {
   'header footer':'layout_preset content_width text_direction border_thickness',
 };
 const owners = new Map(Object.entries(fields).flatMap(([parts,keys])=>keys.split(' ').map(key=>[key,parts.split(' ')])));
-function misplaced(file,source) {
-  const tree = ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
-  const part = relative(design,file).match(/^parts\/(header|footer|look|menu)\//)?.[1];
+const contractFile = {
+  header: join(src, 'features/headerNav/core/types.ts'),
+  footer: join(src, 'features/footer/core/types.ts'),
+};
+
+// The checker follows receiver aliases and mapped types (e.g. Partial<HeaderNavSettings>)
+// to the declaration of the field. An unknown or mixed origin isn't proof of ownership.
+function declaredBy(checker, receiver, key, part) {
+  const type = checker.getNonNullableType(checker.getTypeAtLocation(receiver));
+  const field = checker.getPropertyOfType(type, key);
+  const declarations = field?.getDeclarations();
+  return declarations?.length > 0 && declarations.every(d => d.getSourceFile().fileName === contractFile[part]);
+}
+
+function misplaced(tree, checker) {
+  const part = relative(design,tree.fileName).match(/^parts\/(header|footer|look|menu)\//)?.[1];
   const errors = [];
   function visit(n) {
     if (ts.isTypeNode(n) || ts.isInterfaceDeclaration(n) || ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) return;
     const key = ts.isPropertyAccessExpression(n) ? n.name : ts.isElementAccessExpression(n) ? n.argumentExpression :
       ts.isBindingElement(n) && ts.isObjectBindingPattern(n.parent) ? n.propertyName ?? n.name : undefined;
     const value = key && (ts.isComputedPropertyName(key) ? key.expression.text : key.text);
-    if (owners.has(value) && !owners.get(value).includes(part)) errors.push(value);
+    const allowed = owners.get(value);
+    if (allowed && (!allowed.includes(part) || (allowed.length > 1 &&
+      !declaredBy(checker, ts.isBindingElement(n) ? n.parent : n.expression, value, part)))) errors.push(value);
     ts.forEachChild(n,visit);
   }
   visit(tree);
@@ -41,8 +56,41 @@ function misplaced(file,source) {
 
 test('DES-PRT-1: settings reads stay in their owning production part', () => {
   const files = [...walk(design), ...['features/pages/public','features/export'].flatMap(dir => walk(join(src,dir)).filter(path=>/\/pictureFirst[^/]*\.ts$/.test(path)))];
-  for (const path of files.filter(path=>path.endsWith('.ts'))) assert.deepEqual(misplaced(path,readFileSync(path,'utf8')),[],relative(src,path));
-  for (const [file,expr,key] of [['cms.ts','page?.nav_order','nav_order'],['parts/header/index.ts',"site['theme']",'theme'],['parts/look/index.ts','const { layout_preset: layout } = header','layout_preset'],['templates/not-found.ts',"const {['show_site_name']: show} = footer",'show_site_name']]) assert.deepEqual(misplaced(join(design,file),expr),[key]);
+  const production = files.filter(path => path.endsWith('.ts'));
+  const examples = [
+    ['', 'page?.nav_order', ['nav_order']],
+    ['parts/header', "site['theme']", ['theme']],
+    ['parts/look', 'const { layout_preset: layout } = header', ['layout_preset']],
+    ['templates', "const {['show_site_name']: show} = footer", ['show_site_name']],
+    ['parts/footer', 'header.layout_preset', ['layout_preset']],
+    ['parts/header', "footer['layout_preset']", ['layout_preset']],
+    ['parts/footer', 'const settings = header; const { content_width: width } = settings', ['content_width']],
+    ['parts/header', "const { ['border_thickness']: border } = footer", ['border_thickness']],
+    ['parts/header', 'header.layout_preset', []],
+    ['parts/footer', "footer['layout_preset']", []],
+    ['parts/footer', 'const settings = footer; const { text_direction: dir } = settings', []],
+  ];
+  // Put typed examples in virtual part files so the same checker and folder rule
+  // exercise both production and the deliberately misplaced reads, without disk writes.
+  const snippets = new Map();
+  const expected = new Map(production.map(path => [path, []]));
+  for (const [i, [dir, expr, errors]] of examples.entries()) {
+    const path = join(design, dir, `ownership-example-${i}.ts`);
+    snippets.set(path, `
+      declare const header: Partial<import('${contractFile.header}').HeaderNavSettings>;
+      declare const footer: import('${contractFile.footer}').FooterSettings;
+      export {};\n${expr};`);
+    expected.set(path, errors);
+  }
+  const options = { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, strict: true, types: [] };
+  const host = ts.createCompilerHost(options);
+  const read = host.readFile;
+  host.readFile = path => snippets.get(path) ?? read(path);
+  const program = ts.createProgram([...expected.keys()], options, host);
+  const checker = program.getTypeChecker();
+  for (const [path, errors] of expected) {
+    assert.deepEqual(misplaced(program.getSourceFile(path), checker), errors, snippets.get(path) ?? relative(src, path));
+  }
 });
 
 test('DES-PRT-2: templates compose chrome and old entry points reference the part functions', () => {
