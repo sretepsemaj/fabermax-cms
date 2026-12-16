@@ -71,6 +71,7 @@ import json
 import sys
 from pathlib import Path
 
+from fastapi import HTTPException
 from sqlalchemy import select
 
 BACKEND_ROOT = Path(__file__).resolve().parents[3]
@@ -130,6 +131,7 @@ from app.services.site_import.fetch import (  # noqa: E402
     ImportFetchError,
 )
 from app.services.site_import.folder.reader import FolderFetcher, read_folder  # noqa: E402
+from app.services.site_import.look import prepare_look  # noqa: E402
 from app.services.site_import.preview import preview_lines  # noqa: E402
 from app.services.site_import.saved import SavedFetcher, saved_source_url  # noqa: E402
 from app.services.site_import.squarespace.reader import (  # noqa: E402
@@ -158,6 +160,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--from", dest="source", default=None, help="The Squarespace site's address.")
     parser.add_argument("--folder", type=Path, default=None, help="Or a folder of the artist's own files.")
     parser.add_argument("--saved", type=Path, default=None, metavar="RUN_FOLDER", help="Or an earlier import's saved run.")
+    parser.add_argument("--look-only", action="store_true", help="Read/apply presentation only on an existing Picture First site.")
     parser.add_argument("--apply", action="store_true", help="Download the images and create the pages.")
     parser.add_argument(
         "--replace", action="store_true", help="With --apply: remove what an earlier import made, then import again."
@@ -187,6 +190,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if sum(value is not None for value in (args.source, args.folder, args.saved)) != 1:
         parser.error("give exactly one of --from, --folder and --saved")
+    if args.look_only:
+        incompatible = [name for name in ("folder", "starter", "collection", "collection_label", "contact_email", "outline") if getattr(args, name) is not None]
+        incompatible += [name for name in ("replace", "fresh", "keep_design", "family_colors", "galleries_as_series", "orion") if getattr(args, name)]
+        if incompatible:
+            parser.error("--look-only is incompatible with " + ", ".join("--" + name.replace("_", "-") for name in incompatible))
     if args.collection and not args.starter:
         # A maker's site, with a collection, is built from the default Style (Gallery flow).
         args.starter = DEFAULT_STARTER
@@ -222,11 +230,16 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         identity = db.scalar(select(SiteConfig.identity_json).where(SiteConfig.site_id == site.id)) or {}
         picture_first = identity.get("page_design") == "picture_first" and args.folder is None
+        if args.look_only and not picture_first:
+            print("--look-only requires an existing Picture First site; nothing changed.", file=sys.stderr)
+            return 1
         # The source topology wins over an optional organizer outline or starter.
         if picture_first:
             args.outline = None
             args.orion = False
         workspace = import_workspace(site.public_id, make_import_run_id())
+        if picture_first:
+            workspace.mkdir(parents=True, exist_ok=True)
         fetcher: Fetcher
         if args.saved is not None:
             fetcher = SavedFetcher(args.saved)
@@ -238,6 +251,34 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Reading saved folder {args.saved} (source {args.source})")
         else:
             fetcher = FolderFetcher(args.folder) if args.folder else HttpFetcher(workspace / "raw")
+        look = None
+        if picture_first:
+            try:
+                with use_site(site.id):
+                    look = prepare_look(db, site_base_url(args.source), fetcher,
+                                        fetcher if args.saved else lambda: HttpFetcher(workspace / "raw", opener=public_opener()),
+                                        required=args.look_only)
+                look.save_report(workspace)
+                print("\n".join(look.lines()))
+            except (ImportFetchError, ValueError, HTTPException, DomainError) as exc:
+                failure = {"items": [{"item": item, "found": None, "set": None,
+                                      "reason": f"Not applied; source look preparation failed: {exc}"}
+                                     for item in ("source look", "colours", "font.primary", "font.heading", "font.brand", "font.nav",
+                                                  "title", "logo", "header.layout", "header.case", "header.spacing")], "mode": "refused"}
+                (workspace / "look-report.json").write_text(json.dumps(failure, indent=2) + "\n", encoding="utf-8")
+                print(f"Look not read: {exc}. Nothing was changed.", file=sys.stderr)
+                return 1
+        if args.look_only:
+            assert look is not None
+            (workspace / "plan.json").write_text(json.dumps({"source_url": args.source, "look_only": True}) + "\n", encoding="utf-8")
+            if args.apply:
+                with use_site(site.id):
+                    look.apply(db)
+                look.save_report(workspace, applied=True)
+                print("Look applied; content and media unchanged.")
+            else:
+                print("Look preview only; nothing changed. Add --apply to set these choices.")
+            return 0
         outline = None
         if args.outline:
             saved = latest_run_with(site.public_id, OUTLINE_FILE) if args.outline == "latest" else Path(args.outline)
@@ -267,7 +308,10 @@ def main(argv: list[str] | None = None) -> int:
                                               "details": {"sectionId": exc.section_id, "part": "text body"}}])
                 print(f"{exc.page}: {exc}. Nothing was changed on the site.", file=sys.stderr)
                 return 1
-            prepare_descriptions(spec, identity.get("site_name") or site.name)
+            except ValueError as exc:
+                print(f"Doorway import refused: {exc}. Nothing was changed on the site.", file=sys.stderr)
+                return 1
+            prepare_descriptions(spec, (look.settings.identity.site_name if look and look.settings.identity else None) or identity.get("site_name") or site.name)
             (workspace / "not-moved.json").write_text(json.dumps(spec.not_moved, indent=2) + "\n", encoding="utf-8")
             fetcher = AcquiredFetcher(fetcher)
         elif args.starter:
@@ -311,7 +355,7 @@ def main(argv: list[str] | None = None) -> int:
                     _not_moved(spec)
                     return 1
                 prepared, issues, operational = check_import(
-                    db, spec, fetcher, workspace, fresh=args.fresh, replace=args.replace)
+                    db, spec, fetcher, workspace, fresh=args.fresh, replace=args.replace, look=look)
                 if prepared:
                     print(prepared.seo_summary)
                 if issues:
@@ -344,6 +388,10 @@ def main(argv: list[str] | None = None) -> int:
             except (ImportAlreadyApplied, DomainError) as exc:
                 print(f"Refused: {exc}", file=sys.stderr)
                 return 1
+            if look is not None:
+                look.apply(db)
+                look.save_report(workspace, applied=True)
+                report = [*report, "Old site look applied (look-report.json)."]
             # Old links keep working: each old address and where its page is now.
             if not picture_first:
                 saved = save_redirects(db, redirects_from_plan(db, plan))

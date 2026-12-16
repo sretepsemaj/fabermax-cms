@@ -31,8 +31,8 @@ beside the existing `mary-silverwood`, which stays untouched.
 |---|---|---|
 | [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
 | [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3, IMP-PAG-4, IMP-PAG-5, IMP-PAG-6 | 6 Planned (built, focused checks passing) |
-| [Shops](#shops) | IMP-SHP-1, IMP-SHP-2, IMP-SHP-3, IMP-SHP-4, IMP-SHP-5 | 5 Planned (3 built, focused checks passing) |
-| [The old site's look](#the-old-sites-look) | IMP-LOOK-1, IMP-LOOK-2, IMP-LOOK-3 | 3 Planned |
+| [Shops](#shops) | IMP-SHP-1, IMP-SHP-2, IMP-SHP-3, IMP-SHP-4, IMP-SHP-5 | 5 Planned (built, focused checks passing) |
+| [The old site's look](#the-old-sites-look) | IMP-LOOK-1, IMP-LOOK-2, IMP-LOOK-3 | 3 Planned (built, focused checks passing) |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
 
@@ -243,7 +243,9 @@ For Joyce this gives two doors: the necklace to `/jewelry`, and "Clouds" to
 `https://www.marysilverwood.com`; "From Taos" is listed as not moved, and there is no "Mary
 Silverwood Estate" page.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-39, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/picture_first_home.py; backend/app/services/site_import/apply/picture_first.py
+Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py; backend/tests/utils/scripts/test_import_squarespace_look.py (executed offline with disposable databases: combined/split names, ordered first-picture doors, direct outside targets with same-host HTTPS upgrade, ordinary-page versus joined-gallery rewriting, caption/extra-picture advice, source identity and real checked/saved media).
 
 ### IMP-SHP-5
 
@@ -254,7 +256,9 @@ MUST open as the grid (DES-GAL-5); other galleries open as the fading gallery.
 *Why:* a shop's pieces are looked at side by side; the operator wants Joyce's jewelry shown as a
 grid, with each piece's details on its own page.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-39, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/apply/picture_first.py; backend/app/services/site_import/apply/visibility.py
+Focused verification: backend/tests/services/site_import/test_picture_first_shop.py; backend/tests/utils/scripts/test_import_squarespace_shop.py; backend/tests/services/site_import/apply/test_visibility.py; backend/tests/utils/scripts/test_import_squarespace_look_compat.py (executed: empty/populated shop grids, joined galleries, unchanged hub and Mary-like fading galleries, actual checker, top-level-only configuration accounting and unchanged nested prose validation).
 
 ## The old site's look
 
@@ -272,7 +276,9 @@ NOT copy the old site builder's style sheets, template code or font files.
 name and header choices are theirs; Squarespace's template code is not, and the site the owner
 publishes to GitHub must be theirs to keep.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-39, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/look_read.py; backend/app/services/site_import/look.py; backend/app/services/site_import/colors/read.py
+Focused verification: backend/tests/utils/scripts/test_import_squarespace_look.py (executed with synthetic home/own CSS: independent role fonts, catalogue category substitution and reasons, inline styles, Squarespace variables, sole declared font fallback, missing/ambiguous values, exact visible title, logo detection and left/centred headers; no font acquisition).
 
 ### IMP-LOOK-2
 
@@ -289,7 +295,9 @@ fixes the rest in the admin rather than guessing.
 For Joyce this gives a white page, grey words, teal links, Ubuntu throughout, and "joyce robins
 gallery" in lowercase on the left.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-39, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/look.py; backend/app/services/site_import/apply/drawing.py; backend/app/services/site_import/apply/prepared.py; backend/app/utils/scripts/import_squarespace.py; backend/app/services/site_config/commands.py
+Focused verification: backend/tests/utils/scripts/test_import_squarespace_look.py; backend/tests/utils/scripts/test_import_squarespace_shop.py; backend/tests/utils/scripts/test_import_squarespace_look_compat.py (executed live-fetcher/saved preview and apply through the unchanged real checker: proposed/saved identity, palette and fonts agree, reports name found/set approximations, no mutation before drawing, same-run media references and Classic/base compatibility).
 
 ### IMP-LOOK-3
 
@@ -302,7 +310,9 @@ hand edit.
 losing that work, but can still take its old look; and trying the look again after an importer fix
 should not mean re-importing.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-39, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/utils/scripts/import_squarespace.py; backend/app/services/site_import/look.py; backend/app/services/site_import/colors/read.py
+Focused verification: backend/tests/utils/scripts/test_import_squarespace_look.py (executed offline on hand-edited populated sites: live/minimal-saved look-only preview/apply, raw page JSON and menu/SEO/media/other-tenant preservation, forbidden content subsystem calls, destructive-flag and Classic refusal, missing saved home/sheet atomic failure, unmatched logo and invalid proposed setting refusal).
 
 ## Picture First from the start
 

@@ -102,18 +102,7 @@ def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = No
         old_places = [navigation[spec.destinations[p.path]][0] for p in galleries
                       if spec.destinations[p.path] in navigation]
         navigation[hub.path] = (min(old_places) if old_places else len(plan.navigation), hub.title)
-    if hub:
-        home = next((page for page in pages if page.path == "/"), None)
-        if home:
-            moved_home, outside, advice = doorways(home, hub.path, plan.source_hosts)
-            pages[pages.index(home)] = moved_home
-            for index, page in enumerate(outside, len(plan.navigation) + 1):
-                if any(existing.path == page.path for existing in pages):
-                    raise CollectionRequired(f"Moved Home doorway address {page.path} is already in use.")
-                pages.append(page)
-                spec.destinations[page.path] = page.path
-                navigation[page.path] = (index, page.title)
-            spec.not_moved.extend(advice)
+    joined = {page.path for page in galleries} if plan.collections and hub else set()
     site_email = next((email for page in plan.pages for email in page.emails), "")
     for page in pages:
         spec.not_moved.extend(page.not_moved)
@@ -122,10 +111,13 @@ def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = No
         parent = None
         order = nav[0] if nav else None
         template = "content"
+        content: dict[str, Any]
+        source_prose = " ".join(b.text for b in page.blocks if b.type != "image")
         if page.path == "/":
             template = "home"
+            doors = doorways(page, spec, joined, hub.path if hub else "", hub.title if hub else "")
             photos = []
-            for index, block in enumerate(page.blocks):
+            for index, block in enumerate(page.blocks if doors is None else []):
                 if block.type != "image":
                     omit(spec, page, "Home words have no drawable slot", str(index))
                 elif len(photos) == 12:
@@ -139,7 +131,11 @@ def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = No
                     if block.source_path:
                         spec.destinations[block.source_path] = "/"
             sections = [section("gallery_strip", {"photos": photos}, 0)] if photos else []
-            if hub:
+            if doors is not None:
+                sections = doors
+                # Omitted captions/instructions are advice, not newly generated Home SEO.
+                source_prose = " ".join(door["title"] for slot in doors for door in slot["content"]["values"]["doors"])
+            elif hub:
                 sections.append(section("call_to_action", {"action": link_to(
                     f"See the {hub.title.lower()}" if new_collection else hub.title, hub.path)}, 1))
             content = {"schema": "page.sections.v1", "sections": sections}
@@ -147,6 +143,8 @@ def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = No
             template = "media"
             content = {"page_header": collection_header(page, galleries, spec)}
             if page in galleries:
+                if page.path in joined or any(shop.path == page.path for shop in plan.collections):
+                    content["opens_as"] = "grid"
                 _gallery(page, collection or page.path.strip("/"), spec, new_collection=new_collection)
                 if hub:
                     parent = hub.path
@@ -162,6 +160,6 @@ def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = No
                                    nav_order=order, show_in_nav=nav is not None, parent_path=parent,
                                    source_path=page.path, content=content,
                                    source_seo_title=page.seo_title, source_seo_description=page.seo_description,
-                                   source_prose=" ".join(b.text for b in page.blocks if b.type != "image"),
+                                   source_prose=source_prose,
                                    picture_count=sum(b.type == "image" for b in page.blocks)))
     return spec

@@ -21,7 +21,6 @@ from tests.support.helpers.site_import import BASE
 from tests.support.helpers.site_import_gate import exact_state
 from tests.support.helpers.site_import_picture_first import (
     assert_drawable,
-    dictionaries,
     page_values,
 )
 from tests.support.helpers.site_import_saved import deny_network, snapshot
@@ -182,7 +181,6 @@ def test_actual_preview_apply_gate_fields_home_and_redirects(
         "/jewelry",
         "/about",
         "/empty",
-        "/mary-silverwood-estate",
         *[
             "/jewelry/" + ("bracelets" if p == "/bracelets-1" else p[1:])
             for p in GALLERIES
@@ -207,7 +205,9 @@ def test_actual_preview_apply_gate_fields_home_and_redirects(
         [p for p in pages.values() if p.show_in_nav and p.nav_parent_id is None],
         key=lambda p: p.nav_order,
     )
-    assert [p.path for p in top] == ["/about", "/jewelry", "/mary-silverwood-estate"]
+    assert [p.path for p in top] == ["/about", "/jewelry"]
+    assert all(p.content_json["opens_as"] == "grid" for p in children)
+    assert "opens_as" not in collection.content_json
     rows = list(
         db.scalars(
             select(Media).where(Media.site_id == site.id, Media.is_deleted.is_(False))
@@ -288,40 +288,25 @@ def test_actual_preview_apply_gate_fields_home_and_redirects(
         )
     by_path = {m.file_path: m for m in rows}
     home = page_values(pages["/"])
-    assert [s["layout"] for s in pages["/"].content_json["sections"]] == [
-        "slot_section.gallery_strip",
-        "slot_section.call_to_action",
-    ]
-    photos = home[0]["photos"]
-    assert len(photos) == 3
-    assert photos[0]["title"].casefold() == "joyce robins jewelry"
-    assert [p["title"] for p in photos[1:]] == CAPTIONS
+    assert [s["layout"] for s in pages["/"].content_json["sections"]] == ["slot_section.doorways"]
+    photos = home[0]["doors"]
+    assert len(photos) == 2
+    assert [p["title"] for p in photos] == ["Joyce Robins Jewelry", "Mary Silverwood Estate"]
     assert photos[0]["photo"]["alt"] == "Multi_Colr_Necklace_002.JPG"
     assert all(
         p["photo"]["alt"].strip() and p["photo"]["path"] in by_path for p in photos
     )
-    assert home[1]["action"]["href"] == "/jewelry"
-    assert home[1]["action"]["label"] == "See the jewelry"
+    assert photos[0]["action"]["href"] == "/jewelry"
+    assert photos[0]["action"]["label"] == "See the jewelry"
+    assert photos[1]["action"]["href"] == OUTSIDE
+    assert photos[1]["action"]["label"] == "Visit Mary Silverwood Estate"
     assert "please click here" not in json.dumps(home).casefold()
-    estate = pages["/mary-silverwood-estate"]
-    assert (
-        estate.title.casefold() == "mary silverwood estate"
-        and estate.template == "content"
-    )
-    values = page_values(estate)
-    estate_photos = [
-        v for v in dictionaries(values) if v.get("source") == "path" and v.get("path")
-    ]
-    assert len(estate_photos) == 2 and all(
-        p["alt"].strip() and p["path"] in by_path for p in estate_photos
-    )
-    prose = json.dumps(values)
-    assert all(c in prose for c in CAPTIONS)
-    assert re.search(
-        r"\[mary silverwood estate\]\(" + re.escape(OUTSIDE) + r"\)",
-        prose,
-        re.IGNORECASE,
-    )
+    assert "/mary-silverwood-estate" not in pages
+    assert len(rows) == len(works) + 2
+    for index, door in enumerate(photos, 1):
+        with Image.open(config.MEDIA_DIR / by_path[door["photo"]["path"]].file_path.removeprefix("/media/")) as picture:
+            actual_colour = picture.convert("RGB").getpixel((0, 0))
+        assert all(abs(a - b) <= 6 for a, b in zip(actual_colour, pixels(f"https://images.example/doorway-{index}.png")[1], strict=True))
     for page in pages.values():
         assert page.published
         assert_drawable(page)
@@ -357,10 +342,9 @@ def test_actual_preview_apply_gate_fields_home_and_redirects(
             f"{r['page']}: title written, please check" in applied.out
             and r["text"] in applied.out
         )
-    assert not any(
-        r["page"] in {"/", "/thanks"} and r["reason"].startswith("not moved:")
-        for r in records
-    ), records
+    omitted = [r for r in records if r["page"] == "/" and r["reason"].startswith("not moved:")]
+    assert all(caption in json.dumps(omitted) for caption in CAPTIONS)
+    assert "From Taos" in applied.out
     assert not any("Squarespace products" in r["reason"] for r in records)
     assert set(GALLERIES) <= {
         r["page"] for r in records if r["reason"].startswith("menu place not moved:")

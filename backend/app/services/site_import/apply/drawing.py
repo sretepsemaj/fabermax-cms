@@ -30,18 +30,21 @@ from app.services.site_import.apply.visibility import (
     picture_route,
 )
 from app.services.site_import.fetch import Fetcher
+from app.services.site_import.look import ProposedLook
 from app.services.sites.context import active_site_id
 
 FRONTEND = Path(__file__).resolve().parents[5] / "frontend"
 
 
 def check_import(db: Session, spec: ApplySpec, fetcher: Fetcher, workspace: Path, *,
-                 fresh: bool, replace: bool) -> tuple[PreparedImport | None, list[dict], bool]:
+                 fresh: bool, replace: bool, look: ProposedLook | None = None) -> tuple[PreparedImport | None, list[dict], bool]:
     """Return prepared writes, all failures, and whether an operational error occurred."""
     prepared = None
     operational = False
     try:
-        prepared = prepare_import(db, spec, fetcher, fresh=fresh, replace=replace)
+        proposed = look.snapshot(db) if look else None
+        prepared = prepare_import(db, spec, fetcher, fresh=fresh, replace=replace,
+                                  site_name=proposed["site_config"]["identity"]["site_name"] if proposed else None)
         site_id = active_site_id(db)
         cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site_id))
         if cfg is None:
@@ -55,6 +58,8 @@ def check_import(db: Session, spec: ApplySpec, fetcher: Fetcher, workspace: Path
             "footer": {"show_site_name": footer.show_site_name if footer else True},
             "pages": prepared.snapshot_pages, "media": prepared.snapshot_media,
         }
+        if proposed:
+            snapshot.update(proposed)
         snapshot["site_config"]["seo_defaults"] = prepared.seo_defaults
         directory = workspace / "picture-first-snapshot"
         write_export_snapshot_files(snapshot=snapshot, snapshot_dir=directory, run_id=workspace.name,

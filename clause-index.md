@@ -112,11 +112,13 @@ Written in [site-import.md, Shops](backend/app/services/site_import/site-import.
 | <a id="imp-shp-1"></a>[IMP-SHP-1](backend/app/services/site_import/site-import.md#imp-shp-1) | `a5f051815da7` | Planned | A shop's products become pictures in galleries under one collection. | — |
 | <a id="imp-shp-2"></a>[IMP-SHP-2](backend/app/services/site_import/site-import.md#imp-shp-2) | `688104f8c490` | Planned | A product's price and size go in their own boxes. | — |
 | <a id="imp-shp-3"></a>[IMP-SHP-3](backend/app/services/site_import/site-import.md#imp-shp-3) | `7a6e6b71527a` | Planned | Every imported picture has a title. | — |
-| <a id="imp-shp-4"></a>[IMP-SHP-4](backend/app/services/site_import/site-import.md#imp-shp-4) | `9e24deeca883` | Planned | A home page that only leads elsewhere becomes a front door. | — |
-| <a id="imp-shp-5"></a>[IMP-SHP-5](backend/app/services/site_import/site-import.md#imp-shp-5) | `230d06dbbd14` | Planned | A shop's galleries open as a grid. | — |
+| <a id="imp-shp-4"></a>[IMP-SHP-4](backend/app/services/site_import/site-import.md#imp-shp-4) | `e5641707de43` | Planned | A home page that only leads elsewhere becomes a front door. | — |
+| <a id="imp-shp-5"></a>[IMP-SHP-5](backend/app/services/site_import/site-import.md#imp-shp-5) | `8b16f69895c2` | Planned | A shop's galleries open as a grid. | — |
 
 History, newest first:
 
+- 2026-12-16 [IMP-SHP-4](#imp-shp-4) Rebuilt (fab-fmcms-39, @e5641707de43): Import ordered first-picture doors with direct safe outside links, replacement-aware internal targets and explicit extra-picture/caption advice; focused live/saved drawing and persistence pass.
+- 2026-12-16 [IMP-SHP-5](#imp-shp-5) Built (fab-fmcms-39, @8b16f69895c2): Set shop and joined-gallery grid configuration while preserving hubs and Mary-like galleries; real drawing, empty shops and frozen-base compatibility pass.
 - 2026-12-15 [IMP-SHP-1](#imp-shp-1) Built (fab-fmcms-34, @a5f051815da7): R2-002 removes banner suffixes across inline nodes, retaining later paragraphs and links; focused offline live/saved drawing confirms clean persisted prose and SEO without rewriting raw source.
 - 2026-12-15 [IMP-SHP-1](#imp-shp-1) Built (fab-fmcms-34, @d7060a0c3a72): Read ordered shops as galleries under an explicit collection when no source hub exists, clean banners and new numeric suffixes, retain exact item redirects and refuse missing collections before mutation; focused offline live/saved checks pass.
 - 2026-12-15 [IMP-SHP-2](#imp-shp-2) Built (fab-fmcms-34, @688104f8c490): Keep only positive prices and extract trailing inch sizes without stock state; focused separator, case, missing-variant and checked/saved media tests pass.
@@ -129,9 +131,15 @@ Written in [site-import.md, The old site's look](backend/app/services/site_impor
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-look-1"></a>[IMP-LOOK-1](backend/app/services/site_import/site-import.md#imp-look-1) | `b53797a92d44` | Planned | The import reads the old site's own look. | — |
-| <a id="imp-look-2"></a>[IMP-LOOK-2](backend/app/services/site_import/site-import.md#imp-look-2) | `f5a5401a973a` | Planned | The import gives the new site that look, and says how close it came. | — |
-| <a id="imp-look-3"></a>[IMP-LOOK-3](backend/app/services/site_import/site-import.md#imp-look-3) | `c49030595288` | Planned | The look can be taken again without importing again. | — |
+| <a id="imp-look-1"></a>[IMP-LOOK-1](backend/app/services/site_import/site-import.md#imp-look-1) | `bbb1e21036f8` | Planned | The import reads the old site's own look. | — |
+| <a id="imp-look-2"></a>[IMP-LOOK-2](backend/app/services/site_import/site-import.md#imp-look-2) | `5111634d0153` | Planned | The import gives the new site that look, and says how close it came. | — |
+| <a id="imp-look-3"></a>[IMP-LOOK-3](backend/app/services/site_import/site-import.md#imp-look-3) | `b8367ba0f355` | Planned | The look can be taken again without importing again. | — |
+
+History, newest first:
+
+- 2026-12-16 [IMP-LOOK-1](#imp-look-1) Built (fab-fmcms-39, @bbb1e21036f8): Share bounded own-home/CSS acquisition and palette roles, recover catalogue fonts and visible branding/header choices, and explain missing/substituted/approximate findings; synthetic focused checks pass.
+- 2026-12-16 [IMP-LOOK-2](#imp-look-2) Built (fab-fmcms-39, @5111634d0153): Check proposed own-look settings in the real pre-mutation visitor snapshot and save matching validated fields with found/set reports; live/saved focused checks pass.
+- 2026-12-16 [IMP-LOOK-3](#imp-look-3) Built (fab-fmcms-39, @b8367ba0f355): Add isolated live/minimal-saved look-only preview/apply with explicit flag/resource/validation refusal and unchanged hand-edited content, media, menus and other tenants; focused checks pass.
 
 #### Picture First from the start
 

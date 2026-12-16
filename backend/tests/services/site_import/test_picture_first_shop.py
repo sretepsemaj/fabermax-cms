@@ -103,6 +103,7 @@ def test_empty_shop_still_requires_collection_and_source_is_not_rewritten():
     spec = build_picture_first_spec(plan, collection="jewelry")
     shop = next(p for p in spec.pages if p.path == "/jewelry/earrings")
     assert shop.parent_path == "/jewelry" and shop.picture_count == 0
+    assert shop.content["opens_as"] == "grid"
     assert "CODE:" not in json.dumps(asdict(spec))
     assert bodies == original
 
@@ -250,13 +251,13 @@ def test_doorway_named_by_the_heading_above_its_link_and_heading_captions():
 
     home = next(p for p in spec.pages if p.path == "/")
     sections = home.content["sections"]
-    strip = next(s for s in sections if s["layout"] == "slot_section.gallery_strip")
-    assert [photo.get("title") for photo in strip["content"]["values"]["photos"]] == ["Joyce Robins Jewelry", *CAPTIONS]
-    estate = next(p for p in spec.pages if p.path == "/mary-silverwood-estate")
-    assert estate.title == "Mary Silverwood Estate" and estate.show_in_nav
-    assert estate.picture_count == 2
-    text = json.dumps(estate.content)
-    assert all(caption in text for caption in CAPTIONS) and OUTSIDE in text
+    assert len(sections) == 1 and sections[0]["layout"] == "slot_section.doorways"
+    doors = sections[0]["content"]["values"]["doors"]
+    assert [door["title"] for door in doors] == ["Joyce Robins Jewelry", "Mary Silverwood Estate"]
+    assert [door["action"]["href"] for door in doors] == ["/jewelry", OUTSIDE]
+    assert not any(p.path == "/mary-silverwood-estate" for p in spec.pages)
     moved = [r for r in spec.not_moved if r.get("page") == "/"]
-    assert not any("no drawable slot" in r.get("reason", "") for r in moved)
+    assert all(caption in json.dumps(moved) for caption in CAPTIONS)
+    assert [m.image_url for m in spec.media if m.media_role == "home_image"] == [
+        "https://images.example/doorway-1.png", "https://images.example/doorway-2.png"]
     assert "PLEASE CLICK HERE" not in json.dumps(home.content).upper()
