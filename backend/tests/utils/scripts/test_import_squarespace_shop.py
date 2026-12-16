@@ -306,6 +306,7 @@ def test_actual_preview_apply_gate_fields_home_and_redirects(
     for index, door in enumerate(photos, 1):
         with Image.open(config.MEDIA_DIR / by_path[door["photo"]["path"]].file_path.removeprefix("/media/")) as picture:
             actual_colour = picture.convert("RGB").getpixel((0, 0))
+        assert isinstance(actual_colour, tuple)
         assert all(abs(a - b) <= 6 for a, b in zip(actual_colour, pixels(f"https://images.example/doorway-{index}.png")[1], strict=True))
     for page in pages.values():
         assert page.published
