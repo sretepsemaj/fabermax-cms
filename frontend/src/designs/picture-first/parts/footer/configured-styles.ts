@@ -7,6 +7,7 @@ const lanes = `
   [data-layout="columns_v2"] [data-pf-footer-body] {gap:4rem}
   [data-layout="brand_navigation"] [data-pf-footer-body] {align-items:center}
   [data-layout="brand_navigation"] [data-pf-footer-body] nav {justify-self:end}
+  .h-foot[data-layout="brand_navigation"] [data-pf-footer-inner] {justify-content:flex-end}
 `;
 /** @clause DES-FTR-1 */
 export const configuredStyles = `

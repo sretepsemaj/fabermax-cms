@@ -79,6 +79,8 @@ test('DES-FTR-1 DES-FTR-2: complete snapshots, prefixes, toggles and edits to th
       d.footer.content.copyright.mode = mode;
       assert.equal(foot((await renderSitePage({...d,path:'/about'})).html).includes('© 2030 quiet studio'), mode === 'generated');
     }
+    d.footer.enabled = false;
+    for (const path of ['/about','/']) assert.equal(foot((await renderSitePage({...d,path})).html),'',path);
     const photo={source:'path',path:d.media[0].file_path,alt:'Slide'};
     for (const [layout,values] of [['gallery_strip',{photos:[{photo}]}],['doorways',{doors:[{title:'Work',photo,action:{label:'Enter',target_type:'cms_page',href:'/work',page_id:2}}]}]]) {
       d.pages[0].content.sections=[{type:'slot_section',layout:'slot_section.'+layout,content:{values}}];
@@ -123,6 +125,26 @@ test('DES-FTR-1 DES-FTR-2: visible geometry at five screens and both motion pref
           assert.equal(logo.height,height*(layout_preset==='brand_navigation'?2:1));
           assert.ok(stacked ? name.y>=logo.y+logo.height : Math.abs(logo.y+logo.height/2-name.y-name.height/2)<1);
           if (layout_preset==='centered_v2') assert.ok(Math.abs((await box('[data-pf-footer-identity]')).x + (await box('[data-pf-footer-identity]')).width/2-inner.x-inner.width/2)<1);
+        }
+        if (size.name === 'laptop') {
+          // With only page links, the last link meets the same inline-end gutter
+          // on Home and inside the full brand/navigation layout.
+          const aligned = fixture();
+          for (const text_direction of ['ltr','rtl']) {
+            Object.assign(aligned.footer,{layout_preset:'brand_navigation',text_direction,content_width:'site',
+              show_custom_links:false,show_social_links:false,link_layout:'inline'});
+            for (const path of ['/about','/']) {
+              const {html} = await renderSitePage({...aligned,path});
+              await page.setContent(html,{timeout:5000});
+              const gutterEdge = await page.locator('[data-pf-footer-inner]').evaluate(el => {
+                const rect = el.getBoundingClientRect(), style = getComputedStyle(el);
+                return style.direction === 'ltr' ? rect.right - parseFloat(style.paddingRight) : rect.left + parseFloat(style.paddingLeft);
+              });
+              const last = await page.locator('[data-pf-footer-page-links] a').last().boundingBox();
+              const end = text_direction === 'ltr' ? last.x + last.width : last.x;
+              assert.ok(Math.abs(end - gutterEdge) < 1, `${path} ${text_direction}: last link ends at ${end}, gutter at ${gutterEdge}`);
+            }
+          }
         }
       } finally { await bounded(ctx.close()); }
     }

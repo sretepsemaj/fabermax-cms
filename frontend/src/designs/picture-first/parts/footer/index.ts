@@ -10,9 +10,24 @@ export type StoredFooter = Omit<FooterSettings, 'id'> & Partial<Pick<FooterSetti
 export type FooterOptions = Pick<FooterSettings, 'show_site_name'> | StoredFooter;
 type FooterSite = Pick<SkinSite, 'name' | 'tagline' | 'nav' | 'logo' | 'footerName' | 'footer'>;
 
+// Legacy callers could supply extra fields alongside show_site_name. Only a
+// complete drawing record opts into the new renderer (id and updated_at are metadata).
+function hasFullSettings(s: FooterOptions): s is StoredFooter {
+  if (!('content' in s) || !s.content) return false;
+  const { tagline, copyright, custom_links, social_links } = s.content;
+  return [s.enabled, s.show_site_name, s.show_logo, s.show_page_links, s.show_custom_links,
+    s.show_social_links, s.show_tagline, s.show_copyright, s.show_top_border].every(v => typeof v === 'boolean')
+    && [s.layout_preset, s.content_width, s.text_direction, s.brand_layout, s.logo_max_height,
+      s.link_layout, s.border_thickness, tagline, copyright?.mode, copyright?.text].every(v => typeof v === 'string')
+    && Array.isArray(custom_links) && custom_links.every(l => typeof l?.id === 'string'
+      && typeof l.label === 'string' && typeof l.href === 'string' && typeof l.target === 'string')
+    && Array.isArray(social_links) && social_links.every(l => typeof l?.id === 'string'
+      && typeof l.label === 'string' && typeof l.href === 'string' && typeof l.platform === 'string');
+}
+
 /** @clause DES-HDR-1, DES-PRT-1 */
 export function footerDisplay(settings?: FooterOptions): Pick<SkinSite, 'footerName' | 'footer'> {
-  if (settings && 'content' in settings && 'enabled' in settings) return { footer: settings };
+  if (settings && hasFullSettings(settings)) return { footer: settings };
   return settings?.show_site_name === false ? { footerName: false } : {};
 }
 

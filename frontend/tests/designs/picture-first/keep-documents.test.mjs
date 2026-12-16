@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { documents } from './keep-documents.mjs';
 import { readingFixture } from './content-reading-fixture.ts';
+import { lookFixture } from './look-fixture.mjs';
 
 function referenceRoot(tmp, frozen, commit) {
   const {baseCommit, files} = JSON.parse(readFileSync(new URL('provenance.json', frozen)));
@@ -23,6 +24,18 @@ function referenceRoot(tmp, frozen, commit) {
   }
   return root;
 }
+
+test('DES-KEEP-1 partial footer options retain complete frozen live and export documents', {timeout:120000}, async () => {
+  const tmp = mkdtempSync('/tmp/legacy-footer-');
+  try {
+    const root = referenceRoot(tmp, new URL('../../fixtures/fmcms42-base/', import.meta.url), '8f46952fe35786a0611020b76e928cffb9e3515d');
+    const data = lookFixture();
+    for (const enabled of [true, false]) {
+      data.footer = {show_site_name:true, enabled, content:{}};
+      assert.deepEqual(await documents(data), await documents(data, root), `partial footer with enabled=${enabled}`);
+    }
+  } finally { rmSync(tmp,{recursive:true,force:true}); }
+});
 
 for (const [stage, commit] of [[41,'3417514a1d7a9485172ea912577ec7771a71b4aa'],[42,'8f46952fe35786a0611020b76e928cffb9e3515d']])
  test(`DES-KEEP-1 complete Vite documents after stage ${stage} operator command`, {timeout:120000}, async () => {

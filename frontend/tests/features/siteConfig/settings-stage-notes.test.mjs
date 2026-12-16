@@ -48,6 +48,18 @@ test('DES-SET-4 compiled admin cards, Home editor and both picture forms', {time
         assert.equal(await group.locator(`[name="${field}"]`).count(),1,field);
         assert.equal(/stage 2/i.test(await group.innerText()),pf,card);
       }
+      for (const component of ['header','footer']) {
+        const group = tab.locator(`#site_form details[data-fold-key="colors-${component}"]`);
+        assert.ok(await group.locator(`[name="theme_colors_${component}_bg"]`).isVisible());
+        const help = await group.innerText();
+        assert.equal(/Picture First uses these component colours from stage 2/i.test(help),pf,`${variant} ${component} colours`);
+        assert.equal(help.includes(`Controls the ${component} surface, text, and border defaults`),!pf);
+      }
+      const parent = tab.locator('#content').getByRole('combobox',{name:'Show under (optional)'});
+      assert.ok(await parent.isVisible());
+      const parentHelp = await parent.locator('..').innerText();
+      assert.equal(/dropdown switch reveals this page in the header and in Menu; with the switch off, visitors reach it from the parent/i.test(parentHelp),pf);
+      assert.equal(/parent chooses whether this page appears in a dropdown and indented in Menu/i.test(parentHelp),!pf);
       for (const id of ['#uploadForm','form[action="/admin/action/media/save"]']) {
         for (const field of ['detail_display_preset','tags']) {
           const control = tab.locator(`${id} [name="${field}"]`);
