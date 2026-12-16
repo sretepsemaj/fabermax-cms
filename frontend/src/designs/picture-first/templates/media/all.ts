@@ -1,22 +1,24 @@
+import { sharedHeader } from '../../parts/header/index.ts';
+import { sharedFooter } from '../../parts/footer/index.ts';
 import type { Library, LibraryImage } from '../../library.ts';
 import { pictureFirst, type SkinSite } from '../../skin/index.ts';
 import { screensCss } from '../../screens/screens.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';
 import { pageContext, type PageOptions } from '../page-head.ts';
-import { viewSwitchStyles } from './view-switch.ts';
+import { viewSwitchStyles } from '../../parts/header/view-switch.ts';
 import { headerLinks } from './header.ts';
 import { inlineHtml } from '../content/text.ts';
 import { hiddenTitleStyles } from '../title.ts';
 import type { MediaCategoryContent } from './index.ts';
 
 /** Gallery address, same single tile implementation as /all, no view switch or motion.
- * @clause DES-GAL-5
+ * @clause DES-GAL-5, DES-PRT-2
  */
 export function renderGalleryGrid(site: SkinSite, library: Library, content: MediaCategoryContent, imageUrl: (image: LibraryImage) => string, pieceUrl: (image: LibraryImage) => string, currentPath: string, options?: PageOptions): string {
   const links = headerLinks(content.links), titleOff = content.show_page_header === false;
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + mediaAllStyles + (titleOff ? hiddenTitleStyles : ''));
   const tiles = renderMediaTiles(library, content.category, imageUrl, pieceUrl);
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${text(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title${titleOff && !content.intro?.trim() && !links ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${text(content.title)}</h1>${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${inlineHtml(content.intro)}</p>`}${links}</section><main class="g-all">${tiles}</main>${pictureFirst.sharedFooter(site)}</body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${text(content.title)}</title><style>${css}</style></head><body class="g-body">${sharedHeader(site, currentPath)}<section class="s-title${titleOff && !content.intro?.trim() && !links ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${text(content.title)}</h1>${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${inlineHtml(content.intro)}</p>`}${links}</section><main class="g-all">${tiles}</main>${sharedFooter(site)}</body></html>`, options);
 }
 
 const escape = (value: string) => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -51,7 +53,7 @@ export function renderMediaTiles(library: Library, category: string, imageUrl: (
   }).join('');
 }
 
-/** @clause DES-GAL-3, DES-GAL-4, DES-GAL-5 */
+/** @clause DES-GAL-3, DES-GAL-4, DES-GAL-5, DES-PRT-2 */
 export async function renderMediaAll(site: SkinSite, library: Library, content: { title: string; category: string; galleryPath: string }, imageUrl: (image: LibraryImage) => string, pieceUrl: (image: LibraryImage) => string, options?: PageOptions): Promise<string> {
   const tiles = renderMediaTiles(library, content.category, imageUrl, pieceUrl);
   const title = `${content.title} — all pictures | ${site.name}`;
@@ -61,5 +63,5 @@ export async function renderMediaAll(site: SkinSite, library: Library, content: 
   // The still gallery also omits enquiry CSS, without changing the shared stylesheet.
   const base = pictureFirst.styles.base.replace('.g-ask { margin: 0.5rem 0 0; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; }\n', '');
   const css = resolveScreenMedia(screensCss() + base + viewSwitchStyles + mediaAllStyles);
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, content.galleryPath, { href: content.galleryPath, all: false })}<section class="s-title"><h1>${text(content.title)} — all pictures</h1></section><main class="g-all">${tiles}</main>${pictureFirst.sharedFooter(site)}</body></html>`, { ...options, head });
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)}</title><style>${css}</style></head><body class="g-body">${sharedHeader(site, content.galleryPath, { href: content.galleryPath, all: false })}<section class="s-title"><h1>${text(content.title)} — all pictures</h1></section><main class="g-all">${tiles}</main>${sharedFooter(site)}</body></html>`, { ...options, head });
 }

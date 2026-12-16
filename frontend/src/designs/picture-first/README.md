@@ -13,7 +13,7 @@ DES-GAL-3/4: nonempty published two-part galleries offer a still `/all` grid and
 outline-only SVG view switches in `pictureFirst.sharedHeader`, outside Menu. The raw eligibility helper also feeds visitor and export routing, so broken
 pictures fail explicitly. Legacy picture slug `all` is retained in the library, but the grid
 wins that address; it has no separately routed picture page. Shared screen, stylesheet and motion
-sources are unchanged; `skin/index.ts` wires the optional third header argument. Gallery/grid
+behavior is unchanged; `parts/header/index.ts` handles the optional third header argument. Gallery/grid
 styles are local. Gallery and picture enquiries are removed; their renderers retain ignored
 optional `askUrl` slots before unchanged `currentPath`/`options` slots. The site router passes
 `undefined` and no longer computes a contact destination. Focused gallery-all tests cover
@@ -42,7 +42,7 @@ normal/medium/semibold/bold = 400/500/600/700; narrow/normal/wide spacing = -.01
 tight/normal/wide link gaps = 12/20/32px. Nav size sm/md/lg = .875/1/1.125rem.
 Brand case is always none; menu none retains the supplied words. Home adds the same native
 Menu header without changing slide data, motion scripts, pictures or action destination.
-Live/preview load header settings; the export checker and build use snapshot header_nav.
+Live/preview load header settings only for own Look; the export checker and build use snapshot header_nav.
 
 Portable Picture First package, including `renderMediaPiece`, `MediaPieceContent`,
 `pieceNeighbours` and `mediaPieceTemplate` in templates/media; `Piece` includes an
@@ -82,21 +82,22 @@ in the supplied FAS context. Its existing complete-document goldens also passed.
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
 | `fonts.json` | Current | — | Authoritative licensed local font catalogue |
-| `fonts.ts` | Current | DES-LOOK-2 | Portable catalogue and safe family/stack resolution |
-| `look.ts` | Current | DES-LOOK-1..3 | Additive palette, local faces and header settings |
+| `fonts.ts` | Current | DES-LOOK-2 | Catalogue import and public lookup bound to the Look part's resolver |
+| `look.ts` | Current | — | Compatibility exports for the look and header parts |
 | `gallery.ts` | Current | DES-GAL-3 | Shared raw-picture eligibility and published leaf-gallery grid address resolution/enumeration |
 | `draws.json` | Current | — | Shared nested capability data: new-write policy separate from unchanged rendering compatibility; byte mirror in backend/app/cms |
 | `draws.ts` | Current | DES-ALL-3, DES-GAL-5, DES-HOM-2 | Portable accessors and recursive admin-only projections |
 | `failure.ts` | Current | DES-ALL-2, DES-ALL-4 | Portable owner sentences for structured mapping failures and generic unknown errors |
 | `public-head.ts` | Current | — | Pure public metadata precedence, pieces and canonical passthrough |
-| `site.ts` | Current | DES-ALL-2..3, DES-CON-2, DES-GAL-1..3, DES-GAL-5, DES-HDR-1, DES-HOM-1..2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, collection-aware galleries, explicit fallbacks and SEO title precedence |
+| `site.ts` | Current | DES-ALL-2..3, DES-CON-2, DES-GAL-1..3, DES-GAL-5, DES-HOM-1..2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, collection-aware galleries, explicit fallbacks and SEO title precedence |
 | `admin-bar.ts` | Current | DES-SWT-3 | Pure escaped member bar markup and scoped styles; adapter owns eligibility |
 | `sections.ts` | Current | DES-ALL-2..3, DES-CON-1..2, DES-MAP-2, DES-ORD-1 | Saved section values, ordered text/links/contact details, typed sections and compatibility checks |
 | `home-photos.ts` | Current | DES-ALL-2, DES-HOM-1 | Strict first-strip own Home photo resolution without gallery eligibility or mutation |
 | `page-photos.ts` | Current | DES-ALL-2, DES-MAP-3 | Isolated pagePhotos resolution, dimensions and alt priority; MappingError |
-| `cms.ts` | Current | DES-CMS-1..3, DES-GAL-3, DES-HDR-1, DES-TPL-5 | Translate public CMS data, preserve nonblank descriptions and select Featured pictures |
+| `cms.ts` | Current | DES-CMS-1..3, DES-GAL-3, DES-TPL-5 | Translate public CMS data, preserve nonblank descriptions and select Featured pictures |
 | `library.ts` | Current | DES-CMS-3, DES-PKG-1, DES-TPL-2, DES-TPL-5 | Portable picture and document types |
+| [parts/](parts/README.md) | Current | DES | [Header](parts/header/README.md), [Footer](parts/footer/README.md), [Menu](parts/menu/README.md) and [Look](parts/look/README.md) |
 | [motion/](motion/README.md) | Current | DES | Pure curves and standalone browser drivers |
 | [screens/](screens/README.md) | Current | DES | Five-screen registry, resolution and style checks |
-| [skin/](skin/README.md) | Current | DES | Embedded CSS and shared chrome |
+| [skin/](skin/README.md) | Current | DES | CSS assembly, tokens and compatibility chrome references |
 | [templates/](templates/README.md) | Current | DES | Page renderers and content contracts |

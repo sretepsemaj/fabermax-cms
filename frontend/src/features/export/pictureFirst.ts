@@ -1,4 +1,5 @@
-import type { LookHeader } from '../../designs/picture-first/look';
+import type { LookHeader } from '../../designs/picture-first/parts/header/lettering';
+import type { FooterOptions } from '../../designs/picture-first/parts/footer/index';
 import type { CmsPage } from '../pages/core/types';
 import type { MediaPublicItem } from '../media/core/types';
 import type { SiteConfig } from '../siteConfig/core/types';
@@ -53,7 +54,7 @@ export class PictureFirstExportError extends Error {
 
 export interface ExportDrawingSnapshot {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[];
-  footer?: { show_site_name: boolean };
+  footer?: FooterOptions;
   header?: LookHeader;
 }
 

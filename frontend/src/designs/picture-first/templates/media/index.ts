@@ -1,8 +1,10 @@
+import { sharedHeader } from '../../parts/header/index.ts';
+import { sharedFooter } from '../../parts/footer/index.ts';
 import { pageContext, type PageOptions } from '../page-head.ts';
 import { inlineHtml } from '../content/text.ts';
 import { headerIntro, headerLinks, type MediaHeaderLink } from './header.ts';
 import { hiddenTitleStyles } from '../title.ts';
-import { viewSwitchStyles } from './view-switch.ts';
+import { viewSwitchStyles } from '../../parts/header/view-switch.ts';
 import { screensCss } from '../../screens/screens.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';
 import { pictureFirst, type SkinSite } from '../../skin/index.ts';
@@ -42,7 +44,7 @@ export function pieceNeighbours(library: Library, id: string): { previous?: Libr
 const withoutEnquiry = (css: string) => css.replace('.g-ask { margin: 0.5rem 0 0; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; }\n', '');
 
 /** askUrl is an ignored optional positional compatibility slot; never invoked.
- * @clause DES-PCE-1, DES-PCE-2, DES-PCE-3
+ * @clause DES-PCE-1, DES-PCE-2, DES-PCE-3, DES-PRT-2
  */
 export async function renderMediaPiece(site: SkinSite, library: Library, content: MediaPieceContent, imageUrl: (image: LibraryImage) => string, pieceUrl: (image: LibraryImage) => string, askUrl?: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(mediaPieceTemplate, content);
@@ -58,7 +60,7 @@ export async function renderMediaPiece(site: SkinSite, library: Library, content
   const link = (value: LibraryImage | undefined, label: string) => value ? `<a href="${escape(text(pieceUrl(value), `image ${value.id}.pieceUrl`))}">${label}</a>` : '';
   const details = [image.piece!.size, image.piece!.medium, image.piece!.price, image.piece!.description].filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
   const css = resolveScreenMedia(screensCss() + withoutEnquiry(pictureFirst.styles.base) + pictureFirst.styles.Piece);
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(image.title)} — ${escape(site.name)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<main class="p-piece"><figure class="p-photo"><img src="${escape(src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"></figure><div class="p-words"><h1>${escape(image.title)}</h1>${details.map(value => `<p>${escape(value)}</p>`).join('')}<nav>${link(previous, '← Previous')} ${link(next, 'Next →')}</nav><p><a href="${escape(path)}">Back to ${escape(content.backLabel)}</a></p></div></main>${pictureFirst.sharedFooter(site)}</body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(image.title)} — ${escape(site.name)}</title><style>${css}</style></head><body class="g-body">${sharedHeader(site, currentPath)}<main class="p-piece"><figure class="p-photo"><img src="${escape(src)}" alt="${escape(image.alt)}" width="${image.width}" height="${image.height}"></figure><div class="p-words"><h1>${escape(image.title)}</h1>${details.map(value => `<p>${escape(value)}</p>`).join('')}<nav>${link(previous, '← Previous')} ${link(next, 'Next →')}</nav><p><a href="${escape(path)}">Back to ${escape(content.backLabel)}</a></p></div></main>${sharedFooter(site)}</body></html>`, options);
 }
 
 /** @clause DES-PCE-1 */
@@ -89,7 +91,7 @@ const text = (value: unknown, field: string): string => {
 
 /** Render all matching pieces, or title/chrome alone for an empty category.
  * URL routing policy belongs to the caller. askUrl is an ignored optional legacy slot.
- * @clause DES-GAL-1, DES-GAL-2, DES-GAL-4, DES-LNK-1, DES-MOT-1, DES-PCE-2, DES-TPL-1, DES-TPL-2, DES-TPL-5, DES-TTL-1
+ * @clause DES-GAL-1, DES-GAL-2, DES-GAL-4, DES-LNK-1, DES-MOT-1, DES-PCE-2, DES-PRT-2, DES-TPL-1, DES-TPL-2, DES-TPL-5, DES-TTL-1
  */
 export async function renderMediaCategory(site: SkinSite, library: Library, content: MediaCategoryContent, imageUrl: (image: LibraryImage) => string, askUrl?: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(mediaCategoryTemplate, content);
@@ -111,11 +113,11 @@ export async function renderMediaCategory(site: SkinSite, library: Library, cont
   const titleOff = content.show_page_header === false;
   const switchPath = scenes && currentPath && /^\/(?:[A-Za-z0-9_~.\-]+)\/(?:[A-Za-z0-9_~.\-]+)\/?$/.test(currentPath) && currentPath.split('/').every(part => part !== '.' && part !== '..') ? `${currentPath.replace(/\/$/, '')}/all` : undefined;
   const css = resolveScreenMedia(screensCss() + withoutEnquiry(pictureFirst.styles.base) + galleryCss + (titleOff ? hiddenTitleStyles : '') + (switchPath ? viewSwitchStyles : ''));
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath, switchPath ? { href: switchPath, all: true } : undefined)}<section class="s-title${titleOff && !content.intro?.trim() && !links ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${escape(content.title)}</h1>${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${inlineHtml(content.intro)}</p>`}${links}</section>${scenes ? `<main data-gallery-track><div data-gallery-stage>${scenes}</div></main>` : '<main></main>'}${pictureFirst.sharedFooter(site)}${scenes ? `<script>${galleryScrollScript()}</script>` : ''}</body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${sharedHeader(site, currentPath, switchPath ? { href: switchPath, all: true } : undefined)}<section class="s-title${titleOff && !content.intro?.trim() && !links ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${escape(content.title)}</h1>${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${inlineHtml(content.intro)}</p>`}${links}</section>${scenes ? `<main data-gallery-track><div data-gallery-stage>${scenes}</div></main>` : '<main></main>'}${sharedFooter(site)}${scenes ? `<script>${galleryScrollScript()}</script>` : ''}</body></html>`, options);
 }
 
 /** Render ordered covers with ordinary, unchanged site links.
- * @clause DES-GAL-1, DES-GAL-2, DES-TPL-1, DES-TTL-1
+ * @clause DES-GAL-1, DES-GAL-2, DES-PRT-2, DES-TPL-1, DES-TTL-1
  */
 export async function renderMediaIndex(site: SkinSite, library: Library, content: MediaIndexContent, imageUrl: (image: LibraryImage) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const diagnostics = checkContent(mediaIndexTemplate, content);
@@ -137,7 +139,7 @@ export async function renderMediaIndex(site: SkinSite, library: Library, content
   }).join('');
   const titleOff = content.show_page_header === false;
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Media + (content.categories.some(category => category.image === undefined) ? '\n.m-empty { display: grid; align-items: center; align-self: start; min-height: 44px; min-width: 0; text-decoration: underline !important; }\n' : '') + (titleOff ? hiddenTitleStyles : ''));
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${pictureFirst.sharedHeader(site, currentPath)}<section class="s-title${titleOff && !introduction ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${escape(content.title)}</h1>${introduction}</section><main class="m-index">${covers}</main>${pictureFirst.sharedFooter(site)}<script>${mediaIndexScript()}</script></body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(content.title)}</title><style>${css}</style></head><body class="g-body">${sharedHeader(site, currentPath)}<section class="s-title${titleOff && !introduction ? ' s-title-empty' : ''}"><h1${titleOff ? ' class="s-hidden"' : ''}>${escape(content.title)}</h1>${introduction}</section><main class="m-index">${covers}</main>${sharedFooter(site)}<script>${mediaIndexScript()}</script></body></html>`, options);
 }
 
 /**
