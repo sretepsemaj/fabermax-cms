@@ -488,7 +488,8 @@ has Background and study and Selected press), that page and each page under it M
 one row of links in the display face: the parent first, then each page under it in menu order,
 with the page being viewed marked as current. The row takes the place of the visible page title,
 so no page shows its name twice; the title stays for screen readers. On a page under another, the parent's link in the header and in Menu MUST be
-marked as current. Pages under another do not appear in the header or Menu themselves. A page
+marked as current. Pages under another do not appear in the header or Menu themselves unless
+their parent's dropdown switch is on (DES-MNU-2). A page
 with nothing under it shows no row.
 
 *Why:* the operator split Mary's About into About, Background and study, and Selected press;
@@ -1163,15 +1164,20 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/men
 
 ### DES-MNU-2
 
-**Pages shown under another page drop down from it.**
-A page set to show under another page ("Show under") MUST appear in a dropdown under that page in
-the header menu, in menu order, on every Picture First page; the parent stays a link to its own
-page. The dropdown MUST open on hover and on focus or a tap, work with the keyboard, and work
-without JavaScript; where the menu is folded behind Menu (DES-HDR-1), child pages are listed
-indented under their parent. The admin's help for "Show under" MUST describe this.
+**Pages shown under another page can drop down from it.**
+Every page that has pages set to show under it ("Show under") MUST have a setting "Show the pages
+under it as a dropdown", on by default for new pages, offered in the admin's settings for that
+page. When it is on, those pages MUST appear in a dropdown under that page in the header menu, in
+menu order, on every Picture First page; the parent stays a link to its own page. The dropdown
+MUST open on hover and on focus or a tap, work with the keyboard, and work without JavaScript;
+where the menu is folded behind Menu (DES-HDR-1), the pages are listed indented under their parent.
+When it is off, only the parent is in the header and in Menu, and the pages under it are reached
+from it (a gallery hub lists its galleries; a story page heads them with its row of links,
+DES-SUB-1). The admin's help for "Show under" and for the switch MUST describe this.
 
-*Why:* Classic had dropdowns and Picture First dropped child pages from the header; every setting
-Classic honoured must work in Picture First.
+*Why:* Classic had dropdowns and Picture First dropped child pages from the header; the operator
+wants dropdowns available everywhere but chosen per page, for example Mary's galleries under
+Pastels and her About pages.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/menu/header-menu.ts` `headerMenu`, `renderMenu`; `frontend/src/designs/picture-first/parts/menu/styles.ts` `menuStyles`; backend/app/services/menu/levels.py (in_menu, read_levels); frontend/src/features/pages/admin/components/editPage/PageSettingsSection.astro · Spans: `backend/app/services/menu`, `backend/app/services/cms_pages`, `frontend/src/features/pages/admin`, `frontend/src/features/menu` · Verified by: `frontend/tests/designs/picture-first/header-menu.test.mjs` (hover, focus, native toggle and folded children; labels, order, absence and promotion); `backend/tests/api/endpoints/admin/menu/test_read.py`.
 
@@ -1195,10 +1201,13 @@ Every Picture First site published on its own domain (Mary Silverwood's) MUST dr
 before when a stage of DES-SET-3 lands. Where honouring a setting that site has stored would change
 its pages, the stage MUST include a one-time step, run by the operator, that sets that setting to
 the value that draws the site as it is, and MUST list each such setting and value; the step changes
-nothing else. A test MUST compare the site's pages, drawn from a copy of its settings before and
-after the step, byte for byte.
+nothing else. For the menu this includes turning off the dropdown switch (DES-MNU-2) on each of
+its pages that has pages under it. A test MUST compare the site's pages, drawn from a copy of its
+settings before and after the step, byte for byte, using the site's own pages, menu included (for
+Mary, her copy in the tests' fixtures), against the pages as drawn before the stage.
 
 *Why:* Mary's live site was published from Picture First while it ignored most settings; her stored
-header and footer settings were never seen, and honouring them must not change her site.
+header, footer and menu settings were never seen, and honouring them must not change her site until
+the operator chooses to.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/header/settings.ts` `usesMeasuredHeader`; `frontend/src/designs/picture-first/parts/header/index.ts` `sharedHeader`, `homeHeader`; backend/app/utils/scripts/keep_picture_first_look.py (preserve, main); frontend/src/features/headerNav/core/layoutPresets.ts (HEADER_NAV_LAYOUT_PRESETS) · Spans: `backend/app/utils/scripts`, `backend/app/schemas`, `frontend/src/features/headerNav`, `frontend/src/features/export` · Verified by: `backend/tests/utils/scripts/test_keep_picture_first_look.py` (dry run, explicit changes, refusal, idempotence and isolation); `frontend/tests/designs/picture-first/keep-documents.test.mjs` (complete sealed Vite documents after the operator command, including exports and 404).
