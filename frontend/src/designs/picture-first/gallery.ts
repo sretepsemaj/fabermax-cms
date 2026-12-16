@@ -1,5 +1,6 @@
 import type { CmsPage } from '../../features/pages/core/types.ts';
 import type { MediaPublicItem } from '../../features/media/core/types.ts';
+import { isGalleryChild } from './parts/menu/index.ts';
 import { galleryPicture } from './cms.ts';
 
 /** Raw eligibility precedes dimension validation: broken pictures must not disappear.
@@ -16,7 +17,7 @@ export function galleryPictures(media: MediaPublicItem[], path: string): MediaPu
 export function galleryForAll(pages: CmsPage[], media: MediaPublicItem[], path: string): CmsPage | undefined {
   if (!/^\/[^/]+\/[^/]+\/all$/.test(path) || pages.some(page => page.path === path)) return undefined;
   const gallery = pages.find(page => page.published && page.template === 'media' && page.path === path.slice(0, -4));
-  if (!gallery || pages.some(page => page.published && page.template === 'media' && page.nav_parent_id === gallery.id)) return undefined;
+  if (!gallery || pages.some(page => isGalleryChild(page, gallery))) return undefined;
   return galleryPictures(media, gallery.path).length ? gallery : undefined;
 }
 

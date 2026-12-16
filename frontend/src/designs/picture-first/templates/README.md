@@ -33,7 +33,7 @@ before unchanged `currentPath` and `options` arguments.
 | [home/](home/README.md) | Current | DES | Clock-driven Home |
 | `index.ts` | Current | — | Public declarations and rendering |
 | [media/](media/README.md) | Current | DES | Gallery index, category and portable picture page (renderMediaPiece, pieceNeighbours, MediaPieceContent, mediaPieceTemplate) |
-| `not-found.ts` | Current | DES-ALL-1, DES-LOOK-1, DES-LOOK-3, DES-PKG-1, DES-SCR-1 | Portable Picture First missing-address document, shared header/footer, prefixed Home link, no I/O |
+| `not-found.ts` | Current | DES-ALL-1, DES-LOOK-1, DES-LOOK-3, DES-PKG-1, DES-PRT-2, DES-SCR-1 | Portable Picture First missing-address document, shared header/footer, prefixed Home link, no I/O |
 | `page-head.ts` | Current | DES-LNK-1, DES-PAG-1..2 | Optional PageHead/PageOptions and generated-document context shared by all six renderers |
 | `template-contract.ts` | Current | — | Template declarations and shallow validation |
 | `title.ts` | Current | DES-TTL-1 | Conditional clipped heading and zero-height empty title wrapper |

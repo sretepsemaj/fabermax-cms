@@ -1,6 +1,7 @@
 import type { SiteConfig } from '../../features/siteConfig/core/types.ts';
 import type { CmsPage } from '../../features/pages/core/types.ts';
 import type { MediaPublicItem } from '../../features/media/core/types.ts';
+import { siteName } from './parts/header/index.ts';
 import type { PageHead } from './templates/page-head.ts';
 
 const words = (value?: string | null) => (value ?? '').replace(/\s+/g, ' ').trim();
@@ -27,7 +28,7 @@ export function publicPageHead({ site, page, picture, galleryTitle, canonical }:
 }): PageHead {
   if (picture) {
     const material = picture.materials?.map(value => words(value)).find(Boolean) ?? '';
-    const name = words(site.identity.site_name), size = words(picture.size), gallery = words(galleryTitle);
+    const name = words(siteName(site)), size = words(picture.size), gallery = words(galleryTitle);
     const title = cut(`${words(picture.title)}${material ? `, ${material.toLowerCase()}` : ''}${name ? ` by ${name}` : ''}`, 60);
     let facts = [material, size, gallery ? `from the ${gallery}` : ''].filter(Boolean).join(', ');
     if (name) facts += `${facts ? ' ' : ''}by ${name}`;
@@ -36,6 +37,6 @@ export function publicPageHead({ site, page, picture, galleryTitle, canonical }:
     return { title, lang: 'en', description, canonical, ogTitle: title, ogDescription: description, ogUrl: canonical };
   }
   const description = page?.seo_description || site.seo_defaults?.description || '';
-  const ogTitle = page?.seo_title || site.seo_defaults?.title || page?.title || site.identity.site_name;
+  const ogTitle = page?.seo_title || site.seo_defaults?.title || page?.title || siteName(site);
   return { lang: 'en', description, canonical, ogTitle, ogDescription: description, ogUrl: canonical };
 }

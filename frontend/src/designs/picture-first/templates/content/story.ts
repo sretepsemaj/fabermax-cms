@@ -1,3 +1,6 @@
+import { sharedHeader } from '../../parts/header/index.ts';
+import { sharedFooter } from '../../parts/footer/index.ts';
+import { renderContentNavigation } from '../../parts/menu/index.ts';
 import { pageContext, type PageOptions } from '../page-head.ts';
 import { hiddenTitleStyles } from '../title.ts';
 import { screensCss } from '../../screens/screens.ts';
@@ -8,14 +11,14 @@ import type { Library, LibraryImage, LibraryDocument } from '../../library.ts';
 import { checkContent } from '../template-contract.ts';
 import { contentStoryTemplate, type ContentStoryContent } from './index.ts';
 
-import { inlineHtml, bodyHtml, contentLink, renderTextSections, renderContentNavigation } from './text.ts';
+import { inlineHtml, bodyHtml, contentLink, renderTextSections } from './text.ts';
 export { safeAddress } from './text.ts';
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const text = (v: unknown, f: string): string => { if (typeof v !== 'string' || !v.trim()) throw Error(`Content: invalid ${f}`); return v; };
 const object = (v: unknown, f: string): any => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw Error(`Content: invalid ${f}`); return v; };
 const optional = (v: unknown, f: string): string => { if (v === undefined) return ''; if (typeof v !== 'string') throw Error(`Content: invalid ${f}`); return inlineHtml(v); };
 /** Render validated story data without reading originals.
- * @clause DES-CNT-1, DES-CNT-2, DES-CON-2, DES-LNK-1, DES-ORD-1, DES-SCR-1, DES-SUB-1, DES-TPL-1, DES-TPL-3, DES-TPL-4, DES-TTL-1
+ * @clause DES-CNT-1, DES-CNT-2, DES-CON-2, DES-LNK-1, DES-ORD-1, DES-PRT-2, DES-SCR-1, DES-SUB-1, DES-TPL-1, DES-TPL-3, DES-TPL-4, DES-TTL-1
  */
 export async function renderContentStory(site: SkinSite, library: Library, content: ContentStoryContent, imageUrl: (image: LibraryImage) => string, documentUrl: (document: LibraryDocument) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const errors = checkContent(contentStoryTemplate, content);
@@ -61,5 +64,5 @@ export async function renderContentStory(site: SkinSite, library: Library, conte
   const titleOff = content.show_page_header === false;
   const emptyTitle = titleOff && !content.navigation?.length && !content.intro?.trim();
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Content + (titleOff ? hiddenTitleStyles : ''));
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head><body class="g-body c-page">${pictureFirst.sharedHeader(site,currentPath)}<section class="s-title${emptyTitle ? ' s-title-empty' : ''}"><h1${titleOff || content.navigation !== undefined ? ' class="s-hidden"' : ''}>${title}</h1>${renderContentNavigation(content.navigation)}${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${intro}</p>`}</section><main>${main}</main>${pictureFirst.sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head><body class="g-body c-page">${sharedHeader(site,currentPath)}<section class="s-title${emptyTitle ? ' s-title-empty' : ''}"><h1${titleOff || content.navigation !== undefined ? ' class="s-hidden"' : ''}>${title}</h1>${renderContentNavigation(content.navigation)}${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${intro}</p>`}</section><main>${main}</main>${sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);
 }

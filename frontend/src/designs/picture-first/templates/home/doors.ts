@@ -1,3 +1,5 @@
+import { homeHeader } from '../../parts/header/index.ts';
+import { homeFooter } from '../../parts/footer/index.ts';
 import type { MediaPublicItem } from '../../../../features/media/core/types.ts';
 import { MappingError, nonblank } from '../../page-photos.ts';
 import { sitePath } from '../../sections.ts';
@@ -40,7 +42,7 @@ export function homeDoors(values: unknown, media: MediaPublicItem[], imageUrl: (
 }
 
 /** Isolated static layout, reusing Home chrome without touching its motion or base bytes.
- * @clause DES-HOM-2
+ * @clause DES-HOM-2, DES-PRT-2
  */
 export function renderDoorways(site: SkinSite, doors: Door[], options?: PageOptions): string {
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Home + `
@@ -53,5 +55,5 @@ export function renderDoorways(site: SkinSite, doors: Door[], options?: PageOpti
 @media (min-width: 600px) { .h-door-list { grid-template-columns: repeat(${doors.length}, minmax(0, 1fr)); align-items: start; } }
 `);
   const items = doors.map(d => `<article class="h-door"><a href="${escape(d.href)}"><img src="${escape(d.src)}" alt="${escape(d.alt)}" width="${d.width}" height="${d.height}"></a><h2><a href="${escape(d.href)}">${escape(d.title)}</a></h2><p class="g-ask"><a href="${escape(d.href)}">${escape(d.label)}</a></p></article>`).join('');
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(site.name)}</title><style>${css}</style></head><body class="g-body"><div class="h-page h-doors">${pictureFirst.homeHeader(site)}<main class="h-door-list">${items}</main>${pictureFirst.homeFooter(site)}</div></body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(site.name)}</title><style>${css}</style></head><body class="g-body"><div class="h-page h-doors">${homeHeader(site)}<main class="h-door-list">${items}</main>${homeFooter(site)}</div></body></html>`, options);
 }

@@ -1,4 +1,8 @@
-import { applyOwnLook, type LookHeader } from './look.ts';
+import { applyOwnLook } from './parts/look/index.ts';
+import { addressLogo } from './parts/header/index.ts';
+import type { LookHeader } from './parts/header/lettering.ts';
+import { footerDisplay, type FooterOptions } from './parts/footer/index.ts';
+import { galleryChildren, homeFallback, menuLabel, relatedPages } from './parts/menu/index.ts';
 import type { SiteConfig } from '../../features/siteConfig/core/types.ts';
 import type { CmsPage } from '../../features/pages/core/types.ts';
 import type { MediaPublicItem } from '../../features/media/core/types.ts';
@@ -24,26 +28,22 @@ const heading = (page: CmsPage): string => {
   if (!nonblank(page.title)) throw new MappingError(`${page.path}: missing heading/title`, { pagePath: page.path, reasonCode: 'missing_title' });
   return page.title;
 };
-const order = (a: CmsPage, b: CmsPage) => (a.nav_order ?? Infinity) - (b.nav_order ?? Infinity) || a.id - b.id;
 const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.category}/${item.slug}`;
 /** @clause DES-ALL-2 */
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string; error: MappingError };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-GAL-5, DES-HDR-1, DES-HOM-1, DES-HOM-2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-SUB-1, DES-TTL-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-GAL-5, DES-HOM-1, DES-HOM-2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
   page?: PageHead; href?: (sitePath: string) => string; imageUrl?: (filePath: string) => string;
   /** The site's footer settings; only whether to show the written name is used. */
-  footer?: { show_site_name: boolean };
+  footer?: FooterOptions;
   header?: LookHeader;
 }): Promise<SitePageResult> {
   const translated = fromCms(input.site, input.pages, input.media, input.header), library = translated.library;
-  // The logo is served like every other picture (DES-HDR-1).
-  const site = translated.site.logo !== undefined && input.imageUrl
-    ? { ...translated.site, logo: { ...translated.site.logo, src: input.imageUrl(translated.site.logo.src) } } : translated.site;
-  if (input.footer?.show_site_name === false) site.footerName = false;
+  const site = { ...addressLogo(translated.site, input.imageUrl), ...footerDisplay(input.footer) };
   const pages = input.pages.filter(page => page.published);
   const page = pages.find(page => page.path === input.path);
   const options = { head: input.page, href: input.href };
@@ -114,7 +114,7 @@ export async function renderSitePage(input: {
         }
       }
       if (doors) return result(renderDoorways(site, doors, options), page);
-      const fallback = [...pages].sort(order).find(page => page.template === 'media' && page.nav_parent_id == null);
+      const fallback = homeFallback(pages);
       if (!chosen && !fallback) throw new MappingError('Home has no usable link or top-level media page', { reasonCode: 'unsafe_link' });
       const link = { homeLinkLabel: chosen?.label ?? 'See the work', homeLinkPath: chosen?.href ?? fallback!.path };
       if (ownPictures) return result(await renderHome(site, library, { ownPictures, ...link }, imageUrl, options), page);
@@ -125,15 +125,16 @@ export async function renderSitePage(input: {
     }
     if (page.template === 'media') {
       const header = (page.content as { page_header?: { intro?: string; links?: MediaHeaderLink[] } })?.page_header;
-      const children = pages.filter(child => child.template === 'media' && child.nav_parent_id === page.id).sort(order);
+      const children = galleryChildren(pages, page);
       if (children.length) {
         const categories = children.map(child => {
           const parts = child.path.slice(1).split('/');
           const image = collectionLibrary(parts[0], parts.at(-1)).images[0];
           if (image) checked({ ...library, images: [image] });
           else if (input.media.some(item => item.media_type === 'image' && item.media_role === 'media_image' && item.collection === parts[0] && item.category === parts.at(-1) && nonblank(item.slug))) throw new MappingError(`${child.path}: invalid cover picture dimensions`, { reasonCode: 'missing_photo' });
-          if (!nonblank(child.nav_label) && !nonblank(child.title)) throw new MappingError(`${child.path}: missing cover label/title`, { reasonCode: 'missing_title' });
-          return { name: nonblank(child.nav_label) ? child.nav_label : child.title, path: child.path, ...(image ? { image: image.id } : {}) };
+          const name = menuLabel(child);
+          if (!nonblank(name)) throw new MappingError(`${child.path}: missing cover label/title`, { reasonCode: 'missing_title' });
+          return { name, path: child.path, ...(image ? { image: image.id } : {}) };
         });
         return result(await renderMediaIndex(site, library, { title: heading(page), categories, intro: header?.intro, links: header?.links, show_page_header: showPageHeader }, imageUrl, input.path, options), page);
       }
@@ -152,12 +153,7 @@ export async function renderSitePage(input: {
     }
     if (page.template === 'content' || page.template === 'contact') {
       const mapped = mapSections(page, library, input.media);
-      const parent = pages.find(candidate => candidate.id === page.nav_parent_id) ?? page;
-      const children = pages.filter(child => child.nav_parent_id === parent.id && child.show_in_nav).sort(order);
-      const navigation = children.length ? { navigation: [parent, ...children].map(entry => ({
-        label: nonblank(entry.nav_label) ? entry.nav_label : entry.title,
-        path: entry.path, current: entry.id === page.id,
-      })) } : {};
+      const navigation = relatedPages(pages, page);
       const html = await renderContentStory(site, mapped.library, { ...mapped.story, ...navigation, show_page_header: showPageHeader }, imageUrl, document => document.original, input.path, options);
       return result(html, page);
     }

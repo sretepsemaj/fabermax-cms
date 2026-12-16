@@ -11,10 +11,10 @@ status: current
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
-| `contact.ts` | Current | DES-CNT-1, DES-LNK-1, DES-SUB-1, DES-TPL-1, DES-TPL-3 | Contact renderer |
-| `index.ts` | Current | DES-CON-2, DES-SUB-1, DES-TPL-4, DES-TTL-1 | Public declarations and rendering |
-| `story.ts` | Current | DES-CNT-1..2, DES-CON-2, DES-LNK-1, DES-ORD-1, DES-SCR-1, DES-SUB-1, DES-TPL-1, DES-TPL-3..4, DES-TTL-1 | Story renderer |
-| `text.ts` | Current | DES-CNT-1..2, DES-CON-2, DES-LNK-1, DES-SUB-1, DES-TPL-3 | Shared validated text/link rendering and exact blank-line paragraph splitting |
+| `contact.ts` | Current | DES-CNT-1, DES-LNK-1, DES-PRT-2, DES-SUB-1, DES-TPL-1, DES-TPL-3 | Contact renderer |
+| `index.ts` | Current | DES-CON-2, DES-TPL-4, DES-TTL-1 | Public declarations and rendering |
+| `story.ts` | Current | DES-CNT-1..2, DES-CON-2, DES-LNK-1, DES-ORD-1, DES-PRT-2, DES-SCR-1, DES-SUB-1, DES-TPL-1, DES-TPL-3..4, DES-TTL-1 | Story renderer |
+| `text.ts` | Current | DES-CNT-1..2, DES-CON-2, DES-LNK-1, DES-TPL-3 | Shared validated text/link rendering and exact blank-line paragraph splitting |
 
 Story accepts zero to four picture sections and text in any saved order. `ContentStoryContent.order`
 is supplied only for non-natural order, keeping complete natural-order HTML unchanged. CMS content
@@ -33,7 +33,7 @@ all original whitespace. Non-year bodies without blank lines retain their previo
 serialization. Only text headings equal to the page title (case-insensitively) are suppressed;
 validation still applies. Contact details retain their static serialization.
 Optional `navigation` entries render an escaped semantic row immediately below the title;
-`pageContext` applies the caller's href transformation. `site.ts` supplies parent first,
+`pageContext` applies the caller's href transformation. The menu part supplies parent first,
 then published menu children; childless pages omit the field and row entirely.
 These renderer extensions are covered by
 `frontend/tests/designs/picture-first/templates/content-flexible.test.ts`;
