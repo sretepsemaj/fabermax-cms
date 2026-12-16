@@ -9,6 +9,7 @@ import type { CmsPage } from '../../../core/types';
 import type { MenuParentChoice } from '../../menuParents';
 
 type Props = {
+	pictureFirst?: boolean;
 	page: CmsPage;
 	normalizedPath: string;
 	reservedPathReason?: string;
@@ -16,18 +17,18 @@ type Props = {
 	t: (key: string, fallback: string) => string;
 };
 
-const { page, normalizedPath, reservedPathReason = '', menuParents, t } = Astro.props;
+const { pictureFirst, page, normalizedPath, reservedPathReason = '', menuParents, t } = Astro.props;
 const isHomePage = page.template === 'home';
 // What the closed card says, so it seldom needs opening.
 const settingsSummary = [
 	page.published ? t('admin.pages.edit.summary.published_value', 'Published') : t('admin.pages.edit.summary.draft_value', 'Draft'),
 	page.path,
-	isHomePage ? '' : page.show_in_nav ? t('admin.pages.edit.summary.in_menu', 'In the menu') : t('admin.pages.edit.summary.not_in_menu', 'Not in the menu'),
+	page.show_in_nav ? t('admin.pages.edit.summary.in_menu', 'In the menu') : t('admin.pages.edit.summary.not_in_menu', 'Not in the menu'),
 ].filter(Boolean).join(' · ');
 ---
 
 <AdminSection
-	collapsible
+	collapsible={!isHomePage}
 	cardKey="page-settings"
 	summary={settingsSummary}
 	title={t('admin.pages.edit.settings.title', 'Page settings')}
@@ -39,7 +40,7 @@ const settingsSummary = [
 		label={t('admin.pages.edit.settings.title_label', 'Title')}
 		forId="title"
 		help={isHomePage
-			? t('admin.pages.edit.settings.home_title_help', 'Shown in the admin page list. The public Home heading is controlled in the Home content header below.')
+			? pictureFirst ? 'Names Home in the admin and the menu when enabled; it does not add a public heading above the pictures.' : t('admin.pages.edit.settings.home_title_help', 'Shown in the admin page list. The public Home heading is controlled in the Home content header below.')
 			: t('admin.pages.edit.settings.title_help', 'Shown in the admin and used as the page heading. If no nav label is set, this also becomes the navigation button text.')}
 	>
 		<AdminInput id="title" name="title" type="text" value={page.title} />
@@ -83,8 +84,8 @@ const settingsSummary = [
 			label={t('admin.pages.edit.settings.nav_parent', 'Show under (optional)')}
 			forId="nav_parent_id"
 			help={menuParents.hasChildren
-				? t('admin.pages.edit.settings.nav_parent_has_children', 'Other pages sit under this one in the navigation, so it stays at the top.')
-				: t('admin.pages.edit.settings.nav_parent_help', 'Puts this page in a dropdown under another page in the navigation, such as Jewelry > Earrings.')}
+				? t('admin.pages.edit.settings.nav_parent_fixed', 'Other pages sit under this page, so it stays at the top. Choose below whether to show them in a dropdown and indented in Menu, or only on this page.')
+				: pictureFirst ? 'Show under a parent page. Its dropdown switch reveals this page in the header and in Menu; with the switch off, visitors reach it from the parent.' : t('admin.pages.edit.settings.nav_parent_choice_help', 'The parent chooses whether this page appears in a dropdown and indented in Menu, or is reached from the parent page instead.')}
 		>
 			<AdminSelect id="nav_parent_id" disabled={menuParents.hasChildren}>
 				<option value="">{t('admin.pages.edit.settings.nav_parent_none', 'Top level')}</option>
@@ -107,6 +108,14 @@ const settingsSummary = [
 		)}
 
 		<div class="grid gap-3 pt-6">
+			{menuParents.hasChildren && (
+				<ToggleRow
+					id="show_children_as_dropdown"
+					label={t('admin.pages.edit.settings.dropdown', 'Show the pages under it as a dropdown')}
+					help={t('admin.pages.edit.settings.dropdown_help', 'When on, pages under this page appear in a dropdown and are indented in Menu. When off, visitors reach them from this page instead.')}
+					checked={page.show_children_as_dropdown !== false}
+				/>
+			)}
 			<ToggleRow
 				id="published"
 				name="published"
@@ -115,20 +124,16 @@ const settingsSummary = [
 				checked={page.published}
 				hiddenFalse={false}
 			/>
-			{isHomePage ? (
-				<p class="text-sm text-[var(--site-color-text-muted)]">
-					{t('admin.pages.edit.settings.home_nav_note', 'Home does not appear in navigation. The site title and logo link to it automatically.')}
-				</p>
-			) : (
-				<ToggleRow
-					id="show_in_nav"
-					name="show_in_nav"
-					label={t('admin.pages.edit.settings.show_in_nav', 'Show in navigation')}
-					help={t('admin.pages.edit.settings.show_in_nav_help', 'Adds this page to the site navigation using the nav label or title.')}
-					checked={page.show_in_nav}
-					hiddenFalse={false}
-				/>
-			)}
+			<ToggleRow
+				id={`show_in_nav-${page.id}`}
+				name="show_in_nav"
+				label={t('admin.pages.edit.settings.show_in_nav', 'Show in navigation')}
+				help={isHomePage
+					? t('admin.pages.edit.settings.home_menu_help', 'The site name or logo always links to Home, even when this is off.')
+					: t('admin.pages.edit.settings.show_in_nav_help', 'Adds this page to the site navigation using the nav label or title.')}
+				checked={page.show_in_nav ?? false}
+				hiddenFalse={false}
+			/>
 		</div>
 	</div>
 	<div class="border-t border-[var(--admin-color-field-border)] pt-4">

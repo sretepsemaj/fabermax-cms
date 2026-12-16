@@ -33,6 +33,7 @@ const sectionTitle = t('admin.pages.edit.content.content_title', 'Content');
 const sectionDescription = templateMeta.description;
 ---
 
+{pictureFirst && ['home', 'contact', 'content'].includes(page.template) && <p>Picture First draws its supported sections today. The full range of section kinds comes in stage 3.</p>}
 {page.template === 'home' ? (
 	<PageSectionsEditor content={page.content} registry={homeSectionRegistry} template="home" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
 ) : page.template === 'content' ? (

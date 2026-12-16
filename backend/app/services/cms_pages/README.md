@@ -14,6 +14,10 @@ compilation can discard unknown slots and before any row mutation. Missing/reset
 on Picture First section pages starts with no sections, not Classic starters. Media's
 schema-generated defaults remain valid transport; controls do not advertise them.
 
+`show_children_as_dropdown` is a strict boolean in create and update payloads. New pages and existing rows at migration start with `true`; an omitted PATCH keeps the saved choice. `serialize_page_row` includes the value for admin reads, public reads and visitor snapshots.
+
+Home's saved menu membership can be edited like any page's, but Home cannot be nested under a parent (including via a direct create or update request).
+
 Grandfathering consumes exact saved violation occurrences by identity/type/layout/field/value.
 It permits metadata saves, unchanged legacy sections, moves/removal and allowed-field edits,
 including Mary's old Home CTA action. Existing Home choices reserve occurrences, not new

@@ -20,11 +20,11 @@ def _item(page: CmsPage, children: list[MenuItem] | None = None) -> MenuItem:
 
 
 def get_menu_db(db: Session) -> MenuRead:
-    """The active site's menu as a tree, then its pages that are not in the menu (Home aside)."""
+    """The active site's menu as a tree, then its pages that are not in the menu."""
     pages = site_pages_db(db)
     levels = read_levels(pages)
     hidden = sorted(
-        (page for page in pages if not in_menu(page) and page.template != HOME_TEMPLATE),
+        (page for page in pages if page.template != HOME_TEMPLATE and not in_menu(page)),
         key=lambda page: (page.title or page.path).lower(),
     )
     change = last_change(db)

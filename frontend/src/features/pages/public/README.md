@@ -24,7 +24,7 @@ Real visitor snapshot exports use the shared export drawing helper: required-pag
 throw structured page-naming issues, while absent addresses get Picture First 404. No export
 accesses kept copies or inserts a member bar. Rejected page, media or footer loads fail
 visitor exports with a structured page issue; live and preview footer defaults are unchanged.
-Classic and demo gates still return null.
+Classic and demo gates still return null. After these gates, the header load runs for either look and feeds live, preview, snapshot and not-found chrome.
 
 `pictureFirstCopies` is server-only (Node crypto, no browser imports). It selects the
 internal endpoint from the SSR API origin and forwards only the visitor host, not

@@ -70,13 +70,22 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 			return redirect(key ? redirectWithErrorKey(target, key) : redirectWithErrorText(target, reservedReason), 303);
 		}
 
+		const dropdown = form.getAll('show_children_as_dropdown');
+		if (dropdown.some(value => value !== 'true' && value !== 'false')) {
+			return redirect(redirectWithErrorText(target, 'Invalid dropdown setting.'), 303);
+		}
 		const payload: Record<string, unknown> = {
 			title,
 			path,
 			published: parseBool(form, 'published'),
-			show_in_nav: template === 'home' ? false : parseBool(form, 'show_in_nav'),
-			nav_label: template === 'home' ? null : String(form.get('nav_label') || '').trim() || null,
-			nav_order: template === 'home' ? null : parseOptionalNumber(form.get('nav_order')),
+			show_in_nav: parseBool(form, 'show_in_nav'),
+			// ToggleRow submits its hidden false value even when unchecked. A page
+			// without children submits neither input: leave its choice untouched.
+			...(dropdown.length ? {
+				show_children_as_dropdown: dropdown.includes('true'),
+			} : {}),
+			...(form.has('nav_label') ? { nav_label: String(form.get('nav_label') || '').trim() || null } : {}),
+			...(form.has('nav_order') ? { nav_order: parseOptionalNumber(form.get('nav_order')) } : {}),
 			// A disabled select is not sent: the page keeps its place at the top.
 			...(form.has('nav_parent_id') ? { nav_parent_id: template === 'home' ? null : parseOptionalNumber(form.get('nav_parent_id')) } : {}),
 			seo_title: String(form.get('seo_title') || '').trim() || null,

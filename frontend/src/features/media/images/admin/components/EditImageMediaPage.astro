@@ -16,6 +16,7 @@ import { labelize, uniqueOptions } from './edit/labels';
 import { usedForOptions } from '../usedFor';
 
 type Props = {
+	pictureFirst?: boolean;
 	item: AdminMediaImageItem | null;
 	fileKey: string;
 	cacheBust?: string;
@@ -69,7 +70,7 @@ const isConstrainedAsset = Boolean(item) && !isMediaLibraryAsset;
 					{isConstrainedAsset ? (
 						<GuidedFields item={item} cacheBust={cacheBust} t={t} />
 					) : (
-						<LibraryFields item={item} mediaRoleOptions={mediaRoleOptions} collectionChoices={collectionChoices} categoryOptions={categoryOptions} t={t} />
+						<LibraryFields pictureFirst={Astro.props.pictureFirst} item={item} mediaRoleOptions={mediaRoleOptions} collectionChoices={collectionChoices} categoryOptions={categoryOptions} t={t} />
 					)}
 
 					<div class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] p-4">

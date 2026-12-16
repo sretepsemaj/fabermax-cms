@@ -62,7 +62,7 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
       } } : {}) })),
       Promise.resolve().then(() => getAllMedia({ apiBaseUrl })),
       Promise.resolve().then(() => getFooterSettings({ apiBaseUrl })),
-      Promise.resolve().then(() => site.identity.look === 'own' ? getHeaderNavSettings({ apiBaseUrl }) : undefined),
+      Promise.resolve().then(() => getHeaderNavSettings({ apiBaseUrl })),
     ]);
     if (loadedHeader.status === 'fulfilled') header = loadedHeader.value;
     if (loadedFooter.status === 'fulfilled') footer = loadedFooter.value;

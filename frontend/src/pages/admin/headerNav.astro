@@ -2,6 +2,7 @@
 import Layout from '../../layouts/BaseLayout.astro';
 
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
+import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
 import { loadAdminHeaderNavSettings } from '../../features/headerNav/admin/ssr';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
@@ -25,7 +26,7 @@ const { t } = await loadAdminContext(Astro, [
 	'admin/header_nav/actions',
 ]);
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
-const headerNav = await loadAdminHeaderNavSettings(Astro);
+const [headerNav, site] = await Promise.all([loadAdminHeaderNavSettings(Astro), loadAdminSiteConfig(Astro).catch(() => null)]);
 ---
 
 <Layout title={t('admin.header_nav.header.page_title', 'Admin Header Navigation')}>
@@ -54,6 +55,6 @@ const headerNav = await loadAdminHeaderNavSettings(Astro);
 			</AdminAlert>
 		)}
 
-		<HeaderNavSettingsSection headerNav={headerNav} t={t} />
+		<HeaderNavSettingsSection pictureFirst={site?.identity.page_design === 'picture_first'} headerNav={headerNav} t={t} />
 	</AdminPageShell>
 </Layout>

@@ -51,6 +51,8 @@ def build_page_row_db(db: Session, payload: CmsPageCreate) -> CmsPage:
         template=data["template"],
     )
 
+    if data["template"] == "home" and data["nav_parent_id"] is not None:
+        raise CmsPageError(code="ADMIN_MENU_HOME", message="Home must stay at the top level of the menu", status_code=422)
     return CmsPage(
         site_id=active_site_id(db),
         title=data["title"],
@@ -58,6 +60,7 @@ def build_page_row_db(db: Session, payload: CmsPageCreate) -> CmsPage:
         template=data["template"],
         published=data["published"],
         show_in_nav=data["show_in_nav"],
+        show_children_as_dropdown=data["show_children_as_dropdown"],
         nav_label=data["nav_label"],
         nav_order=data["nav_order"],
         nav_parent_id=validate_nav_parent_db(db, data["nav_parent_id"]),
@@ -96,6 +99,8 @@ def update_admin_page_db(
         current_template=page.template,
         current_content=page.content_json,
     )
+    if data.get("template", page.template) == "home" and data.get("nav_parent_id", page.nav_parent_id) is not None:
+        raise CmsPageError(code="ADMIN_MENU_HOME", message="Home must stay at the top level of the menu", status_code=422)
     check_picture_limit_db(
         db, data.get("template", page.template), data.get("content", page.content_json), page=page,
     )
@@ -123,6 +128,9 @@ def update_admin_page_db(
 
     if "show_in_nav" in data:
         page.show_in_nav = data["show_in_nav"]
+
+    if "show_children_as_dropdown" in data:
+        page.show_children_as_dropdown = data["show_children_as_dropdown"]
 
     if "nav_label" in data:
         page.nav_label = data["nav_label"]

@@ -1,3 +1,5 @@
+import { homeHeader } from '../../parts/header/index.ts';
+import { homeFooter } from '../../parts/footer/index.ts';
 import { pageContext, type PageOptions } from '../page-head.ts';
 import { screensCss } from '../../screens/screens.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';
@@ -27,7 +29,7 @@ const ownStyles = `
 `;
 
 /** Own-only renderer; the Featured contract and serialized clock remain unchanged.
- * @clause DES-HOM-1, DES-MOT-1
+ * @clause DES-HOM-1, DES-MOT-1, DES-PRT-2
  */
 export function renderOwnHome(site: SkinSite, content: OwnHomeContent, options?: PageOptions): string {
   const fail = (field: string): never => { throw new Error(`Home: invalid ${field}`); };
@@ -45,5 +47,5 @@ export function renderOwnHome(site: SkinSite, content: OwnHomeContent, options?:
   });
   const first = slides[0];
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Home + ownStyles);
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(site.name)}</title><style>${css}</style></head><body class="g-body"><div class="h-page h-own">${pictureFirst.homeHeader(site)}<section class="g-stage h-stage" data-slides="${escape(JSON.stringify(slides))}"><div class="h-pictures">${[0,1].map(i => `<figure class="g-photo h-picture${i ? ' h-second' : ''}"><img src="${escape(first.src)}" alt="${escape(first.alt)}" width="${first.width}" height="${first.height}"></figure>`).join('')}</div><div class="g-words"><div class="h-details"${!first.label && !first.title ? ' hidden' : ''}>${first.label ? `<p class="g-eyebrow">${escape(first.label)}</p>` : ''}${first.title ? `<h2>${escape(first.title)}</h2>` : ''}</div><p class="g-ask"><a href="${escape(path)}">${escape(content.homeLinkLabel)}</a></p><div class="h-dots" aria-hidden="true">${slides.map((_, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</div><button class="h-next" type="button">Next picture</button></div></section>${pictureFirst.homeFooter(site)}</div><script>${ownClockScript()}</script></body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(site.name)}</title><style>${css}</style></head><body class="g-body"><div class="h-page h-own">${homeHeader(site)}<section class="g-stage h-stage" data-slides="${escape(JSON.stringify(slides))}"><div class="h-pictures">${[0,1].map(i => `<figure class="g-photo h-picture${i ? ' h-second' : ''}"><img src="${escape(first.src)}" alt="${escape(first.alt)}" width="${first.width}" height="${first.height}"></figure>`).join('')}</div><div class="g-words"><div class="h-details"${!first.label && !first.title ? ' hidden' : ''}>${first.label ? `<p class="g-eyebrow">${escape(first.label)}</p>` : ''}${first.title ? `<h2>${escape(first.title)}</h2>` : ''}</div><p class="g-ask"><a href="${escape(path)}">${escape(content.homeLinkLabel)}</a></p><div class="h-dots" aria-hidden="true">${slides.map((_, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</div><button class="h-next" type="button">Next picture</button></div></section>${homeFooter(site)}</div><script>${ownClockScript()}</script></body></html>`, options);
 }

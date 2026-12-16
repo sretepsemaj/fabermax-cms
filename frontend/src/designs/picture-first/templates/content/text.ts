@@ -1,5 +1,5 @@
 import type { Library, LibraryImage } from '../../library.ts';
-import type { TextSection, ContentNavigation } from './index.ts';
+import type { TextSection } from './index.ts';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const text = (v: unknown, f: string): string => { if (typeof v !== 'string' || !v.trim()) throw Error(`Content: invalid ${f}`); return v; };
@@ -39,19 +39,7 @@ export function bodyHtml(value: string): string {
   return parts.map((part, i) => i % 2 ? esc(part) : paragraph(part)).join('');
 }
 
-/**
- * Escaped title-local navigation; pageContext transforms its hrefs.
- * @clause DES-SUB-1
- */
-export function renderContentNavigation(entries: ContentNavigation[] | undefined): string {
-  if (entries === undefined) return '';
-  if (!Array.isArray(entries)) throw Error('Content: invalid navigation');
-  return `<nav class="c-navigation" aria-label="Related pages">${entries.map((value, i) => {
-    const entry = object(value, `navigation[${i}]`);
-    if (typeof entry.current !== 'boolean') throw Error('Content: invalid navigation.current');
-    return `<a href="${esc(text(entry.path, 'navigation.path'))}"${entry.current ? ' aria-current="page"' : ''}>${esc(text(entry.label, 'navigation.label'))}</a>`;
-  }).join('')}</nav>`;
-}
+export { renderContentNavigation } from '../../parts/menu/index.ts';
 
 export const safeAddress = (s: string): boolean => {
   if (/[\s\x00-\x1f\x7f\\]/.test(s)) return false;

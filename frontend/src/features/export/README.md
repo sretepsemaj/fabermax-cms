@@ -33,7 +33,7 @@ mapping each successfully drawn site-relative route to its HTML. Failures keep t
 including `{"issues":[]}\n` on success. No rendering rules or visitor output change.
 
 The same helper serves the real visitor-export response branch, using the portable renderer,
-public head, footer and base-path callbacks. Required failures throw an error with `issue`
+public head, snapshot header (either look), footer and base-path callbacks. Page normalization carries an explicit false dropdown choice. An old Picture First snapshot with no header settings does not implicitly request a measured Classic layout. Required failures throw an error with `issue`
 and a single-line `PICTURE_FIRST_EXPORT_ISSUE ` JSON marker. No copied page or member bar is
 read, written or inserted. Unknown addresses use portable/emergency not-found behavior; the
 backend stages a dedicated 404 route only for ordinary Picture First builds. Classic/demo

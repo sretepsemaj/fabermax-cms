@@ -1,0 +1,88 @@
+---
+// GitHub: the customer's own repository the site is published to, and the deploy key that
+// lets FaberMax push to it. Open, with the steps, until the connection works; then folded,
+// its bar naming the repository. The technical details sit in a small fold of their own.
+// export/admin/repository.ts runs Save and Test; export/admin/actions.ts the key buttons.
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import Button from '../../../../components/ui/Button.astro';
+import type { ExportRepoConnection } from '../api';
+
+type Props = {
+	repoConnection: ExportRepoConnection;
+	t: (key: string, fallback: string) => string;
+};
+
+const { repoConnection, t } = Astro.props;
+const connected = Boolean(repoConnection.owner && repoConnection.repo);
+const current = connected ? `${repoConnection.owner}/${repoConnection.repo}` : '';
+const deployKey = repoConnection.deploy_key ?? null;
+const publicKey = deployKey?.public_key || '';
+const ready = connected && repoConnection.ready_for_push;
+const summary = !connected
+	? t('admin.export.github.not_connected', 'Not connected yet')
+	: `${current} · ${ready ? t('admin.export.github.connected', 'connected') : t('admin.export.github.needs_key', 'needs the deploy key')}`;
+const link = 'font-semibold text-[var(--site-color-text)] underline';
+const part = 'grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] p-4';
+const row = 'font-semibold text-[var(--site-color-text)]';
+---
+
+<AdminCard>
+	<AdminSection
+		collapsible
+		open={!ready}
+		cardKey={ready ? 'github' : undefined}
+		summary={summary}
+		title={t('admin.export.github.title', 'GitHub')}
+		description={t('admin.export.connect.body', 'Your site is published to a repository in your own GitHub account, and GitHub Pages hosts it for free. FaberMax can only reach that one repository, with a key you can remove at any time.')}
+	>
+		<details class="rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] px-4 py-3 text-sm" open={!connected}>
+			<summary class="cursor-pointer font-semibold text-[var(--site-color-text)]">{t('admin.export.connect.steps_title', 'How to connect')}</summary>
+			<ol class="mt-3 grid list-decimal gap-2 pl-5 leading-6 text-[var(--site-color-text-muted)]">
+				<li><a class={link} href="https://github.com/signup" target="_blank" rel="noopener">{t('admin.export.connect.step_account', 'Create a free GitHub account')}</a>{t('admin.export.connect.step_account_note', ', or sign in to yours.')}</li>
+				<li><a class={link} href="https://github.com/new" target="_blank" rel="noopener">{t('admin.export.connect.step_repo', 'Create a new repository')}</a>{t('admin.export.connect.step_repo_note', ': give it a name, make it Public, and tick "Add a README file".')}</li>
+				<li>{t('admin.export.connect.step_paste', 'Paste the address of your repository below and save it.')}</li>
+				<li>{t('admin.export.connect.step_key', 'Create the deploy key below, copy it, and add it in your repository under Settings, Deploy keys, with "Allow write access" ticked.')}</li>
+				<li>{t('admin.export.connect.step_test', 'Test the connection, then publish. After the first publish, turn on GitHub Pages: Settings, Pages, Deploy from a branch, main, / (root).')}</li>
+			</ol>
+		</details>
+
+		<div class={part}>
+			<div class="grid grid-cols-1 gap-2 md:grid-cols-[1fr_auto_auto] md:items-end">
+				<label class="grid gap-1 text-sm">
+					{t('admin.export.connect.field', 'Repository address')}
+					<input id="export-repository" value={current} placeholder="https://github.com/your-name/your-site" class="min-w-0 rounded border px-3 py-2" />
+				</label>
+				<Button type="button" data-repository-save>{t('admin.export.connect.save', 'Save repository')}</Button>
+				<Button type="button" variant="outline" data-repository-check disabled={!connected}>{t('admin.export.connect.check', 'Test connection')}</Button>
+			</div>
+			<p id="export-repository-status" class="text-sm text-[var(--site-color-text-muted)]" aria-live="polite"></p>
+		</div>
+
+		{connected ? (
+			<div class={part}>
+				<div class="text-sm font-semibold text-[var(--site-color-text)]">{t('admin.export.repo.public_key', 'Deploy key')}</div>
+				<textarea id="export-public-key" readonly rows="4" class="w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 font-mono text-xs text-[var(--admin-color-field-text)]" aria-label={t('admin.export.repo.public_key', 'Deploy key')} placeholder={t('admin.export.repo.public_key_empty', 'Create the deploy key, then copy it into GitHub Deploy keys.')}>{publicKey}</textarea>
+				<div class="flex flex-wrap items-center gap-2">
+					<Button type="button" variant="outline" data-export-action="deploy-key">
+						{deployKey?.configured ? t('admin.export.repo.refresh_key', 'Make a new deploy key') : t('admin.export.repo.create_key', 'Create deploy key')}
+					</Button>
+					<Button type="button" variant="outline" data-copy-public-key disabled={!publicKey}>{t('admin.export.repo.copy_key', 'Copy deploy key')}</Button>
+					<span class="text-sm text-[var(--site-color-text-muted)]" aria-live="polite" data-export-status></span>
+				</div>
+				<p class="text-xs leading-5 text-[var(--site-color-text-muted)]">
+					{t('admin.export.repo.private_note', 'Only this public key goes into GitHub; its private half stays on the FaberMax server.')}
+				</p>
+				<details class="text-xs text-[var(--site-color-text-muted)]">
+					<summary class="cursor-pointer">{t('admin.export.repo.details', 'Technical details')}</summary>
+					<div class="mt-2 grid gap-1 break-all">
+						<div><span class={row}>{t('admin.export.repo.remote', 'Remote')}:</span> <code>{repoConnection.remote_url}</code></div>
+						<div><span class={row}>{t('admin.export.repo.pages', 'Pages')}:</span> {repoConnection.branch} / {repoConnection.pages_source}</div>
+						<div><span class={row}>{t('admin.export.repo.fingerprint', 'Key fingerprint')}:</span> {deployKey?.fingerprint || t('admin.export.repo.no_fingerprint', 'Not created yet')}</div>
+						<div><span class={row}>{t('admin.export.repo.private_path', 'Private key path')}:</span> <code>{deployKey?.private_key_path}</code></div>
+					</div>
+				</details>
+			</div>
+		) : null}
+	</AdminSection>
+</AdminCard>

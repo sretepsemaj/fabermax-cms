@@ -1,3 +1,4 @@
+import type { ContentNavigation } from '../../parts/menu/index.ts';
 export { renderContentContact } from './contact.ts';
 export { renderContentStory } from './story.ts';
 import { defineTemplate } from '../template-contract.ts';
@@ -37,7 +38,7 @@ export interface ContactSection {
  * Title-local parent and children in menu order.
  * @clause DES-SUB-1
  */
-export interface ContentNavigation { label: string; path: string; current: boolean }
+export type { ContentNavigation } from '../../parts/menu/index.ts';
 /** @clause DES-TTL-1 */
 export interface ContentStoryContent {
   show_page_header?: boolean;

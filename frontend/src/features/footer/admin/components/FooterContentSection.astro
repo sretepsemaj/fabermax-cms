@@ -9,6 +9,7 @@ import type { FooterSettings } from '../../core/types';
 import { booleanOptions } from '../forms/footerFields';
 
 type Props = {
+	pictureFirst?: boolean;
 	footer: FooterSettings;
 	t: (key: string, fallback: string) => string;
 };
@@ -32,7 +33,7 @@ const summary = [
 	cardKey="words"
 	summary={summary}
 	title={t('admin.footer.content.title', 'Words')}
-	description={t('admin.footer.content.description', 'Owner-authored footer copy and social links. JSON keys and option values stay English.')}
+	description={Astro.props.pictureFirst ? 'The footer has its own tagline, separate from the Home header. Social links can appear everywhere; tagline and copyright stay off Home.' : t('admin.footer.content.description', 'Owner-authored footer copy and social links. JSON keys and option values stay English.')}
 >
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-3">

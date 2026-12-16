@@ -58,6 +58,14 @@ export const HEADER_NAV_LAYOUT_PRESETS: readonly HeaderNavLayoutPresetDefinition
 		brandDirection: 'vertical',
 		navAlign: 'center',
 	},
+	{
+		value: 'picture-first',
+		label: 'Picture First original responsive header',
+		containerLayout: 'inline-split',
+		brandAlign: 'start',
+		brandDirection: 'normal',
+		navAlign: 'end',
+	},
 ] as const;
 
 const DEFAULT_HEADER_NAV_LAYOUT_PRESET = HEADER_NAV_LAYOUT_PRESETS[0];

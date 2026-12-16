@@ -14,7 +14,7 @@ def menu_page_unknown() -> MenuError:
 def menu_home() -> MenuError:
     return MenuError(
         code="ADMIN_MENU_HOME",
-        message="Home is not in the menu: the site's name and logo already link to it",
+        message="Home must stay at the top level of the menu",
         status_code=422,
     )
 

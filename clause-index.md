@@ -45,6 +45,9 @@ or an area to go to its rules below.
 |                             | [Links in text](#links-in-text)                               | 1 | 1 | 0  | 0 |
 |                             | [All pictures](#all-pictures)                                 | 3 | 3 | 0  | 0 |
 |                             | [Each site's own look](#each-sites-own-look)                  | 3 | 3 | 0  | 0 |
+|                             | [Every setting honoured](#every-setting-honoured)             | 2 | 1 | 1  | 0 |
+|                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
+|                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
 
 ## Every clause
 
@@ -196,7 +199,7 @@ Written in [designs.md, Package](frontend/src/designs/designs.md#package).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-pkg-1"></a>[DES-PKG-1](frontend/src/designs/designs.md#des-pkg-1) | `3d7e7d797f89` | Current | The designs run anywhere the CMS runs. | [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts), [pictureFirst](frontend/src/designs/picture-first/skin/index.ts), [SkinSite](frontend/src/designs/picture-first/skin/index.ts), [Piece](frontend/src/designs/picture-first/library.ts), [LibraryImage](frontend/src/designs/picture-first/library.ts), [LibraryDocument](frontend/src/designs/picture-first/library.ts), [Library](frontend/src/designs/picture-first/library.ts), [checkStylesheet](frontend/src/designs/picture-first/screens/stylesheet-check.ts), [checkStylesheets](frontend/src/designs/picture-first/screens/stylesheet-check.ts) |
+| <a id="des-pkg-1"></a>[DES-PKG-1](frontend/src/designs/designs.md#des-pkg-1) | `463b86b8ee36` | Current | The designs run anywhere the CMS runs. | [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts), [pictureFirst](frontend/src/designs/picture-first/skin/index.ts), [SkinSite](frontend/src/designs/picture-first/skin/index.ts), [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [sharedFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [topLevelLinks](frontend/src/designs/picture-first/parts/menu/index.ts), [ownLookCss](frontend/src/designs/picture-first/parts/look/index.ts), [Piece](frontend/src/designs/picture-first/library.ts), [LibraryImage](frontend/src/designs/picture-first/library.ts), [LibraryDocument](frontend/src/designs/picture-first/library.ts), [Library](frontend/src/designs/picture-first/library.ts), [checkStylesheet](frontend/src/designs/picture-first/screens/stylesheet-check.ts), [checkStylesheets](frontend/src/designs/picture-first/screens/stylesheet-check.ts) |
 
 History, newest first:
 
@@ -247,7 +250,7 @@ Written in [designs.md, CMS data](frontend/src/designs/designs.md#cms-data).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-cms-1"></a>[DES-CMS-1](frontend/src/designs/designs.md#des-cms-1) | `647afe23dd0c` | Current | The designs draw from the CMS's own data. | [fromCms](frontend/src/designs/picture-first/cms.ts), [pictureFirst](frontend/src/designs/picture-first/skin/index.ts) |
+| <a id="des-cms-1"></a>[DES-CMS-1](frontend/src/designs/designs.md#des-cms-1) | `7e01d18dea94` | Current | The designs draw from the CMS's own data. | [fromCms](frontend/src/designs/picture-first/cms.ts), [topLevelLinks](frontend/src/designs/picture-first/parts/menu/index.ts) |
 | <a id="des-cms-2"></a>[DES-CMS-2](frontend/src/designs/designs.md#des-cms-2) | `8a597e0b4be4` | Current | Home without its own pictures shows the pictures marked Featured. | [featuredPieces](frontend/src/designs/picture-first/cms.ts) |
 | <a id="des-cms-3"></a>[DES-CMS-3](frontend/src/designs/designs.md#des-cms-3) | `e630b2022660` | Current | A picture's description comes from the CMS too. | [fromCms](frontend/src/designs/picture-first/cms.ts), [Piece](frontend/src/designs/picture-first/library.ts) |
 
@@ -383,7 +386,7 @@ Written in [designs.md, Header](frontend/src/designs/designs.md#header).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-hdr-1"></a>[DES-HDR-1](frontend/src/designs/designs.md#des-hdr-1) | `c5d977ca4bbc` | Current | The site's logo heads every page, and no page title outgrows it. | [pictureFirst](frontend/src/designs/picture-first/skin/index.ts), [SkinSite](frontend/src/designs/picture-first/skin/index.ts), [shortHeader](frontend/src/designs/picture-first/skin/base.css.ts), [shortHeader](frontend/src/designs/picture-first/skin/Home.css.ts), [fromCms](frontend/src/designs/picture-first/cms.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
+| <a id="des-hdr-1"></a>[DES-HDR-1](frontend/src/designs/designs.md#des-hdr-1) | `659da3783ba7` | Current | The site's logo heads every page, and no page title outgrows it. | [headerBrand](frontend/src/designs/picture-first/parts/header/index.ts), [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [homeHeader](frontend/src/designs/picture-first/parts/header/index.ts), [shortHeader](frontend/src/designs/picture-first/parts/header/styles.ts), [shortHomeHeader](frontend/src/designs/picture-first/parts/header/styles.ts), [applyHeaderStyles](frontend/src/designs/picture-first/parts/header/settings.ts), [footerDisplay](frontend/src/designs/picture-first/parts/footer/index.ts), [sharedFooter](frontend/src/designs/picture-first/parts/footer/index.ts) |
 
 History, newest first:
 
@@ -404,13 +407,14 @@ Written in [designs.md, About and Contact](frontend/src/designs/designs.md#about
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-sub-1"></a>[DES-SUB-1](frontend/src/designs/designs.md#des-sub-1) | `09784983eb28` | Current | A page with pages under it is headed by a row of links to them. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [ContentNavigation](frontend/src/designs/picture-first/templates/content/index.ts), [renderContentNavigation](frontend/src/designs/picture-first/templates/content/text.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [pictureFirst](frontend/src/designs/picture-first/skin/index.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts) |
+| <a id="des-sub-1"></a>[DES-SUB-1](frontend/src/designs/designs.md#des-sub-1) | `d59270707fde` | Current | A page with pages under it is headed by a row of links to them. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [ContentNavigation](frontend/src/designs/picture-first/parts/menu/index.ts), [renderContentNavigation](frontend/src/designs/picture-first/parts/menu/index.ts), [relatedPages](frontend/src/designs/picture-first/parts/menu/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [contentMenu](frontend/src/designs/picture-first/parts/menu/styles.ts), [contentMenuLinks](frontend/src/designs/picture-first/parts/menu/styles.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [renderMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts) |
 | <a id="des-cnt-1"></a>[DES-CNT-1](frontend/src/designs/designs.md#des-cnt-1) | `3e5b033c81de` | Current | About and Contact never scroll through an empty screen. | [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts) |
 | <a id="des-cnt-2"></a>[DES-CNT-2](frontend/src/designs/designs.md#des-cnt-2) | `9e8e627ce138` | Current | Text on About, Contact and Selected press reads as set out, not as a wall. | [bodyHtml](frontend/src/designs/picture-first/templates/content/text.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
-| <a id="des-sid-1"></a>[DES-SID-1](frontend/src/designs/designs.md#des-sid-1) | `ddc95e5e4e3e` | Current | A sideways phone gets a header and scenes sized for a short screen. | [shortHeader](frontend/src/designs/picture-first/skin/base.css.ts), [shortHeader](frontend/src/designs/picture-first/skin/Home.css.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [resolveScreenMedia](frontend/src/designs/picture-first/screens/resolve-screen-media.ts) |
+| <a id="des-sid-1"></a>[DES-SID-1](frontend/src/designs/designs.md#des-sid-1) | `4d7f4b7a1915` | Current | A sideways phone gets a header and scenes sized for a short screen. | [shortHeader](frontend/src/designs/picture-first/parts/header/styles.ts), [shortHomeHeader](frontend/src/designs/picture-first/parts/header/styles.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [resolveScreenMedia](frontend/src/designs/picture-first/screens/resolve-screen-media.ts) |
 
 History, newest first:
 
+- 2026-12-16 [DES-SUB-1](#des-sub-1) Rebuilt (fab-fmcms-44, @d59270707fde): Keep related navigation and current parents independent of the header dropdown choice.
 - 2026-12-12 [DES-CNT-1](#des-cnt-1) Rebuilt (fab-fmcms-21, @3e5b033c81de): Both interleaved templates pass dense-scroll visibility, opaque-picture and no-script reachability checks.
 - 2026-12-12 [DES-CNT-2](#des-cnt-2) Rebuilt (fab-fmcms-21, @9e8e627ce138): Interleaved text uses unchanged reading styles and passes typography and no-overlap checks.
 - 2026-12-12 [DES-SID-1](#des-sid-1) Rebuilt (fab-fmcms-21, @ddc95e5e4e3e): Interleaved stories retain short-screen header and whole picture/word scene fit.
@@ -551,7 +555,7 @@ Written in [designs.md, All pictures](frontend/src/designs/designs.md#all-pictur
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-gal-3"></a>[DES-GAL-3](frontend/src/designs/designs.md#des-gal-3) | `4599b0c4a804` | Current | Each gallery has an "all pictures" page: a still grid of every picture. | [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts), [mediaAllStyles](frontend/src/designs/picture-first/templates/media/all.ts), [galleryForAll](frontend/src/designs/picture-first/gallery.ts), [galleryAllPaths](frontend/src/designs/picture-first/gallery.ts), [galleryPictures](frontend/src/designs/picture-first/gallery.ts), [galleryPicture](frontend/src/designs/picture-first/cms.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
-| <a id="des-gal-4"></a>[DES-GAL-4](frontend/src/designs/designs.md#des-gal-4) | `dca173266771` | Current | A small four-squares symbol in the nav bar switches between the gallery and its grid. | [sharedHeader](frontend/src/designs/picture-first/skin/index.ts), [renderViewSwitch](frontend/src/designs/picture-first/templates/media/view-switch.ts), [viewSwitchStyles](frontend/src/designs/picture-first/templates/media/view-switch.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts) |
+| <a id="des-gal-4"></a>[DES-GAL-4](frontend/src/designs/designs.md#des-gal-4) | `799e21387700` | Current | A small four-squares symbol in the nav bar switches between the gallery and its grid. | [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [renderViewSwitch](frontend/src/designs/picture-first/parts/header/view-switch.ts), [viewSwitchStyles](frontend/src/designs/picture-first/parts/header/view-switch.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts) |
 | <a id="des-gal-5"></a>[DES-GAL-5](frontend/src/designs/designs.md#des-gal-5) | `08ab3b5a8054` | Current | A gallery can open as its grid. | [renderGalleryGrid](frontend/src/designs/picture-first/templates/media/all.ts), [renderMediaTiles](frontend/src/designs/picture-first/templates/media/all.ts), [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts), [projectMedia](frontend/src/designs/picture-first/draws.ts) |
 
 History, newest first:
@@ -567,12 +571,66 @@ Written in [designs.md, Each site's own look](frontend/src/designs/designs.md#ea
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-look-1"></a>[DES-LOOK-1](frontend/src/designs/designs.md#des-look-1) | `52116cc9aacd` | Current | A site can wear its own look instead of Picture First's. | [applyOwnLook](frontend/src/designs/picture-first/look.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts), [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts) |
-| <a id="des-look-2"></a>[DES-LOOK-2](frontend/src/designs/designs.md#des-look-2) | `d740c20aa352` | Current | With its own look, a site uses its own fonts. | [lookFonts](frontend/src/designs/picture-first/fonts.ts), [lookFont](frontend/src/designs/picture-first/fonts.ts), [applyOwnLook](frontend/src/designs/picture-first/look.ts) |
-| <a id="des-look-3"></a>[DES-LOOK-3](frontend/src/designs/designs.md#des-look-3) | `fecba760abfc` | Current | With its own look, the header follows the site's header settings. | [applyOwnLook](frontend/src/designs/picture-first/look.ts), [centeredHeader](frontend/src/designs/picture-first/look.ts), [LookHeader](frontend/src/designs/picture-first/look.ts), [pictureFirst](frontend/src/designs/picture-first/skin/index.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts), [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts) |
+| <a id="des-look-1"></a>[DES-LOOK-1](frontend/src/designs/designs.md#des-look-1) | `679344ceb38a` | Current | A site can wear its own look instead of Picture First's. | [applyOwnLook](frontend/src/designs/picture-first/parts/look/index.ts), [usesOwnLook](frontend/src/designs/picture-first/parts/look/index.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts), [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts) |
+| <a id="des-look-2"></a>[DES-LOOK-2](frontend/src/designs/designs.md#des-look-2) | `1c8621837373` | Current | With its own look, a site uses its own fonts. | [lookFonts](frontend/src/designs/picture-first/fonts.ts), [lookFont](frontend/src/designs/picture-first/fonts.ts), [fontResolver](frontend/src/designs/picture-first/parts/look/fonts.ts), [ownLookCss](frontend/src/designs/picture-first/parts/look/index.ts) |
+| <a id="des-look-3"></a>[DES-LOOK-3](frontend/src/designs/designs.md#des-look-3) | `90d5377a8e43` | Current | With its own look, the header follows the site's header settings. | [applyOwnLook](frontend/src/designs/picture-first/parts/look/index.ts), [centeredHeader](frontend/src/designs/picture-first/parts/header/lettering.ts), [LookHeader](frontend/src/designs/picture-first/parts/header/lettering.ts), [ownHeaderCss](frontend/src/designs/picture-first/parts/header/lettering.ts), [homeHeader](frontend/src/designs/picture-first/parts/header/index.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts), [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts) |
 
 History, newest first:
 
 - 2026-12-15 [DES-LOOK-1](#des-look-1) Built (fab-fmcms-37, @52116cc9aacd): Persist optional own Look with safe defaults and additive owner palette CSS; verify full default documents against preserved pre-edit sources and all five screens without changing drawing goldens.
 - 2026-12-15 [DES-LOOK-2](#des-look-2) Built (fab-fmcms-37, @d740c20aa352): Carry one packaged catalogue, changed-font-only validation and original locally served licensed faces; verify safe fallbacks, packaging parity, local loading and unchanged historical choices.
 - 2026-12-15 [DES-LOOK-3](#des-look-3) Built (fab-fmcms-37, @fecba760abfc): Draw owner header presets, typography and native phone Menu on all pages including Home, with snapshot export wiring and retained outside outline switches.
+
+#### Every setting honoured
+
+Written in [designs.md, Every setting honoured](frontend/src/designs/designs.md#every-setting-honoured).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-set-3"></a>[DES-SET-3](frontend/src/designs/designs.md#des-set-3) | `5acbcdf2db35` | Planned | Picture First honours every setting the admin offers, as Classic did. | — |
+| <a id="des-set-4"></a>[DES-SET-4](frontend/src/designs/designs.md#des-set-4) | `ec809cbd3d43` | Current | The admin never promises what the site's design does not do. | [sectionDraws](frontend/src/designs/picture-first/draws.ts) |
+
+History, newest first:
+
+- 2026-12-16 [DES-SET-4](#des-set-4) Built (fab-fmcms-42, @ec809cbd3d43): Describe supported and staged controls in the editor and audit real save payloads against the settings table.
+
+#### Parts
+
+Written in [designs.md, Parts](frontend/src/designs/designs.md#parts).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-prt-1"></a>[DES-PRT-1](frontend/src/designs/designs.md#des-prt-1) | `8f1063195c45` | Current | Each part of a page is drawn by its own module. | [headerBrand](frontend/src/designs/picture-first/parts/header/index.ts), [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [homeHeader](frontend/src/designs/picture-first/parts/header/index.ts), [ownHeaderCss](frontend/src/designs/picture-first/parts/header/lettering.ts), [footerDisplay](frontend/src/designs/picture-first/parts/footer/index.ts), [sharedFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [homeFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [topLevelLinks](frontend/src/designs/picture-first/parts/menu/index.ts), [relatedPages](frontend/src/designs/picture-first/parts/menu/index.ts), [galleryChildren](frontend/src/designs/picture-first/parts/menu/index.ts), [homeFallback](frontend/src/designs/picture-first/parts/menu/index.ts), [renderContentNavigation](frontend/src/designs/picture-first/parts/menu/index.ts), [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [renderMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [usesOwnLook](frontend/src/designs/picture-first/parts/look/index.ts), [applyOwnLook](frontend/src/designs/picture-first/parts/look/index.ts) |
+| <a id="des-prt-2"></a>[DES-PRT-2](frontend/src/designs/designs.md#des-prt-2) | `6403ebf9ffe0` | Current | Page types put the parts together. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [renderOwnHome](frontend/src/designs/picture-first/templates/home/own.ts), [renderDoorways](frontend/src/designs/picture-first/templates/home/doors.ts), [renderMediaIndex](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts), [renderMediaPiece](frontend/src/designs/picture-first/templates/media/index.ts), [renderGalleryGrid](frontend/src/designs/picture-first/templates/media/all.ts), [renderMediaAll](frontend/src/designs/picture-first/templates/media/all.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts) |
+
+History, newest first:
+
+- 2026-12-16 [DES-PRT-1](#des-prt-1) Built (fab-fmcms-40, @97b202e456e7): Isolate header, footer, menu and look settings and drawing, with structural ownership checks.
+- 2026-12-16 [DES-PRT-2](#des-prt-2) Built (fab-fmcms-40, @de89fe4f9b50): Compose the parts in every page template; verify complete site and prefixed export documents against the untouched base.
+
+#### Header, footer and menu
+
+Written in [designs.md, Header, footer and menu](frontend/src/designs/designs.md#header-footer-and-menu).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-hdr-2"></a>[DES-HDR-2](frontend/src/designs/designs.md#des-hdr-2) | `8773e8f614cc` | Current | The header follows every header setting. | [measuredHeader](frontend/src/designs/picture-first/parts/header/index.ts), [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [homeHeader](frontend/src/designs/picture-first/parts/header/index.ts), [applyHeaderStyles](frontend/src/designs/picture-first/parts/header/settings.ts) |
+| <a id="des-ftr-1"></a>[DES-FTR-1](frontend/src/designs/designs.md#des-ftr-1) | `6d4fd4be3c87` | Current | The footer follows every footer setting. | [sharedFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [footerStyles](frontend/src/designs/picture-first/parts/footer/index.ts), [configuredStyles](frontend/src/designs/picture-first/parts/footer/configured-styles.ts) |
+| <a id="des-ftr-2"></a>[DES-FTR-2](frontend/src/designs/designs.md#des-ftr-2) | `aa12d51362b1` | Current | Home's footer is the compact form of the same footer. | [homeFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [footerStyles](frontend/src/designs/picture-first/parts/footer/index.ts) |
+| <a id="des-mnu-1"></a>[DES-MNU-1](frontend/src/designs/designs.md#des-mnu-1) | `b920959f27f4` | Current | Home is in the menu only when the owner puts it there. | [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [measuredHeader](frontend/src/designs/picture-first/parts/header/index.ts) |
+| <a id="des-mnu-2"></a>[DES-MNU-2](frontend/src/designs/designs.md#des-mnu-2) | `b8e159e06d06` | Current | Pages shown under another page can drop down from it. | [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [renderMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [menuStyles](frontend/src/designs/picture-first/parts/menu/styles.ts) |
+| <a id="des-hom-3"></a>[DES-HOM-3](frontend/src/designs/designs.md#des-hom-3) | `683a8ed048c8` | Current | A door's words are centred under its picture. | [renderDoorways](frontend/src/designs/picture-first/templates/home/doors.ts) |
+| <a id="des-keep-1"></a>[DES-KEEP-1](frontend/src/designs/designs.md#des-keep-1) | `b8d329547171` | Current | Honouring settings never changes a live site. | [sharedFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [homeFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [usesMeasuredHeader](frontend/src/designs/picture-first/parts/header/settings.ts), [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [homeHeader](frontend/src/designs/picture-first/parts/header/index.ts), [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts) |
+
+History, newest first:
+
+- 2026-12-16 [DES-FTR-1](#des-ftr-1) Built (fab-fmcms-42, @6d4fd4be3c87): Draw the saved footer layout, identity, links, copy and border across page families and exports.
+- 2026-12-16 [DES-FTR-2](#des-ftr-2) Built (fab-fmcms-42, @aa12d51362b1): Use the same footer settings for the compact links beneath every Home variant.
+- 2026-12-16 [DES-HDR-2](#des-hdr-2) Built (fab-fmcms-41, @9f93aa0f8785): Apply measured layouts, branding and menu settings to live and snapshot headers.
+- 2026-12-16 [DES-HOM-3](#des-hom-3) Built (fab-fmcms-41, @683a8ed048c8): Centre each door title and action and distinguish their colours.
+- 2026-12-16 [DES-KEEP-1](#des-keep-1) Rebuilt (fab-fmcms-42, @b8d329547171): Preserve the original footer with explicit settings and compare complete Mary documents against frozen sources.
+- 2026-12-16 [DES-KEEP-1](#des-keep-1) Rebuilt (fab-fmcms-44, @e2656684cbfe): Preserve each parent’s header presentation without modifying its children; compare the operator result with sealed documents and exports.
+- 2026-12-16 [DES-KEEP-1](#des-keep-1) Built (fab-fmcms-41, @70dbd7b4143e): Plan and apply explicit original-drawing settings and compare complete documents.
+- 2026-12-16 [DES-MNU-1](#des-mnu-1) Built (fab-fmcms-41, @8fed9ea29f32): Save Home membership explicitly, leaving imported Home off.
+- 2026-12-16 [DES-MNU-2](#des-mnu-2) Rebuilt (fab-fmcms-44, @b8e159e06d06): Persist and edit the per-parent switch and honour it in both public menu presentations.
+- 2026-12-16 [DES-MNU-2](#des-mnu-2) Built (fab-fmcms-41, @af1de6ef2863): Draw ordered children in native menus and promote enabled orphans.

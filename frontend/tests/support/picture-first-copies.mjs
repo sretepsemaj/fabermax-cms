@@ -25,7 +25,7 @@ export function notFound(response, html, chrome = true) {
   assert.match(response.headers.get('content-type') || '', /^text\/html/i);
   assert.match(html, /Page not found/i);
   assert.doesNotMatch(html, /CLASSIC_SENTINEL|class="fm-page|class="fm-section|class="fm-dive|data-page-template=/i);
-  if (chrome) { assert.match(html, /<header\b/); assert.match(html, /<footer\b/); assert.match(html, /class="s-head"/); assert.match(html, /class="s-foot"/); assert.match(html, /href="\/"/); }
+  if (chrome) { assert.match(html, /<header\b/); assert.match(html, /<footer\b/); assert.match(html, /<header class="s-head(?: |")/); assert.match(html, /class="s-foot"/); assert.match(html, /href="\/"/); }
 }
 export async function start(stubRenderer = true, realPages = false) {
   const cacheDir = mkdtempSync(resolve(tmpdir(), 'picture-first-copies-'));
@@ -89,7 +89,8 @@ export async function start(stubRenderer = true, realPages = false) {
   const modules = new Map([
     [root + '/src/features/pages/public/api', "export const getCmsPages = () => globalThis.__fasKept22.load('pages')"],
     [root + '/src/features/media/public/api', "export const getAllMedia = () => globalThis.__fasKept22.load('media')"],
-    [root + '/src/features/footer/public/api', "export const getFooterSettings = async () => { globalThis.__fasKept22.load('footer'); return {show_site_name:true}; }"],
+    [root + '/src/features/headerNav/public/api', "export const getHeaderNavSettings = () => globalThis.__fasKept22.load('header')"],
+    [root + '/src/features/footer/public/api', "export const getFooterSettings = async () => globalThis.__fasKept22.load('footer') ?? {show_site_name:true}"],
     [root + '/src/lib/ssr', "export const getSsrApiBaseUrl = () => 'http://backend.invalid:4200/api/'; export const forwardCookieHeaders = () => ({cookie:''})"],
     [root + '/src/lib/publicPath', 'export const fromSitePath = p => p; export const withBasePath = p => p; export const withoutBasePath = p => p'],
   ]);

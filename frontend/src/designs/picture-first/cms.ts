@@ -1,6 +1,10 @@
 import type { SiteConfig } from '../../features/siteConfig/core/types.ts';
 import type { CmsPage } from '../../features/pages/core/types.ts';
 import type { MediaPublicItem } from '../../features/media/core/types.ts';
+import { headerBrand } from './parts/header/index.ts';
+import { usesOwnLook } from './parts/look/index.ts';
+import { headerMenu } from './parts/menu/header-menu.ts';
+import { topLevelLinks } from './parts/menu/index.ts';
 import type { SkinSite } from './skin/index.ts';
 import type { Library, LibraryImage } from './library.ts';
 
@@ -13,7 +17,7 @@ export const galleryPicture = (item: MediaPublicItem) => item.media_type === 'im
 
 /**
  * Translate public data without routing or mutating it.
- * @clause DES-CMS-1, DES-CMS-3, DES-HDR-1, DES-TPL-5
+ * @clause DES-CMS-1, DES-CMS-3, DES-TPL-5
  */
 export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicItem[], header?: SkinSite['header']): { site: SkinSite; library: Library; problems: string[] } {
   const problems: string[] = [];
@@ -33,11 +37,8 @@ export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicIt
       piece: { ...(medium ? { medium } : {}), ...(nonblank(item.size) ? { size: item.size } : {}), ...(nonblank(item.price) ? { price: item.price } : {}), ...(nonblank(item.description) ? { description: item.description } : {}) } });
   }
   return {
-    site: { ...(site.identity.look === 'own' ? { ownLook: true, header } : {}), name: site.identity.site_name, tagline: site.identity.tagline?.trim() || '',
-      ...(nonblank(site.identity.logo_path) ? { logo: { src: site.identity.logo_path, alt: nonblank(site.identity.logo_alt_text) ? site.identity.logo_alt_text : site.identity.site_name } } : {}),
-      nav: pages.filter(page => page.published && page.show_in_nav && page.nav_parent_id == null)
-      .sort((a, b) => (a.nav_order ?? Infinity) - (b.nav_order ?? Infinity) || a.id - b.id)
-      .map(page => ({ label: nonblank(page.nav_label) ? page.nav_label : page.title, path: page.path })) },
+    site: { ...(usesOwnLook(site) ? { ownLook: true } : {}), ...(header && { header }), menu: headerMenu(pages), ...headerBrand(site), tagline: site.identity.tagline?.trim() || '',
+      nav: topLevelLinks(pages) },
     library: { site: String(site.id), images }, problems,
   };
 }

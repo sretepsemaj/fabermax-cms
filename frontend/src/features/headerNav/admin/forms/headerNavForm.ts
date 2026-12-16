@@ -5,7 +5,8 @@ export type HeaderNavReplacePayload = {
 		| 'logo-site-center-links-below-center'
 		| 'stacked-centered'
 		| 'theme_inline_split'
-		| 'brand_action';
+		| 'brand_action'
+		| 'picture-first';
 	sticky: boolean;
 	header_height: 'compact' | 'standard' | 'tall' | 'xtall';
 	content_width: 'site' | 'wide' | 'full';
@@ -51,6 +52,7 @@ export function parseHeaderNavSettingsForm(form: FormData): HeaderNavReplacePayl
 			'stacked-centered',
 			'theme_inline_split',
 			'brand_action',
+			'picture-first',
 		] as const,
 		'Layout preset',
 	);

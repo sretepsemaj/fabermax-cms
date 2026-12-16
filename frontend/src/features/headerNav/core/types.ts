@@ -4,7 +4,8 @@ export type HeaderNavLayoutPreset =
 	| 'logo-site-center-links-below-center'
 	| 'stacked-centered'
 	| 'theme_inline_split'
-	| 'brand_action';
+	| 'brand_action'
+	| 'picture-first';
 
 export type HeaderNavContentWidth = 'site' | 'wide' | 'full';
 export type HeaderNavTextDirection = 'ltr' | 'rtl';

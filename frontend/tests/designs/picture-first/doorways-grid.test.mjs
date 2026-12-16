@@ -15,7 +15,7 @@ function door(i){return {photo:{source:'path',path:`/media/photo-${i}.svg`,alt:'
 function select(data,entries){data.pages[0].content.sections=[{id:'doors',type:'slot_section',layout:'slot_section.doorways',content:{values:entries===undefined?{}:{doors:entries}}}];return data;}
 const prefix=p=>'/folio'+p;
 
-test('DES-HOM-2 DES-GAL-5: strict mapping, one/three doors, header/title grids, exported drawing and complete frozen bytes', {timeout:180000}, async()=>{
+test('DES-HOM-3 DES-HOM-2 DES-GAL-5: strict mapping, one/three doors, header/title grids, exported drawing and complete frozen bytes', {timeout:180000}, async()=>{
  const tmp=mkdtempSync('/tmp/doors-public-'),root=join(tmp,'frontend');
  cpSync(fileURLToPath(new URL('../../../',import.meta.url)),root,{recursive:true,filter:p=>!['node_modules','dist','.astro','.git'].includes(basename(p))});
  mkdirSync(join(tmp,'home'));let vite,browser;
@@ -86,6 +86,8 @@ test('DES-HOM-2 DES-GAL-5: strict mapping, one/three doors, header/title grids, 
      select(data,Array.from({length:count},(_,i)=>door(i)));await show(await exported('/'));
      const boxes=await tab.locator('.h-door img').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,fit:getComputedStyle(e).objectFit,href:e.closest('a').getAttribute('href')};}));assert.equal(boxes.length,count);
      for(let i=0;i<count;i++){const b=boxes[i];assert.ok(b.w>0&&b.h>0);assert.equal(b.fit,'contain');assert.equal(b.href,i%2?'https://outside.example/work':'/folio/work/studies');assert.ok(Math.abs(b.h-boxes[0].h)<1);if(i)assert.ok(width===390?b.y>=boxes[i-1].y+boxes[i-1].h:Math.abs(b.y-boxes[0].y)<1&&b.x>=boxes[i-1].x+boxes[i-1].w);for(const words of ['Door '+i,'Enter '+i])assert.equal(await tab.getByText(words,{exact:true}).evaluate(e=>e.closest('a')?.getAttribute('href')??e.querySelector('a')?.getAttribute('href')),b.href);}
+     const alignment=await tab.locator('.h-door').evaluateAll(es=>es.map(e=>{const mid=s=>{const r=e.querySelector(s).getBoundingClientRect();return r.left+r.width/2};return {picture:mid('img'),title:mid('h2 a'),button:mid('.g-ask a'),ink:getComputedStyle(document.body).color,titleColor:getComputedStyle(e.querySelector('h2 a')).color,buttonColor:getComputedStyle(e.querySelector('.g-ask a')).color};}));
+     for(const m of alignment){assert.ok(Math.abs(m.picture-m.title)<1 && Math.abs(m.picture-m.button)<1);assert.equal(m.titleColor,m.ink);if(own)assert.notEqual(m.buttonColor,m.ink);}
      if(own){await tab.waitForFunction(()=>document.fonts.check('16px Ubuntu'),null,{timeout:7000});assert.equal(await tab.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(246, 236, 217)');assert.equal(await tab.locator('.s-name').first().evaluate(e=>getComputedStyle(e).textTransform),'none');}
     }
     data.pages[2].content.opens_as='grid';await show(await exported('/work/studies'));

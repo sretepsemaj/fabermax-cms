@@ -40,6 +40,9 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Links in text](#links-in-text) | DES-LNK-1 | 1 Current |
 | [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4, DES-GAL-5 | 3 Current |
 | [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
+| [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 1 Planned, 1 Current |
+| [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
+| [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current |
 
 ## Screens
 
@@ -66,7 +69,7 @@ that folder; it MAY import CMS types with `import type`.
 
 *Why:* the builder read its stylesheets from disk, which breaks once the CMS is built for live.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` (embedded styles and no I/O); `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/library.ts` `Piece`, `LibraryImage`, `LibraryDocument`, `Library`; `frontend/src/designs/picture-first/screens/stylesheet-check.ts` `checkStylesheet`, `checkStylesheets` · Verified by: `frontend/tests/designs/picture-first/package.test.ts` "DES-PKG-1: embedded styles and runtime imports remain inside designs"; Astro check (zero errors) DES-ALL-3 package evidence: `frontend/src/designs/picture-first/draws.ts` `pictureFirstDraws` imports the shared JSON as a portable module. `frontend/tests/designs/picture-first/package.test.ts` checks the specific JSON-module exception while retaining the no-filesystem/no-outside-runtime-import checks; `frontend/tests/designs/picture-first/draws.test.ts` checks exact mirror parity.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` (embedded styles and no I/O); `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/parts/header/index.ts` `sharedHeader`; `frontend/src/designs/picture-first/parts/footer/index.ts` `sharedFooter`; `frontend/src/designs/picture-first/parts/menu/index.ts` `topLevelLinks`; `frontend/src/designs/picture-first/parts/look/index.ts` `ownLookCss`; `frontend/src/designs/picture-first/library.ts` `Piece`, `LibraryImage`, `LibraryDocument`, `Library`; `frontend/src/designs/picture-first/screens/stylesheet-check.ts` `checkStylesheet`, `checkStylesheets` · Verified by: `frontend/tests/designs/picture-first/package.test.ts` "DES-PKG-1: embedded styles and runtime imports remain inside designs"; Astro check (zero errors) DES-ALL-3 package evidence: `frontend/src/designs/picture-first/draws.ts` `pictureFirstDraws` imports the shared JSON as a portable module. `frontend/tests/designs/picture-first/package.test.ts` checks the specific JSON-module exception while retaining the no-filesystem/no-outside-runtime-import checks; `frontend/tests/designs/picture-first/draws.test.ts` checks exact mirror parity.
 
 ## Templates
 
@@ -162,7 +165,7 @@ eligibility or become pieces.
 
 *Why:* the operator keeps editing in the CMS admin; the designs must show what is saved there.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst` · Verified by: `frontend/tests/designs/picture-first/cms.test.ts` "DES-CMS-1: Mary exact details, public order, labels and immutable input", "DES-CMS-1: eligibility precedes ordered dimension diagnostics", "DES-CMS-1: optional details and tagline preserve only intended whitespace", "DES-CMS-1: navigation filtering, ties, missing orders and labels"; `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos" proves own photos do not broaden the gallery library.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/parts/menu/index.ts` `topLevelLinks` · Verified by: `frontend/tests/designs/picture-first/cms.test.ts` "DES-CMS-1: Mary exact details, public order, labels and immutable input", "DES-CMS-1: eligibility precedes ordered dimension diagnostics", "DES-CMS-1: optional details and tagline preserve only intended whitespace", "DES-CMS-1: navigation filtering, ties, missing orders and labels"; `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos" proves own photos do not broaden the gallery library.
 
 ### DES-CMS-2
 
@@ -473,7 +476,7 @@ pages below the header, without script.
 *Why:* the operator wants Mary's own logo on every page, the page titles were larger than her
 name, and her site should look the same on a phone in dark mode as on a laptop.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`, `SkinSite`; `frontend/src/designs/picture-first/skin/base.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Home.css.ts` `shortHeader`; `frontend/src/designs/picture-first/cms.ts` `fromCms`; `frontend/src/designs/picture-first/site.ts` `renderSitePage` (unchanged header around interleaved content) · Verified by: `frontend/tests/designs/picture-first/skin/header.test.ts` "DES-HDR-1: the logo replaces the name in every header, served like other pictures", "DES-HDR-1: without a logo the header still shows the written name", "DES-HDR-1: the footer hides the written name when its settings say so", "DES-HDR-1: page titles are never larger than the logo on any screen"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (pre-edit markup/content/scripts preserved for representative inputs without ancestor-current changes; reviewed shared stylesheet fingerprints); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` "DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, both motion settings and without JavaScript" (including logo and written-name headers at 844x390). The title-versus-logo unit test now interprets compound max-height conditions and independently checks tall sideways headers remain unchanged. All named tests executed and passed. CMS contact pages now share story drawing; the moved-contact browser matrix in `frontend/tests/designs/picture-first/content-reading-screens.test.ts` retains the title/logo and short-header checks. Its title-off Contact and DES-ORD-1 interleaved content/contact cases preserve those checks, including clipped accessible headings without an empty title band. Additive diagnostic evidence: `frontend/tests/designs/picture-first/skin/header.test.ts` and `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` were rerun with the structured `renderSitePage` failure extension. Logo callbacks, header sizes, footer behavior and all compatibility fingerprints remain unchanged. DES-ALL-3 compatibility evidence: `frontend/tests/designs/picture-first/draws.test.ts` compares complete Mary documents after the routing table extraction, including unchanged headers and logo behavior. The existing skin/header and complete flow-compatibility tests remain the header oracle; no drawing dependency changed.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/header/index.ts` `headerBrand`, `sharedHeader`, `homeHeader`; `frontend/src/designs/picture-first/parts/header/styles.ts` `shortHeader`, `shortHomeHeader`; `frontend/src/designs/picture-first/parts/header/settings.ts` `applyHeaderStyles`; `frontend/src/designs/picture-first/parts/footer/index.ts` `footerDisplay`, `sharedFooter` · Verified by: `frontend/tests/designs/picture-first/header-menu.test.mjs` (compact measured header with name or logo); `frontend/tests/designs/picture-first/skin/header.test.ts` "DES-HDR-1: the logo replaces the name in every header, served like other pictures", "DES-HDR-1: without a logo the header still shows the written name", "DES-HDR-1: the footer hides the written name when its settings say so", "DES-HDR-1: page titles are never larger than the logo on any screen"; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (pre-edit markup/content/scripts preserved for representative inputs without ancestor-current changes; reviewed shared stylesheet fingerprints); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` "DES-CNT-1 DES-CNT-2 DES-SID-1 DES-HDR-1: split content at five screens, both motion settings and without JavaScript" (including logo and written-name headers at 844x390). The title-versus-logo unit test now interprets compound max-height conditions and independently checks tall sideways headers remain unchanged. All named tests executed and passed. CMS contact pages now share story drawing; the moved-contact browser matrix in `frontend/tests/designs/picture-first/content-reading-screens.test.ts` retains the title/logo and short-header checks. Its title-off Contact and DES-ORD-1 interleaved content/contact cases preserve those checks, including clipped accessible headings without an empty title band. Additive diagnostic evidence: `frontend/tests/designs/picture-first/skin/header.test.ts` and `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` were rerun with the structured `renderSitePage` failure extension. Logo callbacks, header sizes, footer behavior and all compatibility fingerprints remain unchanged. DES-ALL-3 compatibility evidence: `frontend/tests/designs/picture-first/draws.test.ts` compares complete Mary documents after the routing table extraction, including unchanged headers and logo behavior. The existing skin/header and complete flow-compatibility tests remain the header oracle; no drawing dependency changed.
 
 ## About and Contact
 
@@ -485,7 +488,8 @@ has Background and study and Selected press), that page and each page under it M
 one row of links in the display face: the parent first, then each page under it in menu order,
 with the page being viewed marked as current. The row takes the place of the visible page title,
 so no page shows its name twice; the title stays for screen readers. On a page under another, the parent's link in the header and in Menu MUST be
-marked as current. Pages under another do not appear in the header or Menu themselves. A page
+marked as current. Pages under another do not appear in the header or Menu themselves unless
+their parent's dropdown switch is on (DES-MNU-2). A page
 with nothing under it shows no row.
 
 *Why:* the operator split Mary's About into About, Background and study, and Selected press;
@@ -493,7 +497,7 @@ visitors need to move between them, the stopgap "Read the press" link at the end
 once this row exists (a data step the operator runs), and "About" above "ABOUT" read as the
 same word twice.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContentNavigation`; `frontend/src/designs/picture-first/templates/content/text.ts` `renderContentNavigation`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` (unchanged navigation around ordered groups) · Verified by: `frontend/tests/designs/picture-first/picture-order.test.ts` (complete original/split About and Selected press); `frontend/tests/designs/picture-first/content-reading.test.ts` (parent/child ordering/current state, row-headed hidden title, menu/publication filtering, ID ties, childless/Contact omission, unchanged top-level navigation, escaping and href context); independent acceptance navigation checks. Executed and passed. Tests clone and split cms-live.json; fixtures and live data, including stopgap CTAs, are unchanged. CMS contact navigation is now drawn by renderContentStory; renderContentContact retains the public renderer contract. `frontend/tests/designs/picture-first/contact-sections.test.ts` verifies page identity is not replaced by contact headings. `frontend/tests/designs/picture-first/page-title.test.ts` "DES-TTL-1 DES-SUB-1: related navigation and populated introductions survive title-off" verifies that the optional title setting retains the related row and existing true/absent title hiding. Additive diagnostic evidence: `frontend/tests/designs/picture-first/content-reading.test.ts` and `frontend/tests/designs/picture-first/picture-order.test.ts` were rerun after the routing failure extension. Successful parent/child navigation, headings and full-document goldens remain unchanged. DES-ALL-3 compatibility evidence: `frontend/tests/designs/picture-first/draws.test.ts` retains complete public routing documents; the existing content-reading and picture-order tests retain parent/child navigation, labels, current state and saved order. The new write projection is not applied by renderSitePage.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/parts/menu/index.ts` `ContentNavigation`, `renderContentNavigation`, `relatedPages`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/parts/header/index.ts` `sharedHeader`; `frontend/src/designs/picture-first/parts/menu/styles.ts` `contentMenu`, `contentMenuLinks`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles` (unchanged navigation around ordered groups); `frontend/src/designs/picture-first/parts/menu/header-menu.ts` `headerMenu`, `renderMenu` · Verified by: `frontend/tests/designs/picture-first/header-menu.test.mjs` (identical related row on/off and current parent for a child at another path); `frontend/tests/designs/picture-first/picture-order.test.ts` (complete original/split About and Selected press); `frontend/tests/designs/picture-first/content-reading.test.ts` (parent/child ordering/current state, row-headed hidden title, menu/publication filtering, ID ties, childless/Contact omission, unchanged top-level navigation, escaping and href context); independent acceptance navigation checks. Executed and passed. Tests clone and split cms-live.json; fixtures and live data, including stopgap CTAs, are unchanged. CMS contact navigation is now drawn by renderContentStory; renderContentContact retains the public renderer contract. `frontend/tests/designs/picture-first/contact-sections.test.ts` verifies page identity is not replaced by contact headings. `frontend/tests/designs/picture-first/page-title.test.ts` "DES-TTL-1 DES-SUB-1: related navigation and populated introductions survive title-off" verifies that the optional title setting retains the related row and existing true/absent title hiding. Additive diagnostic evidence: `frontend/tests/designs/picture-first/content-reading.test.ts` and `frontend/tests/designs/picture-first/picture-order.test.ts` were rerun after the routing failure extension. Successful parent/child navigation, headings and full-document goldens remain unchanged. DES-ALL-3 compatibility evidence: `frontend/tests/designs/picture-first/draws.test.ts` retains complete public routing documents; the existing content-reading and picture-order tests retain parent/child navigation, labels, current state and saved order. The new write projection is not applied by renderSitePage.
 
 ### DES-CNT-1
 
@@ -543,7 +547,7 @@ turned, laptop) keep their header.
 *Why:* on Mary's site turned sideways, the header took about a quarter of the 390px screen, the
 page links were tiny, and pictures and words were squeezed into what was left.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/base.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Home.css.ts` `shortHeader`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` (unchanged short-screen CSS also serves interleaved stories) · Verified by: `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (844x390 headers <=70.2px with logo and written name, >=13px/44px page links, >=15px body, each image and its words fully inside the viewport together); `frontend/tests/designs/picture-first/skin/header.test.ts` (compound short rule does not change tall sideways logo/title sizing); `frontend/tests/designs/picture-first/screens/resolve-screen-media.test.ts`; `frontend/tests/designs/picture-first/screens/stylesheet-check.test.ts`; independent acceptance short-screen checks. The browser test now additionally checks ordered contact link targets, photo/details arrangement and fully opaque photos, retaining About and Selected press regressions, and repeats these checks for title-off Contact and both DES-ORD-1 interleaved templates. All named tests executed and passed.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/header/styles.ts` `shortHeader`, `shortHomeHeader`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles`; `frontend/src/designs/picture-first/screens/resolve-screen-media.ts` `resolveScreenMedia` (unchanged short-screen CSS also serves interleaved stories) · Verified by: `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (844x390 headers <=70.2px with logo and written name, >=13px/44px page links, >=15px body, each image and its words fully inside the viewport together); `frontend/tests/designs/picture-first/skin/header.test.ts` (compound short rule does not change tall sideways logo/title sizing); `frontend/tests/designs/picture-first/screens/resolve-screen-media.test.ts`; `frontend/tests/designs/picture-first/screens/stylesheet-check.test.ts`; independent acceptance short-screen checks. The browser test now additionally checks ordered contact link targets, photo/details arrangement and fully opaque photos, retaining About and Selected press regressions, and repeats these checks for title-off Contact and both DES-ORD-1 interleaved templates. All named tests executed and passed.
 
 ## Contact section
 
@@ -935,7 +939,7 @@ tap on a phone, and leave the gallery's pictures, words and motion exactly as dr
 *Why:* the operator wants the way to the grid to be small and quiet, part of the navigation
 rather than a black mark or a word competing with the paintings.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/skin/index.ts` `sharedHeader` (optional third argument, last anchor outside Menu; omission preserves complete header bytes); `frontend/src/designs/picture-first/templates/media/view-switch.ts` `renderViewSwitch`, `viewSwitchStyles` (named/titled outline SVG anchors, em-sized drawing and navigation-local 44px targets without a content row); `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/media/all.ts` `renderMediaAll` · Spans: `frontend/src/features/pages/public`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/gallery-all.test.ts` (absent/present header argument, escaping, last-position anchors, eligibility, independent complete gallery/grid/picture remainders and unchanged script strings); `frontend/tests/designs/picture-first/gallery-all-screens.test.ts` (Chromium at five exact sizes, both motion and colour preferences, JavaScript on/off: forty combinations with open phone Menu, outline shapes, nav colour, text scale, targets, hover/focus, no overlaps/overflow, title-off and retained grid order/whole-image/Back checks); `frontend/tests/designs/picture-first/home-gallery.test.ts`, `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (updated fingerprints with exact authorized removals against preserved base); `frontend/tests/designs/picture-first/picture-order.test.ts`, `frontend/tests/designs/picture-first/page-title.test.ts`, `frontend/tests/designs/picture-first/skin/header.test.ts` (unchanged unrelated documents and title/header behavior). All named tests executed and passed. Verbatim pre-edit source fixtures in `frontend/tests/fixtures/nav-base` use the same Node loader on both sides; shared stylesheet, screen and motion sources remain unchanged, while `skin/index.ts` supplies the new wiring.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/header/index.ts` `sharedHeader` (optional third argument, last anchor outside Menu; omission preserves complete header bytes); `frontend/src/designs/picture-first/parts/header/view-switch.ts` `renderViewSwitch`, `viewSwitchStyles` (named/titled outline SVG anchors, em-sized drawing and navigation-local 44px targets without a content row); `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/media/all.ts` `renderMediaAll` · Spans: `frontend/src/features/pages/public`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/gallery-all.test.ts` (absent/present header argument, escaping, last-position anchors, eligibility, independent complete gallery/grid/picture remainders and unchanged script strings); `frontend/tests/designs/picture-first/gallery-all-screens.test.ts` (Chromium at five exact sizes, both motion and colour preferences, JavaScript on/off: forty combinations with open phone Menu, outline shapes, nav colour, text scale, targets, hover/focus, no overlaps/overflow, title-off and retained grid order/whole-image/Back checks); `frontend/tests/designs/picture-first/home-gallery.test.ts`, `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (updated fingerprints with exact authorized removals against preserved base); `frontend/tests/designs/picture-first/picture-order.test.ts`, `frontend/tests/designs/picture-first/page-title.test.ts`, `frontend/tests/designs/picture-first/skin/header.test.ts` (unchanged unrelated documents and title/header behavior). All named tests executed and passed. Verbatim pre-edit source fixtures in `frontend/tests/fixtures/nav-base` use the same Node loader on both sides; shared stylesheet, screen and motion sources remain unchanged, while `skin/index.ts` supplies the new wiring.
 
 ### DES-GAL-5
 
@@ -975,7 +979,7 @@ them.
 *Why:* a site moved from Squarespace should look like its owner's site on the first day, not like
 Mary's; Picture First drew every site in one set of colours.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/look.ts` `applyOwnLook`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Spans: `backend/app/schemas`, `backend/app/services/site_config`, `frontend/src/features/siteConfig`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look.test.mjs` (complete absent/default documents against verbatim pre-edit sources with the same Node loader, original style/script retention and safe colours); `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (eight documents including not-found, five exact screens, both layouts, motion, colour preferences and JavaScript on/off); backend/tests/services/site_config/test_look.py (defaults, atomic invalid writes, PUT/PATCH preservation, public and visitor snapshots). These named tests executed and passed; no existing drawing golden was changed. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (compiled controls, actual save-action payloads, live/preview header loading) and backend/tests/services/export/test_own_look_export.py (real production checker/build, offline prefixed colours/header and original assets).
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/look/index.ts` `applyOwnLook`, `usesOwnLook`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Spans: `backend/app/schemas`, `backend/app/services/site_config`, `frontend/src/features/siteConfig`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look.test.mjs` (complete absent/default documents against verbatim pre-edit sources with the same Node loader, original style/script retention and safe colours); `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (eight documents including not-found, five exact screens, both layouts, motion, colour preferences and JavaScript on/off); backend/tests/services/site_config/test_look.py (defaults, atomic invalid writes, PUT/PATCH preservation, public and visitor snapshots). These named tests executed and passed; no existing drawing golden was changed. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (compiled controls, actual save-action payloads, live/preview header loading) and backend/tests/services/export/test_own_look_export.py (real production checker/build, offline prefixed colours/header and original assets).
 
 ### DES-LOOK-2
 
@@ -990,7 +994,7 @@ not on the list MUST NOT be saved, and the admin offers only fonts on the list.
 *Why:* Joyce's site is set in Ubuntu; a site that moves should keep its lettering, and a site that
 is published to the owner's GitHub must not depend on someone else's server for it.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/fonts.ts` `lookFonts`, `lookFont`; `frontend/src/designs/picture-first/look.ts` `applyOwnLook` · Spans: `backend/app/services/site_config`, `frontend/src/features/siteConfig`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look.test.mjs` (catalogue/resource byte parity, individual licences, original filenames and WOFF2 or TrueType signatures, strict safe resolution and prefixed URLs); `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (real local font loading with no outside requests); backend/tests/services/site_config/test_look.py (changed-choice-only validation, unchanged historical values, every catalogue key/label/stack and importlib.resources packaging). These named tests executed and passed. Acquired original latin/latin-ext WOFF2 faces retain upstream Unicode ranges; six individual OFL files and Ubuntu's UFL.txt were verified against google/fonts commit 99c71a05dd6b9e1224bd42d3ecef52ad91f72f65. Rubik Storm uses regular weight synthesis; Ubuntu uses its available 400/500/700 faces. No licence or font bytes were modified. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (catalogue-only role controls and actual action payloads) and backend/tests/services/export/test_own_look_export.py (production-owned staging, every original font/licence byte and real offline font loading).
+Status: Current · Implemented by: `frontend/src/designs/picture-first/fonts.ts` `lookFonts`, `lookFont`; `frontend/src/designs/picture-first/parts/look/fonts.ts` `fontResolver`; `frontend/src/designs/picture-first/parts/look/index.ts` `ownLookCss` · Spans: `backend/app/services/site_config`, `frontend/src/features/siteConfig`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look.test.mjs` (catalogue/resource byte parity, individual licences, original filenames and WOFF2 or TrueType signatures, strict safe resolution and prefixed URLs); `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (real local font loading with no outside requests); backend/tests/services/site_config/test_look.py (changed-choice-only validation, unchanged historical values, every catalogue key/label/stack and importlib.resources packaging). These named tests executed and passed. Acquired original latin/latin-ext WOFF2 faces retain upstream Unicode ranges; six individual OFL files and Ubuntu's UFL.txt were verified against google/fonts commit 99c71a05dd6b9e1224bd42d3ecef52ad91f72f65. Rubik Storm uses regular weight synthesis; Ubuntu uses its available 400/500/700 faces. No licence or font bytes were modified. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (catalogue-only role controls and actual action payloads) and backend/tests/services/export/test_own_look_export.py (production-owned staging, every original font/licence byte and real offline font loading).
 
 ### DES-LOOK-3
 
@@ -1004,4 +1008,207 @@ grid symbol (DES-GAL-4).
 *Why:* Joyce's site shows "joyce robins gallery" in lowercase on the left; that is her choice, and
 the header is the first thing a returning visitor recognises.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/look.ts` `applyOwnLook`, `centeredHeader`, `LookHeader`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Spans: `frontend/src/features/siteConfig`, `frontend/src/features/headerNav`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (both layouts, written case, name size/weight, local menu/brand fonts, no overlap/overflow, native phone Menu and outside named 44px switches, including Home and not-found); `frontend/tests/designs/picture-first/own-look.test.mjs` (original stylesheet and serialized motion bytes retained). These named tests executed and passed. The package README documents every preset mapping and Classic-compatible control values. Live/preview use loaded header_nav and export drawing uses the snapshot header_nav; portable modules perform no API or filesystem I/O. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (real header save-action payload and live/preview loading) and backend/tests/services/export/test_own_look_export.py (snapshot header in real offline built pages).
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/look/index.ts` `applyOwnLook`; `frontend/src/designs/picture-first/parts/header/lettering.ts` `centeredHeader`, `LookHeader`, `ownHeaderCss`; `frontend/src/designs/picture-first/parts/header/index.ts` `homeHeader`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Spans: `frontend/src/features/siteConfig`, `frontend/src/features/headerNav`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (both layouts, written case, name size/weight, local menu/brand fonts, no overlap/overflow, native phone Menu and outside named 44px switches, including Home and not-found); `frontend/tests/designs/picture-first/own-look.test.mjs` (original stylesheet and serialized motion bytes retained). These named tests executed and passed. The package README documents every preset mapping and Classic-compatible control values. Live/preview use loaded header_nav and export drawing uses the snapshot header_nav; portable modules perform no API or filesystem I/O. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (real header save-action payload and live/preview loading) and backend/tests/services/export/test_own_look_export.py (snapshot header in real offline built pages).
+
+## Every setting honoured
+
+### DES-SET-3
+
+**Picture First honours every setting the admin offers, as Classic did.**
+Every setting in the table below MUST change a Picture First site the way it changes a Classic
+site, drawn in Picture First's way, by the stage named in its row; a stage is done only when every
+row of it is honoured. Classic's drawing is the reference for what a setting means. When every row
+is honoured and every live site is drawn by Picture First, Classic is removed.
+
+| Admin screen | Settings (as stored) | Picture First today | Stage |
+|---|---|---|---|
+| Site, name and logo | `identity.site_name`, `tagline`, `logo_media_key`, `logo_alt_text`, `page_design` | honoured | — |
+| Site, look | `identity.look` | honoured; removed in stage 2, when colours and fonts always apply | 2 |
+| Site, colours | `theme.colors.palette` (seven colours) | only with the site's own look; `brand` unused | 2 |
+| Site, colours | `theme.colors.page`, `header`, `footer`, `button` | ignored | 2 |
+| Site, fonts | `theme.fonts.primary`, `heading`, `brand`, `nav` | only with the site's own look | 2 |
+| Site, sizes | `theme.scale.text_size`, `contrast`, `spacing`, `motion`, `pictures` | ignored | 2 |
+| Site, shapes | `theme.layout.*`, `theme.radius.*` | ignored | 2 |
+| Site, SEO | `seo_defaults.title`, `description` | honoured | — |
+| Header | `layout_preset` (six layouts), `sticky`, `header_height`, `content_width`, `text_direction` | only with own look, and layout only centred or not | 1 |
+| Header | `show_site_name_with_logo`, `brand_gap`, `brand_max_logo_height` | ignored | 1 |
+| Header | `brand_font_size`, `brand_font_weight`, `brand_letter_spacing` | only with own look | 1 |
+| Header | `nav_font_size`, `nav_font_weight`, `nav_text_transform`, `nav_letter_spacing`, `link_spacing` | only with own look, some ignored | 1 |
+| Header | `show_bottom_border`, `border_thickness` | ignored | 1 |
+| Footer | `enabled`, `layout_preset`, `content_width`, `text_direction` | ignored | 1 |
+| Footer | `show_site_name` | honoured, except on Home | 1 |
+| Footer | `show_logo`, `brand_layout`, `logo_max_height` | ignored | 1 |
+| Footer | `show_page_links`, `show_custom_links`, `link_layout`, `content.custom_links` | ignored; always the menu pages | 1 |
+| Footer | `show_tagline`, `content.tagline`, `show_social_links`, `content.social_links`, `show_copyright`, `content.copyright` | ignored | 1 |
+| Footer | `show_top_border`, `border_thickness` | ignored | 1 |
+| Page settings | `title`, `path`, `published`, `nav_label`, `nav_order`, `seo_title`, `seo_description` | honoured | — |
+| Page settings | `show_in_nav` | honoured, but Home too, against the admin's rule | 1 |
+| Page settings | `nav_parent_id` ("Show under") | child pages leave the header; no dropdowns | 1 |
+| Page settings | `show_children_as_dropdown` | honoured | 1 |
+| Page content | `show_page_header`, gallery `page_header`, `opens_as` | honoured | — |
+| Page content | every section kind the admin offers on any page | only the kinds in `draws.json` | 3 |
+| Picture details | `title`, `alt_text`, `description`, `price`, `size`, `materials`, `collection`, `category`, `slug`, `is_featured`, `sort_order` | honoured | — |
+| Picture details | `detail_display_preset`, `tags` | ignored | 3 |
+
+*Why:* the operator set a footer to centred and nothing changed; Picture First drew from a small
+part of what the admin saved, and the admin never said so. Every site is to be Picture First, so it
+must do everything Classic did.
+
+Status: Planned
+
+### DES-SET-4
+
+**The admin never promises what the site's design does not do.**
+Every setting the admin offers a Picture First site MUST be honoured as DES-SET-3 says, or carry a
+note saying which stage brings it; help text MUST describe what Picture First draws, not what
+Classic draws. A test MUST compare the settings the admin's forms save with the table in DES-SET-3
+and fail when a saved setting has no row, so a new setting cannot be added without saying what
+Picture First does with it.
+
+*Why:* the admin's own words ("Home does not appear in navigation", "controls the footer's layout")
+were true for Classic and false for Picture First, and no check noticed.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/draws.ts` `sectionDraws` (existing offered-section capability gate); frontend/src/features/siteConfig/admin/ssr.ts (loadAdminSiteConfig); frontend/src/features/siteConfig/admin/components/SitePage.astro (staged site settings); frontend/src/features/pages/admin/components/editPage/EditPage.astro (Home title and section capability help); frontend/src/features/media/images/admin/components/fields/WhereItGoes.astro (picture layout); frontend/src/features/headerNav/admin/components/HeaderNavLayoutSection.astro and frontend/src/features/footer/admin/components/FooterPage.astro (design-specific chrome help) · Spans: `frontend/src/features/siteConfig`, `frontend/src/features/pages/admin`, `frontend/src/features/media`, `frontend/src/features/headerNav`, `frontend/src/features/footer`, `frontend/src/pages/admin` · Verified by: `frontend/tests/features/siteConfig/settings-stage-table.test.mjs` (real site, header and footer parser results and captured page PATCH payloads checked against DES-SET-3); `frontend/tests/features/siteConfig/settings-stage-notes.test.mjs` (compiled admin callers and forms, staged controls, Home and Classic isolation); `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (retained saves).
+
+## Parts
+
+### DES-PRT-1
+
+**Each part of a page is drawn by its own module.**
+Picture First MUST draw the header, the footer, the menu and the site's look each in its own folder:
+`frontend/src/designs/picture-first/parts/header/`, `parts/footer/`, `parts/menu/` and
+`parts/look/`, each with a README. Each part MUST read only its own settings (the header part the
+header settings and the site name and logo, the footer part the footer settings, the menu part the
+pages' menu settings, the look part the theme), taking their types from the matching admin feature
+(`frontend/src/features/headerNav/core`, `footer/core`, `pages/core`, `siteConfig/core`) with
+`import type` only (DES-PKG-1). No other file may read those settings. Adding an option to a part
+MUST need changes only in that part's folder, its admin feature and their tests.
+
+*Why:* header code belongs in the header and footer code in the footer, as Classic was built; the
+header and footer had become two small functions in one skin file, the look a third file restyling
+everything, and the menu a fourth, so a footer setting had nowhere to land.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/header/index.ts` `headerBrand`, `sharedHeader`, `homeHeader`; `frontend/src/designs/picture-first/parts/header/lettering.ts` `ownHeaderCss`; `frontend/src/designs/picture-first/parts/footer/index.ts` `footerDisplay`, `sharedFooter`, `homeFooter`; `frontend/src/designs/picture-first/parts/menu/index.ts` `topLevelLinks`, `relatedPages`, `galleryChildren`, `homeFallback`, `renderContentNavigation`; `frontend/src/designs/picture-first/parts/menu/header-menu.ts` `headerMenu`, `renderMenu`; `frontend/src/designs/picture-first/parts/look/index.ts` `usesOwnLook`, `applyOwnLook` · Verified by: `frontend/tests/designs/picture-first/parts-ownership.test.mjs` "DES-PRT-1: settings reads stay in their owning production part" (syntax-tree checks and negative examples, including live and export readers).
+
+### DES-PRT-2
+
+**Page types put the parts together.**
+Each page type (Home, galleries and their grids, picture pages, content and contact pages, and the
+missing-page page) MUST draw its page by putting together the header, its own body and the footer
+from the parts, and MUST NOT draw a header, footer or menu of its own. A page type MAY ask a part
+for a variant it names, such as Home's compact footer (DES-FTR-2).
+
+*Why:* one header and one footer for every page means a setting changes every page at once.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/home/own.ts` `renderOwnHome`; `frontend/src/designs/picture-first/templates/home/doors.ts` `renderDoorways`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`, `renderMediaPiece`; `frontend/src/designs/picture-first/templates/media/all.ts` `renderGalleryGrid`, `renderMediaAll`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Verified by: `frontend/tests/designs/picture-first/parts-documents.test.mjs` "DES-PRT-2: complete Vite site and export documents match the untouched base and authorized parts"; `frontend/tests/designs/picture-first/parts-ownership.test.mjs` "DES-PRT-2: templates compose chrome and old entry points reference the part functions".
+
+## Header, footer and menu
+
+### DES-HDR-2
+
+**The header follows every header setting.**
+On every Picture First page the header MUST follow every header setting in DES-SET-3, as Classic's
+header does, on all five screens (DES-SCR-1): each of the six layouts (name or logo on the left
+with the menu beside it or below it, centred with the menu below, and the others as Classic draws
+them); staying at the top while scrolling when sticky; its height, width and writing direction; the
+name beside the logo when chosen, the gap between them and the logo's height; the name's and the
+menu's size, weight, letter spacing and letter case; the space between menu links; and the line
+under it with its thickness. Whatever the layout, the menu MUST still fold behind Menu where it does
+not fit (DES-HDR-1) and the grid symbol stays (DES-GAL-4). These apply whether or not the site has
+its own look.
+
+*Why:* the operator changed the header in the admin and the site did not change.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/header/index.ts` `measuredHeader`, `sharedHeader`, `homeHeader`; `frontend/src/designs/picture-first/parts/header/settings.ts` `applyHeaderStyles`; frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `frontend/src/features/headerNav`, `frontend/src/features/pages/public`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/header-menu.test.mjs` (five screens, motion, both script preferences, short-screen height override, native menus and grid switch); `frontend/tests/features/pages/public/pictureFirst.test.ts` (real adapter, guards and snapshot path); `frontend/tests/designs/picture-first/parts-documents.test.mjs` (every page family and export).
+
+### DES-FTR-1
+
+**The footer follows every footer setting.**
+On every Picture First page but Home, the footer MUST follow every footer setting in DES-SET-3, as
+Classic's footer does, on all five screens: shown or not; its layout (the eight layouts as Classic
+draws them, including centred), width and writing direction; the logo, the name or both, side by
+side or stacked, at the chosen logo height; the menu's pages, the custom links (opening in the same
+or a new tab) and the social links, laid out in a row, columns or a stack; the footer's own tagline;
+the copyright, generated as "© year site name", written by the owner, or hidden; and the line above
+it with its thickness.
+
+*Why:* the operator set the footer to centred and nothing changed; Picture First drew only the
+name, the menu and the tagline.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/footer/index.ts` `sharedFooter`, `footerStyles`; `frontend/src/designs/picture-first/parts/footer/configured-styles.ts` `configuredStyles`; frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `frontend/src/features/footer`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/schemas` · Verified by: `frontend/tests/designs/picture-first/footer.test.mjs` (non-Home layouts, owner copy, geometry, switches, URLs and snapshot exports); `frontend/tests/features/export/picture-first.test.mjs` (export failure policy and live/preview fallback).
+
+### DES-FTR-2
+
+**Home's footer is the compact form of the same footer.**
+Home MUST draw the footer from the same settings as every other page, in a compact form: the links
+the settings show, with the footer's alignment, colours and lettering, but no logo, name, tagline
+or copyright, so the pictures stay first.
+
+*Why:* Picture First's Home has always ended with a quiet row of links under the pictures; it
+should still follow the footer's settings rather than being a footer of its own.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/footer/index.ts` `homeFooter`, `footerStyles`; frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `frontend/src/features/footer`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/footer.test.mjs` (same settings on Featured, own-picture and doorways Home, visibility and real compact geometry); `frontend/tests/designs/picture-first/keep-documents.test.mjs` (complete Home documents and exports).
+
+### DES-MNU-1
+
+**Home is in the menu only when the owner puts it there.**
+Home MUST NOT appear in the menu unless its "Show in navigation" setting is on; the admin's Home
+page MUST offer that setting, off by default, saying that the site name or logo always links to
+Home. The site name, the logo, or both, whichever the header shows, MUST link to Home on every
+page. The import MUST NOT put Home in the menu.
+
+*Why:* the import put Home in Joyce's menu because her old menu had it, the admin hid the setting
+and said Home is never in the menu, and Picture First showed it anyway; a menu entry for Home is
+usually redundant but some owners want it.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/menu/header-menu.ts` `headerMenu`; `frontend/src/designs/picture-first/parts/header/index.ts` `measuredHeader`; frontend/src/pages/admin/action/pages/update.ts (POST); frontend/src/features/pages/admin/components/editPage/PageSettingsSection.astro; backend/app/services/site_import/apply/picture_first.py (build_picture_first_spec); backend/app/services/menu/levels.py (read_levels, in_menu) · Spans: `frontend/src/pages/admin`, `frontend/src/features/pages/admin`, `frontend/src/features/menu`, `backend/app/services/menu`, `backend/app/services/cms_pages`, `backend/app/services/site_import/apply` · Verified by: `frontend/tests/features/pages/admin/draws-editor.test.mjs` (compiled editor and real action); `backend/tests/api/endpoints/admin/menu/test_read.py` (saved Home choices excluded from admin levels and hidden pages); `backend/tests/services/site_import/test_header_menu.py` (saved-source imports with a root link or alias); `frontend/tests/designs/picture-first/header-menu.test.mjs`.
+
+### DES-MNU-2
+
+**Pages shown under another page can drop down from it.**
+Every page that has pages set to show under it ("Show under") MUST have a setting "Show the pages
+under it as a dropdown", on by default for new pages, offered in the admin's settings for that
+page. When it is on, those pages MUST appear in a dropdown under that page in the header menu, in
+menu order, on every Picture First page; the parent stays a link to its own page. The dropdown
+MUST open on hover and on focus or a tap, work with the keyboard, and work without JavaScript;
+where the menu is folded behind Menu (DES-HDR-1), the pages are listed indented under their parent.
+When it is off, only the parent is in the header and in Menu, and the pages under it are reached
+from it (a gallery hub lists its galleries; a story page heads them with its row of links,
+DES-SUB-1). The admin's help for "Show under" and for the switch MUST describe this.
+
+*Why:* Classic had dropdowns and Picture First dropped child pages from the header; the operator
+wants dropdowns available everywhere but chosen per page, for example Mary's galleries under
+Pastels and her About pages.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/menu/header-menu.ts` `headerMenu`, `renderMenu`; `frontend/src/designs/picture-first/parts/menu/styles.ts` `menuStyles`; backend/app/models/cms_pages.py (CmsPage.show_children_as_dropdown); backend/app/services/cms_pages/commands.py (build_page_row_db, update_admin_page_db); backend/app/services/cms_pages/_serializers.py (serialize_page_row); frontend/src/features/pages/admin/components/editPage/PageSettingsSection.astro; frontend/src/pages/admin/action/pages/update.ts (POST) · Spans: `backend/app/models`, `backend/app/db/migrations`, `backend/app/schemas`, `backend/app/services/cms_pages`, `backend/app/services/export`, `frontend/src/features/pages`, `frontend/src/pages/admin`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/header-menu.test.mjs` (parent switches, native menus, order, absence and promotion); `frontend/tests/features/pages/admin/draws-editor.test.mjs` (compiled controls and real PATCH payload); `backend/tests/api/endpoints/admin/cms_pages/test_dropdown.py` (strict writes, reload and snapshot); `backend/tests/db/test_page_dropdown_migration.py` (backfill, downgrade and re-upgrade).
+
+### DES-HOM-3
+
+**A door's words are centred under its picture.**
+On a Home with doors (DES-HOM-2), each door's title and button MUST be centred under its picture, on
+every screen. The title MUST be in the site's text colour, like other headings, not the link
+colour; the button MUST stand out in the link colour as other buttons do. The picture, the title and
+the button still all lead to the door's link.
+
+*Why:* the door titles were left-aligned and, being links, took the accent colour, which looked like
+a mistake on Joyce's site.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/home/doors.ts` `renderDoorways` · Verified by: `frontend/tests/designs/picture-first/doorways-grid.test.mjs` (title and button centres, colours and destinations, with both looks on all five screens).
+
+### DES-KEEP-1
+
+**Honouring settings never changes a live site.**
+Every Picture First site published on its own domain (Mary Silverwood's) MUST draw exactly as
+before when a stage of DES-SET-3 lands. Where honouring a setting that site has stored would change
+its pages, the stage MUST include a one-time step, run by the operator, that sets that setting to
+the value that draws the site as it is, and MUST list each such setting and value; the step changes
+nothing else. For the menu this includes turning off the dropdown switch (DES-MNU-2) on each of
+its pages that has pages under it. A test MUST compare the site's pages, drawn from a copy of its
+settings before and after the step, byte for byte, using the site's own pages, menu included (for
+Mary, her copy in the tests' fixtures), against the pages as drawn before the stage.
+
+*Why:* Mary's live site was published from Picture First while it ignored most settings; her stored
+header, footer and menu settings were never seen, and honouring them must not change her site until
+the operator chooses to.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/footer/index.ts` `sharedFooter`, `homeFooter`; `frontend/src/designs/picture-first/parts/header/settings.ts` `usesMeasuredHeader`; `frontend/src/designs/picture-first/parts/header/index.ts` `sharedHeader`, `homeHeader`; `frontend/src/designs/picture-first/parts/menu/header-menu.ts` `headerMenu`; backend/app/utils/scripts/keep_picture_first_look.py (preserve, main); frontend/src/features/headerNav/core/layoutPresets.ts (HEADER_NAV_LAYOUT_PRESETS) · Spans: `backend/app/utils/scripts`, `backend/app/models`, `backend/app/schemas`, `frontend/src/features/headerNav`, `frontend/src/features/export` · Verified by: `backend/tests/utils/scripts/test_keep_picture_first_look.py` (all parents including hidden/draft children, dry run, refusal, idempotence and isolation); `frontend/tests/designs/picture-first/keep-documents.test.mjs` (Mary's original and split menus reloaded after the operator command; every page, picture, grid and missing page and their exports compared with complete same-Vite 3417514a documents, plus complete 8f46952f live/export documents with stored footer settings, shown/hidden names and logo variations).

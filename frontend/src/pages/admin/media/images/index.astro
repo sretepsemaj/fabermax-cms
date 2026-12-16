@@ -3,6 +3,7 @@ import Layout from '../../../../layouts/BaseLayout.astro';
 
 import { mediaCategoryOptions, mediaCollectionOptionsFromPages } from '../../../../features/media/core/collections';
 import { loadAdminImages } from '../../../../features/media/images/admin/ssr';
+import { loadAdminSiteConfig } from '../../../../features/siteConfig/admin/ssr';
 import { loadAdminPages, requireAdminOrRedirect } from '../../../../features/pages/admin/ssr';
 import { filterLibrary, libraryFiltersFromUrl } from '../../../../features/media/images/admin/libraryFilter';
 import ImageMediaPage from '../../../../features/media/images/admin/components/ImageMediaPage.astro';
@@ -15,7 +16,7 @@ const requestedMediaRole = Astro.url.searchParams.get('media_role')?.trim() ?? '
 const { profile: siteProfile, t, tf } = await loadAdminContext(Astro, ['admin/media/images']);
 const defaultMediaRole = 'media_image';
 const mediaRole = requestedMediaRole || defaultMediaRole;
-const pages = await loadAdminPages(Astro);
+const [pages, site] = await Promise.all([loadAdminPages(Astro), loadAdminSiteConfig(Astro).catch(() => null)]);
 const collectionOptions = mediaCollectionOptionsFromPages(pages);
 const initialItems = await loadAdminImages(Astro, { media_role: mediaRole });
 // Categories come from gallery pieces, whichever list is shown below.
@@ -29,6 +30,7 @@ const items = filterLibrary(initialItems, filters);
 
 <Layout title={t('admin.media.images.page_title', 'Admin Image Media')}>
 	<ImageMediaPage
+		pictureFirst={site?.identity.page_design === 'picture_first'}
 		items={items}
 		total={initialItems.length}
 		filters={filters}

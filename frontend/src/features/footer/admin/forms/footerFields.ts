@@ -24,6 +24,7 @@ export const layoutPresetOptions: readonly FooterFieldOption<FooterLayoutPreset>
 	{ value: 'columns_v2', label: 'Columns' },
 	{ value: 'centered_v2', label: 'Centered' },
 	{ value: 'brand_navigation', label: 'Brand-led navigation' },
+	{ value: 'picture-first', label: 'Picture First (preserved)' },
 	{ value: 'minimal', label: 'Minimal (legacy appearance)' },
 	{ value: 'columns', label: 'Columns (legacy appearance)' },
 	{ value: 'centered', label: 'Centered (legacy appearance)' },
