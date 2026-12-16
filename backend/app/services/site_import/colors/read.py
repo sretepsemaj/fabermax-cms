@@ -3,6 +3,7 @@ over plain HTTP, as a visitor's browser would fetch them. Nothing is run."""
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
@@ -47,19 +48,30 @@ class _Head(HTMLParser):
 def read_old_site_colors(base: str, page_fetcher: Fetcher, style_fetcher: Fetcher) -> tuple[dict[str, str], list[str]]:
     """The old site's colors by role, and notes on what could not be read.
     `style_fetcher` may leave the site's own address (its builder's CDN)."""
+    _, css, theme_color, notes = read_old_site_styles(base, page_fetcher, style_fetcher, identify_sheets=False)
+    return colors_by_role(css, theme_color=theme_color), notes
+
+
+def read_old_site_styles(base: str, page_fetcher: Fetcher, style_fetcher: Fetcher | Callable[[], Fetcher], *,
+                         required: bool = False, identify_sheets: bool = True) -> tuple[str, str, str | None, list[str]]:
+    """One bounded acquisition policy shared by colour and look readers."""
     home = page_fetcher.get_text(f"{base}/")
     head = _Head()
     head.feed(home)
     notes: list[str] = []
     css_parts: list[str] = []
     for href in _own_stylesheets(base, head.stylesheets):
+        if callable(style_fetcher):
+            style_fetcher = style_fetcher()
         try:
             css_parts.append(style_fetcher.get_text(href))
         except ImportFetchError as exc:
-            notes.append(f"Stylesheet not read: {exc}")
+            if required:
+                raise ImportFetchError(f"Required stylesheet {href} not read: {exc}") from exc
+            notes.append(f"Stylesheet {href} not read: {exc}" if identify_sheets else f"Stylesheet not read: {exc}")
     # Styles written into the page come after its stylesheets, so they win.
     css_parts.extend(head.styles)
-    return colors_by_role("\n".join(css_parts), theme_color=head.theme_color), notes
+    return home, "\n".join(css_parts), head.theme_color, notes
 
 
 def _own_stylesheets(base: str, hrefs: list[str]) -> list[str]:

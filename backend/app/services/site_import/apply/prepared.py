@@ -99,12 +99,14 @@ class PreparedImport:
         return actual
 
 
-def prepare_import(db: Session, spec: ApplySpec, fetcher: Fetcher, *, fresh: bool, replace: bool) -> PreparedImport:
+def prepare_import(db: Session, spec: ApplySpec, fetcher: Fetcher, *, fresh: bool, replace: bool,
+                   site_name: str | None = None) -> PreparedImport:
     prepared = PreparedImport()
     site = active_site(db)
     cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site.id))
     identity = cfg.identity_json if cfg else {}
-    prepare_descriptions(spec, identity.get("site_name") or site.name)
+    site_name = site_name or identity.get("site_name") or site.name
+    prepare_descriptions(spec, site_name)
     previous = list(db.scalars(select(Media).where(Media.site_id == site.id, Media.is_deleted.is_(False))))
     removed = {m.id for m in earlier_import_images(db, spec)} if replace else set()
     if fresh:
@@ -153,7 +155,7 @@ def prepare_import(db: Session, spec: ApplySpec, fetcher: Fetcher, *, fresh: boo
         prepared.documents[document.key] = document, raw, path
         documents[document.key] = path
     existing = {} if fresh else {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == site.id))}
-    seo, prepared.seo_defaults, prepared.seo_summary = prepare_seo(spec, identity.get("site_name") or site.name, existing)
+    seo, prepared.seo_defaults, prepared.seo_summary = prepare_seo(spec, site_name, existing)
     ids = {p.path: existing[p.path].id if p.path in existing else -i for i, p in enumerate(spec.pages, 1)}
     for page in spec.pages:
         raw_fields = {**resolved_page_fields(page, spec, stored, documents), **seo[page.path]}

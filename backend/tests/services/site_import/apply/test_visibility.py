@@ -7,6 +7,12 @@ from app.services.site_import.apply.visibility import (
 )
 
 
+def test_only_top_level_opens_as_is_configuration():
+    assert page_missing_parts("/shop", {"opens_as": "grid"}, "<html><body></body></html>") == []
+    issues = page_missing_parts("/shop", {"sections": [{"id": "part", "content": {"opens_as": "lost words"}}]}, "<html><body></body></html>")
+    assert len(issues) == 1 and issues[0]["message"] == "Missing text: lost words"
+
+
 def test_unknown_fields_are_prose_and_rich_text_is_compared_as_words():
     value = {"unrendered_paragraph": "<p>Earth &amp; sky.</p><p>The <em>blue</em> horizon.</p>",
              "layout": "slot_section.text", "id": "import_3", "schema": "page.sections.v1",

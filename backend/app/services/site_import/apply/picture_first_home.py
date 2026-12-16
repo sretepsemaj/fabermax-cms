@@ -1,22 +1,21 @@
-"""Recognise linked Home doorways and place them using existing drawable slots."""
+"""Named click-instruction Home doorways; ordinary slideshows are not doorways."""
 from __future__ import annotations
 
 import re
-from html import escape
 from urllib.parse import urljoin, urlsplit
 
+from app.schemas.page_content.slot_section import check_doors
 from app.schemas.site_import import ImportBlock, ImportPage
+from app.services.site_import.apply.mapping import link_to
+from app.services.site_import.apply.picture_first_content import image, section
+from app.services.site_import.apply.specs import ApplySpec
 from app.services.site_import.squarespace.fidelity_structure import Structure
-from app.utils.slug import slugify
 
 _INSTRUCTION = re.compile(r"please\s+click\s+here", re.IGNORECASE)
-
-
 _WORDS = {"heading", "paragraph"}
 
 
 def _label(block: ImportBlock | None) -> str:
-    """Words that can name the doorway below them: a heading or line with no link of its own."""
     if block is None or block.type not in _WORDS or _INSTRUCTION.search(block.text):
         return ""
     if any(node.tag == "a" for node in Structure(block.html).starts):
@@ -25,79 +24,88 @@ def _label(block: ImportBlock | None) -> str:
 
 
 def _doorway(block: ImportBlock, base: str, before: ImportBlock | None = None) -> tuple[str, str] | None:
-    """A linked "please click here", named by its own words or, when it has none, the line above it."""
-    if block.type == "image" or not _INSTRUCTION.search(block.text):
+    if block.type not in _WORDS or not _INSTRUCTION.search(block.text):
         return None
     anchors = [node for node in Structure(block.html).starts if node.tag == "a" and node.attrs.get("href")]
-    if not anchors:
-        return None
-    address = urljoin(base, anchors[0].attrs["href"])
-    url = urlsplit(address)
-    if url.scheme not in {"http", "https"} or not url.netloc or url.username or url.password:
-        return None
     name = _INSTRUCTION.sub("", block.text).strip(" ,;:—–-\n") or _label(before)
-    if not name:
+    if len(anchors) != 1 or not name:
         return None
-    return (name.title() if name.isupper() else name), address
+    address = anchors[0].attrs["href"]
+    try:
+        address = urljoin(base, address) if not re.search(r"[\s\\]", address) else address
+    except ValueError:
+        pass  # Keep the original invalid address for the explicit omission below.
+    return name.title(), address
 
 
-def doorways(home: ImportPage, collection_path: str, source_hosts: list[str]) -> tuple[ImportPage, list[ImportPage], list[dict[str, str]]]:
-    """Only consume named linked instructions, photos and their following captions.
-
-    Unknown words/unsupported parts remain on Home for the normal omission reporting.
-    A following unlinked image still belongs to the most recent doorway.
-    """
-    def found(at: int) -> tuple[str, str] | None:
-        return _doorway(home.blocks[at], home.source_url, home.blocks[at - 1] if at else None)
-
-    if not any(found(at) for at in range(len(home.blocks))):
-        return home, [], []
+def doorways(home: ImportPage, spec: ApplySpec, joined: set[str], collection_path: str,
+             collection_title: str) -> list[dict] | None:
+    """Use original blocks for description identity; never upload extra doorway pictures."""
+    found = {i: door for i, block in enumerate(home.blocks)
+             if (door := _doorway(block, home.source_url, home.blocks[i - 1] if i else None))}
+    if not found:
+        return None
     internal = {urlsplit(home.source_url).netloc.lower().removeprefix("www."),
-                *(host.lower().removeprefix("www.") for host in source_hosts)}
-    blocks: list[ImportBlock] = []
-    outside: dict[str, ImportPage] = {}
-    advice = []
-    active: tuple[str, str] | None = None
-    index = 0
-    while index < len(home.blocks):
-        block = home.blocks[index]
-        doorway = found(index)
-        if doorway:
-            # A name taken from the line above is part of the doorway, not words left on Home.
-            if (index and blocks and blocks[-1] is home.blocks[index - 1]
-                    and not _INSTRUCTION.sub("", block.text).strip(" ,;:—–-\n")):
-                blocks.pop()
-            active = doorway
-            name, address = doorway
-            destination = collection_path
-            if urlsplit(address).netloc.lower().removeprefix("www.") not in internal:
-                destination = "/" + slugify(name, fallback="website")
-                if address not in outside:
-                    outside[address] = ImportPage(source_url=home.source_url, path=destination, title=name, kind="text")
-            advice.append({"page": home.path, "part": block.source_id or str(index),
-                           "reason": f"link moved: {name} to {destination} ({address})",
-                           "destination": destination, "source": address})
-        elif block.type == "image" and active:
-            title = active[0]
-            if index + 1 < len(home.blocks):
-                following = home.blocks[index + 1]
-                if following.type in _WORDS and not found(index + 1) and not (
-                        index + 2 < len(home.blocks) and found(index + 2)):
-                    title = _INSTRUCTION.sub("", following.text).strip(" ,;:—–-\n")
-                    index += 1
-            photo = block.model_copy(deep=True)
-            photo.source_data["title"] = title
-            photo.href = ""
-            blocks.append(photo)
-            if active[1] in outside:
-                outside[active[1]].blocks.extend([
-                    photo.model_copy(deep=True),
-                    ImportBlock(type="paragraph", text=title, html=escape(title)),
-                ])
+                *(host.lower().removeprefix("www.") for host in spec.source_hosts)}
+    names = {i - 1 for i in found if i and not _INSTRUCTION.sub("", home.blocks[i].text).strip(" ,;:—–-\n")}
+    doors: list[dict] = []
+    active: dict | None = None
+    for i, block in enumerate(home.blocks):
+        if i in names:
+            continue
+        if i in found:
+            title, address = found[i]
+            try:
+                if re.search(r"[\s\\]", address):
+                    raise ValueError("whitespace or backslash in destination")
+                url = urlsplit(address)
+            except ValueError as exc:
+                spec.not_moved.append({"page": home.path, "part": block.source_id or str(i),
+                                       "reason": f"not moved: unsafe doorway destination ({exc})", "source": address, "text": title})
+                active = None
+                continue
+            if url.netloc.lower().removeprefix("www.") in internal:
+                path = url.path.rstrip("/") or "/"
+                target = spec.destinations.get(path)
+                if target is None:
+                    spec.not_moved.append({"page": home.path, "part": block.source_id or str(i),
+                                           "reason": "not moved: unmappable doorway destination", "source": address, "text": title})
+                    active = None
+                    continue
+                if path in joined:
+                    target, label = collection_path, f"See the {collection_title.lower()}"
+                else:
+                    label = f"See {title}"
+            else:
+                # Only change the scheme, never fetch or follow the outside website.
+                target = url._replace(scheme="https").geturl() if url.scheme == "http" else address
+                label = f"Visit {title}"
+            active = {"title": title, "action": link_to(label, target)}
+            # The schema's exact safe-link rule also governs import destinations.
+            try:
+                check_doors({"doors": [{**active, "photo": {"source": "path", "path": "/pending", "alt": "pending"}}]})
+            except ValueError as exc:
+                spec.not_moved.append({"page": home.path, "part": block.source_id or str(i),
+                                       "reason": f"not moved: unsafe doorway destination ({exc})", "source": address, "text": title})
+                active = None
+                continue
+            doors.append(active)
+            spec.not_moved.append({"page": home.path, "part": block.source_id or str(i),
+                                   "reason": f"link moved: {title} to {target} ({address})",
+                                   "source": address, "destination": target})
+        elif block.type == "image" and active is not None and "photo" not in active:
+            active["photo"] = image(block, home, spec, home=True)
+            if block.source_path:
+                spec.destinations[block.source_path] = "/"
+            caption = block.source_data.get("title")
+            if caption:
+                spec.not_moved.append({"page": home.path, "part": block.source_id or str(i),
+                                       "reason": "not moved: doorway picture caption", "text": str(caption)})
         else:
-            blocks.append(block)
-        index += 1
-    for address, page in outside.items():
-        page.blocks.append(ImportBlock(type="paragraph", text=page.title,
-                                       html=f'<a href="{escape(address, quote=True)}">{escape(page.title)}</a>'))
-    return home.model_copy(update={"blocks": blocks}), list(outside.values()), advice
+            text = block.text or block.source_data.get("title") or block.alt or block.image_url or ""
+            spec.not_moved.append({"page": home.path, "part": block.source_id or str(i),
+                                   "reason": "not moved: additional doorway picture" if block.type == "image" else "not moved: Home words have no drawable slot",
+                                   "text": str(text)})
+    if any("photo" not in door for door in doors):
+        raise ValueError(f"{home.path}: named doorway has no picture")
+    return [section("doorways", {"doors": doors}, 0)] if doors else []

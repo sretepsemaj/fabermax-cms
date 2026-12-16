@@ -19,6 +19,8 @@ The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py
 | `saved.py` | Read-only saved raw pages, manifest assets, in-memory file cache and source discovery |
 | `workspace.py` | Separate run workspaces and saved plans/outlines |
 | `preview.py` | Import summaries |
+| `look_read.py` | Conservative CSS/HTML role reading and catalogue-only font choices |
+| `look.py` | Nonmutating look proposals, reports, checked snapshots and validated presentation-only writes |
 | `html_blocks.py` | Source HTML content extraction |
 | `seo_words.py` | Plain meaningful source SEO and equivalent-field selection |
 | [squarespace/](squarespace/README.md) | Classic reader plus explicit Picture First fidelity HTML, navigation, shop adaptation and source identities |
@@ -52,11 +54,9 @@ are removed without changing raw archives. Empty shops also require a collection
 fresh/replace work. Prices are positive strings, trailing inch sizes have their own field, and
 no stock state is mapped. Missing gallery/product titles have numbered, page-specific review advice.
 
-Home's genuine displayed copies become aliases, including /thanks. Named linked doorways use
-Home's own photos and one collection button, with outside websites placed as ordinary content
-pages after the old menu. Captions and source alt survive; moved links are reported with Home
-context and the safe source address. Unsupported content still reports normally. Classic and
-Mary's source-hub results, shared schema/writer, renderer and drawing gate are unchanged.
+Home's genuine displayed copies become aliases, including /thanks. The fab-fmcms-39 mapping
+below replaces the earlier own-photo/outside-story mapping. Classic and Mary's source-hub
+results, shared schema/writer, renderer and drawing gate remain unchanged.
 
 Focused test files: backend/tests/services/site_import/test_picture_first_shop.py;
 backend/tests/utils/scripts/test_import_squarespace_shop.py. Their synthetic fixture is
@@ -70,6 +70,60 @@ persisted semantics and printed output to frozen base functions for Mary-like Pi
 and Classic imports, normalizing only generated identities. Focused Ruff and Pyright passed.
 Git metadata was unavailable; pre-edit copies were preserved outside the worktree instead.
 The four fixed full checks remain FAS's responsibility; no whole suite was run here.
+
+## Doorways, grids and the old look — fab-fmcms-39
+
+Named combined or split click instructions become one doorways section: each door keeps its
+first source picture and description, a title-case doorway name and an ordinary safe link.
+Internal targets resolve to replacement pages; only shop-joined galleries use the collection.
+Outside targets go directly outside, with only http changed to https, no redirect following or
+manufactured page/menu entry. Extra pictures, captions and unplaceable words are reported with
+source page/part identity. Shop and shop-joined galleries open as grid; hubs and other galleries
+keep their existing modes. The visibility checker excludes only top-level opens_as configuration.
+
+Picture First imports read the actual home and bounded own sheets through the colour reader's
+existing acquisition policy. No builder/font sheets, binaries or template code are installed.
+Role colours use the existing readable palette builder. Font roles use catalogue names/aliases;
+unavailable families choose a deterministic category alternative (Georgia, system sans or the
+listed display alternative), explained in the report. Sole declared families are an explicitly
+reported fallback; continuous header values use nearest existing discrete settings. Missing or
+ambiguous findings retain safe values and say why. Unmatched logos are reported, not acquired.
+
+look-report.json and printed found/proposed values accompany each new Picture First run.
+The proposed identity, palette, fonts and header enter the real all-page/picture gate before
+any fresh/replace/content/look writes. Application uses the checked media reservations and
+validated settings/header services; unrelated settings are not normalized or overwritten.
+
+`--look-only --from <url>` or `--look-only --saved <run>` reads only home/own CSS on an existing
+Picture First site. It previews unless `--apply`; content/destructive flags and Classic targets
+are refused. A minimal saved source needs source_url metadata, home HTML and required own
+sheets. Missing saved resources refuse without network fallback or settings changes. No page,
+media, redirect, menu, SEO, organizer or whole-site gate work runs in look-only mode.
+
+Focused evidence: tests/utils/scripts/test_import_squarespace_look.py and
+ test_import_squarespace_look_compat.py, the changed shop tests and visibility tests. The frozen
+pre-edit Python sources in backend/tests/fixtures/import-look-base identify full commit
+33ef4912b58d478aae84672ffa43018550ba70a4 and hashes; ordinary Python subprocesses restore them
+into disposable copies and compare reader/mapper, persisted pages/media/redirects/menu and
+actual image bytes. Only explicit Picture First look fields differ; Classic settings also match.
+No frontend, export, header implementation or drawing schema was changed.
+
+Executed focused evidence: the final shop/look/colour-reader group passed 81 tests; the
+frozen-base comparison passed all four live/saved Mary/Classic cases. Named existing
+Mary/Classic, saved, fidelity, findings, settings and gate regressions were executed; the
+retained no-extra-fetcher gate assertion passed after lazy stylesheet acquisition was fixed.
+Focused Ruff and Pyright passed. The FAS docs check passed.
+
+All four supplied acceptance commands ran once. Joyce passed (4 tests), compatibility
+passed (1 doorway test plus 26 compatibility/regression tests), and clause history passed.
+Look acceptance had 5 passes and 2 failures: its immutable
+/fas/acceptance/fixture.py unchanged_except_look masks permitted changes only in tables
+site_config and site_configs, whereas SiteConfig.__tablename__ is site_config_settings.
+Thus both look-only apply cases fail solely because required presentation changes remain
+unmasked by that helper. Repository tests compare the actual model table and preserve all
+other rows/fields/files. This is a named acceptance blocker for IMP-LOOK-3 verification,
+not a passing acceptance result. No acceptance file, table name, schema or migration was
+changed to bypass it. The four fixed post-commit full checks remain FAS's responsibility.
 
 ## Saved runs
 
