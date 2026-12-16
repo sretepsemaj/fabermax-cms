@@ -66,7 +66,14 @@ export function getExportSiteConfig(): SiteConfig {
 }
 
 export function getExportHeaderNav(): HeaderNavSettings {
-	return normalizeHeaderNavSettings(getExportSiteSnapshot().header_nav);
+	const { header_nav, site_config } = getExportSiteSnapshot();
+	// Older visitor snapshots have no header settings. Do not turn an
+	// absent Picture First choice into an explicit Classic layout + sticky.
+	if ((header_nav == null || (typeof header_nav === 'object' && !Object.keys(header_nav).length)) &&
+		normalizeSiteConfig(site_config).identity.page_design === 'picture_first') {
+		return normalizeHeaderNavSettings({ layout_preset: 'picture-first', sticky: false });
+	}
+	return normalizeHeaderNavSettings(header_nav);
 }
 
 export function getExportFooter(): FooterSettings {

@@ -9,6 +9,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     false,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -32,6 +33,7 @@ class CmsPage(Base, SiteOwnedMixin, TimestampMixin):
 
     # Navigation
     show_in_nav: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    show_children_as_dropdown: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
     nav_label: Mapped[str | None] = mapped_column(String(255), nullable=True)
     nav_order: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # The page this one sits under in the menu, one level deep: Jewelry ▸ Earrings.

@@ -16,7 +16,7 @@ const src = fileURLToPath(new URL('../../../src/',import.meta.url));
 const design = join(src,'designs/picture-first');
 const walk = dir => readdirSync(dir,{withFileTypes:true}).flatMap(entry => entry.isDirectory() ? walk(join(dir,entry.name)) : join(dir,entry.name));
 const fields = {
-  menu:'show_in_nav nav_parent_id nav_order nav_label',
+  menu:'show_in_nav show_children_as_dropdown nav_parent_id nav_order nav_label',
   header:'site_name logo_path logo_media_key logo_alt_text sticky header_height show_site_name_with_logo brand_font_size brand_font_weight brand_letter_spacing brand_gap brand_max_logo_height nav_font_size nav_font_weight nav_text_transform nav_letter_spacing link_spacing show_bottom_border',
   footer:'show_site_name show_logo brand_layout logo_max_height show_page_links show_custom_links link_layout show_tagline show_social_links show_copyright show_top_border custom_links social_links copyright',
   look:'look theme',

@@ -9,6 +9,7 @@ PAGE_KEYS = {
     "template",
     "published",
     "show_in_nav",
+    "show_children_as_dropdown",
     "nav_label",
     "nav_order",
     "nav_parent_id",
@@ -19,7 +20,7 @@ PAGE_KEYS = {
     "updated_at",
 }
 PAGE_STR_KEYS = {"title", "path", "template", "created_at", "updated_at"}
-PAGE_BOOL_KEYS = {"published", "show_in_nav"}
+PAGE_BOOL_KEYS = {"published", "show_in_nav", "show_children_as_dropdown"}
 PAGE_OPTIONAL_STR_KEYS = {"nav_label", "seo_title", "seo_description"}
 DELETE_KEYS = {"deleted", "id"}
 

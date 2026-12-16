@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.models import CmsPage, MenuChange
 from app.services.menu.errors import menu_nothing_to_undo
+from app.services.menu.levels import HOME_TEMPLATE
 from app.services.sites.context import active_site_id
 
 # Older changes are dropped; "Undo" only ever takes back the last one today.
@@ -17,7 +18,7 @@ _FIELDS = ("show_in_nav", "nav_order", "nav_parent_id", "nav_label")
 
 def snapshot(pages: list[CmsPage]) -> list[dict[str, Any]]:
     """Every page's place in the menu, to put back on undo."""
-    return [{"id": page.id, **{name: getattr(page, name) for name in _FIELDS}} for page in pages]
+    return [{"id": page.id, **{name: getattr(page, name) for name in _FIELDS}} for page in pages if page.template != HOME_TEMPLATE]
 
 
 def record_change(db: Session, kind: str, before: list[dict[str, Any]], *, created_page_id: int | None = None) -> None:
@@ -47,7 +48,7 @@ def undo_last_change(db: Session) -> None:
     }
     for state in change.before_json:
         page = pages.get(state["id"])
-        if page is not None:
+        if page is not None and page.template != HOME_TEMPLATE:
             for name in _FIELDS:
                 setattr(page, name, state[name])
     created = pages.get(change.created_page_id) if change.created_page_id else None

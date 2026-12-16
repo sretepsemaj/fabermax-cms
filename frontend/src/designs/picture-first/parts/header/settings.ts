@@ -17,11 +17,11 @@ const preserved = {
 export function usesMeasuredHeader(site: SkinSite): boolean {
   const h = site.header;
   if (site.menu?.some(g => g.children.length || g.path === '/' || !site.nav.some(n => n.path === g.path))) return true;
-  return !!h && (h.layout_preset !== 'picture-first' || (Object.keys(preserved) as (keyof typeof preserved)[])
-    .some(key => h[key] !== undefined && h[key] !== preserved[key]));
+  return !!h && (Object.keys(preserved) as (keyof typeof preserved)[])
+    .some(key => h[key] !== undefined && h[key] !== preserved[key]);
 }
 
-/** @clause DES-HDR-2 */
+/** @clause DES-HDR-1, DES-HDR-2 */
 export function applyHeaderStyles(html: string, site: SkinSite): string {
   if (!usesMeasuredHeader(site)) return html;
   const h = site.header ?? {};
@@ -29,7 +29,9 @@ export function applyHeaderStyles(html: string, site: SkinSite): string {
   const weight = {normal:400,medium:500,semibold:600,bold:700};
   const tracking = {narrow:'-.01em',normal:'0em',wide:'.08em'};
   const logo = Number(value(h.brand_max_logo_height,{sm:28,md:36,lg:48,xl:64},'md')) * (h.layout_preset === 'brand_action' ? 1.5 : 1);
+  const nameSize = value(h.brand_font_size,{sm:1,md:1.25,lg:1.5,xl:1.75},'md');
   const inner = '[data-pf-header-inner]', brand = '[data-pf-brand]';
+  const centeredName = '.pf-head:is(.pf-center,.pf-stacked):not(:has([data-site-brand-logo]))';
   const desktop = `
     .pf-head:not(.pf-fold) .pf-desktop {display:flex}
     .pf-head:not(.pf-fold) details.menu {display:none}
@@ -53,7 +55,7 @@ export function applyHeaderStyles(html: string, site: SkinSite): string {
 .pf-head .pf-words {min-width:0}
 .pf-head .pf-logo {min-width:0;display:flex;align-items:center;min-height:44px;color:var(--ink)}
 .pf-head [data-site-brand-logo] {height:${logo}px;max-width:min(32vw,100%);width:auto;object-fit:contain}
-.g-body .pf-head [data-site-brand-name] {display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-transform:none;font-size:${value(h.brand_font_size,{sm:1,md:1.25,lg:1.5,xl:1.75},'md')}rem;font-weight:${value(h.brand_font_weight,weight,'semibold')};letter-spacing:${value(h.brand_letter_spacing,tracking,'normal')}}
+.g-body .pf-head [data-site-brand-name] {display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-transform:none;font-size:${nameSize}rem;font-weight:${value(h.brand_font_weight,weight,'semibold')};letter-spacing:${value(h.brand_letter_spacing,tracking,'normal')}}
 .g-body .pf-head .s-nav {display:flex;align-items:center;justify-content:end;max-width:100%;flex-wrap:nowrap;gap:var(--link-gap);font-size:${value(h.nav_font_size,{sm:'.875',md:1,lg:1.125},'md')}rem;font-weight:${value(h.nav_font_weight,weight,'normal')};letter-spacing:${value(h.nav_letter_spacing,tracking,'normal')};text-transform:${h.nav_text_transform==='uppercase'?'uppercase':'none'}}
 ${site.logo ? `.pf-head ~ .s-title h1 {font-size:min(1.6rem,${logo}px)}
 @media (--tablet) {.pf-head ~ .s-title h1 {font-size:min(1.9rem,${logo}px)}}
@@ -63,7 +65,24 @@ ${site.logo ? `.pf-head ~ .s-title h1 {font-size:min(1.6rem,${logo}px)}
 ${menuStyles}
 .pf-action .s-nav .pf-last {padding-inline:.8rem;border:1px solid currentColor}
 @media (--tablet) {${desktop}}
-@media (--sideways) {${desktop}}
+@media (--sideways) {@media (height > 500px) {${desktop}}}
+@media (--sideways) and (max-height: 500px) {
+  /* One horizontal lane with a native Menu leaves room for the painting. */
+  .g-body header.pf-head {min-height:44px}
+  .g-body header.pf-head ${inner} {display:flex;flex-direction:row;justify-content:space-between;padding-block:0}
+  .pf-head [data-site-brand-logo] {max-height:2.5rem}
+  .g-body .pf-head [data-site-brand-name] {display:block;line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:min(1.5rem,${nameSize}rem)}
+  .pf-head .g-eyebrow {margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf-head ~ .s-title h1,.pf-head ~ .not-found h1,.pf-head ~ .p-piece h1 {font-size:${site.logo ? `min(1.6rem,${logo}px)` : '1.6rem'}}
+  /* Keep a centred name above the folded links. The name's tap area extends
+     into its own middle column, clear of Menu and the gallery switch. */
+  .g-body ${centeredName} ${inner} {display:grid;grid-template-columns:1fr minmax(0,2fr) 1fr;gap:0;text-align:center}
+  ${centeredName} ${brand} {grid-column:2;justify-self:center;position:relative}
+  .g-body ${centeredName} [data-site-brand-name] {min-height:0;line-height:1;font-size:min(1.35rem,${nameSize}rem)}
+  ${centeredName} [data-site-brand-name]::after {content:'';position:absolute;inset:0 0 auto;height:44px}
+  ${centeredName} .g-eyebrow {position:absolute;top:100%;inset-inline:0;pointer-events:none}
+  .g-body ${centeredName} .s-nav {grid-column:3;grid-row:2;justify-self:end}
+}
 `;
   return html.replace('</head>', () => `<style>${resolveScreenMedia(screensCss()+css)}</style></head>`);
 }

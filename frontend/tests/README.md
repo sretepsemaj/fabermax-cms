@@ -20,8 +20,8 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 
 | Entry | Purpose |
 |---|---|
-| `fixtures/fmcms41-base/`, `designs/picture-first/keep-documents.test.mjs` | DES-KEEP-1: untouched source payloads and complete-document digests captured with Vite before implementation; compare every preserved page and export after a temporary-database operator run |
-| `designs/picture-first/header-menu.test.mjs` | DES-HDR-2, DES-MNU-1/2: settings-driven branding and native nested menus across screens, motion and script preferences |
+| `fixtures/fmcms41-base/`, `designs/picture-first/keep-documents.test.mjs` | DES-KEEP-1: untouched source payloads and complete-document digests captured with Vite before implementation; run the real keep command on disposable copies of Mary's original menu and the existing split-About fixture. Compare complete documents and exports with verified 3417514a sources using the same Vite loader and `/folio/` base (featured, own, grid, missing, with and without logo); also retain the original digest assertions |
+| `designs/picture-first/header-menu.test.mjs` | DES-HDR-2, DES-MNU-1/2: per-parent on/off, independent related rows and gallery links, settings-driven branding, short-header bounds and native nested menus across screens, motion and script preferences |
 | `fixtures/fmcms40-base/` | DES-PRT-1/2: immutable source inventory and pre-extraction complete-document hashes, Vite SSR under `/folio/` |
 | `designs/picture-first/parts-documents.test.mjs`, `parts-documents.mjs` | DES-PRT-2: 296 complete live, export, legacy contact and missing-page documents, route lists and unchanged inputs |
 | `designs/picture-first/parts-ownership.test.mjs` | DES-PRT-1/2: structural settings isolation, negative cases, compatibility references and template composition |

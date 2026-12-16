@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.engine import make_url
@@ -13,7 +13,7 @@ if __package__ in (None, ""):
 
 
 def preserve(slug: str, apply: bool) -> None:
-    from app.core.config import DATABASE_URL, DATA_DIR
+    from app.core.config import DATA_DIR, DATABASE_URL
 
     url = make_url(DATABASE_URL)
     if not DATA_DIR.is_dir() or (url.get_backend_name() == "sqlite" and not Path(url.database or "").is_file()):
@@ -39,7 +39,9 @@ def preserve(slug: str, apply: bool) -> None:
             raise ValueError(f"{slug}: missing header settings")
         old = HeaderNavReplace.model_validate(header, from_attributes=True)
         target = HeaderNavReplace(layout_preset="picture-first", sticky=False)
-        changes = [(header, "header", k, v) for k, v in target.model_dump().items() if getattr(old, k) != v]
+        plan: list[tuple[HeaderNavSettings | CmsPage, str, str, object]] = [
+            (header, "header", k, v) for k, v in target.model_dump().items()
+        ]
         if identity.get("look") == "own":
             if old.layout_preset in {"stacked-centered", "logo-site-center-links-below-center"}:
                 raise ValueError(f"{slug}: original centred own-look header is not representable")
@@ -48,12 +50,14 @@ def preserve(slug: str, apply: bool) -> None:
                 if getattr(old, key) != getattr(target, key):
                     raise ValueError(f"{slug}: own-look {key} is not representable without changing stored lettering")
 
-        pages = list(db.scalars(rows(select(CmsPage).where(CmsPage.site_id == site.id, CmsPage.published.is_(True))
-                                     .order_by(CmsPage.id))))
-        public_ids = {p.id for p in pages}
-        related = {p.nav_parent_id if p.nav_parent_id in public_ids else p.id
-                   for p in pages if p.template in {"content", "contact"}}
+        pages = list(db.scalars(rows(select(CmsPage).where(CmsPage.site_id == site.id).order_by(CmsPage.id))))
+        parent_ids = {p.nav_parent_id for p in pages if p.nav_parent_id is not None}
+        visible_parents = {p.id for p in pages if p.published and p.show_in_nav and p.nav_parent_id is None}
         for page in pages:
+            if page.id in parent_ids:
+                plan.append((page, page.path, "show_children_as_dropdown", False))
+            if not page.published:
+                continue
             if page.template == "home":
                 if page.show_in_nav:
                     raise ValueError(f"{slug}: enabled Home cannot preserve the original Home header")
@@ -62,13 +66,12 @@ def preserve(slug: str, apply: bool) -> None:
                 if any(s.get("layout") == "slot_section.doorways" and s.get("content", {}).get("values", {}).get("doors")
                        for s in sections or []):
                     raise ValueError(f"{slug}: door alignment changed; a byte-identical Home is not representable")
-            if page.nav_parent_id is not None and page.show_in_nav:
-                if page.nav_parent_id in related:
-                    raise ValueError(f"{slug}: hiding {page.path} would change related page navigation")
-                changes.append((page, page.path, "show_in_nav", False))
+            if page.nav_parent_id is not None and page.show_in_nav and page.nav_parent_id not in visible_parents:
+                raise ValueError(f"{slug}: promoted menu link {page.path} cannot be preserved")
 
+        changes = [entry for entry in plan if getattr(entry[0], entry[2]) != entry[3]]
         print(f"{slug}: {'Apply' if apply else 'Dry run'} ({len(changes)} changes)")
-        for row, label, key, value in changes:
+        for row, label, key, value in plan:
             print(f"{label}.{key}: {getattr(row, key)} -> {value}")
         if apply and changes:
             for row, _, key, value in changes:

@@ -6,7 +6,11 @@ import pytest
 from sqlalchemy import select
 
 from app.models import CmsPage
-from tests.support.helpers.site_import_picture_first import NAV, picture_first_source, run_picture_first_cli
+from tests.support.helpers.site_import_picture_first import (
+    NAV,
+    picture_first_source,
+    run_picture_first_cli,
+)
 
 
 def test_standalone_import_plan():

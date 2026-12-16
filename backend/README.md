@@ -14,9 +14,18 @@ The saved-copy and Picture First page-fidelity import requirements and evidence 
 
 First inspect `ops/live.sh keep_picture_first_look.py --site <slug>` (dry run). Only if the list is correct, run `ops/live.sh keep_picture_first_look.py --site <slug> --apply`. The command never initialises a database or creates settings. It lists the old and new value of every changed field, then commits the approved changes in one transaction. A second run on the preserved settings writes nothing.
 
-The `picture-first` layout in the header editor represents the original per-screen logo, compact Home and lettering, which the six measured layouts cannot express. Its neutral companion controls are the backend Classic defaults with sticky off. The tested logo-bearing site with Home and child menu entries off needs exactly `header.layout_preset: logo-site-inline-split → picture-first` and `header.sticky: true → false`. Later changes to controls, Home membership or enabled children use settings-driven drawing. Classic defaults have not changed.
+The preserved header settings are:
 
-Published children formerly omitted from the header can be excluded explicitly in the plan. If that would affect related links, Home is already enabled, Home has populated doors, own-look lettering or centring cannot be matched, or the site or settings are missing, the command refuses before writing. No footer, content, theme or copy is rewritten.
+| Controls | Values (in order) |
+|---|---|
+| `layout_preset`, `sticky`, `header_height`, `content_width`, `text_direction` | `picture-first`, `false`, `standard`, `site`, `ltr` |
+| `show_site_name_with_logo`, `brand_font_size`, `brand_font_weight`, `brand_letter_spacing`, `brand_gap`, `brand_max_logo_height` | `false`, `md`, `semibold`, `normal`, `normal`, `md` |
+| `nav_font_size`, `nav_font_weight`, `nav_text_transform`, `nav_letter_spacing`, `link_spacing` | `md`, `normal`, `none`, `normal`, `normal` |
+| `show_bottom_border`, `border_thickness` | `true`, `thin` |
+
+The plan sets `show_children_as_dropdown=false` on each parent, even if all its children are drafts or hidden. It leaves the children, menu membership, order, labels, SEO, publication and content alone. This keeps the old per-screen header and compact Home while galleries and related-page rows still work. Changing a header control or turning on Home or a dropdown opts into the measured header.
+
+The command refuses before writing if Home is publicly enabled, Home has populated doors, an orphan would be promoted, own-look lettering or centring cannot be matched, or the requested site or settings are missing. No footer, theme or copy is rewritten. Apply on a live site is an operator step, after migration and inspection of the dry run.
 
 | Entry | Purpose |
 |---|---|

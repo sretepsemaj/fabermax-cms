@@ -57,6 +57,8 @@ def _page(pages: list[CmsPage], page_id: int) -> CmsPage:
     page = next((page for page in pages if page.id == page_id), None)
     if page is None:
         raise menu_page_unknown()
+    if page.template == HOME_TEMPLATE:
+        raise menu_home()
     return page
 
 
@@ -80,8 +82,6 @@ def group_pages(db: Session, page_ids: list[int], label: str, *, group_path: str
     """
     def apply(pages: list[CmsPage], levels: MenuLevels) -> int | None:
         chosen = [_page(pages, page_id) for page_id in dict.fromkeys(page_ids)]
-        if any(page.template == HOME_TEMPLATE for page in chosen):
-            raise menu_home()
         if any(levels.under(page) for page in chosen):
             raise menu_group_in_group()
         slug = slugify(label, fallback="group")
@@ -177,8 +177,6 @@ def set_page_parent(db: Session, page_id: int, parent_id: int | None) -> MenuRea
     def apply(pages: list[CmsPage], levels: MenuLevels) -> None:
         page = _page(pages, page_id)
         if parent_id is not None:
-            if page.template == HOME_TEMPLATE:
-                raise menu_home()
             validate_nav_parent_db(db, parent_id, page_id=page.id)
             parent = _page(pages, parent_id)
             if parent not in levels.top:
