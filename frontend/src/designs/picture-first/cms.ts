@@ -3,6 +3,7 @@ import type { CmsPage } from '../../features/pages/core/types.ts';
 import type { MediaPublicItem } from '../../features/media/core/types.ts';
 import { headerBrand } from './parts/header/index.ts';
 import { usesOwnLook } from './parts/look/index.ts';
+import { headerMenu } from './parts/menu/header-menu.ts';
 import { topLevelLinks } from './parts/menu/index.ts';
 import type { SkinSite } from './skin/index.ts';
 import type { Library, LibraryImage } from './library.ts';
@@ -36,7 +37,7 @@ export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicIt
       piece: { ...(medium ? { medium } : {}), ...(nonblank(item.size) ? { size: item.size } : {}), ...(nonblank(item.price) ? { price: item.price } : {}), ...(nonblank(item.description) ? { description: item.description } : {}) } });
   }
   return {
-    site: { ...(usesOwnLook(site) ? { ownLook: true, header } : {}), ...headerBrand(site), tagline: site.identity.tagline?.trim() || '',
+    site: { ...(usesOwnLook(site) ? { ownLook: true } : {}), ...(header && { header }), menu: headerMenu(pages), ...headerBrand(site), tagline: site.identity.tagline?.trim() || '',
       nav: topLevelLinks(pages) },
     library: { site: String(site.id), images }, problems,
   };

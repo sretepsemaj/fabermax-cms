@@ -12,7 +12,7 @@ status: current
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
 | `index.ts` | Current | DES-HOM-1, DES-MOT-1, DES-PRT-2, DES-TPL-1, DES-TPL-5 | Public declarations and rendering |
-| `doors.ts` | Current | DES-HOM-2, DES-PRT-2 | Strict independent photo/link resolution and static one-to-four door rendering with Home chrome |
+| `doors.ts` | Current | DES-HOM-2..3, DES-PRT-2 | Strict independent photo/link resolution and static one-to-four door rendering with Home chrome, centred text-colour title and accent action |
 | `own.ts` | Current | DES-HOM-1, DES-MOT-1, DES-PRT-2 | OwnHomeContent/OwnHomeSlide, isolated optional words, responsive styles and rendering |
 
 Featured callers retain their exact validation, markup, CSS, payload and script bytes.

@@ -12,6 +12,7 @@ See [test organization](../../README.md) and [importer requirements](../../../ap
 | Entry | Purpose |
 |---|---|
 | `test_picture_first_shop.py` | Product sizes/prices, empty-shop provenance, aliases, title advice and hub precedence |
+| `test_header_menu.py` | DES-MNU-1 saved-source import and persisted Home/other menu fields |
 | `test_picture_first.py` | Existing source fidelity and exact address mapping |
 | `test_fidelity_corrections.py` | Structural omissions, descriptions and long prose |
 | `test_sentence_import.py` | Sentence-link mapping and real drawing |

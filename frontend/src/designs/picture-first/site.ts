@@ -1,4 +1,5 @@
 import { applyOwnLook } from './parts/look/index.ts';
+import { applyHeaderStyles } from './parts/header/settings.ts';
 import { addressLogo } from './parts/header/index.ts';
 import type { LookHeader } from './parts/header/lettering.ts';
 import { footerDisplay, type FooterOptions } from './parts/footer/index.ts';
@@ -62,7 +63,7 @@ export async function renderSitePage(input: {
       const title = [cmsPage.seo_title, input.site.seo_defaults?.title, cmsPage.title, site.name].find(nonblank)!;
       html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`);
     }
-    return { kind: 'page', status: 200, html: applyOwnLook(html, input.site, site.header, input.href) };
+    return { kind: 'page', status: 200, html: applyHeaderStyles(applyOwnLook(html, input.site, site.header, input.href), site) };
   };
   try {
     if (!page) {

@@ -13,7 +13,7 @@ and persistence. The shared writer and prepared visitor/export gate remain the m
 |---|---|
 | `__init__.py` | Package |
 | `specs.py` | Page, media and document write specifications |
-| `picture_first.py` | Source-led collection, navigation and exact destination mapping |
+| `picture_first.py` | Source-led collection, navigation and exact destination mapping; omit the Home menu place even when a link resolves through an alias |
 | `picture_first_shop.py` | Positive product prices, trailing sizes and missing-title advice |
 | `picture_first_home.py` | Named Home doorways, captions and outside website stories |
 | `picture_first_content.py` | Existing drawable story, image and contact sections |

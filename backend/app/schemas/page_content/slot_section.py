@@ -17,7 +17,6 @@ from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS, CUSTOM_LAYOUT
 from app.cms.slot_layouts.css import MAX_CSS, scoped_css
 from app.cms.slot_layouts.headings import heading_tree
 from app.cms.slot_layouts.html import MAX_SOURCE, compile_layout
-from app.cms.slot_layouts.values import check_values
 
 from ._common import SectionBase, StrictModel
 
@@ -151,6 +150,10 @@ class SlotSection(SectionBase):
             name: value for name, value in self.content.values.items() if name in known
         }
         # A built-in layout's card names the fields in messages ("Card link" rather than "Link").
+        # The value checker uses the shared SectionAction/SectionImage models.
+        # Resolve it at validation time, not while the schema package is loading.
+        from app.cms.slot_layouts.values import check_values
+
         self.content.values = check_values(values, compiled.slots, builtin.field_label if builtin is not None else None)
         if self.layout == "slot_section.contact_visit":
             # Contact destinations have a meaning beyond the shared safe-link kind.

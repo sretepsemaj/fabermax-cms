@@ -46,7 +46,7 @@ const summary = empty
 					{rows.map(({ item, child, first, last, group }) => (
 						<li class={`flex flex-wrap items-center gap-2 px-3 py-2 ${child ? 'ps-10' : ''}`}>
 							<label class="flex min-w-0 flex-1 items-center gap-2 text-sm">
-								<input type="checkbox" name="page_ids" value={String(item.page_id)} disabled={group} />
+								<input type="checkbox" name="page_ids" value={String(item.page_id)} disabled={group || item.template === 'home'} />
 								<span class={group ? 'font-semibold' : ''}>{item.label}{group ? ' ▾' : ''}</span>
 								{item.published ? null : <span class="text-xs text-[var(--site-color-text-muted)]">({t('admin.pages.menu.draft', 'draft')})</span>}
 							</label>

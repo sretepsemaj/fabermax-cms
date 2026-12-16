@@ -15,6 +15,7 @@ LayoutPreset = Literal[
     "stacked-centered",
     "theme_inline_split",
     "brand_action",
+    "picture-first",
 ]
 
 DEFAULT_LAYOUT_PRESET: LayoutPreset = "logo-site-inline-split"

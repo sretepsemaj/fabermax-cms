@@ -7,7 +7,6 @@ import { getHeaderNavSettings } from '../../headerNav/public/api';
 import { getFooterSettings } from '../../footer/public/api';
 import { getSsrApiBaseUrl } from '../../../lib/ssr';
 import { fromSitePath, withoutBasePath, withBasePath } from '../../../lib/publicPath';
-import { usesOwnLook } from '../../../designs/picture-first/parts/look/index';
 import { renderSitePage } from '../../../designs/picture-first/site';
 import { galleryForAll } from '../../../designs/picture-first/gallery';
 import { renderNotFound } from '../../../designs/picture-first/templates/not-found';
@@ -63,7 +62,7 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
       } } : {}) })),
       Promise.resolve().then(() => getAllMedia({ apiBaseUrl })),
       Promise.resolve().then(() => getFooterSettings({ apiBaseUrl })),
-      Promise.resolve().then(() => usesOwnLook(site) ? getHeaderNavSettings({ apiBaseUrl }) : undefined),
+      Promise.resolve().then(() => getHeaderNavSettings({ apiBaseUrl })),
     ]);
     if (loadedHeader.status === 'fulfilled') header = loadedHeader.value;
     if (loadedFooter.status === 'fulfilled') footer = loadedFooter.value;

@@ -1,0 +1,43 @@
+---
+// Header settings: folding cards, closed at first, each showing what it holds on its bar,
+// with Save in a bar that stays at the bottom. A card for choosing a whole header style
+// (a template, paired with a footer) is meant to go first, above Layout, when it exists.
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminSaveBar from '../../../../components/admin/actions/SaveBar.astro';
+import AdminFoldAll from '../../../../components/admin/layout/FoldAll.astro';
+
+import type { HeaderNavSettings } from '../../core/types';
+import HeaderNavLayoutSection from './HeaderNavLayoutSection.astro';
+import HeaderNavBrandSection from './HeaderNavBrandSection.astro';
+import HeaderNavNavigationSection from './HeaderNavNavigationSection.astro';
+import HeaderNavBorderSection from './HeaderNavBorderSection.astro';
+
+type Props = {
+	headerNav: HeaderNavSettings;
+	t: (key: string, fallback: string) => string;
+};
+
+const { headerNav, t } = Astro.props;
+---
+
+<AdminFoldAll />
+
+<form id="header_nav_form" class="grid gap-6" method="POST" action="/admin/action/header-nav/save">
+	<AdminCard>
+		<HeaderNavLayoutSection headerNav={headerNav} t={t} />
+	</AdminCard>
+
+	<AdminCard>
+		<HeaderNavBrandSection headerNav={headerNav} t={t} />
+	</AdminCard>
+
+	<AdminCard>
+		<HeaderNavNavigationSection headerNav={headerNav} t={t} />
+	</AdminCard>
+
+	<AdminCard>
+		<HeaderNavBorderSection headerNav={headerNav} t={t} />
+	</AdminCard>
+
+	<AdminSaveBar buttonText={t('admin.header_nav.actions.save', 'Save header')} />
+</form>

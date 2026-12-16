@@ -1,3 +1,4 @@
+import type { MenuGroup } from '../parts/menu/header-menu.ts';
 import type { LookHeader } from '../parts/header/lettering.ts';
 import { PICTURE_FIRST_CURVE } from "../motion/curve.ts";
 import base from './base.css.ts';
@@ -14,6 +15,7 @@ export interface SkinSite {
   tagline: string;
   ownLook?: boolean;
   header?: LookHeader;
+  menu?: readonly MenuGroup[];
   nav: readonly { label: string; path: string }[];
   /** The site's logo, shown in place of the name in every header. */
   logo?: { src: string; alt: string };
