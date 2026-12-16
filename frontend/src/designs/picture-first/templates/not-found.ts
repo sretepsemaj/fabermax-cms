@@ -1,3 +1,4 @@
+import { applyHeaderStyles } from '../parts/header/settings.ts';
 import { addressLogo, sharedHeader } from '../parts/header/index.ts';
 import { sharedFooter, footerDisplay, type FooterOptions } from '../parts/footer/index.ts';
 import type { SiteConfig } from '../../../features/siteConfig/core/types.ts';
@@ -26,5 +27,5 @@ export function renderNotFound(input: {
     .not-found h1 { font-size: clamp(24px, 4vw, 40px); }
     .not-found a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
   `);
-  return applyOwnLook(pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found</title><style>${css}</style></head><body class="g-body">${sharedHeader(site, input.path)}<main class="not-found"><h1>Page not found</h1><a href="/">Home</a></main>${sharedFooter(site)}</body></html>`, { href: input.href }), input.site, site.header, input.href);
+  return applyHeaderStyles(applyOwnLook(pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found</title><style>${css}</style></head><body class="g-body">${sharedHeader(site, input.path)}<main class="not-found"><h1>Page not found</h1><a href="/">Home</a></main>${sharedFooter(site)}</body></html>`, { href: input.href }), input.site, site.header, input.href), site);
 }

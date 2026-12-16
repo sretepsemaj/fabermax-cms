@@ -7,6 +7,8 @@ status: current
 # frontend/src/designs/picture-first/skin/
 
 **Status:** Current
+
+`SkinSite.menu` carries the header’s public two-level menu. `nav` remains the unchanged top-level list consumed by the footer and original header.
 **Spec:** [Five-screen page designs](../../designs.md)
 
 | Entry | Status | Clauses | Purpose |

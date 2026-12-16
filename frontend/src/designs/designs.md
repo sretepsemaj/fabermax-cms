@@ -42,7 +42,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
 | [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 2 Planned |
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
-| [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Planned |
+| [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 5 Current, 2 Planned |
 
 ## Screens
 
@@ -1086,7 +1086,7 @@ MUST need changes only in that part's folder, its admin feature and their tests.
 header and footer had become two small functions in one skin file, the look a third file restyling
 everything, and the menu a fourth, so a footer setting had nowhere to land.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/header/index.ts` `headerBrand`, `sharedHeader`, `homeHeader`; `frontend/src/designs/picture-first/parts/header/lettering.ts` `ownHeaderCss`; `frontend/src/designs/picture-first/parts/footer/index.ts` `footerDisplay`, `sharedFooter`, `homeFooter`; `frontend/src/designs/picture-first/parts/menu/index.ts` `topLevelLinks`, `relatedPages`, `galleryChildren`, `homeFallback`, `renderContentNavigation`; `frontend/src/designs/picture-first/parts/look/index.ts` `usesOwnLook`, `applyOwnLook` · Verified by: `frontend/tests/designs/picture-first/parts-ownership.test.mjs` "DES-PRT-1: settings reads stay in their owning production part" (syntax-tree checks and negative examples, including live and export readers).
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/header/index.ts` `headerBrand`, `sharedHeader`, `homeHeader`; `frontend/src/designs/picture-first/parts/header/lettering.ts` `ownHeaderCss`; `frontend/src/designs/picture-first/parts/footer/index.ts` `footerDisplay`, `sharedFooter`, `homeFooter`; `frontend/src/designs/picture-first/parts/menu/index.ts` `topLevelLinks`, `relatedPages`, `galleryChildren`, `homeFallback`, `renderContentNavigation`; `frontend/src/designs/picture-first/parts/menu/header-menu.ts` `headerMenu`, `renderMenu`; `frontend/src/designs/picture-first/parts/look/index.ts` `usesOwnLook`, `applyOwnLook` · Verified by: `frontend/tests/designs/picture-first/parts-ownership.test.mjs` "DES-PRT-1: settings reads stay in their owning production part" (syntax-tree checks and negative examples, including live and export readers).
 
 ### DES-PRT-2
 
@@ -1098,7 +1098,7 @@ for a variant it names, such as Home's compact footer (DES-FTR-2).
 
 *Why:* one header and one footer for every page means a setting changes every page at once.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/home/own.ts` `renderOwnHome`; `frontend/src/designs/picture-first/templates/home/doors.ts` `renderDoorways`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`, `renderMediaPiece`; `frontend/src/designs/picture-first/templates/media/all.ts` `renderGalleryGrid`, `renderMediaAll`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Verified by: `frontend/tests/designs/picture-first/parts-documents.test.mjs` "DES-PRT-2: complete Vite site and export documents match the untouched base"; `frontend/tests/designs/picture-first/parts-ownership.test.mjs` "DES-PRT-2: templates compose chrome and old entry points reference the part functions".
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/home/own.ts` `renderOwnHome`; `frontend/src/designs/picture-first/templates/home/doors.ts` `renderDoorways`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`, `renderMediaPiece`; `frontend/src/designs/picture-first/templates/media/all.ts` `renderGalleryGrid`, `renderMediaAll`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Verified by: `frontend/tests/designs/picture-first/parts-documents.test.mjs` "DES-PRT-2: complete Vite site and export documents match the untouched base and authorized parts"; `frontend/tests/designs/picture-first/parts-ownership.test.mjs` "DES-PRT-2: templates compose chrome and old entry points reference the part functions".
 
 ## Header, footer and menu
 
@@ -1117,7 +1117,7 @@ its own look.
 
 *Why:* the operator changed the header in the admin and the site did not change.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/header/index.ts` `measuredHeader`, `sharedHeader`, `homeHeader`; `frontend/src/designs/picture-first/parts/header/settings.ts` `applyHeaderStyles`; frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `frontend/src/features/headerNav`, `frontend/src/features/pages/public`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/header-menu.test.mjs` (five screens, motion, native menus and grid switch); `frontend/tests/features/pages/public/pictureFirst.test.ts` (real adapter, guards and snapshot path); `frontend/tests/designs/picture-first/parts-documents.test.mjs` (every page family and export).
 
 ### DES-FTR-1
 
@@ -1159,7 +1159,7 @@ page. The import MUST NOT put Home in the menu.
 and said Home is never in the menu, and Picture First showed it anyway; a menu entry for Home is
 usually redundant but some owners want it.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/menu/header-menu.ts` `headerMenu`; `frontend/src/designs/picture-first/parts/header/index.ts` `measuredHeader`; frontend/src/pages/admin/action/pages/update.ts (POST); frontend/src/features/pages/admin/components/editPage/PageSettingsSection.astro; backend/app/services/site_import/apply/picture_first.py (build_picture_first_spec) · Spans: `frontend/src/pages/admin`, `frontend/src/features/pages/admin`, `frontend/src/features/menu`, `backend/app/services/menu`, `backend/app/services/cms_pages`, `backend/app/services/site_import/apply` · Verified by: `frontend/tests/features/pages/admin/draws-editor.test.mjs` (compiled editor and real action); `backend/tests/api/endpoints/admin/menu/test_read.py` (saved Home choices); `backend/tests/services/site_import/test_header_menu.py` (saved-source imports with a root link or alias); `frontend/tests/designs/picture-first/header-menu.test.mjs`.
 
 ### DES-MNU-2
 
@@ -1173,7 +1173,7 @@ indented under their parent. The admin's help for "Show under" MUST describe thi
 *Why:* Classic had dropdowns and Picture First dropped child pages from the header; every setting
 Classic honoured must work in Picture First.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/menu/header-menu.ts` `headerMenu`, `renderMenu`; `frontend/src/designs/picture-first/parts/menu/styles.ts` `menuStyles`; backend/app/services/menu/levels.py (in_menu, read_levels); frontend/src/features/pages/admin/components/editPage/PageSettingsSection.astro · Spans: `backend/app/services/menu`, `backend/app/services/cms_pages`, `frontend/src/features/pages/admin`, `frontend/src/features/menu` · Verified by: `frontend/tests/designs/picture-first/header-menu.test.mjs` (hover, focus, native toggle and folded children; labels, order, absence and promotion); `backend/tests/api/endpoints/admin/menu/test_read.py`.
 
 ### DES-HOM-3
 
@@ -1186,7 +1186,7 @@ the button still all lead to the door's link.
 *Why:* the door titles were left-aligned and, being links, took the accent colour, which looked like
 a mistake on Joyce's site.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/home/doors.ts` `renderDoorways` · Verified by: `frontend/tests/designs/picture-first/doorways-grid.test.mjs` (title and button centres, colours and destinations, with both looks on all five screens).
 
 ### DES-KEEP-1
 
@@ -1201,4 +1201,4 @@ after the step, byte for byte.
 *Why:* Mary's live site was published from Picture First while it ignored most settings; her stored
 header and footer settings were never seen, and honouring them must not change her site.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/header/settings.ts` `usesMeasuredHeader`; `frontend/src/designs/picture-first/parts/header/index.ts` `sharedHeader`, `homeHeader`; backend/app/utils/scripts/keep_picture_first_look.py (preserve, main); frontend/src/features/headerNav/core/layoutPresets.ts (HEADER_NAV_LAYOUT_PRESETS) · Spans: `backend/app/utils/scripts`, `backend/app/schemas`, `frontend/src/features/headerNav`, `frontend/src/features/export` · Verified by: `backend/tests/utils/scripts/test_keep_picture_first_look.py` (dry run, explicit changes, refusal, idempotence and isolation); `frontend/tests/designs/picture-first/keep-documents.test.mjs` (complete sealed Vite documents after the operator command, including exports and 404).

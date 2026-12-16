@@ -16,6 +16,8 @@ make test-postgres   # the same suite on Postgres (fabermax_cms_test)
 No server is needed; tests call the app directly. They never touch
 `backend/data/app.db`.
 
+For the Picture First header/menu stage, run `tests/utils/scripts/test_keep_picture_first_look.py`, `tests/services/site_import/test_header_menu.py` and `tests/api/endpoints/admin/menu/test_read.py` with pytest. The complete-document comparison invokes the operator command separately from `frontend/tests/designs/picture-first/keep-documents.test.mjs`.
+
 ## Where things live
 
 | Folder | What it holds |

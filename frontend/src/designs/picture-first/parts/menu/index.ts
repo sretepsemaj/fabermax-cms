@@ -4,18 +4,18 @@ import { escape } from '../escape.ts';
 
 /** @clause DES-SUB-1 */
 export interface ContentNavigation { label: string; path: string; current: boolean }
-const order = (a: CmsPage, b: CmsPage) => (a.nav_order ?? Infinity) - (b.nav_order ?? Infinity) || a.id - b.id;
+export const menuOrder = (a: CmsPage, b: CmsPage) => (a.nav_order ?? Infinity) - (b.nav_order ?? Infinity) || a.id - b.id;
 export const menuLabel = (page: CmsPage): string => nonblank(page.nav_label) ? page.nav_label : page.title;
 
 /** @clause DES-CMS-1, DES-PKG-1, DES-PRT-1 */
 export function topLevelLinks(pages: CmsPage[]): { label: string; path: string }[] {
-  return pages.filter(page => page.published && page.show_in_nav && page.nav_parent_id == null).sort(order)
+  return pages.filter(page => page.published && page.show_in_nav && page.nav_parent_id == null).sort(menuOrder)
     .map(page => ({ label: menuLabel(page), path: page.path }));
 }
 
 /** @clause DES-PRT-1 */
 export function homeFallback(pages: CmsPage[]): CmsPage | undefined {
-  return [...pages].sort(order).find(page => page.template === 'media' && page.nav_parent_id == null);
+  return [...pages].sort(menuOrder).find(page => page.template === 'media' && page.nav_parent_id == null);
 }
 
 export const isGalleryChild = (child: CmsPage, parent: CmsPage): boolean =>
@@ -23,13 +23,13 @@ export const isGalleryChild = (child: CmsPage, parent: CmsPage): boolean =>
 
 /** @clause DES-PRT-1 */
 export function galleryChildren(pages: CmsPage[], parent: CmsPage): CmsPage[] {
-  return pages.filter(child => isGalleryChild(child, parent)).sort(order);
+  return pages.filter(child => isGalleryChild(child, parent)).sort(menuOrder);
 }
 
 /** @clause DES-PRT-1, DES-SUB-1 */
 export function relatedPages(pages: CmsPage[], page: CmsPage): { navigation?: ContentNavigation[] } {
   const parent = pages.find(candidate => candidate.id === page.nav_parent_id) ?? page;
-  const children = pages.filter(child => child.nav_parent_id === parent.id && child.show_in_nav).sort(order);
+  const children = pages.filter(child => child.nav_parent_id === parent.id && child.published && child.show_in_nav).sort(menuOrder);
   return children.length ? { navigation: [parent, ...children].map(entry => ({
     label: menuLabel(entry), path: entry.path, current: entry.id === page.id,
   })) } : {};

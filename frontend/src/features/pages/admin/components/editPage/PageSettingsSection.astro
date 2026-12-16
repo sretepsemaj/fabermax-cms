@@ -22,12 +22,12 @@ const isHomePage = page.template === 'home';
 const settingsSummary = [
 	page.published ? t('admin.pages.edit.summary.published_value', 'Published') : t('admin.pages.edit.summary.draft_value', 'Draft'),
 	page.path,
-	isHomePage ? '' : page.show_in_nav ? t('admin.pages.edit.summary.in_menu', 'In the menu') : t('admin.pages.edit.summary.not_in_menu', 'Not in the menu'),
+	page.show_in_nav ? t('admin.pages.edit.summary.in_menu', 'In the menu') : t('admin.pages.edit.summary.not_in_menu', 'Not in the menu'),
 ].filter(Boolean).join(' · ');
 ---
 
 <AdminSection
-	collapsible
+	collapsible={!isHomePage}
 	cardKey="page-settings"
 	summary={settingsSummary}
 	title={t('admin.pages.edit.settings.title', 'Page settings')}
@@ -84,7 +84,7 @@ const settingsSummary = [
 			forId="nav_parent_id"
 			help={menuParents.hasChildren
 				? t('admin.pages.edit.settings.nav_parent_has_children', 'Other pages sit under this one in the navigation, so it stays at the top.')
-				: t('admin.pages.edit.settings.nav_parent_help', 'Puts this page in a dropdown under another page in the navigation, such as Jewelry > Earrings.')}
+				: t('admin.pages.edit.settings.nav_parent_folded_help', 'Shows this page in a dropdown under its parent. In the folded Menu it is indented below the parent.')}
 		>
 			<AdminSelect id="nav_parent_id" disabled={menuParents.hasChildren}>
 				<option value="">{t('admin.pages.edit.settings.nav_parent_none', 'Top level')}</option>
@@ -115,20 +115,16 @@ const settingsSummary = [
 				checked={page.published}
 				hiddenFalse={false}
 			/>
-			{isHomePage ? (
-				<p class="text-sm text-[var(--site-color-text-muted)]">
-					{t('admin.pages.edit.settings.home_nav_note', 'Home does not appear in navigation. The site title and logo link to it automatically.')}
-				</p>
-			) : (
-				<ToggleRow
-					id="show_in_nav"
-					name="show_in_nav"
-					label={t('admin.pages.edit.settings.show_in_nav', 'Show in navigation')}
-					help={t('admin.pages.edit.settings.show_in_nav_help', 'Adds this page to the site navigation using the nav label or title.')}
-					checked={page.show_in_nav}
-					hiddenFalse={false}
-				/>
-			)}
+			<ToggleRow
+				id={`show_in_nav-${page.id}`}
+				name="show_in_nav"
+				label={t('admin.pages.edit.settings.show_in_nav', 'Show in navigation')}
+				help={isHomePage
+					? t('admin.pages.edit.settings.home_menu_help', 'The site name or logo always links to Home, even when this is off.')
+					: t('admin.pages.edit.settings.show_in_nav_help', 'Adds this page to the site navigation using the nav label or title.')}
+				checked={page.show_in_nav ?? false}
+				hiddenFalse={false}
+			/>
 		</div>
 	</div>
 	<div class="border-t border-[var(--admin-color-field-border)] pt-4">

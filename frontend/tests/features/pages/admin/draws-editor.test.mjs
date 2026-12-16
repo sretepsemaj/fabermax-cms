@@ -9,7 +9,7 @@ import { createServer } from 'vite';
 import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
 
 // Real components, backend metadata and action route. No live network/database.
-test('DES-ALL-3: compiled editors offer drawn controls recursively and preserve Classic', {timeout:240000}, async()=>{
+test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and preserve Classic', {timeout:240000}, async()=>{
  const tmp=mkdtempSync('/tmp/draws-editor-'),root=join(tmp,'frontend');
  cpSync(fileURLToPath(new URL('../../../../',import.meta.url)),root,{recursive:true,filter:p=>!['node_modules','dist','.astro','.git'].includes(p.split('/').at(-1))});
  mkdirSync(join(tmp,'home'));mkdirSync(join(root,'.offer-src/pages'),{recursive:true});
@@ -76,6 +76,8 @@ test('DES-ALL-3: compiled editors offer drawn controls recursively and preserve 
    }
    let content=await submit(template);
    if(template==='home'){
+    const toggle=page.getByRole('checkbox',{name:'Show in navigation',exact:true});
+    for(const on of [true,false]){await toggle.setChecked(on);await submit(template);assert.equal(state.saved.show_in_nav,on);assert.equal(state.saved.path,'/');}
     const values=content.sections[0].content.values;
     assert.equal(values.photos[0].photo.alt,'Saved alt');assert.equal(values.photos[0].title,'Drawn title');
     if(pf){assert.deepEqual(Object.keys(values),['photos']);assert.deepEqual(Object.keys(values.photos[0]).sort(),['label','photo','title']);assert.deepEqual(Object.keys(content.sections[1].content.values),['action']);assert.equal(await page.getByText("Picture First doesn't show this section; remove it or replace it.",{exact:true}).count(),1);assert.deepEqual(await page.locator('[data-section-id="cta"] [data-slot-link-kind]').evaluate(e=>[...e.options].map(o=>o.value)),['','page']);}

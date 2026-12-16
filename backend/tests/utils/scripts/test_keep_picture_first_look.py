@@ -1,0 +1,55 @@
+"""DES-KEEP-1: plan, refusal and commit against a disposable installation."""
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import select
+
+from app.models import CmsPage, HeaderNavSettings, Site, SiteConfig
+from app.schemas.header_nav import HeaderNavReplace
+from app.utils.scripts.keep_picture_first_look import main
+
+
+def seed(db, slug, design):
+    site = Site(slug=slug, name=slug, public_id=str(uuid4()))
+    db.add(site)
+    db.flush()
+    db.add(SiteConfig(site_id=site.id, identity_json={'page_design': design}, theme_json={}, seo_defaults_json={}))
+    header = HeaderNavSettings(site_id=site.id, **HeaderNavReplace().model_dump())
+    db.add(header)
+    db.commit()
+    return header
+
+
+@pytest.mark.parametrize('clause', ['DES-KEEP-1'])
+def test_changes_only_requested_site(db, capsys, clause):
+    header = seed(db, 'kept', 'picture_first')
+    other = seed(db, 'classic', 'classic')
+    def snapshot():
+        db.expire_all()
+        return [tuple(getattr(h, col.name) for col in HeaderNavSettings.__table__.columns)
+                for h in db.scalars(select(HeaderNavSettings).order_by(HeaderNavSettings.id))]
+    before = snapshot()
+    for slug in ['unknown', 'classic']:
+        assert main(['--site', slug, '--apply']) != 0
+        assert snapshot() == before
+    for apply in [False, True]:
+        assert main(['--site', 'kept'] + (['--apply'] if apply else [])) == 0
+        out = capsys.readouterr().out
+        assert 'header.layout_preset: logo-site-inline-split -> picture-first' in out
+        assert 'header.sticky: True -> False' in out
+        if not apply:
+            assert snapshot() == before
+    after = snapshot()
+    assert header.layout_preset == 'picture-first' and header.sticky is False
+    assert other.layout_preset == 'logo-site-inline-split' and before[-1] == after[-1]
+    assert main(['--site', 'kept', '--apply']) == 0
+    assert snapshot() == after and '0 changes' in capsys.readouterr().out
+
+
+def test_blocker_before_mutation(db):
+    header = seed(db, 'unrepresentable', 'picture_first')
+    db.add(CmsPage(site_id=header.site_id, title='Home', path='/', template='home', published=True, show_in_nav=True))
+    db.commit()
+    assert main(['--site', 'unrepresentable', '--apply']) != 0
+    db.refresh(header)
+    assert header.layout_preset == 'logo-site-inline-split'

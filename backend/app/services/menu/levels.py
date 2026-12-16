@@ -1,6 +1,6 @@
 """The menu's two levels, read from the pages and written back in order.
 
-A page is in the menu when it shows in it and is not Home. It sits under
+A page is in the menu when its owner includes it. It sits under
 its parent when that parent is in the menu too; otherwise at the top, which
 is how the public header draws it.
 """
@@ -38,7 +38,7 @@ def site_pages_db(db: Session) -> list[CmsPage]:
 
 
 def in_menu(page: CmsPage) -> bool:
-    return page.show_in_nav and page.template != HOME_TEMPLATE
+    return page.show_in_nav
 
 
 def _menu_order(page: CmsPage) -> tuple[bool, int, str]:

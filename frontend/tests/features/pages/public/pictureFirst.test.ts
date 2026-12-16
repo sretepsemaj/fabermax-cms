@@ -8,9 +8,10 @@ import { createServer } from 'vite';
 const root = resolve(import.meta.dirname, '../../../../');
 const fixture = JSON.parse(readFileSync(root + '/tests/designs/fixtures/mary/cms.json', 'utf8'));
 
-test('DES-SWT-1/2 production gates, loading, head and strict visitor export results', { timeout: 20000 }, async () => {
+test('DES-HDR-2 DES-SWT-1/2 production gates, loading, head and strict visitor export results', { timeout: 20000 }, async () => {
   const cacheDir = mkdtempSync(tmpdir() + '/picture-first-');
   const modules = new Map([
+    [root + '/src/features/headerNav/public/api', "export const getHeaderNavSettings = async o => {globalThis.__pictureTest.load('header',o); return {sticky:true}}"],
     [root + '/src/features/pages/public/pictureFirstCopies', 'export const pictureFirstCopies = () => ({save() {}, read: async () => null}); export const copyFailure = () => {}'],
     [root + '/src/features/footer/public/api', 'export const getFooterSettings = async () => ({show_site_name:true})'],
     [root + '/src/features/pages/public/api', "export const getCmsPages = o => globalThis.__pictureTest.load('pages', o)"],
@@ -47,6 +48,7 @@ test('DES-SWT-1/2 production gates, loading, head and strict visitor export resu
       assert.equal(response.status, 200); assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8');
       assert.equal(await response.text(), '<html>ok</html>');
     }
+    assert.equal(calls.filter(([name])=>name==='header').length,3); assert.equal(input.header.sticky,true);
     assert.equal(input.path, '/about'); assert.deepEqual(input.media, fixture.media);
     assert.equal(input.page.canonical, 'https://visitor/base/about/');
     assert.equal(input.href('/pastels'), '/base/pastels'); assert.equal(input.imageUrl('/media/a'), '/base/media/a');
@@ -54,7 +56,7 @@ test('DES-SWT-1/2 production gates, loading, head and strict visitor export resu
     for (kind of ['not_found', 'classic']) await assert.rejects(pictureFirstResponse(astro, site, '/about'), (error: any) => {
       assert.equal(error.issue.location, '/about'); assert.equal(error.issue.code, 'picture_first_page'); return true;
     });
-    for (failure of ['pages', 'media', 'render']) {
+    for (failure of ['pages', 'media', 'header', 'render']) {
       await assert.rejects(pictureFirstResponse(astro, site, '/about'), /PICTURE_FIRST_EXPORT_ISSUE /);
       // Previews and unrelated prerender retain the previous null compatibility gate.
       logs = [];

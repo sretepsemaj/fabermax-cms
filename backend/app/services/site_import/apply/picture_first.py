@@ -107,7 +107,8 @@ def build_picture_first_spec(plan: ImportPlan, *, contact_email: str | None = No
     for page in pages:
         spec.not_moved.extend(page.not_moved)
         destination = spec.destinations[page.path]
-        nav = navigation.get(destination)
+        # A source link or alias to Home is deliberately not imported as a menu entry.
+        nav = None if destination == "/" else navigation.get(destination)
         parent = None
         order = nav[0] if nav else None
         template = "content"

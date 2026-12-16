@@ -21,9 +21,9 @@ function joyce(mode, own, logo) {
 }
 
 /** Each digest covers unmodified UTF-8 document bytes produced by Vite SSR. */
-export async function partDocuments() {
+export async function partDocuments({root=fileURLToPath(new URL('../../../',import.meta.url)), recordDocument} = {}) {
   const cacheDir = mkdtempSync(join(tmpdir(),'parts-vite-'));
-  const server = await createServer({root:fileURLToPath(new URL('../../../',import.meta.url)),base:'/folio/',envFile:false,configFile:false,cacheDir,server:{middlewareMode:true,watch:null,hmr:false,ws:false}});
+  const server = await createServer({root,base:'/folio/',envFile:false,configFile:false,cacheDir,server:{middlewareMode:true,watch:null,hmr:false,ws:false}});
   try {
     const load = path => server.ssrLoadModule('/src/'+path+'.ts');
     const {renderSitePage} = await load('designs/picture-first/site');
@@ -39,7 +39,7 @@ export async function partDocuments() {
     for (const [label,data] of cases) {
       const saved = structuredClone(data), paths = requiredPictureFirstPaths(data);
       const out = documents[label] = {paths};
-      const record = (key,html) => { assert.ok(html.startsWith('<!doctype html>')); out[key] = createHash('sha256').update(html).digest('hex'); };
+      const record = (key,html) => { assert.ok(html.startsWith('<!doctype html>')); recordDocument?.(label,key,html,data); out[key] = createHash('sha256').update(html).digest('hex'); };
       for (const path of [...paths,'/absent']) {
         const input = {...data,href,imageUrl:href,path};
         if (path === '/absent') record('site '+path, renderNotFound(input));

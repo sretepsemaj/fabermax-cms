@@ -34,15 +34,15 @@ Admin selectors use the designs wrapper, not Classic's font-loading code.
 Fonts and original per-family licences live in `frontend/public/fonts/`; published pages and
 exports use only local URLs. See that folder's README for acquisition, weights and provenance.
 
-Header preset mapping (own Look only): `logo-site-center-links-below-center` and
-`stacked-centered` centre the name with links below; `logo-site-inline-split`,
-`logo-left-links-below-site-left`, `theme_inline_split`, `brand_action`, and unknown stored
-presets use left name with links beside it. Brand sm/md/lg/xl = 1/1.25/1.5/1.75rem;
+Header geometry and lettering now follow the saved controls for either look. The six Classic
+layouts select split, adjacent lanes, centred brand row, centred stack, page-gutter split or
+prominent brand with a last menu action. The explicit `picture-first` choice can preserve
+the old responsive header; see the operator instructions in the backend README. Brand sm/md/lg/xl = 1/1.25/1.5/1.75rem;
 normal/medium/semibold/bold = 400/500/600/700; narrow/normal/wide spacing = -.01/0/.08em;
 tight/normal/wide link gaps = 12/20/32px. Nav size sm/md/lg = .875/1/1.125rem.
 Brand case is always none; menu none retains the supplied words. Home adds the same native
 Menu header without changing slide data, motion scripts, pictures or action destination.
-Live/preview load header settings only for own Look; the export checker and build use snapshot header_nav.
+Opted-in live/preview draws load header settings for either look; the export checker and build use snapshot header_nav.
 
 Portable Picture First package, including `renderMediaPiece`, `MediaPieceContent`,
 `pieceNeighbours` and `mediaPieceTemplate` in templates/media; `Piece` includes an
