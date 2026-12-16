@@ -18,6 +18,7 @@ import type { AdminMediaImageItem } from '../../../core/types';
 import type { SiteProfile } from '../../../../siteProfile/core/types';
 
 type Props = {
+	pictureFirst?: boolean;
 	items: AdminMediaImageItem[];
 	total: number;
 	filters: LibraryFilters;
@@ -97,7 +98,7 @@ const collectionChoices = collectionOptions.length
 
 				<div class={PART}>
 					<AdminSection collapsible open cardKey="upload-where" title={t('admin.media.images.part.where', 'Where it goes')}>
-						<WhereItGoes roles={mediaRoleOptions} role={mediaRole} collections={collectionChoices} collection="" categories={categoryOptions} category="" t={t} />
+						<WhereItGoes pictureFirst={Astro.props.pictureFirst} roles={mediaRoleOptions} role={mediaRole} collections={collectionChoices} collection="" categories={categoryOptions} category="" t={t} />
 					</AdminSection>
 				</div>
 
@@ -117,7 +118,7 @@ const collectionChoices = collectionOptions.length
 						<AdminField label={t('admin.media.images.description', 'Description')} forId="description">
 							<AdminTextarea id="description" name="description" rows={3} />
 						</AdminField>
-						<AdminField label={t('admin.media.images.tags', 'Tags')} forId="tags" help={t('admin.media.images.tags_help', 'Separated by commas.')}>
+						<AdminField label={t('admin.media.images.tags', 'Tags')} forId="tags" help={Astro.props.pictureFirst ? 'Separated by commas. Picture First uses tags from stage 3.' : t('admin.media.images.tags_help', 'Separated by commas.')}>
 							<AdminInput id="tags" name="tags" type="text" />
 						</AdminField>
 					</AdminSection>

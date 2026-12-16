@@ -19,13 +19,14 @@ type ThemeField<Key extends string> = {
 };
 
 type Props = {
+	pictureFirst?: boolean;
 	layoutFields: Array<ThemeField<SiteThemeLayoutKey>>;
 	radiusFields: Array<ThemeField<SiteThemeRadiusKey>>;
 	spacing: ThemeSpacing;
 	t: (key: string, fallback: string) => string;
 };
 
-const { layoutFields, radiusFields, spacing, t } = Astro.props;
+const { pictureFirst, layoutFields, radiusFields, spacing, t } = Astro.props;
 const value = (fields: Array<ThemeField<string>>, key: string) => fields.find((field) => field.key === key)?.value ?? '';
 const summary = [
 	t(`admin.site_config.typography.spacing_${spacing}`, spacing),
@@ -39,7 +40,7 @@ const summary = [
 	cardKey="shapes"
 	summary={summary}
 	title={t('admin.site_config.components.title', 'Shapes and spacing')}
-	description={t('admin.site_config.components.description', 'Control shared component sizing and corner radius for cards, buttons, and form fields.')}
+	description={pictureFirst ? 'Picture First uses these spacing, layout and corner settings from stage 2.' : t('admin.site_config.components.description', 'Control shared component sizing and corner radius for cards, buttons, and form fields.')}
 >
 	<AdminField
 		label={t('admin.site_config.typography.spacing', 'Spacing')}

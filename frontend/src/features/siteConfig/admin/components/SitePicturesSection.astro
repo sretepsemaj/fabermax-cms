@@ -24,7 +24,7 @@ const summary = t(`admin.site_config.typography.pictures_${pictures}_short`, pic
 	<AdminField
 		label={t('admin.site_config.typography.pictures', 'Pictures')}
 		forId="scale_pictures"
-		help={t('admin.site_config.typography.pictures_help', 'How pieces sit in their frames. Whole never cuts a picture, best for paintings and art. Filled fills each frame and may cut the edges, best for jewelry and products.')}
+		help={site.identity.page_design === 'picture_first' ? 'Picture First uses this from stage 2. Its picture pages show the whole picture today.' : t('admin.site_config.typography.pictures_help', 'How pieces sit in their frames. Whole never cuts a picture, best for paintings and art. Filled fills each frame and may cut the edges, best for jewelry and products.')}
 	>
 		<AdminSelect id="scale_pictures" name="scale_pictures">
 			{THEME_PICTURES.map((value) => (

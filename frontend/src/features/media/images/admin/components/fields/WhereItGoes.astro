@@ -12,6 +12,7 @@ import type { MediaCategoryOptions, MediaCollectionOption } from '../../../../co
 import { GALLERY_ROLE, usedForLabel } from '../../usedFor';
 
 type Props = {
+	pictureFirst?: boolean;
 	roles: string[];
 	role: string;
 	collections: MediaCollectionOption[];
@@ -63,7 +64,7 @@ const known = (categories[collection] ?? []).some((option) => option.value === c
 			</div>
 		</AdminField>
 
-		<AdminField label={t('admin.media.images.detail_display_preset', 'Piece page layout')} forId="detail_display_preset">
+		<AdminField label={t('admin.media.images.detail_display_preset', 'Piece page layout')} forId="detail_display_preset" help={Astro.props.pictureFirst ? 'Picture First uses this preset from stage 3.' : undefined}>
 			<AdminSelect id="detail_display_preset" name="detail_display_preset">
 				{layouts.map((option) => <option value={option.value} selected={layout === option.value}>{option.label}</option>)}
 			</AdminSelect>

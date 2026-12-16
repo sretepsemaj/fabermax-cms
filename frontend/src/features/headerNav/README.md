@@ -11,5 +11,5 @@ status: current
 | Entry | Purpose |
 |---|---|
 | `core/` | Types, normalization and presets |
-| `admin/` | Editor and form payload |
+| `admin/` | Editor and form payload; the layout card explains Picture First’s responsive Menu when that design is selected |
 | `public/` | Public API reader and Classic layouts |

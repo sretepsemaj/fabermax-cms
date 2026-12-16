@@ -40,9 +40,9 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Links in text](#links-in-text) | DES-LNK-1 | 1 Current |
 | [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4, DES-GAL-5 | 3 Current |
 | [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
-| [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 2 Planned |
+| [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 1 Planned, 1 Current |
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
-| [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 5 Current, 2 Planned |
+| [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current |
 
 ## Screens
 
@@ -1044,6 +1044,7 @@ is honoured and every live site is drawn by Picture First, Classic is removed.
 | Page settings | `title`, `path`, `published`, `nav_label`, `nav_order`, `seo_title`, `seo_description` | honoured | — |
 | Page settings | `show_in_nav` | honoured, but Home too, against the admin's rule | 1 |
 | Page settings | `nav_parent_id` ("Show under") | child pages leave the header; no dropdowns | 1 |
+| Page settings | `show_children_as_dropdown` | honoured | 1 |
 | Page content | `show_page_header`, gallery `page_header`, `opens_as` | honoured | — |
 | Page content | every section kind the admin offers on any page | only the kinds in `draws.json` | 3 |
 | Picture details | `title`, `alt_text`, `description`, `price`, `size`, `materials`, `collection`, `category`, `slug`, `is_featured`, `sort_order` | honoured | — |
@@ -1067,7 +1068,7 @@ Picture First does with it.
 *Why:* the admin's own words ("Home does not appear in navigation", "controls the footer's layout")
 were true for Classic and false for Picture First, and no check noticed.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/draws.ts` `sectionDraws` (existing offered-section capability gate); frontend/src/features/siteConfig/admin/ssr.ts (loadAdminSiteConfig); frontend/src/features/siteConfig/admin/components/SitePage.astro (staged site settings); frontend/src/features/pages/admin/components/editPage/EditPage.astro (Home title and section capability help); frontend/src/features/media/images/admin/components/fields/WhereItGoes.astro (picture layout); frontend/src/features/headerNav/admin/components/HeaderNavLayoutSection.astro and frontend/src/features/footer/admin/components/FooterPage.astro (design-specific chrome help) · Spans: `frontend/src/features/siteConfig`, `frontend/src/features/pages/admin`, `frontend/src/features/media`, `frontend/src/features/headerNav`, `frontend/src/features/footer`, `frontend/src/pages/admin` · Verified by: `frontend/tests/features/siteConfig/settings-stage-table.test.mjs` (real site, header and footer parser results and captured page PATCH payloads checked against DES-SET-3); `frontend/tests/features/siteConfig/settings-stage-notes.test.mjs` (compiled admin callers and forms, staged controls, Home and Classic isolation); `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (retained saves).
 
 ## Parts
 
@@ -1134,7 +1135,7 @@ it with its thickness.
 *Why:* the operator set the footer to centred and nothing changed; Picture First drew only the
 name, the menu and the tagline.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/footer/index.ts` `sharedFooter`, `footerStyles`; `frontend/src/designs/picture-first/parts/footer/configured-styles.ts` `configuredStyles`; frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `frontend/src/features/footer`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/schemas` · Verified by: `frontend/tests/designs/picture-first/footer.test.mjs` (non-Home layouts, owner copy, geometry, switches, URLs and snapshot exports); `frontend/tests/features/export/picture-first.test.mjs` (export failure policy and live/preview fallback).
 
 ### DES-FTR-2
 
@@ -1146,7 +1147,7 @@ or copyright, so the pictures stay first.
 *Why:* Picture First's Home has always ended with a quiet row of links under the pictures; it
 should still follow the footer's settings rather than being a footer of its own.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/footer/index.ts` `homeFooter`, `footerStyles`; frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `frontend/src/features/footer`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/footer.test.mjs` (same settings on Featured, own-picture and doorways Home, visibility and real compact geometry); `frontend/tests/designs/picture-first/keep-documents.test.mjs` (complete Home documents and exports).
 
 ### DES-MNU-1
 
@@ -1210,4 +1211,4 @@ Mary, her copy in the tests' fixtures), against the pages as drawn before the st
 header, footer and menu settings were never seen, and honouring them must not change her site until
 the operator chooses to.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/header/settings.ts` `usesMeasuredHeader`; `frontend/src/designs/picture-first/parts/header/index.ts` `sharedHeader`, `homeHeader`; `frontend/src/designs/picture-first/parts/menu/header-menu.ts` `headerMenu`; backend/app/utils/scripts/keep_picture_first_look.py (preserve, main); frontend/src/features/headerNav/core/layoutPresets.ts (HEADER_NAV_LAYOUT_PRESETS) · Spans: `backend/app/utils/scripts`, `backend/app/models`, `backend/app/schemas`, `frontend/src/features/headerNav`, `frontend/src/features/export` · Verified by: `backend/tests/utils/scripts/test_keep_picture_first_look.py` (all parents including hidden/draft children, dry run, refusal, idempotence and isolation); `frontend/tests/designs/picture-first/keep-documents.test.mjs` (Mary's original and split menus reloaded after the operator command; every page, picture, grid and missing page and their exports compared with complete same-Vite 3417514a documents).
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/footer/index.ts` `sharedFooter`, `homeFooter`; `frontend/src/designs/picture-first/parts/header/settings.ts` `usesMeasuredHeader`; `frontend/src/designs/picture-first/parts/header/index.ts` `sharedHeader`, `homeHeader`; `frontend/src/designs/picture-first/parts/menu/header-menu.ts` `headerMenu`; backend/app/utils/scripts/keep_picture_first_look.py (preserve, main); frontend/src/features/headerNav/core/layoutPresets.ts (HEADER_NAV_LAYOUT_PRESETS) · Spans: `backend/app/utils/scripts`, `backend/app/models`, `backend/app/schemas`, `frontend/src/features/headerNav`, `frontend/src/features/export` · Verified by: `backend/tests/utils/scripts/test_keep_picture_first_look.py` (all parents including hidden/draft children, dry run, refusal, idempotence and isolation); `frontend/tests/designs/picture-first/keep-documents.test.mjs` (Mary's original and split menus reloaded after the operator command; every page, picture, grid and missing page and their exports compared with complete same-Vite 3417514a documents, plus complete 8f46952f live/export documents with stored footer settings, shown/hidden names and logo variations).

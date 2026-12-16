@@ -1,0 +1,27 @@
+---
+// The last build or publish: when, and how it went, in plain words; the run's id and
+// output folder sit under it for when something needs looking into.
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import type { ExportRun } from '../api';
+import { runStatusLabel, runWhen } from '../publishState';
+
+type Props = {
+	latestRun: ExportRun;
+	t: (key: string, fallback: string) => string;
+};
+
+const { latestRun, t } = Astro.props;
+const summary = `${runWhen(latestRun.created_at)} · ${runStatusLabel(latestRun.status, t)}`;
+---
+
+<AdminCard>
+	<AdminSection collapsible cardKey="last-run" summary={summary} title={t('admin.export.latest_run.title', 'Last build')}>
+		<div class="grid gap-1 break-all text-xs text-[var(--site-color-text-muted)]">
+			<div>{latestRun.created_at}</div>
+			<div>{latestRun.status} · {latestRun.stage}</div>
+			<div>{latestRun.id}</div>
+			{latestRun.output_path ? <div>{latestRun.output_path}</div> : null}
+		</div>
+	</AdminSection>
+</AdminCard>

@@ -29,7 +29,10 @@ export function pageContext(html: string, options?: PageOptions): string {
     html = html.replace(/(<a\b[^>]*\bhref=")([^"]*)(")/g, (match, before: string, value: string, after: string) => {
       const path = decode(value);
       if (!path.startsWith('/') || path.startsWith('//')) return match;
-      if (!(path === '/' || /^\/(?:[A-Za-z0-9_~.\-]+\/)*[A-Za-z0-9_~.\-]+\/?$/.test(path)) || path.split('/').some(part => part === '.' || part === '..')) throw Error(`Page: invalid site path ${path}`);
+      // Validated owner addresses can include a query or fragment. Unmarked
+      // template links retain the strict CMS page-path contract.
+      if (!before.startsWith('<a data-site-address ') &&
+        (!(path === '/' || /^\/(?:[A-Za-z0-9_~.\-]+\/)*[A-Za-z0-9_~.\-]+\/?$/.test(path)) || path.split('/').some(part => part === '.' || part === '..'))) throw Error(`Page: invalid site path ${path}`);
       return before + escape(options.href!(path)) + after;
     });
   }

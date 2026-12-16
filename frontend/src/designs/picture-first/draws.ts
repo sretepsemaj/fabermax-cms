@@ -11,7 +11,7 @@ export const renderingFields: Record<string, string[]> = description.rendering.f
 
 /**
  * New-write fields, distinct from the renderer's legacy acceptance.
- * @clause DES-ALL-3, DES-HOM-2
+ * @clause DES-ALL-3, DES-HOM-2, DES-SET-4
  */
 export function sectionDraws(template: string, type: string, layout: string, values: Record<string, any> = {}): DrawFields | undefined {
   if (template === 'home') return type === 'slot_section' ? (description.write.home as Record<string, DrawFields>)[layout] : undefined;

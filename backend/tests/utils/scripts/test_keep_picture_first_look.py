@@ -4,7 +4,7 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import select
 
-from app.models import CmsPage, HeaderNavSettings, Site, SiteConfig
+from app.models import CmsPage, FooterSettings, HeaderNavSettings, Site, SiteConfig
 from app.schemas.header_nav import HeaderNavReplace
 from app.utils.scripts.keep_picture_first_look import main
 
@@ -76,3 +76,33 @@ def test_blocker_before_mutation(db):
     assert main(['--site', 'unrepresentable', '--apply']) != 0
     db.refresh(header)
     assert header.layout_preset == 'logo-site-inline-split'
+    assert db.scalar(select(FooterSettings).where(FooterSettings.site_id == header.site_id)) is None
+
+
+def test_footer_only_after_header_step(db, capsys):
+    header = seed(db, 'studio', 'picture_first')
+    other = seed(db, 'other', 'picture_first')
+    header.layout_preset = 'picture-first'
+    header.brand_font_size = 'xl'  # Owner edit since the header stage.
+    config = db.scalar(select(SiteConfig).where(SiteConfig.site_id == header.site_id))
+    config.identity_json = {**config.identity_json, 'tagline': '  Small works  '}
+    content = {'tagline': 'Old footer', 'custom_links': [{'label': 'Notes', 'href': '/notes'}],
+               'social_links': [{'label': 'Studio', 'href': '/studio'}], 'copyright': {'mode': 'custom', 'text': 'Mine'}}
+    footer = FooterSettings(site_id=header.site_id, enabled=False, show_site_name=False, content_json=content)
+    neighbour = FooterSettings(site_id=other.site_id, enabled=False, content_json=content)
+    db.add_all([footer, neighbour])
+    db.commit()
+    assert main(['--site', 'studio']) == 0
+    db.refresh(footer)
+    assert not footer.enabled and footer.content_json == content
+    assert 'footer.layout_preset: brand-links-copyright -> picture-first' in capsys.readouterr().out
+    for _ in range(2):
+        assert main(['--site', 'studio', '--apply']) == 0
+        db.expire_all()
+        assert footer.enabled and footer.layout_preset == 'picture-first'
+        assert not footer.show_site_name and footer.show_tagline and footer.show_page_links
+        assert not any((footer.show_logo, footer.show_custom_links, footer.show_social_links, footer.show_copyright))
+        assert footer.content_json == {**content, 'tagline': 'Small works'}
+        assert header.brand_font_size == 'xl' and config.identity_json['tagline'] == '  Small works  '
+        assert not neighbour.enabled and neighbour.content_json == content
+    assert '0 changes' in capsys.readouterr().out

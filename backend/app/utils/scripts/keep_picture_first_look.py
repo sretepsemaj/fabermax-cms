@@ -1,4 +1,4 @@
-"""Plan (or atomically apply) settings representing the pre-DES-HDR-2 drawing."""
+"""Plan (or atomically apply) settings representing the original Picture First header, menu and footer drawing."""
 from __future__ import annotations
 
 import argparse
@@ -20,7 +20,8 @@ def preserve(slug: str, apply: bool) -> None:
         raise ValueError("No existing installation/database")
 
     from app.db import SessionLocal
-    from app.models import CmsPage, HeaderNavSettings, Site, SiteConfig
+    from app.models import CmsPage, FooterSettings, HeaderNavSettings, Site, SiteConfig
+    from app.schemas.footer import FooterReplace
     from app.schemas.header_nav import HeaderNavReplace
 
     def rows(statement):
@@ -39,10 +40,11 @@ def preserve(slug: str, apply: bool) -> None:
             raise ValueError(f"{slug}: missing header settings")
         old = HeaderNavReplace.model_validate(header, from_attributes=True)
         target = HeaderNavReplace(layout_preset="picture-first", sticky=False)
-        plan: list[tuple[HeaderNavSettings | CmsPage, str, str, object]] = [
+        header_kept = old.layout_preset == "picture-first"
+        plan: list[tuple[HeaderNavSettings | CmsPage | FooterSettings, str, str, object]] = [] if header_kept else [
             (header, "header", k, v) for k, v in target.model_dump().items()
         ]
-        if identity.get("look") == "own":
+        if not header_kept and identity.get("look") == "own":
             if old.layout_preset in {"stacked-centered", "logo-site-center-links-below-center"}:
                 raise ValueError(f"{slug}: original centred own-look header is not representable")
             for key in ("brand_font_size", "brand_font_weight", "brand_letter_spacing", "nav_font_size", "nav_font_weight",
@@ -50,7 +52,7 @@ def preserve(slug: str, apply: bool) -> None:
                 if getattr(old, key) != getattr(target, key):
                     raise ValueError(f"{slug}: own-look {key} is not representable without changing stored lettering")
 
-        pages = list(db.scalars(rows(select(CmsPage).where(CmsPage.site_id == site.id).order_by(CmsPage.id))))
+        pages = [] if header_kept else list(db.scalars(rows(select(CmsPage).where(CmsPage.site_id == site.id).order_by(CmsPage.id))))
         parent_ids = {p.nav_parent_id for p in pages if p.nav_parent_id is not None}
         visible_parents = {p.id for p in pages if p.published and p.show_in_nav and p.nav_parent_id is None}
         for page in pages:
@@ -69,11 +71,29 @@ def preserve(slug: str, apply: bool) -> None:
             if page.nav_parent_id is not None and page.show_in_nav and page.nav_parent_id not in visible_parents:
                 raise ValueError(f"{slug}: promoted menu link {page.path} cannot be preserved")
 
+        footer = db.scalar(rows(select(FooterSettings).where(FooterSettings.site_id == site.id)))
+        new_row = footer is None
+        if footer is None:
+            footer = FooterSettings(site_id=site.id, show_site_name=True, content_json={})
+        tagline = (identity.get("tagline") or "").strip()
+        content = dict(footer.content_json or {})
+        # Keep hidden owner copy. Only replace the stored tagline when there
+        # was a visible identity tagline to reproduce.
+        if tagline:
+            content["tagline"] = tagline
+        preserved = FooterReplace(layout_preset="picture-first", content_width="full",
+                                  show_site_name=footer.show_site_name, show_copyright=False,
+                                  show_tagline=bool(tagline))
+        plan.extend((footer, "footer", key, value) for key, value in preserved.model_dump(exclude={"content"}).items())
+        plan.append((footer, "footer", "content_json", content))
+
         changes = [entry for entry in plan if getattr(entry[0], entry[2]) != entry[3]]
         print(f"{slug}: {'Apply' if apply else 'Dry run'} ({len(changes)} changes)")
         for row, label, key, value in plan:
             print(f"{label}.{key}: {getattr(row, key)} -> {value}")
         if apply and changes:
+            if new_row:
+                db.add(footer)
             for row, _, key, value in changes:
                 setattr(row, key, value)
             db.commit()
