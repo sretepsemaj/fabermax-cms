@@ -16,7 +16,7 @@ Only a failed draw reads a kept copy, via `pictureFirstCopies(...).read()`. The 
 only its timestamp, never its HTML. Escaped technical details sit behind a native summary.
 Drafts have no visitor-copy notice. A failed loader/renderer gets generic owner language.
 
-Home's page settings now offer an off-by-default navigation switch while its site name or logo always links Home. Show under explains the dropdown and folded children. The update action keeps Home's root path and any saved menu label/order.
+Home's page settings now offer an off-by-default navigation switch while its site name or logo always links Home. Show under explains the parent’s choice. When `menuParentChoice.hasChildren` is true, Page settings also offers “Show the pages under it as a dropdown”. Off leaves the children on the parent page; on shows them under the parent in both header menus. The update action distinguishes an unchecked switch from a page that did not offer it. The update action keeps Home's root path and any saved menu label/order.
 
 The Pages screen reuses the existing full pages prop and loads shared public rendering
 inputs once, not per row. Each published page is drawn once; drafts never are. A label

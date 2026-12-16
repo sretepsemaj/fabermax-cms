@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'vite';
 import { astro, start } from '../../support/picture-first-copies.mjs';
+import { readingFixture } from '../../designs/picture-first/content-reading-fixture.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
 const fixtureFile = resolve(root, 'tests/designs/fixtures/mary/cms-live.json');
@@ -37,6 +38,42 @@ function check(dir, env) {
   const result = child(dir, env); assert.ifError(result.error); assert.equal(result.status, 0, result.stderr);
   return JSON.parse(result.stdout).issues;
 }
+
+test('DES-MNU-2: exported menu children follow their parent; the grid switch stays independent', {timeout:30000}, async()=>{
+  const temp=mkdtempSync(resolve(tmpdir(),'export-menu-'));
+  const oldDir=process.env.CMS_EXPORT_SNAPSHOT_DIR;
+  let server;
+  try {
+    process.env.CMS_EXPORT_SNAPSHOT_DIR=temp;
+    snapshot(temp);
+    const {data,about}=readingFixture();
+    const hub=data.pages.find(p=>p.path==='/pastels');
+    const gallery=data.pages.find(p=>p.nav_parent_id===hub.id);
+    const press=data.pages.find(p=>p.nav_parent_id===about.id);
+    server=await createServer({root,base:'/folio/',configFile:false,envFile:false,cacheDir:resolve(temp,'vite'),logLevel:'error',server:{middlewareMode:true,watch:null,ws:false,hmr:false}});
+    const {exportDrawingSnapshot,requiredPictureFirstPaths,drawPictureFirstExport}=await server.ssrLoadModule('/src/features/export/pictureFirst.ts');
+    for(const on of [true,false]){
+      for(const p of [hub,about])p.show_children_as_dropdown=on;
+      writeFileSync(resolve(temp,'pages.json'),JSON.stringify({items:data.pages}));
+      const saved=exportDrawingSnapshot();
+      for(const path of [...requiredPictureFirstPaths(saved),'/missing']){
+        const {status,html}=await drawPictureFirstExport(saved,path,'https://fixture.test/folio'+path);
+        assert.equal(status,path==='/missing'?404:200);
+        const head=html.match(/<header\b[^]*?<\/header>/)[0];
+        for(const child of [gallery,press]){
+          // Match the labelled page entries, not the grid symbol, which can
+          // legitimately point at the same address in the very same header.
+          const entry=`href="/folio${child.path}">${child.nav_label||child.title}</a>`;
+          assert.equal(head.split(entry).length-1,on?2:0,path+' '+child.path);
+        }
+        if(path===gallery.path+'/all')assert.ok(head.includes(`class="g-view" href="/folio${gallery.path}" aria-label="Back to the gallery"`));
+      }
+    }
+  }finally{
+    if(oldDir===undefined)delete process.env.CMS_EXPORT_SNAPSHOT_DIR;else process.env.CMS_EXPORT_SNAPSHOT_DIR=oldDir;
+    if(server)await server.close();rmSync(temp,{recursive:true,force:true});
+  }
+});
 
 test('DES-ALL-4 real CLI: all pages, broken eligible pictures, drafts, collisions and gates', { timeout: 100000 }, () => {
   const temp = mkdtempSync(resolve(tmpdir(), 'export-check-test-'));

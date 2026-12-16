@@ -1,20 +1,12 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import assert from 'node:assert/strict';
 
-export function maryLike(header) {
-  const data = JSON.parse(readFileSync(new URL('../fixtures/mary/cms-live.json', import.meta.url)));
-  Object.assign(data.site.identity, {page_design:'picture_first', logo_path:'/media/brand.svg'});
-  for (const page of data.pages) if (page.nav_parent_id != null) page.show_in_nav = false;
-  return {...data, header};
-}
-
-export async function documents(data) {
-  const root = fileURLToPath(new URL('../../../', import.meta.url));
+export async function documents(data, root = fileURLToPath(new URL('../../../', import.meta.url)), record = () => {}) {
   const cacheDir = mkdtempSync(join(tmpdir(), 'pf-keep-'));
   const server = await createServer({root, base:'/folio/', envFile:false, configFile:false, cacheDir, server:{middlewareMode:true, watch:null, ws:false, hmr:false}});
   try {
@@ -33,9 +25,11 @@ export async function documents(data) {
         const input={...s,path,href,imageUrl:href};
         const drawn = path==='/absent'?{kind:'page',html:renderNotFound(input)}:await renderSitePage(input);
         assert.equal(drawn.kind,'page',drawn.reason);
+        record(`${mode} site ${path}`, drawn.html);
         out[`${mode} site ${path}`]=hash(drawn.html);
         const exported=await drawPictureFirstExport(s,path,'https://fixture.test'+href(path));
         assert.equal(exported.status,path==='/absent'?404:200);
+        record(`${mode} export ${path}`, exported.html);
         out[`${mode} export ${path}`]=hash(exported.html);
       }
     }

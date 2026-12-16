@@ -46,6 +46,29 @@ def test_changes_only_requested_site(db, capsys, clause):
     assert snapshot() == after and '0 changes' in capsys.readouterr().out
 
 
+def test_draft_hidden_children_count_without_changing_the_menu(db):
+    header = seed(db, 'parents', 'picture_first')
+    other = seed(db, 'neighbour', 'picture_first')
+    def family(site_id):
+        parent = CmsPage(site_id=site_id, title='Group', path='/g', template='content', show_in_nav=True)
+        db.add(parent)
+        db.flush()
+        child = CmsPage(site_id=site_id, title='Child', path='/c', template='content', nav_parent_id=parent.id,
+                        published=False, show_in_nav=False, nav_order=3, nav_label='Custom')
+        db.add(child)
+        db.commit()
+        return parent, child
+    parent, child = family(header.site_id)
+    neighbour, _ = family(other.site_id)
+    for apply in [False, True]:
+        assert main(['--site', 'parents'] + (['--apply'] if apply else [])) == 0
+        db.expire_all()
+        assert parent.show_children_as_dropdown is (not apply)
+        assert neighbour.show_children_as_dropdown and child.show_children_as_dropdown
+        assert not child.show_in_nav and not child.published and child.nav_parent_id == parent.id
+        assert child.nav_label == 'Custom' and child.nav_order == 3
+
+
 def test_blocker_before_mutation(db):
     header = seed(db, 'unrepresentable', 'picture_first')
     db.add(CmsPage(site_id=header.site_id, title='Home', path='/', template='home', published=True, show_in_nav=True))

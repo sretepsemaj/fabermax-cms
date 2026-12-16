@@ -60,6 +60,7 @@ def build_page_row_db(db: Session, payload: CmsPageCreate) -> CmsPage:
         template=data["template"],
         published=data["published"],
         show_in_nav=data["show_in_nav"],
+        show_children_as_dropdown=data["show_children_as_dropdown"],
         nav_label=data["nav_label"],
         nav_order=data["nav_order"],
         nav_parent_id=validate_nav_parent_db(db, data["nav_parent_id"]),
@@ -127,6 +128,9 @@ def update_admin_page_db(
 
     if "show_in_nav" in data:
         page.show_in_nav = data["show_in_nav"]
+
+    if "show_children_as_dropdown" in data:
+        page.show_children_as_dropdown = data["show_children_as_dropdown"]
 
     if "nav_label" in data:
         page.nav_label = data["nav_label"]

@@ -6,7 +6,7 @@ status: current
 
 # Menu levels and operations
 
-`levels.py` includes pages according to their saved `show_in_nav`, including Home. `operations.py` permits Home visibility, ordering and renaming, but never groups it beneath another page. Children of an unavailable parent appear at top level. Changes, history and undo stay scoped to the active site.
+Home is absent from both admin menu levels and the hidden list. Its public membership is saved on the Home page; menu operations and undo do not edit that choice. Other included pages retain their ordered levels and children of an unavailable parent appear at top level. Changes, history and undo stay scoped to the active site. The dropdown switch affects only header drawing, not these editable levels.
 
 | Entry | Purpose |
 |---|---|

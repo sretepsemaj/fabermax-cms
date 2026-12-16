@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 
 from app.schemas.page_templates import PageTemplateInput
 
@@ -16,6 +16,7 @@ class CmsPageBase(BaseModel):
     published: bool = False
 
     show_in_nav: bool = False
+    show_children_as_dropdown: StrictBool = True
     nav_label: str | None = Field(None, max_length=255)
     nav_order: int | None = None
     # Another page of the same site this one sits under in the menu; None is top level.
@@ -46,6 +47,7 @@ class CmsPageUpdate(BaseModel):
     published: bool | None = None
 
     show_in_nav: bool | None = None
+    show_children_as_dropdown: StrictBool = True  # exclude_unset on PATCH preserves omitted values
     nav_label: str | None = Field(default=None, max_length=255)
     nav_order: int | None = None
     # null moves the page back to the top level of the menu; omitted keeps it.
@@ -84,6 +86,7 @@ class CmsPageRead(BaseModel):
     published: bool
 
     show_in_nav: bool
+    show_children_as_dropdown: bool = True
     nav_label: str | None = None
     nav_order: int | None = None
     nav_parent_id: int | None = None

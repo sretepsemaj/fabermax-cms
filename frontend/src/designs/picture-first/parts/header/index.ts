@@ -3,7 +3,7 @@ import type { SkinSite } from '../../skin/index.ts';
 import { nonblank } from '../../page-photos.ts';
 import { escape } from '../escape.ts';
 import { usesMeasuredHeader } from './settings.ts';
-import { renderMenu } from '../menu/header-menu.ts';
+import { menuCurrent, renderMenu } from '../menu/header-menu.ts';
 import { renderViewSwitch } from './view-switch.ts';
 
 export const siteName = (site: SiteConfig): string => site.identity.site_name;
@@ -46,7 +46,8 @@ function measuredHeader(site: SkinSite, path?: string, viewSwitch?: {href:string
 /** @clause DES-GAL-4, DES-HDR-1, DES-HDR-2, DES-KEEP-1, DES-PKG-1, DES-PRT-1, DES-SUB-1 */
 export function sharedHeader(site: SkinSite, currentPath?: string, viewSwitch?: { href: string; all: boolean }): string {
   if (usesMeasuredHeader(site)) return measuredHeader(site, currentPath, viewSwitch);
-  const current = (path: string) => path === currentPath || currentPath?.startsWith(path + '/') === true;
+  const current = (path: string) => menuCurrent(path, currentPath) ||
+    site.menu?.find(g => g.path === path)?.collapsedPaths?.some(child => menuCurrent(child, currentPath));
   return `<header class="s-head">${brand(site)}<nav class="s-nav" aria-label="Pages">${site.nav.map(n => `<a class="wide${current(n.path) ? ' on' : ''}"${current(n.path) ? ' aria-current="page"' : ''} href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}<details class="menu"><summary>Menu</summary><div class="s-menu">${site.nav.map(n => `<a${current(n.path) ? ' class="on" aria-current="page"' : ''} href="${escape(n.path)}">${escape(n.label)}</a>`).join('')}</div></details>${viewSwitch === undefined ? '' : renderViewSwitch(viewSwitch.href, viewSwitch.all)}</nav></header>`;
 }
 

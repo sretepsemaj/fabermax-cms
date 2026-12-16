@@ -21,6 +21,7 @@ export function normalizeCmsPage(input: unknown): CmsPage {
 		published: asBoolean(data.published, false),
 
 		show_in_nav: asBoolean(data.show_in_nav, false),
+		show_children_as_dropdown: asBoolean(data.show_children_as_dropdown, true),
 		nav_label: asString(data.nav_label) || null,
 		nav_order: asNumber(data.nav_order),
 		nav_parent_id: asNumber(data.nav_parent_id),
