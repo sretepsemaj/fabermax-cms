@@ -43,11 +43,19 @@ test('DES-SET-4 compiled admin cards, Home editor and both picture forms', {time
       const pf = variant !== 'classic';
       await tab.setContent(readFileSync(join(tmp,'dist',variant,'index.html'),'utf8'),{timeout:5000});
       await tab.locator('details').evaluateAll(es=>es.forEach(e=>e.open=true));
-      for (const [card,field] of [['name-logo','look'],['fonts','heading_font'],['colors','palette_accent'],['shapes','scale_spacing'],['motion','scale_motion'],['pictures','scale_pictures']]) {
+      for (const [card,field] of [['name-logo','look'],['fonts','heading_font'],['shapes','scale_spacing'],['motion','scale_motion'],['pictures','scale_pictures']]) {
         const group = tab.locator(`#site_form details[data-fold-key="${card}"]`).first();
         assert.equal(await group.locator(`[name="${field}"]`).count(),1,field);
         assert.equal(/stage 2/i.test(await group.innerText()),pf,card);
       }
+      const colors = tab.locator('#site_form details[data-fold-key="colors"]');
+      assert.equal(await colors.locator('[name="palette_accent"]').count(),1);
+      // Read this card's description, not a stage note from a nested component card.
+      const paletteHelp = colors.locator(':scope > div > p');
+      assert.ok(await paletteHelp.isVisible(),`${variant} palette help is visible`);
+      assert.equal(await paletteHelp.innerText(),pf
+        ? 'Your own look uses the palette today, except Brand. Picture First uses the full palette and component colours from stage 2.'
+        : 'One palette of seven colors for the whole site, then the header and footer.',`${variant} palette help`);
       for (const component of ['header','footer']) {
         const group = tab.locator(`#site_form details[data-fold-key="colors-${component}"]`);
         assert.ok(await group.locator(`[name="theme_colors_${component}_bg"]`).isVisible());
