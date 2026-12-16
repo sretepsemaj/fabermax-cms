@@ -14,6 +14,7 @@ import FooterContentSection from './FooterContentSection.astro';
 import FooterBorderSection from './FooterBorderSection.astro';
 
 type Props = {
+	pictureFirst?: boolean;
 	footer: FooterSettings;
 	t: (key: string, fallback: string) => string;
 };
@@ -25,15 +26,15 @@ const { footer, t } = Astro.props;
 
 <form id="footer_form" class="grid gap-6" method="POST" action="/admin/action/footer/save">
 	<AdminCard>
-		<FooterLayoutSection footer={footer} t={t} />
+		<FooterLayoutSection pictureFirst={Astro.props.pictureFirst} footer={footer} t={t} />
 	</AdminCard>
 
 	<AdminCard>
-		<FooterBrandSection footer={footer} t={t} />
+		<FooterBrandSection pictureFirst={Astro.props.pictureFirst} footer={footer} t={t} />
 	</AdminCard>
 
 	<AdminCard>
-		<FooterContentSection footer={footer} t={t} />
+		<FooterContentSection pictureFirst={Astro.props.pictureFirst} footer={footer} t={t} />
 	</AdminCard>
 
 	<AdminCard>

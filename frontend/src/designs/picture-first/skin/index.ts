@@ -3,7 +3,7 @@ import type { LookHeader } from '../parts/header/lettering.ts';
 import { PICTURE_FIRST_CURVE } from "../motion/curve.ts";
 import base from './base.css.ts';
 import { sharedHeader, homeHeader } from '../parts/header/index.ts';
-import { sharedFooter, homeFooter } from '../parts/footer/index.ts';
+import { sharedFooter, homeFooter, type StoredFooter } from '../parts/footer/index.ts';
 import Home from './Home.css.ts';
 import Media from './Media.css.ts';
 import Piece from './Piece.css.ts';
@@ -21,6 +21,7 @@ export interface SkinSite {
   logo?: { src: string; alt: string };
   /** False when the site's footer settings hide the written name. */
   footerName?: boolean;
+  footer?: StoredFooter;
 }
 
 /** @clause DES-PKG-1 */

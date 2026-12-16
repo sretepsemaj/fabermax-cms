@@ -35,7 +35,7 @@ const summary = `${site.identity.site_name || 'No name yet'} · ${logoPath.trim(
 		<AdminInput id="site_name" name="site_name" value={site.identity.site_name} />
 	</AdminField>
 
-	<AdminField label={t('admin.site_config.branding.tagline', 'Tagline (optional)')} forId="tagline" help={t('admin.site_config.branding.tagline_help', 'Up to 120 characters. Shown under the site name on Picture First pages.')}>
+	<AdminField label={t('admin.site_config.branding.tagline', 'Tagline (optional)')} forId="tagline" help={site.identity.page_design === 'picture_first' ? 'Shown in the Home header. Set the footer’s own tagline in Footer.' : t('admin.site_config.branding.tagline_help', 'Up to 120 characters. Shown under the site name on Picture First pages.')}>
 		<input class="tagline-input" type="text" id="tagline" name="tagline" maxlength={120} value={site.identity.tagline ?? ''} />
 		<style>
 			.tagline-input {
@@ -58,7 +58,7 @@ const summary = `${site.identity.site_name || 'No name yet'} · ${logoPath.trim(
 			}
 		</style>
 	</AdminField>
-	<AdminField label="Look" forId="look">
+	<AdminField label="Look" forId="look" help={site.identity.page_design === 'picture_first' ? 'Choose the built-in look or your own palette and fonts. Picture First will always use site colours and fonts from stage 2.' : undefined}>
 		<AdminSelect id="look" name="look">
 			<option value="picture_first" selected={site.identity.look !== 'own'}>Picture First's own</option>
 			<option value="own" selected={site.identity.look === 'own'}>Site's own</option>

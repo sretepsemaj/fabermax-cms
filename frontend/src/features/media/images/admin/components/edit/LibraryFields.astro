@@ -12,6 +12,7 @@ import type { AdminMediaImageItem } from '../../../../core/types';
 import WhereItGoes from '../fields/WhereItGoes.astro';
 
 type Props = {
+	pictureFirst?: boolean;
 	item: AdminMediaImageItem;
 	mediaRoleOptions: string[];
 	collectionChoices: MediaCollectionOption[];
@@ -39,6 +40,7 @@ const pieceSummary = [item.price, Array.isArray(item.materials) ? item.materials
 <div class={PART}>
 	<AdminSection collapsible open cardKey="edit-where" title={t('admin.media.image_edit.part.where', 'Where it goes')}>
 		<WhereItGoes
+			pictureFirst={Astro.props.pictureFirst}
 			roles={mediaRoleOptions}
 			role={item.media_role ?? ''}
 			collections={collectionChoices}
@@ -67,7 +69,7 @@ const pieceSummary = [item.price, Array.isArray(item.materials) ? item.materials
 		<AdminField label={t('admin.media.image_edit.description', 'Description')} forId="description">
 			<AdminTextarea id="description" name="description" rows={3} value={item.description ?? ''} />
 		</AdminField>
-		<AdminField label={t('admin.media.image_edit.tags', 'Tags')} forId="tags" help={t('admin.media.image_edit.tags_help', 'Separated by commas.')}>
+		<AdminField label={t('admin.media.image_edit.tags', 'Tags')} forId="tags" help={Astro.props.pictureFirst ? 'Separated by commas. Picture First uses tags from stage 3.' : t('admin.media.image_edit.tags_help', 'Separated by commas.')}>
 			<AdminInput type="text" id="tags" name="tags" value={Array.isArray(item.tags) ? item.tags.join(', ') : ''} />
 		</AdminField>
 	</AdminSection>

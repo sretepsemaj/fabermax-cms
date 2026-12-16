@@ -20,6 +20,7 @@ type ThemeField<Key extends string> = {
 };
 
 type Props = {
+	pictureFirst?: boolean;
 	colorFields: Array<ThemeField<SiteThemeColorKey>>;
 	palette: SiteThemePalette | null | undefined;
 	readyPalettes: ReadyPalette[];
@@ -27,7 +28,7 @@ type Props = {
 	t: (key: string, fallback: string) => string;
 };
 
-const { colorFields, palette, readyPalettes, siteName, t } = Astro.props;
+const { pictureFirst, colorFields, palette, readyPalettes, siteName, t } = Astro.props;
 const dots = (fields: Array<ThemeField<SiteThemeColorKey>>) => fields.filter((field) => field.value);
 // The page and button colors come from the palette, so only the header and footer are listed.
 const sections: Array<{
@@ -55,7 +56,7 @@ const sections: Array<{
 	collapsible
 	cardKey="colors"
 	title={t('admin.site_config.theme.title', 'Colors')}
-	description={t('admin.site_config.theme.description', 'One palette of seven colors for the whole site, then the header and footer.')}
+	description={pictureFirst ? 'Your own look uses the palette today, except Brand. Picture First uses the full palette and component colours from stage 2.' : t('admin.site_config.theme.description', 'One palette of seven colors for the whole site, then the header and footer.')}
 >
 	<span slot="summary" class="site-color-dots">
 		{PALETTE_KEYS.filter((key) => palette?.[key]).map((key) => <span class="site-color-dot" style={`background:${palette?.[key]}`} title={t(`admin.site_config.theme.palette.name.${key}`, PALETTE_NAMES[key])}></span>)}
@@ -65,7 +66,7 @@ const sections: Array<{
 
 		{sections.map((section) => (
 			<div class="rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] p-4">
-				<AdminSection collapsible cardKey={`colors-${section.key}`} title={section.title} description={section.description}>
+				<AdminSection collapsible cardKey={`colors-${section.key}`} title={section.title} description={pictureFirst ? 'Picture First uses these component colours from stage 2.' : section.description}>
 					<span slot="summary" class="site-color-dots">
 						{dots(section.fields).map((field) => <span class="site-color-dot" style={`background:${field.value}`} title={field.label}></span>)}
 					</span>

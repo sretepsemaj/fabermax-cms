@@ -40,7 +40,7 @@ const summary = [...new Set(fontNames)].join(' · ');
 	cardKey="fonts"
 	summary={summary}
 	title={t('admin.site_config.typography.title', 'Fonts and sizes')}
-	description={t('admin.site_config.typography.description', 'Set the primary site font first, then optional brand and nav fonts. Blank brand or nav fonts inherit the primary font.')}
+	description={site.identity.page_design === 'picture_first' ? 'Your own look already uses these fonts. Picture First uses them with every look, along with text size and heading contrast, from stage 2.' : t('admin.site_config.typography.description', 'Set the primary site font first, then optional brand and nav fonts. Blank brand or nav fonts inherit the primary font.')}
 >
 	<AdminField
 		label={t('admin.site_config.typography.primary_font', 'Primary font')}

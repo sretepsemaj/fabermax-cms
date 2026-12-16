@@ -45,9 +45,9 @@ or an area to go to its rules below.
 |                             | [Links in text](#links-in-text)                               | 1 | 1 | 0  | 0 |
 |                             | [All pictures](#all-pictures)                                 | 3 | 3 | 0  | 0 |
 |                             | [Each site's own look](#each-sites-own-look)                  | 3 | 3 | 0  | 0 |
-|                             | [Every setting honoured](#every-setting-honoured)             | 2 | 0 | 2  | 0 |
+|                             | [Every setting honoured](#every-setting-honoured)             | 2 | 1 | 1  | 0 |
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
-|                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 5 | 2  | 0 |
+|                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
 
 ## Every clause
 
@@ -587,8 +587,12 @@ Written in [designs.md, Every setting honoured](frontend/src/designs/designs.md#
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-set-3"></a>[DES-SET-3](frontend/src/designs/designs.md#des-set-3) | `e8b591d8a6b4` | Planned | Picture First honours every setting the admin offers, as Classic did. | — |
-| <a id="des-set-4"></a>[DES-SET-4](frontend/src/designs/designs.md#des-set-4) | `7373370ba31c` | Planned | The admin never promises what the site's design does not do. | — |
+| <a id="des-set-3"></a>[DES-SET-3](frontend/src/designs/designs.md#des-set-3) | `5acbcdf2db35` | Planned | Picture First honours every setting the admin offers, as Classic did. | — |
+| <a id="des-set-4"></a>[DES-SET-4](frontend/src/designs/designs.md#des-set-4) | `ec809cbd3d43` | Current | The admin never promises what the site's design does not do. | [sectionDraws](frontend/src/designs/picture-first/draws.ts) |
+
+History, newest first:
+
+- 2026-12-16 [DES-SET-4](#des-set-4) Built (fab-fmcms-42, @ec809cbd3d43): Describe supported and staged controls in the editor and audit real save payloads against the settings table.
 
 #### Parts
 
@@ -611,17 +615,20 @@ Written in [designs.md, Header, footer and menu](frontend/src/designs/designs.md
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-hdr-2"></a>[DES-HDR-2](frontend/src/designs/designs.md#des-hdr-2) | `8773e8f614cc` | Current | The header follows every header setting. | [measuredHeader](frontend/src/designs/picture-first/parts/header/index.ts), [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [homeHeader](frontend/src/designs/picture-first/parts/header/index.ts), [applyHeaderStyles](frontend/src/designs/picture-first/parts/header/settings.ts) |
-| <a id="des-ftr-1"></a>[DES-FTR-1](frontend/src/designs/designs.md#des-ftr-1) | `057e59199d09` | Planned | The footer follows every footer setting. | — |
-| <a id="des-ftr-2"></a>[DES-FTR-2](frontend/src/designs/designs.md#des-ftr-2) | `ac690464d7d6` | Planned | Home's footer is the compact form of the same footer. | — |
+| <a id="des-ftr-1"></a>[DES-FTR-1](frontend/src/designs/designs.md#des-ftr-1) | `6d4fd4be3c87` | Current | The footer follows every footer setting. | [sharedFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [footerStyles](frontend/src/designs/picture-first/parts/footer/index.ts), [configuredStyles](frontend/src/designs/picture-first/parts/footer/configured-styles.ts) |
+| <a id="des-ftr-2"></a>[DES-FTR-2](frontend/src/designs/designs.md#des-ftr-2) | `aa12d51362b1` | Current | Home's footer is the compact form of the same footer. | [homeFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [footerStyles](frontend/src/designs/picture-first/parts/footer/index.ts) |
 | <a id="des-mnu-1"></a>[DES-MNU-1](frontend/src/designs/designs.md#des-mnu-1) | `b920959f27f4` | Current | Home is in the menu only when the owner puts it there. | [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [measuredHeader](frontend/src/designs/picture-first/parts/header/index.ts) |
 | <a id="des-mnu-2"></a>[DES-MNU-2](frontend/src/designs/designs.md#des-mnu-2) | `b8e159e06d06` | Current | Pages shown under another page can drop down from it. | [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [renderMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [menuStyles](frontend/src/designs/picture-first/parts/menu/styles.ts) |
 | <a id="des-hom-3"></a>[DES-HOM-3](frontend/src/designs/designs.md#des-hom-3) | `683a8ed048c8` | Current | A door's words are centred under its picture. | [renderDoorways](frontend/src/designs/picture-first/templates/home/doors.ts) |
-| <a id="des-keep-1"></a>[DES-KEEP-1](frontend/src/designs/designs.md#des-keep-1) | `e2656684cbfe` | Current | Honouring settings never changes a live site. | [usesMeasuredHeader](frontend/src/designs/picture-first/parts/header/settings.ts), [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [homeHeader](frontend/src/designs/picture-first/parts/header/index.ts), [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts) |
+| <a id="des-keep-1"></a>[DES-KEEP-1](frontend/src/designs/designs.md#des-keep-1) | `b8d329547171` | Current | Honouring settings never changes a live site. | [sharedFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [homeFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [usesMeasuredHeader](frontend/src/designs/picture-first/parts/header/settings.ts), [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [homeHeader](frontend/src/designs/picture-first/parts/header/index.ts), [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts) |
 
 History, newest first:
 
+- 2026-12-16 [DES-FTR-1](#des-ftr-1) Built (fab-fmcms-42, @6d4fd4be3c87): Draw the saved footer layout, identity, links, copy and border across page families and exports.
+- 2026-12-16 [DES-FTR-2](#des-ftr-2) Built (fab-fmcms-42, @aa12d51362b1): Use the same footer settings for the compact links beneath every Home variant.
 - 2026-12-16 [DES-HDR-2](#des-hdr-2) Built (fab-fmcms-41, @9f93aa0f8785): Apply measured layouts, branding and menu settings to live and snapshot headers.
 - 2026-12-16 [DES-HOM-3](#des-hom-3) Built (fab-fmcms-41, @683a8ed048c8): Centre each door title and action and distinguish their colours.
+- 2026-12-16 [DES-KEEP-1](#des-keep-1) Rebuilt (fab-fmcms-42, @b8d329547171): Preserve the original footer with explicit settings and compare complete Mary documents against frozen sources.
 - 2026-12-16 [DES-KEEP-1](#des-keep-1) Rebuilt (fab-fmcms-44, @e2656684cbfe): Preserve each parent’s header presentation without modifying its children; compare the operator result with sealed documents and exports.
 - 2026-12-16 [DES-KEEP-1](#des-keep-1) Built (fab-fmcms-41, @70dbd7b4143e): Plan and apply explicit original-drawing settings and compare complete documents.
 - 2026-12-16 [DES-MNU-1](#des-mnu-1) Built (fab-fmcms-41, @8fed9ea29f32): Save Home membership explicitly, leaving imported Home off.

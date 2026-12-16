@@ -1,0 +1,75 @@
+---
+// Publish, first on the screen: 1. Build the site from what is published in the CMS, then
+// 2. Publish that build to the GitHub repository, which GitHub Pages serves. Its bar says
+// whether it is ready, or the first thing to do. The site's address (filled in from the
+// domain when there is one) sits in a small fold; export/admin/actions.ts runs the buttons.
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import Button from '../../../../components/ui/Button.astro';
+import type { ExportRun } from '../api';
+
+type Props = {
+	latestRun: ExportRun | null;
+	// The site's own domain: the build's address, served from the root of it.
+	customDomain: string | null;
+	blockers: string[];
+	loadError: string;
+	t: (key: string, fallback: string) => string;
+};
+
+const { latestRun, customDomain, blockers, loadError, t } = Astro.props;
+const siteUrl = customDomain ? `https://${customDomain}` : latestRun?.settings?.public_site_url || '';
+const basePath = customDomain ? '/' : latestRun?.settings?.base_path || '/';
+const ready = blockers.length === 0;
+const summary = loadError || (ready ? t('admin.export.publish.ready', 'Built and ready to publish') : blockers[0]);
+const step = 'grid gap-3 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] p-4';
+const field = 'rounded border px-3 py-2';
+---
+
+<AdminCard>
+	<AdminSection
+		collapsible
+		open
+		cardKey="publish"
+		summary={summary}
+		title={t('admin.export.publish.title', 'Publish')}
+		description={t('admin.export.publish.body', 'Build your site from what is published here, then publish it to GitHub, which puts it online. Build again after any change.')}
+	>
+		<div class={step}>
+			<div class="text-sm font-semibold text-[var(--site-color-text)]">{t('admin.export.publish.step_build', '1. Build the site')}</div>
+			<details class="text-sm">
+				<summary class="cursor-pointer text-[var(--site-color-text-muted)]">{t('admin.export.publish.address', 'Site address')}: {siteUrl || t('admin.export.publish.address_unset', 'not set')}{basePath !== '/' ? basePath : ''}</summary>
+				<div class="mt-3 grid gap-3 sm:grid-cols-2">
+					<label class="grid gap-1">
+						{t('admin.export.publish.origin', 'Address (https://…, no path)')}
+						<input id="export-site-url" type="url" required value={siteUrl} class={field} />
+					</label>
+					<label class="grid gap-1">
+						{t('admin.export.publish.base_path', 'Folder (/ for most sites)')}
+						<input id="export-base-path" value={basePath} class={field} />
+					</label>
+				</div>
+				{customDomain ? <p class="mt-2 text-[var(--site-color-text-muted)]">{t('admin.export.card.domain_note', 'Filled in from your own domain. Build again after changing the domain.')}</p> : null}
+			</details>
+			<div class="flex flex-wrap items-center gap-3">
+				<Button type="button" data-export-action="build">{t('admin.export.actions.build', 'Build')}</Button>
+				<span id="export-action-status" class="text-sm text-[var(--site-color-text-muted)]" aria-live="polite" data-export-status></span>
+			</div>
+		</div>
+
+		<div class={step}>
+			<div class="text-sm font-semibold text-[var(--site-color-text)]">{t('admin.export.publish.step_publish', '2. Publish to GitHub')}</div>
+			{blockers.length > 0 ? (
+				<ul class="grid gap-1 text-sm text-amber-800">
+					{blockers.map((blocker) => <li>• {blocker}</li>)}
+				</ul>
+			) : null}
+			<div class="flex flex-wrap items-center gap-3">
+				<Button type="button" data-export-action="publish" disabled={!ready}>{t('admin.export.deploy.button', 'Publish')}</Button>
+				<span id="export-deploy-status" class="text-sm text-[var(--site-color-text-muted)]" aria-live="polite">
+					{ready ? t('admin.export.deploy.status_idle', 'GitHub Pages puts it online a minute or two after.') : ''}
+				</span>
+			</div>
+		</div>
+	</AdminSection>
+</AdminCard>

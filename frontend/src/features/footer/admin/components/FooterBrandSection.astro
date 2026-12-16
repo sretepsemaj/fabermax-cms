@@ -11,6 +11,7 @@ import {
 } from '../forms/footerFields';
 
 type Props = {
+	pictureFirst?: boolean;
 	footer: FooterSettings;
 	t: (key: string, fallback: string) => string;
 };
@@ -26,7 +27,7 @@ const summary = footer.show_logo && footer.show_site_name ? 'Logo and name' : fo
 	cardKey="name-logo"
 	summary={summary}
 	title={t('admin.footer.brand.title', 'Name and logo')}
-	description={t('admin.footer.brand.description', 'Controls whether the footer displays the global site logo and site name.')}
+	description={Astro.props.pictureFirst ? 'Show the logo, written name or both on pages other than Home.' : t('admin.footer.brand.description', 'Controls whether the footer displays the global site logo and site name.')}
 >
 	<div class="grid gap-4 sm:grid-cols-2">
 		<AdminField label={t('admin.footer.brand.show_logo', 'Show logo')} forId="show_logo">

@@ -20,6 +20,9 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 
 | Entry | Purpose |
 |---|---|
+| `fixtures/fmcms42-base/` | Verbatim designs, export and public drawing sources frozen before editing from the supplied 8f46952 checkout (worktree Git metadata unavailable). SHA-256 manifest; same Vite loader before and after the keep command and for complete-document comparisons of legacy partial footer options. |
+| `designs/picture-first/footer.test.mjs` | DES-FTR-1/2: five screens, both motion settings, no JavaScript, configured geometry including compact Home’s LTR/RTL navigation edge, saved content and switches, Home variants and all snapshot routes. |
+| `features/siteConfig/settings-stage-table.test.mjs`, `settings-stage-notes.test.mjs` | DES-SET-4: audit populated production parsers and page action output against the live spec table; compile the admin forms and check staged help in both designs, including header/footer colour groups and the Show under field’s own explanation. |
 | `fixtures/fmcms41-base/`, `designs/picture-first/keep-documents.test.mjs` | DES-KEEP-1: untouched source payloads and complete-document digests captured with Vite before implementation; run the real keep command on disposable copies of Mary's original menu and the existing split-About fixture. Compare complete documents and exports with verified 3417514a sources using the same Vite loader and `/folio/` base (featured, own, grid, missing, with and without logo); also retain the original digest assertions |
 | `designs/picture-first/header-menu.test.mjs` | DES-HDR-2, DES-MNU-1/2: per-parent on/off, independent related rows and gallery links, settings-driven branding, short-header bounds and native nested menus across screens, motion and script preferences |
 | `fixtures/fmcms40-base/` | DES-PRT-1/2: immutable source inventory and pre-extraction complete-document hashes, Vite SSR under `/folio/` |

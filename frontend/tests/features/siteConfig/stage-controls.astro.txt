@@ -1,0 +1,18 @@
+---
+import Site from '../../src/pages/admin/site.astro';
+import Header from '../../src/pages/admin/headerNav.astro';
+import Footer from '../../src/pages/admin/footer.astro';
+import Upload from '../../src/pages/admin/media/images/index.astro';
+import ImageEditor from '../../src/features/media/images/admin/components/EditImageMediaPage.astro';
+import EditPage from '../../src/features/pages/admin/components/editPage/EditPage.astro';
+import {loadAdminSiteConfig} from '../../src/features/siteConfig/admin/ssr';
+export function getStaticPaths() { return ['pf','own','classic'].map(variant=>({params:{variant}})); }
+const pictureFirst = (await loadAdminSiteConfig(Astro)).identity.page_design === 'picture_first';
+const t = (_,fallback)=>fallback;
+const page = template=>({id:1,path:template==='home'?'/':'/about',title:'Editor',template,content:{schema:'page.sections.v1',sections:[]}});
+---
+<html><body>
+<Site/><Header/><Footer/><Upload/>
+<ImageEditor item={{media_role:'media_image',tags:['Studio'],detail_display_preset:'vertical'}} fileKey="picture" pictureFirst={pictureFirst} t={t}/>
+{['home','content'].map(template=><div id={template}><EditPage page={page(template)} normalizedPath={page(template).path} templateMeta={{label:template,content_schema:{}}} selectedContent={page(template).content} menuParents={{hasChildren:false,options:[]}} t={t} images={[]}/></div>)}
+</body></html>

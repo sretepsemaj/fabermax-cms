@@ -6,6 +6,7 @@ import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminSaveBar from '../../../../components/admin/actions/SaveBar.astro';
 import AdminFoldAll from '../../../../components/admin/layout/FoldAll.astro';
 
+import { DEFAULT_HEADER_NAV_SETTINGS } from '../../core/defaults';
 import type { HeaderNavSettings } from '../../core/types';
 import HeaderNavLayoutSection from './HeaderNavLayoutSection.astro';
 import HeaderNavBrandSection from './HeaderNavBrandSection.astro';
@@ -13,18 +14,20 @@ import HeaderNavNavigationSection from './HeaderNavNavigationSection.astro';
 import HeaderNavBorderSection from './HeaderNavBorderSection.astro';
 
 type Props = {
-	headerNav: HeaderNavSettings;
+	pictureFirst?: boolean;
+	headerNav: Partial<HeaderNavSettings>;
 	t: (key: string, fallback: string) => string;
 };
 
-const { headerNav, t } = Astro.props;
+const { pictureFirst, t } = Astro.props;
+const headerNav = { ...DEFAULT_HEADER_NAV_SETTINGS, ...Astro.props.headerNav };
 ---
 
 <AdminFoldAll />
 
 <form id="header_nav_form" class="grid gap-6" method="POST" action="/admin/action/header-nav/save">
 	<AdminCard>
-		<HeaderNavLayoutSection headerNav={headerNav} t={t} />
+		<HeaderNavLayoutSection pictureFirst={pictureFirst} headerNav={headerNav} t={t} />
 	</AdminCard>
 
 	<AdminCard>

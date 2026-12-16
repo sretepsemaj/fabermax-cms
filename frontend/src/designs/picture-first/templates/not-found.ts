@@ -1,6 +1,6 @@
 import { applyHeaderStyles } from '../parts/header/settings.ts';
 import { addressLogo, sharedHeader } from '../parts/header/index.ts';
-import { sharedFooter, footerDisplay, type FooterOptions } from '../parts/footer/index.ts';
+import { sharedFooter, footerDisplay, footerStyles, type FooterOptions } from '../parts/footer/index.ts';
 import type { SiteConfig } from '../../../features/siteConfig/core/types.ts';
 import type { CmsPage } from '../../../features/pages/core/types.ts';
 import { applyOwnLook } from '../parts/look/index.ts';
@@ -22,7 +22,7 @@ export function renderNotFound(input: {
 }): string {
   const translated = fromCms(input.site, input.pages ?? [], [], input.header);
   const site = { ...addressLogo(translated.site, input.imageUrl), ...footerDisplay(input.footer) };
-  const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + `
+  const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + footerStyles(site) + `
     .not-found { padding: clamp(24px, 6vw, 80px); overflow-wrap: anywhere; }
     .not-found h1 { font-size: clamp(24px, 4vw, 40px); }
     .not-found a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }

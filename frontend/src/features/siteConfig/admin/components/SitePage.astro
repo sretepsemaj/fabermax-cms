@@ -63,6 +63,7 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 
 		<AdminCard class="site-config-theme-card">
 			<SiteThemeSection
+				pictureFirst={site.identity.page_design === 'picture_first'}
 				colorFields={colorFields}
 				palette={site.theme.colors?.palette}
 				readyPalettes={readyPalettes}
@@ -84,7 +85,7 @@ const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
 		</AdminCard>
 
 		<AdminCard class="site-config-components-card">
-			<SiteComponentsSection layoutFields={layoutFields} radiusFields={radiusFields} spacing={spacing} t={t} />
+			<SiteComponentsSection pictureFirst={site.identity.page_design === 'picture_first'} layoutFields={layoutFields} radiusFields={radiusFields} spacing={spacing} t={t} />
 		</AdminCard>
 
 		<AdminCard class="site-config-seo-card">

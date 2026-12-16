@@ -2,7 +2,7 @@ import { applyOwnLook } from './parts/look/index.ts';
 import { applyHeaderStyles } from './parts/header/settings.ts';
 import { addressLogo } from './parts/header/index.ts';
 import type { LookHeader } from './parts/header/lettering.ts';
-import { footerDisplay, type FooterOptions } from './parts/footer/index.ts';
+import { footerDisplay, applyFooterStyles, type FooterOptions } from './parts/footer/index.ts';
 import { galleryChildren, homeFallback, menuLabel, relatedPages } from './parts/menu/index.ts';
 import type { SiteConfig } from '../../features/siteConfig/core/types.ts';
 import type { CmsPage } from '../../features/pages/core/types.ts';
@@ -39,7 +39,6 @@ export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kin
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
   page?: PageHead; href?: (sitePath: string) => string; imageUrl?: (filePath: string) => string;
-  /** The site's footer settings; only whether to show the written name is used. */
   footer?: FooterOptions;
   header?: LookHeader;
 }): Promise<SitePageResult> {
@@ -63,7 +62,7 @@ export async function renderSitePage(input: {
       const title = [cmsPage.seo_title, input.site.seo_defaults?.title, cmsPage.title, site.name].find(nonblank)!;
       html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`);
     }
-    return { kind: 'page', status: 200, html: applyHeaderStyles(applyOwnLook(html, input.site, site.header, input.href), site) };
+    return { kind: 'page', status: 200, html: applyHeaderStyles(applyOwnLook(applyFooterStyles(html, site), input.site, site.header, input.href), site) };
   };
   try {
     if (!page) {

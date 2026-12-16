@@ -13,6 +13,7 @@ import {
 } from '../forms/headerNavFields';
 
 type Props = {
+	pictureFirst?: boolean;
 	headerNav: HeaderNavSettings;
 	t: (key: string, fallback: string) => string;
 };
@@ -31,7 +32,7 @@ const summary = [
 	cardKey="layout"
 	summary={summary}
 	title={t('admin.header_nav.layout.title', 'Layout')}
-	description={t('admin.header_nav.layout.description', 'Controls the header arrangement, width, stickiness, and background.')}
+	description={Astro.props.pictureFirst ? 'Choose how the name or logo sits beside or above the links. Picture First folds links into Menu when space is short.' : t('admin.header_nav.layout.description', 'Controls the header arrangement, width, stickiness, and background.')}
 >
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-2">

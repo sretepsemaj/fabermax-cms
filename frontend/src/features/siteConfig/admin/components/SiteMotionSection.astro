@@ -23,7 +23,7 @@ const summary = motion.charAt(0).toUpperCase() + motion.slice(1);
 	<AdminField
 		label={t('admin.site_config.typography.motion', 'Motion')}
 		forId="scale_motion"
-		help={t('admin.site_config.typography.motion_help', 'How much the site moves as visitors scroll and point. Visitors who ask their device for less motion always get none.')}
+		help={site.identity.page_design === 'picture_first' ? 'Picture First uses this from stage 2. Until then its galleries and slideshows use their built-in motion and respect reduced motion.' : t('admin.site_config.typography.motion_help', 'How much the site moves as visitors scroll and point. Visitors who ask their device for less motion always get none.')}
 	>
 		<AdminSelect id="scale_motion" name="scale_motion">
 			{THEME_MOTIONS.map((value) => (
