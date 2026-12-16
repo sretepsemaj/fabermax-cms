@@ -45,6 +45,9 @@ or an area to go to its rules below.
 |                             | [Links in text](#links-in-text)                               | 1 | 1 | 0  | 0 |
 |                             | [All pictures](#all-pictures)                                 | 3 | 3 | 0  | 0 |
 |                             | [Each site's own look](#each-sites-own-look)                  | 3 | 3 | 0  | 0 |
+|                             | [Every setting honoured](#every-setting-honoured)             | 2 | 0 | 2  | 0 |
+|                             | [Parts](#parts)                                               | 2 | 0 | 2  | 0 |
+|                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 0 | 7  | 0 |
 
 ## Every clause
 
@@ -576,3 +579,35 @@ History, newest first:
 - 2026-12-15 [DES-LOOK-1](#des-look-1) Built (fab-fmcms-37, @52116cc9aacd): Persist optional own Look with safe defaults and additive owner palette CSS; verify full default documents against preserved pre-edit sources and all five screens without changing drawing goldens.
 - 2026-12-15 [DES-LOOK-2](#des-look-2) Built (fab-fmcms-37, @d740c20aa352): Carry one packaged catalogue, changed-font-only validation and original locally served licensed faces; verify safe fallbacks, packaging parity, local loading and unchanged historical choices.
 - 2026-12-15 [DES-LOOK-3](#des-look-3) Built (fab-fmcms-37, @fecba760abfc): Draw owner header presets, typography and native phone Menu on all pages including Home, with snapshot export wiring and retained outside outline switches.
+
+#### Every setting honoured
+
+Written in [designs.md, Every setting honoured](frontend/src/designs/designs.md#every-setting-honoured).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-set-3"></a>[DES-SET-3](frontend/src/designs/designs.md#des-set-3) | `e8b591d8a6b4` | Planned | Picture First honours every setting the admin offers, as Classic did. | — |
+| <a id="des-set-4"></a>[DES-SET-4](frontend/src/designs/designs.md#des-set-4) | `7373370ba31c` | Planned | The admin never promises what the site's design does not do. | — |
+
+#### Parts
+
+Written in [designs.md, Parts](frontend/src/designs/designs.md#parts).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-prt-1"></a>[DES-PRT-1](frontend/src/designs/designs.md#des-prt-1) | `caf4b18b331a` | Planned | Each part of a page is drawn by its own module. | — |
+| <a id="des-prt-2"></a>[DES-PRT-2](frontend/src/designs/designs.md#des-prt-2) | `2c88df37f11a` | Planned | Page types put the parts together. | — |
+
+#### Header, footer and menu
+
+Written in [designs.md, Header, footer and menu](frontend/src/designs/designs.md#header-footer-and-menu).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-hdr-2"></a>[DES-HDR-2](frontend/src/designs/designs.md#des-hdr-2) | `2a91b89e2b28` | Planned | The header follows every header setting. | — |
+| <a id="des-ftr-1"></a>[DES-FTR-1](frontend/src/designs/designs.md#des-ftr-1) | `057e59199d09` | Planned | The footer follows every footer setting. | — |
+| <a id="des-ftr-2"></a>[DES-FTR-2](frontend/src/designs/designs.md#des-ftr-2) | `ac690464d7d6` | Planned | Home's footer is the compact form of the same footer. | — |
+| <a id="des-mnu-1"></a>[DES-MNU-1](frontend/src/designs/designs.md#des-mnu-1) | `aa02b91376a4` | Planned | Home is in the menu only when the owner puts it there. | — |
+| <a id="des-mnu-2"></a>[DES-MNU-2](frontend/src/designs/designs.md#des-mnu-2) | `e0fb2874f114` | Planned | Pages shown under another page drop down from it. | — |
+| <a id="des-hom-3"></a>[DES-HOM-3](frontend/src/designs/designs.md#des-hom-3) | `1672b92dfcdc` | Planned | A door's words are centred under its picture. | — |
+| <a id="des-keep-1"></a>[DES-KEEP-1](frontend/src/designs/designs.md#des-keep-1) | `4aac1823bf9e` | Planned | Honouring settings never changes a live site. | — |

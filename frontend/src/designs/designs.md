@@ -40,6 +40,9 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Links in text](#links-in-text) | DES-LNK-1 | 1 Current |
 | [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4, DES-GAL-5 | 3 Current |
 | [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
+| [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 2 Planned |
+| [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Planned |
+| [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Planned |
 
 ## Screens
 
@@ -1005,3 +1008,197 @@ grid symbol (DES-GAL-4).
 the header is the first thing a returning visitor recognises.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/look.ts` `applyOwnLook`, `centeredHeader`, `LookHeader`; `frontend/src/designs/picture-first/skin/index.ts` `pictureFirst`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Spans: `frontend/src/features/siteConfig`, `frontend/src/features/headerNav`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (both layouts, written case, name size/weight, local menu/brand fonts, no overlap/overflow, native phone Menu and outside named 44px switches, including Home and not-found); `frontend/tests/designs/picture-first/own-look.test.mjs` (original stylesheet and serialized motion bytes retained). These named tests executed and passed. The package README documents every preset mapping and Classic-compatible control values. Live/preview use loaded header_nav and export drawing uses the snapshot header_nav; portable modules perform no API or filesystem I/O. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (real header save-action payload and live/preview loading) and backend/tests/services/export/test_own_look_export.py (snapshot header in real offline built pages).
+
+## Every setting honoured
+
+### DES-SET-3
+
+**Picture First honours every setting the admin offers, as Classic did.**
+Every setting in the table below MUST change a Picture First site the way it changes a Classic
+site, drawn in Picture First's way, by the stage named in its row; a stage is done only when every
+row of it is honoured. Classic's drawing is the reference for what a setting means. When every row
+is honoured and every live site is drawn by Picture First, Classic is removed.
+
+| Admin screen | Settings (as stored) | Picture First today | Stage |
+|---|---|---|---|
+| Site, name and logo | `identity.site_name`, `tagline`, `logo_media_key`, `logo_alt_text`, `page_design` | honoured | — |
+| Site, look | `identity.look` | honoured; removed in stage 2, when colours and fonts always apply | 2 |
+| Site, colours | `theme.colors.palette` (seven colours) | only with the site's own look; `brand` unused | 2 |
+| Site, colours | `theme.colors.page`, `header`, `footer`, `button` | ignored | 2 |
+| Site, fonts | `theme.fonts.primary`, `heading`, `brand`, `nav` | only with the site's own look | 2 |
+| Site, sizes | `theme.scale.text_size`, `contrast`, `spacing`, `motion`, `pictures` | ignored | 2 |
+| Site, shapes | `theme.layout.*`, `theme.radius.*` | ignored | 2 |
+| Site, SEO | `seo_defaults.title`, `description` | honoured | — |
+| Header | `layout_preset` (six layouts), `sticky`, `header_height`, `content_width`, `text_direction` | only with own look, and layout only centred or not | 1 |
+| Header | `show_site_name_with_logo`, `brand_gap`, `brand_max_logo_height` | ignored | 1 |
+| Header | `brand_font_size`, `brand_font_weight`, `brand_letter_spacing` | only with own look | 1 |
+| Header | `nav_font_size`, `nav_font_weight`, `nav_text_transform`, `nav_letter_spacing`, `link_spacing` | only with own look, some ignored | 1 |
+| Header | `show_bottom_border`, `border_thickness` | ignored | 1 |
+| Footer | `enabled`, `layout_preset`, `content_width`, `text_direction` | ignored | 1 |
+| Footer | `show_site_name` | honoured, except on Home | 1 |
+| Footer | `show_logo`, `brand_layout`, `logo_max_height` | ignored | 1 |
+| Footer | `show_page_links`, `show_custom_links`, `link_layout`, `content.custom_links` | ignored; always the menu pages | 1 |
+| Footer | `show_tagline`, `content.tagline`, `show_social_links`, `content.social_links`, `show_copyright`, `content.copyright` | ignored | 1 |
+| Footer | `show_top_border`, `border_thickness` | ignored | 1 |
+| Page settings | `title`, `path`, `published`, `nav_label`, `nav_order`, `seo_title`, `seo_description` | honoured | — |
+| Page settings | `show_in_nav` | honoured, but Home too, against the admin's rule | 1 |
+| Page settings | `nav_parent_id` ("Show under") | child pages leave the header; no dropdowns | 1 |
+| Page content | `show_page_header`, gallery `page_header`, `opens_as` | honoured | — |
+| Page content | every section kind the admin offers on any page | only the kinds in `draws.json` | 3 |
+| Picture details | `title`, `alt_text`, `description`, `price`, `size`, `materials`, `collection`, `category`, `slug`, `is_featured`, `sort_order` | honoured | — |
+| Picture details | `detail_display_preset`, `tags` | ignored | 3 |
+
+*Why:* the operator set a footer to centred and nothing changed; Picture First drew from a small
+part of what the admin saved, and the admin never said so. Every site is to be Picture First, so it
+must do everything Classic did.
+
+Status: Planned
+
+### DES-SET-4
+
+**The admin never promises what the site's design does not do.**
+Every setting the admin offers a Picture First site MUST be honoured as DES-SET-3 says, or carry a
+note saying which stage brings it; help text MUST describe what Picture First draws, not what
+Classic draws. A test MUST compare the settings the admin's forms save with the table in DES-SET-3
+and fail when a saved setting has no row, so a new setting cannot be added without saying what
+Picture First does with it.
+
+*Why:* the admin's own words ("Home does not appear in navigation", "controls the footer's layout")
+were true for Classic and false for Picture First, and no check noticed.
+
+Status: Planned
+
+## Parts
+
+### DES-PRT-1
+
+**Each part of a page is drawn by its own module.**
+Picture First MUST draw the header, the footer, the menu and the site's look each in its own folder:
+`frontend/src/designs/picture-first/parts/header/`, `parts/footer/`, `parts/menu/` and
+`parts/look/`, each with a README. Each part MUST read only its own settings (the header part the
+header settings and the site name and logo, the footer part the footer settings, the menu part the
+pages' menu settings, the look part the theme), taking their types from the matching admin feature
+(`frontend/src/features/headerNav/core`, `footer/core`, `pages/core`, `siteConfig/core`) with
+`import type` only (DES-PKG-1). No other file may read those settings. Adding an option to a part
+MUST need changes only in that part's folder, its admin feature and their tests.
+
+*Why:* header code belongs in the header and footer code in the footer, as Classic was built; the
+header and footer had become two small functions in one skin file, the look a third file restyling
+everything, and the menu a fourth, so a footer setting had nowhere to land.
+
+Status: Planned
+
+### DES-PRT-2
+
+**Page types put the parts together.**
+Each page type (Home, galleries and their grids, picture pages, content and contact pages, and the
+missing-page page) MUST draw its page by putting together the header, its own body and the footer
+from the parts, and MUST NOT draw a header, footer or menu of its own. A page type MAY ask a part
+for a variant it names, such as Home's compact footer (DES-FTR-2).
+
+*Why:* one header and one footer for every page means a setting changes every page at once.
+
+Status: Planned
+
+## Header, footer and menu
+
+### DES-HDR-2
+
+**The header follows every header setting.**
+On every Picture First page the header MUST follow every header setting in DES-SET-3, as Classic's
+header does, on all five screens (DES-SCR-1): each of the six layouts (name or logo on the left
+with the menu beside it or below it, centred with the menu below, and the others as Classic draws
+them); staying at the top while scrolling when sticky; its height, width and writing direction; the
+name beside the logo when chosen, the gap between them and the logo's height; the name's and the
+menu's size, weight, letter spacing and letter case; the space between menu links; and the line
+under it with its thickness. Whatever the layout, the menu MUST still fold behind Menu where it does
+not fit (DES-HDR-1) and the grid symbol stays (DES-GAL-4). These apply whether or not the site has
+its own look.
+
+*Why:* the operator changed the header in the admin and the site did not change.
+
+Status: Planned
+
+### DES-FTR-1
+
+**The footer follows every footer setting.**
+On every Picture First page but Home, the footer MUST follow every footer setting in DES-SET-3, as
+Classic's footer does, on all five screens: shown or not; its layout (the eight layouts as Classic
+draws them, including centred), width and writing direction; the logo, the name or both, side by
+side or stacked, at the chosen logo height; the menu's pages, the custom links (opening in the same
+or a new tab) and the social links, laid out in a row, columns or a stack; the footer's own tagline;
+the copyright, generated as "© year site name", written by the owner, or hidden; and the line above
+it with its thickness.
+
+*Why:* the operator set the footer to centred and nothing changed; Picture First drew only the
+name, the menu and the tagline.
+
+Status: Planned
+
+### DES-FTR-2
+
+**Home's footer is the compact form of the same footer.**
+Home MUST draw the footer from the same settings as every other page, in a compact form: the links
+the settings show, with the footer's alignment, colours and lettering, but no logo, name, tagline
+or copyright, so the pictures stay first.
+
+*Why:* Picture First's Home has always ended with a quiet row of links under the pictures; it
+should still follow the footer's settings rather than being a footer of its own.
+
+Status: Planned
+
+### DES-MNU-1
+
+**Home is in the menu only when the owner puts it there.**
+Home MUST NOT appear in the menu unless its "Show in navigation" setting is on; the admin's Home
+page MUST offer that setting, off by default, saying that the site name or logo always links to
+Home. The site name, the logo, or both, whichever the header shows, MUST link to Home on every
+page. The import MUST NOT put Home in the menu.
+
+*Why:* the import put Home in Joyce's menu because her old menu had it, the admin hid the setting
+and said Home is never in the menu, and Picture First showed it anyway; a menu entry for Home is
+usually redundant but some owners want it.
+
+Status: Planned
+
+### DES-MNU-2
+
+**Pages shown under another page drop down from it.**
+A page set to show under another page ("Show under") MUST appear in a dropdown under that page in
+the header menu, in menu order, on every Picture First page; the parent stays a link to its own
+page. The dropdown MUST open on hover and on focus or a tap, work with the keyboard, and work
+without JavaScript; where the menu is folded behind Menu (DES-HDR-1), child pages are listed
+indented under their parent. The admin's help for "Show under" MUST describe this.
+
+*Why:* Classic had dropdowns and Picture First dropped child pages from the header; every setting
+Classic honoured must work in Picture First.
+
+Status: Planned
+
+### DES-HOM-3
+
+**A door's words are centred under its picture.**
+On a Home with doors (DES-HOM-2), each door's title and button MUST be centred under its picture, on
+every screen. The title MUST be in the site's text colour, like other headings, not the link
+colour; the button MUST stand out in the link colour as other buttons do. The picture, the title and
+the button still all lead to the door's link.
+
+*Why:* the door titles were left-aligned and, being links, took the accent colour, which looked like
+a mistake on Joyce's site.
+
+Status: Planned
+
+### DES-KEEP-1
+
+**Honouring settings never changes a live site.**
+Every Picture First site published on its own domain (Mary Silverwood's) MUST draw exactly as
+before when a stage of DES-SET-3 lands. Where honouring a setting that site has stored would change
+its pages, the stage MUST include a one-time step, run by the operator, that sets that setting to
+the value that draws the site as it is, and MUST list each such setting and value; the step changes
+nothing else. A test MUST compare the site's pages, drawn from a copy of its settings before and
+after the step, byte for byte.
+
+*Why:* Mary's live site was published from Picture First while it ignored most settings; her stored
+header and footer settings were never seen, and honouring them must not change her site.
+
+Status: Planned
