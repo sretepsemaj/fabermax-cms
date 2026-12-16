@@ -10,6 +10,8 @@ See [backend tests](../../README.md). Import CLI tests use fake fetchers and dis
 
 | File | Purpose |
 |---|---|
+| `test_import_squarespace_look.py` | Live/minimal-saved look-only, independent fonts/header/logo, real proposed/saved gate, strict refusals and hand-edit/tenant preservation |
+| `test_import_squarespace_look_compat.py` | Same-environment ordinary Python base/candidate imports; Mary-like and Classic reader/mapper/persisted semantics and actual image bytes |
 | `test_import_squarespace_shop.py` | Four shops, nine untitled gallery photos, Home doorways, every redirect, live/saved real drawing, checked/saved equality and refusal before mutation |
 | `test_import_squarespace.py` | Classic and folder imports |
 | `test_import_squarespace_saved.py` | Saved-source acquisition and read-only behavior |

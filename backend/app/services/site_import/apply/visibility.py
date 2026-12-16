@@ -146,7 +146,7 @@ def missing_parts(path: str, value: Any, html: str, *, details: dict | None = No
 
 
 def page_missing_parts(path: str, content: dict, html: str) -> list[dict]:
-    issues = missing_parts(path, {k: v for k, v in content.items() if k != "sections"}, html)
+    issues = missing_parts(path, {k: v for k, v in content.items() if k not in {"sections", "opens_as"}}, html)
     for index, section in enumerate(content.get("sections", []), 1):
         if section.get("type") == "slot_section":
             # The save schema regenerates these layout/compiler fields, not prose.

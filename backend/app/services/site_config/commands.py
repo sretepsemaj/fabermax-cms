@@ -110,6 +110,7 @@ def update_site_config(
     payload: SiteConfigUpdate,
     *,
     commit: bool = True,
+    normalize_theme: bool = True,
 ) -> SiteConfigRead:
     row = ensure_site_config_row(db, commit=commit)
     defaults = default_site_config()
@@ -134,10 +135,13 @@ def update_site_config(
             payload.seo_defaults.model_dump(exclude_unset=True),
         )
 
-    row.theme_json = normalize_theme_payload(
-        dict(row.theme_json or {}),
-        defaults_theme=defaults["theme"],
-    )
+    # Presentation-only import patches must preserve unrelated historical fields.
+    # Supplied fonts/palette still pass the same validators above.
+    if normalize_theme:
+        row.theme_json = normalize_theme_payload(
+            dict(row.theme_json or {}),
+            defaults_theme=defaults["theme"],
+        )
 
     db.commit() if commit else db.flush()
     db.refresh(row)
