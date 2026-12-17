@@ -23,6 +23,8 @@ const inviteToken = String(Astro.url.searchParams.get('invite_token') || '').tri
 <Layout title={t('admin.auth.signup_page_title', 'Admin Signup')}>
 	<AdminPageShell width="form">
 		<AdminPageHeader
+			preLogin
+			t={t}
 			title={t('admin.auth.signup_header.title', 'Admin: Signup')}
 			backHref="/admin/auth"
 			backLabel={t('admin.auth.header.back', 'Back')}

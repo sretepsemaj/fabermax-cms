@@ -13,7 +13,7 @@ const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const requestedMediaRole = Astro.url.searchParams.get('media_role')?.trim() ?? '';
-const { profile: siteProfile, t, tf } = await loadAdminContext(Astro, ['admin/media/images']);
+const { profile: siteProfile, t, tf } = await loadAdminContext(Astro, ['admin/index/header', 'admin/media/images']);
 const defaultMediaRole = 'media_image';
 const mediaRole = requestedMediaRole || defaultMediaRole;
 const [pages, site] = await Promise.all([loadAdminPages(Astro), loadAdminSiteConfig(Astro).catch(() => null)]);

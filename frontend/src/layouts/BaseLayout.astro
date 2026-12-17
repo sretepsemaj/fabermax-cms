@@ -71,9 +71,12 @@ const PRE_LOGIN_PATHS = ['/admin/auth', '/admin/signup', PREVIEW_PATH];
 const isAdminPage =
 	Astro.url.pathname.startsWith('/admin') && !PRE_LOGIN_PATHS.some((path) => Astro.url.pathname.startsWith(path));
 
+// Do not change the presentation of a public slug that merely starts with “admin”.
+const fixedAdminShell = isAdminPage && !isPublicSite;
+
 try {
 	const composed = isAdminPage
-		? await loadAdminLayoutConfig(Astro)
+		? await loadAdminLayoutConfig(Astro, { includeChrome: !fixedAdminShell })
 		: await loadPublicLayoutConfig(Astro);
 	siteConfig = composed.site;
 	headerNav = composed.headerNav;
@@ -114,7 +117,8 @@ const canonicalUrl = Astro.site
 	: canonical ?? Astro.url.href;
 
 const demoShareImage = localDemo ? new URL(fromSitePath('/demo-assets/share.png'), canonicalUrl).href : null;
-const resolvedTheme = resolveSiteTheme(siteConfig.theme);
+// @clause DES-ADM-1 — presentation only; editors load their own real settings.
+const resolvedTheme = fixedAdminShell ? DEFAULT_SITE_THEME : resolveSiteTheme(siteConfig.theme);
 const defaultThemeVars = siteThemeStyleVars(DEFAULT_SITE_THEME);
 const themeVars = siteThemeStyleVars(resolvedTheme);
 let orionMessages: Record<string, string> = {};
@@ -184,26 +188,30 @@ if (isAdminPage) {
 	<body data-site-surface={isPublicSite ? 'public' : 'admin'} data-site-motion={resolvedTheme.scale.motion} data-site-pictures={resolvedTheme.scale.pictures}>
 		{isPublicSite ? <a class="public-skip-link" href="#main-content">Skip to content</a> : null}
 		{localDemo ? <LocalDemoNotice kind={previewKind} /> : null}
-		<HeaderNav
+		{fixedAdminShell ? (
+			<header class="border-b border-[var(--site-color-border)] px-4 py-2">
+				<a href="/admin" class="font-semibold">{siteConfig.identity.site_name}</a>
+			</header>
+		) : <HeaderNav
 			publicSite={isPublicSite}
 			siteName={siteConfig.identity.site_name}
 			siteNameFont={resolvedTheme.fonts.brand}
 			logoPath={publicLogoPath}
 			navItems={publicNavItems}
 			headerNav={headerNav}
-		/>
+		/>}
 
 		<main id="main-content" tabindex="-1">
 			<slot />
 		</main>
 
-		<CmsFooter
+		{!fixedAdminShell && <CmsFooter
 			siteName={siteConfig.identity.site_name}
 			siteNameFont={resolvedTheme.fonts.brand}
 			logoPath={publicLogoPath}
 			navItems={publicNavItems}
 			footer={footer}
-		/>
+		/>}
 
 		{isPublicSite ? <MotionControls /> : null}
 		{showAdminBar ? <AdminBar editHref={editHref} /> : null}

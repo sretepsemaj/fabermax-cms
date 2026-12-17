@@ -42,7 +42,7 @@ try {
 	throw error;
 }
 
-const { t } = await loadAdminContext(Astro, ['admin/auth']);
+const { t } = await loadAdminContext(Astro, ['admin/index/header', 'admin/auth']);
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 const roleLabel = (role: string) => t(`admin.auth.role.${role}`, role);
 const stageLabel = (stage: string) => t(`admin.auth.stage.${stage}`, stage);
@@ -53,6 +53,7 @@ const isOperator = sites.some((site) => site.role === 'operator');
 <Layout title={t('admin.auth.sites_page_title', 'Your sites')}>
 	<AdminPageShell width="form">
 		<AdminPageHeader
+			t={t}
 			title={t('admin.auth.sites_header.title', 'Your sites')}
 			description={t('admin.auth.sites_description', 'Choose the site to work on.')}
 		/>
