@@ -32,7 +32,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 | [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
 | [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3, IMP-PAG-4, IMP-PAG-5, IMP-PAG-6 | 6 Planned (built, focused checks passing) |
 | [Shops](#shops) | IMP-SHP-1, IMP-SHP-2, IMP-SHP-3, IMP-SHP-4, IMP-SHP-5 | 5 Planned (built, focused checks passing) |
-| [The old site's look](#the-old-sites-look) | IMP-LOOK-1, IMP-LOOK-2, IMP-LOOK-3 | 3 Planned (built, focused checks passing) |
+| [The old site's look](#the-old-sites-look) | IMP-LOOK-1, IMP-LOOK-2, IMP-LOOK-3, IMP-LOOK-4, IMP-LOOK-5, IMP-LOOK-6 | 3 Planned (built, focused checks passing), 3 Planned |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
 
@@ -292,8 +292,8 @@ was set, and anything it could not match and why, such as a font not on the list
 *Why:* nobody can check a look from a list of pages; the report says what moved, so the operator
 fixes the rest in the admin rather than guessing.
 
-For Joyce this gives a white page, grey words, teal links, Ubuntu throughout, and "joyce robins
-gallery" in lowercase on the left.
+For Joyce this gives a white page, grey words, grey links that turn teal on hover, Montserrat
+throughout (IMP-LOOK-6), and "joyce robins gallery" in lowercase on the left with no logo.
 
 Status: Planned · Partial evidence: built by fab-fmcms-39, focused checks passing; the FAS docs tool cannot cite Python code yet.
 Implemented in backend/app/services/site_import/look.py; backend/app/services/site_import/apply/drawing.py; backend/app/services/site_import/apply/prepared.py; backend/app/utils/scripts/import_squarespace.py; backend/app/services/site_config/commands.py
@@ -313,6 +313,47 @@ should not mean re-importing.
 Status: Planned · Partial evidence: built by fab-fmcms-39, focused checks passing; the FAS docs tool cannot cite Python code yet.
 Implemented in backend/app/utils/scripts/import_squarespace.py; backend/app/services/site_import/look.py; backend/app/services/site_import/colors/read.py
 Focused verification: backend/tests/utils/scripts/test_import_squarespace_look.py (executed offline on hand-edited populated sites: live/minimal-saved look-only preview/apply, raw page JSON and menu/SEO/media/other-tenant preservation, forbidden content subsystem calls, destructive-flag and Classic refusal, missing saved home/sheet atomic failure, unmatched logo and invalid proposed setting refusal).
+
+### IMP-LOOK-4
+
+**The site's name is the name the old site shows.**
+The importer MUST take the site's name from the old site's own title in its header, exactly as
+written, letter case included (Joyce's `joyce robins gallery`), and use the page's title, the
+store's name or the address only when the header shows no title. It MUST NOT tidy, re-case or
+shorten the name; the look report says where the name came from.
+
+*Why:* Joyce's import proposed "Joyce Robins" where her site reads "joyce robins gallery"; the
+name is the owner's choice and the first thing a visitor reads.
+
+Status: Planned
+
+### IMP-LOOK-5
+
+**Only the old site's logo becomes the logo.**
+The importer MUST take a picture as the logo only when the old site's header shows it in the
+place of, or beside, the site's title; a picture in the page's body, a product, gallery or banner
+picture is never the logo. When the header shows only words, the new site has no logo and the
+report says so.
+
+*Why:* Joyce's import took a necklace photo for her logo; she has no logo, only her name in words.
+
+Status: Planned
+
+### IMP-LOOK-6
+
+**Fonts follow what the old site shows, with a free lookalike for a paid font.**
+The importer MUST read each font from what the old site's pages actually show for that role
+(body, headings, site name, menu), not from every font a style sheet happens to load. A font on
+FaberMax's list (DES-LOOK-2) is used as it is; a font not on the list MUST be replaced with its
+named free lookalike from a lookalike table kept with the importer (Proxima Nova becomes
+Montserrat), and only when it has none, with the nearest font on the list by kind. The report
+names each font read, the one set, and why.
+
+*Why:* Joyce's site shows Proxima Nova, a paid Adobe font, everywhere; the import mapped it to a
+plain system font and picked up an Ubuntu rule her menu does not show. Montserrat is the free
+font closest to it.
+
+Status: Planned
 
 ## Picture First from the start
 

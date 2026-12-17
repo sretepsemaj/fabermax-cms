@@ -22,7 +22,7 @@ or an area to go to its rules below.
 | [site_import](#site_import) | [Saved copy](#saved-copy)                                     | 1 | 0 | 1  | 0 |
 |                             | [Every page as it was](#every-page-as-it-was)                 | 6 | 0 | 6  | 0 |
 |                             | [Shops](#shops)                                               | 5 | 0 | 5  | 0 |
-|                             | [The old site's look](#the-old-sites-look)                    | 3 | 0 | 3  | 0 |
+|                             | [The old site's look](#the-old-sites-look)                    | 6 | 0 | 6  | 0 |
 |                             | [Picture First from the start](#picture-first-from-the-start) | 1 | 0 | 1  | 0 |
 |                             | [Search engines](#search-engines)                             | 2 | 0 | 2  | 0 |
 | [designs](#designs)         | [Screens](#screens)                                           | 1 | 1 | 0  | 0 |
@@ -48,6 +48,7 @@ or an area to go to its rules below.
 |                             | [Every setting honoured](#every-setting-honoured)             | 2 | 1 | 1  | 0 |
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
+|                             | [The admin](#the-admin)                                       | 2 | 0 | 2  | 0 |
 
 ## Every clause
 
@@ -135,8 +136,11 @@ Written in [site-import.md, The old site's look](backend/app/services/site_impor
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="imp-look-1"></a>[IMP-LOOK-1](backend/app/services/site_import/site-import.md#imp-look-1) | `bbb1e21036f8` | Planned | The import reads the old site's own look. | — |
-| <a id="imp-look-2"></a>[IMP-LOOK-2](backend/app/services/site_import/site-import.md#imp-look-2) | `5111634d0153` | Planned | The import gives the new site that look, and says how close it came. | — |
+| <a id="imp-look-2"></a>[IMP-LOOK-2](backend/app/services/site_import/site-import.md#imp-look-2) | `41121c6dae67` | Planned | The import gives the new site that look, and says how close it came. | — |
 | <a id="imp-look-3"></a>[IMP-LOOK-3](backend/app/services/site_import/site-import.md#imp-look-3) | `b8367ba0f355` | Planned | The look can be taken again without importing again. | — |
+| <a id="imp-look-4"></a>[IMP-LOOK-4](backend/app/services/site_import/site-import.md#imp-look-4) | `588b26705d33` | Planned | The site's name is the name the old site shows. | — |
+| <a id="imp-look-5"></a>[IMP-LOOK-5](backend/app/services/site_import/site-import.md#imp-look-5) | `d7ce6b5131f0` | Planned | Only the old site's logo becomes the logo. | — |
+| <a id="imp-look-6"></a>[IMP-LOOK-6](backend/app/services/site_import/site-import.md#imp-look-6) | `2bf32276348e` | Planned | Fonts follow what the old site shows, with a free lookalike for a paid font. | — |
 
 History, newest first:
 
@@ -634,3 +638,12 @@ History, newest first:
 - 2026-12-16 [DES-MNU-1](#des-mnu-1) Built (fab-fmcms-41, @8fed9ea29f32): Save Home membership explicitly, leaving imported Home off.
 - 2026-12-16 [DES-MNU-2](#des-mnu-2) Rebuilt (fab-fmcms-44, @b8e159e06d06): Persist and edit the per-parent switch and honour it in both public menu presentations.
 - 2026-12-16 [DES-MNU-2](#des-mnu-2) Built (fab-fmcms-41, @af1de6ef2863): Draw ordered children in native menus and promote enabled orphans.
+
+#### The admin
+
+Written in [designs.md, The admin](frontend/src/designs/designs.md#the-admin).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-adm-1"></a>[DES-ADM-1](frontend/src/designs/designs.md#des-adm-1) | `05dd8c739c4a` | Planned | The admin is FaberMax's own, the same for every site. | — |
+| <a id="des-adm-2"></a>[DES-ADM-2](frontend/src/designs/designs.md#des-adm-2) | `dbc45aecb431` | Planned | Every admin screen has View site next to its heading. | — |
