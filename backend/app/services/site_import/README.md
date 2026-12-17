@@ -134,11 +134,16 @@ Only a title or logo in the visible masthead counts. The innermost named title k
 written case unless the source explicitly transforms it. A words-only title clears a prior
 logo; a real image uses the existing media matcher without acquisition. Without a header
 title, the proposal reports its fallback: document title, available store name, then address.
+A page-wide `#header` does not outrank its nested masthead. Layout comes from the container
+that arranges both branding and menu; flex styles on the links alone are not evidence.
 
 The earlier sole-face fallback is superseded. The reader matches static top-level rules
 and inline declarations against the role elements, not selector names or loaded faces.
 It supports type, class, id, simple attributes, `:root`, compounds, child and descendant
 selectors. Conditional rules and unsupported selectors do not establish a font reading.
+Page-wide navigation tweaks do not exclude the page's paragraphs or headings. A `font`
+shorthand competes with the longhands at its own cascade position, including inline and after
+variable substitution; an unreadable shorthand is not evidence for the previous family.
 An unused variable or `@font-face` isn't evidence; absent or conflicting families are reported.
 
 Catalogue names, stacks and aliases win. The importer-only table then pairs Proxima Nova

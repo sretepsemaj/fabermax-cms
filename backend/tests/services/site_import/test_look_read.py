@@ -28,6 +28,49 @@ def test_page_wide_and_detached_branding_not_a_header():
     assert raw["title"] is raw["logo"] is None
 
 
+@pytest.mark.parametrize('masthead', ['header', 'div class="masthead"'])
+def test_page_wide_header_id_does_not_supply_the_mastheads_logo(masthead):
+    home = (f'<div id="header" class="site-title"><img src="/work.jpg"><{masthead}>'
+            '<h1 class="logo">Studio</h1>' + ('' if masthead == 'header' else '<nav><a>Work</a></nav>') +
+            f'</{masthead.split()[0]}>'
+            '<section>Page content</section></div>')
+    raw = read_roles(home, '', BASE)
+    assert raw['title'] == 'Studio'
+    assert raw['logo'] is None
+
+
+def test_navigation_tweaks_on_page_boxes_do_not_hide_content_roles():
+    home = ('<body class="tweak-nav-position-left"><div class="layout-nav-left">'
+            '<header><h1 class="logo">Studio</h1><nav><a>Work</a></nav></header>'
+            '<p>About the artist</p><h3>New work</h3></div>'
+            '<div class="footer-nav"><a><h3>Contact</h3></a></div></body>')
+    raw = read_roles(home, 'body{font-family:Arial}h3{font-family:Georgia}p{font-family:Jost}.footer-nav h3{font-family:Verdana}', BASE)
+    assert raw['fonts']['primary']['found'] == 'Jost'
+    assert raw['fonts']['heading']['found'] == 'Georgia'
+
+
+@pytest.mark.parametrize(('css', 'inline', 'expected'), [
+    ('h3{font:bold 20px Georgia}', '', 'Georgia'),
+    ('h3{font-family:Jost}', 'font:italic 500 1.5rem/1.2 "Adobe Garamond Pro", serif', '"Adobe Garamond Pro", serif'),
+    ('h3{font:var(--face);font-family:Jost}', '', 'Jost'),
+    ('h3{font-family:Jost;font:var(--face)}', '', 'Georgia'),
+    ('h3{font-family:Futura !important}', 'font:20px Jost', 'Futura'),
+    ('h3{font-family:Jost}', 'font:menu', None),
+])
+def test_font_shorthand_cascades_on_the_visible_words(css, inline, expected):
+    home = f'<body><h3 style=\'{inline}\'><span>Work</span></h3></body>'
+    raw = read_roles(home, 'body{font-family:Ubuntu;--face:bold 20px Georgia}' + css, BASE)
+    assert raw['fonts']['heading']['found'] == expected
+    if expected is None:
+        assert 'No reliable' in raw['fonts']['heading']['reason']
+
+
+def test_unreadable_shorthand_on_some_heading_words_keeps_role_uncertain():
+    raw = read_roles('<h3>Latest <span style="font:menu">work</span></h3>', 'h3{font-family:Ubuntu}', BASE)
+    assert raw['fonts']['heading']['found'] is None
+    assert 'Ubuntu on only some visible words' in raw['fonts']['heading']['reason']
+
+
 def test_variables_cascade_and_inheritance_follow_actual_words():
     raw = read_roles('<html><body><div id="header"><h1 class="logo"><a>Name</a></h1><nav><a>Shop</a></nav></div>'
                      '<main><h3 data-role="caption">Gallery</h3><p>Intro</p></main></body></html>',

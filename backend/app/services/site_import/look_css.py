@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from functools import lru_cache
 
 import tinycss2
 from tinycss2 import ast
@@ -14,7 +15,8 @@ from tinycss2 import ast
 from app.services.site_import.squarespace.fidelity_structure import Node
 
 _INHERITED = {"font-family", "text-transform", "letter-spacing", "font-size", "font-weight", "text-align", "visibility"}
-_PROPERTIES = _INHERITED | {"flex-direction", "justify-content", "gap", "column-gap", "display"}
+_FONT_LONGHANDS = ("font-family", "font-size", "font-weight")
+_PROPERTIES = _INHERITED | {"font", "flex-direction", "justify-content", "gap", "column-gap", "display"}
 _ATTR = r'''\[[\w-]+(?:=(?:[\w-]+|"[\w-]+"|'[\w-]+'))?\]'''
 _TOKEN = rf"(?:[.#][\w-]+|:root|{_ATTR})"
 _COMPOUND = re.compile(rf"(?:[a-zA-Z][\w-]*|\*)?(?:{_TOKEN})*")
@@ -48,6 +50,49 @@ def _declarations(content):
         if isinstance(decl, ast.Declaration) and (decl.lower_name in _PROPERTIES or decl.name.startswith("--")):
             yield (decl.name if decl.name.startswith("--") else decl.lower_name,
                    tinycss2.serialize(decl.value).strip(), decl.important)
+
+
+@lru_cache(maxsize=256)
+def _font_parts(value: str) -> dict[str, str]:
+    """Static `font: [style/weight/stretch] size [/line-height] family-list`."""
+    if value.lower() in {"inherit", "initial", "unset", "revert", "revert-layer"}:
+        return dict.fromkeys(_FONT_LONGHANDS, value.lower())
+    tokens = [t for t in tinycss2.parse_component_value_list(value, skip_comments=True) if t.type != "whitespace"]
+    weight = "normal"
+    for i, token in enumerate(tokens):
+        word = token.serialize().lower()
+        if (token.type in {"dimension", "percentage"} or word == "0"
+                or word in {"xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large", "xxx-large", "smaller", "larger"}
+                or (isinstance(token, ast.FunctionBlock) and token.lower_name in {"calc", "clamp", "min", "max"})):
+            break
+        if word in {"bold", "bolder", "lighter"} or (isinstance(token, ast.NumberToken) and 1 <= token.value <= 1000):
+            weight = word
+        elif word not in {"normal", "italic", "oblique", "small-caps", "condensed", "expanded", "semi-condensed",
+                          "semi-expanded", "extra-condensed", "extra-expanded", "ultra-condensed", "ultra-expanded"}:
+            return {}
+    else:
+        return {}  # Includes system-font keywords: their family isn't in the source.
+    size = token.serialize()
+    start = i + 1
+    if start < len(tokens) and tokens[start].serialize() == "/":
+        if start + 1 >= len(tokens):
+            return {}
+        height = tokens[start + 1]
+        if height.type not in {"number", "percentage", "dimension", "function"} and height.serialize().lower() != "normal":
+            return {}
+        start += 2
+    families, name = [], []
+    for token in tokens[start:]:
+        if isinstance(token, ast.LiteralToken) and token.value == "," and name:
+            families.append(" ".join(name))
+            name = []
+        elif token.type in {"ident", "string"}:
+            name.append(token.serialize())
+        else:
+            return {}
+    if not name:
+        return {}
+    return {"font-family": ", ".join([*families, " ".join(name)]), "font-size": size, "font-weight": weight}
 
 
 def _resolve(value, variables, depth=0):
@@ -106,29 +151,38 @@ class LookStyles:
     def compute(self, node: Node, lineage: list[set[str]], parent: dict[str, str], inherited_vars: dict[str, str]):
         """Lineage contains each element's selector tokens, outermost first."""
         cascade = {}
+        def apply(declarations, inline, weight, order):
+            for name, value, important in declarations:
+                rank = (important, inline, weight, order)
+                for key in _FONT_LONGHANDS if name == "font" else (name,):
+                    if key not in cascade or rank >= cascade[key][0]:
+                        cascade[key] = (rank, name, value)
+
         for token in lineage[-1]:
             for groups, direct, weight, order, declarations in self.rules[token]:
                 if not _matches(groups, direct, lineage):
                     continue
-                for name, value, important in declarations:
-                    rank = (important, False, weight, order)
-                    if name not in cascade or rank >= cascade[name][0]:
-                        cascade[name] = (rank, value)
+                apply(declarations, False, weight, order)
         if inline := node.attrs.get("style"):
-            for name, value, important in _declarations(inline):
-                rank = (important, True, (0, 0, 0), 0)
-                if name not in cascade or rank >= cascade[name][0]:
-                    cascade[name] = (rank, value)
+            apply(_declarations(inline), True, (0, 0, 0), 0)
         variables = inherited_vars
-        local = {k: v for k, (_, v) in cascade.items() if k.startswith("--")}
+        local = {k: v for k, (_, _, v) in cascade.items() if k.startswith("--")}
         if local:
             scope = inherited_vars | local
             variables = inherited_vars | {k: _resolve(v, scope) for k, v in local.items()}
         style = {k: v for k, v in parent.items() if k in _INHERITED}
-        for key, (_, value) in cascade.items():
+        for key, (_, name, value) in cascade.items():
             if key.startswith("--"):
                 continue
             value = _resolve(value, variables)
+            if name == "font":
+                # Substitute variables before parsing, but cascade the shorthand
+                # at its original position against each individual longhand.
+                part = _font_parts(value).get(key)
+                if part is None:
+                    style.pop(key, None)
+                    continue
+                value = part
             if value == "inherit":
                 if key in parent:
                     style[key] = parent[key]

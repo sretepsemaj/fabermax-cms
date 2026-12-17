@@ -139,8 +139,8 @@ Written in [site-import.md, The old site's look](backend/app/services/site_impor
 | <a id="imp-look-2"></a>[IMP-LOOK-2](backend/app/services/site_import/site-import.md#imp-look-2) | `41121c6dae67` | Planned | The import gives the new site that look, and says how close it came. | — |
 | <a id="imp-look-3"></a>[IMP-LOOK-3](backend/app/services/site_import/site-import.md#imp-look-3) | `b8367ba0f355` | Planned | The look can be taken again without importing again. | — |
 | <a id="imp-look-4"></a>[IMP-LOOK-4](backend/app/services/site_import/site-import.md#imp-look-4) | `168415cd5cc8` | Planned | The site's name is the name the old site shows. | — |
-| <a id="imp-look-5"></a>[IMP-LOOK-5](backend/app/services/site_import/site-import.md#imp-look-5) | `a5c83aa36beb` | Planned | Only the old site's logo becomes the logo. | — |
-| <a id="imp-look-6"></a>[IMP-LOOK-6](backend/app/services/site_import/site-import.md#imp-look-6) | `d374993137ac` | Planned | Fonts follow what the old site shows, with a free lookalike for a paid font. | — |
+| <a id="imp-look-5"></a>[IMP-LOOK-5](backend/app/services/site_import/site-import.md#imp-look-5) | `50f6e516378d` | Planned | Only the old site's logo becomes the logo. | — |
+| <a id="imp-look-6"></a>[IMP-LOOK-6](backend/app/services/site_import/site-import.md#imp-look-6) | `ae2a2690cb0d` | Planned | Fonts follow what the old site shows, with a free lookalike for a paid font. | — |
 
 History, newest first:
 

@@ -39,18 +39,21 @@ def read_roles(home: str, css: str, base: str) -> dict:
     title_node, words, image = page.branding(header)
     role_nodes, nav = page.role_nodes(header, words)
     roles = {role: dict(page.style(nodes[0])) if nodes else {} for role, nodes in role_nodes.items()}
-    roles["header"] = page.style(header)
+    roles["header"] = page.layout_style(header, title_node or image, nav)
     for gap in ("gap", "column-gap"):
         if gap in page.style(nav):
             roles["nav"][gap] = page.style(nav)[gap]
     fonts = {}
     for role, nodes in role_nodes.items():
-        families = list(dict.fromkeys(page.style(n)["font-family"] for n in nodes if page.style(n).get("font-family")))
-        found = families[0] if len(families) == 1 else None
+        readings = [page.style(n).get("font-family") for n in nodes]
+        families = list(dict.fromkeys(f for f in readings if f))
+        found = families[0] if len(families) == 1 and None not in readings else None
         if found:
             reason = "Family on visible role element"
-        elif families:
+        elif len(families) > 1:
             reason = "No reliable role family; ambiguous visible families: " + ", ".join(families)
+        elif families:
+            reason = f"No reliable role family; {families[0]} on only some visible words"
         else:
             reason = "No reliable role family"
             if sheet.faces:

@@ -18,8 +18,8 @@ def _named(node, pattern):
     return any(pattern.search(token) for token in [node.attrs.get("id", ""), *node.attrs.get("class", "").split()])
 
 
-def _nav(node):
-    return node.tag == "nav" or node.attrs.get("role") == "navigation" or _named(node, _NAV)
+def _page_box(node):
+    return node.tag in {"html", "body"} or _named(node, _PAGE_WRAPPER)
 
 
 def _content(node):
@@ -58,6 +58,22 @@ class LookPage:
 
         for node in tree.root.nodes():
             visit(node, [], {}, {})
+        self.menu_ids = {id(node) for node in self.nodes if self._is_menu(node)}
+
+    def _is_menu(self, node):
+        if _page_box(node):
+            return False
+        if node.tag == "nav" or node.attrs.get("role") == "navigation":
+            return True
+        if not _named(node, _NAV):
+            return False
+        # A class such as tweak-nav-position-left can decorate a whole layout.
+        # A class-only menu may contain links and labels, not other page areas.
+        outside_links = list(self.walk(node, lambda child: child.tag == "a"))
+        if any(_content(n) or n.tag in {"header", "section"} for n in outside_links):
+            return False
+        return not any(_own_words(n) for n in outside_links) or all(
+            n is node or n.tag in {"ul", "ol", "li", "span", "strong", "em", "br", "img"} for n in outside_links)
 
     def ancestors(self, node):
         while node is not None:
@@ -78,20 +94,38 @@ class LookPage:
         def in_masthead(node):
             return not any(_content(n) for n in self.ancestors(node) if n.tag not in {"html", "body"})
 
+        def bounded(box):
+            outside = self.walk(box, lambda n: n is not box and (id(n) in self.menu_ids or _named(n, _BRAND)))
+            return not any(_content(n) or n.tag == "img" or _own_words(n) for n in outside)
+
+        def bare_brand(box):
+            outside_menu = self.walk(box, lambda n: n is not box and id(n) in self.menu_ids)
+            return _named(box, _BRAND) and all(n is box or n.tag in _HEADINGS or n.tag in {"a", "img", "span", "br"}
+                                               for n in outside_menu)
+
         for node in self.nodes:
-            if node.tag in {"html", "body"} or _named(node, _PAGE_WRAPPER):
+            if node.tag != "header" and node.attrs.get("id") != "header":
                 continue
-            landmark = node.tag == "header" or node.attrs.get("id") == "header"
-            if landmark and in_masthead(node) and not any(n.tag == "main" for n in self.walk(node)):
+            if _page_box(node) or not in_masthead(node):
+                continue
+            # A #header id can label the entire page, including the actual
+            # masthead. Prefer that nested landmark over its enclosing box.
+            if any(n is not node and n.tag in {"main", "header"} for n in self.walk(node)):
+                continue
+            if node.tag == "header" or bounded(node):
+                return node
+            # The landmark itself can be the title, but only treat a bare
+            # name/mark as such, not content blocks inside a named wrapper.
+            if bare_brand(node):
                 return node
         # Older templates have no landmark. Accept the smallest shared container
         # only if its visible words and images belong to branding or navigation.
         checked = set()
         for nav in self.nodes:
-            if not _nav(nav) or not in_masthead(nav):
+            if id(nav) not in self.menu_ids or not in_masthead(nav):
                 continue
             for box in self.ancestors(nav):
-                if box.tag in {"html", "body"} or _named(box, _PAGE_WRAPPER):
+                if _page_box(box):
                     break
                 if id(box) in checked:
                     continue
@@ -101,8 +135,7 @@ class LookPage:
                     break
                 if not any(n is not box and _named(n, _BRAND) for n in nodes):
                     continue
-                outside = self.walk(box, lambda n, box=box: n is not box and (_nav(n) or _named(n, _BRAND)))
-                if not any(n.tag == "img" or _own_words(n) for n in outside):
+                if bounded(box):
                     return box
         return None
 
@@ -115,7 +148,7 @@ class LookPage:
             for a in self.ancestors(node):
                 if id(a) in brand_ids:
                     return True
-                if _nav(a):
+                if id(a) in self.menu_ids:
                     break
             return False
 
@@ -134,7 +167,7 @@ class LookPage:
         transforms = set()
 
         def text(node):
-            if id(node) not in self.styles or _content(node) or (node is not title and _nav(node)):
+            if id(node) not in self.styles or _content(node) or (node is not title and id(node) in self.menu_ids):
                 return ""
             transform = self.style(node).get("text-transform")
             pieces = []
@@ -150,6 +183,20 @@ class LookPage:
 
         return " ".join(text(title).split()), transforms
 
+    def layout_style(self, header, brand, nav):
+        """Read the container arranging both brand and menu, not a nav-only flexbox."""
+        brand_ancestors = {id(a) for a in self.ancestors(brand)}
+        for box in self.ancestors(nav):
+            if box is header:
+                break
+            if id(box) not in brand_ancestors:
+                continue
+            style = self.style(box)
+            if ("flex-direction" in style or "justify-content" in style or style.get("display") in {"flex", "inline-flex"}
+                    or style.get("text-align") != self.style(self.parents.get(id(box))).get("text-align")):
+                return style
+        return self.style(header)
+
     def role_nodes(self, header, brand_words):
         header_ids = {id(n) for n in self.walk(header)} if header else set()
         paragraphs, prose, headings = [], [], []
@@ -157,7 +204,7 @@ class LookPage:
             if id(n) in header_ids or not _own_words(n):
                 continue
             ancestors = list(self.ancestors(n))
-            if any(_nav(a) or a.tag in {"header", "footer"} for a in ancestors):
+            if any(id(a) in self.menu_ids or a.tag in {"header", "footer"} for a in ancestors):
                 continue
             if any(a.tag in _HEADINGS for a in ancestors):
                 headings.append(n)
@@ -166,7 +213,7 @@ class LookPage:
             else:
                 prose.append(n)
         body = next((n for n in self.nodes if n.tag == "body"), None)
-        menus = [n for n in self.walk(header, _content) if _nav(n)] if header else []
+        menus = [n for n in self.walk(header, _content) if id(n) in self.menu_ids] if header else []
         nav = next((n for n in menus if n.tag == "nav"), next(iter(menus), None))
         brand_ids = {id(n) for n in brand_words}
         menu_words = [n for n in self.walk(nav) if _own_words(n) and id(n) not in brand_ids] if nav else []

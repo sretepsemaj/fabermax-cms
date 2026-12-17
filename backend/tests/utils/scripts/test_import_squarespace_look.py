@@ -182,6 +182,20 @@ def test_font_roles_and_layout(db, tmp_path, monkeypatch, variant):
         assert all(i["found"] is None and "unused" in i["reason"] for i in report["items"] if i["item"].startswith("font."))
 
 
+@pytest.mark.parametrize('inner_wraps_brand', [True, False])
+def test_layout_reads_only_container_arranging_title_and_menu(db, tmp_path, monkeypatch, inner_wraps_brand):
+    _, args, runs, fetcher, _ = setup(db, tmp_path, monkeypatch)
+    title, menu = '<h1 class="logo">Studio</h1>', '<nav><a href="/work">Work</a></nav>'
+    inner = '<div class="header-inner">' + (title if inner_wraps_brand else '') + menu + '</div>'
+    fetcher.bodies['/'] = '<link rel="stylesheet" href="/site.css"><header>' + ('' if inner_wraps_brand else title) + inner + '</header>'
+    fetcher.bodies['/site.css'] = 'header{text-align:left}.header-inner,.absent{display:flex;flex-direction:column}'
+    assert cli.main(args + ['--look-only']) == 0
+    items = json.loads((runs[-1] / 'look-report.json').read_text())['items']
+    layout = next(item for item in items if item['item'] == 'header.layout_preset')
+    assert layout['found']['direction'] == ('column' if inner_wraps_brand else None)
+    assert layout['set'] == ('logo-site-center-links-below-center' if inner_wraps_brand else 'logo-site-inline-split')
+
+
 def test_words_only_joyce_proposal_report_and_application(db, tmp_path, monkeypatch, capsys):
     site, args, runs, _, _ = setup(db, tmp_path, monkeypatch, variant="joyce")
     cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site.id))
