@@ -5,7 +5,6 @@ import {
 	siteConfigDisplayFromProposal,
 	siteConfigDisplayFromSummary,
 } from '../../../../orion/core/workflow/siteConfig';
-import { siteThemeStyleVars } from '../../../core/theme';
 import {
 	SITE_THEME_COLOR_KEYS,
 	SITE_THEME_LAYOUT_KEYS,
@@ -15,7 +14,7 @@ import {
 import { setPaletteColors } from '../../palette/card';
 import { scrollToSiteConfigCard } from './elements';
 import { optionalFontValue, primaryFontValue, setColorFieldValue, setInputValue } from './inputs';
-import { applyThemeVars, updateBrandingPreview } from './preview';
+import { updateBrandingPreview } from './preview';
 import { isSiteConfigProposal, isSiteConfigSummary } from './summary';
 import type { DisplayLabels, SiteConfigDisplayRuntime } from './types';
 
@@ -23,6 +22,8 @@ export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
 	const { root, savedSite, savedDisplay, labels, elements } = runtime;
 	const workflow = loadOrionState().workflowsByPath['/admin/site'] ?? null;
 	const staged = getStagedSiteConfigDisplay(workflow, savedSite);
+	// @clause DES-ADM-1
+	// Site theme values populate editor fields, never the admin document's styles.
 	const formDisplay = staged?.display ?? savedDisplay;
 	const committedDisplay =
 		workflow?.domain === 'site_config' && isSiteConfigSummary(workflow.draftSummary)
@@ -30,7 +31,6 @@ export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
 			: workflow?.domain === 'site_config' && isSiteConfigProposal(workflow.draftProposal)
 				? siteConfigDisplayFromProposal(workflow.draftProposal, savedSite)
 				: savedDisplay;
-	applyThemeVars(siteThemeStyleVars(committedDisplay.resolvedTheme));
 
 	if (elements.statusEl) {
 		if (staged) {

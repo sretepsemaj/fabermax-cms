@@ -17,6 +17,29 @@ const screens = [
   ['/admin/media/images', 'media/upload'], ['/admin/media/images/edit'], ['/admin/sites'], ['/admin/site-profile'], ['/admin/export'],
 ];
 
+async function checkSettingsRedraw(page, site, fixedVars) {
+  const font = page.locator('#primary_font');
+  const width = page.locator('#theme_layout_content_width');
+  assert.equal(await font.inputValue(), site.theme.fonts.primary);
+  assert.equal(await width.inputValue(), site.theme.layout.content_width);
+
+  // Stage new site values without a save. Focus triggers the real controller's redraw.
+  await page.evaluate(() => {
+    const draftProposal = { site_name: 'Draft studio', metadata: {}, theme: {
+      layout: { content_width: '42rem' }, colors: { page: { bg: '#315274' } },
+    } };
+    localStorage.setItem('orion.assistant.v1', JSON.stringify({ workflowsByPath: {
+      '/admin/site': { domain: 'site_config', draftProposal },
+    } }));
+    window.dispatchEvent(new Event('focus'));
+  });
+  assert.equal(await width.inputValue(), '42rem', 'controller consumed the staged settings');
+  assert.equal(await page.locator('[name="palette_background"]').inputValue(), '#315274');
+  assert.equal(await font.inputValue(), site.theme.fonts.primary);
+  assert.equal(await page.locator('html').getAttribute('style'), fixedVars, 'redraw did not restyle the shell');
+  await page.evaluate(() => localStorage.removeItem('orion.assistant.v1'));
+}
+
 test('authenticated screens, Preview and complete visitor documents', { timeout: 180000 }, async t => {
   const root = mkdtempSync(join(tmpdir(), 'admin-boundary-'));
   const originalFetch = globalThis.fetch;
@@ -35,7 +58,7 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
 
     await t.test('fixed theme, translated heading, real settings and identical Media pixels', async () => {
       browser = await chromium.launch({ timeout: 10000 });
-      const page = await bounded(browser.newPage({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } }));
+      const page = await bounded(browser.newPage({ javaScriptEnabled: true, viewport: { width: 1440, height: 900 } }));
       page.setDefaultTimeout(5000);
       let document;
       const dist = join(root, 'dist/client');
@@ -47,7 +70,8 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
           const asset = resolve(dist, '.' + decodeURIComponent(url.pathname));
           if (!asset.startsWith(dist+'/')) throw Error('Not an asset');
           const body = readFileSync(asset);
-          return route.fulfill({ contentType: extname(asset) === '.css' ? 'text/css' : 'application/octet-stream', body });
+          const contentType = { '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' }[extname(asset)];
+          return route.fulfill({ contentType: contentType ?? 'application/octet-stream', body });
         } catch { return route.fulfill({ status: 404 }); }
       });
       let vars, pixels;
@@ -58,6 +82,9 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
           assert.equal(response.status, 200, path);
           document = await response.text();
           await page.goto('https://fixture.test'+path, { timeout: 10000 });
+          if (path === '/admin/site') {
+            await page.locator('[data-site-config-display-initialized="true"]').waitFor({ state: 'attached' });
+          }
           const current = await page.locator('html').getAttribute('style');
           assert.match(current, /--site-color-bg:\s*#fafaf7/);
           vars ??= current;
@@ -80,7 +107,7 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
           if (path === '/admin') assert.ok(document.includes('background:'+site.theme.colors.page.bg));
           if (path === '/admin/headerNav') assert.equal(await page.locator('#sticky').inputValue(), String(variant !== 'a'));
           if (path === '/admin/footer') assert.equal(await page.locator('#copyright_text').inputValue(), footer.content.copyright.text);
-          if (path === '/admin/site') assert.equal(await page.locator('#primary_font').inputValue(), site.theme.fonts.primary);
+          if (path === '/admin/site') await checkSettingsRedraw(page, site, vars);
           if (path === '/admin/pages/2') assert.ok(await page.getByRole('link',{name:'Back to pages'}).isVisible());
           if (path === '/admin/media/images' && variant !== 'pf') {
             assert.equal(await page.locator('h1').evaluate(h => getComputedStyle(h.parentElement).display), 'flex', 'stylesheet loaded');
