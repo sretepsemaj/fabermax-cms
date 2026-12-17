@@ -1,0 +1,221 @@
+---
+import '../styles/global.css';
+import '../styles/public.css';
+import '../styles/components.css';
+import HeaderNav from '../features/headerNav/public/components/HeaderNav.astro';
+import CmsFooter from '../features/footer/public/components/CmsFooter.astro';
+import MotionControls from '../components/motion/MotionControls.astro';
+import LocalDemoNotice from '../features/siteDemos/LocalDemoNotice.astro';
+import AdminBar from '../features/adminBar/public/components/AdminBar.astro';
+import DemoBar from '../features/adminBar/public/components/DemoBar.astro';
+import OrionAssistant from '../features/orion/admin/components/OrionAssistant.astro';
+import { loadAdminLayoutConfig } from './admin/ssr';
+import { loadSiteConfig as loadPublicLayoutConfig } from './public/ssr';
+import { loadAdminContext } from '../lib/admin/context';
+import { DEFAULT_SITE_THEME, resolveSiteTheme, siteThemeStyleVars } from '../features/siteConfig/core/theme';
+import { fromSitePath, withBasePath, withoutBasePath } from '../lib/publicPath';
+import { isAppAddress } from '../lib/appAddress';
+import type { SiteConfig } from '../features/siteConfig/core/types';
+import { selectedWebFontStylesheets } from '../features/siteConfig/core/theme/webFonts';
+import type { NavItem } from '../features/headerNav/core/types';
+import type { HeaderNavSettings } from '../features/headerNav/core/types';
+import type { FooterSettings } from '../features/footer/core/types';
+import PieceGrow from '../components/motion/PieceGrow.astro';
+import DiveTap from '../components/motion/DiveTap.astro';
+import MotionEngine from '../components/motion/MotionEngine.astro';
+import HeaderStepsBack from '../components/motion/HeaderStepsBack.astro';
+
+interface Props {
+	title?: string;
+	description?: string;
+	canonical?: string;
+	/** For the admin bar: the admin page that edits what this page shows. */
+	editHref?: string;
+}
+
+const { title, description, canonical, editHref } = Astro.props;
+const localDemo = process.env.CMS_LOCAL_DEMO === 'true' && Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR);
+const previewKind = process.env.CMS_LOCAL_PREVIEW_KIND === 'migration' ? 'migration' : 'fictional';
+const previewImageAlt = previewKind === 'migration'
+	? 'Source-site image used in a private migration study.'
+	: 'Original architectural illustration for a fictional roofing design study.';
+
+const defaultSiteConfig = {
+	id: 1,
+	identity: {
+		site_name: 'My Site',
+		logo_path: null,
+		logo_media_key: null,
+		logo_thumb_path: null,
+		logo_alt_text: null,
+	},
+	theme: {},
+	seo_defaults: {
+		title: null,
+		description: null,
+	},
+} satisfies SiteConfig;
+
+let siteConfig: SiteConfig = defaultSiteConfig;
+let navItems: NavItem[] = [];
+let headerNav: HeaderNavSettings | null = null;
+let footer: FooterSettings | null = null;
+// The page editor's Preview shows a page with unsaved changes as visitors would see it:
+// the site's public look, with no admin tools over it (it still needs a login).
+const PREVIEW_PATH = '/admin/preview';
+const isPreview = Astro.url.pathname.startsWith(PREVIEW_PATH);
+const isPublicSite = isPreview || !/^\/admin(?:\/|$)/.test(withoutBasePath(Astro.url.pathname));
+// Log in and sign up come before login, so they take the site's public look,
+// not the admin's (which needs a login to load).
+const PRE_LOGIN_PATHS = ['/admin/auth', '/admin/signup', PREVIEW_PATH];
+const isAdminPage =
+	Astro.url.pathname.startsWith('/admin') && !PRE_LOGIN_PATHS.some((path) => Astro.url.pathname.startsWith(path));
+
+// Do not change the presentation of a public slug that merely starts with “admin”.
+const fixedAdminShell = isAdminPage && !isPublicSite;
+
+try {
+	const composed = isAdminPage
+		? await loadAdminLayoutConfig(Astro, { includeChrome: !fixedAdminShell })
+		: await loadPublicLayoutConfig(Astro);
+	siteConfig = composed.site;
+	headerNav = composed.headerNav;
+	footer = composed.footer;
+	navItems = composed.navItems;
+} catch {
+	siteConfig = defaultSiteConfig;
+	headerNav = null;
+	footer = null;
+	navItems = [];
+}
+
+// The admin bar: the site's pages, for the people who work on it, never in an export.
+const showAdminBar = isPublicSite && !isPreview && !Astro.isPrerendered && Astro.locals.siteMember === true;
+// A business from its demo link: the sign-up bar instead (see middleware.ts).
+const demoSignupUrl = isPublicSite && !isPreview && !Astro.isPrerendered ? Astro.locals.demoSignupUrl : undefined;
+
+// FaberMax's own site, on the app's address, is also the way into the app.
+// Customer sites and static exports never get this link.
+if (isPublicSite && !isPreview && !Astro.isPrerendered && isAppAddress(Astro.url)) {
+	navItems = [...navItems, { key: 'log-in', enabled: true, label: 'Log in', href: '/admin/auth' }];
+}
+
+const pageTitle =
+	title ||
+	siteConfig.seo_defaults.title ||
+	siteConfig.identity.site_name;
+
+const pageDescription =
+	description ||
+	siteConfig.seo_defaults.description ||
+	siteConfig.identity.site_name;
+
+// Astro.site is configured only for exports. Do not inherit the build server origin.
+// Astro's pathname includes the base; normalize it to a site path before prefixing.
+const canonicalUrl = Astro.site
+	? new URL(fromSitePath(withoutBasePath(Astro.url.pathname)), Astro.site).href
+	: canonical ?? Astro.url.href;
+
+const demoShareImage = localDemo ? new URL(fromSitePath('/demo-assets/share.png'), canonicalUrl).href : null;
+// @clause DES-ADM-1 — presentation only; editors load their own real settings.
+const resolvedTheme = fixedAdminShell ? DEFAULT_SITE_THEME : resolveSiteTheme(siteConfig.theme);
+const defaultThemeVars = siteThemeStyleVars(DEFAULT_SITE_THEME);
+const themeVars = siteThemeStyleVars(resolvedTheme);
+let orionMessages: Record<string, string> = {};
+
+const publicLogoPath = withBasePath(siteConfig.identity.logo_path ?? '');
+const publicNavItems = navItems.map((item) => ({
+	...item,
+	href: fromSitePath(item.href),
+}));
+
+if (isAdminPage) {
+	try {
+		const adminContext = await loadAdminContext(Astro, [
+			'admin/index/actions',
+			'admin/orion/assistant',
+			'admin/orion/admin_home',
+			'admin/orion/site_profile',
+			'admin/orion/site_config',
+			'admin/orion/header_nav',
+			'admin/site_profile/starter_setup',
+		]);
+		orionMessages = adminContext.messages;
+	} catch {
+		orionMessages = {};
+	}
+}
+---
+
+<!doctype html>
+<html lang="en" style={themeVars}>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		{localDemo ? <>
+			<meta name="robots" content="noindex, nofollow, noarchive" />
+			<meta name="format-detection" content="telephone=no,email=no,address=no" />
+		</> : null}
+		{selectedWebFontStylesheets(resolvedTheme.fonts).map((href) => <link rel="stylesheet" href={href} />)}
+		<style is:global set:html={`:root { ${defaultThemeVars}; }`}></style>
+
+		<title>{pageTitle}</title>
+		<meta name="description" content={pageDescription} />
+		<link rel="canonical" href={canonicalUrl} />
+
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={pageDescription} />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:type" content="website" />
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={pageDescription} />
+		{demoShareImage ? <>
+			<meta property="og:image" content={demoShareImage} />
+			<meta property="og:image:width" content="1200" />
+			<meta property="og:image:height" content="630" />
+			<meta property="og:image:alt" content={previewImageAlt} />
+			<meta name="twitter:image" content={demoShareImage} />
+			<meta name="twitter:image:alt" content={previewImageAlt} />
+		</> : null}
+
+		{isPublicSite ? <><PieceGrow /><MotionEngine /><DiveTap /><HeaderStepsBack /></> : null}
+		<slot name="head" />
+	</head>
+
+	<body data-site-surface={isPublicSite ? 'public' : 'admin'} data-site-motion={resolvedTheme.scale.motion} data-site-pictures={resolvedTheme.scale.pictures}>
+		{isPublicSite ? <a class="public-skip-link" href="#main-content">Skip to content</a> : null}
+		{localDemo ? <LocalDemoNotice kind={previewKind} /> : null}
+		{fixedAdminShell ? (
+			<header class="border-b border-[var(--site-color-border)] px-4 py-2">
+				<a href="/admin" class="font-semibold">{siteConfig.identity.site_name}</a>
+			</header>
+		) : <HeaderNav
+			publicSite={isPublicSite}
+			siteName={siteConfig.identity.site_name}
+			siteNameFont={resolvedTheme.fonts.brand}
+			logoPath={publicLogoPath}
+			navItems={publicNavItems}
+			headerNav={headerNav}
+		/>}
+
+		<main id="main-content" tabindex="-1">
+			<slot />
+		</main>
+
+		{!fixedAdminShell && <CmsFooter
+			siteName={siteConfig.identity.site_name}
+			siteNameFont={resolvedTheme.fonts.brand}
+			logoPath={publicLogoPath}
+			navItems={publicNavItems}
+			footer={footer}
+		/>}
+
+		{isPublicSite ? <MotionControls /> : null}
+		{showAdminBar ? <AdminBar editHref={editHref} /> : null}
+		{demoSignupUrl ? <DemoBar signupUrl={demoSignupUrl} /> : null}
+		{isAdminPage ? <OrionAssistant pathname={Astro.url.pathname} messages={orionMessages} /> : null}
+	</body>
+</html>

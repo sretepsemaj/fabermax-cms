@@ -87,7 +87,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 		const draftedProfileKey = String(draftProposal?.profile_key || current.profile_key || '').trim() || current.profile_key;
 		const nextProfileKey = draftedProfileKey;
 		const draftedLabel = String(draftProposal?.label || current.label || '').trim() || current.label;
-		const nextCollections = csvList(form.get('collections'));
+		const nextCollections = form.has('collections') ? csvList(form.get('collections')) : current.media_vocabulary.collections;
 		const nextMetadata = {
 			...(current.metadata && typeof current.metadata === 'object' ? current.metadata : {}),
 			...(draftProposal?.metadata && typeof draftProposal.metadata === 'object' ? draftProposal.metadata : {}),

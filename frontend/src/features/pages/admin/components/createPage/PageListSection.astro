@@ -4,16 +4,17 @@
 // admin cards, open at first, its bar counting the pages.
 import AdminSection from '../../../../../components/admin/layout/Section.astro';
 
+import { allPageRows } from '../../allPageRows';
 import type { AdminPageListItem } from '../../types';
 
 type Props = {
 	pages: AdminPageListItem[];
+	description?: string;
 	drawingFailures?: Map<number, string>;
 	t: (key: string, fallback: string) => string;
 };
 
-const { pages, t, drawingFailures = new Map<number, string>() } = Astro.props;
-const sorted = [...pages].sort((a, b) => Number(b.path === '/') - Number(a.path === '/'));
+const { pages, t, description, drawingFailures = new Map<number, string>() } = Astro.props;
 const drafts = pages.filter((page) => !page.published).length;
 const summary = [
 	`${pages.length} page${pages.length === 1 ? '' : 's'}`,
@@ -27,14 +28,15 @@ const summary = [
 	cardKey="pages"
 	summary={summary}
 	title={t('admin.pages.list.title', 'Pages')}
-	description={t('admin.pages.list.description', 'Open a page to edit it.')}
+	description={description ?? t('admin.pages.list.description', 'Open a page to edit it.')}
 >
 	{pages.length ? (
 		<ul class="grid divide-y divide-[var(--admin-color-field-border)] overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)]">
-			{sorted.map((page) => (
+			{allPageRows(pages).map(({ page, depth }) => (
 				<li>
 					<a
 						href={`/admin/pages/${encodeURIComponent(String(page.id))}`}
+						style={depth ? `padding-inline-start: ${1 + depth * 1.5}rem` : undefined}
 						class="flex min-h-[44px] items-center gap-3 px-4 py-2 text-sm text-[var(--admin-color-field-text)] hover:bg-[color-mix(in_srgb,var(--site-color-text)_6%,transparent)]"
 					>
 						<span class="font-medium">{page.title || t('admin.pages.list.untitled', 'Untitled Page')}</span>
