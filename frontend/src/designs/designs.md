@@ -43,7 +43,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 1 Planned, 1 Current |
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current |
-| [The admin](#the-admin) | DES-ADM-1, DES-ADM-2 | 2 Planned |
+| [The admin](#the-admin) | DES-ADM-1, DES-ADM-2 | 2 Current |
 
 ## Screens
 
@@ -1229,7 +1229,7 @@ painted itself in the site's colours, so the operator saw one footer in the admi
 the site and could not tell which was real. FaberMax is a system people move their sites into and
 own; its admin should look like one system for everyone, separate from the site being built.
 
-Status: Planned
+Status: Current · Implemented by: [frontend/src/layouts/BaseLayout.astro](../layouts/BaseLayout.astro) (fixed variables, fonts and text-only admin bar); [frontend/src/layouts/admin/ssr.ts](../layouts/admin/ssr.ts) (omit site chrome loads); `frontend/src/designs/picture-first/site.ts` (public side of the boundary: draw the site's own settings) · Spans: `frontend/src/layouts`, `frontend/src/features` · Verified by: `frontend/tests/features/pages/admin/admin-boundary.test.mjs` (compiled screens, unmasked Chromium Media pixels, real settings and complete public, Preview and export documents).
 
 ### DES-ADM-2
 
@@ -1243,4 +1243,4 @@ site, in Preview or in exports.
 to see what they just changed on the real site; until now View site was on the admin's front page
 only.
 
-Status: Planned
+Status: Current · Implemented by: [frontend/src/components/admin/layout/PageHeader.astro](../components/admin/layout/PageHeader.astro) (shared translated action); [frontend/src/features/pages/admin/pageEditView.ts](../features/pages/admin/pageEditView.ts) (destination from the saved page); [frontend/src/pages/admin/preview.astro](../pages/admin/preview.astro) (authenticated GET and POST); `frontend/src/designs/picture-first/admin-bar.ts` (separate visitor actions, no admin heading link) · Spans: `frontend/src/components/admin`, `frontend/src/pages/admin`, `frontend/src/features` · Verified by: `frontend/tests/features/pages/admin/admin-boundary.test.mjs` (one translated link per screen, saved Home, published and draft destinations, authorized and denied Preview reads, invalid IDs and unchanged POST output).

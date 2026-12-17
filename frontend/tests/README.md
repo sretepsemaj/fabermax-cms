@@ -431,6 +431,14 @@ an explicitly enumerated additive contact stylesheet before comparison; it does 
 expectations from candidate markup. Existing provenance-based style-stripped fingerprints remain.
 All Mary JSON and image fixtures remain immutable. No map is implemented or requested.
 
+## Authenticated admin shell — fab-fmcms-46
+
+From `frontend`, run `node --test tests/features/pages/admin/admin-boundary.test.mjs`. Its in-process Astro SSR build uses production routes and tenant-scoped synthetic HTTP responses. With JavaScript enabled, Chromium checks the rendered heading, settings and controls on Classic and Picture First. It checks the fixed root variables after the Site settings controller initializes and after it redraws with an Orion draft, while the fields show saved and staged values. It also compares full, unmasked Media screenshots from two site IDs with different themes and identical visible data. Login and signup retain site chrome and have no View site action. GET Preview reads saved drafts privately; POST previews validated unsaved content without saving.
+
+`tests/fixtures/fmcms46-base/` freezes BaseLayout, CmsPageRenderer and the POST route from the supplied 994f425 checkout, with SHA-256 provenance. The test compiles those sources alongside the candidate, compares complete Classic visitor/snapshot documents and both designs’ successful POST Preview responses, and checks complete Picture First public and export documents against pre-edit same-Vite digests. No markup or assets are stripped.
+
+Executed locally: the named admin-boundary test and `tests/features/siteConfig/settings-stage-notes.test.mjs` passed, including Chromium and the retained settings controls. Astro check reported zero errors. Both supplied acceptance checks (`behavior` and `docs`) ran once and passed. The FAS docs index was regenerated and the docs check passed. The four full post-commit gates are delegated to FAS, not counted as local results.
+
 ## Own Home and empty galleries — fab-fmcms-20, 2026-12-12
 
 Executed evidence (not proposed):

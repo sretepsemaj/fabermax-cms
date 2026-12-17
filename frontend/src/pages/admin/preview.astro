@@ -1,30 +1,39 @@
 ---
-// The page editor's Preview: a page drawn with its unsaved sections, as
-// visitors would see it, in a new tab. The editor posts the page's id and its
-// content here; the server checks the content as a save would and saves
-// nothing. Needs a login; the layout gives it the site's public look.
+// @clause DES-ADM-2 — GET reads one saved page; POST previews validated unsaved edits.
+// Both are authenticated and draw with the visitor's layout without saving.
 import CmsPageRenderer from '../../features/pages/public/components/CmsPageRenderer.astro';
 import { previewAdminPage } from '../../features/pages/admin/api';
-import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
+import { loadAdminPage, requireAdminOrRedirect } from '../../features/pages/admin/ssr';
 import { getSiteConfig } from '../../features/siteConfig/public/api';
 import { forwardCookieHeaders, getSsrApiBaseUrl } from '../../lib/ssr';
 import type { CmsPage } from '../../features/pages/core/types';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
-if (Astro.request.method !== 'POST') return Astro.redirect('/admin/pages');
+if (Astro.request.method !== 'POST' && Astro.request.method !== 'GET') return Astro.redirect('/admin/pages');
 
 Astro.response.headers.set('X-Robots-Tag', 'noindex');
 const apiBaseUrl = getSsrApiBaseUrl(Astro);
-const form = await Astro.request.formData();
-const id = Number(String(form.get('id') || ''));
 let page: CmsPage | null = null;
 let problem = '';
-try {
-	const content = JSON.parse(String(form.get('content_json') || '{}'));
-	page = await previewAdminPage(id, content, { apiBaseUrl, headers: forwardCookieHeaders(Astro) });
-} catch (error) {
-	problem = error instanceof Error ? error.message : String(error);
+if (Astro.request.method === 'GET') {
+	const rawId = Astro.url.searchParams.get('id') ?? '';
+	const id = Number(rawId);
+	if (/^[1-9]\d*$/.test(rawId) && Number.isSafeInteger(id)) {
+		const saved = await loadAdminPage(Astro, id).catch(() => null);
+		if (saved?.id === id) page = saved;
+	}
+	if (!page) Astro.response.status = 404;
+	Astro.response.headers.set('Cache-Control', 'private, no-store');
+} else {
+	const form = await Astro.request.formData();
+	const id = Number(String(form.get('id') || ''));
+	try {
+		const content = JSON.parse(String(form.get('content_json') || '{}'));
+		page = await previewAdminPage(id, content, { apiBaseUrl, headers: forwardCookieHeaders(Astro) });
+	} catch (error) {
+		problem = error instanceof Error ? error.message : String(error);
+	}
 }
 const site = await getSiteConfig({ apiBaseUrl }).catch(() => null);
 ---

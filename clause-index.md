@@ -48,7 +48,7 @@ or an area to go to its rules below.
 |                             | [Every setting honoured](#every-setting-honoured)             | 2 | 1 | 1  | 0 |
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
-|                             | [The admin](#the-admin)                                       | 2 | 0 | 2  | 0 |
+|                             | [The admin](#the-admin)                                       | 2 | 2 | 0  | 0 |
 
 ## Every clause
 
@@ -648,5 +648,10 @@ Written in [designs.md, The admin](frontend/src/designs/designs.md#the-admin).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-adm-1"></a>[DES-ADM-1](frontend/src/designs/designs.md#des-adm-1) | `05dd8c739c4a` | Planned | The admin is FaberMax's own, the same for every site. | — |
-| <a id="des-adm-2"></a>[DES-ADM-2](frontend/src/designs/designs.md#des-adm-2) | `dbc45aecb431` | Planned | Every admin screen has View site next to its heading. | — |
+| <a id="des-adm-1"></a>[DES-ADM-1](frontend/src/designs/designs.md#des-adm-1) | `82f430e99bb4` | Current | The admin is FaberMax's own, the same for every site. | — |
+| <a id="des-adm-2"></a>[DES-ADM-2](frontend/src/designs/designs.md#des-adm-2) | `f1adbfeb58ff` | Current | Every admin screen has View site next to its heading. | — |
+
+History, newest first:
+
+- 2026-12-17 [DES-ADM-1](#des-adm-1) Built (fab-fmcms-46, @82f430e99bb4): Isolate authenticated admin colours, fonts and chrome while retaining real editor data.
+- 2026-12-17 [DES-ADM-2](#des-adm-2) Built (fab-fmcms-46, @f1adbfeb58ff): Share the translated heading link and read saved drafts through authenticated Preview.

@@ -19,6 +19,7 @@ const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const { apiBaseUrl, headers, t } = await loadAdminContext(Astro, [
+	'admin/index/header',
 	'admin/export',
 	'admin/custom_domain',
 	'admin/actions',
@@ -52,6 +53,7 @@ const blockers = publishBlockers(latestRun, repoConnection, t);
 <Layout title={t('admin.export.page_title', 'Publish')}>
 	<AdminPageShell width="content">
 		<AdminPageHeader
+			t={t}
 			title={t('admin.export.header.title', 'Publish')}
 			backHref="/admin"
 			backLabel={t('admin.export.header.back', 'Back')}

@@ -18,6 +18,7 @@ const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const { apiBaseUrl, headers, t } = await loadAdminContext(Astro, [
+	'admin/index/header',
 	'admin/site_config/header',
 	'admin/site_config/branding',
 	'admin/site_config/typography',
@@ -49,6 +50,7 @@ try {
 <Layout title={t('admin.site_config.header.page_title', 'Admin Site Identity & Theme')}>
 	<AdminPageShell width="content">
 		<AdminPageHeader
+			t={t}
 			title={t('admin.site_config.header.title', 'Admin: Site Identity & Theme')}
 			backHref="/admin"
 			backLabel={t('admin.site_config.header.back', 'Back')}
