@@ -1,17 +1,4 @@
-// Live preview on the page: theme colors and the site name and logo.
-
-export function applyThemeVars(themeVars: string): void {
-	const root = document.documentElement;
-	for (const part of themeVars.split(';')) {
-		const trimmed = part.trim();
-		if (!trimmed) continue;
-		const separator = trimmed.indexOf(':');
-		if (separator === -1) continue;
-		const key = trimmed.slice(0, separator).trim();
-		const value = trimmed.slice(separator + 1).trim();
-		root.style.setProperty(key, value);
-	}
-}
+// Live preview of the site name and logo.
 
 export function updateBrandingPreview(siteName: string, logoPath: string, logoAltText: string): void {
 	const resolvedSiteName = siteName.trim() || 'My Site';

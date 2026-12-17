@@ -4,6 +4,7 @@
 // the admin language sit below.
 import Layout from '../../layouts/BaseLayout.astro';
 import AdminCard from '../../components/admin/cards/Card.astro';
+import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import AdminSection from '../../components/admin/layout/Section.astro';
 import Button from '../../components/ui/Button.astro';
@@ -65,13 +66,11 @@ const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice
 <Layout title={siteName}>
 	<AdminPageShell width="dashboard">
 		<div class="flex flex-wrap items-start justify-between gap-4">
-			<div class="grid gap-2">
-				<h1 class="text-3xl font-semibold tracking-tight text-[var(--site-color-text)]">{siteName}</h1>
-				<p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--site-color-text-muted)]">
-					<a href="/" target="_blank" rel="noopener" class="font-medium text-[var(--site-color-text)] underline underline-offset-4">{t('admin.index.header.view_site', 'View site ↗')}</a>
-					<span>{done === tiles.length ? t('admin.index.header.all_done', 'Every step is done.') : `${done} ${t('admin.index.header.of', 'of')} ${tiles.length} ${t('admin.index.header.steps_done', 'steps done')}`}</span>
-				</p>
-			</div>
+			<AdminPageHeader
+				t={t}
+				title={siteName}
+				description={done === tiles.length ? t('admin.index.header.all_done', 'Every step is done.') : `${done} ${t('admin.index.header.of', 'of')} ${tiles.length} ${t('admin.index.header.steps_done', 'steps done')}`}
+			/>
 			<form method="POST" action="/admin/action/auth/logout">
 				<Button type="submit" variant="outline" tone="neutral">{t('admin.index.header.log_out', 'Log out')}</Button>
 			</form>

@@ -11,8 +11,10 @@ from app.core import config
 from app.db.base import Base
 from app.models import CmsPage, SiteConfig
 from app.models.header_nav import HeaderNavSettings
+from app.schemas.media import MediaUploadFields
 from app.services.export import picture_first as checker
 from app.services.header_nav.commands import ensure_header_nav_row
+from app.services.media.images.uploads import process_upload_db
 from app.services.site_config.commands import ensure_site_config_row
 from app.services.site_import.apply.picture_first import build_picture_first_spec
 from app.services.site_import.look_read import font_choice, read_roles
@@ -20,7 +22,7 @@ from app.services.site_import.squarespace.reader import read_squarespace_site
 from app.services.sites.commands import create_site
 from app.services.sites.context import use_site
 from app.utils.scripts import import_squarespace as cli
-from tests.support.helpers.site_import import BASE
+from tests.support.helpers.site_import import BASE, png_bytes
 from tests.support.helpers.site_import_look import look_source
 from tests.support.helpers.site_import_saved import deny_network, snapshot
 from tests.support.helpers.site_import_shop import ShopFetcher, save
@@ -169,13 +171,56 @@ def test_font_roles_and_layout(db, tmp_path, monkeypatch, variant):
     db.expire_all()
     cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site.id))
     fonts = cfg.theme_json["fonts"]
-    assert [fonts[role] for role in ("primary", "heading", "brand", "nav")] == (["ubuntu"] * 4 if variant in {"roles", "face"} else ["georgia" if variant == "independent" else "ubuntu", "georgia", "verdana", "trebuchet"])
+    assert [fonts[role] for role in ("primary", "heading", "brand", "nav")] == (["ubuntu"] * 4 if variant == "roles" else ["system-sans"] * 4 if variant == "face" else ["georgia" if variant == "independent" else "ubuntu", "georgia", "verdana", "trebuchet"])
     header = db.scalar(select(HeaderNavSettings).where(HeaderNavSettings.site_id == site.id))
     assert (header.layout_preset == "logo-site-center-links-below-center") == (variant == "variables")
     assert header.sticky is False and header.show_bottom_border is False
     report = json.loads((runs[-1] / "look-report.json").read_text())
-    if variant in {"independent", "face"}:
-        assert next(i for i in report["items"] if i["item"] == "font.primary")["reason"]
+    if variant == "independent":
+        assert "generic category" in next(i for i in report["items"] if i["item"] == "font.primary")["reason"]
+    if variant == "face":
+        assert all(i["found"] is None and "unused" in i["reason"] for i in report["items"] if i["item"].startswith("font."))
+
+
+@pytest.mark.parametrize('inner_wraps_brand', [True, False])
+def test_layout_reads_only_container_arranging_title_and_menu(db, tmp_path, monkeypatch, inner_wraps_brand):
+    _, args, runs, fetcher, _ = setup(db, tmp_path, monkeypatch)
+    title, menu = '<h1 class="logo">Studio</h1>', '<nav><a href="/work">Work</a></nav>'
+    inner = '<div class="header-inner">' + (title if inner_wraps_brand else '') + menu + '</div>'
+    fetcher.bodies['/'] = '<link rel="stylesheet" href="/site.css"><header>' + ('' if inner_wraps_brand else title) + inner + '</header>'
+    fetcher.bodies['/site.css'] = 'header{text-align:left}.header-inner,.absent{display:flex;flex-direction:column}'
+    assert cli.main(args + ['--look-only']) == 0
+    items = json.loads((runs[-1] / 'look-report.json').read_text())['items']
+    layout = next(item for item in items if item['item'] == 'header.layout_preset')
+    assert layout['found']['direction'] == ('column' if inner_wraps_brand else None)
+    assert layout['set'] == ('logo-site-center-links-below-center' if inner_wraps_brand else 'logo-site-inline-split')
+
+
+def test_words_only_joyce_proposal_report_and_application(db, tmp_path, monkeypatch, capsys):
+    site, args, runs, _, _ = setup(db, tmp_path, monkeypatch, variant="joyce")
+    cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site.id))
+    cfg.identity_json = {**cfg.identity_json, "logo_media_key": "mistaken-necklace", "logo_alt_text": "Necklace"}
+    db.commit()
+    before = state(db)
+    assert cli.main(args + ["--look-only"]) == 0
+    assert state(db) == before
+    printed = capsys.readouterr().out
+    items = {i["item"]: i for i in json.loads((runs[-1] / "look-report.json").read_text())["items"]}
+    assert items["title"]["found"] == items["title"]["set"] == "joyce robins gallery"
+    assert "header" in items["title"]["reason"] and items["title"]["reason"] in printed
+    assert items["logo"]["found"] is items["logo"]["set"] is None
+    assert "No logo in the old header" in items["logo"]["reason"] and items["logo"]["reason"] in printed
+    roles = ("primary", "heading", "brand", "nav")
+    for role in roles:
+        item = items["font." + role]
+        assert item["found"] == "proxima-nova,sans-serif" and item["set"] == "montserrat"
+        assert "free lookalike of Proxima Nova" in item["reason"]
+        assert f'font.{role}: "{item["found"]}" -> "montserrat" — {item["reason"]}' in printed
+    assert cli.main(args + ["--look-only", "--apply"]) == 0
+    db.refresh(cfg)
+    assert cfg.identity_json["site_name"] == "joyce robins gallery"
+    assert cfg.identity_json["logo_media_key"] is cfg.identity_json["logo_alt_text"] is None
+    assert cfg.theme_json["fonts"] == dict.fromkeys(roles, "montserrat")
 
 
 def test_logo_ambiguity_and_category_fallback():
@@ -205,13 +250,13 @@ def test_classic_look_only_refused(db, tmp_path, monkeypatch):
 
 def test_role_rules_win_variables_and_inline_style():
     css = ":root{--body-font-font-family:'Ubuntu';--heading-font-font-family:'Verdana'}body{font-family:var(--body-font-font-family)}h1{font-family:Georgia}"
-    raw = read_roles('<header style="text-align:center"><h1 class="logo" style="font-family:Arial">Exact Case</h1></header>', css, BASE)
-    assert raw["fonts"]["primary"]["found"] == "'Ubuntu'"
+    raw = read_roles('<html><body><header style="text-align:center"><h1 class="logo" style="font-family:Arial">Exact Case</h1></header><h1>Work</h1></body></html>', css, BASE)
+    assert raw["fonts"]["primary"]["found"].strip("\"'") == "Ubuntu"
     assert raw["fonts"]["heading"]["found"] == "Georgia"
     assert raw["fonts"]["brand"]["found"] == "Arial"
     assert raw["roles"]["header"]["text-align"] == "center"
     assert raw["title"] == "Exact Case"
-    transformed = read_roles('<h1 class="logo">SOURCE NAME</h1>', '.logo{text-transform:lowercase}', BASE)
+    transformed = read_roles('<header><h1 class="logo">SOURCE NAME</h1></header>', '.logo{text-transform:lowercase}', BASE)
     assert transformed["title"] == "source name" and "lowercase" in transformed["title_reason"]
 
 
@@ -229,6 +274,35 @@ def test_failed_gate_preserves_new_look_proposal(db, tmp_path, monkeypatch, caps
     assert cli.main(args + ["--collection", "jewelry", "--apply", option]) == 1
     assert "Synthetic checker failure" in capsys.readouterr().err
     assert state(db) == before and snapshot(config.MEDIA_DIR) == media
+
+
+@pytest.mark.parametrize(("metadata", "expected", "source"), [
+    ("<title>tHE Exact studio</title>", "tHE Exact studio", "page title"), ("", "mY STORE", "store name")])
+def test_name_proposal_without_header_title(db, tmp_path, monkeypatch, metadata, expected, source):
+    site, args, runs, fetcher, _ = setup(db, tmp_path, monkeypatch)
+    cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site.id))
+    cfg.identity_json = {**cfg.identity_json, "site_name": "mY STORE"}
+    db.commit()
+    fetcher.bodies["/"] = f'<html><head>{metadata}</head><body class="site-title"><header><nav>About</nav></header></body></html>'
+    assert cli.main(args + ["--look-only"]) == 0
+    title = next(i for i in json.loads((runs[-1] / "look-report.json").read_text())["items"] if i["item"] == "title")
+    assert title["found"] == title["set"] == expected and source in title["reason"]
+
+
+def test_header_image_resolves_to_existing_site_media(db, tmp_path, monkeypatch):
+    site, args, runs, fetcher, _ = setup(db, tmp_path, monkeypatch)
+    with use_site(site.id):
+        logo = process_upload_db(db, request=MediaUploadFields(media_role="site_logo", status="published", title="Studio"),
+                                 raw=png_bytes(), content_type="image/png")
+    fetcher.bodies["/"] = fetcher.bodies["/"].replace('joyce robins gallery</a>', f'<img src="{logo["file_path"]}" alt="Ink mark"></a>')
+    before = snapshot(config.MEDIA_DIR)
+    assert cli.main(args + ["--look-only", "--apply"]) == 0
+    assert snapshot(config.MEDIA_DIR) == before
+    item = next(i for i in json.loads((runs[-1] / "look-report.json").read_text())["items"] if i["item"] == "logo")
+    assert item["found"] == {"url": BASE + logo["file_path"], "alt": "Ink mark"}
+    assert item["set"] == logo["file_key"] and "Matched existing" in item["reason"]
+    cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site.id))
+    assert cfg.identity_json["logo_media_key"] == logo["file_key"] and cfg.identity_json["logo_alt_text"] == "Ink mark"
 
 
 def test_unmatched_logo_not_imported(db, tmp_path, monkeypatch):

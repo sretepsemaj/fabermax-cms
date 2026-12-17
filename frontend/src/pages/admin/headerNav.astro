@@ -17,6 +17,7 @@ const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const { t } = await loadAdminContext(Astro, [
+	'admin/index/header',
 	'admin/header_nav/header',
 	'admin/header_nav/options',
 	'admin/header_nav/layout',
@@ -32,6 +33,7 @@ const [headerNav, site] = await Promise.all([loadAdminHeaderNavSettings(Astro), 
 <Layout title={t('admin.header_nav.header.page_title', 'Admin Header Navigation')}>
 	<AdminPageShell width="content">
 		<AdminPageHeader
+			t={t}
 			title={t('admin.header_nav.header.title', 'Admin: Header & Navigation')}
 			backHref="/admin"
 			backLabel={t('admin.header_nav.header.back', 'Back')}

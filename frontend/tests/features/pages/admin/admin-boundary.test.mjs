@@ -1,0 +1,185 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve, extname } from 'node:path';
+import { chromium } from 'playwright';
+import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
+import { buildApp, hash, provenance, front } from '../../../support/admin-boundary-app.mjs';
+import { backend, cookie, siteFor, pages, footer, viewLabel } from '../../../support/admin-boundary-backend.mjs';
+import { pictureFirstDocuments } from '../../../support/admin-boundary-documents.mjs';
+
+// @clause DES-ADM-1, DES-ADM-2
+const screens = [
+  ['/admin', 'auth/logout'], ['/admin/pages', 'pages/add'], ['/admin/pages/1', 'pages/update', '/'],
+  ['/admin/pages/2', 'pages/update', pages[1].path], ['/admin/pages/3', 'pages/update', '/admin/preview?id=3'],
+  ['/admin/headerNav', 'header-nav/save'], ['/admin/footer', 'footer/save'], ['/admin/site', 'site/save'],
+  ['/admin/media/images', 'media/upload'], ['/admin/media/images/edit'], ['/admin/sites'], ['/admin/site-profile'], ['/admin/export'],
+];
+
+async function checkSettingsRedraw(page, site, fixedVars) {
+  const font = page.locator('#primary_font');
+  const width = page.locator('#theme_layout_content_width');
+  assert.equal(await font.inputValue(), site.theme.fonts.primary);
+  assert.equal(await width.inputValue(), site.theme.layout.content_width);
+
+  // Stage new site values without a save. Focus triggers the real controller's redraw.
+  await page.evaluate(() => {
+    const draftProposal = { site_name: 'Draft studio', metadata: {}, theme: {
+      layout: { content_width: '42rem' }, colors: { page: { bg: '#315274' } },
+    } };
+    localStorage.setItem('orion.assistant.v1', JSON.stringify({ workflowsByPath: {
+      '/admin/site': { domain: 'site_config', draftProposal },
+    } }));
+    window.dispatchEvent(new Event('focus'));
+  });
+  assert.equal(await width.inputValue(), '42rem', 'controller consumed the staged settings');
+  assert.equal(await page.locator('[name="palette_background"]').inputValue(), '#315274');
+  assert.equal(await font.inputValue(), site.theme.fonts.primary);
+  assert.equal(await page.locator('html').getAttribute('style'), fixedVars, 'redraw did not restyle the shell');
+  await page.evaluate(() => localStorage.removeItem('orion.assistant.v1'));
+}
+
+test('authenticated screens, Preview and complete visitor documents', { timeout: 180000 }, async t => {
+  const root = mkdtempSync(join(tmpdir(), 'admin-boundary-'));
+  const originalFetch = globalThis.fetch;
+  const originalBase = process.env.API_BASE_URL;
+  let browser;
+  try {
+    const app = await buildApp(root);
+    process.env.API_BASE_URL = 'http://api.invalid/api/';
+    const calls = [];
+    globalThis.fetch = backend(calls);
+    const render = (variant, path, init = {}, before) => {
+      const url = `https://${variant}.fixture.test${path}`;
+      const request = new Request(url, { headers: { cookie, origin: new URL(url).origin }, ...init });
+      return bounded(app.render(request, before ? { routeData: app.match(new Request(new URL(before, url))) } : {}), path);
+    };
+
+    await t.test('fixed theme, translated heading, real settings and identical Media pixels', async () => {
+      browser = await chromium.launch({ timeout: 10000 });
+      const page = await bounded(browser.newPage({ javaScriptEnabled: true, viewport: { width: 1440, height: 900 } }));
+      page.setDefaultTimeout(5000);
+      let document;
+      const dist = join(root, 'dist/client');
+      await page.route('**/*', async route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== 'https://fixture.test') return route.fulfill({ status: 404 });
+        if (route.request().isNavigationRequest()) return route.fulfill({ contentType: 'text/html', body: document });
+        try {
+          const asset = resolve(dist, '.' + decodeURIComponent(url.pathname));
+          if (!asset.startsWith(dist+'/')) throw Error('Not an asset');
+          const body = readFileSync(asset);
+          const contentType = { '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' }[extname(asset)];
+          return route.fulfill({ contentType: contentType ?? 'application/octet-stream', body });
+        } catch { return route.fulfill({ status: 404 }); }
+      });
+      let vars, pixels;
+      for (const variant of ['a','b','pf']) {
+        const site = siteFor(variant);
+        for (const [path, action, href = '/'] of screens) {
+          const response = await render(variant, path);
+          assert.equal(response.status, 200, path);
+          document = await response.text();
+          await page.goto('https://fixture.test'+path, { timeout: 10000 });
+          if (path === '/admin/site') {
+            await page.locator('[data-site-config-display-initialized="true"]').waitFor({ state: 'attached' });
+          }
+          const current = await page.locator('html').getAttribute('style');
+          assert.match(current, /--site-color-bg:\s*#fafaf7/);
+          vars ??= current;
+          assert.equal(current, vars);
+          assert.equal(await page.locator('link[href*="fonts."], .fm-footer, .header-nav-root').count(), 0);
+          const identity = page.locator('body > header a[href="/admin"]');
+          assert.equal(await identity.textContent(), site.identity.site_name);
+          assert.equal(await identity.locator('*').count(), 0);
+          assert.equal(await page.locator('h1').count(), 1);
+          assert.equal(await page.locator('#orion-assistant').count(), 1);
+          assert.equal(await page.locator('body').getAttribute('data-site-motion'), 'subtle');
+          assert.equal(await page.locator('body').getAttribute('data-site-pictures'), 'whole');
+          assert.equal(await page.getByRole('link', { name: 'View site ↗', exact: true }).count(), 0);
+          const link = page.getByRole('link', { name: viewLabel, exact: true });
+          assert.equal(await link.count(), 1, path);
+          assert.equal(await page.locator('h1 + a').getAttribute('href'), href);
+          assert.equal(await link.getAttribute('target'), '_blank');
+          assert.match(await link.getAttribute('rel'), /\bnoopener\b/);
+          if (action) assert.equal(await page.locator(`form[action="/admin/action/${action}"]`).count(), 1);
+          if (path === '/admin') assert.ok(document.includes('background:'+site.theme.colors.page.bg));
+          if (path === '/admin/headerNav') assert.equal(await page.locator('#sticky').inputValue(), String(variant !== 'a'));
+          if (path === '/admin/footer') assert.equal(await page.locator('#copyright_text').inputValue(), footer.content.copyright.text);
+          if (path === '/admin/site') await checkSettingsRedraw(page, site, vars);
+          if (path === '/admin/pages/2') assert.ok(await page.getByRole('link',{name:'Back to pages'}).isVisible());
+          if (path === '/admin/media/images' && variant !== 'pf') {
+            assert.equal(await page.locator('h1').evaluate(h => getComputedStyle(h.parentElement).display), 'flex', 'stylesheet loaded');
+            const png = await page.screenshot({ fullPage: true, timeout: 10000 });
+            pixels ??= png;
+            assert.ok(pixels.equals(png), 'different site IDs/themes, same visible Media document');
+          }
+        }
+      }
+      for (const path of ['/admin/auth','/admin/signup']) {
+        const html = await (await render('b', path)).text();
+        assert.match(html, /header-nav-root/); assert.match(html, /fonts.googleapis.com/);
+        assert.ok(!html.includes(viewLabel));
+      }
+      assert.ok(calls.every(c => c.method === 'GET'));
+    });
+
+    await t.test('GET only reads the selected saved page, after auth', async () => {
+      for (const query of ['', '?id=0', '?id=-1', '?id=1.5', '?id=3e0', '?id=9007199254740992', '?id=99', '?id=3']) {
+        calls.length = 0;
+        const response = await render('pf', '/admin/preview'+query);
+        assert.match(response.headers.get('x-robots-tag'), /noindex/);
+        assert.match(response.headers.get('cache-control'), /no-store/);
+        assert.equal(response.status, query === '?id=3' ? 200 : 404);
+        const html = await response.text();
+        assert.equal(html.includes('Private saved page'), query === '?id=3');
+        const reads = calls.filter(c => c.path.startsWith('pages/'));
+        assert.deepEqual(reads.map(c => c.path), query === '?id=3' ? ['pages/3'] : query === '?id=99' ? ['pages/99'] : []);
+        assert.ok(reads.every(c => c.admin && c.cookie === cookie && c.host === 'pf.fixture.test'));
+        assert.ok(calls.every(c => c.method === 'GET'));
+      }
+      calls.length = 0;
+      const denied = await render('a', '/admin/preview?id=3', { headers: {} });
+      assert.equal(denied.status, 302);
+      assert.equal(denied.headers.get('location'), '/admin/auth');
+      assert.ok(!calls.some(c => c.path === 'pages/3'));
+    });
+
+    await t.test('POST still validates unsaved edits and returns the complete base Preview on both designs', async () => {
+      const path = '/admin/preview';
+      const edit = { schema: 'page.sections.v1', sections: [{ id: 'words', type: 'rich_text', layout: 'rich_text.default', content: { body: 'Unsaved fixture words' } }] };
+      const post = content => ({ method: 'POST', body: new URLSearchParams({ id: '3', content_json: content }) });
+      for (const variant of ['a','pf']) {
+        const init = post(JSON.stringify(edit));
+        calls.length = 0;
+        const html = await (await render(variant, path, init)).text();
+        assert.match(html, /Unsaved fixture words/); assert.ok(!html.includes(viewLabel));
+        assert.deepEqual(calls.filter(c => c.method !== 'GET').map(c => c.path), ['pages/3/preview']);
+        assert.ok(html === await (await render(variant, path, init, '/admin/before')).text());
+      }
+      for (const bad of ['{','{}']) assert.match(await (await render('a',path,post(bad))).text(), /preview could not be made/);
+    });
+
+    await t.test('complete Classic and Picture First public and export documents match base', async () => {
+      const pf = await pictureFirstDocuments(front, join(root, 'pf-cache'));
+      for (const [key, html] of Object.entries(pf)) assert.equal(hash(html), provenance.pictureFirst[key], key);
+      const site = siteFor('a');
+      for (const [file, data] of Object.entries({ 'site.json': { site_config: site, header_nav: {}, footer }, 'pages.json': { items: pages.filter(p => p.published) }, 'media.json': { items: [] } })) writeFileSync(join(root,file),JSON.stringify(data));
+      try {
+        for (const mode of ['public','export']) {
+          if (mode === 'export') process.env.CMS_EXPORT_SNAPSHOT_DIR = root;
+          const html = async before => (await render('a', pages[1].path, { headers: {} }, before)).text();
+          const candidate = await html();
+          assert.match(candidate, /header-nav-root/); assert.match(candidate, /fm-footer/); assert.ok(!candidate.includes(viewLabel));
+          assert.ok(candidate === await html('/before'), mode);
+        }
+      } finally { delete process.env.CMS_EXPORT_SNAPSHOT_DIR; }
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalBase === undefined) delete process.env.API_BASE_URL; else process.env.API_BASE_URL = originalBase;
+    if (browser) await bounded(browser.close());
+    rmSync(root, { recursive: true, force: true });
+  }
+});

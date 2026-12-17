@@ -28,6 +28,7 @@ const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const { profile: siteProfile, t, tf } = await loadAdminContext(Astro, [
+	'admin/index/header',
 	'admin/actions',
 	'admin/pages/templates',
 	'admin/media/image_picker',
@@ -75,7 +76,7 @@ try {
 }
 const templateMeta = await loadAdminPageTemplate(Astro, page.template);
 
-const { templateLabel, selectedContent, normalizedPath, reservedPathReason } =
+const { templateLabel, selectedContent, normalizedPath, reservedPathReason, viewHref } =
 	getAdminPageEditView({
 		page,
 		templateMeta,
@@ -94,6 +95,8 @@ const editorTitle = tf('admin.pages.edit.header.title', 'Edit {template} page', 
 	<AdminPageShell width="content">
 		<AdminPageHeader
 			title={editorTitle}
+			t={t}
+			viewHref={viewHref}
 			backHref="/admin/pages"
 			backLabel={t('admin.pages.edit.header.back', 'Back to pages')}
 			description={t('admin.pages.edit.header.description', 'Edit page settings, choose a template, and manage structured page content through the unified CMS pages system.')}

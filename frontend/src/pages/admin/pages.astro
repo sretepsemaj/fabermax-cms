@@ -27,6 +27,7 @@ const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
 
 const { apiBaseUrl, headers, t } = await loadAdminContext(Astro, [
+	'admin/index/header',
 	'admin/actions',
 	'admin/pages/index',
 	'admin/pages/templates',
@@ -67,6 +68,7 @@ const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParam
 <Layout title={t('admin.pages.index.page_title', 'Admin Pages')}>
 	<AdminPageShell width="content">
 		<AdminPageHeader
+			t={t}
 			title={t('admin.pages.index.header.title', 'Admin: Pages')}
 			backHref="/admin"
 			backLabel={t('admin.pages.index.header.back', 'Back')}

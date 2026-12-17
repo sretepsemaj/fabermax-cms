@@ -11,10 +11,13 @@ import { deriveNavItemsFromCmsPages } from '../../features/pages/public/deriveNa
 import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
 import type { SiteConfig } from '../../features/siteConfig/core/types';
 
+/** @clause DES-ADM-1 */
 export async function loadAdminLayoutConfig(
 	Astro: AstroGlobal,
-): Promise<{ site: SiteConfig; headerNav: HeaderNavSettings; footer: FooterSettings; navItems: NavItem[] }> {
+	{ includeChrome = true } = {},
+): Promise<{ site: SiteConfig; headerNav: HeaderNavSettings | null; footer: FooterSettings | null; navItems: NavItem[] }> {
 	const site = await loadAdminSiteConfig(Astro);
+	if (!includeChrome) return { site, headerNav: null, footer: null, navItems: [] };
 
 	let headerNav: HeaderNavSettings;
 	try {

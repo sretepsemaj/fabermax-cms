@@ -1,6 +1,10 @@
 ---
+// @clause DES-ADM-2 — one heading action, with Home as the default destination.
 interface Props {
 	title: string;
+	t: (key: string, fallback: string) => string;
+	viewHref?: string;
+	preLogin?: boolean;
 	backHref?: string;
 	backLabel?: string;
 	description?: string;
@@ -8,7 +12,7 @@ interface Props {
 }
 
 const {
-	title,
+	title, t, viewHref = '/', preLogin = false,
 	backHref,
 	backLabel = 'Back',
 	description,
@@ -18,12 +22,19 @@ const {
 
 <div class="flex items-baseline justify-between gap-6">
 	<div class="min-w-0">
-		<h1 class:list={[
-			'font-semibold text-[var(--site-color-text)]',
-			compact ? 'text-xl' : 'text-3xl tracking-tight',
-		]}>
-			{title}
-		</h1>
+		<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+			<h1 class:list={[
+				'font-semibold text-[var(--site-color-text)]',
+				compact ? 'text-xl' : 'text-3xl tracking-tight',
+			]}>
+				{title}
+			</h1>
+			{!preLogin && (
+				<a href={viewHref} target="_blank" rel="noopener" class="text-sm font-medium text-[var(--site-color-text)] underline underline-offset-4">
+					{t('admin.index.header.view_site', 'View site ↗')}
+				</a>
+			)}
+		</div>
 
 		{description && (
 			<p class="mt-2 text-sm text-[var(--site-color-text-muted)]">

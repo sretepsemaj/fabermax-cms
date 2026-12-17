@@ -43,6 +43,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 1 Planned, 1 Current |
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current |
+| [The admin](#the-admin) | DES-ADM-1, DES-ADM-2 | 2 Current |
 
 ## Screens
 
@@ -1212,3 +1213,34 @@ header, footer and menu settings were never seen, and honouring them must not ch
 the operator chooses to.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/footer/index.ts` `sharedFooter`, `homeFooter`; `frontend/src/designs/picture-first/parts/header/settings.ts` `usesMeasuredHeader`; `frontend/src/designs/picture-first/parts/header/index.ts` `sharedHeader`, `homeHeader`; `frontend/src/designs/picture-first/parts/menu/header-menu.ts` `headerMenu`; backend/app/utils/scripts/keep_picture_first_look.py (preserve, main); frontend/src/features/headerNav/core/layoutPresets.ts (HEADER_NAV_LAYOUT_PRESETS) · Spans: `backend/app/utils/scripts`, `backend/app/models`, `backend/app/schemas`, `frontend/src/features/headerNav`, `frontend/src/features/export` · Verified by: `backend/tests/utils/scripts/test_keep_picture_first_look.py` (all parents including hidden/draft children, dry run, refusal, idempotence and isolation); `frontend/tests/designs/picture-first/keep-documents.test.mjs` (Mary's original and split menus reloaded after the operator command; every page, picture, grid and missing page and their exports compared with complete same-Vite 3417514a documents, plus complete 8f46952f live/export documents with stored footer settings, shown/hidden names and logo variations).
+
+## The admin
+
+### DES-ADM-1
+
+**The admin is FaberMax's own, the same for every site.**
+The admin's screens MUST draw only themselves, in FaberMax's own fixed colours and fonts, the same
+on every site and in every design: no site header, no site footer, and none of the site's colours,
+fonts or other look settings. The settings screens stay as they are; what the owner changes is
+seen on the site itself, drawn by the site's own design (DES-ADM-2).
+
+*Why:* the admin wrapped its screens in the site's header and footer drawn by Classic's code and
+painted itself in the site's colours, so the operator saw one footer in the admin and another on
+the site and could not tell which was real. FaberMax is a system people move their sites into and
+own; its admin should look like one system for everyone, separate from the site being built.
+
+Status: Current · Implemented by: [frontend/src/layouts/BaseLayout.astro](../layouts/BaseLayout.astro) (fixed variables, fonts and text-only admin bar); [frontend/src/layouts/admin/ssr.ts](../layouts/admin/ssr.ts) (omit site chrome loads); `frontend/src/designs/picture-first/site.ts` (public side of the boundary: draw the site's own settings) · Spans: `frontend/src/layouts`, `frontend/src/features` · Verified by: `frontend/tests/features/pages/admin/admin-boundary.test.mjs` (compiled screens, unmasked Chromium Media pixels, real settings and complete public, Preview and export documents).
+
+### DES-ADM-2
+
+**Every admin screen has View site next to its heading.**
+Every admin screen MUST show a "View site" link next to its heading, in the same place on every
+screen, opening the site in a new tab. On a screen that edits one page it MUST open that page, or
+its preview while the page is not published; elsewhere it opens Home. It MUST NOT appear on the
+site, in Preview or in exports.
+
+*Why:* with the admin no longer drawing the site, the owner needs one click from wherever they are
+to see what they just changed on the real site; until now View site was on the admin's front page
+only.
+
+Status: Current · Implemented by: [frontend/src/components/admin/layout/PageHeader.astro](../components/admin/layout/PageHeader.astro) (shared translated action); [frontend/src/features/pages/admin/pageEditView.ts](../features/pages/admin/pageEditView.ts) (destination from the saved page); [frontend/src/pages/admin/preview.astro](../pages/admin/preview.astro) (authenticated GET and POST); `frontend/src/designs/picture-first/admin-bar.ts` (separate visitor actions, no admin heading link) · Spans: `frontend/src/components/admin`, `frontend/src/pages/admin`, `frontend/src/features` · Verified by: `frontend/tests/features/pages/admin/admin-boundary.test.mjs` (one translated link per screen, saved Home, published and draft destinations, authorized and denied Preview reads, invalid IDs and unchanged POST output).

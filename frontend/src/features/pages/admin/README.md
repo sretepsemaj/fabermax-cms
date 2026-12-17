@@ -33,7 +33,7 @@ are unchanged; no diagnostic script or endpoint is exposed to the browser.
 | `types.ts` | Current | — | Private admin list/detail projection with the imported SEO review flag |
 | `errors.ts` | Current | — | Existing admin error messages |
 | `menuParents.ts` | Current | — | Existing menu parent choices |
-| `pageEditView.ts` | Current | — | Existing editor view preparation |
+| `pageEditView.ts` | Current | DES-ADM-2 | Editor view data, including the published path or authenticated saved-draft Preview for the heading action |
 | `pageIndexView.ts` | Current | — | Existing Pages view preparation |
 | `pagesEditor.ts` | Current | — | Existing menu browser controls |
 | `ssr/` | Current | DES-ALL-2 | Existing admin loaders and read-only drawing diagnosis |

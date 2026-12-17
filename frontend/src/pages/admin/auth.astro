@@ -21,6 +21,8 @@ const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParam
 <Layout title={t('admin.auth.page_title', 'Admin Auth')}>
 	<AdminPageShell width="form">
 		<AdminPageHeader
+			preLogin
+			t={t}
 			title={t('admin.auth.header.title', 'Admin: Auth')}
 			backHref="/admin"
 			backLabel={t('admin.auth.header.back', 'Back')}
