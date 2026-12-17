@@ -48,7 +48,7 @@ or an area to go to its rules below.
 |                             | [Every setting honoured](#every-setting-honoured)             | 2 | 1 | 1  | 0 |
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
-|                             | [The admin](#the-admin)                                       | 2 | 2 | 0  | 0 |
+|                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
 
 ## Every clause
 
@@ -650,8 +650,12 @@ Written in [designs.md, The admin](frontend/src/designs/designs.md#the-admin).
 |---|---|---|---|---|
 | <a id="des-adm-1"></a>[DES-ADM-1](frontend/src/designs/designs.md#des-adm-1) | `82f430e99bb4` | Current | The admin is FaberMax's own, the same for every site. | — |
 | <a id="des-adm-2"></a>[DES-ADM-2](frontend/src/designs/designs.md#des-adm-2) | `f1adbfeb58ff` | Current | Every admin screen has View site next to its heading. | — |
+| <a id="des-adm-3"></a>[DES-ADM-3](frontend/src/designs/designs.md#des-adm-3) | `6b2a0e3923a3` | Current | A FaberMax mark tops every admin screen. | — |
+| <a id="des-adm-4"></a>[DES-ADM-4](frontend/src/designs/designs.md#des-adm-4) | `13acf8435280` | Current | Site Profile lists the same pages as Pages. | — |
 
 History, newest first:
 
 - 2026-12-17 [DES-ADM-1](#des-adm-1) Built (fab-fmcms-46, @82f430e99bb4): Isolate authenticated admin colours, fonts and chrome while retaining real editor data.
 - 2026-12-17 [DES-ADM-2](#des-adm-2) Built (fab-fmcms-46, @f1adbfeb58ff): Share the translated heading link and read saved drafts through authenticated Preview.
+- 2026-12-17 [DES-ADM-3](#des-adm-3) Built (fab-fmcms-47, @6b2a0e3923a3): Put the translated FaberMax mark in the fixed admin shell and leave the site name on Home.
+- 2026-12-17 [DES-ADM-4](#des-adm-4) Built (fab-fmcms-47, @13acf8435280): Share ordered page rows with Site Profile and reserve suggestion redraws for confirmed empty sites.

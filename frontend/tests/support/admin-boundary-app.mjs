@@ -12,7 +12,7 @@ export const provenance = JSON.parse(readFileSync(join(frozen, 'provenance.json'
 
 // A disposable SSR build with real middleware and route modules. An in-process adapter lets
 // the same request (including canonical URL) run through the candidate and frozen routes.
-export async function buildApp(root) {
+export async function buildApp(root, prepareRoutes) {
   cpSync(join(front, 'src'), join(root, 'src'), { recursive: true });
   const pages = join(root, 'src/pages');
   for (const skip of ['admin/action', 'admin/demo.ts', '[collection]', 'index.astro', 'signup.astro', 'login.astro']) {
@@ -29,6 +29,7 @@ export async function buildApp(root) {
   writeFileSync(join(root, 'src/features/pages/public/components/BeforeRenderer.astro'), before('CmsPageRenderer').replace('layouts/BaseLayout.astro', 'layouts/BeforeLayout.astro'));
   writeFileSync(join(pages, 'admin/before.astro'), replaceRenderer(before('preview')));
   writeFileSync(join(pages, 'before.astro'), replaceRenderer(readFileSync(join(pages, '[...path].astro'), 'utf8')));
+  prepareRoutes?.(root, pages);
   writeFileSync(join(root, 'package.json'), '{"type":"module"}');
   writeFileSync(join(root, 'adapter.mjs'), `import { App } from 'astro/app'; export function createExports(manifest) { return { app: new App(manifest, false) }; }`);
   writeFileSync(join(root, 'astro.config.mjs'), `import tailwind from '@tailwindcss/vite';

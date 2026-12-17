@@ -3,14 +3,14 @@ import Layout from '../../layouts/BaseLayout.astro';
 import SiteProfilePage from '../../features/siteProfile/admin/components/SiteProfilePage.astro';
 import { getAdminPages } from '../../features/pages/admin/api';
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
-import type { CmsPage } from '../../features/pages/core/types';
+import type { AdminPageListItem } from '../../features/pages/admin/types';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import AdminAlert from '../../components/admin/alerts/Alert.astro';
 
-let pages: CmsPage[] = [];
+let pages: AdminPageListItem[] | null;
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
@@ -24,6 +24,7 @@ const {
 } = await loadAdminContext(Astro, [
 	'admin/index/header',
 	'admin/index/site_profile',
+	'admin/pages/list',
 	'admin/pages/templates',
 	'admin/site_profile/starter_setup',
 ]);
@@ -31,7 +32,8 @@ const {
 try {
 	pages = await getAdminPages({ apiBaseUrl, headers });
 } catch {
-	pages = [];
+	// A failed load isn't an empty site.
+	pages = null;
 }
 
 const { statusMessage: urlMessage, errorMessage: urlError } = resolveAdminNotice(Astro.url.searchParams, t);

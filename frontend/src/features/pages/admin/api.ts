@@ -19,7 +19,8 @@ export async function getAdminPages(options: BaseOptions = {}): Promise<AdminPag
 		headers: options.headers,
 	});
 
-	return Array.isArray(data.items) ? data.items.map(normalizeAdminPage) : [];
+	if (!Array.isArray(data.items)) throw new Error('Could not load pages.');
+	return data.items.map(normalizeAdminPage);
 }
 
 export async function getAdminPage(id: number, options: BaseOptions = {}): Promise<AdminPage> {

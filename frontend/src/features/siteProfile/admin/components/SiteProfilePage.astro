@@ -1,43 +1,22 @@
 ---
 import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminAlert from '../../../../components/admin/alerts/Alert.astro';
 import AdminSaveBar from '../../../../components/admin/actions/SaveBar.astro';
+import PageListSection from '../../../pages/admin/components/createPage/PageListSection.astro';
+import { pageDrawingFailures } from '../../../pages/admin/ssr/drawing';
 import SiteProfileStarterPagesSection from './SiteProfileStarterPagesSection.astro';
 import SiteProfileTypeSection from './SiteProfileTypeSection.astro';
-
-import type { CmsPage } from '../../../pages/core/types';
-import {
-	STARTER_PAGE_FALLBACK_LABELS,
-	STARTER_PAGE_FALLBACK_SLUGS,
-	starterPageLabelKey,
-	starterPageSlugKey,
-} from '../../../orion/core/workflow/siteProfile';
+import type { AdminPageListItem } from '../../../pages/admin/types';
 import type { SiteProfile } from '../../core/types';
 
 type Props = {
 	profile: SiteProfile;
-	pages: CmsPage[];
+	pages: AdminPageListItem[] | null;
 	t: (key: string, fallback: string) => string;
 };
 
 const { profile, pages, t } = Astro.props;
-const starterPageLabels = Object.fromEntries(
-	Object.entries(STARTER_PAGE_FALLBACK_LABELS).map(([key, fallback]) => [
-		key,
-		t(starterPageLabelKey(key), fallback),
-	]),
-);
-const starterPageSlugs = Object.fromEntries(
-	Object.entries(STARTER_PAGE_FALLBACK_SLUGS).map(([key, fallback]) => [
-		key,
-		t(starterPageSlugKey(key), fallback),
-	]),
-);
-const templateLabels = Object.fromEntries(
-	['home', 'content', 'media', 'contact'].map((template) => [
-		template,
-		t(`admin.pages.templates.${template}.label`, template.toUpperCase()),
-	]),
-);
+const drawingFailures = pages?.length ? await pageDrawingFailures(Astro, pages) : undefined;
 ---
 
 <div
@@ -47,10 +26,6 @@ const templateLabels = Object.fromEntries(
 	data-saved-status={t('admin.index.site_profile.saved_status', '')}
 	data-preview-status={t('admin.index.site_profile.preview_status', 'Preview from Orion. Review the suggested changes in the page before applying them.')}
 	data-staged-status={t('admin.index.site_profile.staged_status', 'Draft changes visible here until you apply the full Site Profile.')}
-	data-starter-pages-empty={t('admin.index.site_profile.starter_pages_empty', 'No launch navigation pages yet. Orion will suggest and create the first top-nav pages during Site Profile setup.')}
-	data-starter-page-labels={JSON.stringify(starterPageLabels)}
-	data-starter-page-slugs={JSON.stringify(starterPageSlugs)}
-	data-template-labels={JSON.stringify(templateLabels)}
 >
 	<p class="text-sm text-[var(--site-color-text)]" data-site-profile-display-status hidden></p>
 
@@ -61,9 +36,14 @@ const templateLabels = Object.fromEntries(
 		</AdminCard>
 
 		<AdminCard>
-			<SiteProfileStarterPagesSection pages={pages} starterPageLabels={starterPageLabels} t={t} />
+			{pages === null ? (
+				<AdminAlert variant="error">{t('admin.index.site_profile.pages_unavailable', 'Could not load pages.')}</AdminAlert>
+			) : pages.length ? (
+				<PageListSection pages={pages} drawingFailures={drawingFailures} t={t} description={t('admin.index.site_profile.pages_help', 'Edit these pages in Pages.')} />
+			) : (
+				<SiteProfileStarterPagesSection profile={profile} t={t} />
+			)}
 		</AdminCard>
-
 
 		<AdminSaveBar buttonText={t('admin.index.site_profile.save_manual', 'Save')} />
 	</form>

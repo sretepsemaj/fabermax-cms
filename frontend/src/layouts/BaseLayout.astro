@@ -121,6 +121,8 @@ const demoShareImage = localDemo ? new URL(fromSitePath('/demo-assets/share.png'
 const resolvedTheme = fixedAdminShell ? DEFAULT_SITE_THEME : resolveSiteTheme(siteConfig.theme);
 const defaultThemeVars = siteThemeStyleVars(DEFAULT_SITE_THEME);
 const themeVars = siteThemeStyleVars(resolvedTheme);
+// @clause DES-ADM-3 — only the fixed admin shell displays this mark.
+let adminMark = 'FaberMax';
 let orionMessages: Record<string, string> = {};
 
 const publicLogoPath = withBasePath(siteConfig.identity.logo_path ?? '');
@@ -140,6 +142,7 @@ if (isAdminPage) {
 			'admin/orion/header_nav',
 			'admin/site_profile/starter_setup',
 		]);
+		adminMark = adminContext.t('admin.index.actions.brand', 'FaberMax');
 		orionMessages = adminContext.messages;
 	} catch {
 		orionMessages = {};
@@ -190,7 +193,7 @@ if (isAdminPage) {
 		{localDemo ? <LocalDemoNotice kind={previewKind} /> : null}
 		{fixedAdminShell ? (
 			<header class="border-b border-[var(--site-color-border)] px-4 py-2">
-				<a href="/admin" class="font-semibold">{siteConfig.identity.site_name}</a>
+				<a href="/admin" class="font-semibold">{adminMark}</a>
 			</header>
 		) : <HeaderNav
 			publicSite={isPublicSite}

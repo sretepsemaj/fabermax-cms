@@ -95,6 +95,10 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/motion/` | DES-SCR-1: curves, clocks, scroll drivers and real-browser safety |
 | `designs/fixtures/mary/` | Immutable CMS JSON and WebP assets |
 
+## Admin mark and actual pages — fab-fmcms-47
+
+`features/pages/admin/admin-boundary.test.mjs` checks the single mark and visible Home heading across the existing fixed-theme, translated View site and pixel matrix. `features/pages/admin/profile-pages.test.mjs` compiles the real routes, including the profile save action. Its shuffled ten-page studio fixture has a Jewelry hub, five galleries, independent nav labels, a hidden page and a draft. Chromium compares the two lists, exercises the actual controller (including staged proposals), and checks empty and failed loads. The fake backend records every write and tests preservation of unrelated profile data. Complete public, export, pre-login and Preview documents use the same request and compiler with the pre-edit `fixtures/fmcms47-base` sources. The earlier fmcms46 sources and fingerprints remain immutable.
+
 ## Navigation switches and no picture enquiries — fab-fmcms-33
 
 `gallery-all-screens.test.ts` passed all forty screen/motion/JavaScript/colour combinations,

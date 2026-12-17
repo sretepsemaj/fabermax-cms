@@ -1,0 +1,8 @@
+{
+  "suppliedBase": "0f7c2a0bbc4b62b2db85800e2b4b7aa3d106dcbc",
+  "sources": {
+    "BaseLayout.astro.txt": "6f3fedfa36cfaa8a4d0a544b314432f1a94554486293a5d8bc7dedcca0ea2c75",
+    "preview.astro.txt": "93a7243e44d953eeb1e8ede4feacb0188eb671b86b0e59d2a17b6e72950bd50d"
+  },
+  "renderer": "CmsPageRenderer.astro matched the immutable fmcms46 fixture before editing. Use its relocated import with the frozen layout."
+}
