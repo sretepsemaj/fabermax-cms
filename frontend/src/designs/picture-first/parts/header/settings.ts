@@ -21,6 +21,11 @@ export function usesMeasuredHeader(site: SkinSite): boolean {
     .some(key => h[key] !== undefined && h[key] !== preserved[key]);
 }
 
+// A long menu folds on smaller screens; a laptop always lists it, wrapping if needed.
+// Only folded headers receive this, so every other page keeps its exact bytes.
+const laptopLinks = `@media (--laptop) {@media (height > 500px) {.pf-head.pf-fold .pf-desktop {display:flex} .pf-head.pf-fold details.menu {display:none}}}
+`;
+
 /** @clause DES-HDR-1, DES-HDR-2 */
 export function applyHeaderStyles(html: string, site: SkinSite): string {
   if (!usesMeasuredHeader(site)) return html;
@@ -66,7 +71,7 @@ ${menuStyles}
 .pf-action .s-nav .pf-last {padding-inline:.8rem;border:1px solid currentColor}
 @media (--tablet) {${desktop}}
 @media (--sideways) {@media (height > 500px) {${desktop}}}
-@media (--sideways) and (max-height: 500px) {
+${/<header class="[^"]*\bpf-fold\b/.test(html) ? laptopLinks : ''}@media (--sideways) and (max-height: 500px) {
   /* One horizontal lane with a native Menu leaves room for the painting. */
   .g-body header.pf-head {min-height:44px}
   .g-body header.pf-head ${inner} {display:flex;flex-direction:row;justify-content:space-between;padding-block:0}
