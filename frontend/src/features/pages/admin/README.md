@@ -41,7 +41,8 @@ are unchanged; no diagnostic script or endpoint is exposed to the browser.
 | `ssr/drawing.ts` | Current | DES-ALL-2 | Public-equivalent snapshots, original structured failures, owner labels and read-only editor/list diagnosis |
 | `components/editPage/EditPage.astro` | Current | DES-ALL-2, DES-ORD-1, DES-TTL-1 | Existing single settings gate, notice above unchanged title/picture-limited form |
 | `components/createPage/CreatePage.astro` | Current | DES-ALL-2 | Share the list diagnosis across existing Pages cards |
-| `components/createPage/PageListSection.astro` | Current | DES-ALL-2 | Escaped failed-page marks with existing row links, counts and draft tags |
+| `allPageRows.ts` | Current | DES-ADM-4 | Read-only preorder for both Pages and Site Profile: Home first, then roots and siblings by nav order (unset last), path and ID. Missing parents become roots; disconnected cycles are visited once. |
+| `components/createPage/PageListSection.astro` | Current | DES-ALL-2, DES-ADM-4 | Shared nested editor links with actual page titles, counts and draft, SEO and drawing indicators; independent of menu visibility |
 
 DES-ALL-3 reuses this same settings result for Home/content/contact sections and media editing. Picture First offers only recursively drawn fields and supported layouts, with no Show all, older-type group, Look or custom-layout escape hatch. Unsupported saved sections are opaque read-only items with Delete/Undo; supported sections have undrawn values removed from content_json. Home links use site paths and effective-source guards; media keeps heading/intro/title plus normal page administration. Classic controls/serialization and DES-ALL-2 notices remain unchanged. `frontend/tests/features/pages/admin/draws-editor.test.mjs` builds the real components with backend metadata faked offline and tests actual action payloads, allowed edits, nested list operations, operator restrictions and legacy undo.
 

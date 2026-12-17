@@ -91,7 +91,9 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
           assert.equal(current, vars);
           assert.equal(await page.locator('link[href*="fonts."], .fm-footer, .header-nav-root').count(), 0);
           const identity = page.locator('body > header a[href="/admin"]');
-          assert.equal(await identity.textContent(), site.identity.site_name);
+          assert.equal(await identity.textContent(), 'FaberMax');
+          assert.equal(await page.getByRole('link', { name: 'FaberMax', exact: true }).count(), 1);
+          assert.ok(!(await page.locator('body > header').innerText()).includes(site.identity.site_name));
           assert.equal(await identity.locator('*').count(), 0);
           assert.equal(await page.locator('h1').count(), 1);
           assert.equal(await page.locator('#orion-assistant').count(), 1);
@@ -104,7 +106,11 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
           assert.equal(await link.getAttribute('target'), '_blank');
           assert.match(await link.getAttribute('rel'), /\bnoopener\b/);
           if (action) assert.equal(await page.locator(`form[action="/admin/action/${action}"]`).count(), 1);
-          if (path === '/admin') assert.ok(document.includes('background:'+site.theme.colors.page.bg));
+          if (path === '/admin') {
+            assert.ok(document.includes('background:'+site.theme.colors.page.bg));
+            assert.equal(await page.locator('h1').innerText(), site.identity.site_name);
+            assert.equal((await page.locator('body').innerText()).split(site.identity.site_name).length - 1, 1);
+          }
           if (path === '/admin/headerNav') assert.equal(await page.locator('#sticky').inputValue(), String(variant !== 'a'));
           if (path === '/admin/footer') assert.equal(await page.locator('#copyright_text').inputValue(), footer.content.copyright.text);
           if (path === '/admin/site') await checkSettingsRedraw(page, site, vars);

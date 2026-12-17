@@ -1,0 +1,12 @@
+---
+import type { DefaultPageDefinition } from '../../core/types';
+interface Props { page?: DefaultPageDefinition }
+const { page } = Astro.props;
+---
+<div class="grid gap-1 rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] px-3 py-2 text-sm text-[var(--admin-color-field-text)] md:grid-cols-[1fr_auto] md:items-center">
+	<div>
+		<div class="font-medium" data-title>{page?.title}</div>
+		<div class="text-xs text-[var(--admin-color-field-placeholder)]" data-path>{page?.path}</div>
+	</div>
+	<div class="text-xs font-medium uppercase text-[var(--admin-color-field-placeholder)]" data-template>{page?.template}</div>
+</div>

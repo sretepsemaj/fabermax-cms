@@ -1256,7 +1256,7 @@ MUST NOT appear on the site, in Preview or in exports.
 *Why:* the plain bar that replaced the site header showed the site's name, so the front page read
 "joyce robins gallery" twice; the operator wants people to know they are working in FaberMax.
 
-Status: Planned
+Status: Current · Implemented by: [frontend/src/layouts/BaseLayout.astro](../layouts/BaseLayout.astro) (translated text-only mark in the fixed admin shell); `frontend/src/designs/picture-first/admin-bar.ts` (public side of the boundary: visitor edit actions without the admin mark) · Spans: `frontend/src/layouts` · Verified by: `frontend/tests/features/pages/admin/admin-boundary.test.mjs` (site-name heading once, single mark, fixed look and View site); `frontend/tests/features/pages/admin/profile-pages.test.mjs` (translation present, absent and unavailable; complete public, pre-login, Preview and export documents).
 
 ### DES-ADM-4
 
@@ -1272,4 +1272,4 @@ rename existing pages.
 starter or by an import, Pages is the one place for them. Joyce's imported site has 10 pages and
 Site Profile showed 8, without Home.
 
-Status: Planned
+Status: Current · Implemented by: [frontend/src/features/pages/admin/allPageRows.ts](../features/pages/admin/allPageRows.ts) (allPageRows); frontend/src/features/pages/admin/components/createPage/PageListSection.astro (shared row presentation); frontend/src/pages/admin/site-profile.astro and frontend/src/features/siteProfile/admin/components/SiteProfilePage.astro (actual, empty and unavailable states); frontend/src/features/siteProfile/admin/controllers/displayController.ts (suggestionRenderer); frontend/src/pages/admin/action/site-profile/save.ts (profile-only PUT); `frontend/src/designs/picture-first/site.ts` (the page drawing used by pageDrawingFailures for the shared list’s published-page indicators) · Spans: `frontend/src/features/pages/admin`, `frontend/src/features/siteProfile/admin`, `frontend/src/pages/admin` · Verified by: `frontend/tests/features/pages/admin/profile-pages.test.mjs` (complete ordered, nested editor links, draft and hidden galleries, staged and manual redraws, localized empty-site suggestions and profile-only saves); `frontend/tests/features/pages/admin/seo-list.test.mjs` and `frontend/tests/features/pages/admin/drawing-notices.test.mjs` (unchanged Pages indicators).
