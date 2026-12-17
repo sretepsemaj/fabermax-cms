@@ -11,7 +11,7 @@ Shared synthetic inputs and assertions for [backend tests](../../README.md).
 | File | Purpose |
 |---|---|
 | `__init__.py` | Package |
-| `site_import_look.py` | Synthetic inline/linked CSS, fonts, header and split/combined doorway variants |
+| `site_import_look.py` | Synthetic full home, header and split/combined doorway variants; scoped and unused CSS, Proxima Nova with misleading body class and product images bracketing the header |
 | `import_look_compat.py` | Disposable subprocess worker for hashed pre-edit versus candidate imports and stable semantic/byte comparisons |
 | `site_import_shop.py` | Offline four-shop and Home-doorway source, independent expected fields, saved manifests and identifiable image bytes |
 | `site_import.py` | Base synthetic Squarespace source |

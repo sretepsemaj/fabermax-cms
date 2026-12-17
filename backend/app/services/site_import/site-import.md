@@ -32,7 +32,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 | [Saved copy](#saved-copy) | IMP-SAV-1 | 1 Planned (built, focused checks passing) |
 | [Every page as it was](#every-page-as-it-was) | IMP-PAG-1, IMP-PAG-2, IMP-PAG-3, IMP-PAG-4, IMP-PAG-5, IMP-PAG-6 | 6 Planned (built, focused checks passing) |
 | [Shops](#shops) | IMP-SHP-1, IMP-SHP-2, IMP-SHP-3, IMP-SHP-4, IMP-SHP-5 | 5 Planned (built, focused checks passing) |
-| [The old site's look](#the-old-sites-look) | IMP-LOOK-1, IMP-LOOK-2, IMP-LOOK-3, IMP-LOOK-4, IMP-LOOK-5, IMP-LOOK-6 | 3 Planned (built, focused checks passing), 3 Planned |
+| [The old site's look](#the-old-sites-look) | IMP-LOOK-1, IMP-LOOK-2, IMP-LOOK-3, IMP-LOOK-4, IMP-LOOK-5, IMP-LOOK-6 | 6 Planned (built, focused checks passing) |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
 
@@ -325,7 +325,9 @@ shorten the name; the look report says where the name came from.
 *Why:* Joyce's import proposed "Joyce Robins" where her site reads "joyce robins gallery"; the
 name is the owner's choice and the first thing a visitor reads.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-45, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/look_page.py; backend/app/services/site_import/look_read.py; backend/app/services/site_import/look.py
+Focused verification: backend/tests/services/site_import/test_look_read.py; backend/tests/utils/scripts/test_import_squarespace_look.py (executed with synthetic semantic, id-based and bounded navigation headers: innermost title and explicit case recovery, exact lowercase proposal and application, page/store fallback and reported source). An id-based header with a separate tagline yielded only the named title, `Studio`.
 
 ### IMP-LOOK-5
 
@@ -337,7 +339,9 @@ report says so.
 
 *Why:* Joyce's import took a necklace photo for her logo; she has no logo, only her name in words.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-45, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/look_page.py; backend/app/services/site_import/look_read.py; backend/app/services/site_import/look.py
+Focused verification: backend/tests/services/site_import/test_look_read.py; backend/tests/utils/scripts/test_import_squarespace_look.py (executed with synthetic product images before and after a words-only header: preview did not mutate settings, apply cleared both mistaken logo fields, real header images matched known site media or reported unmatched without acquisition). The reader tests also verify that a page-wide `#header` cannot supply an image from outside the bounded masthead.
 
 ### IMP-LOOK-6
 
@@ -353,7 +357,9 @@ names each font read, the one set, and why.
 plain system font and picked up an Ubuntu rule her menu does not show. Montserrat is the free
 font closest to it.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-45, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/look_css.py; backend/app/services/site_import/look_page.py; backend/app/services/site_import/look_read.py; backend/app/services/site_import/font_lookalikes.json; backend/app/services/site_import/look.py
+Focused verification: backend/tests/services/site_import/test_look_read.py; backend/tests/utils/scripts/test_import_squarespace_look.py (executed scoped/inherited/inline family readings, ignored unused declarations, catalogue target checks, named and generic substitutions, and all four Proxima Nova to Montserrat reasons in printed/saved reports and applied settings). The reader tests also cover paragraphs and headings under page-wide navigation tweaks, and shorthand/longhand priority, including inline, variable-based and unreadable shorthands.
 
 ## Picture First from the start
 
