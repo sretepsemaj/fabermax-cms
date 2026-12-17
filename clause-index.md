@@ -138,12 +138,15 @@ Written in [site-import.md, The old site's look](backend/app/services/site_impor
 | <a id="imp-look-1"></a>[IMP-LOOK-1](backend/app/services/site_import/site-import.md#imp-look-1) | `bbb1e21036f8` | Planned | The import reads the old site's own look. | — |
 | <a id="imp-look-2"></a>[IMP-LOOK-2](backend/app/services/site_import/site-import.md#imp-look-2) | `41121c6dae67` | Planned | The import gives the new site that look, and says how close it came. | — |
 | <a id="imp-look-3"></a>[IMP-LOOK-3](backend/app/services/site_import/site-import.md#imp-look-3) | `b8367ba0f355` | Planned | The look can be taken again without importing again. | — |
-| <a id="imp-look-4"></a>[IMP-LOOK-4](backend/app/services/site_import/site-import.md#imp-look-4) | `588b26705d33` | Planned | The site's name is the name the old site shows. | — |
-| <a id="imp-look-5"></a>[IMP-LOOK-5](backend/app/services/site_import/site-import.md#imp-look-5) | `d7ce6b5131f0` | Planned | Only the old site's logo becomes the logo. | — |
-| <a id="imp-look-6"></a>[IMP-LOOK-6](backend/app/services/site_import/site-import.md#imp-look-6) | `2bf32276348e` | Planned | Fonts follow what the old site shows, with a free lookalike for a paid font. | — |
+| <a id="imp-look-4"></a>[IMP-LOOK-4](backend/app/services/site_import/site-import.md#imp-look-4) | `168415cd5cc8` | Planned | The site's name is the name the old site shows. | — |
+| <a id="imp-look-5"></a>[IMP-LOOK-5](backend/app/services/site_import/site-import.md#imp-look-5) | `a5c83aa36beb` | Planned | Only the old site's logo becomes the logo. | — |
+| <a id="imp-look-6"></a>[IMP-LOOK-6](backend/app/services/site_import/site-import.md#imp-look-6) | `d374993137ac` | Planned | Fonts follow what the old site shows, with a free lookalike for a paid font. | — |
 
 History, newest first:
 
+- 2026-12-17 [IMP-LOOK-4](#imp-look-4) Built (fab-fmcms-45, @168415cd5cc8): Read exact visible header names and report the chosen source, including metadata and store fallbacks.
+- 2026-12-17 [IMP-LOOK-5](#imp-look-5) Built (fab-fmcms-45, @a5c83aa36beb): Limit logos to header branding, clearing a stale logo for a words-only header without acquiring pictures.
+- 2026-12-17 [IMP-LOOK-6](#imp-look-6) Built (fab-fmcms-45, @d374993137ac): Match role elements and map unavailable families through importer lookalikes before generic alternatives; report all four choices.
 - 2026-12-16 [IMP-LOOK-1](#imp-look-1) Built (fab-fmcms-39, @bbb1e21036f8): Share bounded own-home/CSS acquisition and palette roles, recover catalogue fonts and visible branding/header choices, and explain missing/substituted/approximate findings; synthetic focused checks pass.
 - 2026-12-16 [IMP-LOOK-2](#imp-look-2) Built (fab-fmcms-39, @5111634d0153): Check proposed own-look settings in the real pre-mutation visitor snapshot and save matching validated fields with found/set reports; live/saved focused checks pass.
 - 2026-12-16 [IMP-LOOK-3](#imp-look-3) Built (fab-fmcms-39, @b8367ba0f355): Add isolated live/minimal-saved look-only preview/apply with explicit flag/resource/validation refusal and unchanged hand-edited content, media, menus and other tenants; focused checks pass.

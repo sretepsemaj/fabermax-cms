@@ -19,7 +19,10 @@ The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py
 | `saved.py` | Read-only saved raw pages, manifest assets, in-memory file cache and source discovery |
 | `workspace.py` | Separate run workspaces and saved plans/outlines |
 | `preview.py` | Import summaries |
-| `look_read.py` | Conservative CSS/HTML role reading and catalogue-only font choices |
+| `look_read.py` | Named role findings and catalogue-only font choices |
+| `look_page.py` | Visible header, title, image and role-bearing elements |
+| `look_css.py` | Bounded static selector, cascade, inheritance and variable reader |
+| [font_lookalikes.json](font_lookalikes.json) | Import-only substitutions from named source families to catalogue keys |
 | `look.py` | Nonmutating look proposals, reports, checked snapshots and validated presentation-only writes |
 | `html_blocks.py` | Source HTML content extraction |
 | `seo_words.py` | Plain meaningful source SEO and equivalent-field selection |
@@ -124,6 +127,25 @@ unmasked by that helper. Repository tests compare the actual model table and pre
 other rows/fields/files. This is a named acceptance blocker for IMP-LOOK-3 verification,
 not a passing acceptance result. No acceptance file, table name, schema or migration was
 changed to bypass it. The four fixed post-commit full checks remain FAS's responsibility.
+
+## Header identity and observed fonts — fab-fmcms-45
+
+Only a title or logo in the visible masthead counts. The innermost named title keeps its
+written case unless the source explicitly transforms it. A words-only title clears a prior
+logo; a real image uses the existing media matcher without acquisition. Without a header
+title, the proposal reports its fallback: document title, available store name, then address.
+
+The earlier sole-face fallback is superseded. The reader matches static top-level rules
+and inline declarations against the role elements, not selector names or loaded faces.
+It supports type, class, id, simple attributes, `:root`, compounds, child and descendant
+selectors. Conditional rules and unsupported selectors do not establish a font reading.
+An unused variable or `@font-face` isn't evidence; absent or conflicting families are reported.
+
+Catalogue names, stacks and aliases win. The importer-only table then pairs Proxima Nova
+(including Typekit's `proxima-nova`) with Montserrat for its geometric sans lettering,
+Futura with Jost for its geometric forms, and Adobe Garamond Pro with Cormorant Garamond
+for its old-style serif forms. Other unlisted faces use the existing category fallback.
+Every report gives the family found, catalogue key set, and reason, without installing fonts.
 
 ## Saved runs
 

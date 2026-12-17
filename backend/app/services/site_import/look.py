@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.cms.design_families.gallery_atelier import GALLERY_ATELIER
-from app.models import Media, SiteConfig
+from app.models import Media, Site, SiteConfig
 from app.models.header_nav import HeaderNavSettings
 from app.schemas.header_nav import HeaderNavReplace
 from app.schemas.site_config import SiteConfigUpdate
@@ -115,11 +115,16 @@ def prepare_look(db: Session, base: str, page_fetcher: Fetcher, style_fetcher: F
             reason += "; retained catalogue choice or safe system-sans default"
         record("font." + role, value, fonts[role], reason)
     theme["fonts"] = fonts
-    if raw["title"]:
-        identity["site_name"] = raw["title"]
-    record("title", raw["title"], identity.get("site_name", (cfg.identity_json or {}).get("site_name")), raw["title_reason"])
+    name, reason = raw["title"], raw["title_reason"]
+    if not name and raw["page_title"]:
+        name, reason = raw["page_title"], reason + "; used the page title"
+    if not name:
+        store = (cfg.identity_json or {}).get("site_name") or db.scalar(select(Site.name).where(Site.id == cfg.site_id))
+        name, reason = store or base, reason + ("; used the store name" if store else "; used the source address")
+    identity["site_name"] = name
+    record("title", name, name, reason)
     logo = raw["logo"]
-    match = None
+    logo_reason = "Header branding absent; existing logo retained"
     if logo:
         # Match only known local references, never guess by basename or fetch logo bytes.
         path = urlsplit(logo["url"]).path
@@ -128,8 +133,13 @@ def prepare_look(db: Session, base: str, page_fetcher: Fetcher, style_fetcher: F
                           and path == media.file_path and path.startswith("/media/"))), None)
         if match:
             identity.update(logo_media_key=match.file_key, logo_alt_text=logo["alt"])
-    record("logo", logo, match.file_key if match else (cfg.identity_json or {}).get("logo_media_key"),
-           "Matched existing site media" if match else "Unmatched source logo; media library and existing logo retained" if logo else "No source logo found; existing logo retained")
+            logo_reason = "Matched existing site media"
+        else:
+            logo_reason = "Unmatched source logo; media library and existing logo retained"
+    elif raw["title"]:
+        identity.update(logo_media_key=None, logo_alt_text=None)
+        logo_reason = "No logo in the old header"
+    record("logo", logo, identity.get("logo_media_key", (cfg.identity_json or {}).get("logo_media_key")), logo_reason)
     roles = raw["roles"]
     header_values = header.model_dump()
     def choice(field, value, result, reason=""):

@@ -325,7 +325,9 @@ shorten the name; the look report says where the name came from.
 *Why:* Joyce's import proposed "Joyce Robins" where her site reads "joyce robins gallery"; the
 name is the owner's choice and the first thing a visitor reads.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-45, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/look_page.py; backend/app/services/site_import/look_read.py; backend/app/services/site_import/look.py
+Focused verification: backend/tests/services/site_import/test_look_read.py; backend/tests/utils/scripts/test_import_squarespace_look.py (executed with synthetic semantic, id-based and bounded navigation headers: innermost title and explicit case recovery, exact lowercase proposal and application, page/store fallback and reported source).
 
 ### IMP-LOOK-5
 
@@ -337,7 +339,9 @@ report says so.
 
 *Why:* Joyce's import took a necklace photo for her logo; she has no logo, only her name in words.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-45, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/look_page.py; backend/app/services/site_import/look_read.py; backend/app/services/site_import/look.py
+Focused verification: backend/tests/services/site_import/test_look_read.py; backend/tests/utils/scripts/test_import_squarespace_look.py (executed with synthetic product images before and after a words-only header: preview did not mutate settings, apply cleared both mistaken logo fields, real header images matched known site media or reported unmatched without acquisition).
 
 ### IMP-LOOK-6
 
@@ -353,7 +357,9 @@ names each font read, the one set, and why.
 plain system font and picked up an Ubuntu rule her menu does not show. Montserrat is the free
 font closest to it.
 
-Status: Planned
+Status: Planned · Partial evidence: built by fab-fmcms-45, focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/look_css.py; backend/app/services/site_import/look_page.py; backend/app/services/site_import/look_read.py; backend/app/services/site_import/font_lookalikes.json; backend/app/services/site_import/look.py
+Focused verification: backend/tests/services/site_import/test_look_read.py; backend/tests/utils/scripts/test_import_squarespace_look.py (executed scoped/inherited/inline family readings, ignored unused declarations, catalogue target checks, named and generic substitutions, and all four Proxima Nova to Montserrat reasons in printed/saved reports and applied settings).
 
 ## Picture First from the start
 
