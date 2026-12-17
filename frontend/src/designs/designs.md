@@ -43,7 +43,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 1 Planned, 1 Current |
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current |
-| [The admin](#the-admin) | DES-ADM-1, DES-ADM-2 | 2 Current |
+| [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 2 Current, 2 Planned |
 
 ## Screens
 
@@ -1244,3 +1244,32 @@ to see what they just changed on the real site; until now View site was on the a
 only.
 
 Status: Current · Implemented by: [frontend/src/components/admin/layout/PageHeader.astro](../components/admin/layout/PageHeader.astro) (shared translated action); [frontend/src/features/pages/admin/pageEditView.ts](../features/pages/admin/pageEditView.ts) (destination from the saved page); [frontend/src/pages/admin/preview.astro](../pages/admin/preview.astro) (authenticated GET and POST); `frontend/src/designs/picture-first/admin-bar.ts` (separate visitor actions, no admin heading link) · Spans: `frontend/src/components/admin`, `frontend/src/pages/admin`, `frontend/src/features` · Verified by: `frontend/tests/features/pages/admin/admin-boundary.test.mjs` (one translated link per screen, saved Home, published and draft destinations, authorized and denied Preview reads, invalid IDs and unchanged POST output).
+
+### DES-ADM-3
+
+**A FaberMax mark tops every admin screen.**
+Every admin screen MUST begin with a bar showing the word "FaberMax" as the mark, linking to the
+admin's front page, in the admin's own look (DES-ADM-1), the same on every site. The site's name
+MUST NOT appear in that bar; it appears once, as the heading of the admin's front page. The mark
+MUST NOT appear on the site, in Preview or in exports.
+
+*Why:* the plain bar that replaced the site header showed the site's name, so the front page read
+"joyce robins gallery" twice; the operator wants people to know they are working in FaberMax.
+
+Status: Planned
+
+### DES-ADM-4
+
+**Site Profile lists the same pages as Pages.**
+The Site Profile screen MUST list every page of the site that the admin's Pages screen lists, Home
+and pages under others included, with the same titles, order and nesting, each linking to its
+editor in Pages. It MUST NOT rename a page with a starter page's label or leave out a page because
+it is not in the menu. Starter page suggestions for the chosen kind of business MUST appear only
+while the site has no pages; choosing or changing the kind of business MUST NOT add, remove or
+rename existing pages.
+
+*Why:* starter pages are for starting a new site; once a site has pages, made by hand, from a
+starter or by an import, Pages is the one place for them. Joyce's imported site has 10 pages and
+Site Profile showed 8, without Home.
+
+Status: Planned

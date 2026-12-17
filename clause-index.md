@@ -48,7 +48,7 @@ or an area to go to its rules below.
 |                             | [Every setting honoured](#every-setting-honoured)             | 2 | 1 | 1  | 0 |
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
-|                             | [The admin](#the-admin)                                       | 2 | 2 | 0  | 0 |
+|                             | [The admin](#the-admin)                                       | 4 | 2 | 2  | 0 |
 
 ## Every clause
 
@@ -650,6 +650,8 @@ Written in [designs.md, The admin](frontend/src/designs/designs.md#the-admin).
 |---|---|---|---|---|
 | <a id="des-adm-1"></a>[DES-ADM-1](frontend/src/designs/designs.md#des-adm-1) | `82f430e99bb4` | Current | The admin is FaberMax's own, the same for every site. | — |
 | <a id="des-adm-2"></a>[DES-ADM-2](frontend/src/designs/designs.md#des-adm-2) | `f1adbfeb58ff` | Current | Every admin screen has View site next to its heading. | — |
+| <a id="des-adm-3"></a>[DES-ADM-3](frontend/src/designs/designs.md#des-adm-3) | `7059bb48dfb7` | Planned | A FaberMax mark tops every admin screen. | — |
+| <a id="des-adm-4"></a>[DES-ADM-4](frontend/src/designs/designs.md#des-adm-4) | `7c476072d804` | Planned | Site Profile lists the same pages as Pages. | — |
 
 History, newest first:
 
