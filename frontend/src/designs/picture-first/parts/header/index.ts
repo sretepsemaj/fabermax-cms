@@ -37,7 +37,7 @@ function measuredHeader(site: SkinSite, path?: string, viewSwitch?: {href:string
   const tagline = home && site.tagline ? `<p class="g-eyebrow">${escape(site.tagline)}</p>` : '';
   const words = name || tagline ? `<div class="pf-words">${name}${tagline}</div>` : '';
   const groups = site.menu ?? site.nav.map(n => ({...n,children:[]}));
-  // Fold dense menus even on wide screens; wrapping remains a fallback for text zoom.
+  // Fold dense menus below laptop width; a laptop lists them and wraps if needed.
   const dense = groups.reduce((n,g) => n + g.label.length + 4, showName ? site.name.length : 0) > 70;
   const layout = layouts[h?.layout_preset ?? 'logo-site-inline-split'] ?? 'inline';
   return `<header class="s-head pf-head pf-${layout}${dense?' pf-fold':''}${home?' h-head':''}" dir="${h?.text_direction==='rtl'?'rtl':'ltr'}"><div data-pf-header-inner><div data-pf-brand>${image}${words}</div><nav class="s-nav" aria-label="Pages">${renderMenu(groups,path)}${viewSwitch ? renderViewSwitch(viewSwitch.href,viewSwitch.all) : ''}</nav></div></header>`;
