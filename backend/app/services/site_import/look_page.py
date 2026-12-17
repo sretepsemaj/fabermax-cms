@@ -94,15 +94,23 @@ class LookPage:
         def in_masthead(node):
             return not any(_content(n) for n in self.ancestors(node) if n.tag not in {"html", "body"})
 
-        def bounded(box):
+        def bounded(box, *, allow_ancillary_text=False):
             outside = self.walk(box, lambda n: n is not box and (id(n) in self.menu_ids or _named(n, _BRAND)))
-            return not any(_content(n) or n.tag == "img" or _own_words(n) for n in outside)
+            for n in outside:
+                if _content(n) or n.tag == "img":
+                    return False
+                if _own_words(n) and not allow_ancillary_text:
+                    return False
+                if allow_ancillary_text and (n.tag == "section" or n.tag in _HEADINGS):
+                    return False
+            return True
 
         def bare_brand(box):
             outside_menu = self.walk(box, lambda n: n is not box and id(n) in self.menu_ids)
             return _named(box, _BRAND) and all(n is box or n.tag in _HEADINGS or n.tag in {"a", "img", "span", "br"}
                                                for n in outside_menu)
 
+        page_content = {id(n) for n in self.nodes if n.tag in {"main", "article", "section", "p"} or _named(n, _CONTENT)}
         for node in self.nodes:
             if node.tag != "header" and node.attrs.get("id") != "header":
                 continue
@@ -110,9 +118,16 @@ class LookPage:
                 continue
             # A #header id can label the entire page, including the actual
             # masthead. Prefer that nested landmark over its enclosing box.
-            if any(n is not node and n.tag in {"main", "header"} for n in self.walk(node)):
+            region = list(self.walk(node))
+            if any(n is not node and n.tag in {"main", "header"} for n in region):
                 continue
-            if node.tag == "header" or bounded(node):
+            if node.tag == "header":
+                return node
+            # If page content sits outside #header, a tagline inside it need
+            # not belong to either title or menu. Keep the stricter bound when
+            # the container itself claims to be branding.
+            separate_content = not page_content.issubset(id(n) for n in region)
+            if bounded(node, allow_ancillary_text=separate_content and not _named(node, _BRAND)):
                 return node
             # The landmark itself can be the title, but only treat a bare
             # name/mark as such, not content blocks inside a named wrapper.

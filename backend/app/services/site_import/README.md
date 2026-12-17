@@ -134,7 +134,9 @@ Only a title or logo in the visible masthead counts. The innermost named title k
 written case unless the source explicitly transforms it. A words-only title clears a prior
 logo; a real image uses the existing media matcher without acquisition. Without a header
 title, the proposal reports its fallback: document title, available store name, then address.
-A page-wide `#header` does not outrank its nested masthead. Layout comes from the container
+An id-based masthead bounded apart from the page content can contain a separate tagline;
+only the named brand supplies the title. A page-wide `#header` does not outrank its nested masthead.
+Layout comes from the container
 that arranges both branding and menu; flex styles on the links alone are not evidence.
 
 The earlier sole-face fallback is superseded. The reader matches static top-level rules

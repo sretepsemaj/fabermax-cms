@@ -327,7 +327,7 @@ name is the owner's choice and the first thing a visitor reads.
 
 Status: Planned · Partial evidence: built by fab-fmcms-45, focused checks passing; the FAS docs tool cannot cite Python code yet.
 Implemented in backend/app/services/site_import/look_page.py; backend/app/services/site_import/look_read.py; backend/app/services/site_import/look.py
-Focused verification: backend/tests/services/site_import/test_look_read.py; backend/tests/utils/scripts/test_import_squarespace_look.py (executed with synthetic semantic, id-based and bounded navigation headers: innermost title and explicit case recovery, exact lowercase proposal and application, page/store fallback and reported source).
+Focused verification: backend/tests/services/site_import/test_look_read.py; backend/tests/utils/scripts/test_import_squarespace_look.py (executed with synthetic semantic, id-based and bounded navigation headers: innermost title and explicit case recovery, exact lowercase proposal and application, page/store fallback and reported source). An id-based header with a separate tagline yielded only the named title, `Studio`.
 
 ### IMP-LOOK-5
 

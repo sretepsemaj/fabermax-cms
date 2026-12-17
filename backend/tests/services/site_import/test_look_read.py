@@ -22,6 +22,15 @@ def test_only_innermost_visible_header_name_and_its_mark(box):
     assert raw["logo"] == {"url": BASE + "/ink.png", "alt": "Ink"}
 
 
+def test_header_id_with_separate_tagline_uses_only_the_named_title():
+    home = ('<div id="header"><h1 class="logo">Studio</h1><p>Open daily</p><nav>Work</nav></div>'
+            '<main>Portfolio</main>')
+    raw = read_roles(home, 'p{font-family:Jost}main{font-family:Georgia}', BASE)
+    assert raw['title'] == 'Studio' and 'visible old header title' in raw['title_reason']
+    assert raw['logo'] is None
+    assert raw['fonts']['primary']['found'] == 'Georgia'
+
+
 def test_page_wide_and_detached_branding_not_a_header():
     raw = read_roles('<body class="site-title"><div class="site-title-wrapper"><nav>Menu</nav><main>'
                      '<h1 class="logo">A work title<img src="/work.jpg"></h1></main></div></body>', '', BASE)
