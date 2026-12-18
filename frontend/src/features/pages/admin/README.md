@@ -39,6 +39,7 @@ are unchanged; no diagnostic script or endpoint is exposed to the browser.
 | `ssr/` | Current | DES-ALL-2 | Existing admin loaders and read-only drawing diagnosis |
 | `components/` | Current | DES-ALL-2, DES-ALL-3, DES-ORD-1, DES-TTL-1 | Existing forms/cards plus diagnostic notices and list marks |
 | `ssr/drawing.ts` | Current | DES-ALL-2 | Public-equivalent snapshots, original structured failures, owner labels and read-only editor/list diagnosis |
+| `components/editPage/PageContentSection.astro` | Current | DES-CNT-3 | Pass the form translator to the section editor for the Pictures and words choice |
 | `components/editPage/EditPage.astro` | Current | DES-ALL-2, DES-ORD-1, DES-TTL-1 | Existing single settings gate, notice above unchanged title/picture-limited form |
 | `components/createPage/CreatePage.astro` | Current | DES-ALL-2 | Share the list diagnosis across existing Pages cards |
 | `allPageRows.ts` | Current | DES-ADM-4 | Read-only preorder for both Pages and Site Profile: Home first, then roots and siblings by nav order (unset last), path and ID. Missing parents become roots; disconnected cycles are visited once. |

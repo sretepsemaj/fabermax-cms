@@ -39,9 +39,10 @@ export interface ContactSection {
  * @clause DES-SUB-1
  */
 export type { ContentNavigation } from '../../parts/menu/index.ts';
-/** @clause DES-TTL-1 */
+/** @clause DES-CNT-3, DES-TTL-1 */
 export interface ContentStoryContent {
   show_page_header?: boolean;
+  picture_split?: 'picture_larger' | 'half';
   navigation?: ContentNavigation[];
   title: string;
   intro?: string;

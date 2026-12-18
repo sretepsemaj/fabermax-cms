@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+from pydantic.experimental.missing_sentinel import MISSING
 
 PAGE_SECTIONS_SCHEMA = "page.sections.v1"
 
@@ -17,6 +18,12 @@ ImageShape = Literal["natural", "square", "wide"]
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class StoryPageSettings(StrictModel):
+    """Optional in storage, never nullable. @clause DES-CNT-3"""
+
+    picture_split: Literal["picture_larger", "half"] | MISSING = MISSING
 
 
 class SectionAction(StrictModel):

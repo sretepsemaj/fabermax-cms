@@ -85,6 +85,11 @@ def prepare_create_fields(payload: CmsPageCreate) -> dict[str, Any]:
     return data
 
 
+def content_for_home(content: dict[str, Any]) -> dict[str, Any]:
+    """Carry sections, not story-specific page settings. @clause DES-CNT-3"""
+    return {k: v for k, v in content.items() if k not in {"show_page_header", "picture_split"}}
+
+
 def prepare_update_fields(
     payload: CmsPageUpdate,
     *,
@@ -118,8 +123,7 @@ def prepare_update_fields(
             template_registry.normalize_template_value(current_template), definition.value
         )
 
-    # Home has no page title. Carry sections, not the content/contact-only setting.
     if definition.value == "home" and current_template in {"content", "contact"} and current_content:
-        current_content = {key: value for key, value in current_content.items() if key != "show_page_header"}
+        current_content = content_for_home(current_content)
     data["content"] = prepare_template_content(definition, current_content)
     return data

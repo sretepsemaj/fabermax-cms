@@ -13,6 +13,7 @@ from ._common import (
     SectionBase,
     SectionImage,
     SectionThumbnail,
+    StoryPageSettings,
     StrictModel,
 )
 from .slot_section import SlotSection
@@ -76,7 +77,7 @@ ContentSection = Annotated[
 ]
 
 
-class ContentPageContent(StrictModel):
+class ContentPageContent(StoryPageSettings):
     """Section content and its per-page title choice. @clause DES-TTL-1"""
 
     show_page_header: StrictBool = True

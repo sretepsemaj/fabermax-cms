@@ -102,6 +102,9 @@ def _violations(template: str, content: Any):
     page_fields = DRAWS["write"]["pages"].get(template)
     if page_fields is None:
         return
+    if template in {"content", "contact"}:
+        # Page-level story setting; the schema checks its exact values. @clause DES-CNT-3
+        page_fields = {**page_fields, "picture_split": True}
     for field, value in _walk(content, page_fields, defaults=DRAWS["write"]["mediaDefaults"] if template == "media" else None):
         yield [template], 0, field, value
     strips = 0

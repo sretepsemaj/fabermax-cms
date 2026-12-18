@@ -17,6 +17,7 @@ from app.services.cms_pages._paths import validate_page_path_db
 from app.services.cms_pages._picture_limit import check_picture_limit_db
 from app.services.cms_pages._serializers import serialize_page_row
 from app.services.cms_pages._templates import (
+    content_for_home,
     prepare_create_fields,
     prepare_update_fields,
 )
@@ -92,7 +93,7 @@ def update_admin_page_db(
         effective_content = default_draw_content_db(db, effective_template, effective_content)
         payload = payload.model_copy(update={"content": effective_content})
     if "content" not in raw and effective_template == "home" and page.template in {"content", "contact"} and effective_content:
-        effective_content = {k: v for k, v in effective_content.items() if k != "show_page_header"}
+        effective_content = content_for_home(effective_content)
     check_draw_policy_db(db, effective_template, effective_content, page=page)
     data = prepare_update_fields(
         payload,

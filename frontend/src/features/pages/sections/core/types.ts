@@ -36,6 +36,7 @@ export type PageSectionsContent = {
 	schema: typeof PAGE_SECTIONS_SCHEMA;
 	/** Content/contact only; absent on legacy pages and Home. */
 	show_page_header?: boolean;
+	picture_split?: 'picture_larger' | 'half';
 	sections: PageSection[];
 };
 

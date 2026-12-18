@@ -18,6 +18,8 @@ No server is needed; tests call the app directly. They never touch
 
 For the Picture First header/menu stage, run `tests/utils/scripts/test_keep_picture_first_look.py`, `tests/services/site_import/test_header_menu.py` and `tests/api/endpoints/admin/menu/test_read.py` with pytest. The complete-document comparison invokes the operator command separately from `frontend/tests/designs/picture-first/keep-documents.test.mjs`.
 
+For DES-CNT-3 run `tests/schemas/page_content/test_picture_split.py`, `tests/services/cms_pages/test_story_split_saves.py` and `tests/services/site_import/test_picture_first.py::test_import_omits_picture_split_even_after_template_validation`. They cover presence-sensitive schema dumps, service and HTTP saves, template transitions and import omission before and after media resolution and validation.
+
 ## Where things live
 
 | Folder | What it holds |

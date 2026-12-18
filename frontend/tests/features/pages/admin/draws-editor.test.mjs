@@ -4,7 +4,8 @@ import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } f
 import { resolve, join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { chromium } from 'playwright';
+import * as pw from 'playwright';
+const chromium = pw.chromium ?? pw.default?.chromium;
 import { createServer } from 'vite';
 import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
 
@@ -15,7 +16,9 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
  mkdirSync(join(tmp,'home'));mkdirSync(join(root,'.offer-src/pages'),{recursive:true});
  cpSync(new URL('./draws-editor.astro.txt',import.meta.url),join(root,'.offer-src/pages/[case].astro'));
  const env={...process.env,ASTRO_TELEMETRY_DISABLED:'1',HOME:join(tmp,'home'),XDG_CACHE_HOME:join(tmp,'cache')};
- const backend=fileURLToPath(new URL('../../../../../backend',import.meta.url));
+ const backend=join(tmp,'backend');
+ cpSync(new URL('../../../../../backend/app',import.meta.url),join(backend,'app'),{recursive:true});
+ env.PYTHONPATH=backend;
  const exported=spawnSync('python',['-c',`from dataclasses import asdict\nimport json\nfrom app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS\nfrom app.cms.slot_layouts.html import compile_layout\nprint(json.dumps([{**asdict(l),'slots':compile_layout(l.source).slots} for l in BUILTIN_LAYOUTS.values()]))`],{cwd:backend,env,encoding:'utf8',timeout:15000});
  assert.equal(exported.status,0,exported.stderr);const layouts=JSON.parse(exported.stdout);writeFileSync(join(root,'.offer-src/layouts.json'),exported.stdout);
  writeFileSync(join(root,'.offer-src/settings.ts'),`const seen=new Set();export async function loadAdminSiteConfig(Astro){if(!(Astro.request instanceof Request))throw Error('Real request required');const p=Astro.url.pathname;if(seen.has(p))throw Error('Loaded twice');seen.add(p);return {identity:{site_name:'Offline',page_design:p.startsWith('/pf-')?'picture_first':'classic'},seo_defaults:{}};}`);
@@ -77,6 +80,9 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
     assert.equal(await page.locator('[data-section-id="legacy-rich"] textarea[data-section-field="body"]').count(),pf||template==='content'?1:0);
    }
    let content=await submit(template);
+   assert.ok(!('picture_split' in content));
+   const story = template === 'content' || template === 'contact';
+   assert.equal(await page.locator('select[name="picture_split"]').count(), story ? 1 : 0);
    const dropdown=page.getByRole('checkbox',{name:'Show the pages under it as a dropdown',exact:true});
    if(template==='content'){
     assert.ok(await dropdown.isChecked());
@@ -121,6 +127,21 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
      }else assert.equal(await page.locator('[data-section-editor-card][data-active="true"] [data-section-field="eyebrow"]').count(),0);
     }
    }
+   if (story) {
+    assert.ok(!('picture_split' in await submit(template)), 'unrelated edits keep the key absent');
+    const split = page.getByRole('combobox', {name: 'Translated: Pictures and words', exact: true});
+    assert.equal(await split.inputValue(), 'picture_larger');
+    assert.deepEqual(await split.locator('option').allTextContents(), ['Translated: Picture larger', 'Translated: Half and half']);
+    await split.selectOption('half');
+    await click('[data-section-move="down"]');
+    await click('[data-section-delete]');
+    await click('[data-section-undo]');
+    await choose('slot:slot_section.text');
+    await click('[data-add-page-section]');
+    const saved = await submit(template);
+    assert.equal(saved.picture_split, 'half');
+    persisted[design+'-'+template] = {content: saved};
+   }
   }
   // Recompile from the actual action's saved value, not the old DOM state.
   const openParent=async()=>{await page.goto('http://fixture.test/pf-content/');await page.locator('details').evaluateAll(es=>es.forEach(e=>e.open=true));};
@@ -128,8 +149,23 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
   await openParent();
   for(const enabled of [false,true]){
    await switchInput.setChecked(enabled);await submit('content');
-   persisted['pf-content']={show_children_as_dropdown:state.saved.show_children_as_dropdown};
+   persisted['pf-content'].show_children_as_dropdown=state.saved.show_children_as_dropdown;
    buildEditor();await openParent();assert.equal(await switchInput.isChecked(),enabled);
+  }
+  for (const choice of ['half', 'picture_larger']) {
+   for (const design of ['classic', 'pf']) for (const template of ['contact', 'content']) {
+    const key = design+'-'+template;
+    await page.goto('http://fixture.test/'+key+'/');
+    const split = page.getByRole('combobox', {name: 'Translated: Pictures and words', exact: true});
+    assert.equal(await split.inputValue(), choice);
+    assert.equal((await submit(template)).picture_split, choice);
+    if (choice === 'half') {
+     await split.selectOption('picture_larger');
+     persisted[key].content = await submit(template);
+     assert.equal(persisted[key].content.picture_split, 'picture_larger');
+    }
+   }
+   if (choice === 'half') buildEditor();
   }
   assert.deepEqual(errors,[]);await bounded(context.close(),'context close');
  }finally{if(browser)await bounded(browser.close(),'browser close');if(vite)await bounded(vite.close(),'vite close');delete globalThis.__drawEditor;rmSync(tmp,{recursive:true,force:true});}
