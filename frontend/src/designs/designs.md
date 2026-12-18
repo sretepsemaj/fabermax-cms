@@ -32,7 +32,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Motion](#motion) | DES-MOT-1 | 1 Current |
 | [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Planned |
 | [Header](#header) | DES-HDR-1 | 1 Current |
-| [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-SID-1 | 4 Current |
+| [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-CNT-3, DES-SID-1 | 4 Current, 1 Planned |
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
 | [Picture First everywhere](#picture-first-everywhere) | DES-ORD-1, DES-ALL-1, DES-ALL-2, DES-ALL-3, DES-ALL-4, DES-TPL-6 | 5 Current, 1 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
@@ -534,6 +534,24 @@ be shown a second time.
 stood out, and "See the work" looked like a plain bullet list.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/text.ts` `bodyHtml`, `renderTextSections`; `frontend/src/designs/picture-first/skin/Content.css.ts` `contentStyles`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory` (ordered text groups use unchanged reading CSS) · Verified by: `frontend/tests/designs/picture-first/content-reading.test.ts` (single/ranged year columns, exact escaped prose including separators, separate paragraphs, validated repeated-heading suppression, ordered press hrefs/labels); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (display headings >=1.3 body size, spacing, CV entries at most one body line apart, aligned fixed-width year columns, <=40rem prose, unbulleted underlined >=44px link rows at five screens and both motion settings); `frontend/tests/designs/picture-first/templates/content.test.ts`; `frontend/tests/designs/picture-first/templates/content-flexible.test.ts`; `frontend/tests/designs/picture-first/contact-sections.test.ts`. The moved-contact browser matrix also checks contact headings, prose and all links, including title-off Contact; legacy public-renderer assertions remain. Both DES-ORD-1 interleaved templates pass the same typography checks, plus visual word-order/no-overlap assertions. All named tests executed and passed.
+
+### DES-CNT-3
+
+**Any page can show its pictures and words half and half.**
+Every page drawn from page sections, such as About and Contact, on every site, MUST have a
+setting in its page editor with two choices: "Picture larger" and "Half and half". "Picture
+larger" MUST be the default, and a page that has never changed it MUST draw exactly as before,
+byte for byte, on the site, in Preview and in exports. With "Half and half", on sideways and
+laptop screens taller than 500 pixels, every picture section on that page MUST give the picture
+and its words equal widths, still alternating which side the picture is on. Phones, tablets and
+short sideways screens MUST NOT change. The setting MUST be saved with the page and kept when the
+site is exported or published; an import MUST NOT set it.
+
+*Why:* the operator wanted Joyce's About page with the picture on the left half and the writing on
+the right half, and asked for the choice on every page of every site, while Mary's approved pages
+stay as they are.
+
+Status: Planned
 
 ### DES-SID-1
 
