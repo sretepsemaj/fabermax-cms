@@ -7,6 +7,10 @@ Usage, from the repository root:
   .venv/bin/python backend/app/utils/scripts/admin_access.py set-password <email-or-username>
   .venv/bin/python backend/app/utils/scripts/admin_access.py create-site "<site name>" [--slug <slug>]
   .venv/bin/python backend/app/utils/scripts/admin_access.py add-member <email-or-username> <site-slug> [--role owner|editor]
+  .venv/bin/python backend/app/utils/scripts/admin_access.py delete-site <site-slug> [--apply --confirm <site-slug>]
+
+delete-site only lists what would go (pages, pictures, domains, repository,
+folders) unless given --apply and the slug again with --confirm.
 
 create-user and set-password take the password from ADMIN_NEW_PASSWORD; without
 it they generate one and print it once. Passwords are never command arguments,
@@ -50,6 +54,7 @@ from app.services.auth.admin.access import (  # noqa: E402
 )
 from app.services.auth.admin.invites import validate_password_for_signup  # noqa: E402
 from app.services.errors import DomainError  # noqa: E402
+from app.services.sites.delete import SiteDeleteError, SiteDeleteReport, delete_site  # noqa: E402
 from app.services.sites.setup import create_new_site  # noqa: E402
 
 
@@ -66,6 +71,20 @@ def _new_password() -> tuple[str, bool]:
         except HTTPException:
             continue
         return password, True
+
+
+def _print_delete(report: SiteDeleteReport) -> None:
+    print(f"Site {report.name!r} (slug {report.slug})")
+    for table, count in sorted(report.rows.items()):
+        print(f"  {table}: {count}")
+    print(f"  domains: {', '.join(report.domains) or 'none'}")
+    print(f"  publish repository: {report.repository or 'none'}")
+    for path in report.folders:
+        print(f"  folder: {path}")
+    if report.deleted:
+        print("Deleted.")
+    else:
+        print(f"Nothing changed. To delete: delete-site {report.slug} --apply --confirm {report.slug}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -87,6 +106,10 @@ def main(argv: list[str] | None = None) -> int:
     member.add_argument("login", help="email or username")
     member.add_argument("site", help="site slug")
     member.add_argument("--role", choices=SITE_ROLES, default="owner")
+    remove = commands.add_parser("delete-site", help="delete a site, its content and its files for good")
+    remove.add_argument("site", help="site slug")
+    remove.add_argument("--apply", action="store_true", help="delete instead of listing what would go")
+    remove.add_argument("--confirm", help="the slug again, required with --apply")
     args = parser.parse_args(argv)
 
     init_db()
@@ -112,10 +135,15 @@ def main(argv: list[str] | None = None) -> int:
             elif args.command == "create-site":
                 site = create_new_site(db, name=args.name, slug=args.slug)
                 print(f"Created site {site.name!r} with slug {site.slug}")
+            elif args.command == "delete-site":
+                _print_delete(delete_site(db, args.site, apply=args.apply, confirm=args.confirm))
             else:
                 add_site_member(db, args.login, args.site, role=args.role)
                 print(f"{args.login} is now {args.role} of site {args.site}")
         except AdminAccessError as exc:
+            print(exc, file=sys.stderr)
+            return 1
+        except SiteDeleteError as exc:
             print(exc, file=sys.stderr)
             return 1
         except DomainError as exc:
