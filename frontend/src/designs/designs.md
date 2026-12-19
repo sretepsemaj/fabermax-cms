@@ -538,20 +538,6 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/templates
 
 ### DES-CNT-3
 
-**Any page can show its pictures and words half and half.**
-Every page drawn from page sections, such as About and Contact, on every site, MUST have a
-setting in its page editor with two choices: "Picture larger" and "Half and half". "Picture
-larger" MUST be the default, and a page that has never changed it MUST draw exactly as before,
-byte for byte, on the site, in Preview and in exports. With "Half and half", on sideways and
-laptop screens taller than 500 pixels, every picture section on that page MUST give the picture
-and its words equal widths, still alternating which side the picture is on. Phones, tablets and
-short sideways screens MUST NOT change. The setting MUST be saved with the page and kept when the
-site is exported or published; an import MUST NOT set it.
-
-*Why:* the operator wanted Joyce's About page with the picture on the left half and the writing on
-the right half, and asked for the choice on every page of every site, while Mary's approved pages
-stay as they are.
-
 Status: Superseded by [DES-CRD-3](#des-crd-3) — the choice moved to each story section
 
 ### DES-SID-1
