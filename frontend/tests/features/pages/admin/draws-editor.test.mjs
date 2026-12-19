@@ -43,6 +43,7 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
   const size = storyCard.getByRole('combobox', {name: 'Picture size', exact: true, includeHidden:true});
   const side = storyCard.getByRole('combobox', {name: 'Picture side', exact: true, includeHidden:true});
   const look = content => content.sections.find(s => s.id === 'feature').settings;
+  const kept = {anchor:'portrait', variant:'photo_right'};
   for(const design of ['pf','classic'])for(const template of ['home','content','contact','media']){
    const pf=design==='pf';await page.goto(`http://fixture.test/${design}-${template}/`,{waitUntil:'load'});
    if(template!=='media')await page.waitForFunction(()=>document.querySelector('[data-page-sections-editor]')?.dataset.initialized==='true');
@@ -135,6 +136,7 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
    if (story) {
     assert.ok(!('picture_split' in await submit(template)), 'unrelated edits keep the key absent');
     assert.equal(await storyCard.locator('[data-slot-variant]').count(), pf ? 0 : 1);
+    assert.deepEqual(look(await submit(template)), kept);
     if (pf) {
      await click('[data-page-section][data-section-id="feature"]');
      assert.deepEqual(await size.locator('option').allTextContents(), ['Same as site','Half and half','Picture larger']);
@@ -142,8 +144,11 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
      assert.equal(await size.inputValue(),''); assert.equal(await side.inputValue(),'');
      for (const picture_size of ['half','larger']) for (const picture_side of ['left','right']) {
       await size.selectOption(picture_size); await side.selectOption(picture_side);
-      assert.deepEqual(look(await submit(template)), {picture_size, picture_side});
+      assert.deepEqual(look(await submit(template)), {...kept, picture_size, picture_side});
      }
+     await side.selectOption({label:'Same as site'});
+     assert.deepEqual(look(await submit(template)), {...kept, picture_size:'larger'});
+     await side.selectOption('right');
     }
     await click('[data-section-move="down"]');
     await click('[data-section-delete]');
@@ -152,7 +157,7 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
     await click('[data-add-page-section]');
     const saved = await submit(template);
     assert.ok(!('picture_split' in saved));
-    if (pf) assert.deepEqual(look(saved), {picture_size:'larger', picture_side:'right'});
+    if (pf) assert.deepEqual(look(saved), {...kept, picture_size:'larger', picture_side:'right'});
     // Simulate an existing page; the old page-wide split is now read-only.
     persisted[design+'-'+template] = {content: {...saved, picture_split: template === 'contact' ? 'half' : 'picture_larger'}};
    }
@@ -178,11 +183,11 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
      assert.equal(await side.inputValue(), reset ? '' : 'right');
      if (!reset) {
       await size.selectOption({label:'Same as site'});
-      assert.deepEqual(look(await submit(template)), {picture_side:'right'});
+      assert.deepEqual(look(await submit(template)), {...kept, picture_side:'right'});
       await side.selectOption({label:'Same as site'});
       persisted[key].content = await submit(template);
      }
-     assert.deepEqual(look(await submit(template)), {});
+     assert.deepEqual(look(await submit(template)), kept);
     }
    }
    if (!reset) buildEditor();
