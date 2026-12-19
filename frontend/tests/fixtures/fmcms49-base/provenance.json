@@ -1,0 +1,8 @@
+{
+  "commit": "9a048b33476c1520f26fe09efb101e7399b8f8ca",
+  "sources": {
+    "sections.ts.txt": "frontend/src/designs/picture-first/sections.ts",
+    "story.ts.txt": "frontend/src/designs/picture-first/templates/content/story.ts"
+  },
+  "note": "Verbatim pre-edit sources. Load in place of their production equivalents using the same Vite loader and dependencies."
+}

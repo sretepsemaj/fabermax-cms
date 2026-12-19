@@ -114,13 +114,25 @@ function lookField(guide: LayoutGuide, chosen: unknown): string {
 	return `<label class="grid gap-1 text-sm font-semibold">Look<select class="${field} font-normal" data-slot-variant>${choices}</select></label>`;
 }
 
-export function slotEditorHtml(content: SlotContent, options: SlotEditorOptions, guide: LayoutGuide = {}, settings: Record<string, unknown> = {}): string {
+/** @clause DES-CRD-2, DES-CRD-3 */
+function storyLook(settings: Record<string, unknown>): string {
+	const select = (name: string, key: string, choices: Record<string, string>) => {
+		const options = Object.entries({ '': 'Same as site', ...choices }).map(([value, text]) =>
+			`<option value="${value}"${value === settings[key] ? ' selected' : ''}>${text}</option>`).join('');
+		return `<label class="grid gap-1 text-sm font-semibold">${name}<select class="${field} font-normal" data-story-choice="${key}">${options}</select></label>`;
+	};
+	return select('Picture size', 'picture_size', { half: 'Half and half', larger: 'Picture larger' })
+		+ select('Picture side', 'picture_side', { left: 'Left', right: 'Right' });
+}
+
+export function slotEditorHtml(content: SlotContent, options: SlotEditorOptions, guide: LayoutGuide = {}, settings: Record<string, unknown> = {}, layout = ''): string {
 	const slots = Array.isArray(content.slots) ? content.slots : [];
 	const values = asObject(content.values);
 	const form = slots.length
 		? `<div class="grid gap-4" data-slot-fields>${slots.map((slot) => valueField(slot, values[slot.name], options, guide)).join('')}</div>`
 		: '<p class="text-sm text-[var(--site-color-text-muted)]" data-slot-fields>Save the page to see this layout’s fields.</p>';
-	return `${options.pictureFirst ? '' : lookField(guide, settings.variant)}${form}${layoutEditor(content, options.canEditLayouts && !options.pictureFirst)}`;
+	const look = !options.pictureFirst ? lookField(guide, settings.variant) : layout === 'slot_section.feature_split' ? storyLook(settings) : '';
+	return `${look}${form}${layoutEditor(content, options.canEditLayouts && !options.pictureFirst)}`;
 }
 
 function parsed(text: string | undefined): Record<string, any> {
@@ -154,7 +166,7 @@ export function buildSlotEditors(root: ParentNode, options: Omit<SlotEditorOptio
 			const fields = sectionDraws(options.template, 'slot_section', cardLayout(mount), content.values) ?? {};
 			content.slots = drawnSlots(content.slots ?? [], fields);
 		}
-		mount.innerHTML = slotEditorHtml(content, options, guide, parsed(card?.dataset.sectionSettings));
+		mount.innerHTML = slotEditorHtml(content, options, guide, parsed(card?.dataset.sectionSettings), cardLayout(mount));
 		mount.dataset.slotBuilt = '';
 		numberListItems(mount);
 	});
@@ -247,6 +259,11 @@ export function readSectionSettings(card: Element): Record<string, unknown> {
 	const settings: Record<string, unknown> = parsed((card as HTMLElement).dataset.sectionSettings);
 	const look = card.querySelector<HTMLSelectElement>('[data-slot-variant]');
 	if (look) settings.variant = look.value;
+	card.querySelectorAll<HTMLSelectElement>('select[data-story-choice]').forEach(select => {
+		const key = select.dataset.storyChoice!;
+		if (select.value) settings[key] = select.value;
+		else delete settings[key];
+	});
 	return settings;
 }
 

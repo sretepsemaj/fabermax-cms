@@ -89,9 +89,9 @@ in the supplied FAS context. Its existing complete-document goldens also passed.
 | `draws.ts` | Current | DES-ALL-3, DES-GAL-5, DES-HOM-2, DES-SET-4 | Portable accessors and recursive admin-only projections |
 | `failure.ts` | Current | DES-ALL-2, DES-ALL-4 | Portable owner sentences for structured mapping failures and generic unknown errors |
 | `public-head.ts` | Current | — | Pure public metadata precedence, pieces and canonical passthrough |
-| `site.ts` | Current | DES-ADM-1, DES-ADM-4, DES-ALL-2..3, DES-CNT-3, DES-CON-2, DES-GAL-1..3, DES-GAL-5, DES-HOM-1..2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, content/contact picture split, collection-aware galleries, explicit fallbacks and SEO title precedence |
+| `site.ts` | Current | DES-ADM-1, DES-ADM-4, DES-ALL-2..3, DES-CON-2, DES-GAL-1..3, DES-GAL-5, DES-HOM-1..2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, content/contact picture split, collection-aware galleries, explicit fallbacks and SEO title precedence |
 | `admin-bar.ts` | Current | DES-ADM-2..3, DES-SWT-3 | Pure escaped member bar markup and scoped styles; adapter owns eligibility |
-| `sections.ts` | Current | DES-ALL-2..3, DES-CON-1..2, DES-MAP-2, DES-ORD-1 | Saved section values, ordered text/links/contact details, typed sections and compatibility checks |
+| `sections.ts` | Current | DES-ALL-2..3, DES-CON-1..2, DES-CRD-2..3, DES-MAP-2, DES-ORD-1 | Saved section values including per-story picture size and side, ordered text/links/contact details, typed sections and compatibility checks |
 | `home-photos.ts` | Current | DES-ALL-2, DES-HOM-1 | Strict first-strip own Home photo resolution without gallery eligibility or mutation |
 | `page-photos.ts` | Current | DES-ALL-2, DES-MAP-3 | Isolated pagePhotos resolution, dimensions and alt priority; MappingError |
 | `cms.ts` | Current | DES-CMS-1..3, DES-GAL-3, DES-TPL-5 | Translate public CMS data, preserve nonblank descriptions and select Featured pictures |

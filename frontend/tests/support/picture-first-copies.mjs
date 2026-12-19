@@ -27,7 +27,7 @@ export function notFound(response, html, chrome = true) {
   assert.doesNotMatch(html, /CLASSIC_SENTINEL|class="fm-page|class="fm-section|class="fm-dive|data-page-template=/i);
   if (chrome) { assert.match(html, /<header\b/); assert.match(html, /<footer\b/); assert.match(html, /<header class="s-head(?: |")/); assert.match(html, /class="s-foot"/); assert.match(html, /href="\/"/); }
 }
-export async function start(stubRenderer = true, realPages = false) {
+export async function start(stubRenderer = true, realPages = false, sourcePlugins = []) {
   const cacheDir = mkdtempSync(resolve(tmpdir(), 'picture-first-copies-'));
   const previous = { fetch: globalThis.fetch, forwarded: globalThis.__cmsForwardedRequestHeaders, error: console.error };
   const savedEnv = Object.fromEntries(['CMS_EXPORT_SNAPSHOT_DIR', 'CMS_LOCAL_DEMO'].map(key => [key, process.env[key]]));
@@ -103,7 +103,7 @@ export async function start(stubRenderer = true, realPages = false) {
     modules.set(root + '/src/designs/picture-first/templates/not-found', `import { renderNotFound as real } from ${JSON.stringify(root + '/src/designs/picture-first/templates/not-found.ts')}; export const renderNotFound = input => { globalThis.__fasKept22.notFound(); return real(input); };`);
   }
   // SSR module tests need no sockets; hmr:false alone still binds Vite's shared port.
-  const server = await bounded(createServer({ root, configFile: false, envFile: false, cacheDir, logLevel: 'error', server: { middlewareMode: true, watch: null, hmr: false, ws: false }, plugins: [{ name: 'fas-copy-boundaries', enforce: 'pre', resolveId(id, importer) { if (importer && id.startsWith('.')) { const p = resolve(dirname(importer), id).replace(/\.ts$/, ''); if (modules.has(p)) return '\0' + p; } }, load(id) { if (id.startsWith('\0')) return modules.get(id.slice(1)); } }] }), 'Vite server');
+  const server = await bounded(createServer({ root, configFile: false, envFile: false, cacheDir, logLevel: 'error', server: { middlewareMode: true, watch: null, hmr: false, ws: false }, plugins: [...sourcePlugins, { name: 'fas-copy-boundaries', enforce: 'pre', resolveId(id, importer) { if (importer && id.startsWith('.')) { const p = resolve(dirname(importer), id).replace(/\.ts$/, ''); if (modules.has(p)) return '\0' + p; } }, load(id) { if (id.startsWith('\0')) return modules.get(id.slice(1)); } }] }), 'Vite server');
   const { pictureFirstResponse } = await bounded(server.ssrLoadModule(root + '/src/features/pages/public/pictureFirst.ts'), 'load public adapter');
   return { state, site, load: file => bounded(server.ssrLoadModule(root + '/' + file), 'load reference'), respond: (a = astro(state.host), s = site, path = '/about') => bounded(pictureFirstResponse(a, s, path), 'public response', 3000), async close() { for (const release of state.pending.splice(0)) release(); await settle(); await bounded(server.close(), 'Vite close'); rmSync(cacheDir, { recursive: true, force: true }); globalThis.fetch = previous.fetch; globalThis.__cmsForwardedRequestHeaders = previous.forwarded; console.error = previous.error; delete globalThis.__fasKept22; for (const [key, value] of Object.entries(savedEnv)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; } } };
 }
