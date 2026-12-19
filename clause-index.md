@@ -49,6 +49,7 @@ or an area to go to its rules below.
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
+|                             | [Story card](#story-card)                                     | 4 | 0 | 4  | 0 |
 
 ## Every clause
 
@@ -661,3 +662,14 @@ History, newest first:
 - 2026-12-17 [DES-ADM-2](#des-adm-2) Built (fab-fmcms-46, @f1adbfeb58ff): Share the translated heading link and read saved drafts through authenticated Preview.
 - 2026-12-17 [DES-ADM-3](#des-adm-3) Built (fab-fmcms-47, @6b2a0e3923a3): Put the translated FaberMax mark in the fixed admin shell and leave the site name on Home.
 - 2026-12-17 [DES-ADM-4](#des-adm-4) Built (fab-fmcms-47, @13acf8435280): Share ordered page rows with Site Profile and reserve suggestion redraws for confirmed empty sites.
+
+#### Story card
+
+Written in [designs.md, Story card](frontend/src/designs/designs.md#story-card).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-crd-1"></a>[DES-CRD-1](frontend/src/designs/designs.md#des-crd-1) | `1b5b72f6ab07` | Planned | The story card reads top to bottom in one fixed order. | — |
+| <a id="des-crd-2"></a>[DES-CRD-2](frontend/src/designs/designs.md#des-crd-2) | `f0cdb258c300` | Planned | Every look choice on the story card starts as "Same as site". | — |
+| <a id="des-crd-3"></a>[DES-CRD-3](frontend/src/designs/designs.md#des-crd-3) | `0dda103ec94e` | Planned | The story card sets its own picture size and side. | — |
+| <a id="des-crd-4"></a>[DES-CRD-4](frontend/src/designs/designs.md#des-crd-4) | `8506aecef75d` | Planned | The story card sets how its words look. | — |

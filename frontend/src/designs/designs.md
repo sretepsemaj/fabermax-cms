@@ -44,6 +44,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 2 Current, 2 Planned |
+| [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4 | 4 Planned |
 
 ## Screens
 
@@ -1291,3 +1292,78 @@ starter or by an import, Pages is the one place for them. Joyce's imported site 
 Site Profile showed 8, without Home.
 
 Status: Current · Implemented by: [frontend/src/features/pages/admin/allPageRows.ts](../features/pages/admin/allPageRows.ts) (allPageRows); frontend/src/features/pages/admin/components/createPage/PageListSection.astro (shared row presentation); frontend/src/pages/admin/site-profile.astro and frontend/src/features/siteProfile/admin/components/SiteProfilePage.astro (actual, empty and unavailable states); frontend/src/features/siteProfile/admin/controllers/displayController.ts (suggestionRenderer); frontend/src/pages/admin/action/site-profile/save.ts (profile-only PUT); `frontend/src/designs/picture-first/site.ts` (the page drawing used by pageDrawingFailures for the shared list’s published-page indicators) · Spans: `frontend/src/features/pages/admin`, `frontend/src/features/siteProfile/admin`, `frontend/src/pages/admin` · Verified by: `frontend/tests/features/pages/admin/profile-pages.test.mjs` (complete ordered, nested editor links, draft and hidden galleries, staged and manual redraws, localized empty-site suggestions and profile-only saves); `frontend/tests/features/pages/admin/seo-list.test.mjs` and `frontend/tests/features/pages/admin/drawing-notices.test.mjs` (unchanged Pages indicators).
+
+## Story card
+
+The admin's "Story: photo and words" section card is the first card set out this way; once the
+operator is happy with it, every other section card follows the same order (DES-CRD-1).
+
+### DES-CRD-1
+
+**The story card reads top to bottom in one fixed order.**
+The admin card for a "Story: photo and words" section MUST show, in this order: a top bar with the
+section's number and kind ("2. Story: photo and words") and Move up, Move down and Delete; then
+Picture; then Words (small label, heading, text); then Button (what it says, where it goes); then
+Look (DES-CRD-2 to DES-CRD-4). Each part MUST have its name as a heading. The picture MUST be shown
+large enough to see what it is, with Choose, Change and Remove next to it. A part the site's design
+does not draw MUST be left out without changing the order of the rest. The card MUST NOT show
+section IDs, template keys or other technical names.
+
+*Why:* each kind of card was built on its own, with words first and the picture lower down,
+buttons in different places and a "Section ID" no owner needs. The operator wants a card a person
+can use without help: learn one, know them all.
+
+Status: Planned
+
+### DES-CRD-2
+
+**Every look choice on the story card starts as "Same as site".**
+Every choice under Look on the story card MUST offer "Same as site" first and MUST show it until
+the owner picks something else; picking it again MUST put the section back to the site's look. A
+choice MUST be saved with the section only when it is not "Same as site", MUST be kept when the
+site is exported or published, and an import MUST NOT set it. A section whose choices are all "Same
+as site" MUST draw exactly as before, byte for byte, on the site, in Preview and in exports.
+Choices MUST change the site, Preview and exports alike, wherever Picture First draws the
+section. Until the site's own text sizes and colours are honoured (DES-SET-3 stage 2), "Same as
+site" means the design's drawing today.
+
+*Why:* the site's settings give the normal look; a card changes it for one section only when the
+owner wants that section different, and can always undo it. Mary's approved pages must not move.
+
+Status: Planned
+
+### DES-CRD-3
+
+**The story card sets its own picture size and side.**
+Look MUST offer "Picture size": Same as site, Half and half, Picture larger; and "Picture side":
+Same as site, Left, Right. On sideways and laptop screens taller than 500 pixels, Half and half
+MUST give the picture and its words equal widths; Picture larger MUST give the picture at least
+three fifths of the width and let it fill up to nine tenths of the screen's height, so a tall
+picture is visibly larger than with Same as site. Left and Right MUST put the picture on that side
+whatever the section's place on the page; Same as site keeps the page's alternating sides. Phones,
+tablets and short sideways screens MUST NOT change. This replaces the page setting "Pictures and
+words" (DES-CNT-3): when built, a page saved with Half and half MUST draw the same as before, its
+story sections each set to Half and half, and the page setting MUST no longer be offered.
+
+*Why:* the page setting chose for every section at once, and its "Picture larger" left a tall
+picture the same size, because the picture is held to 78% of the screen's height and the wider
+column only added empty space. The choice belongs to each picture and its words.
+
+Status: Planned
+
+### DES-CRD-4
+
+**The story card sets how its words look.**
+Look MUST offer "Words line up": Same as site, Left, Centre; "Words size": Same as site, Smaller,
+Normal, Larger; and "Words colour". Line up, size and colour MUST apply together to the small
+label, heading, text and button wording of that section, on every screen. Words colour MUST show
+Same as site, then one dot for each of the site's own colours, then "Other colour…", which opens a
+colour picker. A colour picked there MUST be added to that site's dots on every story card, so it
+can be used again in one click. When the chosen colour gives words less than 4.5 to 1 contrast
+with what is behind them, the card MUST say so beside the choice and MUST still save it.
+
+*Why:* the operator wants few options, but people like to change colours; the site's colours one
+click away keep a site looking like one site, the picker is there when someone wants a colour of
+their own, and the warning stops words nobody can read.
+
+Status: Planned
