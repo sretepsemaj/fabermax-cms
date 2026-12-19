@@ -3,7 +3,11 @@ import pytest
 from app.services.cms_pages.queries import get_public_page_by_path_db
 from app.services.export.snapshot import build_export_snapshot_db
 from app.services.site_config.commands import ensure_site_config_row
-from tests.support.payloads.cms_pages import ADMIN_PAGES_URL, create_page, sections_content
+from tests.support.payloads.cms_pages import (
+    ADMIN_PAGES_URL,
+    create_page,
+    sections_content,
+)
 
 
 @pytest.mark.parametrize("template", ["content", "contact"])
@@ -28,6 +32,7 @@ def test_story_choices_follow_publication_and_reset(db, operator_client, design,
         assert saved.status_code == 200, saved.text
         admin = operator_client.get(url).json()["data"]["page"]
         public = get_public_page_by_path_db(db, "/studio")
+        assert public is not None
         exported = next(p for p in build_export_snapshot_db(db)["pages"] if p["path"] == "/studio")
         for representation in (saved.json()["data"]["page"], admin, public, exported):
             assert representation["content"]["sections"][0]["settings"] == expected
