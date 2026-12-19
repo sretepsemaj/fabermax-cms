@@ -49,7 +49,7 @@ export async function withDrawsEditor(fixture, run, { styled = false, prepare } 
       let body;
       try { assert.equal(u.origin,'http://fixture.test'); assert.ok(file.startsWith(dist+'/')); body = readFileSync(file); }
       catch { return route.fulfill({status:404,body:''}); }
-      return route.fulfill({body, contentType:extname(file)==='.js'?'text/javascript':extname(file)==='.css'?'text/css':'text/html'});
+      return route.fulfill({body, contentType:({'.js':'text/javascript','.css':'text/css','.webp':'image/webp'})[extname(file)] ?? 'text/html'});
     }), 'offline routes');
     const page = await bounded(context.newPage(), 'page'), errors = []; page.on('pageerror', e => errors.push(e.message));
     async function submit(template, requireValid = false) {

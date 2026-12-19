@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, cpSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { withDrawsEditor } from '../../../support/draws-editor.mjs';
 
@@ -10,8 +10,14 @@ const parts = ['Picture', 'Words', 'Button', 'Look'];
 const headingNames = card => card.getByRole('heading').allTextContents();
 const text = (card, name) => card.locator(`[data-slot-value="${name}"] [data-slot-input]`);
 
+const mediaFixtures = new URL('../../../fixtures/story-card-media/', import.meta.url);
+function prepareMedia(root) {
+  cpSync(mediaFixtures, join(root, '.empty/media'), {recursive:true});
+}
+
 function restoreBase(root) {
-  for (const name of ['cards','fields','slot','slotLink','summary','init']) {
+  prepareMedia(root);
+  for (const name of ['cards','fields','slot','slotLink','summary','init','checks']) {
     copyFileSync(new URL(`${name}.ts.txt`, base), join(root, `src/features/pages/sections/admin/editor/${name}.ts`));
   }
 }
@@ -45,7 +51,6 @@ async function exercise({page, submit, persisted, buildEditor}, candidate) {
   const address = card.locator('[data-slot-link-text]'), kind = card.locator('[data-slot-link-kind]');
   const destination = card.locator('[data-slot-link-page]');
   const media = name => ({id:31, file_key:name, file_path:`/media/${name}.webp`, title:name, alt_text:'A new portrait', width:80, height:240, media_type:'image', status:'published'});
-  await page.route('http://fixture.test/media/*', r => r.fulfill({contentType:'image/svg+xml', body:'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="240"/>'}));
   await page.route('http://fixture.test/api/admin/v1/media?*', r => r.fulfill({json:{items:[media('replacement')]}}));
   let upload;
   await page.route('http://fixture.test/api/admin/v1/media/upload', async r => {
@@ -73,7 +78,10 @@ async function exercise({page, submit, persisted, buildEditor}, candidate) {
     assert.equal(await destination.inputValue(), template==='content' ? '#pictures' : '/documents/intro.pdf');
     assert.equal(await text(card,'story').inputValue(),'  One.\n\nTwo.  ');
     assert.equal(await alt.inputValue(),'A portrait');
-    if (candidate) await presentation(page, card);
+    if (candidate) {
+      await presentation(page, card);
+      assert.equal(await page.evaluate(async () => (await fetch('/media/missing.webp')).status), 404);
+    }
 
     await text(card,'eyebrow').fill('  Label edited  '); await text(card,'title').fill('  New heading  ');
     const prose = '  Before </textarea><b data-test-injection> & after.\n\nNext paragraph.  ';
@@ -95,11 +103,21 @@ async function exercise({page, submit, persisted, buildEditor}, candidate) {
     await choose();
     assert.equal((await save()).sections[1].content.values.photo.alt,'Written description');
     await alt.fill(''); assert.match(await card.getByRole('alert').innerText(), /Add a description/);
+    const wording = card.locator('[data-slot-link="label"]');
+    const validWording = await wording.inputValue();
+    await wording.fill('');
     assert.equal(await page.locator('form[action="/admin/action/pages/update"]').evaluate(form=>form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))),false,'validation blocks submit');
+    if (candidate) {
+      const problems = await page.locator('[data-slot-problem-list] button').allTextContents();
+      assert.equal(problems.length, 2);
+      assert.match(problems[0], /, Picture: Add a description of the photo/);
+      assert.match(problems[1], /, Button: Add the words on the button or link/);
+    }
+    await wording.fill(validWording);
     await choose();
     assert.equal(await alt.inputValue(),'A new portrait');
     const [chooser] = await Promise.all([page.waitForEvent('filechooser',{timeout:5000}),button('Change','data-image-upload').click()]);
-    await chooser.setFiles({name:'portrait.webp',mimeType:'image/webp',buffer:Buffer.from('fixture')});
+    await chooser.setFiles({name:'uploaded.webp',mimeType:'image/webp',buffer:readFileSync(new URL('uploaded.webp', mediaFixtures))});
     await page.waitForFunction(()=>document.querySelector('[data-section-id="feature_split"] [data-image-path-input]').value==='/media/uploaded.webp',null,{timeout:5000});
     assert.equal(upload.get('media_role'),template+'_image'); assert.equal(upload.get('collection'),template+'_section');
     const saved = await save(); assert.equal(saved.picture_split,original.picture_split); assert.equal(saved.show_page_header,false);
@@ -128,5 +146,5 @@ async function exercise({page, submit, persisted, buildEditor}, candidate) {
 test('DES-CRD-1: styled story parts, media and same-edit saves against the pre-edit card', {timeout:240000}, async () => {
   let before;
   await withDrawsEditor(fixture, async app => { before = await exercise(app,false); }, {styled:true, prepare:restoreBase});
-  await withDrawsEditor(fixture, async app => { assert.deepEqual(await exercise(app,true),before); }, {styled:true});
+  await withDrawsEditor(fixture, async app => { assert.deepEqual(await exercise(app,true),before); }, {styled:true, prepare:prepareMedia});
 });
