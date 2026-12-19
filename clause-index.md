@@ -49,7 +49,7 @@ or an area to go to its rules below.
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
-|                             | [Story card](#story-card)                                     | 4 | 2 | 2  | 0 |
+|                             | [Story card](#story-card)                                     | 4 | 3 | 1  | 0 |
 
 ## Every clause
 
@@ -669,12 +669,13 @@ Written in [designs.md, Story card](frontend/src/designs/designs.md#story-card).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-crd-1"></a>[DES-CRD-1](frontend/src/designs/designs.md#des-crd-1) | `1b5b72f6ab07` | Planned | The story card reads top to bottom in one fixed order. | — |
+| <a id="des-crd-1"></a>[DES-CRD-1](frontend/src/designs/designs.md#des-crd-1) | `ddccc80ea502` | Current | The story card reads top to bottom in one fixed order. | — |
 | <a id="des-crd-2"></a>[DES-CRD-2](frontend/src/designs/designs.md#des-crd-2) | `dbe3ae770bbf` | Current | Every look choice on the story card starts as "Same as site". | [mapSections](frontend/src/designs/picture-first/sections.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
 | <a id="des-crd-3"></a>[DES-CRD-3](frontend/src/designs/designs.md#des-crd-3) | `c1d496567002` | Current | The story card sets its own picture size and side. | [StorySection](frontend/src/designs/picture-first/templates/content/index.ts), [sceneLookStyles](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [mapSections](frontend/src/designs/picture-first/sections.ts) |
 | <a id="des-crd-4"></a>[DES-CRD-4](frontend/src/designs/designs.md#des-crd-4) | `8506aecef75d` | Planned | The story card sets how its words look. | — |
 
 History, newest first:
 
+- 2026-12-19 [DES-CRD-1](#des-crd-1) Built (fab-fmcms-50, @ddccc80ea502): Group the supported admin story fields under Picture, Words, Button and Look without changing saved content.
 - 2026-12-19 [DES-CRD-2](#des-crd-2) Built (fab-fmcms-49, @dbe3ae770bbf): Keep only explicit story choices through save, publish and export, leaving unchanged pages byte-identical.
 - 2026-12-19 [DES-CRD-3](#des-crd-3) Built (fab-fmcms-49, @c1d496567002): Set picture size and side on each Picture First story and retain the saved page split as a read-only fallback.

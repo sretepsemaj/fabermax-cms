@@ -44,7 +44,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 2 Current, 2 Planned |
-| [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4 | 2 Current, 2 Planned |
+| [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4 | 3 Current, 1 Planned |
 
 ## Screens
 
@@ -1299,7 +1299,7 @@ section IDs, template keys or other technical names.
 buttons in different places and a "Section ID" no owner needs. The operator wants a card a person
 can use without help: learn one, know them all.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/draws.ts` (sectionDraws supplies the capability filter); [storyCard.ts](../features/pages/sections/admin/editor/storyCard.ts) (arrangeStoryBar, storyPart); [slot.ts](../features/pages/sections/admin/editor/slot.ts) (slotEditorHtml, buildSlotEditors, readValues); [fields.ts](../features/pages/sections/admin/editor/fields.ts) (imagePickerHtml); [slotLink.ts](../features/pages/sections/admin/editor/slotLink.ts) (linkFieldHtml) · Spans: `frontend/src/features/pages` · Verified by: `frontend/tests/features/pages/admin/story-card.test.mjs` (compiled card, preview, omitted parts, picker, same-edit saves, reload and other-card parity); `frontend/tests/features/pages/admin/draws-editor.test.mjs` (capability filtering, Classic, legacy Home and per-story choices).
 
 ### DES-CRD-2
 

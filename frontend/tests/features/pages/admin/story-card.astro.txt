@@ -1,0 +1,48 @@
+---
+import EditPage from '../../src/features/pages/admin/components/editPage/EditPage.astro';
+import '../../src/styles/global.css';
+import { readFileSync } from 'node:fs';
+export function getStaticPaths() {
+  const layouts = JSON.parse(readFileSync('.offer-src/layouts.json','utf8'));
+  const saved = JSON.parse(readFileSync('.offer-src/dropdown.json','utf8'));
+  const photo = {source:'path', path:'/media/portrait.webp', alt:'A portrait'};
+  const section = (id, values) => {
+    const l = layouts.find(l => l.key === 'slot_section.' + id);
+    return {id, type:'slot_section', layout:l.key, settings:{}, content:{source:l.source, css:l.css, slots:l.slots, values}};
+  };
+  return ['pf-content','pf-contact','classic-content'].map(key => {
+    const template = key.split('-')[1];
+    const story = section('feature_split', {photo, eyebrow:'Above', title:'Portrait', story:'  One.\n\nTwo.  ', action:{label:'Read more', href:template === 'contact' ? '/documents/intro.pdf' : '#pictures', target_type:'external_url', page_id:null}});
+    story.settings = {anchor:'intro', variant:'photo_right', picture_side:'right'};
+    const content = saved[key] ?? {schema:'page.sections.v1', show_page_header:false, picture_split:'half', sections:[
+      section('text',{title:'Opening',body:'Some words.'}), story,
+      section('faq',{questions:[{question:'One?',answer:'Two.'}]}), section('contact_visit',{photo}),
+      section('call_to_action',{}), section('picture_scenes',{sections:[{number:'1',heading:'Scene',body:'Words',image:photo}]}),
+      {id:'rich',type:'rich_text',layout:'rich_text.default',settings:{},content:{heading:'Rich',body:'Paragraphs.'}},
+    ]};
+    // As on the next page read, return compiled slots with the saved source, CSS and values.
+    for (const s of content.sections) if (s.type === 'slot_section') s.content.slots = layouts.find(l=>l.key===s.layout).slots;
+    const page = {id:18,title:'Editor',path:'/editor',template,published:false,show_in_nav:true,nav_label:'Menu',nav_order:1,nav_parent_id:null,seo_title:'SEO',seo_description:'Description',content};
+    return {params:{case:key},props:{page,layouts}};
+  });
+}
+const {page,layouts} = Astro.props;
+---
+<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Story card</title></head><body>
+<EditPage page={page} templateMeta={{value:page.template,label:page.template,description:'Offline',content_schema:{}}} templateLabel={page.template} selectedContent={page.content} normalizedPath={page.path} images={[]} collectionOptions={[]} menuParents={{hasChildren:false,options:[]}} slotLayouts={layouts} sitePages={[{path:'/work',title:'Work'}]} canEditLayouts={true} t={(_key,fallback)=>fallback}/>
+<script>
+import {initAdminPagesEditor} from '../../src/features/pages/admin/pagesEditor';
+import {pictureFirstDraws} from '../../src/designs/picture-first/draws';
+import {buildSlotEditors} from '../../src/features/pages/sections/admin/editor/slot';
+initAdminPagesEditor();
+// Rebuild through the production capability filter, without altering the source table on disk.
+window.omitStorySlots = names => {
+  const table = pictureFirstDraws.write.story, layout = 'slot_section.feature_split', original = table[layout];
+  const card = document.querySelector('[data-section-editor-card][data-section-id="feature_split"]');
+  try {
+    table[layout] = Object.fromEntries(Object.entries(original).filter(([key]) => !names.includes(key)));
+    delete card.querySelector('[data-slot-editor]').dataset.slotBuilt;
+    buildSlotEditors(card,{pictureFirst:true,template:'content',canEditLayouts:false,collections:[]});
+  } finally { table[layout] = original; }
+};
+</script></body></html>

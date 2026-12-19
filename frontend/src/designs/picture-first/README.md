@@ -86,7 +86,7 @@ in the supplied FAS context. Its existing complete-document goldens also passed.
 | `look.ts` | Current | — | Compatibility exports for the look and header parts |
 | `gallery.ts` | Current | DES-GAL-3 | Shared raw-picture eligibility and published leaf-gallery grid address resolution/enumeration |
 | `draws.json` | Current | — | Shared nested capability data: new-write policy separate from unchanged rendering compatibility; byte mirror in backend/app/cms |
-| `draws.ts` | Current | DES-ALL-3, DES-GAL-5, DES-HOM-2, DES-SET-4 | Portable accessors and recursive admin-only projections |
+| `draws.ts` | Current | DES-ALL-3, DES-CRD-1, DES-GAL-5, DES-HOM-2, DES-SET-4 | Portable accessors and recursive admin-only projections |
 | `failure.ts` | Current | DES-ALL-2, DES-ALL-4 | Portable owner sentences for structured mapping failures and generic unknown errors |
 | `public-head.ts` | Current | — | Pure public metadata precedence, pieces and canonical passthrough |
 | `site.ts` | Current | DES-ADM-1, DES-ADM-4, DES-ALL-2..3, DES-CON-2, DES-GAL-1..3, DES-GAL-5, DES-HOM-1..2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, content/contact picture split, collection-aware galleries, explicit fallbacks and SEO title precedence |
