@@ -5,6 +5,7 @@ import json
 
 from app.services.redirects.import_identity import destinations, rewrite_links
 from app.services.site_import.apply.picture_first import build_picture_first_spec
+from app.services.site_import.apply.prepared import prepare_import
 from app.services.site_import.squarespace.fidelity_html import (
     main_navigation,
     read_fidelity_html,
@@ -21,6 +22,19 @@ from tests.support.helpers.site_import_picture_first import (
 
 def read(bodies):
     return read_squarespace_site(BASE, PictureFirstFetcher(overrides=bodies), picture_first=True)
+
+
+def test_import_omits_picture_split_even_after_template_validation(db):
+    bodies, _, _ = picture_first_source()
+    spec = build_picture_first_spec(read(bodies))
+    stories = [p for p in spec.pages if p.template in {"content", "contact"}]
+    assert stories
+    # Preparation resolves the mapper's media references before validating page content.
+    prepared = prepare_import(db, spec, PictureFirstFetcher(overrides=bodies), fresh=True, replace=False)
+    assert not prepared.issues
+    for page in stories:
+        assert "picture_split" not in page.content
+        assert "picture_split" not in prepared.pages[page.path]["content"]
 
 
 def test_only_identical_home_slideshow_is_merged():

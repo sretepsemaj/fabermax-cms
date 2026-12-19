@@ -8,6 +8,8 @@ status: current
 
 The five-screen page designs that draw a site's public pages, including portable Picture First picture pages and not-found documents. The public adapter keeps durable visitor copies under DES-ALL-1; DES-ALL-4 requires visitor snapshot exports to draw every required address or fail with named reasons, without copies or Classic fallback. Classic drawing and preview/demo gates are unchanged.
 
+Content and contact pages can save their own picture/words split (DES-CNT-3). The story renderer emits half-width rules only on opt-in; existing live, Preview and export documents retain their default bytes.
+
 Design selection applies to the site, not its authenticated admin. DES-ADM-1/2 keep the admin in FaberMax's default theme and put the route back to the public drawing beside each screen heading. DES-ADM-3 gives this shell its FaberMax mark; the site's name remains the Home heading. DES-ADM-4 shares the full Pages list with Site Profile and reserves starter suggestions for empty sites. Login, signup and Preview keep their existing site presentation.
 
 **Status:** Current

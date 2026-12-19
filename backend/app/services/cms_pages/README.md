@@ -16,6 +16,8 @@ schema-generated defaults remain valid transport; controls do not advertise them
 
 `show_children_as_dropdown` is a strict boolean in create and update payloads. New pages and existing rows at migration start with `true`; an omitted PATCH keeps the saved choice. `serialize_page_row` includes the value for admin reads, public reads and visitor snapshots.
 
+DES-CNT-3: `_draw_policy.py` admits the schema-validated page-level `picture_split` on content/contact only. Neither reads nor writes supply a default. On a transition to Home without new content, `commands.py` and `_templates.py` use `content_for_home` to remove both story settings before checking and saving sections.
+
 Home's saved menu membership can be edited like any page's, but Home cannot be nested under a parent (including via a direct create or update request).
 
 Grandfathering consumes exact saved violation occurrences by identity/type/layout/field/value.

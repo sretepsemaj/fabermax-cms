@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'vite';
-import { astro, start } from '../../support/picture-first-copies.mjs';
+import { astro, bounded, start } from '../../support/picture-first-copies.mjs';
 import { readingFixture } from '../../designs/picture-first/content-reading-fixture.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
@@ -130,6 +130,34 @@ test('import HTML mode is opt-in; default protocol bytes and drawing issues are 
     assert.ok(!('/about' in broken.routes) && !('/contact' in broken.routes));
     assert.ok('/' in broken.routes, 'later/other pages still draw');
   } finally { rmSync(temp, { recursive: true, force: true }); }
+});
+
+test('DES-CNT-3: live, Preview and export draw the saved split on both story templates', { timeout: 30000 }, async () => {
+  const h = await start(false);
+  try {
+    const data = structuredClone(fixture);
+    data.site.identity.page_design = 'picture_first';
+    h.state.pages = data.pages; h.state.media = data.media;
+    const { drawPictureFirstExport } = await h.load('src/features/export/pictureFirst.ts');
+    for (const p of data.pages.filter(p => p.published && ['content', 'contact'].includes(p.template))) {
+      for (const address of [p.path, `/admin/preview/${p.id}`]) {
+        const ctx = astro(h.state.host, address);
+        let baseline;
+        for (const value of [undefined, 'picture_larger', 'half']) {
+          if (value === undefined) delete p.content.picture_split; else p.content.picture_split = value;
+          const response = await h.respond(ctx, data.site, p.path);
+          assert.equal(response.status, 200);
+          const html = await bounded(response.text());
+          const exported = await bounded(drawPictureFirstExport({ ...data, footer: { show_site_name: true } }, p.path, ctx.url.href));
+          assert.equal(exported.status, 200); assert.equal(exported.html, html);
+          if (!value) baseline = html;
+          else if (value === 'picture_larger') assert.equal(html, baseline);
+          else assert.notEqual(html, baseline);
+        }
+        delete p.content.picture_split;
+      }
+    }
+  } finally { await h.close(); }
 });
 
 test('DES-ALL-4 rejected footer load names the export page; live and preview retain default footer', { timeout: 30000 }, async () => {

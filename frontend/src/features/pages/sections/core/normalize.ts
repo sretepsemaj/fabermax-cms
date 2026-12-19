@@ -35,13 +35,18 @@ export function normalizePageSection(value: unknown): PageSection | null {
 	};
 }
 
-/** Preserve the supplied title choice through action-route normalization. @clause DES-TTL-1 */
+/** Preserve the supplied title choice through action-route normalization. @clause DES-CNT-3, DES-TTL-1 */
 export function normalizePageSectionsContent(value: unknown): PageSectionsContent {
 	const raw = asObject(value);
+	const split = raw.picture_split;
+	if ('picture_split' in raw && split !== 'picture_larger' && split !== 'half') {
+		throw new Error('Invalid pictures and words setting');
+	}
 	const rawSections = Array.isArray(raw.sections) ? raw.sections : [];
 	return {
 		schema: PAGE_SECTIONS_SCHEMA,
 		...(typeof raw.show_page_header === 'boolean' ? { show_page_header: raw.show_page_header } : {}),
+		...(split === 'picture_larger' || split === 'half' ? { picture_split: split } : {}),
 		sections: rawSections
 			.map((section) => normalizePageSection(section))
 			.filter((section): section is PageSection => Boolean(section)),

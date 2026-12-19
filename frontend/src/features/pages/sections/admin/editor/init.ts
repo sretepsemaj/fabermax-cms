@@ -15,7 +15,7 @@ import { homeChangesAllowed, refreshHomeChoices } from './drawPolicy';
 
 const restoreSections = new WeakMap<HTMLElement, (sections: Record<string, any>[]) => void>();
 
-/** Keep the title choice across every section operation and submission. @clause DES-TTL-1 */
+/** Keep the title choice across every section operation and submission. @clause DES-CNT-3, DES-TTL-1 */
 function sync(editor: HTMLElement): void {
 	// Keep both sets of fields in the DOM so switching layouts does not discard
 	// unsaved text or an existing image. Only the active layout is displayed.
@@ -43,9 +43,13 @@ function sync(editor: HTMLElement): void {
 	}
 	const toggle = editor.querySelector<HTMLInputElement>('[data-page-title-toggle] input[type="checkbox"]');
 	const show = toggle ? toggle.checked : saved.show_page_header;
+	const split = editor.querySelector<HTMLSelectElement>('select[name="picture_split"]')?.value;
+	// A never-changed default stays absent; switching back from half saves the explicit choice.
+	const saveSplit = split === 'half' || (split === 'picture_larger' && 'picture_split' in saved);
 	hidden.value = JSON.stringify({
 		schema: 'page.sections.v1',
 		...(typeof show === 'boolean' ? { show_page_header: show } : {}),
+		...(saveSplit ? { picture_split: split } : {}),
 		sections,
 	}, null, 2);
 	refreshSummaries(editor);

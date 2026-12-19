@@ -20,6 +20,7 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 
 | Entry | Purpose |
 |---|---|
+| `designs/picture-first/picture-split.test.mjs` | DES-CNT-3: default document equality, odd/even figure and words geometry at five sizes and both motion settings. `features/pages/admin/draws-editor.test.mjs` covers both designs' translated choices and actual saved reloads; `features/export/picture-first.test.mjs` compares complete live, Preview and export responses. |
 | `fixtures/fmcms42-base/` | Verbatim designs, export and public drawing sources frozen before editing from the supplied 8f46952 checkout (worktree Git metadata unavailable). SHA-256 manifest; same Vite loader before and after the keep command and for complete-document comparisons of legacy partial footer options. |
 | `designs/picture-first/footer.test.mjs` | DES-FTR-1/2: five screens, both motion settings, no JavaScript, configured geometry including compact Home’s LTR/RTL navigation edge, saved content and switches, Home variants and all snapshot routes. |
 | `features/siteConfig/settings-stage-table.test.mjs`, `settings-stage-notes.test.mjs` | DES-SET-4: audit populated production parsers and page action output against the live spec table; compile the admin forms and check staged help in both designs, including header/footer colour groups and the Show under field’s own explanation. |

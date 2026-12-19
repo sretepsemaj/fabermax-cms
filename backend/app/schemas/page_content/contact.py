@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from pydantic import Field, StrictBool, field_validator
 
 from ._anchors import check_anchors
-from ._common import SectionBase, StrictModel
+from ._common import SectionBase, StoryPageSettings, StrictModel
 from .slot_section import SlotSection
 
 
@@ -55,7 +55,7 @@ ContactSection = Annotated[
 ]
 
 
-class ContactPageContent(StrictModel):
+class ContactPageContent(StoryPageSettings):
     """Contact content and its per-page title choice. @clause DES-TTL-1"""
 
     show_page_header: StrictBool = True
