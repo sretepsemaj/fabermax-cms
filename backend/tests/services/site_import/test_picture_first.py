@@ -32,9 +32,12 @@ def test_import_omits_picture_split_even_after_template_validation(db):
     # Preparation resolves the mapper's media references before validating page content.
     prepared = prepare_import(db, spec, PictureFirstFetcher(overrides=bodies), fresh=True, replace=False)
     assert not prepared.issues
-    for page in stories:
-        assert "picture_split" not in page.content
-        assert "picture_split" not in prepared.pages[page.path]["content"]
+    for contents in ([p.content for p in stories], [prepared.pages[p.path]["content"] for p in stories]):
+        assert any(s["layout"] == "slot_section.feature_split" for content in contents for s in content["sections"])
+        for content in contents:
+            assert "picture_split" not in content
+            for section in content["sections"]:
+                assert {"picture_size", "picture_side"}.isdisjoint(section.get("settings", {}))
 
 
 def test_only_identical_home_slideshow_is_merged():

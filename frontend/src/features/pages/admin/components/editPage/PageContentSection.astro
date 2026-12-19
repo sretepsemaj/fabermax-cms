@@ -35,11 +35,11 @@ const sectionDescription = templateMeta.description;
 
 {pictureFirst && ['home', 'contact', 'content'].includes(page.template) && <p>Picture First draws its supported sections today. The full range of section kinds comes in stage 3.</p>}
 {page.template === 'home' ? (
-	<PageSectionsEditor t={t} content={page.content} registry={homeSectionRegistry} template="home" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
+	<PageSectionsEditor content={page.content} registry={homeSectionRegistry} template="home" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
 ) : page.template === 'content' ? (
-	<PageSectionsEditor t={t} content={page.content} registry={contentSectionRegistry} template="content" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
+	<PageSectionsEditor content={page.content} registry={contentSectionRegistry} template="content" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
 ) : page.template === 'contact' ? (
-	<PageSectionsEditor t={t} content={page.content} registry={contactSectionRegistry} template="contact" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
+	<PageSectionsEditor content={page.content} registry={contactSectionRegistry} template="contact" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
 ) : (
 	<AdminSection title={sectionTitle} description={sectionDescription}>
 		{page.template === 'media' ? (

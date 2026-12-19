@@ -43,13 +43,10 @@ function sync(editor: HTMLElement): void {
 	}
 	const toggle = editor.querySelector<HTMLInputElement>('[data-page-title-toggle] input[type="checkbox"]');
 	const show = toggle ? toggle.checked : saved.show_page_header;
-	const split = editor.querySelector<HTMLSelectElement>('select[name="picture_split"]')?.value;
-	// A never-changed default stays absent; switching back from half saves the explicit choice.
-	const saveSplit = split === 'half' || (split === 'picture_larger' && 'picture_split' in saved);
 	hidden.value = JSON.stringify({
 		schema: 'page.sections.v1',
 		...(typeof show === 'boolean' ? { show_page_header: show } : {}),
-		...(saveSplit ? { picture_split: split } : {}),
+		...('picture_split' in saved ? { picture_split: saved.picture_split } : {}),
 		sections,
 	}, null, 2);
 	refreshSummaries(editor);

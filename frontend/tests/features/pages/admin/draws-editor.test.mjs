@@ -39,6 +39,11 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
   const options=()=>bounded(page.locator('[data-template-select]').evaluate(e=>[...e.options].map(o=>o.value)),'options');
   const choose=value=>bounded(page.locator('[data-template-select]').evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));},value),'choice');
   async function submit(template){const entries=await bounded(page.evaluate(()=>{const f=document.querySelector('form[action="/admin/action/pages/update"]');f.addEventListener('submit',e=>e.preventDefault(),{once:true});f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return [...new FormData(f).entries()];}),'submit');const body=new FormData();for(const[k,v]of entries)body.append(k,v);state.current={id:18,template};state.saved=null;await bounded(POST({request:new Request('http://fixture.test',{method:'POST',body}),url:new URL('http://fixture.test'),redirect:(p,s)=>new Response(null,{status:s,headers:{location:p}})}),'action');assert.ok(state.saved);assert.equal(state.saved.title,'Editor');assert.equal(state.saved.seo_title,'SEO');return state.saved.content;}
+  const storyCard = page.locator('[data-section-editor-card][data-section-id="feature"]');
+  const size = storyCard.getByRole('combobox', {name: 'Picture size', exact: true, includeHidden:true});
+  const side = storyCard.getByRole('combobox', {name: 'Picture side', exact: true, includeHidden:true});
+  const look = content => content.sections.find(s => s.id === 'feature').settings;
+  const kept = {anchor:'portrait', variant:'photo_right'};
   for(const design of ['pf','classic'])for(const template of ['home','content','contact','media']){
    const pf=design==='pf';await page.goto(`http://fixture.test/${design}-${template}/`,{waitUntil:'load'});
    if(template!=='media')await page.waitForFunction(()=>document.querySelector('[data-page-sections-editor]')?.dataset.initialized==='true');
@@ -82,7 +87,8 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
    let content=await submit(template);
    assert.ok(!('picture_split' in content));
    const story = template === 'content' || template === 'contact';
-   assert.equal(await page.locator('select[name="picture_split"]').count(), story ? 1 : 0);
+   assert.equal(await page.locator('select[name="picture_split"]').count(), 0);
+   for (const name of ['Picture size', 'Picture side']) assert.equal(await page.getByRole('combobox',{name,exact:true,includeHidden:true}).count(),pf && story ? 1 : 0);
    const dropdown=page.getByRole('checkbox',{name:'Show the pages under it as a dropdown',exact:true});
    if(template==='content'){
     assert.ok(await dropdown.isChecked());
@@ -129,18 +135,31 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
    }
    if (story) {
     assert.ok(!('picture_split' in await submit(template)), 'unrelated edits keep the key absent');
-    const split = page.getByRole('combobox', {name: 'Translated: Pictures and words', exact: true});
-    assert.equal(await split.inputValue(), 'picture_larger');
-    assert.deepEqual(await split.locator('option').allTextContents(), ['Translated: Picture larger', 'Translated: Half and half']);
-    await split.selectOption('half');
+    assert.equal(await storyCard.locator('[data-slot-variant]').count(), pf ? 0 : 1);
+    assert.deepEqual(look(await submit(template)), kept);
+    if (pf) {
+     await click('[data-page-section][data-section-id="feature"]');
+     assert.deepEqual(await size.locator('option').allTextContents(), ['Same as site','Half and half','Picture larger']);
+     assert.deepEqual(await side.locator('option').allTextContents(), ['Same as site','Left','Right']);
+     assert.equal(await size.inputValue(),''); assert.equal(await side.inputValue(),'');
+     for (const picture_size of ['half','larger']) for (const picture_side of ['left','right']) {
+      await size.selectOption(picture_size); await side.selectOption(picture_side);
+      assert.deepEqual(look(await submit(template)), {...kept, picture_size, picture_side});
+     }
+     await side.selectOption({label:'Same as site'});
+     assert.deepEqual(look(await submit(template)), {...kept, picture_size:'larger'});
+     await side.selectOption('right');
+    }
     await click('[data-section-move="down"]');
     await click('[data-section-delete]');
     await click('[data-section-undo]');
     await choose('slot:slot_section.text');
     await click('[data-add-page-section]');
     const saved = await submit(template);
-    assert.equal(saved.picture_split, 'half');
-    persisted[design+'-'+template] = {content: saved};
+    assert.ok(!('picture_split' in saved));
+    if (pf) assert.deepEqual(look(saved), {...kept, picture_size:'larger', picture_side:'right'});
+    // Simulate an existing page; the old page-wide split is now read-only.
+    persisted[design+'-'+template] = {content: {...saved, picture_split: template === 'contact' ? 'half' : 'picture_larger'}};
    }
   }
   // Recompile from the actual action's saved value, not the old DOM state.
@@ -152,20 +171,26 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
    persisted['pf-content'].show_children_as_dropdown=state.saved.show_children_as_dropdown;
    buildEditor();await openParent();assert.equal(await switchInput.isChecked(),enabled);
   }
-  for (const choice of ['half', 'picture_larger']) {
+  for (const reset of [false, true]) {
    for (const design of ['classic', 'pf']) for (const template of ['contact', 'content']) {
     const key = design+'-'+template;
     await page.goto('http://fixture.test/'+key+'/');
-    const split = page.getByRole('combobox', {name: 'Translated: Pictures and words', exact: true});
-    assert.equal(await split.inputValue(), choice);
-    assert.equal((await submit(template)).picture_split, choice);
-    if (choice === 'half') {
-     await split.selectOption('picture_larger');
-     persisted[key].content = await submit(template);
-     assert.equal(persisted[key].content.picture_split, 'picture_larger');
+    await page.locator('details').evaluateAll(es=>es.forEach(e=>e.open=true));
+    assert.equal((await submit(template)).picture_split, template === 'contact' ? 'half' : 'picture_larger');
+    if (design === 'pf') {
+     await click('[data-page-section][data-section-id="feature"]');
+     assert.equal(await size.inputValue(), reset ? '' : 'larger');
+     assert.equal(await side.inputValue(), reset ? '' : 'right');
+     if (!reset) {
+      await size.selectOption({label:'Same as site'});
+      assert.deepEqual(look(await submit(template)), {...kept, picture_side:'right'});
+      await side.selectOption({label:'Same as site'});
+      persisted[key].content = await submit(template);
+     }
+     assert.deepEqual(look(await submit(template)), kept);
     }
    }
-   if (choice === 'half') buildEditor();
+   if (!reset) buildEditor();
   }
   assert.deepEqual(errors,[]);await bounded(context.close(),'context close');
  }finally{if(browser)await bounded(browser.close(),'browser close');if(vite)await bounded(vite.close(),'vite close');delete globalThis.__drawEditor;rmSync(tmp,{recursive:true,force:true});}

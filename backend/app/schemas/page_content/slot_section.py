@@ -113,6 +113,11 @@ class SlotSection(SectionBase):
     def compile_layout(self) -> SlotSection:
         if not _SECTION_ID.fullmatch(self.id):
             raise ValueError("a slot section's id is letters, digits, - and _ only")
+        if self.layout == "slot_section.feature_split":
+            # Same as site is absence, not a stored default. @clause DES-CRD-2, DES-CRD-3
+            for key, choices in (("picture_size", ("half", "larger")), ("picture_side", ("left", "right"))):
+                if key in self.settings and self.settings[key] not in choices:
+                    raise ValueError(f"{key} must be {' or '.join(choices)}")
         if self.layout == "slot_section.doorways":
             check_doors(self.content.values)
         builtin = BUILTIN_LAYOUTS.get(self.layout)

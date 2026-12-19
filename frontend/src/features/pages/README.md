@@ -17,7 +17,7 @@ The new-write projection never runs on public input. Backend policy remains auth
 Classic pickers, forms and serialized content are unchanged. Title and four-picture guards
 still run on whole-page edits. No diagnostic requests or notices were added.
 
-All sites' content/contact editors offer the translated Pictures and words select. The section editor sync and update action normalizer preserve `picture_split` when saved, without adding it when the default has merely been displayed.
+DES-CRD-2/3: `sections/admin/editor/slot.ts` offers Picture size and Picture side on Picture First story cards. Each Same as site removes only its own setting. `PageSectionsEditor.astro` no longer offers a page-wide split; `editor/init.ts` preserves the saved `picture_split` through section operations and submission in both designs.
 
 DES-LNK-1 adds per-paragraph help on Picture First only: paragraphHelp.ts supplies the
 sentence to generated slot controls (including nested list templates), typed legacy

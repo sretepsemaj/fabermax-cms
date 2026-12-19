@@ -32,7 +32,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Motion](#motion) | DES-MOT-1 | 1 Current |
 | [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Planned |
 | [Header](#header) | DES-HDR-1 | 1 Current |
-| [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-CNT-3, DES-SID-1 | 4 Current, 1 Planned |
+| [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-CNT-3, DES-SID-1 | 3 Current, 1 Planned, 1 Superseded |
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
 | [Picture First everywhere](#picture-first-everywhere) | DES-ORD-1, DES-ALL-1, DES-ALL-2, DES-ALL-3, DES-ALL-4, DES-TPL-6 | 5 Current, 1 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
@@ -44,7 +44,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 2 Current, 2 Planned |
-| [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4 | 4 Planned |
+| [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4 | 2 Current, 2 Planned |
 
 ## Screens
 
@@ -552,7 +552,7 @@ site is exported or published; an import MUST NOT set it.
 the right half, and asked for the choice on every page of every site, while Mary's approved pages
 stay as they are.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContentStoryContent`; `frontend/src/designs/picture-first/templates/content/story.ts` `halfSplitStyles`, `renderContentStory`; backend/app/schemas/page_content/_common.py (StoryPageSettings, inherited by ContentPageContent and ContactPageContent in content.py and contact.py); backend/app/services/cms_pages/_draw_policy.py (_violations) and _templates.py (content_for_home, used by prepare_update_fields and commands.py update_admin_page_db); frontend/src/features/pages/admin/components/editPage/PageContentSection.astro (translation handoff); frontend/src/features/pages/sections/admin/PageSectionsEditor.astro (story-only select), admin/editor/init.ts (sync), core/types.ts (PageSectionsContent) and core/normalize.ts (normalizePageSectionsContent) · Spans: `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/features/pages` · Verified by: backend/tests/schemas/page_content/test_picture_split.py (strict, omittable enum); backend/tests/services/cms_pages/test_story_split_saves.py (both designs and templates, admin/public reads, resubmission, refusals and transitions); backend/tests/services/site_import/test_picture_first.py (test_import_omits_picture_split_even_after_template_validation); `frontend/tests/features/pages/admin/draws-editor.test.mjs` (translated choices, section operations, action and saved reload); `frontend/tests/designs/picture-first/picture-split.test.mjs` (actual alternating border boxes, five screens and both motion settings); `frontend/tests/features/export/picture-first.test.mjs` (complete live, Preview and export documents with matched canonicals); `frontend/tests/designs/picture-first/picture-order.test.ts` and `frontend/tests/designs/picture-first/page-title.test.ts` (complete default-document regressions).
+Status: Superseded by [DES-CRD-3](#des-crd-3) — the choice moved to each story section
 
 ### DES-SID-1
 
@@ -1330,7 +1330,7 @@ site" means the design's drawing today.
 *Why:* the site's settings give the normal look; a card changes it for one section only when the
 owner wants that section different, and can always undo it. Mary's approved pages must not move.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; frontend/src/features/pages/sections/admin/editor/slot.ts (storyLook, readSectionSettings); backend/app/schemas/page_content/slot_section.py (SlotSection.compile_layout) · Spans: `frontend/src/features/pages`, `backend/app/schemas/page_content` · Verified by: `frontend/tests/features/pages/admin/draws-editor.test.mjs` (independent choices, action, reset and reload); backend/tests/schemas/page_content/test_story_choices.py and backend/tests/services/cms_pages/test_story_choice_saves.py (strict enums, create, update, publish, reload and export); backend/tests/services/site_import/test_picture_first.py (test_import_omits_picture_split_even_after_template_validation); `frontend/tests/designs/picture-first/story-choices.test.mjs` (complete pre-edit Mary and synthetic documents, matched visitor, Preview and export URLs).
 
 ### DES-CRD-3
 
@@ -1349,7 +1349,7 @@ story sections each set to Half and half, and the page setting MUST no longer be
 picture the same size, because the picture is held to 78% of the screen's height and the wider
 column only added empty space. The choice belongs to each picture and its words.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/index.ts` `StorySection`; `frontend/src/designs/picture-first/templates/content/story.ts` `sceneLookStyles`, `renderContentStory`; `frontend/src/designs/picture-first/sections.ts` `mapSections`; frontend/src/features/pages/sections/admin/editor/slot.ts (storyLook), PageSectionsEditor.astro and editor/init.ts (read-only legacy page split) · Spans: `frontend/src/features/pages` · Verified by: `frontend/tests/designs/picture-first/picture-split.test.mjs` (both positions and all size/side combinations, portrait height, neighboring track and legacy fallback at five viewports under both motion settings); `frontend/tests/features/pages/admin/draws-editor.test.mjs` (per-story controls only in Picture First; preservation of the old page field); `frontend/tests/designs/picture-first/story-choices.test.mjs` (complete documents on both templates).
 
 ### DES-CRD-4
 
