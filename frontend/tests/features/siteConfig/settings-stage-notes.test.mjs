@@ -26,7 +26,7 @@ test('DES-SET-4 compiled admin cards, Home editor and both picture forms', {time
     module('features/media/images/admin/ssr.ts',`export const loadAdminImages=async()=>[];`);
     module('features/footer/admin/ssr.ts',`export { getDefaultFooterSettings as loadAdminFooterSettings } from '../public/api';`);
     module('features/headerNav/admin/ssr.ts',`export const loadAdminHeaderNavSettings=()=>({layout_preset:'picture-first',sticky:false});`);
-    module('features/siteConfig/admin/api.ts',`export const getAdminReadyPalettes=()=>[],getAdminStyleGuide=()=>null;`);
+    module('features/siteConfig/admin/api.ts',`export const getAdminReadyPalettes=()=>[],getAdminStyleGuide=()=>null,patchAdminSiteConfig=async()=>({});`);
     module('features/siteConfig/admin/ssr.ts',`export const loadAdminSiteConfig=async({url})=>({id:1,identity:{site_name:'Studio',page_design:url.pathname.includes('classic')?'classic':'picture_first',look:url.pathname.includes('own')?'own':'picture_first'},theme:{},seo_defaults:{}});`);
     writeFileSync(join(tmp,'astro.config.mjs'),`export default {srcDir:'fixture',publicDir:'empty',vite:{cacheDir:'./cache'}};`);
     const astro = join(dirname(fileURLToPath(import.meta.resolve('astro/package.json'))),'astro.js');
