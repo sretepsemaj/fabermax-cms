@@ -43,7 +43,7 @@ export function sectionsOf(page: CmsPage): RecordValue[] {
 }
 
 /** Map saved values only, preserving section order or reporting incompatibility.
- * @clause DES-ALL-2, DES-ALL-3, DES-CON-1, DES-CON-2, DES-MAP-2, DES-ORD-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-1, DES-CON-2, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-MAP-2, DES-ORD-1
  */
 export function mapSections(page: CmsPage, library: Library, media: MediaPublicItem[]) {
   const photos = pagePhotos(library, media);
@@ -159,7 +159,17 @@ export function mapSections(page: CmsPage, library: Library, media: MediaPublicI
     if (photo) {
       if (story.sections.length === 4) throw new MappingError(`${context}: more than four picture sections`, { reasonCode: 'too_many_pictures' });
       order.push({ kind: 'picture', index: story.sections.length });
-      story.sections.push({ heading: required(heading, `${context} heading`), body, image: photos.add(photo, context), ...(nonblank(v.eyebrow) ? { eyebrow: v.eyebrow } : { number: index + 1 }), ...(v.action || v.primary_action ? { link: mappedLink(v.action ?? v.primary_action, context) } : {}) });
+      const look = layout === 'feature_split' ? section.settings : undefined;
+      story.sections.push({
+        ...(look?.picture_size === 'half' || look?.picture_size === 'larger' ? { picture_size: look.picture_size } : {}),
+        ...(look?.picture_side === 'left' || look?.picture_side === 'right' ? { picture_side: look.picture_side } : {}),
+        ...(look?.words_align ? { words_align: look.words_align } : {}),
+        ...(look?.words_size ? { words_size: look.words_size } : {}),
+        ...(look?.words_color ? { words_color: look.words_color } : {}),
+        heading: required(heading, `${context} heading`), body, image: photos.add(photo, context),
+        ...(nonblank(v.eyebrow) ? { eyebrow: v.eyebrow } : { number: index + 1 }),
+        ...(v.action || v.primary_action ? { link: mappedLink(v.action ?? v.primary_action, context) } : {}),
+      });
     } else {
       if (layout === 'feature_split' || section.type === 'image_link_text') throw new MappingError(`${context}: missing required photo`, { reasonCode: 'missing_photo' });
       if (nonblank(v.eyebrow) || v.action || v.primary_action) throw new MappingError(`${context}: text eyebrow/action cannot be represented`, { reasonCode: 'invalid_value' });

@@ -6,6 +6,8 @@ import { escapeHtml, imageFields, mediaLabel, uploadCollection, uploadMediaRole 
 import { paragraphField, paragraphHelpHtml } from './paragraphHelp';
 import { orionChangeHtml } from './orion';
 import { linkFieldHtml, linkHref, type SitePage } from './slotLink';
+import { bindStoryColors, storyColorField } from './storyColors';
+import { arrangeStoryBar, storyLayout, storyPart } from './storyCard';
 import { pictureCapacityFull } from './pictureLimit';
 import { sectionDraws, type DrawFields } from '../../../../../designs/picture-first/draws';
 
@@ -35,7 +37,7 @@ function asObject(value: unknown): Record<string, any> {
 	return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, any>) : {};
 }
 
-function valueField(slot: SlotDef, value: unknown, options: SlotEditorOptions, guide: LayoutGuide = {}, path = slot.name): string {
+function valueField(slot: SlotDef, value: unknown, options: SlotEditorOptions, guide: LayoutGuide = {}, path = slot.name, story = false): string {
 	const head = `<div class="grid gap-2" data-slot-value="${escapeHtml(slot.name)}" data-slot-kind="${slot.kind}">`;
 	const hintText = guide.hints?.[path];
 	const hint = hintText ? `<span class="text-xs font-normal text-[var(--site-color-text-muted)]">${escapeHtml(hintText)}</span>` : '';
@@ -53,10 +55,10 @@ function valueField(slot: SlotDef, value: unknown, options: SlotEditorOptions, g
 	}
 	if (slot.kind === 'image') {
 		const image = asObject(value);
-		return `${head}${title}${imageFields(image, mediaLabel(options.template), uploadMediaRole(options.template), uploadCollection(options.template), '', false, true, options.pictureFirst || path === 'doors.photo')}</div>`;
+		return `${head}${story ? hint : title}${imageFields(image, mediaLabel(options.template), uploadMediaRole(options.template), uploadCollection(options.template), '', false, true, options.pictureFirst || path === 'doors.photo', story ? 'story' : undefined)}</div>`;
 	}
 	if (slot.kind === 'link') {
-		return `${head}${linkFieldHtml(title, asObject(value), options.pages ?? [], exampleText, path === 'doors.action' ? 'door' : options.pictureFirst && options.template === 'home')}</div>`;
+		return `${head}${linkFieldHtml(story ? hint : title, asObject(value), options.pages ?? [], exampleText, path === 'doors.action' ? 'door' : options.pictureFirst && options.template === 'home', story)}</div>`;
 	}
 	if (slot.kind === 'collection') {
 		const source = asObject(value);
@@ -114,13 +116,39 @@ function lookField(guide: LayoutGuide, chosen: unknown): string {
 	return `<label class="grid gap-1 text-sm font-semibold">Look<select class="${field} font-normal" data-slot-variant>${choices}</select></label>`;
 }
 
-export function slotEditorHtml(content: SlotContent, options: SlotEditorOptions, guide: LayoutGuide = {}, settings: Record<string, unknown> = {}): string {
+/** @clause DES-CRD-2, DES-CRD-3 */
+function storyLook(settings: Record<string, unknown>): string {
+	const select = (name: string, key: string, choices: Record<string, string>) => {
+		const options = Object.entries({ '': 'Same as site', ...choices }).map(([value, text]) =>
+			`<option value="${value}"${value === settings[key] ? ' selected' : ''}>${text}</option>`).join('');
+		return `<label class="grid gap-1 text-sm font-semibold">${name}<select class="${field} font-normal" data-story-choice="${key}">${options}</select></label>`;
+	};
+	return select('Picture size', 'picture_size', { half: 'Half and half', larger: 'Picture larger' })
+		+ select('Picture side', 'picture_side', { left: 'Left', right: 'Right' })
+		+ select('Words line up', 'words_align', { left: 'Left', center: 'Centre' })
+		+ select('Words size', 'words_size', { smaller: 'Smaller', normal: 'Normal', larger: 'Larger' })
+		+ storyColorField(settings.words_color);
+}
+
+export function slotEditorHtml(content: SlotContent, options: SlotEditorOptions, guide: LayoutGuide = {}, settings: Record<string, unknown> = {}, layout = ''): string {
 	const slots = Array.isArray(content.slots) ? content.slots : [];
 	const values = asObject(content.values);
+	if (options.pictureFirst && layout === storyLayout) {
+		const storyGuide = { ...guide, labels: { ...guide.labels, eyebrow: 'Small label', title: 'Heading', story: 'Text' } };
+		const render = (name: string) => {
+			const slot = slots.find(s => s.name === name);
+			return slot ? valueField(slot, values[name], options, storyGuide, name, true) : '';
+		};
+		const parts = storyPart('Picture', render('photo'))
+			+ storyPart('Words', ['eyebrow', 'title', 'story'].map(render).join(''))
+			+ storyPart('Button', render('action'));
+		return (parts ? `<div class="grid gap-4" data-slot-fields data-story-fields>${parts}</div>` : '') + storyPart('Look', storyLook(settings));
+	}
 	const form = slots.length
 		? `<div class="grid gap-4" data-slot-fields>${slots.map((slot) => valueField(slot, values[slot.name], options, guide)).join('')}</div>`
 		: '<p class="text-sm text-[var(--site-color-text-muted)]" data-slot-fields>Save the page to see this layout’s fields.</p>';
-	return `${options.pictureFirst ? '' : lookField(guide, settings.variant)}${form}${layoutEditor(content, options.canEditLayouts && !options.pictureFirst)}`;
+	const look = options.pictureFirst ? '' : lookField(guide, settings.variant);
+	return `${look}${form}${layoutEditor(content, options.canEditLayouts && !options.pictureFirst)}`;
 }
 
 function parsed(text: string | undefined): Record<string, any> {
@@ -149,12 +177,15 @@ export function buildSlotEditors(root: ParentNode, options: Omit<SlotEditorOptio
 	root.querySelectorAll<HTMLElement>('[data-slot-editor]:not([data-slot-built])').forEach((mount) => {
 		const content = parsed(mount.dataset.slotContent) as SlotContent;
 		const card = mount.closest<HTMLElement>('[data-section-editor-card]');
-		const guide = options.layouts?.[cardLayout(mount)] ?? {};
+		const layout = cardLayout(mount);
+		const guide = options.layouts?.[layout] ?? {};
 		if (options.pictureFirst) {
-			const fields = sectionDraws(options.template, 'slot_section', cardLayout(mount), content.values) ?? {};
+			const fields = sectionDraws(options.template, 'slot_section', layout, content.values) ?? {};
+			if (card && layout === storyLayout) arrangeStoryBar(card);
 			content.slots = drawnSlots(content.slots ?? [], fields);
 		}
-		mount.innerHTML = slotEditorHtml(content, options, guide, parsed(card?.dataset.sectionSettings));
+		mount.innerHTML = slotEditorHtml(content, options, guide, parsed(card?.dataset.sectionSettings), layout);
+		bindStoryColors(mount);
 		mount.dataset.slotBuilt = '';
 		numberListItems(mount);
 	});
@@ -192,7 +223,8 @@ function readValue(wrapper: HTMLElement): unknown {
 
 function readValues(container: Element): Record<string, unknown> {
 	const values: Record<string, unknown> = {};
-	container.querySelectorAll<HTMLElement>(':scope > [data-slot-value]').forEach((wrapper) => {
+	const directFields = container.hasAttribute('data-story-fields') ? ':scope > [data-story-part] > [data-slot-value]' : ':scope > [data-slot-value]';
+	container.querySelectorAll<HTMLElement>(directFields).forEach((wrapper) => {
 		const value = readValue(wrapper);
 		if (value !== null && value !== '') values[wrapper.dataset.slotValue || ''] = value;
 	});
@@ -247,6 +279,11 @@ export function readSectionSettings(card: Element): Record<string, unknown> {
 	const settings: Record<string, unknown> = parsed((card as HTMLElement).dataset.sectionSettings);
 	const look = card.querySelector<HTMLSelectElement>('[data-slot-variant]');
 	if (look) settings.variant = look.value;
+	card.querySelectorAll<HTMLSelectElement | HTMLInputElement>('[data-story-choice]').forEach(select => {
+		const key = select.dataset.storyChoice!;
+		if (select.value) settings[key] = select.value;
+		else delete settings[key];
+	});
 	return settings;
 }
 

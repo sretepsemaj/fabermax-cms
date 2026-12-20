@@ -10,6 +10,8 @@ The admin settings loader shares its promise for a single request, so the page, 
 
 On `/admin/site`, saved and staged settings populate the fields and palette preview. Initializing or redrawing the editor does not set theme variables on the document; the layout owns the fixed admin theme.
 
+`core/storyPalette.ts` supplies the story card with the resolved palette (or existing theme defaults), scene background and optional `theme.story_words_colors`. These recent colours belong to this site's settings; they are separate from its seven-colour palette. The editor requests a keepalive PATCH via `admin/api.ts` so saving the page need not wait for a dot write.
+
 | Entry | Purpose |
 |---|---|
 | `admin/` | Site editor, form parsing and request-local settings loader |

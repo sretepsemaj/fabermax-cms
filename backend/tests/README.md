@@ -18,7 +18,11 @@ No server is needed; tests call the app directly. They never touch
 
 For the Picture First header/menu stage, run `tests/utils/scripts/test_keep_picture_first_look.py`, `tests/services/site_import/test_header_menu.py` and `tests/api/endpoints/admin/menu/test_read.py` with pytest. The complete-document comparison invokes the operator command separately from `frontend/tests/designs/picture-first/keep-documents.test.mjs`.
 
-For DES-CNT-3 run `tests/schemas/page_content/test_picture_split.py`, `tests/services/cms_pages/test_story_split_saves.py` and `tests/services/site_import/test_picture_first.py::test_import_omits_picture_split_even_after_template_validation`. They cover presence-sensitive schema dumps, service and HTTP saves, template transitions and import omission before and after media resolution and validation.
+For DES-CRD-4 the story tests below also check word alignment, size and strict colour, including low-contrast publication/export. `tests/services/site_config/test_story_words_colors.py` exercises refusal, clearing, tenant isolation, historical reads and omission on unrelated updates.
+
+For DES-CRD-2/3 run `tests/schemas/page_content/test_story_choices.py` and `tests/services/cms_pages/test_story_choice_saves.py` for enum validation, omission and reset, admin writes and published/export settings on both templates and designs. The import test below checks both choices before and after preparation.
+
+For the legacy DES-CNT-3 field run `tests/schemas/page_content/test_picture_split.py`, `tests/services/cms_pages/test_story_split_saves.py` and `tests/services/site_import/test_picture_first.py::test_import_omits_picture_split_even_after_template_validation`. They cover presence-sensitive schema dumps, service and HTTP saves, template transitions and import omission before and after media resolution and validation.
 
 ## Where things live
 

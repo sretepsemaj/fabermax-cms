@@ -26,7 +26,7 @@ function parse(href: string): { kind: LinkKind; text: string } {
 	return { kind: 'web', text: href };
 }
 
-export function linkFieldHtml(title: string, link: Record<string, any>, pages: SitePage[], example: string, siteOnly: boolean | 'door' = false): string {
+export function linkFieldHtml(title: string, link: Record<string, any>, pages: SitePage[], example: string, siteOnly: boolean | 'door' = false, story = false): string {
 	const { kind, text } = parse(String(link.href ?? ''));
 	const known = pages.some((page) => page.path === text);
 	// An address no page has (a document, a part of a page) stays a choice, so it is kept.
@@ -37,8 +37,8 @@ export function linkFieldHtml(title: string, link: Record<string, any>, pages: S
 	const kinds = KINDS.filter(([value]) => !siteOnly || value === '' || value === 'page' || (siteOnly === 'door' && value === 'web')).map(([value, label]) => `<option value="${value}" ${value === kind ? 'selected' : ''}>${label}</option>`).join('');
 	const exampleLine = example ? `<span class="text-xs font-normal text-[var(--site-color-text-muted)]">Example: ${escapeHtml(example)}</span>` : '';
 	return `${title}<div class="grid gap-2 sm:grid-cols-2">
-		<label class="grid gap-1 text-sm">Words on the button or link<input class="${field}" data-slot-link="label" value="${escapeHtml(link.label)}" />${exampleLine}</label>
-		<label class="grid gap-1 text-sm">Goes to<select class="${field}" data-slot-link-kind>${kinds}</select></label>
+		<label class="grid gap-1 text-sm">${story ? 'What it says' : 'Words on the button or link'}<input class="${field}" data-slot-link="label" value="${escapeHtml(link.label)}" />${exampleLine}</label>
+		<label class="grid gap-1 text-sm">${story ? 'Where it goes' : 'Goes to'}<select class="${field}" data-slot-link-kind>${kinds}</select></label>
 	</div>
 	<select class="${field} ${kind === 'page' ? '' : 'hidden'}" data-slot-link-page aria-label="Which page"><option value="">Choose a page</option>${pageOptions}${extra}</select>
 	<input class="${field} ${kind && kind !== 'page' ? '' : 'hidden'}" data-slot-link-text aria-label="Address" value="${kind && kind !== 'page' ? escapeHtml(text) : ''}" placeholder="${escapeHtml(PLACEHOLDERS[kind] ?? '')}" />`;

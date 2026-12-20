@@ -14,7 +14,7 @@ See [test organization](../../README.md) and [importer requirements](../../../ap
 | `test_picture_first_shop.py` | Product sizes/prices, empty-shop provenance, aliases, title advice and hub precedence |
 | `test_look_read.py` | Header bounds (a separate tagline in `#header` versus a page-wide wrapper), innermost title, content roles under nav tweaks, shorthand/longhand font cascade and importer lookalike targets against the packaged catalogue |
 | `test_header_menu.py` | DES-MNU-1 saved-source import and persisted Home/other menu fields |
-| `test_picture_first.py` | Source fidelity, exact address mapping and picture split omission through real import preparation |
+| `test_picture_first.py` | Source fidelity, exact address mapping and omission of picture and word choices through real import preparation |
 | `test_fidelity_corrections.py` | Structural omissions, descriptions and long prose |
 | `test_sentence_import.py` | Sentence-link mapping and real drawing |
 | `test_fetch.py` | Acquisition boundaries |

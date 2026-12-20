@@ -34,7 +34,7 @@ const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.categor
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string; error: MappingError };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-ALL-2, DES-ALL-3, DES-CNT-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-GAL-5, DES-HOM-1, DES-HOM-2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-GAL-5, DES-HOM-1, DES-HOM-2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;

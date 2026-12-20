@@ -102,6 +102,7 @@ export type SiteThemeScale = {
 };
 
 export type SiteTheme = {
+	story_words_colors?: string[];
 	preset_key?: string | null;
 	fonts?: SiteThemeFonts | null;
 	colors?: SiteThemeColors | null;

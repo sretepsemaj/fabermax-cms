@@ -111,6 +111,7 @@ export function refreshSummaries(editor: HTMLElement): void {
 		item.dataset.sectionLayout = layout;
 		if (card) card.dataset.sectionLayout = layout;
 		item.querySelector('[data-section-number]')!.textContent = String(index + 1);
+		if (item.querySelector('[data-story-toggle]')) return; // The story bar needs only its current number.
 		// A ready-made section is named for its template ("Story: photo and words"), not "Ready-made layout".
 		const slot = type === 'slot_section';
 		item.querySelector('[data-section-label]')!.textContent = slot ? layoutLabel(entry, layout) : entry?.label || type;

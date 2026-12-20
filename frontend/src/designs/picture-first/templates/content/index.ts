@@ -12,9 +12,16 @@ export type Link = { label: string } & (
 );
 /**
  * Short body preferred (long imported prose is preserved), library image ID; alternating sides.
- * @clause DES-TPL-4
+ * @clause DES-CRD-3, DES-CRD-4, DES-TPL-4
  */
-export type StorySection = { heading?: string; body: string; image: string; link?: Link } & (
+export type StorySection = {
+  heading?: string; body: string; image: string; link?: Link;
+  picture_size?: 'half' | 'larger';
+  picture_side?: 'left' | 'right';
+  words_align?: 'left' | 'center';
+  words_size?: 'smaller' | 'normal' | 'larger';
+  words_color?: string;
+} & (
   | { number: number; eyebrow?: never }
   | { eyebrow: string; number?: never }
 );
@@ -39,7 +46,7 @@ export interface ContactSection {
  * @clause DES-SUB-1
  */
 export type { ContentNavigation } from '../../parts/menu/index.ts';
-/** @clause DES-CNT-3, DES-TTL-1 */
+/** @clause DES-TTL-1 */
 export interface ContentStoryContent {
   show_page_header?: boolean;
   picture_split?: 'picture_larger' | 'half';

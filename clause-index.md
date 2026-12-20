@@ -37,7 +37,7 @@ or an area to go to its rules below.
 |                             | [Motion](#motion)                                             | 1 | 1 | 0  | 0 |
 |                             | [One Picture First](#one-picture-first)                       | 1 | 0 | 1  | 0 |
 |                             | [Header](#header)                                             | 1 | 1 | 0  | 0 |
-|                             | [About and Contact](#about-and-contact)                       | 5 | 5 | 0  | 0 |
+|                             | [About and Contact](#about-and-contact)                       | 4 | 4 | 0  | 0 |
 |                             | [Contact section](#contact-section)                           | 3 | 2 | 1  | 0 |
 |                             | [Picture First everywhere](#picture-first-everywhere)         | 6 | 5 | 1  | 0 |
 |                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
@@ -49,6 +49,7 @@ or an area to go to its rules below.
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
+|                             | [Story card](#story-card)                                     | 4 | 4 | 0  | 0 |
 
 ## Every clause
 
@@ -417,7 +418,7 @@ Written in [designs.md, About and Contact](frontend/src/designs/designs.md#about
 | <a id="des-sub-1"></a>[DES-SUB-1](frontend/src/designs/designs.md#des-sub-1) | `d59270707fde` | Current | A page with pages under it is headed by a row of links to them. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [ContentNavigation](frontend/src/designs/picture-first/parts/menu/index.ts), [renderContentNavigation](frontend/src/designs/picture-first/parts/menu/index.ts), [relatedPages](frontend/src/designs/picture-first/parts/menu/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [contentMenu](frontend/src/designs/picture-first/parts/menu/styles.ts), [contentMenuLinks](frontend/src/designs/picture-first/parts/menu/styles.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [renderMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts) |
 | <a id="des-cnt-1"></a>[DES-CNT-1](frontend/src/designs/designs.md#des-cnt-1) | `3e5b033c81de` | Current | About and Contact never scroll through an empty screen. | [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts) |
 | <a id="des-cnt-2"></a>[DES-CNT-2](frontend/src/designs/designs.md#des-cnt-2) | `9e8e627ce138` | Current | Text on About, Contact and Selected press reads as set out, not as a wall. | [bodyHtml](frontend/src/designs/picture-first/templates/content/text.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
-| <a id="des-cnt-3"></a>[DES-CNT-3](frontend/src/designs/designs.md#des-cnt-3) | `84274906712e` | Current | Any page can show its pictures and words half and half. | [renderSitePage](frontend/src/designs/picture-first/site.ts), [ContentStoryContent](frontend/src/designs/picture-first/templates/content/index.ts), [halfSplitStyles](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
+| <a id="des-cnt-3"></a>[DES-CNT-3](frontend/src/designs/designs.md#des-cnt-3) | `7712d50a0db9` | Superseded by DES-CRD-3 | — | — |
 | <a id="des-sid-1"></a>[DES-SID-1](frontend/src/designs/designs.md#des-sid-1) | `4d7f4b7a1915` | Current | A sideways phone gets a header and scenes sized for a short screen. | [shortHeader](frontend/src/designs/picture-first/parts/header/styles.ts), [shortHomeHeader](frontend/src/designs/picture-first/parts/header/styles.ts), [contentStyles](frontend/src/designs/picture-first/skin/Content.css.ts), [resolveScreenMedia](frontend/src/designs/picture-first/screens/resolve-screen-media.ts) |
 
 History, newest first:
@@ -661,3 +662,21 @@ History, newest first:
 - 2026-12-17 [DES-ADM-2](#des-adm-2) Built (fab-fmcms-46, @f1adbfeb58ff): Share the translated heading link and read saved drafts through authenticated Preview.
 - 2026-12-17 [DES-ADM-3](#des-adm-3) Built (fab-fmcms-47, @6b2a0e3923a3): Put the translated FaberMax mark in the fixed admin shell and leave the site name on Home.
 - 2026-12-17 [DES-ADM-4](#des-adm-4) Built (fab-fmcms-47, @13acf8435280): Share ordered page rows with Site Profile and reserve suggestion redraws for confirmed empty sites.
+
+#### Story card
+
+Written in [designs.md, Story card](frontend/src/designs/designs.md#story-card).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-crd-1"></a>[DES-CRD-1](frontend/src/designs/designs.md#des-crd-1) | `ddccc80ea502` | Current | The story card reads top to bottom in one fixed order. | — |
+| <a id="des-crd-2"></a>[DES-CRD-2](frontend/src/designs/designs.md#des-crd-2) | `dbe3ae770bbf` | Current | Every look choice on the story card starts as "Same as site". | [mapSections](frontend/src/designs/picture-first/sections.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
+| <a id="des-crd-3"></a>[DES-CRD-3](frontend/src/designs/designs.md#des-crd-3) | `c1d496567002` | Current | The story card sets its own picture size and side. | [StorySection](frontend/src/designs/picture-first/templates/content/index.ts), [sceneLookStyles](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [mapSections](frontend/src/designs/picture-first/sections.ts) |
+| <a id="des-crd-4"></a>[DES-CRD-4](frontend/src/designs/designs.md#des-crd-4) | `7a9a847ea279` | Current | The story card sets how its words look. | [mapSections](frontend/src/designs/picture-first/sections.ts), [StorySection](frontend/src/designs/picture-first/templates/content/index.ts), [wordClasses](frontend/src/designs/picture-first/templates/content/words.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
+
+History, newest first:
+
+- 2026-12-20 [DES-CRD-4](#des-crd-4) Built (fab-fmcms-51, @7a9a847ea279): Set each story’s word alignment, responsive size and colour, with reusable site dots and a nonblocking contrast warning.
+- 2026-12-19 [DES-CRD-1](#des-crd-1) Built (fab-fmcms-50, @ddccc80ea502): Group the supported admin story fields under Picture, Words, Button and Look without changing saved content.
+- 2026-12-19 [DES-CRD-2](#des-crd-2) Built (fab-fmcms-49, @dbe3ae770bbf): Keep only explicit story choices through save, publish and export, leaving unchanged pages byte-identical.
+- 2026-12-19 [DES-CRD-3](#des-crd-3) Built (fab-fmcms-49, @c1d496567002): Set picture size and side on each Picture First story and retain the saved page split as a read-only fallback.
