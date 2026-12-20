@@ -1,44 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
-import { resolve, join, dirname, extname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
-import * as pw from 'playwright';
-const chromium = pw.chromium ?? pw.default?.chromium;
-import { createServer } from 'vite';
+import { withDrawsEditor } from '../../../support/draws-editor.mjs';
 import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
 
 // Real components, backend metadata and action route. No live network/database.
-test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and preserve Classic', {timeout:240000}, async()=>{
- const tmp=mkdtempSync('/tmp/draws-editor-'),root=join(tmp,'frontend');
- cpSync(fileURLToPath(new URL('../../../../',import.meta.url)),root,{recursive:true,filter:p=>!['node_modules','dist','.astro','.git'].includes(p.split('/').at(-1))});
- mkdirSync(join(tmp,'home'));mkdirSync(join(root,'.offer-src/pages'),{recursive:true});
- cpSync(new URL('./draws-editor.astro.txt',import.meta.url),join(root,'.offer-src/pages/[case].astro'));
- const env={...process.env,ASTRO_TELEMETRY_DISABLED:'1',HOME:join(tmp,'home'),XDG_CACHE_HOME:join(tmp,'cache')};
- const backend=join(tmp,'backend');
- cpSync(new URL('../../../../../backend/app',import.meta.url),join(backend,'app'),{recursive:true});
- env.PYTHONPATH=backend;
- const exported=spawnSync('python',['-c',`from dataclasses import asdict\nimport json\nfrom app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS\nfrom app.cms.slot_layouts.html import compile_layout\nprint(json.dumps([{**asdict(l),'slots':compile_layout(l.source).slots} for l in BUILTIN_LAYOUTS.values()]))`],{cwd:backend,env,encoding:'utf8',timeout:15000});
- assert.equal(exported.status,0,exported.stderr);const layouts=JSON.parse(exported.stdout);writeFileSync(join(root,'.offer-src/layouts.json'),exported.stdout);
- writeFileSync(join(root,'.offer-src/settings.ts'),`const seen=new Set();export async function loadAdminSiteConfig(Astro){if(!(Astro.request instanceof Request))throw Error('Real request required');const p=Astro.url.pathname;if(seen.has(p))throw Error('Loaded twice');seen.add(p);return {identity:{site_name:'Offline',page_design:p.startsWith('/pf-')?'picture_first':'classic'},seo_defaults:{}};}`);
- writeFileSync(join(root,'.offer.config.mjs'),`import {resolve,dirname} from 'node:path';const target=resolve('src/features/siteConfig/admin/ssr');export default {output:'static',srcDir:'.offer-src',publicDir:'.empty',outDir:'.offer-dist',vite:{cacheDir:${JSON.stringify(join(tmp,'cache'))},plugins:[{name:'offline-settings',enforce:'pre',resolveId(id,importer){if(importer&&(id.startsWith('.')||id.startsWith('/'))&&resolve(dirname(importer.split('?')[0]),id).replace(/\\.ts$/,'')===target)return resolve('.offer-src/settings.ts');}}]}};`);
- const state={};globalThis.__drawEditor=state;let browser,vite;
- try{
-  const persisted={};
-  const buildEditor=()=>{writeFileSync(join(root,'.offer-src/dropdown.json'),JSON.stringify(persisted));const build=spawnSync(process.execPath,[join(dirname(fileURLToPath(import.meta.resolve('astro/package.json'))),'astro.js'),'build','--config','.offer.config.mjs'],{cwd:root,env,timeout:120000,encoding:'utf8',maxBuffer:16*1024*1024});assert.ifError(build.error);assert.equal(build.status,0,build.stdout+build.stderr);};
-  buildEditor();
-  const api=join(root,'src/features/pages/admin/api');
-  vite=await bounded(createServer({root,configFile:false,envFile:false,cacheDir:join(tmp,'vite'),logLevel:'error',server:{middlewareMode:true,watch:null,ws:false},plugins:[{name:'offline-api',enforce:'pre',resolveId(id,importer){if(importer&&id.startsWith('.')&&resolve(dirname(importer),id).replace(/\.ts$/,'')===api)return '\0page-api';},load(id){if(id==='\0page-api')return 'export async function getAdminPage(){return globalThis.__drawEditor.current}export async function updateAdminPage(id,payload){globalThis.__drawEditor.saved=payload;return payload}';}}]}),'vite');
-  const {POST}=await bounded(vite.ssrLoadModule('/src/pages/admin/action/pages/update.ts'),'action');
-  browser=await chromium.launch({headless:true,timeout:10000,args:['--no-sandbox']});const context=await bounded(browser.newContext(),'context');context.setDefaultTimeout(5000);context.setDefaultNavigationTimeout(10000);
-  const dist=join(root,'.offer-dist');
-  await bounded(context.route('**/*',async route=>{const u=new URL(route.request().url());let path=u.pathname;if(path.endsWith('/'))path+='index.html';const file=resolve(dist,'.'+path);let body;try{assert.equal(u.origin,'http://fixture.test');assert.ok(file.startsWith(dist+'/'));body=readFileSync(file);}catch{await route.fulfill({status:404,body:''});return;}await route.fulfill({status:200,contentType:extname(file)==='.js'?'text/javascript':extname(file)==='.css'?'text/css':'text/html',body});}),'offline routes');
-  const page=await bounded(context.newPage(),'page'),errors=[];page.on('pageerror',e=>errors.push(e.message));
+test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and preserve Classic', {timeout:240000}, ()=>withDrawsEditor(new URL('./draws-editor.astro.txt',import.meta.url), async({page, layouts, state, persisted, buildEditor, submit})=>{
   const click=selector=>bounded(page.locator(selector).first().evaluate(e=>e.click()),selector);
   const options=()=>bounded(page.locator('[data-template-select]').evaluate(e=>[...e.options].map(o=>o.value)),'options');
   const choose=value=>bounded(page.locator('[data-template-select]').evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));},value),'choice');
-  async function submit(template){const entries=await bounded(page.evaluate(()=>{const f=document.querySelector('form[action="/admin/action/pages/update"]');f.addEventListener('submit',e=>e.preventDefault(),{once:true});f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return [...new FormData(f).entries()];}),'submit');const body=new FormData();for(const[k,v]of entries)body.append(k,v);state.current={id:18,template};state.saved=null;await bounded(POST({request:new Request('http://fixture.test',{method:'POST',body}),url:new URL('http://fixture.test'),redirect:(p,s)=>new Response(null,{status:s,headers:{location:p}})}),'action');assert.ok(state.saved);assert.equal(state.saved.title,'Editor');assert.equal(state.saved.seo_title,'SEO');return state.saved.content;}
   const storyCard = page.locator('[data-section-editor-card][data-section-id="feature"]');
   const size = storyCard.getByRole('combobox', {name: 'Picture size', exact: true, includeHidden:true});
   const side = storyCard.getByRole('combobox', {name: 'Picture side', exact: true, includeHidden:true});
@@ -192,6 +161,4 @@ test('DES-MNU-1 DES-ALL-3: compiled editors offer drawn controls recursively and
    }
    if (!reset) buildEditor();
   }
-  assert.deepEqual(errors,[]);await bounded(context.close(),'context close');
- }finally{if(browser)await bounded(browser.close(),'browser close');if(vite)await bounded(vite.close(),'vite close');delete globalThis.__drawEditor;rmSync(tmp,{recursive:true,force:true});}
-});
+}));

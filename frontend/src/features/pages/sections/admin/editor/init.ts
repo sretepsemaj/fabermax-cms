@@ -105,7 +105,7 @@ function selectSection(editor: HTMLElement, id: string): void {
 		item.classList.toggle('border-[var(--site-color-text)]', active);
 		item.classList.toggle('shadow-sm', active);
 		item.classList.toggle('border-[var(--site-color-border-soft)]', !active);
-		item.setAttribute('aria-expanded', active ? 'true' : 'false');
+		(item.querySelector('[data-story-toggle]') ?? item).setAttribute('aria-expanded', active ? 'true' : 'false');
 	});
 	editor.querySelectorAll('[data-section-editor-card]').forEach((card) => {
 		const active = (card as HTMLElement).dataset.sectionId === id;

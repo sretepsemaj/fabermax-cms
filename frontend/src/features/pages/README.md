@@ -17,6 +17,8 @@ The new-write projection never runs on public input. Backend policy remains auth
 Classic pickers, forms and serialized content are unchanged. Title and four-picture guards
 still run on whole-page edits. No diagnostic requests or notices were added.
 
+DES-CRD-1: `sections/admin/editor/storyCard.ts` keeps one numbered disclosure with the existing move/delete buttons. `slot.ts` builds Picture, Words, Button and Look from the filtered story slots and reads their direct field wrappers, without descending into nested list items. `fields.ts` and `slotLink.ts` opt in to story-specific preview sizing and labels; the picker and link behavior are shared. `checks.ts` names invalid story fields by their part headings in the save-error list. `summary.ts` keeps the bar numbered and `init.ts` keeps its expanded state on the disclosure button.
+
 DES-CRD-2/3: `sections/admin/editor/slot.ts` offers Picture size and Picture side on Picture First story cards. Each Same as site removes only its own setting. `PageSectionsEditor.astro` no longer offers a page-wide split; `editor/init.ts` preserves the saved `picture_split` through section operations and submission in both designs.
 
 DES-LNK-1 adds per-paragraph help on Picture First only: paragraphHelp.ts supplies the
