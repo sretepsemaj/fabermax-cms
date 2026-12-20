@@ -9,6 +9,7 @@ import PageContentSection from './PageContentSection.astro';
 import PageEditorActions from './PageEditorActions.astro';
 import ImagesPageHeaderEditor from '../../../templates/media/admin/pageHeaderEditor.astro';
 import ImagesSeoEditor from '../../../templates/media/admin/seoEditor.astro';
+import { storyPalette } from '../../../../siteConfig/core/storyPalette';
 import { loadAdminSiteConfig } from '../../../../siteConfig/admin/ssr';
 import { editorDrawingNotice } from '../../ssr/drawing';
 
@@ -95,6 +96,7 @@ const drawingNotice = await editorDrawingNotice(Astro, siteConfig, page, slotLay
 	class="grid gap-6"
 	method="POST"
 	action="/admin/action/pages/update"
+	data-story-palette={pictureFirst && ['content', 'contact'].includes(page.template) ? JSON.stringify(storyPalette(siteConfig)) : undefined}
 	data-image-template-editor={page.template === 'media' ? '' : undefined}
 	data-picture-first={pictureFirst ? 'true' : undefined}
 >

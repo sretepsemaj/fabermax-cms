@@ -92,6 +92,8 @@ def replace_site_config(
         identity["look"] = "own" if (row.identity_json or {}).get("look") == "own" else "picture_first"
     row.identity_json = identity
     theme = payload.theme.model_dump()
+    if "story_words_colors" not in payload.theme.model_fields_set and "story_words_colors" in (row.theme_json or {}):
+        theme["story_words_colors"] = row.theme_json["story_words_colors"]
     if "fonts" not in payload.theme.model_fields_set:
         theme["fonts"] = (row.theme_json or {}).get("fonts")
     elif payload.theme.fonts is not None:
@@ -137,7 +139,8 @@ def update_site_config(
 
     # Presentation-only import patches must preserve unrelated historical fields.
     # Supplied fonts/palette still pass the same validators above.
-    if normalize_theme:
+    dots_only = payload.theme is not None and payload.theme.model_fields_set == {"story_words_colors"}
+    if normalize_theme and not dots_only:
         row.theme_json = normalize_theme_payload(
             dict(row.theme_json or {}),
             defaults_theme=defaults["theme"],

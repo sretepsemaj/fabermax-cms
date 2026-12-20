@@ -20,6 +20,8 @@ Run the same command without `--write` to check parity. `fonts.py` loads the adj
 using `importlib.resources`, so backend deployments must include the JSON beside the module;
 no deployed frontend tree is needed. `test_look.py` checks this packaging path and parity.
 
+`theme.story_words_colors` stores up to twelve recent, case-normalized story colours in this site's existing JSON. A dots-only PATCH leaves other stored theme keys untouched. Omission preserves dots on PATCH and PUT; an empty list clears them. Malformed historical lists are ignored on read.
+
 | Entry | Purpose |
 |---|---|
 | `__init__.py` | Public service API |

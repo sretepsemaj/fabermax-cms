@@ -11,6 +11,7 @@ import type { Library, LibraryImage, LibraryDocument } from '../../library.ts';
 import { checkContent } from '../template-contract.ts';
 import { contentStoryTemplate, type ContentStoryContent } from './index.ts';
 
+import { wordClasses } from './words.ts';
 import { inlineHtml, bodyHtml, contentLink, renderTextSections } from './text.ts';
 export { safeAddress } from './text.ts';
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
@@ -51,7 +52,7 @@ const sceneLookStyles = `@media (height > 500px) {
 }`;
 
 /** Render validated story data without reading originals.
- * @clause DES-CNT-1, DES-CNT-2, DES-CON-2, DES-CRD-2, DES-CRD-3, DES-LNK-1, DES-ORD-1, DES-PRT-2, DES-SCR-1, DES-SUB-1, DES-TPL-1, DES-TPL-3, DES-TPL-4, DES-TTL-1
+ * @clause DES-CNT-1, DES-CNT-2, DES-CON-2, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-LNK-1, DES-ORD-1, DES-PRT-2, DES-SCR-1, DES-SUB-1, DES-TPL-1, DES-TPL-3, DES-TPL-4, DES-TTL-1
  */
 export async function renderContentStory(site: SkinSite, library: Library, content: ContentStoryContent, imageUrl: (image: LibraryImage) => string, documentUrl: (document: LibraryDocument) => string, currentPath?: string, options?: PageOptions): Promise<string> {
   const errors = checkContent(contentStoryTemplate, content);
@@ -59,6 +60,7 @@ export async function renderContentStory(site: SkinSite, library: Library, conte
   const title = esc(text(content.title, 'title')), intro = optional(content.intro, 'intro');
   const link = contentLink(library, documentUrl);
   if (content.sections.length > 4) throw Error('Content: sections must contain zero to four pictures');
+  const wordRules = new Set<string>();
   let hasSceneLook = false;
   const scenes = Array.from(content.sections).map((value, i) => {
     const f = `sections[${i}]`, s = object(value, f);
@@ -74,7 +76,7 @@ export async function renderContentStory(site: SkinSite, library: Library, conte
     const size = s.picture_size === 'half' || s.picture_size === 'larger' ? ` c-size-${s.picture_size}` : '';
     const side = s.picture_side === 'left' || s.picture_side === 'right' ? ` c-${s.picture_side}` : '';
     if (size || side) hasSceneLook = true;
-    return `<section class="g-track c-track${size}${side}"><div class="g-stage"><figure class="g-photo"><img src="${esc(src)}" width="${image.width}" height="${image.height}" alt="${esc(image.alt)}"></figure><div class="g-words"><p class="g-eyebrow">${esc(label)}</p>${heading}<div class="c-body">${body}</div>${s.link === undefined ? '' : `<p class="g-ask">${link(s.link, `${f}.link`)}</p>`}</div></div></section>`;
+    return `<section class="g-track c-track${size}${side}${wordClasses(s, wordRules)}"><div class="g-stage"><figure class="g-photo"><img src="${esc(src)}" width="${image.width}" height="${image.height}" alt="${esc(image.alt)}"></figure><div class="g-words"><p class="g-eyebrow">${esc(label)}</p>${heading}<div class="c-body">${body}</div>${s.link === undefined ? '' : `<p class="g-ask">${link(s.link, `${f}.link`)}</p>`}</div></div></section>`;
   });
   const photo = (id: string) => {
     const image = library.images.find(im => im.id === id);
@@ -101,6 +103,6 @@ export async function renderContentStory(site: SkinSite, library: Library, conte
   const titleOff = content.show_page_header === false;
   const emptyTitle = titleOff && !content.navigation?.length && !content.intro?.trim();
   const half = content.picture_split === 'half';
-  const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Content + (titleOff ? hiddenTitleStyles : '') + (half ? halfSplitStyles : '') + (hasSceneLook ? sceneLookStyles : ''));
+  const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Content + (titleOff ? hiddenTitleStyles : '') + (half ? halfSplitStyles : '') + (hasSceneLook ? sceneLookStyles : '') + [...wordRules].join('\n'));
   return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${css}</style></head><body class="g-body c-page${half ? ' c-half' : ''}">${sharedHeader(site,currentPath)}<section class="s-title${emptyTitle ? ' s-title-empty' : ''}"><h1${titleOff || content.navigation !== undefined ? ' class="s-hidden"' : ''}>${title}</h1>${renderContentNavigation(content.navigation)}${content.intro === undefined || (titleOff && !content.intro.trim()) ? '' : `<p>${intro}</p>`}</section><main>${main}</main>${sharedFooter(site)}<script>${scrollScript()}</script></body></html>`, options);
 }

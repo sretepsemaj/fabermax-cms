@@ -12,8 +12,9 @@ status: current
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
 | `contact.ts` | Current | DES-CNT-1, DES-LNK-1, DES-PRT-2, DES-SUB-1, DES-TPL-1, DES-TPL-3 | Contact renderer |
-| `index.ts` | Current | DES-CON-2, DES-CRD-3, DES-TPL-4, DES-TTL-1 | Public declarations and rendering |
-| `story.ts` | Current | DES-CNT-1..2, DES-CON-2, DES-CRD-2..3, DES-LNK-1, DES-ORD-1, DES-PRT-2, DES-SCR-1, DES-SUB-1, DES-TPL-1, DES-TPL-3..4, DES-TTL-1 | Story renderer |
+| `index.ts` | Current | DES-CON-2, DES-CRD-3..4, DES-TPL-4, DES-TTL-1 | Public declarations and rendering |
+| `story.ts` | Current | DES-CNT-1..2, DES-CON-2, DES-CRD-2..4, DES-LNK-1, DES-ORD-1, DES-PRT-2, DES-SCR-1, DES-SUB-1, DES-TPL-1, DES-TPL-3..4, DES-TTL-1 | Story renderer |
+| `words.ts` | Current | DES-CRD-4 | Scene-local alignment, scaled responsive word sizes and explicit ink (including inline links); only selected rules are emitted |
 | `text.ts` | Current | DES-CNT-1..2, DES-CON-2, DES-LNK-1, DES-TPL-3 | Shared validated text/link rendering and exact blank-line paragraph splitting |
 
 `picture_split: "half"` adds a story-local body class and equal-width scene grids on sideways/laptop screens taller than 500px. Picture order, image fit, text line caps and motion are retained. Absence and `picture_larger` emit neither class nor CSS.

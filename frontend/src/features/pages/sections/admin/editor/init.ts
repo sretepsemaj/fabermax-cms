@@ -4,6 +4,7 @@ import { pickerChoice, renderPicker, updatePickerDetails } from './picker';
 import { inputValue, readSections, registryData, sectionId } from './read';
 import { refreshSummaries } from './summary';
 import { buildSlotEditors, handleSlotListClick, readSlotContent, type LayoutGuide } from './slot';
+import { refreshStoryDots } from './storyColors';
 import { handleOrionClick, type OrionHandlers } from './orion';
 import { handleAskClick, initAskOrion, type AskHandlers } from './ask';
 import { bindSaveChecks, checkChangedField } from './checks';
@@ -265,6 +266,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			const removed = undo ? removedSections.get(undo) : undefined;
 			if (undo && removed) {
 				undo.replaceWith(removed);
+				refreshStoryDots(removed, editor);
 				updateMoveButtons(editor);
 				refreshSummaries(editor);
 				sync(editor);
