@@ -5,6 +5,8 @@ from typing import Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.story_colors import story_color_list
+
 
 class _SiteConfigValue(BaseModel):
     # Nested request objects: an unknown or misspelled field, such as an old
@@ -217,6 +219,9 @@ class SiteThemeScale(_SiteConfigValue):
 
 
 class SiteTheme(_SiteConfigValue):
+    story_words_colors: list[str] | None = Field(default=None, exclude_if=lambda value: value is None)
+    _check_story_colors = field_validator("story_words_colors", mode="before")(story_color_list)
+
     preset_key: str | None = None
     fonts: SiteThemeFonts | None = None
     colors: SiteThemeColors | None = None

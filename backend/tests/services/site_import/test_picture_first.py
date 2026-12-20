@@ -37,7 +37,7 @@ def test_import_omits_picture_split_even_after_template_validation(db):
         for content in contents:
             assert "picture_split" not in content
             for section in content["sections"]:
-                assert {"picture_size", "picture_side"}.isdisjoint(section.get("settings", {}))
+                assert {"picture_size", "picture_side", "words_size", "words_align", "words_color"}.isdisjoint(section.get("settings", {}))
 
 
 def test_only_identical_home_slideshow_is_merged():

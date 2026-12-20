@@ -6,6 +6,7 @@ import { escapeHtml, imageFields, mediaLabel, uploadCollection, uploadMediaRole 
 import { paragraphField, paragraphHelpHtml } from './paragraphHelp';
 import { orionChangeHtml } from './orion';
 import { linkFieldHtml, linkHref, type SitePage } from './slotLink';
+import { bindStoryColors, storyColorField } from './storyColors';
 import { arrangeStoryBar, storyLayout, storyPart } from './storyCard';
 import { pictureCapacityFull } from './pictureLimit';
 import { sectionDraws, type DrawFields } from '../../../../../designs/picture-first/draws';
@@ -123,7 +124,10 @@ function storyLook(settings: Record<string, unknown>): string {
 		return `<label class="grid gap-1 text-sm font-semibold">${name}<select class="${field} font-normal" data-story-choice="${key}">${options}</select></label>`;
 	};
 	return select('Picture size', 'picture_size', { half: 'Half and half', larger: 'Picture larger' })
-		+ select('Picture side', 'picture_side', { left: 'Left', right: 'Right' });
+		+ select('Picture side', 'picture_side', { left: 'Left', right: 'Right' })
+		+ select('Words line up', 'words_align', { left: 'Left', center: 'Centre' })
+		+ select('Words size', 'words_size', { smaller: 'Smaller', normal: 'Normal', larger: 'Larger' })
+		+ storyColorField(settings.words_color);
 }
 
 export function slotEditorHtml(content: SlotContent, options: SlotEditorOptions, guide: LayoutGuide = {}, settings: Record<string, unknown> = {}, layout = ''): string {
@@ -181,6 +185,7 @@ export function buildSlotEditors(root: ParentNode, options: Omit<SlotEditorOptio
 			content.slots = drawnSlots(content.slots ?? [], fields);
 		}
 		mount.innerHTML = slotEditorHtml(content, options, guide, parsed(card?.dataset.sectionSettings), layout);
+		bindStoryColors(mount);
 		mount.dataset.slotBuilt = '';
 		numberListItems(mount);
 	});
@@ -274,7 +279,7 @@ export function readSectionSettings(card: Element): Record<string, unknown> {
 	const settings: Record<string, unknown> = parsed((card as HTMLElement).dataset.sectionSettings);
 	const look = card.querySelector<HTMLSelectElement>('[data-slot-variant]');
 	if (look) settings.variant = look.value;
-	card.querySelectorAll<HTMLSelectElement>('select[data-story-choice]').forEach(select => {
+	card.querySelectorAll<HTMLSelectElement | HTMLInputElement>('[data-story-choice]').forEach(select => {
 		const key = select.dataset.storyChoice!;
 		if (select.value) settings[key] = select.value;
 		else delete settings[key];

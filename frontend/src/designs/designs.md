@@ -44,7 +44,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 2 Current, 2 Planned |
-| [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4 | 3 Current, 1 Planned |
+| [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4 | 4 Current |
 
 ## Screens
 
@@ -1352,4 +1352,4 @@ with what is behind them, the card MUST say so beside the choice and MUST still 
 click away keep a site looking like one site, the picker is there when someone wants a colour of
 their own, and the warning stops words nobody can read.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections`; `frontend/src/designs/picture-first/templates/content/index.ts` `StorySection`; `frontend/src/designs/picture-first/templates/content/words.ts` `wordClasses`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; frontend/src/features/pages/sections/admin/editor/slot.ts (storyLook, readSectionSettings) and storyColors.ts (site dots, native picker and contrast warning); frontend/src/features/siteConfig/core/storyPalette.ts (site palette and scene wall); backend/app/schemas/story_colors.py, site_config.py and page_content/slot_section.py (strict saved choices); backend/app/services/site_config/commands.py and _serializers.py (tenant settings writes and historical reads) · Spans: `frontend/src/features/pages`, `frontend/src/features/siteConfig`, `backend/app/schemas`, `backend/app/services/site_config` · Verified by: `frontend/tests/designs/picture-first/story-words.test.mjs` (responsive wording and untouched neighbour, both templates and looks); `frontend/tests/features/pages/admin/story-words.test.mjs` (compiled card, warning, save, reload and reused dots); `backend/tests/schemas/page_content/test_story_choices.py`, `backend/tests/services/cms_pages/test_story_choice_saves.py`, `backend/tests/services/site_config/test_story_words_colors.py` and `backend/tests/services/site_import/test_picture_first.py` (validation, publication, export, isolated site lists and importer omission).

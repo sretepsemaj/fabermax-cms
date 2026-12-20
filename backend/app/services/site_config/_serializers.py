@@ -12,6 +12,7 @@ from app.schemas.site_config import (
     SiteSeoDefaults,
     SiteThemeRead,
 )
+from app.schemas.story_colors import story_color_list
 from app.services.site_config._defaults import default_site_config
 from app.services.site_config.palette import (
     palette_from_site_colors,
@@ -132,7 +133,15 @@ def normalize_theme_payload(
         from_palette = site_colors_from_palette(palette)
         page, button = from_palette["page"], from_palette["button"]
 
+    # Malformed historical dot lists do not prevent reading or editing the site.
+    story_colors = {}
+    if "story_words_colors" in raw_theme:
+        try:
+            story_colors["story_words_colors"] = story_color_list(raw_theme["story_words_colors"])
+        except ValueError:
+            pass
     return {
+        **story_colors,
         "preset_key": _string(raw_theme.get("preset_key")),
         "fonts": {
             "primary": pick(raw_fonts, default_fonts, "primary"),

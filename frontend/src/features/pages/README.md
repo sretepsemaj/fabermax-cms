@@ -21,6 +21,8 @@ DES-CRD-1: `sections/admin/editor/storyCard.ts` keeps one numbered disclosure wi
 
 DES-CRD-2/3: `sections/admin/editor/slot.ts` offers Picture size and Picture side on Picture First story cards. Each Same as site removes only its own setting. `PageSectionsEditor.astro` no longer offers a page-wide split; `editor/init.ts` preserves the saved `picture_split` through section operations and submission in both designs.
 
+DES-CRD-4: `slot.ts` reads explicit alignment, size and colour with the picture controls. `editor/storyColors.ts` keeps a story’s colour separate from the site’s recent dots, using the existing site-config PATCH and palette contrast function. Undo restores the section with the current dots. A low-contrast warning does not enter the form’s validation path.
+
 DES-LNK-1 adds per-paragraph help on Picture First only: paragraphHelp.ts supplies the
 sentence to generated slot controls (including nested list templates), typed legacy
 controls and the server-rendered media introduction. It reuses the same design flag;

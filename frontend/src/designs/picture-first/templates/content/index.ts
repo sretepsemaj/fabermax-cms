@@ -12,12 +12,15 @@ export type Link = { label: string } & (
 );
 /**
  * Short body preferred (long imported prose is preserved), library image ID; alternating sides.
- * @clause DES-CRD-3, DES-TPL-4
+ * @clause DES-CRD-3, DES-CRD-4, DES-TPL-4
  */
 export type StorySection = {
   heading?: string; body: string; image: string; link?: Link;
   picture_size?: 'half' | 'larger';
   picture_side?: 'left' | 'right';
+  words_align?: 'left' | 'center';
+  words_size?: 'smaller' | 'normal' | 'larger';
+  words_color?: string;
 } & (
   | { number: number; eyebrow?: never }
   | { eyebrow: string; number?: never }

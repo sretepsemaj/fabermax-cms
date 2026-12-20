@@ -33,10 +33,11 @@ export async function updateAdminSiteConfig(
 
 export async function patchAdminSiteConfig(
 	payload: Partial<SiteConfigReplacePayload>,
-	options: BaseOptions = {},
+	options: BaseOptions & Pick<RequestInit, 'keepalive'> = {},
 ): Promise<SiteConfig> {
 	const data = await apiFetch<unknown>('/admin/v1/site-config', {
 		method: 'PATCH',
+		keepalive: options.keepalive,
 		body: JSON.stringify(payload),
 		headers: {
 			'Content-Type': 'application/json',
