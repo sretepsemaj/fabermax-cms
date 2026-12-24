@@ -6,7 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import assert from 'node:assert/strict';
 
-export async function documents(data, root = fileURLToPath(new URL('../../../', import.meta.url)), record = () => {}) {
+import { legacyDefaultHome } from './legacy-home.ts';
+
+export async function documents(data, reference, record = () => {}) {
+  const root = reference ?? fileURLToPath(new URL('../../../', import.meta.url));
+  const compare = (path, html) => !reference && path === '/' ? legacyDefaultHome(html) : html;
   const cacheDir = mkdtempSync(join(tmpdir(), 'pf-keep-'));
   const server = await createServer({root, base:'/folio/', envFile:false, configFile:false, cacheDir, server:{middlewareMode:true, watch:null, ws:false, hmr:false}});
   try {
@@ -25,12 +29,14 @@ export async function documents(data, root = fileURLToPath(new URL('../../../', 
         const input={...s,path,href,imageUrl:href};
         const drawn = path==='/absent'?{kind:'page',html:renderNotFound(input)}:await renderSitePage(input);
         assert.equal(drawn.kind,'page',drawn.reason);
-        record(`${mode} site ${path}`, drawn.html);
-        out[`${mode} site ${path}`]=hash(drawn.html);
+        const live = compare(path, drawn.html);
+        record(`${mode} site ${path}`, live);
+        out[`${mode} site ${path}`]=hash(live);
         const exported=await drawPictureFirstExport(s,path,'https://fixture.test'+href(path));
         assert.equal(exported.status,path==='/absent'?404:200);
-        record(`${mode} export ${path}`, exported.html);
-        out[`${mode} export ${path}`]=hash(exported.html);
+        const snapshot = compare(path, exported.html);
+        record(`${mode} export ${path}`, snapshot);
+        out[`${mode} export ${path}`]=hash(snapshot);
       }
     }
     return out;

@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { legacyDefaultHome } from '../legacy-home.ts';
 import { baseHome, baseMedia, assertDocument } from '../navigation-base.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -62,5 +63,5 @@ test('DES-TPL-1: Home, index, category and picture preserve pre-edit markup, con
   assert.equal(documents[1], await baseMedia.renderMediaIndex(site, library, { title: 'Studies', categories: library.images.slice(0, 3).map(i => ({ name: i.title, path: '/work/' + i.id, image: i.id })) }, imageUrl));
   assertDocument(documents[2], await baseMedia.renderMediaCategory(site, library, { title: 'Studies', category: 'studies' }, imageUrl, () => '/contact'));
   assertDocument(documents[3], await baseMedia.renderMediaPiece(site, library, { image: library.images[1].id, backLabel: 'Studies', backPath: '/work' }, imageUrl, (i: { id: string }) => '/work/' + i.id, () => '/contact'));
-  assert.deepEqual(documents.map(html => createHash('sha256').update(html).digest('hex')), completeGolden);
+  assert.deepEqual(documents.map((html, i) => createHash('sha256').update(i === 0 ? legacyDefaultHome(html) : html).digest('hex')), completeGolden);
 });

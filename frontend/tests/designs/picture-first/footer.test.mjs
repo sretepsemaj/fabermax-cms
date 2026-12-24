@@ -6,25 +6,14 @@ import { join, resolve } from 'node:path';
 import { createServer } from 'vite';
 import { astro, start } from '../../support/picture-first-copies.mjs';
 import { chromium } from 'playwright';
-import { lookFixture } from './look-fixture.mjs';
+import { footerFixture as fixture } from './footer-fixture.mjs';
 import { bounded } from './screens/screen-helper.ts';
 import { TESTED_SIZES } from '../../../src/designs/picture-first/screens/screens.ts';
 import { renderSitePage } from '../../../src/designs/picture-first/site.ts';
 
-function fixture() {
-  const d = lookFixture('picture-first');
-  Object.assign(d.site.identity,{logo_path:'/media/logo.svg',logo_alt_text:'Studio logo',look:'picture_first'});
-  d.footer = {enabled:true,layout_preset:'compact',content_width:'site',text_direction:'ltr',show_site_name:true,show_logo:true,
-    brand_layout:'inline',logo_max_height:'sm',show_page_links:true,show_custom_links:true,link_layout:'inline',
-    show_top_border:true,border_thickness:'medium',show_copyright:true,show_tagline:true,show_social_links:true,
-    content:{tagline:'Footer only',copyright:{mode:'custom',text:'Made by {site_name}'},
-      custom_links:[{id:'a',label:'Notes <1>',href:'/about?q=1#notes',target:'self'},{id:'z',label:'Outside',href:'https://outside.test',target:'blank'}],
-      social_links:[{id:'s',platform:'social',label:'Studio online',href:'/contact'}]}};
-  return d;
-}
-const foot = html => html.match(/<footer\b[^]*?<\/footer>|<nav class="h-foot"[^]*?<\/nav>/)?.[0] ?? '';
+const foot = html => html.match(/<footer\b[^]*?<\/footer>/)?.[0] ?? '';
 
-test('DES-FTR-1 DES-FTR-2: full footer settings survive both public adapter paths', {timeout:20000}, async () => {
+test('DES-FTR-1 DES-FTR-3: full footer settings survive both public adapter paths', {timeout:20000}, async () => {
   const h = await start(false);
   try {
     const d = fixture();
@@ -36,13 +25,13 @@ test('DES-FTR-1 DES-FTR-2: full footer settings survive both public adapter path
         assert.equal(response.status,200);
         const f = foot(await response.text());
         assert.ok(f.includes('Studio online') && f.includes('Notes &lt;1&gt;'));
-        assert.equal(f.includes('Footer only'),path !== '/');
+        assert.ok(f.includes('Footer only'));
       }
     }
   } finally { await h.close(); }
 });
 
-test('DES-FTR-1 DES-FTR-2: complete snapshots, prefixes, toggles and edits to the preserved preset', async t => {
+test('DES-FTR-1 DES-FTR-3: complete snapshots, prefixes, toggles and edits to the preserved preset', async t => {
   t.mock.timers.enable({apis:['Date'],now:new Date('2030-06-15')});
   const tmp = mkdtempSync(join(tmpdir(),'footer-export-'));
   const vite = await createServer({root:resolve(import.meta.dirname,'../../..'),configFile:false,envFile:false,base:'/folio/',cacheDir:tmp,server:{middlewareMode:true,watch:null,hmr:false,ws:false}});
@@ -60,9 +49,9 @@ test('DES-FTR-1 DES-FTR-2: complete snapshots, prefixes, toggles and edits to th
         assert.ok(!f.includes('Unsafe URL'));
         assert.match(f,/href="https:\/\/outside.test" target="_blank" rel="noopener noreferrer"/);
         assert.ok(f.includes('Notes &lt;1&gt;'));
-        assert.equal(f.includes('src="/folio/media/logo.svg"'),path !== '/');
-        assert.equal(f.includes('Made by quiet studio'),path !== '/');
-        assert.equal(f.includes('Footer only'),path !== '/');
+        assert.ok(f.includes('src="/folio/media/logo.svg"'));
+        assert.ok(f.includes('Made by quiet studio'));
+        assert.ok(f.includes('Footer only'));
         assert.ok(!f.includes(d.site.identity.tagline));
       }
     }
@@ -87,21 +76,27 @@ test('DES-FTR-1 DES-FTR-2: complete snapshots, prefixes, toggles and edits to th
       for (const enabled of [false,true]) {
         d.footer.enabled=enabled;
         const f=foot((await renderSitePage({...d,path:'/'})).html);
-        assert.equal(f.includes('Studio online'),enabled);assert.equal(Boolean(f),enabled);assert.doesNotMatch(f,/<img|Footer only|quiet studio/);
+        assert.equal(f.includes('Studio online'),enabled);assert.equal(Boolean(f),enabled);assert.equal(f,foot((await renderSitePage({...d,path:'/about'})).html));
       }
     }
   } finally { await vite.close(); rmSync(tmp,{recursive:true,force:true}); }
 });
 
-test('DES-FTR-1 DES-FTR-2: visible geometry at five screens and both motion preferences without JavaScript', {timeout:180000}, async () => {
+test('DES-FTR-1 DES-FTR-3: visible geometry at five screens and both motion preferences without JavaScript', {timeout:180000}, async () => {
   const browser = await chromium.launch({timeout:10000});
   try {
     const d = fixture();
     for (const size of TESTED_SIZES) for (const reducedMotion of ['reduce','no-preference']) {
       const ctx = await bounded(browser.newContext({viewport:size,reducedMotion,javaScriptEnabled:false}));
       try {
-        await ctx.route('**/*', route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"/>'}));
+        await ctx.route('**/*', route=>{
+          const path = new URL(route.request().url()).pathname;
+          if (path === '/') return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Fixture</title>'});
+          if (/^\/media\/(?:logo|study-[0-5])\.svg$/.test(path)) return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"/>'});
+          return route.fulfill({status:404,body:''});
+        });
         const page = await bounded(ctx.newPage());page.setDefaultTimeout(3000);
+        await page.goto('https://images.test/',{timeout:5000});
         const layouts = ['minimal','brand-links-copyright','columns','centered','compact','columns_v2','centered_v2','brand_navigation'];
         for (const [i,layout_preset] of layouts.entries()) for (const home of [false,true]) {
           const stacked = Boolean(i%2), height = [28,36,48][i%3], border=i%4;
@@ -109,7 +104,7 @@ test('DES-FTR-1 DES-FTR-2: visible geometry at five screens and both motion pref
             text_direction:stacked?'rtl':'ltr',link_layout:['inline','columns','stacked'][i%3],content_width:['site','wide','full'][i%3],border_thickness:['none','thin','medium','thick'][border],show_top_border:i!==4});
           const {html} = await renderSitePage({...d,path:home?'/':'/about',imageUrl:path=>'https://images.test'+path});
           await page.setContent(html,{timeout:5000});
-          const root=page.locator(home?'.h-foot':'.s-foot');
+          const root=page.locator('footer.s-foot');
           const box=selector=>root.locator(selector).boundingBox();
           assert.ok(await root.isVisible());
           assert.equal(await root.getByRole('link',{name:'Outside',exact:true}).count(),1);
@@ -120,7 +115,6 @@ test('DES-FTR-1 DES-FTR-2: visible geometry at five screens and both motion pref
           const group=await box('[data-pf-footer-page-links]'), custom=await box('[data-pf-footer-custom-links]');
           if (i%3===1 && size.width>=820) assert.ok(Math.abs(group.y-custom.y)<1);
           if (i%3===2) {const a=await box('[data-pf-footer-page-links] a:first-child'),b=await box('[data-pf-footer-page-links] a:nth-child(2)');assert.ok(b.y>=a.y+a.height);}
-          if (home) {assert.equal(await root.locator('img,.s-name,p').count(),0);continue;}
           const logo=await box('img'), name=await box('.s-name');
           assert.equal(logo.height,height*(layout_preset==='brand_navigation'?2:1));
           assert.ok(stacked ? name.y>=logo.y+logo.height : Math.abs(logo.y+logo.height/2-name.y-name.height/2)<1);
@@ -140,7 +134,7 @@ test('DES-FTR-1 DES-FTR-2: visible geometry at five screens and both motion pref
                 const rect = el.getBoundingClientRect(), style = getComputedStyle(el);
                 return style.direction === 'ltr' ? rect.right - parseFloat(style.paddingRight) : rect.left + parseFloat(style.paddingLeft);
               });
-              const last = await page.locator('[data-pf-footer-page-links] a').last().boundingBox();
+              const last = await page.locator('footer [data-pf-footer-page-links] a').last().boundingBox();
               const end = text_direction === 'ltr' ? last.x + last.width : last.x;
               assert.ok(Math.abs(end - gutterEdge) < 1, `${path} ${text_direction}: last link ends at ${end}, gutter at ${gutterEdge}`);
             }

@@ -19,7 +19,8 @@ test('DES-SCR-1 DES-TPL-1: actual documents at ten screen/motion cases and no Ja
       await bounded(ctx.route('**/*', async r => {
         const path = new URL(r.request().url()).pathname;
         if (path === '/') return bounded(r.fulfill({contentType:'text/html',body:html}), 'document delivery');
-        return bounded(r.fulfill({contentType:'image/svg+xml',body:await bounded(readFile(new URL('.'+path,import.meta.url)), 'image read')}), 'image delivery');
+        const body = await bounded(readFile(new URL('.'+path,import.meta.url)), 'image read').catch(() => null);
+        return bounded(r.fulfill(body ? {contentType:'image/svg+xml',body} : {status:404,body:''}), 'image delivery');
       }), 'routing');
     };
     await bounded(page.addInitScript(() => {
@@ -35,11 +36,11 @@ test('DES-SCR-1 DES-TPL-1: actual documents at ten screen/motion cases and no Ja
       const state=await bounded(p.evaluate(()=>{
         const visible=(e:Element)=>{for(let n:Element|null=e;n;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||+s.opacity===0)return false;}return true;};
         const img=[...document.querySelectorAll('img')].find(visible)!;
-        const rects=[...document.querySelectorAll('.h-head,.h-foot,.h-head a,.h-head p,.h-foot a,img,.g-words')].filter(visible).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.right,r.bottom,r.width,r.height];});
-        return {width:Number(img.getAttribute('width')),height:Number(img.getAttribute('height')),alt:img.alt,title:document.querySelector('h2')!.textContent,rects,scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],heightPage:document.querySelector('.h-page')!.getBoundingClientRect().height};
+        const rects=[...document.querySelectorAll('.h-head,.h-head a,.h-head p,.h-stage img,.g-words')].filter(visible).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.right,r.bottom,r.width,r.height];});
+        return {width:Number(img.getAttribute('width')),height:Number(img.getAttribute('height')),alt:img.alt,title:document.querySelector('h2')!.textContent,rects,scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],heightPage:document.querySelector('.h-page')!.getBoundingClientRect().height,footer:document.querySelector('footer.s-foot')!.getBoundingClientRect().toJSON()};
       }), 'Home geometry');
       assert.equal(state.width,expected.width);assert.equal(state.height,expected.height);assert.equal(state.alt,expected.alt);assert.equal(state.title,expected.title);
-      assert.equal(state.heightPage,size.height);assert.ok(state.scroll[0]<=size.width && state.scroll[1]<=size.height);
+      assert.equal(state.heightPage,size.height);assert.ok(state.scroll[0]<=size.width && state.footer.top===size.height && state.footer.height>0 && state.scroll[1]>=state.footer.bottom-1);
       for(const [x,y,right,bottom,w,h] of state.rects) assert.ok(x>=0&&y>=0&&right<=size.width+1&&bottom<=size.height+1&&w>0&&h>0);
     };
     for(const count of [1,2,3,6]) {

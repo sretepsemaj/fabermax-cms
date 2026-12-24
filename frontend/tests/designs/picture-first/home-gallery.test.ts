@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { renderSitePage } from '../../../src/designs/picture-first/site.ts';
 import { renderMediaIndex } from '../../../src/designs/picture-first/templates/media/index.ts';
 import { fromCms } from '../../../src/designs/picture-first/cms.ts';
+import { legacyDefaultHome } from './legacy-home.ts';
 import { baseSite, assertDocument } from './navigation-base.ts';
 import { fixture, own, strip, at, html, slides, emptyGallery, emptyPath, emptyTitle, emptyIntro, children, decode } from './home-gallery-fixture.ts';
 
@@ -19,7 +20,7 @@ test('DES-TPL-1 DES-CMS-2: complete base Featured, pictured index and category b
       assert.equal(hash(original.html), '451d273d86eda0a10ea7c0d2836b11db69cb6dbf5cafb7370283372ced9dc5a0');
       assert.equal(hash(document), '0ea9d3e79531bdb0536655d5e1aa88015b3331d3f39b4532a9881dd62410967b');
       assertDocument(document, original.html);
-    } else assert.equal(hash(document), digest);
+    } else assert.equal(hash(path === '/' ? legacyDefaultHome(document) : document), digest);
   }
   const data = structuredClone(fixture); at(data, '/').content.sections.unshift(strip([]));
   assert.equal(await html(data, '/'), await html(fixture, '/'));

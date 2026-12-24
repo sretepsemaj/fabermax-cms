@@ -47,7 +47,7 @@ or an area to go to its rules below.
 |                             | [Each site's own look](#each-sites-own-look)                  | 3 | 3 | 0  | 0 |
 |                             | [Every setting honoured](#every-setting-honoured)             | 2 | 1 | 1  | 0 |
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
-|                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 6 | 1  | 0 |
+|                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
 |                             | [Story card](#story-card)                                     | 5 | 4 | 1  | 0 |
 
@@ -627,7 +627,7 @@ Written in [designs.md, Header, footer and menu](frontend/src/designs/designs.md
 | <a id="des-hdr-2"></a>[DES-HDR-2](frontend/src/designs/designs.md#des-hdr-2) | `8773e8f614cc` | Current | The header follows every header setting. | [measuredHeader](frontend/src/designs/picture-first/parts/header/index.ts), [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [homeHeader](frontend/src/designs/picture-first/parts/header/index.ts), [applyHeaderStyles](frontend/src/designs/picture-first/parts/header/settings.ts) |
 | <a id="des-ftr-1"></a>[DES-FTR-1](frontend/src/designs/designs.md#des-ftr-1) | `6d4fd4be3c87` | Current | The footer follows every footer setting. | [sharedFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [footerStyles](frontend/src/designs/picture-first/parts/footer/index.ts), [configuredStyles](frontend/src/designs/picture-first/parts/footer/configured-styles.ts) |
 | <a id="des-ftr-2"></a>[DES-FTR-2](frontend/src/designs/designs.md#des-ftr-2) | `617c5646a8dd` | Superseded by DES-FTR-3 | — | — |
-| <a id="des-ftr-3"></a>[DES-FTR-3](frontend/src/designs/designs.md#des-ftr-3) | `a0dbf55b11bc` | Planned | Home has the same footer as every other page. | — |
+| <a id="des-ftr-3"></a>[DES-FTR-3](frontend/src/designs/designs.md#des-ftr-3) | `c24b9274ace0` | Current | Home has the same footer as every other page. | [sharedFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [homeRowSpace](frontend/src/designs/picture-first/parts/footer/index.ts), [rowSpace](frontend/src/designs/picture-first/parts/footer/styles.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [renderOwnHome](frontend/src/designs/picture-first/templates/home/own.ts), [renderDoorways](frontend/src/designs/picture-first/templates/home/doors.ts) |
 | <a id="des-mnu-1"></a>[DES-MNU-1](frontend/src/designs/designs.md#des-mnu-1) | `b920959f27f4` | Current | Home is in the menu only when the owner puts it there. | [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [measuredHeader](frontend/src/designs/picture-first/parts/header/index.ts) |
 | <a id="des-mnu-2"></a>[DES-MNU-2](frontend/src/designs/designs.md#des-mnu-2) | `b8e159e06d06` | Current | Pages shown under another page can drop down from it. | [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [renderMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [menuStyles](frontend/src/designs/picture-first/parts/menu/styles.ts) |
 | <a id="des-hom-3"></a>[DES-HOM-3](frontend/src/designs/designs.md#des-hom-3) | `683a8ed048c8` | Current | A door's words are centred under its picture. | [renderDoorways](frontend/src/designs/picture-first/templates/home/doors.ts) |
@@ -635,6 +635,7 @@ Written in [designs.md, Header, footer and menu](frontend/src/designs/designs.md
 
 History, newest first:
 
+- 2026-12-24 [DES-FTR-3](#des-ftr-3) Built (fab-fmcms-52, @c24b9274ace0): Place the shared full footer after all three Home presentations without moving their pictures.
 - 2026-12-16 [DES-FTR-1](#des-ftr-1) Built (fab-fmcms-42, @6d4fd4be3c87): Draw the saved footer layout, identity, links, copy and border across page families and exports.
 - 2026-12-16 [DES-FTR-2](#des-ftr-2) Built (fab-fmcms-42, @aa12d51362b1): Use the same footer settings for the compact links beneath every Home variant.
 - 2026-12-16 [DES-HDR-2](#des-hdr-2) Built (fab-fmcms-41, @9f93aa0f8785): Apply measured layouts, branding and menu settings to live and snapshot headers.

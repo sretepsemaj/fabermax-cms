@@ -42,7 +42,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
 | [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 1 Planned, 1 Current |
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
-| [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 6 Current, 1 Planned, 1 Superseded |
+| [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current, 1 Superseded |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 2 Current, 2 Planned |
 | [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 4 Current, 1 Planned |
 
@@ -1158,7 +1158,7 @@ that full footer.
 *Why:* on Joyce's site the operator saw "Joyce Robins Gallery" in every footer but Home's, and
 wants one footer across the whole site.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/footer/index.ts` `sharedFooter`, `homeRowSpace`; `frontend/src/designs/picture-first/parts/footer/styles.ts` `rowSpace`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/home/own.ts` `renderOwnHome`; `frontend/src/designs/picture-first/templates/home/doors.ts` `renderDoorways` · Verified by: `frontend/tests/designs/picture-first/home-footer.test.mjs` (all three Home kinds, same-loader documents and five-screen picture geometry); `frontend/tests/designs/picture-first/footer.test.mjs` (footer settings, geometry, targets and prefixed exports).
 
 ### DES-MNU-1
 

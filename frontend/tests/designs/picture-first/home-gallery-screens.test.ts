@@ -11,7 +11,7 @@ function state() {
   const inside = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; };
   const stage = document.querySelector('.h-stage')!;
   const visible = (e: Element) => alpha(e) > .5 && e.getBoundingClientRect().height > 0;
-  return { overflow: document.documentElement.scrollWidth > innerWidth + 1 || document.documentElement.scrollHeight > innerHeight + 1,
+  return { overflow: document.documentElement.scrollWidth > innerWidth + 1 || Math.abs(document.querySelector('.h-page')!.getBoundingClientRect().height - innerHeight) > 1,
     images: [...stage.querySelectorAll('img')].map(i => ({ alt: i.alt, width: i.width, height: i.height, attrWidth: i.getAttribute('width'), attrHeight: i.getAttribute('height'), loaded: i.complete && i.naturalWidth > 0, alpha: alpha(i), inside: inside(i) })),
     headings: [...stage.querySelectorAll('h2')].filter(visible).map(e => e.textContent), labels: [...stage.querySelectorAll('.g-eyebrow')].filter(visible).map(e => e.textContent),
     empty: [...stage.querySelectorAll('h2,.g-eyebrow')].some(e => visible(e) && !e.textContent?.trim()),
