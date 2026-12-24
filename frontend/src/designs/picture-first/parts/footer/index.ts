@@ -39,7 +39,7 @@ function originalGeometry(s: StoredFooter): boolean {
     && s.link_layout === 'inline' && s.show_top_border && s.border_thickness === 'thin';
 }
 
-/** @clause DES-FTR-1, DES-FTR-2 */
+/** @clause DES-FTR-1 */
 export function footerStyles(site: FooterSite): string {
   return site.footer?.enabled && !originalGeometry(site.footer) ? configuredStyles : '';
 }
@@ -97,5 +97,5 @@ function draw(site: FooterSite, home: boolean): string {
 /** @clause DES-FTR-1, DES-HDR-1, DES-KEEP-1, DES-PKG-1, DES-PRT-1 */
 export function sharedFooter(site: FooterSite): string { return draw(site, false); }
 
-/** @clause DES-FTR-2, DES-KEEP-1, DES-PRT-1 */
+/** @clause DES-KEEP-1, DES-PRT-1 */
 export function homeFooter(site: FooterSite): string { return draw(site, true); }

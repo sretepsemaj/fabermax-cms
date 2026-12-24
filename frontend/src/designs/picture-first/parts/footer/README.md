@@ -15,6 +15,6 @@ The four historical Classic keys share their delivered geometry. The opt-in layo
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
-| `index.ts` | Current | DES-FTR-1..2, DES-HDR-1, DES-KEEP-1, DES-PKG-1, DES-PRT-1 | Settings interpretation, shared/compact HTML and legacy call compatibility |
+| `index.ts` | Current | DES-FTR-1, DES-HDR-1, DES-KEEP-1, DES-PKG-1, DES-PRT-1 | Settings interpretation, shared/compact HTML and legacy call compatibility |
 | `configured-styles.ts` | Current | DES-FTR-1 | Named-screen geometry for settings-driven layouts |
 | `styles.ts` | Current | — | Shared, Home and content-page footer CSS fragments |
