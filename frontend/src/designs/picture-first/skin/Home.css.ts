@@ -1,5 +1,5 @@
 import { shortHomeHeader, homeHeader, homeHeaderTablet, homeHeaderSideways, homeHeaderLaptop } from '../parts/header/styles.ts';
-import { homeFooter, homeFooterTablet, homeFooterSideways } from '../parts/footer/styles.ts';
+import { rowSpace, rowSpaceTablet, afterHome } from '../parts/footer/styles.ts';
 
 const layers = `
 .h-pictures { display: grid; min-width: 0; align-items: center; }
@@ -12,7 +12,7 @@ export default layers + `.h-page { height: 100svh; overflow: hidden; display: gr
 ${homeHeader}
 .h-page .g-stage { position: static; height: auto; min-height: 0; padding: 1rem var(--gx); }
 .h-page .g-photo img { max-height: 50svh; }
-${homeFooter}
+${rowSpace}
 .h-dots { display: flex; gap: 6px; justify-content: center; margin-top: 0.6rem; }
 .h-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
 .h-dots i.on { background: var(--ink); }
@@ -20,7 +20,7 @@ ${homeHeaderTablet}
 @media (--tablet) {
   .h-page .g-photo img { max-height: 56svh; }
 }
-${homeFooterTablet}
+${rowSpaceTablet}
 ${homeHeaderSideways}
 @media (--sideways) {
   .h-page .g-stage { max-width: none; width: 100%; box-sizing: border-box; padding-block: 1.5rem; }
@@ -31,7 +31,7 @@ ${homeHeaderSideways}
 @media (--sideways) {
   .h-dots { justify-content: flex-start; }
 }
-${homeFooterSideways}
+${afterHome}
 ${homeHeaderLaptop}
 @media (--laptop) {
   .h-page .g-photo img { max-height: 72svh; }

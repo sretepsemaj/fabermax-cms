@@ -56,8 +56,8 @@ test('DES-TPL-1: all fragments escape text once, preserve links and active navig
       assert.match(html, /&quot;/);
       assert.match(html, /&#39;/);
       await page.setContent(html);
-      if (key !== 'homeFooter') assert.equal(await page.locator('.s-name').textContent(), text);
-      if (key === 'homeHeader' || key === 'sharedFooter') assert.equal(await page.locator('p').textContent(), text);
+      assert.equal(await page.locator('.s-name').textContent(), text);
+      if (key !== 'sharedHeader') assert.equal(await page.locator('p').textContent(), text);
       if (key !== 'homeHeader') {
         const nav = await page.locator('nav a').evaluateAll(es => es.map(e => ({ label: e.textContent, path: e.getAttribute('href') })));
         assert.deepEqual(nav.slice(0, 2), site.nav);

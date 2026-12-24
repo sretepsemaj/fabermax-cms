@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cpSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync} from 'node:fs';
 import {join,dirname} from 'node:path';
+import {legacyDefaultHome} from './legacy-home.ts';
 import {partDocuments} from './parts-documents.mjs';
 import {fromCms} from '../../../src/designs/picture-first/cms.ts';
 import {homeHeader,sharedHeader,addressLogo} from '../../../src/designs/picture-first/parts/header/index.ts';
@@ -37,7 +38,7 @@ test('DES-PRT-2: complete Vite site and export documents match the untouched bas
         old=old.replace('.h-door { min-width: 0; overflow-wrap: anywhere; }','.h-door { min-width: 0; overflow-wrap: anywhere; text-align: center; }\n.g-body .h-door h2 a { color: inherit; }')
           .replace(/@media \(min-width: 600px\) (\{ \.h-door-list [^\n]+\})/,(_,rule)=>SCREENS.filter(s=>['tablet','sideways'].includes(s.name)).map(s=>`@media ${s.query} ${rule}`).join('\n'));
       }
-      assert.ok(html===old,label+' '+key+' complete composition');
+      assert.ok((path==='/' ? legacyDefaultHome(html) : html)===old,label+' '+key+' complete composition');
     }});
   } finally {rmSync(tmp,{recursive:true,force:true});}
 });

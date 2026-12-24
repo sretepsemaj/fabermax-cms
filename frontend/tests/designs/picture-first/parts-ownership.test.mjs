@@ -104,6 +104,7 @@ test('DES-PRT-2: templates compose chrome and old entry points reference the par
   for (const file of ['home/index','home/own','home/doors','media/index','media/all','content/story','content/contact','not-found']) {
     const source = readFileSync(join(design,'templates',file+'.ts'),'utf8');
     const variant = file.startsWith('home/') ? 'home' : 'shared';
-    for (const part of ['Header','Footer']) assert.ok(source.includes('${'+variant+part+'(site'),file+' composes '+part);
+    assert.ok(source.includes('${'+variant+'Header(site'), file+' composes header');
+    assert.ok(source.includes('${sharedFooter(site'), file+' composes shared footer');
   }
 });
