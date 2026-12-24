@@ -44,7 +44,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current, 1 Superseded |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 2 Current, 2 Planned |
-| [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 4 Current, 1 Planned |
+| [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
 
 ## Screens
 
@@ -1369,4 +1369,4 @@ that is exactly black or white MUST NOT be shown twice. Picking one saves that e
 *Why:* the operator asked for black words on Joyce's About page; the darkest dot was the site's
 text colour, `#272727`, so the saved choice looked no different from before.
 
-Status: Planned
+Status: Current · Implemented by: bindStoryColors (`frontend/src/features/pages/sections/admin/editor/storyColors.ts`) adds missing Black and White dots after the normalized site palette; `frontend/src/designs/picture-first/templates/content/words.ts` consumes the saved words_color unchanged · Spans: `frontend/src/features/pages` · Verified by: `frontend/tests/features/pages/admin/story-words.test.mjs` (compiled content and contact cards, phone and desktop dot order and colours, exact-match omission, warning, action saves, reload and reset without site writes).

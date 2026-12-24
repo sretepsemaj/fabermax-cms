@@ -23,6 +23,8 @@ DES-CRD-2/3: `sections/admin/editor/slot.ts` offers Picture size and Picture sid
 
 DES-CRD-4: `slot.ts` reads explicit alignment, size and colour with the picture controls. `editor/storyColors.ts` keeps a story’s colour separate from the site’s recent dots, using the existing site-config PATCH and palette contrast function. Undo restores the section with the current dots. A low-contrast warning does not enter the form’s validation path.
 
+DES-CRD-5: `storyColors.ts` offers Black and White between the named site dots and recent colours. An exact match in the normalized site palette keeps its site name instead of adding a second dot. Choosing a fixed dot saves only the section’s `words_color`; it does not update the site’s recent colours.
+
 DES-LNK-1 adds per-paragraph help on Picture First only: paragraphHelp.ts supplies the
 sentence to generated slot controls (including nested list templates), typed legacy
 controls and the server-rendered media introduction. It reuses the same design flag;
