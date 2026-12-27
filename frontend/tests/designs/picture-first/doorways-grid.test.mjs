@@ -5,6 +5,7 @@ import {join,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createServer} from 'vite';
 import {chromium} from 'playwright';
+import {legacyDefaultHome} from './legacy-home.ts';
 import {bounded} from './screens/screen-helper.ts';
 
 function fixture(){
@@ -30,7 +31,10 @@ test('DES-HOM-3 DES-HOM-2 DES-GAL-5: strict mapping, one/three doors, header/tit
   for(const own of [false,true])for(const setting of [undefined,'gallery']){
    const d=fixture();if(setting)d.pages[2].content.opens_as=setting;
    if(own)d.pages[0].content.sections=[{id:'empty',type:'slot_section',layout:'slot_section.gallery_strip',content:{values:{photos:[]}}},{id:'own',type:'slot_section',layout:'slot_section.gallery_strip',content:{values:{photos:[{photo:door(0).photo},{photo:door(1).photo,title:'Own',label:'Independent'}]}}}];
-   for(const path of ['/','/work','/work/studies','/work/studies/all','/work/studies/photo-0'])assert.equal(await render(d,path),await render(d,path,base),'full Vite document '+path);
+   for(const path of ['/','/work','/work/studies','/work/studies/all','/work/studies/photo-0']) {
+    const html=await render(d,path);
+    assert.equal(path==='/' ? legacyDefaultHome(html) : html,await render(d,path,base),'full Vite document '+path);
+   }
   }
   const none=await render(fixture());for(const entries of [undefined,[]])assert.equal(await render(select(fixture(),entries)),none);
   const invalid=[null,{},[null],Array.from({length:5},(_,i)=>door(i))];

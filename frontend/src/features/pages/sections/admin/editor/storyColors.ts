@@ -60,7 +60,11 @@ export function bindStoryColors(mount: HTMLElement) {
 	}
 	const state = states.get(editor)!;
 	const { palette } = state;
-	group.querySelector('[data-site-dots]')!.innerHTML = PALETTE_KEYS.map(key => dot(PALETTE_NAMES[key], palette.dots[key])).join('');
+	const dots = PALETTE_KEYS.map(key => dot(PALETTE_NAMES[key], palette.dots[key]));
+	const siteColors = Object.values(palette.dots);
+	if (!siteColors.includes('#000000')) dots.push(dot('Black', '#000000'));
+	if (!siteColors.includes('#ffffff')) dots.push(dot('White', '#ffffff'));
+	group.querySelector('[data-site-dots]')!.innerHTML = dots.join('');
 	refreshStoryDots(mount, editor);
 	const input = group.querySelector<HTMLInputElement>('[type=color]')!;
 	const choice = group.querySelector<HTMLInputElement>('[data-story-choice]')!;

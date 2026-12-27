@@ -39,7 +39,7 @@ function originalGeometry(s: StoredFooter): boolean {
     && s.link_layout === 'inline' && s.show_top_border && s.border_thickness === 'thin';
 }
 
-/** @clause DES-FTR-1, DES-FTR-2 */
+/** @clause DES-FTR-1 */
 export function footerStyles(site: FooterSite): string {
   return site.footer?.enabled && !originalGeometry(site.footer) ? configuredStyles : '';
 }
@@ -49,10 +49,13 @@ export function applyFooterStyles(html: string, site: FooterSite): string {
   return css ? html.replace('</head>', () => `<style>${resolveScreenMedia(screensCss() + css)}</style></head>`) : html;
 }
 
-const links = (site: FooterSite) => site.nav.map(n => `<a href="${escape(n.path)}">${escape(n.label)}</a>`).join('');
+const anchor = (label: string, attrs: string) => `<a ${attrs}>${escape(label)}</a>`;
+const measure = (label: string) => `<span>${escape(label)}</span>`;
+const links = (site: FooterSite, item = anchor) => site.footer && !site.footer.show_page_links ? '' :
+  site.nav.map(n => item(n.label, `href="${escape(n.path)}"`)).join('');
 const group = (hook: string, body: string) => body ? `<div data-pf-footer-${hook}>${body}</div>` : '';
 
-function ownerLink(label: string, address: string, blank: boolean): string {
+function ownerLink(label: string, address: string, blank: boolean, item: typeof anchor): string {
   let href = address.trim();
   if (!href || !label.trim() || /[\\\u0000-\u001f\u007f]/.test(href)) return '';
   if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) {
@@ -62,40 +65,66 @@ function ownerLink(label: string, address: string, blank: boolean): string {
     const segments = href.split(/[?#]/, 1)[0].split('/');
     if (segments.some(segment => /^\.{1,2}$/.test(segment.replace(/%2e/ig, '.')))) return '';
   }
-  return `<a data-site-address href="${escape(href)}"${blank ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(label)}</a>`;
+  return item(label, `data-site-address href="${escape(href)}"${blank ? ' target="_blank" rel="noopener noreferrer"' : ''}`);
 }
 
-function draw(site: FooterSite, home: boolean): string {
+// Keep link selection, safety and grouping identical for drawing and row measurement.
+function linkGroups(s: StoredFooter, pages: string, item = anchor) {
+  const custom = s.show_custom_links ? s.content.custom_links.map(l => ownerLink(l.label, l.href, l.target === 'blank', item)).join('') : '';
+  const social = s.show_social_links ? group('social', s.content.social_links.map(l => ownerLink(l.label, l.href, true, item)).join('')) : '';
+  return { destinations: group('links', group('page-links', pages) + group('custom-links', custom)), social };
+}
+
+function dimensions(s: StoredFooter) {
+  const border = s.show_top_border ? { none: 0, thin: 1, medium: 2, thick: 3 }[s.border_thickness] : 0;
+  const width = s.content_width === 'full' ? '100%' : s.content_width === 'wide' ? '90rem' : '72rem';
+  return { width, border };
+}
+
+/** Intrinsic height of the former row, including wrapping. Contains no links.
+ * @clause DES-FTR-3
+ */
+export function homeRowSpace(site: FooterSite): string {
   const s = site.footer;
   if (s && !s.enabled) return '';
-  const pages = !s || s.show_page_links ? links(site) : '';
+  const pages = links(site, measure);
+  let labels = pages, attributes = '';
+  if (s && !originalGeometry(s)) {
+    const { destinations, social } = linkGroups(s, pages, measure);
+    const { width, border } = dimensions(s);
+    attributes = ` data-links="${escape(s.link_layout)}" data-layout="${escape(s.layout_preset)}" dir="${s.text_direction === 'rtl' ? 'rtl' : 'ltr'}" style="--foot-width:${width};--foot-border:${border}px"`;
+    labels = `<div class="h-row-groups">${destinations}${social}</div>`;
+  }
+  return `<div class="s-nav h-row-space" inert aria-hidden="true"${attributes}>${labels}</div>`;
+}
+
+/** @clause DES-FTR-1, DES-FTR-3, DES-HDR-1, DES-KEEP-1, DES-PKG-1, DES-PRT-1 */
+export function sharedFooter(site: FooterSite): string {
+  const s = site.footer;
+  if (s && !s.enabled) return '';
+  const pages = links(site);
   const tagline = s ? (s.show_tagline ? s.content.tagline : '') : site.tagline;
   const name = (s ? s.show_site_name : site.footerName !== false) ? writtenName(site.name) : '';
   if (!s || originalGeometry(s)) {
-    return home ? `<nav class="h-foot" aria-label="Pages">${pages}</nav>`
-      : `<footer class="s-foot">${name}<nav aria-label="Pages">${pages}</nav>${tagline === '' ? '' : `<p>${escape(tagline)}</p>`}</footer>`;
+    return `<footer class="s-foot">${name}<nav aria-label="Pages">${pages}</nav>${tagline === '' ? '' : `<p>${escape(tagline)}</p>`}</footer>`;
   }
 
-  const custom = s.show_custom_links ? s.content.custom_links.map(l => ownerLink(l.label, l.href, l.target === 'blank')).join('') : '';
-  const social = s.show_social_links ? group('social', s.content.social_links.map(l => ownerLink(l.label, l.href, true)).join('')) : '';
-  const destinations = group('links', group('page-links', pages) + group('custom-links', custom));
-  const logo = !home && s.show_logo && site.logo ? `<img src="${escape(site.logo.src)}" alt="${escape(site.logo.alt)}">` : '';
-  const brand = home ? '' : group('brand', group('identity', logo + name) + (tagline ? `<p>${escape(tagline)}</p>` : ''));
+  const { destinations, social } = linkGroups(s, pages);
+  const logo = s.show_logo && site.logo ? `<img src="${escape(site.logo.src)}" alt="${escape(site.logo.alt)}">` : '';
+  const brand = group('brand', group('identity', logo + name) + (tagline ? `<p>${escape(tagline)}</p>` : ''));
   const copy = s.content.copyright;
   const text = copy.mode === 'generated' ? '© {year} {site_name}' : copy.text;
-  const copyright = !home && s.show_copyright && copy.mode !== 'hidden' && text ? `<p>${escape(text.replaceAll('{year}', String(new Date().getFullYear())).replaceAll('{site_name}', () => site.name))}</p>` : '';
+  const copyright = s.show_copyright && copy.mode !== 'hidden' && text ? `<p>${escape(text.replaceAll('{year}', String(new Date().getFullYear())).replaceAll('{site_name}', () => site.name))}</p>` : '';
   const socialNav = social ? `<nav aria-label="Social links">${social}</nav>` : '';
   const meta = group('meta', s.layout_preset === 'brand_navigation' ? copyright + socialNav : socialNav + copyright);
-  const body = home ? destinations + social : group('body', brand + (destinations ? `<nav aria-label="Footer">${destinations}</nav>` : '')) + meta;
+  const body = group('body', brand + (destinations ? `<nav aria-label="Footer">${destinations}</nav>` : '')) + meta;
   const size = ({ sm: 28, md: 36, lg: 48 }[s.logo_max_height] || 28) * (s.layout_preset === 'brand_navigation' ? 2 : 1);
-  const border = s.show_top_border ? { none: 0, thin: 1, medium: 2, thick: 3 }[s.border_thickness] : 0;
-  const width = s.content_width === 'full' ? '100%' : s.content_width === 'wide' ? '90rem' : '72rem';
-  const tag = home ? 'nav' : 'footer';
-  return `<${tag} class="${home ? 'h-foot' : 's-foot'}" data-pf-footer${home ? ' aria-label="Footer"' : ''} dir="${s.text_direction === 'rtl' ? 'rtl' : 'ltr'}" data-layout="${escape(s.layout_preset)}" data-links="${escape(s.link_layout)}" data-brand="${escape(s.brand_layout)}" style="--foot-width:${width};--foot-logo:${size}px;--foot-border:${border}px"><div data-pf-footer-inner>${body}</div></${tag}>`;
+  const { width, border } = dimensions(s);
+  return `<footer class="s-foot" data-pf-footer dir="${s.text_direction === 'rtl' ? 'rtl' : 'ltr'}" data-layout="${escape(s.layout_preset)}" data-links="${escape(s.link_layout)}" data-brand="${escape(s.brand_layout)}" style="--foot-width:${width};--foot-logo:${size}px;--foot-border:${border}px"><div data-pf-footer-inner>${body}</div></footer>`;
 }
 
-/** @clause DES-FTR-1, DES-HDR-1, DES-KEEP-1, DES-PKG-1, DES-PRT-1 */
-export function sharedFooter(site: FooterSite): string { return draw(site, false); }
-
-/** @clause DES-FTR-2, DES-KEEP-1, DES-PRT-1 */
-export function homeFooter(site: FooterSite): string { return draw(site, true); }
+/**
+ * Compatibility entry point; there is only one footer.
+ * @clause DES-KEEP-1, DES-PRT-1
+ */
+export const homeFooter = sharedFooter;

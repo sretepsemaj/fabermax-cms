@@ -42,9 +42,9 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
 | [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 1 Planned, 1 Current |
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
-| [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current |
+| [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current, 1 Superseded |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 2 Current, 2 Planned |
-| [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4 | 4 Current |
+| [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
 
 ## Screens
 
@@ -1145,15 +1145,20 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/foo
 
 ### DES-FTR-2
 
-**Home's footer is the compact form of the same footer.**
-Home MUST draw the footer from the same settings as every other page, in a compact form: the links
-the settings show, with the footer's alignment, colours and lettering, but no logo, name, tagline
-or copyright, so the pictures stay first.
+Status: Superseded by [DES-FTR-3](#des-ftr-3) — the operator wants the same footer on every page, Home included.
 
-*Why:* Picture First's Home has always ended with a quiet row of links under the pictures; it
-should still follow the footer's settings rather than being a footer of its own.
+### DES-FTR-3
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/footer/index.ts` `homeFooter`, `footerStyles`; frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `frontend/src/features/footer`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/footer.test.mjs` (same settings on Featured, own-picture and doorways Home, visibility and real compact geometry); `frontend/tests/designs/picture-first/keep-documents.test.mjs` (complete Home documents and exports).
+**Home has the same footer as every other page.**
+Home MUST draw the footer exactly as DES-FTR-1 draws it on every other page, from the same
+settings and on all five screens: the same name or logo, links, tagline, copyright, layout,
+colours and lettering. A Home that has always ended with a quiet row of links MUST now end with
+that full footer.
+
+*Why:* on Joyce's site the operator saw "Joyce Robins Gallery" in every footer but Home's, and
+wants one footer across the whole site.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/footer/index.ts` `sharedFooter`, `homeRowSpace`; `frontend/src/designs/picture-first/parts/footer/styles.ts` `rowSpace`; `frontend/src/designs/picture-first/templates/home/index.ts` `renderHome`; `frontend/src/designs/picture-first/templates/home/own.ts` `renderOwnHome`; `frontend/src/designs/picture-first/templates/home/doors.ts` `renderDoorways` · Verified by: `frontend/tests/designs/picture-first/home-footer.test.mjs` (all three Home kinds, same-loader documents and five-screen picture geometry); `frontend/tests/designs/picture-first/footer.test.mjs` (footer settings, geometry, targets and prefixed exports).
 
 ### DES-MNU-1
 
@@ -1353,3 +1358,15 @@ click away keep a site looking like one site, the picker is there when someone w
 their own, and the warning stops words nobody can read.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/sections.ts` `mapSections`; `frontend/src/designs/picture-first/templates/content/index.ts` `StorySection`; `frontend/src/designs/picture-first/templates/content/words.ts` `wordClasses`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; frontend/src/features/pages/sections/admin/editor/slot.ts (storyLook, readSectionSettings) and storyColors.ts (site dots, native picker and contrast warning); frontend/src/features/siteConfig/core/storyPalette.ts (site palette and scene wall); backend/app/schemas/story_colors.py, site_config.py and page_content/slot_section.py (strict saved choices); backend/app/services/site_config/commands.py and _serializers.py (tenant settings writes and historical reads) · Spans: `frontend/src/features/pages`, `frontend/src/features/siteConfig`, `backend/app/schemas`, `backend/app/services/site_config` · Verified by: `frontend/tests/designs/picture-first/story-words.test.mjs` (responsive wording and untouched neighbour, both templates and looks); `frontend/tests/features/pages/admin/story-words.test.mjs` (compiled card, warning, save, reload and reused dots); `backend/tests/schemas/page_content/test_story_choices.py`, `backend/tests/services/cms_pages/test_story_choice_saves.py`, `backend/tests/services/site_config/test_story_words_colors.py` and `backend/tests/services/site_import/test_picture_first.py` (validation, publication, export, isolated site lists and importer omission).
+
+### DES-CRD-5
+
+**Black and white are always one click away.**
+After the site's own colour dots, Words colour MUST always show a Black dot (`#000000`) and a White
+dot (`#ffffff`), named so, even when none of the site's colours is black or white; a site colour
+that is exactly black or white MUST NOT be shown twice. Picking one saves that exact colour.
+
+*Why:* the operator asked for black words on Joyce's About page; the darkest dot was the site's
+text colour, `#272727`, so the saved choice looked no different from before.
+
+Status: Current · Implemented by: bindStoryColors (`frontend/src/features/pages/sections/admin/editor/storyColors.ts`) adds missing Black and White dots after the normalized site palette; `frontend/src/designs/picture-first/templates/content/words.ts` consumes the saved words_color unchanged · Spans: `frontend/src/features/pages` · Verified by: `frontend/tests/features/pages/admin/story-words.test.mjs` (compiled content and contact cards, phone and desktop dot order and colours, exact-match omission, warning, action saves, reload and reset without site writes).

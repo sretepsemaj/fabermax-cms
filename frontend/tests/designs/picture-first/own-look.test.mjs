@@ -15,6 +15,7 @@ const {renderSitePage:base}=await import(pathToFileURL(join(frozen,'picture-firs
 const {renderNotFound:base404}=await import(pathToFileURL(join(frozen,'picture-first/templates/not-found.ts')));
 after(()=>rmSync(frozen,{recursive:true,force:true}));
 import {lookFonts,lookFont} from '../../../src/designs/picture-first/fonts.ts';
+import {legacyDefaultHome} from './legacy-home.ts';
 import {lookFixture,lookPaths} from './look-fixture.mjs';
 import {applyOwnLook} from '../../../src/designs/picture-first/look.ts';
 test('DES-LOOK-3 every preset and Classic header control meaning',()=>{
@@ -30,10 +31,10 @@ test('DES-LOOK-3 every preset and Classic header control meaning',()=>{
 const style=html=>[...html.matchAll(/<style[^>]*>([^]*?)<\/style>/g)].map(m=>m[1]);
 const scripts=html=>[...html.matchAll(/<script[^>]*>([^]*?)<\/script>/g)].map(m=>m[1]);
 test('DES-LOOK-1 default complete documents equal preserved pre-edit sources under the same Node loader',async()=>{
- for(const look of [undefined,'picture_first'])for(const path of lookPaths){const input=lookFixture();input.site.identity.look=look;input.header={layout_preset:'picture-first',sticky:false};input.path=path;input.href=p=>'/folio'+p;assert.deepEqual(await renderSitePage(input),await base(input));assert.equal(renderNotFound(input),base404(input));}
+ for(const look of [undefined,'picture_first'])for(const path of lookPaths){const input=lookFixture();input.site.identity.look=look;input.header={layout_preset:'picture-first',sticky:false};input.path=path;input.href=p=>'/folio'+p;const drawn=await renderSitePage(input);assert.deepEqual(path==='/' ? {...drawn,html:legacyDefaultHome(drawn.html)} : drawn,await base(input));assert.equal(renderNotFound(input),base404(input));}
 });
 test('DES-LOOK-1..3 additive drawing, safe values, local fonts and original motion',async()=>{
- for(const path of lookPaths){const input={...lookFixture(),path};const own=await renderSitePage(input);assert.equal(own.kind,'page');const original=await base({...input,site:{...input.site,identity:{...input.site.identity,look:undefined}}});assert.equal(style(own.html).length,style(original.html).length+2);assert.deepEqual(style(own.html).slice(0,-2),style(original.html));assert.deepEqual(scripts(own.html),scripts(original.html));assert.equal(own.html.match(/data-site-look="own"/g).length,1);assert.doesNotMatch(own.html,/fonts\.(googleapis|gstatic)\.com/);}
+ for(const path of lookPaths){const input={...lookFixture(),path};const own=await renderSitePage(input);assert.equal(own.kind,'page');const original=await base({...input,site:{...input.site,identity:{...input.site.identity,look:undefined}}});assert.equal(style(own.html).length,style(original.html).length+2);assert.deepEqual(style(path==='/' ? legacyDefaultHome(own.html) : own.html).slice(0,-2),style(original.html));assert.deepEqual(scripts(own.html),scripts(original.html));assert.equal(own.html.match(/data-site-look="own"/g).length,1);assert.doesNotMatch(own.html,/fonts\.(googleapis|gstatic)\.com/);}
  const input={...lookFixture(),path:'/about',href:p=>'/folio'+p};input.site.theme.fonts.heading='bad</style><script>alert(1)</script>';input.site.theme.fonts.brand='https://bad.invalid/font.ttf';input.site.theme.colors.palette.text='red;}body{display:none}';const {html}=await renderSitePage(input);assert.doesNotMatch(html,/bad.invalid|alert\(1\)|red;}body/);assert.match(html,/--ink:#1f1e1c/);assert.match(html,/\/folio\/fonts\//);assert.doesNotMatch(html,/\/folio\/folio/);assert.match(renderNotFound(input),/data-site-look="own"/);
 });
 test('DES-LOOK-2 existing template-check stacks resolve only to catalogue CSS',()=>{

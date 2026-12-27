@@ -49,7 +49,7 @@ or an area to go to its rules below.
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
-|                             | [Story card](#story-card)                                     | 4 | 4 | 0  | 0 |
+|                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
 
 ## Every clause
 
@@ -626,7 +626,8 @@ Written in [designs.md, Header, footer and menu](frontend/src/designs/designs.md
 |---|---|---|---|---|
 | <a id="des-hdr-2"></a>[DES-HDR-2](frontend/src/designs/designs.md#des-hdr-2) | `8773e8f614cc` | Current | The header follows every header setting. | [measuredHeader](frontend/src/designs/picture-first/parts/header/index.ts), [sharedHeader](frontend/src/designs/picture-first/parts/header/index.ts), [homeHeader](frontend/src/designs/picture-first/parts/header/index.ts), [applyHeaderStyles](frontend/src/designs/picture-first/parts/header/settings.ts) |
 | <a id="des-ftr-1"></a>[DES-FTR-1](frontend/src/designs/designs.md#des-ftr-1) | `6d4fd4be3c87` | Current | The footer follows every footer setting. | [sharedFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [footerStyles](frontend/src/designs/picture-first/parts/footer/index.ts), [configuredStyles](frontend/src/designs/picture-first/parts/footer/configured-styles.ts) |
-| <a id="des-ftr-2"></a>[DES-FTR-2](frontend/src/designs/designs.md#des-ftr-2) | `aa12d51362b1` | Current | Home's footer is the compact form of the same footer. | [homeFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [footerStyles](frontend/src/designs/picture-first/parts/footer/index.ts) |
+| <a id="des-ftr-2"></a>[DES-FTR-2](frontend/src/designs/designs.md#des-ftr-2) | `617c5646a8dd` | Superseded by DES-FTR-3 | — | — |
+| <a id="des-ftr-3"></a>[DES-FTR-3](frontend/src/designs/designs.md#des-ftr-3) | `c24b9274ace0` | Current | Home has the same footer as every other page. | [sharedFooter](frontend/src/designs/picture-first/parts/footer/index.ts), [homeRowSpace](frontend/src/designs/picture-first/parts/footer/index.ts), [rowSpace](frontend/src/designs/picture-first/parts/footer/styles.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [renderOwnHome](frontend/src/designs/picture-first/templates/home/own.ts), [renderDoorways](frontend/src/designs/picture-first/templates/home/doors.ts) |
 | <a id="des-mnu-1"></a>[DES-MNU-1](frontend/src/designs/designs.md#des-mnu-1) | `b920959f27f4` | Current | Home is in the menu only when the owner puts it there. | [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [measuredHeader](frontend/src/designs/picture-first/parts/header/index.ts) |
 | <a id="des-mnu-2"></a>[DES-MNU-2](frontend/src/designs/designs.md#des-mnu-2) | `b8e159e06d06` | Current | Pages shown under another page can drop down from it. | [headerMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [renderMenu](frontend/src/designs/picture-first/parts/menu/header-menu.ts), [menuStyles](frontend/src/designs/picture-first/parts/menu/styles.ts) |
 | <a id="des-hom-3"></a>[DES-HOM-3](frontend/src/designs/designs.md#des-hom-3) | `683a8ed048c8` | Current | A door's words are centred under its picture. | [renderDoorways](frontend/src/designs/picture-first/templates/home/doors.ts) |
@@ -634,6 +635,7 @@ Written in [designs.md, Header, footer and menu](frontend/src/designs/designs.md
 
 History, newest first:
 
+- 2026-12-24 [DES-FTR-3](#des-ftr-3) Built (fab-fmcms-52, @c24b9274ace0): Place the shared full footer after all three Home presentations without moving their pictures.
 - 2026-12-16 [DES-FTR-1](#des-ftr-1) Built (fab-fmcms-42, @6d4fd4be3c87): Draw the saved footer layout, identity, links, copy and border across page families and exports.
 - 2026-12-16 [DES-FTR-2](#des-ftr-2) Built (fab-fmcms-42, @aa12d51362b1): Use the same footer settings for the compact links beneath every Home variant.
 - 2026-12-16 [DES-HDR-2](#des-hdr-2) Built (fab-fmcms-41, @9f93aa0f8785): Apply measured layouts, branding and menu settings to live and snapshot headers.
@@ -673,9 +675,11 @@ Written in [designs.md, Story card](frontend/src/designs/designs.md#story-card).
 | <a id="des-crd-2"></a>[DES-CRD-2](frontend/src/designs/designs.md#des-crd-2) | `dbe3ae770bbf` | Current | Every look choice on the story card starts as "Same as site". | [mapSections](frontend/src/designs/picture-first/sections.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
 | <a id="des-crd-3"></a>[DES-CRD-3](frontend/src/designs/designs.md#des-crd-3) | `c1d496567002` | Current | The story card sets its own picture size and side. | [StorySection](frontend/src/designs/picture-first/templates/content/index.ts), [sceneLookStyles](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [mapSections](frontend/src/designs/picture-first/sections.ts) |
 | <a id="des-crd-4"></a>[DES-CRD-4](frontend/src/designs/designs.md#des-crd-4) | `7a9a847ea279` | Current | The story card sets how its words look. | [mapSections](frontend/src/designs/picture-first/sections.ts), [StorySection](frontend/src/designs/picture-first/templates/content/index.ts), [wordClasses](frontend/src/designs/picture-first/templates/content/words.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
+| <a id="des-crd-5"></a>[DES-CRD-5](frontend/src/designs/designs.md#des-crd-5) | `4a1af619dba5` | Current | Black and white are always one click away. | — |
 
 History, newest first:
 
+- 2026-12-24 [DES-CRD-5](#des-crd-5) Built (fab-fmcms-53, @4a1af619dba5): Offer exact black and white story word colours without duplicating site dots or changing recent colours.
 - 2026-12-20 [DES-CRD-4](#des-crd-4) Built (fab-fmcms-51, @7a9a847ea279): Set each story’s word alignment, responsive size and colour, with reusable site dots and a nonblocking contrast warning.
 - 2026-12-19 [DES-CRD-1](#des-crd-1) Built (fab-fmcms-50, @ddccc80ea502): Group the supported admin story fields under Picture, Words, Button and Look without changing saved content.
 - 2026-12-19 [DES-CRD-2](#des-crd-2) Built (fab-fmcms-49, @dbe3ae770bbf): Keep only explicit story choices through save, publish and export, leaving unchanged pages byte-identical.
