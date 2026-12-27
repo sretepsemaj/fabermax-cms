@@ -49,7 +49,7 @@ or an area to go to its rules below.
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
-|                             | [Story card](#story-card)                                     | 5 | 4 | 1  | 0 |
+|                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
 
 ## Every clause
 
@@ -675,10 +675,11 @@ Written in [designs.md, Story card](frontend/src/designs/designs.md#story-card).
 | <a id="des-crd-2"></a>[DES-CRD-2](frontend/src/designs/designs.md#des-crd-2) | `dbe3ae770bbf` | Current | Every look choice on the story card starts as "Same as site". | [mapSections](frontend/src/designs/picture-first/sections.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
 | <a id="des-crd-3"></a>[DES-CRD-3](frontend/src/designs/designs.md#des-crd-3) | `c1d496567002` | Current | The story card sets its own picture size and side. | [StorySection](frontend/src/designs/picture-first/templates/content/index.ts), [sceneLookStyles](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [mapSections](frontend/src/designs/picture-first/sections.ts) |
 | <a id="des-crd-4"></a>[DES-CRD-4](frontend/src/designs/designs.md#des-crd-4) | `7a9a847ea279` | Current | The story card sets how its words look. | [mapSections](frontend/src/designs/picture-first/sections.ts), [StorySection](frontend/src/designs/picture-first/templates/content/index.ts), [wordClasses](frontend/src/designs/picture-first/templates/content/words.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
-| <a id="des-crd-5"></a>[DES-CRD-5](frontend/src/designs/designs.md#des-crd-5) | `9dfd87ab8a45` | Planned | Black and white are always one click away. | — |
+| <a id="des-crd-5"></a>[DES-CRD-5](frontend/src/designs/designs.md#des-crd-5) | `4a1af619dba5` | Current | Black and white are always one click away. | — |
 
 History, newest first:
 
+- 2026-12-24 [DES-CRD-5](#des-crd-5) Built (fab-fmcms-53, @4a1af619dba5): Offer exact black and white story word colours without duplicating site dots or changing recent colours.
 - 2026-12-20 [DES-CRD-4](#des-crd-4) Built (fab-fmcms-51, @7a9a847ea279): Set each story’s word alignment, responsive size and colour, with reusable site dots and a nonblocking contrast warning.
 - 2026-12-19 [DES-CRD-1](#des-crd-1) Built (fab-fmcms-50, @ddccc80ea502): Group the supported admin story fields under Picture, Words, Button and Look without changing saved content.
 - 2026-12-19 [DES-CRD-2](#des-crd-2) Built (fab-fmcms-49, @dbe3ae770bbf): Keep only explicit story choices through save, publish and export, leaving unchanged pages byte-identical.
