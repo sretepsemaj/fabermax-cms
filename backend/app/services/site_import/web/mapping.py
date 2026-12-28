@@ -9,9 +9,9 @@ from urllib.parse import urlsplit
 from app.cms.design_families import DESIGN_FAMILIES
 from app.schemas.cms_pages import CmsPageCreate
 from app.services.cms_pages._templates import prepare_create_fields
-from app.services.site_starters.picture_first import home_content, story_content
 from app.services.site_import.web.proposal import PageEdit, Proposal
 from app.services.site_import.web.sections import make_sections, short
+from app.services.site_starters.picture_first import home_content, story_content
 
 ARCHIVES = ("/category/", "/tag/", "/author/")
 _SAFE_PATH = re.compile(r"/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]*")

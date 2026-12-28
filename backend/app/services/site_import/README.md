@@ -100,8 +100,7 @@ any fresh/replace/content/look writes. Application uses the checked media reserv
 validated settings/header services; unrelated settings are not normalized or overwritten.
 
 `--look-only --from <url>` or `--look-only --saved <run>` reads only home/own CSS on an existing
-Picture First site. It previews unless `--apply`; content/destructive flags and Classic targets
-are refused. A minimal saved source needs source_url metadata, home HTML and required own
+site. It previews unless `--apply`; content/destructive flags are refused. Historical design values do not prevent a look preview. A minimal saved source needs source_url metadata, home HTML and required own
 sheets. Missing saved resources refuse without network fallback or settings changes. No page,
 media, redirect, menu, SEO, organizer or whole-site gate work runs in look-only mode.
 
@@ -179,15 +178,11 @@ unlisted address. Missing or unsafe indexed files fail without replacement.
 Saved apply acquires every final-spec image/document before clearing, replacing,
 writing pages/files, redirects or design. It reports all failures and leaves the
 site unchanged. Successful bytes are cached for the writer, with limits checked
-on each call. Classic live/folder imports retain their best-effort behavior. Saved colors
-use saved HTML and stylesheets, honoring `--keep-design` and `--family-colors`.
+on each call. Folder imports retain their separate file-acquisition workflow. Live and saved Squarespace imports both preflight assets and derive the source look; the saved route uses saved HTML and stylesheets.
 
 ## Picture First pages
 
-The actual target site's identity.page_design selects the Picture First mapper for
-Squarespace live and saved sources. It wins over starters and optional outlines;
-no provider is called and no starter pages or dressing are injected. Folder imports
-and Classic reader/mapping behavior remain unchanged.
+Every live or saved Squarespace source uses the Picture First mapper. It wins over starters and optional outlines; no provider is called and no starter pages or dressing are injected. Preview uses a detached default configuration if this tenant has not yet saved settings. Folder inputs still use the folder reader and recipe planner; generated landing pages use photos and a site link.
 
 Source Home photos, galleries (including empty ones), content, documents and contact
 use only the existing drawable write fields and normal CMS validation. Content keeps

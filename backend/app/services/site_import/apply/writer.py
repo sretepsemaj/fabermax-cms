@@ -43,6 +43,7 @@ from app.services.site_import.apply.specs import (
     PageSpec,
 )
 from app.services.site_import.fetch import DOCUMENT_MAX_BYTES, Fetcher, ImportFetchError
+from app.services.site_starters.picture_first import home_content
 from app.services.sites.context import active_site_id
 
 # Squarespace's image server resizes on request; the site keeps at most 1600px anyway.
@@ -240,6 +241,18 @@ def _with_files(value: Any, stored: dict[str, dict[str, Any]], documents: dict[s
 def resolved_page_fields(page: PageSpec, spec: ApplySpec, stored: dict[str, dict[str, Any]],
                          documents: dict[str, str]) -> dict[str, Any]:
     fields = _page_fields(page, stored, documents)
+    if not spec.source_url and page.template == 'media':
+        # Folder/recipe plans express the collection in both a route and a
+        # Classic filter. Only the route selects pictures in the new document.
+        fields['content'] = {'page_header': fields['content']['page_header']}
+    elif not spec.source_url and page.template == 'home':
+        # Compose the landing from the same acquired photos, not the legacy
+        # recipe's hero/banner layouts. Keep the rest of the plan for review.
+        photos = [{'source': 'path', 'path': stored[m.key]['file_path'], 'alt': m.alt_text or m.title or page.title}
+                  for m in spec.media if m.key in stored and m.media_role == 'home_image']
+        destination = next(((p.title, p.path) for p in spec.pages if p.template == 'media'),
+                           next(((p.title, p.path) for p in spec.pages if p.path != '/'), (page.title, '/')))
+        fields['content'] = home_content(photos, destination)
     if spec.source_url:
         fields["content"] = rewrite_links(fields["content"], spec.source_url + (page.source_path or page.path),
                                            destinations(spec, stored, documents), spec.source_hosts)

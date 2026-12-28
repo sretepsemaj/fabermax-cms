@@ -18,7 +18,7 @@ Chromium is required; missing browsers fail rather than skip. All image fixtures
 
 For DES-PRT-1/2 run `node --test designs/picture-first/parts-*.test.mjs`. Before extraction, reconstructing the supplied checkout in a temporary Git index (excluding the newly saved fixture) produced tree `c1fb30733e43a4c3533c10c2f506c8276fc13613`, the tree for `9bdbe64fb8d7812d1bcc691f1ac7745d9e73244e` in the FAS context. Its complete designs, export and pages/public subtrees were `af91b188491644dfb21db3a7c096d1e978e9e227`, `49c7f186cf07410e40891dc019f34ddd9415bf96` and `288f0d4e16d79a05f2e7c404ac3059ef969f1291`. The freeze includes those trees, Mary and all 17 named regressions, each payload hashed and suffixed `.txt`. No Git checkout is needed to run the tests.
 
-Additional settings preparation tests run with `node --test features/siteConfig/core/normalize.test.ts features/siteConfig/admin/forms/siteConfigForm.test.ts`.
+The settings normalization matrix checks that missing, malformed, Classic and Picture First input all produce `picture_first`, independently of tagline trimming. Run it and the form test with `node --test features/siteConfig/core/normalize.test.ts features/siteConfig/admin/forms/siteConfigForm.test.ts`.
 
 | Entry | Purpose |
 |---|---|

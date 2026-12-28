@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from contextlib import nullcontext
 import logging
+from contextlib import nullcontext
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -15,9 +15,9 @@ from app.services.cms_pages.rules import (
     template_change_needs_new_content,
 )
 from app.services.site_config.commands import ensure_site_config_row
+from app.services.site_profile._site_profile_types import site_profile_type_pages
 from app.services.site_starters.cover import starter_cover
 from app.services.site_starters.picture_first import home_content
-from app.services.site_profile._site_profile_types import site_profile_type_pages
 from app.services.sites.context import active_site_id
 
 logger = logging.getLogger(__name__)
@@ -59,7 +59,7 @@ def sync_starter_pages_for_site_profile_type(
                     title=page.title, path=page.path,
                     template='content' if page.template == 'media' else page.template,
                     published=True, show_in_nav=True, nav_label=page.title, nav_order=index,
-                    seo_title=page.title, content=content,
+                    seo_title=page.title, seo_description=None, content=content,
                 )))
             continue
 

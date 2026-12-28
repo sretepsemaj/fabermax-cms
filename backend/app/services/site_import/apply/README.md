@@ -23,9 +23,9 @@ and persistence. The shared writer and prepared visitor/export gate remain the m
 | `text_chunks.py` | Bounded whole-word and paragraph splitting |
 | `seo.py` | Factual draft search metadata |
 | `prepared.py` | Pre-mutation upload identities and serialized prospective writes |
-| `drawing.py` | Actual visitor/export drawing check |
+| `drawing.py` | Actual visitor/export drawing check, including sites with no settings row |
 | `visibility.py` | Lost-word and lost-image verification |
-| `writer.py` | Shared persistence |
+| `writer.py` | Resolve assets and persist validated pages. Adapt legacy recipe Home and gallery choices at write time; source-led plans use their checked fields. |
 | `documents.py` | Linked document discovery |
 | `fresh.py` | Explicit fresh-import removal |
 | `mapping.py` | Classic mapping |

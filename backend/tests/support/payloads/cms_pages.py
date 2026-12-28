@@ -42,12 +42,12 @@ def page_content(template: str, title: str = "Test Page") -> dict[str, Any]:
         return {
             "show_page_header": True,
             "page_header": {"eyebrow": "", "heading": title, "intro": f"{title} intro"},
-            "source": {"mode": "filtered", "media_role": "media_image", "collection": "work"},
+            "source": {"mode": "filtered", "media_role": "media_image", "collection": ""},
             "display": {
                 "layout_variant": "grid",
                 "show_title": True,
-                "show_description": True,
-                "show_price": False,
+                "show_description": False,
+                "show_price": True,
                 "show_collection": False,
                 "show_materials": False,
             },
@@ -72,7 +72,7 @@ def action(label: str = "", href: str = "") -> dict[str, Any]:
 
 SECTION_SAMPLES: dict[str, Any] = {
     "home": lambda title: section(
-        "hero", "hero.centered", {"headline": title, "primary_action": action("Go", "/go")}
+        "slot_section", "slot_section.call_to_action", {"values": {"action": action(title, "/go")}}
     ),
     "contact": lambda title: section(
         "contact_details", "contact_details.left", {"email": "hello@example.com", "phone": title}

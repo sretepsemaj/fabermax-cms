@@ -45,7 +45,7 @@ def test_reader_mapper_and_persisted_semantics_against_frozen_base(tmp_path, mod
                "CMS_RUNTIME_LOG_DIR": str(root / "logs"), "CMS_TEST_DATABASE_URL": "",
                "PYTHONPATH": str(backend), "PYTHONDONTWRITEBYTECODE": "1", "ASTRO_TELEMETRY_DISABLED": "1",
                "HOME": str(root / "home"), "VITE_CACHE_DIR": str(root / "cache")}
-        result = subprocess.run([sys.executable, "-m", "tests.support.helpers.import_look_compat", mode, source, str(output)],
+        result = subprocess.run([sys.executable, "-m", "tests.support.helpers.import_look_compat", mode, source, str(output), side],
                                 cwd=backend, env=env, text=True, capture_output=True, timeout=90, check=False)
         assert result.returncode == 0, result.stdout + result.stderr
         outputs.append(json.loads(output.read_text()))

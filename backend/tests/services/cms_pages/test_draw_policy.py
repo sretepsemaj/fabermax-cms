@@ -81,7 +81,7 @@ def test_raw_refusals_build_create_http_and_atomic_update(db, operator_client, t
     bad = payload(template, section)
     before = deepcopy(bad)
     for service in [build_page_row_db, create_admin_page_db]:
-        with pytest.raises(CmsPageError, match=f"Section 1:.*{field}"):
+        with pytest.raises(CmsPageError, match=f"Section 1.*{field}"):
             service(db, CmsPageCreate(**bad))
     response = operator_client.post(URL, json=bad)
     assert response.status_code == 422, response.text

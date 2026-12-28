@@ -105,7 +105,7 @@ def test_preview_rereads_raw_and_reports_separate_workspace(db, tmp_path, capsys
     plan = Path(next(line.removeprefix("Plan saved to ") for line in output.splitlines() if line.startswith("Plan saved to ")))
     assert str(folder) in output and folder not in plan.parents
     assert json.loads(plan.read_text()) == expected.model_dump(mode="json")
-    assert "Old site colors:" in output and "#1f4e5f" in output
+    assert "Old site look" in output and "#1f4e5f" in output
     assert snapshot(folder) == before and database_snapshot(db) == state
 
 
@@ -241,17 +241,17 @@ def test_saved_outline_rereads_raw_and_uses_the_same_asset_gate(db, tmp_path, ca
     else:
         assert "Stored 1 of 1 documents" in output.out
         db.expire_all()
-        assert db.scalars(select(CmsPage).where(CmsPage.path == "/about")).one().title == "Press"
+        assert db.scalars(select(CmsPage).where(CmsPage.path == "/about")).one().title == 'About'  # The source, not an old outline, supplies the page.
     assert snapshot(folder) == before
 
 
-def test_live_missing_image_and_document_remain_best_effort(db, tmp_path, monkeypatch, capsys):
+def test_live_missing_image_and_document_stop_before_writes(db, tmp_path, monkeypatch, capsys):
     _, spec, overrides = saved_run(tmp_path)
     site = create_site(db, name="Studio")
     missing = {spec.media[0].image_url, spec.documents[0].url}
     monkeypatch.setattr(cli, "HttpFetcher", lambda *a, **k: FixtureFetcher(overrides=overrides, missing_images=missing))
-    assert cli.main(["--site", site.slug, "--from", BASE, "--apply", *FLAGS]) == 0
-    output = capsys.readouterr().out
-    assert "Image left out:" in output and "Document left on the old site:" in output
-    db.expire_all()
-    assert any(spec.documents[0].url in json.dumps(p.content_json) for p in db.scalars(select(CmsPage)))
+    before = database_snapshot(db)
+    assert cli.main(['--site', site.slug, '--from', BASE, '--apply', *FLAGS]) == 1
+    output = capsys.readouterr().err
+    assert 'Image unavailable:' in output and 'Document unavailable:' in output
+    assert database_snapshot(db) == before

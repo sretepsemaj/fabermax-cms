@@ -6,6 +6,8 @@ status: current
 
 # CMS definitions
 
+Slot value validation names the failing nested field for malformed links and photos. These schema checks still apply to existing layouts as well as new Picture First sections.
+
 **Status:** Current
 **Spec:** [Five-screen page designs](../../../frontend/src/designs/designs.md)
 

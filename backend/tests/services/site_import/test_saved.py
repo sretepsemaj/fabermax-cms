@@ -29,7 +29,7 @@ def offline(monkeypatch):
 def test_saved_plan_equals_fixture_and_does_not_write(tmp_path):
     plan, _, _ = saved_run(tmp_path)
     before = snapshot(tmp_path)
-    assert read_squarespace_site(BASE, SavedFetcher(tmp_path)).model_dump() == plan.model_dump()
+    assert read_squarespace_site(BASE, SavedFetcher(tmp_path), picture_first=True).model_dump() == plan.model_dump()
     assert snapshot(tmp_path) == before
 
 

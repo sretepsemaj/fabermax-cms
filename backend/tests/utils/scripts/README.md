@@ -11,9 +11,9 @@ See [backend tests](../../README.md). Import CLI tests use fake fetchers and dis
 | File | Purpose |
 |---|---|
 | `test_import_squarespace_look.py` | Live/minimal-saved look-only and real drawing gate; header/page/store name sources, matched/unmatched/cleared logos, per-role printed and saved font decisions, shared versus menu-only layout containers, strict refusals and hand-edit/tenant preservation |
-| `test_import_squarespace_look_compat.py` | Same-environment ordinary Python base/candidate imports; Mary-like and Classic reader/mapper/persisted semantics and actual image bytes |
+| `test_import_squarespace_look_compat.py` | Same-environment ordinary Python base/candidate imports; legacy reader/mapper compatibility and Picture First persisted results and image bytes for current and historical identities |
 | `test_import_squarespace_shop.py` | Four shops, nine untitled gallery photos, Home doorways, every redirect, live/saved real drawing, checked/saved equality and refusal before mutation |
-| `test_import_squarespace.py` | Classic and folder imports |
+| `test_import_squarespace.py` | Source-led shop imports, including sites without settings, and artist-folder recipes |
 | `test_import_squarespace_saved.py` | Saved-source acquisition and read-only behavior |
 | `test_import_squarespace_picture_first.py` | Existing Picture First import results |
 | `test_import_squarespace_picture_first_findings.py` | Omission and menu-place reports |
@@ -21,7 +21,7 @@ See [backend tests](../../README.md). Import CLI tests use fake fetchers and dis
 | `test_import_squarespace_fidelity.py` | Description, layout and text fidelity |
 | `test_import_squarespace_seo.py` | Checked and persisted search metadata |
 | `test_admin_access.py` | Admin access script |
-| `test_apply_site_content.py` | Content application |
+| `test_apply_site_content.py` | Drawable content application, invite substitution and tenant isolation |
 | `test_copy_to_postgres.py` | Database copy |
 | `test_create_admin_invite.py` | Admin invitations |
 | `test_create_admin_user.py` | Admin users |

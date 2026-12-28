@@ -51,10 +51,10 @@ def _pages(db: Session, site_id: int) -> dict[str, CmsPage]:
     return {page.path: page for page in db.execute(select(CmsPage).where(CmsPage.site_id == site_id)).scalars()}
 
 
-def _hero(db: Session, site_id: int) -> dict:
+def _home_photos(db: Session, site_id: int) -> list[dict]:
     content = _pages(db, site_id)["/"].content_json
     assert content is not None
-    return content["sections"][0]["content"]
+    return [entry['photo'] for entry in content['sections'][0]['content']['values']['photos']]
 
 
 def test_apply_creates_every_page_published(db: Session, site_id: int) -> None:
@@ -90,7 +90,7 @@ def test_apply_stores_products_as_published_images_with_prices(db: Session, site
 def test_page_images_point_at_the_stored_files(db: Session, site_id: int) -> None:
     _apply(db, site_id)
 
-    image = _hero(db, site_id)["image"]
+    image = _home_photos(db, site_id)[0]
     assert image["path"].endswith(".webp") and image["source"] == "path"
 
 
@@ -108,7 +108,7 @@ def test_a_missing_image_is_reported_and_its_page_still_made(db: Session, site_i
     report = _apply(db, site_id, FixtureFetcher(missing_images={"https://images.example/hero.jpg"}))
 
     assert any("Image left out" in line for line in report)
-    assert "image" not in _hero(db, site_id)
+    assert _home_photos(db, site_id) == []
 
 
 def test_applying_twice_is_refused_before_anything_is_added(db: Session, site_id: int) -> None:
@@ -156,7 +156,7 @@ def test_replace_points_pages_at_the_new_images(db: Session, site_id: int) -> No
     _apply(db, site_id, replace=True)
 
     live_paths = {row.file_path for row in _live_media(db, site_id)}
-    assert _hero(db, site_id)["image"]["path"] in live_paths
+    assert _home_photos(db, site_id)[0]['path'] in live_paths
 
 
 def test_replace_leaves_images_the_import_did_not_make(db: Session, site_id: int) -> None:

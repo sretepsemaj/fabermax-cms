@@ -22,7 +22,7 @@ def test_DES_SET_1_DES_SET_2_legacy(db, design):
     assert identity.tagline is None
     db.refresh(row)
     assert row.identity_json == before
-    update_site_config(db, SiteConfigUpdate(seo_defaults={'title': 'Saved separately'}))
+    update_site_config(db, SiteConfigUpdate.model_validate({'seo_defaults': {'title': 'Saved separately'}}))
     db.refresh(row)
     assert row.identity_json == {**before, 'page_design': 'picture_first'}
 

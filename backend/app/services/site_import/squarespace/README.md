@@ -6,7 +6,7 @@ status: current
 
 # Squarespace readers
 
-[Importer requirements](../site-import.md). Classic extraction stays separate from Picture First.
+[Importer requirements](../site-import.md). Live and saved imports use the Picture First reader. A shop item listed only in the sitemap joins its parent gallery; it does not become an empty page. The legacy reader remains available for plan compatibility.
 
 | File | Purpose |
 |---|---|

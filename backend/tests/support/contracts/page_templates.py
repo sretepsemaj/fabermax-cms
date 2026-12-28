@@ -8,13 +8,6 @@ TEMPLATE_VALUES = {"home", "contact", "content", "media", "custom"}
 SECTION_TEMPLATES = {"home", "contact", "content"}
 
 PAGE_SECTIONS_SCHEMA = "page.sections.v1"
-SECTION_KEYS = {"id", "type", "layout", "content"}
-# Section types each section template starts with, in order.
-DEFAULT_SECTION_TYPES = {
-    "home": ["hero"],
-    "contact": ["contact_intro", "contact_details", "contact_form_block"],
-    "content": ["content_hero", "rich_text"],
-}
 
 MEDIA_CONTENT_KEYS = {"show_page_header", "page_header", "source", "display", "links"}
 MEDIA_PAGE_HEADER_KEYS = {"eyebrow", "heading", "intro"}
@@ -61,15 +54,7 @@ def _assert_sections_content(template: str, content: dict[str, Any]) -> None:
         assert content["show_page_header"] is True
     assert set(content.keys()) == keys
     assert content["schema"] == PAGE_SECTIONS_SCHEMA
-    sections = content["sections"]
-    assert isinstance(sections, list)
-    assert [s["type"] for s in sections] == DEFAULT_SECTION_TYPES[template]
-    for section in sections:
-        assert set(section.keys()) == SECTION_KEYS, f"section keys: {set(section)}"
-        assert isinstance(section["id"], str) and section["id"]
-        assert isinstance(section["layout"], str)
-        assert section["layout"].startswith(f"{section['type']}.")
-        assert isinstance(section["content"], dict)
+    assert content["sections"] == []
 
 
 def _assert_media_content(content: dict[str, Any]) -> None:

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
+from PIL import Image
 from sqlalchemy import select
 
 from app.cms.starters import STARTERS
@@ -16,7 +17,6 @@ from app.services.site_demos.roofing.build import build_demo
 from app.services.site_demos.roofing.snapshot import demo_snapshot
 from app.services.site_import.web.build import build_preview
 from app.services.site_import.web.mapping import build_snapshot
-from PIL import Image
 from app.services.site_import.web.proposal import Proposal
 from app.services.site_starters.apply import apply_starter_db
 from app.services.sites.context import use_site

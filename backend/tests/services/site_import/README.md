@@ -20,9 +20,9 @@ See [test organization](../../README.md) and [importer requirements](../../../ap
 | `test_fetch.py` | Acquisition boundaries |
 | `test_html_blocks.py` | Classic HTML extraction |
 | `test_preview.py` | Human summaries |
-| `test_saved.py` | Read-only saved sources |
+| `test_saved.py` | Re-reading a saved Picture First source, binary cache limits, and refusal of unsafe or missing indexed files |
 | `test_workspace.py` | Import workspaces |
-| `apply/` | Mapping, writer, preparation and visibility tests |
+| `apply/` | Mapping and preparation, Home photo resolution from legacy plans, replace isolation, documents and visibility checks |
 | `squarespace/` | Classic reader fixtures and tests |
 | `folder/` | Artist-folder sources |
 | `colors/` | Source color extraction |

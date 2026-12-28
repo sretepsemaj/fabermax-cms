@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
-from app.services.cms_pages._templates import prepare_create_fields
 from app.services.cms_pages._picture_sections import count_picture_sections
+from app.services.cms_pages._templates import prepare_create_fields
 from app.services.cms_pages.commands import build_page_row_db, update_admin_page_db
 from app.services.cms_pages.errors import CmsPageError
 from app.services.site_config.commands import ensure_site_config_row

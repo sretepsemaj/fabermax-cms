@@ -18,7 +18,11 @@ def _section() -> dict:
 
 def test_a_section_is_added_to_the_end_of_the_page(db: Session) -> None:
     seed_page_row(db, "/story", template="content", content_json=page_content("content"))
-    add_page_section_db(db, "/story", _section(), may_edit_layouts=True)
+    with pytest.raises(CmsPageError, match='doesn.t draw layout slot_section.custom'):
+        add_page_section_db(db, '/story', _section(), may_edit_layouts=True)
+    drawable = {'id': 'sec_new', 'type': 'slot_section', 'layout': 'slot_section.text',
+                'content': {'values': {'body': 'More of our story'}}}
+    add_page_section_db(db, '/story', drawable, may_edit_layouts=True)
     page = db.execute(select(CmsPage).where(CmsPage.path == "/story")).scalar_one()
     assert page.content_json is not None
     assert page.content_json["sections"][-1]["id"] == "sec_new"

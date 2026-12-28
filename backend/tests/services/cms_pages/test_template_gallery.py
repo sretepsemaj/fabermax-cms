@@ -3,6 +3,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.cms.picture_first_draws import DRAWS
 from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS
 from app.models import CmsPage
 from app.services.cms_pages.template_gallery import (
@@ -38,4 +39,7 @@ def test_the_gallery_page_saves_through_the_page_checks_and_stays_out_of_the_men
     write_template_gallery_db(db)
     pages = db.execute(select(CmsPage).where(CmsPage.path == "/templates")).scalars().all()
     assert len(pages) == 1 and pages[0].show_in_nav is False
-    assert pages[0].content_json is not None and len(pages[0].content_json["sections"]) == len(gallery_sections_db(db))
+    assert pages[0].content_json is not None
+    layouts = [s['layout'] for s in pages[0].content_json['sections']]
+    assert set(layouts) == {key for key in BUILTIN_LAYOUTS if key in DRAWS['write']['story']}
+    assert len(layouts) == len(set(layouts))

@@ -13,8 +13,8 @@ from app.schemas.cms_pages import CmsPageCreate
 from app.services.cms_pages._templates import prepare_create_fields
 from app.services.export.builder import build_static_astro_export
 from app.services.site_demos.roofing.assets import demo_media, write_assets
-from app.services.site_starters.picture_first import home_content, story_content
 from app.services.site_starters.catalog import starter_catalog
+from app.services.site_starters.picture_first import home_content, story_content
 
 
 def blueprint_snapshot() -> dict:
@@ -33,6 +33,7 @@ def blueprint_snapshot() -> dict:
         "content": home_content(list(photos.values()), ('Our approach', '/approach')),
     }))
     approach = prepare_create_fields(CmsPageCreate(title='Our approach', path='/approach', template='content',
+                                                   nav_label='Our approach', seo_title=None, seo_description=None,
                                                    published=True, show_in_nav=True, content=story_content(sections, photos)))
     return {
         "site": {"site_profile": {}, "site_config": {"id": 1, "identity": {"page_design": "picture_first", "site_name": "Example Services", "logo_path": "/demo-assets/logo.png"},
