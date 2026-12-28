@@ -51,12 +51,12 @@ def test_strict_body_and_utf8_byte_limit(client, db, sites, body):
     assert client.get(URL, headers=on_site(site), params={"path": "/", "extra": "no"}).status_code == 422
 
 
-def test_unknown_hosts_and_non_opted_in_sites_refused_and_no_api_routes(client, db, sites):
+def test_design_independent_but_unknown_hosts_refused_and_no_api_routes(client, db, sites):
     site = sites.landing.site
     for design in ["classic", None, "unknown"]:
         set_design(db, site, design)
-        assert client.put(URL, headers=on_site(site), json={"path": "/", "html": "Hi"}).status_code == 404
-        assert client.get(URL, headers=on_site(site), params={"path": "/"}).status_code == 404
+        assert client.put(URL, headers=on_site(site), json={"path": "/", "html": "Hi"}).status_code == 200
+        assert client.get(URL, headers=on_site(site), params={"path": "/"}).json()['html'] == 'Hi'
     set_design(db, site)
     for host in ["unserved.invalid", "no-such-copy-site.localhost"]:
         headers = {"x-forwarded-host": host}

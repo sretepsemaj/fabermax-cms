@@ -53,19 +53,19 @@ def screenshot_demo(dist: Path, output: Path) -> dict:
                         summary.focus()
                         page.keyboard.press("Enter")
                         facts["faq_opens"] = summary.evaluate("el => el.parentElement.open")
-                    if width < 1024:
-                        menu = page.locator('[data-public-mobile-menu]')
+                    menu = page.locator('header details.menu')
+                    if menu.is_visible():
                         menu.locator('summary').focus()
                         page.keyboard.press("Enter")
                         opened = menu.evaluate("el => el.open")
-                        page.keyboard.press("Escape")
+                        page.keyboard.press("Enter")
                         facts["mobile_menu"] = opened and not menu.evaluate("el => el.open")
                     results.append({"path": path, "width": width, **facts})
                 page.close()
         finally:
             browser.close()
     report = {"pages": results, "passed": all(
-        not r["overflow"] and not r["broken_images"] and r["h1_count"] == 1 and not r["forms"] and r.get("faq_opens", True) and r.get("mobile_menu", True) and r.get("portfolio", True)
+        not r["overflow"] and not r["broken_images"] and r["h1_count"] == (0 if r['path'] == '/' else 1) and not r["forms"] and r.get("faq_opens", True) and r.get("mobile_menu", True) and r.get("portfolio", True)
         for r in results
     )}
     (output / "checks.json").write_text(json.dumps(report, indent=2))

@@ -15,21 +15,21 @@ test('DES-SET-1 DES-SET-2: untouched saved form retains settings on unrelated sa
     assert.equal(parseIdentitySettings(form).tagline, null);
   }
   const form = new FormData();
-  assert.deepEqual(parseIdentitySettings(form), { page_design: 'classic', tagline: null });
-  form.set('page_design', 'unknown');
-  assert.equal(parseIdentitySettings(form).page_design, 'classic');
+  assert.deepEqual(parseIdentitySettings(form), { page_design: 'picture_first', tagline: null });
+  form.set('page_design', 'classic');
+  assert.equal(parseIdentitySettings(form).page_design, 'picture_first');
   assert.match(read('admin/forms/siteConfigForm.ts'), /\.\.\.parseIdentitySettings\(form\)/);
 });
 
 test('DES-SET-1 DES-SET-2: controls bind saved values and translated labels', () => {
   const source = read('admin/components/SiteBrandingSection.astro');
-  for (const name of ['tagline', 'page_design']) {
+  for (const name of ['tagline', 'look']) {
     assert.ok(source.includes(`name="${name}"`));
     assert.ok(source.includes(`id="${name}"`));
     assert.ok(source.includes(`site.identity.${name}`));
   }
   assert.match(source, /maxlength=\{120\}/);
-  assert.match(source, /selected=\{site.identity.page_design === 'picture_first'\}/);
-  for (const key of ['tagline', 'tagline_help', 'page_design', 'page_design_help', 'page_design_classic', 'page_design_picture_first']) assert.ok(source.includes('admin.site_config.branding.' + key));
-  for (const label of ['Tagline (optional)', 'Page designs', 'Classic', 'Picture First']) assert.ok(source.includes(label));
+  assert.doesNotMatch(source, /name="page_design"|Page designs/);
+  for (const key of ['tagline', 'tagline_help']) assert.ok(source.includes('admin.site_config.branding.' + key));
+  assert.ok(source.includes('Tagline (optional)'));
 });

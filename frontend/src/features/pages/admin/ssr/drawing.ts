@@ -66,7 +66,7 @@ async function draw(Astro: AstroGlobal, site: SiteConfig, page: CmsPage, snapsho
  * @clause DES-ALL-2
  */
 export async function editorDrawingNotice(Astro: AstroGlobal, site: SiteConfig | null, page: CmsPage, layouts: SlotLayoutChoice[]): Promise<DrawingNotice | undefined> {
-  if (site?.identity?.page_design !== 'picture_first' || !page.published) return;
+  if (!site || !page.published) return;
   try {
     await draw(Astro, site, page, await drawingSnapshot(Astro));
     return;
@@ -86,7 +86,7 @@ export async function editorDrawingNotice(Astro: AstroGlobal, site: SiteConfig |
 export async function pageDrawingFailures(Astro: AstroGlobal, pages: CmsPage[]): Promise<Map<number, string>> {
   const failures = new Map<number, string>();
   const site = await loadAdminSiteConfig(Astro).catch(() => null);
-  if (site?.identity?.page_design !== 'picture_first') return failures;
+  if (!site) return failures;
   const published = pages.filter(page => page.published);
   if (!published.length) return failures;
   const errors = new Map<CmsPage, unknown>();

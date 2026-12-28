@@ -57,12 +57,14 @@ test('Site Profile pages, save boundary and unchanged non-admin documents', { ti
         assert.ok(doc === await base.text(), path);
       }
       for (const name of ['auth', 'signup']) await compare('/admin/'+name, {}, '/admin/before-'+name, 'header-nav-root');
-      await compare('/admin/preview?id=3', {}, '/admin/before', pages[2].title);
-      await compare('/admin/preview', { method: 'POST', body: new URLSearchParams({ id: '3', content_json: JSON.stringify(pages[2].content) }) }, '/admin/before', pages[2].title);
-      await compare(pages[1].path, { headers: {} }, '/before', 'header-nav-root');
+      for (const [path, init] of [['/admin/preview?id=3', {}], ['/admin/preview', { method: 'POST', body: new URLSearchParams({ id:'3', content_json: JSON.stringify(pages[2].content) }) }]]) {
+        const response = await render(path, init); assert.equal(response.status,200);
+        const html = await response.text(); assert.ok(html.includes(pages[2].title)); assert.match(html,/class="s-head/); assert.doesNotMatch(html,/fm-admin-bar/);
+      }
+      await compare(pages[1].path, { headers: {} }, '/before', 'class="s-head');
       for (const [file, data] of Object.entries({ 'site.json': { site_config: siteFor('a'), header_nav: {}, footer }, 'pages.json': { items: pages.filter(p => p.published) }, 'media.json': { items: [] } })) writeFileSync(join(root, file), JSON.stringify(data));
       process.env.CMS_EXPORT_SNAPSHOT_DIR = root;
-      try { await compare(pages[1].path, { headers: {} }, '/before', 'header-nav-root'); }
+      try { await compare(pages[1].path, { headers: {} }, '/before', 'class="s-head'); }
       finally { delete process.env.CMS_EXPORT_SNAPSHOT_DIR; }
     });
 

@@ -6,6 +6,8 @@ status: current
 
 # Site import
 
+**Routing today (DES-ONE-1):** Live and saved Squarespace sources use the Picture First import path regardless of historical target design. Folder input is a separate import format. The earlier Classic comparison runs below describe their original releases, not selectable designs. The local migration demo also produces Picture First snapshots with local picture dimensions and strict export checking.
+
 **Status:** Saved-copy import (IMP-SAV-1), Picture First page fidelity (IMP-PAG-1/2/3/4/5/6) and draw-before-save (IMP-PF-1) are built with focused checks passing. Their clauses remain Planned because the FAS docs tool cannot cite Python yet. R3-001 is the explicit gallery menu-place limit below. IMP-SEO-1/2 are implemented and remain Planned for the same documentation-tool limitation.
 **Spec:** [Moving a site into FaberMax](site-import.md)
 The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py).

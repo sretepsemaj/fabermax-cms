@@ -22,6 +22,8 @@ from app.schemas.footer import FooterRead
 from app.schemas.header_nav import HeaderNavRead
 from app.schemas.site_config import SiteConfigRead
 from app.services.cms_pages._templates import prepare_create_fields
+from app.services.site_demos.roofing.assets import demo_media
+from app.services.site_starters.picture_first import home_content, story_content
 from app.services.site_starters.validate import validate_starter
 
 STAMP = datetime(2026, 1, 1, tzinfo=UTC)
@@ -32,6 +34,8 @@ def demo_snapshot() -> dict[str, Any]:
     if set(PAGES) != {p.path for p in ROOFING.pages}:
         raise ValueError("Every roofing recipe needs its own original demonstration content")
     family = DESIGN_FAMILIES[ROOFING.family_key or ""]
+    media = demo_media()
+    photos = {m['file_path']: {'source': 'path', 'path': m['file_path'], 'alt': m['alt_text']} for m in media}
     pages = []
     for number, recipe in enumerate(ROOFING.pages, start=1):
         sample = PAGES[recipe.path]
@@ -53,7 +57,8 @@ def demo_snapshot() -> dict[str, Any]:
             "published": True, "show_in_nav": recipe.in_menu or recipe.path == GUIDE_PATH,
             "nav_label": "Field notes" if recipe.path == GUIDE_PATH else None, "nav_order": number * 10,
             "seo_title": sample.seo_title, "seo_description": sample.seo_description,
-            "content": {"schema": "page.sections.v1", "sections": sections},
+            "content": home_content(list(photos.values()), ('Read the planning guide', GUIDE_PATH))
+            if recipe.template == 'home' else story_content(sections, photos),
         }))
         pages.append({"id": number, **fields, "created_at": STAMP.isoformat(), "updated_at": STAMP.isoformat()})
     footer = FooterRead.model_validate({
@@ -77,7 +82,7 @@ def demo_snapshot() -> dict[str, Any]:
     return {
         "site": {"site_profile": {}, "site_config": site.model_dump(mode="json"),
                  "header_nav": header.model_dump(mode="json"), "footer": footer.model_dump(mode="json")},
-        "pages": {"items": pages}, "media": {"items": []},
+        "pages": {"items": pages}, "media": {"items": media},
     }
 
 

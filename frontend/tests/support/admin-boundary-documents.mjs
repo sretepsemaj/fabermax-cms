@@ -3,7 +3,7 @@ import { lookFixture } from '../designs/picture-first/look-fixture.mjs';
 import assert from 'node:assert/strict';
 
 // Compare the complete visitor and snapshot-export HTML using identical Vite settings.
-// The editor's POST preview uses CmsPageRenderer even for a Picture First site.
+// Actual authenticated Preview is covered separately at the compiled route boundary.
 export async function pictureFirstDocuments(root, cacheDir) {
   const vite = await createServer({ root, cacheDir, base: '/', configFile: false, envFile: false,
     server: { middlewareMode: true, watch: null, ws: false, hmr: false } });

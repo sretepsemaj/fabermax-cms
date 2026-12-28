@@ -4,6 +4,8 @@ domain: DES
 status: current
 ---
 
+**All-site drawing (DES-ONE-1).** `features/pages/public/one-design.test.mjs` checks every Mary document in CMS, demo-link, preview-adapter, export and local-demo contexts. `fixtures/fmcms54-base/provenance.json` indexes verbatim pre-edit source payloads from the supplied checkout (Git base objects unavailable); both sides run through Vite SSR. `features/pages/admin/one-design.test.mjs` compiles the actual authenticated Preview route and settings action, checking a saved draft, validated unsaved edits, stale form input and reload. No candidate output is used as a reference.
+
 # frontend/tests/
 
 Tests of the documented source roots, mirroring them. Policy is in [TESTING.md](../../TESTING.md).
@@ -52,7 +54,7 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `fixtures/nav-base/` | Verbatim pre-edit skin/index, site, media index/all/view-switch sources; supplied-file provenance because Git metadata was unavailable |
 | `designs/picture-first/gallery-all-screens.test.ts` | DES-GAL-3/4: whole images, titles, picture/Back links and accessible switches at all five sizes, both motion/colour preferences and JavaScript on/off, open phone Menu, nav position/colour/scale, outline-only shapes, target/focus and no overlap/overflow |
 | `features/pages/public/gallery-all.test.mjs` | Actual visitor/preview grids, real page loader, draft/absence precedence and explicit broken-grid recovery |
-| `features/export/gallery-all.test.mjs` | Real static enumeration/checker, prefixed grids, legacy deduplication and Classic/demo exclusions |
+| `features/export/gallery-all.test.mjs` | Real static enumeration/checker, prefixed grids, legacy deduplication and grids on legacy and local-demo sites |
 | `designs/picture-first/sentence-links.test.ts` | DES-LNK-1: strict tokens and literal bytes, every paragraph path at the five exact screens and both motion preferences |
 | `features/pages/public/sentence-links.test.mjs` | DES-LNK-1: actual visitor response and export checker, inline anchors and export prefix applied once |
 | `designs/picture-first/draws.test.ts` | DES-ALL-3: exact JSON mirror parity, recursive admin projections, immutable inputs and complete Mary page/picture output against the frozen e3a32c75 routing/mapping reference |
@@ -226,7 +228,7 @@ FAS's post-commit responsibility.
 
 ## Complete visitor exports — fab-fmcms-25
 
-- `features/export/picture-first.test.mjs`: actual Node CLI on cloned Mary snapshots, all failures, broken eligible picture dimensions, drafts/collisions, Classic/demo gates and malformed input; actual snapshot response success, identical structured issues, missing-address Picture First 404 and no CMS/copy/admin dependency.
+- `features/export/picture-first.test.mjs`: actual Node CLI on cloned Mary snapshots, all failures, broken eligible picture dimensions, drafts/collisions, strict legacy/demo checking and malformed input; actual snapshot response success, identical structured issues, missing-address Picture First 404 and no CMS/copy/admin dependency.
 - backend/tests/services/export/test_picture_first_export.py: disposable DB/media/workspaces, real checker-to-ExportRun failures before Astro/shaping, build-marker validation before truncation, malformed checker/process failures and timeout cleanup without touching previous runs; real Astro build under `/folio`, final repo 404/media/documents and controlled Classic/demo comparisons against the base null gate, resolving generated asset references by contents rather than filenames.
 - `features/export/static-browser.test.mjs` is invoked by that real backend build test with its temporary artifact. Chromium blocks everything except the static host, checks page headers, canonical metadata, images/links and the not-found document at all five sizes with both motion settings. A standalone invocation without that artifact skips; the backend invocation exercises it, not a skip.
 - The named public adapter/copies/regressions/reasons/admin-bar tests, portable failure/package/not-found tests and existing not-found five-screen test retain live/preview/demo assertions. Only real visitor-export failure assertions changed. Existing Mary JSON and drawing goldens are untouched.
@@ -347,7 +349,7 @@ non-settling writes do not delay responses. Synchronous and asynchronous store
 failures are retryable. Known unpublished/deleted/unknown addresses never read a
 stale copy, including unpublished precedence over media failure and picture collisions.
 The admin bar is appended to fresh/copy responses but excluded from stored HTML.
-Classic/demo gates, previews, prerender and exports do not access copies.
+Demo links, previews, prerender and exports do not access visitor copies.
 
 ## Public switch evidence
 

@@ -42,6 +42,11 @@ def _sync_and_reload(db: Session, page: CmsPage) -> tuple[str, dict[str, Any] | 
 
 def test_untouched_page_switches_family_with_new_default(db: Session) -> None:
     page = seed_page_row(db, _starter_path("media"), title="Gallery", content_json=_default("content"))
+    # A one-part media landing is drawable when it owns a published category.
+    category = seed_page_row(db, page.path + '/studies', template='media', content_json=_default('media'))
+    category.nav_parent_id = page.id
+    category.published = True
+    db.commit()
 
     template, content = _sync_and_reload(db, page)
 

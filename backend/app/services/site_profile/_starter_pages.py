@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
 import logging
 
 from sqlalchemy import select
@@ -13,6 +14,9 @@ from app.services.cms_pages.rules import (
     is_untouched_content,
     template_change_needs_new_content,
 )
+from app.services.site_config.commands import ensure_site_config_row
+from app.services.site_starters.cover import starter_cover
+from app.services.site_starters.picture_first import home_content
 from app.services.site_profile._site_profile_types import site_profile_type_pages
 from app.services.sites.context import active_site_id
 
@@ -28,6 +32,9 @@ def sync_starter_pages_for_site_profile_type(
 ) -> dict[str, object]:
     target_pages = site_profile_type_pages(site_profile_type_key, i18n_messages=i18n_messages)
     target_paths = [page.path for page in target_pages]
+    if target_pages:
+        config = ensure_site_config_row(db, commit=False)
+        config.identity_json = {**config.identity_json, 'page_design': 'picture_first'}
     previous_paths = [path for path in (managed_paths or []) if isinstance(path, str) and path.strip()]
     lookup_paths = sorted({*target_paths, *previous_paths})
 
@@ -45,23 +52,15 @@ def sync_starter_pages_for_site_profile_type(
     for index, page in enumerate(target_pages):
         existing = existing_by_path.get(page.path)
         if existing is None:
-            created.append(
-                create_admin_page_db(
-                    db,
-                    CmsPageCreate(
-                        title=page.title,
-                        path=page.path,
-                        template=page.template,
-                        published=True,
-                        show_in_nav=True,
-                        nav_label=page.title,
-                        nav_order=index,
-                        seo_title=page.title,
-                        seo_description=None,
-                        content={},
-                    ),
-                )
-            )
+            with starter_cover(db) if page.template == 'home' else nullcontext() as cover:
+                destination = next(((p.title, p.path) for p in target_pages if p.path != '/'), (page.title, page.path))
+                content = home_content([cover], destination) if cover else {}
+                created.append(create_admin_page_db(db, CmsPageCreate(
+                    title=page.title, path=page.path,
+                    template='content' if page.template == 'media' else page.template,
+                    published=True, show_in_nav=True, nav_label=page.title, nav_order=index,
+                    seo_title=page.title, content=content,
+                )))
             continue
 
         update = CmsPageUpdate(
@@ -71,7 +70,15 @@ def sync_starter_pages_for_site_profile_type(
             nav_label=page.title,
             nav_order=index,
         )
-        _apply_starter_template(update, existing, page.template)
+        target_template = page.template
+        if target_template == 'media' and existing.template != 'media':
+            has_categories = db.scalar(select(CmsPage.id).where(
+                CmsPage.site_id == existing.site_id, CmsPage.nav_parent_id == existing.id,
+                CmsPage.published.is_(True), CmsPage.template == 'media',
+            ).limit(1)) is not None
+            if not has_categories:
+                target_template = 'content'
+        _apply_starter_template(update, existing, target_template)
         updated.append(update_admin_page_db(db, existing, update))
 
     stale_paths = [path for path in previous_paths if path not in target_paths]

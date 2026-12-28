@@ -9,10 +9,7 @@ status: current
 **Status:** Current
 **Spec:** [Five-screen page designs](../../../../frontend/src/designs/designs.md), DES-ALL-4.
 
-After existing route/media preflight and snapshot/media preparation, an explicitly Picture First
-snapshot invokes the bounded Node checker before any Astro build or source staging. The design
-comes from this run's site.json, not a default site. Classic/missing-design and local-demo builds
-skip this gate. Every drawing issue is recorded on the ExportRun; malformed checker output or
+After existing route/media preflight and snapshot/media preparation, every snapshot invokes the bounded Node checker before any Astro build or source staging. Historical design values and local-demo builds use the same gate. Every drawing issue is recorded on the ExportRun; malformed checker output or
 process failure is also a failed run, never permission to build.
 
 Only an explicit own-look Picture First snapshot stages `frontend/public/fonts` into the
@@ -26,7 +23,7 @@ Astro runs directly so a timeout terminates the build rather than only an npm pa
 PICTURE_FIRST_EXPORT_ISSUE payloads are validated before output truncation. Failure removes this
 run's staged source and partial dist/repo, retaining diagnostic records and the input snapshot,
 without touching previous successful runs. Repository shaping preserves the generated Picture
-First 404.html, while Classic keeps its Home redirect and old-address redirects remain intact.
+First 404.html and keeps explicit old-address redirects intact.
 Media discovery/copy, publishing targets and live copy storage are unchanged.
 The Picture First importer now calls draw_picture_first with the explicit --include-html
 protocol, validating both ordered drawing issues and successful route HTML before any import
@@ -36,7 +33,7 @@ mutation. Existing check_picture_first callers retain their original protocol an
 |---|---|
 | `__init__.py` | Package |
 | `builder.py` | Snapshot preparation, strict drawing gate, bounded static build, structured failures and run-local cleanup |
-| `picture_first.py` | Snapshot design gate, Node checker invocation and validated issue/marker protocol |
+| `picture_first.py` | Snapshot Look detection, Node checker invocation and validated issue/marker protocol |
 | `repo.py` | Shape publish-ready repo and preserve Picture First not-found output |
 | `connection.py` | Existing repository connection |
 | `errors.py` | Existing error handling |

@@ -46,7 +46,8 @@ test('DES-SWT-3: actual adapter member visitor prerender preview export eligibil
       const response = await bounded(pictureFirstResponse({...astro,...patch},site,'/about')) as Response;
       assert.ok(response); assert.ok(!(await bounded(response.text())).includes('fm-admin-bar'));
     }
-    assert.equal(await bounded(pictureFirstResponse({...astro,locals:{siteMember:true,demoSignupUrl:'/signup'}},site,'/about')),null);
+    const demo = await bounded(pictureFirstResponse({...astro,locals:{siteMember:true,demoSignupUrl:'/signup'}},site,'/about')) as Response;
+    assert.equal(demo.status,200); assert.doesNotMatch(await bounded(demo.text()), /fm-admin-bar/);
     process.env.CMS_EXPORT_SNAPSHOT_DIR='/snapshot';
     const response = await bounded(pictureFirstResponse(astro,site,'/about')) as Response;
     assert.ok(response);assert.ok(!(await bounded(response.text())).includes('fm-admin-bar'));

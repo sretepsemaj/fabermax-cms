@@ -47,19 +47,19 @@ def review_in_browser(dist: Path, paths: list[str], output: Path) -> dict:
                         question.focus()
                         page.keyboard.press("Enter")
                         facts["faq_opens"] = question.evaluate("el=>el.parentElement.open")
-                    if width < 1024:
-                        menu = page.locator('[data-public-mobile-menu]')
+                    menu = page.locator('header details.menu')
+                    if menu.is_visible():
                         menu.locator('summary').focus()
                         page.keyboard.press("Enter")
                         opened = menu.evaluate("el=>el.open")
-                        page.keyboard.press("Escape")
+                        page.keyboard.press("Enter")
                         facts["mobile_menu"] = opened and not menu.evaluate("el=>el.open")
                     rows.append({"path": path, "width": width, **facts})
                 page.close()
         finally:
             browser.close()
     report = {"cases": rows, "outgoing_requests": outgoing, "passed": not outgoing and all(
-        not row["overflow"] and not row["broken_images"] and row["h1_count"] == 1 and not row["forms"]
+        not row["overflow"] and not row["broken_images"] and row["h1_count"] == (0 if row['path'] == '/' else 1) and not row["forms"]
         and row.get("faq_opens", True) and row.get("mobile_menu", True) for row in rows
     )}
     (output / "checks.json").write_text(json.dumps(report, indent=2))

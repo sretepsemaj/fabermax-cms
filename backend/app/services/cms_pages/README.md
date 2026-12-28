@@ -9,7 +9,7 @@ status: current
 **Status:** Current
 **Spec:** [Five-screen page designs](../../../../frontend/src/designs/designs.md)
 
-DES-ALL-3 checks the active tenant's effective design, template and raw content before
+DES-ALL-3 checks every tenant's template and raw content before
 compilation can discard unknown slots and before any row mutation. Missing/reset content
 on Picture First section pages starts with no sections, not Classic starters. Media's
 schema-generated defaults remain valid transport; controls do not advertise them.
@@ -29,8 +29,7 @@ first choice. Prepending a new choice cannot spend the old effective choice's re
 as a shadow; duplicate identities consume separate occurrences. The value-level checks
 still protect undrawn fields and shadowed photos. A prior violation is not a budget for another one.
 Unsupported custom source/CSS remain part of their opaque identity. Nothing repairs live data.
-Normal schema/security, layout-ownership and DES-ORD-1 checks are not bypassed. Classic,
-missing and unknown designs retain existing normalization and acceptance.
+Normal schema/security, layout-ownership and DES-ORD-1 checks are not bypassed. Historic design values grant no exceptions.
 
 | Entry | Purpose |
 |---|---|

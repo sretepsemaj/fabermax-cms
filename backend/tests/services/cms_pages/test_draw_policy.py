@@ -167,7 +167,9 @@ def test_legacy_mary_occurrences_reorder_remove_edit_and_security(db, operator_c
 
 def test_field_grandfathering_not_budget_and_template_changes(db, operator_client):
     design(db, "classic")
-    page = create_page(operator_client, payload("home", slot("call_to_action", {"title": "Old ignored", "action": LINK})))
+    content = sections_content(slot('call_to_action', {'title': 'Old ignored', 'action': LINK}))
+    row = seed_page_row(db, '/', template='home', content_json=content)
+    page = operator_client.get(f'{URL}/{row.id}').json()['data']['page']
     design(db)
     url = f"{URL}/{page['id']}"
     assert operator_client.patch(url, json={"content": page["content"]}).status_code == 200
@@ -184,8 +186,8 @@ def test_field_grandfathering_not_budget_and_template_changes(db, operator_clien
 @pytest.mark.parametrize("value", ["classic", None, "future_design"])
 def test_classic_missing_unknown_preserve_normalization(db, operator_client, value):
     design(db, value)
-    page = create_page(operator_client, payload("content", slot("text", {"body": "Body", "unknown": "Still dropped in Classic"})))
-    assert "unknown" not in page["content"]["sections"][0]["content"]["values"]
+    response = operator_client.post(URL, json=payload('content', slot('text', {'body': 'Body', 'unknown': 'Undrawn field'})))
+    assert response.status_code == 422 and 'unknown' in response.text
 
 
 @pytest.mark.parametrize("href", ["//elsewhere", "//", "/../escape", "/work#ignored", "mailto:owner@example.test"])
@@ -249,7 +251,8 @@ def test_home_prepend_cannot_reserve_new_choices(db, operator_client, layout, fi
 ])
 def test_saved_home_choices_reorder_remove_but_not_exchange(db, operator_client, layout, values):
     design(db, "classic")
-    page = create_page(operator_client, payload("home", slot(layout, values, "first"), slot(layout, values, "second")))
+    row = seed_page_row(db, '/', template='home', content_json=sections_content(slot(layout, values, 'first'), slot(layout, values, 'second')))
+    page = operator_client.get(f'{URL}/{row.id}').json()['data']['page']
     design(db)
     url = f"{URL}/{page['id']}"
     candidate = deepcopy(page["content"])
@@ -275,7 +278,7 @@ def test_tenant_and_schema_security_are_not_grandfathered(db, sites):
         with use_site(owner.site.id): design(db, value)
     bad = payload("content", slot("hero", {"title": "Opening"}))
     assert sites.customer.client.post(URL, json=bad).status_code == 422
-    assert sites.landing.client.post(URL, json=bad).status_code == 201
+    assert sites.landing.client.post(URL, json=bad).status_code == 422
     with use_site(sites.customer.site.id):
         row = seed_page_row(db, "/unsafe", template="home", content_json=sections_content(slot("feature_split", {"photo": {**PHOTO, "link": {**LINK, "href": "javascript:alert(1)"}}})))
         with pytest.raises(CmsPageError): update_admin_page_db(db, row, CmsPageUpdate(content=row.content_json))

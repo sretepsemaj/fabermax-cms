@@ -4,6 +4,8 @@ domain: none
 status: current
 ---
 
+`services/test_picture_first_creation.py` applies every registered starter and design family on a fresh tenant, checks canonical storage, and draws generated drafts and fictional/migration demo snapshots with the real offline export checker. `services/export/test_picture_first_export.py` checks the publish-ready documents and retained 404, including legacy settings and local builds.
+
 # Backend tests
 
 pytest, run from the repo root:

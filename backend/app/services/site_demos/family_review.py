@@ -41,34 +41,29 @@ def review_family(dist: Path, output: Path, *, base_path: str = "/blueprint") ->
                         h1:document.querySelectorAll('h1').length,
                         broken_images:[...document.images].filter(i=>!i.naturalWidth).length,
                         forms:document.querySelectorAll('form,iframe').length,
-                        anchors:['services','work','approach','enquiry'].every(key=>document.getElementById('section-'+key)),
+                        home_picture:Boolean(document.querySelector('.h-own .h-picture img')),
                         bad_links:[...document.querySelectorAll('a[href]')].filter(a=>a.hash&&!document.getElementById(a.hash.slice(1))).length,
-                        family_header:Boolean(document.querySelector('.brand-action-header')),
-                        family_footer:Boolean(document.querySelector('.brand-navigation-footer'))
+                        family_header:Boolean(document.querySelector('header.h-head')),
+                        family_footer:Boolean(document.querySelector('nav.h-foot, footer.s-foot'))
                     })""")
                     page.screenshot(path=str(output / f"family-top-{width}.png"), animations="disabled")
                     page.screenshot(path=str(output / f"family-full-{width}.png"), full_page=True, animations="disabled")
-                    page.locator('.hero-actions a').first.click()
-                    facts["enquiry_jump"] = page.evaluate("location.hash==='#section-enquiry'")
-                    question = page.locator('.enquiry-brief summary')
-                    question.focus()
-                    page.keyboard.press("Enter")
-                    facts["disclosure"] = question.evaluate("el=>el.parentElement.open")
-                    if width < 1024:
-                        menu = page.locator('[data-brand-mobile-menu]')
+                    page.locator('.h-page .g-ask a').click(timeout=5000)
+                    facts['approach'] = page.locator('h1').inner_text(timeout=5000) == 'Our approach'
+                    menu = page.locator('header details.menu')
+                    if menu.is_visible():
                         menu.locator('summary').focus()
                         page.keyboard.press("Enter")
                         opened = menu.evaluate("el=>el.open")
-                        page.keyboard.press("Escape")
+                        page.keyboard.press("Enter")
                         facts["mobile_menu"] = opened and not menu.evaluate("el=>el.open")
                     cases.append({"width": width, **facts})
                     page.close()
             finally:
                 browser.close()
     report = {"cases": cases, "outgoing_requests": outgoing, "passed": not outgoing and all(
-        not c["overflow"] and c["h1"] == 1 and not c["broken_images"] and not c["forms"] and c["anchors"]
-        and not c["bad_links"] and c["family_header"] and c["family_footer"] and c["enquiry_jump"]
-        and c["disclosure"] and c.get("mobile_menu", True) for c in cases
+        not c["overflow"] and c["h1"] == 0 and not c["broken_images"] and not c["forms"] and c['home_picture']
+        and not c["bad_links"] and c["family_header"] and c["family_footer"] and c['approach'] and c.get('mobile_menu', True) for c in cases
     )}
     (output / "checks.json").write_text(json.dumps(report, indent=2))
     if not report["passed"]:

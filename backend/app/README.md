@@ -13,13 +13,13 @@ invoked by `utils/scripts/import_squarespace.py`.
 |---|---|
 | `__init__.py` | Package |
 | `main.py` | Application entry point; internal Picture First copy router mounted only under /internal |
-| `api/` | API endpoints; internal Picture First page projection returns published pages and an unpublished-requested-address boolean without draft content, using the copy boundary's tenant/design/path guards |
+| `api/` | API endpoints; internal Picture First page projection returns published pages and an unpublished-requested-address boolean without draft content, using the copy boundary's tenant/host/path guards; the stored page design never selects a renderer |
 | [cms/](cms/README.md) | CMS definitions and starters; byte-mirrored Picture First drawing/write capabilities |
 | `core/` | Configuration |
 | `db/` | Database setup and migrations; 0018 adds durable Picture First copies and copy-only SQLite site-delete cascade |
 | `i18n/` | Translations |
 | `models/` | Database models, including tenant/address-keyed PictureFirstPageCopy |
-| `schemas/` | Validated input/output shapes; page_content/slot_section.py validates optional feature_split picture size/side and word alignment/size/colour without adding defaults. story_colors.py checks strict six-digit hex values and site_config.py accepts optional recent story colours. StoryPageSettings distinguishes an omitted picture_split from the two explicit content/contact choices; copy/page-projection paths reject unsafe/encoded traversal, HTML is limited to 5 MiB UTF-8 and PictureFirstPagesRead exposes no draft fields |
+| `schemas/` | Validated input/output shapes; page_content/slot_section.py validates optional feature_split picture size/side and word alignment/size/colour without adding defaults. story_colors.py checks strict six-digit hex values and site_config.py accepts optional recent story colours and normalizes legacy design input to Picture First. StoryPageSettings distinguishes an omitted picture_split from the two explicit content/contact choices; copy/page-projection paths reject unsafe/encoded traversal, HTML is limited to 5 MiB UTF-8 and PictureFirstPagesRead exposes no draft fields |
 | [services/](services/README.md) | Domain operations, including site import |
 | `utils/` | Shared utilities and command-line scripts |
 | `requirements.txt` | Runtime dependencies |

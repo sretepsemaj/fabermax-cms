@@ -22,7 +22,7 @@ def review_demo(dist: Path, origin: str) -> dict:
         checks = {
             "title matches reviewed copy": facts.title == sample.seo_title,
             "description matches reviewed copy": facts.meta.get("description") == sample.seo_description,
-            "one page heading": facts.h1_count == 1,
+            "one page heading": facts.h1_count == (0 if path == '/' and 'class="h-page' in html else 1),
             "no live form": facts.forms == 0,
             "image descriptions present": facts.missing_alt == 0,
             "noindex": "noindex" in facts.meta.get("robots", ""),

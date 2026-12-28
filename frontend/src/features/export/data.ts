@@ -66,11 +66,10 @@ export function getExportSiteConfig(): SiteConfig {
 }
 
 export function getExportHeaderNav(): HeaderNavSettings {
-	const { header_nav, site_config } = getExportSiteSnapshot();
+	const { header_nav } = getExportSiteSnapshot();
 	// Older visitor snapshots have no header settings. Do not turn an
 	// absent Picture First choice into an explicit Classic layout + sticky.
-	if ((header_nav == null || (typeof header_nav === 'object' && !Object.keys(header_nav).length)) &&
-		normalizeSiteConfig(site_config).identity.page_design === 'picture_first') {
+	if (header_nav == null || (typeof header_nav === 'object' && !Object.keys(header_nav).length)) {
 		return normalizeHeaderNavSettings({ layout_preset: 'picture-first', sticky: false });
 	}
 	return normalizeHeaderNavSettings(header_nav);
@@ -114,16 +113,12 @@ export function getExportMediaDetailRoutes(): Array<{ collection: string; catego
 		seen.add(key);
 		routes.push({ collection, category, slug });
 	}
-	// The production stager already includes the three-part Astro route.
-	// Feed grids to that route, without changing Classic or local demo exports.
-	if (getExportSiteConfig().identity.page_design === 'picture_first' && process.env.CMS_LOCAL_DEMO !== 'true') {
-		for (const path of galleryAllPaths(getExportPages(), getExportMedia())) {
-			const [collection, category, slug] = path.slice(1).split('/');
-			const key = `${collection}\n${category}\n${slug}`;
-			if (seen.has(key)) continue; // Includes legacy pictures named all.
-			seen.add(key);
-			routes.push({ collection, category, slug });
-		}
+	for (const path of galleryAllPaths(getExportPages(), getExportMedia())) {
+		const [collection, category, slug] = path.slice(1).split('/');
+		const key = `${collection}\n${category}\n${slug}`;
+		if (seen.has(key)) continue; // Includes legacy pictures named all.
+		seen.add(key);
+		routes.push({ collection, category, slug });
 	}
 	return routes;
 }

@@ -24,10 +24,11 @@ def test_local_demo_build_rejects_public_origin_before_touching_files(tmp_path: 
 def test_normal_export_cannot_inherit_demo_mode(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CMS_LOCAL_DEMO", "true")
     source = tmp_path / "source"
-    source.mkdir()
+    (source / 'pages').mkdir(parents=True)
     (tmp_path / "snapshot").mkdir()
     (tmp_path / "snapshot/site.json").write_text('{"site_config":{"identity":{"page_design":"classic"}}}')
     with (
+        patch.object(builder, "check_picture_first"),
         patch.object(builder, "prepare_static_export_src", return_value=source),
         patch.object(builder.subprocess, "run", return_value=CompletedProcess([], 0, "", "")) as run,
     ):

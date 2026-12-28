@@ -127,13 +127,16 @@ test('DES-ALL-1 public adapter persistence, recovery, absence and exempt callers
     s.failLoad = ''; s.pages = structuredClone(fixture.pages);
 
     s.kind = 'page';
-    const noWork = () => [s.loads.length, s.puts.length, s.gets.length];
-    for (const candidate of [null, { ...site, identity: {} }, ...['classic', 'unknown'].map(page_design => ({ ...site, identity: { ...site.identity, page_design } }))]) {
-      const before = noWork(); assert.equal(await h.respond(astro(s.host), candidate), null); await settle(); assert.deepEqual(noWork(), before);
+    const copyIO = () => [s.puts.length, s.gets.length];
+    assert.equal((await h.respond(astro(s.host), null)).status, 404);
+    for (const page_design of [undefined, 'classic', 'unknown']) {
+      const response = await h.respond(astro(s.host), { ...site, identity: { ...site.identity, page_design } });
+      assert.equal(await response.text(), s.html);
     }
-    let before = noWork(); assert.equal(await h.respond(astro(s.host, '/about', { demoSignupUrl: '/signup' })), null); assert.deepEqual(noWork(), before);
+    await settle(); const before = copyIO();
+    assert.equal((await h.respond(astro(s.host, '/about', { demoSignupUrl: '/signup' }))).status, 200); assert.deepEqual(copyIO(), before);
     process.env.CMS_LOCAL_DEMO = 'true'; process.env.CMS_EXPORT_SNAPSHOT_DIR = '/controlled-snapshot';
-    before = noWork(); assert.equal(await h.respond(), null); assert.deepEqual(noWork(), before);
+    assert.equal((await h.respond()).status, 200); assert.deepEqual(copyIO(), before);
     delete process.env.CMS_LOCAL_DEMO;
     let io = [s.puts.length, s.gets.length];
     response = await h.respond(); assert.ok(response); assert.equal(response.status, 200); await settle(); assert.deepEqual([s.puts.length, s.gets.length], io);

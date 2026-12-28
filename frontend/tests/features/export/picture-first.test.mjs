@@ -101,8 +101,8 @@ test('DES-ALL-4 real CLI: all pages, broken eligible pictures, drafts, collision
     data.pages.push({ ...data.pages.find(p => p.path === '/about'), path, published: false });
     writeFileSync(resolve(broken, 'pages.json'), JSON.stringify({ items: data.pages }));
     assert.ok(!check(broken).some(i => i.location === path), 'draft reservation outranks a picture');
-    snapshot(broken, { broken: true, design: 'classic' }); assert.deepEqual(check(broken), []);
-    snapshot(broken, { broken: true }); assert.deepEqual(check(broken, { CMS_LOCAL_DEMO: 'true' }), []);
+    snapshot(broken, { broken: true, design: 'classic' }); assert.deepEqual(check(broken), issues);
+    snapshot(broken, { broken: true }); assert.deepEqual(check(broken, { CMS_LOCAL_DEMO: 'true' }), issues);
     writeFileSync(resolve(good, 'pages.json'), '{}'); assert.notEqual(child(good).status, 0);
     assert.equal(readFileSync(fixtureFile, 'utf8'), original);
   } finally { rmSync(temp, { recursive: true, force: true }); }
@@ -214,8 +214,11 @@ test('DES-ALL-4 actual snapshot response: success, structured throwing, absent 4
     response = await pictureFirstResponse(astro('/missing'), data.site, '/missing');
     assert.equal(response.status, 404); html = await response.text();
     assert.match(html, /Page not found/); assert.match(html, /class="s-head"/); assert.match(html, /href="\/folio\/"/); assert.doesNotMatch(html, /fm-admin-bar/);
-    assert.equal(await pictureFirstResponse(astro('/about'), { ...data.site, identity: { ...data.site.identity, page_design: 'classic' } }, '/about'), null);
-    process.env.CMS_LOCAL_DEMO = 'true'; assert.equal(await pictureFirstResponse(astro('/about'), data.site, '/about'), null);
+    for (const local of ['false', 'true']) for (const design of ['classic', undefined, 'picture_first']) {
+      process.env.CMS_LOCAL_DEMO = local;
+      await assert.rejects(pictureFirstResponse(astro('/about'), { ...data.site, identity: { ...data.site.identity, page_design: design } }, '/about'),
+        error => { assert.deepEqual(error.issue, issues.find(i => i.location === '/about')); return true; });
+    }
   } finally {
     if (server) await server.close(); globalThis.fetch = oldFetch;
     keys.forEach((key, i) => { if (old[i] === undefined) delete process.env[key]; else process.env[key] = old[i]; });
