@@ -19,7 +19,7 @@ projection. It contains published pages plus only an unpublished-address boolean
 This avoids trusting the browser-facing published-only list to reveal drafts and
 prevents a colliding picture from bypassing an unpublished page. No draft content
 or identity is returned. Authenticated Preview overlays only the selected revision (including a draft)
-on its own request-local page list. Preview and demo-link responses do not use kept copies.
+on its own request-local page list. Only `/admin/preview` relative to the deployment base is the Preview route. A picture ending in `/admin/preview` inside a collection still uses the visitor policies. Preview and demo-link responses do not use kept copies.
 Real visitor snapshot exports use the shared export drawing helper: required-page failures
 throw structured page-naming issues, while absent addresses get Picture First 404. No export
 accesses kept copies or inserts a member bar. Rejected page, media or footer loads fail

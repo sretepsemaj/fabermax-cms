@@ -25,7 +25,8 @@ and persistence. The shared writer and prepared visitor/export gate remain the m
 | `prepared.py` | Pre-mutation upload identities and serialized prospective writes |
 | `drawing.py` | Actual visitor/export drawing check, including sites with no settings row |
 | `visibility.py` | Lost-word and lost-image verification |
-| `writer.py` | Resolve assets and persist validated pages. Adapt legacy recipe Home and gallery choices at write time; source-led plans use their checked fields. |
+| `writer.py` | Resolve assets and persist validated pages and structural gallery parents in the active tenant. Adapt legacy recipe Home and omit duplicate title-only story intros; source-led plans use their checked fields. |
+| `recipe_galleries.py` | Keep recipe collection addresses, file their images in addressed categories, and publish matching gallery leaves without taking another page’s path. For a grouped shop the leaves go under its single menu group, with links from the original entry addresses. |
 | `documents.py` | Linked document discovery |
 | `fresh.py` | Explicit fresh-import removal |
 | `mapping.py` | Classic mapping |

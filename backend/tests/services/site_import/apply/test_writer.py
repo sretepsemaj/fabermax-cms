@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -8,7 +10,10 @@ from app.cms.starters import STARTERS
 from app.core import config
 from app.models import CmsPage, Media
 from app.schemas.cms_pages import CmsPageCreate
+from app.schemas.export import ExportPreflightResult, ExportPreflightSummary, ExportSettings
 from app.services.cms_pages.commands import create_admin_page_db
+from app.services.export.picture_first import draw_picture_first
+from app.services.export.snapshot import build_export_snapshot_db, write_export_snapshot_files
 from app.services.menu.operations import undo_menu_change
 from app.services.menu.queries import get_menu_db
 from app.services.site_import.apply.mapping import build_apply_spec
@@ -61,11 +66,39 @@ def test_apply_creates_every_page_published(db: Session, site_id: int) -> None:
     _apply(db, site_id)
 
     pages = _pages(db, site_id)
-    assert sorted(pages) == ["/", "/about", "/contact", "/rings", "/welcome"]
+    assert sorted(pages) == ["/", "/about", "/contact", "/rings", "/rings/pieces", "/welcome", "/welcome/photos"]
     assert all(page.published for page in pages.values())
 
 
-def test_apply_puts_every_page_but_home_in_the_menu(db: Session, site_id: int) -> None:
+@pytest.mark.parametrize('grouped', [False, True])
+def test_published_import_draws_its_collection_category_and_pictures(db: Session, site_id: int, tmp_path: Path, grouped: bool) -> None:
+    if grouped:
+        _apply_two_collections(db, site_id)
+    else:
+        _apply(db, site_id)
+    with use_site(site_id):
+        snapshot = build_export_snapshot_db(db)
+    write_export_snapshot_files(snapshot=snapshot, snapshot_dir=tmp_path, run_id='test',
+                                settings=ExportSettings(public_site_url='https://example.test'),
+                                preflight=ExportPreflightResult(ready=True, summary=ExportPreflightSummary()))
+    issues, docs = draw_picture_first(frontend=Path(__file__).resolve().parents[5] / 'frontend', snapshot_dir=tmp_path)
+    assert not issues, [issue.model_dump() for issue in issues]
+    assert all(page['path'] in docs for page in snapshot['pages'])
+    for parent, category in [('/rings', 'pieces'), ('/welcome', 'photos')]:
+        leaf = f'{parent}/{category}'
+        assert f'href="{leaf}"' in docs[parent]
+        if grouped and parent == '/rings':
+            assert f'href="{leaf}"' in docs['/collections']
+        pictures = [m for m in snapshot['media'] if m['collection'] == parent[1:]]
+        assert pictures
+        for picture in pictures:
+            path = f"{leaf}/{picture['slug']}"
+            assert picture['category'] == category and path in docs
+            assert f'href="{path}"' in docs[leaf + '/all']
+            assert picture['file_path'] in docs[path]
+
+
+def test_apply_puts_each_source_page_but_home_in_the_menu(db: Session, site_id: int) -> None:
     _apply(db, site_id)
 
     in_menu = {path for path, page in _pages(db, site_id).items() if page.show_in_nav}
@@ -131,6 +164,18 @@ def test_an_existing_page_at_the_same_address_is_updated_and_others_kept(db: Ses
     pages = _pages(db, site_id)
     assert pages["/about"].title == "About"
     assert "/events" in pages
+
+
+def test_generated_category_does_not_overwrite_an_existing_page(db: Session, site_id: int) -> None:
+    with use_site(site_id):
+        create_admin_page_db(db, CmsPageCreate(title="Private notes", path="/rings/pieces", template="content"))
+    _apply(db, site_id)
+    _apply(db, site_id, replace=True)
+    pages = _pages(db, site_id)
+    assert pages['/rings/pieces'].title == 'Private notes' and not pages['/rings/pieces'].published
+    leaves = [p.path for p in pages.values() if p.nav_parent_id == pages['/rings'].id]
+    assert leaves == ['/rings/pieces-2']
+    assert {m.category for m in _live_media(db, site_id) if m.collection == 'rings'} == {'pieces-2'}
 
 
 def test_imported_products_carry_the_pieces_category(db: Session, site_id: int) -> None:

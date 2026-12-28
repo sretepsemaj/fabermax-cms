@@ -35,6 +35,7 @@ from app.services.redirects.commands import save_redirects
 from app.services.redirects.import_identity import destinations, rewrite_links
 from app.services.site_config.commands import update_site_config
 from app.services.site_config.style_guide import get_style_guide, set_style_guide
+from app.services.site_import.apply.recipe_galleries import with_gallery_routes
 from app.services.site_import.apply.specs import (
     ApplySpec,
     DocumentSpec,
@@ -99,6 +100,13 @@ def remove_earlier_import(db: Session, spec: ApplySpec) -> int:
 def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool = False,
                prepared: PreparedImport | None = None) -> list[str]:
     """Store the images and write the pages; returns what happened, line by line."""
+    existing = {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == active_site_id(db)))}
+    if not spec.source_url:
+        paths = {p.id: p.path for p in existing.values()}
+        spec = with_gallery_routes(spec, {
+            path: paths.get(p.nav_parent_id) if replace and p.template == "media" and p.nav_parent_id else None
+            for path, p in existing.items()
+        })
     report: list[str] = []
     if replace:
         report.append(f"Removed {remove_earlier_import(db, spec)} images from the earlier import.")
@@ -127,7 +135,6 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
     if spec.documents:
         kept = sum(1 for document in spec.documents if documents[document.key] != document.url)
         report.append(f"Stored {kept} of {len(spec.documents)} documents.")
-    existing = {page.path: page for page in db.execute(select(CmsPage).where(CmsPage.site_id == active_site_id(db))).scalars()}
     targets = destinations(spec, stored, documents)
     for page in spec.pages:
         fields = resolved_page_fields(page, spec, stored, documents)
@@ -147,12 +154,14 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
         for written_page in written_pages:
             written_page.seo_unchecked = True
         update_site_config(db, SiteConfigUpdate.model_validate({"seo_defaults": prepared.seo_defaults}))
-    if spec.source_url:
-        # Structural parentage is not menu membership. Never use group_pages here.
+    if spec.source_url or any(page.parent_path for page in spec.pages):
+        # Structural parentage is not menu membership.
         written = {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == active_site_id(db)))}
         for page in spec.pages:
-            parent_id = written[page.parent_path].id if page.parent_path else None
-            update_admin_page_db(db, written[page.path], CmsPageUpdate(nav_parent_id=parent_id))
+            if page.parent_path or spec.source_url:
+                parent_id = written[page.parent_path].id if page.parent_path else None
+                update_admin_page_db(db, written[page.path], CmsPageUpdate(nav_parent_id=parent_id))
+    if spec.source_url:
         redirects = {old: new for old, new in targets.items() if old.startswith("/") and old != new}
         count = save_redirects(db, redirects)
         report.append(f"Old links: {count} old addresses now lead to their new pages.")
@@ -245,6 +254,13 @@ def resolved_page_fields(page: PageSpec, spec: ApplySpec, stored: dict[str, dict
         # Folder/recipe plans express the collection in both a route and a
         # Classic filter. Only the route selects pictures in the new document.
         fields['content'] = {'page_header': fields['content']['page_header']}
+    elif not spec.source_url and page.template == 'content' and 'sections' in fields['content']:
+        # The page title is already drawn. A recipe's duplicate title-only
+        # hero has neither a picture nor a paragraph to render as a section.
+        sections = fields['content']['sections']
+        fields['content']['sections'] = [s for s in sections if not (
+            s['type'] == 'content_hero' and s['content'].get('headline') == page.title
+            and not any(v for k, v in s['content'].items() if k != 'headline'))]
     elif not spec.source_url and page.template == 'home':
         # Compose the landing from the same acquired photos, not the legacy
         # recipe's hero/banner layouts. Keep the rest of the plan for review.

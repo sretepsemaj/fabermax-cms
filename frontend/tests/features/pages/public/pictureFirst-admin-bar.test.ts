@@ -42,7 +42,7 @@ test('DES-SWT-3: actual adapter member visitor prerender preview export eligibil
       assert.ok(html.includes('.fm-admin-bar .fm-admin-bar__link{'));
       assert.ok(html.includes(`href="${path === '/about' ? '/admin/pages/'+page.id : '/admin'}">Edit this page`));
     }
-    for(const patch of [{locals:{}},{locals:{siteMember:false}},{locals:{siteMember:'true'}},{isPrerendered:true},{isPrerendered:undefined},{url:new URL('https://example.test/admin/preview')},{url:new URL('https://example.test/base/admin/preview/123')}]) {
+    for(const patch of [{locals:{}},{locals:{siteMember:false}},{locals:{siteMember:'true'}},{isPrerendered:true},{isPrerendered:undefined},{url:new URL('https://example.test/admin/preview')},{url:new URL('https://example.test/base/admin/preview/?id=123')}]) {
       const response = await bounded(pictureFirstResponse({...astro,...patch},site,'/about')) as Response;
       assert.ok(response); assert.ok(!(await bounded(response.text())).includes('fm-admin-bar'));
     }

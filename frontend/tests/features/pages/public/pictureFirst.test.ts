@@ -66,7 +66,7 @@ test('DES-HDR-2 DES-SWT-1/2 production gates, loading, head and strict visitor e
       await assert.rejects(pictureFirstResponse(astro, site, '/about'), /PICTURE_FIRST_EXPORT_ISSUE /);
       // Preview must never interpret a drawing/load failure as permission to draw Classic.
       logs = [];
-      assert.equal((await pictureFirstResponse({ ...astro, url: new URL('https://cms/admin/preview/1') }, site, '/about')).status, 404);
+      assert.equal((await pictureFirstResponse({ ...astro, url: new URL('https://cms/base/admin/preview?id=1') }, site, '/about')).status, 404);
       assert.equal(logs.length, 1); assert.ok(!JSON.stringify(logs).includes('secret'));
     }
   } finally {

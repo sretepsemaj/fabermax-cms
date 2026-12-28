@@ -30,7 +30,8 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
   }
   const sitePath = path.replace(/\/+$/, '') || '/';
   const identity = `${site.id}@${Astro.request?.headers.get('x-forwarded-host') || Astro.url.host}`;
-  const preview = /(?:^|\/)admin\/preview(?:\/|$)/.test(Astro.url.pathname);
+  const requestPath = withoutBasePath(Astro.url.pathname).replace(/\/+$/, '');
+  const preview = requestPath === '/admin/preview';
   const visitorExport = !preview && Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR);
   const ordinary = !preview && !Astro.locals.demoSignupUrl && !Astro.isPrerendered && !process.env.CMS_EXPORT_SNAPSHOT_DIR;
   const member = ordinary && Astro.locals.siteMember === true && Astro.isPrerendered === false;
@@ -91,7 +92,7 @@ export async function pictureFirstResponse(Astro: AstroGlobal, site: SiteConfig 
     if (loadedMedia.status === 'rejected') throw loadedMedia.reason;
     if (loadedHeader.status === 'rejected') throw loadedHeader.reason;
     if (visitorExport && loadedFooter.status === 'rejected') throw loadedFooter.reason;
-    const canonical = grid && !preview ? new URL(fromSitePath(sitePath), Astro.site ?? Astro.url).href
+    const canonical = grid && decodedSitePath(requestPath) === sitePath ? new URL(fromSitePath(sitePath), Astro.site ?? Astro.url).href
       : Astro.site ? new URL(fromSitePath(withoutBasePath(Astro.url.pathname)), Astro.site).href : Astro.url.href;
     if (visitorExport) {
       const drawn = await drawPictureFirstExport({ site, pages, media, footer, header }, sitePath, canonical);

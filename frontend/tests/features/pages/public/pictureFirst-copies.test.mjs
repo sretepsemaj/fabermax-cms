@@ -148,7 +148,7 @@ test('DES-ALL-1 public adapter persistence, recovery, absence and exempt callers
     }
     assert.deepEqual([s.puts.length, s.gets.length], io); delete process.env.CMS_EXPORT_SNAPSHOT_DIR;
     s.kind = 'page'; io = [s.puts.length, s.gets.length];
-    response = await h.respond(astro(s.host, '/admin/preview/123', { siteMember: true })); assert.ok(response); assert.equal(response.status, 200);
+    response = await h.respond(astro(s.host, '/admin/preview?id=123', { siteMember: true })); assert.ok(response); assert.equal(response.status, 200);
     assert.doesNotMatch(await response.text(), /fm-admin-bar/); await settle(); assert.deepEqual([s.puts.length, s.gets.length], io);
     response = await h.respond({ ...astro(s.host), isPrerendered: true }); assert.ok(response); await settle(); assert.deepEqual([s.puts.length, s.gets.length], io);
 

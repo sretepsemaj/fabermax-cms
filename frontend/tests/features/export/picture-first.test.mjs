@@ -140,7 +140,7 @@ test('DES-CNT-3: live, Preview and export draw the saved split on both story tem
     h.state.pages = data.pages; h.state.media = data.media;
     const { drawPictureFirstExport } = await h.load('src/features/export/pictureFirst.ts');
     for (const p of data.pages.filter(p => p.published && ['content', 'contact'].includes(p.template))) {
-      for (const address of [p.path, `/admin/preview/${p.id}`]) {
+      for (const address of [p.path, `/admin/preview?id=${p.id}`]) {
         const ctx = astro(h.state.host, address);
         let baseline;
         for (const value of [undefined, 'picture_larger', 'half']) {
@@ -168,7 +168,7 @@ test('DES-ALL-4 rejected footer load names the export page; live and preview ret
     h.state.pages = data.pages; h.state.media = data.media;
     const respond = (context = astro(h.state.host)) => h.respond(context, data.site, '/about');
     const expected = await (await respond()).text();
-    const previewContext = astro(h.state.host, '/admin/preview/123');
+    const previewContext = astro(h.state.host, '/admin/preview?id=123');
     const expectedPreview = await (await respond(previewContext)).text();
     h.state.failLoad = 'footer';
     const live = await respond();
