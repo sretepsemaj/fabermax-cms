@@ -4,7 +4,7 @@ domain: DES
 status: current
 ---
 
-**All-site drawing (DES-ONE-1).** `features/pages/public/one-design.test.mjs` checks every Mary document in CMS, demo-link, preview-adapter, export and local-demo contexts. `fixtures/fmcms54-base/provenance.json` indexes verbatim pre-edit source payloads from the supplied checkout (Git base objects unavailable); both sides run through Vite SSR. `features/pages/admin/one-design.test.mjs` compiles the actual authenticated Preview route and settings action, checking a saved draft, validated unsaved edits, stale form input and reload. No candidate output is used as a reference.
+**All-site drawing (DES-ONE-1).** `features/pages/public/one-design.test.mjs` checks every Mary document in CMS, demo-link, preview-adapter, export and local-demo contexts. Every context and every stored `page_design` value (Picture First, Classic, none) must give the CMS document byte for byte. `features/pages/admin/one-design.test.mjs` compiles the actual authenticated Preview route and settings action, checking a saved draft, validated unsaved edits, stale form input and reload.
 
 # frontend/tests/
 
