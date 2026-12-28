@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.main import app
-from app.models import AdminInvite, AdminUser
+from app.models import AdminInvite, AdminUser, SiteConfig, SiteMembership
 from tests.support.api import assert_api_success
 from tests.support.contracts.admin_auth import (
     assert_admin_user_data,
@@ -32,7 +32,7 @@ from tests.support.payloads.admin_auth import (
 
 
 def test_signup_with_valid_invite_returns_user(client: TestClient, db: Session) -> None:
-    seed_invite(db)
+    seed_invite(db, site_name='Signup studio')
 
     res = client.post(SIGNUP_URL, json=signup_payload())
 
@@ -41,6 +41,9 @@ def test_signup_with_valid_invite_returns_user(client: TestClient, db: Session) 
     assert created["email"] == SIGNUP_EMAIL
     assert created["username"] == SIGNUP_EMAIL
     assert created["is_active"] is True
+    config = db.scalar(select(SiteConfig).join(SiteMembership, SiteMembership.site_id == SiteConfig.site_id)
+                       .where(SiteMembership.admin_user_id == created['id']))
+    assert config is not None and config.identity_json['page_design'] == 'picture_first'
 
 
 def test_signup_sets_session_cookie(client: TestClient, db: Session) -> None:

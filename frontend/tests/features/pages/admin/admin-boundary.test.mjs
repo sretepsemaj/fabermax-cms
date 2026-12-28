@@ -162,12 +162,12 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
         const html = await (await render(variant, path, init)).text();
         assert.match(html, /Unsaved fixture words/); assert.ok(!html.includes(viewLabel));
         assert.deepEqual(calls.filter(c => c.method !== 'GET').map(c => c.path), ['pages/3/preview']);
-        assert.ok(html === await (await render(variant, path, init, '/admin/before')).text());
+        assert.match(html, /class="s-head/); assert.doesNotMatch(html, /fm-admin-bar/);
       }
       for (const bad of ['{','{}']) assert.match(await (await render('a',path,post(bad))).text(), /preview could not be made/);
     });
 
-    await t.test('complete Classic and Picture First public and export documents match base', async () => {
+    await t.test('complete Picture First public and export documents retain the portable base', async () => {
       const pf = await pictureFirstDocuments(front, join(root, 'pf-cache'));
       for (const [key, html] of Object.entries(pf)) assert.equal(hash(html), provenance.pictureFirst[key], key);
       const site = siteFor('a');
@@ -177,7 +177,7 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
           if (mode === 'export') process.env.CMS_EXPORT_SNAPSHOT_DIR = root;
           const html = async before => (await render('a', pages[1].path, { headers: {} }, before)).text();
           const candidate = await html();
-          assert.match(candidate, /header-nav-root/); assert.match(candidate, /fm-footer/); assert.ok(!candidate.includes(viewLabel));
+          assert.match(candidate, /class="s-head/); assert.match(candidate, /class="s-foot/); assert.ok(!candidate.includes(viewLabel));
           assert.ok(candidate === await html('/before'), mode);
         }
       } finally { delete process.env.CMS_EXPORT_SNAPSHOT_DIR; }

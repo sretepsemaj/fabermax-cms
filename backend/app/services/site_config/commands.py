@@ -119,11 +119,11 @@ def update_site_config(
 
     if payload.theme is not None:
         check_changed_fonts(payload.theme.model_dump(exclude_unset=True), row.theme_json or {})
-    if payload.identity is not None:
-        row.identity_json = _merge_patch(
-            dict(row.identity_json or {}),
-            payload.identity.model_dump(exclude_unset=True),
-        )
+    row.identity_json = {
+        **(row.identity_json or {}),
+        **(payload.identity.model_dump(exclude_unset=True) if payload.identity else {}),
+        "page_design": "picture_first",
+    }
     if payload.theme is not None:
         row.theme_json = _merge_patch(
             dict(row.theme_json or {}),

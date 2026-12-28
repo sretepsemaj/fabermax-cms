@@ -42,6 +42,7 @@ def build_preview(capture_dir: Path, output: Path, proposal: Proposal, *, port: 
         ImageOps.fit(image.convert("RGB"), (1200, 630)).save(share_dir / "share.png")
     (public / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     origin = f"http://127.0.0.1:{port}"
+    (snapshot_dir / 'manifest.json').write_text(json.dumps({'settings': {'base_path': '/', 'public_site_url': origin}}))
     dist = output / "dist"
     build_static_astro_export(snapshot_dir=snapshot_dir, public_dir=public, dist_dir=dist,
                              workspace=output, public_site_url=origin, local_demo=True, preview_kind="migration")

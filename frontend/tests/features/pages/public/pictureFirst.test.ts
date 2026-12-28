@@ -36,12 +36,18 @@ test('DES-HDR-2 DES-SWT-1/2 production gates, loading, head and strict visitor e
       render(value: any) { input = value; if (failure === 'render') throw Error('secret'); return { kind, html: '<html>ok</html>' }; },
     };
     delete process.env.CMS_LOCAL_DEMO; delete process.env.CMS_EXPORT_SNAPSHOT_DIR;
-    for (const candidate of [null, { ...site, identity: {} }, ...['classic', 'unknown'].map(page_design => ({ ...site, identity: { page_design } }))]) {
-      assert.equal(await pictureFirstResponse(astro, candidate, '/about'), null); assert.equal(calls.length, 0);
+    assert.equal((await pictureFirstResponse(astro, null, '/about')).status, 404); assert.equal(calls.length, 0);
+    for (const context of ['cms', 'demo', 'preview', 'export', 'local']) {
+      process.env.CMS_LOCAL_DEMO = String(context === 'local');
+      process.env.CMS_EXPORT_SNAPSHOT_DIR = ['local', 'export'].includes(context) ? '/snapshot' : '';
+      const request = { ...astro, locals: context === 'demo' ? {demoSignupUrl: '/signup'} : {},
+        url: context === 'preview' ? new URL('https://cms/admin/preview') : astro.url };
+      for (const page_design of [undefined, 'classic', 'unknown', 'picture_first']) {
+        const response = await pictureFirstResponse(request, { ...site, identity: { ...site.identity, page_design } }, '/about');
+        assert.equal(response.status, 200); assert.equal(await response.text(), '<html>ok</html>');
+      }
     }
-    assert.equal(await pictureFirstResponse({ ...astro, locals: { demoSignupUrl: '/signup' } }, site, '/about'), null);
-    process.env.CMS_LOCAL_DEMO = 'true'; process.env.CMS_EXPORT_SNAPSHOT_DIR = '/snapshot';
-    assert.equal(await pictureFirstResponse(astro, site, '/about'), null); assert.equal(calls.length, 0);
+    calls = [];
     for (const [demo, snapshot] of [['true', ''], ['false', '/snapshot'], ['', '/snapshot']]) {
       process.env.CMS_LOCAL_DEMO = demo; process.env.CMS_EXPORT_SNAPSHOT_DIR = snapshot;
       const response = await pictureFirstResponse(astro, site, '/about/');
@@ -58,9 +64,9 @@ test('DES-HDR-2 DES-SWT-1/2 production gates, loading, head and strict visitor e
     });
     for (failure of ['pages', 'media', 'header', 'render']) {
       await assert.rejects(pictureFirstResponse(astro, site, '/about'), /PICTURE_FIRST_EXPORT_ISSUE /);
-      // Previews and unrelated prerender retain the previous null compatibility gate.
+      // Preview must never interpret a drawing/load failure as permission to draw Classic.
       logs = [];
-      assert.equal(await pictureFirstResponse({ ...astro, url: new URL('https://cms/admin/preview/1') }, site, '/about'), null);
+      assert.equal((await pictureFirstResponse({ ...astro, url: new URL('https://cms/base/admin/preview?id=1') }, site, '/about')).status, 404);
       assert.equal(logs.length, 1); assert.ok(!JSON.stringify(logs).includes('secret'));
     }
   } finally {

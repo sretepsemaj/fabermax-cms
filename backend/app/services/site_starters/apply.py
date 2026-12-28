@@ -9,6 +9,7 @@ unpublished. The style guide is set only when the site has none.
 from __future__ import annotations
 
 import re
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -22,8 +23,11 @@ from app.models import CmsPage
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.services.cms_pages.commands import create_admin_page_db, update_admin_page_db
 from app.services.cms_pages.template_gallery import site_samples_db
+from app.services.site_config.commands import ensure_site_config_row
 from app.services.site_config.style_guide import get_style_guide, set_style_guide
+from app.services.site_starters.cover import starter_cover
 from app.services.site_starters.design import plan_design_db, stage_design_db
+from app.services.site_starters.picture_first import home_content, story_content
 from app.services.site_starters.validate import validate_starter
 from app.services.sites.context import existing_site_id
 
@@ -69,7 +73,7 @@ def _content(recipe: PageRecipe, photos: Any, collection: str) -> dict[str, Any]
             "settings": item.settings(),
             "content": {"values": values},
         })
-    return {"schema": "page.sections.v1", "sections": sections}
+    return story_content(sections)
 
 
 def plan_starter_db(
@@ -98,30 +102,42 @@ def apply_starter_db(
 ) -> StarterReport:
     report = plan_starter_db(db, starter, replace=replace, apply_design=apply_design, replace_design=replace_design)
     try:
-        if report.design_changes:
-            stage_design_db(db, starter)
-        _stage_pages(db, starter, report)
-        if report.style_guide_set:
-            set_style_guide(db, starter.style_guide, commit=False)
-        db.commit()
+        with ExitStack() as assets:
+            config = ensure_site_config_row(db, commit=False)
+            config.identity_json = {**config.identity_json, 'page_design': 'picture_first'}
+            if report.design_changes:
+                stage_design_db(db, starter)
+            _stage_pages(db, starter, report, assets)
+            if report.style_guide_set:
+                set_style_guide(db, starter.style_guide, commit=False)
+            db.commit()
     except Exception:
         db.rollback()
         raise
     return report
 
 
-def _stage_pages(db: Session, starter: SiteStarter, report: StarterReport) -> None:
+def _stage_pages(db: Session, starter: SiteStarter, report: StarterReport, assets: ExitStack) -> None:
     photos, collection = site_samples_db(db)
+    destination = next(((p.title, p.path) for p in starter.pages if p.path != '/'), ('Home', '/'))
+
+    def content(recipe):
+        if recipe.template == 'home':
+            return home_content([assets.enter_context(starter_cover(db))], destination)
+        return _content(recipe, photos, collection)
     for order, recipe in enumerate(starter.pages, start=1):
         if recipe.path in report.created:
             fields: dict[str, Any] = {
                 "title": recipe.title, "path": recipe.path, "template": recipe.template, "published": False,
                 "show_in_nav": recipe.in_menu, "nav_order": order * 10,
             }
-            if recipe.sections:
-                fields["content"] = _content(recipe, photos, collection)
+            # An empty single-level collection without categories cannot draw a gallery.
+            if recipe.template == 'media' and not any(p.path.startswith(recipe.path + '/') for p in starter.pages):
+                fields['template'] = 'content'
+            if recipe.sections or recipe.template == 'home':
+                fields['content'] = content(recipe)
             create_admin_page_db(db, CmsPageCreate.model_validate(fields), commit=False)
         elif recipe.path in report.replaced:
             page = _existing_db(db, recipe.path)
             if page is not None:
-                update_admin_page_db(db, page, CmsPageUpdate(content=_content(recipe, photos, collection)), commit=False)
+                update_admin_page_db(db, page, CmsPageUpdate(content=content(recipe)), commit=False)

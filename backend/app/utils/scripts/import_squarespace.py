@@ -229,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"No site with the slug {args.site!r}", file=sys.stderr)
             return 1
         identity = db.scalar(select(SiteConfig.identity_json).where(SiteConfig.site_id == site.id)) or {}
-        picture_first = identity.get("page_design") == "picture_first" and args.folder is None
+        picture_first = args.folder is None
         if args.look_only and not picture_first:
             print("--look-only requires an existing Picture First site; nothing changed.", file=sys.stderr)
             return 1

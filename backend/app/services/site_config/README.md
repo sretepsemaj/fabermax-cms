@@ -4,6 +4,8 @@ domain: none
 status: current
 ---
 
+DES-ONE-1: new settings rows store `identity.page_design = picture_first`. Serialization returns that identity without migrating historical rows. PUT and PATCH accept the legacy Classic value but save Picture First, including on unrelated changes. Import rehearsals use `queries.snapshot_config_row`: missing settings are represented by unattached defaults for this site, so preview does not create a settings row.
+
 # Site configuration
 
 Identity is existing JSON: `look` defaults to `picture_first`; invalid stored choices read safely,

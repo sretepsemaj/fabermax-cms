@@ -34,10 +34,10 @@ def test_import_preview_prints_the_summary_and_changes_nothing(
 ) -> None:
     create_site(db, name="Joyce Robins")
 
-    assert main(["--site", "joyce-robins", "--from", BASE]) == 0
+    assert main(["--site", "joyce-robins", "--from", BASE, '--collection', 'jewelry']) == 0
 
     out = capsys.readouterr().out
-    assert "3 products" in out
+    assert '/jewelry/rings' in out
     assert "Nothing was changed on the site." in out
 
 
@@ -45,7 +45,7 @@ def test_import_preview_saves_the_plan_under_the_site(
     db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
 ) -> None:
     site = create_site(db, name="Joyce Robins")
-    main(["--site", "joyce-robins", "--from", BASE])
+    main(["--site", "joyce-robins", "--from", BASE, '--collection', 'jewelry'])
 
     path = _plan_path(capsys.readouterr().out)
 
@@ -68,10 +68,10 @@ def test_import_preview_lists_the_pages_faber_max_would_make(
 ) -> None:
     create_site(db, name="Joyce Robins")
 
-    main(["--site", "joyce-robins", "--from", BASE])
+    main(["--site", "joyce-robins", "--from", BASE, '--collection', 'jewelry'])
 
     out = capsys.readouterr().out
-    assert "In FaberMax: 5 pages" in out
+    assert 'In FaberMax:' in out and '/jewelry/rings' in out and '/contact' in out
     assert "Add --apply to import it." in out
     assert db.execute(select(CmsPage.id)).first() is None
 
@@ -79,17 +79,17 @@ def test_import_preview_lists_the_pages_faber_max_would_make(
 def test_import_apply_creates_the_pages(db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]) -> None:
     create_site(db, name="Joyce Robins")
 
-    assert main(["--site", "joyce-robins", "--from", BASE, "--apply", "--contact-email", "hello@studio.example"]) == 0
+    assert main(["--site", "joyce-robins", "--from", BASE, '--collection', 'jewelry', "--apply", "--contact-email", "hello@studio.example"]) == 0
 
-    assert "Created /rings (Rings)" in capsys.readouterr().out
-    assert db.execute(select(CmsPage.path).where(CmsPage.path == "/rings")).scalar_one() == "/rings"
+    assert 'Created /jewelry/rings (Rings)' in capsys.readouterr().out
+    assert db.execute(select(CmsPage.path).where(CmsPage.path == '/jewelry/rings')).scalar_one() == '/jewelry/rings'
 
 
 def test_import_apply_twice_is_refused(db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]) -> None:
     create_site(db, name="Joyce Robins")
-    main(["--site", "joyce-robins", "--from", BASE, "--apply"])
-
-    assert main(["--site", "joyce-robins", "--from", BASE, "--apply"]) == 1
+    args = ['--site', 'joyce-robins', '--from', BASE, '--apply', '--collection', 'jewelry']
+    assert main(args) == 0
+    assert main(args) == 1
     assert "Refused" in capsys.readouterr().err
 
 
@@ -97,9 +97,9 @@ def test_import_apply_with_replace_imports_again(
     db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
 ) -> None:
     create_site(db, name="Joyce Robins")
-    main(["--site", "joyce-robins", "--from", BASE, "--apply"])
-
-    assert main(["--site", "joyce-robins", "--from", BASE, "--apply", "--replace"]) == 0
+    args = ['--site', 'joyce-robins', '--from', BASE, '--apply', '--collection', 'jewelry']
+    assert main(args) == 0
+    assert main([*args, '--replace']) == 0
     assert "images from the earlier import" in capsys.readouterr().out
 
 
@@ -134,7 +134,7 @@ def _header_layout(db: Session, site_name: str) -> str:
     return header.layout_preset if header else "default"
 
 
-def test_one_command_dresses_the_site_in_the_starters_family(
+def test_source_look_precedes_starter_family(
     db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
 ) -> None:
     create_site(db, name="Joyce Robins")
@@ -142,10 +142,10 @@ def test_one_command_dresses_the_site_in_the_starters_family(
     assert main(["--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry", "--apply"]) == 0
 
     out = capsys.readouterr().out
-    assert "Design: the Gallery & Jeweler look" in out
+    assert 'Old site look applied' in out and 'Design:' not in out
     assert "Old links:" in out
     db.expire_all()
-    assert _header_layout(db, "Joyce Robins") == "logo-site-center-links-below-center"
+    assert _header_layout(db, 'Joyce Robins') == 'logo-site-inline-split'
 
 
 def test_keep_design_leaves_the_sites_look(db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]) -> None:
@@ -173,14 +173,14 @@ def test_one_command_dresses_the_site_in_the_old_sites_colors(
 
     main(["--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry", "--apply"])
 
-    assert "in the old site's colours" in capsys.readouterr().out
+    assert 'Old site look applied' in capsys.readouterr().out
     db.expire_all()
     palette = _palette(db, "Joyce Robins")
     assert palette is not None
     assert (palette["source"], palette["background"], palette["brand"]) == ("old_site", "#fffdf8", "#1f4e5f")
 
 
-def test_family_colors_keeps_the_familys_own_colors(
+def test_family_colors_flag_does_not_activate_a_legacy_starter_import(
     db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
 ) -> None:
     create_site(db, name="Joyce Robins")
@@ -190,9 +190,10 @@ def test_family_colors_keeps_the_familys_own_colors(
         "--apply", "--family-colors",
     ])
 
-    assert "in its own colours" in capsys.readouterr().out
+    assert 'Old site look applied' in capsys.readouterr().out
     db.expire_all()
-    assert _palette(db, "Joyce Robins") is None
+    palette = _palette(db, 'Joyce Robins')
+    assert palette and palette['source'] == 'old_site'
 
 
 def test_the_preview_shows_the_old_sites_colors_and_their_palette(
@@ -203,5 +204,5 @@ def test_the_preview_shows_the_old_sites_colors_and_their_palette(
     main(["--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry"])
 
     out = capsys.readouterr().out
-    assert "Old site colors:" in out
-    assert "Brand                      #1f4e5f" in out
+    assert 'Old site look' in out
+    assert '"brand": "#1f4e5f"' in out

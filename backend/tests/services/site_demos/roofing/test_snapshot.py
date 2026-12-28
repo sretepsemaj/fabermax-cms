@@ -35,24 +35,25 @@ def test_demo_metadata_is_distinct_and_matches_each_page() -> None:
         assert 80 <= len(page["seo_description"]) <= 170
 
 
-def test_demo_has_one_opt_in_page_heading_per_recipe() -> None:
-    for page in demo_snapshot()["pages"]["items"]:
-        assert sum(s["settings"].get("heading_level") == "h1" for s in page["content"]["sections"]) == 1
+def test_generated_pages_have_titles_not_classic_section_headings() -> None:
+    for page in demo_snapshot()['pages']['items']:
+        assert page['title'].strip()
+        assert all(s['settings'].get('heading_level') != 'h1' for s in page['content']['sections'])
 
 
 def test_demo_scenes_are_opt_in_and_leave_the_guide_still() -> None:
     pages = {page["path"]: page for page in demo_snapshot()["pages"]["items"]}
-    assert all(s["settings"].get("transition") == "scene" for s in pages["/"]["content"]["sections"])
+    assert all(s.settings().get('transition') == 'scene' for s in ROOFING.pages[0].sections)
+    assert all('transition' not in s['settings'] for s in pages['/']['content']['sections'])
     guide = pages["/guides/planning-a-roofing-enquiry"]
     assert all("transition" not in s["settings"] for s in guide["content"]["sections"])
 
 
 def test_home_and_projects_use_the_reusable_editorial_gallery() -> None:
     pages = {page["path"]: page for page in demo_snapshot()["pages"]["items"]}
-    for path in ("/", "/projects"):
-        galleries = [s for s in pages[path]["content"]["sections"] if s["layout"] == "slot_section.gallery_strip"]
-        assert len(galleries) == 1 and galleries[0]["settings"]["variant"] == "editorial"
-        assert len(galleries[0]["content"]["values"]["photos"]) == 3
+    galleries = [s for s in pages['/']['content']['sections'] if s['layout'] == 'slot_section.gallery_strip']
+    assert len(galleries) == 1 and len(galleries[0]['content']['values']['photos']) == 3
+    assert project_studies()['photos'][0]['title'] in json.dumps(pages['/projects']['content'])
 
 
 def test_project_sample_values_are_independent() -> None:

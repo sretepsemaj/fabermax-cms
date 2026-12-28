@@ -4,6 +4,8 @@ domain: DES
 status: current
 ---
 
+**All-site drawing (DES-ONE-1).** `features/pages/public/one-design.test.mjs` checks every Mary document in CMS, demo-link, preview-adapter, export and local-demo contexts. `fixtures/fmcms54-base/provenance.json` indexes verbatim pre-edit source payloads from the supplied checkout (Git base objects unavailable); both sides run through Vite SSR. `features/pages/admin/one-design.test.mjs` compiles the actual authenticated Preview route and settings action, checking a saved draft, validated unsaved edits, stale form input and reload. No candidate output is used as a reference.
+
 # frontend/tests/
 
 Tests of the documented source roots, mirroring them. Policy is in [TESTING.md](../../TESTING.md).
@@ -16,7 +18,7 @@ Chromium is required; missing browsers fail rather than skip. All image fixtures
 
 For DES-PRT-1/2 run `node --test designs/picture-first/parts-*.test.mjs`. Before extraction, reconstructing the supplied checkout in a temporary Git index (excluding the newly saved fixture) produced tree `c1fb30733e43a4c3533c10c2f506c8276fc13613`, the tree for `9bdbe64fb8d7812d1bcc691f1ac7745d9e73244e` in the FAS context. Its complete designs, export and pages/public subtrees were `af91b188491644dfb21db3a7c096d1e978e9e227`, `49c7f186cf07410e40891dc019f34ddd9415bf96` and `288f0d4e16d79a05f2e7c404ac3059ef969f1291`. The freeze includes those trees, Mary and all 17 named regressions, each payload hashed and suffixed `.txt`. No Git checkout is needed to run the tests.
 
-Additional settings preparation tests run with `node --test features/siteConfig/core/normalize.test.ts features/siteConfig/admin/forms/siteConfigForm.test.ts`.
+The settings normalization matrix checks that missing, malformed, Classic and Picture First input all produce `picture_first`, independently of tagline trimming. Run it and the form test with `node --test features/siteConfig/core/normalize.test.ts features/siteConfig/admin/forms/siteConfigForm.test.ts`.
 
 | Entry | Purpose |
 |---|---|
@@ -52,7 +54,7 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `fixtures/nav-base/` | Verbatim pre-edit skin/index, site, media index/all/view-switch sources; supplied-file provenance because Git metadata was unavailable |
 | `designs/picture-first/gallery-all-screens.test.ts` | DES-GAL-3/4: whole images, titles, picture/Back links and accessible switches at all five sizes, both motion/colour preferences and JavaScript on/off, open phone Menu, nav position/colour/scale, outline-only shapes, target/focus and no overlap/overflow |
 | `features/pages/public/gallery-all.test.mjs` | Actual visitor/preview grids, real page loader, draft/absence precedence and explicit broken-grid recovery |
-| `features/export/gallery-all.test.mjs` | Real static enumeration/checker, prefixed grids, legacy deduplication and Classic/demo exclusions |
+| `features/export/gallery-all.test.mjs` | Real static enumeration/checker, prefixed grids, legacy deduplication and grids on legacy and local-demo sites |
 | `designs/picture-first/sentence-links.test.ts` | DES-LNK-1: strict tokens and literal bytes, every paragraph path at the five exact screens and both motion preferences |
 | `features/pages/public/sentence-links.test.mjs` | DES-LNK-1: actual visitor response and export checker, inline anchors and export prefix applied once |
 | `designs/picture-first/draws.test.ts` | DES-ALL-3: exact JSON mirror parity, recursive admin projections, immutable inputs and complete Mary page/picture output against the frozen e3a32c75 routing/mapping reference |
@@ -71,7 +73,7 @@ Additional settings preparation tests run with `node --test features/siteConfig/
 | `designs/picture-first/public-head.test.ts` | DES-SWT-1: pure metadata precedence, pieces and escaped rendering |
 | `features/pages/public/pictureFirst.test.ts` | DES-SWT-1/2: production Vite boundary tests, eligibility, strict real visitor-export failures, retained preview/demo gates and four early Picture First branch positions |
 | `features/pages/public/pictureFirst-copies.test.mjs` | DES-ALL-1: fake internal backend, store-once/change/isolation/retry/nonblocking saves, exceptions/MappingError/load failures, kept-copy headers, stale-copy absence precedence, emergency 404, member bar and exemptions |
-| `features/pages/public/pictureFirst-regressions.test.mjs` | R2-001/R2-002: actual page loader with published-only boundary semantics, content-free draft reservation, colliding picture and stale copy, member 404/exempt callers, serialized writes against reverse-completion backend |
+| `features/pages/public/pictureFirst-regressions.test.mjs` | R2-001/R2-002: actual page loader with published-only boundary semantics, content-free draft reservation, a colliding `/collection/admin/preview` picture (ordinary recovery, member bar and strict export), stale copy, member 404/exempt callers, serialized writes against reverse-completion backend |
 | `support/picture-first-copies.mjs` | Bounded Vite/fake-backend harness with cloned immutable Mary inputs, optional real page API loader and controlled durable commits; no external network or Vite WebSocket listener |
 | `designs/picture-first/not-found.test.ts` | DES-ALL-1: portable escaping, prefix, logo/footer settings, immutable/empty inputs |
 | `designs/picture-first/not-found-screens.test.mjs` | DES-ALL-1 DES-SCR-1: real missing/failed pages, Chromium at five exact screens and two motion settings, visible heading/Home/chrome and no overflow |
@@ -226,7 +228,7 @@ FAS's post-commit responsibility.
 
 ## Complete visitor exports — fab-fmcms-25
 
-- `features/export/picture-first.test.mjs`: actual Node CLI on cloned Mary snapshots, all failures, broken eligible picture dimensions, drafts/collisions, Classic/demo gates and malformed input; actual snapshot response success, identical structured issues, missing-address Picture First 404 and no CMS/copy/admin dependency.
+- `features/export/picture-first.test.mjs`: actual Node CLI on cloned Mary snapshots, all failures, broken eligible picture dimensions, drafts/collisions, strict legacy/demo checking and malformed input; actual snapshot response success, identical structured issues, missing-address Picture First 404 and no CMS/copy/admin dependency.
 - backend/tests/services/export/test_picture_first_export.py: disposable DB/media/workspaces, real checker-to-ExportRun failures before Astro/shaping, build-marker validation before truncation, malformed checker/process failures and timeout cleanup without touching previous runs; real Astro build under `/folio`, final repo 404/media/documents and controlled Classic/demo comparisons against the base null gate, resolving generated asset references by contents rather than filenames.
 - `features/export/static-browser.test.mjs` is invoked by that real backend build test with its temporary artifact. Chromium blocks everything except the static host, checks page headers, canonical metadata, images/links and the not-found document at all five sizes with both motion settings. A standalone invocation without that artifact skips; the backend invocation exercises it, not a skip.
 - The named public adapter/copies/regressions/reasons/admin-bar tests, portable failure/package/not-found tests and existing not-found five-screen test retain live/preview/demo assertions. Only real visitor-export failure assertions changed. Existing Mary JSON and drawing goldens are untouched.
@@ -347,7 +349,7 @@ non-settling writes do not delay responses. Synchronous and asynchronous store
 failures are retryable. Known unpublished/deleted/unknown addresses never read a
 stale copy, including unpublished precedence over media failure and picture collisions.
 The admin bar is appended to fresh/copy responses but excluded from stored HTML.
-Classic/demo gates, previews, prerender and exports do not access copies.
+Demo links, previews, prerender and exports do not access visitor copies.
 
 ## Public switch evidence
 

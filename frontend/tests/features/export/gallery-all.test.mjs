@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 import { spawnSync } from 'node:child_process';
 import { gridFixture } from '../../designs/picture-first/gallery-all-fixture.ts';
 
-test('DES-GAL-3: actual static route enumeration and checker include grids once, with prefix; Classic/demo unchanged', { timeout: 60000 }, async () => {
+test('DES-GAL-3: actual static route enumeration and checker include grids once, with prefix; including legacy sites and local demos', { timeout: 60000 }, async () => {
   const root = resolve(import.meta.dirname, '../../..'), temp = mkdtempSync(resolve(tmpdir(), 'grid-export-'));
   const keys = ['CMS_EXPORT_SNAPSHOT_DIR', 'CMS_LOCAL_DEMO', 'CMS_EXPORT_BASE_PATH', 'CMS_EXPORT_SITE_URL']; const old = keys.map(k => process.env[k]);
   const data = gridFixture();
@@ -27,7 +27,7 @@ test('DES-GAL-3: actual static route enumeration and checker include grids once,
     assert.ifError(checked.error); assert.equal(checked.status, 0, checked.stderr);
     const result = JSON.parse(checked.stdout); assert.deepEqual(result.issues, []); assert.match(result.routes[path], /href="\/folio\/work\/studies\/study-1"/); assert.match(result.routes[path], /class="g-all"/);
     data.media[0].slug = 'study-0'; data.pages[2].published = false; save(); assert.ok(!all().includes(path)); assert.ok(!requiredPictureFirstPaths(data).includes(path));
-    data.pages[2].published = true; data.site.identity.page_design = 'classic'; save(); assert.ok(!all().includes(path));
-    data.site.identity.page_design = 'picture_first'; process.env.CMS_LOCAL_DEMO = 'true'; save(); assert.ok(!all().includes(path));
+    data.pages[2].published = true; data.site.identity.page_design = 'classic'; save(); assert.ok(all().includes(path));
+    data.site.identity.page_design = 'picture_first'; process.env.CMS_LOCAL_DEMO = 'true'; save(); assert.ok(all().includes(path));
   } finally { if (vite) await vite.close(); keys.forEach((k, i) => { if (old[i] === undefined) delete process.env[k]; else process.env[k] = old[i]; }); rmSync(temp, { recursive: true, force: true }); }
 });

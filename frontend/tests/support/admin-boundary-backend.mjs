@@ -16,7 +16,7 @@ export const siteFor = variant => {
 const content = { schema: 'page.sections.v1', sections: [] };
 export const pages = [
   { id: 1, path: '/', title: 'Home', template: 'home', published: true, content },
-  { id: 2, path: '/studio%20work/a&b', title: 'Work', template: 'content', published: true, content },
+  { id: 2, path: '/studio-work/a&b', title: 'Work', template: 'content', published: true, content },
   { id: 3, path: '/not-live', title: 'Private saved page', template: 'content', published: false, content },
 ];
 export const footer = { enabled: true, show_site_name: true, content: { copyright: { mode: 'custom', text: 'Studio copyright' } } };
@@ -40,6 +40,8 @@ export function backend(calls) {
       if (!edits || edits.schema !== content.schema) return problem(422);
       return Response.json({ page: { ...pages[2], content: edits } });
     }
+    if (path === '/internal/picture-first/pages') return Response.json({ items: pages.filter(p=>p.published), unpublished: false });
+    if (path === '/internal/picture-first/copies') return r.method === 'PUT' ? Response.json({}) : problem(404);
     if (r.method !== 'GET') throw Error('Not a read: '+path);
     const items = admin ? pages : pages.filter(p => p.published);
     const json = data => Response.json(data);

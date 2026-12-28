@@ -99,7 +99,9 @@ export const onRequest = defineMiddleware((context, next) => {
 		const publicPage = isAppAddress(context.url) && isSitePage(pathname) && response.status === 200;
 		if (publicPage) return response;
 		try {
-			response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+			if (pathname !== '/admin/preview' || !response.headers.has('X-Robots-Tag')) {
+				response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+			}
 		} catch {
 			// Some responses, such as redirects, have immutable headers.
 		}

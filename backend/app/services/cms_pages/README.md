@@ -9,8 +9,7 @@ status: current
 **Status:** Current
 **Spec:** [Five-screen page designs](../../../../frontend/src/designs/designs.md)
 
-DES-ALL-3 checks the active tenant's effective design, template and raw content before
-compilation can discard unknown slots and before any row mutation. Missing/reset content
+DES-ALL-3 checks the original request, not just the separately compiled content, before any row mutation. Invalid schema and unauthorized layout changes retain their own errors. Missing/reset content
 on Picture First section pages starts with no sections, not Classic starters. Media's
 schema-generated defaults remain valid transport; controls do not advertise them.
 
@@ -29,8 +28,7 @@ first choice. Prepending a new choice cannot spend the old effective choice's re
 as a shadow; duplicate identities consume separate occurrences. The value-level checks
 still protect undrawn fields and shadowed photos. A prior violation is not a budget for another one.
 Unsupported custom source/CSS remain part of their opaque identity. Nothing repairs live data.
-Normal schema/security, layout-ownership and DES-ORD-1 checks are not bypassed. Classic,
-missing and unknown designs retain existing normalization and acceptance.
+Normal schema/security, layout-ownership and DES-ORD-1 checks are not bypassed. Historic design values grant no exceptions.
 
 | Entry | Purpose |
 |---|---|
@@ -43,7 +41,7 @@ missing and unknown designs retain existing normalization and acceptance.
 | `queries.py` | Page queries |
 | `rules.py` | Existing template rules |
 | `sections.py` | Section helpers |
-| `template_gallery.py` | Template gallery |
+| `template_gallery.py` | Internal recipe catalog and public sample page: one example per drawable story layout, within the story picture limit |
 | `commands.py` | Shared build/create/update boundary, policy before mutation |
 | `_draw_policy.py` | Shared-description projection, raw refusals, exact-occurrence grandfathering and safe defaults |
 | `_picture_limit.py` | Existing tenant-scoped four-picture rule and non-increasing repair allowance |
@@ -58,4 +56,4 @@ R3-001 regressions repeat prepended CTA/strip writes through direct services and
 assert unchanged title/path/content after refusals, and retain legacy reorder/removal,
 effective-choice edits, outright replacement and Mary's saved CTA edits.
 The named picture_sections, page_title and contact_visit regressions retain their assertions;
-legacy Home/media fixtures are seeded before opting in, not accepted as new ignored content.
+legacy Home/media fixtures are seeded as existing rows, not accepted as new ignored content.

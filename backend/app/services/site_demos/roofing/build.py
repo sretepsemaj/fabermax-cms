@@ -22,6 +22,7 @@ def build_demo(workspace: Path, *, port: int = 8787) -> Path:
     dist = workspace / "dist"
     origin = f"http://127.0.0.1:{port}"
     write_snapshot(snapshot)
+    (snapshot / 'manifest.json').write_text(json.dumps({'settings': {'base_path': '/', 'public_site_url': origin}}))
     write_assets(public)
     (public / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     build_static_astro_export(

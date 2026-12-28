@@ -33,6 +33,8 @@ def preserve(slug: str, apply: bool) -> None:
             raise ValueError(f"Unknown site: {slug}")
         config = db.scalar(rows(select(SiteConfig).where(SiteConfig.site_id == site.id)))
         identity = config.identity_json if config else {}
+        # This preservation tool recreates the *historical* Picture First chrome.
+        # Its provenance check is not a switch for today's visitor renderer.
         if identity.get("page_design") != "picture_first":
             raise ValueError(f"{slug}: not a Picture First site")
         header = db.scalar(rows(select(HeaderNavSettings).where(HeaderNavSettings.site_id == site.id)))

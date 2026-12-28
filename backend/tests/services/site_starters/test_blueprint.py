@@ -27,7 +27,7 @@ def test_blueprint_creates_a_draft_from_builtin_sections(db: Session) -> None:
     apply_starter_db(db, STARTER, apply_design=True)
     page = db.scalar(select(CmsPage))
     assert page is not None and not page.published and page.content_json is not None
-    assert [s["layout"] for s in page.content_json["sections"]] == [s.layout for s in STARTER.pages[0].sections]
+    assert [s["layout"] for s in page.content_json["sections"]] == ['slot_section.gallery_strip', 'slot_section.call_to_action']
     assert all(s["layout"] != "slot_section.custom" for s in page.content_json["sections"])
 
 
@@ -68,8 +68,8 @@ def test_blueprint_anchors_and_menu_labels_are_recipe_data(db: Session) -> None:
     apply_starter_db(db, STARTER)
     page = db.scalar(select(CmsPage))
     assert page is not None and page.content_json is not None
-    sections = page.content_json["sections"]
-    assert [(s["settings"]["anchor"], s["settings"]["nav_label"]) for s in sections if "anchor" in s["settings"]] == [
+    assert all('anchor' not in s['settings'] for s in page.content_json['sections'])
+    assert [(s.anchor, s.nav_label) for s in STARTER.pages[0].sections if s.anchor] == [
         ("services", "Services"), ("work", "Work"), ("approach", "Approach"), ("enquiry", "Enquiry information"),
     ]
 

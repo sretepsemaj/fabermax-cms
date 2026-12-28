@@ -10,7 +10,7 @@ status: current
 **Spec:** [Five-screen page designs](../../../designs/designs.md)
 
 `pictureFirstResponse` is called before Classic response/status handling in all four
-public routes. Ordinary opted-in visitors always receive a fresh page, a kept copy or
+public routes. Visitors on every live site always receive a fresh page, a kept copy or
 a Picture First 404. Successfully loaded absence/unpublished data outranks unrelated
 load failures and stale copies. Ordinary SSR uses `getCmsPages`' explicit
 `pictureFirstAddress` option to select the host-scoped `/internal/picture-first/pages`
@@ -18,13 +18,13 @@ projection. It contains published pages plus only an unpublished-address boolean
 `pictureFirstPages` converts that into a content-free marker for the absence check.
 This avoids trusting the browser-facing published-only list to reveal drafts and
 prevents a colliding picture from bypassing an unpublished page. No draft content
-or identity is returned. Classic/browser/preview/export page loading is unchanged.
-The portable renderer retains its result contract for previews and unrelated prerender.
+or identity is returned. Authenticated Preview overlays only the selected revision (including a draft)
+on its own request-local page list. Only `/admin/preview` relative to the deployment base is the Preview route. A picture ending in `/admin/preview` inside a collection still uses the visitor policies. Preview and demo-link responses do not use kept copies.
 Real visitor snapshot exports use the shared export drawing helper: required-page failures
 throw structured page-naming issues, while absent addresses get Picture First 404. No export
 accesses kept copies or inserts a member bar. Rejected page, media or footer loads fail
 visitor exports with a structured page issue; live and preview footer defaults are unchanged.
-Classic and demo gates still return null. After these gates, the header load runs for either look and feeds live, preview, snapshot and not-found chrome.
+There is no Classic fallback. The header load runs for either Look and feeds live, preview, snapshot and not-found chrome.
 
 `pictureFirstCopies` is server-only (Node crypto, no browser imports). It selects the
 internal endpoint from the SSR API origin and forwards only the visitor host, not

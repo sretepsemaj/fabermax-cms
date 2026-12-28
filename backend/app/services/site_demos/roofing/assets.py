@@ -80,6 +80,11 @@ def illustration(kind: str) -> Image.Image:
     return image
 
 
+def demo_media() -> list[dict]:
+    return [{"id": index, "media_type": "image", "media_role": "content_image", "file_path": f"/demo-assets/{key}.png",
+             "title": key, "alt_text": alt, "width": SIZE[0], "height": SIZE[1]} for index, (key, alt) in enumerate(ASSET_ALTS.items(), 1)]
+
+
 def write_assets(public_dir: Path) -> None:
     folder = public_dir / "demo-assets"
     folder.mkdir(parents=True, exist_ok=True)

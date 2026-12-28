@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import request_host
 from app.db import get_db
-from app.models import CmsPage, SiteConfig
+from app.models import CmsPage
 from app.schemas.picture_first_copies import (
     CopyPath,
     CopyRead,
@@ -30,9 +30,6 @@ def copy_site(request: Request, db: Session = Depends(get_db)) -> int:
         raise HTTPException(status_code=404)
     site = resolve_site_for_host(db, host)
     if site is None:
-        raise HTTPException(status_code=404)
-    config = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site.id))
-    if config is None or config.identity_json.get("page_design") != "picture_first":
         raise HTTPException(status_code=404)
     return site.id
 

@@ -57,11 +57,11 @@ def test_internal_page_projection_uses_strict_path_schema(client, db, sites, que
     assert client.get(URL, headers=on_site(site), params=query).status_code == 422
 
 
-def test_internal_page_projection_rejects_unknown_hosts_and_designs_and_has_no_api_route(client, db, sites):
+def test_projection_ignores_design_rejects_unknown_hosts_and_has_no_api_route(client, db, sites):
     site = sites.landing.site
     for design in [None, "classic", "unknown"]:
         opt_in(db, site, design)
-        assert client.get(URL, headers=on_site(site), params={"path": "/"}).status_code == 404
+        assert client.get(URL, headers=on_site(site), params={"path": "/"}).status_code == 200
     opt_in(db, site)
     for host in ["unserved.invalid", "unknown-reservation.localhost"]:
         assert client.get(URL, headers={"x-forwarded-host": host}, params={"path": "/"}).status_code == 404

@@ -65,12 +65,7 @@ const summary = `${site.identity.site_name || 'No name yet'} · ${logoPath.trim(
 		</AdminSelect>
 	</AdminField>
 	<a href="/admin/headerNav">Header settings</a>
-	<AdminField label={t('admin.site_config.branding.page_design', 'Page designs')} forId="page_design" help={t('admin.site_config.branding.page_design_help', 'Which look visitors see. Picture First draws every page for phones, tablets and laptops; you can switch back at any time.')}>
-		<AdminSelect id="page_design" name="page_design">
-			<option value="classic" selected={site.identity.page_design !== 'picture_first'}>{t('admin.site_config.branding.page_design_classic', 'Classic')}</option>
-			<option value="picture_first" selected={site.identity.page_design === 'picture_first'}>{t('admin.site_config.branding.page_design_picture_first', 'Picture First')}</option>
-		</AdminSelect>
-	</AdminField>
+
 
 	<div
 		class="grid gap-4 rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)] p-4"

@@ -11,7 +11,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 
-def run(mode: str, source_mode: str, output: Path) -> None:
+def run(mode: str, source_mode: str, output: Path, side: str) -> None:
     # Match the real entrypoint's bootstrap on BOTH sides before importing mappers.
     from app.utils.scripts import import_squarespace as cli
 
@@ -44,18 +44,18 @@ def run(mode: str, source_mode: str, output: Path) -> None:
 
     monkeypatch = pytest.MonkeyPatch()
     deny_network(monkeypatch)
-    if mode == "mary":
-        bodies, assets, _ = picture_first_source()
-        fetcher = PictureFirstFetcher(overrides=bodies)
-    else:
-        bodies = {path: (SQUARESPACE / name).read_text() for path, name in _PAGES.items()}
-        fetcher = FixtureFetcher(overrides=bodies)
-        assets = set()
+    bodies, assets, _ = picture_first_source()
+    fetcher = PictureFirstFetcher(overrides=bodies)
     monkeypatch.setattr(cli, "HttpFetcher", lambda *a, **kw: fetcher)
-    plan = read_squarespace_site(BASE, fetcher, picture_first=mode == "mary")
-    spec = build_picture_first_spec(plan, contact_email="owner@studio.example") if mode == "mary" else build_apply_spec(plan, site_name="Synthetic Studio", contact_email="owner@studio.example")
-    if mode == "classic":
-        assets.update(m.image_url for m in spec.media)
+    # Keep the independent comparison of the old reader and mapper, but a
+    # historical identity now persists the *Picture First* import result.
+    if mode == 'classic':
+        legacy = FixtureFetcher(overrides={path: (SQUARESPACE / name).read_text() for path, name in _PAGES.items()})
+        plan = read_squarespace_site(BASE, legacy)
+        spec = build_apply_spec(plan, site_name='Synthetic Studio', contact_email='owner@studio.example')
+    else:
+        plan = read_squarespace_site(BASE, fetcher, picture_first=True)
+        spec = build_picture_first_spec(plan, contact_email='owner@studio.example')
     saved = output.parent / "source"
     save_picture_first_source(saved, bodies, assets)
     source_before = snapshot(saved)
@@ -64,9 +64,8 @@ def run(mode: str, source_mode: str, output: Path) -> None:
         site = create_site(db, name="Synthetic Studio")
         with use_site(site.id):
             cfg = ensure_site_config_row(db)
-            if mode == "mary":
-                cfg.identity_json = {**cfg.identity_json, "page_design": "picture_first"}
-                db.commit()
+            cfg.identity_json = {**cfg.identity_json, 'page_design': 'classic' if side == 'candidate' and mode == 'classic' else 'picture_first'}
+            db.commit()
         args = ["--site", site.slug, "--apply", "--contact-email", "owner@studio.example"]
         args += ["--saved", str(saved)] if source_mode == "saved" else ["--from", BASE]
         assert cli.main(args) == 0
@@ -121,11 +120,18 @@ def run(mode: str, source_mode: str, output: Path) -> None:
         assert cfg is not None
         settings = {"identity": cfg.identity_json, "theme": cfg.theme_json, "seo_defaults": cfg.seo_defaults_json}
         # Only explicit presentation settings are authorized PF differences; compare everything else.
-        if mode == "mary":
-            settings["identity"] = {k: v for k, v in settings["identity"].items() if k not in {"look", "site_name", "logo_media_key", "logo_alt_text"}}
-            settings["theme"] = {k: v for k, v in settings["theme"].items() if k != "fonts"}
-            settings["theme"]["colors"] = {k: v for k, v in settings["theme"]["colors"].items() if k != "palette"}
-        output.write_text(json.dumps({"plan": plan.model_dump(mode="json"), "spec": asdict(spec), "pages": page_values,
+        settings['identity'] = {k: v for k, v in settings['identity'].items() if k not in {'look', 'site_name', 'logo_media_key', 'logo_alt_text'}}
+        settings['theme'] = {k: v for k, v in settings['theme'].items() if k != 'fonts'}
+        settings['theme']['colors'] = {k: v for k, v in settings['theme']['colors'].items() if k != 'palette'}
+        mapped = asdict(spec)
+        if side == 'candidate':
+            # This private recipe metadata did not exist in the frozen mapper. Check
+            # it against the input, then compare every original field as before.
+            sources = {p.path: p.source_url for p in [*plan.collections, *plan.pages]}
+            for page in mapped['pages']:
+                expected = sources[page['path']] if mode == 'classic' and page['template'] == 'media' else ''
+                assert page.pop('recipe_source_url') == expected
+        output.write_text(json.dumps({"plan": plan.model_dump(mode="json"), "spec": mapped, "pages": page_values,
                                       "media": sorted(media_values, key=lambda value: value["identity"]), "acquired_image_bytes": acquired,
                                       "source_image_bytes": {url: fetcher.get_file(url)[0].hex() for url in sorted(assets)},
                                       "redirects": redirects, "menu": normal(menu_ids(menu)), "settings": settings}, sort_keys=True, default=str))
@@ -133,4 +139,4 @@ def run(mode: str, source_mode: str, output: Path) -> None:
 
 
 if __name__ == "__main__":
-    run(sys.argv[1], sys.argv[2], Path(sys.argv[3]))
+    run(sys.argv[1], sys.argv[2], Path(sys.argv[3]), sys.argv[4])

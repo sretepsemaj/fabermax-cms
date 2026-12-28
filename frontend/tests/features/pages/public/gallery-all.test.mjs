@@ -7,7 +7,7 @@ test('DES-GAL-3: actual visitor and preview grids; absent/draft reservations out
   const h = await start(false, true), data = gridFixture(), path = '/work/studies/all';
   try {
     h.state.pages = data.pages; h.state.media = data.media;
-    for (const url of [path, '/admin/preview/3']) {
+    for (const url of [path, '/admin/preview?id=3']) {
       const r = await h.respond(astro(h.state.host, url), data.site, path); assert.equal(r.status, 200); assert.match(await r.text(), /<title>Studies — all pictures \| Grid Studio<\/title>/);
     }
     h.state.kept.set(h.state.host + '|' + path, { html: '<html><body>Kept grid</body></html>', drawn_at: '2026-01-01T00:00:00Z' });

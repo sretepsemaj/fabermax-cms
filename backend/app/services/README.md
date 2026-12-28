@@ -11,6 +11,8 @@ Saved-copy and Picture First page-fidelity import behavior is documented in
 [spec](site_import/site-import.md). The CLI lives at
 `backend/app/utils/scripts/import_squarespace.py`.
 
+Starters stage their coordinated family settings and draft pages in the tenant's transaction. `site_starters/picture_first.py` composes sample stories and Home pictures/links, not a translation of saved owner pages. If no published site photo exists, `site_starters/cover.py` creates an original replaceable content image. Profile setup uses the same Home composer when it creates a managed page. Blueprint's linked approach page holds its example story. Blueprint, roofing and migration demo builders supply their own snapshot media and use the strict local export pipeline.
+
 | Entry | Purpose |
 |---|---|
 | `__init__.py` | Package |
@@ -32,6 +34,6 @@ Saved-copy and Picture First page-fidelity import behavior is documented in
 | `site_demos/` | Demonstration setup |
 | [site_import/](site_import/README.md) | Live, artist-folder and saved-run import |
 | `site_profile/` | Site profiles |
-| `site_starters/` | Starter configuration |
+| `site_starters/` | Plan without writes; stage the family, tenant cover and drawable pages together. A standalone media landing starts as a content page until it has gallery categories. |
 | `sites/` | Site context and lifecycle |
 | `template_check/` | Template validation |

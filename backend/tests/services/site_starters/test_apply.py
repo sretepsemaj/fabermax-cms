@@ -29,7 +29,8 @@ def test_apply_creates_the_missing_pages_unpublished_with_their_sections(db: Ses
     about = _pages(db)["/about"]
     assert "/about" in report.created and about.published is False
     assert about.content_json is not None
-    assert [s["layout"] for s in about.content_json["sections"]] == [s.layout for s in MAKER.pages[2].sections]
+    assert about.content_json['sections']
+    assert all(s['layout'] == 'slot_section.text' and s['content']['values']['body'] for s in about.content_json['sections'])
 
 
 def test_a_page_already_there_is_kept(db: Session) -> None:
@@ -57,9 +58,11 @@ def test_applying_twice_adds_nothing(db: Session) -> None:
     assert second.created == [] and set(second.kept) == {page.path for page in MAKER.pages}
 
 
-def test_a_recipe_section_showing_categories_shows_one_photo_per_category(db: Session) -> None:
+def test_gallery_starter_home_has_a_picture_and_a_link(db: Session) -> None:
     seed_piece(db)
     apply_starter_db(db, STARTERS["gallery_flow"])
     home = _pages(db)["/"].content_json
     assert home is not None
-    assert [s["content"]["values"]["pieces"].get("show") for s in home["sections"]] == ["categories", None]
+    photos, link = home['sections']
+    assert photos['content']['values']['photos'][0]['photo']['alt']
+    assert link['content']['values']['action']['href'] == '/work'

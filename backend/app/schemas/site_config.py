@@ -17,9 +17,14 @@ class _SiteConfigValue(BaseModel):
 class SiteIdentity(_SiteConfigValue):
     """Identity fields a client writes. The logo is chosen by media key only."""
 
-    page_design: Literal["classic", "picture_first"] = "classic"
+    page_design: Literal["classic", "picture_first"] = "picture_first"
     look: Literal["picture_first", "own"] = "picture_first"
     tagline: str | None = None
+
+    @field_validator("page_design")
+    @classmethod
+    def canonical_design(cls, value: str) -> str:
+        return "picture_first"
 
     @field_validator("tagline")
     @classmethod
@@ -61,7 +66,7 @@ class SiteIdentityUpdate(_SiteConfigValue):
     def reject_null_page_design(cls, value: str | None) -> str:
         if value is None:
             raise ValueError("page_design cannot be null")
-        return value
+        return "picture_first"
 
     site_name: str | None = None
     logo_media_key: str | None = None
