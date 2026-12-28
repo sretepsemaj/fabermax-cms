@@ -187,6 +187,31 @@ def test_generated_category_does_not_overwrite_an_existing_page(db: Session, sit
     assert {m.category for m in _live_media(db, site_id) if m.collection == 'rings'} == {'pieces-2'}
 
 
+@pytest.mark.parametrize('published', [False, True])
+def test_replace_preserves_owner_media_page_under_the_matching_parent(db: Session, site_id: int, published: bool) -> None:
+    with use_site(site_id):
+        parent = create_admin_page_db(db, CmsPageCreate.model_validate({
+            'title': 'Rings', 'path': '/rings', 'template': 'media',
+        }))
+        owner_page = create_admin_page_db(db, CmsPageCreate.model_validate({
+            'title': 'Studio notebook', 'path': '/rings/pieces', 'template': 'media', 'nav_parent_id': parent['id'],
+            'published': published, 'content': {'page_header': {'intro': 'Notes for the next collection.'}},
+        }))
+    _apply(db, site_id)
+    _apply(db, site_id, replace=True)
+
+    pages = _pages(db, site_id)
+    notebook = pages['/rings/pieces']
+    assert notebook.title == 'Studio notebook'
+    assert notebook.content_json == owner_page['content']
+    assert notebook.published is published
+    assert {p.path for p in pages.values() if p.nav_parent_id == pages['/rings'].id} == {
+        '/rings/pieces', '/rings/pieces-2',
+    }
+    assert pages['/rings/pieces-2'].published
+    assert {m.category for m in _live_media(db, site_id) if m.collection == 'rings'} == {'pieces-2'}
+
+
 def test_imported_products_carry_the_pieces_category(db: Session, site_id: int) -> None:
     _apply(db, site_id)
 

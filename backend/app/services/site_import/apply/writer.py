@@ -26,7 +26,7 @@ from app.models import CmsPage, Media
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.schemas.media import MediaUploadFields
 from app.schemas.site_config import SiteConfigUpdate
-from app.services.cms_pages.commands import create_admin_page_db, update_admin_page_db
+from app.services.cms_pages.commands import build_page_row_db, update_admin_page_db
 from app.services.media.commands import delete_admin_media_db
 from app.services.media.documents import DocumentRefused, store_document
 from app.services.media.images.uploads import process_upload_db
@@ -101,11 +101,13 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
                prepared: PreparedImport | None = None) -> list[str]:
     """Store the images and write the pages; returns what happened, line by line."""
     existing = {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == active_site_id(db)))}
+    origins: dict[str, list[str]] = {}
     if not spec.source_url:
         paths = {p.id: p.path for p in existing.values()}
-        spec = with_gallery_routes(spec, {
-            path: paths.get(p.nav_parent_id) if replace and p.template == "media" and p.nav_parent_id else None
-            for path, p in existing.items()
+        spec, origins = with_gallery_routes(spec, {
+            p.path: (paths[p.nav_parent_id], p.recipe_gallery_origin)
+            if replace and p.recipe_gallery_origin and p.template == "media" and p.published and p.nav_parent_id in paths
+            else None for p in existing.values()
         })
     report: list[str] = []
     if replace:
@@ -142,11 +144,15 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
             fields = prepared.pages[page.path]
         current = existing.get(page.path)
         if current is None:
-            create_admin_page_db(db, CmsPageCreate.model_validate(fields))
+            current = build_page_row_db(db, CmsPageCreate.model_validate(fields))
+            db.add(current)
             report.append(f"Created {page.path} ({page.title})")
         else:
-            update_admin_page_db(db, current, CmsPageUpdate.model_validate(fields))
+            update_admin_page_db(db, current, CmsPageUpdate.model_validate(fields), commit=False)
             report.append(f"Updated {page.path} ({page.title})")
+        # Commit ownership with the write; explicit (non-generated) pages have no marker.
+        current.recipe_gallery_origin = origins.get(page.path)
+        db.commit()
     if prepared:
         # Import-owned review state is never accepted in ordinary creation inputs.
         written_pages = db.scalars(select(CmsPage).where(

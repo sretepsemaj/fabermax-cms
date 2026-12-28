@@ -123,7 +123,15 @@ def run(mode: str, source_mode: str, output: Path, side: str) -> None:
         settings['identity'] = {k: v for k, v in settings['identity'].items() if k not in {'look', 'site_name', 'logo_media_key', 'logo_alt_text'}}
         settings['theme'] = {k: v for k, v in settings['theme'].items() if k != 'fonts'}
         settings['theme']['colors'] = {k: v for k, v in settings['theme']['colors'].items() if k != 'palette'}
-        output.write_text(json.dumps({"plan": plan.model_dump(mode="json"), "spec": asdict(spec), "pages": page_values,
+        mapped = asdict(spec)
+        if side == 'candidate':
+            # This private recipe metadata did not exist in the frozen mapper. Check
+            # it against the input, then compare every original field as before.
+            sources = {p.path: p.source_url for p in [*plan.collections, *plan.pages]}
+            for page in mapped['pages']:
+                expected = sources[page['path']] if mode == 'classic' and page['template'] == 'media' else ''
+                assert page.pop('recipe_source_url') == expected
+        output.write_text(json.dumps({"plan": plan.model_dump(mode="json"), "spec": mapped, "pages": page_values,
                                       "media": sorted(media_values, key=lambda value: value["identity"]), "acquired_image_bytes": acquired,
                                       "source_image_bytes": {url: fetcher.get_file(url)[0].hex() for url in sorted(assets)},
                                       "redirects": redirects, "menu": normal(menu_ids(menu)), "settings": settings}, sort_keys=True, default=str))

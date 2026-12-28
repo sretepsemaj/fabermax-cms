@@ -238,6 +238,7 @@ def _collection_page(collection: ImportCollection, spec: ApplySpec, order: int) 
     return PageSpec(
         title=collection.title, path=path, template="media", nav_label=collection.title,
         nav_order=order, content=gallery_content(collection.title, slug, show_price=True),
+        recipe_source_url=collection.source_url,
     )
 
 
@@ -253,4 +254,5 @@ def gallery_page(page: ImportPage, spec: ApplySpec, order: int) -> PageSpec:
     return PageSpec(
         title=page.title, path=path, template="media",
         nav_label=page.title, nav_order=order, content=gallery_content(page.title, slug, show_price=False),
+        recipe_source_url=page.source_url,
     )

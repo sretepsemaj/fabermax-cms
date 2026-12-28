@@ -26,10 +26,10 @@ and persistence. The shared writer and prepared visitor/export gate remain the m
 | `drawing.py` | Actual visitor/export drawing check, including sites with no settings row |
 | `visibility.py` | Lost-word and lost-image verification |
 | `writer.py` | Resolve assets and persist validated pages and structural gallery parents in the active tenant. Adapt legacy recipe Home and omit duplicate title-only story intros; source-led plans use their checked fields. |
-| `recipe_galleries.py` | Keep recipe collection addresses, file their images in addressed categories, and publish matching gallery leaves without taking another page’s path. For a grouped shop the leaves go under its single menu group, with links from the original entry addresses. |
+| `recipe_galleries.py` | Keep recipe collection addresses, file their images in addressed categories, and publish matching gallery leaves without taking another page’s path. For a grouped shop the leaves go under its single menu group, with links from the original entry addresses. On replace, only a published media leaf under the intended parent with the stored source URL and original category route can be reused. Drafts, owner pages and older unmarked pages reserve their addresses; the recipe uses a free suffix instead. |
 | `documents.py` | Linked document discovery |
 | `fresh.py` | Explicit fresh-import removal |
-| `mapping.py` | Classic mapping |
+| `mapping.py` | Legacy recipe mapping; carry the source collection or gallery URL into route allocation |
 | `onto_starter.py` | Starter mapping |
 | `outline.py` | Organizer outline mapping |
 | `outline_values.py` | Outline values |

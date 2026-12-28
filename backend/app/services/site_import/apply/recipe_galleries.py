@@ -15,17 +15,20 @@ def _entry(page: PageSpec, routes: dict[str, str]) -> PageSpec:
                    content={"schema": "page.sections.v1", "sections": [section]})
 
 
-def with_gallery_routes(spec: ApplySpec, existing: dict[str, str | None]) -> ApplySpec:
+def with_gallery_routes(
+    spec: ApplySpec, existing: dict[str, tuple[str, list[str]] | None],
+) -> tuple[ApplySpec, dict[str, list[str]]]:
     """Do not mutate the reviewed recipe or claim addresses reserved by other pages.
 
-    `existing` lists this tenant's addresses. On replacement a prior media leaf
-    may be reused under the same parent; other occupied paths are not ours.
+    Occupied paths are reserved unless the writer supplies a matching parent and
+    import origin. Return the origins to record on the generated page rows.
     """
     group = spec.menu_group
     grouped_leaves: dict[str, list[str]] = {}
     reserved = {p.path for p in spec.pages}
     pages: list[PageSpec] = []
     media = list(spec.media)
+    origins: dict[str, list[str]] = {}
     for page in spec.pages:
         collection = page.content.get("source", {}).get("collection") if page.template == "media" else None
         if not collection or (group and group.group_path and page.path in [group.group_path, *group.paths]):
@@ -42,12 +45,15 @@ def with_gallery_routes(spec: ApplySpec, existing: dict[str, str | None]) -> App
         routes: dict[str, str] = {}
         for category in categories:
             path = f"/{collection}/{category}"
+            origin = [page.recipe_source_url, path]
             suffix = 2
-            while path in reserved or (path in existing and existing[path] != parent):
+            while path in reserved or (path in existing and existing[path] != (parent, origin)):
                 path = f"/{collection}/{category}-{suffix}"
                 suffix += 1
             reserved.add(path)
             routes[category] = path
+            if page.recipe_source_url:
+                origins[path] = origin
         for i, item in items:
             category = routes[item.category or "photos"].rsplit("/", 1)[-1]
             media[i] = replace(item, category=category, title=item.title or item.alt_text or page.title)
@@ -64,4 +70,4 @@ def with_gallery_routes(spec: ApplySpec, existing: dict[str, str | None]) -> App
                                  parent_path=None if grouped else page.path))
     if group and grouped_leaves:
         group = replace(group, paths=[leaf for path in group.paths for leaf in grouped_leaves.get(path, [path])])
-    return replace(spec, pages=pages, media=media, menu_group=group)
+    return replace(spec, pages=pages, media=media, menu_group=group), origins
