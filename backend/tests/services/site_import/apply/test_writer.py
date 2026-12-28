@@ -10,10 +10,17 @@ from app.cms.starters import STARTERS
 from app.core import config
 from app.models import CmsPage, Media
 from app.schemas.cms_pages import CmsPageCreate
-from app.schemas.export import ExportPreflightResult, ExportPreflightSummary, ExportSettings
+from app.schemas.export import (
+    ExportPreflightResult,
+    ExportPreflightSummary,
+    ExportSettings,
+)
 from app.services.cms_pages.commands import create_admin_page_db
 from app.services.export.picture_first import draw_picture_first
-from app.services.export.snapshot import build_export_snapshot_db, write_export_snapshot_files
+from app.services.export.snapshot import (
+    build_export_snapshot_db,
+    write_export_snapshot_files,
+)
 from app.services.menu.operations import undo_menu_change
 from app.services.menu.queries import get_menu_db
 from app.services.site_import.apply.mapping import build_apply_spec
@@ -168,7 +175,9 @@ def test_an_existing_page_at_the_same_address_is_updated_and_others_kept(db: Ses
 
 def test_generated_category_does_not_overwrite_an_existing_page(db: Session, site_id: int) -> None:
     with use_site(site_id):
-        create_admin_page_db(db, CmsPageCreate(title="Private notes", path="/rings/pieces", template="content"))
+        create_admin_page_db(db, CmsPageCreate.model_validate({
+            "title": "Private notes", "path": "/rings/pieces", "template": "content",
+        }))
     _apply(db, site_id)
     _apply(db, site_id, replace=True)
     pages = _pages(db, site_id)
