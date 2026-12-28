@@ -30,12 +30,12 @@ or an area to go to its rules below.
 |                             | [Templates](#templates)                                       | 2 | 2 | 0  | 0 |
 |                             | [Picture page](#picture-page)                                 | 3 | 3 | 0  | 0 |
 |                             | [CMS data](#cms-data)                                         | 3 | 3 | 0  | 0 |
-|                             | [Site settings](#site-settings)                               | 2 | 0 | 2  | 0 |
+|                             | [Site settings](#site-settings)                               | 1 | 0 | 1  | 0 |
 |                             | [Pages from the CMS](#pages-from-the-cms)                     | 5 | 5 | 0  | 0 |
-|                             | [The switch](#the-switch)                                     | 2 | 0 | 2  | 0 |
+|                             | [The switch](#the-switch)                                     | 0 | 0 | 0  | 0 |
 |                             | [Mary dialled in](#mary-dialled-in)                           | 4 | 4 | 0  | 0 |
 |                             | [Motion](#motion)                                             | 1 | 1 | 0  | 0 |
-|                             | [One Picture First](#one-picture-first)                       | 1 | 0 | 1  | 0 |
+|                             | [One Picture First](#one-picture-first)                       | 0 | 0 | 0  | 0 |
 |                             | [Header](#header)                                             | 1 | 1 | 0  | 0 |
 |                             | [About and Contact](#about-and-contact)                       | 4 | 4 | 0  | 0 |
 |                             | [Contact section](#contact-section)                           | 3 | 2 | 1  | 0 |
@@ -50,6 +50,7 @@ or an area to go to its rules below.
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
 |                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
+|                             | [Picture First only](#picture-first-only)                     | 4 | 0 | 4  | 0 |
 
 ## Every clause
 
@@ -276,7 +277,7 @@ Written in [designs.md, Site settings](frontend/src/designs/designs.md#site-sett
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-set-1"></a>[DES-SET-1](frontend/src/designs/designs.md#des-set-1) | `c95541193f1d` | Planned | Each site chooses its page designs. | — |
+| <a id="des-set-1"></a>[DES-SET-1](frontend/src/designs/designs.md#des-set-1) | `e876863e3640` | Superseded by DES-ONE-1 | — | — |
 | <a id="des-set-2"></a>[DES-SET-2](frontend/src/designs/designs.md#des-set-2) | `c881f7200ce8` | Planned | A site can have a tagline. | — |
 
 #### Pages from the CMS
@@ -329,8 +330,8 @@ Written in [designs.md, The switch](frontend/src/designs/designs.md#the-switch).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-swt-1"></a>[DES-SWT-1](frontend/src/designs/designs.md#des-swt-1) | `6af95b710054` | Planned | A Picture First site's visitors see Picture First pages. | — |
-| <a id="des-swt-2"></a>[DES-SWT-2](frontend/src/designs/designs.md#des-swt-2) | `21d7e1d54633` | Planned | Classic sites do not change at all. | — |
+| <a id="des-swt-1"></a>[DES-SWT-1](frontend/src/designs/designs.md#des-swt-1) | `8d628398062a` | Superseded by DES-ONE-1 | — | — |
+| <a id="des-swt-2"></a>[DES-SWT-2](frontend/src/designs/designs.md#des-swt-2) | `1fb028877042` | Superseded by DES-ONE-1 | — | — |
 
 #### Mary dialled in
 
@@ -386,7 +387,7 @@ Written in [designs.md, One Picture First](frontend/src/designs/designs.md#one-p
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-old-1"></a>[DES-OLD-1](frontend/src/designs/designs.md#des-old-1) | `149e26110ebd` | Planned | The CMS carries one Picture First, and Classic is unchanged. | — |
+| <a id="des-old-1"></a>[DES-OLD-1](frontend/src/designs/designs.md#des-old-1) | `788d9e7093c0` | Superseded by DES-ONE-3 | — | — |
 
 #### Header
 
@@ -684,3 +685,14 @@ History, newest first:
 - 2026-12-19 [DES-CRD-1](#des-crd-1) Built (fab-fmcms-50, @ddccc80ea502): Group the supported admin story fields under Picture, Words, Button and Look without changing saved content.
 - 2026-12-19 [DES-CRD-2](#des-crd-2) Built (fab-fmcms-49, @dbe3ae770bbf): Keep only explicit story choices through save, publish and export, leaving unchanged pages byte-identical.
 - 2026-12-19 [DES-CRD-3](#des-crd-3) Built (fab-fmcms-49, @c1d496567002): Set picture size and side on each Picture First story and retain the saved page split as a read-only fallback.
+
+#### Picture First only
+
+Written in [designs.md, Picture First only](frontend/src/designs/designs.md#picture-first-only).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-one-1"></a>[DES-ONE-1](frontend/src/designs/designs.md#des-one-1) | `f3f174d0a907` | Planned | Every site is drawn by Picture First. | — |
+| <a id="des-one-2"></a>[DES-ONE-2](frontend/src/designs/designs.md#des-one-2) | `6f6574e24d11` | Planned | The admin offers only what Picture First draws. | — |
+| <a id="des-one-3"></a>[DES-ONE-3](frontend/src/designs/designs.md#des-one-3) | `5bfe111e2a3e` | Planned | No Classic code is left. | — |
+| <a id="des-one-4"></a>[DES-ONE-4](frontend/src/designs/designs.md#des-one-4) | `68f74e632c52` | Planned | The rules describe only Picture First. | — |

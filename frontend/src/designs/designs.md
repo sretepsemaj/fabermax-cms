@@ -25,12 +25,12 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Templates](#templates) | DES-TPL-1, DES-TPL-2 | 2 Current |
 | [Picture page](#picture-page) | DES-PCE-1, DES-PCE-2, DES-PCE-3 | 3 Current |
 | [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2, DES-CMS-3 | 3 Current |
-| [Site settings](#site-settings) | DES-SET-1, DES-SET-2 | 2 Planned |
+| [Site settings](#site-settings) | DES-SET-1, DES-SET-2 | 1 Planned, 1 Superseded |
 | [Pages from the CMS](#pages-from-the-cms) | DES-MAP-1, DES-MAP-2, DES-MAP-3, DES-TPL-3, DES-PAG-1 | 5 Current |
-| [The switch](#the-switch) | DES-SWT-1, DES-SWT-2 | 2 Planned |
+| [The switch](#the-switch) | DES-SWT-1, DES-SWT-2 | 2 Superseded |
 | [Mary dialled in](#mary-dialled-in) | DES-MAP-4, DES-TPL-4, DES-TPL-5, DES-PAG-2, DES-SWT-3 | 4 Current, 1 Superseded |
 | [Motion](#motion) | DES-MOT-1 | 1 Current |
-| [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Planned |
+| [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Superseded |
 | [Header](#header) | DES-HDR-1 | 1 Current |
 | [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-CNT-3, DES-SID-1 | 3 Current, 1 Planned, 1 Superseded |
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
@@ -45,6 +45,7 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current, 1 Superseded |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 2 Current, 2 Planned |
 | [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
+| [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4 | 4 Planned |
 
 ## Screens
 
@@ -193,17 +194,7 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `
 
 ### DES-SET-1
 
-**Each site chooses its page designs.**
-Every site MUST have a "Page designs" setting, Classic or Picture First, saved with the site's
-settings, chosen in the admin site page, and included in the public site settings and the visitor
-export. A site that never chose reads as Classic, and saving any other site setting MUST keep the
-choice as it was.
-
-*Why:* sites move to Picture First one at a time, each after the operator approves it.
-
-Settings preparation is built in backend identity schema/defaults/serialization and admin siteConfig types, normalization, controls and form parsing. Verification passed: 23 independent backend acceptance tests, 20 focused repository backend API/sites/export tests, 10 frontend node tests (including siteConfig and translator coverage), focused Ruff, Pyright and Astro check (zero errors). Another 46 affected admin settings/serializer tests passed. Most implementation is outside the documented source root `frontend/src/designs/`, so this is not Current evidence under the documentation standard. Visitor activation is deferred.
-
-Status: Planned
+Status: Superseded by [DES-ONE-1](#des-one-1) — there is no longer a choice of design: every site is drawn by Picture First.
 
 ### DES-SET-2
 
@@ -316,46 +307,11 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/templates
 
 ### DES-SWT-1
 
-**A Picture First site's visitors see Picture First pages.**
-When a site's Page designs is Picture First, every public page MUST be served from the Picture
-First designs, both on the CMS and in the site's visitor export, with the page's search and
-sharing details in its head and every link and picture under the site's address prefix. For
-ordinary public requests, a drawing failure gets its kept copy or the Picture First not-found
-page; missing addresses get that 404 directly (DES-ALL-1). Demo visitors retain Classic gates.
-Admin previews and prerender/export builds do not access kept copies. Real visitor snapshot
-exports draw through DES-ALL-4's shared checker/response boundary and fail the whole export
-with named issues on any required-page failure. Missing addresses use Picture First 404;
-preview and unrelated prerender consumers retain their portable compatibility/null behavior.
-
-*Why:* switching a site is the point of the move; anything the new pages cannot show safely must
-still work.
-
-Implementation note: pictureFirstResponse and four public route branches connect explicitly
-opted-in sites; public-head.ts supplies pure metadata. DES-ALL-1 makes ordinary visitor recovery
-Current through explicit Spans. DES-ALL-4 now completes visitor snapshot export activation
-and failure policy; this work does not promote the broader switch rule or the unrelated
-zero-extra-load requirement in DES-SWT-2. Test coverage and real offline static export evidence
-are recorded in frontend/tests/README.md. No sites were switched.
-
-fab-fmcms-28 intentionally changes only picture title/description/share head values, verified against the prior head formula with every other document byte preserved in frontend/tests/features/pages/public/pictureFirst-seo.test.mjs; non-picture metadata and existing reference goldens remain unchanged.
-
-Status: Planned
+Status: Superseded by [DES-ONE-1](#des-one-1) — every site and every visitor, demo visitors included, now gets Picture First.
 
 ### DES-SWT-2
 
-**Classic sites do not change at all.**
-For a site whose Page designs is Classic, every public page and the visitor export MUST stay byte
-for byte what they are today, and the CMS MUST not load anything extra for them.
-
-*Why:* Wendy, Joyce and FaberMax stay as they are until each is moved on purpose.
-
-Implementation note: Classic markup is retained. The explicit picture-route exception adds
-one loadSiteConfig settings request, caught to null, and no new page/media-list requests for
-Classic. The zero-extra-load requirement remains unmet. The adapter is outside the documented
-source root. Test coverage and restored-base export comparison are recorded in
-frontend/tests/README.md. No sites were switched.
-
-Status: Planned
+Status: Superseded by [DES-ONE-1](#des-one-1) — no site stays on Classic; the operator decided to remove it.
 
 ## Mary dialled in
 
@@ -435,31 +391,7 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/motion/ha
 
 ### DES-OLD-1
 
-**The CMS carries one Picture First, and Classic is unchanged.**
-The earlier Classic-side picture-first look MUST be removed: the `slot_section.home_stage` layout,
-the `scenes` gallery style (`ImageScenes`), the `picture_first` design family and starter, the old
-skin source in `skins/picture-first/`, the Home and Scenes-only rules of
-`frontend/src/styles/skins/picture-first.css`, and the builder copy in `reference/`. Everything
-a live site stores or edits MUST keep working: the `picture_scenes` and `scroll_collection`
-layouts with their editors and styles, the `grid`, `drawer` and `flow` gallery styles, the shared
-screens, motion engine and scenes list, and `identity.page_design`. Classic pages MUST render as
-before.
-
-*Why:* no live site uses the old look, and two Picture Firsts in one CMS invite mistakes.
-
-Implementation note: the obsolete Classic opening layout, gallery renderer, family, starter,
-skin source and builder copy have been deleted, with their registry/schema entries and clock
-behavior. Shared Classic scene styles and scroll motion remain; the portable Picture First
-package and its tests are unchanged. The focused acceptance checks passed on a temporary copy:
-38 tests across `test_slot_layouts.py` (including the populated save/read regression),
-`test_outline.py`, `test_style_pages.py` and `services/export/test_picture_first.py`; the new
-Classic gallery registry/picker test and unchanged flow-compatibility test; retained CSS/motion,
-registry/schema and removal/reference checks; and Astro check with zero errors. Another 85
-focused starter, screen, scene-sheet/signoff and starter-import tests passed, as did Ruff,
-Pyright and the Astro build. Implementation and deletion evidence sit outside this documented
-source root, so this is not a Current claim.
-
-Status: Planned
+Status: Superseded by [DES-ONE-3](#des-one-3) — Classic itself is removed, not only its old picture-first look.
 
 ## Header
 
@@ -1370,3 +1302,63 @@ that is exactly black or white MUST NOT be shown twice. Picking one saves that e
 text colour, `#272727`, so the saved choice looked no different from before.
 
 Status: Current · Implemented by: bindStoryColors (`frontend/src/features/pages/sections/admin/editor/storyColors.ts`) adds missing Black and White dots after the normalized site palette; `frontend/src/designs/picture-first/templates/content/words.ts` consumes the saved words_color unchanged · Spans: `frontend/src/features/pages` · Verified by: `frontend/tests/features/pages/admin/story-words.test.mjs` (compiled content and contact cards, phone and desktop dot order and colours, exact-match omission, warning, action saves, reload and reset without site writes).
+
+## Picture First only
+
+### DES-ONE-1
+
+**Every site is drawn by Picture First.**
+Every public page of every site MUST be drawn by Picture First: on the CMS, in the admin's Preview
+of a page, for visitors who arrive through a demo link, in local demos, and in every export and
+publish. A site MUST NOT be able to choose another design: the admin MUST NOT offer a "Page
+designs" choice, and a new site, a signup, a starter or a demo site MUST be a Picture First site
+from the start. A site saved before this rule, with any stored design value, MUST be drawn by
+Picture First without the owner doing anything.
+
+*Why:* the operator wants one way of drawing pages for the whole app. Two designs side by side made
+the code hard to follow, and every new site still started on Classic.
+
+Status: Planned
+
+### DES-ONE-2
+
+**The admin offers only what Picture First draws.**
+The admin MUST NOT show a control that only Classic used: the operator-only "Layout (HTML and
+CSS)" box, the section "Look" choice that Picture First replaced, "Show all templates", Orion's
+section builder, and the media page Source, Display and Links editors and page header editor that
+are hidden on Picture First sites today. A setting Picture First does not draw (in DES-SET-3's
+table as "ignored") MUST be removed from the admin until Picture First draws it, and its saved
+value MUST be kept. Login, signup and Preview MUST use the admin's own frame (DES-ADM-1), never a
+Classic header or footer.
+
+*Why:* a control that does nothing on the site is a promise the admin cannot keep (DES-SET-4).
+Settings come back one by one as Picture First learns to draw them.
+
+Status: Planned
+
+### DES-ONE-3
+
+**No Classic code is left.**
+The code that draws or exports Classic pages MUST be removed, with its styles, motion, components,
+demo banners and tests: what remains on the visitor side is Picture First in
+`frontend/src/designs/`, and everything else in `frontend/src/` serves the admin. Publishing MUST
+NOT depend on Classic code or text. Each section layout's definition MUST be kept, because it names
+the section's slots (photo, title, text, button), which the admin and Picture First use. After the
+removal, every page of Mary's site MUST draw and export byte for byte as before.
+
+*Why:* the operator could not tell which code was Classic and which was Picture First; with
+Classic gone, the visitor side is one folder.
+
+Status: Planned
+
+### DES-ONE-4
+
+**The rules describe only Picture First.**
+No rule in this spec MAY treat Classic as a design a site can use, as the reference for what a
+setting means, or as an exception: each clause that does MUST be rewritten or superseded in the
+build that removes the matching code.
+
+*Why:* many rules were written while sites moved over one at a time ("Classic unchanged", "as
+Classic does"); once Classic is gone they would describe code that no longer exists.
+
+Status: Planned
