@@ -6,22 +6,13 @@ import { tmpdir } from 'node:os';
 import * as pw from 'playwright';
 const chromium = pw.chromium ?? pw.default?.chromium;
 import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
-import { buildApp, front, hash } from '../../../support/admin-boundary-app.mjs';
+import { buildApp, front } from '../../../support/admin-boundary-app.mjs';
 import { backend, cookie, footer, pages, siteFor } from '../../../support/admin-boundary-backend.mjs';
 import { ordered, profileFixture, proposal } from '../../../support/profile-pages-fixture.mjs';
 import { previewDocument } from '../../../support/preview-document.mjs';
 import { allPageRows } from '../../../../src/features/pages/admin/allPageRows.ts';
 
-function prepareRoutes(root, routes) {
-  const frozen = join(front, 'tests/fixtures/fmcms47-base');
-  const { sources } = JSON.parse(readFileSync(join(frozen, 'provenance.json')));
-  function source(file) {
-    const bytes = readFileSync(join(frozen, file));
-    assert.equal(hash(bytes), sources[file]);
-    return bytes.toString();
-  }
-  writeFileSync(join(root, 'src/layouts/BeforeLayout.astro'), source('BaseLayout.astro.txt'));
-  writeFileSync(join(routes, 'admin/before.astro'), source('preview.astro.txt').replace('components/CmsPageRenderer.astro', 'components/BeforeRenderer.astro'));
+function prepareRoutes(_, routes) {
   const action = 'admin/action/site-profile/save.ts';
   mkdirSync(dirname(join(routes, action)), { recursive: true });
   cpSync(join(front, 'src/pages', action), join(routes, action));
@@ -40,19 +31,19 @@ test('Site Profile pages, save boundary and unchanged non-admin documents', { ti
   try {
     const app = await buildApp(root, prepareRoutes);
     process.env.API_BASE_URL = 'http://api.invalid/api/';
-    const render = (path, init = {}, before) => {
+    const render = (path, init = {}) => {
       const url = new URL(path, 'https://a.fixture.test');
       const req = new Request(url, { headers: { cookie, origin: url.origin }, ...init });
-      return bounded(app.render(req, before ? { routeData: app.match(new Request(new URL(before, url))) } : {}), path);
+      return bounded(app.render(req), path);
     };
-    await t.test('complete base visitor documents and fixed frames for Preview GET/POST and pre-login', async () => {
+    await t.test('visitor chrome and fixed frames for Preview GET/POST and pre-login', async () => {
       globalThis.fetch = backend([]);
-      async function compare(path, init, before, contains) {
-        const current = await render(path, init), base = await render(path, init, before);
-        assert.equal(current.status, 200); assert.equal(base.status, 200);
-        const doc = await current.text();
-        assert.ok(doc.includes(contains));
-        assert.ok(doc === await base.text(), path);
+      async function checkPublicFrame() {
+        const response = await render(pages[1].path, { headers: {} });
+        assert.equal(response.status, 200);
+        const doc = await response.text();
+        assert.match(doc, /class="s-head/);
+        assert.doesNotMatch(doc, /data-site-surface="admin"|id="orion-assistant"/);
       }
       for (const name of ['auth', 'signup']) {
         const html = await (await render('/admin/'+name)).text();
@@ -63,10 +54,10 @@ test('Site Profile pages, save boundary and unchanged non-admin documents', { ti
         const response = await render(path, init); assert.equal(response.status,200);
         const html = await response.text(); assert.ok(html.includes(pages[2].title)); assert.match(previewDocument(html),/class="s-head/); assert.doesNotMatch(previewDocument(html),/fm-admin-bar/);
       }
-      await compare(pages[1].path, { headers: {} }, '/before', 'class="s-head');
+      await checkPublicFrame();
       for (const [file, data] of Object.entries({ 'site.json': { site_config: siteFor('a'), header_nav: {}, footer }, 'pages.json': { items: pages.filter(p => p.published) }, 'media.json': { items: [] } })) writeFileSync(join(root, file), JSON.stringify(data));
       process.env.CMS_EXPORT_SNAPSHOT_DIR = root;
-      try { await compare(pages[1].path, { headers: {} }, '/before', 'class="s-head'); }
+      try { await checkPublicFrame(); }
       finally { delete process.env.CMS_EXPORT_SNAPSHOT_DIR; }
     });
 

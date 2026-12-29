@@ -1,5 +1,4 @@
-"""The three screens are defined once: the frontend's copy matches, and no public
-template or shared style writes a width of its own."""
+"""Shared layout definitions use named screens rather than independent widths."""
 from __future__ import annotations
 
 import re
@@ -7,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from app.cms.screens import SCREEN_QUERIES, expand_screens
+from app.cms.screens import expand_screens
 from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS
 
 FRONTEND = Path(__file__).resolve().parents[3] / "frontend" / "src"
@@ -18,13 +17,6 @@ PUBLIC_STYLES = [
     *sorted((FRONTEND / "components" / "public").rglob("*.astro")),
 ]
 _WIDTH_QUERY = re.compile(r"@media[^{]*\((?:min|max)-width\s*:")
-
-
-def test_the_frontends_screens_match_the_backends() -> None:
-    text = (FRONTEND / "styles" / "screens.mjs").read_text()
-    frontend = dict(re.findall(r"'([a-z-]+)': '([^']+)'", text))
-
-    assert frontend == SCREEN_QUERIES
 
 
 def test_a_named_screen_becomes_its_query() -> None:

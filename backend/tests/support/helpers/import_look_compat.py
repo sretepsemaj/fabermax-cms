@@ -24,17 +24,11 @@ def run(mode: str, source_mode: str, output: Path, side: str) -> None:
     from app.models import CmsPage, Media, SiteConfig, SiteRedirect
     from app.services.menu.queries import get_menu_db
     from app.services.site_config.commands import ensure_site_config_row
-    from app.services.site_import.apply.mapping import build_apply_spec
     from app.services.site_import.apply.picture_first import build_picture_first_spec
     from app.services.site_import.squarespace.reader import read_squarespace_site
     from app.services.sites.commands import create_site
     from app.services.sites.context import use_site
-    from tests.support.helpers.site_import import (
-        _PAGES,
-        BASE,
-        SQUARESPACE,
-        FixtureFetcher,
-    )
+    from tests.support.helpers.site_import import BASE
     from tests.support.helpers.site_import_picture_first import (
         PictureFirstFetcher,
         picture_first_source,
@@ -47,15 +41,8 @@ def run(mode: str, source_mode: str, output: Path, side: str) -> None:
     bodies, assets, _ = picture_first_source()
     fetcher = PictureFirstFetcher(overrides=bodies)
     monkeypatch.setattr(cli, "HttpFetcher", lambda *a, **kw: fetcher)
-    # Keep the independent comparison of the old reader and mapper, but a
-    # historical identity now persists the *Picture First* import result.
-    if mode == 'classic':
-        legacy = FixtureFetcher(overrides={path: (SQUARESPACE / name).read_text() for path, name in _PAGES.items()})
-        plan = read_squarespace_site(BASE, legacy)
-        spec = build_apply_spec(plan, site_name='Synthetic Studio', contact_email='owner@studio.example')
-    else:
-        plan = read_squarespace_site(BASE, fetcher, picture_first=True)
-        spec = build_picture_first_spec(plan, contact_email='owner@studio.example')
+    plan = read_squarespace_site(BASE, fetcher, picture_first=True)
+    spec = build_picture_first_spec(plan, contact_email='owner@studio.example')
     saved = output.parent / "source"
     save_picture_first_source(saved, bodies, assets)
     source_before = snapshot(saved)
@@ -127,10 +114,8 @@ def run(mode: str, source_mode: str, output: Path, side: str) -> None:
         if side == 'candidate':
             # This private recipe metadata did not exist in the frozen mapper. Check
             # it against the input, then compare every original field as before.
-            sources = {p.path: p.source_url for p in [*plan.collections, *plan.pages]}
             for page in mapped['pages']:
-                expected = sources[page['path']] if mode == 'classic' and page['template'] == 'media' else ''
-                assert page.pop('recipe_source_url') == expected
+                assert page.pop('recipe_source_url') == ''
         output.write_text(json.dumps({"plan": plan.model_dump(mode="json"), "spec": mapped, "pages": page_values,
                                       "media": sorted(media_values, key=lambda value: value["identity"]), "acquired_image_bytes": acquired,
                                       "source_image_bytes": {url: fetcher.get_file(url)[0].hex() for url in sorted(assets)},

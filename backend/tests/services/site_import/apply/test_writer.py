@@ -27,14 +27,13 @@ from app.services.site_import.apply.mapping import build_apply_spec
 from app.services.site_import.apply.onto_starter import build_starter_spec
 from app.services.site_import.apply.specs import ApplySpec
 from app.services.site_import.apply.writer import ImportAlreadyApplied, apply_spec
-from app.services.site_import.squarespace.reader import read_squarespace_site
 from app.services.sites.context import active_site, use_site
 from app.services.sites.setup import create_new_site
 from tests.support.helpers.site_import import (
-    BASE,
     PDF_BYTES,
     PRESS_PDFS,
     FixtureFetcher,
+    sample_plan,
     with_press_page,
     with_second_collection,
 )
@@ -46,7 +45,7 @@ def site_id(db: Session) -> int:
 
 
 def _spec() -> ApplySpec:
-    plan = read_squarespace_site(BASE, FixtureFetcher())
+    plan = sample_plan()
     return build_apply_spec(plan, site_name="Studio Example", contact_email="hello@studio.example")
 
 
@@ -254,7 +253,7 @@ def test_replace_leaves_images_the_import_did_not_make(db: Session, site_id: int
 
 
 def _apply_two_collections(db: Session, site_id: int) -> list[str]:
-    plan = with_second_collection(read_squarespace_site(BASE, FixtureFetcher()))
+    plan = with_second_collection(sample_plan())
     with use_site(site_id):
         return apply_spec(db, build_apply_spec(plan, site_name="Studio Example"), FixtureFetcher())
 
@@ -290,7 +289,7 @@ def test_an_imported_group_can_be_undone_like_any_menu_change(db: Session, site_
 
 def test_a_replaced_import_keeps_one_collections_group(db: Session, site_id: int) -> None:
     _apply_two_collections(db, site_id)
-    plan = with_second_collection(read_squarespace_site(BASE, FixtureFetcher()))
+    plan = with_second_collection(sample_plan())
     with use_site(site_id):
         apply_spec(db, build_apply_spec(plan, site_name="Studio Example"), FixtureFetcher(), replace=True)
 
@@ -299,7 +298,7 @@ def test_a_replaced_import_keeps_one_collections_group(db: Session, site_id: int
 
 
 def _press_spec() -> ApplySpec:
-    plan = with_press_page(read_squarespace_site(BASE, FixtureFetcher()))
+    plan = with_press_page(sample_plan())
     return build_starter_spec(plan, STARTERS["maker_studio"], site_name="Studio Example", collection="jewelry", collection_label="Jewelry")
 
 

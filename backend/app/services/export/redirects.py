@@ -5,7 +5,7 @@ website (services/redirects) becomes a folder with an index.html that moves
 the visitor to the page's new address at once: a refresh in the page head,
 which search engines treat as a permanent move, and a script for browsers.
 A real page at the same address always wins. Any other unknown address gets
-404.html, which sends the visitor to the home page.
+the Picture First 404.html staged by the export build.
 """
 from __future__ import annotations
 
@@ -30,11 +30,6 @@ def write_redirect_pages(repo_dir: Path, redirects: list[dict[str, str]], *, bas
         target.write_text(_moved_page(_with_base(base_path, to_path)), encoding="utf-8")
         written += 1
     return written
-
-
-def write_home_fallback(repo_dir: Path, *, base_path: str = "/") -> None:
-    """404.html: an address the site does not have goes to the home page."""
-    (repo_dir / "404.html").write_text(_moved_page(_with_base(base_path, "/"), robots="noindex"), encoding="utf-8")
 
 
 def _with_base(base_path: str, path: str) -> str:

@@ -17,13 +17,12 @@ from app.services.site_import.apply.outline import (
 )
 from app.services.site_import.apply.specs import ApplySpec, PageSpec
 from app.services.site_import.apply.writer import apply_spec
-from app.services.site_import.squarespace.reader import read_squarespace_site
 from app.services.sites.context import use_site
 from app.services.sites.setup import create_new_site
 from tests.support.helpers.site_import import (
-    BASE,
     PRESS_PDFS,
     FixtureFetcher,
+    sample_plan,
     with_press_page,
     with_second_collection,
 )
@@ -34,7 +33,7 @@ TARGET = CollectionTarget(key="jewelry", label="Jewelry")
 
 @pytest.fixture(scope="module")
 def plan() -> ImportPlan:
-    return with_press_page(with_second_collection(read_squarespace_site(BASE, FixtureFetcher())))
+    return with_press_page(with_second_collection(sample_plan()))
 
 
 def _spec(plan: ImportPlan, outline: dict[str, Any] | None = None) -> ApplySpec:

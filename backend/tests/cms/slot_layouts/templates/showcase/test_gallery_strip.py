@@ -3,7 +3,6 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from app.cms.demos.roofing.projects import project_studies
 from app.cms.slot_layouts.current import with_current_layouts
 from app.cms.slot_layouts.html import compile_layout
 from app.cms.slot_layouts.templates.showcase.gallery_strip import GALLERY_STRIP
@@ -14,7 +13,11 @@ from app.schemas.page_content.slot_section import SlotSection
 def section() -> SlotSection:
     return SlotSection.model_validate({
         "id": "projects", "type": "slot_section", "layout": GALLERY_STRIP.key,
-        "settings": {"variant": "editorial"}, "content": {"values": project_studies()},
+        "settings": {"variant": "editorial"}, "content": {"values": {"photos": [{
+            "photo": {"source": "path", "path": "/study.png", "alt": "Study"},
+            "title": "Project", "caption": "Study", "label": "Selected",
+            "link": {"label": "About", "target_type": "external_url", "href": "/about"},
+        }]}},
     })
 
 

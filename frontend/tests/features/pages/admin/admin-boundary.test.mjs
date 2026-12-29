@@ -52,10 +52,10 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
     process.env.API_BASE_URL = 'http://api.invalid/api/';
     const calls = [];
     globalThis.fetch = backend(calls);
-    const render = (variant, path, init = {}, before) => {
+    const render = (variant, path, init = {}) => {
       const url = `https://${variant}.fixture.test${path}`;
       const request = new Request(url, { headers: { cookie, origin: new URL(url).origin }, ...init });
-      return bounded(app.render(request, before ? { routeData: app.match(new Request(new URL(before, url))) } : {}), path);
+      return bounded(app.render(request), path);
     };
 
     await t.test('fixed theme, translated heading, real settings and identical Media pixels', async () => {
@@ -154,7 +154,7 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
       assert.ok(!calls.some(c => c.path === 'pages/3'));
     });
 
-    await t.test('POST still validates unsaved edits and returns the complete base Preview on both designs', async () => {
+    await t.test('POST still validates unsaved edits and returns the complete Preview regardless of stored design', async () => {
       const path = '/admin/preview';
       const edit = { schema: 'page.sections.v1', sections: [{ id: 'words', type: 'rich_text', layout: 'rich_text.default', content: { body: 'Unsaved fixture words' } }] };
       const post = content => ({ method: 'POST', body: new URLSearchParams({ id: '3', content_json: content }) });
@@ -178,10 +178,9 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
       try {
         for (const mode of ['public','export']) {
           if (mode === 'export') process.env.CMS_EXPORT_SNAPSHOT_DIR = root;
-          const html = async before => (await render('a', pages[1].path, { headers: {} }, before)).text();
-          const candidate = await html();
+          const candidate = await (await render('a', pages[1].path, { headers: {} })).text();
           assert.match(candidate, /class="s-head/); assert.match(candidate, /class="s-foot/); assert.ok(!candidate.includes(viewLabel));
-          assert.ok(candidate === await html('/before'), mode);
+          assert.doesNotMatch(candidate, /data-site-surface="admin"|id="orion-assistant"/, mode);
         }
       } finally { delete process.env.CMS_EXPORT_SNAPSHOT_DIR; }
     });

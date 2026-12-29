@@ -76,10 +76,10 @@ test('DES-HDR-2 DES-SWT-1/2 production gates, loading, head and strict visitor e
   }
 });
 
-test('DES-SWT-1/2 all four branches precede Classic loading/status', () => {
-  for (const [route, after] of [['index.astro', 'await loadFeaturedImages'], ['[...path].astro', 'if (!page)'], ['[collection]/[category]/index.astro', '\n---\n'], ['[collection]/[category]/[slug].astro', 'await loadCategoryImages']]) {
+test('DES-ONE-3 all four visitor routes terminate at the Picture First adapter', () => {
+  for (const route of ['index.astro', '[...path].astro', '[collection]/[category]/index.astro', '[collection]/[category]/[slug].astro']) {
     const source = readFileSync(root + '/src/pages/' + route, 'utf8');
-    assert.ok(source.indexOf('await pictureFirstResponse') < source.indexOf(after));
-    assert.match(source, /if \(pictureFirst\) return pictureFirst/);
+    assert.match(source, /return await pictureFirstResponse\([^\n]+\);\s*---\s*$/);
+    assert.doesNotMatch(source, /\.astro['"]|page_design/);
   }
 });

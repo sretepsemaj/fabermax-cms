@@ -49,13 +49,6 @@ export function getExportPages(): CmsPage[] {
 	return Array.isArray(data.items) ? data.items.map((item) => normalizeCmsPage(item)) : [];
 }
 
-export function getExportPageByPath(path: string): CmsPage {
-	const normalizedPath = normalizeCmsPagePath(path);
-	const page = getExportPages().find((item) => normalizeCmsPagePath(item.path) === normalizedPath);
-	if (!page) throw new Error(`Export snapshot page not found: ${normalizedPath}`);
-	return page;
-}
-
 export function getExportMedia(): MediaPublicItem[] {
 	const data = readJson<SnapshotCollection>('media.json');
 	return Array.isArray(data.items) ? data.items.map((item) => normalizeMediaPublicItem(item)) : [];

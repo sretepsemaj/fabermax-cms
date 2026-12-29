@@ -6,7 +6,7 @@ status: current
 
 # frontend/src/designs/
 
-The five-screen page designs that draw a site's public pages, including portable Picture First picture pages and not-found documents. The public adapter keeps durable visitor copies under DES-ALL-1; DES-ALL-4 requires visitor snapshot exports to draw every required address or fail with named reasons, without copies or Classic fallback. DES-ONE-1 applies that same drawing to every site, including Preview and demos; historical identity values are not switches.
+The five-screen page designs that draw a site's public pages, including portable Picture First picture pages and not-found documents. The public adapter keeps durable visitor copies under DES-ALL-1; DES-ALL-4 requires visitor snapshot exports to draw every required address or fail with named reasons, without substitute documents. DES-ONE-1 applies that same drawing to every site, including Preview and demos; historical identity values are not switches. DES-ONE-3/4 remove the previous visitor implementation and make Picture First the spec's sole drawing reference. Route and snapshot adapters stay outside this portable package.
 
 The Picture First admin story card groups its drawn fields under Picture, Words, Button and Look (DES-CRD-1). It saves picture size and side independently (DES-CRD-2/3), and can line up, scale and recolour just that story’s words (DES-CRD-4). Black and white are one-click choices even without an exact match in the site palette (DES-CRD-5). Without an override, live, Preview and export documents retain their original bytes, including pages saved with the older page-wide split.
 

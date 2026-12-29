@@ -1,26 +1,10 @@
 ---
-import { getSsrApiBaseUrl } from '../../../lib/ssr';
-import CmsPageRenderer from '../../../features/pages/public/components/CmsPageRenderer.astro';
-import CategoryListing from '../../../features/media/images/public/components/CategoryListing.astro';
 import { pictureFirstResponse, decodedSitePath } from '../../../features/pages/public/pictureFirst';
-import { loadCmsPage } from '../../../features/pages/public/ssr';
+import { loadSiteConfig } from '../../../features/pages/public/ssr';
 
+// @export-routes
 export const prerender = false;
 
-const collection = Astro.params.collection ? String(Astro.params.collection) : '';
-const category = Astro.params.category ? String(Astro.params.category) : '';
-const apiBaseUrl = getSsrApiBaseUrl(Astro);
-
-// Astro ranks this route above [...path], so a CMS page at /jewelry/necklaces
-// is rendered here; without one, the address lists the category.
-const requestedPath = `/${collection}/${category}`;
-const { site, page } = await loadCmsPage(Astro, requestedPath);
-const pictureFirst = await pictureFirstResponse(Astro, site, decodedSitePath(requestedPath));
-if (pictureFirst) return pictureFirst;
+const { collection, category } = Astro.params;
+return await pictureFirstResponse(Astro, await loadSiteConfig(Astro), decodedSitePath(`/${collection}/${category}`));
 ---
-
-{page ? (
-	<CmsPageRenderer path={requestedPath} canonical={Astro.url.href} apiBaseUrl={apiBaseUrl} site={site} page={page} />
-) : (
-	<CategoryListing collection={collection} category={category} canonical={Astro.url.toString()} apiBaseUrl={apiBaseUrl} />
-)}

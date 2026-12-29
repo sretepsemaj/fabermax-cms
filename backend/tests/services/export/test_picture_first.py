@@ -6,7 +6,7 @@ from app.services.export import builder
 from app.services.export.media import copy_media_urls, iter_media_urls
 
 
-def test_des_swt_1_prepared_branches_and_anchors(tmp_path: Path, monkeypatch) -> None:
+def test_des_one_3_stage_only_marked_dynamic_routes(tmp_path: Path, monkeypatch) -> None:
     source = Path(builder.FRONTEND_ROOT)
     frontend = tmp_path / "frontend"
     import shutil
@@ -18,12 +18,11 @@ def test_des_swt_1_prepared_branches_and_anchors(tmp_path: Path, monkeypatch) ->
         original = (frontend / "src/pages" / name).read_text()
         result = (prepared / "pages" / name).read_text()
         assert "await pictureFirstResponse" in result
-        if name.startswith("[collection]"):
+        if "[" in name:
             assert "export const prerender = false;" in original
             assert "export const prerender = true;" in result
-    assert "import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';" in (
-        frontend / "src/pages/[...path].astro"
-    ).read_text()
+            assert "export function getStaticPaths()" in result
+            assert "// @export-routes" not in result
 
 
 def test_des_swt_1_gallery_and_section_photos_are_discovered_and_copied(tmp_path: Path) -> None:

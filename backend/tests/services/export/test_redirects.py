@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from app.services.export.redirects import write_home_fallback, write_redirect_pages
+from app.services.export.redirects import write_redirect_pages
 
 
 def test_an_old_address_gets_a_page_that_moves_to_the_new_one(tmp_path: Path) -> None:
@@ -34,9 +34,3 @@ def test_an_old_address_cannot_reach_outside_the_site(tmp_path: Path) -> None:
 
     assert write_redirect_pages(site, [{"from_path": "/../outside", "to_path": "/"}]) == 0
     assert not (tmp_path / "outside").exists()
-
-
-def test_an_unknown_address_goes_home(tmp_path: Path) -> None:
-    write_home_fallback(tmp_path, base_path="/")
-
-    assert 'content="0; url=/"' in (tmp_path / "404.html").read_text()

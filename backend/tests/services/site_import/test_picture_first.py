@@ -11,7 +11,7 @@ from app.services.site_import.squarespace.fidelity_html import (
     read_fidelity_html,
 )
 from app.services.site_import.squarespace.reader import read_squarespace_site
-from tests.support.helpers.site_import import BASE, FixtureFetcher
+from tests.support.helpers.site_import import BASE
 from tests.support.helpers.site_import_picture_first import (
     NAV,
     PictureFirstFetcher,
@@ -110,7 +110,7 @@ def test_hub_is_identified_from_linked_images_not_title_or_fixed_address():
     assert (action["href"], action["label"]) == ("/work-archive", "Our work")
 
 
-def test_reader_keeps_item_identity_and_metadata_without_changing_classic():
+def test_reader_keeps_item_identity_and_metadata_for_every_caller():
     bodies, _, _ = picture_first_source()
     data = json.loads(bodies["/landscapes-series?format=json"])
     data["items"][0].update(price="$250", size="12 x 16", materials=["pastel", "paper"], altText="Mesa at sunset")
@@ -122,13 +122,8 @@ def test_reader_keeps_item_identity_and_metadata_without_changing_classic():
     assert spec.item_destinations["/landscapes-series/old-mesa"] == mesa.key
     block = next(p for p in plan.pages if p.path == "/landscapes-series").blocks[0]
     assert block.source_id == "mesa" and block.source_data == data["items"][0]
-    classic = read_squarespace_site(BASE, PictureFirstFetcher(overrides=bodies))
-    assert classic.navigation == [] and classic.aliases == {}
-    classic_block = next(p for p in classic.pages if p.path == "/landscapes-series").blocks[0]
-    assert classic_block.source_data == {} and classic_block.html == ""
-    # Also retain the original fixture's Classic duplicate-page behavior.
-    classic = read_squarespace_site(BASE, FixtureFetcher())
-    assert "/home-copy" not in {p.path for p in classic.pages}
+    for kwargs in ({}, {"picture_first": False}):
+        assert read_squarespace_site(BASE, PictureFirstFetcher(overrides=bodies), **kwargs) == plan
 
 
 def test_main_navigation_ignores_footer_content_and_responsive_duplicates():
