@@ -41,13 +41,25 @@ try {
     if (p.template === 'media' && galleries.has(p.path) && !occupied.has(p.path+'/all') &&
         !published.some(child => child.template === 'media' && child.nav_parent_id === p.id)) expected.add(p.path+'/all');
   }
-  assert.deepEqual([...paths].sort(), [...expected].sort());
-  assert.ok(!occupied.has('/404.html'));
+  // Keep coverage failures separate from the inventory: a missing route must not
+  // hide digest changes on other routes or prevent the static build from running.
+  const enumerated = new Set(), coverageErrors = [];
+  for (const path of paths) {
+    if (enumerated.has(path)) coverageErrors.push(`Duplicate enumerated address: ${path}`);
+    if (!expected.has(path)) coverageErrors.push(`Unexpected enumerated address: ${path}`);
+    enumerated.add(path);
+  }
+  for (const path of expected) {
+    if (!enumerated.has(path)) coverageErrors.push(`Required address not enumerated: ${path}`);
+  }
+  if (occupied.has('/404.html')) coverageErrors.push('Missing-address probe is occupied: /404.html');
+  enumerated.add('/404.html');
   const pages = {};
-  for (const path of [...paths,'/404.html'].sort()) {
+  for (const path of [...enumerated].sort()) {
     const url = new URL(path, 'https://static.example');
     const response = await pictureFirstResponse({url, request:new Request(url), locals:{}, isPrerendered:false}, data.site, path);
-    assert.equal(response.status, path === '/404.html' ? 404 : 200, path);
+    const expectedStatus = path === '/404.html' ? 404 : 200;
+    if (response.status !== expectedStatus) coverageErrors.push(`Visitor status ${response.status} instead of ${expectedStatus}: ${path}`);
     const bytes = Buffer.from(await response.arrayBuffer());
     assert.doesNotMatch(bytes.toString(), /fm-admin-bar/);
     const exported = await drawPictureFirstExport(data,path,url.href);
@@ -56,5 +68,5 @@ try {
     pages[path] = createHash('sha256').update(bytes).digest('hex');
   }
   assert.deepEqual(data,original);
-  writeFileSync(join(temp,'pages.json'),JSON.stringify(pages));
+  writeFileSync(join(temp,'pages.json'), JSON.stringify({pages, coverageErrors, requiredPaths:[...expected, '/404.html']}));
 } finally { await vite.close(); }

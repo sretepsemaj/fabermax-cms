@@ -65,7 +65,7 @@ def build(temp, fixture):
         artifact = repo.shape_static_export_repo(workspace=workspace, run_id=run_id)
     files = {p.relative_to(artifact).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in artifact.rglob('*') if p.is_file()}
-    for address in json.loads((temp / 'pages.json').read_text()):
+    for address in json.loads((temp / 'pages.json').read_text())['requiredPaths']:
         required.add('404.html' if address == '/404.html' else (Path(address[1:]) / 'index.html').as_posix())
     report = {'files': files, 'missing': sorted(required - files.keys())}
     (temp / 'export.json').write_text(json.dumps(report, sort_keys=True))

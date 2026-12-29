@@ -30,10 +30,11 @@ export function drawFingerprint() {
       execFileSync(cmd, [join(support, script), temp, fixture], {cwd:front, env, timeout:180000, stdio:'inherit'});
     }
     const result = key => JSON.parse(readFileSync(join(temp, key+'.json'), 'utf8'));
+    const {pages, coverageErrors} = result('pages');
     const {files, missing} = result('export');
     return {
-      fingerprint: {version:1, pages:result('pages'), export:files},
-      coverageErrors: missing.map(file => `Required export file absent: ${file}`),
+      fingerprint: {version:1, pages, export:files},
+      coverageErrors: [...coverageErrors, ...missing.map(file => `Required export file absent: ${file}`)],
     };
   } finally { rmSync(temp, {recursive:true, force:true}); }
 }
