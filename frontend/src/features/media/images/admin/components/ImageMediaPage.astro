@@ -104,7 +104,7 @@ const collectionChoices = collectionOptions.length
 				</div>
 
 				<div class={PART} data-gallery-only>
-					<AdminSection collapsible cardKey="upload-piece" summary={t('admin.media.images.part.piece_summary', 'Price, materials, description, tags')} title={t('admin.media.images.part.piece', 'Piece details')}>
+					<AdminSection collapsible cardKey="upload-piece" summary={t('admin.media.images.part.drawn_piece_summary', 'Price, materials and description')} title={t('admin.media.images.part.piece', 'Piece details')}>
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start">
 							<AdminField label="Size" forId="size">
 								<AdminInput id="size" name="size" type="text" />
@@ -119,9 +119,7 @@ const collectionChoices = collectionOptions.length
 						<AdminField label={t('admin.media.images.description', 'Description')} forId="description">
 							<AdminTextarea id="description" name="description" rows={3} />
 						</AdminField>
-						<AdminField label={t('admin.media.images.tags', 'Tags')} forId="tags" help={Astro.props.pictureFirst ? 'Separated by commas. Picture First uses tags from stage 3.' : t('admin.media.images.tags_help', 'Separated by commas.')}>
-							<AdminInput id="tags" name="tags" type="text" />
-						</AdminField>
+
 					</AdminSection>
 				</div>
 

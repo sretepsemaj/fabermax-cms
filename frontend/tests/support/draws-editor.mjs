@@ -41,7 +41,7 @@ export async function withDrawsEditor(fixture, run, { styled = false, prepare, s
       }, load(id) { if (id === '\0page-api') return 'export async function getAdminPage(){return globalThis.__drawEditor.current}export async function updateAdminPage(id,payload){globalThis.__drawEditor.saved=payload;return payload}'; }
     }]}), 'vite');
     const { POST } = await bounded(vite.ssrLoadModule('/src/pages/admin/action/pages/update.ts'), 'action');
-    browser = await (pw.chromium ?? pw.default.chromium).launch({headless:true, timeout:10000, env, args:['--no-sandbox']});
+    browser = await (pw.chromium ?? pw.default?.chromium).launch({headless:true, timeout:10000, env, args:['--no-sandbox']});
     const context = await bounded(browser.newContext(), 'context'); context.setDefaultTimeout(5000); context.setDefaultNavigationTimeout(10000);
     const dist = join(root, '.offer-dist');
     await bounded(context.route('**/*', async route => {

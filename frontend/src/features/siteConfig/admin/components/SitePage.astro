@@ -1,104 +1,33 @@
 ---
-// Site settings: folding cards, closed at first, each showing what it holds on its bar
-// (Name and logo, Colors, Fonts and sizes, Motion, Shapes and spacing, Search), with Save
-// in a bar that stays at the bottom of the screen.
 import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminFoldAll from '../../../../components/admin/layout/FoldAll.astro';
 import AdminSaveBar from '../../../../components/admin/actions/SaveBar.astro';
-
 import type { ReadyPalette, SiteConfig } from '../../core/types';
-import { resolveSiteTheme } from '../../core/theme';
-import { DEFAULT_SITE_THEME } from '../../core/theme/defaults';
 import SiteBrandingSection from './SiteBrandingSection.astro';
 import SiteTypographySection from './SiteTypographySection.astro';
 import SiteThemeSection from './SiteThemeSection.astro';
-import SiteComponentsSection from './SiteComponentsSection.astro';
-import SiteMotionSection from './SiteMotionSection.astro';
-import SitePicturesSection from './SitePicturesSection.astro';
 import SiteSeoSection from './SiteSeoSection.astro';
-import {
-	getSiteThemeColorFields,
-	getSiteThemeLayoutFields,
-	getSiteThemeRadiusFields,
-} from '../forms/themeFields';
 
-type Props = {
-	site: SiteConfig;
-	readyPalettes: ReadyPalette[];
-	t: (key: string, fallback: string) => string;
-};
-
+type Props = { site: SiteConfig; readyPalettes: ReadyPalette[]; t: (key: string, fallback: string) => string };
 const { site, readyPalettes, t } = Astro.props;
-const spacing = site.theme.scale?.spacing ?? DEFAULT_SITE_THEME.scale.spacing;
-const resolvedTheme = resolveSiteTheme(site.theme);
-const colorFields = getSiteThemeColorFields(resolvedTheme).map((field) => ({
-	...field,
-	label: t(`admin.site_config.theme.color.${field.key}`, field.label),
-}));
-const layoutFields = getSiteThemeLayoutFields(resolvedTheme).map((field) => ({
-	...field,
-	label: t(`admin.site_config.components.layout.${field.key}`, field.label),
-}));
-const radiusFields = getSiteThemeRadiusFields(resolvedTheme).map((field) => ({
-	...field,
-	label: t(`admin.site_config.components.radius.${field.key}`, field.label),
-}));
 ---
-
-<div
-	class="grid gap-6"
-	data-site-config-display-root
-	data-saved-site={JSON.stringify(site)}
+<div class="grid gap-6" data-site-config-display-root data-saved-site={JSON.stringify(site)}
 	data-saved-status={t('admin.site_config.saved_status', '')}
 	data-preview-status={t('admin.site_config.preview_status', 'Preview from Orion. Review the suggested changes in the page before applying them.')}
 	data-staged-status={t('admin.site_config.staged_status', 'Draft from Orion is loaded here. Changes are not saved until you use the SAVE SETTINGS button.')}
 >
 	<AdminFoldAll />
 	<p class="text-sm text-[var(--site-color-text)]" data-site-config-display-status hidden></p>
-
 	<form id="site_form" class="grid gap-6" method="POST" action="/admin/action/site/save">
-		<AdminCard class="site-config-branding-card">
-			<SiteBrandingSection site={site} t={t} />
-		</AdminCard>
-
-		<AdminCard class="site-config-theme-card">
-			<SiteThemeSection
-				pictureFirst={site.identity.page_design === 'picture_first'}
-				colorFields={colorFields}
-				palette={site.theme.colors?.palette}
-				readyPalettes={readyPalettes}
-				siteName={site.identity.site_name}
-				t={t}
-			/>
-		</AdminCard>
-
-		<AdminCard class="site-config-typography-card">
-			<SiteTypographySection site={site} t={t} />
-		</AdminCard>
-
-		<AdminCard class="site-config-motion-card">
-			<SiteMotionSection site={site} t={t} />
-		</AdminCard>
-
-		<AdminCard class="site-config-pictures-card">
-			<SitePicturesSection site={site} t={t} />
-		</AdminCard>
-
-		<AdminCard class="site-config-components-card">
-			<SiteComponentsSection pictureFirst={site.identity.page_design === 'picture_first'} layoutFields={layoutFields} radiusFields={radiusFields} spacing={spacing} t={t} />
-		</AdminCard>
-
-		<AdminCard class="site-config-seo-card">
-			<SiteSeoSection site={site} t={t} />
-		</AdminCard>
-
+		<AdminCard class="site-config-branding-card"><SiteBrandingSection site={site} t={t} /></AdminCard>
+		<AdminCard class="site-config-theme-card"><SiteThemeSection palette={site.theme.colors?.palette} readyPalettes={readyPalettes} siteName={site.identity.site_name} t={t} /></AdminCard>
+		<AdminCard class="site-config-typography-card"><SiteTypographySection site={site} t={t} /></AdminCard>
+		<AdminCard class="site-config-seo-card"><SiteSeoSection site={site} t={t} /></AdminCard>
 		<AdminSaveBar buttonText={t('admin.site_config.actions.save', 'Save settings')} />
 	</form>
 </div>
-
 <script>
 	import { initDisplayController } from '../controllers/displayController';
-
-	const root = document.querySelector('[data-site-config-display-root]') as HTMLElement | null;
+	const root = document.querySelector<HTMLElement>('[data-site-config-display-root]');
 	if (root) initDisplayController(root);
 </script>

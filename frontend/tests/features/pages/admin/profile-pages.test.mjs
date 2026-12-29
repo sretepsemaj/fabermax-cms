@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { chromium } from 'playwright';
+import * as pw from 'playwright';
+const chromium = pw.chromium ?? pw.default?.chromium;
 import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
 import { buildApp, front, hash } from '../../../support/admin-boundary-app.mjs';
 import { backend, cookie, footer, pages, siteFor } from '../../../support/admin-boundary-backend.mjs';
 import { ordered, profileFixture, proposal } from '../../../support/profile-pages-fixture.mjs';
+import { previewDocument } from '../../../support/preview-document.mjs';
 import { allPageRows } from '../../../../src/features/pages/admin/allPageRows.ts';
 
 function prepareRoutes(root, routes) {
@@ -20,10 +22,6 @@ function prepareRoutes(root, routes) {
   }
   writeFileSync(join(root, 'src/layouts/BeforeLayout.astro'), source('BaseLayout.astro.txt'));
   writeFileSync(join(routes, 'admin/before.astro'), source('preview.astro.txt').replace('components/CmsPageRenderer.astro', 'components/BeforeRenderer.astro'));
-  for (const name of ['auth', 'signup']) {
-    const before = readFileSync(join(routes, `admin/${name}.astro`), 'utf8').replace('layouts/BaseLayout.astro', 'layouts/BeforeLayout.astro');
-    writeFileSync(join(routes, `admin/before-${name}.astro`), before);
-  }
   const action = 'admin/action/site-profile/save.ts';
   mkdirSync(dirname(join(routes, action)), { recursive: true });
   cpSync(join(front, 'src/pages', action), join(routes, action));
@@ -47,7 +45,7 @@ test('Site Profile pages, save boundary and unchanged non-admin documents', { ti
       const req = new Request(url, { headers: { cookie, origin: url.origin }, ...init });
       return bounded(app.render(req, before ? { routeData: app.match(new Request(new URL(before, url))) } : {}), path);
     };
-    await t.test('complete public, export, Preview GET/POST and both pre-login documents match the supplied base', async () => {
+    await t.test('complete base visitor documents and fixed frames for Preview GET/POST and pre-login', async () => {
       globalThis.fetch = backend([]);
       async function compare(path, init, before, contains) {
         const current = await render(path, init), base = await render(path, init, before);
@@ -56,10 +54,14 @@ test('Site Profile pages, save boundary and unchanged non-admin documents', { ti
         assert.ok(doc.includes(contains));
         assert.ok(doc === await base.text(), path);
       }
-      for (const name of ['auth', 'signup']) await compare('/admin/'+name, {}, '/admin/before-'+name, 'header-nav-root');
+      for (const name of ['auth', 'signup']) {
+        const html = await (await render('/admin/'+name)).text();
+        assert.match(html,/data-site-surface="admin"/); assert.match(html,/href="\/admin"[^>]*>FaberMax</);
+        assert.match(html,/name="password"/);
+      }
       for (const [path, init] of [['/admin/preview?id=3', {}], ['/admin/preview', { method: 'POST', body: new URLSearchParams({ id:'3', content_json: JSON.stringify(pages[2].content) }) }]]) {
         const response = await render(path, init); assert.equal(response.status,200);
-        const html = await response.text(); assert.ok(html.includes(pages[2].title)); assert.match(html,/class="s-head/); assert.doesNotMatch(html,/fm-admin-bar/);
+        const html = await response.text(); assert.ok(html.includes(pages[2].title)); assert.match(previewDocument(html),/class="s-head/); assert.doesNotMatch(previewDocument(html),/fm-admin-bar/);
       }
       await compare(pages[1].path, { headers: {} }, '/before', 'class="s-head');
       for (const [file, data] of Object.entries({ 'site.json': { site_config: siteFor('a'), header_nav: {}, footer }, 'pages.json': { items: pages.filter(p => p.published) }, 'media.json': { items: [] } })) writeFileSync(join(root, file), JSON.stringify(data));

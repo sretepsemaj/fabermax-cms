@@ -10,7 +10,7 @@ The five-screen page designs that draw a site's public pages, including portable
 
 The Picture First admin story card groups its drawn fields under Picture, Words, Button and Look (DES-CRD-1). It saves picture size and side independently (DES-CRD-2/3), and can line up, scale and recolour just that story’s words (DES-CRD-4). Black and white are one-click choices even without an exact match in the site palette (DES-CRD-5). Without an override, live, Preview and export documents retain their original bytes, including pages saved with the older page-wide split.
 
-The visitor drawing is independent of the authenticated admin shell. DES-ADM-1/2 keep the admin in FaberMax's default theme and put the route back to the public drawing beside each screen heading. DES-ADM-3 gives this shell its FaberMax mark; the site's name remains the Home heading. DES-ADM-4 shares the full Pages list with Site Profile and reserves starter suggestions for empty sites. Login and signup retain their pre-login presentation. Authenticated Preview uses the visitor drawing.
+The visitor drawing is independent of the authenticated admin shell. DES-ADM-1/2 keep the admin in FaberMax's default theme and put the route back to the public drawing beside each screen heading. DES-ADM-3 gives this shell its FaberMax mark; the site's name remains the Home heading. DES-ADM-4 shares the full Pages list with Site Profile and reserves starter suggestions for empty sites. Login and signup use the fixed FaberMax frame without authenticated tools. Authenticated Preview frames the complete visitor drawing separately from admin CSS. DES-ONE-2 and the DES-SET-3 inventory govern the controls offered for all stored design flags.
 
 **Status:** Current
 **Spec:** [Five-screen page designs](designs.md)

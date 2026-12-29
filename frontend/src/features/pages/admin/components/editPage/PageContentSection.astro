@@ -27,13 +27,12 @@ type Props = {
 	t: (key: string, fallback: string) => string;
 };
 
-const { page, templateMeta, pictureFirst = false, collectionOptions = [], siteProfile, canEditLayouts = false, slotLayouts = [], sitePages = [], t } = Astro.props;
+const { page, templateMeta, pictureFirst = false, collectionOptions = [], canEditLayouts = false, slotLayouts = [], sitePages = [], t } = Astro.props;
 const collections = collectionOptions.map((option) => option.value);
 const sectionTitle = t('admin.pages.edit.content.content_title', 'Content');
 const sectionDescription = templateMeta.description;
 ---
 
-{pictureFirst && ['home', 'contact', 'content'].includes(page.template) && <p>Picture First draws its supported sections today. The full range of section kinds comes in stage 3.</p>}
 {page.template === 'home' ? (
 	<PageSectionsEditor content={page.content} registry={homeSectionRegistry} template="home" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
 ) : page.template === 'content' ? (
@@ -43,7 +42,7 @@ const sectionDescription = templateMeta.description;
 ) : (
 	<AdminSection title={sectionTitle} description={sectionDescription}>
 		{page.template === 'media' ? (
-			<ImageTemplateEditor page={page} pictureFirst={pictureFirst} collectionOptions={collectionOptions} siteProfile={siteProfile} t={t} />
+			<ImageTemplateEditor page={page} t={t} />
 		) : (
 			<div
 				class="rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-4 text-sm text-[var(--site-color-text-muted)]"

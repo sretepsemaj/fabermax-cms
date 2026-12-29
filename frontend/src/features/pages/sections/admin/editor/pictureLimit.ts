@@ -17,7 +17,7 @@ function note(parent: Element, full: boolean): void {
 	if (message) message.hidden = !full;
 }
 
-/** Recompute after every editor operation, including Show all and undo. */
+/** Recompute after every editor operation, including template insertion and undo. */
 export function refreshPictureLimit(editor: HTMLElement): void {
 	if (!hasPictureLimit(editor)) return;
 	const full = pictureCapacityFull(editor);

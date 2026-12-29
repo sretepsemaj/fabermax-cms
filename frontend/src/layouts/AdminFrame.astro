@@ -1,0 +1,23 @@
+---
+// A minimal frame for authentication and private previews. No site layout
+// requests, public components, client-side motion modules or assistant tools.
+import '../styles/global.css';
+import '../styles/components.css';
+import { DEFAULT_SITE_THEME, siteThemeStyleVars } from '../features/siteConfig/core/theme';
+import AdminMark from './admin/Mark.astro';
+interface Props { title: string; mark?: string }
+const { title, mark } = Astro.props;
+---
+<!doctype html>
+<html lang="en" style={siteThemeStyleVars(DEFAULT_SITE_THEME)}>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>{title}</title>
+	</head>
+	<body data-site-surface="admin" data-site-motion={DEFAULT_SITE_THEME.scale.motion} data-site-pictures={DEFAULT_SITE_THEME.scale.pictures}>
+		<AdminMark label={mark} />
+		<main id="main-content" tabindex="-1"><slot /></main>
+	</body>
+</html>

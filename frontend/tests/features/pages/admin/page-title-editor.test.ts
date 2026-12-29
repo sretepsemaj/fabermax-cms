@@ -5,7 +5,8 @@ import { resolve, join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { chromium } from 'playwright';
+import * as pw from 'playwright';
+const chromium = pw.chromium ?? (pw as {default?: typeof pw}).default?.chromium;
 import { createServer as createViteServer } from 'vite';
 import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
 
@@ -86,16 +87,12 @@ export default {output:'static',srcDir:'.title-src',publicDir:'.empty',outDir:'.
       await page.goto(`${origin}/${design}-${template}-${initial}/`, { waitUntil: 'load', timeout: 10000 });
       await bounded(page.evaluate(() => { document.querySelectorAll('details').forEach(d => d.open = true); }), 'open settings');
       const toggle = page.getByRole('checkbox', { name: /^Show the title on the page/ });
-      const eligible = design === 'pf' && template !== 'home';
+      const eligible = template !== 'home';
       assert.equal(await bounded(toggle.count(), 'checkbox count'), eligible ? 1 : 0, `${design}/${template}/${initial}`);
       const entries = await collect(), before = content(entries);
       if (template === 'home') assert.ok(!('show_page_header' in before));
       else assert.equal(before.show_page_header ?? true, initial !== 'off');
-      if (!eligible) {
-        if (template === 'media') assert.equal(await bounded(page.getByRole('checkbox', { name: /^Show page header/ }).count(), 'Classic header'), 1);
-        if (template !== 'home' && initial === 'off') assert.equal((await save(entries, template)).content.show_page_header, false);
-        continue;
-      }
+      if (!eligible) continue;
       assert.equal(await bounded(toggle.isChecked(), 'initial check'), initial !== 'off');
       for (const value of [false, true, false]) {
         await toggle.setChecked(value, { timeout: 5000 });
