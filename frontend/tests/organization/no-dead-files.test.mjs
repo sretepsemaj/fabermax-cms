@@ -16,10 +16,16 @@ test('DES-ORG-4: every frontend source has a consumer and all local imports reso
   assert.deepEqual(result.unimported, []);
 });
 
-test('DES-ORG-4: only real dependencies reachable from entry points count', async t => {
-  const root = mkdtempSync(join(tmpdir(), 'import-audit-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+function fixture(t) {
+  const temp = mkdtempSync(join(tmpdir(), 'import-audit-'));
+  const root = join(temp, 'frontend');
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
   const put = (path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
+  return { root, put };
+}
+
+test('DES-ORG-4: only real dependencies reachable from entry points count', async t => {
+  const { root, put } = fixture(t);
   put('src/pages/index.astro', `---\nimport '../styles.css';\nimport type { Row } from '../types';\n---\n<!-- <script>import '../ghost'</script> -->\n<script>import('../menu');</script>`);
   put('src/styles.css', `@import "base.css"; /* @import './unused.css'; */`);
   put('src/base.css', `.live { background: url(icon.svg#one); content: 'url(ghost.ts)'; }`);
@@ -36,4 +42,51 @@ test('DES-ORG-4: only real dependencies reachable from entry points count', asyn
   put('src/pages/connected.ts', `import '../ghost'; import '../unused.css';`);
   const connected = await auditFrontendImports(root);
   assert.deepEqual(connected.unimported, []); assert.deepEqual(connected.unresolved, []);
+});
+
+test('DES-ORG-4: nested stylesheet URLs are local unless they import a package', async t => {
+  const { root, put } = fixture(t);
+  put('package.json', JSON.stringify({ dependencies: { tailwindcss: '*' } }));
+  put('src/pages/index.ts', "import '../styles/main.css';");
+  put('src/styles/main.css', '@import "tailwindcss/preflight"; @import "theme/base.css";');
+  put('src/styles/theme/base.css', '');
+  const present = await auditFrontendImports(root);
+  assert.deepEqual(present.unimported, []);
+  assert.deepEqual(present.unresolved, []);
+  rmSync(join(root, 'src/styles/theme/base.css'));
+  assert.deepEqual((await auditFrontendImports(root)).unresolved, ['src/styles/main.css: ./theme/base.css']);
+});
+
+test('DES-ORG-4: backend roots follow staged imports and Node invocations, not caller filenames', async t => {
+  const { root, put } = fixture(t);
+  const service = 'backend/app/services/export';
+  const checker = `../${service}/picture_first.py`;
+  const invoke = file => `subprocess.run(['node', str(frontend / 'src' / '${file}')], cwd=frontend)`;
+  put('src/pages/index.astro', '<p>ordinary route</p>');
+  put('src/command.mjs', '');
+  put('src/enumerate.ts', '');
+  put(checker, invoke('command.mjs'));
+  const stage = spec => put(`../${service}/builder.py`, `
+FRONTEND_ROOT = check_picture_first = _run_static_build = None
+
+def build_static_astro_export(**kwargs):
+    src = FRONTEND_ROOT / 'src'
+    (src / 'pages/index.astro').write_text("---\\nimport '${spec}';\\n---\\n")
+    _run_static_build(export_src_dir=src)
+`);
+  stage('../enumerate');
+  const present = await auditFrontendImports(root);
+  assert.deepEqual(present.unimported, []);
+  assert.deepEqual(present.unresolved, []);
+
+  put(checker, `# ${invoke('command.mjs')}\nmention = ${JSON.stringify(invoke('command.mjs'))}`);
+  assert.deepEqual((await auditFrontendImports(root)).unimported, ['src/command.mjs']);
+
+  put(checker, invoke('missing.mjs'));
+  stage('../missing-routes');
+  const changed = await auditFrontendImports(root);
+  assert.deepEqual(changed.unimported, ['src/command.mjs', 'src/enumerate.ts']);
+  assert.deepEqual(changed.unresolved, [
+    `${service}/builder.py (src/pages/index.astro): ../missing-routes`, `${service}/picture_first.py: src/missing.mjs`,
+  ]);
 });

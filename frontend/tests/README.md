@@ -52,7 +52,8 @@ Paths below are relative to [support/](support/).
 | `mary-fingerprint.mjs` | Orchestrate the visitor and artifact inventories used by the fingerprint test and deliberate refresh. |
 | `mary-pages.mjs`, `mary-export.py`, `mary-calendar.mjs` | Load visitor pages through Vite, build the static export and fix the calendar for both drawings. |
 | `admin-boundary-app.mjs`, `admin-boundary-backend.mjs`, `admin-boundary-documents.mjs` | Build the in-process admin app, supply its API responses and draw visitor and snapshot-export documents for comparison. |
-| `frontend-import-audit.mjs` | Inventory source dependencies from Astro, scripts and CSS and follow imports from framework, export and test entry points. |
+| `frontend-import-audit.mjs` | Inventory dependencies from Astro, scripts and CSS and follow imports from framework, export and test entry points. |
+| `export-imports.py` | Supply the import audit with the backend’s Node command target and pages changed by export staging in a temporary frontend. |
 | `draws-editor.mjs`, `editor-drawing.mjs` | Mount the compiled editor for browser interactions and supply its drawing data. |
 | `drawing-admin.mjs`, `drawing-failures.mjs` | Provide diagnostic cases and invalid page fixtures for editor and recovery tests. |
 | `picture-first-copies.mjs` | Exercise visitor responses with isolated CMS and kept-copy services. |
