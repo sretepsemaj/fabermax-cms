@@ -1,4 +1,5 @@
-import { chromium, type Page } from "playwright";
+import * as pw from "playwright";
+import type { Page } from "playwright";
 import { TESTED_SIZES } from "../../../../src/designs/picture-first/screens/screens.ts";
 
 export async function bounded<T>(promise: Promise<T>, label = 'browser operation', ms = 10000): Promise<T> {
@@ -22,7 +23,7 @@ export async function forEachScreen(
 ): Promise<void> {
   let browser;
   try {
-    browser = await chromium.launch({ timeout: 10000 });
+    browser = await (pw.chromium ?? (pw as {default?: typeof pw}).default?.chromium).launch({ timeout: 10000 });
   } catch (cause) {
     throw new Error(`Chromium browser is missing: ${String(cause)}`, { cause });
   }

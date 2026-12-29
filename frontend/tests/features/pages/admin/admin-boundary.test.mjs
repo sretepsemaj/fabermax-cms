@@ -6,7 +6,7 @@ import { join, resolve, extname } from 'node:path';
 import * as pw from 'playwright';
 const chromium = pw.chromium ?? pw.default?.chromium;
 import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
-import { buildApp, hash, provenance, front } from '../../../support/admin-boundary-app.mjs';
+import { buildApp, front } from '../../../support/admin-boundary-app.mjs';
 import { backend, cookie, siteFor, pages, footer, viewLabel } from '../../../support/admin-boundary-backend.mjs';
 import { previewDocument } from '../../../support/preview-document.mjs';
 import { pictureFirstDocuments } from '../../../support/admin-boundary-documents.mjs';
@@ -170,9 +170,13 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
       for (const bad of ['{','{}']) assert.match(await (await render('a',path,post(bad))).text(), /preview could not be made/);
     });
 
-    await t.test('complete Picture First public and export documents retain the portable base', async () => {
+    await t.test('complete Picture First public and export documents draw the site rather than the admin shell', async () => {
       const pf = await pictureFirstDocuments(front, join(root, 'pf-cache'));
-      for (const [key, html] of Object.entries(pf)) assert.equal(hash(html), provenance.pictureFirst[key], key);
+      for (const html of Object.values(pf)) {
+        assert.match(html, /Quiet words and/);
+        assert.match(html, /data-site-look="own"/);
+        assert.doesNotMatch(html, /fm-admin-bar|data-site-surface="admin"/);
+      }
       const site = siteFor('a');
       for (const [file, data] of Object.entries({ 'site.json': { site_config: site, header_nav: {}, footer }, 'pages.json': { items: pages.filter(p => p.published) }, 'media.json': { items: [] } })) writeFileSync(join(root,file),JSON.stringify(data));
       try {

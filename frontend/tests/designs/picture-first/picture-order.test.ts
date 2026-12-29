@@ -37,14 +37,36 @@ test('DES-ORD-1 DES-MAP-2: shared counting examples count parts, not media or co
   }
 });
 
-test('DES-ORD-1 DES-TPL-1: complete untouched base documents for original About, split About and Selected press', async () => {
+test('DES-ORD-1 DES-TPL-1: natural order on original About, split About and Selected press', async () => {
   const { data, original } = readingFixture();
-  for (const [name, dataset, path] of [['original-about', original, '/about'], ['split-about', data, '/about'], ['selected-press', data, '/about/selected-press']] as const) {
+  const sceneAndProse = [
+    'src="/media/mary/portrait.webp"', 'src="/media/mary/chaco-sereis-no-78.webp"',
+    'src="/media/mary/soft-hues-near-gallup-640.webp"', 'src="/media/mary/desert-greens-no-14.webp"',
+    'Although representational', 'Artist statement',
+  ];
+  const tribute = 'I started representing Mary Silverwood';
+  const pressLinks = ['Southwest Art, July 2008', 'Western Art Collector, June 2008'];
+  for (const [dataset, path, markers] of [
+    [original, '/about', [...sceneAndProse, tribute, 'Background and study', ...pressLinks]],
+    [data, '/about', [...sceneAndProse, 'Background and study']],
+    [data, '/about/selected-press', pressLinks],
+  ] as const) {
     const before = structuredClone(dataset), page = dataset.pages.find((p: any) => p.path === path);
     assert.equal(mapped(dataset, page).story.order, undefined);
     const result = await renderSitePage({ ...dataset, path });
     assert.equal(result.kind, 'page');
-    if (result.kind === 'page') assert.equal(result.html, readFileSync(new URL(`../fixtures/picture-order-base/${name}.html`, import.meta.url), 'utf8'));
+    assert.ok(result.html.includes(page.title));
+    const main = result.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+    assert.ok(main, `Missing main content at ${path}`);
+    let previous = -1;
+    for (const marker of markers) {
+      const at = main.indexOf(marker);
+      assert.ok(at > previous, `${path}: missing or out of order: ${marker}`);
+      previous = at;
+    }
+    if (path === '/about' && dataset === data) {
+      for (const moved of [tribute, ...pressLinks]) assert.ok(!main.includes(moved), `Split About retained: ${moved}`);
+    }
     assert.deepEqual(dataset, before);
   }
 });

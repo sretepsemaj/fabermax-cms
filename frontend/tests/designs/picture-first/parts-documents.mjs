@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,10 +18,9 @@ function joyce(mode, own, logo) {
   return {site:{id:1, identity:{site_name:'Joyce & Gallery',tagline:'Small studies',page_design:'picture_first', ...(own && {look:'own'}), ...(logo && {logo_path:'/media/brand.svg'})}, seo_defaults:{}, theme:{fonts:{primary:'ubuntu',nav:'jost'},colors:{palette:{accent:'#21848a'}}}}, header:{layout_preset:logo?'stacked-centered':'logo-site-inline-split'}, footer:{show_site_name:!logo},pages, media};
 }
 
-/** Each digest covers unmodified UTF-8 document bytes produced by Vite SSR. */
-export async function partDocuments({reference, recordDocument} = {}) {
+export async function partDocuments(check) {
   const cacheDir = mkdtempSync(join(tmpdir(),'parts-vite-'));
-  const server = await documentServer(cacheDir, reference);
+  const server = await documentServer(cacheDir);
   try {
     const load = path => server.ssrLoadModule('/src/'+path+'.ts');
     const {renderSitePage} = await load('designs/picture-first/site');
@@ -34,11 +32,9 @@ export async function partDocuments({reference, recordDocument} = {}) {
     const href = path => '/folio'+path;
     const cases = [['Mary',structuredClone(mary)]];
     for (const mode of ['featured','own','doors']) for (const own of [false,true]) for (const logo of [false,true]) cases.push([`${mode}/${own}/${logo}`,joyce(mode,own,logo)]);
-    const documents = {};
     for (const [label,data] of cases) {
       const saved = structuredClone(data), paths = requiredPictureFirstPaths(data);
-      const out = documents[label] = {paths};
-      const record = (key,html) => { assert.ok(html.startsWith('<!doctype html>')); recordDocument?.(label,key,html,data); out[key] = createHash('sha256').update(html).digest('hex'); };
+      const record = (key,html) => { assert.ok(html.startsWith('<!doctype html>')); check(label,key,html,data); };
       for (const path of [...paths,'/absent']) {
         const input = {...data,href,imageUrl:href,path};
         if (path === '/absent') record('site '+path, renderNotFound(input));
@@ -53,6 +49,5 @@ export async function partDocuments({reference, recordDocument} = {}) {
       }
       assert.deepEqual(data,saved);
     }
-    return documents;
   } finally { await server.close(); rmSync(cacheDir,{recursive:true,force:true}); }
 }
