@@ -6,6 +6,12 @@ status: current
 
 # Page shells
 
-`BaseLayout.astro` sets the root theme variables and selects font stylesheets. Authenticated admin screens use `DEFAULT_SITE_THEME` regardless of the site or design. The bar linking to `/admin` contains only the translated FaberMax wordmark (fallback: FaberMax). The site's own name is the heading on admin Home, not the mark. Orion and the page slot remain. This is a presentation boundary, not a substitute settings object for the forms.
+These Astro layouts wrap admin screens, not the visitor drawing.
 
-`admin/` loads the site's identity without composing site navigation or footer for that shell. There is no visitor layout branch; public routes return standalone Picture First documents. `AdminFrame.astro` and `admin/Mark.astro` give login, signup and Preview the fixed admin frame without loading authenticated chrome or offering Orion. Saved and validated-unsaved Preview isolate the complete visitor document in a sandboxed iframe. A visitor member bar belongs to the Picture First document, not this frame.
+| Entry | Clauses | Purpose |
+|---|---|---|
+| [BaseLayout.astro](BaseLayout.astro) | DES-ADM-1, DES-ADM-3 | Fixed editing shell with the admin mark and Orion assistant. |
+| [AdminFrame.astro](AdminFrame.astro) | DES-ADM-1, DES-ONE-2 | Minimal branded frame for account screens and the isolated Preview document. |
+| [admin/](admin/) | DES-ADM-3 | Shared mark and the server-side config loader used by BaseLayout. |
+
+Editing routes use `BaseLayout`; login, signup and Preview use `AdminFrame` without the editing tools.

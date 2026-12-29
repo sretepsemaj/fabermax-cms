@@ -6,10 +6,12 @@ status: current
 
 # Header navigation
 
-`core/layoutPresets.ts` supplies the real admin catalogue. `core/types.ts`, `core/normalize.ts` and `admin/forms/headerNavForm.ts` carry the optional `picture-first` original-responsive layout through load and save. This choice does not change the default layout. Picture First draws these typed settings in `designs/picture-first/parts/header`.
+This feature owns the controls and data for the visitor header.
 
-| Entry | Purpose |
-|---|---|
-| `core/` | Types, normalization and presets |
-| `admin/` | Editor and form payload; the layout card explains Picture First’s responsive Menu for every site |
-| `public/` | Public settings reader; no layout components |
+| Entry | Clauses | Purpose |
+|---|---|---|
+| [admin/](admin/) | DES-HDR-2 | Header settings form, loader, API and submitted fields. |
+| [core/](core/) | DES-PRT-1 | Settings types, defaults, layout presets and normalization. |
+| [public/](public/) | DES-HDR-2 | Read the public header configuration. |
+
+`pages/admin/headerNav.astro` loads the editor; the public page adapter reads the settings and passes them to the drawing.

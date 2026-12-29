@@ -6,4 +6,13 @@ status: current
 
 # Media
 
-`public/` loads published media for Picture First; it does not render a listing or a picture page. `core/` owns media types, normalization and route identities. `admin/` and `images/` provide the CMS media library and picture editor, including their own API, picker and saved-value handling. Visitor gallery and picture markup lives in `designs/picture-first/templates/media`.
+The media feature supplies CMS picture records and the admin image library.
+
+| Entry | Clauses | Purpose |
+|---|---|---|
+| [admin/](admin/) | — | Authenticated library queries, uploads, edits and deletion. |
+| [core/](core/) | DES-GAL-3 | Media types, normalization, collection choices and artwork paths. |
+| [images/](images/) | DES-SET-3 | Image record helpers and the [picture library editor](images/admin/README.md). |
+| [public/](public/) | DES-CMS-1 | Fetch public media records for the drawing. |
+
+The public page adapter calls `public/api.ts` for pictures; admin media routes use `images/admin/` to load and edit the library.
