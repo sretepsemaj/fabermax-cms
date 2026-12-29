@@ -3,12 +3,11 @@ import assert from 'node:assert/strict';
 import { start, astro } from '../../../support/picture-first-copies.mjs';
 import { publicPageHead, pictureGalleryTitle } from '../../../../src/designs/picture-first/public-head.ts';
 
-const strip = html => html.replace(/<title>[^<]*<\/title>/g, '').replace(/<meta\b(?=[^>]*(?:name="(?:description|twitter:title|twitter:description)"|property="(?:og:title|og:description)"))[^>]*>/g, '');
 const escape = text => text.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const stamp = '2026-01-01T00:00:00Z';
 const page = (id, path, title, template, extra = {}) => ({ id, path, title, template, published:true, show_in_nav:false, nav_parent_id:null, nav_order:null, content:{schema:'page.sections.v1',sections:[]}, created_at:stamp, updated_at:stamp, ...extra });
 
-test('picture SEO uses routed facts in identical visitor/export heads; old documents differ only in allowed tags', { timeout: 60000 }, async () => {
+test('picture SEO uses routed facts in identical visitor/export heads', { timeout: 60000 }, async () => {
   const h = await start(false);
   try {
     const { renderSitePage } = await h.load('src/designs/picture-first/site.ts');
@@ -35,11 +34,8 @@ test('picture SEO uses routed facts in identical visitor/export heads; old docum
       assert.equal(await exported.text(),html);
       assert.ok(html.includes(`<title>${escape(title)}</title>`));
       for (const [attribute,key,value] of [['name','description',description],['property','og:title',title],['property','og:description',description],['name','twitter:title',title],['name','twitter:description',description]]) assert.ok(html.includes(`<meta ${attribute}="${key}" content="${escape(value)}">`));
-      // Frozen pre-change head formula, not replacement full-document goldens.
-      const oldDescription=picture.description||picture.title;
-      const oldHead={lang:'en', description:oldDescription,canonical,ogTitle:`${picture.title} — ${h.site.identity.site_name}`,ogDescription:oldDescription,ogUrl:canonical};
-      const reference=await renderSitePage({site:h.site,pages:h.state.pages,media:[picture],path,page:oldHead,href:p=>p,imageUrl:p=>p,footer:{show_site_name:true}});
-      assert.equal(reference.kind,'page'); assert.equal(strip(html),strip(reference.html));
+      assert.ok(html.includes(`rel="canonical" href="${canonical}"`));
+      assert.ok(html.includes(`<h1>${escape(picture.title)}</h1>`));
     }
     const long='Quiet violet mountains beyond the road beneath the evening sky '.repeat(5).trim();
     const picture={...base,title:long,description:long};

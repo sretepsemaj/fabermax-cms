@@ -29,7 +29,7 @@ pages and not-found, local loading and owner header/colour settings. Executed an
 | `test_replace_tree.py` | Artifact replacement |
 | `test_local_demo.py` | Private demo builds |
 | `test_connection.py` | Publish connections |
-| `test_publish.py` | Publishing |
+| `test_publish.py` | Build and publish to a disposable local remote; clone its published main branch and check the files and original image bytes |
 | `test_publish_cname.py` | Domain artifacts |
 | `test_publish_endpoint.py` | Publish API |
 | `test_publisher.py` | Publisher behavior |

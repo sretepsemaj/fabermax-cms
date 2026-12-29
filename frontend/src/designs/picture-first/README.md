@@ -17,9 +17,7 @@ behavior is unchanged; `parts/header/index.ts` handles the optional third header
 styles are local. Gallery and picture enquiries are removed; their renderers retain ignored
 optional `askUrl` slots before unchanged `currentPath`/`options` slots. The site router passes
 `undefined` and no longer computes a contact destination. Focused gallery-all tests cover
-five screens, both motion/colour preferences and JavaScript on/off. Updated gallery/grid/picture
-fingerprints also compare complete preserved-base documents after only exact switch/enquiry
-removal, with separate complete script comparisons.
+five screens, both motion/colour preferences and JavaScript on/off. Mary's complete page and export bytes are checked by mary-fingerprint.test.mjs.
 
 Own Look (`applyOwnLook`) is a single additive style element after the original styles.
 Absent/default Look never enters it. Seven palette values are restricted to hex colours;
@@ -50,7 +48,7 @@ optional readonly description. Picture page styling is isolated in skin/Piece.cs
 
 Portable Picture First package; the public response adapter now consumes it for every site. `renderSitePage` maps published CMS pages and gallery pieces, reporting unsupported data with the portable kind: classic result and absent paths as not_found. For ordinary visitors the public adapter interprets the former as failure recovery (kept copy or Picture First 404), never as Classic; the latter is a direct Picture First 404, even if a stale copy exists. Demo/admin-preview/prerender/export paths do not access copies. Real visitor snapshot exports now fail closed under DES-ALL-4, through a shared helper outside this portable package; a deliberately staged Picture First 404 remains in the final static repo. Demo and Preview use the same renderer, with no copy reads, writes or Classic fallback. `templates/not-found.ts` uses existing chrome, optional loaded pages and footer settings without media or I/O. It does not inspect page_design or activate a site. Callers own image and site-address callbacks. Home accepts one to six Featured gallery pieces or one to twelve explicitly selected own photos; `featuredPieces` selection and complete default documents are unchanged. Own Photos are resolved separately, never added to the gallery library. Empty categories retain their title choice and introduction; every published child remains in menu order, with a name-only link when it has no cover.
 
-DES-ALL-3: draws.json is the common capability description, loaded by portable imports and mirrored byte-for-byte for backend writes. sections.ts and site.ts consume its compatibility tables only; public inputs are never pruned. Admin projections recursively omit undrawn editable values, while unsupported sections stay opaque/read-only. The backend checks raw values before compilation, grandfathering only saved violation occurrences and existing Home choices, not repairing stored content. Defaults and transport exceptions are explicit in the JSON. Evidence: draws.test.ts compares every successful Mary page/picture document with the frozen e3a32c75 reference and checks mirror parity; existing compatibility goldens remain untouched.
+DES-ALL-3: draws.json is the common capability description, loaded by portable imports and mirrored byte-for-byte for backend writes. sections.ts and site.ts consume its compatibility tables only; public inputs are never pruned. Admin projections recursively omit undrawn editable values, while unsupported sections stay opaque/read-only. The backend checks raw values before compilation, grandfathering only saved violation occurrences and existing Home choices, not repairing stored content. Defaults and transport exceptions are explicit in the JSON. draws.test.ts checks mirror parity, projections and immutable inputs.
 
 Section mapping reads saved values, never slot HTML/CSS/tree. Story pictures and text draw in any saved order on content/contact pages. Natural picture-then-text pages retain complete base bytes; a fifth story picture and unrelated invalid content still fail explicitly. Admin/backend enforcement counts scene parts and supported photo sections, never contact photos; legacy over-limit pages may save without increasing their count. Page photos use a copied library and collision-free local IDs. `MappingError` denotes data incompatibility and carries optional page path, one-based CMS section position, saved section ID and explicit reason code; renderer and callback failures propagate. Technical messages and compatibility reason strings are unchanged. `ownerFailureMessage` supplies portable plain corrective guidance with an optional admin label, separately from technical data. Nested validators attach saved context without parsing English messages. SEO titles are selected separately from content headings. Optional PageHead and href context is forwarded to all renderers. Saved picture scenes, FAQ and CTA values now map without invented headings; gallery labels use the matching published media page. Blank descriptions are omitted.
 
@@ -73,11 +71,7 @@ clone the immutable live fixture; production mapping never moves data or removes
 Independent acceptance repeated navigation, press destinations, short headers and dense
 phone-turned/laptop scroll checks and passed. Focused content/mapping/header/package/stylesheet,
 motion and compatibility tests passed, as did Astro check with zero errors, in temporary copies.
-The compatibility test preserves pre-edit markup/content/scripts separately from reviewed
-shared stylesheet changes. Baseline provenance was verified despite the dangling `.git`
-reference: reconstructing the saved pre-edit snapshot produced Git tree
-`32e0060d1ac1db5b61fc919e331b840d422b7b71`, exactly the tree for `2d479fb`
-in the supplied FAS context. Its existing complete-document goldens also passed.
+See [the tests index](../../../tests/README.md) for the living Mary drawing check.
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
@@ -89,7 +83,7 @@ in the supplied FAS context. Its existing complete-document goldens also passed.
 | `draws.ts` | Current | DES-ALL-3, DES-CRD-1, DES-GAL-5, DES-HOM-2, DES-ONE-2, DES-SET-4 | Portable accessors and recursive admin-only projections |
 | `failure.ts` | Current | DES-ALL-2, DES-ALL-4 | Portable owner sentences for structured mapping failures and generic unknown errors |
 | `public-head.ts` | Current | — | Pure public metadata precedence, pieces and canonical passthrough |
-| `site.ts` | Current | DES-ADM-1, DES-ADM-4, DES-ALL-2..3, DES-CON-2, DES-GAL-1..3, DES-GAL-5, DES-HOM-1..2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-ONE-1, DES-ONE-3..4, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, content/contact picture split, collection-aware galleries, explicit fallbacks and SEO title precedence |
+| `site.ts` | Current | DES-ADM-1, DES-ADM-4, DES-ALL-2..3, DES-CON-2, DES-GAL-1..3, DES-GAL-5, DES-HOM-1..2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-ONE-1, DES-ONE-3..4, DES-ORG-5, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1 | renderSitePage portable routing, content/contact picture split, collection-aware galleries, explicit fallbacks and SEO title precedence |
 | `admin-bar.ts` | Current | DES-ADM-2..3, DES-SWT-3 | Pure escaped member bar markup and scoped styles; adapter owns eligibility |
 | `sections.ts` | Current | DES-ALL-2..3, DES-CON-1..2, DES-CRD-2..4, DES-MAP-2, DES-ORD-1 | Saved section values including per-story picture size, side and word settings, ordered text/links/contact details, typed sections and compatibility checks |
 | `home-photos.ts` | Current | DES-ALL-2, DES-HOM-1 | Strict first-strip own Home photo resolution without gallery eligibility or mutation |

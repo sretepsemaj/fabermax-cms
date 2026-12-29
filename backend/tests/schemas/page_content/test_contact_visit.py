@@ -1,12 +1,6 @@
 """DES-CON-1: temporary-database save/update/read, validation and legacy value preservation."""
-import json
-from dataclasses import replace
-from pathlib import Path
-
 import pytest
 
-from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS
-from app.schemas.page_content.slot_section import SlotSection
 from tests.support.payloads.cms_pages import (
     action,
     create_page,
@@ -15,7 +9,6 @@ from tests.support.payloads.cms_pages import (
 )
 
 KEY = "slot_section.contact_visit"
-ROOT = Path(__file__).resolve().parents[4]
 
 
 def section(values, variant="beside_photo"):
@@ -77,10 +70,7 @@ def test_invalid_contact_rejected_on_create_and_update(admin_client, values):
     assert admin_client.get(url).json()["data"]["page"]["content"]["sections"][0]["content"]["values"] == {}
 
 
-def test_saved_legacy_sections_keep_their_values_and_variant(admin_client, monkeypatch):
-    frozen = json.loads((ROOT / "backend/tests/support/fixtures/contact_visit_d60c529.json").read_text())
-    current = BUILTIN_LAYOUTS[KEY]
-    old = replace(current, source=frozen["source"], css=frozen["css"])
+def test_saved_legacy_sections_keep_their_values_and_variant(admin_client):
     values = {"title": "Legacy studio", "intro": "Visits <&> by appointment.",
               "photo": {"source": "path", "path": "/media/legacy.webp", "alt": "Legacy photograph"},
               "reach_label": "Reach us", "email": action("Legacy email", "mailto:legacy@example.test"),
@@ -88,12 +78,12 @@ def test_saved_legacy_sections_keep_their_values_and_variant(admin_client, monke
               "address_label": "Studio", "address": "12 Main Street\nSpringfield",
               "hours_label": "Hours", "hours": "By appointment", "action": action("Directions", "https://example.test")}
     for variant in ("beside_photo", "in_a_row", "panel"):
-        monkeypatch.setitem(BUILTIN_LAYOUTS, KEY, old)
-        before = SlotSection.model_validate(section(values, variant)).model_dump()
-        monkeypatch.setitem(BUILTIN_LAYOUTS, KEY, current)
+        before = section(values, variant)
+        before['content'].update(source='<section>Saved studio</section>', css='.studio { color: teal; }')
         data = page_payload("/legacy-" + variant)
         data["content"] = sections_content(before)
         page = create_page(admin_client, data)
         after = admin_client.get(f'/api/admin/v1/pages/{page["id"]}').json()["data"]["page"]["content"]["sections"][0]
         assert after["settings"]["variant"] == variant
-        assert after["content"]["values"] == before["content"]["values"]
+        assert after['content']['values'] == {**values, 'photo': {**values['photo'],
+                                              'thumb_path': '', 'shape': 'natural', 'link': None}}

@@ -9,7 +9,7 @@ const mary = JSON.parse(readFileSync(resolve(root, 'tests/designs/fixtures/mary/
 test('DES-ONE-1: every context and every stored design value draws the same Picture First documents', {timeout: 120000}, async () => {
   const baseline = new Map();
   {
-    const h = await start(false, false, []);
+    const h = await start(false);
     try {
       h.state.pages = mary.pages; h.state.media = mary.media;
       const ex = await h.load('src/features/export/pictureFirst.ts');

@@ -7,9 +7,11 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from PIL import Image
+
 
 def run(command: list[str], *, cwd: Path) -> None:
-    result = subprocess.run(command, cwd=cwd, text=True, capture_output=True, check=False)
+    result = subprocess.run(command, cwd=cwd, text=True, capture_output=True, timeout=20, check=False)
     if result.returncode != 0:
         raise AssertionError(result.stdout + result.stderr)
 
@@ -36,7 +38,8 @@ def main() -> None:
     run(["git", "init", "--bare", str(remote)], cwd=root)
     media_file = data_dir / "media" / "images" / "library" / "webp" / "publish.webp"
     media_file.parent.mkdir(parents=True)
-    media_file.write_bytes(b"publish-media")
+    Image.new('RGB', (16, 12), 'teal').save(media_file)
+    expected_media = media_file.read_bytes()
 
     init_db()
     with SessionLocal() as db:
@@ -47,7 +50,11 @@ def main() -> None:
         assert "Export not built yet" in blocked.data.result.message
 
         db.add(CmsPage(site_id=active_site_id(db), title="Home", path="/", template="home", published=True, show_in_nav=True, content_json={"schema": "page.sections.v1", "sections": []}))
-        db.add(Media(site_id=active_site_id(db), file_key="publish", media_type="image", media_role="media_image", status="published", file_path="/media/images/library/webp/publish.webp", slug="publish", title="Publish"))
+        db.add(CmsPage(site_id=active_site_id(db), title="Studies", path="/work/studies", template="media",
+                       published=True, show_in_nav=True, content_json={"schema": "page.sections.v1", "sections": []}))
+        db.add(Media(site_id=active_site_id(db), file_key="publish", media_type="image", media_role="media_image",
+                     status="published", file_path="/media/images/library/webp/publish.webp", slug="publish", title="Publish",
+                     collection="work", category="studies", is_featured=True, width=16, height=12, alt_text="Teal study"))
         # Each site publishes to its own target, stored in the database.
         target = SitePublishTarget(
             site_id=active_site_id(db), owner="synthetic", repo="publish-site", remote_url=str(root / "missing.git")
@@ -79,12 +86,11 @@ def main() -> None:
         assert not result.blockers
 
     checkout = root / "checkout"
-    run(["git", "clone", str(remote), str(checkout)], cwd=root)
-    run(["git", "checkout", "main"], cwd=checkout)
+    run(["git", "clone", "--branch", "main", str(remote), str(checkout)], cwd=root)
     assert (checkout / "index.html").is_file()
     assert (checkout / ".nojekyll").is_file()
     assert (checkout / "export-manifest.json").is_file()
-    assert (checkout / "media" / "images" / "library" / "webp" / "publish.webp").read_bytes() == b"publish-media"
+    assert (checkout / "media" / "images" / "library" / "webp" / "publish.webp").read_bytes() == expected_media
     for forbidden in ["backend", "frontend", "src", "app", "node_modules", "export-src"]:
         assert not (checkout / forbidden).exists(), forbidden
     manifest = json.loads((checkout / "export-manifest.json").read_text())

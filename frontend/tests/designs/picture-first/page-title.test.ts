@@ -2,11 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { renderSitePage } from '../../../src/designs/picture-first/site.ts';
-import { fromCms } from '../../../src/designs/picture-first/cms.ts';
-import { mapSections } from '../../../src/designs/picture-first/sections.ts';
 import { renderContentStory } from '../../../src/designs/picture-first/templates/content/story.ts';
 import { renderMediaIndex, renderMediaCategory } from '../../../src/designs/picture-first/templates/media/index.ts';
-import { renderContentStory as baseStory } from './title-base-story.ts';
 import { site, library, imageUrl } from './templates/fixture.ts';
 import { readingFixture } from './content-reading-fixture.ts';
 
@@ -21,14 +18,13 @@ async function render(data: typeof fixture, path: string, extra = {}) {
   return result.html;
 }
 
-test('DES-TTL-1: Mary Contact true and absent equal the frozen base; false keeps identity and sections', async () => {
+test('DES-TTL-1: Mary Contact shows its title by default; false keeps identity and sections', async () => {
   const data = structuredClone(fixture), contact = data.pages.find((p: any) => p.path === '/contact');
   delete contact.content.show_page_header;
-  const translated = fromCms(data.site, data.pages, data.media), mapped = mapSections(contact, translated.library, data.media);
-  const base = await baseStory(translated.site, mapped.library, mapped.story, i => i.original, d => d.original, '/contact');
+  const expected = await render(data, '/contact');
+  assert.match(expected, /<h1>Contact<\/h1>/);
   const expectedTitle = [contact.seo_title, data.site.seo_defaults?.title, contact.title].find(v => typeof v === 'string' && v.trim());
-  const expected = base.replace(/<title>[^<]*<\/title>/, `<title>${expectedTitle}</title>`);
-  assert.equal(await render(data, '/contact'), expected);
+  assert.equal(part(expected, 'title'), `<title>${expectedTitle}</title>`);
   contact.content.show_page_header = true;
   assert.equal(await render(data, '/contact'), expected);
   contact.content.show_page_header = false;

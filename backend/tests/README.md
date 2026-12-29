@@ -46,13 +46,9 @@ are in the repo's `CLAUDE.md`.
 ## Doorways, grids and old look — fab-fmcms-39
 
 New script tests: test_import_squarespace_look.py and test_import_squarespace_look_compat.py.
-Shared sources/workers are listed in support/helpers/README.md. The non-discoverable
-[base fixtures](fixtures/import-look-base/README.md) freeze the supplied untouched 33ef491
-Python sources before editing, with full commit provenance and SHA256 manifest. Both sides
-use ordinary Python imports in disposable copied backends and identical module environments.
-Comparisons preserve reader/mapper and persisted page/media/redirect/menu semantics and
-actual acquired/stored image bytes; only generated references/IDs and timestamps normalize.
-Explicit new Picture First presentation fields are the only permitted semantic difference.
+Shared workers are listed in support/helpers/README.md. A disposable backend reads a saved
+folder or uses a synthetic fetcher. The tests check the source data, mapping, menu, settings,
+redirects, image files and persisted pages without comparing generated IDs or slugs.
 
 Focused runs use synthetic live fetchers and saved resources, temporary databases, writable
 /tmp copies/HOME/Vite caches, bounded real checker subprocesses and telemetry disabled.

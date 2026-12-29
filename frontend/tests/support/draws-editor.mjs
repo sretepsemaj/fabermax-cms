@@ -8,7 +8,7 @@ import * as pw from 'playwright';
 import { createServer } from 'vite';
 import { bounded } from '../designs/picture-first/screens/screen-helper.ts';
 
-export async function withDrawsEditor(fixture, run, { styled = false, prepare, siteConfig = {} } = {}) {
+export async function withDrawsEditor(fixture, run, { styled = false, mediaFixtures, siteConfig = {} } = {}) {
   const tmp = mkdtempSync('/tmp/draws-editor-'), root = join(tmp, 'frontend'), backend = join(tmp, 'backend');
   const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', HOME: join(tmp, 'home'), XDG_CACHE_HOME: join(tmp, 'cache'), VITE_CACHE_DIR: join(tmp, 'cache/vite'), PYTHONPATH: backend };
   const state = {}; globalThis.__drawEditor = state;
@@ -18,7 +18,7 @@ export async function withDrawsEditor(fixture, run, { styled = false, prepare, s
     cpSync(new URL('../../../backend/app', import.meta.url), join(backend, 'app'), {recursive:true});
     mkdirSync(env.HOME); mkdirSync(join(root, '.offer-src/pages'), {recursive:true});
     cpSync(fixture, join(root, '.offer-src/pages/[case].astro'));
-    prepare?.(root);
+    if (mediaFixtures) cpSync(mediaFixtures, join(root, '.empty/media'), {recursive:true});
     const exported = spawnSync('python', ['-c', `from dataclasses import asdict\nimport json\nfrom app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS\nfrom app.cms.slot_layouts.html import compile_layout\nprint(json.dumps([{**asdict(l),'slots':compile_layout(l.source).slots} for l in BUILTIN_LAYOUTS.values()]))`], {cwd:backend, env, encoding:'utf8', timeout:15000});
     assert.equal(exported.status, 0, exported.stderr);
     const layouts = JSON.parse(exported.stdout);

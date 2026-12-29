@@ -51,5 +51,4 @@ Executed evidence: frontend/tests/designs/picture-first/collection-header.test.t
 five-screen drawing, both motion settings, safety, callbacks and byte equality),
 frontend/tests/features/pages/admin/page-title-editor.test.ts (real form/action add/edit/remove
 and save), frontend/tests/designs/picture-first/home-gallery.test.ts and
-frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts (unchanged unrelated
-goldens; gallery/picture changes separately compare complete preserved-base remainders).
+frontend/tests/designs/picture-first/mary-fingerprint.test.mjs (complete Mary visitor and export bytes).

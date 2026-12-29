@@ -50,9 +50,8 @@ Run from `frontend/tests` with `node --test` and the named files:
   arrangement and overflow checks. Reduced and genuinely disabled JavaScript
   pass compact non-overlapping normal-flow checks. Home passes a complete cycle
   including wraparound sampled every 100 ms, and both still fallbacks.
-- `designs/picture-first/templates/flow-compatibility.test.ts`: complete-document
-  SHA-256 goldens captured before editing, with local ordinary inputs and all
-  style/script bytes. Index, three/four-section story, contact and piece pass.
+- `designs/picture-first/mary-fingerprint.test.mjs`: complete Mary page and export
+  bytes, including styles and scripts.
 - `designs/picture-first/templates/home.test.ts`: metadata, geometry and no-script
   assertions adjusted to the visible image in the two-layer model; one-, two-,
   three- and six-picture browser inputs pass all ten screen/motion cases.
