@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { drawFingerprint, golden, serialize } from '../../support/mary-fingerprint.mjs';
 
 test('DES-ORG-5: Mary visitor pages and complete publish artifact', {timeout:360000}, () => {
-  const saved = readFileSync(golden,'utf8'), expected = JSON.parse(saved), actual = drawFingerprint();
-  const differences = [];
+  const saved = readFileSync(golden,'utf8'), expected = JSON.parse(saved);
+  const {fingerprint: actual, coverageErrors} = drawFingerprint();
+  const differences = [...coverageErrors];
   for (const group of ['pages','export']) {
     for (const key of new Set([...Object.keys(expected[group]), ...Object.keys(actual[group])])) {
       let change;

@@ -30,10 +30,16 @@ export function drawFingerprint() {
       execFileSync(cmd, [join(support, script), temp, fixture], {cwd:front, env, timeout:180000, stdio:'inherit'});
     }
     const result = key => JSON.parse(readFileSync(join(temp, key+'.json'), 'utf8'));
-    return {version:1, pages:result('pages'), export:result('export')};
+    const {files, missing} = result('export');
+    return {
+      fingerprint: {version:1, pages:result('pages'), export:files},
+      coverageErrors: missing.map(file => `Required export file absent: ${file}`),
+    };
   } finally { rmSync(temp, {recursive:true, force:true}); }
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  writeFileSync(golden, serialize(drawFingerprint()));
+  const {fingerprint, coverageErrors} = drawFingerprint();
+  if (coverageErrors.length) throw new Error(coverageErrors.join('\n'));
+  writeFileSync(golden, serialize(fingerprint));
 }

@@ -38,9 +38,11 @@ def build(temp, fixture):
         snapshot.write_export_snapshot_files(snapshot=data, snapshot_dir=snapshot_dir, run_id=run_id,
             settings=settings, preflight=ExportPreflightResult(ready=True, summary=ExportPreflightSummary()))
     fallback = min(fixture.glob('*.webp'))
+    required = {'README.md', 'export-manifest.json', '.nojekyll'}
     for url in iter_media_urls(data):
         path = urlsplit(url).path
         assert path.startswith('/media/') and '..' not in Path(path).parts
+        required.add(path.lstrip('/'))
         target = public / path.lstrip('/')
         target.parent.mkdir(parents=True, exist_ok=True)
         image = fixture / target.name
@@ -64,9 +66,9 @@ def build(temp, fixture):
     files = {p.relative_to(artifact).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in artifact.rglob('*') if p.is_file()}
     for address in json.loads((temp / 'pages.json').read_text()):
-        assert ('404.html' if address == '/404.html' else (Path(address[1:]) / 'index.html').as_posix()) in files, address
-    assert {'README.md', 'export-manifest.json', '.nojekyll'} <= files.keys()
-    (temp / 'export.json').write_text(json.dumps(files, sort_keys=True))
+        required.add('404.html' if address == '/404.html' else (Path(address[1:]) / 'index.html').as_posix())
+    report = {'files': files, 'missing': sorted(required - files.keys())}
+    (temp / 'export.json').write_text(json.dumps(report, sort_keys=True))
 
 
 if __name__ == '__main__':
