@@ -46,6 +46,7 @@ every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 4 Current |
 | [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
 | [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4 | 4 Current |
+| [Where things live](#where-things-live) | DES-ORG-1, DES-ORG-2, DES-ORG-3, DES-ORG-4, DES-ORG-5, DES-ORG-6 | 6 Planned |
 
 ## Screens
 
@@ -1322,3 +1323,91 @@ build that removes the matching code.
 Classic does"); once Classic is gone they would describe code that no longer exists.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` (renderSitePage is the spec's sole drawing reference); frontend/src/designs/designs.md (single-design rules and supersession records) · Spans: `frontend/tests` · Verified by: `frontend/tests/designs/single-design.test.mjs` "DES-ONE-4 documents one design and keeps superseded rules as tombstones".
+
+## Where things live
+
+### DES-ORG-1
+
+**The frontend has two sides: site/ and admin/.**
+Everything a visitor sees MUST be drawn from `frontend/src/site/` (today
+`frontend/src/designs/picture-first/`), and every screen an owner or operator uses MUST live in
+`frontend/src/admin/` (today `frontend/src/features/`). Code in `site/` MUST NOT import anything
+from `admin/`. The admin MAY read the drawing's shared lists, `draws.json` and `fonts.json`.
+`frontend/src/pages/` keeps its name, because Astro needs it for web addresses; its files only
+connect an address to `site/` or `admin/`. These rules (`designs.md`) move into `site/` with the
+code. Every visitor page, picture and export of Mary's site MUST stay byte for byte the same
+through the move.
+
+*Why:* the operator could not tell where a page is built. One folder for the site and one for the
+admin, each named for what it is, makes that obvious.
+
+Status: Planned
+
+### DES-ORG-2
+
+**Folders in site/ say what they draw.**
+`site/` MUST be organised as: `read/` (turning CMS data into the drawing's own types:
+`cms.ts`, `sections.ts`, the photo and gallery readers), `route.ts` (today `site.ts`: which kind
+of page an address is), `page-kinds/` (today `templates/`: home, gallery, picture, story,
+contact, not found), `parts/` (header, menu, footer, look), `style/` (today `skin/`),
+`motion/` and `screens/`. A file MUST NOT exist only to pass on another file's exports; callers
+import the real file (today `look.ts` and `templates/media/view-switch.ts`).
+
+*Why:* "templates" meant both the drawing and the admin editors, and "skin" did not say it was
+the CSS.
+
+Status: Planned
+
+### DES-ORG-3
+
+**Folders in admin/ match the tiles on admin Home.**
+`admin/` MUST have one folder per admin Home tile, named after it: `site-profile/`,
+`site-settings/` (today `siteConfig`), `media/`, `pages/`, `header/` (today `headerNav` and
+`menu` together), `footer/` and `publish/` (today `export`, with the custom domain card in
+`publish/domain/`). The screens that are not tiles get `home/` (the tiles themselves),
+`site-list/` (the operator's list of sites and demo links), `orion/` and `i18n/`. Each folder
+keeps the `admin/`, `core/` and `public/` shape. Folder names MUST use lower case with hyphens.
+
+*Why:* the operator finds code by the screen it belongs to; the folder should carry the screen's
+name.
+
+Status: Planned
+
+### DES-ORG-4
+
+**No dead code.**
+A frontend file that nothing imports MUST be removed (today
+`pages/templates/admin/components/LayoutCardSelect.astro` and `pages/templates/media/layouts.ts`).
+An admin editor for a section type that Picture First never draws MUST be removed; the saved
+sections keep their data and stay read-only, as DES-ONE-2 requires.
+
+*Why:* leftover code from Classic looks live and sends a reader the wrong way.
+
+Status: Planned
+
+### DES-ORG-5
+
+**One living drawing check instead of frozen copies.**
+Tests MUST NOT keep frozen copies of the drawing code (today the `fmcmsNN-base` folders in
+`frontend/tests/fixtures/`), and MUST NOT require the drawing code to stay identical to an
+earlier version. One test MUST compare Mary's drawn pages, pictures and export with a saved
+fingerprint. A deliberate design change refreshes that fingerprint with one named command, in
+the same commit as the change. Byte-for-byte proof that a change leaves Mary alone is made
+against that fingerprint.
+
+*Why:* each build added a frozen copy to prove nothing changed, and together they block every
+later design change, such as making story words solid.
+
+Status: Planned
+
+### DES-ORG-6
+
+**READMEs are maps.**
+Every README under `frontend/src/` MUST say, in a short table, what each file or folder is for
+and what calls what. READMEs MUST NOT hold test reports or build histories. A clause in
+`designs.md` MUST state the rule and its reason; evidence stays in its Status line and history in
+`clause-index.md`.
+
+*Why:* the operator reads the READMEs to find their way, and today they read like build logs.
+
+Status: Planned

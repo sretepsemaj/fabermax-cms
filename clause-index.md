@@ -51,6 +51,7 @@ or an area to go to its rules below.
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
 |                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
 |                             | [Picture First only](#picture-first-only)                     | 4 | 4 | 0  | 0 |
+|                             | [Where things live](#where-things-live)                       | 6 | 0 | 6  | 0 |
 
 ## Every clause
 
@@ -750,3 +751,16 @@ History, newest first:
 - 2026-12-29 [DES-ONE-3](#des-one-3) Built (fab-fmcms-56, @fa692db44344): Remove the previous visitor implementation and stage Picture First exports by explicit route markers while keeping the admin frame and slot schema.
 - 2026-12-29 [DES-ONE-4](#des-one-4) Built (fab-fmcms-56, @fe565a632953): Document one visitor design, its transport boundaries and the complete-document comparison.
 - 2026-12-28 [DES-ONE-1](#des-one-1) Built (fab-fmcms-54, @8832006dfbbd): Draw every site with Picture First; verify canonical writes, private Preview, generated sites, offline builds and complete pre-edit documents.
+
+#### Where things live
+
+Written in [designs.md, Where things live](frontend/src/designs/designs.md#where-things-live).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-org-1"></a>[DES-ORG-1](frontend/src/designs/designs.md#des-org-1) | `32c37eb63416` | Planned | The frontend has two sides: site/ and admin/. | — |
+| <a id="des-org-2"></a>[DES-ORG-2](frontend/src/designs/designs.md#des-org-2) | `6dd15e9c54fc` | Planned | Folders in site/ say what they draw. | — |
+| <a id="des-org-3"></a>[DES-ORG-3](frontend/src/designs/designs.md#des-org-3) | `c1312785ab2c` | Planned | Folders in admin/ match the tiles on admin Home. | — |
+| <a id="des-org-4"></a>[DES-ORG-4](frontend/src/designs/designs.md#des-org-4) | `12322b1c3545` | Planned | No dead code. | — |
+| <a id="des-org-5"></a>[DES-ORG-5](frontend/src/designs/designs.md#des-org-5) | `d5bc95d710df` | Planned | One living drawing check instead of frozen copies. | — |
+| <a id="des-org-6"></a>[DES-ORG-6](frontend/src/designs/designs.md#des-org-6) | `6ea99bc4a2c5` | Planned | READMEs are maps. | — |
