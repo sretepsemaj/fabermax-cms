@@ -34,6 +34,7 @@ function editorCard(section: Record<string, any>, registry: Record<string, Regis
 		card.textContent = "Picture First doesn't show this section; remove it or replace it.";
 		return card;
 	}
+	if (section.type !== 'slot_section') card.dataset.savedContent = JSON.stringify(content);
 	const options = (entry?.layouts || [{ key: section.layout, label: section.layout }])
 		.filter(layout => !pictureFirst || sectionDraws(template, section.type, layout.key))
 		.map((layout) => `<option value="${escapeHtml(layout.key)}" ${layout.key === section.layout ? 'selected' : ''}>${escapeHtml(layout.label)}</option>`)

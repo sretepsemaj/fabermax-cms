@@ -6,21 +6,21 @@ import AdminInput from '../../components/admin/fields/Input.astro';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import Button from '../../components/ui/Button.astro';
-import Layout from '../../layouts/BaseLayout.astro';
+import Layout from '../../layouts/AdminFrame.astro';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 import { loadAdminContext } from '../../lib/admin/context';
 
 export const prerender = false;
 
 const { t } = await loadAdminContext(Astro, [
-	'admin/auth',
+	'admin/auth', 'admin/index/actions',
 ]);
 const { errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 const inviteEmail = String(Astro.url.searchParams.get('email') || '').trim();
 const inviteToken = String(Astro.url.searchParams.get('invite_token') || '').trim();
 ---
 
-<Layout title={t('admin.auth.signup_page_title', 'Admin Signup')}>
+<Layout mark={t('admin.index.actions.brand', 'FaberMax')} title={t('admin.auth.signup_page_title', 'Admin Signup')}>
 	<AdminPageShell width="form">
 		<AdminPageHeader
 			preLogin

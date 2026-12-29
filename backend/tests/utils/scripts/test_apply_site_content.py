@@ -21,10 +21,12 @@ CONTENT = {
     "settings": {"identity": {"site_name": "FaberMax"}, "theme": {"colors": {"button": {"bg": "#0f766e"}}}},
     "pages": [
         {"title": "Home", "path": "/", "template": "home", "nav_label": "Home", "nav_order": 1, "sections": [
-            {"type": "hero", "layout": "hero.centered", "content": {
-                "headline": "Hello", "primary_action": {"label": "Request an invite", "href": "$invite"}}}]},
+            {"type": "slot_section", "layout": "slot_section.call_to_action", "content": {
+                "values": {"action": {"label": "Pricing", "target_type": "external_url", "href": "/pricing"}}}}]},
         {"title": "Pricing", "path": "/pricing", "template": "content", "nav_label": "Pricing", "nav_order": 2, "sections": [
-            {"type": "rich_text", "layout": "rich_text.default", "content": {"heading": "Price", "body": "One price."}}]},
+            {"type": "content_hero", "layout": "content_hero.image_right", "content": {
+                "headline": "Price", "body": "One price.", "image": {"source": "path", "path": "/sample.webp"},
+                "primary_action": {"label": "Request an invite", "href": "$invite"}}}]},
     ],
 }
 
@@ -50,9 +52,9 @@ def test_apply_sets_pages_and_settings_and_removes_other_pages(sites: TwoSiteOwn
     with use_site(site.id):
         config = get_site_config(db)
     assert config.identity.site_name == "FaberMax"
-    home = db.execute(select(CmsPage).where(CmsPage.site_id == site.id, CmsPage.path == "/")).scalar_one()
-    assert home.content_json is not None
-    action = home.content_json["sections"][0]["content"]["primary_action"]
+    pricing = db.execute(select(CmsPage).where(CmsPage.site_id == site.id, CmsPage.path == "/pricing")).scalar_one()
+    assert pricing.content_json is not None
+    action = pricing.content_json["sections"][0]["content"]["primary_action"]
     assert action["href"] == "mailto:hello@example.com"
 
 

@@ -1,0 +1,7 @@
+---
+interface Props { label?: string }
+const { label = 'FaberMax' } = Astro.props;
+---
+<header class="border-b border-[var(--site-color-border)] px-4 py-2">
+	<a href="/admin" class="font-semibold">{label}</a>
+</header>

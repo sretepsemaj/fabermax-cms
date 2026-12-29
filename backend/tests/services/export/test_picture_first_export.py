@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import os
-import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -114,7 +112,7 @@ def test_checker_malformed_protocol_or_process_failure_never_builds(db, monkeypa
 
 
 @pytest.mark.parametrize("design,demo", [("classic", False), (None, False), ("picture_first", True)])
-def test_classic_missing_and_demo_exclude_checker(tmp_path, monkeypatch, design, demo):
+def test_classic_missing_and_demo_require_checker(tmp_path, monkeypatch, design, demo):
     data = snapshot(broken=True, design=design)
     if design is None:
         del data["site_config"]["identity"]["page_design"]
@@ -124,9 +122,10 @@ def test_classic_missing_and_demo_exclude_checker(tmp_path, monkeypatch, design,
 
     def child(argv, **kwargs):
         calls.append(argv)
-        assert "build" in argv
-        assert not (Path(kwargs["env"]["CMS_EXPORT_SRC_DIR"]) / "pages/404.astro").exists()
-        return subprocess.CompletedProcess(argv, 0, "", "")
+        if 'build' not in argv:
+            return subprocess.CompletedProcess(argv, 0, '{"issues":[]}', '')
+        assert (Path(kwargs['env']['CMS_EXPORT_SRC_DIR']) / 'pages/404.astro').is_file()
+        return subprocess.CompletedProcess(argv, 0, '', '')
 
     monkeypatch.setattr(builder.subprocess, "run", child)
     public_site_url = "http://127.0.0.1" if demo else SETTINGS.public_site_url
@@ -134,7 +133,7 @@ def test_classic_missing_and_demo_exclude_checker(tmp_path, monkeypatch, design,
     builder.build_static_astro_export(snapshot_dir=workspace / "snapshot", public_dir=workspace / "public",
                                      dist_dir=workspace / "dist", workspace=workspace, public_site_url=public_site_url,
                                      base_path="/folio", local_demo=demo)
-    assert len(calls) == 1
+    assert len(calls) == 2 and 'build' not in calls[0] and 'build' in calls[1]
 
 
 def test_real_picture_first_export_final_not_found_and_offline_browser(db, tmp_path, monkeypatch):
@@ -189,16 +188,16 @@ def test_real_picture_first_export_final_not_found_and_offline_browser(db, tmp_p
                     text=True, capture_output=True, timeout=90, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
 
-    # Classic still receives the existing Home redirect, using the same built files.
+    # Repository shaping never replaces a drawn 404 due to historical settings.
     data["site_config"]["identity"]["page_design"] = "classic"
     write_snapshot(data, workspace / "snapshot")
     classic_repo = shape_static_export_repo(workspace=workspace, run_id="controlled-classic")
-    assert "location.replace" in (classic_repo / "404.html").read_text()
+    assert (classic_repo / '404.html').read_text() == not_found
 
 
 @pytest.mark.parametrize("design,demo", [("classic", False), ("picture_first", True)])
-def test_real_classic_and_demo_documents_match_base_null_gate(tmp_path, monkeypatch, design, demo):
-    """Same input, base staging/null gate, asset references compared by contents."""
+def test_real_legacy_and_local_demo_documents(tmp_path, monkeypatch, design, demo):
+    """Identical inputs produce identical complete publish-ready documents."""
     frontend = tmp_path / "frontend"
     shutil.copytree(ROOT / "frontend/src", frontend / "src")
     for name in ("astro.config.mjs", "package.json", "tsconfig.json"):
@@ -209,44 +208,31 @@ def test_real_classic_and_demo_documents_match_base_null_gate(tmp_path, monkeypa
     monkeypatch.setenv("VITE_CACHE_DIR", str(tmp_path / "vite"))
     monkeypatch.setenv("HOME", str(tmp_path))
     data = snapshot(design=design)
-    data["pages"] = [page for page in data["pages"] if page["path"] in {"/", "/about"}]
-    data["media"] = []
+    data['pages'] = [page for page in data['pages'] if page['path'] == '/about']
     workspace = tmp_path / "workspace"
     origin = "http://127.0.0.1" if demo else "https://static.example"
     write_snapshot(data, workspace / "snapshot", site_url=origin)
     actual = subprocess.run
 
     def child(argv, **kwargs):
-        assert "build" in argv, "Classic/demo must not invoke the checker"
+        if 'build' not in argv:
+            return actual(argv, **kwargs)
         return actual(["node", "/node_modules/astro/astro.js", "build", "--config", "./test.config.mjs"], **kwargs)
 
     monkeypatch.setattr(builder.subprocess, "run", child)
-    prepare_source = builder.prepare_static_export_src
-
-    def base_source(workspace):
-        source = prepare_source(workspace)
-        (source / "features/pages/public/pictureFirst.ts").write_text(
-            "export function decodedSitePath(path: string): string {try{return decodeURIComponent(path)}catch{return path}}\n"
-            "export async function pictureFirstResponse(..._args: unknown[]): Promise<Response|null> {return null}\n")
-        for name in ("404.astro", "404.ts", "404.js"):
-            (source / "pages" / name).unlink(missing_ok=True)
-        return source
 
     def build():
         builder.build_static_astro_export(snapshot_dir=workspace / "snapshot", public_dir=workspace / "public",
                                          dist_dir=workspace / "dist", workspace=workspace, public_site_url=origin,
                                          base_path="/folio", local_demo=demo)
-        documents = {}
-        for path in (workspace / "dist").rglob("*.html"):
-            def asset(match):
-                relative = match.group().removeprefix("/folio/").lstrip("/")
-                file = workspace / "dist" / relative
-                return "ASSET-CONTENT-" + hashlib.sha256(file.read_bytes()).hexdigest() if file.is_file() else match.group()
-            documents[path.relative_to(workspace / "dist").as_posix()] = re.sub(r"(?:/folio)?/_astro/[^\s\"'<>]+", asset, path.read_text())
-        return documents
+        repo = shape_static_export_repo(workspace=workspace, run_id='offline')
+        return {path.relative_to(repo): path.read_bytes() for path in repo.rglob('*.html')}
 
-    monkeypatch.setattr(builder, "prepare_static_export_src", base_source)
     expected = build()
-    monkeypatch.setattr(builder, "prepare_static_export_src", prepare_source)
+    assert b'class="s-head' in expected[Path('about/index.html')]
+    assert b'Page not found' in expected[Path('404.html')]
+    if demo:
+        assert b'noindex' in expected[Path('about/index.html')]
+    data['site_config']['identity']['page_design'] = 'picture_first' if design == 'classic' else 'classic'
+    write_snapshot(data, workspace / 'snapshot', site_url=origin)
     assert build() == expected
-    assert not (workspace / "dist/404.html").exists()

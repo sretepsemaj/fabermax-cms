@@ -16,15 +16,14 @@ Only a failed draw reads a kept copy, via `pictureFirstCopies(...).read()`. The 
 only its timestamp, never its HTML. Escaped technical details sit behind a native summary.
 Drafts have no visitor-copy notice. A failed loader/renderer gets generic owner language.
 
-For Picture First, the Home title help distinguishes the admin name from a public heading. The section editor identifies supported sections and explains the stage-3 expansion. Both reuse the editor’s request-local design choice.
+Home title help distinguishes the admin name from a public heading. The section editor offers only sections drawn for this template.
 
 Home's page settings now offer an off-by-default navigation switch while its site name or logo always links Home. Show under explains the parent’s choice. When `menuParentChoice.hasChildren` is true, Page settings also offers “Show the pages under it as a dropdown”. Off leaves the children on the parent page; on shows them under the parent in both header menus. The update action distinguishes an unchecked switch from a page that did not offer it. The update action keeps Home's root path and any saved menu label/order.
 
 The Pages screen reuses the existing full pages prop and loads shared public rendering
 inputs once, not per row. Each published page is drawn once; drafts never are. A label
 lookup is shared when needed. Marks disappear after repair on the next load, with no
-stored error state or cross-tenant cache. Classic/missing/unknown designs perform no
-diagnostic page, media, footer, label or copy I/O. Forms, authorization and action routes
+stored error state or cross-tenant cache. A historical design value never exempts a published page from checking. Forms, authorization and action routes
 are unchanged; no diagnostic script or endpoint is exposed to the browser.
 
 | Entry | Status | Clauses | Purpose |
@@ -45,7 +44,7 @@ are unchanged; no diagnostic script or endpoint is exposed to the browser.
 | `allPageRows.ts` | Current | DES-ADM-4 | Read-only preorder for both Pages and Site Profile: Home first, then roots and siblings by nav order (unset last), path and ID. Missing parents become roots; disconnected cycles are visited once. |
 | `components/createPage/PageListSection.astro` | Current | DES-ALL-2, DES-ADM-4 | Shared nested editor links with actual page titles, counts and draft, SEO and drawing indicators; independent of menu visibility |
 
-DES-ALL-3 reuses this same settings result for Home/content/contact sections and media editing. Picture First offers only recursively drawn fields and supported layouts, with no Show all, older-type group, variant Look or custom-layout escape hatch. Its story card instead offers picture size and side plus word alignment, size and colour. EditPage passes the section editor its site’s palette dots, recent custom colours and actual scene background using the existing settings read. Unsupported saved sections are opaque read-only items with Delete/Undo; supported sections have undrawn values removed from content_json. Home links use site paths and effective-source guards; media keeps heading/intro/title plus normal page administration. Classic controls/serialization and DES-ALL-2 notices remain unchanged. `frontend/tests/features/pages/admin/draws-editor.test.mjs` builds the real components with backend metadata faked offline and tests actual action payloads, allowed edits, nested list operations, operator restrictions and legacy undo.
+DES-ALL-3 reuses this same settings result for Home/content/contact sections and media editing. Picture First offers only recursively drawn fields and supported layouts, with no Show all, older-type group, variant Look or custom-layout escape hatch. Its story card instead offers picture size and side plus word alignment, size and colour. EditPage passes the section editor its site’s palette dots, recent custom colours and actual scene background using the existing settings read. Unsupported saved sections are opaque read-only items with Delete/Undo; supported sections retain undrawn values when the drawn fields change. Home links use site paths and effective-source guards; media keeps Opens as, heading, intro, header links and title visibility plus normal page administration. All historical design flags get the same controls. DES-ALL-2 notices remain unchanged. `frontend/tests/features/pages/admin/draws-editor.test.mjs` builds the real components with backend metadata faked offline and tests actual action payloads, allowed edits, nested list operations, operator restrictions and legacy undo.
 
 The private imported-SEO mark also reaches the real editor through getAdminPage, not the
 shared public CmsPage normalizer. PageSeoSection offers an initially unticked review checkbox

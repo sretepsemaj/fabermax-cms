@@ -11,6 +11,7 @@ from app.schemas.cms_pages import CmsPageCreate
 from app.services.cms_pages._templates import prepare_create_fields
 from app.services.site_import.web.proposal import PageEdit, Proposal
 from app.services.site_import.web.sections import make_sections, short
+from app.services.site_starters.picture_first import home_content, story_content
 
 ARCHIVES = ("/category/", "/tag/", "/author/")
 _SAFE_PATH = re.compile(r"/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]*")
@@ -51,6 +52,10 @@ def build_snapshot(capture: dict, images: dict, proposal: Proposal) -> tuple[dic
     titles = {path: proposal.pages.get(path, PageEdit()).title or next(
         (b["text"] for b in page["blocks"] if b["type"] == "heading" and b["text"]), page["title"])
         for path, page in source.items()}
+    media = [{"id": i, "media_type": "image", "media_role": "content_image", "file_path": image['path'],
+              "width": image['width'], "height": image['height'], "title": proposal.site_name}
+             for i, image in enumerate(images.values(), 1) if image.get('status') == 'local']
+    photos = {m['file_path']: {'source': 'path', 'path': m['file_path'], 'alt': m['title']} for m in media}
     pages, reviews = [], []
     stamp = datetime.now(UTC).isoformat()
     for path, page in source.items():
@@ -61,13 +66,19 @@ def build_snapshot(capture: dict, images: dict, proposal: Proposal) -> tuple[dic
         seo_description = edit.seo_description if edit.seo_description is not None else (
             page["description"] or f"{titles[path]} — information from {proposal.site_name}."
         )
+        content = story_content(sections, photos)
+        if path == '/' and photos:
+            preferred = sections[0]['content']['values'].get('photo')
+            cover = preferred if preferred and preferred.get('path') in photos else next(iter(photos.values()))
+            target = next((p for p in titles if p != '/'), '/')
+            content = home_content([cover], (titles[target], target))
         fields = prepare_create_fields(CmsPageCreate.model_validate({
-            "path": path, "title": short(titles[path]), "template": "home" if path == "/" else "content",
+            "path": path, "title": short(titles[path]), "template": "home" if path == "/" and photos else "content",
             "published": True, "show_in_nav": menu is not None, "nav_label": menu.label if menu else None,
             "nav_order": list(menus).index(path) * 10 if menu else 1000,
             "nav_parent_id": ids[menu.parent] if menu and menu.parent else None,
             "seo_title": seo_title, "seo_description": seo_description,
-            "content": {"schema": "page.sections.v1", "sections": sections},
+            "content": content,
         }))
         pages.append({"id": ids[path], **fields, "created_at": stamp, "updated_at": stamp})
         words = " ".join(b["text"] for b in page["blocks"] if b["type"] == "paragraph")
@@ -95,7 +106,7 @@ def build_snapshot(capture: dict, images: dict, proposal: Proposal) -> tuple[dic
             review["issues"].append("Duplicate title retained: compare source articles before merging or rewriting")
     site = {
         "site_profile": {},
-        "site_config": {"id": 1, "identity": {"site_name": proposal.site_name}, "theme": family.theme.model_dump(), "seo_defaults": {}},
+        "site_config": {"id": 1, "identity": {"page_design": "picture_first", "site_name": proposal.site_name}, "theme": family.theme.model_dump(), "seo_defaults": {}},
         "header_nav": {"id": 1, **family.header.model_dump()},
         "footer": {"id": 1, **family.footer.model_dump(), "show_custom_links": True, "content": {
             "tagline": "Private migration experiment. Source content and proposed improvements require owner review.",
@@ -111,4 +122,4 @@ def build_snapshot(capture: dict, images: dict, proposal: Proposal) -> tuple[dic
               "notes": [*capture["notes"], "Category/tag/author archives are inventoried, not duplicated into the proposal.",
                         "Source claims, reviews, credentials and technical/legal advice are not independently verified.",
                         "All raw source and original metadata remain in the private capture workspace."]}
-    return {"site": site, "pages": {"items": pages}, "media": {"items": []}}, report
+    return {"site": site, "pages": {"items": pages}, "media": {"items": media}}, report

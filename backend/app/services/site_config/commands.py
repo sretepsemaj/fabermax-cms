@@ -98,7 +98,14 @@ def replace_site_config(
         theme["fonts"] = (row.theme_json or {}).get("fonts")
     elif payload.theme.fonts is not None:
         theme["fonts"] = _merge_patch((row.theme_json or {}).get("fonts") or {}, payload.theme.fonts.model_dump(exclude_unset=True))
-    row.theme_json = normalize_theme_payload(theme, defaults_theme=defaults["theme"])
+    sent = payload.theme.model_dump(exclude_unset=True)
+    # The admin edits fonts and palette only. Merge these against the raw tenant
+    # record: the read projection fills defaults and derives page/button colours,
+    # neither of which belongs in an unrelated write.
+    if sent.keys() <= {"fonts", "colors"} and (sent.get("colors") or {}).keys() <= {"palette"}:
+        row.theme_json = _merge_patch(row.theme_json or {}, sent)
+    else:
+        row.theme_json = normalize_theme_payload(theme, defaults_theme=defaults["theme"])
     row.seo_defaults_json = payload.seo_defaults.model_dump()
 
     db.commit()
@@ -119,11 +126,11 @@ def update_site_config(
 
     if payload.theme is not None:
         check_changed_fonts(payload.theme.model_dump(exclude_unset=True), row.theme_json or {})
-    if payload.identity is not None:
-        row.identity_json = _merge_patch(
-            dict(row.identity_json or {}),
-            payload.identity.model_dump(exclude_unset=True),
-        )
+    row.identity_json = {
+        **(row.identity_json or {}),
+        **(payload.identity.model_dump(exclude_unset=True) if payload.identity else {}),
+        "page_design": "picture_first",
+    }
     if payload.theme is not None:
         row.theme_json = _merge_patch(
             dict(row.theme_json or {}),

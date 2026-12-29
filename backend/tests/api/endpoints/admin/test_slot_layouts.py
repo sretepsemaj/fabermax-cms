@@ -16,9 +16,8 @@ from tests.support.api import assert_api_error, assert_api_success
 from tests.support.helpers.cms_pages import RESOURCE, page_url
 from tests.support.payloads.cms_pages import (
     action,
-    create_page,
-    page_payload,
     sections_content,
+    seed_page_row,
 )
 
 URL = "/api/admin/v1/slot-layouts"
@@ -50,7 +49,7 @@ def test_slot_layouts_carry_each_templates_card(admin_client: TestClient) -> Non
     assert faq["page_kinds"] and faq["use_when"] and faq["avoid_when"]
 
 
-def test_des_old_1_removed_look_keeps_saved_sections_valid(admin_client: TestClient) -> None:
+def test_des_old_1_removed_look_keeps_saved_sections_valid(admin_client: TestClient, db) -> None:
     """DES-OLD-1: reject the retired look; populated Classic sections still save and read."""
     removed = "slot_section.home_stage"
     items = assert_api_success(admin_client.get(URL), resource="admin.slot_layouts", action="list")["data"]["items"]
@@ -86,9 +85,8 @@ def test_des_old_1_removed_look_keeps_saved_sections_valid(admin_client: TestCli
                                     "settings": {}, "content": {"values": values}})
         validated = model.model_validate(content).model_dump(by_alias=True)
         assert model.model_validate(validated).model_dump(by_alias=True) == validated
-        payload = page_payload(path, template=template)
-        payload["content"] = validated
-        created = create_page(admin_client, payload)
+        row = seed_page_row(db, path, title='Existing page', template=template, content_json=validated)
+        created = admin_client.get(page_url(row.id)).json()['data']['page']
         saved = created["content"]
         response = admin_client.patch(page_url(created["id"]), json={"content": saved})
         updated = assert_api_success(response, resource=RESOURCE, action="update")["data"]["page"]

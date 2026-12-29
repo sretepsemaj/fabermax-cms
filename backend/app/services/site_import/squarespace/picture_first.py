@@ -95,6 +95,14 @@ def read_picture_first(base: str, fetcher: Fetcher) -> ImportPlan:
         except (ImportFetchError, ValueError) as exc:
             plan.notes.append(f"Could not read {path}: {exc}")
             continue
+        # Some shops omit a product from the collection JSON but expose it
+        # through the sitemap as a standalone item. It is a picture, not an
+        # untitled nested CMS page.
+        parent_path = path.rsplit('/', 1)[0]
+        if data.get('item') and any(shop.path == parent_path for shop in plan.collections):
+            gallery = next(page for page in plan.pages if page.path == parent_path)
+            gallery.blocks.extend(product_blocks({'items': [data['item']]}, base))
+            continue
         items(data, path)
         page = fidelity_page(data, base, path)
         # Only genuine displayed Home copies merge, never arbitrary equal pages.

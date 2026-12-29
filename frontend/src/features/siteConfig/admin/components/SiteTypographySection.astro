@@ -5,9 +5,7 @@ import AdminSelect from '../../../../components/admin/fields/Select.astro';
 import Button from '../../../../components/ui/Button.astro';
 
 import type { SiteConfig } from '../../core/types';
-import { DEFAULT_SITE_THEME } from '../../core/theme/defaults';
 import { KEEP_SAVED_FONT } from '../forms/themeFields';
-import { THEME_CONTRASTS, THEME_TEXT_SIZES } from '../../../../components/tokens/scale';
 import { lookFonts as SITE_FONT_OPTIONS, lookFont } from '../../../../designs/picture-first/fonts';
 const DEFAULT_SITE_FONT_KEY = 'system-sans';
 const resolveSiteFontKey = (value: unknown) => lookFont(value)?.key;
@@ -20,7 +18,6 @@ type Props = {
 
 const { site, t } = Astro.props;
 const themeFonts = site.theme.fonts ?? {};
-const scale = { ...DEFAULT_SITE_THEME.scale, ...(site.theme.scale ?? {}) };
 
 function primaryFontValue(value: string | null | undefined): string {
 	return resolveSiteFontKey(value) ?? (value ? KEEP_SAVED_FONT : DEFAULT_SITE_FONT_KEY);
@@ -39,8 +36,8 @@ const summary = [...new Set(fontNames)].join(' · ');
 	collapsible
 	cardKey="fonts"
 	summary={summary}
-	title={t('admin.site_config.typography.title', 'Fonts and sizes')}
-	description={site.identity.page_design === 'picture_first' ? 'Your own look already uses these fonts. Picture First uses them with every look, along with text size and heading contrast, from stage 2.' : t('admin.site_config.typography.description', 'Set the primary site font first, then optional brand and nav fonts. Blank brand or nav fonts inherit the primary font.')}
+	title="Fonts"
+	description="Choose Site’s own Look to use these fonts. Leave a heading, brand or navigation font blank to use the primary font."
 >
 	<AdminField
 		label={t('admin.site_config.typography.primary_font', 'Primary font')}
@@ -104,31 +101,6 @@ const summary = [...new Set(fontNames)].join(' · ');
 			{SITE_FONT_OPTIONS.map(option => <option value={option.key} selected={resolveSiteFontKey(themeFonts.heading) === option.key}>{option.label}</option>)}
 		</AdminSelect>
 	</AdminField>
-
-	<div class="grid gap-3 sm:grid-cols-2">
-		<AdminField
-			label={t('admin.site_config.typography.text_size', 'Text size')}
-			forId="scale_text_size"
-			help={t('admin.site_config.typography.text_size_help', 'How big body text is; every other size follows.')}
-		>
-			<AdminSelect id="scale_text_size" name="scale_text_size">
-				{THEME_TEXT_SIZES.map((value) => (
-					<option value={value} selected={scale.text_size === value}>{t(`admin.site_config.typography.text_size_${value}`, value)}</option>
-				))}
-			</AdminSelect>
-		</AdminField>
-		<AdminField
-			label={t('admin.site_config.typography.contrast', 'Headings')}
-			forId="scale_contrast"
-			help={t('admin.site_config.typography.contrast_help', 'How much larger headings are than text.')}
-		>
-			<AdminSelect id="scale_contrast" name="scale_contrast">
-				{THEME_CONTRASTS.map((value) => (
-					<option value={value} selected={scale.contrast === value}>{t(`admin.site_config.typography.contrast_${value}`, value)}</option>
-				))}
-			</AdminSelect>
-		</AdminField>
-	</div>
 
 	<div class="grid gap-2">
 		<p class="text-sm text-[var(--site-color-text-muted)]">

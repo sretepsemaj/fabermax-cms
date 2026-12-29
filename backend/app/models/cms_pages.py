@@ -28,6 +28,10 @@ class CmsPage(Base, SiteOwnedMixin, TimestampMixin):
     path: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     template: Mapped[str] = mapped_column(String(100), nullable=False, default="")
 
+    # Private importer provenance: [source gallery URL, unsuffixed category route].
+    # Unmarked rows (including pre-existing pages) are never inferred to be generated.
+    recipe_gallery_origin: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+
     # Publishing
     published: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { normalizeIdentitySettings } from '../../../../src/features/siteConfig/core/identitySettings.ts';
 
-test('DES-SET-1 DES-SET-2: defaults, choices and trimmed optional tagline', () => {
+test('DES-ONE-1 DES-SET-2: canonical design and trimmed optional tagline', () => {
   for (const page_design of [undefined, null, 'bad', 'classic', 'picture_first']) {
     for (const tagline of [undefined, null, '', ' \n', '  Art  ']) {
       assert.deepEqual(normalizeIdentitySettings({ page_design, tagline }), {
-        page_design: page_design === 'picture_first' ? page_design : 'classic',
+        page_design: 'picture_first',
         look: 'picture_first',
         tagline: tagline?.trim() || null,
       });

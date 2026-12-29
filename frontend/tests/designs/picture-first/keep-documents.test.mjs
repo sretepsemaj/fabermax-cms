@@ -1,40 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdtempSync, cpSync, mkdirSync, rmSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { frozenSources } from './document-server.mjs';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { documents } from './keep-documents.mjs';
 import { readingFixture } from './content-reading-fixture.ts';
 import { lookFixture } from './look-fixture.mjs';
 
-function referenceRoot(tmp, frozen, commit) {
-  const {baseCommit, files} = JSON.parse(readFileSync(new URL('provenance.json', frozen)));
-  assert.equal(baseCommit, commit);
-  const root = join(tmp, 'frontend');
-  cpSync(new URL('../../../src', import.meta.url), join(root, 'src'), {recursive:true});
-  for (const [name, digest] of Object.entries(files)) {
-    const bytes = readFileSync(new URL(`files/${name}.txt`, frozen));
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), digest, name);
-    if (!name.startsWith('frontend/')) continue;
-    const path = join(tmp, name);
-    mkdirSync(dirname(path), {recursive:true});
-    writeFileSync(path, bytes);
-  }
-  return root;
-}
-
 test('DES-KEEP-1 partial footer options retain complete frozen live and export documents', {timeout:120000}, async () => {
-  const tmp = mkdtempSync('/tmp/legacy-footer-');
-  try {
-    const root = referenceRoot(tmp, new URL('../../fixtures/fmcms42-base/', import.meta.url), '8f46952fe35786a0611020b76e928cffb9e3515d');
-    const data = lookFixture();
-    for (const enabled of [true, false]) {
-      data.footer = {show_site_name:true, enabled, content:{}};
-      assert.deepEqual(await documents(data), await documents(data, root), `partial footer with enabled=${enabled}`);
-    }
-  } finally { rmSync(tmp,{recursive:true,force:true}); }
+  const reference = frozenSources(new URL('../../fixtures/fmcms42-base/', import.meta.url), '8f46952fe35786a0611020b76e928cffb9e3515d');
+  const data = lookFixture();
+  for (const enabled of [true, false]) {
+    data.footer = {show_site_name:true, enabled, content:{}};
+    assert.deepEqual(await documents(data), await documents(data, reference), `partial footer with enabled=${enabled}`);
+  }
 });
 
 for (const [stage, commit] of [[41,'3417514a1d7a9485172ea912577ec7771a71b4aa'],[42,'8f46952fe35786a0611020b76e928cffb9e3515d']])
@@ -43,7 +24,7 @@ for (const [stage, commit] of [[41,'3417514a1d7a9485172ea912577ec7771a71b4aa'],[
   const backend = fileURLToPath(new URL('../../../../backend/', import.meta.url));
   try {
     const frozen = new URL(`../../fixtures/fmcms${stage}-base/`, import.meta.url);
-    const reference = referenceRoot(tmp, frozen, commit);
+    const reference = frozenSources(frozen, commit);
     const {original, data: split} = readingFixture();
     for (const [index, before] of [original, split].entries()) {
       before.site.identity.page_design = 'picture_first';

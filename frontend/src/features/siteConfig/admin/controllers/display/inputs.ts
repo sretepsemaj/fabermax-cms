@@ -12,17 +12,6 @@ export function setInputValue(
 	element.value = value;
 }
 
-export function setColorFieldValue(element: HTMLInputElement | null, value: string): void {
-	if (!element) return;
-	element.value = value;
-
-	const wrapper = element.closest<HTMLElement>('[data-admin-color-field]');
-	const picker = wrapper?.querySelector<HTMLInputElement>('[data-admin-color-picker]');
-	if (picker && /^#[0-9a-fA-F]{6}$/.test(value.trim())) {
-		picker.value = value.trim().toLowerCase();
-	}
-}
-
 export function primaryFontValue(value: string | null | undefined): string {
 	return resolveSiteFontKey(value) ?? (value ? KEEP_SAVED_FONT : DEFAULT_SITE_FONT_KEY);
 }

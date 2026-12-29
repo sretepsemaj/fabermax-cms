@@ -14,6 +14,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.cms.picture_first_draws import DRAWS
 from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS
 from app.cms.slot_layouts.samples import sample_values
 from app.models import CmsPage
@@ -63,7 +64,23 @@ def write_template_gallery_db(
     With long_words, the samples are long (sample_values): the screenshot check's second page.
     With first_looks, each template once, in its first look (the scene catalog).
     """
-    content = {"schema": "page.sections.v1", "sections": gallery_sections_db(db, long_words=long_words, first_looks=first_looks)}
+    # The public page illustrates what the renderer draws, not the editor's
+    # full legacy catalog. Variants share one drawing, so show each once.
+    sections = []
+    for section in gallery_sections_db(db, long_words=long_words, first_looks=True):
+        fields = DRAWS['write']['story'].get(section['layout'])
+        if not fields:
+            continue
+        values = section['content']['values']
+        section['content']['values'] = {key: values[key] for key in fields if key in values}
+        if section['layout'] == 'slot_section.link_list':
+            for link in section['content']['values'].get('links', []):
+                link.pop('note', None)
+        if section['layout'] == 'slot_section.picture_scenes':
+            # Leave one of the four story pictures for feature_split.
+            section['content']['values']['sections'] = values.get('sections', [])[:3]
+        sections.append(section)
+    content = {"schema": "page.sections.v1", "sections": sections}
     page = db.execute(
         select(CmsPage).where(CmsPage.site_id == active_site_id(db), CmsPage.path == path)
     ).scalar_one_or_none()

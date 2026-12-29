@@ -69,14 +69,14 @@ def test_patch_page_without_content_keeps_stored_content_it_would_reject(
 def test_patch_template_among_sectioned_templates_carries_sections_over(
     admin_client: TestClient,
 ) -> None:
-    # image_link_text exists in both Home and Content.
-    shared = section("image_link_text", "image_link_text.image_right", {"heading": "Shared"})
+    # Both story templates draw the same built-in text section.
+    shared = section('slot_section', 'slot_section.text', {'values': {'body': 'Shared'}})
     created = _create(admin_client, "content", sections_content(shared))
 
-    res = admin_client.patch(page_url(created["id"]), json={"template": "home"})
+    res = admin_client.patch(page_url(created["id"]), json={"template": "contact"})
 
     page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]
-    assert (page["template"], page["content"]) == ("home", sections_content(shared))
+    assert (page["template"], page["content"]) == ('contact', created['content'])
 
 
 def test_patch_template_with_sections_the_new_template_lacks_returns_422(
@@ -154,10 +154,11 @@ def test_patch_same_template_without_content_keeps_content(admin_client: TestCli
 SLOT_LAYOUT = '<section><h2 data-slot="title" data-kind="text"></h2></section>'
 
 
-def _slot_page(operator_client: TestClient) -> dict:
+def _slot_page(operator_client: TestClient, db: Session) -> dict:
     section = {"id": "sec_feature", "type": "slot_section", "layout": "slot_section.custom",
                "content": {"source": SLOT_LAYOUT, "css": ":scope { gap: 0 }", "values": {"title": "Hello"}}}
-    return create_page(operator_client, {**page_payload("/story"), "content": {"schema": "page.sections.v1", "sections": [section]}})
+    row = seed_page_row(db, '/story', title='Story', content_json=sections_content(section))
+    return operator_client.get(page_url(row.id)).json()['data']['page']
 
 
 def _with(page: dict, **content: object) -> dict:
@@ -171,19 +172,16 @@ def _owner(operator_client: TestClient, db: Session) -> TestClient:
     return operator_client
 
 
-def test_an_owner_may_change_a_slot_sections_words(operator_client: TestClient, db: Session) -> None:
-    page = _slot_page(operator_client)
+def test_new_words_in_a_legacy_custom_slot_are_not_drawn(operator_client: TestClient, db: Session) -> None:
+    page = _slot_page(operator_client, db)
     owner = _owner(operator_client, db)
-
-    res = owner.patch(page_url(page["id"]), json={"content": _with(page, values={"title": "Hello again"})})
-
-    assert res.status_code == 200, res.text
-    assert res.json()["data"]["page"]["content"]["sections"][0]["content"]["values"] == {"title": "Hello again"}
+    res = owner.patch(page_url(page['id']), json={'content': _with(page, values={'title': 'Hello again'})})
+    assert_api_error(res, resource=RESOURCE, action='update', code='ADMIN_PAGE_UNDRAWN_CONTENT', status_code=422)
 
 
 @pytest.mark.parametrize("change", [{"source": "<section><p data-slot=\"title\" data-kind=\"text\"></p></section>"}, {"css": ":scope { gap: 1rem }"}])
 def test_an_owner_may_not_change_a_slot_sections_layout(operator_client: TestClient, db: Session, change: dict) -> None:
-    page = _slot_page(operator_client)
+    page = _slot_page(operator_client, db)
     owner = _owner(operator_client, db)
 
     res = owner.patch(page_url(page["id"]), json={"content": _with(page, **change)})
@@ -192,7 +190,7 @@ def test_an_owner_may_not_change_a_slot_sections_layout(operator_client: TestCli
 
 
 def test_an_owner_may_remove_a_slot_section(operator_client: TestClient, db: Session) -> None:
-    page = _slot_page(operator_client)
+    page = _slot_page(operator_client, db)
     owner = _owner(operator_client, db)
 
     res = owner.patch(page_url(page["id"]), json={"content": {"schema": "page.sections.v1", "sections": []}})
@@ -200,12 +198,12 @@ def test_an_owner_may_remove_a_slot_section(operator_client: TestClient, db: Ses
     assert res.status_code == 200, res.text
 
 
-def test_an_operator_may_change_a_slot_sections_layout(operator_client: TestClient) -> None:
-    page = _slot_page(operator_client)
+def test_operator_cannot_change_an_undrawn_legacy_layout(operator_client: TestClient, db: Session) -> None:
+    page = _slot_page(operator_client, db)
 
     res = operator_client.patch(page_url(page["id"]), json={"content": _with(page, css=":scope { gap: 1rem }")})
 
-    assert res.status_code == 200, res.text
+    assert_api_error(res, resource=RESOURCE, action='update', code='ADMIN_PAGE_UNDRAWN_CONTENT', status_code=422)
 
 
 # Built-in layouts: anyone may use them; the server fills in their HTML and CSS.
@@ -236,7 +234,12 @@ def test_a_built_in_layouts_html_cannot_be_replaced(admin_client: TestClient) ->
 def test_switching_layouts_keeps_the_values_that_still_fit(admin_client: TestClient) -> None:
     section = _builtin("slot_section.feature_split", values={"title": "Made by hand", "eyebrow": "Joyce Robins"})
     page = create_page(admin_client, {**page_payload("/story"), "content": {"schema": "page.sections.v1", "sections": [section]}})
-    switched = {**page["content"]["sections"][0], "layout": "slot_section.card_row"}
+    source = page['content']['sections'][0]
+    url = page_url(page['id'])
+    refused = {**source, 'layout': 'slot_section.text'}
+    assert admin_client.patch(url, json={'content': sections_content(refused)}).status_code == 422
+    assert admin_client.get(url).json()['data']['page']['content'] == page['content']
+    switched = _builtin('slot_section.text', values={'title': source['content']['values']['title']})
 
     res = admin_client.patch(page_url(page["id"]), json={"content": {"schema": "page.sections.v1", "sections": [switched]}})
 
@@ -245,7 +248,7 @@ def test_switching_layouts_keeps_the_values_that_still_fit(admin_client: TestCli
 
 
 def test_an_owner_may_not_turn_a_built_in_layout_into_a_custom_one(admin_client: TestClient) -> None:
-    page = create_page(admin_client, {**page_payload("/story"), "content": {"schema": "page.sections.v1", "sections": [_builtin("slot_section.card_row")]}})
+    page = create_page(admin_client, {**page_payload("/story"), "content": {"schema": "page.sections.v1", "sections": [_builtin("slot_section.text")]}})
     custom = {**page["content"]["sections"][0], "layout": "slot_section.custom"}
 
     res = admin_client.patch(page_url(page["id"]), json={"content": {"schema": "page.sections.v1", "sections": [custom]}})

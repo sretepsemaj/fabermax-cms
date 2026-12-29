@@ -9,7 +9,6 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import SiteConfig
 from app.models.footer import FooterSettings
 from app.schemas.export import (
     ExportPreflightResult,
@@ -21,6 +20,7 @@ from app.services.export.picture_first import draw_picture_first
 from app.services.export.snapshot import write_export_snapshot_files
 from app.services.site_config._serializers import serialize_site_config
 from app.services.site_config.commands import logo_media_resolver
+from app.services.site_config.queries import snapshot_config_row
 from app.services.site_import.apply.prepared import PreparedImport, prepare_import
 from app.services.site_import.apply.specs import ApplySpec
 from app.services.site_import.apply.visibility import (
@@ -46,9 +46,7 @@ def check_import(db: Session, spec: ApplySpec, fetcher: Fetcher, workspace: Path
         prepared = prepare_import(db, spec, fetcher, fresh=fresh, replace=replace,
                                   site_name=proposed["site_config"]["identity"]["site_name"] if proposed else None)
         site_id = active_site_id(db)
-        cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site_id))
-        if cfg is None:
-            raise ValueError("Picture First site settings are missing")
+        cfg = snapshot_config_row(db)
         footer = db.scalar(select(FooterSettings).where(FooterSettings.site_id == site_id))
         resolve_logo = logo_media_resolver(db)
         removed_keys = prepared.removed_media_keys

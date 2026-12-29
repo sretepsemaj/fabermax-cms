@@ -13,5 +13,5 @@ DES-PRT-1/2: `usesOwnLook` is the selection used both for drawing and for the li
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
-| `index.ts` | Current | DES-LOOK-1..3, DES-PKG-1, DES-PRT-1 | `usesOwnLook`, `ownLookCss`, `applyOwnLook`: select palette and local faces, assemble and apply the additive stylesheet |
+| `index.ts` | Current | DES-LOOK-1..3, DES-PKG-1, DES-PRT-1, DES-SET-3 | `usesOwnLook`, `ownLookCss`, `applyOwnLook`: select palette and local faces, assemble and apply the additive stylesheet |
 | `fonts.ts` | Current | DES-LOOK-2 | `fontResolver` binds the shared catalogue to a safe lookup by name, alias or stack |

@@ -215,7 +215,11 @@ def test_create_page_stores_valid_content_unchanged(
     page = create_page(admin_client, {**page_payload("/page", template=template), "content": content})
 
     expected = {**content, "show_page_header": True} if template in {"content", "contact"} else content
-    assert page["content"] == expected
+    if template == 'home':
+        # Built-in slots also carry server-compiled layout metadata.
+        assert page['content']['sections'][0]['content']['values'] == content['sections'][0]['content']['values']
+    else:
+        assert page["content"] == expected
 
 
 def test_create_page_rejects_misspelled_field(admin_client: TestClient) -> None:

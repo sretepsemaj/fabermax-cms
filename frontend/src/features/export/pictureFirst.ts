@@ -98,11 +98,21 @@ export async function drawPictureFirstExport(snapshot: ExportDrawingSnapshot, pa
     const result = await renderSitePage({ ...snapshot, path,
       page: publicPageHead({ site: snapshot.site, page: page?.published ? page : undefined, picture, galleryTitle: pictureGalleryTitle(snapshot.pages, picture), canonical }),
       href: fromSitePath, imageUrl: withBasePath });
-    if (result.kind === 'page') return result;
+    if (result.kind === 'page') return { status: result.status, html: localDemoDocument(result.html, canonical) };
     if (result.kind === 'classic') throw result.error;
     if (snapshot.pages.some(item => item.path === path && item.published) || (!page && picture) || galleryForAll(snapshot.pages, snapshot.media, path)) throw Error(`Required published address ${path} was not found by the Picture First renderer`);
-    return { html: pictureFirstExportNotFound(snapshot, path), status: 404 };
+    return { html: localDemoDocument(pictureFirstExportNotFound(snapshot, path), canonical), status: 404 };
   } catch (error) { throw new PictureFirstExportError(path, error, page); }
+}
+
+/** Private review metadata is export context, not part of the portable design. */
+function localDemoDocument(html: string, canonical: string): string {
+  if (process.env.CMS_LOCAL_DEMO !== 'true' || !process.env.CMS_EXPORT_SNAPSHOT_DIR) return html;
+  const migration = process.env.CMS_LOCAL_PREVIEW_KIND === 'migration';
+  const share = new URL(fromSitePath('/demo-assets/share.png'), canonical).href;
+  const metadata = `<meta name="robots" content="noindex,nofollow,noarchive"><meta name="format-detection" content="telephone=no,email=no,address=no"><meta property="og:image" content="${share}"><meta name="twitter:image" content="${share}">`;
+  const notice = migration ? 'Private migration study · Unapproved proposal · Enquiries disabled' : 'Fictional business · Original illustrations · No live enquiries';
+  return html.replace('</head>', metadata + '</head>').replace(/<body\b[^>]*>/i, body => body + `<aside>${notice}</aside>`);
 }
 
 export function exportDrawingSnapshot(): ExportDrawingSnapshot {
@@ -113,14 +123,13 @@ export function exportDrawingSnapshot(): ExportDrawingSnapshot {
  * @clause DES-ALL-4
  */
 export function exportNotFound(): Response {
-  return new Response(pictureFirstExportNotFound(exportDrawingSnapshot(), '/404.html'), {
+  return new Response(localDemoDocument(pictureFirstExportNotFound(exportDrawingSnapshot(), '/404.html'), process.env.CMS_EXPORT_SITE_URL!), {
     status: 404, headers: { 'content-type': 'text/html; charset=utf-8' },
   });
 }
 
 export async function checkPictureFirstSnapshot(routes?: Record<string, string>): Promise<PictureFirstExportIssue[]> {
   const snapshot = exportDrawingSnapshot();
-  if (snapshot.site.identity.page_design !== 'picture_first' || process.env.CMS_LOCAL_DEMO === 'true') return [];
   const issues: PictureFirstExportIssue[] = [];
   for (const path of requiredPictureFirstPaths(snapshot)) {
     try {

@@ -61,6 +61,8 @@ class PageSpec:
     source_seo_description: str = ""
     source_prose: str = ""
     picture_count: int = 0
+    # Original collection/gallery URL for replacement of its generated recipe leaves.
+    recipe_source_url: str = ""
 
 
 @dataclass

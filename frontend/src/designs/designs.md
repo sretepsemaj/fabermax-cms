@@ -14,7 +14,7 @@ The Picture First page designs, moved from the FaberMax CMS builder, draw a site
 for five screens: phone and tablet, each upright and sideways, and laptop. The builder's code as
 of commit `c8d7663` is the immutable comparison baseline;
 "as the builder did" below means that code. The public adapter consumes this package for
-explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
+every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 
 ## Contents
 
@@ -25,14 +25,14 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Templates](#templates) | DES-TPL-1, DES-TPL-2 | 2 Current |
 | [Picture page](#picture-page) | DES-PCE-1, DES-PCE-2, DES-PCE-3 | 3 Current |
 | [CMS data](#cms-data) | DES-CMS-1, DES-CMS-2, DES-CMS-3 | 3 Current |
-| [Site settings](#site-settings) | DES-SET-1, DES-SET-2 | 2 Planned |
+| [Site settings](#site-settings) | DES-SET-1, DES-SET-2 | 1 Planned, 1 Superseded |
 | [Pages from the CMS](#pages-from-the-cms) | DES-MAP-1, DES-MAP-2, DES-MAP-3, DES-TPL-3, DES-PAG-1 | 5 Current |
-| [The switch](#the-switch) | DES-SWT-1, DES-SWT-2 | 2 Planned |
+| [The switch](#the-switch) | DES-SWT-1, DES-SWT-2 | 2 Superseded |
 | [Mary dialled in](#mary-dialled-in) | DES-MAP-4, DES-TPL-4, DES-TPL-5, DES-PAG-2, DES-SWT-3 | 4 Current, 1 Superseded |
 | [Motion](#motion) | DES-MOT-1 | 1 Current |
-| [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Planned |
+| [One Picture First](#one-picture-first) | DES-OLD-1 | 1 Superseded |
 | [Header](#header) | DES-HDR-1 | 1 Current |
-| [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-CNT-3, DES-SID-1 | 3 Current, 1 Planned, 1 Superseded |
+| [About and Contact](#about-and-contact) | DES-SUB-1, DES-CNT-1, DES-CNT-2, DES-CNT-3, DES-SID-1 | 4 Current, 1 Superseded |
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
 | [Picture First everywhere](#picture-first-everywhere) | DES-ORD-1, DES-ALL-1, DES-ALL-2, DES-ALL-3, DES-ALL-4, DES-TPL-6 | 5 Current, 1 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
@@ -40,11 +40,12 @@ explicitly opted-in sites; ordinary visitor recovery is governed by DES-ALL-1.
 | [Links in text](#links-in-text) | DES-LNK-1 | 1 Current |
 | [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4, DES-GAL-5 | 3 Current |
 | [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
-| [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 1 Planned, 1 Current |
+| [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 2 Current |
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current, 1 Superseded |
-| [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 2 Current, 2 Planned |
+| [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 4 Current |
 | [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
+| [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4 | 4 Current |
 
 ## Screens
 
@@ -80,7 +81,7 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/templates
 **The pages look as the builder drew them.**
 Home, the gallery index, a gallery category, the story page and the contact page MUST keep the
 builder's render function names and parameters, and for the same input MUST produce the same HTML
-as the builder did, except for DES-HOM-1's explicitly selected own-picture mode and
+as the builder did except where a Current drawing clause expressly changes that output. These exceptions include DES-HOM-1's explicitly selected own-picture mode and
 DES-GAL-1's empty categories and name-only index entries, and where DES-TPL-2 says otherwise, for the gallery and Home motion
 that DES-MOT-1 changes, for the header logo and page-title sizes that DES-HDR-1 changes,
 for the sharedHeader ancestor-current marking of DES-SUB-1, for the story and contact changes
@@ -92,7 +93,7 @@ DES-TTL-1 additionally permits conditional
 hidden-heading presentation only when show_page_header is false; missing and true preserve
 all base document bytes, including styles and scripts, except for the independent own-picture
 and empty-gallery cases above. Featured Home, fully pictured indices and nonempty categories
-retain their complete pre-fab-fmcms-20 bytes, not merely style-stripped fingerprints.
+retain their complete pre-fab-fmcms-20 bytes for that change. Later changes to chrome, galleries, motion and stories are governed by their own clauses; removing the previous renderer changes none of Mary's complete documents (DES-ONE-3).
 CMS contact-template pages now use the same
 story drawing as content pages, preserving the saved order and page identity; the CMS contact
 template and choices remain. The public renderContentContact API remains supported, but is no
@@ -193,17 +194,7 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/cms.ts` `
 
 ### DES-SET-1
 
-**Each site chooses its page designs.**
-Every site MUST have a "Page designs" setting, Classic or Picture First, saved with the site's
-settings, chosen in the admin site page, and included in the public site settings and the visitor
-export. A site that never chose reads as Classic, and saving any other site setting MUST keep the
-choice as it was.
-
-*Why:* sites move to Picture First one at a time, each after the operator approves it.
-
-Settings preparation is built in backend identity schema/defaults/serialization and admin siteConfig types, normalization, controls and form parsing. Verification passed: 23 independent backend acceptance tests, 20 focused repository backend API/sites/export tests, 10 frontend node tests (including siteConfig and translator coverage), focused Ruff, Pyright and Astro check (zero errors). Another 46 affected admin settings/serializer tests passed. Most implementation is outside the documented source root `frontend/src/designs/`, so this is not Current evidence under the documentation standard. Visitor activation is deferred.
-
-Status: Planned
+Status: Superseded by [DES-ONE-1](#des-one-1) — there is no longer a choice of design: every site is drawn by Picture First.
 
 ### DES-SET-2
 
@@ -214,7 +205,7 @@ the Picture First designs draw it under the site name, and nothing when it is em
 *Why:* Picture First shows a short line such as "Pastels of New Mexico" that the CMS had nowhere to
 keep.
 
-Optional tagline storage, validation, admin editing and export transport are built alongside the page design settings. The portable `frontend/src/designs/picture-first/cms.ts` translator reads identity.tagline; node tests in `frontend/tests/designs/picture-first/cms.test.ts` passed for conflicting SEO and existing empty/nonempty skin behavior. Backend persistence and frontend siteConfig tests accompany this preparation. Most implementation is outside the documented source root `frontend/src/designs/`, preventing Current evidence here. Visitor activation is deferred.
+Optional tagline storage, validation, admin editing and export transport are built in the identity settings. The portable `frontend/src/designs/picture-first/cms.ts` translator reads identity.tagline; node tests in `frontend/tests/designs/picture-first/cms.test.ts` passed for conflicting SEO and existing empty/nonempty skin behavior. Backend persistence and frontend siteConfig tests accompany this preparation. Most implementation is outside the documented source root `frontend/src/designs/`, preventing Current evidence here. Visitor routing now follows DES-ONE-1.
 
 Status: Planned
 
@@ -236,19 +227,19 @@ uses the same story drawing with its ordered optional contact sections (DES-CON-
 CMS contact template. A missing public address gets the Picture First not-found page. A page
 the designs cannot draw faithfully is reported and gets its kept copy, or the Picture First
 not-found page when no copy is available (DES-ALL-1), never drawn with parts missing.
-The pure renderer retains kind: classic as a compatibility result for exempt consumers;
-ordinary visitors interpret it as a drawing failure, not permission to draw Classic.
+The pure renderer retains the internal kind: classic failure result. No consumer may treat
+it as a successful drawing. Preview draws the selected saved or validated unsaved revision.
 For ordinary visitors the internal page projection supplies published pages and a content-free
 marker for an unpublished requested address, so it takes precedence over a colliding picture.
 The browser-facing public page list still omits unpublished pages.
 Visitor snapshot exports instead use DES-ALL-4's shared drawing boundary: every required
-published address must draw, with no copy or Classic recovery. The public adapter's export
+published address must draw, without recovery from a kept copy. The public adapter's export
 branch and frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) are verified
 by `frontend/tests/features/export/picture-first.test.mjs`, including rejected-footer export failure and retained live/preview default-footer behavior; ordinary-live routing remains
 covered by the public copy/recovery regressions below. Export integration additionally spans
 `frontend/src/features/export`.
 
-*Why:* switching a site must give every one of its pages the new look, and must never lose content.
+*Why:* every public address needs a faithful drawing of its own content.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage` (portable routing results); frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse, visitor recovery); frontend/src/features/pages/public/api.ts (getCmsPages); frontend/src/features/pages/public/pictureFirstPages.ts (pictureFirstPages); backend/app/api/endpoints/internal/picture_first_copies.py (get_pages, copy_site) · Spans: `frontend/src/features/pages/public`, `backend/app/api`, `backend/app/models`, `backend/app/schemas`, `backend/app/services/cms_pages` · Verified by: backend/tests/api/endpoints/internal/test_picture_first_pages.py (real public filtering and content-free tenant-scoped reservation); `frontend/tests/features/pages/public/pictureFirst-regressions.test.mjs` (actual page loader, unpublished picture collision with stale copy); `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` (absence precedence, MappingError and exception recovery, exempt exports); `frontend/tests/designs/picture-first/picture-order.test.ts`; `frontend/tests/designs/picture-first/site.test.ts` "DES-MAP-1: Mary routing, Featured selection, menu covers and collection-aware pieces"; "DES-MAP-1 DES-MAP-2: explicit fallbacks and Home small libraries"; `frontend/tests/designs/picture-first/contact-sections.test.ts` (ordered contacts on both CMS page templates; unrelated validation retained); `frontend/tests/designs/picture-first/page-title.test.ts` verifies the saved title choice on content/contact and both gallery routes, with Home and pictures unchanged. `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-HOM-1 DES-MAP-1: first nonempty strip, independent fields, callbacks, links and immutable public photos" and "DES-GAL-1 DES-TTL-1: empty introductions, ordered name-only covers, all-empty and invalid references" verify the new branches, unchanged link precedence, publishing/menu order and immutable inputs. Additive diagnostic evidence: `frontend/tests/designs/picture-first/failure.test.ts` verifies that `renderSitePage` retains its kinds and exact compatibility reason strings while carrying the original structured `MappingError`; page-wide failures have no invented section. `frontend/tests/features/pages/public/pictureFirst-reasons.test.mjs` verifies that the actual visitor adapter retains this metadata without changing kept-response bytes or headers. DES-ALL-3 compatibility evidence: `frontend/src/designs/picture-first/site.ts` `renderSitePage` now consumes the shared legacy Home layout table, never the write projection. `frontend/tests/designs/picture-first/draws.test.ts` compares every successful published Mary page and picture's complete document with the frozen base routing/mapping reference, retaining SEO, order and link precedence.
 
@@ -316,52 +307,17 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/templates
 
 ### DES-SWT-1
 
-**A Picture First site's visitors see Picture First pages.**
-When a site's Page designs is Picture First, every public page MUST be served from the Picture
-First designs, both on the CMS and in the site's visitor export, with the page's search and
-sharing details in its head and every link and picture under the site's address prefix. For
-ordinary public requests, a drawing failure gets its kept copy or the Picture First not-found
-page; missing addresses get that 404 directly (DES-ALL-1). Demo visitors retain Classic gates.
-Admin previews and prerender/export builds do not access kept copies. Real visitor snapshot
-exports draw through DES-ALL-4's shared checker/response boundary and fail the whole export
-with named issues on any required-page failure. Missing addresses use Picture First 404;
-preview and unrelated prerender consumers retain their portable compatibility/null behavior.
-
-*Why:* switching a site is the point of the move; anything the new pages cannot show safely must
-still work.
-
-Implementation note: pictureFirstResponse and four public route branches connect explicitly
-opted-in sites; public-head.ts supplies pure metadata. DES-ALL-1 makes ordinary visitor recovery
-Current through explicit Spans. DES-ALL-4 now completes visitor snapshot export activation
-and failure policy; this work does not promote the broader switch rule or the unrelated
-zero-extra-load requirement in DES-SWT-2. Test coverage and real offline static export evidence
-are recorded in frontend/tests/README.md. No sites were switched.
-
-fab-fmcms-28 intentionally changes only picture title/description/share head values, verified against the prior head formula with every other document byte preserved in frontend/tests/features/pages/public/pictureFirst-seo.test.mjs; non-picture metadata and existing reference goldens remain unchanged.
-
-Status: Planned
+Status: Superseded by [DES-ONE-1](#des-one-1) — every site and every visitor, demo visitors included, now gets Picture First.
 
 ### DES-SWT-2
 
-**Classic sites do not change at all.**
-For a site whose Page designs is Classic, every public page and the visitor export MUST stay byte
-for byte what they are today, and the CMS MUST not load anything extra for them.
-
-*Why:* Wendy, Joyce and FaberMax stay as they are until each is moved on purpose.
-
-Implementation note: Classic markup is retained. The explicit picture-route exception adds
-one loadSiteConfig settings request, caught to null, and no new page/media-list requests for
-Classic. The zero-extra-load requirement remains unmet. The adapter is outside the documented
-source root. Test coverage and restored-base export comparison are recorded in
-frontend/tests/README.md. No sites were switched.
-
-Status: Planned
+Status: Superseded by [DES-ONE-1](#des-one-1) — no site stays on Classic; the operator decided to remove it.
 
 ## Mary dialled in
 
 ### DES-MAP-4
 
-Status: Superseded by [DES-ALL-1](#des-all-1)
+Status: Superseded by [DES-ALL-1](#des-all-1) — visitor failures use a kept drawing or the not-found page.
 
 ### DES-TPL-4
 
@@ -404,7 +360,7 @@ that page (or to the admin when there is no page to edit); visitors and the visi
 never get it. The bar and the room it keeps free come after the page, so the page still starts at
 the top of the screen.
 
-*Why:* Classic pages had this bar, and the operator edits while looking at the site.
+*Why:* the operator needs to reach the editor while looking at the site.
 
 The portable builder has no external runtime imports or I/O. Eligibility and insertion are owned
 by `frontend/src/features/pages/public/pictureFirst.ts`, outside this documented source root.
@@ -435,31 +391,7 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/motion/ha
 
 ### DES-OLD-1
 
-**The CMS carries one Picture First, and Classic is unchanged.**
-The earlier Classic-side picture-first look MUST be removed: the `slot_section.home_stage` layout,
-the `scenes` gallery style (`ImageScenes`), the `picture_first` design family and starter, the old
-skin source in `skins/picture-first/`, the Home and Scenes-only rules of
-`frontend/src/styles/skins/picture-first.css`, and the builder copy in `reference/`. Everything
-a live site stores or edits MUST keep working: the `picture_scenes` and `scroll_collection`
-layouts with their editors and styles, the `grid`, `drawer` and `flow` gallery styles, the shared
-screens, motion engine and scenes list, and `identity.page_design`. Classic pages MUST render as
-before.
-
-*Why:* no live site uses the old look, and two Picture Firsts in one CMS invite mistakes.
-
-Implementation note: the obsolete Classic opening layout, gallery renderer, family, starter,
-skin source and builder copy have been deleted, with their registry/schema entries and clock
-behavior. Shared Classic scene styles and scroll motion remain; the portable Picture First
-package and its tests are unchanged. The focused acceptance checks passed on a temporary copy:
-38 tests across `test_slot_layouts.py` (including the populated save/read regression),
-`test_outline.py`, `test_style_pages.py` and `services/export/test_picture_first.py`; the new
-Classic gallery registry/picker test and unchanged flow-compatibility test; retained CSS/motion,
-registry/schema and removal/reference checks; and Astro check with zero errors. Another 85
-focused starter, screen, scene-sheet/signoff and starter-import tests passed, as did Ruff,
-Pyright and the Astro build. Implementation and deletion evidence sit outside this documented
-source root, so this is not a Current claim.
-
-Status: Planned
+Status: Superseded by [DES-ONE-3](#des-one-3) — Classic itself is removed, not only its old picture-first look.
 
 ## Header
 
@@ -570,11 +502,11 @@ is an email address, a link is a safe link) and MUST refuse fields it does not k
 MUST offer a form with each of these fields, and the section is saved with the page's other
 sections, with no new database columns.
 
-*Why:* Mary's Contact page fell back to Classic when the operator moved one of its blocks; the
+*Why:* Mary's Contact page lost its intended drawing when the operator moved one of its blocks; the
 operator wants one simple contact section that can hold everything a contact page needs and sit
 wherever it is put.
 
-Status: Current · Implemented by: backend/app/cms/slot_layouts/templates/next_step/contact_visit.py (CONTACT_VISIT, optional slots and generated-form metadata); backend/app/schemas/page_content/slot_section.py (SlotSection.compile_layout, strict contact-only unknown-field and mailto/tel validation); backend/app/cms/slot_layouts/values.py (check_values, unchanged shared nested kind and safe-link validation); `frontend/src/designs/picture-first/sections.ts` `mapSections` (optional contacts retained in every saved position) · Spans: `backend/app/cms/slot_layouts`, `backend/app/schemas/page_content` · Verified by: backend/tests/schemas/page_content/test_contact_visit.py (temporary-database create/update/read, optional slot kinds and admin metadata, malformed/unknown/unsafe rejection, frozen d60c529 versus saved Classic Astro output including scoped CSS for all three variants); `frontend/tests/designs/picture-first/contact-sections.test.ts` (empty, populated and malformed nested values); `frontend/tests/designs/picture-first/picture-order.test.ts` (contact photos excluded from shared counts). Executed and passed; no new columns or contact form code. Additive diagnostic evidence: `frontend/tests/designs/picture-first/failure.test.ts` verifies saved section context on nested contact link failures, including absent IDs without fabrication. `frontend/tests/designs/picture-first/contact-sections.test.ts` retains every optional-field, unknown-field and security check. No backend validation, persistence or editor field requirement changed. DES-ALL-3 editor evidence: `frontend/tests/features/pages/admin/draws-editor.test.mjs` exercises recursively filtered controls, and backend/tests/services/cms_pages/test_draw_policy.py checks optional empty contacts and nested link/photo refusals at the raw write boundary. Existing schema/security tests remain in force; mapSections consumes only the compatibility table and the contact-sections tests retain all optional drawing behavior.
+Status: Current · Implemented by: backend/app/cms/slot_layouts/templates/next_step/contact_visit.py (CONTACT_VISIT, optional slots and generated-form metadata); backend/app/schemas/page_content/slot_section.py (SlotSection.compile_layout, strict contact-only unknown-field and mailto/tel validation); backend/app/cms/slot_layouts/values.py (check_values, unchanged shared nested kind and safe-link validation); `frontend/src/designs/picture-first/sections.ts` `mapSections` (optional contacts retained in every saved position) · Spans: `backend/app/cms/slot_layouts`, `backend/app/schemas/page_content` · Verified by: backend/tests/schemas/page_content/test_contact_visit.py (temporary-database create/update/read, optional slot kinds and admin metadata, malformed/unknown/unsafe rejection, saved values and variant round trips from the d60c529 slot definition); `frontend/tests/designs/picture-first/contact-sections.test.ts` (empty, populated and malformed nested values); `frontend/tests/designs/picture-first/picture-order.test.ts` (contact photos excluded from shared counts). Executed and passed; no new columns or contact form code. Additive diagnostic evidence: `frontend/tests/designs/picture-first/failure.test.ts` verifies saved section context on nested contact link failures, including absent IDs without fabrication. `frontend/tests/designs/picture-first/contact-sections.test.ts` retains every optional-field, unknown-field and security check. No backend validation, persistence or editor field requirement changed. DES-ALL-3 editor evidence: `frontend/tests/features/pages/admin/draws-editor.test.mjs` exercises recursively filtered controls, and backend/tests/services/cms_pages/test_draw_policy.py checks optional empty contacts and nested link/photo refusals at the raw write boundary. Existing schema/security tests remain in force; mapSections consumes only the compatibility table and the contact-sections tests retain all optional drawing behavior.
 
 ### DES-CON-2
 
@@ -616,39 +548,36 @@ fifth be added, and the backend MUST refuse to save one with a message saying so
 fails to draw because of either. A picture section MAY stand on its own, with no heading and
 no words; a picture section with a heading MUST still have words.
 
-*Why:* a moved site keeps its pages as they were, and text before a picture today sends the whole
-page to Classic; four pictures is plenty for a content page, but the limit must be kept where the
+*Why:* a moved site keeps its pages as they were, and changing the order must not prevent drawing.
+Four pictures is plenty for a content page, but the limit must be kept where the
 page is edited, not discovered by visitors.
 
 A picture section is each part mapped to story.sections, including every picture_scenes part
 and supported feature_split, image_link_text and pictured content_hero sections. Contact photos
 count zero. Existing over-limit pages remain editable when the saved count does not increase;
 new excess is refused before mutation with the plain message "A page can have at most four
-picture sections; this page has N." Classic, missing-design sites and other page kinds are unchanged.
+picture sections; this page has N." This limit applies to story pages on every site, regardless of stored design.
 The editor reuses the single feature-level site configuration load, disables picture choices and
 scene additions at capacity, and guards whole-page changes including photo and layout edits.
 Natural-order output remains byte-identical; order is supplied only when text precedes a picture.
 
-Status: Current · Implemented by: backend/app/services/cms_pages/_picture_sections.py (count_picture_sections); backend/app/services/cms_pages/_picture_limit.py (check_picture_limit_db); backend/app/services/cms_pages/commands.py (build_page_row_db, create_admin_page_db, update_admin_page_db); `frontend/src/designs/picture-first/sections.ts` `mapSections`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; frontend/src/features/pages/sections/core/pictureSections.ts (countPictureSections, pictureChoice); frontend/src/features/pages/sections/admin/editor/pictureLimit.ts (refreshPictureLimit, pictureIncreaseAllowed); frontend/src/features/pages/sections/admin/editor/init.ts (sync and guarded additions); frontend/src/features/pages/sections/admin/editor/picker.ts; frontend/src/features/pages/sections/admin/editor/slot.ts; frontend/src/features/pages/sections/admin/PageSectionsEditor.astro; frontend/src/features/pages/admin/components/editPage/EditPage.astro (existing single settings load); frontend/src/features/pages/admin/components/editPage/PageContentSection.astro (existing eligibility handoff) · Spans: `frontend/src/features/pages`, `backend/app/services/cms_pages` · Verified by: `frontend/tests/designs/picture-first/picture-order.test.ts` (both templates and mapper branches, shared examples, four/five and full-document base goldens); `frontend/tests/features/pages/admin/picture-limit-editor.test.ts` (actual compiled EditPage in Chromium, Show all, scene capacity, guards, removal/undo, contact-photo exclusion, legacy editing and Classic); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (both interleaved templates in the exact five-size/two-motion matrix, local images, dense-scroll visibility, no overlap/overflow, opacity and no-script reachability); backend/tests/services/cms_pages/test_picture_sections.py (shared examples, temporary-database API and service boundaries, atomic refusal, effective updates, repair exception, Classic and tenant isolation). Goldens were captured from the untouched supplied base before implementation, with provenance in frontend/tests/designs/fixtures/picture-order-base/provenance.json; no candidate output was recaptured. Additive diagnostic evidence: `frontend/tests/designs/picture-first/failure.test.ts` verifies fifth-picture and scene-overflow metadata without relaxing the four-picture guard. `frontend/tests/features/pages/admin/picture-limit-editor.test.ts` was rerun with an offline public-data backend for the new Picture First-only diagnostics; its real controls, guarded edits, undo and legacy/Classic assertions remain intact. `frontend/tests/designs/picture-first/picture-order.test.ts` retains the original complete-document goldens. DES-ALL-3 integration evidence: `frontend/tests/features/pages/admin/picture-limit-editor.test.ts` retains every capacity, guarded-operation, undo, legacy and Classic assertion, now requiring Show all only for Classic. backend/tests/services/cms_pages/test_picture_sections.py seeds legacy Home/media before opting in, retaining its original counting and template-change assertions. The new recursive controls run through the same whole-page picture guard.
+Status: Current · Implemented by: backend/app/services/cms_pages/_picture_sections.py (count_picture_sections); backend/app/services/cms_pages/_picture_limit.py (check_picture_limit_db); backend/app/services/cms_pages/commands.py (build_page_row_db, create_admin_page_db, update_admin_page_db); `frontend/src/designs/picture-first/sections.ts` `mapSections`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; frontend/src/features/pages/sections/core/pictureSections.ts (countPictureSections, pictureChoice); frontend/src/features/pages/sections/admin/editor/pictureLimit.ts (refreshPictureLimit, pictureIncreaseAllowed); frontend/src/features/pages/sections/admin/editor/init.ts (sync and guarded additions); frontend/src/features/pages/sections/admin/editor/picker.ts; frontend/src/features/pages/sections/admin/editor/slot.ts; frontend/src/features/pages/sections/admin/PageSectionsEditor.astro; frontend/src/features/pages/admin/components/editPage/EditPage.astro (existing single settings load); frontend/src/features/pages/admin/components/editPage/PageContentSection.astro (existing eligibility handoff) · Spans: `frontend/src/features/pages`, `backend/app/services/cms_pages` · Verified by: `frontend/tests/designs/picture-first/picture-order.test.ts` (both templates and mapper branches, shared examples, four/five and full-document base goldens); `frontend/tests/features/pages/admin/picture-limit-editor.test.ts` (actual compiled EditPage in Chromium, filtered choices, scene capacity, guards, removal/undo, contact-photo exclusion and legacy editing); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (both interleaved templates in the exact five-size/two-motion matrix, local images, dense-scroll visibility, no overlap/overflow, opacity and no-script reachability); backend/tests/services/cms_pages/test_picture_sections.py (shared examples, temporary-database API and service boundaries, atomic refusal, effective updates, repair exception and tenant isolation). Goldens were captured from the untouched supplied base before implementation, with provenance in frontend/tests/designs/fixtures/picture-order-base/provenance.json; no candidate output was recaptured. Additive diagnostic evidence: `frontend/tests/designs/picture-first/failure.test.ts` verifies fifth-picture and scene-overflow metadata without relaxing the four-picture guard. `frontend/tests/features/pages/admin/picture-limit-editor.test.ts` was rerun with an offline public-data backend for the new Picture First-only diagnostics; its real controls, guarded edits, undo and legacy saved-value assertions remain intact. `frontend/tests/designs/picture-first/picture-order.test.ts` retains the original complete-document goldens. DES-ALL-3 integration evidence: `frontend/tests/features/pages/admin/picture-limit-editor.test.ts` checks capacity, guarded operations, undo and the absence of Show all regardless of the stored design. backend/tests/services/cms_pages/test_picture_sections.py seeds legacy Home/media, retaining its original counting and template-change assertions. The new recursive controls run through the same whole-page picture guard.
 
 ### DES-ALL-1
 
-**A Picture First site never shows a Classic page; visitors get the last good version.**
-Every published page and picture page of a Picture First site MUST be drawn in Picture First,
-never in Classic. Each time a page is drawn successfully, a copy of it MUST be kept in the
+**Visitors get the last good Picture First drawing.**
+Every published page and picture page MUST be drawn in Picture First. Each time a page is drawn successfully, a copy of it MUST be kept in the
 database, one per site and address, so it survives deploys and is in the nightly backup. When a
 page cannot be drawn, visitors MUST get its kept copy; a page with no kept copy is not found.
-Classic sites are unchanged (DES-SWT-2).
 
-*Why:* moving one block on Mary's Contact page silently drew that page in Classic, so her site
-showed two looks; the five screens matter more than any one page's content.
+*Why:* moving one block on Mary's Contact page once changed its look. A drawing failure must not change the design.
 
 This item covers ordinary public visitors, including site members; it excludes demo gates,
-admin previews, prerender/export builds and the admin from kept-copy access. Previews and
-unrelated prerender consumers retain the portable renderer result contract, including
-kind: classic and not_found, and null compatibility behavior. Real visitor snapshot exports
+admin previews, prerender/export builds and the admin from visitor copy access. Demo and
+Preview requests draw with Picture First; on failure they return not-found without using a
+copy. The portable failure result does not authorize another drawing. Snapshot exports
 instead fail closed under DES-ALL-4: every required published address must draw, never use a
-copy, and never fall through to Classic; genuinely missing addresses get Picture First 404.
+copy; genuinely missing addresses get Picture First 404.
 Successful visitor HTML is stored before member-bar insertion, asynchronously with bounded
 network waits. Copies live in the existing database/backup, not a filesystem or process cache.
 Identical hashes cause no rewrite; the process cache only deduplicates successful saves.
@@ -657,16 +586,15 @@ reverse network completion cannot leave an older copy behind a successful-hash c
 The internal page-list projection returns published pages plus only a boolean indicating an
 unpublished requested address. The server adapter turns that boolean into a content-free
 unpublished marker; no unpublished ID, title, navigation, timestamps or content is returned.
-Public page-list semantics remain unchanged. This boundary uses the same host/design/path
-guards as copies and is not accessed by demo, Classic, preview or export callers.
+Public page-list semantics remain unchanged. This boundary uses the same host/path
+guards as copies and is not accessed by demo, preview or export callers.
 Known unpublished/deleted/missing addresses never resurrect a stale copy; inability to load
 pages/media is a failure, not proof of deletion. Copy responses are 200 HTML with
 X-Picture-First-Copy set to drawn_at. A missing/unreadable copy gets the portable Picture First
-404; if its drawing fails too, a minimal plain HTML 404 is the last resort. No Classic drawing
-is used. The internal host-scoped HTTP boundary is outside /api and accepts no browser/admin
+404; if its drawing fails too, a minimal plain HTML 404 is the last resort. The internal host-scoped HTTP boundary is outside /api and accepts no browser/admin
 credentials; unknown/unserved hosts are rejected before permissive public host resolution.
 
-Status: Current · Implemented by: backend/app/models/picture_first_page_copy.py (PictureFirstPageCopy); backend/app/models/__init__.py (model registration); backend/app/db/migrations/versions/20261212_0018_picture_first_page_copies.py (upgrade, downgrade; SQLite copy-only delete trigger preserves cascade on existing connections); backend/app/services/picture_first_copies.py (save_copy, read_copy); backend/app/schemas/picture_first_copies.py (CopyPath, CopyWrite, CopyRead, PictureFirstPagesRead, check_site_path, check_html); backend/app/api/endpoints/internal/picture_first_copies.py (copy_site, put_copy, get_copy, get_pages); backend/app/main.py (app.include_router); frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/features/pages/public/pictureFirstCopies.ts (pictureFirstCopies, serialized writes); frontend/src/features/pages/public/api.ts (getCmsPages, ordinary SSR projection selection); frontend/src/features/pages/public/pictureFirstPages.ts (pictureFirstPages, bounded host-only page projection); `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound`; frontend/src/pages/index.astro, frontend/src/pages/[...path].astro, frontend/src/pages/[collection]/[category]/index.astro and frontend/src/pages/[collection]/[category]/[slug].astro (existing early-response branches) · Spans: `backend/app`, `backend/app/models`, `backend/app/db/migrations`, `backend/app/services`, `backend/app/schemas`, `backend/app/api`, `frontend/src/features/pages/public`, `frontend/src/features/pages/core`, `frontend/src/features/media/public`, `frontend/src/features/footer/public`, `frontend/src/features/siteConfig/core`, `frontend/src/lib`, `frontend/src/pages` · Verified by: backend/tests/db/migrations/test_picture_first_page_copies.py (disposable upgrade/downgrade/re-upgrade); backend/tests/models/test_picture_first_page_copy.py (unique key and cascade); backend/tests/services/test_picture_first_copies.py (digest, non-rewrite audit, replacement, restarted session, concurrent upserts and tenant isolation); backend/tests/api/endpoints/internal/test_picture_first_copies.py (both endpoints, registered/forwarded hosts, strict refusals and no /api routes); backend/tests/api/endpoints/internal/test_picture_first_pages.py (real public-list omission, redacted unpublished precedence, tenant isolation and internal guards); `frontend/tests/features/pages/public/pictureFirst-regressions.test.mjs` (actual page API loader, colliding picture/stale-copy refusal, exemptions and adversarial save ordering); `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` (fake backend, nonblocking saves and retry, failure recovery, known absence and exclusions); `frontend/tests/features/pages/public/pictureFirst.test.ts` (four early branches and exempt compatibility); `frontend/tests/designs/picture-first/not-found-screens.test.mjs` (real Chromium, five exact screens and both motion settings); `frontend/tests/designs/picture-first/not-found.test.ts` (escaping, prefixes, logo/footer settings and immutable/empty inputs); `frontend/tests/designs/picture-first/package.test.ts` (portable imports); Astro check and build. Additive diagnostic evidence: `frontend/tests/features/pages/public/pictureFirst-reasons.test.mjs` proves a single sanitized structured failure line and byte-identical kept HTML/status/date header through the real mapper and public adapter, with no diagnostic writes. `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` and `frontend/tests/features/pages/public/pictureFirst-regressions.test.mjs` retain all absence precedence, member bar, save ordering/deduplication, retry/timeout and exempt-consumer assertions; their stubbed classic result now includes the original error, matching the additive portable contract. No public diagnostic fetch was added. DES-ALL-4 evidence: `frontend/tests/features/export/picture-first.test.mjs` verifies real snapshot drawing/failure/absence and no CMS/copy/admin access; `frontend/tests/features/pages/public/pictureFirst.test.ts` and `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` now require structured export failures while retaining preview/demo and all ordinary-live assertions. The shared export helper is `frontend/src/features/export/pictureFirst.ts` `drawPictureFirstExport`; additional Spans: `frontend/src/features/export`. The rejected-footer regression in `frontend/tests/features/export/picture-first.test.mjs` compares complete live and preview documents with successful default-footer loads: their behavior is unchanged, while visitor exports throw.
+Status: Current · Implemented by: backend/app/models/picture_first_page_copy.py (PictureFirstPageCopy); backend/app/models/__init__.py (model registration); backend/app/db/migrations/versions/20261212_0018_picture_first_page_copies.py (upgrade, downgrade; SQLite copy-only delete trigger preserves cascade on existing connections); backend/app/services/picture_first_copies.py (save_copy, read_copy); backend/app/schemas/picture_first_copies.py (CopyPath, CopyWrite, CopyRead, PictureFirstPagesRead, check_site_path, check_html); backend/app/api/endpoints/internal/picture_first_copies.py (copy_site, put_copy, get_copy, get_pages); backend/app/main.py (app.include_router); frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/features/pages/public/pictureFirstCopies.ts (pictureFirstCopies, serialized writes); frontend/src/features/pages/public/api.ts (getCmsPages, ordinary SSR projection selection); frontend/src/features/pages/public/pictureFirstPages.ts (pictureFirstPages, bounded host-only page projection); `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound`; frontend/src/pages/index.astro, frontend/src/pages/[...path].astro, frontend/src/pages/[collection]/[category]/index.astro and frontend/src/pages/[collection]/[category]/[slug].astro (terminal Picture First routes) · Spans: `backend/app`, `backend/app/models`, `backend/app/db/migrations`, `backend/app/services`, `backend/app/schemas`, `backend/app/api`, `frontend/src/features/pages/public`, `frontend/src/features/pages/core`, `frontend/src/features/media/public`, `frontend/src/features/footer/public`, `frontend/src/features/siteConfig/core`, `frontend/src/lib`, `frontend/src/pages` · Verified by: backend/tests/db/migrations/test_picture_first_page_copies.py (disposable upgrade/downgrade/re-upgrade); backend/tests/models/test_picture_first_page_copy.py (unique key and cascade); backend/tests/services/test_picture_first_copies.py (digest, non-rewrite audit, replacement, restarted session, concurrent upserts and tenant isolation); backend/tests/api/endpoints/internal/test_picture_first_copies.py (both endpoints, registered/forwarded hosts, strict refusals and no /api routes); backend/tests/api/endpoints/internal/test_picture_first_pages.py (real public-list omission, redacted unpublished precedence, tenant isolation and internal guards); `frontend/tests/features/pages/public/pictureFirst-regressions.test.mjs` (actual page API loader, colliding picture/stale-copy refusal, exemptions and adversarial save ordering); `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` (fake backend, nonblocking saves and retry, failure recovery, known absence and exclusions); `frontend/tests/features/pages/public/pictureFirst.test.ts` (four terminal routes and fail-closed context matrix); `frontend/tests/designs/picture-first/not-found-screens.test.mjs` (real Chromium, five exact screens and both motion settings); `frontend/tests/designs/picture-first/not-found.test.ts` (escaping, prefixes, logo/footer settings and immutable/empty inputs); `frontend/tests/designs/picture-first/package.test.ts` (portable imports); Astro check and build. Additive diagnostic evidence: `frontend/tests/features/pages/public/pictureFirst-reasons.test.mjs` proves a single sanitized structured failure line and byte-identical kept HTML/status/date header through the real mapper and public adapter, with no diagnostic writes. `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` and `frontend/tests/features/pages/public/pictureFirst-regressions.test.mjs` retain all absence precedence, member bar, save ordering/deduplication, retry/timeout and exempt-consumer assertions; their stubbed classic result now includes the original error, matching the additive portable contract. No public diagnostic fetch was added. DES-ALL-4 evidence: `frontend/tests/features/export/picture-first.test.mjs` verifies real snapshot drawing/failure/absence and no CMS/copy/admin access; `frontend/tests/features/pages/public/pictureFirst.test.ts` and `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` now require structured export failures while retaining preview/demo and all ordinary-live assertions. The shared export helper is `frontend/src/features/export/pictureFirst.ts` `drawPictureFirstExport`; additional Spans: `frontend/src/features/export`. The rejected-footer regression in `frontend/tests/features/export/picture-first.test.mjs` compares complete live and preview documents with successful default-footer loads: their behavior is unchanged, while visitor exports throw.
 
 ### DES-ALL-2
 
@@ -676,22 +604,21 @@ section and the reason. The page's editor in the admin MUST show the same reason
 and the date of the copy visitors are getting (or that they get "not found"), and the admin's
 Pages list MUST mark the page until it draws again.
 
-*Why:* today the only trace is one log line, "Picture First rendering failed; using Classic.",
-naming nothing; the owner must be able to see and fix the page.
+*Why:* a generic failure log does not tell the owner which edit will fix the page.
 
 `MappingError` adds optional pagePath, sectionPosition (the one-based CMS section), saved sectionId and reasonCode. Nested validators keep their technical messages and validation decisions; `renderSitePage` preserves the classic compatibility result and reason while returning the original error. Unknown/programming failures remain separate and receive generic owner wording. The portable formatter uses a supplied admin label, never a technical layout key or saved ID. The public adapter carries metadata into its existing sanitized one-line recovery log, without new requests, copy writes or visitor-output changes.
 
-Only Picture First published pages receive server-side admin diagnostics. EditPage reuses its existing settings load, supplied slot-layout labels and saved page, loading full public pages/media/footer rather than picker records or thumbnails. A failed draw shows escaped technical details and only the date from an existing copy read through the server-origin, host-forwarded copy boundary; kept HTML is never inserted. Failed copy lookup has no invented date. Drafts are not diagnosed. The Pages screen gates once on settings, reuses its full pages prop, shares rendering dependencies and label loading per request, and draws each published page once; marks are recomputed on the next load. Classic, missing and unknown designs do no diagnostic I/O. No diagnostic status is persisted and no diagnostic endpoint or backend persistence is introduced.
+All published pages receive server-side admin diagnostics. EditPage reuses its existing settings load, supplied slot-layout labels and saved page, loading full public pages/media/footer rather than picker records or thumbnails. A failed draw shows escaped technical details and only the date from an existing copy read through the server-origin, host-forwarded copy boundary; kept HTML is never inserted. Failed copy lookup has no invented date. Drafts are not diagnosed. The Pages screen gates once on settings, reuses its full pages prop, shares rendering dependencies and label loading per request, and draws each published page once; marks are recomputed on the next load. Historical design settings do not affect diagnostics. No diagnostic status is persisted and no diagnostic endpoint or backend persistence is introduced.
 DES-ALL-4 reuses the same owner formatter and structured MappingError fields in export issues,
 with known local admin labels and no label/network requests; unknown failures have only the
 generic owner sentence and their technical message.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/page-photos.ts` `MappingError`, `pagePhotos`; `frontend/src/designs/picture-first/failure.ts` `ownerFailureMessage`; `frontend/src/designs/picture-first/sections.ts` `mapSections`, `sectionsOf`, `mappedLink`; `frontend/src/designs/picture-first/home-photos.ts` `homePhotos`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`, `SitePageResult`; frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/features/pages/public/pictureFirstCopies.ts (copyFailure); frontend/src/features/pages/admin/ssr/drawing.ts (editorDrawingNotice, pageDrawingFailures, drawingSnapshot); frontend/src/features/pages/admin/components/editPage/EditPage.astro; frontend/src/features/pages/admin/components/createPage/CreatePage.astro; frontend/src/features/pages/admin/components/createPage/PageListSection.astro · Spans: `frontend/src/features/pages/public`, `frontend/src/features/pages/admin` · Verified by: `frontend/tests/designs/picture-first/failure.test.ts` (every formatter code, unknown errors, legacy constructor/messages, structured cloned-Mary failures, nested context, Home/page-level failures and unexpected callback propagation); `frontend/tests/features/pages/public/pictureFirst-reasons.test.mjs` (real mapper/adapter, cleaned structured fields, single-line logging, unchanged kept response and no writes); `frontend/tests/features/pages/admin/drawing-notices.test.mjs` (real compiled EditPage/CreatePage/PageListSection in Chromium with fake backend, kept timestamp/no-copy/failed-copy/editor repair, public media rather than thumbnails, generic backend errors, escaped keyboard-accessible details, Classic/unknown/draft exclusions, list repair, shared loading, exact draw counts, preserved forms/row links/notices/menu, no browser diagnostic I/O or kept HTML/script insertion); `frontend/tests/features/pages/admin/page-title-editor.test.ts`; `frontend/tests/features/pages/admin/picture-limit-editor.test.ts`; existing named public copy/recovery and portable compatibility tests. Astro check and frontend build verify the feature boundary. DES-ALL-3 integration evidence: the same EditPage settings result now also gates drawing-aware content controls. `frontend/tests/features/pages/admin/drawing-notices.test.mjs` retains the notice/load-count/repair/Classic assertions; `frontend/tests/designs/picture-first/failure.test.ts` retains original error messages and metadata after extracting compatibility tables. No diagnostic request, notice wording or visitor recovery changed. DES-ALL-4 implementation/evidence: `frontend/src/features/export/pictureFirst.ts` `PictureFirstExportError` carries the same metadata and formatter into the checker and build marker; `frontend/tests/features/export/picture-first.test.mjs` checks two named Mary failures and exact checker/response issue parity; backend/tests/services/export/test_picture_first_export.py checks validation and ExportRun conversion before log truncation. Additional Spans: `frontend/src/features/export`, `backend/app/services/export`. The existing failure.test.ts and pictureFirst-reasons.test.mjs regressions were rerun unchanged. The rejected-footer regression in `frontend/tests/features/export/picture-first.test.mjs` verifies the exact generic owner sentence, technicalMessage and build marker without invented section metadata.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/page-photos.ts` `MappingError`, `pagePhotos`; `frontend/src/designs/picture-first/failure.ts` `ownerFailureMessage`; `frontend/src/designs/picture-first/sections.ts` `mapSections`, `sectionsOf`, `mappedLink`; `frontend/src/designs/picture-first/home-photos.ts` `homePhotos`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`, `SitePageResult`; frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/features/pages/public/pictureFirstCopies.ts (copyFailure); frontend/src/features/pages/admin/ssr/drawing.ts (editorDrawingNotice, pageDrawingFailures, drawingSnapshot); frontend/src/features/pages/admin/components/editPage/EditPage.astro; frontend/src/features/pages/admin/components/createPage/CreatePage.astro; frontend/src/features/pages/admin/components/createPage/PageListSection.astro · Spans: `frontend/src/features/pages/public`, `frontend/src/features/pages/admin` · Verified by: `frontend/tests/designs/picture-first/failure.test.ts` (every formatter code, unknown errors, legacy constructor/messages, structured cloned-Mary failures, nested context, Home/page-level failures and unexpected callback propagation); `frontend/tests/features/pages/public/pictureFirst-reasons.test.mjs` (real mapper/adapter, cleaned structured fields, single-line logging, unchanged kept response and no writes); `frontend/tests/features/pages/admin/drawing-notices.test.mjs` (real compiled EditPage/CreatePage/PageListSection in Chromium with fake backend, kept timestamp/no-copy/failed-copy/editor repair, public media rather than thumbnails, generic backend errors, escaped keyboard-accessible details, published-page diagnostics and draft exclusions, list repair, shared loading, exact draw counts, preserved forms/row links/notices/menu, no browser diagnostic I/O or kept HTML/script insertion); `frontend/tests/features/pages/admin/page-title-editor.test.ts`; `frontend/tests/features/pages/admin/picture-limit-editor.test.ts`; existing named public copy/recovery and portable compatibility tests. Astro check and frontend build verify the feature boundary. DES-ALL-3 integration evidence: the same EditPage settings result now also gates drawing-aware content controls. `frontend/tests/features/pages/admin/drawing-notices.test.mjs` retains the notice, load-count and repair assertions; `frontend/tests/designs/picture-first/failure.test.ts` retains original error messages and metadata after extracting compatibility tables. No diagnostic request, notice wording or visitor recovery changed. DES-ALL-4 implementation/evidence: `frontend/src/features/export/pictureFirst.ts` `PictureFirstExportError` carries the same metadata and formatter into the checker and build marker; `frontend/tests/features/export/picture-first.test.mjs` checks two named Mary failures and exact checker/response issue parity; backend/tests/services/export/test_picture_first_export.py checks validation and ExportRun conversion before log truncation. Additional Spans: `frontend/src/features/export`, `backend/app/services/export`. The existing failure.test.ts and pictureFirst-reasons.test.mjs regressions were rerun unchanged. The rejected-footer regression in `frontend/tests/features/export/picture-first.test.mjs` verifies the exact generic owner sentence, technicalMessage and build marker without invented section metadata.
 
 ### DES-ALL-3
 
 **The admin offers only what Picture First draws.**
-On a Picture First site, the admin MUST offer, for each kind of page, only the sections and
+On every site, the admin MUST offer, for each kind of page, only the sections and
 fields Picture First draws on that page, and the backend MUST refuse any other on save. Home
 offers only what Home draws: its own pictures or the Featured ones, and its one link.
 
@@ -699,21 +626,21 @@ offers only what Home draws: its own pictures or the Featured ones, and its one 
 draws, so edits there silently change nothing; preventing such content keeps DES-ALL-1's kept
 copies for true accidents.
 
-The shared draws.json describes both unchanged rendering compatibility and strict new-write capabilities. The renderer consumes only the compatibility tables: no projection runs over public input. Home's old collection/portrait sections and first-top-level-link precedence still draw exactly as before. New Home content offers one effective Photos strip (photo, title and label) and one site-path action; Featured needs no section. Content/contact keep supported typed sections and recursively drawn scene/question/contact/link fields, with text-only conditional refusals. Media offers heading, intro and the title toggle, not Classic source/display/link controls.
+The shared draws.json describes both unchanged rendering compatibility and strict new-write capabilities. The renderer consumes only the compatibility tables: no projection runs over public input. Home's old collection/portrait sections and first-top-level-link precedence still draw exactly as before. New Home content offers one effective Photos strip (photo, title and label) and one site-path action; Featured needs no section. Content/contact keep supported typed sections and recursively drawn scene/question/contact/link fields, with text-only conditional refusals. Media offers heading, intro, header links, opening view and the title toggle.
 
-The editor reuses the existing settings load, removes Picture First's Show all/custom/older-group escape hatches, filters layout switches and recursive list/image/link controls, and projects supported sections on submission. Unsupported sections remain read-only opaque items with Remove and Undo, not converted or silently discarded. Classic forms and serialized values are unchanged. Transport identity, settings, schema, compiler metadata and image/link addressing remain schema-owned; tolerated default objects and compatibility-only aliases are explicit in the shared description.
+The editor reuses the existing settings load, removes Picture First's Show all/custom/older-group escape hatches, filters layout switches and recursive list/image/link controls, and writes editable values back over the saved section, retaining unoffered fields. Unsupported sections remain read-only opaque items with Remove and Undo, not converted or silently discarded. Stored legacy sections retain their serialized values. Transport identity, settings, schema, compiler metadata and image/link addressing remain schema-owned; tolerated default objects and compatibility-only aliases are explicit in the shared description.
 
-The tenant-aware service checks raw submitted values before compilation can strip them, and checks effective/default/template-change content before mutation. Normal schema, security, layout-ownership and picture-limit checks still apply. Stored violations are grandfathered by exact occurrence, identity, type/layout, field and value, not a blanket exemption or count budget. Reordering/removal and edits to drawn parts remain possible; existing populated Home choice occurrences are retained across reorders, including editing Mary's saved CTA action, without allowing another shadowed action or photo source. Whenever submitted Home choices exceed the normal single-choice capacity, every populated occurrence, including the first, must match a saved identity/type/layout/field occurrence; prepending a new choice cannot displace the effective one into a grandfathered shadow. Undrawn values are not automatically repaired in storage. Empty/reset Picture First section pages start empty rather than receiving Classic starter sections.
+The tenant-aware service checks raw submitted values before compilation can strip them, and checks effective/default/template-change content before mutation. Normal schema, security, layout-ownership and picture-limit checks still apply. Stored violations are grandfathered by exact occurrence, identity, type/layout, field and value, not a blanket exemption or count budget. Reordering/removal and edits to drawn parts remain possible; existing populated Home choice occurrences are retained across reorders, including editing Mary's saved CTA action, without allowing another shadowed action or photo source. Whenever submitted Home choices exceed the normal single-choice capacity, every populated occurrence, including the first, must match a saved identity/type/layout/field occurrence; prepending a new choice cannot displace the effective one into a grandfathered shadow. Undrawn values are not automatically repaired in storage. New or reset section pages start empty rather than receiving undrawn starter sections.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/draws.ts` `pictureFirstDraws`, `sectionDraws`, `projectDrawn`, `projectSection`, `projectMedia`; `frontend/src/designs/picture-first/sections.ts` `mapSections`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; frontend/src/features/pages/admin/components/editPage/EditPage.astro and PageContentSection.astro (single flag handoff); frontend/src/features/pages/sections/admin/PageSectionsEditor.astro and editor/init.ts, cards.ts, picker.ts, slot.ts, slotLink.ts, read.ts, drawPolicy.ts (recursive controls, opaque legacy items, serialization and Home capacity); frontend/src/features/pages/templates/media/admin/templateEditor.astro, pageHeaderEditor.astro and json/readImageJson.ts (media projection); backend/app/cms/picture_first_draws.py (DRAWS, byte-mirrored package resource); backend/app/services/cms_pages/_draw_policy.py (check_draw_policy_db, default_draw_content_db, _home_choices, _new_home_choices); backend/app/services/cms_pages/commands.py (build_page_row_db, create_admin_page_db, update_admin_page_db) · Spans: `frontend/src/features/pages`, `backend/app/cms`, `backend/app/services/cms_pages` · Verified by: `frontend/tests/designs/picture-first/draws.test.ts` (exact JSON parity, projection/compatibility separation, immutable input and complete successful Mary page/picture documents against the frozen e3a32c75 reference); `frontend/tests/features/pages/admin/draws-editor.test.mjs` (real offline Astro/Chromium editors and actual action payloads for all templates, Classic pickers, operator restrictions, recursive controls, allowed edits and legacy removal/undo); backend/tests/services/cms_pages/test_draw_policy.py (direct build/create/update and temporary-database HTTP writes, raw nested refusals, defaults, atomicity, grandfathering, template/tenant/Classic isolation and security; test_home_prepend_cannot_reserve_new_choices checks repeated CTA/strip prepends through direct services and HTTP with atomic refusal, and test_saved_home_choices_reorder_remove_but_not_exchange retains reordering/removal/editing while rejecting identity exchanges); `frontend/tests/features/pages/admin/picture-limit-editor.test.ts`; `frontend/tests/features/pages/admin/page-title-editor.test.ts`; `frontend/tests/features/pages/admin/drawing-notices.test.mjs`; `frontend/tests/designs/picture-first/package.test.ts`; existing complete-document compatibility and mapping tests; Astro check and frontend build. No Mary fixture or existing golden is changed.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/draws.ts` `pictureFirstDraws`, `sectionDraws`, `projectDrawn`, `projectSection`, `projectMedia`; `frontend/src/designs/picture-first/sections.ts` `mapSections`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; frontend/src/features/pages/admin/components/editPage/EditPage.astro and PageContentSection.astro (single flag handoff); frontend/src/features/pages/sections/admin/PageSectionsEditor.astro and editor/init.ts, cards.ts, picker.ts, slot.ts, slotLink.ts, read.ts, drawPolicy.ts (recursive controls, opaque legacy items, serialization and Home capacity); frontend/src/features/pages/templates/media/admin/templateEditor.astro, pageHeaderEditor.astro and json/readImageJson.ts (media projection); backend/app/cms/picture_first_draws.py (DRAWS, byte-mirrored package resource); backend/app/services/cms_pages/_draw_policy.py (check_draw_policy_db, default_draw_content_db, _home_choices, _new_home_choices); backend/app/services/cms_pages/commands.py (build_page_row_db, create_admin_page_db, update_admin_page_db) · Spans: `frontend/src/features/pages`, `backend/app/cms`, `backend/app/services/cms_pages` · Verified by: `frontend/tests/designs/picture-first/draws.test.ts` (exact JSON parity, projection/compatibility separation, immutable input and complete successful Mary page/picture documents against the frozen e3a32c75 reference); `frontend/tests/features/pages/admin/draws-editor.test.mjs` (real offline Astro/Chromium editors and actual action payloads for all templates, filtered pickers, operator restrictions, recursive controls, allowed edits and legacy removal/undo); backend/tests/services/cms_pages/test_draw_policy.py (direct build/create/update and temporary-database HTTP writes, raw nested refusals, defaults, atomicity, grandfathering, template and tenant isolation and security; test_home_prepend_cannot_reserve_new_choices checks repeated CTA/strip prepends through direct services and HTTP with atomic refusal, and test_saved_home_choices_reorder_remove_but_not_exchange retains reordering/removal/editing while rejecting identity exchanges); `frontend/tests/features/pages/admin/picture-limit-editor.test.ts`; `frontend/tests/features/pages/admin/page-title-editor.test.ts`; `frontend/tests/features/pages/admin/drawing-notices.test.mjs`; `frontend/tests/designs/picture-first/package.test.ts`; existing complete-document compatibility and mapping tests; Astro check and frontend build. No Mary fixture or existing golden is changed.
 
 ### DES-ALL-4
 
-**A Picture First site's export is all Picture First.**
-The visitor export of a Picture First site MUST draw every page and picture page in Picture First,
+**Every export is entirely Picture First.**
+The visitor export of every site MUST draw every page and picture page in Picture First,
 as on the live site, and work as plain files without the CMS. If any page cannot be drawn, the
 export MUST stop, deliver nothing, and name each page and the reason (DES-ALL-2); it never falls
-back to Classic or to a kept copy.
+back to a different drawing or a kept copy.
 
 *Why:* the export is how a customer takes their site with them if they leave FaberMax; what they
 take must be the site they had, complete and current.
@@ -734,10 +661,10 @@ Astro's safety net throws a single-line PICTURE_FIRST_EXPORT_ISSUE JSON marker. 
 validates it before truncating logs, records structured ExportRun errors and removes this run's
 partial dist/repo/source staging on failure. Successful exports stage an actual Picture First
 404 route, preserving the built 404.html through repository shaping and retaining explicit old
-address redirects. Classic/missing-design and local-demo exports skip strict checking; demo
-builds gain no 404 route. Media discovery/copy and publish targets are unchanged.
+address redirects. The same checker, grid enumeration and 404 staging apply to local demos
+and snapshots carrying any historical design value. Media discovery/copy and publish targets are unchanged.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/failure.ts` `ownerFailureMessage`; frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport, requiredPictureFirstPaths, PictureFirstExportError, exportNotFound); frontend/src/features/export/checkPictureFirst.mjs (bounded CLI); frontend/src/features/export/data.ts and routes.ts (existing normalized snapshot and route enumeration); frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); backend/app/services/export/picture_first.py (check_picture_first, validate_picture_first_issue, issues_from_build_output); backend/app/services/export/builder.py (build_static_astro_export, create_static_build_placeholder_db, prepare_static_export_src, staged 404 route); backend/app/services/export/repo.py (shape_static_export_repo) · Spans: `frontend/src/features/export`, `frontend/src/features/pages/public`, `frontend/src/pages`, `backend/app/services/export` · Verified by: `frontend/tests/features/export/picture-first.test.mjs` (actual CLI, every named failure, bad picture dimensions, draft/collision exclusions, Classic/demo gates, shared response errors and missing-address 404 without CMS/copies/admin); backend/tests/services/export/test_picture_first_export.py (real checker-to-ExportRun, two failures before Astro/shaping, structured build errors, malformed protocol/process failures, cleanup, real Astro /folio build, final 404 and media, controlled Classic/demo null-gate document comparisons with asset-content resolution); `frontend/tests/features/export/static-browser.test.mjs` (invoked by the real backend build test: static-only Chromium pages, links/images/canonical metadata and five-screen/two-motion 404); `frontend/tests/features/pages/public/pictureFirst.test.ts`, `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs`, `frontend/tests/features/pages/public/pictureFirst-regressions.test.mjs`, `frontend/tests/features/pages/public/pictureFirst-reasons.test.mjs`, `frontend/tests/features/pages/public/pictureFirst-admin-bar.test.ts` (retained live/preview/demo behavior); `frontend/tests/designs/picture-first/not-found-screens.test.mjs` and package.test.ts (unchanged portable behavior); Astro check (0 errors). Inputs are deep clones of immutable Mary cms-live.json with local fixture images; no existing drawing goldens were recaptured.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/failure.ts` `ownerFailureMessage`; frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport, requiredPictureFirstPaths, PictureFirstExportError, exportNotFound); frontend/src/features/export/checkPictureFirst.mjs (bounded CLI); frontend/src/features/export/data.ts and routes.ts (existing normalized snapshot and route enumeration); frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); backend/app/services/export/picture_first.py (check_picture_first, validate_picture_first_issue, issues_from_build_output); backend/app/services/export/builder.py (build_static_astro_export, create_static_build_placeholder_db, prepare_static_export_src, staged 404 route); backend/app/services/export/repo.py (shape_static_export_repo) · Spans: `frontend/src/features/export`, `frontend/src/features/pages/public`, `frontend/src/pages`, `backend/app/services/export` · Verified by: `frontend/tests/features/export/picture-first.test.mjs` (actual CLI, every named failure, bad picture dimensions, draft/collision exclusions, strict legacy and demo snapshots, shared response errors and missing-address 404 without CMS/copies/admin); backend/tests/services/export/test_picture_first_export.py (real checker-to-ExportRun, two failures before Astro/shaping, structured build errors, malformed protocol/process failures, cleanup, real Astro /folio build, final 404 and media, complete legacy and local-demo publish-ready document comparisons); `frontend/tests/features/export/static-browser.test.mjs` (invoked by the real backend build test: static-only Chromium pages, links/images/canonical metadata and five-screen/two-motion 404); `frontend/tests/features/pages/public/pictureFirst.test.ts`, `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs`, `frontend/tests/features/pages/public/pictureFirst-regressions.test.mjs`, `frontend/tests/features/pages/public/pictureFirst-reasons.test.mjs`, `frontend/tests/features/pages/public/pictureFirst-admin-bar.test.ts` (retained live/preview/demo behavior); `frontend/tests/designs/picture-first/not-found-screens.test.mjs` and package.test.ts (unchanged portable behavior); Astro check (0 errors). Inputs are deep clones of immutable Mary cms-live.json with local fixture images; no existing drawing goldens were recaptured.
 
 ### DES-TPL-6
 
@@ -765,29 +692,27 @@ Status: Planned
 **Each page chooses whether its title shows on the page.**
 Every content, contact and gallery page of a Picture First site MUST have a "Show the title on
 the page" setting, on unless turned off, saved with the page and set in the admin page editor; the
-admin MUST offer it only for Picture First sites. Home (which shows no title) and each picture's
+admin MUST offer it regardless of the stored design. Home (which shows no title) and each picture's
 own page (which has no page of its own in the editor) are not covered. When it is off, the page's title MUST NOT be shown on the page on any of the
 five screens, and the page's own sections start right under the site header; the title MUST stay
 in the menu, the browser tab and the search-engine title, and MUST stay on the page as its main
 heading for screen readers, hidden from sight as DES-SUB-1 hides it. The page's title stays
-required. Classic sites draw exactly as before (DES-SWT-2).
+required, regardless of the site's stored design.
 
 *Why:* on Mary's Contact page the big "Contact" title repeats what the visitor just tapped; the
 operator wants to choose this page by page, since another site may want the title shown.
 
 The setting uses the existing JSON key show_page_header. Content/contact accept only booleans,
 with a missing key defaulted on save and on both admin/public reads without validating or
-rewriting legacy content. Gallery storage and Classic's existing header checkbox are retained.
-The feature-level EditPage loads the site's configuration once with the real Astro request;
-only identity.page_design === 'picture_first' enables the new labelled control. Section editor
+rewriting legacy content. Gallery storage and the existing header visibility field are retained.
+The same labelled control is available for all stored design values. Section editor
 sync and action normalization preserve supplied booleans without adding the field to Home.
 False-only CSS clips the first h1 and removes an otherwise empty title band; populated
 introductions and meaningful related navigation remain, including empty galleries (DES-GAL-1).
 True/absent documents are byte-identical to the base, including styles and scripts, except for
-DES-HOM-1's own-picture mode and DES-GAL-1's empty-gallery presentation. No routes, migrations
-or Classic drawing changed.
+DES-HOM-1's own-picture mode and DES-GAL-1's empty-gallery presentation. The title choice changes neither addresses nor storage schema.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContentStoryContent`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/media/index.ts` `MediaIndexContent`, `MediaCategoryContent`, `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/title.ts` `hiddenTitleStyles`; backend/app/schemas/page_content/content.py (ContentPageContent); backend/app/schemas/page_content/contact.py (ContactPageContent); backend/app/services/cms_pages/_serializers.py (serialize_page_row); backend/app/services/cms_pages/_templates.py (prepare_template_content, prepare_update_fields); frontend/src/features/pages/admin/components/editPage/EditPage.astro; frontend/src/features/pages/admin/components/editPage/PageContentSection.astro; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; frontend/src/features/pages/sections/admin/PageSectionsEditor.astro; frontend/src/features/pages/sections/admin/editor/init.ts (sync preserves title flags through picture-limit guards); frontend/src/features/pages/sections/core/normalize.ts (normalizePageSectionsContent); frontend/src/features/pages/sections/core/types.ts (PageSectionsContent) · Spans: `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/features/pages` · Verified by: `frontend/tests/features/pages/admin/picture-limit-editor.test.ts` (guarded operations preserve the false title flag); backend/tests/schemas/page_content/test_page_title.py (temporary-database defaults, strict rejection, false create/update/admin/public reads, unrelated settings, direct legacy rows and non-mutating legacy reads); `frontend/tests/features/pages/admin/page-title-editor.test.ts` "DES-TTL-1: real editor events and action normalization preserve the title choice" (real full editor build with the existing settings loader and new Picture First-only public diagnostic I/O faked offline, Picture First/Classic/missing/unknown design, content/contact/media/Home, absent/on/off, section edit/move/add/remove/undo and actual action payload); `frontend/tests/designs/picture-first/page-title.test.ts` (frozen base Contact, exact true/absent equality, preserved metadata/menu/sections, related navigation, introductions, both galleries and excluded Home/pictures); `frontend/tests/designs/picture-first/page-title-screens.test.ts` (both galleries, five screens and both motion settings, accessible clipped first heading, no title band or sideways overflow); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (title-off Contact at all ten screen/motion cases, retaining About, moved contact, typography, short-header, opacity, dense-scroll and no-script assertions); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (unchanged immutable complete-document fingerprints). Executed offline with bounded browser/process timeouts and required Chromium; fixtures cloned with structuredClone, never edited. `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-GAL-1 DES-TTL-1: empty introductions, ordered name-only covers, all-empty and invalid references" retains the hidden main heading and populated intro on empty galleries. Additive diagnostic evidence: `frontend/tests/features/pages/admin/drawing-notices.test.mjs` verifies the notice above the unchanged form, including successful and repaired editors and Classic/unknown exclusions. The existing `page-title-editor.test.ts` and `picture-limit-editor.test.ts` now fake legitimate Picture First-only public-data/copy reads and were rerun with all title and editing assertions retained. `frontend/tests/designs/picture-first/page-title.test.ts` preserves the original frozen-base comparisons. DES-ALL-3 integration evidence: `frontend/tests/features/pages/admin/page-title-editor.test.ts` and `frontend/tests/features/pages/admin/picture-limit-editor.test.ts` retain title state through real forms, actions, guarded edits and undo. Picture First media now has one heading/intro/title form and omits undrawn values; Classic retains its existing controls. `frontend/tests/designs/picture-first/draws.test.ts` adds complete base-document equivalence without title or rendering changes.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/content/index.ts` `ContentStoryContent`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/media/index.ts` `MediaIndexContent`, `MediaCategoryContent`, `renderMediaIndex`, `renderMediaCategory`; `frontend/src/designs/picture-first/templates/title.ts` `hiddenTitleStyles`; backend/app/schemas/page_content/content.py (ContentPageContent); backend/app/schemas/page_content/contact.py (ContactPageContent); backend/app/services/cms_pages/_serializers.py (serialize_page_row); backend/app/services/cms_pages/_templates.py (prepare_template_content, prepare_update_fields); frontend/src/features/pages/admin/components/editPage/EditPage.astro; frontend/src/features/pages/admin/components/editPage/PageContentSection.astro; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; frontend/src/features/pages/sections/admin/PageSectionsEditor.astro; frontend/src/features/pages/sections/admin/editor/init.ts (sync preserves title flags through picture-limit guards); frontend/src/features/pages/sections/core/normalize.ts (normalizePageSectionsContent); frontend/src/features/pages/sections/core/types.ts (PageSectionsContent) · Spans: `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/features/pages` · Verified by: `frontend/tests/features/pages/admin/picture-limit-editor.test.ts` (guarded operations preserve the false title flag); backend/tests/schemas/page_content/test_page_title.py (temporary-database defaults, strict rejection, false create/update/admin/public reads, unrelated settings, direct legacy rows and non-mutating legacy reads); `frontend/tests/features/pages/admin/page-title-editor.test.ts` "DES-TTL-1: real editor events and action normalization preserve the title choice" (real full editor build with the existing settings loader and new Picture First-only public diagnostic I/O faked offline, current, historical, missing and unknown design values, content/contact/media/Home, absent/on/off, section edit/move/add/remove/undo and actual action payload); `frontend/tests/designs/picture-first/page-title.test.ts` (frozen base Contact, exact true/absent equality, preserved metadata/menu/sections, related navigation, introductions, both galleries and excluded Home/pictures); `frontend/tests/designs/picture-first/page-title-screens.test.ts` (both galleries, five screens and both motion settings, accessible clipped first heading, no title band or sideways overflow); `frontend/tests/designs/picture-first/content-reading-screens.test.ts` (title-off Contact at all ten screen/motion cases, retaining About, moved contact, typography, short-header, opacity, dense-scroll and no-script assertions); `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (unchanged immutable complete-document fingerprints). Executed offline with bounded browser/process timeouts and required Chromium; fixtures cloned with structuredClone, never edited. `frontend/tests/designs/picture-first/home-gallery.test.ts` "DES-GAL-1 DES-TTL-1: empty introductions, ordered name-only covers, all-empty and invalid references" retains the hidden main heading and populated intro on empty galleries. Additive diagnostic evidence: `frontend/tests/features/pages/admin/drawing-notices.test.mjs` verifies the notice above the unchanged form, including successful and repaired editors regardless of stored design. The existing `page-title-editor.test.ts` and `picture-limit-editor.test.ts` now fake legitimate Picture First-only public-data/copy reads and were rerun with all title and editing assertions retained. `frontend/tests/designs/picture-first/page-title.test.ts` preserves the original frozen-base comparisons. DES-ALL-3 integration evidence: `frontend/tests/features/pages/admin/page-title-editor.test.ts` and `frontend/tests/features/pages/admin/picture-limit-editor.test.ts` retain title state through real forms, actions, guarded edits and undo. Gallery media has a single title and header editor; undrawn values pass through saves. `frontend/tests/designs/picture-first/draws.test.ts` adds complete base-document equivalence without title or rendering changes.
 
 ## Moved sites
 
@@ -807,8 +732,8 @@ order, without sorting, concatenation or deduplication. Each entry requires an e
 photo path and alt, matched public media and positive integer dimensions. Invalid entries or
 more than twelve produce a section/picture MappingError through the portable kind: classic
 compatibility result, not a Featured fallback. Ordinary visitors recover with a kept copy or
-the Picture First not-found page under DES-ALL-1. Previews retain their compatibility behavior;
-visitor snapshot exports instead fail closed without copies or Classic under DES-ALL-4. Empty strips do not select own-picture mode. Only populated item title
+the Picture First not-found page under DES-ALL-1. Preview failures get not-found, not a copy;
+all snapshot exports fail closed without substitute documents under DES-ALL-4. Empty strips do not select own-picture mode. Only populated item title
 and label are passed, independently: absent fields draw no element or reserved space. No media
 title, gallery, caption, per-item link or site-name substitution is made. Photos remain outside
 the gallery library and have no individual piece pages. Image/href callbacks and immutable
@@ -875,7 +800,7 @@ introduction and the links.
 Architectural Series is sold out", and a link to Ventana Fine Art's collection of her work; the
 first dry run of her import found Picture First would drop them.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/header.ts` `headerIntro`, `headerLinks`, `MediaHeaderLink`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`, `MediaIndexContent`, `MediaCategoryContent`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; frontend/src/features/pages/templates/media/admin/headerLinks.astro; frontend/src/features/pages/templates/media/admin/templateEditor.ts; frontend/src/features/pages/templates/media/admin/json/readImageJson.ts; frontend/src/features/pages/templates/media/schema/content.ts; backend/app/schemas/page_content/media.py; backend/app/services/site_import/apply/collection_header.py · Spans: `frontend/src/features/pages`, `frontend/src/features/export`, `backend/app/schemas/page_content`, `backend/app/cms`, `backend/app/services/cms_pages`, `backend/app/services/site_import` · Verified by: `frontend/tests/designs/picture-first/collection-header.test.ts` "DES-GAL-2: optional header bytes, safety, callbacks, normalization and CMS routing", "DES-GAL-2: collection words and links precede covers on five screens with hidden title" (synthetic Chromium checks, all five sizes and both motion settings, escaped intro/labels, rejected unsafe destinations, ordinary document-path callbacks and unchanged external URLs); `frontend/tests/features/pages/admin/page-title-editor.test.ts` "DES-TTL-1: real editor events and action normalization preserve the title choice" (actual Picture First form add/edit/remove links and intro, existing action, retained heading/title visibility/SEO, unchanged Classic controls); backend/tests/schemas/page_content/test_collection_links.py (strict backend destinations and required labels, actual page-service persistence and unchanged Classic default shapes); backend/tests/utils/scripts/test_import_squarespace_fidelity.py (synthetic live/saved hub captions, escaped external URLs, stored documents, unchanged real checker and checked/saved equality); `frontend/tests/designs/picture-first/home-gallery.test.ts`; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (existing complete-document fingerprints retained unchanged). All named checks executed and passed; no real source or database was used.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/header.ts` `headerIntro`, `headerLinks`, `MediaHeaderLink`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaIndex`, `renderMediaCategory`, `MediaIndexContent`, `MediaCategoryContent`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; frontend/src/features/pages/templates/media/admin/headerLinks.astro; frontend/src/features/pages/templates/media/admin/templateEditor.ts; frontend/src/features/pages/templates/media/admin/json/readImageJson.ts; frontend/src/features/pages/templates/media/schema/content.ts; backend/app/schemas/page_content/media.py; backend/app/services/site_import/apply/collection_header.py · Spans: `frontend/src/features/pages`, `frontend/src/features/export`, `backend/app/schemas/page_content`, `backend/app/cms`, `backend/app/services/cms_pages`, `backend/app/services/site_import` · Verified by: `frontend/tests/designs/picture-first/collection-header.test.ts` "DES-GAL-2: optional header bytes, safety, callbacks, normalization and CMS routing", "DES-GAL-2: collection words and links precede covers on five screens with hidden title" (synthetic Chromium checks, all five sizes and both motion settings, escaped intro/labels, rejected unsafe destinations, ordinary document-path callbacks and unchanged external URLs); `frontend/tests/features/pages/admin/page-title-editor.test.ts` "DES-TTL-1: real editor events and action normalization preserve the title choice" (form add/edit/remove links and intro, existing action, retained heading/title visibility/SEO across historical designs); backend/tests/schemas/page_content/test_collection_links.py (strict backend destinations and required labels, actual page-service persistence and unchanged default storage shapes); backend/tests/utils/scripts/test_import_squarespace_fidelity.py (synthetic live/saved hub captions, escaped external URLs, stored documents, unchanged real checker and checked/saved equality); `frontend/tests/designs/picture-first/home-gallery.test.ts`; `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts` (existing complete-document fingerprints retained unchanged). All named checks executed and passed; no real source or database was used.
 
 ## Links in text
 
@@ -892,7 +817,7 @@ boxes MUST say how to write a link.
 *Why:* Mary's About page links "( full bio )", Selected Press, Joyce Robins and Ventana Fine Art,
 the gallery that holds her work, inside its sentences; Picture First could only show the words.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/text.ts` `inlineHtml`, `inlineAddress`, `bodyHtml`, `renderTextSections`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/templates/media/header.ts` `headerIntro`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/page-head.ts` `pageContext`; frontend/src/features/pages/sections/admin/editor/paragraphHelp.ts (paragraphHelpHtml, helpTypedParagraphs); frontend/src/features/pages/sections/admin/editor/slot.ts and cards.ts; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; backend/app/services/site_import/apply/plain_text.py · Spans: `frontend/src/features/pages`, `backend/app/services/site_import` · Verified by: `frontend/tests/designs/picture-first/sentence-links.test.ts` (strict whole tokens, literal unsafe/partial syntax, escaped labels/attributes, year rows and unchanged paragraph separators; all paragraph paths in Chromium at 390x844, 844x390, 820x1180, 1180x820 and 1440x900, both motion preferences); `frontend/tests/features/pages/public/sentence-links.test.mjs` (actual visitor response and real export checker with one prefix transformation); `frontend/tests/features/pages/admin/draws-editor.test.mjs` (compiled Picture First controls, nested and newly added paragraph help, media introductions, typed fields and unchanged Classic forms/action serialization); `frontend/tests/designs/picture-first/templates/content.test.ts`, `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts`, `frontend/tests/designs/picture-first/home-gallery.test.ts`, `frontend/tests/designs/picture-first/picture-order.test.ts`, `frontend/tests/designs/picture-first/collection-header.test.ts` (existing complete-document fingerprints and no-link behavior retained without recapture). All named focused checks executed and passed; Astro check reported zero errors and warnings. Paragraph drawing uses the existing link styles and document context; no stylesheet or motion script changed.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/content/text.ts` `inlineHtml`, `inlineAddress`, `bodyHtml`, `renderTextSections`; `frontend/src/designs/picture-first/templates/content/story.ts` `renderContentStory`; `frontend/src/designs/picture-first/templates/content/contact.ts` `renderContentContact`; `frontend/src/designs/picture-first/templates/media/header.ts` `headerIntro`; `frontend/src/designs/picture-first/templates/media/index.ts` `renderMediaCategory`; `frontend/src/designs/picture-first/templates/page-head.ts` `pageContext`; frontend/src/features/pages/sections/admin/editor/paragraphHelp.ts (paragraphHelpHtml, helpTypedParagraphs); frontend/src/features/pages/sections/admin/editor/slot.ts and cards.ts; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro; backend/app/services/site_import/apply/plain_text.py · Spans: `frontend/src/features/pages`, `backend/app/services/site_import` · Verified by: `frontend/tests/designs/picture-first/sentence-links.test.ts` (strict whole tokens, literal unsafe/partial syntax, escaped labels/attributes, year rows and unchanged paragraph separators; all paragraph paths in Chromium at 390x844, 844x390, 820x1180, 1180x820 and 1440x900, both motion preferences); `frontend/tests/features/pages/public/sentence-links.test.mjs` (actual visitor response and real export checker with one prefix transformation); `frontend/tests/features/pages/admin/draws-editor.test.mjs` (compiled Picture First controls, nested and newly added paragraph help, media introductions, typed fields and preserved values through the form action); `frontend/tests/designs/picture-first/templates/content.test.ts`, `frontend/tests/designs/picture-first/templates/flow-compatibility.test.ts`, `frontend/tests/designs/picture-first/home-gallery.test.ts`, `frontend/tests/designs/picture-first/picture-order.test.ts`, `frontend/tests/designs/picture-first/collection-header.test.ts` (existing complete-document fingerprints and no-link behavior retained without recapture). All named focused checks executed and passed; Astro check reported zero errors and warnings. Paragraph drawing uses the existing link styles and document context; no stylesheet or motion script changed.
 
 ## All pictures
 
@@ -927,7 +852,7 @@ suffix. In a published gallery the grid wins a legacy `all` collision: that pict
 in the grid, with its existing address, but has no independently routed picture page there.
 There is no migration, redirect, derivative service or menu entry.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/all.ts` `renderMediaAll`, `mediaAllStyles`; `frontend/src/designs/picture-first/gallery.ts` `galleryForAll`, `galleryAllPaths`, `galleryPictures`; `frontend/src/designs/picture-first/cms.ts` `galleryPicture`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/features/export/pictureFirst.ts (requiredPictureFirstPaths); frontend/src/features/export/data.ts (getExportMediaDetailRoutes); backend/app/services/media/_paths.py (ensure_unique_slug_db, RESERVED_GALLERY_SLUGS); backend/app/services/site_import/apply/prepared.py (prepare_import) · Spans: `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/media`, `backend/app/services/site_import` · Verified by: `frontend/tests/designs/picture-first/gallery-all.test.ts` (eligibility, legacy collision, order, isolation, metadata and explicit broken-picture failures); `frontend/tests/designs/picture-first/gallery-all-screens.test.ts` (five exact screens, both motion preferences, JavaScript on/off, whole images, titles, links and browser Back); `frontend/tests/features/pages/public/gallery-all.test.mjs` (actual visitor/preview, draft/absence precedence and failure recovery); `frontend/tests/features/export/gallery-all.test.mjs` (actual enumeration, duplicate legacy address, real CLI, prefixes and Classic/demo gates); backend/tests/services/media/test_gallery_all.py (uploads, renames, legacy unrelated saves, namespaces, tenant isolation, deleted/excluded rows and read-only import batch reservations); backend/tests/services/export/test_picture_first_export.py::test_real_picture_first_export_final_not_found_and_offline_browser (real production stager/build and prefix-correct grid artifacts without CMS access). All named checks executed and passed; Astro check reported zero errors and warnings. Existing public copy/recovery, export, CMS, routing, package, page-title, picture-order and flow-compatibility regressions also passed.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/all.ts` `renderMediaAll`, `mediaAllStyles`; `frontend/src/designs/picture-first/gallery.ts` `galleryForAll`, `galleryAllPaths`, `galleryPictures`; `frontend/src/designs/picture-first/cms.ts` `galleryPicture`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/features/export/pictureFirst.ts (requiredPictureFirstPaths); frontend/src/features/export/data.ts (getExportMediaDetailRoutes); backend/app/services/media/_paths.py (ensure_unique_slug_db, RESERVED_GALLERY_SLUGS); backend/app/services/site_import/apply/prepared.py (prepare_import) · Spans: `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/media`, `backend/app/services/site_import` · Verified by: `frontend/tests/designs/picture-first/gallery-all.test.ts` (eligibility, legacy collision, order, isolation, metadata and explicit broken-picture failures); `frontend/tests/designs/picture-first/gallery-all-screens.test.ts` (five exact screens, both motion preferences, JavaScript on/off, whole images, titles, links and browser Back); `frontend/tests/features/pages/public/gallery-all.test.mjs` (actual visitor/preview, draft/absence precedence and failure recovery); `frontend/tests/features/export/gallery-all.test.mjs` (actual enumeration, duplicate legacy address, real CLI, prefixes and design-independent local-demo grids); backend/tests/services/media/test_gallery_all.py (uploads, renames, legacy unrelated saves, namespaces, tenant isolation, deleted/excluded rows and read-only import batch reservations); backend/tests/services/export/test_picture_first_export.py::test_real_picture_first_export_final_not_found_and_offline_browser (real production stager/build and prefix-correct grid artifacts without CMS access). All named checks executed and passed; Astro check reported zero errors and warnings. Existing public copy/recovery, export, CMS, routing, package, page-title, picture-order and flow-compatibility regressions also passed.
 
 ### DES-GAL-4
 
@@ -963,19 +888,18 @@ gallery that never chose opens as the fading gallery, drawn exactly as today.
 the grid and opens a piece for its size, price and description. Mary's paintings stay one at a
 time.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/all.ts` `renderGalleryGrid`, `renderMediaTiles`, `renderMediaAll`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/draws.ts` `projectMedia`; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro and json/readImageJson.ts (labelled Opens as choice); frontend/src/features/pages/templates/media/schema/content.ts (normalizeImageTemplateContent); backend/app/schemas/page_content/media.py (MediaPageContent); frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `backend/app/cms`, `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/features/pages`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/doorways-grid.test.mjs` (one tile implementation at gallery and /all, exact column counts at all five screens with both motion/JavaScript settings and default/own look, whole ordered loaded pictures, picture Back, local fonts and prefixed export byte equality, title-off introductions and related links, safe empty galleries, complete unchanged gallery/all/picture documents through the same Vite loader); `frontend/tests/features/pages/admin/doorways-grid-editor.test.mjs` (compiled choice, real update action, grid/gallery saved reload, title/SEO, missing default and Classic isolation); backend/tests/services/cms_pages/test_doorways_grid.py (HTTP choices/defaults, strict invalid values and atomic saves). Missing opens_as remains absent in serialized defaults; collection-index routing and picture Back addresses are unchanged. No existing drawing golden was refreshed.
+Status: Current · Implemented by: `frontend/src/designs/picture-first/templates/media/all.ts` `renderGalleryGrid`, `renderMediaTiles`, `renderMediaAll`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/draws.ts` `projectMedia`; frontend/src/features/pages/templates/media/admin/pageHeaderEditor.astro and json/readImageJson.ts (labelled Opens as choice); frontend/src/features/pages/templates/media/schema/content.ts (normalizeImageTemplateContent); backend/app/schemas/page_content/media.py (MediaPageContent); frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) · Spans: `backend/app/cms`, `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/features/pages`, `frontend/src/features/export` · Verified by: `frontend/tests/designs/picture-first/doorways-grid.test.mjs` (one tile implementation at gallery and /all, exact column counts at all five screens with both motion/JavaScript settings and default/own look, whole ordered loaded pictures, picture Back, local fonts and prefixed export byte equality, title-off introductions and related links, safe empty galleries, complete unchanged gallery/all/picture documents through the same Vite loader); `frontend/tests/features/pages/admin/doorways-grid-editor.test.mjs` (compiled choice, real update action, grid/gallery saved reload, title/SEO, missing default and historical settings); backend/tests/services/cms_pages/test_doorways_grid.py (HTTP choices/defaults, strict invalid values and atomic saves). Missing opens_as remains absent in serialized defaults; collection-index routing and picture Back addresses are unchanged. No existing drawing golden was refreshed.
 
 ## Each site's own look
 
 ### DES-LOOK-1
 
 **A site can wear its own look instead of Picture First's.**
-Every Picture First site MUST have a "Look" setting: Picture First's own (as today) or the site's
+Every site MUST have a "Look" setting within Picture First: Picture First's own (as today) or the site's
 own, saved with the site's settings, chosen in the admin site page, and included in the public
 site settings and the visitor export. A site that never chose has Picture First's own look, and
 every page of it MUST stay exactly as it is today. With the site's own look, every page on all
-five screens (DES-SCR-1) MUST take its colours from the site's seven-colour palette, the same
-palette Classic sites use and the admin's colour editor changes: the page from Background,
+five screens (DES-SCR-1) MUST take its colours from the seven-colour palette in the admin: the page from Background,
 words from Text, quieter words such as sizes and captions from Soft text, lines and panels from
 Surface, links, the menu's current page and hover from Accent, and dark bands from Dark. The site's
 colours show whatever the visitor's device is set to, dark mode included, because the owner chose
@@ -990,10 +914,9 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/loo
 ### DES-LOOK-2
 
 **With its own look, a site uses its own fonts.**
-With the site's own look, headings MUST use the site's heading font, other words its body font, the
+When the site's Look setting selects its own palette and lettering, headings MUST use the site's heading font, other words its body font, the
 site name its brand font and the menu its menu font, each falling back to the body font when not
-set. Fonts come only from a list FaberMax carries, every one free to publish, starting with the
-fonts Classic offers and Ubuntu; their files MUST be served from the site itself, live and in the
+set. Fonts come only from FaberMax's supported catalogue, including Ubuntu, each free to publish; their files MUST be served from the site itself, live and in the
 export, never fetched from a font service, so the published site keeps working on its own. A font
 not on the list MUST NOT be saved, and the admin offers only fonts on the list.
 
@@ -1014,67 +937,47 @@ grid symbol (DES-GAL-4).
 *Why:* Joyce's site shows "joyce robins gallery" in lowercase on the left; that is her choice, and
 the header is the first thing a returning visitor recognises.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/look/index.ts` `applyOwnLook`; `frontend/src/designs/picture-first/parts/header/lettering.ts` `centeredHeader`, `LookHeader`, `ownHeaderCss`; `frontend/src/designs/picture-first/parts/header/index.ts` `homeHeader`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Spans: `frontend/src/features/siteConfig`, `frontend/src/features/headerNav`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (both layouts, written case, name size/weight, local menu/brand fonts, no overlap/overflow, native phone Menu and outside named 44px switches, including Home and not-found); `frontend/tests/designs/picture-first/own-look.test.mjs` (original stylesheet and serialized motion bytes retained). These named tests executed and passed. The package README documents every preset mapping and Classic-compatible control values. Live/preview use loaded header_nav and export drawing uses the snapshot header_nav; portable modules perform no API or filesystem I/O. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (real header save-action payload and live/preview loading) and backend/tests/services/export/test_own_look_export.py (snapshot header in real offline built pages).
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/look/index.ts` `applyOwnLook`; `frontend/src/designs/picture-first/parts/header/lettering.ts` `centeredHeader`, `LookHeader`, `ownHeaderCss`; `frontend/src/designs/picture-first/parts/header/index.ts` `homeHeader`; `frontend/src/designs/picture-first/site.ts` `renderSitePage`; `frontend/src/designs/picture-first/templates/not-found.ts` `renderNotFound` · Spans: `frontend/src/features/siteConfig`, `frontend/src/features/headerNav`, `frontend/src/features/pages/public`, `frontend/src/features/export`, `backend/app/services/export`, `frontend/public/fonts` · Verified by: `frontend/tests/designs/picture-first/own-look-screens.test.mjs` (both layouts, written case, name size/weight, local menu/brand fonts, no overlap/overflow, native phone Menu and outside named 44px switches, including Home and not-found); `frontend/tests/designs/picture-first/own-look.test.mjs` (original stylesheet and serialized motion bytes retained). These named tests executed and passed. The package README documents the preset mappings and stored control values. Live/preview use loaded header_nav and export drawing uses the snapshot header_nav; portable modules perform no API or filesystem I/O. Additional executed integration: `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (real header save-action payload and live/preview loading) and backend/tests/services/export/test_own_look_export.py (snapshot header in real offline built pages).
 
 ## Every setting honoured
 
 ### DES-SET-3
 
-**Picture First honours every setting the admin offers, as Classic did.**
-Every setting in the table below MUST change a Picture First site the way it changes a Classic
-site, drawn in Picture First's way, by the stage named in its row; a stage is done only when every
-row of it is honoured. Classic's drawing is the reference for what a setting means. When every row
-is honoured and every live site is drawn by Picture First, Classic is removed.
+**The settings inventory describes what owners can change.**
+The site's presentation controls MUST correspond to these settings. Conditional effects are part of the contract: a saved font does not change the built-in look, and a logo size does not affect a header without a logo.
 
-| Admin screen | Settings (as stored) | Picture First today | Stage |
-|---|---|---|---|
-| Site, name and logo | `identity.site_name`, `tagline`, `logo_media_key`, `logo_alt_text`, `page_design` | honoured | — |
-| Site, look | `identity.look` | honoured; removed in stage 2, when colours and fonts always apply | 2 |
-| Site, colours | `theme.colors.palette` (seven colours) | only with the site's own look; `brand` unused | 2 |
-| Site, colours | `theme.colors.page`, `header`, `footer`, `button` | ignored | 2 |
-| Site, fonts | `theme.fonts.primary`, `heading`, `brand`, `nav` | only with the site's own look | 2 |
-| Site, sizes | `theme.scale.text_size`, `contrast`, `spacing`, `motion`, `pictures` | ignored | 2 |
-| Site, shapes | `theme.layout.*`, `theme.radius.*` | ignored | 2 |
-| Site, SEO | `seo_defaults.title`, `description` | honoured | — |
-| Header | `layout_preset` (six layouts), `sticky`, `header_height`, `content_width`, `text_direction` | only with own look, and layout only centred or not | 1 |
-| Header | `show_site_name_with_logo`, `brand_gap`, `brand_max_logo_height` | ignored | 1 |
-| Header | `brand_font_size`, `brand_font_weight`, `brand_letter_spacing` | only with own look | 1 |
-| Header | `nav_font_size`, `nav_font_weight`, `nav_text_transform`, `nav_letter_spacing`, `link_spacing` | only with own look, some ignored | 1 |
-| Header | `show_bottom_border`, `border_thickness` | ignored | 1 |
-| Footer | `enabled`, `layout_preset`, `content_width`, `text_direction` | ignored | 1 |
-| Footer | `show_site_name` | honoured, except on Home | 1 |
-| Footer | `show_logo`, `brand_layout`, `logo_max_height` | ignored | 1 |
-| Footer | `show_page_links`, `show_custom_links`, `link_layout`, `content.custom_links` | ignored; always the menu pages | 1 |
-| Footer | `show_tagline`, `content.tagline`, `show_social_links`, `content.social_links`, `show_copyright`, `content.copyright` | ignored | 1 |
-| Footer | `show_top_border`, `border_thickness` | ignored | 1 |
-| Page settings | `title`, `path`, `published`, `nav_label`, `nav_order`, `seo_title`, `seo_description` | honoured | — |
-| Page settings | `show_in_nav` | honoured, but Home too, against the admin's rule | 1 |
-| Page settings | `nav_parent_id` ("Show under") | child pages leave the header; no dropdowns | 1 |
-| Page settings | `show_children_as_dropdown` | honoured | 1 |
-| Page content | `show_page_header`, gallery `page_header`, `opens_as` | honoured | — |
-| Page content | every section kind the admin offers on any page | only the kinds in `draws.json` | 3 |
-| Picture details | `title`, `alt_text`, `description`, `price`, `size`, `materials`, `collection`, `category`, `slug`, `is_featured`, `sort_order` | honoured | — |
-| Picture details | `detail_display_preset`, `tags` | ignored | 3 |
+| Admin screen | Settings (as stored) | Picture First drawing |
+|---|---|---|
+| Site, identity | `identity.site_name`, `tagline`, `logo_media_key`, `logo_alt_text`, `look` | Written name or logo, Home tagline, and built-in or site's own Look. |
+| Site, palette | `theme.colors.palette` | The seven-colour palette can be chosen, mixed or seeded. Own Look uses background, surface, text, soft_text, accent and dark; brand is part of the palette, not a separate ink. |
+| Site, fonts | `theme.fonts.primary`, `heading`, `brand`, `nav` | Body, headings, name and menu in the site's own Look. |
+| Site, search | `seo_defaults.title`, `description` | Default page metadata. |
+| Header | `layout_preset`, `sticky`, `header_height`, `content_width`, `text_direction` | Arrangement, scroll behavior, dimensions and direction; links fold into Menu when space is short. |
+| Header | `show_site_name_with_logo`, `brand_gap`, `brand_max_logo_height`, `brand_font_size`, `brand_font_weight`, `brand_letter_spacing` | Logo and written name arrangement and lettering. |
+| Header | `nav_font_size`, `nav_font_weight`, `nav_text_transform`, `nav_letter_spacing`, `link_spacing`, `show_bottom_border`, `border_thickness` | Menu lettering, spacing and header rule. |
+| Footer | `enabled`, `layout_preset`, `content_width`, `text_direction`, `show_top_border`, `border_thickness` | Visibility, arrangement, width, direction and rule, including Home (DES-FTR-3). |
+| Footer | `show_site_name`, `show_logo`, `brand_layout`, `logo_max_height` | Identity in the full footer. |
+| Footer | `show_page_links`, `show_custom_links`, `link_layout`, `content.custom_links`, `show_social_links`, `content.social_links` | Page, custom and social destinations; link arrangement. |
+| Footer | `show_tagline`, `content.tagline`, `show_copyright`, `content.copyright` | Full footer's own copy, independent of the Home header. |
+| Page settings | `title`, `path`, `published`, `seo_title`, `seo_description`, `seo_checked` | Name, address, publication and search metadata; SEO review is an editorial acknowledgement. |
+| Page settings | `show_in_nav`, `nav_label`, `nav_order`, `nav_parent_id`, `show_children_as_dropdown` | Menu membership, words, order and hierarchy, including Home and per-parent dropdowns. |
+| Page content | `show_page_header`, `page_header`, `opens_as` | Visible title; gallery heading, introduction, labelled links and gallery/grid opening. |
+| Page content | `sections` | Order, kind, layout and drawn fields from draws.json; includes repeatable photos, doors, links and story content. |
+| Story | `picture_size`, `picture_side`, `words_align`, `words_size`, `words_color` | Independent per-story choices; Same as site clears only that override. Recent custom inks are saved for reuse. |
+| Picture details | `file`, `media_role`, `title`, `alt_text`, `description`, `price`, `size`, `materials`, `collection`, `category`, `status`, `is_featured`, `sort_order` | Picture and accessible description, details, placement, visibility, Home selection and ordering. The public slug is derived, not a control. |
 
-*Why:* the operator set a footer to centred and nothing changed; Picture First drew from a small
-part of what the admin saved, and the admin never said so. Every site is to be Picture First, so it
-must do everything Classic did.
+*Why:* owners need to know what an edit will change before saving it.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/look/index.ts` (own-look presentation); frontend/src/features/siteConfig/admin/components/SitePage.astro; frontend/src/features/pages/sections/admin/editor/slot.ts; frontend/src/features/media/images/admin/components/fields/WhereItGoes.astro · Spans: `frontend/src/features` · Verified by: `frontend/tests/features/siteConfig/settings-stage-table.test.mjs` and `frontend/tests/features/siteConfig/settings-stage-notes.test.mjs` (save boundaries and compiled controls).
 
 ### DES-SET-4
 
 **The admin never promises what the site's design does not do.**
-Every setting the admin offers a Picture First site MUST be honoured as DES-SET-3 says, or carry a
-note saying which stage brings it; help text MUST describe what Picture First draws, not what
-Classic draws. A test MUST compare the settings the admin's forms save with the table in DES-SET-3
-and fail when a saved setting has no row, so a new setting cannot be added without saying what
-Picture First does with it.
+Undrawn presentation controls MUST be absent. Help MUST describe the drawing in DES-SET-3, including when the site's own Look is required. Tests MUST audit editable form fields and their save payloads against the table and reject a new undocumented control. A section's saved source, compiled slots, variants, old gallery values and other pass-through history are not editable controls. Record IDs, schema versions, canonical design, palette provenance and generated addresses are transport, not offered settings.
 
-*Why:* the admin's own words ("Home does not appear in navigation", "controls the footer's layout")
-were true for Classic and false for Picture First, and no check noticed.
+*Why:* carrying history through a save is different from inviting an owner to edit it.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/draws.ts` `sectionDraws` (existing offered-section capability gate); frontend/src/features/siteConfig/admin/ssr.ts (loadAdminSiteConfig); frontend/src/features/siteConfig/admin/components/SitePage.astro (staged site settings); frontend/src/features/pages/admin/components/editPage/EditPage.astro (Home title and section capability help); frontend/src/features/media/images/admin/components/fields/WhereItGoes.astro (picture layout); frontend/src/features/headerNav/admin/components/HeaderNavLayoutSection.astro and frontend/src/features/footer/admin/components/FooterPage.astro (design-specific chrome help) · Spans: `frontend/src/features/siteConfig`, `frontend/src/features/pages/admin`, `frontend/src/features/media`, `frontend/src/features/headerNav`, `frontend/src/features/footer`, `frontend/src/pages/admin` · Verified by: `frontend/tests/features/siteConfig/settings-stage-table.test.mjs` (real site, header and footer parser results and captured page PATCH payloads checked against DES-SET-3); `frontend/tests/features/siteConfig/settings-stage-notes.test.mjs` (compiled admin callers and forms, staged controls, Home and Classic isolation); `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (retained saves).
+Status: Current · Implemented by: `frontend/src/designs/picture-first/draws.ts` `sectionDraws` (existing offered-section capability gate); frontend/src/features/siteConfig/admin/ssr.ts (loadAdminSiteConfig); frontend/src/features/siteConfig/admin/components/SitePage.astro (site controls); frontend/src/features/pages/admin/components/editPage/EditPage.astro (Home title help and the shared page editor); frontend/src/features/media/images/admin/components/fields/WhereItGoes.astro (gallery placement); frontend/src/features/headerNav/admin/components/HeaderNavLayoutSection.astro and frontend/src/features/footer/admin/components/FooterPage.astro (design-specific chrome help) · Spans: `frontend/src/features/siteConfig`, `frontend/src/features/pages/admin`, `frontend/src/features/media`, `frontend/src/features/headerNav`, `frontend/src/features/footer`, `frontend/src/pages/admin` · Verified by: `frontend/tests/features/siteConfig/settings-stage-table.test.mjs` (real site, header and footer parser results and captured page PATCH payloads checked against DES-SET-3); `frontend/tests/features/siteConfig/settings-stage-notes.test.mjs` (compiled admin callers, both looks and historical designs); `frontend/tests/features/siteConfig/own-look-admin.test.mjs` (retained saves).
 
 ## Parts
 
@@ -1090,7 +993,7 @@ pages' menu settings, the look part the theme), taking their types from the matc
 `import type` only (DES-PKG-1). No other file may read those settings. Adding an option to a part
 MUST need changes only in that part's folder, its admin feature and their tests.
 
-*Why:* header code belongs in the header and footer code in the footer, as Classic was built; the
+*Why:* header code belongs in the header and footer code in the footer; the
 header and footer had become two small functions in one skin file, the look a third file restyling
 everything, and the menu a fourth, so a footer setting had nowhere to land.
 
@@ -1113,10 +1016,8 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` 
 ### DES-HDR-2
 
 **The header follows every header setting.**
-On every Picture First page the header MUST follow every header setting in DES-SET-3, as Classic's
-header does, on all five screens (DES-SCR-1): each of the six layouts (name or logo on the left
-with the menu beside it or below it, centred with the menu below, and the others as Classic draws
-them); staying at the top while scrolling when sticky; its height, width and writing direction; the
+On every site's pages the Picture First header MUST follow every header setting in DES-SET-3 on all five screens
+(DES-SCR-1): the selected arrangement of logo, name and menu; staying at the top while scrolling when sticky; its height, width and writing direction; the
 name beside the logo when chosen, the gap between them and the logo's height; the name's and the
 menu's size, weight, letter spacing and letter case; the space between menu links; and the line
 under it with its thickness. Whatever the layout, the menu MUST still fold behind Menu where it does
@@ -1130,9 +1031,8 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/hea
 ### DES-FTR-1
 
 **The footer follows every footer setting.**
-On every Picture First page but Home, the footer MUST follow every footer setting in DES-SET-3, as
-Classic's footer does, on all five screens: shown or not; its layout (the eight layouts as Classic
-draws them, including centred), width and writing direction; the logo, the name or both, side by
+The Picture First footer MUST follow every footer setting in DES-SET-3 on all five screens, including on Home
+(DES-FTR-3): shown or not; its selected layout, width and writing direction; the logo, the name or both, side by
 side or stacked, at the chosen logo height; the menu's pages, the custom links (opening in the same
 or a new tab) and the social links, laid out in a row, columns or a stack; the footer's own tagline;
 the copyright, generated as "© year site name", written by the owner, or hidden; and the line above
@@ -1187,7 +1087,7 @@ When it is off, only the parent is in the header and in Menu, and the pages unde
 from it (a gallery hub lists its galleries; a story page heads them with its row of links,
 DES-SUB-1). The admin's help for "Show under" and for the switch MUST describe this.
 
-*Why:* Classic had dropdowns and Picture First dropped child pages from the header; the operator
+*Why:* child pages can otherwise be hard to find; the operator
 wants dropdowns available everywhere but chosen per page, for example Mary's galleries under
 Pastels and her About pages.
 
@@ -1210,13 +1110,13 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/templates
 
 **Honouring settings never changes a live site.**
 Every Picture First site published on its own domain (Mary Silverwood's) MUST draw exactly as
-before when a stage of DES-SET-3 lands. Where honouring a setting that site has stored would change
-its pages, the stage MUST include a one-time step, run by the operator, that sets that setting to
+before when adding support for a stored setting. Where using that setting would change
+its pages, the change MUST include a one-time step, run by the operator, that sets that setting to
 the value that draws the site as it is, and MUST list each such setting and value; the step changes
 nothing else. For the menu this includes turning off the dropdown switch (DES-MNU-2) on each of
 its pages that has pages under it. A test MUST compare the site's pages, drawn from a copy of its
 settings before and after the step, byte for byte, using the site's own pages, menu included (for
-Mary, her copy in the tests' fixtures), against the pages as drawn before the stage.
+Mary, her copy in the tests' fixtures), against the pages as drawn before the change.
 
 *Why:* Mary's live site was published from Picture First while it ignored most settings; her stored
 header, footer and menu settings were never seen, and honouring them must not change her site until
@@ -1230,21 +1130,21 @@ Status: Current · Implemented by: `frontend/src/designs/picture-first/parts/foo
 
 **The admin is FaberMax's own, the same for every site.**
 The admin's screens MUST draw only themselves, in FaberMax's own fixed colours and fonts, the same
-on every site and in every design: no site header, no site footer, and none of the site's colours,
+on every site: no site header, no site footer, and none of the site's colours,
 fonts or other look settings. The settings screens stay as they are; what the owner changes is
-seen on the site itself, drawn by the site's own design (DES-ADM-2).
+seen on the site itself. Login and signup use the fixed frame without admin tools. Preview isolates the site's complete drawing inside that frame.
 
-*Why:* the admin wrapped its screens in the site's header and footer drawn by Classic's code and
+*Why:* the admin once wrapped its screens in the visitor's header and footer and
 painted itself in the site's colours, so the operator saw one footer in the admin and another on
 the site and could not tell which was real. FaberMax is a system people move their sites into and
 own; its admin should look like one system for everyone, separate from the site being built.
 
-Status: Current · Implemented by: [frontend/src/layouts/BaseLayout.astro](../layouts/BaseLayout.astro) (fixed variables, fonts and text-only admin bar); [frontend/src/layouts/admin/ssr.ts](../layouts/admin/ssr.ts) (omit site chrome loads); `frontend/src/designs/picture-first/site.ts` (public side of the boundary: draw the site's own settings) · Spans: `frontend/src/layouts`, `frontend/src/features` · Verified by: `frontend/tests/features/pages/admin/admin-boundary.test.mjs` (compiled screens, unmasked Chromium Media pixels, real settings and complete public, Preview and export documents).
+Status: Current · Implemented by: [frontend/src/layouts/BaseLayout.astro](../layouts/BaseLayout.astro) (fixed variables and fonts); frontend/src/layouts/AdminFrame.astro and admin/Mark.astro (minimal fixed frame and shared mark); [frontend/src/layouts/admin/ssr.ts](../layouts/admin/ssr.ts) (omit site chrome loads); `frontend/src/designs/picture-first/site.ts` (public side of the boundary: draw the site's own settings) · Spans: `frontend/src/layouts`, `frontend/src/features` · Verified by: `frontend/tests/features/pages/admin/admin-boundary.test.mjs` (compiled screens, unmasked Chromium Media pixels, real settings and complete public, Preview and export documents).
 
 ### DES-ADM-2
 
 **Every admin screen has View site next to its heading.**
-Every admin screen MUST show a "View site" link next to its heading, in the same place on every
+Every authenticated editing screen MUST show a "View site" link next to its heading, in the same place on every
 screen, opening the site in a new tab. On a screen that edits one page it MUST open that page, or
 its preview while the page is not published; elsewhere it opens Home. It MUST NOT appear on the
 site, in Preview or in exports.
@@ -1253,7 +1153,7 @@ site, in Preview or in exports.
 to see what they just changed on the real site; until now View site was on the admin's front page
 only.
 
-Status: Current · Implemented by: [frontend/src/components/admin/layout/PageHeader.astro](../components/admin/layout/PageHeader.astro) (shared translated action); [frontend/src/features/pages/admin/pageEditView.ts](../features/pages/admin/pageEditView.ts) (destination from the saved page); [frontend/src/pages/admin/preview.astro](../pages/admin/preview.astro) (authenticated GET and POST); `frontend/src/designs/picture-first/admin-bar.ts` (separate visitor actions, no admin heading link) · Spans: `frontend/src/components/admin`, `frontend/src/pages/admin`, `frontend/src/features` · Verified by: `frontend/tests/features/pages/admin/admin-boundary.test.mjs` (one translated link per screen, saved Home, published and draft destinations, authorized and denied Preview reads, invalid IDs and unchanged POST output).
+Status: Current · Implemented by: [frontend/src/components/admin/layout/PageHeader.astro](../components/admin/layout/PageHeader.astro) (shared translated action); [frontend/src/features/pages/admin/pageEditView.ts](../features/pages/admin/pageEditView.ts) (destination from the saved page); [frontend/src/pages/admin/preview.astro](../pages/admin/preview.astro) (authenticated GET and POST); `frontend/src/designs/picture-first/admin-bar.ts` (separate visitor actions, no admin heading link) · Spans: `frontend/src/components/admin`, `frontend/src/pages/admin`, `frontend/src/features` · Verified by: `frontend/tests/features/pages/admin/admin-boundary.test.mjs` (one translated link per editing screen, saved Home, published and draft destinations, authorized and denied Preview reads, invalid IDs and framed POST output).
 
 ### DES-ADM-3
 
@@ -1261,7 +1161,7 @@ Status: Current · Implemented by: [frontend/src/components/admin/layout/PageHea
 Every admin screen MUST begin with a bar showing the word "FaberMax" as the mark, linking to the
 admin's front page, in the admin's own look (DES-ADM-1), the same on every site. The site's name
 MUST NOT appear in that bar; it appears once, as the heading of the admin's front page. The mark
-MUST NOT appear on the site, in Preview or in exports.
+MUST NOT appear inside the previewed document, on the public site or in exports.
 
 *Why:* the plain bar that replaced the site header showed the site's name, so the front page read
 "joyce robins gallery" twice; the operator wants people to know they are working in FaberMax.
@@ -1304,7 +1204,7 @@ section IDs, template keys or other technical names.
 buttons in different places and a "Section ID" no owner needs. The operator wants a card a person
 can use without help: learn one, know them all.
 
-Status: Current · Implemented by: `frontend/src/designs/picture-first/draws.ts` (sectionDraws supplies the capability filter); [storyCard.ts](../features/pages/sections/admin/editor/storyCard.ts) (arrangeStoryBar, storyPart); [slot.ts](../features/pages/sections/admin/editor/slot.ts) (slotEditorHtml, buildSlotEditors, readValues); [fields.ts](../features/pages/sections/admin/editor/fields.ts) (imagePickerHtml); [slotLink.ts](../features/pages/sections/admin/editor/slotLink.ts) (linkFieldHtml) · Spans: `frontend/src/features/pages` · Verified by: `frontend/tests/features/pages/admin/story-card.test.mjs` (compiled card, preview, omitted parts, picker, same-edit saves, reload and other-card parity); `frontend/tests/features/pages/admin/draws-editor.test.mjs` (capability filtering, Classic, legacy Home and per-story choices).
+Status: Current · Implemented by: `frontend/src/designs/picture-first/draws.ts` (sectionDraws supplies the capability filter); [storyCard.ts](../features/pages/sections/admin/editor/storyCard.ts) (arrangeStoryBar, storyPart); [slot.ts](../features/pages/sections/admin/editor/slot.ts) (slotEditorHtml, buildSlotEditors, readValues); [fields.ts](../features/pages/sections/admin/editor/fields.ts) (imagePickerHtml); [slotLink.ts](../features/pages/sections/admin/editor/slotLink.ts) (linkFieldHtml) · Spans: `frontend/src/features/pages` · Verified by: `frontend/tests/features/pages/admin/story-card.test.mjs` (compiled card, preview, omitted parts, picker, same-edit saves, reload and other-card parity); `frontend/tests/features/pages/admin/draws-editor.test.mjs` (capability filtering, historical settings, legacy Home and per-story choices).
 
 ### DES-CRD-2
 
@@ -1315,8 +1215,7 @@ choice MUST be saved with the section only when it is not "Same as site", MUST b
 site is exported or published, and an import MUST NOT set it. A section whose choices are all "Same
 as site" MUST draw exactly as before, byte for byte, on the site, in Preview and in exports.
 Choices MUST change the site, Preview and exports alike, wherever Picture First draws the
-section. Until the site's own text sizes and colours are honoured (DES-SET-3 stage 2), "Same as
-site" means the design's drawing today.
+section. "Same as site" means the drawing without a section override.
 
 *Why:* the site's settings give the normal look; a card changes it for one section only when the
 owner wants that section different, and can always undo it. Mary's approved pages must not move.
@@ -1370,3 +1269,56 @@ that is exactly black or white MUST NOT be shown twice. Picking one saves that e
 text colour, `#272727`, so the saved choice looked no different from before.
 
 Status: Current · Implemented by: bindStoryColors (`frontend/src/features/pages/sections/admin/editor/storyColors.ts`) adds missing Black and White dots after the normalized site palette; `frontend/src/designs/picture-first/templates/content/words.ts` consumes the saved words_color unchanged · Spans: `frontend/src/features/pages` · Verified by: `frontend/tests/features/pages/admin/story-words.test.mjs` (compiled content and contact cards, phone and desktop dot order and colours, exact-match omission, warning, action saves, reload and reset without site writes).
+
+## Picture First only
+
+### DES-ONE-1
+
+**Every site is drawn by Picture First.**
+Every public page of every site MUST be drawn by Picture First: on the CMS, in the admin's Preview
+of a page, for visitors who arrive through a demo link, in local demos, and in every export and
+publish. A site MUST NOT be able to choose another design: the admin MUST NOT offer a "Page
+designs" choice, and a new site, a signup, a starter or a demo site MUST be a Picture First site
+from the start. A site saved before this rule, with any stored design value, MUST be drawn by
+Picture First without the owner doing anything.
+
+*Why:* the operator wants one way of drawing pages for the whole app. Two designs side by side made
+the code hard to follow, and every new site still started on Classic.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` (renderSitePage, unchanged portable drawing); frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/pages/admin/preview.astro (private request-local page revision); frontend/src/features/siteConfig/core/identitySettings.ts (canonical form and read identity); backend/app/services/site_config/commands.py (normalized saves); backend/app/services/site_starters/apply.py (tenant-scoped creation); backend/app/services/export/builder.py (strict checking and 404 staging) · Spans: `frontend/src/features`, `frontend/src/pages`, `backend/app` · Verified by: `frontend/tests/features/pages/public/one-design.test.mjs` (complete frozen and candidate documents loaded by Vite), `frontend/tests/features/pages/admin/one-design.test.mjs` (compiled framed Preview and settings action), `backend/tests/services/test_picture_first_creation.py` (starter families and generated demo drawings), `backend/tests/services/export/test_picture_first_export.py` (real local build and publish-ready files).
+
+### DES-ONE-2
+
+**The admin offers only what Picture First draws.**
+Operators and owners MUST use the same drawing-aware controls, regardless of stored design. Section source, CSS and variant editors, unrestricted templates, the section builder and duplicate media editors MUST NOT be offered. Saving drawn fields MUST retain historical values that the editor does not offer. Login, signup and authenticated Preview MUST use FaberMax's fixed frame. Preview embeds the complete request-local Picture First document without saving it.
+
+*Why:* a control that does nothing on the site is a promise the admin cannot keep (DES-SET-4).
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/draws.ts` (unchanged section capabilities); frontend/src/features/pages/sections/admin/editor/picker.ts and slot.ts; frontend/src/features/pages/templates/media/admin/json/readImageJson.ts; frontend/src/features/siteConfig/admin/forms/siteConfigForm.ts; backend/app/services/site_config/commands.py; frontend/src/layouts/AdminFrame.astro and admin/Mark.astro; frontend/src/pages/admin/preview.astro · Spans: `frontend/src/features`, `frontend/src/layouts`, `frontend/src/pages`, `backend/app/services/site_config` · Verified by: `frontend/tests/features/pages/admin/draws-editor.test.mjs`, `frontend/tests/features/siteConfig/settings-stage-notes.test.mjs`, `frontend/tests/features/pages/admin/admin-boundary.test.mjs`, `backend/tests/services/site_config/test_editor_saves.py`.
+
+### DES-ONE-3
+
+**Only the Picture First visitor implementation remains.**
+The previous visitor drawing and export implementation MUST be removed, including its styles,
+motion, components, demo banners and tests. Picture First in `frontend/src/designs/` is the only
+visitor drawing; transport and export adapters stay outside the portable package. Publishing MUST
+NOT depend on removed code or text. Each section layout's definition MUST be kept, because it names
+the section's slots (photo, title, text, button), which the admin and Picture First use. After the
+removal, every page of Mary's site MUST draw and export byte for byte as before.
+
+*Why:* the operator could not tell which code was Classic and which was Picture First; with
+Classic gone, the visitor side is one folder.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` (single portable drawing); frontend/src/pages/index.astro and dynamic visitor routes (terminal responses); backend/app/services/export/builder.py (explicit export route markers); frontend/src/layouts/BaseLayout.astro (admin frame) · Spans: `frontend/src/pages`, `frontend/src/features`, `frontend/src/layouts`, `backend/app` · Verified by: `frontend/tests/features/pages/public/pictureFirst.test.ts` "DES-ONE-3 all four visitor routes terminate at the Picture First adapter"; backend/tests/services/export/test_picture_first.py (staged dynamic paths); `frontend/tests/features/pages/admin/admin-boundary.test.mjs` (compiled admin); frontend/tests/fixtures/fmcms56-base/oracle.json (immutable complete Mary document and publish digests).
+
+### DES-ONE-4
+
+**The rules describe only Picture First.**
+No rule in this spec MAY treat the removed renderer as a design a site can use, as the reference for what a
+setting means, or as an exception: each clause that does MUST be rewritten or superseded in the
+build that removes the matching code.
+
+*Why:* many rules were written while sites moved over one at a time ("Classic unchanged", "as
+Classic does"); once Classic is gone they would describe code that no longer exists.
+
+Status: Current · Implemented by: `frontend/src/designs/picture-first/site.ts` (renderSitePage is the spec's sole drawing reference); frontend/src/designs/designs.md (single-design rules and supersession records) · Spans: `frontend/tests` · Verified by: `frontend/tests/designs/single-design.test.mjs` "DES-ONE-4 documents one design and keeps superseded rules as tombstones".

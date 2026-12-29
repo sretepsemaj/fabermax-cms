@@ -6,6 +6,8 @@ status: current
 
 # CMS definitions
 
+Slot value validation names the failing nested field for malformed links and photos. These schema checks still apply to existing layouts as well as new Picture First sections.
+
 **Status:** Current
 **Spec:** [Five-screen page designs](../../../frontend/src/designs/designs.md)
 
@@ -19,14 +21,14 @@ not additional editable choices. Doorways adds a Home-only built-in with strict 
 | Entry | Purpose |
 |---|---|
 | `__init__.py` | Package |
-| `demos/` | Existing demonstration definitions |
+| `demos/` | Content values for the private Blueprint demonstration |
 | `design_families/` | Existing design-family definitions |
 | `scenes.py` | Existing scene registry |
 | `screens.py` | Existing five-screen vocabulary |
 | `starters/` | Existing starter definitions |
 | `picture_first_draws.json` | Shared nested drawing/write description and compatibility/default exceptions |
 | `picture_first_draws.py` | DRAWS loader naming the frontend original |
-| `slot_layouts/` | Built-ins, metadata, compiler and security validation |
+| `slot_layouts/` | Retained slot definitions, compiler and security validation; not a visitor renderer |
 | `slot_layouts/templates/showcase/doorways.py` | DES-HOM-2 Home-only ordered picture/title/button list, exposed through ordinary recursive slot controls |
 | `templates/` | Existing template definitions and validation |
 

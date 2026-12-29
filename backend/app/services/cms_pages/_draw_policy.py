@@ -11,11 +11,10 @@ from copy import deepcopy
 from itertools import chain
 from typing import Any
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.cms.picture_first_draws import DRAWS
-from app.models import CmsPage, SiteConfig
+from app.models import CmsPage
 from app.services.cms_pages.errors import CmsPageError
 from app.services.sites.context import active_site_id
 
@@ -189,10 +188,7 @@ def default_draw_content_db(db: Session, template: str, content: Any) -> Any:
     """Avoid injecting Classic starter sections on an empty Picture First write."""
     if content or template not in {"home", "content", "contact"}:
         return content
-    config = db.scalar(select(SiteConfig).where(SiteConfig.site_id == active_site_id(db)))
-    if config is not None and (config.identity_json or {}).get("page_design") == "picture_first":
-        return deepcopy(DRAWS["write"]["defaultSections"])
-    return content
+    return deepcopy(DRAWS["write"]["defaultSections"])
 
 
 def check_draw_policy_db(db: Session, template: str, content: Any, *, page: CmsPage | None = None) -> None:
@@ -205,9 +201,6 @@ def check_draw_policy_db(db: Session, template: str, content: Any, *, page: CmsP
     if doors and (template != "home" or len(doors) > 1):
         raise CmsPageError(code="ADMIN_PAGE_UNDRAWN_CONTENT", status_code=422,
                            message="Only Home may have Doorways, with at most one Doorways section.")
-    config = db.scalar(select(SiteConfig).where(SiteConfig.site_id == site_id))
-    if config is None or (config.identity_json or {}).get("page_design") != "picture_first":
-        return
     previous = Counter(
         _token(identity, field, value)
         for identity, _, field, value in _violations(template, page.content_json if page and page.template == template else None)

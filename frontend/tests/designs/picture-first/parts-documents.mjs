@@ -2,8 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createServer } from 'vite';
+import { documentServer } from './document-server.mjs';
 import assert from 'node:assert/strict';
 
 const mary = JSON.parse(readFileSync(new URL('../fixtures/mary/cms-live.json', import.meta.url)));
@@ -21,9 +20,9 @@ function joyce(mode, own, logo) {
 }
 
 /** Each digest covers unmodified UTF-8 document bytes produced by Vite SSR. */
-export async function partDocuments({root=fileURLToPath(new URL('../../../',import.meta.url)), recordDocument} = {}) {
+export async function partDocuments({reference, recordDocument} = {}) {
   const cacheDir = mkdtempSync(join(tmpdir(),'parts-vite-'));
-  const server = await createServer({root,base:'/folio/',envFile:false,configFile:false,cacheDir,server:{middlewareMode:true,watch:null,hmr:false,ws:false}});
+  const server = await documentServer(cacheDir, reference);
   try {
     const load = path => server.ssrLoadModule('/src/'+path+'.ts');
     const {renderSitePage} = await load('designs/picture-first/site');

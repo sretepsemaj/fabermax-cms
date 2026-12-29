@@ -241,10 +241,14 @@ def test_look_only_incompatible_flags(flag):
         cli.parse_args(["--site", "x", "--from", BASE, "--look-only", "--apply", flag, *values])
 
 
-def test_classic_look_only_refused(db, tmp_path, monkeypatch):
-    site = create_site(db, name="Classic")
+def test_historical_design_look_only_preview_is_read_only(db, tmp_path, monkeypatch):
+    site, args, *_ = setup(db, tmp_path, monkeypatch)
+    with use_site(site.id):
+        config = ensure_site_config_row(db)
+        config.identity_json = {**config.identity_json, 'page_design': 'classic'}
+        db.commit()
     before = state(db)
-    assert cli.main(["--site", site.slug, "--from", BASE, "--look-only", "--apply"]) == 1
+    assert cli.main(args + ['--look-only']) == 0
     assert state(db) == before
 
 

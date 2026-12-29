@@ -7,6 +7,8 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from app.schemas.cms_pages import CmsPageCreate
+from app.services.cms_pages._templates import prepare_create_fields
 from tests.support.api import assert_api_error
 from tests.support.helpers.cms_pages import RESOURCE, URL
 from tests.support.payloads.cms_pages import (
@@ -123,22 +125,22 @@ def test_create_page_with_too_many_thumbnails_returns_422(admin_client: TestClie
 
 def test_create_page_keeps_section_fields_not_sent(admin_client: TestClient) -> None:
     # Only the submitted keys are stored; the model's defaults are not added.
-    content = sections_content(section("hero", "hero.statement", {"quote": "  A quote  "}))
+    content = sections_content(section("rich_text", "rich_text.default", {"body": "  A quote  "}))
 
-    page = create_page(admin_client, {**page_payload("/", template="home"), "content": content})
+    page = create_page(admin_client, {**page_payload("/quote"), "content": content})
 
-    assert page["content"] == content
+    assert page["content"] == {**content, 'show_page_header': True}
 
 
 def test_create_media_page_fills_missing_fields_with_defaults(admin_client: TestClient) -> None:
-    payload = {**page_payload("/gallery", template="media"), "content": {"source": {"collection": "work"}}}
+    payload = {**page_payload("/gallery", template="media"), "content": {"source": {"collection": ""}}}
 
     page = create_page(admin_client, payload)
 
     assert page["content"]["source"] == {
         "mode": "filtered",
         "media_role": "media_image",
-        "collection": "work",
+        "collection": "",
     }
     assert page["content"]["page_header"]["heading"] == "Gallery"
 
@@ -146,16 +148,20 @@ def test_create_media_page_fills_missing_fields_with_defaults(admin_client: Test
 def test_create_media_page_converts_legacy_link_shape(admin_client: TestClient) -> None:
     content = {**page_content("media"), "links": [{"label": "Series", "url": "/series"}]}
 
-    page = create_page(admin_client, {**page_payload("/gallery", template="media"), "content": content})
-
+    page = _legacy_media_fields(admin_client, content)
     assert page["content"]["links"] == [action("Series", "/series")]
+
+
+def _legacy_media_fields(client, content):
+    payload = {**page_payload('/gallery', template='media'), 'content': content}
+    assert client.post(URL, json=payload).json()['error']['code'] == 'ADMIN_PAGE_UNDRAWN_CONTENT'
+    return prepare_create_fields(CmsPageCreate.model_validate(payload))
 
 
 def test_create_media_page_drops_empty_links(admin_client: TestClient) -> None:
     content = {**page_content("media"), "links": [action(), action("Series", "/series")]}
 
-    page = create_page(admin_client, {**page_payload("/gallery", template="media"), "content": content})
-
+    page = _legacy_media_fields(admin_client, content)
     assert page["content"]["links"] == [action("Series", "/series")]
 
 
@@ -177,12 +183,12 @@ def _slot_section(**content: Any) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("template", ["home", "content", "contact"])
-def test_every_sectioned_page_accepts_a_slot_section(operator_client: TestClient, template: str) -> None:
+def test_custom_slots_compile_for_legacy_pages_but_cannot_be_new_sections(operator_client: TestClient, template: str) -> None:
     path = "/" if template == "home" else "/page"
     payload = {**page_payload(path, template=template), "content": sections_content(_slot_section(values={"title": "Hello"}))}
 
-    page = create_page(operator_client, payload)
-
+    assert operator_client.post(URL, json=payload).json()['error']['code'] == 'ADMIN_PAGE_UNDRAWN_CONTENT'
+    page = prepare_create_fields(CmsPageCreate.model_validate(payload))
     stored = page["content"]["sections"][0]["content"]
     assert stored["values"] == {"title": "Hello"}
     assert stored["slots"] == [{"name": "title", "kind": "text"}]
@@ -192,7 +198,7 @@ def test_every_sectioned_page_accepts_a_slot_section(operator_client: TestClient
 def test_a_slot_sections_tree_and_css_are_worked_out_by_the_server(operator_client: TestClient) -> None:
     sent = _slot_section(css=".feature { gap: var(--site-space-3) }", tree=[{"tag": "script", "children": []}], scoped_css="body { display: none }")
 
-    page = create_page(operator_client, {**page_payload("/page"), "content": sections_content(sent)})
+    page = prepare_create_fields(CmsPageCreate.model_validate({**page_payload("/page"), "content": sections_content(sent)}))
 
     stored = page["content"]["sections"][0]["content"]
     assert stored["tree"][0]["tag"] == "section"

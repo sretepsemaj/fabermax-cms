@@ -2,17 +2,15 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createServer } from 'vite';
+import { documentServer } from './document-server.mjs';
 import assert from 'node:assert/strict';
 
 import { legacyDefaultHome } from './legacy-home.ts';
 
 export async function documents(data, reference, record = () => {}) {
-  const root = reference ?? fileURLToPath(new URL('../../../', import.meta.url));
   const compare = (path, html) => !reference && path === '/' ? legacyDefaultHome(html) : html;
   const cacheDir = mkdtempSync(join(tmpdir(), 'pf-keep-'));
-  const server = await createServer({root, base:'/folio/', envFile:false, configFile:false, cacheDir, server:{middlewareMode:true, watch:null, ws:false, hmr:false}});
+  const server = await documentServer(cacheDir, reference);
   try {
     const load = path => server.ssrLoadModule('/src/'+path+'.ts');
     const {renderSitePage} = await load('designs/picture-first/site');

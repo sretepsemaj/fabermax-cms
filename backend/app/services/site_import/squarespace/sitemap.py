@@ -18,13 +18,3 @@ def sitemap_paths(xml_text: str) -> list[str]:
         path = urlsplit((loc.text or "").strip()).path.rstrip("/") or "/"
         paths.append(path)
     return list(dict.fromkeys(paths))
-
-
-def split_sections(paths: list[str]) -> tuple[list[str], dict[str, list[str]]]:
-    """Top-level pages, and the item paths under each of them (/earrings -> its products)."""
-    top = [path for path in paths if path.count("/") <= 1]
-    children: dict[str, list[str]] = {}
-    for path in paths:
-        if path.count("/") >= 2:
-            children.setdefault("/" + path.split("/")[1], []).append(path)
-    return top, children

@@ -1,6 +1,6 @@
 ---
 // Where an image goes, the same on upload and on edit: what it is used for, and for a gallery
-// piece its gallery page, its category and its page layout. Category is a dropdown of that
+// piece its gallery page and category. Category is a dropdown of that
 // gallery's categories (mediaCategoryOptions), with "New category…" for one not there yet; the
 // typed or chosen name is what saves, as `category`. Anything marked data-gallery-only in the
 // same form (piece details) shows only for gallery pieces.
@@ -19,16 +19,10 @@ type Props = {
 	collection: string;
 	categories: MediaCategoryOptions;
 	category: string;
-	layout?: string;
 	t: (key: string, fallback: string) => string;
 };
 
-const { roles, role, collections, collection, categories, category, layout = 'square', t } = Astro.props;
-const layouts = [
-	{ value: 'square', label: 'Square: balanced' },
-	{ value: 'vertical', label: 'Vertical: photo first, words to the right' },
-	{ value: 'horizontal', label: 'Horizontal: wide photo, words below' },
-];
+const { roles, role, collections, collection, categories, category, t } = Astro.props;
 const known = (categories[collection] ?? []).some((option) => option.value === category);
 ---
 
@@ -64,11 +58,6 @@ const known = (categories[collection] ?? []).some((option) => option.value === c
 			</div>
 		</AdminField>
 
-		<AdminField label={t('admin.media.images.detail_display_preset', 'Piece page layout')} forId="detail_display_preset" help={Astro.props.pictureFirst ? 'Picture First uses this preset from stage 3.' : undefined}>
-			<AdminSelect id="detail_display_preset" name="detail_display_preset">
-				{layouts.map((option) => <option value={option.value} selected={layout === option.value}>{option.label}</option>)}
-			</AdminSelect>
-		</AdminField>
 	</div>
 </div>
 

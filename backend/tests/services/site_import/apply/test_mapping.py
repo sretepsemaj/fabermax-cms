@@ -9,17 +9,15 @@ from app.services.site_import.apply.mapping import (
     price_text,
 )
 from app.services.site_import.apply.specs import ApplySpec
-from app.services.site_import.squarespace.reader import read_squarespace_site
 from tests.support.helpers.site_import import (
-    BASE,
-    FixtureFetcher,
+    sample_plan,
     with_second_collection,
 )
 
 
 @pytest.fixture(scope="module")
 def plan() -> ImportPlan:
-    return read_squarespace_site(BASE, FixtureFetcher())
+    return sample_plan()
 
 
 @pytest.fixture

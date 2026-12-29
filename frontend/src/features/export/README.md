@@ -16,8 +16,9 @@ snapshot loaders, and draws all unique published pages and eligible pictures. Br
 do not erase a required picture; CMS pages take precedence over colliding pictures.
 
 DES-GAL-3: requiredPictureFirstPaths and data.ts both use the portable gallery address helper.
-The existing staged three-part Astro route receives each eligible `all` slug once, including
-legacy picture collisions; Classic/demo enumeration does not gain grids. The grid wins such a
+In the staged source the builder replaces a unique `@export-routes` marker with the corresponding static-path enumerator from `routes.ts`, leaving the route's response unchanged.
+The three-part Astro route receives each eligible `all` slug once, including
+legacy picture collisions and local-demo builds. The grid wins such a
 legacy picture address without rewriting the stored picture. Executed evidence:
 frontend/tests/features/export/gallery-all.test.mjs checks actual route enumeration and the
 real checker; the real backend export/build test additionally verifies prefix-correct grid
@@ -36,8 +37,7 @@ The same helper serves the real visitor-export response branch, using the portab
 public head, snapshot header (either look), footer and base-path callbacks. Page normalization carries an explicit false dropdown choice. An old Picture First snapshot with no header settings does not implicitly request a measured Classic layout. Required failures throw an error with `issue`
 and a single-line `PICTURE_FIRST_EXPORT_ISSUE ` JSON marker. No copied page or member bar is
 read, written or inserted. Unknown addresses use portable/emergency not-found behavior; the
-backend stages a dedicated 404 route only for ordinary Picture First builds. Classic/demo
-retain their existing route sets. No portable drawing or media-copy behavior changes.
+backend stages a dedicated 404 route for every build. Local demos also carry private-review metadata and a notice. No portable drawing or media-copy behavior changes.
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|

@@ -9,8 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from app.cms.starters import STARTERS
-from app.services.site_import.apply.onto_starter import build_starter_spec
+from app.services.site_import.apply.picture_first import build_picture_first_spec
 from app.services.site_import.squarespace.reader import read_squarespace_site
 from tests.support.helpers.site_import import (
     _PAGES,
@@ -49,10 +48,9 @@ def saved_run(folder: Path):
     overrides["/about?format=json"] = json.dumps(about)
     for path, body in overrides.items():
         write_raw(folder, BASE + path, body)
-    plan = read_squarespace_site(BASE, FixtureFetcher(overrides=overrides))
+    plan = read_squarespace_site(BASE, FixtureFetcher(overrides=overrides), picture_first=True)
     (folder / "plan.json").write_text(plan.model_dump_json(indent=2))
-    spec = build_starter_spec(plan, STARTERS["gallery_jeweler"], site_name="Studio", collection="jewelry",
-                              collection_label="Jewelry", contact_email="hello@studio.example")
+    spec = build_picture_first_spec(plan, collection='jewelry', contact_email='hello@studio.example')
     assert spec.media and spec.documents
     for group, key, urls, extension, body in (
         ("pictures", "downloaded", dict.fromkeys(m.image_url for m in spec.media), "png", png_bytes()),

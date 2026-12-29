@@ -7,7 +7,6 @@ import type { SlotLayoutChoice } from '../../../sections/core/slotSection';
 import PageSeoSection from './PageSeoSection.astro';
 import PageContentSection from './PageContentSection.astro';
 import PageEditorActions from './PageEditorActions.astro';
-import ImagesPageHeaderEditor from '../../../templates/media/admin/pageHeaderEditor.astro';
 import ImagesSeoEditor from '../../../templates/media/admin/seoEditor.astro';
 import { storyPalette } from '../../../../siteConfig/core/storyPalette';
 import { loadAdminSiteConfig } from '../../../../siteConfig/admin/ssr';
@@ -58,7 +57,9 @@ const {
 } = Astro.props;
 // @clause DES-TTL-1 — resolve once here, with the real request/cookies.
 const siteConfig = await loadAdminSiteConfig(Astro).catch(() => null);
-const pictureFirst = siteConfig?.identity?.page_design === 'picture_first';
+// Keep the existing eligibility of the separate page assistant. It no longer
+// hands requests off to a section builder or changes which controls are drawn.
+const offerPageAssistant = canEditLayouts && siteConfig?.identity.page_design !== 'picture_first';
 const usesPageSectionsTemplate = page.template === 'home' || page.template === 'content' || page.template === 'contact';
 // @clause DES-ALL-2 — saved public-equivalent inputs, not picker rows or thumbnails.
 const drawingNotice = await editorDrawingNotice(Astro, siteConfig, page, slotLayouts);
@@ -96,28 +97,23 @@ const drawingNotice = await editorDrawingNotice(Astro, siteConfig, page, slotLay
 	class="grid gap-6"
 	method="POST"
 	action="/admin/action/pages/update"
-	data-story-palette={pictureFirst && ['content', 'contact'].includes(page.template) ? JSON.stringify(storyPalette(siteConfig)) : undefined}
+	data-story-palette={['content', 'contact'].includes(page.template) ? JSON.stringify(storyPalette(siteConfig)) : undefined}
 	data-image-template-editor={page.template === 'media' ? '' : undefined}
-	data-picture-first={pictureFirst ? 'true' : undefined}
+	data-picture-first="true"
 >
 	<input type="hidden" name="id" value={page.id} />
 
-	{page.template === 'media' && !pictureFirst ? (
-		<AdminCard>
-			<ImagesPageHeaderEditor page={page} pictureFirst={pictureFirst} t={t} />
-		</AdminCard>
-	) : null}
 
 	{usesPageSectionsTemplate ? (
 		<PageContentSection
 			page={page}
 			templateMeta={templateMeta}
 			selectedContent={selectedContent}
-			pictureFirst={pictureFirst}
+			pictureFirst
 			images={images}
 			collectionOptions={collectionOptions}
 			siteProfile={siteProfile}
-			canEditLayouts={canEditLayouts}
+			canEditLayouts={offerPageAssistant}
 			slotLayouts={slotLayouts}
 			sitePages={sitePages}
 			t={t}
@@ -128,7 +124,7 @@ const drawingNotice = await editorDrawingNotice(Astro, siteConfig, page, slotLay
 				page={page}
 				templateMeta={templateMeta}
 				selectedContent={selectedContent}
-				pictureFirst={pictureFirst}
+				pictureFirst
 				images={images}
 				collectionOptions={collectionOptions}
 				siteProfile={siteProfile}
@@ -139,7 +135,7 @@ const drawingNotice = await editorDrawingNotice(Astro, siteConfig, page, slotLay
 
 	<AdminCard>
 		<PageSettingsSection
-			pictureFirst={pictureFirst}
+			pictureFirst
 			page={page}
 			normalizedPath={normalizedPath}
 			reservedPathReason={reservedPathReason}

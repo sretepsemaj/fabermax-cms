@@ -27,7 +27,7 @@ from app.services.export.picture_first import (
     PictureFirstExportFailure,
     check_picture_first,
     issues_from_build_output,
-    picture_first_snapshot,
+    snapshot_uses_own_look,
 )
 from app.services.export.preflight import analyze_export_state
 from app.services.export.repo import shape_static_export_repo
@@ -221,18 +221,14 @@ def build_static_astro_export(
     public_dir.mkdir(parents=True, exist_ok=True)
     export_src_dir: Path | None = None
     try:
-        picture_first = not local_demo and picture_first_snapshot(snapshot_dir)
-        if picture_first:
-            # Default Look retains its original font-loading policy and needs no local assets.
-            if picture_first_snapshot(snapshot_dir, own_look=True):
-                shutil.copytree(FRONTEND_ROOT / "public" / "fonts", public_dir / "fonts", dirs_exist_ok=True)
-            check_picture_first(frontend=FRONTEND_ROOT, snapshot_dir=snapshot_dir,
-                                base_path=destination.base_path, public_site_url=destination.public_site_url)
+        if snapshot_uses_own_look(snapshot_dir):
+            shutil.copytree(FRONTEND_ROOT / "public" / "fonts", public_dir / "fonts", dirs_exist_ok=True)
+        check_picture_first(frontend=FRONTEND_ROOT, snapshot_dir=snapshot_dir,
+                            base_path=destination.base_path, public_site_url=destination.public_site_url)
         export_src_dir = prepare_static_export_src(workspace)
-        if picture_first:
-            (export_src_dir / "pages" / "404.astro").write_text(
-                "---\nimport { exportNotFound } from '../features/export/pictureFirst';\n"
-                "export const prerender = true;\nreturn exportNotFound();\n---\n", encoding="utf-8")
+        (export_src_dir / "pages" / "404.astro").write_text(
+            "---\nimport { exportNotFound } from '../features/export/pictureFirst';\n"
+            "export const prerender = true;\nreturn exportNotFound();\n---\n", encoding="utf-8")
         _run_static_build(snapshot_dir=snapshot_dir, public_dir=public_dir, dist_dir=dist_dir,
                           export_src_dir=export_src_dir, destination=destination,
                           local_demo=local_demo, preview_kind=preview_kind)
@@ -332,35 +328,20 @@ def _drop_server_only_pages(export_src_dir: Path) -> None:
 
 
 def _patch_static_export_pages(export_src_dir: Path) -> None:
-    replacements = {
-        export_src_dir / "pages" / "[...path].astro": (
-            "import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';",
-            (
-                "import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';\n"
-                "import { getExportPageStaticPaths } from '../features/export/routes';\n\n"
-                "export const prerender = true;\n\n"
-                "export function getStaticPaths() {\n\treturn getExportPageStaticPaths();\n}"
-            )
-        ),
-        export_src_dir / "pages" / "[collection]" / "[category]" / "index.astro": (
-            "export const prerender = false;",
-            (
-                "import { getExportMediaCategoryStaticPaths } from '../../../features/export/routes';\n\n"
-                "export const prerender = true;\n\n"
-                "export function getStaticPaths() {\n\treturn getExportMediaCategoryStaticPaths();\n}"
-            )
-        ),
-        export_src_dir / "pages" / "[collection]" / "[category]" / "[slug].astro": (
-            "export const prerender = false;",
-            (
-                "import { getExportMediaDetailStaticPaths } from '../../../features/export/routes';\n\n"
-                "export const prerender = true;\n\n"
-                "export function getStaticPaths() {\n\treturn getExportMediaDetailStaticPaths();\n}"
-            )
-        ),
+    """Stage route enumeration; never replace or duplicate the drawing adapter. @clause DES-ONE-3"""
+    routes = {
+        "[...path].astro": "getExportPageStaticPaths",
+        "[collection]/[category]/index.astro": "getExportMediaCategoryStaticPaths",
+        "[collection]/[category]/[slug].astro": "getExportMediaDetailStaticPaths",
     }
-    for path, (old, new) in replacements.items():
+    marker = "// @export-routes\n" + SERVER_ONLY_MARKER
+    for name, enumerate_paths in routes.items():
+        path = export_src_dir / "pages" / name
         text = path.read_text(encoding="utf-8")
-        if old not in text:
-            raise RuntimeError(f"Could not patch static export page: {path}")
-        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+        if text.count(marker) != 1:
+            raise RuntimeError(f"Expected one export route marker in {path}")
+        module = "../" * len(Path(name).parts) + "features/export/routes"
+        static = (f"import {{ {enumerate_paths} }} from '{module}';\n"
+                  "export const prerender = true;\n"
+                  f"export function getStaticPaths() {{ return {enumerate_paths}(); }}")
+        path.write_text(text.replace(marker, static), encoding="utf-8")

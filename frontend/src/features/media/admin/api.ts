@@ -156,8 +156,6 @@ export async function uploadAdminMedia(
 		category?: string;
 		size?: string;
 		price?: string;
-		detail_display_preset?: string;
-		tags?: string;
 		materials?: string;
 		is_featured?: boolean;
 		sort_order?: number;
@@ -177,8 +175,6 @@ export async function uploadAdminMedia(
 	if (typeof input.category === 'string') form.append('category', input.category);
 	if (typeof input.size === 'string') form.append('size', input.size);
 	if (typeof input.price === 'string') form.append('price', input.price);
-	if (typeof input.detail_display_preset === 'string') form.append('detail_display_preset', input.detail_display_preset);
-	if (typeof input.tags === 'string') form.append('tags', input.tags);
 	if (typeof input.materials === 'string') form.append('materials', input.materials);
 	if (typeof input.is_featured === 'boolean') form.append('is_featured', String(input.is_featured));
 	if (typeof input.sort_order === 'number') form.append('sort_order', String(input.sort_order));
@@ -205,11 +201,9 @@ export async function saveAdminMedia(
 		alt_text?: string;
 		size?: string;
 		price?: string;
-		detail_display_preset?: string;
 		collection?: string;
 		category?: string;
 		sort_order?: number;
-		tags?: string;
 		materials?: string;
 		replace_file?: File;
 	} = {},
@@ -225,11 +219,9 @@ export async function saveAdminMedia(
 	if (typeof input.alt_text === 'string') form.append('alt_text', input.alt_text);
 	if (typeof input.size === 'string') form.append('size', input.size);
 	if (typeof input.price === 'string') form.append('price', input.price);
-	if (typeof input.detail_display_preset === 'string') form.append('detail_display_preset', input.detail_display_preset);
 	if (typeof input.collection === 'string') form.append('collection', input.collection);
 	if (typeof input.category === 'string') form.append('category', input.category);
 	if (typeof input.sort_order === 'number') form.append('sort_order', String(input.sort_order));
-	if (typeof input.tags === 'string') form.append('tags', input.tags);
 	if (typeof input.materials === 'string') form.append('materials', input.materials);
 	if (input.replace_file instanceof File) form.append('file', input.replace_file);
 

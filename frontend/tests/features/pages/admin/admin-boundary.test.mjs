@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, extname } from 'node:path';
-import { chromium } from 'playwright';
+import * as pw from 'playwright';
+const chromium = pw.chromium ?? pw.default?.chromium;
 import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
 import { buildApp, hash, provenance, front } from '../../../support/admin-boundary-app.mjs';
 import { backend, cookie, siteFor, pages, footer, viewLabel } from '../../../support/admin-boundary-backend.mjs';
+import { previewDocument } from '../../../support/preview-document.mjs';
 import { pictureFirstDocuments } from '../../../support/admin-boundary-documents.mjs';
 
 // @clause DES-ADM-1, DES-ADM-2
@@ -21,7 +23,7 @@ async function checkSettingsRedraw(page, site, fixedVars) {
   const font = page.locator('#primary_font');
   const width = page.locator('#theme_layout_content_width');
   assert.equal(await font.inputValue(), site.theme.fonts.primary);
-  assert.equal(await width.inputValue(), site.theme.layout.content_width);
+  assert.equal(await width.count(), 0);
 
   // Stage new site values without a save. Focus triggers the real controller's redraw.
   await page.evaluate(() => {
@@ -33,7 +35,7 @@ async function checkSettingsRedraw(page, site, fixedVars) {
     } }));
     window.dispatchEvent(new Event('focus'));
   });
-  assert.equal(await width.inputValue(), '42rem', 'controller consumed the staged settings');
+  assert.equal(await width.count(), 0, 'staging does not expose legacy fields');
   assert.equal(await page.locator('[name="palette_background"]').inputValue(), '#315274');
   assert.equal(await font.inputValue(), site.theme.fonts.primary);
   assert.equal(await page.locator('html').getAttribute('style'), fixedVars, 'redraw did not restyle the shell');
@@ -50,10 +52,10 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
     process.env.API_BASE_URL = 'http://api.invalid/api/';
     const calls = [];
     globalThis.fetch = backend(calls);
-    const render = (variant, path, init = {}, before) => {
+    const render = (variant, path, init = {}) => {
       const url = `https://${variant}.fixture.test${path}`;
       const request = new Request(url, { headers: { cookie, origin: new URL(url).origin }, ...init });
-      return bounded(app.render(request, before ? { routeData: app.match(new Request(new URL(before, url))) } : {}), path);
+      return bounded(app.render(request), path);
     };
 
     await t.test('fixed theme, translated heading, real settings and identical Media pixels', async () => {
@@ -125,7 +127,7 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
       }
       for (const path of ['/admin/auth','/admin/signup']) {
         const html = await (await render('b', path)).text();
-        assert.match(html, /header-nav-root/); assert.match(html, /fonts.googleapis.com/);
+        assert.match(html, /data-site-surface="admin"/); assert.doesNotMatch(html, /class="header-nav-root|fonts.googleapis.com|id="orion-assistant"/);
         assert.ok(!html.includes(viewLabel));
       }
       assert.ok(calls.every(c => c.method === 'GET'));
@@ -152,7 +154,7 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
       assert.ok(!calls.some(c => c.path === 'pages/3'));
     });
 
-    await t.test('POST still validates unsaved edits and returns the complete base Preview on both designs', async () => {
+    await t.test('POST still validates unsaved edits and returns the complete Preview regardless of stored design', async () => {
       const path = '/admin/preview';
       const edit = { schema: 'page.sections.v1', sections: [{ id: 'words', type: 'rich_text', layout: 'rich_text.default', content: { body: 'Unsaved fixture words' } }] };
       const post = content => ({ method: 'POST', body: new URLSearchParams({ id: '3', content_json: content }) });
@@ -162,12 +164,13 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
         const html = await (await render(variant, path, init)).text();
         assert.match(html, /Unsaved fixture words/); assert.ok(!html.includes(viewLabel));
         assert.deepEqual(calls.filter(c => c.method !== 'GET').map(c => c.path), ['pages/3/preview']);
-        assert.ok(html === await (await render(variant, path, init, '/admin/before')).text());
+        const drawing = previewDocument(html);
+        assert.match(drawing, /class="s-head/); assert.doesNotMatch(drawing, /fm-admin-bar/);
       }
       for (const bad of ['{','{}']) assert.match(await (await render('a',path,post(bad))).text(), /preview could not be made/);
     });
 
-    await t.test('complete Classic and Picture First public and export documents match base', async () => {
+    await t.test('complete Picture First public and export documents retain the portable base', async () => {
       const pf = await pictureFirstDocuments(front, join(root, 'pf-cache'));
       for (const [key, html] of Object.entries(pf)) assert.equal(hash(html), provenance.pictureFirst[key], key);
       const site = siteFor('a');
@@ -175,10 +178,9 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
       try {
         for (const mode of ['public','export']) {
           if (mode === 'export') process.env.CMS_EXPORT_SNAPSHOT_DIR = root;
-          const html = async before => (await render('a', pages[1].path, { headers: {} }, before)).text();
-          const candidate = await html();
-          assert.match(candidate, /header-nav-root/); assert.match(candidate, /fm-footer/); assert.ok(!candidate.includes(viewLabel));
-          assert.ok(candidate === await html('/before'), mode);
+          const candidate = await (await render('a', pages[1].path, { headers: {} })).text();
+          assert.match(candidate, /class="s-head/); assert.match(candidate, /class="s-foot/); assert.ok(!candidate.includes(viewLabel));
+          assert.doesNotMatch(candidate, /data-site-surface="admin"|id="orion-assistant"/, mode);
         }
       } finally { delete process.env.CMS_EXPORT_SNAPSHOT_DIR; }
     });

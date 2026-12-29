@@ -46,7 +46,7 @@ test('DES-ALL-2: real editor and Pages list diagnose once per published page wit
       assert.ok(requests.every(event => event.method === 'GET'), 'no diagnostic writes');
       assert.equal(requests.filter(event => event.path.endsWith('/site-config')).length, 1, key + ' settings once');
       for (const suffix of ['/media', '/footer', '/slot-layouts']) assert.ok(requests.filter(event => event.path.endsWith(suffix)).length <= 1, key + suffix + ' shared');
-      const excluded = /classic|unknown|draft/.test(key);
+      const excluded = /draft/.test(key);
       if (excluded) { assert.equal(draws.length, 0); assert.equal(requests.length, 1); }
       const copyReads = requests.filter(event => event.path === '/internal/picture-first/copies');
       if (key.startsWith('editor-')) {
@@ -54,7 +54,7 @@ test('DES-ALL-2: real editor and Pages list diagnose once per published page wit
         assert.equal(await page.locator('input[name="id"]').inputValue(), key === 'editor-good' ? '231' : key === 'editor-draft' ? '233' : '232');
         assert.equal(await page.locator('[data-page-sections-editor]').count(), 1);
         assert.equal(await page.getByText('Existing success notice', { exact: true }).count(), 1);
-        const failed = ['editor-copy', 'editor-empty', 'editor-copy-fails', 'editor-backend', 'editor-escaped'].includes(key);
+        const failed = ['editor-classic', 'editor-unknown', 'editor-copy', 'editor-empty', 'editor-copy-fails', 'editor-backend', 'editor-escaped'].includes(key);
         assert.equal(await page.getByText(key === 'editor-backend' ? generic : sentence, { exact: true }).count(), failed ? 1 : 0, key);
         assert.equal(copyReads.length, failed ? 1 : 0, key + ' copy only on failure');
         if (!excluded) assert.equal(draws.length, key === 'editor-backend' ? 0 : 1);
@@ -75,7 +75,7 @@ test('DES-ALL-2: real editor and Pages list diagnose once per published page wit
         assert.equal(copyReads.length, 0); assert.equal(requests.filter(event => event.path.endsWith('/pages')).length, 0);
         if (!excluded) assert.deepEqual(draws.map(event => event.path).sort(), key.endsWith('backend') ? [] : ['/broken', '/good']);
         const marks = page.getByText("Can't be shown", { exact: true });
-        assert.equal(await marks.count(), key === 'list-pf' ? 1 : key === 'list-backend' ? 2 : 0);
+        assert.equal(await marks.count(), key === 'list-fixed' ? 0 : key === 'list-backend' ? 2 : 1);
         if (key === 'list-pf') assert.equal(await marks.getAttribute('title'), sentence);
         for (const [id, title] of [[231, 'Good page'], [232, 'Broken page'], [233, 'Draft page']]) assert.equal(await page.locator(`a[href="/admin/pages/${id}"]`).filter({ hasText: title }).count(), 1);
         assert.equal(await page.locator('a[href="/admin/pages/233"]').getByText('Draft', { exact: true }).count(), 1);

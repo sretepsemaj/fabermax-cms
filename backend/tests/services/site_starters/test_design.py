@@ -53,7 +53,8 @@ def test_starter_keeps_scene_choices_with_page_recipes(db: Session) -> None:
     apply_starter_db(db, ROOFING)
     home = db.scalar(select(CmsPage).where(CmsPage.path == "/"))
     assert home is not None and home.content_json is not None
-    assert all(s["settings"].get("transition") == "scene" for s in home.content_json["sections"])
+    assert all(s.settings().get('transition') == 'scene' for s in ROOFING.pages[0].sections)
+    assert all('transition' not in s['settings'] for s in home.content_json['sections'])
 
 
 def test_applying_pages_alone_keeps_existing_design(db: Session) -> None:

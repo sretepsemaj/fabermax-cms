@@ -28,7 +28,7 @@ const summary = footer.enabled ? optionLabel('layout_preset', footer.layout_pres
 	cardKey="layout"
 	summary={summary}
 	title={t('admin.footer.layout.title', 'Layout')}
-	description={Astro.props.pictureFirst ? 'These settings apply across the site. Home uses a compact, links-only footer with the same alignment and width.' : t('admin.footer.layout.description', 'Controls whether the footer appears, its layout preset, width, and direction. Colors come from the site theme.')}
+	description={Astro.props.pictureFirst ? 'These settings apply across the site, including Home.' : t('admin.footer.layout.description', 'Controls whether the footer appears, its layout preset, width, and direction. Colors come from the site theme.')}
 >
 	<div class="grid gap-5">
 		<div class="grid gap-4 sm:grid-cols-2">

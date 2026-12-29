@@ -67,6 +67,11 @@ class FixtureFetcher:
         return (SQUARESPACE / _PAGES[path]).read_text(encoding="utf-8")
 
 
+def sample_plan() -> ImportPlan:
+    """A completed shop acquisition for tests of downstream mapping and persistence."""
+    return ImportPlan.model_validate_json((SQUARESPACE.parent / 'sample-plan.json').read_bytes())
+
+
 def with_second_collection(plan: ImportPlan) -> ImportPlan:
     """The made-up shop with a second collection, Bracelets at /bracelets-1, as Squarespace numbers it."""
     rings = plan.collections[0]

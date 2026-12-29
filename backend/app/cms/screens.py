@@ -1,11 +1,7 @@
 """The three screens every scene is designed for: a phone, a tablet and a laptop.
 
-Defined once. Templates and shared styles never write a width; they name a
-screen with the custom media syntax, `@media (--laptop) { ... }`, and the
-name becomes its query here (for a section's CSS, slot_layouts/css.py) or in
-the frontend's copy, frontend/src/styles/screens.mjs (for shared styles and
-pages, at build time). tests/cms/test_screens.py keeps the two copies the
-same and fails on a public template that writes a width of its own.
+Section layout definitions name screens with custom media syntax,
+`@media (--laptop) { ... }`. The slot layout compiler expands those names here.
 
 A layout follows the screen's width and its shape, so a tablet turned sideways
 gets the side-by-side layout. A phone is the default; a tablet is upright from

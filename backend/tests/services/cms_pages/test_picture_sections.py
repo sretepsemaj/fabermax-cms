@@ -7,6 +7,7 @@ import pytest
 
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.services.cms_pages._picture_sections import count_picture_sections
+from app.services.cms_pages._templates import prepare_create_fields
 from app.services.cms_pages.commands import build_page_row_db, update_admin_page_db
 from app.services.cms_pages.errors import CmsPageError
 from app.services.site_config.commands import ensure_site_config_row
@@ -93,7 +94,9 @@ def test_mixed_parts_and_excluded_contact_photo_save_through_api(operator_client
 @pytest.mark.parametrize("template", ["content", "contact"])
 def test_existing_five_remains_editable_but_cannot_increase(operator_client, db, template):
     set_design(db, "classic")
-    page = create_page(operator_client, payload(5, template))
+    legacy = prepare_create_fields(CmsPageCreate(**payload(5, template)))
+    row = seed_page_row(db, '/pictures', template=template, content_json=legacy['content'])
+    page = operator_client.get(f'/api/admin/v1/pages/{row.id}').json()['data']['page']
     url = f"/api/admin/v1/pages/{page['id']}"
     set_design(db, "picture_first")
     response = operator_client.patch(url, json={"title": "Metadata edit"})
@@ -115,19 +118,18 @@ def test_existing_five_remains_editable_but_cannot_increase(operator_client, db,
 @pytest.mark.parametrize("template", ["content", "contact"])
 def test_classic_and_missing_design_unchanged(operator_client, db, design, template):
     set_design(db, design)
-    page = create_page(operator_client, payload(5, template))
-    response = operator_client.patch(f"/api/admin/v1/pages/{page['id']}", json={"content": pictures(6)})
-    assert response.status_code == 200
-    assert count_picture_sections(response.json()["data"]["page"]["content"]) == 6
+    assert_refused(operator_client.post('/api/admin/v1/pages', json=payload(5, template)), 5)
+    page = create_page(operator_client, payload(4, template))
+    assert_refused(operator_client.patch(f"/api/admin/v1/pages/{page['id']}", json={"content": pictures(6)}), 6)
 
 
 def test_other_templates_and_effective_update_template(operator_client, db):
     # Legacy Home predates DES-ALL-3's new-write capability restriction.
     set_design(db, "classic")
-    home = create_page(operator_client, payload(5, "home", "/"))
-    media = create_page(operator_client, page_payload("/gallery", template="media"))
+    home = seed_page_row(db, '/', template='home', content_json=pictures(5))
+    media = create_page(operator_client, {**page_payload('/gallery', template='media'), 'content': {}})
     set_design(db, "picture_first")
-    assert count_picture_sections(home["content"]) == 5
+    assert count_picture_sections(home.content_json) == 5
     assert media["template"] == "media"
     url = f"/api/admin/v1/pages/{media['id']}"
     assert_refused(operator_client.patch(url, json={"template": "content", "content": pictures(5)}), 5)
@@ -145,7 +147,8 @@ def test_tenant_settings_and_foreign_row_cannot_bypass_limit(db, sites):
         before = deepcopy(row.content_json)
     with use_site(sites.landing.site.id):
         set_design(db, "classic")
-        assert count_picture_sections(build_page_row_db(db, CmsPageCreate(**payload(5))).content_json) == 5
+        with pytest.raises(CmsPageError, match='at most four'):
+            build_page_row_db(db, CmsPageCreate(**payload(5)))
         with pytest.raises(CmsPageError):
             update_admin_page_db(db, row, CmsPageUpdate(content=pictures(5), published=False))
         assert row.content_json == before and row.published

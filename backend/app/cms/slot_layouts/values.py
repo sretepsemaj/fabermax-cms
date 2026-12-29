@@ -92,7 +92,10 @@ def _model(model: type[SectionImage | SectionAction], value: Any, name: str) -> 
     try:
         return model.model_validate(value).model_dump()
     except ValidationError as exc:
-        raise LayoutError(f'{name}: not a valid {"photo" if model is SectionImage else "link"} ({exc.errors()[0]["msg"]})') from exc
+        error = exc.errors()[0]
+        field = '.'.join(str(part) for part in error['loc'])
+        detail = f'{field}: {error["msg"]}' if field else error['msg']
+        raise LayoutError(f'{name}: not a valid {"photo" if model is SectionImage else "link"} ({detail})') from exc
 
 
 def _check_href(href: str, name: str) -> None:

@@ -2,15 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { astro, bounded, fixture, notFound, settle, start, until } from '../../../support/picture-first-copies.mjs';
 
-function pictureAddress() {
-  const picture = fixture.media.find(item => item.media_type === 'image' && item.media_role === 'media_image' && item.collection && item.category && item.slug);
+function previewSuffixPicture(media) {
+  const picture = media.find(item => item.media_type === 'image' && item.media_role === 'media_image' && item.collection && item.category && item.slug);
   assert.ok(picture);
-  return `/${picture.collection}/${picture.category}/${picture.slug}`;
+  Object.assign(picture, { collection: 'collection', category: 'admin', slug: 'preview' });
+  return '/collection/admin/preview';
 }
 
 test('R2-001 DES-ALL-1 real page loader enforces unpublished precedence without draft content', { timeout: 20000 }, async () => {
   const h = await start(true, true); const { state: s, site } = h;
-  const path = pictureAddress();
+  // These path components belong to the picture, not the admin router.
+  const path = previewSuffixPicture(s.media);
   const copy = { html: '<html><body>Stale picture</body></html>', drawn_at: '2026-01-01T00:00:00Z' };
   const request = () => h.respond(astro(s.host, path), site, path);
   try {
@@ -42,11 +44,13 @@ test('R2-001 DES-ALL-1 real page loader enforces unpublished precedence without 
     await until(() => s.puts.length === 1, 'picture saved'); await settle();
 
     const before = s.pageGets.length;
-    for (const a of [astro(s.host, '/admin/preview/1'), { ...astro(s.host), isPrerendered: true }]) {
+    for (const a of [astro(s.host, '/admin/preview?id=1'), { ...astro(s.host), isPrerendered: true }]) {
       response = await h.respond(a); assert.equal(response.status, 200);
     }
     process.env.CMS_EXPORT_SNAPSHOT_DIR = '/controlled-snapshot';
     response = await h.respond(); assert.equal(response.status, 200);
+    s.kind = 'throw';
+    await assert.rejects(request(), error => error.issue?.location === path && error.issue.code === 'picture_first_page');
     delete process.env.CMS_EXPORT_SNAPSHOT_DIR;
     assert.equal(s.pageGets.length, before, 'preview/prerender/export never access the internal projection');
   } finally { await h.close(); }

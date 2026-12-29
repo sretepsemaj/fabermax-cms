@@ -127,13 +127,16 @@ test('DES-ALL-1 public adapter persistence, recovery, absence and exempt callers
     s.failLoad = ''; s.pages = structuredClone(fixture.pages);
 
     s.kind = 'page';
-    const noWork = () => [s.loads.length, s.puts.length, s.gets.length];
-    for (const candidate of [null, { ...site, identity: {} }, ...['classic', 'unknown'].map(page_design => ({ ...site, identity: { ...site.identity, page_design } }))]) {
-      const before = noWork(); assert.equal(await h.respond(astro(s.host), candidate), null); await settle(); assert.deepEqual(noWork(), before);
+    const copyIO = () => [s.puts.length, s.gets.length];
+    assert.equal((await h.respond(astro(s.host), null)).status, 404);
+    for (const page_design of [undefined, 'classic', 'unknown']) {
+      const response = await h.respond(astro(s.host), { ...site, identity: { ...site.identity, page_design } });
+      assert.equal(await response.text(), s.html);
     }
-    let before = noWork(); assert.equal(await h.respond(astro(s.host, '/about', { demoSignupUrl: '/signup' })), null); assert.deepEqual(noWork(), before);
+    await settle(); const before = copyIO();
+    assert.equal((await h.respond(astro(s.host, '/about', { demoSignupUrl: '/signup' }))).status, 200); assert.deepEqual(copyIO(), before);
     process.env.CMS_LOCAL_DEMO = 'true'; process.env.CMS_EXPORT_SNAPSHOT_DIR = '/controlled-snapshot';
-    before = noWork(); assert.equal(await h.respond(), null); assert.deepEqual(noWork(), before);
+    assert.equal((await h.respond()).status, 200); assert.deepEqual(copyIO(), before);
     delete process.env.CMS_LOCAL_DEMO;
     let io = [s.puts.length, s.gets.length];
     response = await h.respond(); assert.ok(response); assert.equal(response.status, 200); await settle(); assert.deepEqual([s.puts.length, s.gets.length], io);
@@ -145,13 +148,13 @@ test('DES-ALL-1 public adapter persistence, recovery, absence and exempt callers
     }
     assert.deepEqual([s.puts.length, s.gets.length], io); delete process.env.CMS_EXPORT_SNAPSHOT_DIR;
     s.kind = 'page'; io = [s.puts.length, s.gets.length];
-    response = await h.respond(astro(s.host, '/admin/preview/123', { siteMember: true })); assert.ok(response); assert.equal(response.status, 200);
+    response = await h.respond(astro(s.host, '/admin/preview?id=123', { siteMember: true })); assert.ok(response); assert.equal(response.status, 200);
     assert.doesNotMatch(await response.text(), /fm-admin-bar/); await settle(); assert.deepEqual([s.puts.length, s.gets.length], io);
     response = await h.respond({ ...astro(s.host), isPrerendered: true }); assert.ok(response); await settle(); assert.deepEqual([s.puts.length, s.gets.length], io);
 
     for (const route of ['index.astro', '[...path].astro', '[collection]/[category]/index.astro', '[collection]/[category]/[slug].astro']) {
       const source = readFileSync(root + '/src/pages/' + route, 'utf8');
-      assert.match(source, /await pictureFirstResponse/); assert.match(source, /if \(pictureFirst\) return pictureFirst/);
+      assert.match(source, /return await pictureFirstResponse/);
     }
   } finally { await h.close(); }
 });

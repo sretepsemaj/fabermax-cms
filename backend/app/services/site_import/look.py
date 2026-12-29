@@ -25,6 +25,7 @@ from app.services.site_config.commands import (
 )
 from app.services.site_config.fonts import check_changed_fonts
 from app.services.site_config.palette import check_palette
+from app.services.site_config.queries import snapshot_config_row
 from app.services.site_import.colors.palette import palette_from_old_site
 from app.services.site_import.colors.read import read_old_site_styles
 from app.services.site_import.colors.roles import colors_by_role
@@ -40,8 +41,7 @@ class ProposedLook:
     report: dict
 
     def snapshot(self, db: Session) -> dict:
-        cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == active_site_id(db)))
-        assert cfg is not None
+        cfg = snapshot_config_row(db)
         patch = self.settings.model_dump(exclude_unset=True)
         proposed = SiteConfig(identity_json=_merge_patch(cfg.identity_json or {}, patch.get("identity", {})),
                               theme_json=_merge_patch(cfg.theme_json or {}, patch.get("theme", {})),
@@ -71,9 +71,7 @@ class ProposedLook:
 
 
 def prepare_look(db: Session, base: str, page_fetcher: Fetcher, style_fetcher: Fetcher | Callable[[], Fetcher], *, required: bool = False) -> ProposedLook:
-    cfg = db.scalar(select(SiteConfig).where(SiteConfig.site_id == active_site_id(db)))
-    if cfg is None:
-        raise ValueError("Existing Picture First settings are required")
+    cfg = snapshot_config_row(db)
     row = db.scalar(select(HeaderNavSettings).where(HeaderNavSettings.site_id == active_site_id(db)))
     header = HeaderNavReplace.model_validate({key: getattr(row, key) for key in HeaderNavReplace.model_fields} if row else {})
     items: list[dict] = []

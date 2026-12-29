@@ -4,11 +4,13 @@ domain: none
 status: current
 ---
 
+DES-ONE-1: new settings rows store `identity.page_design = picture_first`. Serialization returns that identity without migrating historical rows. PUT and PATCH accept the legacy Classic value but save Picture First, including on unrelated changes. Import rehearsals use `queries.snapshot_config_row`: missing settings are represented by unattached defaults for this site, so preview does not create a settings row.
+
 # Site configuration
 
 Identity is existing JSON: `look` defaults to `picture_first`; invalid stored choices read safely,
 invalid writes (including null) fail. PUT omission retains Look, as do unrelated PATCH saves.
-No migration is used. `commands.py` validates only changed font choices before row mutation;
+The admin form submits only fonts and palette inside theme; these are merged into the authenticated raw theme without materializing missing component colours, sizes or shapes. Read-time palette derivation is not a storage migration. `commands.py` validates only changed font choices before row mutation;
 reads and unchanged legacy values remain supported. Exact historical system-stack aliases
 are declared only in the authoritative catalogue and consumed by both Python and TypeScript;
 no arbitrary family or fallback-list parsing is allowed.

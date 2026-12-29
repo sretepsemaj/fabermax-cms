@@ -4,17 +4,15 @@ from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS
 from app.cms.starters import STARTERS
 from app.services.orion.site_organizer.context import build_model_input
 from app.services.site_import.apply.outline import CollectionTarget
-from app.services.site_import.squarespace.reader import read_squarespace_site
 from tests.support.helpers.site_import import (
-    BASE,
-    FixtureFetcher,
+    sample_plan,
     with_press_page,
     with_second_collection,
 )
 
 
 def _input() -> dict:
-    plan = with_press_page(with_second_collection(read_squarespace_site(BASE, FixtureFetcher())))
+    plan = with_press_page(with_second_collection(sample_plan()))
     return build_model_input(plan, STARTERS["maker_studio"], CollectionTarget(key="jewelry", label="Jewelry"),
                              site_name="Studio Example", contact_email="hello@studio.example")
 

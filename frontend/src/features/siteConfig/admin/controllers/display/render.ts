@@ -5,15 +5,9 @@ import {
 	siteConfigDisplayFromProposal,
 	siteConfigDisplayFromSummary,
 } from '../../../../orion/core/workflow/siteConfig';
-import {
-	SITE_THEME_COLOR_KEYS,
-	SITE_THEME_LAYOUT_KEYS,
-	SITE_THEME_RADIUS_KEYS,
-	themeColorValue,
-} from '../../forms/themeFields';
 import { setPaletteColors } from '../../palette/card';
 import { scrollToSiteConfigCard } from './elements';
-import { optionalFontValue, primaryFontValue, setColorFieldValue, setInputValue } from './inputs';
+import { optionalFontValue, primaryFontValue, setInputValue } from './inputs';
 import { updateBrandingPreview } from './preview';
 import { isSiteConfigProposal, isSiteConfigSummary } from './summary';
 import type { DisplayLabels, SiteConfigDisplayRuntime } from './types';
@@ -73,11 +67,6 @@ export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
 	setInputValue(elements.seoTitleInput, formDisplay.site.seo_defaults.title ?? '');
 	setInputValue(elements.seoDescriptionInput, formDisplay.site.seo_defaults.description ?? '');
 
-	for (const key of SITE_THEME_COLOR_KEYS) {
-		const input = root.querySelector(`#theme_colors_${key}`) as HTMLInputElement | null;
-		setColorFieldValue(input, themeColorValue(formDisplay.resolvedTheme, key));
-	}
-
 	// Orion's draft sets page and button colors; the palette circles show them. Without a
 	// draft the circles keep what the owner picked, even when the window regains focus.
 	if (staged) {
@@ -90,16 +79,6 @@ export function renderDisplay(runtime: SiteConfigDisplayRuntime): void {
 			brand: colors.button.bg,
 			dark: colors.footer.bg,
 		});
-	}
-
-	for (const key of SITE_THEME_LAYOUT_KEYS) {
-		const input = root.querySelector(`#theme_layout_${key}`) as HTMLInputElement | null;
-		setInputValue(input, formDisplay.resolvedTheme.layout[key] ?? '');
-	}
-
-	for (const key of SITE_THEME_RADIUS_KEYS) {
-		const input = root.querySelector(`#theme_radius_${key}`) as HTMLInputElement | null;
-		setInputValue(input, formDisplay.resolvedTheme.radius[key] ?? '');
 	}
 
 }

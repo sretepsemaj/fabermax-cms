@@ -55,7 +55,8 @@ def check_build(dist: Path, snapshot: dict, origin: str) -> dict:
         facts.feed(document)
         if facts.title != page["seo_title"] or facts.meta.get("description", "") != page["seo_description"]:
             errors.append(f"{path}: metadata differs from proposal")
-        if facts.h1_count != 1 or facts.forms or facts.iframes or facts.missing_alt:
+        picture_home = page.get('template') == 'home' and 'class="h-page' in document
+        if facts.h1_count != (0 if picture_home else 1) or facts.forms or facts.iframes or facts.missing_alt:
             errors.append(f"{path}: heading/form/embed/image-description check failed")
         if "noindex" not in facts.meta.get("robots", "") or "Private migration study" not in document:
             errors.append(f"{path}: preview safeguards missing")

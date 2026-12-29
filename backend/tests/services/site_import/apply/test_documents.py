@@ -5,17 +5,16 @@ from app.schemas.site_import import ImportBlock, ImportLink, ImportPage
 from app.services.site_import.apply.documents import document_extension, page_documents
 from app.services.site_import.apply.onto_starter import build_starter_spec
 from app.services.site_import.apply.specs import ApplySpec, PageSpec
-from app.services.site_import.squarespace.reader import read_squarespace_site
 from tests.support.helpers.site_import import (
     BASE,
     PRESS_PDFS,
-    FixtureFetcher,
+    sample_plan,
     with_press_page,
 )
 
 
 def _spec(*extra: ImportPage) -> ApplySpec:
-    plan = with_press_page(read_squarespace_site(BASE, FixtureFetcher()))
+    plan = with_press_page(sample_plan())
     plan = plan.model_copy(update={"pages": [*plan.pages, *extra]})
     return build_starter_spec(plan, STARTERS["maker_studio"], site_name="Studio Example", collection="jewelry", collection_label="Jewelry")
 

@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import { cookie, footer, siteFor } from './admin-boundary-backend.mjs';
 
 const row = (id, path, title, order, parent = null) => ({
@@ -45,6 +44,8 @@ export function profileFixture() {
       case '/api/admin/v1/menu': return json({ menu: { items: [], hidden: [], can_undo: false } });
       case '/api/admin/v1/page-templates': return json({ items: templates });
       case '/api/admin/v1/site-profile': return json(state.profile);
+      case '/api/public/v1/media': return json({ items: [] });
+      case '/api/public/v1/footer':
       case '/api/admin/v1/footer': return json(footer);
       case '/api/admin/v1/site-config': return json(siteFor('a'));
       case '/api/admin/v1/i18n': {

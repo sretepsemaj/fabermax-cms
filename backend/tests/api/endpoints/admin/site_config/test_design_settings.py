@@ -12,7 +12,7 @@ URL = "/api/admin/v1/site-config"
 @pytest.mark.parametrize("method", ["put", "patch"])
 def test_DES_SET_1_DES_SET_2_writes(admin_client, db, method):
     send = getattr(admin_client, method)
-    response = send(URL, json={"identity": {"page_design": "picture_first", "tagline": "  Artist  "}})
+    response = send(URL, json={"identity": {"page_design": "classic", "tagline": "  Artist  "}})
     assert response.status_code == 200
     identity = response.json()["data"]["identity"]
     assert identity["page_design"] == "picture_first"
@@ -38,11 +38,11 @@ def test_DES_SET_1_DES_SET_2_writes(admin_client, db, method):
         assert result.status_code == 200
         assert result.json()["data"]["identity"]["tagline"] == expected
     result = admin_client.put(URL, json={"identity": {"site_name": "Replacement"}})
-    assert result.json()["data"]["identity"]["page_design"] == "classic"
+    assert result.json()["data"]["identity"]["page_design"] == "picture_first"
     assert result.json()["data"]["identity"]["tagline"] is None
 
 
 def test_DES_SET_1_DES_SET_2_public_defaults(client):
     identity = client.get("/api/public/v1/site-config").json()["data"]["identity"]
-    assert identity["page_design"] == "classic"
+    assert identity["page_design"] == "picture_first"
     assert identity["tagline"] is None

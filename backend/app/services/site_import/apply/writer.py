@@ -26,7 +26,7 @@ from app.models import CmsPage, Media
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate
 from app.schemas.media import MediaUploadFields
 from app.schemas.site_config import SiteConfigUpdate
-from app.services.cms_pages.commands import create_admin_page_db, update_admin_page_db
+from app.services.cms_pages.commands import build_page_row_db, update_admin_page_db
 from app.services.media.commands import delete_admin_media_db
 from app.services.media.documents import DocumentRefused, store_document
 from app.services.media.images.uploads import process_upload_db
@@ -35,6 +35,7 @@ from app.services.redirects.commands import save_redirects
 from app.services.redirects.import_identity import destinations, rewrite_links
 from app.services.site_config.commands import update_site_config
 from app.services.site_config.style_guide import get_style_guide, set_style_guide
+from app.services.site_import.apply.recipe_galleries import with_gallery_routes
 from app.services.site_import.apply.specs import (
     ApplySpec,
     DocumentSpec,
@@ -43,6 +44,7 @@ from app.services.site_import.apply.specs import (
     PageSpec,
 )
 from app.services.site_import.fetch import DOCUMENT_MAX_BYTES, Fetcher, ImportFetchError
+from app.services.site_starters.picture_first import home_content
 from app.services.sites.context import active_site_id
 
 # Squarespace's image server resizes on request; the site keeps at most 1600px anyway.
@@ -98,6 +100,15 @@ def remove_earlier_import(db: Session, spec: ApplySpec) -> int:
 def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool = False,
                prepared: PreparedImport | None = None) -> list[str]:
     """Store the images and write the pages; returns what happened, line by line."""
+    existing = {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == active_site_id(db)))}
+    origins: dict[str, list[str]] = {}
+    if not spec.source_url:
+        paths = {p.id: p.path for p in existing.values()}
+        spec, origins = with_gallery_routes(spec, {
+            p.path: (paths[p.nav_parent_id], p.recipe_gallery_origin)
+            if replace and p.recipe_gallery_origin and p.template == "media" and p.published and p.nav_parent_id in paths
+            else None for p in existing.values()
+        })
     report: list[str] = []
     if replace:
         report.append(f"Removed {remove_earlier_import(db, spec)} images from the earlier import.")
@@ -126,7 +137,6 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
     if spec.documents:
         kept = sum(1 for document in spec.documents if documents[document.key] != document.url)
         report.append(f"Stored {kept} of {len(spec.documents)} documents.")
-    existing = {page.path: page for page in db.execute(select(CmsPage).where(CmsPage.site_id == active_site_id(db))).scalars()}
     targets = destinations(spec, stored, documents)
     for page in spec.pages:
         fields = resolved_page_fields(page, spec, stored, documents)
@@ -134,11 +144,15 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
             fields = prepared.pages[page.path]
         current = existing.get(page.path)
         if current is None:
-            create_admin_page_db(db, CmsPageCreate.model_validate(fields))
+            current = build_page_row_db(db, CmsPageCreate.model_validate(fields))
+            db.add(current)
             report.append(f"Created {page.path} ({page.title})")
         else:
-            update_admin_page_db(db, current, CmsPageUpdate.model_validate(fields))
+            update_admin_page_db(db, current, CmsPageUpdate.model_validate(fields), commit=False)
             report.append(f"Updated {page.path} ({page.title})")
+        # Commit ownership with the write; explicit (non-generated) pages have no marker.
+        current.recipe_gallery_origin = origins.get(page.path)
+        db.commit()
     if prepared:
         # Import-owned review state is never accepted in ordinary creation inputs.
         written_pages = db.scalars(select(CmsPage).where(
@@ -146,12 +160,14 @@ def apply_spec(db: Session, spec: ApplySpec, fetcher: Fetcher, *, replace: bool 
         for written_page in written_pages:
             written_page.seo_unchecked = True
         update_site_config(db, SiteConfigUpdate.model_validate({"seo_defaults": prepared.seo_defaults}))
-    if spec.source_url:
-        # Structural parentage is not menu membership. Never use group_pages here.
+    if spec.source_url or any(page.parent_path for page in spec.pages):
+        # Structural parentage is not menu membership.
         written = {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == active_site_id(db)))}
         for page in spec.pages:
-            parent_id = written[page.parent_path].id if page.parent_path else None
-            update_admin_page_db(db, written[page.path], CmsPageUpdate(nav_parent_id=parent_id))
+            if page.parent_path or spec.source_url:
+                parent_id = written[page.parent_path].id if page.parent_path else None
+                update_admin_page_db(db, written[page.path], CmsPageUpdate(nav_parent_id=parent_id))
+    if spec.source_url:
         redirects = {old: new for old, new in targets.items() if old.startswith("/") and old != new}
         count = save_redirects(db, redirects)
         report.append(f"Old links: {count} old addresses now lead to their new pages.")
@@ -240,6 +256,25 @@ def _with_files(value: Any, stored: dict[str, dict[str, Any]], documents: dict[s
 def resolved_page_fields(page: PageSpec, spec: ApplySpec, stored: dict[str, dict[str, Any]],
                          documents: dict[str, str]) -> dict[str, Any]:
     fields = _page_fields(page, stored, documents)
+    if not spec.source_url and page.template == 'media':
+        # Folder/recipe plans express the collection in both a route and a
+        # Classic filter. Only the route selects pictures in the new document.
+        fields['content'] = {'page_header': fields['content']['page_header']}
+    elif not spec.source_url and page.template == 'content' and 'sections' in fields['content']:
+        # The page title is already drawn. A recipe's duplicate title-only
+        # hero has neither a picture nor a paragraph to render as a section.
+        sections = fields['content']['sections']
+        fields['content']['sections'] = [s for s in sections if not (
+            s['type'] == 'content_hero' and s['content'].get('headline') == page.title
+            and not any(v for k, v in s['content'].items() if k != 'headline'))]
+    elif not spec.source_url and page.template == 'home':
+        # Compose the landing from the same acquired photos, not the legacy
+        # recipe's hero/banner layouts. Keep the rest of the plan for review.
+        photos = [{'source': 'path', 'path': stored[m.key]['file_path'], 'alt': m.alt_text or m.title or page.title}
+                  for m in spec.media if m.key in stored and m.media_role == 'home_image']
+        destination = next(((p.title, p.path) for p in spec.pages if p.template == 'media'),
+                           next(((p.title, p.path) for p in spec.pages if p.path != '/'), (page.title, '/')))
+        fields['content'] = home_content(photos, destination)
     if spec.source_url:
         fields["content"] = rewrite_links(fields["content"], spec.source_url + (page.source_path or page.path),
                                            destinations(spec, stored, documents), spec.source_hosts)

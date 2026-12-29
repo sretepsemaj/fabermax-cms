@@ -2,7 +2,6 @@
 import Layout from '../../layouts/BaseLayout.astro';
 
 import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
-import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
 import { loadAdminFooterSettings } from '../../features/footer/admin/ssr';
 import { loadAdminContext } from '../../lib/admin/context';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
@@ -29,7 +28,7 @@ const { t } = await loadAdminContext(Astro, [
 	'admin/footer/actions',
 ]);
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
-const [footer, site] = await Promise.all([loadAdminFooterSettings(Astro), loadAdminSiteConfig(Astro).catch(() => null)]);
+const footer = await loadAdminFooterSettings(Astro);
 ---
 
 <Layout title={t('admin.footer.header.page_title', 'Admin Footer')}>
@@ -54,6 +53,6 @@ const [footer, site] = await Promise.all([loadAdminFooterSettings(Astro), loadAd
 			</AdminAlert>
 		)}
 
-		<FooterSettingsSection pictureFirst={site?.identity.page_design === 'picture_first'} footer={footer} t={t} />
+		<FooterSettingsSection pictureFirst footer={footer} t={t} />
 	</AdminPageShell>
 </Layout>

@@ -70,7 +70,7 @@ export const onRequest = defineMiddleware((context, next) => {
 			// Logged in, but not to this site. A 401 falls through to the page's own login redirect.
 			return new Response(SITE_NOT_AVAILABLE_HTML, {
 				status: 404,
-				headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow' },
+				headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', ...(pathname === '/admin/preview' ? { 'Cache-Control': 'private, no-store' } : {}) },
 			});
 		}
 
@@ -99,7 +99,9 @@ export const onRequest = defineMiddleware((context, next) => {
 		const publicPage = isAppAddress(context.url) && isSitePage(pathname) && response.status === 200;
 		if (publicPage) return response;
 		try {
-			response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+			if (pathname !== '/admin/preview' || !response.headers.has('X-Robots-Tag')) {
+				response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+			}
 		} catch {
 			// Some responses, such as redirects, have immutable headers.
 		}

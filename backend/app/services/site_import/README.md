@@ -6,6 +6,8 @@ status: current
 
 # Site import
 
+**Routing today (DES-ONE-1):** Live and saved Squarespace sources use the Picture First import path regardless of historical target design. Folder input is a separate import format. The earlier Classic comparison runs below describe their original releases, not selectable designs. The local migration demo also produces Picture First snapshots with local picture dimensions and strict export checking.
+
 **Status:** Saved-copy import (IMP-SAV-1), Picture First page fidelity (IMP-PAG-1/2/3/4/5/6) and draw-before-save (IMP-PF-1) are built with focused checks passing. Their clauses remain Planned because the FAS docs tool cannot cite Python yet. R3-001 is the explicit gallery menu-place limit below. IMP-SEO-1/2 are implemented and remain Planned for the same documentation-tool limitation.
 **Spec:** [Moving a site into FaberMax](site-import.md)
 The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py).
@@ -26,9 +28,9 @@ The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py
 | `look.py` | Nonmutating look proposals, reports, checked snapshots and validated presentation-only writes |
 | `html_blocks.py` | Source HTML content extraction |
 | `seo_words.py` | Plain meaningful source SEO and equivalent-field selection |
-| [squarespace/](squarespace/README.md) | Classic reader plus explicit Picture First fidelity HTML, navigation, shop adaptation and source identities |
+| [squarespace/](squarespace/README.md) | Picture First reader with fidelity HTML, navigation, shop adaptation and source identities |
 | `folder/` | Artist-owned file imports |
-| [apply/](apply/README.md) | Classic/starter/outline mapping, Picture First source-led mapping and shared validated writer |
+| [apply/](apply/README.md) | Folder, starter and outline mapping, Picture First source-led mapping and shared validated writer |
 | `apply/prepared.py` | Read-only upload/page preparation, reserved identities and their persistence |
 | `apply/descriptions.py` | Source-priority picture descriptions and page/part review advice |
 | `apply/text_chunks.py` | Paragraph-first plain splitting with indivisible link tokens, named unsplittable errors and adjacent picture spill; retained legacy rich-text utility |
@@ -98,8 +100,7 @@ any fresh/replace/content/look writes. Application uses the checked media reserv
 validated settings/header services; unrelated settings are not normalized or overwritten.
 
 `--look-only --from <url>` or `--look-only --saved <run>` reads only home/own CSS on an existing
-Picture First site. It previews unless `--apply`; content/destructive flags and Classic targets
-are refused. A minimal saved source needs source_url metadata, home HTML and required own
+site. It previews unless `--apply`; content/destructive flags are refused. Historical design values do not prevent a look preview. A minimal saved source needs source_url metadata, home HTML and required own
 sheets. Missing saved resources refuse without network fallback or settings changes. No page,
 media, redirect, menu, SEO, organizer or whole-site gate work runs in look-only mode.
 
@@ -177,15 +178,11 @@ unlisted address. Missing or unsafe indexed files fail without replacement.
 Saved apply acquires every final-spec image/document before clearing, replacing,
 writing pages/files, redirects or design. It reports all failures and leaves the
 site unchanged. Successful bytes are cached for the writer, with limits checked
-on each call. Classic live/folder imports retain their best-effort behavior. Saved colors
-use saved HTML and stylesheets, honoring `--keep-design` and `--family-colors`.
+on each call. Folder imports retain their separate file-acquisition workflow. Live and saved Squarespace imports both preflight assets and derive the source look; the saved route uses saved HTML and stylesheets.
 
 ## Picture First pages
 
-The actual target site's identity.page_design selects the Picture First mapper for
-Squarespace live and saved sources. It wins over starters and optional outlines;
-no provider is called and no starter pages or dressing are injected. Folder imports
-and Classic reader/mapping behavior remain unchanged.
+Every live or saved Squarespace source uses the Picture First mapper. It wins over starters and optional outlines; no provider is called and no starter pages or dressing are injected. Preview uses a detached default configuration if this tenant has not yet saved settings. Folder inputs still use the folder reader and recipe planner; generated landing pages use photos and a site link.
 
 Source Home photos, galleries (including empty ones), content, documents and contact
 use only the existing drawable write fields and normal CMS validation. Content keeps

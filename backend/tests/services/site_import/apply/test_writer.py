@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -8,21 +10,30 @@ from app.cms.starters import STARTERS
 from app.core import config
 from app.models import CmsPage, Media
 from app.schemas.cms_pages import CmsPageCreate
+from app.schemas.export import (
+    ExportPreflightResult,
+    ExportPreflightSummary,
+    ExportSettings,
+)
 from app.services.cms_pages.commands import create_admin_page_db
+from app.services.export.picture_first import draw_picture_first
+from app.services.export.snapshot import (
+    build_export_snapshot_db,
+    write_export_snapshot_files,
+)
 from app.services.menu.operations import undo_menu_change
 from app.services.menu.queries import get_menu_db
 from app.services.site_import.apply.mapping import build_apply_spec
 from app.services.site_import.apply.onto_starter import build_starter_spec
 from app.services.site_import.apply.specs import ApplySpec
 from app.services.site_import.apply.writer import ImportAlreadyApplied, apply_spec
-from app.services.site_import.squarespace.reader import read_squarespace_site
 from app.services.sites.context import active_site, use_site
 from app.services.sites.setup import create_new_site
 from tests.support.helpers.site_import import (
-    BASE,
     PDF_BYTES,
     PRESS_PDFS,
     FixtureFetcher,
+    sample_plan,
     with_press_page,
     with_second_collection,
 )
@@ -34,7 +45,7 @@ def site_id(db: Session) -> int:
 
 
 def _spec() -> ApplySpec:
-    plan = read_squarespace_site(BASE, FixtureFetcher())
+    plan = sample_plan()
     return build_apply_spec(plan, site_name="Studio Example", contact_email="hello@studio.example")
 
 
@@ -51,21 +62,49 @@ def _pages(db: Session, site_id: int) -> dict[str, CmsPage]:
     return {page.path: page for page in db.execute(select(CmsPage).where(CmsPage.site_id == site_id)).scalars()}
 
 
-def _hero(db: Session, site_id: int) -> dict:
+def _home_photos(db: Session, site_id: int) -> list[dict]:
     content = _pages(db, site_id)["/"].content_json
     assert content is not None
-    return content["sections"][0]["content"]
+    return [entry['photo'] for entry in content['sections'][0]['content']['values']['photos']]
 
 
 def test_apply_creates_every_page_published(db: Session, site_id: int) -> None:
     _apply(db, site_id)
 
     pages = _pages(db, site_id)
-    assert sorted(pages) == ["/", "/about", "/contact", "/rings", "/welcome"]
+    assert sorted(pages) == ["/", "/about", "/contact", "/rings", "/rings/pieces", "/welcome", "/welcome/photos"]
     assert all(page.published for page in pages.values())
 
 
-def test_apply_puts_every_page_but_home_in_the_menu(db: Session, site_id: int) -> None:
+@pytest.mark.parametrize('grouped', [False, True])
+def test_published_import_draws_its_collection_category_and_pictures(db: Session, site_id: int, tmp_path: Path, grouped: bool) -> None:
+    if grouped:
+        _apply_two_collections(db, site_id)
+    else:
+        _apply(db, site_id)
+    with use_site(site_id):
+        snapshot = build_export_snapshot_db(db)
+    write_export_snapshot_files(snapshot=snapshot, snapshot_dir=tmp_path, run_id='test',
+                                settings=ExportSettings(public_site_url='https://example.test'),
+                                preflight=ExportPreflightResult(ready=True, summary=ExportPreflightSummary()))
+    issues, docs = draw_picture_first(frontend=Path(__file__).resolve().parents[5] / 'frontend', snapshot_dir=tmp_path)
+    assert not issues, [issue.model_dump() for issue in issues]
+    assert all(page['path'] in docs for page in snapshot['pages'])
+    for parent, category in [('/rings', 'pieces'), ('/welcome', 'photos')]:
+        leaf = f'{parent}/{category}'
+        assert f'href="{leaf}"' in docs[parent]
+        if grouped and parent == '/rings':
+            assert f'href="{leaf}"' in docs['/collections']
+        pictures = [m for m in snapshot['media'] if m['collection'] == parent[1:]]
+        assert pictures
+        for picture in pictures:
+            path = f"{leaf}/{picture['slug']}"
+            assert picture['category'] == category and path in docs
+            assert f'href="{path}"' in docs[leaf + '/all']
+            assert picture['file_path'] in docs[path]
+
+
+def test_apply_puts_each_source_page_but_home_in_the_menu(db: Session, site_id: int) -> None:
     _apply(db, site_id)
 
     in_menu = {path for path, page in _pages(db, site_id).items() if page.show_in_nav}
@@ -90,7 +129,7 @@ def test_apply_stores_products_as_published_images_with_prices(db: Session, site
 def test_page_images_point_at_the_stored_files(db: Session, site_id: int) -> None:
     _apply(db, site_id)
 
-    image = _hero(db, site_id)["image"]
+    image = _home_photos(db, site_id)[0]
     assert image["path"].endswith(".webp") and image["source"] == "path"
 
 
@@ -108,7 +147,7 @@ def test_a_missing_image_is_reported_and_its_page_still_made(db: Session, site_i
     report = _apply(db, site_id, FixtureFetcher(missing_images={"https://images.example/hero.jpg"}))
 
     assert any("Image left out" in line for line in report)
-    assert "image" not in _hero(db, site_id)
+    assert _home_photos(db, site_id) == []
 
 
 def test_applying_twice_is_refused_before_anything_is_added(db: Session, site_id: int) -> None:
@@ -131,6 +170,45 @@ def test_an_existing_page_at_the_same_address_is_updated_and_others_kept(db: Ses
     pages = _pages(db, site_id)
     assert pages["/about"].title == "About"
     assert "/events" in pages
+
+
+def test_generated_category_does_not_overwrite_an_existing_page(db: Session, site_id: int) -> None:
+    with use_site(site_id):
+        create_admin_page_db(db, CmsPageCreate.model_validate({
+            "title": "Private notes", "path": "/rings/pieces", "template": "content",
+        }))
+    _apply(db, site_id)
+    _apply(db, site_id, replace=True)
+    pages = _pages(db, site_id)
+    assert pages['/rings/pieces'].title == 'Private notes' and not pages['/rings/pieces'].published
+    leaves = [p.path for p in pages.values() if p.nav_parent_id == pages['/rings'].id]
+    assert leaves == ['/rings/pieces-2']
+    assert {m.category for m in _live_media(db, site_id) if m.collection == 'rings'} == {'pieces-2'}
+
+
+@pytest.mark.parametrize('published', [False, True])
+def test_replace_preserves_owner_media_page_under_the_matching_parent(db: Session, site_id: int, published: bool) -> None:
+    with use_site(site_id):
+        parent = create_admin_page_db(db, CmsPageCreate.model_validate({
+            'title': 'Rings', 'path': '/rings', 'template': 'media',
+        }))
+        owner_page = create_admin_page_db(db, CmsPageCreate.model_validate({
+            'title': 'Studio notebook', 'path': '/rings/pieces', 'template': 'media', 'nav_parent_id': parent['id'],
+            'published': published, 'content': {'page_header': {'intro': 'Notes for the next collection.'}},
+        }))
+    _apply(db, site_id)
+    _apply(db, site_id, replace=True)
+
+    pages = _pages(db, site_id)
+    notebook = pages['/rings/pieces']
+    assert notebook.title == 'Studio notebook'
+    assert notebook.content_json == owner_page['content']
+    assert notebook.published is published
+    assert {p.path for p in pages.values() if p.nav_parent_id == pages['/rings'].id} == {
+        '/rings/pieces', '/rings/pieces-2',
+    }
+    assert pages['/rings/pieces-2'].published
+    assert {m.category for m in _live_media(db, site_id) if m.collection == 'rings'} == {'pieces-2'}
 
 
 def test_imported_products_carry_the_pieces_category(db: Session, site_id: int) -> None:
@@ -156,7 +234,7 @@ def test_replace_points_pages_at_the_new_images(db: Session, site_id: int) -> No
     _apply(db, site_id, replace=True)
 
     live_paths = {row.file_path for row in _live_media(db, site_id)}
-    assert _hero(db, site_id)["image"]["path"] in live_paths
+    assert _home_photos(db, site_id)[0]['path'] in live_paths
 
 
 def test_replace_leaves_images_the_import_did_not_make(db: Session, site_id: int) -> None:
@@ -175,7 +253,7 @@ def test_replace_leaves_images_the_import_did_not_make(db: Session, site_id: int
 
 
 def _apply_two_collections(db: Session, site_id: int) -> list[str]:
-    plan = with_second_collection(read_squarespace_site(BASE, FixtureFetcher()))
+    plan = with_second_collection(sample_plan())
     with use_site(site_id):
         return apply_spec(db, build_apply_spec(plan, site_name="Studio Example"), FixtureFetcher())
 
@@ -211,7 +289,7 @@ def test_an_imported_group_can_be_undone_like_any_menu_change(db: Session, site_
 
 def test_a_replaced_import_keeps_one_collections_group(db: Session, site_id: int) -> None:
     _apply_two_collections(db, site_id)
-    plan = with_second_collection(read_squarespace_site(BASE, FixtureFetcher()))
+    plan = with_second_collection(sample_plan())
     with use_site(site_id):
         apply_spec(db, build_apply_spec(plan, site_name="Studio Example"), FixtureFetcher(), replace=True)
 
@@ -220,7 +298,7 @@ def test_a_replaced_import_keeps_one_collections_group(db: Session, site_id: int
 
 
 def _press_spec() -> ApplySpec:
-    plan = with_press_page(read_squarespace_site(BASE, FixtureFetcher()))
+    plan = with_press_page(sample_plan())
     return build_starter_spec(plan, STARTERS["maker_studio"], site_name="Studio Example", collection="jewelry", collection_label="Jewelry")
 
 

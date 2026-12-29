@@ -11,10 +11,8 @@ from app.schemas.cms_pages import CmsPageCreate
 from app.services.cms_pages.commands import create_admin_page_db
 from app.services.site_config.commands import ensure_site_config_row
 from app.services.sites.context import use_site
-from app.services.sites.queries import get_default_site
 from app.utils.scripts import import_squarespace as cli
 from tests.support.helpers import site_import_gate as helper
-from tests.support.helpers.site_import import BASE, FixtureFetcher
 from tests.support.helpers.site_import_picture_first import picture_first_source
 from tests.support.helpers.site_import_saved import deny_network
 
@@ -67,18 +65,17 @@ def test_seo_is_checked_saved_and_not_written_on_dry_run_or_gate_failure(db, tmp
         assert helper.exact_state(db, site) == before
 
 
-def test_classic_does_not_generate_seo_or_review_state(db, tmp_path, monkeypatch):
+def test_historical_design_uses_checked_seo(db, tmp_path, monkeypatch):
     deny_network(monkeypatch)
-    site = get_default_site(db)
+    site, args, runs, _ = helper.gate_setup(db, tmp_path, monkeypatch, 'saved')
     with use_site(site.id):
         cfg = ensure_site_config_row(db)
         cfg.identity_json = {**cfg.identity_json, "page_design": "classic"}
         cfg.seo_defaults_json = {"title": "Owner title", "description": "Owner description"}
         db.commit()
-    monkeypatch.setattr(cli, "HttpFetcher", lambda *a, **kw: FixtureFetcher())
-    monkeypatch.setattr(cli, "import_workspace", lambda *a: tmp_path)
-    assert cli.main(["--site", site.slug, "--from", BASE, "--apply"]) == 0
+    assert cli.main(args + ['--apply']) == 0
     db.expire_all()
     pages = list(db.scalars(select(CmsPage).where(CmsPage.site_id == site.id)))
-    assert pages and all(not p.seo_title and not p.seo_description and not p.seo_unchecked for p in pages)
-    assert cfg.seo_defaults_json == {"title": "Owner title", "description": "Owner description"}
+    assert pages and all(p.seo_title and p.seo_unchecked for p in pages)
+    checked = json.loads((runs[-1] / 'picture-first-snapshot/site.json').read_text())
+    assert cfg.seo_defaults_json == checked['site_config']['seo_defaults']

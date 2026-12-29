@@ -14,5 +14,5 @@ Configuration: `astro.config.mjs` (live/export build), `tailwind.config.mjs` (st
 - [tests/](tests/README.md): focused synthetic, browser and export verification.
 
 Picture First own-look font assets are committed originals; acceptance is offline and requires
-no font installation or acquisition. Classic drawing and default Picture First documents retain
-their existing font-loading policy.
+no font installation or acquisition. Default Picture First documents retain their existing font-loading policy. Live routes and
+staged static routes use the same public adapter.
