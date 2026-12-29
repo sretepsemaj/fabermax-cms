@@ -21,7 +21,7 @@ Astro maps these files to `/admin` screens, actions and redirects.
 | [media/](media/) | DES-SET-3 | Browse, upload and edit site pictures. |
 | [pages.astro](pages.astro) | DES-ADM-4 | List pages and offer page creation and menu editing. |
 | [pages/](pages/) | DES-ADM-2 | Load the editor for an individual saved page. |
-| [preview.astro](preview.astro) | DES-ONE-2 | Draw a saved page or validated form revision without publishing it. |
+| [preview.astro](preview.astro) | DES-ONE-2, DES-ADM-2 | Draw a saved page or validated form revision without publishing it. |
 | [site-profile.astro](site-profile.astro) | DES-ADM-4 | Edit the business profile; show actual pages or empty-site suggestions. |
 | [site.astro](site.astro) | DES-SET-3..4 | Site identity, look, palette, lettering and search settings. |
 | [sites.astro](sites.astro) | — | List accessible sites and create demo links. |
