@@ -6,19 +6,19 @@ import AdminInput from '../../components/admin/fields/Input.astro';
 import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
 import AdminPageShell from '../../components/admin/layout/PageShell.astro';
 import Button from '../../components/ui/Button.astro';
-import Layout from '../../layouts/BaseLayout.astro';
+import Layout from '../../layouts/AdminFrame.astro';
 import { resolveAdminNotice } from '../../lib/admin/actionMessages';
 import { loadAdminContext } from '../../lib/admin/context';
 
 export const prerender = false;
 
 const { t } = await loadAdminContext(Astro, [
-	'admin/auth',
+	'admin/auth', 'admin/index/actions',
 ]);
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 ---
 
-<Layout title={t('admin.auth.page_title', 'Admin Auth')}>
+<Layout mark={t('admin.index.actions.brand', 'FaberMax')} title={t('admin.auth.page_title', 'Admin Auth')}>
 	<AdminPageShell width="form">
 		<AdminPageHeader
 			preLogin

@@ -1,10 +1,6 @@
-// The editor for a slot section: a form generated from its slots (the words,
-// photos, links, lists and collections people fill in), and for operators the
-// layout's HTML and CSS. The slots come from the backend, which compiles the
-// layout on save; after a layout change, saving brings the new fields.
+// Slot definitions come from the backend; only their drawn values are editable.
 import { escapeHtml, imageFields, mediaLabel, uploadCollection, uploadMediaRole } from './fields';
 import { paragraphField, paragraphHelpHtml } from './paragraphHelp';
-import { orionChangeHtml } from './orion';
 import { linkFieldHtml, linkHref, type SitePage } from './slotLink';
 import { bindStoryColors, storyColorField } from './storyColors';
 import { arrangeStoryBar, storyLayout, storyPart } from './storyCard';
@@ -15,18 +11,20 @@ export type SlotKind = 'text' | 'rich_text' | 'image' | 'link' | 'list' | 'colle
 export type SlotDef = { name: string; kind: SlotKind; fields?: SlotDef[] };
 export type SlotContent = { source?: string; css?: string; values?: Record<string, unknown>; slots?: SlotDef[] };
 
-// What a built-in layout's card tells the form: its looks; per slot ("title", "cards.title") its
+// What a built-in layout's card tells the form: per slot ("title", "cards.title") its
 // name, a hint and an example; and what one item of each list is called ("cards": "card").
 export type LayoutGuide = {
-	variants?: { key: string; label: string }[];
 	hints?: Record<string, string>;
 	examples?: Record<string, string>;
 	labels?: Record<string, string>;
 	item_names?: Record<string, string>;
 };
-export type SlotEditorOptions = { pictureFirst?: boolean; canEditLayouts: boolean; collections: string[]; template: string; layouts?: Record<string, LayoutGuide>; pages?: SitePage[] };
+export type SlotEditorOptions = { pictureFirst?: boolean; collections: string[]; template: string; layouts?: Record<string, LayoutGuide>; pages?: SitePage[] };
 
 const field = 'rounded border px-3 py-2';
+// Remember a control's initial representation, not just its saved value. A
+// historical link/blank may not have a matching choice in today's picker.
+const initialInputs = new WeakMap<Element, string>();
 
 function label(name: string): string {
 	const words = name.replace(/_/g, ' ');
@@ -84,7 +82,7 @@ function listItem(fields: SlotDef[], item: Record<string, unknown>, options: Slo
 		.join('');
 	// Its number is written by numberListItems, as items are added, moved and removed.
 	const heading = `<div class="text-sm font-semibold" data-slot-item-heading>${escapeHtml(one.charAt(0).toUpperCase() + one.slice(1))}</div>`;
-	return `<div class="grid gap-3 rounded border border-[var(--admin-color-field-border)] p-3" data-slot-item><div class="flex items-center justify-between gap-2">${heading}<div class="flex gap-2">${buttons}</div></div>${fields.map((slot) => valueField(slot, item[slot.name], options, guide, `${list}.${slot.name}`)).join('')}</div>`;
+	return `<div class="grid gap-3 rounded border border-[var(--admin-color-field-border)] p-3" data-slot-item data-saved-item="${escapeHtml(JSON.stringify(item))}"><div class="flex items-center justify-between gap-2">${heading}<div class="flex gap-2">${buttons}</div></div>${fields.map((slot) => valueField(slot, item[slot.name], options, guide, `${list}.${slot.name}`)).join('')}</div>`;
 }
 
 /** "Card 1", "Card 2"... on each list's items, in their order now. */
@@ -97,23 +95,6 @@ export function numberListItems(root: ParentNode): void {
 			if (heading) heading.textContent = `${name} ${index + 1}`;
 		});
 	});
-}
-
-function layoutEditor(content: SlotContent, canEdit: boolean): string {
-	const source = escapeHtml(content.source ?? '');
-	const css = escapeHtml(content.css ?? '');
-	// Site owners keep the layout as stored (read from the mount's data, never
-	// through a text box, which would drop a leading line break).
-	if (!canEdit) return '';
-	return `${orionChangeHtml()}<details class="grid gap-2 rounded border border-dashed p-3"><summary class="cursor-pointer text-sm font-semibold">Layout (HTML and CSS), operators only</summary><div class="mt-3 grid gap-3"><label class="grid gap-1 text-sm">HTML with slots<textarea class="${field} font-mono text-xs" rows="12" spellcheck="false" data-slot-source data-preserve-text>${source}</textarea></label><label class="grid gap-1 text-sm">CSS (theme variables only; scoped to this section)<textarea class="${field} font-mono text-xs" rows="8" spellcheck="false" data-slot-css data-preserve-text>${css}</textarea></label><p class="text-xs text-[var(--site-color-text-muted)]">Save the page to check the layout and bring its new slots into the form above.</p></div></details>`;
-}
-
-function lookField(guide: LayoutGuide, chosen: unknown): string {
-	const variants = guide.variants ?? [];
-	if (variants.length < 2) return '';
-	const current = variants.some((variant) => variant.key === chosen) ? chosen : variants[0].key;
-	const choices = variants.map((variant) => `<option value="${escapeHtml(variant.key)}" ${variant.key === current ? 'selected' : ''}>${escapeHtml(variant.label)}</option>`).join('');
-	return `<label class="grid gap-1 text-sm font-semibold">Look<select class="${field} font-normal" data-slot-variant>${choices}</select></label>`;
 }
 
 /** @clause DES-CRD-2, DES-CRD-3 */
@@ -147,8 +128,7 @@ export function slotEditorHtml(content: SlotContent, options: SlotEditorOptions,
 	const form = slots.length
 		? `<div class="grid gap-4" data-slot-fields>${slots.map((slot) => valueField(slot, values[slot.name], options, guide)).join('')}</div>`
 		: '<p class="text-sm text-[var(--site-color-text-muted)]" data-slot-fields>Save the page to see this layout’s fields.</p>';
-	const look = options.pictureFirst ? '' : lookField(guide, settings.variant);
-	return `${look}${form}${layoutEditor(content, options.canEditLayouts && !options.pictureFirst)}`;
+	return form;
 }
 
 function parsed(text: string | undefined): Record<string, any> {
@@ -185,6 +165,9 @@ export function buildSlotEditors(root: ParentNode, options: Omit<SlotEditorOptio
 			content.slots = drawnSlots(content.slots ?? [], fields);
 		}
 		mount.innerHTML = slotEditorHtml(content, options, guide, parsed(card?.dataset.sectionSettings), layout);
+		for (const wrapper of mount.querySelectorAll<HTMLElement>('[data-slot-value]:not([data-slot-kind="list"])')) {
+			initialInputs.set(wrapper, JSON.stringify(readValue(wrapper, undefined)));
+		}
 		bindStoryColors(mount);
 		mount.dataset.slotBuilt = '';
 		numberListItems(mount);
@@ -192,7 +175,7 @@ export function buildSlotEditors(root: ParentNode, options: Omit<SlotEditorOptio
 	(window as any).initImagePathPickers?.(root);
 }
 
-function readValue(wrapper: HTMLElement): unknown {
+function readValue(wrapper: HTMLElement, saved: unknown): unknown {
 	const kind = wrapper.dataset.slotKind as SlotKind;
 	const input = (selector: string) => wrapper.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector);
 	if (kind === 'text') return input('[data-slot-input]')?.value.trim() ?? '';
@@ -200,14 +183,14 @@ function readValue(wrapper: HTMLElement): unknown {
 	if (kind === 'image') {
 		const path = input('[data-section-image-field="path"]')?.value.trim() ?? '';
 		if (!path) return null;
-		const href = input('[data-section-image-link] [data-section-action-field="href"]')?.value.trim() ?? '';
-		const image: Record<string, unknown> = { source: 'path', path, alt: input('[data-section-image-field="alt"]')?.value.trim() ?? '' };
-		if (href) image.link = { label: '', target_type: 'external_url', page_id: null, href };
+		const image: Record<string, unknown> = { ...asObject(saved), source: 'path', path, alt: input('[data-section-image-field="alt"]')?.value.trim() ?? '' };
 		return image;
 	}
 	if (kind === 'link') {
 		const labelText = input('[data-slot-link="label"]')?.value.trim() ?? '';
 		const href = linkHref(wrapper);
+		const before = asObject(saved);
+		if (before.href === href && before.label === labelText) return before;
 		return labelText || href ? { label: labelText, target_type: 'external_url', page_id: null, href } : null;
 	}
 	if (kind === 'collection') {
@@ -218,15 +201,19 @@ function readValue(wrapper: HTMLElement): unknown {
 		return collection ? { collection, limit: Number.isFinite(limit) ? Math.round(limit) : 6, show, ...kept } : null;
 	}
 	const items = wrapper.querySelector(':scope > [data-slot-items]');
-	return Array.from(items?.children ?? []).map((item) => readValues(item));
+	return Array.from(items?.children ?? []).map(item => readValues(item, parsed((item as HTMLElement).dataset.savedItem)));
 }
 
-function readValues(container: Element): Record<string, unknown> {
-	const values: Record<string, unknown> = {};
+function readValues(container: Element, saved: Record<string, unknown>): Record<string, unknown> {
+	// Unoffered keys travel with the section (or its list item across a move).
+	const values = { ...saved };
 	const directFields = container.hasAttribute('data-story-fields') ? ':scope > [data-story-part] > [data-slot-value]' : ':scope > [data-slot-value]';
 	container.querySelectorAll<HTMLElement>(directFields).forEach((wrapper) => {
-		const value = readValue(wrapper);
-		if (value !== null && value !== '') values[wrapper.dataset.slotValue || ''] = value;
+		const name = wrapper.dataset.slotValue!;
+		if (initialInputs.has(wrapper) && initialInputs.get(wrapper) === JSON.stringify(readValue(wrapper, undefined))) return;
+		const value = readValue(wrapper, saved[name]);
+		if (value !== null && value !== '') values[name] = value;
+		else delete values[name];
 	});
 	return values;
 }
@@ -243,9 +230,8 @@ export function readSlotContent(card: Element): Record<string, unknown> {
 	})();
 	const fields = mount?.querySelector('div[data-slot-fields]');
 	return {
-		source: mount?.querySelector<HTMLTextAreaElement>('[data-slot-source]')?.value ?? stored.source ?? '',
-		css: mount?.querySelector<HTMLTextAreaElement>('[data-slot-css]')?.value ?? stored.css ?? '',
-		values: fields ? readValues(fields) : (stored.values ?? {}),
+		...stored,
+		values: fields ? readValues(fields, stored.values ?? {}) : (stored.values ?? {}),
 	};
 }
 
@@ -277,8 +263,6 @@ export function handleSlotListClick(target: HTMLElement, editor: HTMLElement): b
 /** A section's settings as stored, with the look chosen in its card. */
 export function readSectionSettings(card: Element): Record<string, unknown> {
 	const settings: Record<string, unknown> = parsed((card as HTMLElement).dataset.sectionSettings);
-	const look = card.querySelector<HTMLSelectElement>('[data-slot-variant]');
-	if (look) settings.variant = look.value;
 	card.querySelectorAll<HTMLSelectElement | HTMLInputElement>('[data-story-choice]').forEach(select => {
 		const key = select.dataset.storyChoice!;
 		if (select.value) settings[key] = select.value;

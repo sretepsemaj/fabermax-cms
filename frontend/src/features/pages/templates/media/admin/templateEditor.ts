@@ -1,4 +1,3 @@
-import { initImageLinksEditor } from './json/imageLinksEditor';
 import { writeImageJson } from './json/writeImageJson';
 
 export function initImageTemplateEditor(root: ParentNode | null = document): void {
@@ -28,6 +27,5 @@ export function initImageTemplateEditor(root: ParentNode | null = document): voi
 			sync();
 		}
 	});
-	initImageLinksEditor(editor, sync);
 	sync();
 }

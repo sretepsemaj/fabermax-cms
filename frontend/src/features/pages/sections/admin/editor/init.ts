@@ -1,17 +1,16 @@
 // Wires up the page sections editor: select, move, add, delete and sync.
 import { sectionItem } from './cards';
-import { pickerChoice, renderPicker, updatePickerDetails } from './picker';
+import { pickerChoice, renderPicker, updatePickerDetails, type TemplateCard } from './picker';
 import { inputValue, readSections, registryData, sectionId } from './read';
 import { refreshSummaries } from './summary';
 import { buildSlotEditors, handleSlotListClick, readSlotContent, type LayoutGuide } from './slot';
 import { refreshStoryDots } from './storyColors';
-import { handleOrionClick, type OrionHandlers } from './orion';
 import { handleAskClick, initAskOrion, type AskHandlers } from './ask';
 import { bindSaveChecks, checkChangedField } from './checks';
 import { handleLinkKindChange, type SitePage } from './slotLink';
 import { pictureChoice } from '../../core/pictureSections';
 import { pictureCapacityFull, pictureIncreaseAllowed, refreshPictureLimit } from './pictureLimit';
-import { sectionDraws } from '../../../../../designs/picture-first/draws';
+import { projectDrawn, projectSection, sectionDraws } from '../../../../../designs/picture-first/draws';
 import { homeChangesAllowed, refreshHomeChoices } from './drawPolicy';
 
 const restoreSections = new WeakMap<HTMLElement, (sections: Record<string, any>[]) => void>();
@@ -133,7 +132,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		} catch {
 			collections = [];
 		}
-		let slotLayouts: Record<string, { source: string; css: string; slots: unknown[] } & LayoutGuide> = {};
+		let slotLayouts: Record<string, { source: string; css: string; slots: unknown[] } & LayoutGuide & TemplateCard> = {};
 		try {
 			slotLayouts = JSON.parse(editor.dataset.slotLayouts || '{}');
 		} catch {
@@ -149,7 +148,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			const saved = JSON.parse(editor.querySelector<HTMLTextAreaElement>('#contentJson')!.value);
 			list.replaceChildren(...saved.sections.map(makeSection));
 		}
-		const slotOptions = { pictureFirst, canEditLayouts: editor.dataset.canEditLayouts === 'true', collections, template, layouts: slotLayouts, pages };
+		const slotOptions = { pictureFirst, collections, template, layouts: slotLayouts, pages };
 		buildSlotEditors(editor, slotOptions);
 
 		// Switching a slot section to another ready-made layout shows that layout's
@@ -160,7 +159,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			const layout = select ? slotLayouts[select.value] : undefined;
 			const mount = card?.querySelector<HTMLElement>('[data-slot-editor]');
 			if (!card || !layout || !mount) return;
-			const values = readSlotContent(card).values;
+			const values = projectDrawn(readSlotContent(card).values, sectionDraws(template, 'slot_section', select!.value) ?? {});
 			const { source, css, slots } = layout;
 			mount.dataset.slotContent = JSON.stringify({ source, css, slots, values });
 			delete mount.dataset.slotBuilt;
@@ -178,7 +177,6 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		});
 
 		editor.querySelector('[data-section-picker-card] [data-template-select]')?.addEventListener('change', () => updatePickerDetails(editor, slotLayouts));
-		editor.querySelector('[data-section-picker-card] [data-template-all]')?.addEventListener('change', () => renderPicker(editor, slotLayouts, slotOptions.canEditLayouts));
 		editor.addEventListener('input', (event) => {
 			checkChangedField(event.target);
 			sync(editor);
@@ -215,25 +213,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			selectSection(editor, section.id);
 			sync(editor);
 		};
-		const orion: OrionHandlers = {
-			add: appendSection,
-			read: (card) => {
-				const { source, css, values } = readSlotContent(card);
-				return { source, css, values };
-			},
-			replace: (card, content) => {
-				const mount = card.querySelector<HTMLElement>('[data-slot-editor]');
-				if (!mount) return;
-				mount.dataset.slotContent = JSON.stringify(content);
-				delete mount.dataset.slotBuilt;
-				buildSlotEditors(card, slotOptions);
-				refreshSummaries(editor);
-				sync(editor);
-			},
-		};
-
 		const ask: AskHandlers = {
-			add: appendSection,
 			read: () => readSections(editor),
 			replaceAll: (sections) => {
 				list.replaceChildren(...sections.map(makeSection));
@@ -257,8 +237,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 				if (!choice || !entry) return;
 				const builtin = choice.type === 'slot_section' ? slotLayouts[choice.layout] : undefined;
 				const content = builtin ? { source: builtin.source, css: builtin.css, slots: builtin.slots, values: {} } : entry.defaultContent || {};
-				const settings = choice.variant ? { variant: choice.variant } : {};
-				appendSection({ id: sectionId(), type: choice.type, layout: choice.layout, content, settings }, list.querySelector('[data-page-section][data-active="true"]'));
+				appendSection(projectSection(template, { id: sectionId(), type: choice.type, layout: choice.layout, content, settings: {} }), list.querySelector('[data-page-section][data-active="true"]'));
 				return;
 			}
 
@@ -274,7 +253,6 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			}
 
 			if (handleAskClick(target, editor, ask)) return;
-			if (handleOrionClick(target, editor, orion)) return;
 			if (handleSlotListClick(target, editor)) return;
 
 			const item = target.closest('[data-page-section]') as HTMLElement | null;
@@ -328,7 +306,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		});
 
 		initAskOrion(editor);
-		renderPicker(editor, slotLayouts, slotOptions.canEditLayouts);
+		renderPicker(editor, slotLayouts);
 		updatePickerDetails(editor, slotLayouts);
 		updateMoveButtons(editor);
 		updateThumbnailControls(editor);

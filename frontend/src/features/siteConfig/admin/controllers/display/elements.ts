@@ -5,7 +5,6 @@ const SITE_CONFIG_CARD_SELECTORS: Record<string, string> = {
 	branding: '.site-config-branding-card',
 	typography: '.site-config-typography-card',
 	theme: '.site-config-theme-card',
-	components: '.site-config-components-card',
 	seo: '.site-config-seo-card',
 };
 
@@ -19,7 +18,6 @@ export function collectDisplayElements(root: HTMLElement): DisplayElements {
 		brandingApplyButton: root.querySelector('.site-config-branding-apply button'),
 		typographyApplyButton: root.querySelector('.site-config-typography-apply button'),
 		themeApplyButton: root.querySelector('.site-config-theme-apply button'),
-		componentsApplyButton: root.querySelector('.site-config-components-apply button'),
 		siteNameInput: root.querySelector('#site_name'),
 		logoPathInput: root.querySelector('#logo_path'),
 		logoAltTextInput: root.querySelector('#logo_alt_text'),

@@ -2,12 +2,11 @@ import { removeMessageByReplaceKey, removeMessagesAtPath, upsertMessageAtPath } 
 import { loadOrionState, saveOrionState } from '../../../../orion/core/storage';
 import { createWorkflowHandoffMessage } from '../../../../orion/core/workflow/shared/handoff';
 import { createWorkflowForDomain } from '../../../../orion/core/workflow/state';
-import { SITE_THEME_COLOR_KEYS } from '../../forms/themeFields';
 import type { SiteConfigDisplayRuntime } from './types';
 import { scrollToSiteConfigCard } from './elements';
 import { committedSiteConfigSummary, isRecord, siteConfigSummaryFromSite } from './summary';
 
-const PALETTE_FIELD: Partial<Record<(typeof SITE_THEME_COLOR_KEYS)[number], string>> = {
+const PALETTE_FIELD = {
 	page_bg: 'background',
 	page_panel: 'surface',
 	page_text: 'text',
@@ -31,21 +30,16 @@ export function bindThemeCardController(runtime: SiteConfigDisplayRuntime): void
 				? committedSiteConfigSummary(currentWorkflow.draftSummary)
 				: siteConfigSummaryFromSite(runtime.savedSite);
 		// Page and button colors live in the palette circles now; keys with no field are left out.
-		const fieldFor = (key: (typeof SITE_THEME_COLOR_KEYS)[number]) =>
-			root.querySelector<HTMLInputElement>(`#theme_colors_${key}`) ??
-			(PALETTE_FIELD[key] ? root.querySelector<HTMLInputElement>(`[name="palette_${PALETTE_FIELD[key]}"]`) : null);
-		const themeSummary = Object.fromEntries(
-			SITE_THEME_COLOR_KEYS.flatMap((key) => {
-				const field = fieldFor(key);
-				return field ? [[key, field.value.trim()]] : [];
-			}),
-		) as Partial<Record<(typeof SITE_THEME_COLOR_KEYS)[number], string>>;
+		const themeSummary = Object.fromEntries(Object.entries(PALETTE_FIELD).flatMap(([key, name]) => {
+			const field = root.querySelector<HTMLInputElement>(`[name="palette_${name}"]`);
+			return field ? [[key, field.value.trim()]] : [];
+		}));
 
 		state.workflowsByPath[pathname] = {
 			...workflow,
 			domain: 'site_config',
 			step: 'collecting',
-			activeCardKey: 'components',
+			activeCardKey: 'seo',
 			summary: null,
 			proposal: null,
 			draftSummary: {
@@ -78,8 +72,8 @@ export function bindThemeCardController(runtime: SiteConfigDisplayRuntime): void
 			pathname,
 			createWorkflowHandoffMessage({
 				scope: 'card',
-				headline: 'Theme applied. Next, choose the shared components style.',
-				body: 'This card controls layout width plus shared corner styling for cards, buttons, and inputs.',
+				headline: 'Palette applied. Next, review the search defaults.',
+				body: 'Save settings to keep your changes.',
 				actions: [
 					{
 						id: 'switch_to_theme',
@@ -91,6 +85,6 @@ export function bindThemeCardController(runtime: SiteConfigDisplayRuntime): void
 		);
 		removeMessageByReplaceKey(state, pathname, 'site-config-card-entry');
 		saveOrionState(state);
-		scrollToSiteConfigCard(root, 'components');
+		scrollToSiteConfigCard(root, 'seo');
 	});
 }

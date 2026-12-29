@@ -1,6 +1,6 @@
 // Reads the editor's form back into page section data.
 import { readSectionSettings, readSlotContent } from './slot';
-import { projectSection } from '../../../../../designs/picture-first/draws';
+import { projectSection, sectionDraws } from '../../../../../designs/picture-first/draws';
 
 export type RegistryLayout = {
 	key: string;
@@ -82,14 +82,25 @@ export function readContent(card: Element): Record<string, unknown> {
 export function readSections(editor: HTMLElement): Array<Record<string, unknown>> {
 	return Array.from(editor.querySelectorAll<HTMLElement>('[data-section-editor-card]')).map((card) => {
 		if (editor.dataset.pictureFirst === 'true' && card.dataset.legacySection) return JSON.parse(card.dataset.legacySection);
-		const section = ({
-		id: (card as HTMLElement).dataset.sectionId || sectionId(),
-		type: (card as HTMLElement).dataset.sectionType || 'hero',
-		layout: inputValue(card.querySelector('[data-section-layout-select]')) || (card as HTMLElement).dataset.sectionLayout || 'hero.centered',
-		content: (card as HTMLElement).dataset.sectionType === 'slot_section' ? readSlotContent(card) : readContent(card),
-		settings: readSectionSettings(card),
-	});
-		return editor.dataset.pictureFirst === 'true' ? projectSection(editor.dataset.sectionTemplate || '', section) : section;
+		const section = {
+			id: card.dataset.sectionId || sectionId(),
+			type: card.dataset.sectionType || 'hero',
+			layout: inputValue(card.querySelector('[data-section-layout-select]')) || card.dataset.sectionLayout || 'hero.centered',
+			content: card.dataset.sectionType === 'slot_section' ? readSlotContent(card) : readContent(card),
+			settings: readSectionSettings(card),
+		};
+		if (section.type === 'slot_section') return section;
+		const template = editor.dataset.sectionTemplate || '';
+		const saved = JSON.parse(card.dataset.savedContent || '{}');
+		const fields = sectionDraws(template, section.type, section.layout, saved) ?? {};
+		const next = projectSection(template, section);
+		const opaque = Object.fromEntries(Object.entries(saved).filter(([key]) => !(key in fields)));
+		if (next.content.image?.path) next.content.image = { ...saved.image, ...next.content.image };
+		for (const key of ['primary_action', 'secondary_action']) {
+			const before = saved[key], after = next.content[key];
+			if (before && after && before.href === after.href && before.label === after.label) next.content[key] = before;
+		}
+		return { ...next, content: { ...opaque, ...next.content } };
 	});
 }
 

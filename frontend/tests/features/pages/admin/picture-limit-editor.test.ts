@@ -5,7 +5,8 @@ import { resolve, join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { chromium } from 'playwright';
+import * as pw from 'playwright';
+const chromium = pw.chromium ?? (pw as {default?: typeof pw}).default?.chromium;
 import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
 import { countPictureSections } from '../../../../src/features/pages/sections/core/pictureSections.ts';
 
@@ -50,9 +51,9 @@ test('DES-ORD-1 DES-TTL-1: real editor capacity, guards, undo, legacy editing an
     for (const design of ['pf', 'classic']) for (const template of ['content', 'contact']) for (const count of [4, 3, 5]) {
       await page.goto(`${origin}/${design}-${template}-${count}/`, { waitUntil: 'load', timeout: 10000 });
       await page.waitForFunction(() => document.querySelector('[data-page-sections-editor]')?.getAttribute('data-initialized') === 'true', null, { timeout: 5000 });
-      assert.equal(await page.locator('[data-template-all]').count(), design === 'pf' ? 0 : 1);
-      await bounded(page.evaluate(() => { document.querySelectorAll('details').forEach(e => e.open = true); const all = document.querySelector<HTMLInputElement>('[data-template-all]'); if (all) { all.checked = true; all.dispatchEvent(new Event('change', { bubbles: true })); } }), 'Classic Show all');
-      const limited = design === 'pf' && count >= 4;
+      assert.equal(await page.locator('[data-template-all]').count(), 0);
+      await bounded(page.evaluate(() => { document.querySelectorAll('details').forEach(e => e.open = true); }), 'open details');
+      const limited = count >= 4;
       assert.equal(countPictureSections((await content()).sections), count, 'contact photo excluded');
       const pictureOptions = ['slot:slot_section.feature_split', 'slot:slot_section.picture_scenes', ...(template === 'content' ? ['type:image_link_text', 'type:content_hero'] : [])];
       for (const value of pictureOptions) assert.equal(await option(value), limited, `${design}/${template}/${count} ${value}`);
@@ -99,7 +100,6 @@ test('DES-ORD-1 DES-TTL-1: real editor capacity, guards, undo, legacy editing an
         await fill('[data-section-editor-card][data-active="true"] [data-section-image-field="path"]', '/media/contact.webp');
         assert.equal(countPictureSections((await content()).sections), count);
       } else {
-        if (design === 'pf') {
           // Hydrating a multi-part default is checked as one whole-page change too.
           await bounded(page.locator(scene).evaluate(list => {
             const item = list.querySelector<HTMLTemplateElement>(':scope > template')!;
@@ -113,10 +113,9 @@ test('DES-ORD-1 DES-TTL-1: real editor capacity, guards, undo, legacy editing an
           assert.equal(await option('slot:slot_section.feature_split'), true);
           await fill('[data-section-id="empty"] [data-section-image-field="path"]', '');
           assert.equal(await option('slot:slot_section.feature_split'), false);
-        }
         await bounded(addScene().evaluate((e: HTMLElement) => e.click()), 'add scene');
         assert.equal(countPictureSections((await content()).sections), count + 1);
-        assert.equal(await bounded(addScene().isDisabled(), 'new limit'), design === 'pf');
+        assert.equal(await bounded(addScene().isDisabled(), 'new limit'), true);
       }
     }
     assert.deepEqual(errors, []); await bounded(context.close(), 'context cleanup');

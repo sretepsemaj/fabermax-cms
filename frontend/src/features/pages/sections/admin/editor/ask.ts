@@ -2,7 +2,7 @@
 // in a floating panel. The page's sections come back changed, put in the
 // editor unsaved, with an Undo until the next request. A question, a "done on
 // another screen" or a "needs a new design" answer changes nothing; the last
-// offers to have the section builder design it. Help's "Open … with Ask Orion"
+// explains the available templates. Help's "Open … with Ask Orion"
 // arrives as ?ask=… on the address, or as an event when already on the page.
 import { escapeHtml } from './fields';
 
@@ -21,24 +21,15 @@ type PageAnswer = {
 	seconds: number;
 };
 
-type SectionBuild = {
-	status: 'built' | 'refused' | 'unavailable';
-	section: Record<string, unknown> | null;
-	description: string;
-	problems: string[];
-};
 
 export type AskHandlers = {
 	/** The page's sections as the editor has them now. */
 	read: () => Array<Record<string, unknown>>;
 	/** Replaces every section in the editor. */
 	replaceAll: (sections: Array<Record<string, unknown>>) => void;
-	/** Adds one new section at the end and opens it. */
-	add: (section: Record<string, any>) => void;
 };
 
 const ASK_URL = '/api/orion/v1/ask/page';
-const BUILD_URL = '/api/orion/v1/section-builder/build';
 const muted = 'color: #555';
 const small = 'padding: 0.25rem 0.75rem; min-height: 36px; border: 1px solid #ccc; border-radius: 0.375rem; background: #fff; cursor: pointer; justify-self: start';
 // The sections before Orion's last change, for Undo.
@@ -77,7 +68,7 @@ function report(answer: PageAnswer): string {
 		return `<p><strong>That is done on another screen.</strong> ${escapeHtml(answer.summary)}</p>${link}<p style="${muted}">Nothing was changed. Save this page first if you changed it.</p>${cost(answer)}`;
 	}
 	if (answer.status === 'design') {
-		return `<p><strong>No template does this yet.</strong> ${escapeHtml(answer.summary)}</p><button type="button" style="${small}" data-ask-action="design">Design it with Orion</button><p style="${muted}">Orion designs a new section and adds it at the end, unsaved. It takes about 15 seconds.</p>${cost(answer)}`;
+		return `<p><strong>No template does this yet.</strong> ${escapeHtml(answer.summary)}</p>Nothing was changed.${cost(answer)}`;
 	}
 	const what = answer.status === 'refused' ? 'Orion’s change did not pass the checks, so nothing was changed.' : 'Orion could not be reached, so nothing was changed.';
 	return `<p><strong>${what}</strong></p><div style="${muted}">${list(answer.problems)}</div>${cost(answer)}`;
@@ -173,23 +164,6 @@ export function handleAskClick(target: HTMLElement, editor: HTMLElement, handler
 		return true;
 	}
 	trigger.disabled = true;
-	if (action === 'design') {
-		setStatus(root, `<p style="${muted}">Orion is designing the section. This takes about 15 seconds…</p>`);
-		void post<SectionBuild>(BUILD_URL, { request, copy_text: '', image_paths: [] })
-			.then((build) => {
-				if (build.status === 'built' && build.section) {
-					handlers.add(build.section);
-					setStatus(root, `<p><strong>Added at the end, not saved yet.</strong> ${escapeHtml(build.description)}</p><p>Move it where it belongs, then save the page; or delete it.</p>`);
-				} else {
-					setStatus(root, `<p><strong>Orion’s design did not pass the checks, so nothing was added.</strong></p><div style="${muted}">${list(build.problems)}</div>`);
-				}
-			})
-			.catch((error) => setStatus(root, `<p><strong>Nothing was added.</strong> ${escapeHtml(error instanceof Error ? error.message : String(error))}</p>`))
-			.finally(() => {
-				trigger.disabled = false;
-			});
-		return true;
-	}
 	const sections = handlers.read();
 	setStatus(root, `<p style="${muted}">Orion is working on the page. This takes a few seconds…</p>`);
 	void post<PageAnswer>(ASK_URL, { request, title: editor.dataset.pageTitle || '', path: editor.dataset.pagePath || '', sections })

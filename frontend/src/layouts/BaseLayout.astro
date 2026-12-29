@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/public.css';
 import '../styles/components.css';
+import AdminMark from './admin/Mark.astro';
 import HeaderNav from '../features/headerNav/public/components/HeaderNav.astro';
 import CmsFooter from '../features/footer/public/components/CmsFooter.astro';
 import MotionControls from '../components/motion/MotionControls.astro';
@@ -60,19 +61,12 @@ let siteConfig: SiteConfig = defaultSiteConfig;
 let navItems: NavItem[] = [];
 let headerNav: HeaderNavSettings | null = null;
 let footer: FooterSettings | null = null;
-// The page editor's Preview shows a page with unsaved changes as visitors would see it:
-// the site's public look, with no admin tools over it (it still needs a login).
-const PREVIEW_PATH = '/admin/preview';
-const isPreview = Astro.url.pathname.startsWith(PREVIEW_PATH);
-const isPublicSite = isPreview || !/^\/admin(?:\/|$)/.test(withoutBasePath(Astro.url.pathname));
-// Log in and sign up come before login, so they take the site's public look,
-// not the admin's (which needs a login to load).
-const PRE_LOGIN_PATHS = ['/admin/auth', '/admin/signup', PREVIEW_PATH];
-const isAdminPage =
-	Astro.url.pathname.startsWith('/admin') && !PRE_LOGIN_PATHS.some((path) => Astro.url.pathname.startsWith(path));
+const isPublicSite = !/^\/admin(?:\/|$)/.test(withoutBasePath(Astro.url.pathname));
+// Login, signup and Preview use AdminFrame directly and never enter this layout.
+const isAdminPage = !isPublicSite;
 
 // Do not change the presentation of a public slug that merely starts with “admin”.
-const fixedAdminShell = isAdminPage && !isPublicSite;
+const fixedAdminShell = !isPublicSite;
 
 try {
 	const composed = isAdminPage
@@ -90,13 +84,13 @@ try {
 }
 
 // The admin bar: the site's pages, for the people who work on it, never in an export.
-const showAdminBar = isPublicSite && !isPreview && !Astro.isPrerendered && Astro.locals.siteMember === true;
+const showAdminBar = isPublicSite && !Astro.isPrerendered && Astro.locals.siteMember === true;
 // A business from its demo link: the sign-up bar instead (see middleware.ts).
-const demoSignupUrl = isPublicSite && !isPreview && !Astro.isPrerendered ? Astro.locals.demoSignupUrl : undefined;
+const demoSignupUrl = isPublicSite && !Astro.isPrerendered ? Astro.locals.demoSignupUrl : undefined;
 
 // FaberMax's own site, on the app's address, is also the way into the app.
 // Customer sites and static exports never get this link.
-if (isPublicSite && !isPreview && !Astro.isPrerendered && isAppAddress(Astro.url)) {
+if (isPublicSite && !Astro.isPrerendered && isAppAddress(Astro.url)) {
 	navItems = [...navItems, { key: 'log-in', enabled: true, label: 'Log in', href: '/admin/auth' }];
 }
 
@@ -190,11 +184,9 @@ if (isAdminPage) {
 
 	<body data-site-surface={isPublicSite ? 'public' : 'admin'} data-site-motion={resolvedTheme.scale.motion} data-site-pictures={resolvedTheme.scale.pictures}>
 		{isPublicSite ? <a class="public-skip-link" href="#main-content">Skip to content</a> : null}
-		{localDemo ? <LocalDemoNotice kind={previewKind} /> : null}
+		{localDemo && isPublicSite ? <LocalDemoNotice kind={previewKind} /> : null}
 		{fixedAdminShell ? (
-			<header class="border-b border-[var(--site-color-border)] px-4 py-2">
-				<a href="/admin" class="font-semibold">{adminMark}</a>
-			</header>
+			<AdminMark label={adminMark} />
 		) : <HeaderNav
 			publicSite={isPublicSite}
 			siteName={siteConfig.identity.site_name}

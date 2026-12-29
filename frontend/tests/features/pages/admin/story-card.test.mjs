@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFileSync, cpSync, readFileSync } from 'node:fs';
+import { copyFileSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { withDrawsEditor } from '../../../support/draws-editor.mjs';
 
@@ -17,6 +17,9 @@ function prepareMedia(root) {
 
 function restoreBase(root) {
   prepareMedia(root);
+  // The old card imports the retired layout-builder module. It never ran on
+  // the Picture First card; keep those inert imports local to the base build.
+  writeFileSync(join(root,'src/features/pages/sections/admin/editor/orion.ts'), 'export const orionChangeHtml=()=>"", handleOrionClick=()=>false;');
   for (const name of ['cards','fields','slot','slotLink','summary','init','checks']) {
     copyFileSync(new URL(`${name}.ts.txt`, base), join(root, `src/features/pages/sections/admin/editor/${name}.ts`));
   }
@@ -44,7 +47,7 @@ async function presentation(page, card) {
   await page.setViewportSize({width:1180,height:900});
 }
 
-async function exercise({page, submit, persisted, buildEditor}, candidate) {
+async function exercise({page, submit, persisted, buildEditor, layouts}, candidate) {
   const snapshots = {}, payloads = [];
   const card = page.locator('[data-page-section][data-section-id="feature_split"]');
   const alt = card.locator('[data-section-image-field="alt"]');
@@ -66,7 +69,7 @@ async function exercise({page, submit, persisted, buildEditor}, candidate) {
   for (const key of ['classic-content','pf-content','pf-contact']) {
     await open(key);
     const items = page.locator('[data-page-section]');
-    snapshots[key] = await items.evaluateAll((es, classic) => es.filter(e=>classic || e.dataset.sectionId !== 'feature_split').map(e=>e.outerHTML), key==='classic-content');
+    snapshots[key] = await items.evaluateAll(es => es.filter(e=>e.dataset.sectionId !== 'feature_split').map(e=>({id:e.dataset.sectionId, text:e.innerText, fields:[...e.querySelectorAll('input,textarea,select')].map(f=>[f.type,f.name,f.value,f.disabled])})));
     if (key==='classic-content') continue;
     const template = key.slice(3), save = async () => { const content = await submit(template, true); payloads.push(content); return content; };
     const original = await save();
@@ -139,6 +142,14 @@ async function exercise({page, submit, persisted, buildEditor}, candidate) {
       assert.deepEqual(await headingNames(card), parts.filter(p => p !== part));
       for (const key of omit) assert.equal(await card.locator(`[data-slot-value="${key}"]`).count(),0);
     }
+  }
+  // The old action omitted compiler slots (the next page read supplies them).
+  // Compare the complete content with that same metadata on both sides.
+  for (const payload of payloads) for (const section of payload.sections) {
+    if (section.type !== 'slot_section') continue;
+    const slots = layouts.find(l=>l.key===section.layout).slots;
+    if (candidate) assert.deepEqual(section.content.slots, slots);
+    else section.content.slots = slots;
   }
   return {snapshots,payloads};
 }

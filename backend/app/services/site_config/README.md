@@ -10,7 +10,7 @@ DES-ONE-1: new settings rows store `identity.page_design = picture_first`. Seria
 
 Identity is existing JSON: `look` defaults to `picture_first`; invalid stored choices read safely,
 invalid writes (including null) fail. PUT omission retains Look, as do unrelated PATCH saves.
-No migration is used. `commands.py` validates only changed font choices before row mutation;
+The admin form submits only fonts and palette inside theme; these are merged into the authenticated raw theme without materializing missing component colours, sizes or shapes. Read-time palette derivation is not a storage migration. `commands.py` validates only changed font choices before row mutation;
 reads and unchanged legacy values remain supported. Exact historical system-stack aliases
 are declared only in the authoritative catalogue and consumed by both Python and TypeScript;
 no arbitrary family or fallback-list parsing is allowed.

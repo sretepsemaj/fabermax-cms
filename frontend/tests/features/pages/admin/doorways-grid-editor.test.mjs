@@ -4,7 +4,8 @@ import {cpSync,mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync} from 'no
 import {resolve,join,dirname,extname,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
-import {chromium} from 'playwright';
+import * as pw from 'playwright';
+const chromium = pw.chromium ?? pw.default?.chromium;
 import {createServer} from 'vite';
 import {bounded} from '../../../designs/picture-first/screens/screen-helper.ts';
 
@@ -86,7 +87,7 @@ test('DES-HOM-2 DES-GAL-5: real editor, picture chooser, action, persisted reloa
   await go('pf-media');assert.equal(await page.getByLabel('Opens as',{exact:true}).inputValue(),'grid');await page.getByLabel('Opens as',{exact:true}).selectOption('gallery');assert.equal((await submit('pf-media')).opens_as,'gallery');
   build();await go('pf-media');assert.equal(await page.getByLabel('Opens as',{exact:true}).inputValue(),'gallery');assert.equal((await submit('pf-media')).opens_as,'gallery');
   await go('pf-home');assert.deepEqual(values(await submit('pf-home')),values(content));
-  await go('classic-media');assert.equal(await page.getByLabel('Opens as',{exact:true}).count(),0);const classic=await submit('classic-media');assert.equal(classic.display.layout_variant,'flow');assert.ok(!('opens_as'in classic));
+  await go('classic-media');assert.equal(await page.getByLabel('Opens as',{exact:true}).inputValue(),'gallery');const classic=await submit('classic-media');assert.equal(classic.display.layout_variant,'flow');assert.ok(!('opens_as'in classic));
   assert.deepEqual(errors,[]);await bounded(context.close(),'context close');
   // Real HTTP and service refusal, not an editor-only safety assertion.
   run(['python','-m','pytest','tests/services/cms_pages/test_doorways_grid.py','-q'],join(repo,'backend'),90000);

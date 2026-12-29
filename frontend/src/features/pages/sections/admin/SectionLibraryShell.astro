@@ -1,19 +1,14 @@
 ---
-// "Add a section": one choice of template, grouped by what it does (opening,
-// showcase, story, proof, information, next step) and limited to the ones that
-// suit this kind of page, then its look. "Show all" adds every template and the
-// older kinds of section. The templates come from the editor's data, filled in
-// by editor/picker.ts; see orion/workflows/page-builder.md (P2). Later the
-// same choice becomes a gallery of pictures.
 import AdminCard from '../../../../components/admin/cards/Card.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import Button from '../../../../components/ui/Button.astro';
 
+import { sectionDraws } from '../../../../designs/picture-first/draws';
 import type { PageSectionRegistry } from '../core/types';
-type Props = { registry: PageSectionRegistry; hasTemplates?: boolean; pictureFirst?: boolean };
-const { registry, hasTemplates = false, pictureFirst = false } = Astro.props as Props;
+type Props = { registry: PageSectionRegistry; hasTemplates?: boolean; template: string };
+const { registry, hasTemplates = false, template } = Astro.props as Props;
 const definitions = Object.values(registry);
 ---
 <AdminCard as="section" data-section-picker-card>
@@ -29,18 +24,11 @@ const definitions = Object.values(registry);
 			<div class="grid gap-4 md:grid-cols-2">
 				<AdminField label="Template" forId="sectionTemplateSelect">
 					<AdminSelect id="sectionTemplateSelect" includeName={false} data-template-select>
-						{!hasTemplates && definitions.map((definition) => <option value={`type:${definition.type}`}>{definition.label}</option>)}
+						{!hasTemplates && definitions.filter(entry => sectionDraws(template, entry.type, entry.defaultLayout)).map((definition) => <option value={`type:${definition.type}`}>{definition.label}</option>)}
 					</AdminSelect>
 				</AdminField>
-				{!pictureFirst && <AdminField label="Look" forId="sectionLookSelect">
-					<AdminSelect id="sectionLookSelect" includeName={false} data-look-select></AdminSelect>
-				</AdminField>}
 			</div>
 			<div class="grid gap-1 rounded-[var(--site-radius-card)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-3 text-sm" data-template-info aria-live="polite"></div>
-			{!pictureFirst && <label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" data-template-all />
-				Show all templates, and the older kinds of section
-			</label>}
 			<Button type="button" class="w-fit" data-add-page-section>Add section</Button>
 		</div>
 	</AdminSection>

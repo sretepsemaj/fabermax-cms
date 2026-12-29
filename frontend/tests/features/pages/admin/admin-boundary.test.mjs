@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, extname } from 'node:path';
-import { chromium } from 'playwright';
+import * as pw from 'playwright';
+const chromium = pw.chromium ?? pw.default?.chromium;
 import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
 import { buildApp, hash, provenance, front } from '../../../support/admin-boundary-app.mjs';
 import { backend, cookie, siteFor, pages, footer, viewLabel } from '../../../support/admin-boundary-backend.mjs';
+import { previewDocument } from '../../../support/preview-document.mjs';
 import { pictureFirstDocuments } from '../../../support/admin-boundary-documents.mjs';
 
 // @clause DES-ADM-1, DES-ADM-2
@@ -21,7 +23,7 @@ async function checkSettingsRedraw(page, site, fixedVars) {
   const font = page.locator('#primary_font');
   const width = page.locator('#theme_layout_content_width');
   assert.equal(await font.inputValue(), site.theme.fonts.primary);
-  assert.equal(await width.inputValue(), site.theme.layout.content_width);
+  assert.equal(await width.count(), 0);
 
   // Stage new site values without a save. Focus triggers the real controller's redraw.
   await page.evaluate(() => {
@@ -33,7 +35,7 @@ async function checkSettingsRedraw(page, site, fixedVars) {
     } }));
     window.dispatchEvent(new Event('focus'));
   });
-  assert.equal(await width.inputValue(), '42rem', 'controller consumed the staged settings');
+  assert.equal(await width.count(), 0, 'staging does not expose legacy fields');
   assert.equal(await page.locator('[name="palette_background"]').inputValue(), '#315274');
   assert.equal(await font.inputValue(), site.theme.fonts.primary);
   assert.equal(await page.locator('html').getAttribute('style'), fixedVars, 'redraw did not restyle the shell');
@@ -125,7 +127,7 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
       }
       for (const path of ['/admin/auth','/admin/signup']) {
         const html = await (await render('b', path)).text();
-        assert.match(html, /header-nav-root/); assert.match(html, /fonts.googleapis.com/);
+        assert.match(html, /data-site-surface="admin"/); assert.doesNotMatch(html, /class="header-nav-root|fonts.googleapis.com|id="orion-assistant"/);
         assert.ok(!html.includes(viewLabel));
       }
       assert.ok(calls.every(c => c.method === 'GET'));
@@ -162,7 +164,8 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
         const html = await (await render(variant, path, init)).text();
         assert.match(html, /Unsaved fixture words/); assert.ok(!html.includes(viewLabel));
         assert.deepEqual(calls.filter(c => c.method !== 'GET').map(c => c.path), ['pages/3/preview']);
-        assert.match(html, /class="s-head/); assert.doesNotMatch(html, /fm-admin-bar/);
+        const drawing = previewDocument(html);
+        assert.match(drawing, /class="s-head/); assert.doesNotMatch(drawing, /fm-admin-bar/);
       }
       for (const bad of ['{','{}']) assert.match(await (await render('a',path,post(bad))).text(), /preview could not be made/);
     });

@@ -85,7 +85,8 @@ test('DES-CRD-4: the real story card saves low-contrast words and shares recent 
     assert.equal((await submit('content', true)).sections.at(-1).settings.words_color, '#fbfbf9');
     await open('pf-contact'); await button('#fbfbf9').click();
     assert.equal((await submit('contact', true)).sections.find(s => s.id === 'feature_split').settings.words_color, '#fbfbf9');
-    await open('classic-content'); assert.equal(await group.count(), 0);
+    await open('classic-content'); assert.equal(await group.count(), 1);
+    await button('Brand').click(); assert.equal((await saved()).words_color,palette.brand);
   }, { styled: true, siteConfig });
 });
 
