@@ -23,7 +23,9 @@ Astro runs directly so a timeout terminates the build rather than only an npm pa
 PICTURE_FIRST_EXPORT_ISSUE payloads are validated before output truncation. Failure removes this
 run's staged source and partial dist/repo, retaining diagnostic records and the input snapshot,
 without touching previous successful runs. Repository shaping preserves the generated Picture
-First 404.html and keeps explicit old-address redirects intact.
+First 404.html and keeps explicit old-address redirects intact. The builder replaces the explicit
+`@export-routes` marker in each staged dynamic route with its page, category or detail/grid enumerator.
+Missing or duplicate markers abort staging; no drawing import or layout text is a patch anchor.
 Media discovery/copy, publishing targets and live copy storage are unchanged.
 The Picture First importer now calls draw_picture_first with the explicit --include-html
 protocol, validating both ordered drawing issues and successful route HTML before any import
@@ -41,7 +43,7 @@ mutation. Existing check_picture_first callers retain their original protocol an
 | `media.py` | Existing media discovery and copying |
 | `preflight.py` | Existing route/media preflight |
 | `publisher.py` | Existing publishing |
-| `redirects.py` | Existing old-address and Home redirects |
+| `redirects.py` | Explicit old-address redirects only |
 | `repository.py` | Existing repository operations |
 | `snapshot.py` | Existing database snapshot and serialized files |
 | `targets.py` | Existing publish targets |

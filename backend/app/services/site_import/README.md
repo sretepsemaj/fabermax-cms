@@ -28,9 +28,9 @@ The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py
 | `look.py` | Nonmutating look proposals, reports, checked snapshots and validated presentation-only writes |
 | `html_blocks.py` | Source HTML content extraction |
 | `seo_words.py` | Plain meaningful source SEO and equivalent-field selection |
-| [squarespace/](squarespace/README.md) | Classic reader plus explicit Picture First fidelity HTML, navigation, shop adaptation and source identities |
+| [squarespace/](squarespace/README.md) | Picture First reader with fidelity HTML, navigation, shop adaptation and source identities |
 | `folder/` | Artist-owned file imports |
-| [apply/](apply/README.md) | Classic/starter/outline mapping, Picture First source-led mapping and shared validated writer |
+| [apply/](apply/README.md) | Folder, starter and outline mapping, Picture First source-led mapping and shared validated writer |
 | `apply/prepared.py` | Read-only upload/page preparation, reserved identities and their persistence |
 | `apply/descriptions.py` | Source-priority picture descriptions and page/part review advice |
 | `apply/text_chunks.py` | Paragraph-first plain splitting with indivisible link tokens, named unsplittable errors and adjacent picture spill; retained legacy rich-text utility |

@@ -1,8 +1,5 @@
-"""DES-CON-1: temporary-database save/update/read and frozen Classic rendering."""
+"""DES-CON-1: temporary-database save/update/read, validation and legacy value preservation."""
 import json
-import os
-import shutil
-import subprocess
 from dataclasses import replace
 from pathlib import Path
 
@@ -80,8 +77,7 @@ def test_invalid_contact_rejected_on_create_and_update(admin_client, values):
     assert admin_client.get(url).json()["data"]["page"]["content"]["sections"][0]["content"]["values"] == {}
 
 
-def test_saved_legacy_classic_html_and_scoped_styles_unchanged(admin_client, monkeypatch, tmp_path):
-    """A real Astro build compares frozen d60c529 against newly saved sections, all variants."""
+def test_saved_legacy_sections_keep_their_values_and_variant(admin_client, monkeypatch):
     frozen = json.loads((ROOT / "backend/tests/support/fixtures/contact_visit_d60c529.json").read_text())
     current = BUILTIN_LAYOUTS[KEY]
     old = replace(current, source=frozen["source"], css=frozen["css"])
@@ -91,10 +87,6 @@ def test_saved_legacy_classic_html_and_scoped_styles_unchanged(admin_client, mon
               "phone": action("Legacy phone", "tel:+15551234567"),
               "address_label": "Studio", "address": "12 Main Street\nSpringfield",
               "hours_label": "Hours", "hours": "By appointment", "action": action("Directions", "https://example.test")}
-    frontend = tmp_path / "frontend"
-    shutil.copytree(ROOT / "frontend", frontend, ignore=shutil.ignore_patterns("node_modules", "dist", ".astro"))
-    source = frontend / ".classic-test-src/pages"
-    source.mkdir(parents=True)
     for variant in ("beside_photo", "in_a_row", "panel"):
         monkeypatch.setitem(BUILTIN_LAYOUTS, KEY, old)
         before = SlotSection.model_validate(section(values, variant)).model_dump()
@@ -104,22 +96,4 @@ def test_saved_legacy_classic_html_and_scoped_styles_unchanged(admin_client, mon
         page = create_page(admin_client, data)
         after = admin_client.get(f'/api/admin/v1/pages/{page["id"]}').json()["data"]["page"]["content"]["sections"][0]
         assert after["settings"]["variant"] == variant
-        for when, saved in [("before", before), ("after", after)]:
-            (source / f"{variant}-{when}.astro").write_text(
-                "---\nimport SlotSection from '../../src/features/pages/sections/public/slot/SlotSection.astro';\n"
-                + f"const section = {json.dumps(saved)};\n---\n<SlotSection section={{section}} />\n")
-    (frontend / ".classic-test.config.mjs").write_text(
-        "export default {output:'static',srcDir:'.classic-test-src',publicDir:'.empty-public',"
-        "outDir:'.classic-test-dist',vite:{cacheDir:'.classic-test-cache'}};\n")
-    home = tmp_path / "home"
-    home.mkdir()
-    env = {**os.environ, "ASTRO_TELEMETRY_DISABLED": "1", "HOME": str(home)}
-    result = subprocess.run(["node", "/node_modules/astro/astro.js", "build", "--config", ".classic-test.config.mjs"],
-                            cwd=frontend, env=env, capture_output=True, text=True, timeout=120, check=False)
-    assert result.returncode == 0, result.stdout + result.stderr
-    for variant in ("beside_photo", "in_a_row", "panel"):
-        before = (frontend / f".classic-test-dist/{variant}-before/index.html").read_bytes()
-        after = (frontend / f".classic-test-dist/{variant}-after/index.html").read_bytes()
-        assert b"Legacy studio" in before and b"mailto:legacy@example.test" in before
-        assert b"data-slot-section" in before and b"<style" in before
-        assert after == before
+        assert after["content"]["values"] == before["content"]["values"]

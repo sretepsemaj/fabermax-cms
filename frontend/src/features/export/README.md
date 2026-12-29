@@ -16,7 +16,8 @@ snapshot loaders, and draws all unique published pages and eligible pictures. Br
 do not erase a required picture; CMS pages take precedence over colliding pictures.
 
 DES-GAL-3: requiredPictureFirstPaths and data.ts both use the portable gallery address helper.
-The existing staged three-part Astro route receives each eligible `all` slug once, including
+In the staged source the builder replaces a unique `@export-routes` marker with the corresponding static-path enumerator from `routes.ts`, leaving the route's response unchanged.
+The three-part Astro route receives each eligible `all` slug once, including
 legacy picture collisions and local-demo builds. The grid wins such a
 legacy picture address without rewriting the stored picture. Executed evidence:
 frontend/tests/features/export/gallery-all.test.mjs checks actual route enumeration and the

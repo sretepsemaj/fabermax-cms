@@ -56,7 +56,7 @@ def test_missing_optional_page_is_noted_but_essential_pages_fail(tmp_path):
     raw_path(tmp_path, BASE + "/about?format=json").unlink()
     plan = read_squarespace_site(BASE, SavedFetcher(tmp_path))
     assert not any(p.path == "/about" for p in plan.pages)
-    assert any("Skipped /about" in n and "saved copy" in n for n in plan.notes)
+    assert any("Could not read /about" in n and "saved copy" in n for n in plan.notes)
     home = raw_path(tmp_path, BASE + "/?format=json")
     original = home.read_bytes()
     home.unlink()

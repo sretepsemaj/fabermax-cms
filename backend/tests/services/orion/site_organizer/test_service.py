@@ -9,10 +9,8 @@ from app.cms.starters import STARTERS
 from app.schemas.site_import import ImportPlan
 from app.services.orion.site_organizer import organize_import
 from app.services.site_import.apply.outline import CollectionTarget
-from app.services.site_import.squarespace.reader import read_squarespace_site
 from tests.support.helpers.site_import import (
-    BASE,
-    FixtureFetcher,
+    sample_plan,
     with_press_page,
     with_second_collection,
 )
@@ -25,7 +23,7 @@ TARGET = CollectionTarget(key="jewelry", label="Jewelry")
 
 @pytest.fixture(scope="module")
 def plan() -> ImportPlan:
-    return with_press_page(with_second_collection(read_squarespace_site(BASE, FixtureFetcher())))
+    return with_press_page(with_second_collection(sample_plan()))
 
 
 def _organize(plan: ImportPlan):

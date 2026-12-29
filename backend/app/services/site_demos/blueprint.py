@@ -12,7 +12,7 @@ from app.cms.starters import STARTERS
 from app.schemas.cms_pages import CmsPageCreate
 from app.services.cms_pages._templates import prepare_create_fields
 from app.services.export.builder import build_static_astro_export
-from app.services.site_demos.roofing.assets import demo_media, write_assets
+from app.services.site_demos.illustrations import demo_media, write_assets
 from app.services.site_starters.catalog import starter_catalog
 from app.services.site_starters.picture_first import home_content, story_content
 

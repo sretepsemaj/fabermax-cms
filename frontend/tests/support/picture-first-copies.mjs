@@ -96,7 +96,7 @@ export async function start(stubRenderer = true, realPages = false, sourcePlugin
   ]);
   if (realPages) {
     modules.delete(root + '/src/features/pages/public/api');
-    modules.set(root + '/src/features/export/data', `export const isExportSnapshotMode = () => Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR); export const getExportPages = () => globalThis.__fasKept22.load('pages'); export const getExportPageByPath = () => null;`);
+    modules.set(root + '/src/features/export/data', `export const isExportSnapshotMode = () => Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR); export const getExportPages = () => globalThis.__fasKept22.load('pages');`);
   }
   if (stubRenderer) {
     modules.set(root + '/src/designs/picture-first/site', `import { MappingError } from ${JSON.stringify(root + '/src/designs/picture-first/page-photos.ts')}; export const renderSitePage = input => { const result = globalThis.__fasKept22.render(input); if (result.kind === 'classic') result.error = new MappingError(result.reason, { pagePath: input.path, reasonCode: 'unsupported_section' }); return result; };`);

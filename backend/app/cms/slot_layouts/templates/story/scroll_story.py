@@ -1,9 +1,7 @@
 from app.cms.slot_layouts.template import FRAME, SOFT_TINT, BuiltinLayout, Variant
 
 # A story told in a few photos, scrolled into instead of down: each photo holds the
-# screen as the picture arrives before its words and leaves after them. The shared
-# engine (components/motion/engine.ts) drives the fm-dive role (styles/motion/dive.css);
-# without it the scenes stand one under another. This CSS gives words and photos their look.
+# screen in turn. Keep the original schema and compiler metadata for saved stories.
 SCROLL_STORY = BuiltinLayout(
     key="slot_section.scroll_story",
     label="Scroll-in story",

@@ -1,10 +1,10 @@
-"""A Squarespace store page (typeName "products") as an ImportCollection."""
+"""Product details and store titles used by Picture First."""
 from __future__ import annotations
 
 import re
 from typing import Any
 
-from app.schemas.site_import import ImportCollection, ImportProduct
+from app.schemas.site_import import ImportProduct
 from app.services.site_import.html_blocks import read_blocks
 
 # Store banners such as " - CODE: Covid—19 to apply 30% discount at checkout."
@@ -39,18 +39,4 @@ def read_product(item: dict[str, Any], base_url: str) -> ImportProduct:
         description="\n\n".join(block.text for block in blocks if block.text),
         image_urls=list(dict.fromkeys(images)),
         sort_order=int(item.get("displayIndex") or 0),
-    )
-
-
-def read_collection(data: dict[str, Any], base_url: str) -> ImportCollection:
-    collection = data.get("collection") or {}
-    original = (collection.get("title") or "").strip()
-    title = clean_collection_title(original)
-    path = collection.get("fullUrl") or ""
-    return ImportCollection(
-        source_url=f"{base_url}{path}",
-        path=path.rstrip("/"),
-        title=title,
-        original_title=original if title != original else None,
-        products=[read_product(item, base_url) for item in data.get("items") or []],
     )

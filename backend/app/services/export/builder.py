@@ -328,35 +328,20 @@ def _drop_server_only_pages(export_src_dir: Path) -> None:
 
 
 def _patch_static_export_pages(export_src_dir: Path) -> None:
-    replacements = {
-        export_src_dir / "pages" / "[...path].astro": (
-            "import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';",
-            (
-                "import CmsPageRenderer from '../features/pages/public/components/CmsPageRenderer.astro';\n"
-                "import { getExportPageStaticPaths } from '../features/export/routes';\n\n"
-                "export const prerender = true;\n\n"
-                "export function getStaticPaths() {\n\treturn getExportPageStaticPaths();\n}"
-            )
-        ),
-        export_src_dir / "pages" / "[collection]" / "[category]" / "index.astro": (
-            "export const prerender = false;",
-            (
-                "import { getExportMediaCategoryStaticPaths } from '../../../features/export/routes';\n\n"
-                "export const prerender = true;\n\n"
-                "export function getStaticPaths() {\n\treturn getExportMediaCategoryStaticPaths();\n}"
-            )
-        ),
-        export_src_dir / "pages" / "[collection]" / "[category]" / "[slug].astro": (
-            "export const prerender = false;",
-            (
-                "import { getExportMediaDetailStaticPaths } from '../../../features/export/routes';\n\n"
-                "export const prerender = true;\n\n"
-                "export function getStaticPaths() {\n\treturn getExportMediaDetailStaticPaths();\n}"
-            )
-        ),
+    """Stage route enumeration; never replace or duplicate the drawing adapter. @clause DES-ONE-3"""
+    routes = {
+        "[...path].astro": "getExportPageStaticPaths",
+        "[collection]/[category]/index.astro": "getExportMediaCategoryStaticPaths",
+        "[collection]/[category]/[slug].astro": "getExportMediaDetailStaticPaths",
     }
-    for path, (old, new) in replacements.items():
+    marker = "// @export-routes\n" + SERVER_ONLY_MARKER
+    for name, enumerate_paths in routes.items():
+        path = export_src_dir / "pages" / name
         text = path.read_text(encoding="utf-8")
-        if old not in text:
-            raise RuntimeError(f"Could not patch static export page: {path}")
-        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+        if text.count(marker) != 1:
+            raise RuntimeError(f"Expected one export route marker in {path}")
+        module = "../" * len(Path(name).parts) + "features/export/routes"
+        static = (f"import {{ {enumerate_paths} }} from '{module}';\n"
+                  "export const prerender = true;\n"
+                  f"export function getStaticPaths() {{ return {enumerate_paths}(); }}")
+        path.write_text(text.replace(marker, static), encoding="utf-8")

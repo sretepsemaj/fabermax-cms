@@ -4,6 +4,8 @@ domain: DES
 status: current
 ---
 
+**Single visitor implementation (DES-ONE-3/4).** `features/pages/public/pictureFirst.test.ts` checks that every visitor route ends at the Picture First adapter. `designs/single-design.test.mjs` checks the spec and its supersession records. `fixtures/fmcms56-base/oracle.json` was captured before removal against the supplied 58789b11 base (worktree Git pointer unavailable), using the same Vite loader, static build and disposable local publish as the comparison. Do not regenerate it from candidate output.
+
 **All-site drawing (DES-ONE-1).** `features/pages/public/one-design.test.mjs` checks every Mary document in CMS, demo-link, preview-adapter, export and local-demo contexts. Every context and every stored `page_design` value (Picture First, Classic, none) must give the CMS document byte for byte. `features/pages/admin/one-design.test.mjs` compiles the actual authenticated Preview route and settings action, checking a saved draft, validated unsaved edits, stale form input and reload.
 
 **Admin controls (DES-ONE-2).** The controls tests compile production forms, submit the page and picture actions, and compare offered settings to DES-SET-3 across historical designs. Backend tests check retained raw JSON and metadata across saves. Preview now isolates the visitor document in the fixed admin frame.
@@ -450,7 +452,7 @@ All Mary JSON and image fixtures remain immutable. No map is implemented or requ
 
 From `frontend`, run `node --test tests/features/pages/admin/admin-boundary.test.mjs`. Its in-process Astro SSR build uses production routes and tenant-scoped synthetic HTTP responses. With JavaScript enabled, Chromium checks the rendered heading, settings and controls on Classic and Picture First. It checks the fixed root variables after the Site settings controller initializes and after it redraws with an Orion draft, while the fields show saved and staged values. It also compares full, unmasked Media screenshots from two site IDs with different themes and identical visible data. Login and signup use the fixed mark and have no authenticated chrome or View site action. GET Preview reads saved drafts privately; POST previews validated unsaved content without saving.
 
-`tests/fixtures/fmcms46-base/` freezes BaseLayout, CmsPageRenderer and the POST route from the supplied 994f425 checkout, with SHA-256 provenance. The test compiles the frozen sources alongside the candidate, checks the authenticated Preview read/validation boundary, and compares complete Picture First public and export documents with pre-edit same-Vite digests. No markup or assets are stripped.
+`tests/fixtures/fmcms46-base/` retains SHA-256 provenance and pre-edit same-Vite digests. The helper compiles the actual admin without injecting older sources. The test checks the authenticated Preview read/validation boundary and compares complete Picture First public and export documents to the retained digests. No markup or assets are stripped.
 
 Executed locally: the named admin-boundary test and `tests/features/siteConfig/settings-stage-notes.test.mjs` passed, including Chromium and the retained settings controls. Astro check reported zero errors. Both supplied acceptance checks (`behavior` and `docs`) ran once and passed. The FAS docs index was regenerated and the docs check passed. The four full post-commit gates are delegated to FAS, not counted as local results.
 

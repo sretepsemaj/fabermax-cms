@@ -154,7 +154,7 @@ test('DES-ALL-1 public adapter persistence, recovery, absence and exempt callers
 
     for (const route of ['index.astro', '[...path].astro', '[collection]/[category]/index.astro', '[collection]/[category]/[slug].astro']) {
       const source = readFileSync(root + '/src/pages/' + route, 'utf8');
-      assert.match(source, /await pictureFirstResponse/); assert.match(source, /if \(pictureFirst\) return pictureFirst/);
+      assert.match(source, /return await pictureFirstResponse/);
     }
   } finally { await h.close(); }
 });

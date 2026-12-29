@@ -1,4 +1,4 @@
-"""Compare real Mary-like and Classic imports to the pre-edit 33ef491 snapshot.
+"""Compare Picture First imports to 33ef491, including a historically configured target.
 
 Both sides use ordinary Python imports in identical copied backend/module environments.
 The base is restored from hashed .py.txt sources, never from candidate output goldens.

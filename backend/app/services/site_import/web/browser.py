@@ -42,11 +42,6 @@ def review_in_browser(dist: Path, paths: list[str], output: Path) -> dict:
                     })""")
                     name = path.strip("/").replace("/", "-") or "home"
                     page.screenshot(path=str(output / f"{name}-{width}.png"), full_page=True, animations="disabled")
-                    question = page.locator('[data-slot-section] details summary').first
-                    if question.count():
-                        question.focus()
-                        page.keyboard.press("Enter")
-                        facts["faq_opens"] = question.evaluate("el=>el.parentElement.open")
                     menu = page.locator('header details.menu')
                     if menu.is_visible():
                         menu.locator('summary').focus()
@@ -60,7 +55,7 @@ def review_in_browser(dist: Path, paths: list[str], output: Path) -> dict:
             browser.close()
     report = {"cases": rows, "outgoing_requests": outgoing, "passed": not outgoing and all(
         not row["overflow"] and not row["broken_images"] and row["h1_count"] == (0 if row['path'] == '/' else 1) and not row["forms"]
-        and row.get("faq_opens", True) and row.get("mobile_menu", True) for row in rows
+        and row.get("mobile_menu", True) for row in rows
     )}
     (output / "checks.json").write_text(json.dumps(report, indent=2))
     if not report["passed"]:

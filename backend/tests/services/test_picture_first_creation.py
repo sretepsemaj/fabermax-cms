@@ -12,9 +12,7 @@ from app.services.cms_pages._serializers import serialize_page_row
 from app.services.export.picture_first import draw_picture_first
 from app.services.export.snapshot import build_export_snapshot_db
 from app.services.site_config.commands import ensure_site_config_row
-from app.services.site_demos.blueprint import blueprint_snapshot
-from app.services.site_demos.roofing.build import build_demo
-from app.services.site_demos.roofing.snapshot import demo_snapshot
+from app.services.site_demos.blueprint import blueprint_snapshot, build_blueprint_preview
 from app.services.site_import.web.build import build_preview
 from app.services.site_import.web.mapping import build_snapshot
 from app.services.site_import.web.proposal import Proposal
@@ -51,13 +49,12 @@ def test_site_and_starter_family_draw(db, tmp_path, starter):
             'items': [{**serialize_page_row(page), 'published': True} for page in drafts]}}, tmp_path)
 
 
-@pytest.mark.parametrize('create', [demo_snapshot, blueprint_snapshot])
-def test_fictional_demo_pages(tmp_path, create):
-    assert_draws(create(), tmp_path)
+def test_fictional_demo_pages(tmp_path):
+    assert_draws(blueprint_snapshot(), tmp_path)
 
 
 def test_fictional_demo_build_is_private_and_drawn(tmp_path):
-    dist = build_demo(tmp_path)
+    dist = build_blueprint_preview(tmp_path)
     assert 'class="h-page h-own"' in (dist / 'index.html').read_text()
     assert 'noindex' in (dist / '404.html').read_text()
 
