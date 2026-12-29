@@ -1,9 +1,13 @@
 """A normal editor save can edit drawn words without resetting stored gallery/slot data."""
 from copy import deepcopy
 
-from app.cms.templates.media import DEFAULT_CONTENT
 from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS
-from tests.support.payloads.cms_pages import ADMIN_PAGES_URL, sections_content, seed_page_row
+from app.cms.templates.media import DEFAULT_CONTENT
+from tests.support.payloads.cms_pages import (
+    ADMIN_PAGES_URL,
+    sections_content,
+    seed_page_row,
+)
 
 
 def test_drawn_words_and_legacy_slot_sections_share_one_save(db, operator_client):
@@ -22,6 +26,7 @@ def test_drawn_words_and_legacy_slot_sections_share_one_save(db, operator_client
         response = operator_client.patch(url, json={'content': content})
         assert response.status_code == 200, response.text
         db.refresh(row)
+        assert row.content_json is not None
         saved, edited = row.content_json['sections']
         for field in ('source', 'css', 'values'):
             assert saved['content'][field] == opaque['content'][field]

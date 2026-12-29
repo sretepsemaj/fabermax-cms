@@ -6,7 +6,7 @@ status: current
 
 **All-site drawing (DES-ONE-1).** `features/pages/public/one-design.test.mjs` checks every Mary document in CMS, demo-link, preview-adapter, export and local-demo contexts. Every context and every stored `page_design` value (Picture First, Classic, none) must give the CMS document byte for byte. `features/pages/admin/one-design.test.mjs` compiles the actual authenticated Preview route and settings action, checking a saved draft, validated unsaved edits, stale form input and reload.
 
-**Admin controls (DES-ONE-2).** `fixtures/fmcms55-base/provenance.json` indexes verbatim pre-edit drawing modules, adapters, design spec and both Mary JSON fixtures from the untouched supplied checkout. The base Git object database was not accessible. Payloads are byte copies, not recaptured drawings. The controls tests compile production forms, submit the page and picture actions, and compare offered settings to DES-SET-3 across historical designs. Backend tests check retained raw JSON and metadata across saves. Preview now isolates the visitor document in the fixed admin frame.
+**Admin controls (DES-ONE-2).** The controls tests compile production forms, submit the page and picture actions, and compare offered settings to DES-SET-3 across historical designs. Backend tests check retained raw JSON and metadata across saves. Preview now isolates the visitor document in the fixed admin frame.
 
 # frontend/tests/
 

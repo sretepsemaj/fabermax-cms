@@ -6,8 +6,8 @@ import pytest
 from app.services.site_config.commands import ensure_site_config_row
 
 URL = '/api/admin/v1/site-config'
-PALETTE = dict(background='#ffffff', surface='#eeeeee', text='#111111', soft_text='#555555',
-               brand='#000000', accent='#000000', dark='#111111', source='human')
+PALETTE = {'background': '#ffffff', 'surface': '#eeeeee', 'text': '#111111', 'soft_text': '#555555',
+           'brand': '#000000', 'accent': '#000000', 'dark': '#111111', 'source': 'human'}
 
 
 @pytest.mark.parametrize('history', [
