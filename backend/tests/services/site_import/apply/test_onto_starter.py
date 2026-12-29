@@ -15,8 +15,8 @@ from app.services.site_import.apply.writer import apply_spec
 from app.services.sites.context import use_site
 from app.services.sites.setup import create_new_site
 from tests.support.helpers.site_import import (
-    sample_plan,
     FixtureFetcher,
+    sample_plan,
     with_second_collection,
 )
 

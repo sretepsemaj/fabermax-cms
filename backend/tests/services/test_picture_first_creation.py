@@ -12,7 +12,10 @@ from app.services.cms_pages._serializers import serialize_page_row
 from app.services.export.picture_first import draw_picture_first
 from app.services.export.snapshot import build_export_snapshot_db
 from app.services.site_config.commands import ensure_site_config_row
-from app.services.site_demos.blueprint import blueprint_snapshot, build_blueprint_preview
+from app.services.site_demos.blueprint import (
+    blueprint_snapshot,
+    build_blueprint_preview,
+)
 from app.services.site_import.web.build import build_preview
 from app.services.site_import.web.mapping import build_snapshot
 from app.services.site_import.web.proposal import Proposal
