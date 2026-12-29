@@ -6,49 +6,16 @@ status: current
 
 # frontend/src/designs/picture-first/templates/media/
 
+Media templates draw collections, galleries and individual works, including the still grid for a gallery.
+
 **Status:** Current
 **Spec:** [Five-screen page designs](../../../designs.md)
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
-| `index.ts` | Current | DES-GAL-1..2, DES-GAL-4, DES-LNK-1, DES-MOT-1, DES-PCE-1..3, DES-PRT-2, DES-TPL-1..2, DES-TPL-5, DES-TTL-1 | Gallery and picture page declarations and rendering |
-| `all.ts` | Current | DES-GAL-3..5, DES-PRT-2 | Portable still whole-picture grid, intrinsic dimensions, native lazy loading, own metadata and local column rules |
-| `view-switch.ts` | Current | — | Compatibility re-exports of the header part's switch drawing and styles |
-| `header.ts` | Current | DES-GAL-2, DES-LNK-1 | Escaped optional introduction and strict collection/gallery links |
+| [index.ts](index.ts) | Current | DES-GAL-1..2, DES-GAL-4, DES-LNK-1, DES-MOT-1, DES-PCE-1..3, DES-PRT-2, DES-TPL-1..2, DES-TPL-5, DES-TTL-1 | Declare and draw the gallery index, gallery category and individual picture with neighbour links. |
+| [all.ts](all.ts) | Current | DES-GAL-3..5, DES-PRT-2 | Render the still whole-picture grid with its own metadata and column rules. |
+| [header.ts](header.ts) | Current | DES-GAL-2, DES-LNK-1 | Render the optional gallery introduction and its labelled links. |
+| [view-switch.ts](view-switch.ts) | Current | — | Re-export the gallery switch and CSS from the header part. |
 
-`renderMediaAll` takes the isolated gallery library, existing image/picture URL callbacks and
-page context. Its grid-local 1280px threshold distinguishes the turned tablet from the laptop;
-shared screen rules remain untouched. `renderViewSwitch` emits four squares toward `/all` and
-one square back, both outline-only; neither uses scripts or visible words. `pictureFirst.sharedHeader`
-appends the anchor after Menu, outside its fold. The direct `renderMediaCategory` API
-adds a switch only with pictures and a routable two-part current address. All remaining scenes,
-words, images and serialized motion scripts are unchanged after removing the enquiry paragraphs. `gallery-all.test.ts` and
-`gallery-all-screens.test.ts` under frontend/tests/designs/picture-first verify these contracts,
-including title-off, all five screens, both motion and colour preferences, JavaScript disabled
-and open Menu. Styles are emitted only into gallery/grid documents with a switch.
-
-`mediaPieceTemplate` declares Media/piece with required `image`, `backLabel`, `backPath`
-string slots. `MediaPieceContent` is its portable input. `renderMediaPiece(site, library,
-content, imageUrl, pieceUrl, askUrl?, currentPath?, options?)` returns a complete document;
-callers own URLs. `renderMediaCategory(site, library, content, imageUrl, askUrl?, currentPath?, options?)`
-retains the same positional API. Both `askUrl` parameters are ignored optional compatibility
-slots, never invoked; pass `undefined` to reach the unchanged current-path/options slots.
-Neither renderer offers per-picture enquiries. Gallery, grid and picture documents filter the
-exact obsolete enquiry CSS rule locally; shared base CSS is unchanged. `pieceNeighbours(library, id)` returns original previous/next
-same-category pieces in library order, without wrapping. Unknown IDs and missing
-pieces are errors. Details preserve artist text in size, medium, price, description
-order; empty details still have a page. `backPath` must be an absolute site path.
-
-Collections optionally draw intro and `{label, href}` links beneath their title and before
-covers. Categories share the link renderer. Absent/empty features add no markup or CSS;
-existing complete-document fingerprints remain unchanged. Title-off retains its accessible
-heading and meaningful intro/navigation without an empty band. Links accept ordinary site
-paths and http(s) URLs only; text and attributes are escaped, and the existing page context
-applies base-path callbacks only to site/document addresses. The real media editor exposes
-intro and repeatable accessible link controls; Classic's separate links are unchanged.
-
-Executed evidence: frontend/tests/designs/picture-first/collection-header.test.ts (synthetic
-five-screen drawing, both motion settings, safety, callbacks and byte equality),
-frontend/tests/features/pages/admin/page-title-editor.test.ts (real form/action add/edit/remove
-and save), frontend/tests/designs/picture-first/home-gallery.test.ts and
-frontend/tests/designs/picture-first/mary-fingerprint.test.mjs (complete Mary visitor and export bytes).
+`site.ts` calls the media renderers; they use shared page parts and the gallery heading helpers.

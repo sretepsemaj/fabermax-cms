@@ -51,7 +51,7 @@ or an area to go to its rules below.
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
 |                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
 |                             | [Picture First only](#picture-first-only)                     | 4 | 4 | 0  | 0 |
-|                             | [Where things live](#where-things-live)                       | 6 | 1 | 5  | 0 |
+|                             | [Where things live](#where-things-live)                       | 6 | 2 | 4  | 0 |
 
 ## Every clause
 
@@ -284,7 +284,7 @@ Written in [designs.md, Site settings](frontend/src/designs/designs.md#site-sett
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-set-1"></a>[DES-SET-1](frontend/src/designs/designs.md#des-set-1) | `e876863e3640` | Superseded by DES-ONE-1 | — | — |
-| <a id="des-set-2"></a>[DES-SET-2](frontend/src/designs/designs.md#des-set-2) | `af657443ccf0` | Planned | A site can have a tagline. | — |
+| <a id="des-set-2"></a>[DES-SET-2](frontend/src/designs/designs.md#des-set-2) | `b3bd7bf251f5` | Planned | A site can have a tagline. | — |
 
 #### Pages from the CMS
 
@@ -292,7 +292,7 @@ Written in [designs.md, Pages from the CMS](frontend/src/designs/designs.md#page
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-map-1"></a>[DES-MAP-1](frontend/src/designs/designs.md#des-map-1) | `693e06b88298` | Current | Each public page of a Picture First site has its Picture First page. | [renderSitePage](frontend/src/designs/picture-first/site.ts) |
+| <a id="des-map-1"></a>[DES-MAP-1](frontend/src/designs/designs.md#des-map-1) | `566d0be6e36e` | Current | Each public page of a Picture First site has its Picture First page. | [renderSitePage](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-map-2"></a>[DES-MAP-2](frontend/src/designs/designs.md#des-map-2) | `25696d8b534a` | Current | A page shows what the CMS holds, nothing invented and nothing dropped. | [mapSections](frontend/src/designs/picture-first/sections.ts) |
 | <a id="des-map-3"></a>[DES-MAP-3](frontend/src/designs/designs.md#des-map-3) | `e2aa96cc8a79` | Current | Section photos are drawn like gallery pictures, but never shown as pieces. | [pagePhotos](frontend/src/designs/picture-first/page-photos.ts) |
 | <a id="des-tpl-3"></a>[DES-TPL-3](frontend/src/designs/designs.md#des-tpl-3) | `478b6137a839` | Current | Story and contact pages fit any amount of content. | [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts), [renderContentContact](frontend/src/designs/picture-first/templates/content/contact.ts), [bodyHtml](frontend/src/designs/picture-first/templates/content/text.ts), [renderTextSections](frontend/src/designs/picture-first/templates/content/text.ts) |
@@ -354,7 +354,7 @@ Written in [designs.md, Mary dialled in](frontend/src/designs/designs.md#mary-di
 | <a id="des-tpl-4"></a>[DES-TPL-4](frontend/src/designs/designs.md#des-tpl-4) | `77c8eff6f1d4` | Current | A story picture section may have no heading. | [StorySection](frontend/src/designs/picture-first/templates/content/index.ts), [renderContentStory](frontend/src/designs/picture-first/templates/content/story.ts) |
 | <a id="des-tpl-5"></a>[DES-TPL-5](frontend/src/designs/designs.md#des-tpl-5) | `9868da8a519a` | Current | Galleries are named by their titles. | [LibraryImage](frontend/src/designs/picture-first/library.ts), [fromCms](frontend/src/designs/picture-first/cms.ts), [renderHome](frontend/src/designs/picture-first/templates/home/index.ts), [renderMediaCategory](frontend/src/designs/picture-first/templates/media/index.ts) |
 | <a id="des-pag-2"></a>[DES-PAG-2](frontend/src/designs/designs.md#des-pag-2) | `db559bd1348c` | Current | No empty search details. | [pageContext](frontend/src/designs/picture-first/templates/page-head.ts) |
-| <a id="des-swt-3"></a>[DES-SWT-3](frontend/src/designs/designs.md#des-swt-3) | `23ce08c2d81a` | Current | Site members can get to the admin from a Picture First page. | [renderAdminBar](frontend/src/designs/picture-first/admin-bar.ts) |
+| <a id="des-swt-3"></a>[DES-SWT-3](frontend/src/designs/designs.md#des-swt-3) | `1e030be3c6e1` | Current | Site members can get to the admin from a Picture First page. | [renderAdminBar](frontend/src/designs/picture-first/admin-bar.ts) |
 
 History, newest first:
 
@@ -498,7 +498,7 @@ Written in [designs.md, Picture First everywhere](frontend/src/designs/designs.m
 | <a id="des-all-1"></a>[DES-ALL-1](frontend/src/designs/designs.md#des-all-1) | `3d7a239fcbee` | Current | Visitors get the last good Picture First drawing. | [renderNotFound](frontend/src/designs/picture-first/templates/not-found.ts) |
 | <a id="des-all-2"></a>[DES-ALL-2](frontend/src/designs/designs.md#des-all-2) | `08dad854ddc4` | Current | When a page cannot be drawn, everyone who needs to know is told. | [MappingError](frontend/src/designs/picture-first/page-photos.ts), [pagePhotos](frontend/src/designs/picture-first/page-photos.ts), [ownerFailureMessage](frontend/src/designs/picture-first/failure.ts), [mapSections](frontend/src/designs/picture-first/sections.ts), [sectionsOf](frontend/src/designs/picture-first/sections.ts), [mappedLink](frontend/src/designs/picture-first/sections.ts), [homePhotos](frontend/src/designs/picture-first/home-photos.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts), [SitePageResult](frontend/src/designs/picture-first/site.ts) |
 | <a id="des-all-3"></a>[DES-ALL-3](frontend/src/designs/designs.md#des-all-3) | `281955d7d8e0` | Current | The admin offers only what Picture First draws. | [pictureFirstDraws](frontend/src/designs/picture-first/draws.ts), [sectionDraws](frontend/src/designs/picture-first/draws.ts), [projectDrawn](frontend/src/designs/picture-first/draws.ts), [projectSection](frontend/src/designs/picture-first/draws.ts), [projectMedia](frontend/src/designs/picture-first/draws.ts), [mapSections](frontend/src/designs/picture-first/sections.ts), [renderSitePage](frontend/src/designs/picture-first/site.ts) |
-| <a id="des-all-4"></a>[DES-ALL-4](frontend/src/designs/designs.md#des-all-4) | `1b5c108d6c22` | Current | Every export is entirely Picture First. | [ownerFailureMessage](frontend/src/designs/picture-first/failure.ts) |
+| <a id="des-all-4"></a>[DES-ALL-4](frontend/src/designs/designs.md#des-all-4) | `e7b325755e14` | Current | Every export is entirely Picture First. | [ownerFailureMessage](frontend/src/designs/picture-first/failure.ts) |
 | <a id="des-tpl-6"></a>[DES-TPL-6](frontend/src/designs/designs.md#des-tpl-6) | `6c14779d0a59` | Planned | Pages use three templates: home, media and content. | — |
 
 History, newest first:
@@ -795,8 +795,9 @@ Written in [designs.md, Where things live](frontend/src/designs/designs.md#where
 | <a id="des-org-3"></a>[DES-ORG-3](frontend/src/designs/designs.md#des-org-3) | `c1312785ab2c` | Planned | Folders in admin/ match the tiles on admin Home. | — |
 | <a id="des-org-4"></a>[DES-ORG-4](frontend/src/designs/designs.md#des-org-4) | `6d58f4fb0a16` | Planned | No dead code. | — |
 | <a id="des-org-5"></a>[DES-ORG-5](frontend/src/designs/designs.md#des-org-5) | `ec7ce192934d` | Current | One living drawing check instead of frozen copies. | — |
-| <a id="des-org-6"></a>[DES-ORG-6](frontend/src/designs/designs.md#des-org-6) | `6ea99bc4a2c5` | Planned | READMEs are maps. | — |
+| <a id="des-org-6"></a>[DES-ORG-6](frontend/src/designs/designs.md#des-org-6) | `44b6a8e195b1` | Current | READMEs are maps. | — |
 
 History, newest first:
 
 - 2026-12-29 [DES-ORG-5](#des-org-5) Built (fab-fmcms-57, @ec7ce192934d): Check every Mary address and every shaped export file with one deliberate refresh command.
+- 2026-12-29 [DES-ORG-6](#des-org-6) Built (fab-fmcms-62, @44b6a8e195b1): Mapped frontend source entries and callers, grouped the tests and removed build reports from the design rules.

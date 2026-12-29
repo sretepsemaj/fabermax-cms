@@ -6,8 +6,24 @@ status: current
 
 # Admin routes
 
-`index.astro` (Home), `pages.astro`, `pages/` (the saved-page editor), `headerNav.astro`, `footer.astro`, `site.astro`, `site-profile.astro`, `media/`, `sites.astro` and `export.astro` use the shared admin shell and PageHeader. Media's rendered headings live in its feature components. View site opens Home except when the saved-page editor supplies its published path or draft Preview URL. `action/` and the `demo.ts` redirect are not screens.
+Astro maps these files to `/admin` screens, actions and redirects.
 
-`site-profile.astro` loads the full admin pages collection, distinguishing load failure from an empty list. Site Profile uses the Pages rows for existing pages; only a confirmed empty site gets suggestions. `action/site-profile/save.ts` writes the profile, not pages, even with a staged Orion proposal. Collections are preserved when the form does not edit them.
+| Entry | Clauses | Purpose |
+|---|---|---|
+| [index.astro](index.astro) | DES-ADM-1..3 | Admin Home with site heading, navigation tiles and operator tools. |
+| [auth.astro](auth.astro) | DES-ADM-1 | Login form in the fixed frame. |
+| [signup.astro](signup.astro) | DES-ONE-2 | Signup form without authenticated editing tools. |
+| [action/](action/) | — | Endpoints for form submissions and admin operations. |
+| [demo.ts](demo.ts) | — | Set demo cookies and redirect to Home. |
+| [export.astro](export.astro) | DES-ALL-4 | Publish checks, repository, custom domain and last publish details. |
+| [footer.astro](footer.astro) | DES-FTR-1 | Load footer settings and display the footer editor. |
+| [headerNav.astro](headerNav.astro) | DES-HDR-2 | Load header settings and display the header editor. |
+| [media/](media/) | DES-SET-3 | Browse, upload and edit site pictures. |
+| [pages.astro](pages.astro) | DES-ADM-4 | List pages and offer page creation and menu editing. |
+| [pages/](pages/) | DES-ADM-2 | Load the editor for an individual saved page. |
+| [preview.astro](preview.astro) | DES-ONE-2 | Draw a saved page or validated form revision without publishing it. |
+| [site-profile.astro](site-profile.astro) | DES-ADM-4 | Edit the business profile; show actual pages or empty-site suggestions. |
+| [site.astro](site.astro) | DES-SET-3..4 | Site identity, look, palette, lettering and search settings. |
+| [sites.astro](sites.astro) | — | List accessible sites and create demo links. |
 
-`preview.astro` authenticates before either operation. **GET** accepts a positive saved page ID and reads through the tenant's admin API; invalid or unavailable pages receive a not-found response. **POST** still checks unsaved content through the existing preview API. Neither saves. Both pass just that revision to Picture First, including drafts. Preview is noindex and private/no-store, and its complete drawing is isolated inside a fixed admin frame. `auth.astro` and `signup.astro` use the same frame without authenticated layout reads, View site or Orion.
+Editing routes load feature data and compose the screen in `BaseLayout`; Preview calls `pictureFirstResponse` and isolates the result inside `AdminFrame`.

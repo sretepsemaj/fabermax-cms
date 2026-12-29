@@ -45,7 +45,7 @@ every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 4 Current |
 | [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
 | [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4 | 4 Current |
-| [Where things live](#where-things-live) | DES-ORG-1, DES-ORG-2, DES-ORG-3, DES-ORG-4, DES-ORG-5, DES-ORG-6 | 1 Current, 5 Planned |
+| [Where things live](#where-things-live) | DES-ORG-1, DES-ORG-2, DES-ORG-3, DES-ORG-4, DES-ORG-5, DES-ORG-6 | 2 Current, 4 Planned |
 
 ## Screens
 
@@ -205,8 +205,6 @@ the Picture First designs draw it under the site name, and nothing when it is em
 *Why:* Picture First shows a short line such as "Pastels of New Mexico" that the CMS had nowhere to
 keep.
 
-Optional tagline storage, validation, admin editing and export transport are built in the identity settings. The portable `frontend/src/designs/picture-first/cms.ts` translator reads identity.tagline; node tests in `frontend/tests/designs/picture-first/cms.test.ts` passed for conflicting SEO and existing empty/nonempty skin behavior. Backend persistence and frontend siteConfig tests accompany this preparation. Most implementation is outside the documented source root `frontend/src/designs/`, preventing Current evidence here. Visitor routing now follows DES-ONE-1.
-
 Status: Planned
 
 ## Pages from the CMS
@@ -233,11 +231,7 @@ For ordinary visitors the internal page projection supplies published pages and 
 marker for an unpublished requested address, so it takes precedence over a colliding picture.
 The browser-facing public page list still omits unpublished pages.
 Visitor snapshot exports instead use DES-ALL-4's shared drawing boundary: every required
-published address must draw, without recovery from a kept copy. The public adapter's export
-branch and frontend/src/features/export/pictureFirst.ts (drawPictureFirstExport) are verified
-by `frontend/tests/features/export/picture-first.test.mjs`, including rejected-footer export failure and retained live/preview default-footer behavior; ordinary-live routing remains
-covered by the public copy/recovery regressions below. Export integration additionally spans
-`frontend/src/features/export`.
+published address must draw, without recovery from a kept copy.
 
 *Why:* every public address needs a faithful drawing of its own content.
 
@@ -361,9 +355,6 @@ never get it. The bar and the room it keeps free come after the page, so the pag
 the top of the screen.
 
 *Why:* the operator needs to reach the editor while looking at the site.
-
-The portable builder has no external runtime imports or I/O. Eligibility and insertion are owned
-by `frontend/src/features/pages/public/pictureFirst.ts`, outside this documented source root.
 
 Status: Current · Implemented by: `frontend/src/designs/picture-first/admin-bar.ts` `renderAdminBar`; frontend/src/features/pages/public/pictureFirst.ts (pictureFirstResponse, fresh/kept/not-found responses; bar never persisted) · Spans: `frontend/src/features/pages/public` · Verified by: `frontend/tests/features/pages/public/pictureFirst-admin-bar.test.ts` (pure escaping and actual adapter integration); `frontend/tests/features/pages/public/pictureFirst-copies.test.mjs` (fresh/copy member insertion, persisted HTML excludes the bar; preview/export exclusions); `frontend/tests/features/pages/public/pictureFirst-regressions.test.mjs` (unpublished-address member 404 has the generic admin link, with no draft identity or stale copy). Additive diagnostic evidence: `frontend/tests/features/pages/public/pictureFirst-reasons.test.mjs` verifies structured recovery logging through the actual adapter. The existing `pictureFirst-admin-bar.test.ts`, `pictureFirst-copies.test.mjs` and `pictureFirst-regressions.test.mjs` were rerun unchanged in their member-bar and exemption assertions; diagnostic metadata neither inserts nor persists extra visitor content. DES-ALL-4 evidence: `frontend/tests/features/export/picture-first.test.mjs` verifies actual snapshot responses with siteMember set never insert an admin bar or access copies; backend/tests/services/export/test_picture_first_export.py checks every built page for absence of the bar. The export-only helper is `frontend/src/features/export/pictureFirst.ts` `drawPictureFirstExport`; additional Spans: `frontend/src/features/export`, `backend/app/services/export`. The existing member-bar and ordinary visitor regressions passed unchanged. The rejected-footer regression in `frontend/tests/features/export/picture-first.test.mjs` also verifies export failure with siteMember set and no copy access.
 
@@ -653,9 +644,7 @@ checker protocol errors and timeouts fail closed. Every drawing issue names the 
 uses the DES-ALL-2 owner sentence, and preserves technicalMessage and available sectionPosition,
 sectionId and reasonCode. No section metadata or label is invented.
 The visitor-export response also rejects failed footer loads instead of drawing with default
-footer settings; ordinary-live and preview footer recovery is unchanged. The named rejected-footer
-regression in `frontend/tests/features/export/picture-first.test.mjs` verifies the structured
-page issue and byte-identical live/preview documents through `pictureFirstResponse`.
+footer settings; ordinary-live and preview footer recovery is unchanged.
 
 Astro's safety net throws a single-line PICTURE_FIRST_EXPORT_ISSUE JSON marker. The builder
 validates it before truncating logs, records structured ExportRun errors and removes this run's
@@ -1404,4 +1393,4 @@ and what calls what. READMEs MUST NOT hold test reports or build histories. A cl
 
 *Why:* the operator reads the READMEs to find their way, and today they read like build logs.
 
-Status: Planned
+Status: Current · Policy · Implemented by: the [frontend source maps](../README.md), including the [Picture First map](picture-first/README.md), and the [grouped test map](../../tests/README.md) · Verified by: review

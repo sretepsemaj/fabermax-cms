@@ -6,14 +6,14 @@ status: current
 
 # Picture library editor
 
-Upload and edit forms share the gallery placement controls. Both receive the admin request’s design flag: on Picture First, the picture layout preset and tags carry stage-3 help. Their stored values and save actions do not depend on the design.
+These modules serve the admin picture library and its image editor.
 
-The library and single-image editor both use the shared admin PageHeader. Their View site action opens Home; display of stored media metadata and the upload/save actions are independent of the shell theme.
+| Entry | Clauses | Purpose |
+|---|---|---|
+| [api.ts](api.ts) | — | Image-specific exports of the shared admin media API. |
+| [components/](components/) | DES-SET-3 | Library, upload and image detail forms. |
+| [libraryFilter.ts](libraryFilter.ts) | — | Read filter choices from the URL and select matching images. |
+| [ssr.ts](ssr.ts) | — | Load image details or the list with the request credentials. |
+| [usedFor.ts](usedFor.ts) | — | Media role choices and owner-facing labels. |
 
-| Entry | Purpose |
-|---|---|
-| `components/` | Library, upload and editing forms |
-| `api.ts` | Image media API |
-| `libraryFilter.ts` | Library filtering |
-| `ssr.ts` | Admin image loaders |
-| `usedFor.ts` | Media role choices and labels |
+The image routes load records through `ssr.ts`; media action endpoints call `api.ts` to save, upload or delete.
