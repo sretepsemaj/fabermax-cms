@@ -16,7 +16,7 @@ import { fromSitePath, withBasePath } from '../../../../lib/publicPath';
 import { apiFetch } from '../../../../lib/api';
 import { contentSectionRegistry } from '../../templates/content/sections/registry';
 import { contactSectionRegistry } from '../../templates/contact/sections/registry';
-import { homeSectionRegistry } from '../../templates/home/sections/registry';
+import { legacySectionLabels } from '../../sections/core/legacyLabels';
 
 export interface DrawingNotice { message: string; technical: string; drawnAt?: string }
 
@@ -43,7 +43,7 @@ function sectionLabel(page: CmsPage, error: unknown, layouts: SlotLayoutChoice[]
   const section = content.sections[error.sectionPosition - 1];
   if (!section || typeof section !== 'object') return;
   if (section.type === 'slot_section') return layouts.find(layout => layout.key === section.layout)?.label;
-  return (contentSectionRegistry[section.type] ?? contactSectionRegistry[section.type] ?? homeSectionRegistry[section.type])?.label;
+  return (contentSectionRegistry[section.type] ?? contactSectionRegistry[section.type])?.label ?? legacySectionLabels[section.type];
 }
 
 function notice(page: CmsPage, error: unknown, layouts: SlotLayoutChoice[]): DrawingNotice {

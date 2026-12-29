@@ -6,12 +6,16 @@ import ImagePathPicker from '../../../media/images/admin/components/ImagePathPic
 import SectionLibraryShell from './SectionLibraryShell.astro';
 import SectionEditorShell from './SectionEditorShell.astro';
 import AskOrionCard from './AskOrionCard.astro';
+import { sectionDraws } from '../../../../designs/picture-first/draws';
 import { slotSectionWithLayouts, type SlotLayoutChoice } from '../core/slotSection';
 
 type Props = { pictureFirst?: boolean; content: unknown; registry: PageSectionRegistry; template: string; canEditLayouts?: boolean; collections?: string[]; slotLayouts?: SlotLayoutChoice[]; pageTitle?: string; pagePath?: string; sitePages?: { path: string; title: string }[] };
 const { content, registry: baseRegistry, template, canEditLayouts = false, collections = [], slotLayouts = [], pageTitle = '', pagePath = '', sitePages = [] } = Astro.props as Props;
 // Layout source and slot metadata describe existing cards, not editable HTML.
-const registry: PageSectionRegistry = { ...baseRegistry, slot_section: slotSectionWithLayouts(slotLayouts, false) };
+const registry: PageSectionRegistry = {
+	...Object.fromEntries(Object.entries(baseRegistry).filter(([type, entry]) => sectionDraws(template, type, entry.defaultLayout))),
+	slot_section: slotSectionWithLayouts(slotLayouts, false),
+};
 const libraryRegistry = canEditLayouts || slotLayouts.length > 0
 	? registry
 	: Object.fromEntries(Object.entries(registry).filter(([type]) => type !== 'slot_section')) as PageSectionRegistry;
@@ -42,7 +46,7 @@ const registryForClient = Object.fromEntries(Object.values(registry).map((defini
 		<ImagePathPicker fieldName="__unused_section_image_picker" fieldValue="" />
 	</div>
 	{showOrion && <AskOrionCard />}
-	<SectionEditorShell sections={normalized.sections} registry={registry} template={template} pictureFirst />
+	<SectionEditorShell sections={normalized.sections} registry={registry} />
 	<SectionLibraryShell registry={libraryRegistry} template={template} hasTemplates={slotLayouts.length > 0} />
 </div>
 

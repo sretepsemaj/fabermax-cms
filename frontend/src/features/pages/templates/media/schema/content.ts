@@ -1,4 +1,3 @@
-import { resolveImageGalleryLayout } from '../layouts.ts';
 import type { ImageGalleryDisplay, ImageGalleryLink, ImageGallerySource, ImagePageHeader, ImageTemplateContent } from './types';
 
 export const DEFAULT_IMAGE_GALLERY_SOURCE: ImageGallerySource = {
@@ -82,7 +81,7 @@ function normalizeSource(value: unknown): ImageGallerySource {
 function normalizeDisplay(value: unknown): ImageGalleryDisplay {
 	const raw = asObject(value);
 	return {
-		layout_variant: resolveImageGalleryLayout(raw.layout_variant),
+		layout_variant: raw.layout_variant === 'drawer' || raw.layout_variant === 'flow' ? raw.layout_variant : 'grid',
 		show_title: asBool(raw.show_title, DEFAULT_IMAGE_GALLERY_DISPLAY.show_title),
 		show_description: asBool(raw.show_description, DEFAULT_IMAGE_GALLERY_DISPLAY.show_description),
 		show_price: asBool(raw.show_price, DEFAULT_IMAGE_GALLERY_DISPLAY.show_price),

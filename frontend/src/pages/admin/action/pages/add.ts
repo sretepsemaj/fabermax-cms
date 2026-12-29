@@ -6,7 +6,6 @@ import { normalizeCmsPagePath } from '../../../../features/pages/core/pagePaths'
 import { createAdminPage } from '../../../../features/pages/admin/api';
 import { createDefaultContactSectionsContent } from '../../../../features/pages/templates/contact/sections/defaults';
 import { createDefaultContentSectionsContent } from '../../../../features/pages/templates/content/sections/defaults';
-import { createDefaultHomeSectionsContent } from '../../../../features/pages/templates/home/sections/defaults';
 import { pageErrorKey, pageErrorMessage } from '../../../../features/pages/admin/errors';
 
 function resolveSsrApiBaseUrl(origin: string): string {
@@ -85,9 +84,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 	const path = normalizeCmsPagePath(rawPath || defaultPath(template, title));
 	// Empty content asks the backend for the template's default content.
 	let content: Record<string, unknown> = {};
-	if (template === 'home') {
-		content = createDefaultHomeSectionsContent();
-	} else if (template === 'content') {
+	if (template === 'content') {
 		content = createDefaultContentSectionsContent();
 	} else if (template === 'contact') {
 		content = createDefaultContactSectionsContent();

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { renderSitePage } from '../../../src/designs/picture-first/site.ts';
 import { renderNotFound } from '../../../src/designs/picture-first/templates/not-found.ts';
 import { renderMediaCategory, renderMediaPiece } from '../../../src/designs/picture-first/templates/media/index.ts';
-import { renderViewSwitch } from '../../../src/designs/picture-first/templates/media/view-switch.ts';
+import { renderViewSwitch } from '../../../src/designs/picture-first/parts/header/view-switch.ts';
 import { fromCms } from '../../../src/designs/picture-first/cms.ts';
 import { galleryAllPaths } from '../../../src/designs/picture-first/gallery.ts';
 import { gridFixture } from './gallery-all-fixture.ts';

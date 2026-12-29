@@ -28,7 +28,7 @@ export async function partDocuments(check) {
     const {renderNotFound} = await load('designs/picture-first/templates/not-found');
     const {renderContentContact} = await load('designs/picture-first/templates/content/contact');
     const {fromCms} = await load('designs/picture-first/cms');
-    const {applyOwnLook} = await load('designs/picture-first/look');
+    const {applyOwnLook} = await load('designs/picture-first/parts/look/index');
     const href = path => '/folio'+path;
     const cases = [['Mary',structuredClone(mary)]];
     for (const mode of ['featured','own','doors']) for (const own of [false,true]) for (const logo of [false,true]) cases.push([`${mode}/${own}/${logo}`,joyce(mode,own,logo)]);

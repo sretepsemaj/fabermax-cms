@@ -19,6 +19,5 @@ Astro routes connect CMS data and admin screens to the browser. The visitor draw
 | [components/](components/) | DES-ADM-2 | Reusable UI, including forms and the admin heading with its View site link. |
 | [lib/](lib/) | — | Request context, API clients, URL helpers and admin session utilities. |
 | [styles/](styles/) | — | Global stylesheet imported by the admin layouts. |
-| [assets/](assets/) | — | Source SVGs (Astro mark and background). |
 
 Visitor routes call `features/pages/public/pictureFirst.ts`; admin routes load their feature components inside the shared layouts.

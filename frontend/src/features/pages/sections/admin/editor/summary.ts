@@ -2,6 +2,13 @@
 import { showThumbnail } from '../../../../media/images/core/paths';
 import { inputValue, matchingEditor, readContent, registryData, type RegistryEntry } from './read';
 import { readSlotContent } from './slot';
+import { legacySectionLabels } from '../../core/legacyLabels';
+
+// A read-only card has the saved section, not a set of form fields to summarize.
+function summaryContent(card: Element): Record<string, unknown> {
+	const legacy = (card as HTMLElement).dataset.legacySection;
+	return legacy ? JSON.parse(legacy).content : readContent(card);
+}
 
 function actionLabel(action: unknown): string {
 	if (!action || typeof action !== 'object') return '';
@@ -44,7 +51,7 @@ function sectionSummary(card: Element): string {
 		const first = Object.values(values).find((value) => typeof value === 'string' && value.trim());
 		return typeof first === 'string' ? first : 'Custom layout';
 	}
-	const content = readContent(card);
+	const content = summaryContent(card);
 	if (type === 'hero' && (card as HTMLElement).dataset.sectionLayout === 'hero.statement') return String(content.quote || 'Statement section');
 	if (type === 'contact_details') return String(content.email || content.phone || content.location || 'Contact details section');
 	if (type === 'contact_form_block') return String(content.heading || content.body || 'Contact form block');
@@ -69,7 +76,7 @@ function sectionImageStatus(card: Element): string {
 		const count = slotImagePaths(readSlotContent(card).values).length;
 		return count ? `${count} photo${count === 1 ? '' : 's'}` : 'No photos';
 	}
-	const content = readContent(card);
+	const content = summaryContent(card);
 	const thumbnails = Array.isArray(content.thumbnails) ? content.thumbnails : [];
 	if (thumbnails.length) {
 		const count = thumbnails.filter((item) => {
@@ -88,7 +95,7 @@ function sectionActionStatus(card: Element): string {
 		const count = slotLinkCount(readSlotContent(card).values);
 		return count ? `${count} link${count === 1 ? '' : 's'}` : 'No link';
 	}
-	const content = readContent(card);
+	const content = summaryContent(card);
 	const image = content.image && typeof content.image === 'object' ? content.image as Record<string, unknown> : {};
 	const thumbnailLinks = Array.isArray(content.thumbnails) ? content.thumbnails.filter((item) => {
 		const raw = item && typeof item === 'object' ? item as Record<string, unknown> : {};
@@ -114,7 +121,7 @@ export function refreshSummaries(editor: HTMLElement): void {
 		if (item.querySelector('[data-story-toggle]')) return; // The story bar needs only its current number.
 		// A ready-made section is named for its template ("Story: photo and words"), not "Ready-made layout".
 		const slot = type === 'slot_section';
-		item.querySelector('[data-section-label]')!.textContent = slot ? layoutLabel(entry, layout) : entry?.label || type;
+		item.querySelector('[data-section-label]')!.textContent = slot ? layoutLabel(entry, layout) : entry?.label || legacySectionLabels[type] || type;
 		item.querySelector('[data-section-layout-label]')!.textContent = slot ? entry?.label || type : layoutLabel(entry, layout);
 		const thumb = item.querySelector<HTMLImageElement>('[data-section-thumb]');
 		const first = card && slot ? slotImagePaths(readSlotContent(card).values)[0] : undefined;

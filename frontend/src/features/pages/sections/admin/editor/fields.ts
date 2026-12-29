@@ -1,5 +1,4 @@
-// HTML for a section's inputs: links, images, thumbnails, statement text.
-import { HOME_STATEMENT_FIELDS } from '../../../templates/home/sections/statement';
+// HTML for the link and image controls in supported sections.
 
 export function escapeHtml(value: unknown): string {
 	return String(value ?? '')
@@ -84,34 +83,4 @@ export function imageFields(image: Record<string, unknown> = {}, libraryLabel = 
 		</div>
 		${forSlot ? '</details>' : ''}`}
 	</div>`;
-}
-
-export function thumbnailFields(thumbnails: Array<Record<string, unknown>> = [], libraryLabel = 'Page media', mediaRole = '', collection = '', category = ''): string {
-	const items = Array.from({ length: 10 }, (_, index) => {
-		const item = thumbnails[index] && typeof thumbnails[index] === 'object' ? thumbnails[index] as Record<string, unknown> : {};
-		const image = item.image && typeof item.image === 'object' ? item.image as Record<string, unknown> : {};
-		const link = item.link && typeof item.link === 'object' ? item.link as Record<string, unknown> : {};
-		return `<div class="grid gap-3 rounded border border-[var(--site-color-border-soft)] p-3" data-section-thumbnail-item data-thumbnail-index="${index}">
-			<div class="flex flex-wrap items-center justify-between gap-2"><div class="text-sm font-semibold">Thumbnail <span data-thumbnail-number>${index + 1}</span></div><div class="flex flex-wrap gap-2"><button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="up">Move up</button><button class="rounded border px-2 py-1 text-xs" type="button" data-thumbnail-move="down">Move down</button></div></div>
-			<div class="grid gap-3" data-image-path-picker data-image-picker-loading="Loading..." data-image-picker-failed-to-load="Failed to load" data-image-picker-uploading="Uploading..." data-image-picker-upload-failed="Upload failed" data-image-media-role="${escapeHtml(mediaRole)}" data-image-upload-collection="${escapeHtml(collection)}" data-image-upload-category="${escapeHtml(category)}">
-				<div class="grid gap-3 sm:grid-cols-[180px_1fr] sm:items-start">
-					<div class="overflow-hidden rounded-[var(--site-radius-input)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-panel)]" style="aspect-ratio: 1 / 1;" data-image-preview-wrap><img class="h-full w-full object-cover hidden" alt="Selected image" loading="lazy" data-image-preview /><div class="h-full w-full flex items-center justify-center text-xs text-[var(--site-color-text-muted)]" data-image-preview-empty>No image selected</div></div>
-					<div class="grid gap-2"><input type="hidden" name="section-thumbnail-${index}-path" value="${escapeHtml(image.path)}" data-image-path-input /><input type="hidden" name="section-thumbnail-${index}-thumb-path" value="${escapeHtml(image.thumb_path)}" data-image-thumb-path-input /><div class="flex flex-wrap items-center gap-2"><input class="hidden" type="file" accept="image/jpeg,image/png,image/webp" data-image-file-input /><button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-button-bg)] px-3 py-2 text-sm text-[var(--site-color-button-text)]" type="button" data-image-upload>Upload image</button><button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]" type="button" data-image-choose>Choose existing</button><button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-3 py-2 text-sm text-[var(--site-color-text)]" type="button" data-image-clear>Clear</button><div class="text-xs text-[var(--site-color-text-muted)]" data-image-status></div></div></div>
-				</div>
-				<div class="hidden" data-image-library><div class="mt-2 flex flex-col gap-3 overflow-hidden rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-white p-3"><div class="flex items-center justify-between gap-2"><div class="text-sm font-medium text-[var(--site-color-text)]">${escapeHtml(libraryLabel)}</div><button class="rounded-[var(--site-radius-button)] border border-[var(--site-color-border-soft)] bg-white px-2 py-1 text-xs text-[var(--site-color-text)]" type="button" data-image-library-close>Close</button></div><div class="grid max-h-[32rem] gap-3 overflow-y-auto pb-1 pr-1 sm:grid-cols-2 lg:grid-cols-3" data-image-library-grid></div></div></div>
-			</div>
-			<label class="grid gap-1 text-sm">Alt text<input class="rounded border px-3 py-2" data-thumbnail-image-field="alt" value="${escapeHtml(image.alt)}" /></label>
-			<div class="grid gap-2 rounded border border-[var(--site-color-border-soft)] p-3" data-thumbnail-link>
-				<div class="text-sm font-semibold">Thumbnail link</div>
-				<label class="grid gap-1 text-sm">Target<select class="rounded border px-3 py-2" data-section-action-field="target_type"><option value="external_url" ${link.target_type !== 'cms_page' ? 'selected' : ''}>External URL</option><option value="cms_page" ${link.target_type === 'cms_page' ? 'selected' : ''}>CMS page</option></select></label>
-				<label class="grid gap-1 text-sm">CMS page ID<input class="rounded border px-3 py-2" type="number" data-section-action-field="page_id" value="${escapeHtml(link.page_id)}" /></label>
-				<label class="grid gap-1 text-sm">Href<input class="rounded border px-3 py-2" data-section-action-field="href" value="${escapeHtml(link.href)}" placeholder="/gallery" /></label>
-			</div>
-		</div>`;
-	}).join('');
-	return `<div class="grid gap-3 rounded border p-3" data-section-thumbnails><div><div class="text-sm font-semibold">Thumbnails</div><p class="text-xs text-[var(--site-color-text-muted)]">Add up to ten linked thumbnails. Empty thumbnail slots will not render publicly.</p></div>${items}</div>`;
-}
-
-export function statementFields(content: Record<string, unknown>, layout: string): string {
-	return `<div class="grid gap-4 ${layout === 'hero.statement' ? '' : 'hidden'}" data-hero-statement-fields>${HOME_STATEMENT_FIELDS.map((field) => `<label class="grid gap-1 text-sm font-medium">${field.label}<textarea class="rounded border px-3 py-2" rows="${field.rows}" data-section-field="${field.key}" data-preserve-text>${escapeHtml(content[field.key])}</textarea></label>`).join('')}</div>`;
 }
