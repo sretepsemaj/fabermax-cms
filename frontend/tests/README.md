@@ -14,7 +14,8 @@ Start with the layer you want to check. See the [testing policy](../../TESTING.m
 | Entry | Purpose |
 |---|---|
 | [site/](site/) | Portable visitor drawing, screen geometry and complete Mary output. |
-| [features/](features/) | CMS adapters, editing screens, submitted values and static publishing. |
+| [admin/](admin/) | CMS adapters, editing screens, submitted values and static publishing. |
+| [organization/admin-groups.test.mjs](organization/admin-groups.test.mjs) | Map Home groups and routes, check directory names and locate obsolete references. |
 | [organization/no-dead-files.test.mjs](organization/no-dead-files.test.mjs) | DES-ORG-4 source reachability and local import resolution, with synthetic counterexamples. |
 | [fixtures/](fixtures/) | Local pictures for the story-card chooser, replacement and upload flows. |
 | [support/](support/) | Shared test apps, data loaders, isolated API doubles and fingerprint helpers. |
@@ -37,12 +38,12 @@ For a deliberate drawing change only: run `npm run mary:fingerprint` from `front
 
 | Entry | Purpose |
 |---|---|
-| [features/pages/public/](features/pages/public/) | Visitor routing, copy recovery, missing pages, SEO, links and member-only controls. |
-| [features/export/](features/export/) | Required routes, drawing issues and browsing a staged static export. |
-| [features/pages/admin/](features/pages/admin/) | Fixed admin frame, Preview, page lists, drawing notices, SEO review and edits to sections, doors and story cards. Adjacent `.astro.txt` fixtures mount editor components. |
-| [legacy-sections.test.mjs](features/pages/admin/legacy-sections.test.mjs) | Submit and reopen stored read-only sections beside editable fields (DES-ORG-4, DES-ONE-2). `legacy-pages.json` supplies separate typed pages to this test and the backend PATCH regression. |
-| [features/pages/templates/media/](features/pages/templates/media/) | Interpretation of stored media layouts. |
-| [features/siteConfig/](features/siteConfig/) | Settings normalization, editable fields, save payloads and site look controls. |
+| [admin/pages/public/](admin/pages/public/) | Visitor routing, copy recovery, missing pages, SEO, links and member-only controls. |
+| [admin/publish/](admin/publish/) | Required routes, drawing issues and browsing a staged static export. |
+| [admin/pages/admin/](admin/pages/admin/) | Fixed admin frame, Preview, page lists, drawing notices, SEO review and edits to sections, doors and story cards. Adjacent `.astro.txt` fixtures mount editor components. |
+| [legacy-sections.test.mjs](admin/pages/admin/legacy-sections.test.mjs) | Submit and reopen stored read-only sections beside editable fields (DES-ORG-4, DES-ONE-2). `legacy-pages.json` supplies separate typed pages to this test and the backend PATCH regression. |
+| [admin/pages/templates/media/](admin/pages/templates/media/) | Interpretation of stored media layouts. |
+| [admin/site-settings/](admin/site-settings/) | Settings normalization, editable fields, save payloads and site look controls. |
 
 ## Shared helpers
 

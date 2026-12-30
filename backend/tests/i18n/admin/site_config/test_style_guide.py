@@ -5,8 +5,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[5]
 I18N = REPO / "backend/app/i18n"
-CARD = REPO / "frontend/src/features/siteConfig/admin/components/StyleGuideCard.astro"
-ACTION = REPO / "frontend/src/pages/admin/action/site/style-guide.ts"
+CARD = REPO / "frontend/src/admin/site-settings/admin/components/StyleGuideCard.astro"
+ACTION = REPO / "frontend/src/admin/site-settings/admin/actions/style-guide.ts"
 
 
 def _labels(locale: str) -> dict[str, str]:

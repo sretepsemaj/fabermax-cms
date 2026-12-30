@@ -17,7 +17,9 @@ in [CLAUDE.md](CLAUDE.md); new work is documented in the source roots named in
 |---|---|
 | `backend/app/` | FastAPI backend: models, schemas, services, endpoints |
 | `backend/tests/` | Backend pytest suite, mirroring `backend/app/` |
-| `frontend/src/` | Astro admin and public pages |
+| `frontend/src/pages/` | Astro addresses for the admin and public site |
+| `frontend/src/admin/` | Owner and operator screens, CMS readers and publish adapters, grouped by Home tile |
+| `frontend/src/admin/home/` | Home screen and tile definitions (documented source root) |
 | `frontend/src/site/` | The visitor site drawing, Picture First (documented source root) |
 | `frontend/tests/` | Tests of the documented source roots |
 | `ops/` | Live operations runbook and scripts |

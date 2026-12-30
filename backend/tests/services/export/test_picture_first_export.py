@@ -183,7 +183,7 @@ def test_real_picture_first_export_final_not_found_and_offline_browser(db, tmp_p
         assert "fm-admin-bar" not in html and "data-slot-section=" not in html
     for url in iter_media_urls(data):
         assert (repo / url.lstrip("/")).is_file()
-    result = actual(["node", "--test", "tests/features/export/static-browser.test.mjs"], cwd=ROOT / "frontend",
+    result = actual(["node", "--test", "tests/admin/publish/static-browser.test.mjs"], cwd=ROOT / "frontend",
                     env={**os.environ, "PICTURE_FIRST_TEST_REPO": str(repo), "PICTURE_FIRST_TEST_PATHS": json.dumps(paths)},
                     text=True, capture_output=True, timeout=90, check=False)
     assert result.returncode == 0, result.stdout + result.stderr

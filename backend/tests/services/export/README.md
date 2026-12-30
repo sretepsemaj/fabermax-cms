@@ -8,7 +8,7 @@ status: current
 
 `test_own_look_export.py` exercises the production checker and Astro exporter against synthetic
 own-look input, without copying fonts on its behalf. It verifies all original font/licence
-bytes and invokes `frontend/tests/features/export/own-look-browser.mjs` for offline prefixed
+bytes and invokes `frontend/tests/admin/publish/own-look-browser.mjs` for offline prefixed
 pages and not-found, local loading and owner header/colour settings. Executed and passed.
 
 | Entry | Purpose |

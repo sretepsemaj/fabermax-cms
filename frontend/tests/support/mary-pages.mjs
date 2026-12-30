@@ -9,12 +9,12 @@ const data = {...JSON.parse(readFileSync(join(fixture,'cms-live.json'))), header
 const original = structuredClone(data);
 globalThis.maryInput = data;
 const boundaries = new Map([
-  ['features/pages/public/api','export const getCmsPages = async () => globalThis.maryInput.pages'],
-  ['features/media/public/api','export const getAllMedia = async () => globalThis.maryInput.media'],
-  ['features/headerNav/public/api','export const getHeaderNavSettings = async () => globalThis.maryInput.header'],
-  ['features/footer/public/api','export const getFooterSettings = async () => globalThis.maryInput.footer'],
+  ['admin/pages/public/api','export const getCmsPages = async () => globalThis.maryInput.pages'],
+  ['admin/media/public/api','export const getAllMedia = async () => globalThis.maryInput.media'],
+  ['admin/header/public/api','export const getHeaderNavSettings = async () => globalThis.maryInput.header'],
+  ['admin/footer/public/api','export const getFooterSettings = async () => globalThis.maryInput.footer'],
   ['lib/ssr',"export const getSsrApiBaseUrl = () => 'http://offline.invalid/api/'"],
-  ['features/pages/public/pictureFirstCopies','export const pictureFirstCopies = () => ({save(){}, async read(){return null}}); export const copyFailure = () => {}'],
+  ['admin/pages/public/pictureFirstCopies','export const pictureFirstCopies = () => ({save(){}, async read(){return null}}); export const copyFailure = () => {}'],
 ].map(([path, body]) => [join(root,'src',path),body]));
 const vite = await createServer({root, configFile:false, envFile:false, base:'/', cacheDir:join(temp,'live-cache'),
   server:{middlewareMode:true, watch:null, ws:false, hmr:false}, plugins:[{name:'mary-fixture', enforce:'pre',
@@ -25,8 +25,8 @@ const vite = await createServer({root, configFile:false, envFile:false, base:'/'
     }, load(id) { if (id.startsWith('\0')) return boundaries.get(id.slice(1)); },
   }]});
 try {
-  const {requiredPictureFirstPaths, drawPictureFirstExport} = await vite.ssrLoadModule('/src/features/export/pictureFirst.ts');
-  const {pictureFirstResponse} = await vite.ssrLoadModule('/src/features/pages/public/pictureFirst.ts');
+  const {requiredPictureFirstPaths, drawPictureFirstExport} = await vite.ssrLoadModule('/src/admin/publish/pictureFirst.ts');
+  const {pictureFirstResponse} = await vite.ssrLoadModule('/src/admin/pages/public/pictureFirst.ts');
   const paths = requiredPictureFirstPaths(data);
   const published = data.pages.filter(p => p.published), expected = new Set(published.map(p => p.path));
   const occupied = new Set(data.pages.map(p => p.path));

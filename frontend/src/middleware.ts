@@ -2,7 +2,8 @@ import { defineMiddleware } from 'astro:middleware';
 
 import { apiFetch } from './lib/api';
 import { appLoginUrl, appOriginForSiteAddress, isAppAddress } from './lib/appAddress';
-import { demoSignupUrl } from './lib/demoLink';
+import { demoSignupUrl } from './admin/site-list/admin/demoLink';
+import { SITE_NOT_AVAILABLE_HTML } from './admin/site-list/admin/siteUnavailable';
 import { runWithForwardedRequest } from './lib/requestContext';
 import type { ApiError } from './lib/types';
 
@@ -45,15 +46,6 @@ async function siteAccess(probe: string): Promise<SiteAccess> {
 		return 'open';
 	}
 }
-
-const SITE_NOT_AVAILABLE_HTML = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Site not available</title></head>
-<body style="font-family: system-ui, sans-serif; max-width: 32rem; margin: 4rem auto; padding: 0 1rem;">
-<h1>Site not available</h1>
-<p>Your account does not have access to this site.</p>
-<p><a href="/admin/auth">Log in with a different account</a></p>
-</body></html>`;
 
 export const onRequest = defineMiddleware((context, next) => {
 	// The static export renders from a snapshot, without requests or a backend.

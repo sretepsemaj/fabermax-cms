@@ -1,6 +1,6 @@
-import type { SiteConfig } from '../../features/siteConfig/core/types.ts';
-import type { CmsPage } from '../../features/pages/core/types.ts';
-import type { MediaPublicItem } from '../../features/media/core/types.ts';
+import type { SiteConfig } from '../../admin/site-settings/core/types.ts';
+import type { CmsPage } from '../../admin/pages/core/types.ts';
+import type { MediaPublicItem } from '../../admin/media/core/types.ts';
 import { headerBrand } from '../parts/header/index.ts';
 import { usesOwnLook } from '../parts/look/index.ts';
 import { headerMenu } from '../parts/menu/header-menu.ts';

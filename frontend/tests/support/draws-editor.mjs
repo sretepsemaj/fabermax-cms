@@ -24,7 +24,7 @@ export async function withDrawsEditor(fixture, run, { styled = false, mediaFixtu
     const layouts = JSON.parse(exported.stdout);
     writeFileSync(join(root, '.offer-src/layouts.json'), exported.stdout);
     writeFileSync(join(root, '.offer-src/settings.ts'), `import {readFileSync} from 'node:fs';const seen=new Set();export async function loadAdminSiteConfig(Astro){if(!(Astro.request instanceof Request))throw Error('Real request required');const p=Astro.url.pathname;if(seen.has(p))throw Error('Loaded twice');seen.add(p);const site=JSON.parse(readFileSync('.offer-src/site.json','utf8'));return {...site,identity:{...site.identity,site_name:'Offline',page_design:p.startsWith('/pf-')?'picture_first':'classic'},seo_defaults:{}};}`);
-    writeFileSync(join(root, '.offer.config.mjs'), `import {resolve,dirname} from 'node:path';import tailwind from '@tailwindcss/vite';const target=resolve('src/features/siteConfig/admin/ssr');export default {output:'static',srcDir:'.offer-src',publicDir:'.empty',outDir:'.offer-dist',vite:{cacheDir:${JSON.stringify(env.VITE_CACHE_DIR)},plugins:[${styled ? 'tailwind(),' : ''}{name:'offline-settings',enforce:'pre',resolveId(id,importer){if(importer&&(id.startsWith('.')||id.startsWith('/'))&&resolve(dirname(importer.split('?')[0]),id).replace(/\\.ts$/,'')===target)return resolve('.offer-src/settings.ts');}}]}};`);
+    writeFileSync(join(root, '.offer.config.mjs'), `import {resolve,dirname} from 'node:path';import tailwind from '@tailwindcss/vite';const target=resolve('src/admin/site-settings/admin/ssr');export default {output:'static',srcDir:'.offer-src',publicDir:'.empty',outDir:'.offer-dist',vite:{cacheDir:${JSON.stringify(env.VITE_CACHE_DIR)},plugins:[${styled ? 'tailwind(),' : ''}{name:'offline-settings',enforce:'pre',resolveId(id,importer){if(importer&&(id.startsWith('.')||id.startsWith('/'))&&resolve(dirname(importer.split('?')[0]),id).replace(/\\.ts$/,'')===target)return resolve('.offer-src/settings.ts');}}]}};`);
     const persisted = structuredClone(initialPages);
     const buildEditor = () => {
       writeFileSync(join(root, '.offer-src/site.json'), JSON.stringify(siteConfig));
@@ -34,7 +34,7 @@ export async function withDrawsEditor(fixture, run, { styled = false, mediaFixtu
       assert.ifError(build.error); assert.equal(build.status, 0, build.stdout + build.stderr);
     };
     buildEditor();
-    const api = join(root, 'src/features/pages/admin/api');
+    const api = join(root, 'src/admin/pages/admin/api');
     vite = await bounded(createServer({root, configFile:false, envFile:false, cacheDir:join(tmp,'action-cache'), logLevel:'error', server:{middlewareMode:true, watch:null, ws:false, hmr:false}, plugins:[{
       name:'offline-api', enforce:'pre', resolveId(id, importer) {
         if (importer && id.startsWith('.') && resolve(dirname(importer),id).replace(/\.ts$/,'') === api) return '\0page-api';

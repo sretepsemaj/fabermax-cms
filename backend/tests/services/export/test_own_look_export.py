@@ -101,4 +101,4 @@ def test_production_own_look_export_stages_original_fonts(tmp_path, monkeypatch)
             continue
         for path in [font['license'], *(face['path'] for face in font['faces'])]:
             assert (tmp_path / 'dist' / path.lstrip('/')).read_bytes() == (frontend / 'public' / path.lstrip('/')).read_bytes()
-    run(['node', str(frontend / 'tests/features/export/own-look-browser.mjs'), str(tmp_path / 'dist')], check=True)
+    run(['node', str(frontend / 'tests/admin/publish/own-look-browser.mjs'), str(tmp_path / 'dist')], check=True)

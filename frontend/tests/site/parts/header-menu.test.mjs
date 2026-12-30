@@ -5,7 +5,7 @@ import { readingFixture } from '../content-reading-fixture.ts';
 import { lookFixture } from './look-fixture.mjs';
 import { TESTED_SIZES } from '../../../src/site/screens/screens.ts';
 import { renderSitePage } from '../../../src/site/route.ts';
-import { HEADER_NAV_LAYOUT_PRESETS } from '../../../src/features/headerNav/core/layoutPresets.ts';
+import { HEADER_NAV_LAYOUT_PRESETS } from '../../../src/admin/header/core/layoutPresets.ts';
 import { headerMenu } from '../../../src/site/parts/menu/header-menu.ts';
 
 const layouts = HEADER_NAV_LAYOUT_PRESETS.map(p=>p.value).filter(v=>v!=='picture-first');

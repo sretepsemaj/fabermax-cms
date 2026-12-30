@@ -138,7 +138,7 @@ Executed commands from /work (with PYTHONPATH=backend and ASTRO_TELEMETRY_DISABL
 ```bash
 python -m pytest -q backend/tests/services/site_import/test_picture_first.py backend/tests/services/site_import/apply/test_visibility.py backend/tests/utils/scripts/test_import_squarespace_picture_first.py backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py backend/tests/utils/scripts/test_import_squarespace.py backend/tests/services/site_import/apply/test_writer.py backend/tests/utils/scripts/test_import_squarespace_saved.py
 python -m pytest -q backend/tests/services/export/test_picture_first_export.py
-cd frontend && node --test --test-concurrency=1 tests/features/export/picture-first.test.mjs
+cd frontend && node --test --test-concurrency=1 tests/admin/publish/picture-first.test.mjs
 ```
 
 Observed: 97 focused import tests, 16 existing export tests, and 4 frontend export tests passed.

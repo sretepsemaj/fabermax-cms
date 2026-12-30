@@ -36,7 +36,7 @@ test('DES-FTR-1 DES-FTR-3: complete snapshots, prefixes, toggles and edits to th
   const tmp = mkdtempSync(join(tmpdir(),'footer-export-'));
   const vite = await createServer({root:resolve(import.meta.dirname,'../../..'),configFile:false,envFile:false,base:'/folio/',cacheDir:tmp,server:{middlewareMode:true,watch:null,hmr:false,ws:false}});
   try {
-    const {requiredPictureFirstPaths,drawPictureFirstExport} = await vite.ssrLoadModule('/src/features/export/pictureFirst.ts');
+    const {requiredPictureFirstPaths,drawPictureFirstExport} = await vite.ssrLoadModule('/src/admin/publish/pictureFirst.ts');
     const d = fixture();
     d.footer.content.custom_links.push({id:'bad',label:'Unsafe URL',href:'javascript:alert(1)',target:'self'});
     for (const own of [false,true]) {

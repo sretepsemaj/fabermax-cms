@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import type { MediaPublicItem } from '../../../src/features/media/core/types.ts';
-import type { CmsPage } from '../../../src/features/pages/core/types.ts';
-import type { SiteConfig } from '../../../src/features/siteConfig/core/types.ts';
+import type { MediaPublicItem } from '../../../src/admin/media/core/types.ts';
+import type { CmsPage } from '../../../src/admin/pages/core/types.ts';
+import type { SiteConfig } from '../../../src/admin/site-settings/core/types.ts';
 import { pictureFirst } from '../../../src/site/style/index.ts';
 import { fromCms, featuredPieces } from '../../../src/site/read/cms.ts';
 

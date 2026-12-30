@@ -1,4 +1,4 @@
-import type { HeaderNavSettings } from '../../../features/headerNav/core/types.ts';
+import type { HeaderNavSettings } from '../../../admin/header/core/types.ts';
 
 /** @clause DES-LOOK-3 */
 export type LookHeader = Partial<HeaderNavSettings>;

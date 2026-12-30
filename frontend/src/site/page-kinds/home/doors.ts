@@ -1,6 +1,6 @@
 import { homeHeader } from '../../parts/header/index.ts';
 import { sharedFooter, homeRowSpace } from '../../parts/footer/index.ts';
-import type { MediaPublicItem } from '../../../features/media/core/types.ts';
+import type { MediaPublicItem } from '../../../admin/media/core/types.ts';
 import { MappingError, nonblank } from '../../read/page-photos.ts';
 import { sitePath } from '../../read/sections.ts';
 import { homePhotos } from '../../read/home-photos.ts';

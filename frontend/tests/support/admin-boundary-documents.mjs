@@ -9,7 +9,7 @@ export async function pictureFirstDocuments(root, cacheDir) {
     server: { middlewareMode: true, watch: null, ws: false, hmr: false } });
   try {
     const { renderSitePage } = await vite.ssrLoadModule('/src/site/route.ts');
-    const { drawPictureFirstExport } = await vite.ssrLoadModule('/src/features/export/pictureFirst.ts');
+    const { drawPictureFirstExport } = await vite.ssrLoadModule('/src/admin/publish/pictureFirst.ts');
     const data = lookFixture();
     const path = '/about';
     const live = await renderSitePage({ ...data, path });

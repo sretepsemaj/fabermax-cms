@@ -1,4 +1,4 @@
-import type { FooterSettings } from '../../../features/footer/core/types.ts';
+import type { FooterSettings } from '../../../admin/footer/core/types.ts';
 import type { SkinSite } from '../../style/index.ts';
 import { writtenName } from '../header/index.ts';
 import { escape } from '../escape.ts';

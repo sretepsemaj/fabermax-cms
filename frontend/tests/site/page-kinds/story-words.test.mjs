@@ -24,7 +24,7 @@ test('DES-CRD-4: only the selected scene changes its responsive words on content
   const h = await start(false), browser = await (pw.chromium ?? pw.default.chromium).launch({ timeout: 10000 });
   try {
     Object.assign(h.state, { pages, media });
-    const { drawPictureFirstExport } = await h.load('src/features/export/pictureFirst.ts');
+    const { drawPictureFirstExport } = await h.load('src/admin/publish/pictureFirst.ts');
     async function draw() {
       let visitor;
       for (const url of [cmsPage.path, `/admin/preview/${cmsPage.id}`]) {

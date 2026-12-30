@@ -1,11 +1,11 @@
 ---
 import '../styles/global.css';
 import AdminMark from './admin/Mark.astro';
-import OrionAssistant from '../features/orion/admin/components/OrionAssistant.astro';
+import OrionAssistant from '../admin/orion/admin/components/OrionAssistant.astro';
 import { loadAdminLayoutConfig } from './admin/ssr';
 import { loadAdminContext } from '../lib/admin/context';
-import { DEFAULT_SITE_THEME, siteThemeStyleVars } from '../features/siteConfig/core/theme';
-import { selectedWebFontStylesheets } from '../features/siteConfig/core/theme/webFonts';
+import { DEFAULT_SITE_THEME, siteThemeStyleVars } from '../admin/site-settings/core/theme';
+import { selectedWebFontStylesheets } from '../admin/site-settings/core/theme/webFonts';
 
 interface Props { title?: string; description?: string; canonical?: string }
 const { title, description, canonical } = Astro.props;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderMediaIndex, renderMediaCategory } from '../../src/site/page-kinds/media/index.ts';
 import { renderSitePage } from '../../src/site/route.ts';
-import { normalizeImageTemplateContent } from '../../src/features/pages/templates/media/schema/content.ts';
+import { normalizeImageTemplateContent } from '../../src/admin/pages/templates/media/schema/content.ts';
 import { projectMedia } from '../../src/site/draws.ts';
 import { forEachScreen, bounded } from './screens/screen-helper.ts';
 

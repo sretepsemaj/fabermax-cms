@@ -1,4 +1,4 @@
-import type { ResolvedSiteTheme } from '../../features/siteConfig/core/types';
+import type { ResolvedSiteTheme } from '../../admin/site-settings/core/types';
 import { DEFAULT_SITE_TOKENS } from './defaults';
 import { siteMotionTokens, sitePictureTokens, siteSpaceTokens, siteTextTokens } from './scale';
 import type { SiteTokens } from './types';

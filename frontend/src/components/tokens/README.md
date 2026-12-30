@@ -17,4 +17,4 @@ Theme tokens give components named values for colour, type, spacing and controls
 | [cssVars.ts](cssVars.ts) | — | Convert tokens into a CSS variable map or inline declaration string. |
 | [index.ts](index.ts) | — | Export token types, defaults and conversion functions. |
 
-`features/siteConfig/core/theme/styleVars.ts` calls `siteThemeToTokens` and passes its result to `siteTokensToCssVars`.
+`admin/site-settings/core/theme/styleVars.ts` calls `siteThemeToTokens` and passes its result to `siteTokensToCssVars`.

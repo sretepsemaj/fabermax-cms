@@ -1,4 +1,4 @@
-import type { CmsPage } from '../../../features/pages/core/types.ts';
+import type { CmsPage } from '../../../admin/pages/core/types.ts';
 import { escape } from '../escape.ts';
 import { menuLabel, menuOrder } from './index.ts';
 

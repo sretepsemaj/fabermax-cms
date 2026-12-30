@@ -1,4 +1,4 @@
-import type { MediaPublicItem } from '../../features/media/core/types.ts';
+import type { MediaPublicItem } from '../../admin/media/core/types.ts';
 import type { Library } from './library.ts';
 
 export type MappingReason = 'unsupported_section' | 'missing_photo' | 'too_many_pictures' | 'missing_text' | 'unsafe_link' | 'invalid_value' | 'missing_title' | 'no_pictures';

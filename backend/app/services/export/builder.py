@@ -227,7 +227,7 @@ def build_static_astro_export(
                             base_path=destination.base_path, public_site_url=destination.public_site_url)
         export_src_dir = prepare_static_export_src(workspace)
         (export_src_dir / "pages" / "404.astro").write_text(
-            "---\nimport { exportNotFound } from '../features/export/pictureFirst';\n"
+            "---\nimport { exportNotFound } from '../admin/publish/pictureFirst';\n"
             "export const prerender = true;\nreturn exportNotFound();\n---\n", encoding="utf-8")
         _run_static_build(snapshot_dir=snapshot_dir, public_dir=public_dir, dist_dir=dist_dir,
                           export_src_dir=export_src_dir, destination=destination,
@@ -340,7 +340,7 @@ def _patch_static_export_pages(export_src_dir: Path) -> None:
         text = path.read_text(encoding="utf-8")
         if text.count(marker) != 1:
             raise RuntimeError(f"Expected one export route marker in {path}")
-        module = "../" * len(Path(name).parts) + "features/export/routes"
+        module = "../" * len(Path(name).parts) + "admin/publish/routes"
         static = (f"import {{ {enumerate_paths} }} from '{module}';\n"
                   "export const prerender = true;\n"
                   f"export function getStaticPaths() {{ return {enumerate_paths}(); }}")

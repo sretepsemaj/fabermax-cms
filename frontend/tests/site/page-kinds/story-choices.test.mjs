@@ -14,7 +14,7 @@ test('DES-CRD-2: independent story choices on both templates in visitor, preview
     const data = structuredClone(mary);
     data.site.identity.page_design = 'picture_first';
     h.state.pages = data.pages; h.state.media = data.media;
-    const { drawPictureFirstExport } = await h.load('src/features/export/pictureFirst.ts');
+    const { drawPictureFirstExport } = await h.load('src/admin/publish/pictureFirst.ts');
     async function draw(page) {
       const stored = structuredClone(page.content);
       const result = [];
