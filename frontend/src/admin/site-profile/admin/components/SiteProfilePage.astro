@@ -1,0 +1,57 @@
+---
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminAlert from '../../../../components/admin/alerts/Alert.astro';
+import AdminSaveBar from '../../../../components/admin/actions/SaveBar.astro';
+import PageListSection from '../../../pages/admin/components/create-page/PageListSection.astro';
+import { pageDrawingFailures } from '../../../pages/admin/ssr/drawing';
+import SiteProfileStarterPagesSection from './SiteProfileStarterPagesSection.astro';
+import SiteProfileTypeSection from './SiteProfileTypeSection.astro';
+import type { AdminPageListItem } from '../../../pages/admin/types';
+import type { SiteProfile } from '../../core/types';
+
+type Props = {
+	profile: SiteProfile;
+	pages: AdminPageListItem[] | null;
+	t: (key: string, fallback: string) => string;
+};
+
+const { profile, pages, t } = Astro.props;
+const drawingFailures = pages?.length ? await pageDrawingFailures(Astro, pages) : undefined;
+---
+
+<div
+	class="grid gap-6"
+	data-site-profile-display-root
+	data-saved-profile={JSON.stringify(profile)}
+	data-saved-status={t('admin.index.site_profile.saved_status', '')}
+	data-preview-status={t('admin.index.site_profile.preview_status', 'Preview from Orion. Review the suggested changes in the page before applying them.')}
+	data-staged-status={t('admin.index.site_profile.staged_status', 'Draft changes visible here until you apply the full Site Profile.')}
+>
+	<p class="text-sm text-[var(--site-color-text)]" data-site-profile-display-status hidden></p>
+
+	<form id="site_profile_form" class="grid gap-6" method="POST" action="/admin/action/site-profile/save">
+		<input type="hidden" name="orion_draft_proposal" value="" data-site-profile-draft-proposal />
+		<AdminCard>
+			<SiteProfileTypeSection profile={profile} t={t} />
+		</AdminCard>
+
+		<AdminCard>
+			{pages === null ? (
+				<AdminAlert variant="error">{t('admin.index.site_profile.pages_unavailable', 'Could not load pages.')}</AdminAlert>
+			) : pages.length ? (
+				<PageListSection pages={pages} drawingFailures={drawingFailures} t={t} description={t('admin.index.site_profile.pages_help', 'Edit these pages in Pages.')} />
+			) : (
+				<SiteProfileStarterPagesSection profile={profile} t={t} />
+			)}
+		</AdminCard>
+
+		<AdminSaveBar buttonText={t('admin.index.site_profile.save_manual', 'Save')} />
+	</form>
+</div>
+
+<script>
+	import { initDisplayController } from '../controllers/displayController';
+
+	const root = document.querySelector('[data-site-profile-display-root]') as HTMLElement | null;
+	if (root) initDisplayController(root);
+</script>

@@ -1,5 +1,5 @@
 import type { AstroGlobal } from 'astro';
-import { loadAdminSiteConfig } from '../../features/siteConfig/admin/ssr';
+import { loadAdminSiteConfig } from '../../admin/site-settings/admin/ssr';
 
 /** The fixed admin frame uses saved metadata, not the visitor's chrome. @clause DES-ADM-1 */
 export async function loadAdminLayoutConfig(Astro: AstroGlobal) {

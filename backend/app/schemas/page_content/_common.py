@@ -1,6 +1,6 @@
 """Building blocks shared by the `page.sections.v1` section models.
 
-Mirrors frontend/src/features/pages/sections/core/types.ts. Every model
+Mirrors frontend/src/admin/pages/sections/core/types.ts. Every model
 forbids unknown keys, so a misspelled field fails instead of being stored.
 """
 

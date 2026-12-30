@@ -10,7 +10,7 @@ The Astro application serves the CMS admin and draws visitor pages with Picture 
 
 | Entry | Clauses | Purpose |
 |---|---|---|
-| [src/](src/README.md) | DES-ONE-1..3 | Application routes, admin features and the [portable visitor drawing](src/site/README.md). |
+| [src/](src/README.md) | DES-ORG-1, DES-ORG-3 | Application routes, [admin tile groups](src/admin/README.md) and the [portable visitor drawing](src/site/README.md). |
 | [public/](public/README.md) | DES-LOOK-2 | Local assets served alongside the application. |
 | [tests/](tests/README.md) | DES-ORG-5 | Find drawing, editor and export coverage, fixtures and shared helpers. |
 | [astro.config.mjs](astro.config.mjs) | DES-ALL-4 | Select server or static output and configure base paths, adapter and request proxy. |

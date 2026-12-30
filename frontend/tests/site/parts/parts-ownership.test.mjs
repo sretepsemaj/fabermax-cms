@@ -22,8 +22,8 @@ const fields = {
 };
 const owners = new Map(Object.entries(fields).flatMap(([parts,keys])=>keys.split(' ').map(key=>[key,parts.split(' ')])));
 const contractFile = {
-  header: join(src, 'features/headerNav/core/types.ts'),
-  footer: join(src, 'features/footer/core/types.ts'),
+  header: join(src, 'admin/header/core/types.ts'),
+  footer: join(src, 'admin/footer/core/types.ts'),
 };
 
 // The checker follows receiver aliases and mapped types (e.g. Partial<HeaderNavSettings>)
@@ -53,7 +53,7 @@ function misplaced(tree, checker) {
 }
 
 test('DES-PRT-1: settings reads stay in their owning production part', () => {
-  const files = [...walk(design), ...['features/pages/public','features/export'].flatMap(dir => walk(join(src,dir)).filter(path=>/\/pictureFirst[^/]*\.ts$/.test(path)))];
+  const files = [...walk(design), ...['admin/pages/public','admin/publish'].flatMap(dir => walk(join(src,dir)).filter(path=>/\/pictureFirst[^/]*\.ts$/.test(path)))];
   const production = files.filter(path => path.endsWith('.ts'));
   const examples = [
     ['', 'page?.nav_order', ['nav_order']],

@@ -1,4 +1,4 @@
-import type { CmsPage } from '../../../features/pages/core/types.ts';
+import type { CmsPage } from '../../../admin/pages/core/types.ts';
 import { nonblank } from '../../read/page-photos.ts';
 import { escape } from '../escape.ts';
 

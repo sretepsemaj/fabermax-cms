@@ -1,4 +1,4 @@
-import type { MediaPublicItem } from '../../features/media/core/types.ts';
+import type { MediaPublicItem } from '../../admin/media/core/types.ts';
 import type { OwnHomeSlide } from '../page-kinds/home/own.ts';
 import { MappingError, nonblank } from './page-photos.ts';
 

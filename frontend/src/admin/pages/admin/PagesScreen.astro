@@ -1,0 +1,87 @@
+---
+import Layout from '../../../layouts/BaseLayout.astro';
+
+import {
+	loadAdminPages,
+	loadAdminPageTemplates,
+} from './ssr';
+import { loadAdminContext } from '../../../lib/admin/context';
+import {
+	getCmsTemplatePreview,
+	type CmsTemplateCardDefinition,
+} from '../core/templates';
+import type { CmsPageTemplateMetadata } from '../core/types';
+
+import AdminPageShell from '../../../components/admin/layout/PageShell.astro';
+import AdminPageHeader from '../../../components/admin/layout/PageHeader.astro';
+import AdminFoldAll from '../../../components/admin/layout/FoldAll.astro';
+import CreatePage from './components/create-page/CreatePage.astro';
+import MenuCard from '../../header/admin/menu/components/MenuCard.astro';
+import { getAdminMenu, type AdminMenu } from '../../header/admin/menu/api';
+
+import { getAdminPagesIndexView } from './pageIndexView';
+import { resolveAdminNotice } from '../../../lib/admin/actionMessages';
+
+const { apiBaseUrl, headers, t } = await loadAdminContext(Astro, [
+	'admin/index/header',
+	'admin/actions',
+	'admin/pages/index',
+	'admin/pages/templates',
+	'admin/pages/create',
+	'admin/pages/list',
+	'admin/pages/menu',
+]);
+const pages = await loadAdminPages(Astro);
+const templatesFromDb: CmsPageTemplateMetadata[] = await loadAdminPageTemplates(Astro);
+const visiblePageTypes = ['home', 'content', 'media', 'contact'];
+
+const templates: CmsTemplateCardDefinition[] = templatesFromDb.filter((templateMeta) => {
+	const value = String(templateMeta.value || '').trim().toLowerCase();
+	return visiblePageTypes.includes(value);
+}).map((templateMeta) => {
+	const value = String(templateMeta.value || '').trim().toLowerCase();
+
+	return {
+		value,
+		label: t(`admin.pages.templates.${value}.label`, String(templateMeta.label || '').trim() || value),
+		description: t(`admin.pages.templates.${value}.description`, String(templateMeta.description || '').trim() || ''),
+		preview: getCmsTemplatePreview(value),
+	};
+});
+
+const { openCreate } = getAdminPagesIndexView(Astro.url);
+
+let menu: AdminMenu | null = null;
+try {
+	menu = await getAdminMenu({ apiBaseUrl, headers });
+} catch {
+	// The page list still works; the Menu card stays hidden.
+	menu = null;
+}
+const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
+---
+
+<Layout title={t('admin.pages.index.page_title', 'Admin Pages')}>
+	<AdminPageShell width="content">
+		<AdminPageHeader
+			t={t}
+			title={t('admin.pages.index.header.title', 'Admin: Pages')}
+			backHref="/admin"
+			backLabel={t('admin.pages.index.header.back', 'Back')}
+			description={t('admin.pages.index.header.description', 'Create, browse, and select CMS pages. Each page is edited in its own dedicated admin route.')}
+		/>
+
+		<AdminFoldAll />
+
+		<CreatePage
+			pages={pages}
+			templates={templates}
+			openCreate={openCreate}
+			statusMessage={statusMessage}
+			errorMessage={errorMessage}
+			t={t}
+		>
+			{menu ? <MenuCard menu={menu} t={t} /> : null}
+		</CreatePage>
+	</AdminPageShell>
+</Layout>

@@ -87,23 +87,23 @@ export async function start(stubRenderer = true, realPages = false) {
     return asyncFetch(input, init);
   };
   const modules = new Map([
-    [root + '/src/features/pages/public/api', "export const getCmsPages = () => globalThis.__fasKept22.load('pages')"],
-    [root + '/src/features/media/public/api', "export const getAllMedia = () => globalThis.__fasKept22.load('media')"],
-    [root + '/src/features/headerNav/public/api', "export const getHeaderNavSettings = () => globalThis.__fasKept22.load('header')"],
-    [root + '/src/features/footer/public/api', "export const getFooterSettings = async () => globalThis.__fasKept22.load('footer') ?? {show_site_name:true}"],
+    [root + '/src/admin/pages/public/api', "export const getCmsPages = () => globalThis.__fasKept22.load('pages')"],
+    [root + '/src/admin/media/public/api', "export const getAllMedia = () => globalThis.__fasKept22.load('media')"],
+    [root + '/src/admin/header/public/api', "export const getHeaderNavSettings = () => globalThis.__fasKept22.load('header')"],
+    [root + '/src/admin/footer/public/api', "export const getFooterSettings = async () => globalThis.__fasKept22.load('footer') ?? {show_site_name:true}"],
     [root + '/src/lib/ssr', "export const getSsrApiBaseUrl = () => 'http://backend.invalid:4200/api/'; export const forwardCookieHeaders = () => ({cookie:''})"],
     [root + '/src/lib/publicPath', 'export const fromSitePath = p => p; export const withBasePath = p => p; export const withoutBasePath = p => p'],
   ]);
   if (realPages) {
-    modules.delete(root + '/src/features/pages/public/api');
-    modules.set(root + '/src/features/export/data', `export const isExportSnapshotMode = () => Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR); export const getExportPages = () => globalThis.__fasKept22.load('pages');`);
+    modules.delete(root + '/src/admin/pages/public/api');
+    modules.set(root + '/src/admin/publish/data', `export const isExportSnapshotMode = () => Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR); export const getExportPages = () => globalThis.__fasKept22.load('pages');`);
   }
   if (stubRenderer) {
     modules.set(root + '/src/site/route', `import { MappingError } from ${JSON.stringify(root + '/src/site/read/page-photos.ts')}; export const renderSitePage = input => { const result = globalThis.__fasKept22.render(input); if (result.kind === 'classic') result.error = new MappingError(result.reason, { pagePath: input.path, reasonCode: 'unsupported_section' }); return result; };`);
-    modules.set(root + '/src/site/page-kinds/not-found', `import { renderNotFound as real } from ${JSON.stringify(root + '/src/site/page-kinds/not-found.ts')}; export const renderNotFound = input => { globalThis.__fasKept22.notFound(); return real(input); };`);
+    modules.set(root + '/src/site/page-kinds/not-found', `import { renderNotFound as real, emergencyNotFound } from ${JSON.stringify(root + '/src/site/page-kinds/not-found.ts')}; export { emergencyNotFound }; export const renderNotFound = input => { globalThis.__fasKept22.notFound(); return real(input); };`);
   }
   // SSR module tests need no sockets; hmr:false alone still binds Vite's shared port.
   const server = await bounded(createServer({ root, configFile: false, envFile: false, cacheDir, logLevel: 'error', server: { middlewareMode: true, watch: null, hmr: false, ws: false }, plugins: [{ name: 'fas-copy-boundaries', enforce: 'pre', resolveId(id, importer) { if (importer && id.startsWith('.')) { const p = resolve(dirname(importer), id).replace(/\.ts$/, ''); if (modules.has(p)) return '\0' + p; } }, load(id) { if (id.startsWith('\0')) return modules.get(id.slice(1)); } }] }), 'Vite server');
-  const { pictureFirstResponse } = await bounded(server.ssrLoadModule(root + '/src/features/pages/public/pictureFirst.ts'), 'load public adapter');
+  const { pictureFirstResponse } = await bounded(server.ssrLoadModule(root + '/src/admin/pages/public/pictureFirst.ts'), 'load public adapter');
   return { state, site, load: file => bounded(server.ssrLoadModule(root + '/' + file), 'load reference'), respond: (a = astro(state.host), s = site, path = '/about') => bounded(pictureFirstResponse(a, s, path), 'public response', 3000), async close() { for (const release of state.pending.splice(0)) release(); await settle(); await bounded(server.close(), 'Vite close'); rmSync(cacheDir, { recursive: true, force: true }); globalThis.fetch = previous.fetch; globalThis.__cmsForwardedRequestHeaders = previous.forwarded; console.error = previous.error; delete globalThis.__fasKept22; for (const [key, value] of Object.entries(savedEnv)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; } } };
 }

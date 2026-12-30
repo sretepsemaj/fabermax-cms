@@ -1,4 +1,4 @@
-import type { SiteConfig } from '../../../features/siteConfig/core/types.ts';
+import type { SiteConfig } from '../../../admin/site-settings/core/types.ts';
 import { ownHeaderCss, type LookHeader } from '../header/lettering.ts';
 import { lookFont, type LookFont } from '../../fonts.ts';
 import { resolveScreenMedia } from '../../screens/resolve-screen-media.ts';

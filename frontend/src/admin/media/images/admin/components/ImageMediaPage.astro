@@ -1,0 +1,152 @@
+---
+import AdminPageHeader from '../../../../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../../../../components/admin/layout/PageShell.astro';
+import AdminCard from '../../../../../components/admin/cards/Card.astro';
+import AdminSection from '../../../../../components/admin/layout/Section.astro';
+import AdminField from '../../../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../../../components/admin/fields/Input.astro';
+import LibrarySection from './LibrarySection.astro';
+import WhereItGoes from './fields/WhereItGoes.astro';
+import AdminToggleRow from '../../../../../components/admin/fields/ToggleRow.astro';
+import AdminSaveBar from '../../../../../components/admin/actions/SaveBar.astro';
+import AdminTextarea from '../../../../../components/admin/fields/Textarea.astro';
+
+import type { MediaCategoryOptions, MediaCollectionOption } from '../../../core/collections';
+import type { LibraryFilters } from '../libraryFilter';
+import { usedForOptions } from '../usedFor';
+import type { AdminMediaImageItem } from '../../../core/types';
+import type { SiteProfile } from '../../../../site-profile/core/types';
+
+type Props = {
+	pictureFirst?: boolean;
+	items: AdminMediaImageItem[];
+	total: number;
+	filters: LibraryFilters;
+	mediaRole?: string;
+	collectionOptions?: MediaCollectionOption[];
+	categoryOptions?: MediaCategoryOptions;
+	siteProfile?: SiteProfile;
+	t: (key: string, fallback: string) => string;
+	tf: (key: string, fallback: string, values: Record<string, string | number>) => string;
+};
+
+const { items, total, filters, mediaRole = 'media_image', collectionOptions = [], categoryOptions = {}, siteProfile, t, tf } = Astro.props;
+// A part of the upload card: Photo, Where it goes, Piece details, On the site.
+const PART = 'rounded-[var(--site-radius-card)] border border-[var(--site-color-border-soft)] bg-[var(--site-color-bg)] p-4';
+
+function uniqueOptions(values: string[], currentValue = ''): string[] {
+	const seen = new Set<string>();
+	return [...values, currentValue]
+		.map((value) => String(value || '').trim())
+		.filter(Boolean)
+		.filter((value) => {
+			if (seen.has(value)) return false;
+			seen.add(value);
+			return true;
+		});
+}
+
+function labelize(value: string): string {
+	return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+const mediaRoleOptions = usedForOptions(siteProfile?.media_vocabulary.roles ?? [], mediaRole);
+const collectionChoices = collectionOptions.length
+	? collectionOptions
+	: uniqueOptions(siteProfile?.media_vocabulary.collections ?? []).map((value) => ({ value, label: labelize(value), path: '' }));
+---
+
+<AdminPageShell width="content">
+	<AdminPageHeader
+		t={t}
+		title={t('admin.media.images.header.title', 'Media')}
+		backHref="/admin"
+		backLabel={t('admin.media.images.header.back', 'Back')}
+		description={t('admin.media.images.header.description', 'Upload images, review thumbnails, and manage the gallery image inventory.')}
+	/>
+
+	<AdminCard>
+		<AdminSection collapsible open cardKey="upload" title={t('admin.media.images.upload.title', 'Upload a photo')}>
+			<form
+				id="uploadForm"
+				class="grid gap-4"
+				method="POST"
+				enctype="multipart/form-data"
+				action="/admin/action/media/upload"
+			>
+				<div class={PART}>
+					<AdminSection collapsible open cardKey="upload-photo" title={t('admin.media.images.part.photo', 'Photo')}>
+						<AdminField label={t('admin.media.images.upload.image', 'Image')} forId="file" help={t('admin.media.images.upload.image_help', 'A JPEG or PNG, up to 10MB.')}>
+							<input
+								class="block w-full rounded-[var(--site-radius-input)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-2 text-sm text-[var(--admin-color-field-text)] file:mr-3 file:rounded-[var(--site-radius-button)] file:border-0 file:bg-[var(--site-color-button-bg)] file:px-3 file:py-1.5 file:text-sm file:text-[var(--site-color-button-text)]"
+								type="file"
+								id="file"
+								name="file"
+								accept="image/jpeg,image/png"
+								required
+							/>
+						</AdminField>
+						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start">
+							<AdminField label={t('admin.media.images.title', 'Title')} forId="title">
+								<AdminInput id="title" name="title" type="text" />
+							</AdminField>
+							<AdminField label={t('admin.media.images.alt_text', 'Alt text')} forId="alt_text" help={t('admin.media.images.alt_text_help', 'Describes the image for screen readers. Leave empty to use the title.')}>
+								<AdminInput id="alt_text" name="alt_text" type="text" />
+							</AdminField>
+						</div>
+					</AdminSection>
+				</div>
+
+				<div class={PART}>
+					<AdminSection collapsible open cardKey="upload-where" title={t('admin.media.images.part.where', 'Where it goes')}>
+						<WhereItGoes pictureFirst={Astro.props.pictureFirst} roles={mediaRoleOptions} role={mediaRole} collections={collectionChoices} collection="" categories={categoryOptions} category="" t={t} />
+					</AdminSection>
+				</div>
+
+				<div class={PART} data-gallery-only>
+					<AdminSection collapsible cardKey="upload-piece" summary={t('admin.media.images.part.drawn_piece_summary', 'Price, materials and description')} title={t('admin.media.images.part.piece', 'Piece details')}>
+						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start">
+							<AdminField label="Size" forId="size">
+								<AdminInput id="size" name="size" type="text" />
+							</AdminField>
+							<AdminField label={t('admin.media.images.price', 'Price')} forId="price">
+								<AdminInput id="price" name="price" type="text" />
+							</AdminField>
+							<AdminField label={t('admin.media.images.materials', 'Materials')} forId="materials" help={t('admin.media.images.materials_help', 'Separated by commas: silver, garnet.')}>
+								<AdminInput id="materials" name="materials" type="text" />
+							</AdminField>
+						</div>
+						<AdminField label={t('admin.media.images.description', 'Description')} forId="description">
+							<AdminTextarea id="description" name="description" rows={3} />
+						</AdminField>
+
+					</AdminSection>
+				</div>
+
+				<div class={PART}>
+					<AdminSection collapsible cardKey="upload-site" summary={t('admin.media.images.part.site_summary', 'Published, not featured')} title={t('admin.media.images.visibility.title', 'On the site')}>
+						<AdminToggleRow
+							id="isPublished"
+							name="isPublished"
+							label={t('admin.media.images.published', 'Published')}
+							help={t('admin.media.images.published_help', 'Uncheck to hide this image from the public gallery.')}
+							checked={true}
+							hiddenFalse={false}
+						/>
+						<AdminToggleRow
+							id="isFeatured"
+							name="isFeatured"
+							label={t('admin.media.images.featured', 'Featured')}
+							help={t('admin.media.images.featured_help', 'Show this on the home page (max 8).')}
+							hiddenFalse={false}
+						/>
+					</AdminSection>
+				</div>
+
+				<AdminSaveBar buttonText={t('admin.media.images.upload_action', 'Upload')} statusId="uploadStatus" />
+			</form>
+		</AdminSection>
+	</AdminCard>
+
+	<LibrarySection items={items} total={total} role={mediaRole} roles={mediaRoleOptions} filters={filters} collections={collectionChoices} categories={categoryOptions} t={t} tf={tf} />
+</AdminPageShell>

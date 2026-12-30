@@ -1,5 +1,5 @@
-import type { CmsPage } from '../../features/pages/core/types.ts';
-import type { MediaPublicItem } from '../../features/media/core/types.ts';
+import type { CmsPage } from '../../admin/pages/core/types.ts';
+import type { MediaPublicItem } from '../../admin/media/core/types.ts';
 import type { Library } from './library.ts';
 import type { ContactSection, ContentStoryContent, Link, TextSection } from '../page-kinds/content/index.ts';
 import { contactAddress, safeAddress } from '../page-kinds/content/text.ts';

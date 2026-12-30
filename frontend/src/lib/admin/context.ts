@@ -1,7 +1,7 @@
 import type { AstroGlobal } from 'astro';
 
-import { getAdminSiteProfile } from '../../features/siteProfile/admin/api';
-import type { SiteProfile } from '../../features/siteProfile/core/types';
+import { getAdminSiteProfile } from '../../admin/site-profile/admin/api';
+import type { SiteProfile } from '../../admin/site-profile/core/types';
 import { getSsrApiBaseUrl, forwardCookieHeaders } from '../ssr';
 import { getAdminI18nMessages } from './i18n';
 

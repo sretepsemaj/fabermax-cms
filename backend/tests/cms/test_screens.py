@@ -10,10 +10,10 @@ from app.cms.screens import expand_screens
 from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS
 
 FRONTEND = Path(__file__).resolve().parents[3] / "frontend" / "src"
-# Where public pages get their look: shared styles and the public parts of features.
+# Where public pages get their look: shared styles and the public layers of the admin groups.
 PUBLIC_STYLES = [
     *sorted((FRONTEND / "styles").rglob("*.css")),
-    *sorted(path for path in FRONTEND.joinpath("features").rglob("*") if "public" in path.parts and path.suffix in {".css", ".astro"}),
+    *sorted(path for path in FRONTEND.joinpath("admin").rglob("*") if "public" in path.parts and path.suffix in {".css", ".astro"}),
     *sorted((FRONTEND / "components" / "public").rglob("*.astro")),
 ]
 _WIDTH_QUERY = re.compile(r"@media[^{]*\((?:min|max)-width\s*:")

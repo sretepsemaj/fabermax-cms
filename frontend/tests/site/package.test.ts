@@ -28,6 +28,19 @@ test('DES-ORG-2: site modules are implementations, not forwarding files', () => 
   }
 });
 
+test('DES-ORG-1: site imports and re-exports outside the drawing are type-only', () => {
+  for (const path of walk(root).filter(path => /\.(?:[cm]?js|tsx?)$/.test(path))) {
+    const tree = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest);
+    for (const s of tree.statements) {
+      if (!(ts.isImportDeclaration(s) || ts.isExportDeclaration(s)) || !s.moduleSpecifier) continue;
+      const spec = s.moduleSpecifier;
+      assert.ok(ts.isStringLiteral(spec));
+      if (spec.text.startsWith('.') && resolve(dirname(path), spec.text).startsWith(root)) continue;
+      assert.ok(ts.isImportDeclaration(s) ? s.importClause?.isTypeOnly : s.isTypeOnly, `${path}: ${spec.text}`);
+    }
+  }
+});
+
 test('DES-PKG-1: embedded styles and runtime imports remain inside site/', async () => {
   for (const path of walk(root).filter(path => path.endsWith('.ts'))) {
     const text = readFileSync(path, 'utf8');

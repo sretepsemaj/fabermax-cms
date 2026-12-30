@@ -1,58 +1,8 @@
 ---
-import Layout from '../../layouts/BaseLayout.astro';
-
-import { requireAdminOrRedirect } from '../../features/pages/admin/ssr';
-import { loadAdminFooterSettings } from '../../features/footer/admin/ssr';
-import { loadAdminContext } from '../../lib/admin/context';
-import { resolveAdminNotice } from '../../lib/admin/actionMessages';
-
-import AdminPageHeader from '../../components/admin/layout/PageHeader.astro';
-import AdminPageShell from '../../components/admin/layout/PageShell.astro';
-import AdminAlert from '../../components/admin/alerts/Alert.astro';
-
-import FooterSettingsSection from '../../features/footer/admin/components/FooterPage.astro';
+import Screen from '../../admin/footer/admin/FooterScreen.astro';
+import { requireAdminOrRedirect } from '../../admin/pages/admin/ssr';
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
-
-const { t } = await loadAdminContext(Astro, [
-	'admin/index/header',
-	'admin/actions',
-	'admin/footer/header',
-	'admin/footer/options',
-	'admin/footer/layout',
-	'admin/footer/brand',
-	'admin/footer/links',
-	'admin/footer/content',
-	'admin/footer/border',
-	'admin/footer/actions',
-]);
-const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
-const footer = await loadAdminFooterSettings(Astro);
 ---
-
-<Layout title={t('admin.footer.header.page_title', 'Admin Footer')}>
-	<AdminPageShell width="content">
-		<AdminPageHeader
-			t={t}
-			title={t('admin.footer.header.title', 'Admin: Footer')}
-			backHref="/admin"
-			backLabel={t('admin.footer.header.back', 'Back')}
-			description={t('admin.footer.header.description', 'Controls footer layout, brand display, page/custom links, public footer content, and border. Public copy stays exactly as the site owner writes it.')}
-		/>
-
-		{errorMessage && (
-			<AdminAlert variant="error">
-				{errorMessage}
-			</AdminAlert>
-		)}
-
-		{!errorMessage && statusMessage && (
-			<AdminAlert variant="success">
-				{statusMessage}
-			</AdminAlert>
-		)}
-
-		<FooterSettingsSection pictureFirst footer={footer} t={t} />
-	</AdminPageShell>
-</Layout>
+<Screen />

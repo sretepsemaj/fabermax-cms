@@ -7,7 +7,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[4]
 I18N = REPO / "backend/app/i18n"
-CARD = REPO / "frontend/src/features/customDomain/admin/components/DomainCard.astro"
+CARD = REPO / "frontend/src/admin/publish/domain/admin/components/DomainCard.astro"
 
 
 def _labels(locale: str) -> dict[str, str]:

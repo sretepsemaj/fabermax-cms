@@ -23,7 +23,7 @@ test('DES-HOM-3 DES-HOM-2 DES-GAL-5: strict mapping, one/three doors, header/tit
   vite=await bounded(createServer({root,base:'/folio/',configFile:false,envFile:false,cacheDir:join(tmp,'vite'),logLevel:'error',server:{middlewareMode:true,watch:null,ws:false,hmr:false}}),'Vite startup');
   const load=p=>bounded(vite.ssrLoadModule(join(root,p)),'load '+p);
   const {renderSitePage}=await load('src/site/route.ts');
-  const {drawPictureFirstExport}=await load('src/features/export/pictureFirst.ts');
+  const {drawPictureFirstExport}=await load('src/admin/publish/pictureFirst.ts');
   const {publicPageHead}=await load('src/site/public-head.ts');
   const render=async(data,path='/')=>{const result=await bounded(renderSitePage({...data,path,href:prefix,imageUrl:prefix}),'render');assert.equal(result.kind,'page',result.reason);return result.html;};
   for(const own of [false,true])for(const setting of [undefined,'gallery']){

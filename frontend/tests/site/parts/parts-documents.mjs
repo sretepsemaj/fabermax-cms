@@ -24,7 +24,7 @@ export async function partDocuments(check) {
   try {
     const load = path => server.ssrLoadModule('/src/'+path+'.ts');
     const {renderSitePage} = await load('site/route');
-    const {drawPictureFirstExport,requiredPictureFirstPaths} = await load('features/export/pictureFirst');
+    const {drawPictureFirstExport,requiredPictureFirstPaths} = await load('admin/publish/pictureFirst');
     const {renderNotFound} = await load('site/page-kinds/not-found');
     const {renderContentContact} = await load('site/page-kinds/content/contact');
     const {fromCms} = await load('site/read/cms');

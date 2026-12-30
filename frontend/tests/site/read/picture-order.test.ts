@@ -5,7 +5,7 @@ import { fromCms } from '../../../src/site/read/cms.ts';
 import { mapSections } from '../../../src/site/read/sections.ts';
 import { MappingError } from '../../../src/site/read/page-photos.ts';
 import { renderSitePage } from '../../../src/site/route.ts';
-import { countPictureSections } from '../../../src/features/pages/sections/core/pictureSections.ts';
+import { countPictureSections } from '../../../src/admin/pages/sections/core/pictureSections.ts';
 import { readingFixture } from '../content-reading-fixture.ts';
 import { interleavedFixture, assertWordOrder } from './picture-order-fixture.ts';
 

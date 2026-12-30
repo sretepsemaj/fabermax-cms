@@ -4,9 +4,9 @@ import { addressLogo } from './parts/header/index.ts';
 import type { LookHeader } from './parts/header/lettering.ts';
 import { footerDisplay, applyFooterStyles, type FooterOptions } from './parts/footer/index.ts';
 import { galleryChildren, homeFallback, menuLabel, relatedPages } from './parts/menu/index.ts';
-import type { SiteConfig } from '../features/siteConfig/core/types.ts';
-import type { CmsPage } from '../features/pages/core/types.ts';
-import type { MediaPublicItem } from '../features/media/core/types.ts';
+import type { SiteConfig } from '../admin/site-settings/core/types.ts';
+import type { CmsPage } from '../admin/pages/core/types.ts';
+import type { MediaPublicItem } from '../admin/media/core/types.ts';
 import type { Library, LibraryImage } from './read/library.ts';
 import type { PageHead } from './page-kinds/page-head.ts';
 import { fromCms, featuredPieces } from './read/cms.ts';
@@ -34,7 +34,7 @@ const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.categor
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string; error: MappingError };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-GAL-5, DES-HOM-1, DES-HOM-2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-ORG-2, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-GAL-5, DES-HOM-1, DES-HOM-2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-ORG-1, DES-ORG-2, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;

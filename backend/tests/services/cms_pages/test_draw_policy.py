@@ -138,7 +138,7 @@ def test_typed_conditional_fields_and_shadowed_home(db, operator_client):
 @pytest.mark.parametrize("template", ["content", "contact", "home"])
 def test_saved_typed_section_round_trip(db, admin_client, template):
     """DES-ORG-4: the owner's PATCH may keep a stored grid, form or hero, not edit it."""
-    pages = ROOT / "frontend/tests/features/pages/admin/legacy-pages.json"
+    pages = ROOT / "frontend/tests/admin/pages/admin/legacy-pages.json"
     content = json.loads(pages.read_bytes())[template]
     row = seed_page_row(db, "/" if template == "home" else "/words", template=template, content_json=deepcopy(content))
     url = f"{URL}/{row.id}"

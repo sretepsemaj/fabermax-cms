@@ -1,0 +1,72 @@
+---
+import Layout from '../../../layouts/BaseLayout.astro';
+
+import { loadAdminSiteConfig } from './ssr';
+import { getAdminReadyPalettes, getAdminStyleGuide } from './api';
+import type { ReadyPalette } from '../core/types';
+import { loadAdminContext } from '../../../lib/admin/context';
+import { resolveAdminNotice } from '../../../lib/admin/actionMessages';
+
+import AdminPageHeader from '../../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../../components/admin/layout/PageShell.astro';
+import AdminAlert from '../../../components/admin/alerts/Alert.astro';
+import SiteConfigSection from './components/SitePage.astro';
+import StyleGuideCard from './components/StyleGuideCard.astro';
+
+const { apiBaseUrl, headers, t } = await loadAdminContext(Astro, [
+	'admin/index/header',
+	'admin/site_config/header',
+	'admin/site_config/branding',
+	'admin/site_config/typography',
+	'admin/site_config/theme',
+	'admin/site_config/components',
+	'admin/site_config/seo',
+	'admin/site_config/actions',
+	'admin/site_config/style_guide',
+]);
+const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
+
+const site = await loadAdminSiteConfig(Astro);
+let readyPalettes: ReadyPalette[] = [];
+try {
+	readyPalettes = await getAdminReadyPalettes({ apiBaseUrl, headers });
+} catch {
+	// The palette card still works without them; only the ready palettes are left out.
+	readyPalettes = [];
+}
+let styleGuide: string | null = null;
+try {
+	styleGuide = await getAdminStyleGuide({ apiBaseUrl, headers });
+} catch {
+	// The rest of the settings still work; the style guide card stays hidden.
+	styleGuide = null;
+}
+---
+
+<Layout title={t('admin.site_config.header.page_title', 'Admin Site Identity & Theme')}>
+	<AdminPageShell width="content">
+		<AdminPageHeader
+			t={t}
+			title={t('admin.site_config.header.title', 'Admin: Site Identity & Theme')}
+			backHref="/admin"
+			backLabel={t('admin.site_config.header.back', 'Back')}
+			description={t('admin.site_config.header.description', 'Edit the public identity, logo, branding, theme defaults, and SEO defaults.')}
+		/>
+
+		{errorMessage && (
+			<AdminAlert variant="error">
+				{errorMessage}
+			</AdminAlert>
+		)}
+
+		{!errorMessage && statusMessage && (
+			<AdminAlert variant="success">
+				{statusMessage}
+			</AdminAlert>
+		)}
+
+		<SiteConfigSection site={site} readyPalettes={readyPalettes} t={t} />
+
+		{styleGuide !== null ? <StyleGuideCard styleGuide={styleGuide} t={t} /> : null}
+	</AdminPageShell>
+</Layout>

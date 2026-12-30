@@ -26,4 +26,4 @@ Astro maps these files to `/admin` screens, actions and redirects.
 | [site.astro](site.astro) | DES-SET-3..4 | Site identity, look, palette, lettering and search settings. |
 | [sites.astro](sites.astro) | — | List accessible sites and create demo links. |
 
-Editing routes load feature data and compose the screen in `BaseLayout`; Preview calls `pictureFirstResponse` and isolates the result inside `AdminFrame`.
+These routes connect requests to [admin groups](../../admin/README.md). Routes pass redirects and other responses back to Astro; screen components own the layouts and forms.

@@ -1,4 +1,4 @@
-import type { SiteConfig } from '../../../features/siteConfig/core/types.ts';
+import type { SiteConfig } from '../../../admin/site-settings/core/types.ts';
 import type { SkinSite } from '../../style/index.ts';
 import { nonblank } from '../../read/page-photos.ts';
 import { escape } from '../escape.ts';

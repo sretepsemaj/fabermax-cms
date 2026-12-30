@@ -1,0 +1,39 @@
+---
+import Layout from '../../../../layouts/BaseLayout.astro';
+
+import { mediaCategoryOptions, mediaCollectionOptionsFromPages } from '../../core/collections';
+import { loadAdminImages } from './ssr';
+import { loadAdminPages } from '../../../pages/admin/ssr';
+import { filterLibrary, libraryFiltersFromUrl } from './libraryFilter';
+import ImageMediaPage from './components/ImageMediaPage.astro';
+import { loadAdminContext } from '../../../../lib/admin/context';
+
+const requestedMediaRole = Astro.url.searchParams.get('media_role')?.trim() ?? '';
+const { profile: siteProfile, t, tf } = await loadAdminContext(Astro, ['admin/index/header', 'admin/media/images']);
+const defaultMediaRole = 'media_image';
+const mediaRole = requestedMediaRole || defaultMediaRole;
+const pages = await loadAdminPages(Astro);
+const collectionOptions = mediaCollectionOptionsFromPages(pages);
+const initialItems = await loadAdminImages(Astro, { media_role: mediaRole });
+// Categories come from gallery pieces, whichever list is shown below.
+const pieces = mediaRole === 'media_image' ? initialItems : await loadAdminImages(Astro, { media_role: 'media_image' });
+const categoryOptions = mediaCategoryOptions(pages, pieces);
+// Gallery page and category narrow gallery pieces only.
+const urlFilters = libraryFiltersFromUrl(Astro.url);
+const filters = mediaRole === 'media_image' ? urlFilters : { ...urlFilters, collection: '', category: '' };
+const items = filterLibrary(initialItems, filters);
+---
+
+<Layout title={t('admin.media.images.page_title', 'Admin Image Media')}>
+	<ImageMediaPage
+		items={items}
+		total={initialItems.length}
+		filters={filters}
+		mediaRole={mediaRole}
+		collectionOptions={collectionOptions}
+		categoryOptions={categoryOptions}
+		siteProfile={siteProfile ?? undefined}
+		t={t}
+		tf={tf}
+	/>
+</Layout>

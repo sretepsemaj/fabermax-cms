@@ -1,0 +1,156 @@
+---
+import AdminAlert from '../../../../../components/admin/alerts/Alert.astro';
+import AdminCard from '../../../../../components/admin/cards/Card.astro';
+import PageSettingsSection from './PageSettingsSection.astro';
+import type { MenuParentChoice } from '../../menuParents';
+import type { SlotLayoutChoice } from '../../../sections/core/slotSection';
+import PageSeoSection from './PageSeoSection.astro';
+import PageContentSection from './PageContentSection.astro';
+import PageEditorActions from './PageEditorActions.astro';
+import ImagesSeoEditor from '../../../templates/media/admin/seoEditor.astro';
+import { storyPalette } from '../../../../site-settings/core/storyPalette';
+import { loadAdminSiteConfig } from '../../../../site-settings/admin/ssr';
+import { editorDrawingNotice } from '../../ssr/drawing';
+
+import type { AdminMediaImageItem } from '../../../../media/core/types';
+import type { MediaCollectionOption } from '../../../../media/core/collections';
+import type { SiteProfile } from '../../../../site-profile/core/types';
+import type { CmsPageTemplateMetadata } from '../../../core/types';
+import type { AdminPage } from '../../types';
+
+type Props = {
+	page: AdminPage;
+	templateMeta: CmsPageTemplateMetadata;
+	templateLabel: string;
+	selectedContent: Record<string, unknown>;
+	normalizedPath: string;
+	reservedPathReason?: string;
+	images: AdminMediaImageItem[];
+	collectionOptions?: MediaCollectionOption[];
+	menuParents: MenuParentChoice;
+	canEditLayouts?: boolean;
+	slotLayouts?: SlotLayoutChoice[];
+	// The site's pages, for the link picker.
+	sitePages?: { path: string; title: string }[];
+	siteProfile?: SiteProfile;
+	statusMessage?: string;
+	errorMessage?: string;
+	t: (key: string, fallback: string) => string;
+};
+
+const {
+	page,
+	templateMeta,
+	selectedContent,
+	normalizedPath,
+	reservedPathReason = '',
+	images,
+	collectionOptions = [],
+	menuParents,
+	canEditLayouts = false,
+	slotLayouts = [],
+	sitePages = [],
+	siteProfile,
+	statusMessage = '',
+	errorMessage = '',
+	t,
+} = Astro.props;
+// @clause DES-TTL-1 — resolve once here, with the real request/cookies.
+const siteConfig = await loadAdminSiteConfig(Astro).catch(() => null);
+// Keep the existing eligibility of the separate page assistant. It no longer
+// hands requests off to a section builder or changes which controls are drawn.
+const offerPageAssistant = canEditLayouts && siteConfig?.identity.page_design !== 'picture_first';
+const usesPageSectionsTemplate = page.template === 'home' || page.template === 'content' || page.template === 'contact';
+// @clause DES-ALL-2 — saved public-equivalent inputs, not picker rows or thumbnails.
+const drawingNotice = await editorDrawingNotice(Astro, siteConfig, page, slotLayouts);
+
+---
+
+{errorMessage && (
+	<AdminAlert variant="error">
+		{errorMessage}
+	</AdminAlert>
+)}
+
+{!errorMessage && statusMessage && (
+	<AdminAlert variant="success">
+		{statusMessage}
+	</AdminAlert>
+)}
+
+{drawingNotice && (
+	<AdminAlert variant="error">
+		<p>{drawingNotice.message}</p>
+		{drawingNotice.drawnAt ? (
+			<p>Visitors are seeing the version from <time datetime={drawingNotice.drawnAt}>{new Date(drawingNotice.drawnAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'long', timeZone: 'UTC' })}</time></p>
+		) : (
+			<p>Visitors get 'Page not found' until this is fixed</p>
+		)}
+		<details class="mt-2 text-xs">
+			<summary class="cursor-pointer">Technical details</summary>
+			<p class="break-words">{drawingNotice.technical}</p>
+		</details>
+	</AdminAlert>
+)}
+
+<form
+	class="grid gap-6"
+	method="POST"
+	action="/admin/action/pages/update"
+	data-story-palette={['content', 'contact'].includes(page.template) ? JSON.stringify(storyPalette(siteConfig)) : undefined}
+	data-image-template-editor={page.template === 'media' ? '' : undefined}
+	data-picture-first="true"
+>
+	<input type="hidden" name="id" value={page.id} />
+
+
+	{usesPageSectionsTemplate ? (
+		<PageContentSection
+			page={page}
+			templateMeta={templateMeta}
+			selectedContent={selectedContent}
+			pictureFirst
+			images={images}
+			collectionOptions={collectionOptions}
+			siteProfile={siteProfile}
+			canEditLayouts={offerPageAssistant}
+			slotLayouts={slotLayouts}
+			sitePages={sitePages}
+			t={t}
+		/>
+	) : (
+		<AdminCard>
+			<PageContentSection
+				page={page}
+				templateMeta={templateMeta}
+				selectedContent={selectedContent}
+				pictureFirst
+				images={images}
+				collectionOptions={collectionOptions}
+				siteProfile={siteProfile}
+				t={t}
+			/>
+		</AdminCard>
+	)}
+
+	<AdminCard>
+		<PageSettingsSection
+			pictureFirst
+			page={page}
+			normalizedPath={normalizedPath}
+			reservedPathReason={reservedPathReason}
+			menuParents={menuParents}
+			t={t}
+		/>
+	</AdminCard>
+
+	<AdminCard>
+		{page.template === 'media' ? (
+			<ImagesSeoEditor page={page} t={t} />
+		) : (
+			<PageSeoSection page={page} t={t} />
+		)}
+	</AdminCard>
+
+	<PageEditorActions t={t} />
+</form>

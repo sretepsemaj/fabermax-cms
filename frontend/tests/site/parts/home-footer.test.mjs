@@ -28,7 +28,7 @@ function fixture(kind, look, mode) {
 async function collect() {
   const h = await start(false), drawings = new Map();
   try {
-    const {drawPictureFirstExport,requiredPictureFirstPaths} = await h.load('src/features/export/pictureFirst.ts');
+    const {drawPictureFirstExport,requiredPictureFirstPaths} = await h.load('src/admin/publish/pictureFirst.ts');
     for (const look of ['own','picture_first']) for (const kind of ['Mary','featured','own','doors']) {
       for (const mode of kind === 'Mary' ? ['absent','full'] : ['absent','partial','full','disabled','name','logo']) {
         const d = fixture(kind,look,mode), docs = new Map();

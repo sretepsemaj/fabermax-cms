@@ -62,7 +62,7 @@ def issues_from_build_output(output: str) -> list[ExportIssue]:
 def _run_checker(*, frontend: Path, snapshot_dir: Path, base_path: str, public_site_url: str,
                  include_html: bool = False) -> object:
     result = subprocess.run(
-        ["node", str(frontend / "src/features/export/checkPictureFirst.mjs"), str(snapshot_dir),
+        ["node", str(frontend / "src/admin/publish/checkPictureFirst.mjs"), str(snapshot_dir),
          *(["--include-html"] if include_html else [])],
         cwd=frontend,
         env={**os.environ, "CMS_EXPORT_SNAPSHOT_DIR": str(snapshot_dir), "CMS_LOCAL_DEMO": "false",

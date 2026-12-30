@@ -11,7 +11,7 @@ export async function documents(data, check) {
     const load = path => server.ssrLoadModule('/src/'+path+'.ts');
     const {renderSitePage} = await load('site/route');
     const {renderNotFound} = await load('site/page-kinds/not-found');
-    const {drawPictureFirstExport,requiredPictureFirstPaths} = await load('features/export/pictureFirst');
+    const {drawPictureFirstExport,requiredPictureFirstPaths} = await load('admin/publish/pictureFirst');
     const href = p => '/folio'+p;
     for (const mode of ['featured','own','grid']) {
       const s = structuredClone(data);

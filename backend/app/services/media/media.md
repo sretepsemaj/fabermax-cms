@@ -29,11 +29,11 @@ admin picture card beside Price and shown on the picture's public page when set.
 
 Status: Planned · Partial evidence: implementation and focused checks passing.
 Implemented in `backend/app/models/media.py`, `backend/app/schemas/media.py`,
-`frontend/src/features/media/images/admin/components/edit/LibraryFields.astro`,
-`frontend/src/features/media/images/public/components/PieceDetail.astro`
+`frontend/src/admin/media/images/admin/components/edit/LibraryFields.astro`,
+`frontend/src/site/page-kinds/media/index.ts`
 Focused verification: `backend/tests/services/media/test_piece_details.py`,
-`backend/tests/services/media/test_size_migration.py`, `frontend/src/features/media/tests/size.cjs`
-(API, migration and frontend mapping/wiring checks; rendering reviewed).
+`backend/tests/services/media/test_size_migration.py`, `frontend/tests/site/read/cms.test.ts`
+(API, migration and frontend mapping checks).
 
 ### MED-SQS-1
 
@@ -58,5 +58,4 @@ against saved gallery JSON. Inspect the JSON report before adding `--apply`; app
 all matched changes together. No site is created and no network requests are made.
 
 Focused checks: from `backend/`, run pytest on the three test files above; from the root,
-run `node frontend/src/features/media/tests/size.cjs`. The frontend script checks real normalization,
-image mapping and export reading plus conditional component/save wiring, not browser layout.
+run `node --test frontend/tests/site/read/cms.test.ts` for the frontend picture mapping.
