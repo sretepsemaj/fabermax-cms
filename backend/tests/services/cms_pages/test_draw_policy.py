@@ -226,8 +226,9 @@ def test_legacy_choices_cannot_be_duplicated_or_newly_shadowed(db, operator_clie
         candidate["sections"].append(extra)
         assert operator_client.patch(url, json={"content": candidate}).status_code == 422
     # No explicit new content: the destination template still sees raw stored values.
-    text = create_page(operator_client, payload("content", slot("text", {"body": "Text"})))
-    assert operator_client.patch(f"{URL}/{text['id']}", json={"template": "home", "path": "/"}).status_code == 422
+    # (A words section would now make a words-only Home, DES-HOM-4; a story picture cannot go on Home.)
+    story = create_page(operator_client, payload("content", slot("feature_split", {"title": "Story", "story": "Text", "photo": PHOTO})))
+    assert operator_client.patch(f"{URL}/{story['id']}", json={"template": "home", "path": "/"}).status_code == 422
 
 
 @pytest.mark.parametrize("layout,field,values", [

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, StrictBool, field_validator
 
 from ._anchors import check_anchors
 from ._common import SectionAction, SectionBase, SectionImage, StrictModel
@@ -50,6 +50,9 @@ HomeSection = Annotated[HomeHeroSection | HomeImageLinkTextSection | SlotSection
 class HomePageContent(StrictModel):
     schema_: Literal["page.sections.v1"] = Field(alias="schema")
     sections: list[HomeSection]
+    # A words-only Home is drawn as a story page and may hide its title like one (DES-HOM-4);
+    # the draw policy refuses it on a picture Home.
+    show_page_header: StrictBool = True
 
     @field_validator("sections")
     @classmethod

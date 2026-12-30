@@ -35,7 +35,7 @@ every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 | [Contact section](#contact-section) | DES-CON-1, DES-CON-2, DES-CON-3 | 2 Current, 1 Planned |
 | [Picture First everywhere](#picture-first-everywhere) | DES-ORD-1, DES-ALL-1, DES-ALL-2, DES-ALL-3, DES-ALL-4, DES-TPL-6 | 5 Current, 1 Planned |
 | [Page title](#page-title) | DES-TTL-1 | 1 Current |
-| [Moved sites](#moved-sites) | DES-HOM-1, DES-HOM-2, DES-GAL-1, DES-GAL-2 | 4 Current |
+| [Moved sites](#moved-sites) | DES-HOM-1, DES-HOM-2, DES-HOM-4, DES-GAL-1, DES-GAL-2 | 5 Current |
 | [Links in text](#links-in-text) | DES-LNK-1 | 1 Current |
 | [All pictures](#all-pictures) | DES-GAL-3, DES-GAL-4, DES-GAL-5 | 3 Current |
 | [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
@@ -753,6 +753,23 @@ For Joyce this gives the necklace, "Joyce Robins Jewelry", with "See the jewelry
 Mary Silverwood Estate" leading to `https://www.marysilverwood.com`.
 
 Status: Current · Implemented by: `frontend/src/site/page-kinds/home/doors.ts` `homeDoors`, `renderDoorways`; `frontend/src/site/route.ts` `renderSitePage`; `frontend/src/site/draws.ts` `sectionDraws`, `projectSection`; backend/app/cms/slot_layouts/templates/showcase/doorways.py (DOORWAYS); backend/app/schemas/page_content/slot_section.py (check_doors); backend/app/services/cms_pages/_draw_policy.py (check_draw_policy_db); frontend/src/admin/pages/sections/admin/editor/slot.ts and drawPolicy.ts (recursive controls and capacity); frontend/src/admin/publish/pictureFirst.ts (drawPictureFirstExport) · Spans: `backend/app/cms`, `backend/app/schemas/page_content`, `backend/app/services/cms_pages`, `frontend/src/admin/pages`, `frontend/src/admin/publish` · Verified by: `frontend/tests/site/doorways-grid.test.mjs` (strict public data and empty selection, one/three doors without JavaScript, two/four doors and gallery grids at all five exact screens with both motion and JavaScript settings, default/own look with loaded local Ubuntu, whole pictures, order, equal heights, links and overflow, actual prefixed export drawing); `frontend/tests/admin/pages/admin/doorways-grid-editor.test.mjs` (real compiled Home editor and picture chooser, two/four doors, every field, reorder/remove, action and saved reload); backend/tests/services/cms_pages/test_doorways_grid.py (HTTP and direct service saves, atomic refusals, bounds, nested unknown fields, unsafe destinations, duplicate sections and tenant ownership).
+
+### DES-HOM-4
+
+**Home can be words only.**
+A Home that holds a words section MAY be made only of words, with no pictures; Picture First MUST
+then draw it as it draws a story page (DES-ALL-1): its words and call-to-action sections in their
+saved order, with the site's header and footer, and its title shown or hidden by the same page
+setting a story page has. The backend MUST save such a Home under the story page rules, so its
+buttons may lead to an email address or another website, and it cannot also hold doors (DES-HOM-2)
+or its own pictures (DES-HOM-1). A Home without a words section is drawn and checked exactly as
+before.
+
+*Why:* FaberMax's own site, the default site at cms.fabermax.com, is words only: what FaberMax is,
+how it works and its pricing, with an email button to ask for an invite. A picture Home has no
+place for its words, so its Home answered 404 once Classic was removed.
+
+Status: Current · Implemented by: `frontend/src/site/route.ts` `wordsOnlyHome`, `renderSitePage`; backend/app/services/cms_pages/_draw_policy.py (words_only_home, check_draw_policy_db); backend/app/schemas/page_content/home.py (HomePageContent.show_page_header); backend/app/utils/scripts/apply_site_content.py (slot section buttons, show_page_header); ops/sites/fabermax.json · Spans: `backend/app/services/cms_pages`, `backend/app/schemas/page_content`, `backend/app/utils/scripts`, `ops/sites` · Verified by: `frontend/tests/site/home-words.test.ts` (every page of ops/sites/fabermax.json drawn with every heading, paragraph, button and address; hidden and shown title; a Home without a words section is still a picture Home; no doors beside words); backend/tests/services/cms_pages/test_words_only_home.py (story sections, email button and hidden title saved; strip and doors refused beside words; picture Home rules unchanged); backend/tests/utils/scripts/test_apply_site_content.py (the live file saves for real, with the invite address filled in); backend/tests/services/cms_pages/test_draw_policy.py (a story picture still cannot become Home); `frontend/tests/site/mary-fingerprint.test.mjs` (Mary's Home unchanged).
 
 ### DES-GAL-1
 
