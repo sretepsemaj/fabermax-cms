@@ -6,7 +6,7 @@ status: current
 
 # Local own-look fonts
 
-Authoritative catalogue: `frontend/src/designs/picture-first/fonts.json`; portable wrapper:
+Authoritative catalogue: `frontend/src/site/fonts.json`; portable wrapper:
 `fonts.ts`. Each face records its original source URL, basename, weight, format and upstream
 Unicode range. Acquired on 2026-12-15 from each family's Google CSS2 stylesheet with a modern
 browser User-Agent, then its latin and latin-ext fonts.gstatic.com files. No conversion,
