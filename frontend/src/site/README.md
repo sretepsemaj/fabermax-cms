@@ -13,7 +13,7 @@ Picture First takes CMS records and draws complete HTML without fetching pages o
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
-| [route.ts](route.ts) | Current | DES-ADM-1, DES-ADM-4, DES-ALL-2..3, DES-CON-2, DES-GAL-1..3, DES-GAL-5, DES-HOM-1..2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-ONE-1, DES-ONE-3..4, DES-ORG-1..2, DES-ORG-5, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1 | Match an address to Home, content, gallery, grid or picture; return HTML, a missing result or a drawing failure. |
+| [route.ts](route.ts) | Current | DES-ADM-1, DES-ADM-4, DES-ALL-2..3, DES-CON-2, DES-GAL-1..3, DES-GAL-5, DES-HOM-1..2, DES-HOM-4, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-ONE-1, DES-ONE-3..4, DES-ORG-1..2, DES-ORG-5, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1 | Match an address to Home, content, gallery, grid or picture; return HTML, a missing result or a drawing failure. |
 | [designs.md](designs.md) | Current | DES | Rules for the visitor drawing, the admin controls that affect it, and frontend organization. |
 | [read/](read/README.md) | Current | DES | Convert CMS records to drawing types for the router and renderers. |
 | [public-head.ts](public-head.ts) | Current | — | Choose search and share metadata, including picture details and the caller’s canonical address. |
