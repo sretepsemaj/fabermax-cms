@@ -5,7 +5,7 @@ from pathlib import Path
 
 def sync_fonts(*, write: bool = False) -> None:
     here = Path(__file__).resolve().parent
-    source = here.parents[3] / "frontend/src/designs/picture-first/fonts.json"
+    source = here.parents[3] / "frontend/src/site/fonts.json"
     target = here / "fonts.json"
     if write:
         target.write_bytes(source.read_bytes())

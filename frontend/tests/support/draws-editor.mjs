@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import * as pw from 'playwright';
 import { createServer } from 'vite';
-import { bounded } from '../designs/picture-first/screens/screen-helper.ts';
+import { bounded } from '../site/screens/screen-helper.ts';
 
-export async function withDrawsEditor(fixture, run, { styled = false, prepare, siteConfig = {} } = {}) {
+export async function withDrawsEditor(fixture, run, { styled = false, mediaFixtures, siteConfig = {}, initialPages = {} } = {}) {
   const tmp = mkdtempSync('/tmp/draws-editor-'), root = join(tmp, 'frontend'), backend = join(tmp, 'backend');
   const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', HOME: join(tmp, 'home'), XDG_CACHE_HOME: join(tmp, 'cache'), VITE_CACHE_DIR: join(tmp, 'cache/vite'), PYTHONPATH: backend };
   const state = {}; globalThis.__drawEditor = state;
@@ -18,14 +18,14 @@ export async function withDrawsEditor(fixture, run, { styled = false, prepare, s
     cpSync(new URL('../../../backend/app', import.meta.url), join(backend, 'app'), {recursive:true});
     mkdirSync(env.HOME); mkdirSync(join(root, '.offer-src/pages'), {recursive:true});
     cpSync(fixture, join(root, '.offer-src/pages/[case].astro'));
-    prepare?.(root);
+    if (mediaFixtures) cpSync(mediaFixtures, join(root, '.empty/media'), {recursive:true});
     const exported = spawnSync('python', ['-c', `from dataclasses import asdict\nimport json\nfrom app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS\nfrom app.cms.slot_layouts.html import compile_layout\nprint(json.dumps([{**asdict(l),'slots':compile_layout(l.source).slots} for l in BUILTIN_LAYOUTS.values()]))`], {cwd:backend, env, encoding:'utf8', timeout:15000});
     assert.equal(exported.status, 0, exported.stderr);
     const layouts = JSON.parse(exported.stdout);
     writeFileSync(join(root, '.offer-src/layouts.json'), exported.stdout);
     writeFileSync(join(root, '.offer-src/settings.ts'), `import {readFileSync} from 'node:fs';const seen=new Set();export async function loadAdminSiteConfig(Astro){if(!(Astro.request instanceof Request))throw Error('Real request required');const p=Astro.url.pathname;if(seen.has(p))throw Error('Loaded twice');seen.add(p);const site=JSON.parse(readFileSync('.offer-src/site.json','utf8'));return {...site,identity:{...site.identity,site_name:'Offline',page_design:p.startsWith('/pf-')?'picture_first':'classic'},seo_defaults:{}};}`);
-    writeFileSync(join(root, '.offer.config.mjs'), `import {resolve,dirname} from 'node:path';import tailwind from '@tailwindcss/vite';const target=resolve('src/features/siteConfig/admin/ssr');export default {output:'static',srcDir:'.offer-src',publicDir:'.empty',outDir:'.offer-dist',vite:{cacheDir:${JSON.stringify(env.VITE_CACHE_DIR)},plugins:[${styled ? 'tailwind(),' : ''}{name:'offline-settings',enforce:'pre',resolveId(id,importer){if(importer&&(id.startsWith('.')||id.startsWith('/'))&&resolve(dirname(importer.split('?')[0]),id).replace(/\\.ts$/,'')===target)return resolve('.offer-src/settings.ts');}}]}};`);
-    const persisted = {};
+    writeFileSync(join(root, '.offer.config.mjs'), `import {resolve,dirname} from 'node:path';import tailwind from '@tailwindcss/vite';const target=resolve('src/admin/site-settings/admin/ssr');export default {output:'static',srcDir:'.offer-src',publicDir:'.empty',outDir:'.offer-dist',vite:{cacheDir:${JSON.stringify(env.VITE_CACHE_DIR)},plugins:[${styled ? 'tailwind(),' : ''}{name:'offline-settings',enforce:'pre',resolveId(id,importer){if(importer&&(id.startsWith('.')||id.startsWith('/'))&&resolve(dirname(importer.split('?')[0]),id).replace(/\\.ts$/,'')===target)return resolve('.offer-src/settings.ts');}}]}};`);
+    const persisted = structuredClone(initialPages);
     const buildEditor = () => {
       writeFileSync(join(root, '.offer-src/site.json'), JSON.stringify(siteConfig));
       writeFileSync(join(root, '.offer-src/dropdown.json'), JSON.stringify(persisted));
@@ -34,7 +34,7 @@ export async function withDrawsEditor(fixture, run, { styled = false, prepare, s
       assert.ifError(build.error); assert.equal(build.status, 0, build.stdout + build.stderr);
     };
     buildEditor();
-    const api = join(root, 'src/features/pages/admin/api');
+    const api = join(root, 'src/admin/pages/admin/api');
     vite = await bounded(createServer({root, configFile:false, envFile:false, cacheDir:join(tmp,'action-cache'), logLevel:'error', server:{middlewareMode:true, watch:null, ws:false, hmr:false}, plugins:[{
       name:'offline-api', enforce:'pre', resolveId(id, importer) {
         if (importer && id.startsWith('.') && resolve(dirname(importer),id).replace(/\.ts$/,'') === api) return '\0page-api';

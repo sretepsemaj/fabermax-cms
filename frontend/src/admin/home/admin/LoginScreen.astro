@@ -1,0 +1,78 @@
+---
+import AdminAlert from '../../../components/admin/alerts/Alert.astro';
+import AdminCard from '../../../components/admin/cards/Card.astro';
+import AdminField from '../../../components/admin/fields/Field.astro';
+import AdminInput from '../../../components/admin/fields/Input.astro';
+import AdminPageHeader from '../../../components/admin/layout/PageHeader.astro';
+import AdminPageShell from '../../../components/admin/layout/PageShell.astro';
+import Button from '../../../components/ui/Button.astro';
+import Layout from '../../../layouts/AdminFrame.astro';
+import { resolveAdminNotice } from '../../../lib/admin/actionMessages';
+import { loadAdminContext } from '../../../lib/admin/context';
+
+const { t } = await loadAdminContext(Astro, [
+	'admin/auth', 'admin/index/actions',
+]);
+const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
+---
+
+<Layout mark={t('admin.index.actions.brand', 'FaberMax')} title={t('admin.auth.page_title', 'Admin Auth')}>
+	<AdminPageShell width="form">
+		<AdminPageHeader
+			preLogin
+			t={t}
+			title={t('admin.auth.header.title', 'Admin: Auth')}
+			backHref="/admin"
+			backLabel={t('admin.auth.header.back', 'Back')}
+			description={t('admin.auth.description', 'Sign in to access admin pages.')}
+		/>
+
+		{statusMessage ? (
+			<AdminAlert variant="success">
+				{statusMessage}
+			</AdminAlert>
+		) : null}
+
+		{errorMessage ? (
+			<AdminAlert variant="error">
+				{errorMessage}
+			</AdminAlert>
+		) : null}
+
+		<form autocomplete="off" method="POST" action="/admin/action/auth/login">
+			<AdminCard class="grid gap-4">
+				<AdminField label={t('admin.auth.email', 'Email')} forId="email">
+					<AdminInput
+						type="email"
+						id="email"
+						name="email"
+						placeholder={t('admin.auth.email_placeholder', 'Enter email')}
+						required
+					/>
+				</AdminField>
+
+				<AdminField label={t('admin.auth.password', 'Password')} forId="password">
+					<AdminInput
+						type="password"
+						id="password"
+						name="password"
+						placeholder={t('admin.auth.password_placeholder', 'Enter password')}
+						required
+					/>
+				</AdminField>
+
+				<div class="flex flex-wrap items-center gap-3">
+					<Button type="submit">
+						{t('admin.auth.sign_in', 'Sign in')}
+					</Button>
+					<span class="text-sm text-[var(--site-color-text-muted)]">
+						{t('admin.auth.no_account', 'Have an invite?')}
+					</span>
+					<Button href="/admin/signup" variant="text" tone="neutral">
+						{t('admin.auth.signup_link', 'Create invited account')}
+					</Button>
+				</div>
+			</AdminCard>
+		</form>
+	</AdminPageShell>
+</Layout>

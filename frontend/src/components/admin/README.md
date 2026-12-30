@@ -6,6 +6,14 @@ status: current
 
 # Shared admin UI
 
-`layout/` contains PageShell, sections and PageHeader. PageHeader places a real new-tab View site link beside the title and leaves room for Back. Callers pass the translator with the `admin/index/header` namespace; the default destination is Home. The saved-page editor supplies its page-specific destination. Login and signup pass `preLogin` to omit the action.
+Shared Astro components give admin screens the same controls and page structure.
 
-`actions/`, `alerts/`, `cards/` and `fields/` provide controls and presentation shared by the editors. On authenticated screens the enclosing layout sets fixed theme variables; a control's value still comes from the real site.
+| Entry | Clauses | Purpose |
+|---|---|---|
+| [actions/](actions/) | — | Action rows and save bars. |
+| [alerts/](alerts/) | — | Notice and error panels. |
+| [cards/](cards/) | — | Card container for groups of settings. |
+| [fields/](fields/) | — | Labelled fields, inputs, selects, text areas and toggles. |
+| [layout/](layout/) | DES-ADM-2 | Page shell, heading with View site, sections and fold controls. |
+
+Admin routes compose page shells and headings; feature forms import the field, card and action components.

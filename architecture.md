@@ -17,8 +17,10 @@ in [CLAUDE.md](CLAUDE.md); new work is documented in the source roots named in
 |---|---|
 | `backend/app/` | FastAPI backend: models, schemas, services, endpoints |
 | `backend/tests/` | Backend pytest suite, mirroring `backend/app/` |
-| `frontend/src/` | Astro admin and public pages |
-| `frontend/src/designs/` | Five-screen page designs (documented source root) |
+| `frontend/src/pages/` | Astro addresses for the admin and public site |
+| `frontend/src/admin/` | Owner and operator screens, CMS readers and publish adapters, grouped by Home tile |
+| `frontend/src/admin/home/` | Home screen and tile definitions (documented source root) |
+| `frontend/src/site/` | The visitor site drawing, Picture First (documented source root) |
 | `frontend/tests/` | Tests of the documented source roots |
 | `ops/` | Live operations runbook and scripts |
 
@@ -30,5 +32,5 @@ in [CLAUDE.md](CLAUDE.md); new work is documented in the source roots named in
 | `ARCH` | Layout and rules (this document) |
 | `TST` | [Testing policy](TESTING.md) |
 | `MED` | [Picture details](backend/app/services/media/media.md) |
-| `DES` | [Five-screen page designs](frontend/src/designs/designs.md) |
+| `DES` | [The visitor site drawing](frontend/src/site/designs.md) |
 | `IMP` | [Moving a site into FaberMax](backend/app/services/site_import/site-import.md) |

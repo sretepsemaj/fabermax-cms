@@ -10,7 +10,7 @@ from app.schemas.site_config import SiteTheme
 
 from .family import DesignFamily, FooterDesign
 
-# Font keys the frontend knows (features/siteConfig/core/theme/fonts.ts); each loads its web font.
+# Font keys the frontend knows (admin/site-settings/core/theme/fonts.ts); each loads its web font.
 SERIF = "cormorant"
 SANS = "jost"
 

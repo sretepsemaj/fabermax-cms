@@ -1,39 +1,9 @@
 ---
-import Layout from '../../../../layouts/BaseLayout.astro';
-
-import { mediaCategoryOptions, mediaCollectionOptionsFromPages } from '../../../../features/media/core/collections';
-import { loadAdminImage, loadAdminImages } from '../../../../features/media/images/admin/ssr';
-import { loadAdminPages } from '../../../../features/pages/admin/ssr';
-import { requireAdminOrRedirect } from '../../../../features/pages/admin/ssr';
-import EditImageMediaPage from '../../../../features/media/images/admin/components/EditImageMediaPage.astro';
-import { loadAdminContext } from '../../../../lib/admin/context';
-
+import Screen from '../../../../admin/media/images/admin/ImageEditorScreen.astro';
+import { requireAdminOrRedirect } from '../../../../admin/pages/admin/ssr';
 export const prerender = false;
 
 const redirect = await requireAdminOrRedirect(Astro);
 if (redirect) return redirect;
-
-const fileKey = Astro.url.searchParams.get('file_key')?.trim() ?? Astro.url.searchParams.get('file_base')?.trim() ?? '';
-
-let item = null;
-const { profile: siteProfile, t } = await loadAdminContext(Astro, ['admin/index/header', 'admin/media/image_edit']);
-const pages = await loadAdminPages(Astro);
-const collectionOptions = mediaCollectionOptionsFromPages(pages);
-const categoryOptions = mediaCategoryOptions(pages, await loadAdminImages(Astro, { media_role: 'media_image' }).catch(() => []));
-try {
-	if (fileKey) {
-		item = await loadAdminImage(Astro, fileKey);
-	}
-} catch {
-	item = null;
-}
-
-const pageTitle = item?.title ? String(item.title) : t('admin.media.image_edit.page_title', 'Admin: Edit Image Media');
-const cacheBust = item?.updated_at
-	? `?v=${encodeURIComponent(String(item.updated_at))}`
-	: '';
 ---
-
-<Layout title={pageTitle}>
-	<EditImageMediaPage item={item} fileKey={fileKey} cacheBust={cacheBust} collectionOptions={collectionOptions} categoryOptions={categoryOptions} siteProfile={siteProfile ?? undefined} t={t} />
-</Layout>
+<Screen />

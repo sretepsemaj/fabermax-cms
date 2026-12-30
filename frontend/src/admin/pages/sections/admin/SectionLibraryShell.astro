@@ -1,0 +1,35 @@
+---
+import AdminCard from '../../../../components/admin/cards/Card.astro';
+import AdminField from '../../../../components/admin/fields/Field.astro';
+import AdminSelect from '../../../../components/admin/fields/Select.astro';
+import AdminSection from '../../../../components/admin/layout/Section.astro';
+import Button from '../../../../components/ui/Button.astro';
+
+import { sectionDraws } from '../../../../site/draws';
+import type { PageSectionRegistry } from '../core/types';
+type Props = { registry: PageSectionRegistry; hasTemplates?: boolean; template: string };
+const { registry, hasTemplates = false, template } = Astro.props as Props;
+const definitions = Object.values(registry);
+---
+<AdminCard as="section" data-section-picker-card>
+	<AdminSection
+		collapsible
+		open
+		cardKey="add-section"
+		summary="Below the section you have open, or at the end"
+		title="Add a section"
+		description="Choose what the new section should do; it is added below the section you have open, or at the end of the page."
+	>
+		<div class="grid gap-4">
+			<div class="grid gap-4 md:grid-cols-2">
+				<AdminField label="Template" forId="sectionTemplateSelect">
+					<AdminSelect id="sectionTemplateSelect" includeName={false} data-template-select>
+						{!hasTemplates && definitions.filter(entry => sectionDraws(template, entry.type, entry.defaultLayout)).map((definition) => <option value={`type:${definition.type}`}>{definition.label}</option>)}
+					</AdminSelect>
+				</AdminField>
+			</div>
+			<div class="grid gap-1 rounded-[var(--site-radius-card)] border border-[var(--admin-color-field-border)] bg-[var(--admin-color-field-bg)] p-3 text-sm" data-template-info aria-live="polite"></div>
+			<Button type="button" class="w-fit" data-add-page-section>Add section</Button>
+		</div>
+	</AdminSection>
+</AdminCard>

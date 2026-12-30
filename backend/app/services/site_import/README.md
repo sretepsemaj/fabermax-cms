@@ -105,11 +105,9 @@ sheets. Missing saved resources refuse without network fallback or settings chan
 media, redirect, menu, SEO, organizer or whole-site gate work runs in look-only mode.
 
 Focused evidence: tests/utils/scripts/test_import_squarespace_look.py and
- test_import_squarespace_look_compat.py, the changed shop tests and visibility tests. The frozen
-pre-edit Python sources in backend/tests/fixtures/import-look-base identify full commit
-33ef4912b58d478aae84672ffa43018550ba70a4 and hashes; ordinary Python subprocesses restore them
-into disposable copies and compare reader/mapper, persisted pages/media/redirects/menu and
-actual image bytes. Only explicit Picture First look fields differ; Classic settings also match.
+test_import_squarespace_look_compat.py, the shop tests and visibility tests. The look compatibility
+worker exercises the current reader, mapper and CLI in a disposable backend with network denied.
+It checks saved source data, persisted pages, media, redirects, menu and settings.
 No frontend, export, header implementation or drawing schema was changed.
 
 Executed focused evidence: the final shop/look/colour-reader group passed 81 tests; the
@@ -304,18 +302,17 @@ Focused verification: backend/tests/services/site_import/apply/test_seo.py;
 backend/tests/utils/scripts/test_import_squarespace_seo.py;
 backend/tests/api/endpoints/admin/cms_pages/test_seo_review.py;
 backend/tests/db/test_seo_review_migration.py;
-frontend/tests/features/pages/public/pictureFirst-seo.test.mjs;
-frontend/tests/features/pages/admin/seo-list.test.mjs.
-These checks run offline with temporary migrated databases and real drawing/Chromium; picture
-compatibility removes only the permitted head tags against the prior head formula, not body,
-styles, scripts or other metadata. Existing goldens are unchanged.
+frontend/tests/admin/pages/public/pictureFirst-seo.test.mjs;
+frontend/tests/admin/pages/admin/seo-list.test.mjs.
+These checks run offline with temporary migrated databases and real drawing/Chromium. Picture SEO
+is checked against explicit title, description and canonical values and complete visitor/export equality.
 
 ### Review-state follow-up — fab-fmcms-29
 
 Executed focused verification: backend/tests/api/endpoints/admin/cms_pages/test_seo_review.py,
 test_read.py, test_update.py and test_update_content.py; backend/tests/db/migrations/test_picture_first_page_copies.py;
 backend/tests/db/test_seo_review_migration.py; backend/tests/utils/scripts/test_import_squarespace_seo.py;
-frontend/tests/features/pages/admin/seo-review-editor.test.mjs and seo-list.test.mjs.
+frontend/tests/admin/pages/admin/seo-review-editor.test.mjs and seo-list.test.mjs.
 These cover real HTTP updates, unchanged/changed/cleared metadata, transient acknowledgement,
 validation rollback, tenant scoping, private editor detail and public/internal/export separation,
 actual compiled editor/action behavior, and migration 0018's own parent with 0019 present.

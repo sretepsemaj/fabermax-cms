@@ -1,14 +1,10 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { cpSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 
 export const front = fileURLToPath(new URL('../../', import.meta.url));
-export const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const frozen = join(front, 'tests/fixtures/fmcms46-base');
-export const provenance = JSON.parse(readFileSync(join(frozen, 'provenance.json')));
 
 // A disposable SSR build with real middleware and route modules. An in-process adapter lets
 // tests submit requests directly to the compiled routes without a live CMS.

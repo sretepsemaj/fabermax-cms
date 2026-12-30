@@ -46,11 +46,11 @@ def payload(template="content", *sections):
 
 
 def test_exact_parity_and_policy_consumption():
-    original = ROOT / "frontend/src/designs/picture-first/draws.json"
+    original = ROOT / "frontend/src/site/draws.json"
     assert original.read_bytes() == (ROOT / "backend/app/cms/picture_first_draws.json").read_bytes()
     assert DRAWS == json.loads(original.read_bytes())
-    for name in ["sections.ts", "site.ts"]:
-        assert "from './draws.ts'" in (original.parent / name).read_text()
+    assert "from '../draws.ts'" in (original.parent / "read/sections.ts").read_text()
+    assert "from './draws.ts'" in (original.parent / "route.ts").read_text()
 
 
 BAD = [
@@ -135,8 +135,26 @@ def test_typed_conditional_fields_and_shadowed_home(db, operator_client):
     assert operator_client.post(URL, json=payload("home", slot("gallery_strip", {"photos": [{"photo": PHOTO}] * 13}))).status_code == 422
 
 
+@pytest.mark.parametrize("template", ["content", "contact", "home"])
+def test_saved_typed_section_round_trip(db, admin_client, template):
+    """DES-ORG-4: the owner's PATCH may keep a stored grid, form or hero, not edit it."""
+    pages = ROOT / "frontend/tests/admin/pages/admin/legacy-pages.json"
+    content = json.loads(pages.read_bytes())[template]
+    row = seed_page_row(db, "/" if template == "home" else "/words", template=template, content_json=deepcopy(content))
+    url = f"{URL}/{row.id}"
+    if template != "home":
+        content["sections"][0]["content"]["body"] = "Changed only these words"
+    response = admin_client.patch(url, json={"content": content})
+    assert response.status_code == 200, response.text
+    assert admin_client.get(url).json()["data"]["page"]["content"] == content
+    changed = deepcopy(content)
+    changed["sections"][-1]["content"]["body"] = "An undrawn edit"
+    assert admin_client.patch(url, json={"content": changed}).status_code == 422
+    assert admin_client.get(url).json()["data"]["page"]["content"] == content
+
+
 def test_legacy_mary_occurrences_reorder_remove_edit_and_security(db, operator_client):
-    original = (ROOT / "frontend/tests/designs/fixtures/mary/cms-live.json").read_bytes()
+    original = (ROOT / "frontend/tests/site/fixtures/mary/cms-live.json").read_bytes()
     home = next(p for p in json.loads(original)["pages"] if p["path"] == "/")
     row = seed_page_row(db, "/", template="home", content_json=deepcopy(home["content"]))
     design(db)
@@ -162,7 +180,7 @@ def test_legacy_mary_occurrences_reorder_remove_edit_and_security(db, operator_c
     assert operator_client.patch(url, json={"content": changed}).status_code == 200
     changed["sections"] = [s for s in changed["sections"] if s["layout"] != "slot_section.feature_split"]
     assert operator_client.patch(url, json={"content": changed}).status_code == 200
-    assert (ROOT / "frontend/tests/designs/fixtures/mary/cms-live.json").read_bytes() == original
+    assert (ROOT / "frontend/tests/site/fixtures/mary/cms-live.json").read_bytes() == original
 
 
 def test_field_grandfathering_not_budget_and_template_changes(db, operator_client):

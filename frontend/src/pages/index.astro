@@ -1,6 +1,6 @@
 ---
-import { pictureFirstResponse } from '../features/pages/public/pictureFirst';
-import { loadSiteConfig } from '../features/pages/public/ssr';
+import { pictureFirstResponse } from '../admin/pages/public/pictureFirst';
+import { loadSiteConfig } from '../admin/pages/public/ssr';
 
 return await pictureFirstResponse(Astro, await loadSiteConfig(Astro), '/');
 ---

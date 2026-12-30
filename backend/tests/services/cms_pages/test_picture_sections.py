@@ -45,7 +45,7 @@ def assert_refused(response, n):
 
 
 def examples():
-    source = Path(__file__).resolve().parents[4] / "frontend/tests/designs/fixtures/picture-section-counts.json"
+    source = Path(__file__).resolve().parents[4] / "frontend/tests/site/fixtures/picture-section-counts.json"
     return json.loads(source.read_text().replace("PHOTO", "/media/photo.webp"))
 
 
@@ -55,7 +55,7 @@ def test_shared_picture_section_counts():
         before = deepcopy(content)
         assert count_picture_sections(content) == case["count"], case["name"]
         assert content == before
-    assert "frontend/src/designs/picture-first/sections.ts" in (count_picture_sections.__doc__ or "")
+    assert "frontend/src/site/read/sections.ts" in (count_picture_sections.__doc__ or "")
 
 
 @pytest.mark.parametrize("template", ["content", "contact"])

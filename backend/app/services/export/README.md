@@ -7,7 +7,7 @@ status: current
 # Visitor export services
 
 **Status:** Current
-**Spec:** [Five-screen page designs](../../../../frontend/src/designs/designs.md), DES-ALL-4.
+**Spec:** [Five-screen page designs](../../../../frontend/src/site/designs.md), DES-ALL-4.
 
 After existing route/media preflight and snapshot/media preparation, every snapshot invokes the bounded Node checker before any Astro build or source staging. Historical design values and local-demo builds use the same gate. Every drawing issue is recorded on the ExportRun; malformed checker output or
 process failure is also a failed run, never permission to build.

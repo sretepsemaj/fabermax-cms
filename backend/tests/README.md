@@ -20,7 +20,7 @@ make test-postgres   # the same suite on Postgres (fabermax_cms_test)
 No server is needed; tests call the app directly. They never touch
 `backend/data/app.db`.
 
-For the Picture First header/menu stage, run `tests/utils/scripts/test_keep_picture_first_look.py`, `tests/services/site_import/test_header_menu.py` and `tests/api/endpoints/admin/menu/test_read.py` with pytest. The complete-document comparison invokes the operator command separately from `frontend/tests/designs/picture-first/keep-documents.test.mjs`.
+For the Picture First header/menu stage, run `tests/utils/scripts/test_keep_picture_first_look.py`, `tests/services/site_import/test_header_menu.py` and `tests/api/endpoints/admin/menu/test_read.py` with pytest. The complete-document comparison invokes the operator command separately from `frontend/tests/site/keep-documents.test.mjs`.
 
 For DES-CRD-4 the story tests below also check word alignment, size and strict colour, including low-contrast publication/export. `tests/services/site_config/test_story_words_colors.py` exercises refusal, clearing, tenant isolation, historical reads and omission on unrelated updates.
 
@@ -46,13 +46,9 @@ are in the repo's `CLAUDE.md`.
 ## Doorways, grids and old look — fab-fmcms-39
 
 New script tests: test_import_squarespace_look.py and test_import_squarespace_look_compat.py.
-Shared sources/workers are listed in support/helpers/README.md. The non-discoverable
-[base fixtures](fixtures/import-look-base/README.md) freeze the supplied untouched 33ef491
-Python sources before editing, with full commit provenance and SHA256 manifest. Both sides
-use ordinary Python imports in disposable copied backends and identical module environments.
-Comparisons preserve reader/mapper and persisted page/media/redirect/menu semantics and
-actual acquired/stored image bytes; only generated references/IDs and timestamps normalize.
-Explicit new Picture First presentation fields are the only permitted semantic difference.
+Shared workers are listed in support/helpers/README.md. A disposable backend reads a saved
+folder or uses a synthetic fetcher. The tests check the source data, mapping, menu, settings,
+redirects, image files and persisted pages without comparing generated IDs or slugs.
 
 Focused runs use synthetic live fetchers and saved resources, temporary databases, writable
 /tmp copies/HOME/Vite caches, bounded real checker subprocesses and telemetry disabled.
@@ -142,7 +138,7 @@ Executed commands from /work (with PYTHONPATH=backend and ASTRO_TELEMETRY_DISABL
 ```bash
 python -m pytest -q backend/tests/services/site_import/test_picture_first.py backend/tests/services/site_import/apply/test_visibility.py backend/tests/utils/scripts/test_import_squarespace_picture_first.py backend/tests/utils/scripts/test_import_squarespace_picture_first_findings.py backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py backend/tests/utils/scripts/test_import_squarespace.py backend/tests/services/site_import/apply/test_writer.py backend/tests/utils/scripts/test_import_squarespace_saved.py
 python -m pytest -q backend/tests/services/export/test_picture_first_export.py
-cd frontend && node --test --test-concurrency=1 tests/features/export/picture-first.test.mjs
+cd frontend && node --test --test-concurrency=1 tests/admin/publish/picture-first.test.mjs
 ```
 
 Observed: 97 focused import tests, 16 existing export tests, and 4 frontend export tests passed.

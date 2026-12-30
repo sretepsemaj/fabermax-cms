@@ -9,10 +9,10 @@ status: current
 Slot value validation names the failing nested field for malformed links and photos. These schema checks still apply to existing layouts as well as new Picture First sections.
 
 **Status:** Current
-**Spec:** [Five-screen page designs](../../../frontend/src/designs/designs.md)
+**Spec:** [Five-screen page designs](../../../frontend/src/site/designs.md)
 
 DES-ALL-3's picture_first_draws.json is an identical-byte mirror of
-frontend/src/designs/picture-first/draws.json. The frontend original owns new-write
+frontend/src/site/draws.json. The frontend original owns new-write
 capabilities separately from immutable public-rendering compatibility. The Python loader
 uses a package resource; service enforcement lives in services/cms_pages/_draw_policy.py.
 Transport/default exceptions and Home legacy choice reservations are explicit policy data,

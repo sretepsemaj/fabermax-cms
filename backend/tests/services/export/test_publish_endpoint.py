@@ -125,7 +125,7 @@ class PublishEndpointTests(unittest.TestCase):
         self.assertEqual(english.keys(), german.keys())
         # The page and its cards together carry every label.
         frontend = repo / 'frontend/src'
-        sources = [frontend / 'pages/admin/export.astro', *sorted((frontend / 'features/export/admin/components').glob('*.astro'))]
+        sources = [frontend / 'admin/publish/admin/PublishScreen.astro', *sorted((frontend / 'admin/publish/admin/components').glob('*.astro'))]
         page = '\n'.join(source.read_text() for source in sources)
         for key, value in english.items():
             self.assertIn(f"t('{key}', '{value}')", page, key)

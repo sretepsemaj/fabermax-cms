@@ -8,7 +8,7 @@ status: current
 
 `test_own_look_export.py` exercises the production checker and Astro exporter against synthetic
 own-look input, without copying fonts on its behalf. It verifies all original font/licence
-bytes and invokes `frontend/tests/features/export/own-look-browser.mjs` for offline prefixed
+bytes and invokes `frontend/tests/admin/publish/own-look-browser.mjs` for offline prefixed
 pages and not-found, local loading and owner header/colour settings. Executed and passed.
 
 | Entry | Purpose |
@@ -29,7 +29,7 @@ pages and not-found, local loading and owner header/colour settings. Executed an
 | `test_replace_tree.py` | Artifact replacement |
 | `test_local_demo.py` | Private demo builds |
 | `test_connection.py` | Publish connections |
-| `test_publish.py` | Publishing |
+| `test_publish.py` | Build and publish to a disposable local remote; clone its published main branch and check the files and original image bytes |
 | `test_publish_cname.py` | Domain artifacts |
 | `test_publish_endpoint.py` | Publish API |
 | `test_publisher.py` | Publisher behavior |

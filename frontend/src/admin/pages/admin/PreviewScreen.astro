@@ -1,0 +1,10 @@
+---
+import Layout from '../../../layouts/AdminFrame.astro';
+import type { loadPreview } from './loadPreview';
+type Props = Exclude<Awaited<ReturnType<typeof loadPreview>>, Response>;
+const { documentHtml, problem } = Astro.props;
+---
+
+<Layout title="Page preview">
+{documentHtml !== undefined ? <iframe title="Page preview" sandbox="allow-scripts allow-forms" srcdoc={documentHtml} style="display:block;width:100%;height:calc(100dvh - 3rem);border:0" /> : <p style="max-width: 40rem; margin: 4rem auto; padding: 0 1rem">The preview could not be made: {problem || 'the page was not found'}. Close this tab and check the page in the editor.</p>}
+</Layout>

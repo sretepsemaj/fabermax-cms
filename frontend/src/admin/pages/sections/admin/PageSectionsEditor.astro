@@ -1,0 +1,56 @@
+---
+import { normalizePageSectionsContent } from '../core/normalize';
+import type { PageSectionRegistry } from '../core/types';
+import ToggleRow from '../../../../components/admin/fields/ToggleRow.astro';
+import ImagePathPicker from '../../../media/images/admin/components/ImagePathPicker.astro';
+import SectionLibraryShell from './SectionLibraryShell.astro';
+import SectionEditorShell from './SectionEditorShell.astro';
+import AskOrionCard from './AskOrionCard.astro';
+import { sectionDraws } from '../../../../site/draws';
+import { slotSectionWithLayouts, type SlotLayoutChoice } from '../core/slotSection';
+
+type Props = { pictureFirst?: boolean; content: unknown; registry: PageSectionRegistry; template: string; canEditLayouts?: boolean; collections?: string[]; slotLayouts?: SlotLayoutChoice[]; pageTitle?: string; pagePath?: string; sitePages?: { path: string; title: string }[] };
+const { content, registry: baseRegistry, template, canEditLayouts = false, collections = [], slotLayouts = [], pageTitle = '', pagePath = '', sitePages = [] } = Astro.props as Props;
+// Layout source and slot metadata describe existing cards, not editable HTML.
+const registry: PageSectionRegistry = {
+	...Object.fromEntries(Object.entries(baseRegistry).filter(([type, entry]) => sectionDraws(template, type, entry.defaultLayout))),
+	slot_section: slotSectionWithLayouts(slotLayouts, false),
+};
+const libraryRegistry = canEditLayouts || slotLayouts.length > 0
+	? registry
+	: Object.fromEntries(Object.entries(registry).filter(([type]) => type !== 'slot_section')) as PageSectionRegistry;
+const slotLayoutsForClient = Object.fromEntries(slotLayouts.map((layout) => [layout.key, {
+	source: layout.source, css: layout.css, slots: layout.slots,
+	hints: layout.hints, examples: layout.examples,
+	label: layout.label, description: layout.description, job: layout.job, page_kinds: layout.page_kinds,
+	use_when: layout.use_when, labels: layout.labels, item_names: layout.item_names, scene: layout.scene,
+}]));
+const normalized = normalizePageSectionsContent(content);
+const showOrion = canEditLayouts && 'slot_section' in baseRegistry;
+const registryForClient = Object.fromEntries(Object.values(registry).map((definition) => [definition.type, {
+	type: definition.type,
+	label: definition.label,
+	description: definition.description,
+	defaultLayout: definition.defaultLayout,
+	layouts: definition.layouts,
+	defaultContent: definition.defaultContent(),
+}])) as Record<string, unknown>;
+---
+<div class="grid gap-6" data-page-sections-editor data-picture-first="true" data-picture-limit={(template === 'content' || template === 'contact') ? 'true' : undefined} data-section-template={template} data-section-registry={JSON.stringify(registryForClient)} data-collection-options={JSON.stringify(collections)} data-slot-layouts={JSON.stringify(slotLayoutsForClient)} data-page-title={pageTitle} data-page-path={pagePath} data-site-pages={JSON.stringify(sitePages)}>
+	{/* @clause DES-TTL-1: Home never receives the new field or control. */}
+	{(template === 'content' || template === 'contact') && (
+		<ToggleRow id="show-page-title" name="show_page_header" label="Show the title on the page" checked={normalized.show_page_header !== false} data-page-title-toggle />
+	)}
+	<textarea class="hidden" id="contentJson" name="content_json">{JSON.stringify(normalized, null, 2)}</textarea>
+	<div class="hidden" aria-hidden="true">
+		<ImagePathPicker fieldName="__unused_section_image_picker" fieldValue="" />
+	</div>
+	{showOrion && <AskOrionCard />}
+	<SectionEditorShell sections={normalized.sections} registry={registry} />
+	<SectionLibraryShell registry={libraryRegistry} template={template} hasTemplates={slotLayouts.length > 0} />
+</div>
+
+<script>
+	import { initPageSectionsEditor } from './editor/init';
+	initPageSectionsEditor();
+</script>

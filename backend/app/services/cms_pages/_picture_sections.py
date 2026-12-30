@@ -4,7 +4,7 @@ from typing import Any
 
 
 def count_picture_sections(content: dict[str, Any] | None) -> int:
-    """Count parts; mirrors frontend/src/designs/picture-first/sections.ts.
+    """Count parts; mirrors frontend/src/site/read/sections.ts.
 
     Contact photos are text-section content, not story pictures. Validation
     belongs to the page schemas; this also tolerates incomplete legacy rows.

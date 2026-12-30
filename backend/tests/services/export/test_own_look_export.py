@@ -59,7 +59,7 @@ def test_production_own_look_export_stages_original_fonts(tmp_path, monkeypatch)
     root = Path(__file__).resolve().parents[4]
     frontend = tmp_path / 'frontend'
     shutil.copytree(root / 'frontend', frontend)
-    fixture = frontend / 'tests/designs/picture-first/look-fixture.mjs'
+    fixture = frontend / 'tests/site/parts/look-fixture.mjs'
     raw = json.loads(subprocess.run(
         ['node', '--input-type=module', '-e',
          f'import {{lookFixture}} from {json.dumps(fixture.as_uri())}; console.log(JSON.stringify(lookFixture("stacked-centered")));'],
@@ -95,10 +95,10 @@ def test_production_own_look_export_stages_original_fonts(tmp_path, monkeypatch)
     builder.build_static_astro_export(snapshot_dir=tmp_path / 'snapshot', public_dir=public,
                                      dist_dir=tmp_path / 'dist', workspace=tmp_path,
                                      public_site_url='https://look.test', base_path='/folio')
-    catalogue = json.loads((frontend / 'src/designs/picture-first/fonts.json').read_text())
+    catalogue = json.loads((frontend / 'src/site/fonts.json').read_text())
     for font in catalogue:
         if not font.get('faces'):
             continue
         for path in [font['license'], *(face['path'] for face in font['faces'])]:
             assert (tmp_path / 'dist' / path.lstrip('/')).read_bytes() == (frontend / 'public' / path.lstrip('/')).read_bytes()
-    run(['node', str(frontend / 'tests/features/export/own-look-browser.mjs'), str(tmp_path / 'dist')], check=True)
+    run(['node', str(frontend / 'tests/admin/publish/own-look-browser.mjs'), str(tmp_path / 'dist')], check=True)

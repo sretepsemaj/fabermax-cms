@@ -1,0 +1,54 @@
+---
+import AdminSection from '../../../../../components/admin/layout/Section.astro';
+import ImageTemplateEditor from '../../../templates/media/admin/templateEditor.astro';
+import PageSectionsEditor from '../../../sections/admin/PageSectionsEditor.astro';
+import type { SlotLayoutChoice } from '../../../sections/core/slotSection';
+import { contactSectionRegistry } from '../../../templates/contact/sections/registry';
+import { contentSectionRegistry } from '../../../templates/content/sections/registry';
+import { homeSectionRegistry } from '../../../templates/home/sections/registry';
+
+import type { AdminMediaImageItem } from '../../../../media/core/types';
+import type { MediaCollectionOption } from '../../../../media/core/collections';
+import type { SiteProfile } from '../../../../site-profile/core/types';
+import type { CmsPage, CmsPageTemplateMetadata } from '../../../core/types';
+
+type Props = {
+	page: CmsPage;
+	templateMeta: CmsPageTemplateMetadata;
+	selectedContent: Record<string, unknown>;
+	pictureFirst?: boolean;
+	images: AdminMediaImageItem[];
+	collectionOptions?: MediaCollectionOption[];
+	siteProfile?: SiteProfile;
+	// Operators write slot section layouts; everyone fills their slots.
+	canEditLayouts?: boolean;
+	slotLayouts?: SlotLayoutChoice[];
+	sitePages?: { path: string; title: string }[];
+	t: (key: string, fallback: string) => string;
+};
+
+const { page, templateMeta, pictureFirst = false, collectionOptions = [], canEditLayouts = false, slotLayouts = [], sitePages = [], t } = Astro.props;
+const collections = collectionOptions.map((option) => option.value);
+const sectionTitle = t('admin.pages.edit.content.content_title', 'Content');
+const sectionDescription = templateMeta.description;
+---
+
+{page.template === 'home' ? (
+	<PageSectionsEditor content={page.content} registry={homeSectionRegistry} template="home" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
+) : page.template === 'content' ? (
+	<PageSectionsEditor content={page.content} registry={contentSectionRegistry} template="content" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
+) : page.template === 'contact' ? (
+	<PageSectionsEditor content={page.content} registry={contactSectionRegistry} template="contact" pictureFirst={pictureFirst} canEditLayouts={canEditLayouts} collections={collections} slotLayouts={slotLayouts} pageTitle={page.title} pagePath={page.path} sitePages={sitePages} />
+) : (
+	<AdminSection title={sectionTitle} description={sectionDescription}>
+		{page.template === 'media' ? (
+			<ImageTemplateEditor page={page} t={t} />
+		) : (
+			<div
+				class="rounded-[var(--site-radius-card)] border border-dashed border-[var(--site-color-border-soft)] bg-white p-4 text-sm text-[var(--site-color-text-muted)]"
+			>
+				{t('admin.pages.edit.content.no_fields', 'This template has no structured fields.')}
+			</div>
+		)}
+	</AdminSection>
+)}
