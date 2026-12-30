@@ -428,14 +428,18 @@ published pages, their words and pictures, its series and its menu, into the sam
 import gives, and build the new site through the Picture First path (IMP-PF-1 included). A
 picture page with picture pages under it is the series hub, and each page under it is a series
 of the source pictures in the page's collection whose category is the page's last address part,
-in their own order, with their titles and descriptions. The source site MUST only be read: its
-pages, pictures and files stay as they were, and only its own picture files are copied. The old
-look is not read; fonts and colours are set in the admin.
+in their own order, with their titles and descriptions. One to four picture tiles on the source
+Home that each lead to a page MUST become Home's doors (DES-HOM-2), in order, with the tile's
+picture, its words as the door's title, and its address; Home's other pictures and words are
+reported as not moved. After the pages are saved, the new site MUST get the source site's colours,
+fonts, header settings and a copy of its logo, saved through the same checks as the admin, and use
+its own look. The source site MUST only be read: its pages, pictures, settings and files stay as
+they were, and only its own picture files are copied.
 
 *Why:* Wendy's site was built in FaberMax the old way and is served from its export on GitHub
 Pages, which no website reader can read back; site `wendy-foster-creative` holds the originals,
 and `wendyfostercreative` is made from it.
 
 Status: Planned · Partial evidence: built directly (not by FAS), focused checks passing; the FAS docs tool cannot cite Python code yet.
-Implemented in backend/app/services/site_import/cms_site/reader.py; backend/app/utils/scripts/import_squarespace.py; backend/app/schemas/site_import.py
+Implemented in backend/app/services/site_import/cms_site/reader.py; backend/app/services/site_import/cms_site/look.py; backend/app/services/site_import/apply/picture_first_home.py; backend/app/utils/scripts/import_squarespace.py; backend/app/schemas/site_import.py
 Focused verification: backend/tests/services/site_import/cms_site/test_copy_site.py (executed with a synthetic old-drawing site and disposable databases: plan shape, menu, series under the hub, own-picture-only fetcher, non-mutating preview, applied copy and an unchanged source)

@@ -41,6 +41,8 @@ def _doorway(block: ImportBlock, base: str, before: ImportBlock | None = None) -
 def doorways(home: ImportPage, spec: ApplySpec, joined: set[str], collection_path: str,
              collection_title: str) -> list[dict] | None:
     """Use original blocks for description identity; never upload extra doorway pictures."""
+    if any(block.type == "image" and block.source_data.get("door") for block in home.blocks):
+        return _marked_doors(home, spec)
     found = {i: door for i, block in enumerate(home.blocks)
              if (door := _doorway(block, home.source_url, home.blocks[i - 1] if i else None))}
     if not found:
@@ -108,4 +110,32 @@ def doorways(home: ImportPage, spec: ApplySpec, joined: set[str], collection_pat
                                    "text": str(text)})
     if any("photo" not in door for door in doors):
         raise ValueError(f"{home.path}: named doorway has no picture")
+    return [section("doorways", {"doors": doors}, 0)] if doors else []
+
+
+def _marked_doors(home: ImportPage, spec: ApplySpec) -> list[dict]:
+    """Doors a reader marked on Home's own pictures (a FaberMax Home's picture tiles), in order.
+
+    Each marked picture is a door: its title, button words and site address come from the
+    mark; the rest of Home is reported as not moved, as for doors found from words.
+    """
+    doors: list[dict] = []
+    for i, block in enumerate(home.blocks):
+        door = block.source_data.get("door") if block.type == "image" else None
+        if not door:
+            text = block.text or block.alt or block.image_url or ""
+            spec.not_moved.append({"page": home.path, "part": block.source_id or str(i),
+                                   "reason": "not moved: additional doorway picture" if block.type == "image" else "not moved: Home words have no drawable slot",
+                                   "text": str(text)})
+            continue
+        target = spec.destinations.get(door["href"]) or door["href"]
+        active = {"title": door["title"], "action": link_to(door.get("label") or f"See {door['title']}", target)}
+        try:
+            check_doors({"doors": [{**active, "photo": {"source": "path", "path": "/pending", "alt": "pending"}}]})
+        except ValueError as exc:
+            spec.not_moved.append({"page": home.path, "part": block.source_id or str(i),
+                                   "reason": f"not moved: unsafe doorway destination ({exc})", "source": door["href"], "text": door["title"]})
+            continue
+        active["photo"] = image(block, home, spec, home=True)
+        doors.append(active)
     return [section("doorways", {"doors": doors}, 0)] if doors else []

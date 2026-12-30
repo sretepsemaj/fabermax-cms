@@ -71,7 +71,7 @@ new Picture First site; the source site is only read, its pictures are copied:
     ops/live.sh import_squarespace.py --site wendyfostercreative --copy-site wendy-foster-creative
     ops/live.sh import_squarespace.py --site wendyfostercreative --copy-site wendy-foster-creative --apply
 
-The old look is not read when copying; set the fonts and colours in the admin.
+The copy also gives the new site the source site's colours, fonts, header and logo.
 """
 from __future__ import annotations
 
@@ -127,6 +127,7 @@ from app.services.site_import.apply.writer import (  # noqa: E402
     apply_spec,
     collections_in_use,
 )
+from app.services.site_import.cms_site.look import copy_look  # noqa: E402
 from app.services.site_import.cms_site.reader import SiteMediaFetcher, read_cms_site  # noqa: E402
 from app.services.site_import.colors import (  # noqa: E402
     dress_in_old_colors_db,
@@ -415,6 +416,8 @@ def main(argv: list[str] | None = None) -> int:
             except (ImportAlreadyApplied, DomainError) as exc:
                 print(f"Refused: {exc}", file=sys.stderr)
                 return 1
+            if source_site is not None:
+                report = [*report, *copy_look(db, source_site)]
             if look is not None:
                 look.apply(db)
                 look.save_report(workspace, applied=True)

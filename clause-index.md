@@ -190,7 +190,7 @@ Written in [site-import.md, A site already in FaberMax](backend/app/services/sit
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-cpy-1"></a>[IMP-CPY-1](backend/app/services/site_import/site-import.md#imp-cpy-1) | `b7635174efd9` | Planned | A site already in FaberMax can be made again as a new Picture First site. | — |
+| <a id="imp-cpy-1"></a>[IMP-CPY-1](backend/app/services/site_import/site-import.md#imp-cpy-1) | `60dd34124381` | Planned | A site already in FaberMax can be made again as a new Picture First site. | — |
 
 ### site
 

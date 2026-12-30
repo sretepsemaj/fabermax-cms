@@ -4,7 +4,9 @@ For a site already in FaberMax, drawn the old way, that is to be made again as a
 Picture First site (Wendy's `wendy-foster-creative` into `wendyfostercreative`). The
 source site is only read; nothing in it changes.
 
-- Home is "/". Its pictures and words come from its sections' values, in order.
+- Home is "/". Its pictures and words come from its sections' values. One to four
+  picture tiles that each lead to a page (Wendy's Series, Writing, Contact, About)
+  become Home's doors (DES-HOM-2); its other pictures and words are reported not moved.
 - A picture page with picture pages under it (Wendy's /gallery, "Series") is the
   series hub: it links to each series, using the series' first picture.
 - A picture page under the hub is a series: its pictures are the source site's
@@ -105,11 +107,24 @@ def read_cms_site(db: Session, site: Site) -> ImportPlan:
                 values = section.get("content") or {}
                 values = values.get("values", values) if isinstance(values, dict) else {}
                 _values(page, values, plan)
+        if page.kind == "home":
+            _doors_or_pictures(page)
+        elif any(b.source_data.get("door") for b in page.blocks):
+            for block in page.blocks:
+                block.source_data.pop("door", None)
         plan.pages.append(page)
     plan.navigation = [ImportLink(text=row.nav_label or row.title, href=row.path)
                        for row in sorted(rows, key=_order)
                        if row.published and row.show_in_nav and row.nav_parent_id is None and row.path != "/"]
     return plan
+
+
+def _doors_or_pictures(home: ImportPage) -> None:
+    """One to four picture tiles on Home become its doors; otherwise all its pictures stay a slideshow."""
+    tiles = [block for block in home.blocks if block.source_data.get("door")]
+    if not 1 <= len(tiles) <= 4:
+        for block in tiles:
+            block.source_data.pop("door")
 
 
 def _order(row: CmsPage) -> tuple[int, int]:
@@ -191,7 +206,10 @@ def _values(page: ImportPage, values: dict, plan: ImportPlan) -> None:
             for item in value:
                 if isinstance(item, dict) and (photo := _photo(item.get("photo"))):
                     link = item.get("link") or {}
+                    href, label = str(link.get("href") or ""), str(link.get("label") or "").strip()
+                    # A picture tile that leads somewhere: on Home it can be a door (DES-HOM-2).
+                    door = {"title": label, "href": href} if label and href else None
                     page.blocks.append(ImportBlock(type="image", image_url=photo["path"], alt=photo.get("alt") or "",
-                                                   href=str(link.get("href") or "")))
+                                                   href=href, source_data={"door": door} if door else {}))
                 elif isinstance(item, dict):
                     _values(page, item, plan)
