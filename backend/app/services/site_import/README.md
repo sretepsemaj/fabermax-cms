@@ -30,6 +30,7 @@ The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py
 | `seo_words.py` | Plain meaningful source SEO and equivalent-field selection |
 | [squarespace/](squarespace/README.md) | Picture First reader with fidelity HTML, navigation, shop adaptation and source identities |
 | `folder/` | Artist-owned file imports |
+| `cms_site/` | Another site already in FaberMax, read (never changed) for copying into a new Picture First site |
 | [apply/](apply/README.md) | Folder, starter and outline mapping, Picture First source-led mapping and shared validated writer |
 | `apply/prepared.py` | Read-only upload/page preparation, reserved identities and their persistence |
 | `apply/descriptions.py` | Source-priority picture descriptions and page/part review advice |

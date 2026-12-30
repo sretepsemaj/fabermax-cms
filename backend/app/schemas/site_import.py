@@ -73,7 +73,7 @@ class ImportCollection(BaseModel):
 
 
 class ImportPlan(BaseModel):
-    source: Literal["squarespace", "folder"]
+    source: Literal["squarespace", "folder", "cms"]
     source_url: str
     site_title: str
     site_description: str = ""
