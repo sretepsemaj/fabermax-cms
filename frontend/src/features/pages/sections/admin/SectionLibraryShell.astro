@@ -5,7 +5,7 @@ import AdminSelect from '../../../../components/admin/fields/Select.astro';
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import Button from '../../../../components/ui/Button.astro';
 
-import { sectionDraws } from '../../../../designs/picture-first/draws';
+import { sectionDraws } from '../../../../site/draws';
 import type { PageSectionRegistry } from '../core/types';
 type Props = { registry: PageSectionRegistry; hasTemplates?: boolean; template: string };
 const { registry, hasTemplates = false, template } = Astro.props as Props;

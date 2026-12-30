@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { withDrawsEditor } from '../../../support/draws-editor.mjs';
-import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
+import { bounded } from '../../../site/screens/screen-helper.ts';
 
 // Real components, backend metadata and action route. No live network/database.
 test('DES-MNU-1 DES-ALL-3: operators and owners get drawn controls recursively; legacy content round-trips', {timeout:240000}, ()=>withDrawsEditor(new URL('./draws-editor.astro.txt',import.meta.url), async({page, state, persisted, buildEditor, submit})=>{

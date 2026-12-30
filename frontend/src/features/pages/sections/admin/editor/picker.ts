@@ -2,7 +2,7 @@
 import { escapeHtml } from './fields';
 import { registryData } from './read';
 import { refreshPictureLimit } from './pictureLimit';
-import { sectionDraws } from '../../../../../designs/picture-first/draws';
+import { sectionDraws } from '../../../../../site/draws';
 import { refreshHomeChoices } from './drawPolicy';
 
 export type TemplateCard = {

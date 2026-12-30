@@ -155,7 +155,7 @@ Focused verification: backend/tests/services/site_import/test_fidelity_correctio
 **Imported words are plain words, with their links kept in place.**
 The words the import puts on a page MUST be plain text, paragraphs separated by a blank line,
 never web code. A link inside the old page's words MUST stay in its sentence, written as
-`[words](address)` ([DES-LNK-1](../../../../frontend/src/designs/designs.md#des-lnk-1)), with the
+`[words](address)` ([DES-LNK-1](../../../../frontend/src/site/designs.md#des-lnk-1)), with the
 address rewritten to the new page when it pointed at the old site; a link Picture First cannot
 draw keeps its words and is listed as not moved.
 
@@ -376,9 +376,9 @@ visible words, counts as a word that does not appear.
 *Why:* the first Mary import made parts Picture First ignores (Home's portrait story) or cannot
 draw (the Contact page that fell back to Classic), and nobody saw it until the site was live.
 
-It depends on Picture First drawing what Mary's pages hold: [DES-HOM-1](../../../../frontend/src/designs/designs.md#des-hom-1)
-(Home's own pictures), [DES-GAL-1](../../../../frontend/src/designs/designs.md#des-gal-1)
-(a gallery with no pictures) and [DES-ALL-1](../../../../frontend/src/designs/designs.md#des-all-1)
+It depends on Picture First drawing what Mary's pages hold: [DES-HOM-1](../../../../frontend/src/site/designs.md#des-hom-1)
+(Home's own pictures), [DES-GAL-1](../../../../frontend/src/site/designs.md#des-gal-1)
+(a gallery with no pictures) and [DES-ALL-1](../../../../frontend/src/site/designs.md#des-all-1)
 (pictures and text in any order).
 
 Status: Planned · Partial evidence: rebuilt by fab-fmcms-31, focused checks passing; the FAS docs tool cannot cite Python code yet.
@@ -400,8 +400,8 @@ descriptions within 160, cut at a whole word. Each picture's own page in Picture
 address, and nothing on any of about 100 pictures.
 
 Status: Planned · Partial evidence: built by fab-fmcms-28, focused checks passing; the FAS docs tool cannot cite Python code yet.
-Implemented in backend/app/services/site_import/seo_words.py; backend/app/services/site_import/squarespace/picture_first.py; backend/app/services/site_import/apply/seo.py; backend/app/services/site_import/apply/prepared.py; backend/app/services/site_import/apply/drawing.py; backend/app/services/site_import/apply/writer.py; frontend/src/designs/picture-first/public-head.ts; frontend/src/designs/picture-first/templates/page-head.ts; frontend/src/features/pages/public/pictureFirst.ts; frontend/src/features/export/pictureFirst.ts
-Focused verification: backend/tests/services/site_import/apply/test_seo.py; backend/tests/utils/scripts/test_import_squarespace_seo.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py; frontend/tests/designs/picture-first/public-head.test.ts; frontend/tests/features/pages/public/pictureFirst-seo.test.mjs (synthetic live/saved imports, factual words and collisions, checked/saved SEO equality, preview/refused-write preservation, actual visitor/export agreement and head-only prior-document comparison; existing non-picture goldens retained).
+Implemented in backend/app/services/site_import/seo_words.py; backend/app/services/site_import/squarespace/picture_first.py; backend/app/services/site_import/apply/seo.py; backend/app/services/site_import/apply/prepared.py; backend/app/services/site_import/apply/drawing.py; backend/app/services/site_import/apply/writer.py; frontend/src/site/public-head.ts; frontend/src/site/page-kinds/page-head.ts; frontend/src/features/pages/public/pictureFirst.ts; frontend/src/features/export/pictureFirst.ts
+Focused verification: backend/tests/services/site_import/apply/test_seo.py; backend/tests/utils/scripts/test_import_squarespace_seo.py; backend/tests/utils/scripts/test_import_squarespace_picture_first_gate.py; frontend/tests/site/public-head.test.ts; frontend/tests/features/pages/public/pictureFirst-seo.test.mjs (synthetic live/saved imports, factual words and collisions, checked/saved SEO equality, preview/refused-write preservation, actual visitor/export agreement and head-only prior-document comparison; existing non-picture goldens retained).
 
 ### IMP-SEO-2
 

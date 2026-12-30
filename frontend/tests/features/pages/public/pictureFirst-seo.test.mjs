@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { start, astro } from '../../../support/picture-first-copies.mjs';
-import { publicPageHead, pictureGalleryTitle } from '../../../../src/designs/picture-first/public-head.ts';
+import { publicPageHead, pictureGalleryTitle } from '../../../../src/site/public-head.ts';
 
 const escape = text => text.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const stamp = '2026-01-01T00:00:00Z';
@@ -10,7 +10,7 @@ const page = (id, path, title, template, extra = {}) => ({ id, path, title, temp
 test('picture SEO uses routed facts in identical visitor/export heads', { timeout: 60000 }, async () => {
   const h = await start(false);
   try {
-    const { renderSitePage } = await h.load('src/designs/picture-first/site.ts');
+    const { renderSitePage } = await h.load('src/site/route.ts');
     h.site.identity.site_name = 'Synthetic Studio';
     h.state.pages = [page(1,'/work','Collection title','media'), page(2,'/work/views','Gallery title','media', {nav_parent_id:1, content:{page_header:{heading:'Not the SEO gallery',intro:''}}})];
     const base = { ...h.state.media[0], id:101, title:'Blue & Violet', description:'', collection:'work', category:'views', slug:'view', materials:['', 'Pastel on paper','Wood'], size:'12 x 16 inches' };

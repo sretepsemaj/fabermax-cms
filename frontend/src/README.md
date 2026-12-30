@@ -6,7 +6,7 @@ status: current
 
 # Frontend source
 
-Astro routes connect CMS data and admin screens to the browser. The visitor drawing lives in `designs/picture-first/`.
+Astro routes connect CMS data and admin screens to the browser. The visitor drawing lives in `site/`.
 
 | Entry | Clauses | Purpose |
 |---|---|---|
@@ -14,7 +14,7 @@ Astro routes connect CMS data and admin screens to the browser. The visitor draw
 | [middleware.ts](middleware.ts) | DES-SWT-3 | Set request context, handle access redirects and identify site members and demo visitors. |
 | [env.d.ts](env.d.ts) | — | Type Astro request locals for membership and demo links. |
 | [features/](features/) | DES-ONE-2..3 | CMS readers, export adapters, admin forms and save logic, grouped by feature. |
-| [designs/](designs/README.md) | DES-PKG-1, DES-ONE-1 | Visitor drawing rules and the portable Picture First renderer. |
+| [site/](site/README.md) | DES-PKG-1, DES-ONE-1 | Visitor drawing rules and the portable Picture First renderer. |
 | [layouts/](layouts/README.md) | DES-ADM-1..3 | Fixed admin documents and their shared FaberMax mark. |
 | [components/](components/) | DES-ADM-2 | Reusable UI, including forms and the admin heading with its View site link. |
 | [lib/](lib/) | — | Request context, API clients, URL helpers and admin session utilities. |

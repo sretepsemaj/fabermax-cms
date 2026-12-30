@@ -32,7 +32,7 @@ const {page,layouts} = Astro.props;
 <EditPage page={page} templateMeta={{value:page.template,label:page.template,description:'Offline',content_schema:{}}} templateLabel={page.template} selectedContent={page.content} normalizedPath={page.path} images={[]} collectionOptions={[]} menuParents={{hasChildren:false,options:[]}} slotLayouts={layouts} sitePages={[{path:'/work',title:'Work'}]} canEditLayouts={true} t={(_key,fallback)=>fallback}/>
 <script>
 import {initAdminPagesEditor} from '../../src/features/pages/admin/pagesEditor';
-import {pictureFirstDraws} from '../../src/designs/picture-first/draws';
+import {pictureFirstDraws} from '../../src/site/draws';
 import {buildSlotEditors} from '../../src/features/pages/sections/admin/editor/slot';
 initAdminPagesEditor();
 // Rebuild through the production capability filter, without altering the source table on disk.

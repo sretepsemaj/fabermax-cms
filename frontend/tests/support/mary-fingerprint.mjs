@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const support = import.meta.dirname;
 const frontend = resolve(support, '../..');
-export const golden = join(frontend, 'tests/designs/fixtures/mary/drawn.json');
+export const golden = join(frontend, 'tests/site/fixtures/mary/drawn.json');
 export const serialize = value => JSON.stringify(value, null, 2) + '\n';
 
 // @clause DES-ORG-5

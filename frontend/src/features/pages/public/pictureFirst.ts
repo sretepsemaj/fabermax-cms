@@ -7,11 +7,11 @@ import { getHeaderNavSettings } from '../../headerNav/public/api';
 import { getFooterSettings } from '../../footer/public/api';
 import { getSsrApiBaseUrl } from '../../../lib/ssr';
 import { fromSitePath, withoutBasePath, withBasePath } from '../../../lib/publicPath';
-import { renderSitePage } from '../../../designs/picture-first/site';
-import { galleryForAll } from '../../../designs/picture-first/gallery';
-import { renderNotFound } from '../../../designs/picture-first/templates/not-found';
-import { renderAdminBar } from '../../../designs/picture-first/admin-bar';
-import { publicPageHead, pictureGalleryTitle } from '../../../designs/picture-first/public-head';
+import { renderSitePage } from '../../../site/route';
+import { galleryForAll } from '../../../site/read/gallery';
+import { renderNotFound } from '../../../site/page-kinds/not-found';
+import { renderAdminBar } from '../../../site/admin-bar';
+import { publicPageHead, pictureGalleryTitle } from '../../../site/public-head';
 import { pictureFirstCopies, copyFailure } from './pictureFirstCopies';
 import { drawPictureFirstExport, PictureFirstExportError } from '../../export/pictureFirst';
 

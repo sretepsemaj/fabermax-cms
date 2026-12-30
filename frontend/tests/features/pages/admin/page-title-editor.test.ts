@@ -8,7 +8,7 @@ import { createServer } from 'node:http';
 import * as pw from 'playwright';
 const chromium = pw.chromium ?? (pw as {default?: typeof pw}).default?.chromium;
 import { createServer as createViteServer } from 'vite';
-import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
+import { bounded } from '../../../site/screens/screen-helper.ts';
 
 // Build the actual feature boundary, with settings and public diagnostic I/O kept offline.
 // All generated routes/configuration, assets, caches and API mocks live under /tmp.

@@ -9,7 +9,7 @@ status: current
 The static export reads a CMS snapshot and requires a Picture First drawing for each published address.
 
 **Status:** Current
-**Spec:** [Five-screen page designs](../../designs/designs.md), DES-ALL-4.
+**Spec:** [Five-screen page designs](../../site/designs.md), DES-ALL-4.
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|

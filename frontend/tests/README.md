@@ -7,13 +7,13 @@ status: current
 # Frontend tests
 
 **Status:** Current  
-**Spec:** [Five-screen page designs](../src/designs/designs.md)
+**Spec:** [Five-screen page designs](../src/site/designs.md)
 
 Start with the layer you want to check. See the [testing policy](../../TESTING.md) for project commands and dependencies.
 
 | Entry | Purpose |
 |---|---|
-| [designs/](designs/) | Portable visitor drawing, screen geometry and complete Mary output. |
+| [site/](site/) | Portable visitor drawing, screen geometry and complete Mary output. |
 | [features/](features/) | CMS adapters, editing screens, submitted values and static publishing. |
 | [organization/no-dead-files.test.mjs](organization/no-dead-files.test.mjs) | DES-ORG-4 source reachability and local import resolution, with synthetic counterexamples. |
 | [fixtures/](fixtures/) | Local pictures for the story-card chooser, replacement and upload flows. |
@@ -23,12 +23,13 @@ Start with the layer you want to check. See the [testing policy](../../TESTING.m
 
 | Entry | Purpose |
 |---|---|
-| [mary-fingerprint.test.mjs](designs/picture-first/mary-fingerprint.test.mjs) | Compare Mary’s drawn pages and pictures and the complete static export with [drawn.json](designs/fixtures/mary/drawn.json) (DES-ORG-5). |
-| [designs/fixtures/](designs/fixtures/) | Mary’s CMS inputs and local WebPs; shared picture-section count cases. |
-| [designs/picture-first/](designs/picture-first/) | CMS mapping, addresses, page parts, metadata and failure handling; focused cases for Home, galleries, reading order and story settings. |
-| [templates/](designs/picture-first/templates/) and [skin/](designs/picture-first/skin/) | Template contracts, rendered documents, styles and shared chrome. |
-| [motion/](designs/picture-first/motion/) and [screens/](designs/picture-first/screens/) | Slide clocks, scroll transitions, reduced motion and named screen rules; sibling `*-screens` tests check page geometry in a browser. |
-| [single-design.test.mjs](designs/single-design.test.mjs) | One public drawing across stored settings and one design in the rules. |
+| [mary-fingerprint.test.mjs](site/mary-fingerprint.test.mjs) | Compare Mary’s drawn pages and pictures and the complete static export with [drawn.json](site/fixtures/mary/drawn.json) (DES-ORG-5). |
+| [site/fixtures/](site/fixtures/) | Mary’s CMS inputs and local WebPs; shared picture-section count cases. |
+| [route.test.ts](site/route.test.ts), [read/](site/read/) and [parts/](site/parts/) | Addresses, CMS mapping, saved section order and shared page chrome. |
+| [package.test.ts](site/package.test.ts) | Named site folders, direct implementations and portable runtime imports. |
+| [page-kinds/](site/page-kinds/) and [style/](site/style/) | Template contracts, rendered documents, styles and shared chrome. |
+| [motion/](site/motion/) and [screens/](site/screens/) | Slide clocks, scroll transitions, reduced motion and named screen rules; sibling `*-screens` tests check page geometry in a browser. |
+| [single-design.test.mjs](site/single-design.test.mjs) | One public drawing across stored settings and one design in the rules. |
 
 For a deliberate drawing change only: run `npm run mary:fingerprint` from `frontend/` and commit `drawn.json` with the change.
 

@@ -5,7 +5,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as pw from 'playwright';
 const chromium = pw.chromium ?? pw.default?.chromium;
-import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
+import { bounded } from '../../../site/screens/screen-helper.ts';
 import { buildApp, front } from '../../../support/admin-boundary-app.mjs';
 import { backend, cookie, footer, pages, siteFor } from '../../../support/admin-boundary-backend.mjs';
 import { ordered, profileFixture, proposal } from '../../../support/profile-pages-fixture.mjs';

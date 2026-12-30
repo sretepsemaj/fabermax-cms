@@ -5,7 +5,7 @@ import { linkFieldHtml, linkHref, type SitePage } from './slotLink';
 import { bindStoryColors, storyColorField } from './storyColors';
 import { arrangeStoryBar, storyLayout, storyPart } from './storyCard';
 import { pictureCapacityFull } from './pictureLimit';
-import { sectionDraws, type DrawFields } from '../../../../../designs/picture-first/draws';
+import { sectionDraws, type DrawFields } from '../../../../../site/draws';
 
 export type SlotKind = 'text' | 'rich_text' | 'image' | 'link' | 'list' | 'collection';
 export type SlotDef = { name: string; kind: SlotKind; fields?: SlotDef[] };

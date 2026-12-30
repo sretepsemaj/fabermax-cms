@@ -1,4 +1,4 @@
-import fixture from '../designs/fixtures/mary/cms-live.json' with { type: 'json' };
+import fixture from '../site/fixtures/mary/cms-live.json' with { type: 'json' };
 
 // Existing full-editor control harnesses also exercise the new server-only public loads.
 // Never let their newly enabled Picture First diagnostics contact a live service.

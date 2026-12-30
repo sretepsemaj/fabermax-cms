@@ -6,10 +6,10 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'vite';
 import { astro, bounded, start } from '../../support/picture-first-copies.mjs';
-import { readingFixture } from '../../designs/picture-first/content-reading-fixture.ts';
+import { readingFixture } from '../../site/content-reading-fixture.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
-const fixtureFile = resolve(root, 'tests/designs/fixtures/mary/cms-live.json');
+const fixtureFile = resolve(root, 'tests/site/fixtures/mary/cms-live.json');
 const original = readFileSync(fixtureFile, 'utf8');
 const fixture = JSON.parse(original);
 function snapshot(dir, { broken = false, design = 'picture_first' } = {}) {

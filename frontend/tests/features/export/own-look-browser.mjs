@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {lookPaths} from '../../designs/picture-first/look-fixture.mjs';
+import {lookPaths} from '../../site/parts/look-fixture.mjs';
 const root=resolve(process.argv[2]);
 const browser=await chromium.launch({headless:true,args:['--no-sandbox'],timeout:15000});
 try{

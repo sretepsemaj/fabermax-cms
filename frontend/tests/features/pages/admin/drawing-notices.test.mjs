@@ -14,7 +14,7 @@ test('DES-ALL-2: real editor and Pages list diagnose once per published page wit
   mkdirSync(join(tmp, 'home')); mkdirSync(join(root, '.drawing-src/pages'), { recursive: true });
   cpSync(new URL('./drawing-editor.astro.txt', import.meta.url), join(root, '.drawing-src/pages/[case].astro'));
   const journal = join(tmp, 'journal'); writeFileSync(journal, '');
-  const real = join(root, 'src/designs/picture-first/site.ts'), wrapper = join(root, '.drawing-src/site.ts');
+  const real = join(root, 'src/site/route.ts'), wrapper = join(root, '.drawing-src/site.ts');
   writeFileSync(wrapper, `import {renderSitePage as actual} from ${JSON.stringify(real)}; export * from ${JSON.stringify(real)}; import {record} from '../tests/support/drawing-admin.mjs'; export async function renderSitePage(input){record({type:'draw',path:input.path});return actual(input);}`);
   writeFileSync(join(root, '.drawing.config.mjs'), `import {resolve,dirname} from 'node:path'; const target=${JSON.stringify(real.replace(/\.ts$/, ''))},wrapper=${JSON.stringify(wrapper)};export default {output:'static',site:'http://fixture.test',srcDir:'.drawing-src',publicDir:'.empty',outDir:'.drawing-dist',build:{concurrency:1},vite:{cacheDir:${JSON.stringify(join(tmp, 'cache'))},plugins:[{name:'observe-real-draws',enforce:'pre',resolveId(id,importer){if(!importer||importer.split('?')[0]===wrapper)return;if((id.startsWith('.')||id.startsWith('/'))&&resolve(dirname(importer.split('?')[0]),id).replace(/\\.ts$/,'')===target)return wrapper;}}]}};`);
   const env = { ...process.env, API_BASE_URL: 'http://backend.invalid:4200/api/', DRAWING_JOURNAL: journal, ASTRO_TELEMETRY_DISABLED: '1', HOME: join(tmp, 'home'), XDG_CACHE_HOME: join(tmp, 'cache') };

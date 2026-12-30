@@ -9,7 +9,7 @@ status: current
 Site Profile pairs business settings with the Pages list, or starter suggestions when a site has no pages.
 
 **Status:** Current
-**Spec:** [The admin](../../../designs/designs.md#the-admin)
+**Spec:** [The admin](../../../site/designs.md#the-admin)
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|

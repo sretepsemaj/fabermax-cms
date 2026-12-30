@@ -1,4 +1,4 @@
-"""Packaged mechanical mirror of designs/picture-first/fonts.json; never validate reads."""
+"""Packaged mechanical mirror of site/fonts.json; never validate reads."""
 import json
 import re
 from importlib.resources import files

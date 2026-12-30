@@ -9,7 +9,7 @@ status: current
 This adapter turns a visitor or Preview request into a Picture First response.
 
 **Status:** Current
-**Spec:** [Five-screen page designs](../../../designs/designs.md)
+**Spec:** [Five-screen page designs](../../../site/designs.md)
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|

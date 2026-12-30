@@ -6,7 +6,7 @@ import Button from '../../../../components/ui/Button.astro';
 
 import type { SiteConfig } from '../../core/types';
 import { KEEP_SAVED_FONT } from '../forms/themeFields';
-import { lookFonts as SITE_FONT_OPTIONS, lookFont } from '../../../../designs/picture-first/fonts';
+import { lookFonts as SITE_FONT_OPTIONS, lookFont } from '../../../../site/fonts';
 const DEFAULT_SITE_FONT_KEY = 'system-sans';
 const resolveSiteFontKey = (value: unknown) => lookFont(value)?.key;
 const siteFontLabelForValue = (value: unknown) => lookFont(value)?.label ?? 'Saved font';

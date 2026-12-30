@@ -1,4 +1,4 @@
-"""Load the byte mirror of frontend/src/designs/picture-first/draws.json.
+"""Load the byte mirror of frontend/src/site/draws.json.
 
 The frontend original owns both immutable rendering compatibility and the separate
 new-write capability projection. This package resource is policy data, not a schema

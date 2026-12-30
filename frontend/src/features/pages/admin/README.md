@@ -9,7 +9,7 @@ status: current
 Admin page modules load records and assemble the Pages list and saved-page editor.
 
 **Status:** Current
-**Spec:** [Five-screen page designs](../../../designs/designs.md)
+**Spec:** [Five-screen page designs](../../../site/designs.md)
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|

@@ -9,7 +9,7 @@ status: current
 This feature connects CMS pages to the admin editor and the public drawing.
 
 **Status:** Current
-**Spec:** [Five-screen page designs](../../designs/designs.md)
+**Spec:** [Five-screen page designs](../../site/designs.md)
 
 | Entry | Status | Clauses | Purpose |
 |---|---|---|---|
@@ -19,4 +19,4 @@ This feature connects CMS pages to the admin editor and the public drawing.
 | [sections/](sections/) | Current | DES-ALL-3, DES-ONE-2, DES-ORG-4 | The section editor builds fields for drawn sections and round-trips stored undrawn cards without editing their values. |
 | [templates/](templates/) | Current | DES-ALL-3 | Supported section definitions and defaults for the editor; media page controls and serialization. |
 
-Astro routes call the `admin/` loaders or `public/` adapter. Visitor page renderers live in `designs/picture-first/`, not in this feature’s `templates/`.
+Astro routes call the `admin/` loaders or `public/` adapter. Visitor page renderers live in `site/`, not in this feature’s `templates/`.

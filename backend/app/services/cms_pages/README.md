@@ -7,7 +7,7 @@ status: current
 # Page write policy
 
 **Status:** Current
-**Spec:** [Five-screen page designs](../../../../frontend/src/designs/designs.md)
+**Spec:** [Five-screen page designs](../../../../frontend/src/site/designs.md)
 
 DES-ALL-3 checks the original request, not just the separately compiled content, before any row mutation. Invalid schema and unauthorized layout changes retain their own errors. Missing/reset content
 on Picture First section pages starts with no sections, not Classic starters. Media's
