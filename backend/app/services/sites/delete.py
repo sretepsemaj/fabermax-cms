@@ -1,7 +1,9 @@
 """Delete a site for good: its rows, picture files, export folders and deploy key.
 
 Nothing changes unless apply is set; the report lists what would go, so the
-operator can check the name, pages, domains and repository first.
+operator can check the name, pages, domains and repository first. The
+installation's first site can be deleted too: its old <media>/images/...
+addresses then find no site and answer 404, like any missing file.
 """
 
 from __future__ import annotations
@@ -18,7 +20,6 @@ from app.models import Site, SiteDomain, SitePublishTarget
 from app.services.export.connection import deploy_key_root
 from app.services.export.manifest import EXPORT_ROOT
 from app.services.media._storage import site_media_root
-from app.services.sites.queries import ORIGINAL_SITE_ID
 
 
 class SiteDeleteError(Exception):
@@ -49,8 +50,6 @@ def delete_site(db: Session, slug: str, *, apply: bool, confirm: str | None = No
     site = db.scalar(select(Site).where(Site.slug == slug))
     if site is None:
         raise SiteDeleteError(f"No site with slug {slug!r}")
-    if site.id == ORIGINAL_SITE_ID:
-        raise SiteDeleteError("The installation's first site holds older shared files and cannot be deleted")
 
     report = SiteDeleteReport(name=site.name, slug=site.slug)
     for table in _site_tables():

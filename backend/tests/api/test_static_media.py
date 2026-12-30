@@ -45,6 +45,17 @@ def test_unknown_old_media_url_is_404(client: TestClient, original_site_file: st
     assert res.status_code == 404
 
 
+def test_old_media_url_is_404_once_the_original_site_is_deleted(
+    client: TestClient, db: Session, original_site_file: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    site = db.query(Site).filter(Site.public_id == original_site_file).one()
+    db.delete(site)
+    db.commit()
+    monkeypatch.setattr(main, "_original_site_public_id", None)
+
+    assert client.get("/media/images/library/webp/bowl.webp").status_code == 404
+
+
 def test_old_media_url_cannot_escape_the_media_folder(client: TestClient, original_site_file: str) -> None:
     res = client.get("/media/images/../../../app.db")
 
