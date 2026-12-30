@@ -8,9 +8,12 @@ from PIL import Image
 from sqlalchemy import func, select
 
 from app.core.config import MEDIA_URL_PREFIX
-from app.models import CmsPage, Media
+from app.models import CmsPage, Media, SiteConfig
+from app.models.header_nav import HeaderNavSettings
+from app.services.header_nav.commands import ensure_header_nav_row
 from app.services.media._storage import media_url_to_path
 from app.services.menu.queries import get_menu_db
+from app.services.site_config.commands import ensure_site_config_row
 from app.services.site_import.cms_site.reader import SiteMediaFetcher, read_cms_site
 from app.services.site_import.fetch import ImportFetchError
 from app.services.sites.commands import create_site
@@ -18,6 +21,17 @@ from app.services.sites.context import use_site
 from app.utils.scripts import import_squarespace as cli
 from tests.support.helpers.site_import_saved import deny_network
 
+# Wendy's stored look (site 1), as the live database holds it.
+THEME = {"preset_key": None, "fonts": {"primary": "georgia", "brand": "georgia", "nav": "georgia"}, "colors": {
+    "page": {"bg": "#faf7f2", "panel": "#f1ebe1", "text": "#2a2522", "text_muted": "#6b625a", "border": "#dbd8d3"},
+    "header": {"bg": "#ffffff", "text": "#18181b", "border": "#e4e4e7"},
+    "footer": {"bg": "#18181b", "text": "#f4f4f5", "border": "#3f3f46"},
+    "button": {"bg": "#8a5a3b", "bg_hover": "#754c32", "text": "#faf7f2", "text_hover": "#faf7f2"},
+    "palette": {"background": "#faf7f2", "surface": "#f1ebe1", "text": "#2a2522", "soft_text": "#6b625a", "brand": "#8a5a3b",
+                "accent": "#5f7a61", "dark": "#2a2522", "source": "ready", "ready_key": "calm_linen"}},
+    "layout": {"container_width": "76rem", "content_width": "44rem"},
+    "radius": {"card": "0rem", "button": "0.25rem", "input": "0.25rem"},
+    "scale": {"text_size": "standard", "contrast": "balanced", "spacing": "comfortable", "motion": "subtle"}}
 SERIES = {"unspoken": ["Absence of Language", "Giving up the Ghosts"], "botanicals": ["Bosque"]}
 
 
@@ -97,6 +111,14 @@ def source(db):
     for order, category in enumerate(SERIES, 1):
         _page(db, site, f"/gallery/{category}", "media", category.capitalize(),
               {**hub_content, "page_header": {"heading": category.capitalize(), "intro": ""}}, order=order, parent=hub)
+    logo = _picture(db, site, "site_logo", "logo", "logo", collection="branding", category="logo", title="Studio logo")
+    with use_site(site.id):
+        config = ensure_site_config_row(db)
+        config.theme_json = THEME
+        config.identity_json = {"site_name": "Old Studio", "logo_media_key": logo.file_key, "logo_alt_text": "Old Studio"}
+        header = ensure_header_nav_row(db)
+        header.layout_preset = "logo-site-inline-split"
+        header.header_height = "tall"
     db.commit()
     return site
 
@@ -120,6 +142,22 @@ def test_the_plan_is_the_shape_a_website_import_gives(db, source):
     assert pages["/contact"].emails == ["artist@studio.example"] and pages["/contact"].blocks == []
     assert [b.type for b in pages["/"].blocks] == ["image", "paragraph", "paragraph", "image"]
     assert plan.notes == ["Left out /drafts: it is not published."]
+
+
+def test_home_tiles_become_doors_only_one_to_four_and_only_on_home(db, source):
+    pages = {p.path: p for p in read_cms_site(db, source).pages}
+    assert [b.source_data.get("door") for b in pages["/"].blocks if b.type == "image"] == [
+        None, {"title": "Series", "href": "/gallery"}]
+    home = db.scalar(select(CmsPage).where(CmsPage.site_id == source.id, CmsPage.path == "/"))
+    tile = home.content_json["sections"][2]["content"]["values"]["collections"][0]
+    home.content_json = {**home.content_json, "sections": [
+        *home.content_json["sections"][:2], _values("collections", {"collections": [tile] * 5})]}
+    about = db.scalar(select(CmsPage).where(CmsPage.site_id == source.id, CmsPage.path == "/about"))
+    about.content_json = {"schema": "page.sections.v1", "sections": [_values("collections", {"collections": [tile]})]}
+    db.commit()
+    pages = {p.path: p for p in read_cms_site(db, source).pages}
+    assert not any(b.source_data.get("door") for page in pages.values() for b in page.blocks)
+    assert sum(b.type == "image" for b in pages["/"].blocks) == 6
 
 
 def test_the_fetcher_hands_over_only_the_source_sites_own_pictures(db, source):
@@ -147,6 +185,7 @@ def test_cli_copies_the_site_into_a_new_picture_first_site_and_leaves_the_source
     assert cli.main(["--site", "newstudio", "--copy-site", "old-studio"]) == 0
     assert "Nothing was changed on the site" in capsys.readouterr().out
     assert db.scalar(select(func.count()).select_from(CmsPage).where(CmsPage.site_id == target.id)) == 0
+    assert db.scalar(select(func.count()).select_from(Media).where(Media.site_id == target.id)) == 0
     assert cli.main(["--site", "newstudio", "--copy-site", "old-studio", "--apply"]) == 0
     capsys.readouterr()
     db.expire_all()
@@ -174,11 +213,25 @@ def test_cli_copies_the_site_into_a_new_picture_first_site_and_leaves_the_source
         assert f"/sites/{target.public_id}/" in media.file_path
         stored = media_url_to_path(media.file_path)
         assert stored is not None and stored.is_file()
+    home = pages["/"].content_json["sections"]
+    assert [section["layout"] for section in home] == ["slot_section.doorways"]
+    doors = home[0]["content"]["values"]["doors"]
+    assert [(door["title"], door["action"]["label"], door["action"]["href"]) for door in doors] == [
+        ("Series", "See Series", "/gallery")]
+    assert f"/sites/{target.public_id}/" in doors[0]["photo"]["path"] and doors[0]["photo"]["alt"] == "Bosque"
     assert "artist@studio.example" in str(pages["/contact"].content_json)
     about = pages["/about"].content_json["sections"]
     assert [(section["layout"], sorted(section["content"]["values"])) for section in about] == [
         ("slot_section.feature_split", ["photo", "story", "title"])]
     assert "I work in series." in about[0]["content"]["values"]["story"]
+    config = db.scalar(select(SiteConfig).where(SiteConfig.site_id == target.id))
+    assert config.theme_json["colors"]["palette"] == THEME["colors"]["palette"]
+    assert config.theme_json["fonts"]["primary"] == "georgia" and config.identity_json["look"] == "own"
+    logo = db.scalar(select(Media).where(Media.site_id == target.id, Media.media_role == "site_logo"))
+    assert logo is not None and config.identity_json["logo_media_key"] == logo.file_key
+    assert config.identity_json["logo_alt_text"] == "Old Studio"
+    header = db.scalar(select(HeaderNavSettings).where(HeaderNavSettings.site_id == target.id))
+    assert (header.layout_preset, header.header_height) == ("logo-site-inline-split", "tall")
     db.expire_all()
     assert [(p.id, p.path, p.content_json) for p in db.scalars(select(CmsPage).where(CmsPage.site_id == source.id))] == before_pages
     assert db.scalar(select(func.count()).select_from(Media).where(Media.site_id == source.id)) == before_media
