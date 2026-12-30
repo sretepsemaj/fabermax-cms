@@ -84,7 +84,7 @@ def test_create_site_command_refuses_a_reserved_name(db: Session, capsys: pytest
 
 
 def _two_sites(db: Session, tmp_path, monkeypatch: pytest.MonkeyPatch) -> Site:
-    # The first site is the installation's original and is never deletable.
+    # The first site stays; the second is the one deleted.
     assert main(["create-site", "First"]) == 0
     assert main(["create-site", "Old Classic"]) == 0
     old = db.execute(select(Site).where(Site.slug == "old-classic")).scalar_one()
@@ -140,10 +140,24 @@ def test_delete_site_removes_rows_and_files_and_leaves_other_sites(
         assert get_site_config(db).identity.site_name == "First"
 
 
-def test_delete_site_refuses_the_original_site_and_unknown_slugs(db: Session, capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["create-site", "First"]) == 0
+def test_delete_site_deletes_the_original_site_and_leaves_the_next(
+    db: Session, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    old = _two_sites(db, tmp_path, monkeypatch)
+    first = db.execute(select(Site).where(Site.slug == "first")).scalar_one()
+    first_id = first.id
+    (tmp_path / "media" / first.public_id / "images").mkdir(parents=True)
+    capsys.readouterr()
 
-    assert main(["delete-site", "first", "--apply", "--confirm", "first"]) == 1
-    assert "cannot be deleted" in capsys.readouterr().err
+    assert main(["delete-site", "first"]) == 0
+    assert "Nothing changed" in capsys.readouterr().out
+    assert main(["delete-site", "first", "--apply", "--confirm", "first"]) == 0
+    assert "Deleted." in capsys.readouterr().out
+    db.expire_all()
+    assert db.get(Site, first_id) is None
+    assert db.get(Site, old.id) is not None and (tmp_path / "media" / old.public_id / "images" / "a.webp").exists()
+
+
+def test_delete_site_refuses_unknown_slugs(db: Session, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["delete-site", "missing"]) == 1
     assert "No site with slug 'missing'" in capsys.readouterr().err
