@@ -63,6 +63,15 @@ pieces without prices; a subfolder with a .txt file is a page:
     ops/live.sh import_squarespace.py --site wendy-foster-creative \
         --folder /path/to/wendy_larger_than_life --starter maker_studio --collection gallery \
         --collection-label Series --apply --replace
+
+From another site already in FaberMax (services/site_import/cms_site), into a
+new Picture First site; the source site is only read, its pictures are copied:
+
+    ops/live.sh admin_access.py create-site "Wendy Foster Creative" --slug wendyfostercreative
+    ops/live.sh import_squarespace.py --site wendyfostercreative --copy-site wendy-foster-creative
+    ops/live.sh import_squarespace.py --site wendyfostercreative --copy-site wendy-foster-creative --apply
+
+The old look is not read when copying; set the fonts and colours in the admin.
 """
 from __future__ import annotations
 
@@ -118,6 +127,7 @@ from app.services.site_import.apply.writer import (  # noqa: E402
     apply_spec,
     collections_in_use,
 )
+from app.services.site_import.cms_site.reader import SiteMediaFetcher, read_cms_site  # noqa: E402
 from app.services.site_import.colors import (  # noqa: E402
     dress_in_old_colors_db,
     old_colors_lines,
@@ -160,6 +170,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--from", dest="source", default=None, help="The Squarespace site's address.")
     parser.add_argument("--folder", type=Path, default=None, help="Or a folder of the artist's own files.")
     parser.add_argument("--saved", type=Path, default=None, metavar="RUN_FOLDER", help="Or an earlier import's saved run.")
+    parser.add_argument("--copy-site", default=None, metavar="SLUG", help="Or another site in FaberMax, which is only read.")
     parser.add_argument("--look-only", action="store_true", help="Read/apply presentation only on an existing Picture First site.")
     parser.add_argument("--apply", action="store_true", help="Download the images and create the pages.")
     parser.add_argument(
@@ -188,10 +199,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="With --starter: apply the plan saved by an earlier --orion run: latest, or that run's folder.",
     )
     args = parser.parse_args(argv)
-    if sum(value is not None for value in (args.source, args.folder, args.saved)) != 1:
-        parser.error("give exactly one of --from, --folder and --saved")
+    if sum(value is not None for value in (args.source, args.folder, args.saved, args.copy_site)) != 1:
+        parser.error("give exactly one of --from, --folder, --saved and --copy-site")
     if args.look_only:
-        incompatible = [name for name in ("folder", "starter", "collection", "collection_label", "contact_email", "outline") if getattr(args, name) is not None]
+        incompatible = [name for name in ("folder", "copy_site", "starter", "collection", "collection_label", "contact_email", "outline") if getattr(args, name) is not None]
         incompatible += [name for name in ("replace", "fresh", "keep_design", "family_colors", "galleries_as_series", "orion") if getattr(args, name)]
         if incompatible:
             parser.error("--look-only is incompatible with " + ", ".join("--" + name.replace("_", "-") for name in incompatible))
@@ -230,6 +241,15 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         identity = db.scalar(select(SiteConfig.identity_json).where(SiteConfig.site_id == site.id)) or {}
         picture_first = args.folder is None
+        source_site = None
+        if args.copy_site is not None:
+            source_site = db.execute(select(Site).where(Site.slug == args.copy_site.strip().lower())).scalar_one_or_none()
+            if source_site is None:
+                print(f"No site with the slug {args.copy_site!r} to copy", file=sys.stderr)
+                return 1
+            if source_site.id == site.id:
+                print("A site cannot be copied into itself; nothing changed.", file=sys.stderr)
+                return 1
         if args.look_only and not picture_first:
             print("--look-only requires an existing Picture First site; nothing changed.", file=sys.stderr)
             return 1
@@ -249,10 +269,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Could not read {args.saved}: {exc}", file=sys.stderr)
                 return 1
             print(f"Reading saved folder {args.saved} (source {args.source})")
+        elif source_site is not None:
+            fetcher = SiteMediaFetcher(db, source_site)
         else:
             fetcher = FolderFetcher(args.folder) if args.folder else HttpFetcher(workspace / "raw")
         look = None
-        if picture_first:
+        if picture_first and source_site is None:
             try:
                 with use_site(site.id):
                     look = prepare_look(db, site_base_url(args.source), fetcher,
@@ -292,9 +314,14 @@ def main(argv: list[str] | None = None) -> int:
                 plan_path = saved / PLAN_FILE
         if not args.outline or args.saved is not None:
             try:
-                plan = read_folder(args.folder) if args.folder else read_squarespace_site(args.source, fetcher, picture_first=picture_first)
+                if source_site is not None:
+                    plan = read_cms_site(db, source_site)
+                elif args.folder:
+                    plan = read_folder(args.folder)
+                else:
+                    plan = read_squarespace_site(args.source, fetcher, picture_first=picture_first)
             except (ImportFetchError, ValueError) as exc:
-                print(f"Could not read {args.saved or args.folder or args.source}: {exc}", file=sys.stderr)
+                print(f"Could not read {args.saved or args.folder or args.copy_site or args.source}: {exc}", file=sys.stderr)
                 return 1
             plan_path = save_plan(workspace, plan)
         if picture_first:

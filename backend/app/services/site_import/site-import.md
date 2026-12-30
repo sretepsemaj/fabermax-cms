@@ -35,6 +35,7 @@ beside the existing `mary-silverwood`, which stays untouched.
 | [The old site's look](#the-old-sites-look) | IMP-LOOK-1, IMP-LOOK-2, IMP-LOOK-3, IMP-LOOK-4, IMP-LOOK-5, IMP-LOOK-6 | 6 Planned (built, focused checks passing) |
 | [Picture First from the start](#picture-first-from-the-start) | IMP-PF-1 | 1 Planned (built, focused checks passing) |
 | [Search engines](#search-engines) | IMP-SEO-1, IMP-SEO-2 | 2 Planned |
+| [A site already in FaberMax](#a-site-already-in-fabermax) | IMP-CPY-1 | 1 Planned (built, focused checks passing) |
 
 ## Saved copy
 
@@ -416,3 +417,25 @@ at a glance which pages they have not read yet.
 Status: Planned · Partial evidence: built by fab-fmcms-29, focused checks passing; the FAS docs tool cannot cite Python code yet.
 Implemented in backend/app/models/cms_pages.py; backend/app/db/migrations/versions/20261213_0019_page_seo_review.py; backend/app/services/site_import/apply/writer.py; backend/app/services/cms_pages/commands.py; backend/app/services/cms_pages/queries.py; backend/app/schemas/cms_pages.py; backend/app/api/endpoints/admin/cms_pages.py; frontend/src/admin/pages/admin/api.ts; frontend/src/admin/pages/admin/types.ts; frontend/src/admin/pages/admin/components/create-page/PageListSection.astro; frontend/src/admin/pages/admin/components/edit-page/EditPage.astro; frontend/src/admin/pages/admin/components/edit-page/PageSeoSection.astro; frontend/src/admin/pages/admin/actions/update.ts
 Focused verification: backend/tests/api/endpoints/admin/cms_pages/test_create.py; backend/tests/schemas/page_content/test_page_title.py; backend/tests/api/endpoints/admin/cms_pages/test_seo_review.py; backend/tests/api/endpoints/admin/cms_pages/test_read.py; backend/tests/api/endpoints/admin/cms_pages/test_update.py; backend/tests/api/endpoints/admin/cms_pages/test_update_content.py; backend/tests/db/migrations/test_picture_first_page_copies.py; backend/tests/db/test_seo_review_migration.py; backend/tests/utils/scripts/test_import_squarespace_seo.py; frontend/tests/admin/pages/admin/seo-review-editor.test.mjs; frontend/tests/admin/pages/admin/seo-review-editor.astro.txt; frontend/tests/admin/pages/admin/seo-list.test.mjs (executed with synthetic pages, fake network boundaries, temporary migrated databases and disposable builds: actual title/description changes or transient checked acknowledgement clear the mark; same-value full-form/content-only saves, trimming, empty/None equivalence and omitted/false acknowledgement preserve it; invalid and other-tenant saves preserve metadata and review state; manual pages remain unmarked; private admin detail/list and actual getAdminPage retain the flag without public/internal/export leakage; compiled real content/contact/Home/media editors show only an initially unticked marked-page checkbox and the actual action sends true only when checked; existing Pages labels, draft/drawing notices and revision 0018 downgrade/re-upgrade assertions pass with 0019 present). Follow-up S1-001: executed both create and page-title test files (72 passing), retaining full-field persistence and invalid-save equality assertions with the private detail-only false review flag; production create responses and public contract assertions remain unchanged.
+
+## A site already in FaberMax
+
+### IMP-CPY-1
+
+**A site already in FaberMax can be made again as a new Picture First site.**
+Given another site in FaberMax with `--copy-site <slug>`, the importer MUST read that site's
+published pages, their words and pictures, its series and its menu, into the same plan a website
+import gives, and build the new site through the Picture First path (IMP-PF-1 included). A
+picture page with picture pages under it is the series hub, and each page under it is a series
+of the source pictures in the page's collection whose category is the page's last address part,
+in their own order, with their titles and descriptions. The source site MUST only be read: its
+pages, pictures and files stay as they were, and only its own picture files are copied. The old
+look is not read; fonts and colours are set in the admin.
+
+*Why:* Wendy's site was built in FaberMax the old way and is served from its export on GitHub
+Pages, which no website reader can read back; site `wendy-foster-creative` holds the originals,
+and `wendyfostercreative` is made from it.
+
+Status: Planned · Partial evidence: built directly (not by FAS), focused checks passing; the FAS docs tool cannot cite Python code yet.
+Implemented in backend/app/services/site_import/cms_site/reader.py; backend/app/utils/scripts/import_squarespace.py; backend/app/schemas/site_import.py
+Focused verification: backend/tests/services/site_import/cms_site/test_copy_site.py (executed with a synthetic old-drawing site and disposable databases: plan shape, menu, series under the hub, own-picture-only fetcher, non-mutating preview, applied copy and an unchanged source)

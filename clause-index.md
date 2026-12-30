@@ -25,6 +25,7 @@ or an area to go to its rules below.
 |                             | [The old site's look](#the-old-sites-look)                    | 6 | 0 | 6  | 0 |
 |                             | [Picture First from the start](#picture-first-from-the-start) | 1 | 0 | 1  | 0 |
 |                             | [Search engines](#search-engines)                             | 2 | 0 | 2  | 0 |
+|                             | [A site already in FaberMax](#a-site-already-in-fabermax)     | 1 | 0 | 1  | 0 |
 | [site](#site)               | [Screens](#screens)                                           | 1 | 1 | 0  | 0 |
 |                             | [Package](#package)                                           | 1 | 1 | 0  | 0 |
 |                             | [Templates](#templates)                                       | 2 | 2 | 0  | 0 |
@@ -182,6 +183,14 @@ History, newest first:
 - 2026-12-13 [IMP-SEO-2](#imp-seo-2) Rebuilt (fab-fmcms-29, @47181038f0b5): Fixed S1-001 stale create/detail equality expectations without weakening full-field persistence or invalid-save checks; both affected test files pass (72 tests), with private unmarked state asserted explicitly.
 - 2026-12-13 [IMP-SEO-2](#imp-seo-2) Rebuilt (fab-fmcms-29, @0fa5cf53e01a): Preserve review marks on unchanged full-form saves; clear for actual SEO changes or explicit acknowledgement, with private editor wiring, real HTTP/Chromium regressions, migration 0018 isolation and clean backend lint.
 - 2026-12-13 [IMP-SEO-2](#imp-seo-2) Built (fab-fmcms-28, @7b143668ba8e): Added reversible private review state and admin list labels; migrated database, explicit-save, tenant/privacy and real Chromium list checks pass.
+
+#### A site already in FaberMax
+
+Written in [site-import.md, A site already in FaberMax](backend/app/services/site_import/site-import.md#a-site-already-in-fabermax).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="imp-cpy-1"></a>[IMP-CPY-1](backend/app/services/site_import/site-import.md#imp-cpy-1) | `b7635174efd9` | Planned | A site already in FaberMax can be made again as a new Picture First site. | — |
 
 ### site
 
