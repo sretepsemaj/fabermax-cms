@@ -42,7 +42,7 @@ or an area to go to its rules below.
 |                             | [Contact section](#contact-section)                           | 3 | 2 | 1  | 0 |
 |                             | [Picture First everywhere](#picture-first-everywhere)         | 6 | 5 | 1  | 0 |
 |                             | [Page title](#page-title)                                     | 1 | 1 | 0  | 0 |
-|                             | [Moved sites](#moved-sites)                                   | 4 | 4 | 0  | 0 |
+|                             | [Moved sites](#moved-sites)                                   | 5 | 5 | 0  | 0 |
 |                             | [Links in text](#links-in-text)                               | 1 | 1 | 0  | 0 |
 |                             | [All pictures](#all-pictures)                                 | 3 | 3 | 0  | 0 |
 |                             | [Each site's own look](#each-sites-own-look)                  | 3 | 3 | 0  | 0 |
@@ -573,6 +573,7 @@ Written in [designs.md, Moved sites](frontend/src/site/designs.md#moved-sites).
 |---|---|---|---|---|
 | <a id="des-hom-1"></a>[DES-HOM-1](frontend/src/site/designs.md#des-hom-1) | `be6b77aed7d0` | Current | Home can show its own pictures. | [homePhotos](frontend/src/site/read/home-photos.ts), [OwnHomeSlide](frontend/src/site/page-kinds/home/own.ts), [renderOwnHome](frontend/src/site/page-kinds/home/own.ts), [renderHome](frontend/src/site/page-kinds/home/index.ts), [ownHomeSample](frontend/src/site/motion/own-clock.ts), [ownClockScript](frontend/src/site/motion/own-clock.ts), [renderSitePage](frontend/src/site/route.ts) |
 | <a id="des-hom-2"></a>[DES-HOM-2](frontend/src/site/designs.md#des-hom-2) | `54c1d12e9b9b` | Current | Home can be a front door: pictures side by side, each with its own button. | [homeDoors](frontend/src/site/page-kinds/home/doors.ts), [renderDoorways](frontend/src/site/page-kinds/home/doors.ts), [renderSitePage](frontend/src/site/route.ts), [sectionDraws](frontend/src/site/draws.ts), [projectSection](frontend/src/site/draws.ts) |
+| <a id="des-hom-4"></a>[DES-HOM-4](frontend/src/site/designs.md#des-hom-4) | `ab4fbf9ee6e1` | Current | Home can be words only. | [wordsOnlyHome](frontend/src/site/route.ts), [renderSitePage](frontend/src/site/route.ts) |
 | <a id="des-gal-1"></a>[DES-GAL-1](frontend/src/site/designs.md#des-gal-1) | `3ca3697ac74a` | Current | A gallery with no pictures still has its page. | [renderSitePage](frontend/src/site/route.ts), [MediaIndexCategory](frontend/src/site/page-kinds/media/index.ts), [renderMediaIndex](frontend/src/site/page-kinds/media/index.ts), [renderMediaCategory](frontend/src/site/page-kinds/media/index.ts) |
 | <a id="des-gal-2"></a>[DES-GAL-2](frontend/src/site/designs.md#des-gal-2) | `b14ec161d354` | Current | A collection page shows its own words and links. | [headerIntro](frontend/src/site/page-kinds/media/header.ts), [headerLinks](frontend/src/site/page-kinds/media/header.ts), [MediaHeaderLink](frontend/src/site/page-kinds/media/header.ts), [renderMediaIndex](frontend/src/site/page-kinds/media/index.ts), [renderMediaCategory](frontend/src/site/page-kinds/media/index.ts), [MediaIndexContent](frontend/src/site/page-kinds/media/index.ts), [MediaCategoryContent](frontend/src/site/page-kinds/media/index.ts), [renderSitePage](frontend/src/site/route.ts) |
 

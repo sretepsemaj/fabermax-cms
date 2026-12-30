@@ -30,11 +30,18 @@ const heading = (page: CmsPage): string => {
   return page.title;
 };
 const mediaPath = (item: MediaPublicItem) => `/${item.collection}/${item.category}/${item.slug}`;
+/** A Home with a words section (slot_section.text) is a words-only Home, drawn as a story page.
+ * @clause DES-HOM-4
+ * @clause DES-HOM-4 */
+export const wordsOnlyHome = (page: CmsPage): boolean => {
+  const sections = Array.isArray(page.content) ? undefined : page.content?.sections;
+  return Array.isArray(sections) && sections.some((section: any) => section?.type === 'slot_section' && section?.layout === 'slot_section.text');
+};
 /** @clause DES-ALL-2 */
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string; error: MappingError };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-GAL-5, DES-HOM-1, DES-HOM-2, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-ORG-1, DES-ORG-2, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-GAL-5, DES-HOM-1, DES-HOM-2, DES-HOM-4, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-ORG-1, DES-ORG-2, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
@@ -84,6 +91,12 @@ export async function renderSitePage(input: {
       return result(await renderMediaPiece(site, checked(collectionLibrary(item.collection!, item.category!)), { image: image.id, backLabel: back ? heading(back) : site.name, backPath: back?.path ?? '/' }, imageUrl, image => mediaPath(itemFor(image)), undefined, input.path, options));
     }
     const showPageHeader = Array.isArray(page.content) || page.content?.show_page_header !== false;
+    if (page.template === 'home' && input.path === '/' && wordsOnlyHome(page)) {
+      // DES-HOM-4: a Home with a words section is drawn as a story page; no pictures needed.
+      const mapped = mapSections(page, library, input.media);
+      const html = await renderContentStory(site, mapped.library, { ...mapped.story, show_page_header: showPageHeader }, imageUrl, document => document.original, input.path, options);
+      return result(html, page);
+    }
     if (page.template === 'home' && input.path === '/') {
       let doors: ReturnType<typeof homeDoors>;
       for (const [index, section] of sectionsOf(page).entries()) {

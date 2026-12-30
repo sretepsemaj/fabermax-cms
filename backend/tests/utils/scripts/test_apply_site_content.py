@@ -104,6 +104,21 @@ def test_the_fabermax_content_file_is_valid(sites: TwoSiteOwners, tmp_path: Path
     assert main([sites.landing.site.slug, "--file", str(CONTENT_DIR / "fabermax.json"), "--dry-run"]) == 0
 
 
+def test_the_fabermax_content_file_applies_as_a_words_only_site(sites: TwoSiteOwners, db: Session) -> None:
+    # DES-HOM-4: the live file really saves, not only validates, with no pictures.
+    assert main([sites.landing.site.slug, "--file", str(CONTENT_DIR / "fabermax.json")]) == 0
+
+    file = json.loads((CONTENT_DIR / "fabermax.json").read_text())
+    pages = {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == sites.landing.site.id))}
+    assert set(pages) == {page["path"] for page in file["pages"]}
+    contents = {path: page.content_json or {} for path, page in pages.items()}
+    assert pages["/"].template == "home" and contents["/"]["show_page_header"] is False
+    sections = [s for content in contents.values() for s in content["sections"]]
+    assert {s["layout"] for s in sections} == {"slot_section.text", "slot_section.call_to_action"}
+    actions = [s["content"]["values"]["action"]["href"] for s in sections if s["layout"] == "slot_section.call_to_action"]
+    assert file["invite_href"] in actions and "$invite" not in json.dumps(list(contents.values()))
+
+
 def test_apply_sets_the_style_guide_when_the_file_has_one(sites: TwoSiteOwners, db: Session, tmp_path: Path) -> None:
     content = {**CONTENT, "style_guide": "Calm and modern."}
 

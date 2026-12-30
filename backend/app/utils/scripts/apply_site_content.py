@@ -65,9 +65,13 @@ def _page_fields(page: dict[str, Any], invite: str) -> dict[str, Any]:
     sections = []
     for index, section in enumerate(page["sections"], start=1):
         content = dict(section["content"])
-        for key in ("primary_action", "secondary_action"):
-            if key in content:
-                content[key] = _action(content[key], invite)
+        # A slot section keeps its buttons in "values"; older section types at the top.
+        if isinstance(content.get("values"), dict):
+            content["values"] = dict(content["values"])
+        buttons = content["values"] if isinstance(content.get("values"), dict) else content
+        for key in ("primary_action", "secondary_action", "action", "second_action"):
+            if key in buttons:
+                buttons[key] = _action(buttons[key], invite)
         sections.append({"id": f"sec_{slug}_{index}", "type": section["type"], "layout": section["layout"], "content": content})
     return {
         "title": page["title"],
@@ -78,7 +82,8 @@ def _page_fields(page: dict[str, Any], invite: str) -> dict[str, Any]:
         "nav_label": page["nav_label"],
         "nav_order": page["nav_order"],
         "seo_title": page.get("seo_title"),
-        "content": {"schema": "page.sections.v1", "sections": sections},
+        "content": {"schema": "page.sections.v1", "sections": sections,
+                    **({"show_page_header": page["show_page_header"]} if "show_page_header" in page else {})},
     }
 
 

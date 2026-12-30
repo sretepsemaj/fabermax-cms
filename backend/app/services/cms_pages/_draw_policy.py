@@ -184,6 +184,14 @@ def _token(identity, field, value):
     return json.dumps([identity, field, value], sort_keys=True, separators=(",", ":"))
 
 
+def words_only_home(content: Any) -> bool:
+    """A Home with a words section (slot_section.text) is a words-only Home. @clause DES-HOM-4"""
+    sections = content.get("sections") if isinstance(content, dict) else None
+    return isinstance(sections, list) and any(
+        isinstance(section, dict) and section.get("type") == "slot_section" and section.get("layout") == "slot_section.text"
+        for section in sections)
+
+
 def default_draw_content_db(db: Session, template: str, content: Any) -> Any:
     """Avoid injecting Classic starter sections on an empty Picture First write."""
     if content or template not in {"home", "content", "contact"}:
@@ -196,6 +204,9 @@ def check_draw_policy_db(db: Session, template: str, content: Any, *, page: CmsP
     site_id = active_site_id(db)
     if page is not None and page.site_id != site_id:
         raise CmsPageError(code="ADMIN_PAGE_NOT_FOUND", message="Page not found", status_code=404)
+    if template == "home" and words_only_home(content):
+        # DES-HOM-4: a Home with a words section is drawn as a story page, so it is checked as one.
+        template = "content"
     sections = content.get("sections", []) if isinstance(content, dict) else []
     doors = [s for s in sections if isinstance(s, dict) and s.get("layout") == "slot_section.doorways"] if isinstance(sections, list) else []
     if doors and (template != "home" or len(doors) > 1):
