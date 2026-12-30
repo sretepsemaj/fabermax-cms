@@ -7,8 +7,6 @@ import ts from 'typescript';
 import { pictureFirst } from '../../../src/designs/picture-first/skin/index.ts';
 import * as header from '../../../src/designs/picture-first/parts/header/index.ts';
 import * as footer from '../../../src/designs/picture-first/parts/footer/index.ts';
-import * as look from '../../../src/designs/picture-first/parts/look/index.ts';
-import * as legacyLook from '../../../src/designs/picture-first/look.ts';
 import * as menu from '../../../src/designs/picture-first/parts/menu/index.ts';
 import * as text from '../../../src/designs/picture-first/templates/content/text.ts';
 
@@ -95,7 +93,6 @@ test('DES-PRT-1: settings reads stay in their owning production part', () => {
 
 test('DES-PRT-2: templates compose chrome and old entry points reference the part functions', () => {
   for (const [name,part] of [['homeHeader',header],['sharedHeader',header],['homeFooter',footer],['sharedFooter',footer]]) assert.equal(pictureFirst[name],part[name]);
-  assert.equal(legacyLook.applyOwnLook,look.applyOwnLook);
   assert.equal(text.renderContentNavigation,menu.renderContentNavigation);
   for (const path of walk(design).filter(p=>p.endsWith('.ts') && !relative(design,p).startsWith('parts/'))) {
     const code=readFileSync(path,'utf8');

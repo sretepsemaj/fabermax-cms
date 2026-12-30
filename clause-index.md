@@ -51,7 +51,7 @@ or an area to go to its rules below.
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
 |                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
 |                             | [Picture First only](#picture-first-only)                     | 4 | 4 | 0  | 0 |
-|                             | [Where things live](#where-things-live)                       | 6 | 2 | 4  | 0 |
+|                             | [Where things live](#where-things-live)                       | 6 | 3 | 3  | 0 |
 
 ## Every clause
 
@@ -793,11 +793,12 @@ Written in [designs.md, Where things live](frontend/src/designs/designs.md#where
 | <a id="des-org-1"></a>[DES-ORG-1](frontend/src/designs/designs.md#des-org-1) | `32c37eb63416` | Planned | The frontend has two sides: site/ and admin/. | — |
 | <a id="des-org-2"></a>[DES-ORG-2](frontend/src/designs/designs.md#des-org-2) | `6dd15e9c54fc` | Planned | Folders in site/ say what they draw. | — |
 | <a id="des-org-3"></a>[DES-ORG-3](frontend/src/designs/designs.md#des-org-3) | `c1312785ab2c` | Planned | Folders in admin/ match the tiles on admin Home. | — |
-| <a id="des-org-4"></a>[DES-ORG-4](frontend/src/designs/designs.md#des-org-4) | `6d58f4fb0a16` | Planned | No dead code. | — |
+| <a id="des-org-4"></a>[DES-ORG-4](frontend/src/designs/designs.md#des-org-4) | `e00a4ee04e0e` | Current | No dead code. | — |
 | <a id="des-org-5"></a>[DES-ORG-5](frontend/src/designs/designs.md#des-org-5) | `ec7ce192934d` | Current | One living drawing check instead of frozen copies. | — |
 | <a id="des-org-6"></a>[DES-ORG-6](frontend/src/designs/designs.md#des-org-6) | `44b6a8e195b1` | Current | READMEs are maps. | — |
 
 History, newest first:
 
+- 2026-12-29 [DES-ORG-4](#des-org-4) Built (fab-fmcms-59, @e00a4ee04e0e): Removed unused frontend code and undrawn editors; stored legacy cards remain read-only through save and reload.
 - 2026-12-29 [DES-ORG-5](#des-org-5) Built (fab-fmcms-57, @ec7ce192934d): Check every Mary address and every shaped export file with one deliberate refresh command.
 - 2026-12-29 [DES-ORG-6](#des-org-6) Built (fab-fmcms-62, @44b6a8e195b1): Mapped frontend source entries and callers, grouped the tests and removed build reports from the design rules.

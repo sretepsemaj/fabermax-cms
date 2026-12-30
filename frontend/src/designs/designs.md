@@ -45,7 +45,7 @@ every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 4 Current |
 | [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
 | [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4 | 4 Current |
-| [Where things live](#where-things-live) | DES-ORG-1, DES-ORG-2, DES-ORG-3, DES-ORG-4, DES-ORG-5, DES-ORG-6 | 2 Current, 4 Planned |
+| [Where things live](#where-things-live) | DES-ORG-1, DES-ORG-2, DES-ORG-3, DES-ORG-4, DES-ORG-5, DES-ORG-6 | 3 Current, 3 Planned |
 
 ## Screens
 
@@ -1367,7 +1367,7 @@ sections keep their data and stay read-only, as DES-ONE-2 requires.
 
 *Why:* leftover code from the retired design looks live and sends a reader the wrong way.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/designs/picture-first/draws.ts` (sectionDraws checks the capability table); [cards.ts](../features/pages/sections/admin/editor/cards.ts) selects fields or an opaque card; [read.ts](../features/pages/sections/admin/editor/read.ts) returns the opaque section without rebuilding its content · Spans: `frontend/src/features/pages`, `frontend/tests` · Verified by: `frontend/tests/organization/no-dead-files.test.mjs` (complete import inventory and reachability probes); `frontend/tests/features/pages/admin/legacy-sections.test.mjs` (read-only cards and save/reload through the update action); backend/tests/services/cms_pages/test_draw_policy.py (stored typed sections through owner PATCH and GET).
 
 ### DES-ORG-5
 

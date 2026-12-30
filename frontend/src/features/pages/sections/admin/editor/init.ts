@@ -1,7 +1,7 @@
 // Wires up the page sections editor: select, move, add, delete and sync.
 import { sectionItem } from './cards';
 import { pickerChoice, renderPicker, updatePickerDetails, type TemplateCard } from './picker';
-import { inputValue, readSections, registryData, sectionId } from './read';
+import { readSections, registryData, sectionId } from './read';
 import { refreshSummaries } from './summary';
 import { buildSlotEditors, handleSlotListClick, readSlotContent, type LayoutGuide } from './slot';
 import { refreshStoryDots } from './storyColors';
@@ -17,13 +17,6 @@ const restoreSections = new WeakMap<HTMLElement, (sections: Record<string, any>[
 
 /** Keep the title choice across every section operation and submission. @clause DES-CNT-3, DES-TTL-1 */
 function sync(editor: HTMLElement): void {
-	// Keep both sets of fields in the DOM so switching layouts does not discard
-	// unsaved text or an existing image. Only the active layout is displayed.
-	editor.querySelectorAll<HTMLElement>('[data-section-editor-card][data-section-type="hero"]').forEach((card) => {
-		const statement = inputValue(card.querySelector('[data-section-layout-select]')) === 'hero.statement';
-		card.querySelector('[data-hero-statement-fields]')?.classList.toggle('hidden', !statement);
-		card.querySelector('[data-hero-standard-fields]')?.classList.toggle('hidden', statement);
-	});
 	const hidden = editor.querySelector('#contentJson') as HTMLTextAreaElement | null;
 	if (!hidden) return;
 	const saved = JSON.parse(hidden.value);
@@ -81,18 +74,6 @@ function updateMoveButtons(editor: HTMLElement): void {
 	});
 }
 
-function updateThumbnailControls(root: ParentNode): void {
-	root.querySelectorAll?.('[data-section-thumbnails]').forEach((group) => {
-		const items = Array.from(group.querySelectorAll('[data-section-thumbnail-item]')) as HTMLElement[];
-		items.forEach((item, index) => {
-			item.dataset.thumbnailIndex = String(index);
-			(item.querySelector('[data-thumbnail-number]') as HTMLElement | null)!.textContent = String(index + 1);
-			(item.querySelector('[data-thumbnail-move="up"]') as HTMLButtonElement | null)?.toggleAttribute('disabled', index === 0);
-			(item.querySelector('[data-thumbnail-move="down"]') as HTMLButtonElement | null)?.toggleAttribute('disabled', index === items.length - 1);
-		});
-	});
-}
-
 function setEmptyState(editor: HTMLElement): void {
 	const hasSections = Boolean(editor.querySelector('[data-page-section]'));
 	(editor.querySelector('[data-section-empty-state]') as HTMLElement | null)?.classList.toggle('hidden', hasSections);
@@ -123,7 +104,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		const registry = registryData(editor);
 		const template = editor.dataset.sectionTemplate || '';
 		const pictureFirst = editor.dataset.pictureFirst === 'true';
-		const makeSection = (section: Record<string, any>) => sectionItem(section, registry, template, pictureFirst);
+		const makeSection = (section: Record<string, any>) => sectionItem(section, registry, template);
 		const form = editor.closest('form');
 		const list = editor.querySelector('[data-page-section-list]') as HTMLElement | null;
 		let collections: string[] = [];
@@ -208,7 +189,6 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			buildSlotEditors(list, slotOptions);
 			(window as any).initImagePathPickers?.(list);
 			updateMoveButtons(editor);
-			updateThumbnailControls(editor);
 			refreshSummaries(editor);
 			selectSection(editor, section.id);
 			sync(editor);
@@ -220,7 +200,6 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 				buildSlotEditors(list, slotOptions);
 				(window as any).initImagePathPickers?.(list);
 				updateMoveButtons(editor);
-				updateThumbnailControls(editor);
 				refreshSummaries(editor);
 				selectSection(editor, '');
 				sync(editor);
@@ -258,17 +237,6 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 			const item = target.closest('[data-page-section]') as HTMLElement | null;
 			if (!item) return;
 			const id = item.dataset.sectionId || '';
-			const thumbnailMove = target.closest('[data-thumbnail-move]') as HTMLElement | null;
-			if (thumbnailMove) {
-				const thumbnail = thumbnailMove.closest('[data-section-thumbnail-item]') as HTMLElement | null;
-				if (!thumbnail) return;
-				if (thumbnailMove.dataset.thumbnailMove === 'up') thumbnail.previousElementSibling?.before(thumbnail);
-				else thumbnail.nextElementSibling?.after(thumbnail);
-				updateThumbnailControls(item);
-				refreshSummaries(editor);
-				sync(editor);
-				return;
-			}
 			if (target.closest('[data-section-delete]')) {
 				// The open section stays open and nothing opens in its place, so the page stays where it was.
 				const wasOpen = item.dataset.active === 'true';
@@ -309,7 +277,6 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		renderPicker(editor, slotLayouts);
 		updatePickerDetails(editor, slotLayouts);
 		updateMoveButtons(editor);
-		updateThumbnailControls(editor);
 		refreshSummaries(editor);
 		// Every section starts closed, so the page reads as a list.
 		selectSection(editor, '');

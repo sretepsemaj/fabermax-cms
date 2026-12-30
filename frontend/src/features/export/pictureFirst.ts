@@ -13,7 +13,7 @@ import { renderNotFound } from '../../designs/picture-first/templates/not-found'
 import { fromSitePath, withBasePath } from '../../lib/publicPath';
 import { contentSectionRegistry } from '../pages/templates/content/sections/registry';
 import { contactSectionRegistry } from '../pages/templates/contact/sections/registry';
-import { homeSectionRegistry } from '../pages/templates/home/sections/registry';
+import { legacySectionLabels } from '../pages/sections/core/legacyLabels';
 import { getExportSiteConfig, getExportPages, getExportMedia, getExportFooter, getExportHeaderNav } from './data';
 
 export interface PictureFirstExportIssue {
@@ -34,7 +34,7 @@ export class PictureFirstExportError extends Error {
       // Slot layout labels are server-supplied, not available in the public snapshot.
       // Typed sections have the same local labels the editor uses.
       if (section && section.type !== 'slot_section') label =
-        (contentSectionRegistry[section.type] ?? contactSectionRegistry[section.type] ?? homeSectionRegistry[section.type])?.label;
+        (contentSectionRegistry[section.type] ?? contactSectionRegistry[section.type])?.label ?? legacySectionLabels[section.type];
     }
     const issue: PictureFirstExportIssue = {
       code: 'picture_first_page', severity: 'error', location: path,

@@ -10,7 +10,7 @@ Shared Astro components give admin screens the same controls and page structure.
 
 | Entry | Clauses | Purpose |
 |---|---|---|
-| [actions/](actions/) | — | Action buttons, action rows and save bars. |
+| [actions/](actions/) | — | Action rows and save bars. |
 | [alerts/](alerts/) | — | Notice and error panels. |
 | [cards/](cards/) | — | Card container for groups of settings. |
 | [fields/](fields/) | — | Labelled fields, inputs, selects, text areas and toggles. |

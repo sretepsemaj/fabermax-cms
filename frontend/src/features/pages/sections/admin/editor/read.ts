@@ -44,8 +44,6 @@ export function readContent(card: Element): Record<string, unknown> {
 	card.querySelectorAll('[data-section-field]').forEach((field) => {
 		const key = (field as HTMLElement).dataset.sectionField || '';
 		const value = inputValue(field);
-		// Avoid adding empty statement fields to existing ordinary heroes.
-		if (field.closest('[data-hero-statement-fields]') && !value && inputValue(card.querySelector('[data-section-layout-select]')) !== 'hero.statement') return;
 		if (key) content[key] = value;
 	});
 	const imagePath = inputValue(card.querySelector('[data-section-image-field="path"]'));
@@ -58,20 +56,6 @@ export function readContent(card: Element): Record<string, unknown> {
 		if (imageLinkRoot) image.link = readAction(imageLinkRoot);
 		content.image = image;
 	}
-	if (card.querySelector('[data-section-thumbnails]')) {
-		content.thumbnails = Array.from(card.querySelectorAll('[data-section-thumbnail-item]')).slice(0, 10).map((item) => {
-			const imagePath = inputValue(item.querySelector('[data-image-path-input]'));
-			const thumbPath = inputValue(item.querySelector('[data-image-thumb-path-input]'));
-			const imageAlt = inputValue(item.querySelector('[data-thumbnail-image-field="alt"]'));
-			const linkRoot = item.querySelector('[data-thumbnail-link]');
-			const image: Record<string, unknown> = { source: 'path', path: imagePath, alt: imageAlt, shape: 'square' };
-			if (thumbPath) image.thumb_path = thumbPath;
-			return {
-				image,
-				link: linkRoot ? readAction(linkRoot) : { label: '', target_type: 'external_url', page_id: null, href: '' },
-			};
-		});
-	}
 	card.querySelectorAll('[data-section-action]').forEach((actionRoot) => {
 		const key = (actionRoot as HTMLElement).dataset.sectionAction || '';
 		if (key) content[key] = readAction(actionRoot);
@@ -81,13 +65,14 @@ export function readContent(card: Element): Record<string, unknown> {
 
 export function readSections(editor: HTMLElement): Array<Record<string, unknown>> {
 	return Array.from(editor.querySelectorAll<HTMLElement>('[data-section-editor-card]')).map((card) => {
-		if (editor.dataset.pictureFirst === 'true' && card.dataset.legacySection) return JSON.parse(card.dataset.legacySection);
+		if (card.dataset.legacySection) return JSON.parse(card.dataset.legacySection);
+		const settings = readSectionSettings(card);
 		const section = {
 			id: card.dataset.sectionId || sectionId(),
-			type: card.dataset.sectionType || 'hero',
-			layout: inputValue(card.querySelector('[data-section-layout-select]')) || card.dataset.sectionLayout || 'hero.centered',
+			type: card.dataset.sectionType!,
+			layout: inputValue(card.querySelector('[data-section-layout-select]')) || card.dataset.sectionLayout!,
 			content: card.dataset.sectionType === 'slot_section' ? readSlotContent(card) : readContent(card),
-			settings: readSectionSettings(card),
+			...(card.dataset.sectionSettings !== undefined || Object.keys(settings).length ? { settings } : {}),
 		};
 		if (section.type === 'slot_section') return section;
 		const template = editor.dataset.sectionTemplate || '';

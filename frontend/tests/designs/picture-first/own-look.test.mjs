@@ -5,7 +5,7 @@ import {renderSitePage} from '../../../src/designs/picture-first/site.ts';
 import {renderNotFound} from '../../../src/designs/picture-first/templates/not-found.ts';
 import {lookFonts,lookFont} from '../../../src/designs/picture-first/fonts.ts';
 import {lookFixture,lookPaths} from './look-fixture.mjs';
-import {applyOwnLook} from '../../../src/designs/picture-first/look.ts';
+import {applyOwnLook} from '../../../src/designs/picture-first/parts/look/index.ts';
 test('DES-LOOK-3 every preset and Classic header control meaning',()=>{
  const input=lookFixture();
  for(const preset of ['logo-site-center-links-below-center','stacked-centered','logo-site-inline-split','logo-left-links-below-site-left','theme_inline_split','brand_action','unknown']){
@@ -43,7 +43,7 @@ test('DES-LOOK-2 catalogue packaged parity, original allowed formats and individ
 });
 test('DES-LOOK-3 DES-SCR-1 the own look uses only the named screens, resolved like every Picture First stylesheet',async()=>{
  const {checkStylesheet}=await import('../../../src/designs/picture-first/screens/stylesheet-check.ts');
- const {ownLookCss}=await import('../../../src/designs/picture-first/look.ts');
+ const {ownLookCss}=await import('../../../src/designs/picture-first/parts/look/index.ts');
  for(const preset of ['logo-site-inline-split','logo-site-center-links-below-center']){
   const input=lookFixture();
   const raw=ownLookCss(input.site,{layout_preset:preset});

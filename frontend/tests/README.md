@@ -15,6 +15,7 @@ Start with the layer you want to check. See the [testing policy](../../TESTING.m
 |---|---|
 | [designs/](designs/) | Portable visitor drawing, screen geometry and complete Mary output. |
 | [features/](features/) | CMS adapters, editing screens, submitted values and static publishing. |
+| [organization/no-dead-files.test.mjs](organization/no-dead-files.test.mjs) | DES-ORG-4 source reachability and local import resolution, with synthetic counterexamples. |
 | [fixtures/](fixtures/) | Local pictures for the story-card chooser, replacement and upload flows. |
 | [support/](support/) | Shared test apps, data loaders, isolated API doubles and fingerprint helpers. |
 
@@ -38,7 +39,8 @@ For a deliberate drawing change only: run `npm run mary:fingerprint` from `front
 | [features/pages/public/](features/pages/public/) | Visitor routing, copy recovery, missing pages, SEO, links and member-only controls. |
 | [features/export/](features/export/) | Required routes, drawing issues and browsing a staged static export. |
 | [features/pages/admin/](features/pages/admin/) | Fixed admin frame, Preview, page lists, drawing notices, SEO review and edits to sections, doors and story cards. Adjacent `.astro.txt` fixtures mount editor components. |
-| [features/pages/templates/media/](features/pages/templates/media/) | Media layout choices in the page editor. |
+| [legacy-sections.test.mjs](features/pages/admin/legacy-sections.test.mjs) | Submit and reopen stored read-only sections beside editable fields (DES-ORG-4, DES-ONE-2). `legacy-pages.json` supplies separate typed pages to this test and the backend PATCH regression. |
+| [features/pages/templates/media/](features/pages/templates/media/) | Interpretation of stored media layouts. |
 | [features/siteConfig/](features/siteConfig/) | Settings normalization, editable fields, save payloads and site look controls. |
 
 ## Shared helpers
@@ -50,6 +52,8 @@ Paths below are relative to [support/](support/).
 | `mary-fingerprint.mjs` | Orchestrate the visitor and artifact inventories used by the fingerprint test and deliberate refresh. |
 | `mary-pages.mjs`, `mary-export.py`, `mary-calendar.mjs` | Load visitor pages through Vite, build the static export and fix the calendar for both drawings. |
 | `admin-boundary-app.mjs`, `admin-boundary-backend.mjs`, `admin-boundary-documents.mjs` | Build the in-process admin app, supply its API responses and draw visitor and snapshot-export documents for comparison. |
+| `frontend-import-audit.mjs` | Inventory dependencies from Astro, scripts and CSS and follow imports from framework, export and test entry points. |
+| `export-imports.py` | Supply the import audit with the backend’s Node command target and pages changed by export staging in a temporary frontend. |
 | `draws-editor.mjs`, `editor-drawing.mjs` | Mount the compiled editor for browser interactions and supply its drawing data. |
 | `drawing-admin.mjs`, `drawing-failures.mjs` | Provide diagnostic cases and invalid page fixtures for editor and recovery tests. |
 | `picture-first-copies.mjs` | Exercise visitor responses with isolated CMS and kept-copy services. |
