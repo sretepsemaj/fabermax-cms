@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const spec = readFileSync(new URL('../../../src/designs/designs.md', import.meta.url), 'utf8');
+const spec = readFileSync(new URL('../../../src/site/designs.md', import.meta.url), 'utf8');
 const table = spec.split('\n### DES-SET-3\n')[1].split('\n### ')[0];
 export function documented(screen) {
   const fields = new Set();

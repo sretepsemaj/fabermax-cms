@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { astro, start, root } from '../../../support/picture-first-copies.mjs';
 
-const mary = JSON.parse(readFileSync(resolve(root, 'tests/designs/fixtures/mary/cms-live.json')));
+const mary = JSON.parse(readFileSync(resolve(root, 'tests/site/fixtures/mary/cms-live.json')));
 
 test('DES-ONE-1: every context and every stored design value draws the same Picture First documents', {timeout: 120000}, async () => {
   const baseline = new Map();

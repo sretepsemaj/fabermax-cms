@@ -1,6 +1,6 @@
 type Section = Record<string, any>;
 
-/** Mirrors designs/picture-first/sections.ts: scenes count parts, contacts count zero. */
+/** Mirrors site/read/sections.ts: scenes count parts, contacts count zero. */
 export function countPictureSections(sections: Section[]): number {
 	return sections.reduce((total, section) => {
 		const content = section.content ?? {};

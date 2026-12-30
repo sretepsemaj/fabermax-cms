@@ -1,6 +1,6 @@
 // Reads the editor's form back into page section data.
 import { readSectionSettings, readSlotContent } from './slot';
-import { projectSection, sectionDraws } from '../../../../../designs/picture-first/draws';
+import { projectSection, sectionDraws } from '../../../../../site/draws';
 
 export type RegistryLayout = {
 	key: string;

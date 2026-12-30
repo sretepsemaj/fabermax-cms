@@ -4,9 +4,9 @@ import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, dirname } from 'node:path';
 import { createServer } from 'vite';
-import { renderAdminBar } from '../../../../src/designs/picture-first/admin-bar.ts';
+import { renderAdminBar } from '../../../../src/site/admin-bar.ts';
 const root = resolve(import.meta.dirname, '../../../../');
-const fixture = JSON.parse(readFileSync(root + '/tests/designs/fixtures/mary/cms-live.json', 'utf8'));
+const fixture = JSON.parse(readFileSync(root + '/tests/site/fixtures/mary/cms-live.json', 'utf8'));
 const bounded = async <T>(promise: Promise<T>): Promise<T> => { let timer: ReturnType<typeof setTimeout>; try { return await Promise.race([promise,new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),10000);})]); } finally { clearTimeout(timer!); } };
 test('DES-SWT-3: portable bar escapes href and scopes visual rules', () => {
   const html = renderAdminBar('/admin?x="<&\'>');

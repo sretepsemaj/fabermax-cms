@@ -1,5 +1,5 @@
 // Fills form inputs, color fields and font values.
-import { lookFont } from '../../../../../designs/picture-first/fonts';
+import { lookFont } from '../../../../../site/fonts';
 import { KEEP_SAVED_FONT } from '../../forms/themeFields';
 const DEFAULT_SITE_FONT_KEY = 'system-sans';
 const resolveSiteFontKey = (value: unknown) => lookFont(value)?.key;

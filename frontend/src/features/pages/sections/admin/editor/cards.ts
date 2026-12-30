@@ -10,7 +10,7 @@ import {
 import type { RegistryEntry } from './read';
 import { layoutLabel } from './summary';
 import { helpTypedParagraphs } from './paragraphHelp';
-import { sectionDraws } from '../../../../../designs/picture-first/draws';
+import { sectionDraws } from '../../../../../site/draws';
 
 function editorCard(section: Record<string, any>, registry: Record<string, RegistryEntry>, template: string): HTMLElement {
 	const entry = registry[section.type];

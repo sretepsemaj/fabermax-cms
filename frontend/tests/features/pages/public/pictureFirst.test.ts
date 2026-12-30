@@ -6,7 +6,7 @@ import { resolve, dirname } from 'node:path';
 import { createServer } from 'vite';
 
 const root = resolve(import.meta.dirname, '../../../../');
-const fixture = JSON.parse(readFileSync(root + '/tests/designs/fixtures/mary/cms.json', 'utf8'));
+const fixture = JSON.parse(readFileSync(root + '/tests/site/fixtures/mary/cms.json', 'utf8'));
 
 test('DES-HDR-2 DES-SWT-1/2 production gates, loading, head and strict visitor export results', { timeout: 20000 }, async () => {
   const cacheDir = mkdtempSync(tmpdir() + '/picture-first-');
@@ -16,7 +16,7 @@ test('DES-HDR-2 DES-SWT-1/2 production gates, loading, head and strict visitor e
     [root + '/src/features/footer/public/api', 'export const getFooterSettings = async () => ({show_site_name:true})'],
     [root + '/src/features/pages/public/api', "export const getCmsPages = o => globalThis.__pictureTest.load('pages', o)"],
     [root + '/src/features/media/public/api', "export const getAllMedia = o => globalThis.__pictureTest.load('media', o)"],
-    [root + '/src/designs/picture-first/site', 'export const renderSitePage = i => globalThis.__pictureTest.render(i)'],
+    [root + '/src/site/route', 'export const renderSitePage = i => globalThis.__pictureTest.render(i)'],
     [root + '/src/lib/ssr', "export const getSsrApiBaseUrl = () => 'http://ssr/api'"],
     [root + '/src/lib/publicPath', "export const fromSitePath = p => '/base' + p; export const withBasePath = p => '/base' + p; export const withoutBasePath = p => p.replace(/^\\/base/, '')"],
   ]);

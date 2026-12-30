@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { MappingError } from '../../../designs/picture-first/page-photos';
+import { MappingError } from '../../../site/read/page-photos';
 import type { AstroGlobal } from 'astro';
 import type { SiteConfig } from '../../siteConfig/core/types';
 import { getSsrApiBaseUrl } from '../../../lib/ssr';

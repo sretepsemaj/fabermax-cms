@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import * as pw from 'playwright';
 const chromium = pw.chromium ?? (pw as {default?: typeof pw}).default?.chromium;
-import { bounded } from '../../../designs/picture-first/screens/screen-helper.ts';
+import { bounded } from '../../../site/screens/screen-helper.ts';
 import { countPictureSections } from '../../../../src/features/pages/sections/core/pictureSections.ts';
 
 // Following page-title-editor: compiled feature-level EditPage, not a substitute picker.

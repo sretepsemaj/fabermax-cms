@@ -1,4 +1,4 @@
-import { pictureFirstDraws } from '../../../../../designs/picture-first/draws';
+import { pictureFirstDraws } from '../../../../../site/draws';
 import { readSections } from './read';
 
 type Section = Record<string, any>;

@@ -10,7 +10,7 @@ import { bindSaveChecks, checkChangedField } from './checks';
 import { handleLinkKindChange, type SitePage } from './slotLink';
 import { pictureChoice } from '../../core/pictureSections';
 import { pictureCapacityFull, pictureIncreaseAllowed, refreshPictureLimit } from './pictureLimit';
-import { projectDrawn, projectSection, sectionDraws } from '../../../../../designs/picture-first/draws';
+import { projectDrawn, projectSection, sectionDraws } from '../../../../../site/draws';
 import { homeChangesAllowed, refreshHomeChoices } from './drawPolicy';
 
 const restoreSections = new WeakMap<HTMLElement, (sections: Record<string, any>[]) => void>();

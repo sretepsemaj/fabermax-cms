@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { createServer } from 'vite';
 
 export const root = resolve(import.meta.dirname, '../..');
-export const fixture = JSON.parse(readFileSync(resolve(root, 'tests/designs/fixtures/mary/cms.json'), 'utf8'));
+export const fixture = JSON.parse(readFileSync(resolve(root, 'tests/site/fixtures/mary/cms.json'), 'utf8'));
 export async function bounded(promise, label = 'operation', ms = 10000) {
   let timer;
   try { return await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(Error(label + ' timed out')), ms); })]); }
@@ -99,8 +99,8 @@ export async function start(stubRenderer = true, realPages = false) {
     modules.set(root + '/src/features/export/data', `export const isExportSnapshotMode = () => Boolean(process.env.CMS_EXPORT_SNAPSHOT_DIR); export const getExportPages = () => globalThis.__fasKept22.load('pages');`);
   }
   if (stubRenderer) {
-    modules.set(root + '/src/designs/picture-first/site', `import { MappingError } from ${JSON.stringify(root + '/src/designs/picture-first/page-photos.ts')}; export const renderSitePage = input => { const result = globalThis.__fasKept22.render(input); if (result.kind === 'classic') result.error = new MappingError(result.reason, { pagePath: input.path, reasonCode: 'unsupported_section' }); return result; };`);
-    modules.set(root + '/src/designs/picture-first/templates/not-found', `import { renderNotFound as real } from ${JSON.stringify(root + '/src/designs/picture-first/templates/not-found.ts')}; export const renderNotFound = input => { globalThis.__fasKept22.notFound(); return real(input); };`);
+    modules.set(root + '/src/site/route', `import { MappingError } from ${JSON.stringify(root + '/src/site/read/page-photos.ts')}; export const renderSitePage = input => { const result = globalThis.__fasKept22.render(input); if (result.kind === 'classic') result.error = new MappingError(result.reason, { pagePath: input.path, reasonCode: 'unsupported_section' }); return result; };`);
+    modules.set(root + '/src/site/page-kinds/not-found', `import { renderNotFound as real } from ${JSON.stringify(root + '/src/site/page-kinds/not-found.ts')}; export const renderNotFound = input => { globalThis.__fasKept22.notFound(); return real(input); };`);
   }
   // SSR module tests need no sockets; hmr:false alone still binds Vite's shared port.
   const server = await bounded(createServer({ root, configFile: false, envFile: false, cacheDir, logLevel: 'error', server: { middlewareMode: true, watch: null, hmr: false, ws: false }, plugins: [{ name: 'fas-copy-boundaries', enforce: 'pre', resolveId(id, importer) { if (importer && id.startsWith('.')) { const p = resolve(dirname(importer), id).replace(/\.ts$/, ''); if (modules.has(p)) return '\0' + p; } }, load(id) { if (id.startsWith('\0')) return modules.get(id.slice(1)); } }] }), 'Vite server');

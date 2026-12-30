@@ -7,7 +7,7 @@ import {spawnSync} from 'node:child_process';
 import * as pw from 'playwright';
 const chromium = pw.chromium ?? pw.default?.chromium;
 import {createServer} from 'vite';
-import {bounded} from '../../../designs/picture-first/screens/screen-helper.ts';
+import {bounded} from '../../../site/screens/screen-helper.ts';
 
 test('DES-HOM-2 DES-GAL-5: real editor, picture chooser, action, persisted reload and strict backend', {timeout:300000}, async()=>{
  const tmp=mkdtempSync('/tmp/doors-editor-'),repo=join(tmp,'repo'),root=join(repo,'frontend');

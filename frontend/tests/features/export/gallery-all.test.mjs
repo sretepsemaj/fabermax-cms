@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createServer } from 'vite';
 import { spawnSync } from 'node:child_process';
-import { gridFixture } from '../../designs/picture-first/gallery-all-fixture.ts';
+import { gridFixture } from '../../site/gallery-all-fixture.ts';
 
 test('DES-GAL-3: actual static route enumeration and checker include grids once, with prefix; including legacy sites and local demos', { timeout: 60000 }, async () => {
   const root = resolve(import.meta.dirname, '../../..'), temp = mkdtempSync(resolve(tmpdir(), 'grid-export-'));

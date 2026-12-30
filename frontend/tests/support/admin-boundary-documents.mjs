@@ -1,5 +1,5 @@
 import { createServer } from 'vite';
-import { lookFixture } from '../designs/picture-first/look-fixture.mjs';
+import { lookFixture } from '../site/parts/look-fixture.mjs';
 import assert from 'node:assert/strict';
 
 // Compare the complete visitor and snapshot-export HTML using identical Vite settings.
@@ -8,7 +8,7 @@ export async function pictureFirstDocuments(root, cacheDir) {
   const vite = await createServer({ root, cacheDir, base: '/', configFile: false, envFile: false,
     server: { middlewareMode: true, watch: null, ws: false, hmr: false } });
   try {
-    const { renderSitePage } = await vite.ssrLoadModule('/src/designs/picture-first/site.ts');
+    const { renderSitePage } = await vite.ssrLoadModule('/src/site/route.ts');
     const { drawPictureFirstExport } = await vite.ssrLoadModule('/src/features/export/pictureFirst.ts');
     const data = lookFixture();
     const path = '/about';

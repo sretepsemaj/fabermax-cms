@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { withDrawsEditor } from '../../../support/draws-editor.mjs';
 
 import examples from './legacy-pages.json' with { type: 'json' };
-import draws from '../../../../src/designs/picture-first/draws.json' with { type: 'json' };
+import draws from '../../../../src/site/draws.json' with { type: 'json' };
 
 // The fixture mounts the real EditPage. Classic is the operator and pf the owner;
 // both use the same drawing capabilities despite the different saved settings.

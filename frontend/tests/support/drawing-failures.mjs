@@ -1,4 +1,4 @@
-import saved from '../designs/fixtures/mary/cms-live.json' with { type: 'json' };
+import saved from '../site/fixtures/mary/cms-live.json' with { type: 'json' };
 // Tests deliberately mutate legacy and malformed values beyond the current CMS types.
 /** @type {any} */
 export const fixture = saved;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { start, astro } from '../../../support/picture-first-copies.mjs';
-import { gridFixture } from '../../../designs/picture-first/gallery-all-fixture.ts';
+import { gridFixture } from '../../../site/gallery-all-fixture.ts';
 
 test('DES-GAL-3: actual visitor and preview grids; absent/draft reservations outrank stale copies, broken grids recover explicitly', { timeout: 30000 }, async () => {
   const h = await start(false, true), data = gridFixture(), path = '/work/studies/all';

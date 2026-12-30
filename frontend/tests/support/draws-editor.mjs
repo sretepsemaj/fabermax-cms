@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import * as pw from 'playwright';
 import { createServer } from 'vite';
-import { bounded } from '../designs/picture-first/screens/screen-helper.ts';
+import { bounded } from '../site/screens/screen-helper.ts';
 
 export async function withDrawsEditor(fixture, run, { styled = false, mediaFixtures, siteConfig = {}, initialPages = {} } = {}) {
   const tmp = mkdtempSync('/tmp/draws-editor-'), root = join(tmp, 'frontend'), backend = join(tmp, 'backend');

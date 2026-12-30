@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[4]
 
 
 def snapshot(*, broken=False, design="picture_first"):
-    fixture = json.loads((ROOT / "frontend/tests/designs/fixtures/mary/cms-live.json").read_text())
+    fixture = json.loads((ROOT / "frontend/tests/site/fixtures/mary/cms-live.json").read_text())
     data = deepcopy(fixture)
     data["site"]["identity"]["page_design"] = design
     if broken:
@@ -31,7 +31,7 @@ def snapshot(*, broken=False, design="picture_first"):
 
 
 def seed_media(data, media):
-    fixtures = ROOT / "frontend/tests/designs/fixtures/mary"
+    fixtures = ROOT / "frontend/tests/site/fixtures/mary"
     fallback = next(fixtures.glob("*.webp"))
     for url in iter_media_urls(data):
         path = urlsplit(url).path

@@ -9,7 +9,7 @@ import { createServer } from 'vite';
 import * as pw from 'playwright';
 import { auditControls, documented } from './settings-inventory.mjs';
 const chromium = pw.chromium ?? pw.default?.chromium;
-import { bounded } from '../../designs/picture-first/screens/screen-helper.ts';
+import { bounded } from '../../site/screens/screen-helper.ts';
 
 // Compile the production page callers. Replace settings/data transports and the
 // enclosing application shell in the disposable project, not the forms under test.

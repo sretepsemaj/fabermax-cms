@@ -1,4 +1,4 @@
-import { galleryAllPaths } from '../../designs/picture-first/gallery';
+import { galleryAllPaths } from '../../site/read/gallery';
 import { normalizeMediaPublicItem } from '../media/core/normalize';
 import { artworkRoute } from '../media/core/publicRoutes';
 import type { MediaPublicItem } from '../media/core/types';
