@@ -83,8 +83,9 @@ def source(db):
                    "source": {"mode": "filtered", "media_role": "media_image", "collection": "gallery"}}
     hub = _page(db, site, "/gallery", "media", "Series", hub_content, order=1)
     _page(db, site, "/about", "content", "About", {"schema": "page.sections.v1", "sections": [
-        _values("feature_split", {"photo": _photo(portrait, "About"), "story": "I have made art.\n\nI work in series.",
-                                  "title": "Artist Statement"})]}, order=3)
+        # Stored with the words before the picture, as Wendy's live About is: the picture still goes with them.
+        _values("feature_split", {"title": "Artist Statement", "story": "I have made art.\n\nI work in series.",
+                                  "photo": _photo(portrait, "About")})]}, order=3)
     _page(db, site, "/contact", "contact", "Contact", {"schema": "page.sections.v1", "sections": [
         _values("contact_visit", {"email": {"href": "mailto:artist@studio.example", "label": "artist@studio.example"},
                                   "title": "Contact"})]}, order=4)
@@ -117,7 +118,7 @@ def test_the_plan_is_the_shape_a_website_import_gives(db, source):
         ("heading", "Artist Statement"), ("image", ""), ("paragraph", "I have made art."), ("paragraph", "I work in series.")]
     assert [b.text for b in pages["/writing"].blocks] == ["Two passions.", "One practice."]
     assert pages["/contact"].emails == ["artist@studio.example"] and pages["/contact"].blocks == []
-    assert [b.type for b in pages["/"].blocks] == ["paragraph", "image", "paragraph", "image"]
+    assert [b.type for b in pages["/"].blocks] == ["image", "paragraph", "paragraph", "image"]
     assert plan.notes == ["Left out /drafts: it is not published."]
 
 
@@ -174,7 +175,10 @@ def test_cli_copies_the_site_into_a_new_picture_first_site_and_leaves_the_source
         stored = media_url_to_path(media.file_path)
         assert stored is not None and stored.is_file()
     assert "artist@studio.example" in str(pages["/contact"].content_json)
-    assert "I work in series." in str(pages["/about"].content_json)
+    about = pages["/about"].content_json["sections"]
+    assert [(section["layout"], sorted(section["content"]["values"])) for section in about] == [
+        ("slot_section.feature_split", ["photo", "story", "title"])]
+    assert "I work in series." in about[0]["content"]["values"]["story"]
     db.expire_all()
     assert [(p.id, p.path, p.content_json) for p in db.scalars(select(CmsPage).where(CmsPage.site_id == source.id))] == before_pages
     assert db.scalar(select(func.count()).select_from(Media).where(Media.site_id == source.id)) == before_media
