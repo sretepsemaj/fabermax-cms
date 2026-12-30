@@ -163,21 +163,26 @@ def _photo(value: Any) -> dict | None:
 
 
 def _values(page: ImportPage, values: dict, plan: ImportPlan) -> None:
-    """One section's headings first, then its pictures, words and emails in stored order."""
+    """One section's headings, then its own picture, then its words and emails.
+
+    A fixed order, not the stored key order: the same section can be stored with
+    its words before its picture, and the picture must still go with its words.
+    """
     for key in _TITLE_KEYS:
         text = values.get(key)
         if isinstance(text, str) and text.strip() and text.strip().lower() != page.title.strip().lower():
             page.blocks.append(ImportBlock(type="heading", text=text.strip()))
+    for value in values.values():
+        if photo := _photo(value):
+            page.blocks.append(ImportBlock(type="image", image_url=photo["path"], alt=photo.get("alt") or ""))
     for key, value in values.items():
-        if key in _TITLE_KEYS or (key == "source" and isinstance(value, str)):
+        if key in _TITLE_KEYS or (key == "source" and isinstance(value, str)) or _photo(value):
             continue
         if key == "eyebrow":
             if isinstance(value, str) and value.strip():
                 plan.notes.append(f"{page.path}: small line above a heading not moved: {value.strip()}")
         elif key in _TEXT_KEYS:
             _words(page, value)
-        elif photo := _photo(value):
-            page.blocks.append(ImportBlock(type="image", image_url=photo["path"], alt=photo.get("alt") or ""))
         elif isinstance(value, dict):
             href = str(value.get("href") or "")
             if href.startswith("mailto:") and href[7:] not in page.emails:
