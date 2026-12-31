@@ -6,47 +6,8 @@ from app.schemas.page_content import PAGE_SECTIONS_SCHEMA, ContentPageContent
 
 from ._types import PageTemplateDefinition, model_schema_for, model_validator_for
 
-DEFAULT_CONTENT: dict[str, Any] = {
-    "schema": PAGE_SECTIONS_SCHEMA,
-    "sections": [
-        {
-            "id": "sec_content_hero",
-            "type": "content_hero",
-            "layout": "content_hero.centered",
-            "content": {
-                "eyebrow": "",
-                "headline": "Page heading",
-                "body": "",
-                "image": {
-                    "source": "path",
-                    "path": "",
-                    "alt": "",
-                    "link": {
-                        "label": "",
-                        "target_type": "external_url",
-                        "page_id": None,
-                        "href": "",
-                    },
-                },
-                "primary_action": {
-                    "label": "",
-                    "target_type": "external_url",
-                    "page_id": None,
-                    "href": "",
-                },
-            },
-        },
-        {
-            "id": "sec_content_rich_text",
-            "type": "rich_text",
-            "layout": "rich_text.default",
-            "content": {
-                "heading": "",
-                "body": "",
-            },
-        },
-    ],
-}
+# A new page starts with no sections, as draws.json defaultSections says (DES-ONE-5).
+DEFAULT_CONTENT: dict[str, Any] = {"schema": PAGE_SECTIONS_SCHEMA, "sections": []}
 
 DEFINITION = PageTemplateDefinition(
     value="content",

@@ -53,8 +53,6 @@ def page_content(template: str, title: str = "Test Page") -> dict[str, Any]:
             },
             "links": [],
         }
-    if normalized == "custom":
-        return {"anything": {"goes": [title]}}
     return sections_content(SECTION_SAMPLES.get(normalized, SECTION_SAMPLES["content"])(title))
 
 
@@ -66,6 +64,15 @@ def section(type_: str, layout: str, content: dict[str, Any], *, id_: str = "") 
     return {"id": id_ or f"sec_{type_}", "type": type_, "layout": layout, "content": content}
 
 
+def sent_parts(content: dict[str, Any]) -> dict[str, Any]:
+    """Page content without what the server compiles into slot sections (source, CSS, settings)."""
+    return {**content, "sections": [
+        {"id": s.get("id"), "type": s.get("type"), "layout": s.get("layout"),
+         "values": (s.get("content") or {}).get("values")}
+        for s in content.get("sections", [])
+    ]}
+
+
 def action(label: str = "", href: str = "") -> dict[str, Any]:
     return {"label": label, "target_type": "external_url", "page_id": None, "href": href}
 
@@ -75,10 +82,10 @@ SECTION_SAMPLES: dict[str, Any] = {
         "slot_section", "slot_section.call_to_action", {"values": {"action": action(title, "/go")}}
     ),
     "contact": lambda title: section(
-        "contact_details", "contact_details.left", {"email": "hello@example.com", "phone": title}
+        "slot_section", "slot_section.text", {"values": {"title": title, "body": "hello@example.com"}}, id_="sec_contact"
     ),
     "content": lambda title: section(
-        "rich_text", "rich_text.default", {"heading": title, "body": f"{title} body"}
+        "slot_section", "slot_section.text", {"values": {"title": title, "body": f"{title} body"}}, id_="sec_content"
     ),
 }
 

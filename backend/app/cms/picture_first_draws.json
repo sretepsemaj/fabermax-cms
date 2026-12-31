@@ -52,15 +52,10 @@
       "slot_section.contact_visit": {"title": true, "name": true, "intro": true, "photo": "image", "email": "link", "phone": "link", "address": true, "address_label": true, "hours": true, "hours_label": true, "reach_label": true, "action": "link", "socials": [{"link": "link"}]},
       "slot_section.picture_scenes": {"sections": [{"number": true, "heading": true, "body": true, "image": "image", "link": "link"}]},
       "slot_section.faq": {"questions": [{"question": true, "answer": true}]},
-      "slot_section.call_to_action": {"title": true, "text": true, "action": "link", "second_action": "link"},
-      "content_hero": {"headline": true, "body": true, "image": "image", "eyebrow": true, "primary_action": "link"},
-      "rich_text": {"heading": true, "body": true},
-      "image_link_text": {"heading": true, "body": true, "image": "image"},
-      "contact_intro": {"heading": true, "body": true},
-      "contact_details": {"email": true, "phone": true, "location": true}
+      "slot_section.call_to_action": {"title": true, "text": true, "action": "link", "second_action": "link"}
     },
     "conditions": {
-      "picturedFields": {"content_hero": {"image": "image", "fields": ["eyebrow", "primary_action"]}},
+      "picturedFields": {},
       "home": {"maxPhotoStrips": 1, "maxLinks": 1, "maxPhotos": 12, "sitePathOnly": true},
       "legacyHomeChoices": "Saved populated strips reserve one exact occurrence across moves/removal. Saved CTA action occurrences remain editable allowed fields, including Mary's previously shadowed CTA; this permits neither a new shadowed action nor duplicate occurrences. Unsupported legacy sections and undrawn fields still require exact identity and values. New content starts with one effective strip and one site link.",
       "explanation": "Only the effective Home strip and top-level site link are writable. Home external links and new shadowed values are refused. Text-only content_hero cannot have eyebrow/action. Scenes title equal to page title, feature heading/body aliases, text heading aliases and flat link-list entries remain rendering compatibility only; do not silently translate old public input. FAQ title/intro, scene title/intro, image crop/link, and list notes are not drawing choices."

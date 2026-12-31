@@ -24,9 +24,9 @@ CONTENT = {
             {"type": "slot_section", "layout": "slot_section.call_to_action", "content": {
                 "values": {"action": {"label": "Pricing", "target_type": "external_url", "href": "/pricing"}}}}]},
         {"title": "Pricing", "path": "/pricing", "template": "content", "nav_label": "Pricing", "nav_order": 2, "sections": [
-            {"type": "content_hero", "layout": "content_hero.image_right", "content": {
-                "headline": "Price", "body": "One price.", "image": {"source": "path", "path": "/sample.webp"},
-                "primary_action": {"label": "Request an invite", "href": "$invite"}}}]},
+            {"type": "slot_section", "layout": "slot_section.call_to_action", "content": {"values": {
+                "title": "Price", "text": "One price.",
+                "action": {"label": "Request an invite", "href": "$invite"}}}}]},
     ],
 }
 
@@ -54,7 +54,7 @@ def test_apply_sets_pages_and_settings_and_removes_other_pages(sites: TwoSiteOwn
     assert config.identity.site_name == "FaberMax"
     pricing = db.execute(select(CmsPage).where(CmsPage.site_id == site.id, CmsPage.path == "/pricing")).scalar_one()
     assert pricing.content_json is not None
-    action = pricing.content_json["sections"][0]["content"]["primary_action"]
+    action = pricing.content_json["sections"][0]["content"]["values"]["action"]
     assert action["href"] == "mailto:hello@example.com"
 
 

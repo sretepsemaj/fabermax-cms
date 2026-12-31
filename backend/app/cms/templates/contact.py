@@ -6,41 +6,8 @@ from app.schemas.page_content import PAGE_SECTIONS_SCHEMA, ContactPageContent
 
 from ._types import PageTemplateDefinition, model_schema_for, model_validator_for
 
-DEFAULT_CONTENT: dict[str, Any] = {
-    "schema": PAGE_SECTIONS_SCHEMA,
-    "sections": [
-        {
-            "id": "sec_contact_intro",
-            "type": "contact_intro",
-            "layout": "contact_intro.center",
-            "content": {
-                "eyebrow": "",
-                "heading": "Contact",
-                "body": "",
-            },
-        },
-        {
-            "id": "sec_contact_details",
-            "type": "contact_details",
-            "layout": "contact_details.center",
-            "content": {
-                "email": "",
-                "phone": "",
-                "location": "",
-            },
-        },
-        {
-            "id": "sec_contact_form",
-            "type": "contact_form_block",
-            "layout": "contact_form_block.center",
-            "content": {
-                "heading": "Send a message",
-                "body": "",
-                "submit_label": "Send message",
-            },
-        },
-    ],
-}
+# A new page starts with no sections, as draws.json defaultSections says (DES-ONE-5).
+DEFAULT_CONTENT: dict[str, Any] = {"schema": PAGE_SECTIONS_SCHEMA, "sections": []}
 
 DEFINITION = PageTemplateDefinition(
     value="contact",

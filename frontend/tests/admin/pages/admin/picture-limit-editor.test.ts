@@ -55,7 +55,8 @@ test('DES-ORD-1 DES-TTL-1: real editor capacity, guards, undo, legacy editing an
       await bounded(page.evaluate(() => { document.querySelectorAll('details').forEach(e => e.open = true); }), 'open details');
       const limited = count >= 4;
       assert.equal(countPictureSections((await content()).sections), count, 'contact photo excluded');
-      const pictureOptions = ['slot:slot_section.feature_split', 'slot:slot_section.picture_scenes', ...(template === 'content' ? ['type:image_link_text', 'type:content_hero'] : [])];
+      // DES-ONE-5: only slot sections are offered, so the picture choices are the slot ones.
+      const pictureOptions = ['slot:slot_section.feature_split', 'slot:slot_section.picture_scenes'];
       for (const value of pictureOptions) assert.equal(await option(value), limited, `${design}/${template}/${count} ${value}`);
       for (const value of ['slot:slot_section.text', 'slot:slot_section.contact_visit']) assert.equal(await option(value), false);
       assert.equal(await bounded(addScene().isDisabled(), 'scene state'), limited);
@@ -70,10 +71,6 @@ test('DES-ORD-1 DES-TTL-1: real editor capacity, guards, undo, legacy editing an
         // Populating an existing, previously empty photo cannot evade the whole-page limit.
         await fill('[data-section-id="empty"] [data-section-image-field="path"]', '/media/new.webp');
         assert.equal(countPictureSections((await content()).sections), count);
-        if (template === 'content') {
-          await fill('[data-section-id="hero"] [data-section-image-field="path"]', '/media/new.webp');
-          assert.equal(countPictureSections((await content()).sections), count);
-        }
         // A layout change cannot turn a contact photo into a fifth story picture.
         await bounded(page.locator('[data-section-id="contact"] [data-section-layout-select]').evaluate((e: HTMLSelectElement) => {
           e.value = 'slot_section.feature_split'; e.dispatchEvent(new Event('change', { bubbles: true }));

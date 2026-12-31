@@ -57,9 +57,6 @@ const {
 } = Astro.props;
 // @clause DES-TTL-1 — resolve once here, with the real request/cookies.
 const siteConfig = await loadAdminSiteConfig(Astro).catch(() => null);
-// Keep the existing eligibility of the separate page assistant. It no longer
-// hands requests off to a section builder or changes which controls are drawn.
-const offerPageAssistant = canEditLayouts && siteConfig?.identity.page_design !== 'picture_first';
 const usesPageSectionsTemplate = page.template === 'home' || page.template === 'content' || page.template === 'contact';
 // @clause DES-ALL-2 — saved public-equivalent inputs, not picker rows or thumbnails.
 const drawingNotice = await editorDrawingNotice(Astro, siteConfig, page, slotLayouts);
@@ -113,7 +110,6 @@ const drawingNotice = await editorDrawingNotice(Astro, siteConfig, page, slotLay
 			images={images}
 			collectionOptions={collectionOptions}
 			siteProfile={siteProfile}
-			canEditLayouts={offerPageAssistant}
 			slotLayouts={slotLayouts}
 			sitePages={sitePages}
 			t={t}

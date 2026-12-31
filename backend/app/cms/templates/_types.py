@@ -11,7 +11,7 @@ from app.schemas.page_templates import PageTemplateValue
 
 # Templates in the same family share a content shape, so their content can be
 # carried over on a template change. "sections" is page.sections.v1.
-ContentFamily = Literal["sections", "media", "custom"]
+ContentFamily = Literal["sections", "media"]
 
 
 @dataclass(frozen=True)

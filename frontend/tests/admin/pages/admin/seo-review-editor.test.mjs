@@ -15,9 +15,10 @@ function fixturePages() {
       const content = template === 'media'
         ? { page_header: { heading: 'Editor page', intro: '' }, source: { mode: 'filtered', collection: 'work' }, links: [] }
         : { schema: 'page.sections.v1', sections: template === 'home' ? [] : [{
-          id: 'first', type: template === 'contact' ? 'contact_intro' : 'rich_text',
-          layout: template === 'contact' ? 'contact_intro.left' : 'rich_text.default',
-          content: { heading: 'First section', body: 'Original paragraph' },
+          // DES-ONE-5: section pages hold slot sections only.
+          id: 'first', type: 'slot_section', layout: 'slot_section.text',
+          content: { source: '<section></section>', css: '', slots: [{ name: 'title', kind: 'text' }, { name: 'body', kind: 'rich_text' }],
+            values: { title: 'First section', body: 'Original paragraph' } },
         }] };
       pages.push({
         id: pages.length + 1, title: 'Editor page', template, path: template === 'home' ? '/' : '/editor',
@@ -82,7 +83,7 @@ test('private getAdminPage feeds the compiled editor; only a checked review box 
     }
     writeFileSync(join(root, '.review-src/pages.json'), JSON.stringify(pages));
     cpSync(new URL('./seo-review-editor.astro.txt', import.meta.url), join(root, '.review-src/pages/[case].astro'));
-    writeFileSync(join(root, '.review-src/settings.ts'), `export async function loadAdminSiteConfig(){return {identity:{site_name:'Synthetic studio',page_design:'picture_first'},seo_defaults:{}}}`);
+    writeFileSync(join(root, '.review-src/settings.ts'), `export async function loadAdminSiteConfig(){return {identity:{site_name:'Synthetic studio'},seo_defaults:{}}}`);
     writeFileSync(join(root, '.review-src/drawing.ts'), `export async function editorDrawingNotice(){return null}`);
     const boundaries = [
       [join(root, 'src/admin/site-settings/admin/ssr'), join(root, '.review-src/settings.ts')],

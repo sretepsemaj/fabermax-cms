@@ -59,13 +59,14 @@ def check(design, source):
             site = create_site(db, name='Synthetic Studio')
             with use_site(site.id):
                 cfg = ensure_site_config_row(db)
+                # A page design value stored before DES-ONE-5; the import's settings save drops it.
                 cfg.identity_json = {**cfg.identity_json, 'page_design': design}
                 db.commit()
                 args = ['--saved', str(saved)] if source == 'saved' else ['--from', BASE]
                 assert cli.main(['--site', site.slug, '--apply', '--contact-email', 'owner@studio.example', *args]) == 0
                 db.expire_all()
                 assert snapshot(saved) == before
-                assert cfg.identity_json['page_design'] == 'picture_first'
+                assert 'page_design' not in cfg.identity_json
                 assert cfg.seo_defaults_json['title'] == 'Synthetic Studio'
                 assert [(p.path, p.label) for p in get_menu_db(db).items] == NAV
                 pages = {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == site.id))}

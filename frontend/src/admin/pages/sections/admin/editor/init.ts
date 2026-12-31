@@ -21,13 +21,6 @@ function sync(editor: HTMLElement): void {
 	if (!hidden) return;
 	const saved = JSON.parse(hidden.value);
 	const sections = readSections(editor);
-	if (editor.dataset.pictureFirst === 'true') {
-		editor.querySelectorAll<HTMLElement>('[data-section-editor-card][data-section-type="content_hero"]').forEach(card => {
-			const pictured = Boolean(card.querySelector<HTMLInputElement>('[data-section-image-field="path"]')?.value);
-			card.querySelector('[data-section-field="eyebrow"]')?.closest('label')?.classList.toggle('hidden', !pictured);
-			card.querySelector('[data-section-action="primary_action"]')?.classList.toggle('hidden', !pictured);
-		});
-	}
 	if (!pictureIncreaseAllowed(editor, saved.sections ?? [], sections) || !homeChangesAllowed(editor, saved.sections ?? [], sections)) {
 		restoreSections.get(editor)?.(saved.sections ?? []);
 		refreshPictureLimit(editor);

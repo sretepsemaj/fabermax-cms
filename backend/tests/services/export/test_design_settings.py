@@ -15,11 +15,11 @@ from app.services.site_config.commands import ensure_site_config_row
 
 def test_DES_SET_1_DES_SET_2_snapshot(db, tmp_path):
     row = ensure_site_config_row(db)
-    row.identity_json = {**row.identity_json, "page_design": "picture_first", "tagline": "Studio"}
+    row.identity_json = {**row.identity_json, "tagline": "Studio"}
     db.commit()
     snapshot = build_export_snapshot_db(db)
     identity = snapshot["site_config"]["identity"]
-    assert identity["page_design"] == "picture_first"
+    assert "page_design" not in identity  # DES-ONE-5
     assert identity["tagline"] == "Studio"
     write_export_snapshot_files(
         snapshot=snapshot, snapshot_dir=tmp_path, run_id="test",

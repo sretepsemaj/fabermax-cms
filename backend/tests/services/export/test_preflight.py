@@ -47,7 +47,7 @@ def test_preflight_reports_ready_counts_when_published_state_is_exportable(tmp_p
     assert result.errors == []
 
 
-def test_preflight_reports_missing_media_unsupported_template_route_and_contact_warnings(tmp_path: Path) -> None:
+def test_preflight_reports_missing_media_unsupported_template_and_route(tmp_path: Path) -> None:
     result = analyze_export_state(
         pages=[
             {
@@ -94,12 +94,13 @@ def test_preflight_reports_missing_media_unsupported_template_route_and_contact_
         "EXPORT_RESERVED_ROUTE",
         "EXPORT_MEDIA_FILE_MISSING",
     }
-    assert any(item.code == "EXPORT_CONTACT_FORM_STATIC_LIMITATION" for item in result.warnings)
+    # DES-ONE-5: the older contact form block is never saved, so it raises no form warning.
+    assert not any(item.code == "EXPORT_CONTACT_FORM_STATIC_LIMITATION" for item in result.warnings)
 
 
 if __name__ == "__main__":
     import tempfile
 
     test_preflight_reports_ready_counts_when_published_state_is_exportable(Path(tempfile.mkdtemp()))
-    test_preflight_reports_missing_media_unsupported_template_route_and_contact_warnings(Path(tempfile.mkdtemp()))
+    test_preflight_reports_missing_media_unsupported_template_and_route(Path(tempfile.mkdtemp()))
     print("export preflight tests passed")

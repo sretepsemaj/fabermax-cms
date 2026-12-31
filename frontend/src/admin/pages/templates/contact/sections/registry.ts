@@ -1,39 +1,5 @@
 import { slotSectionDefinition } from '../../../sections/core/slotSection';
-import type { PageSection, PageSectionRegistry } from '../../../sections/core/types';
-import { defaultContactDetailsContent, defaultContactIntroContent } from './defaults';
+import type { PageSectionRegistry } from '../../../sections/core/types';
 
-function text(value: unknown): string {
-	return typeof value === 'string' ? value.trim() : '';
-}
-
-const contactLayouts = (type: string) => [
-	{ key: `${type}.left`, label: 'Left', description: 'Left-aligned contact section.' },
-	{ key: `${type}.center`, label: 'Center', description: 'Centered contact section.' },
-	{ key: `${type}.right`, label: 'Right', description: 'Right-aligned contact section.' },
-];
-
-export const contactSectionRegistry: PageSectionRegistry = {
-	contact_intro: {
-		type: 'contact_intro',
-		label: 'Contact Intro',
-		description: 'A short introduction for the contact page.',
-		defaultLayout: 'contact_intro.center',
-		layouts: contactLayouts('contact_intro'),
-		defaultContent: defaultContactIntroContent,
-		summarize(section: PageSection): string {
-			return text(section.content.heading) || text(section.content.body) || 'Contact intro section';
-		},
-	},
-	contact_details: {
-		type: 'contact_details',
-		label: 'Contact Details',
-		description: 'Email, phone, and location details.',
-		defaultLayout: 'contact_details.center',
-		layouts: contactLayouts('contact_details'),
-		defaultContent: defaultContactDetailsContent,
-		summarize(section: PageSection): string {
-			return text(section.content.email) || text(section.content.phone) || text(section.content.location) || 'Contact details section';
-		},
-	},
-	slot_section: slotSectionDefinition,
-};
+/** Only slot sections Picture First draws can be added or edited (DES-ONE-5). */
+export const contactSectionRegistry: PageSectionRegistry = { slot_section: slotSectionDefinition };

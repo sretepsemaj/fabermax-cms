@@ -81,13 +81,16 @@ def test_create_update_four_five_and_atomic_refusal(operator_client, db, templat
 def test_mixed_parts_and_excluded_contact_photo_save_through_api(operator_client, db):
     set_design(db, "picture_first")
     cases = {case["name"]: case for case in examples()}
-    sections = cases["mixed-four-repeated-image"]["sections"] + cases["plain-and-contact-photo"]["sections"]
+    # DES-ONE-5: only the slot sections of the shared cases can be saved.
+    sections = [s for name in ("mixed-four-repeated-image", "plain-and-contact-photo")
+                for s in cases[name]["sections"] if s["type"] == "slot_section"]
     data = payload(0)
     data["content"] = sections_content(*sections)
     page = create_page(operator_client, data)
-    assert count_picture_sections(page["content"]) == 4
+    assert count_picture_sections(page["content"]) == 3
+    split = next(s for s in sections if s["layout"] == "slot_section.feature_split")
     proposed = deepcopy(page["content"])
-    proposed["sections"].extend(cases["hero-photo"]["sections"])
+    proposed["sections"].extend({**deepcopy(split), "id": f"extra_{n}"} for n in range(2))
     assert_refused(operator_client.patch(f"/api/admin/v1/pages/{page['id']}", json={"content": proposed}), 5)
 
 

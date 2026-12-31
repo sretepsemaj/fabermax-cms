@@ -103,8 +103,7 @@ def apply_starter_db(
     report = plan_starter_db(db, starter, replace=replace, apply_design=apply_design, replace_design=replace_design)
     try:
         with ExitStack() as assets:
-            config = ensure_site_config_row(db, commit=False)
-            config.identity_json = {**config.identity_json, 'page_design': 'picture_first'}
+            ensure_site_config_row(db, commit=False)
             if report.design_changes:
                 stage_design_db(db, starter)
             _stage_pages(db, starter, report, assets)

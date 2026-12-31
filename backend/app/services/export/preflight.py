@@ -84,16 +84,6 @@ def analyze_export_state(
 
         content = page.get("content") or {}
         media_urls.update(iter_media_urls(content))
-        if template == "contact" and _contains_contact_form_block(content):
-            warnings.append(
-                ExportIssue(
-                    code="EXPORT_CONTACT_FORM_STATIC_LIMITATION",
-                    severity="warning",
-                    message="Contact form sections need a static fallback or external form action for GitHub Pages.",
-                    location=f"page:{page_id}",
-                    details={"path": normalized_path},
-                )
-            )
 
     for path, count in seen_paths.items():
         if count > 1:
@@ -179,13 +169,3 @@ def run_export_preflight_db(db: Session) -> ExportPreflightResult:
             "footer": snapshot.get("footer") or {},
         },
     )
-
-
-def _contains_contact_form_block(value: Any) -> bool:
-    if isinstance(value, dict):
-        if value.get("type") == "contact_form_block":
-            return True
-        return any(_contains_contact_form_block(child) for child in value.values())
-    if isinstance(value, list | tuple):
-        return any(_contains_contact_form_block(child) for child in value)
-    return False

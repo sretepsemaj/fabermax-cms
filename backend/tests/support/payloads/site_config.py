@@ -11,7 +11,6 @@ from app.services.sites.context import active_site_id
 SITE_CONFIG_UPDATE: dict[str, Any] = {
     "identity": {
         "site_name": "Example Studio",
-        "page_design": "picture_first",
         "look": "own",
         "tagline": "Art for everyone",
         "logo_media_key": None,

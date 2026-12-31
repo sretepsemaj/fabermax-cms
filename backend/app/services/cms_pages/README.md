@@ -10,8 +10,12 @@ status: current
 **Spec:** [Five-screen page designs](../../../../frontend/src/site/designs.md)
 
 DES-ALL-3 checks the original request, not just the separately compiled content, before any row mutation. Invalid schema and unauthorized layout changes retain their own errors. Missing/reset content
-on Picture First section pages starts with no sections, not Classic starters. Media's
-schema-generated defaults remain valid transport; controls do not advertise them.
+on a section page starts with no sections. Media's schema-generated defaults remain valid
+transport; controls do not advertise them.
+
+DES-ONE-5: a page's template is home, content, contact or media (no unchecked `custom`
+template), and home, content and contact pages hold slot sections only; the older section
+types are refused by the page content schemas before the draw policy runs.
 
 `show_children_as_dropdown` is a strict boolean in create and update payloads. New pages and existing rows at migration start with `true`; an omitted PATCH keeps the saved choice. `serialize_page_row` includes the value for admin reads, public reads and visitor snapshots.
 

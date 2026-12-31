@@ -28,6 +28,7 @@ export async function loadAdminSiteConfig(Astro) {
   if (seen.has(p)) throw Error('Configuration loaded twice');
   seen.add(p);
   const site = editorDrawingBackend();
+  // DES-ONE-5: a page design value stored before the rule is ignored.
   return {...site, identity: {...site.identity, page_design: p.includes('/pf-') ? 'picture_first' : p.includes('/classic-') ? 'classic' : p.includes('/unknown-') ? 'unknown' : undefined}};
 }`);
   writeFileSync(join(root, '.title.config.mjs'), `

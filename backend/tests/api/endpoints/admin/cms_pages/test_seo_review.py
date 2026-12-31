@@ -10,7 +10,7 @@ from app.services.export.snapshot import build_export_snapshot_db
 from app.services.site_config.commands import ensure_site_config_row
 from app.services.sites.context import use_site
 from tests.support.helpers.site_import_saved import deny_network
-from tests.support.payloads.cms_pages import page_payload
+from tests.support.payloads.cms_pages import page_payload, sent_parts
 
 URL = "/api/admin/v1/pages"
 
@@ -54,7 +54,7 @@ def test_same_value_full_form_content_only_and_unrelated_saves_keep_review_mark(
     assert marked_page.seo_unchecked is True
     assert marked_page.seo_title == "Old words" and marked_page.seo_description == "Old description"
     if "content" in payload:
-        assert marked_page.content_json["sections"] == payload["content"]["sections"]
+        assert sent_parts(marked_page.content_json or {})["sections"] == sent_parts(payload["content"])["sections"]
 
 
 @pytest.mark.parametrize("field", ["seo_title", "seo_description"])

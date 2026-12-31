@@ -14,7 +14,6 @@ from app.services.cms_pages.rules import (
     is_untouched_content,
     template_change_needs_new_content,
 )
-from app.services.site_config.commands import ensure_site_config_row
 from app.services.site_profile._site_profile_types import site_profile_type_pages
 from app.services.site_starters.cover import starter_cover
 from app.services.site_starters.picture_first import home_content
@@ -32,9 +31,6 @@ def sync_starter_pages_for_site_profile_type(
 ) -> dict[str, object]:
     target_pages = site_profile_type_pages(site_profile_type_key, i18n_messages=i18n_messages)
     target_paths = [page.path for page in target_pages]
-    if target_pages:
-        config = ensure_site_config_row(db, commit=False)
-        config.identity_json = {**config.identity_json, 'page_design': 'picture_first'}
     previous_paths = [path for path in (managed_paths or []) if isinstance(path, str) and path.strip()]
     lookup_paths = sorted({*target_paths, *previous_paths})
 

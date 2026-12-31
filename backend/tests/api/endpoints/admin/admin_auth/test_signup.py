@@ -43,7 +43,7 @@ def test_signup_with_valid_invite_returns_user(client: TestClient, db: Session) 
     assert created["is_active"] is True
     config = db.scalar(select(SiteConfig).join(SiteMembership, SiteMembership.site_id == SiteConfig.site_id)
                        .where(SiteMembership.admin_user_id == created['id']))
-    assert config is not None and config.identity_json['page_design'] == 'picture_first'
+    assert config is not None and 'page_design' not in config.identity_json  # DES-ONE-5
 
 
 def test_signup_sets_session_cookie(client: TestClient, db: Session) -> None:

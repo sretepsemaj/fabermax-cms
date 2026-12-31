@@ -4,7 +4,12 @@ from copy import deepcopy
 import pytest
 
 from app.services.cms_pages.queries import get_public_page_by_path_db
-from tests.support.payloads.cms_pages import create_page, page_payload, seed_page_row
+from tests.support.payloads.cms_pages import (
+    create_page,
+    page_payload,
+    seed_page_row,
+    sent_parts,
+)
 
 
 @pytest.mark.parametrize("template", ["content", "contact", "media"])
@@ -56,9 +61,10 @@ def test_pre_change_row_defaults_on_read_and_save_without_mutation(admin_client,
     row = seed_page_row(db, "/legacy", title="Legacy", template=template, content_json=content)
     url = f"/api/admin/v1/pages/{row.id}"
     expected = {**content, "show_page_header": True}
-    assert admin_client.get(url).json()["data"]["page"]["content"] == expected
+    # Reads add the current built-in layout; the sent values are unchanged.
+    assert sent_parts(admin_client.get(url).json()["data"]["page"]["content"]) == sent_parts(expected)
     public = get_public_page_by_path_db(db, "/legacy")
-    assert public is not None and public["content"] == expected
+    assert public is not None and sent_parts(public["content"]) == sent_parts(expected)
     db.refresh(row)
     assert row.content_json == content  # GET is not a migration.
     response = admin_client.patch(url, json={"content": content})

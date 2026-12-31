@@ -6,7 +6,7 @@ from pydantic import BaseModel, BeforeValidator
 
 # Every page template. app/cms/templates/_registry.py refuses to load when
 # this list and the registry disagree.
-PageTemplateValue = Literal["home", "contact", "content", "media", "custom"]
+PageTemplateValue = Literal["home", "contact", "content", "media"]
 
 
 def _normalize_template(value: Any) -> Any:
