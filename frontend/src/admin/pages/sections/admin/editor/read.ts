@@ -77,7 +77,7 @@ export function readSections(editor: HTMLElement): Array<Record<string, unknown>
 		if (section.type === 'slot_section') return section;
 		const template = editor.dataset.sectionTemplate || '';
 		const saved = JSON.parse(card.dataset.savedContent || '{}');
-		const fields = sectionDraws(template, section.type, section.layout, saved) ?? {};
+		const fields = sectionDraws(template, section.type, section.layout) ?? {};
 		const next = projectSection(template, section);
 		const opaque = Object.fromEntries(Object.entries(saved).filter(([key]) => !(key in fields)));
 		if (next.content.image?.path) next.content.image = { ...saved.image, ...next.content.image };

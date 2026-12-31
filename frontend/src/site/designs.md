@@ -44,7 +44,7 @@ every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-HDR-3, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 8 Current, 1 Superseded |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 4 Current |
 | [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
-| [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4, DES-ONE-5, DES-ONE-6, DES-ONE-7 | 5 Current, 2 Planned |
+| [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4, DES-ONE-5, DES-ONE-6, DES-ONE-7 | 6 Current, 1 Planned |
 | [Where things live](#where-things-live) | DES-ORG-1, DES-ORG-2, DES-ORG-3, DES-ORG-4, DES-ORG-5, DES-ORG-6 | 6 Current |
 | [The FaberMax app's look](#the-fabermax-apps-look) | DES-APP-1, DES-APP-2, DES-APP-3 | 3 Current |
 
@@ -245,8 +245,7 @@ Story and contact pages MUST be made from the page's own sections in order: a se
 photo becomes a picture section, a text section becomes text, a list of links becomes links, and
 contact_visit sections from both content and contact pages become ordered contact sections, with
 all fields optional (DES-CON-1). They may repeat before, between or after supported sections;
-contact sections themselves impose no position, count or required-field restrictions. Older typed
-contact_intro and contact_details content is retained. Text is kept exactly as written, paragraphs
+contact sections themselves impose no position, count or required-field restrictions. Text is kept exactly as written, paragraphs
 split at blank lines. Pictures beside text are only the photos the page itself holds. The unrelated
 four-picture limit remains, enforced by the admin and backend under DES-ORD-1; pictures and
 text may occur in any order. Contact-section photos do not count as story pictures. Invalid
@@ -257,7 +256,7 @@ to two links) becomes a links section, each in its saved place.
 
 *Why:* the operator chose to follow the CMS: what is edited in the admin is what visitors see.
 
-Status: Current · Implemented by: `frontend/src/site/read/sections.ts` `mapSections` (picture scenes, questions, calls to action and all saved picture/text orders; validation retained) · Verified by: `frontend/tests/site/mary-live.test.ts`; `frontend/tests/site/mary-live-screens.test.ts` (retained scene/question/CTA evidence from DES-MAP-4); `frontend/tests/site/read/picture-order.test.ts` (both photo branches and shared counts); `frontend/tests/site/route.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-2 DES-PAG-1: typed sections, escaping, SEO precedence and prefixed context"; `frontend/tests/site/read/contact-sections.test.ts` (moved Mary, order, repetition, empty values, nested security and immutable input). Additive diagnostic evidence: `frontend/tests/site/failure.test.ts` verifies explicit codes and saved CMS positions/IDs through nested scene, contact, link and text validation, without parsing messages or changing failure decisions. Scene overflow names its CMS section, not a fictitious fifth section; `picture-order.test.ts` checks the four-picture limit and saved order. DES-ALL-3 compatibility evidence: `frontend/src/site/read/sections.ts` `mapSections` reads the shared legacy type/layout and field tables without changing its validators, MappingError metadata or mapping order. `frontend/tests/site/mary-fingerprint.test.mjs` checks the complete Mary drawing; the existing failure, contact, order and site tests retain their original assertions.
+Status: Current · Implemented by: `frontend/src/site/read/sections.ts` `mapSections` (picture scenes, questions, calls to action and all saved picture/text orders; validation retained) · Verified by: `frontend/tests/site/mary-live.test.ts`; `frontend/tests/site/mary-live-screens.test.ts` (retained scene/question/CTA evidence from DES-MAP-4); `frontend/tests/site/read/picture-order.test.ts` (both photo branches and shared counts); `frontend/tests/site/route.test.ts` "DES-MAP-2 DES-MAP-3: Mary saved sections, exact paragraphs, local photos and no mutation"; "DES-MAP-2 DES-PAG-1: saved sections, escaping, SEO precedence and prefixed context"; `frontend/tests/site/read/contact-sections.test.ts` (moved Mary, order, repetition, empty values, nested security and immutable input). Additive diagnostic evidence: `frontend/tests/site/failure.test.ts` verifies explicit codes and saved CMS positions/IDs through nested scene, contact, link and text validation, without parsing messages or changing failure decisions. Scene overflow names its CMS section, not a fictitious fifth section; `picture-order.test.ts` checks the four-picture limit and saved order. DES-ALL-3 compatibility evidence: `frontend/src/site/read/sections.ts` `mapSections` reads the shared legacy type/layout and field tables without changing its validators, MappingError metadata or mapping order. `frontend/tests/site/mary-fingerprint.test.mjs` checks the complete Mary drawing; the existing failure, contact, order and site tests retain their original assertions.
 
 ### DES-MAP-3
 
@@ -545,7 +544,7 @@ Four pictures is plenty for a content page, but the limit must be kept where the
 page is edited, not discovered by visitors.
 
 A picture section is each part mapped to story.sections, including every picture_scenes part
-and supported feature_split, image_link_text and pictured content_hero sections. Contact photos
+and every feature_split section with a photo. Contact photos
 count zero. Existing over-limit pages remain editable when the saved count does not increase;
 new excess is refused before mutation with the plain message "A page can have at most four
 picture sections; this page has N." This limit applies to story pages on every site, regardless of stored design.
@@ -1362,7 +1361,7 @@ Picture First draws. Every page of every live site MUST draw exactly as before.
 started pages with Classic sections, so a save could make a page that answers 404. A query of the
 live sites on 2026-12-31 found only Picture First sections, so nothing needs moving.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/site/read/sections.ts` `mapSections` (slot sections only; no older-type branches); `frontend/src/site/draws.ts` `sectionDraws` (no pictured-field condition); frontend/src/site/draws.json and backend/app/cms/picture_first_draws.json (rendering holds slot_section only; write.defaultSections starts empty); backend/app/schemas/page_content/home.py, content.py, contact.py (list[SlotSection]); backend/app/schemas/page_templates.py (no `custom` template); backend/app/services/cms_pages/commands.py (a stored page design is dropped); backend/app/services/cms_pages/_picture_sections.py and frontend/src/admin/pages/sections/core/pictureSections.ts (older types count zero) · Spans: `backend/app/schemas`, `backend/app/services/cms_pages`, `backend/app/cms`, `frontend/src/admin/pages` · Verified by: `frontend/tests/site/route.test.ts` "DES-ONE-5: an older section type is not drawn"; backend/tests/api/endpoints/admin/cms_pages/test_create_content.py (every older type refused); backend/tests/services/cms_pages/test_draw_policy.py (older sections refused, a stored one kept as it was); backend/tests/api/endpoints/admin/test_page_templates.py (no custom template, slot sections only); backend/tests/services/cms_pages/test_picture_sections.py (older types count zero; shared counts match the frontend); backend/tests/schemas/page_content/test_known_content.py (no starter sections); `frontend/tests/site/mary-fingerprint.test.mjs` (every Mary page draws exactly as before).
 
 ### DES-ONE-6
 

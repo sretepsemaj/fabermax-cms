@@ -175,7 +175,7 @@ export function initPageSectionsEditor(root: ParentNode | null = document): void
 		// A new section goes below the one that is open, or at the end of the page.
 		const appendSection = (section: Record<string, any>, below?: Element | null) => {
 			if (pictureCapacityFull(editor) && pictureChoice(section.type, section.layout)) return;
-			if (pictureFirst && !sectionDraws(template, section.type, section.layout, section.content?.values ?? section.content)) return;
+			if (pictureFirst && !sectionDraws(template, section.type, section.layout)) return;
 			const item = makeSection(section);
 			if (below) below.after(item);
 			else list.appendChild(item);

@@ -58,6 +58,13 @@ def test_shared_picture_section_counts():
     assert "frontend/src/site/read/sections.ts" in (count_picture_sections.__doc__ or "")
 
 
+def test_an_older_section_type_counts_no_pictures():
+    # DES-ONE-5: older types are never drawn, so even a pictured one is not a story picture.
+    photo = {"source": "path", "path": "/media/photo.webp", "alt": "Photo"}
+    for kind, layout in [("image_link_text", "image_link_text.image_left"), ("content_hero", "content_hero.image_right")]:
+        assert count_picture_sections(sections_content({"id": "old", "type": kind, "layout": layout, "content": {"heading": "Old", "body": "Words", "image": photo}})) == 0
+
+
 @pytest.mark.parametrize("template", ["content", "contact"])
 def test_create_update_four_five_and_atomic_refusal(operator_client, db, template):
     set_design(db, "picture_first")
@@ -81,17 +88,15 @@ def test_create_update_four_five_and_atomic_refusal(operator_client, db, templat
 def test_mixed_parts_and_excluded_contact_photo_save_through_api(operator_client, db):
     set_design(db, "picture_first")
     cases = {case["name"]: case for case in examples()}
-    # DES-ONE-5: only the slot sections of the shared cases can be saved.
-    sections = [s for name in ("mixed-four-repeated-image", "plain-and-contact-photo")
-                for s in cases[name]["sections"] if s["type"] == "slot_section"]
+    sections = [s for name in ("mixed-four-repeated-image", "plain-and-contact-photo") for s in cases[name]["sections"]]
     data = payload(0)
     data["content"] = sections_content(*sections)
     page = create_page(operator_client, data)
-    assert count_picture_sections(page["content"]) == 3
+    assert count_picture_sections(page["content"]) == 4
     split = next(s for s in sections if s["layout"] == "slot_section.feature_split")
     proposed = deepcopy(page["content"])
     proposed["sections"].extend({**deepcopy(split), "id": f"extra_{n}"} for n in range(2))
-    assert_refused(operator_client.patch(f"/api/admin/v1/pages/{page['id']}", json={"content": proposed}), 5)
+    assert_refused(operator_client.patch(f"/api/admin/v1/pages/{page['id']}", json={"content": proposed}), 6)
 
 
 @pytest.mark.parametrize("template", ["content", "contact"])

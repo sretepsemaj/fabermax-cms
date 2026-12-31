@@ -51,7 +51,7 @@ or an area to go to its rules below.
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 8 | 8 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
 |                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
-|                             | [Picture First only](#picture-first-only)                     | 7 | 5 | 2  | 0 |
+|                             | [Picture First only](#picture-first-only)                     | 7 | 6 | 1  | 0 |
 |                             | [Where things live](#where-things-live)                       | 6 | 6 | 0  | 0 |
 |                             | [The FaberMax app's look](#the-fabermax-apps-look)            | 3 | 3 | 0  | 0 |
 
@@ -303,7 +303,7 @@ Written in [designs.md, Pages from the CMS](frontend/src/site/designs.md#pages-f
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-map-1"></a>[DES-MAP-1](frontend/src/site/designs.md#des-map-1) | `59ca055328c9` | Current | Each public page of a Picture First site has its Picture First page. | [renderSitePage](frontend/src/site/route.ts) |
-| <a id="des-map-2"></a>[DES-MAP-2](frontend/src/site/designs.md#des-map-2) | `4adfb3442c93` | Current | A page shows what the CMS holds, nothing invented and nothing dropped. | [mapSections](frontend/src/site/read/sections.ts) |
+| <a id="des-map-2"></a>[DES-MAP-2](frontend/src/site/designs.md#des-map-2) | `ff3c5efc824b` | Current | A page shows what the CMS holds, nothing invented and nothing dropped. | [mapSections](frontend/src/site/read/sections.ts) |
 | <a id="des-map-3"></a>[DES-MAP-3](frontend/src/site/designs.md#des-map-3) | `560aa812d576` | Current | Section photos are drawn like gallery pictures, but never shown as pieces. | [pagePhotos](frontend/src/site/read/page-photos.ts) |
 | <a id="des-tpl-3"></a>[DES-TPL-3](frontend/src/site/designs.md#des-tpl-3) | `6f3c5842df0f` | Current | Story and contact pages fit any amount of content. | [renderContentStory](frontend/src/site/page-kinds/content/story.ts), [renderContentContact](frontend/src/site/page-kinds/content/contact.ts), [bodyHtml](frontend/src/site/page-kinds/content/text.ts), [renderTextSections](frontend/src/site/page-kinds/content/text.ts) |
 | <a id="des-pag-1"></a>[DES-PAG-1](frontend/src/site/designs.md#des-pag-1) | `25211bc64e77` | Current | Every Picture First page carries what the site needs around it. | [PageHead](frontend/src/site/page-kinds/page-head.ts), [PageOptions](frontend/src/site/page-kinds/page-head.ts), [pageContext](frontend/src/site/page-kinds/page-head.ts) |
@@ -504,7 +504,7 @@ Written in [designs.md, Picture First everywhere](frontend/src/site/designs.md#p
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-ord-1"></a>[DES-ORD-1](frontend/src/site/designs.md#des-ord-1) | `2fd6d25878db` | Current | Pictures and text may come in any order. | [mapSections](frontend/src/site/read/sections.ts), [renderContentStory](frontend/src/site/page-kinds/content/story.ts) |
+| <a id="des-ord-1"></a>[DES-ORD-1](frontend/src/site/designs.md#des-ord-1) | `601d7d28abe5` | Current | Pictures and text may come in any order. | [mapSections](frontend/src/site/read/sections.ts), [renderContentStory](frontend/src/site/page-kinds/content/story.ts) |
 | <a id="des-all-1"></a>[DES-ALL-1](frontend/src/site/designs.md#des-all-1) | `c5db299295af` | Current | Visitors get the last good Picture First drawing. | [renderNotFound](frontend/src/site/page-kinds/not-found.ts) |
 | <a id="des-all-2"></a>[DES-ALL-2](frontend/src/site/designs.md#des-all-2) | `0acf6f35a4bb` | Current | When a page cannot be drawn, everyone who needs to know is told. | [MappingError](frontend/src/site/read/page-photos.ts), [pagePhotos](frontend/src/site/read/page-photos.ts), [ownerFailureMessage](frontend/src/site/failure.ts), [mapSections](frontend/src/site/read/sections.ts), [sectionsOf](frontend/src/site/read/sections.ts), [mappedLink](frontend/src/site/read/sections.ts), [homePhotos](frontend/src/site/read/home-photos.ts), [renderSitePage](frontend/src/site/route.ts), [SitePageResult](frontend/src/site/route.ts) |
 | <a id="des-all-3"></a>[DES-ALL-3](frontend/src/site/designs.md#des-all-3) | `f56eef0a6bbc` | Current | The admin offers only what Picture First draws. | [pictureFirstDraws](frontend/src/site/draws.ts), [sectionDraws](frontend/src/site/draws.ts), [projectDrawn](frontend/src/site/draws.ts), [projectSection](frontend/src/site/draws.ts), [projectMedia](frontend/src/site/draws.ts), [mapSections](frontend/src/site/read/sections.ts), [renderSitePage](frontend/src/site/route.ts) |
@@ -785,7 +785,7 @@ Written in [designs.md, Picture First only](frontend/src/site/designs.md#picture
 | <a id="des-one-2"></a>[DES-ONE-2](frontend/src/site/designs.md#des-one-2) | `11b42a3b24e2` | Current | The admin offers only what Picture First draws. | — |
 | <a id="des-one-3"></a>[DES-ONE-3](frontend/src/site/designs.md#des-one-3) | `f49c7fd24fb8` | Current | Only the Picture First visitor implementation remains. | — |
 | <a id="des-one-4"></a>[DES-ONE-4](frontend/src/site/designs.md#des-one-4) | `67f310b1ff81` | Current | The rules describe only Picture First. | — |
-| <a id="des-one-5"></a>[DES-ONE-5](frontend/src/site/designs.md#des-one-5) | `3e2da1e388a2` | Planned | The backend saves only what Picture First draws. | — |
+| <a id="des-one-5"></a>[DES-ONE-5](frontend/src/site/designs.md#des-one-5) | `af81613312e1` | Current | The backend saves only what Picture First draws. | [mapSections](frontend/src/site/read/sections.ts), [sectionDraws](frontend/src/site/draws.ts) |
 | <a id="des-one-6"></a>[DES-ONE-6](frontend/src/site/designs.md#des-one-6) | `6bd64180c83e` | Planned | Only the Picture First builders remain. | — |
 | <a id="des-one-7"></a>[DES-ONE-7](frontend/src/site/designs.md#des-one-7) | `8d11c0aea91e` | Current | The section library holds only layouts Picture First draws. | — |
 

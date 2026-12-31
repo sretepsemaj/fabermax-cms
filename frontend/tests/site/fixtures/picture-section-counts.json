@@ -10,11 +10,13 @@
     "sections": [
       {
         "id": "t",
-        "type": "rich_text",
-        "layout": "rich_text.default",
+        "type": "slot_section",
+        "layout": "slot_section.text",
         "content": {
-          "heading": "Words",
-          "body": "Plain words."
+          "values": {
+            "title": "Words",
+            "body": "Plain words."
+          }
         }
       },
       {
@@ -51,61 +53,6 @@
               "alt": "Feature photograph"
             }
           }
-        }
-      }
-    ]
-  },
-  {
-    "name": "legacy-image",
-    "count": 1,
-    "sections": [
-      {
-        "id": "i",
-        "type": "image_link_text",
-        "layout": "image_link_text.image_left",
-        "content": {
-          "heading": "Legacy picture",
-          "body": "Legacy words.",
-          "image": {
-            "source": "path",
-            "path": "PHOTO",
-            "alt": "Legacy photograph"
-          }
-        }
-      }
-    ]
-  },
-  {
-    "name": "hero-photo",
-    "count": 1,
-    "sections": [
-      {
-        "id": "h",
-        "type": "content_hero",
-        "layout": "content_hero.image_right",
-        "content": {
-          "headline": "Hero",
-          "body": "Hero words.",
-          "image": {
-            "source": "path",
-            "path": "PHOTO",
-            "alt": "Hero photograph"
-          }
-        }
-      }
-    ]
-  },
-  {
-    "name": "hero-no-photo",
-    "count": 0,
-    "sections": [
-      {
-        "id": "h",
-        "type": "content_hero",
-        "layout": "content_hero.centered",
-        "content": {
-          "headline": "Hero",
-          "body": "Hero words."
         }
       }
     ]
@@ -183,15 +130,17 @@
       },
       {
         "id": "i",
-        "type": "image_link_text",
-        "layout": "image_link_text.image_left",
+        "type": "slot_section",
+        "layout": "slot_section.feature_split",
         "content": {
-          "heading": "Legacy picture",
-          "body": "Legacy words.",
-          "image": {
-            "source": "path",
-            "path": "PHOTO",
-            "alt": "Legacy photograph"
+          "values": {
+            "title": "Second feature",
+            "story": "Second feature words.",
+            "photo": {
+              "source": "path",
+              "path": "PHOTO",
+              "alt": "Second feature photograph"
+            }
           }
         }
       },
@@ -248,15 +197,17 @@
       },
       {
         "id": "i",
-        "type": "image_link_text",
-        "layout": "image_link_text.image_left",
+        "type": "slot_section",
+        "layout": "slot_section.feature_split",
         "content": {
-          "heading": "Legacy picture",
-          "body": "Legacy words.",
-          "image": {
-            "source": "path",
-            "path": "PHOTO",
-            "alt": "Legacy photograph"
+          "values": {
+            "title": "Second feature",
+            "story": "Second feature words.",
+            "photo": {
+              "source": "path",
+              "path": "PHOTO",
+              "alt": "Second feature photograph"
+            }
           }
         }
       },
@@ -291,15 +242,17 @@
       },
       {
         "id": "h",
-        "type": "content_hero",
-        "layout": "content_hero.image_right",
+        "type": "slot_section",
+        "layout": "slot_section.feature_split",
         "content": {
-          "headline": "Hero",
-          "body": "Hero words.",
-          "image": {
-            "source": "path",
-            "path": "PHOTO",
-            "alt": "Hero photograph"
+          "values": {
+            "title": "Third feature",
+            "story": "Third feature words.",
+            "photo": {
+              "source": "path",
+              "path": "PHOTO",
+              "alt": "Third feature photograph"
+            }
           }
         }
       }

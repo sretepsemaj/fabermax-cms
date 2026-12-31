@@ -121,14 +121,25 @@ test('DES-MAP-1: repeated categories stay in their collections and published hea
   assert.ok(!index.includes(`class="m-cover" href="${children[0].path}"`));
 });
 
-test('DES-MAP-2: R4-001 saved typed section-image links require Classic', async () => {
-  for (const type of ['content_hero', 'image_link_text']) {
+test('DES-MAP-2: R4-001 a saved picture link is not drawn, so the page does not draw', async () => {
+  const data = fresh();
+  at(data, '/about').content.sections = [{ type: 'slot_section', layout: 'slot_section.feature_split', content: { values: {
+    title: 'Heading', story: 'Saved body', photo: { path: '/media/mary/portrait.webp', link: { label: 'Saved destination', href: '/press' } },
+  } } }];
+  await classic('/about', data, /section 1.*photo \/media\/mary\/portrait.webp.*link/);
+});
+
+test('DES-ONE-5: an older section type is not drawn', async () => {
+  for (const [type, layout, content] of [
+    ['content_hero', 'centered', { headline: 'Heading', body: 'Saved body' }],
+    ['image_link_text', 'image_left', { heading: 'Heading', body: 'Saved body', image: { path: '/media/mary/portrait.webp' } }],
+    ['rich_text', 'default', { heading: 'Notes', body: 'Notes body' }],
+    ['contact_intro', 'left', { heading: 'Typed contact', body: 'Typed words' }],
+    ['contact_details', 'left', { email: 'typed@example.test' }],
+  ] as const) {
     const data = fresh();
-    at(data, '/about').content.sections = [{ type, layout: `${type}.image_right`, content: {
-      ...(type === 'content_hero' ? { headline: 'Heading' } : { heading: 'Heading' }),
-      body: 'Saved body', image: { path: '/media/mary/portrait.webp', link: { label: 'Saved destination', href: '/press' } },
-    } }];
-    await classic('/about', data, /section 1.*photo \/media\/mary\/portrait.webp.*link/);
+    at(data, '/about').content.sections = [{ type, layout: `${type}.${layout}`, content }];
+    await classic('/about', data, /section 1.*unsupported type\/layout/);
   }
 });
 
@@ -152,24 +163,24 @@ test('DES-MAP-1: R4-002 invalid double-slash links fall back without masking pro
   }
 });
 
-test('DES-MAP-2: typed image text and actual contact schema fields', async () => {
+test('DES-MAP-2: picture, contact and text sections draw their saved fields', async () => {
   const data = fresh();
-  at(data, '/about').content.sections = [{ type: 'image_link_text', layout: 'image_link_text.image_left', content: { heading: 'Typed image', body: 'Typed body', image: { path: '/media/mary/portrait.webp' } } }];
+  at(data, '/about').content.sections = [{ type: 'slot_section', layout: 'slot_section.feature_split', content: { values: { title: 'Typed image', story: 'Typed body', photo: { path: '/media/mary/portrait.webp' } } } }];
   assert.match(await html('/about', data), /Typed image/);
   at(data, '/contact').content.sections = [at(data, '/contact').content.sections[0],
-    { type: 'contact_details', layout: 'contact_details.left', content: { email: 'typed@example.test', phone: '1234', location: 'Typed location' } },
-    { type: 'contact_intro', layout: 'contact_intro.left', content: { heading: 'Typed contact', body: 'Typed paragraph one\n\nTyped paragraph two' } },
+    { type: 'slot_section', layout: 'slot_section.contact_visit', content: { values: { email: { label: 'typed@example.test', href: 'mailto:typed@example.test' }, phone: { label: '1234', href: 'tel:1234' }, address: 'Typed location' } } },
+    { type: 'slot_section', layout: 'slot_section.text', content: { values: { title: 'Typed contact', body: 'Typed paragraph one\n\nTyped paragraph two' } } },
   ];
   const doc = await html('/contact', data);
   for (const text of ['mailto:typed@example.test', '1234', 'Typed location', '<p>Typed paragraph one</p>', '<p>Typed paragraph two</p>']) assert.ok(doc.includes(text));
   assert.ok(doc.indexOf('Typed location') < doc.indexOf('Typed contact'));
 });
 
-test('DES-MAP-2 DES-PAG-1: typed sections, escaping, SEO precedence and prefixed context', async () => {
+test('DES-MAP-2 DES-PAG-1: saved sections, escaping, SEO precedence and prefixed context', async () => {
   const data = fresh();
   at(data, '/about').content.sections = [
-    { type: 'content_hero', layout: 'content_hero.image_right', content: { eyebrow: 'Typed', headline: 'Title <&>', body: '  First <part>  \n\nSecond & part', image: { path: '/media/mary/portrait.webp' }, primary_action: { label: 'Press', href: '/press' } } },
-    { type: 'rich_text', layout: 'rich_text.default', content: { heading: 'Notes', body: 'Notes body' } },
+    { type: 'slot_section', layout: 'slot_section.feature_split', content: { values: { eyebrow: 'Typed', title: 'Title <&>', story: '  First <part>  \n\nSecond & part', photo: { path: '/media/mary/portrait.webp' }, action: { label: 'Press', href: '/press' } } } },
+    { type: 'slot_section', layout: 'slot_section.text', content: { values: { title: 'Notes', body: 'Notes body' } } },
   ];
   const doc = await html('/about', data); assert.match(doc, /Title &lt;&amp;&gt;/); assert.ok(doc.includes('<p>  First &lt;part&gt;  </p>')); assert.ok(doc.indexOf('Second &amp; part') < doc.indexOf('Notes body'));
   const page = at(data, '/pastels'); page.seo_title = 'Page <SEO>'; data.site.seo_defaults.title = 'Site <SEO>';
