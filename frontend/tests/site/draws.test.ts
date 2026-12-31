@@ -19,7 +19,7 @@ test('DES-ALL-3: byte parity, recursive projections, compatibility separation an
   assert.deepEqual(projected.content.values, { photos: [{ photo: { source: 'path', path: '/media/p.webp', alt: 'Photo' }, title: 'Shown', label: 'Shown too' }] });
   assert.equal(projected.content.source, 'compiled');
   assert.deepEqual(section, before);
-  const legacy = { ...section, layout: 'slot_section.custom' };
+  const legacy = { ...section, layout: 'slot_section.hero' };
   assert.deepEqual(projectSection('home', legacy), legacy);
   assert.deepEqual(projectMedia({ show_page_header: false, page_header: { heading: 'Gallery', intro: 'Words', eyebrow: 'No' }, display: { layout_variant: 'flow' }, links: [] }), { show_page_header: false, page_header: { heading: 'Gallery', intro: 'Words' } });
 });

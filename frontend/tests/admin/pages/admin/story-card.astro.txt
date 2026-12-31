@@ -29,7 +29,7 @@ export function getStaticPaths() {
 const {page,layouts} = Astro.props;
 ---
 <!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Story card</title></head><body>
-<EditPage page={page} templateMeta={{value:page.template,label:page.template,description:'Offline',content_schema:{}}} templateLabel={page.template} selectedContent={page.content} normalizedPath={page.path} images={[]} collectionOptions={[]} menuParents={{hasChildren:false,options:[]}} slotLayouts={layouts} sitePages={[{path:'/work',title:'Work'}]} canEditLayouts={true} t={(_key,fallback)=>fallback}/>
+<EditPage page={page} templateMeta={{value:page.template,label:page.template,description:'Offline',content_schema:{}}} templateLabel={page.template} selectedContent={page.content} normalizedPath={page.path} images={[]} collectionOptions={[]} menuParents={{hasChildren:false,options:[]}} slotLayouts={layouts} sitePages={[{path:'/work',title:'Work'}]} askOrion={true} t={(_key,fallback)=>fallback}/>
 <script>
 import {initAdminPagesEditor} from '../../src/admin/pages/admin/pagesEditor';
 import {pictureFirstDraws} from '../../src/site/draws';
@@ -42,7 +42,7 @@ window.omitStorySlots = names => {
   try {
     table[layout] = Object.fromEntries(Object.entries(original).filter(([key]) => !names.includes(key)));
     delete card.querySelector('[data-slot-editor]').dataset.slotBuilt;
-    buildSlotEditors(card,{pictureFirst:true,template:'content',canEditLayouts:false,collections:[]});
+    buildSlotEditors(card,{pictureFirst:true,template:'content',collections:[]});
   } finally { table[layout] = original; }
 };
 </script></body></html>

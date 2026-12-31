@@ -11,7 +11,6 @@ from app.services.cms_pages._draw_policy import (
     check_draw_policy_db,
     default_draw_content_db,
 )
-from app.services.cms_pages._layouts import check_layout_changes
 from app.services.cms_pages._nav import release_nav_children_db, validate_nav_parent_db
 from app.services.cms_pages._paths import validate_page_path_db
 from app.services.cms_pages._picture_limit import check_picture_limit_db
@@ -26,10 +25,9 @@ from app.services.sites.context import active_site_id
 
 
 def create_admin_page_db(
-    db: Session, payload: CmsPageCreate, *, may_edit_layouts: bool = True, commit: bool = True,
+    db: Session, payload: CmsPageCreate, *, commit: bool = True,
 ) -> dict[str, Any]:
-    """`may_edit_layouts` is False for site owners and editors: see _layouts."""
-    page = build_page_row_db(db, payload, may_edit_layouts=may_edit_layouts)
+    page = build_page_row_db(db, payload)
     db.add(page)
     db.commit() if commit else db.flush()
     db.refresh(page)
@@ -37,12 +35,11 @@ def create_admin_page_db(
     return serialize_page_row(page)
 
 
-def build_page_row_db(db: Session, payload: CmsPageCreate, *, may_edit_layouts: bool = True) -> CmsPage:
+def build_page_row_db(db: Session, payload: CmsPageCreate) -> CmsPage:
     """A new page checked like any create, not yet added or committed, so a
     larger change (such as grouping pages in the menu) can include it."""
     payload = payload.model_copy(update={"content": default_draw_content_db(db, payload.template, payload.content)})
     data = prepare_create_fields(payload)
-    check_layout_changes(None, data['content'], may_edit_layouts=may_edit_layouts)
     # Check the original too: compilation can discard undrawn values.
     check_draw_policy_db(db, payload.template, payload.content)
     check_draw_policy_db(db, data["template"], data["content"])
@@ -77,7 +74,6 @@ def update_admin_page_db(
     page: CmsPage | dict[str, Any],
     payload: CmsPageUpdate,
     *,
-    may_edit_layouts: bool = True,
     commit: bool = True,
 ) -> dict[str, Any]:
     # A caller may pass the serialized create result. Trust only its identity,
@@ -102,8 +98,6 @@ def update_admin_page_db(
         current_template=page.template,
         current_content=page.content_json,
     )
-    if "content" in data:
-        check_layout_changes(page.content_json, data["content"], may_edit_layouts=may_edit_layouts)
     check_draw_policy_db(db, effective_template, effective_content, page=page)
     if data.get("template", page.template) == "home" and data.get("nav_parent_id", page.nav_parent_id) is not None:
         raise CmsPageError(code="ADMIN_MENU_HOME", message="Home must stay at the top level of the menu", status_code=422)

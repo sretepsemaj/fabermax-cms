@@ -4,8 +4,8 @@ A section keeps a copy of its layout from when it was saved (its HTML, CSS,
 compiled tree and scoped CSS). Reading it through here puts the current
 built-in layout in place of that copy, so improving a template reaches every
 page that uses it at once, without saving each page again. Only the design is
-replaced: the section's values are its own, and a custom layout, written for
-that one section, is left exactly as stored.
+replaced: the section's values are its own, and a layout the library does not
+hold (saving refuses one) is left exactly as stored.
 """
 from __future__ import annotations
 

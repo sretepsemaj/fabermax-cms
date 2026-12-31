@@ -21,7 +21,7 @@ const {page,layouts}=Astro.props;
 const t=(_key,fallback)=>fallback;
 ---
 <!doctype html><html><head><meta charset="utf-8"/><title>Drawing capabilities</title></head><body>
-<EditPage page={page} templateMeta={{value:page.template,label:page.template,description:'Offline',content_schema:{}}} templateLabel={page.template} selectedContent={page.content} normalizedPath={page.path} images={[]} collectionOptions={[]} menuParents={{hasChildren:page.template==='content',options:[]}} slotLayouts={layouts} sitePages={[{path:'/work',title:'Work'},{path:'/about',title:'About'}]} canEditLayouts={Astro.url.pathname.includes('classic')} t={t}/>
+<EditPage page={page} templateMeta={{value:page.template,label:page.template,description:'Offline',content_schema:{}}} templateLabel={page.template} selectedContent={page.content} normalizedPath={page.path} images={[]} collectionOptions={[]} menuParents={{hasChildren:page.template==='content',options:[]}} slotLayouts={layouts} sitePages={[{path:'/work',title:'Work'},{path:'/about',title:'About'}]} askOrion={Astro.url.pathname.includes('classic')} t={t}/>
 <script>
 import {initAdminPagesEditor} from '../../src/admin/pages/admin/pagesEditor';
 initAdminPagesEditor();

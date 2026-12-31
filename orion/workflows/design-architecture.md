@@ -6,6 +6,10 @@ status: current
 
 # Design Architecture: How a FaberMax Page Is Put Together
 
+> Since DES-ONE-7 (2026-12-31) the section library holds only the ten layouts Picture First
+> draws; templates named below that are not among them were removed. This note is kept for its
+> reasoning; `frontend/src/site/designs.md` is the current contract.
+
 Status: written 2026-10-29, before animations and more templates are
 built, so each new piece has one right place. Plain words first; file
 names are at the end of each part for whoever builds it.

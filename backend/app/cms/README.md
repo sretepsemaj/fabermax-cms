@@ -26,7 +26,7 @@ not additional editable choices. Doorways adds a Home-only built-in with strict 
 | `screens.py` | Existing five-screen vocabulary |
 | `picture_first_draws.json` | Shared nested drawing/write description and compatibility/default exceptions |
 | `picture_first_draws.py` | DRAWS loader naming the frontend original |
-| `slot_layouts/` | Retained slot definitions, compiler and security validation; not a visitor renderer |
+| `slot_layouts/` | The ten drawn slot definitions (DES-ONE-7), compiler and security validation; not a visitor renderer |
 | `slot_layouts/templates/showcase/doorways.py` | DES-HOM-2 Home-only ordered picture/title/button list, exposed through ordinary recursive slot controls |
 | `templates/` | Existing template definitions and validation |
 

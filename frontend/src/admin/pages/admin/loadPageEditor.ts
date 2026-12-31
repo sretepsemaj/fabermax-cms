@@ -50,13 +50,13 @@ export async function loadPageEditor(Astro: AstroGlobal) {
 	const collectionOptions = mediaCollectionOptionsFromPages(pages);
 	const menuParents = menuParentChoice(page, pages);
 
-	// Operators may write slot section layouts; the backend checks the same on save.
-	let canEditLayouts = false;
+	// Ask Orion, the page interpreter, is offered to operators only for now.
+	let askOrion = false;
 	try {
 		const current = (await getMySites({ cookie: Astro.request.headers.get('cookie') ?? '' })).find((site) => site.current);
-		canEditLayouts = current?.role === 'operator';
+		askOrion = current?.role === 'operator';
 	} catch {
-		canEditLayouts = false;
+		askOrion = false;
 	}
 
 	// The ready-made layouts anyone may add.
@@ -84,7 +84,7 @@ export async function loadPageEditor(Astro: AstroGlobal) {
 	});
 	return {
 		t, tf, editorTitle, viewHref, page, templateMeta, localizedTemplateLabel, selectedContent,
-		normalizedPath, reservedPathReason, images, collectionOptions, menuParents, canEditLayouts,
+		normalizedPath, reservedPathReason, images, collectionOptions, menuParents, askOrion,
 		slotLayouts, pages, siteProfile, statusMessage, errorMessage,
 	};
 }

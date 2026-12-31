@@ -9,13 +9,17 @@ status: current
 **Status:** Current
 **Spec:** [Five-screen page designs](../../../../frontend/src/site/designs.md)
 
-DES-ALL-3 checks the original request, not just the separately compiled content, before any row mutation. Invalid schema and unauthorized layout changes retain their own errors. Missing/reset content
+DES-ALL-3 checks the original request, not just the separately compiled content, before any row mutation. Invalid schema keeps its own error. Missing/reset content
 on a section page starts with no sections. Media's schema-generated defaults remain valid
 transport; controls do not advertise them.
 
 DES-ONE-5: a page's template is home, content, contact or media (no unchecked `custom`
 template), and home, content and contact pages hold slot sections only; the older section
 types are refused by the page content schemas before the draw policy runs.
+
+DES-ONE-7: a slot section's layout is one the library holds, which is exactly what Picture First
+draws; hand-written (`slot_section.custom`) and removed layouts are refused by the schema for
+everyone, so there is no separate layout-ownership check.
 
 `show_children_as_dropdown` is a strict boolean in create and update payloads. New pages and existing rows at migration start with `true`; an omitted PATCH keeps the saved choice. `serialize_page_row` includes the value for admin reads, public reads and visitor snapshots.
 
@@ -31,8 +35,8 @@ populated choice must match a saved identity/type/layout/field occurrence, inclu
 first choice. Prepending a new choice cannot spend the old effective choice's reservation
 as a shadow; duplicate identities consume separate occurrences. The value-level checks
 still protect undrawn fields and shadowed photos. A prior violation is not a budget for another one.
-Unsupported custom source/CSS remain part of their opaque identity. Nothing repairs live data.
-Normal schema/security, layout-ownership and DES-ORD-1 checks are not bypassed. Historic design values grant no exceptions.
+Nothing repairs live data.
+Normal schema/security and DES-ORD-1 checks are not bypassed. Historic design values grant no exceptions.
 
 | Entry | Purpose |
 |---|---|
@@ -49,7 +53,6 @@ Normal schema/security, layout-ownership and DES-ORD-1 checks are not bypassed. 
 | `_picture_limit.py` | Existing tenant-scoped four-picture rule and non-increasing repair allowance |
 | `_picture_sections.py` | Existing story-picture counting; contact photos excluded |
 | `_templates.py` | Existing schema/template validation and default handling |
-| `_layouts.py` | Existing layout ownership checks |
 
 Evidence: backend/tests/services/cms_pages/test_draw_policy.py covers direct services,
 real temporary-database HTTP paths, nested/raw refusals, messages, all templates, allowed

@@ -21,7 +21,7 @@ def test_post_ask_page_returns_the_changed_sections_without_saving(operator_clie
     assert res.status_code == 200, res.text
     data = res.json()["data"]
     assert data["status"] == "change"
-    assert [section["id"] for section in data["sections"]] == ["sec_story", "sec_hero", "sec_cta"]
+    assert [section["id"] for section in data["sections"]] == ["sec_story", "sec_intro", "sec_cta"]
 
 
 def test_post_ask_page_is_for_operators_only(admin_client: TestClient) -> None:

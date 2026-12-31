@@ -24,7 +24,7 @@ def _refs() -> Refs:
 
 def test_a_look_change_and_a_move_keep_the_sections_words() -> None:
     sections, changes = apply_answer(page_answer(), _refs())
-    assert [section["id"] for section in sections] == ["sec_story", "sec_hero", "sec_cta"]
+    assert [section["id"] for section in sections] == ["sec_story", "sec_intro", "sec_cta"]
     assert sections[0]["settings"] == {"variant": "photo_right"}
     assert sections[0]["content"]["values"] == {"title": "Why tagua", "story": "Tagua grows wild."}
     assert changes == ["New look for Story: photo and words \u201cWhy tagua\u201d (photo on the right).", "Changed the order of the sections."]
@@ -32,7 +32,7 @@ def test_a_look_change_and_a_move_keep_the_sections_words() -> None:
 
 def test_sections_left_out_of_the_order_are_removed() -> None:
     sections, changes = apply_answer(page_answer(order=["s1", "s2"], updates=[]), _refs())
-    assert [section["id"] for section in sections] == ["sec_hero", "sec_story"]
+    assert [section["id"] for section in sections] == ["sec_intro", "sec_story"]
     assert changes == ["Removed Call to action “Get in touch”."]
 
 
@@ -44,12 +44,13 @@ def test_untouched_sections_come_back_exactly_as_sent() -> None:
 
 def test_a_new_section_is_filled_with_a_photo_by_id() -> None:
     answer = page_answer(order=["s1", "n1", "s2", "s3"], updates=[], new_sections=[
-        new_section("n1", "quote", "beside_photo", {"quote": "Every seed is different.", "photo": {"image": "m1"}}),
+        new_section("n1", "feature_split", "photo_left", {"title": "Every seed is different.", "photo": {"image": "m1"}}),
     ])
     sections, changes = apply_answer(answer, _refs())
-    quote = sections[1]
-    assert quote["layout"] == "slot_section.quote" and quote["id"].startswith("sec_")
-    assert changes == ["Added Quote."]
+    added = sections[1]
+    assert added["layout"] == "slot_section.feature_split" and added["id"].startswith("sec_")
+    assert added["content"]["values"]["photo"]["path"] == "/media/sites/x/images/home/webp/seed.webp"
+    assert changes == ["Added Story: photo and words \u201cEvery seed is different.\u201d."]
 
 
 def test_a_changed_template_keeps_its_values_and_carries_others_over_by_slot() -> None:
@@ -92,20 +93,21 @@ def test_an_older_kind_of_section_can_move_but_not_change() -> None:
 
 def test_a_template_change_that_would_lose_content_is_refused() -> None:
     refs = _refs()
-    refs.sections["s3"] = slot_section("sec_cards", "collections", "cards", {
-        "title": "Series", "collections": [{"link": {"label": "Necklaces", "target_type": "external_url", "page_id": None, "href": "/jewelry/necklaces"}}]})
-    swap = {"ref": "s3", "template": "card_row", "variant": "soft_band", "values_json": "{}"}
-    with pytest.raises(Refused, match="no place for its collections"):
+    refs.sections["s3"] = slot_section("sec_links", "link_list", "stacked", {
+        "title": "Press", "links": [{"link": {"label": "Necklaces", "target_type": "external_url", "page_id": None, "href": "/jewelry/necklaces"}}]})
+    swap = {"ref": "s3", "template": "text", "variant": "left", "values_json": "{}"}
+    with pytest.raises(Refused, match="no place for its links"):
         apply_answer(page_answer(updates=[swap]), refs)
 
 
 def test_a_template_change_that_carries_the_content_over_is_fine() -> None:
     refs = _refs()
-    refs.sections["s3"] = slot_section("sec_cards", "collections", "cards", {
-        "title": "Series", "collections": [{"link": {"label": "Necklaces", "target_type": "external_url", "page_id": None, "href": "/jewelry/necklaces"}}]})
-    cards = '{"cards": [{"title": "Necklaces", "link": {"label": "See them", "href": "/jewelry/necklaces"}}]}'
-    sections, _ = apply_answer(page_answer(updates=[{"ref": "s3", "template": "card_row", "variant": "soft_band", "values_json": cards}]), refs)
-    assert sections[2]["layout"] == "slot_section.card_row"
+    refs.sections["s3"] = slot_section("sec_links", "link_list", "stacked", {
+        "title": "Press", "links": [{"link": {"label": "Necklaces", "target_type": "external_url", "page_id": None, "href": "/jewelry/necklaces"}}]})
+    words = '{"body": "Necklaces, bracelets and earrings.", "links": null}'
+    sections, _ = apply_answer(page_answer(updates=[{"ref": "s3", "template": "text", "variant": "left", "values_json": words}]), refs)
+    assert sections[2]["layout"] == "slot_section.text"
+    assert sections[2]["content"]["values"] == {"title": "Press", "body": "Necklaces, bracelets and earrings."}
 
 
 def test_content_named_with_null_is_dropped_on_purpose_in_a_template_change() -> None:

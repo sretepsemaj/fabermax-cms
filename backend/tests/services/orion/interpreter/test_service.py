@@ -19,7 +19,7 @@ def test_a_change_comes_back_as_the_pages_new_sections(db: Session) -> None:
     with patch(CALL, return_value=model_result(page_answer())) as call:
         answer = ask_about_page(db, _request())
     assert answer.status == "change" and answer.sections is not None
-    assert [section["id"] for section in answer.sections] == ["sec_story", "sec_hero", "sec_cta"]
+    assert [section["id"] for section in answer.sections] == ["sec_story", "sec_intro", "sec_cta"]
     model_input = call.call_args.kwargs["model_input"]
     assert [section["ref"] for section in model_input["page"]["sections"]] == ["s1", "s2", "s3"]
 

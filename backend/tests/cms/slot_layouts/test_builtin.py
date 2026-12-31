@@ -21,9 +21,9 @@ def test_every_built_in_layout_passes_its_own_checks(key: str) -> None:
 
 
 def test_the_editor_gets_each_layout_with_its_slots() -> None:
-    showcase = next(item for item in builtin_layout_list() if item["key"] == "slot_section.collection_showcase")
+    strip = next(item for item in builtin_layout_list() if item["key"] == "slot_section.gallery_strip")
 
-    assert [slot["name"] for slot in showcase["slots"]] == ["title", "intro", "pieces", "action"]
+    assert [slot["name"] for slot in strip["slots"]] == ["eyebrow", "title", "intro", "photos"]
 
 
 @pytest.mark.parametrize("key", sorted(BUILTIN_LAYOUTS))
@@ -64,15 +64,11 @@ def test_every_look_has_a_mood(layout: BuiltinLayout) -> None:
     assert all(variant.mood in MOODS for variant in layout.variants)
 
 
-def test_the_collection_showcase_suits_the_maker_studio() -> None:
-    assert "maker_studio" in BUILTIN_LAYOUTS["slot_section.collection_showcase"].business_types
-
-
 def test_orion_is_shown_each_cards_job_pages_and_when_to_use_it() -> None:
-    hero = next(item for item in template_catalog() if item["template"] == "hero")
-    assert (hero["job"], hero["pages"]) == ("opening", ["home", "about", "content"])
-    assert hero["use_when"] and hero["avoid_when"]
-    assert hero["looks"]["over_photo"].endswith("(bold)")
+    invite = next(item for item in template_catalog() if item["template"] == "call_to_action")
+    assert (invite["job"], invite["pages"]) == ("next_step", ["home", "about", "content"])
+    assert invite["use_when"] and invite["avoid_when"]
+    assert invite["looks"]["accent"].endswith("(bold)")
 
 
 def test_every_template_sits_in_the_folder_of_its_job() -> None:
@@ -89,10 +85,10 @@ def test_every_template_sits_in_the_folder_of_its_job() -> None:
 
 
 def test_a_field_is_named_by_its_card_then_by_the_common_names() -> None:
-    features = BUILTIN_LAYOUTS["slot_section.card_row"]
-    assert (features.field_label("cards.link"), features.field_label("action"), features.field_label("intro")) == (
-        "Card link (optional)", "Button", "Introduction")
-    assert (features.item_name("cards"), features.item_name("other")) == ("card", "item")
+    strip = BUILTIN_LAYOUTS["slot_section.gallery_strip"]
+    assert (strip.field_label("photos.link"), strip.field_label("action"), strip.field_label("intro")) == (
+        "Study link (optional)", "Button", "Introduction")
+    assert (strip.item_name("photos"), strip.item_name("other")) == ("photo", "item")
 
 
 def test_the_editor_gets_each_fields_name_and_each_lists_item_name() -> None:

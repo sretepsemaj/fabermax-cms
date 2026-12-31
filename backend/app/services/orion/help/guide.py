@@ -39,15 +39,14 @@ screen, sets the menu, with buttons (there is no dragging): put pages under anot
 a menu change.
 
 A page (/admin/pages/<id>): the page editor. A page is a list of sections, top to bottom. Each
-section is made from a template (hero, story, text, features, a collection's pieces, photos, quote,
-testimonials, questions and answers, list of links, call to action, contact and visit, and the
-maker's collections, featured piece, process and commissions) and has a few looks to choose from
+section is made from a template (story, text, a collection's pieces, photos, doorways, picture
+scenes, questions and answers, list of links, call to action, and contact and visit) and has a few
+looks to choose from
 (photo left or right, on a soft background...). Click a section to edit its words, photos and
 links; Move up, Move down and Delete are on each section (Delete can be undone until the page is
-saved). "Add a section" offers the templates that suit the page, grouped by what they do (opening,
-showcase, story, proof, information, next step), then a look; it adds the section below the one
-that is open. "Show all" lists every template and the older kinds of section (such as the contact
-form). Links are chosen (a page of the site, a website, an email, a phone); a photo's description is
+saved). "Add a section" offers the templates that suit the page, grouped by what they do
+(showcase, story, proof, information, next step), then a look; it adds the section below the one
+that is open. "Show all" lists every template. Links are chosen (a page of the site, a website, an email, a phone); a photo's description is
 filled in from Media; a problem shows under its field, and Save lists what is left to fix.
 Nothing is kept until Save.
 Ask Orion, on the page editor, changes the page from plain words: "remove the get in touch band",
