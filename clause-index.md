@@ -53,6 +53,7 @@ or an area to go to its rules below.
 |                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
 |                             | [Picture First only](#picture-first-only)                     | 7 | 4 | 3  | 0 |
 |                             | [Where things live](#where-things-live)                       | 6 | 6 | 0  | 0 |
+|                             | [The FaberMax app's look](#the-fabermax-apps-look)            | 3 | 0 | 3  | 0 |
 
 ## Every clause
 
@@ -781,7 +782,7 @@ Written in [designs.md, Picture First only](frontend/src/site/designs.md#picture
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-one-1"></a>[DES-ONE-1](frontend/src/site/designs.md#des-one-1) | `fd5a0b59ccae` | Current | Every site is drawn by Picture First. | — |
-| <a id="des-one-2"></a>[DES-ONE-2](frontend/src/site/designs.md#des-one-2) | `a3d19e67e4cd` | Current | The admin offers only what Picture First draws. | — |
+| <a id="des-one-2"></a>[DES-ONE-2](frontend/src/site/designs.md#des-one-2) | `11b42a3b24e2` | Current | The admin offers only what Picture First draws. | — |
 | <a id="des-one-3"></a>[DES-ONE-3](frontend/src/site/designs.md#des-one-3) | `973fcc949608` | Current | Only the Picture First visitor implementation remains. | — |
 | <a id="des-one-4"></a>[DES-ONE-4](frontend/src/site/designs.md#des-one-4) | `67f310b1ff81` | Current | The rules describe only Picture First. | — |
 | <a id="des-one-5"></a>[DES-ONE-5](frontend/src/site/designs.md#des-one-5) | `3e2da1e388a2` | Planned | The backend saves only what Picture First draws. | — |
@@ -819,3 +820,13 @@ History, newest first:
 - 2026-12-29 [DES-ORG-4](#des-org-4) Built (fab-fmcms-59, @e00a4ee04e0e): Removed unused frontend code and undrawn editors; stored legacy cards remain read-only through save and reload.
 - 2026-12-29 [DES-ORG-5](#des-org-5) Built (fab-fmcms-57, @ec7ce192934d): Check every Mary address and every shaped export file with one deliberate refresh command.
 - 2026-12-29 [DES-ORG-6](#des-org-6) Built (fab-fmcms-62, @44b6a8e195b1): Mapped frontend source entries and callers, grouped the tests and removed build reports from the design rules.
+
+#### The FaberMax app's look
+
+Written in [designs.md, The FaberMax app's look](frontend/src/site/designs.md#the-fabermax-apps-look).
+
+| Clause | Hash | Status | Summary | Code |
+|---|---|---|---|---|
+| <a id="des-app-1"></a>[DES-APP-1](frontend/src/site/designs.md#des-app-1) | `a1492a9f73b9` | Planned | Login and signup wear the FaberMax site's header and footer. | — |
+| <a id="des-app-2"></a>[DES-APP-2](frontend/src/site/designs.md#des-app-2) | `7b2d0cdf3f41` | Planned | The admin takes the FaberMax look and keeps its own bar. | — |
+| <a id="des-app-3"></a>[DES-APP-3](frontend/src/site/designs.md#des-app-3) | `aa5f4b66829e` | Planned | Signing in never depends on the look. | — |

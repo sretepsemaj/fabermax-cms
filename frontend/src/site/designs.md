@@ -46,6 +46,7 @@ every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 | [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
 | [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4, DES-ONE-5, DES-ONE-6, DES-ONE-7 | 4 Current, 3 Planned |
 | [Where things live](#where-things-live) | DES-ORG-1, DES-ORG-2, DES-ORG-3, DES-ORG-4, DES-ORG-5, DES-ORG-6 | 6 Current |
+| [The FaberMax app's look](#the-fabermax-apps-look) | DES-APP-1, DES-APP-2, DES-APP-3 | 3 Planned |
 
 ## Screens
 
@@ -1308,7 +1309,7 @@ Status: Current · Implemented by: `frontend/src/site/route.ts` (renderSitePage,
 ### DES-ONE-2
 
 **The admin offers only what Picture First draws.**
-Operators and owners MUST use the same drawing-aware controls, regardless of stored design. Section source, CSS and variant editors, unrestricted templates, the section builder and duplicate media editors MUST NOT be offered. Saving drawn fields MUST retain historical values that the editor does not offer. Login, signup and authenticated Preview MUST use FaberMax's fixed frame. Preview embeds the complete request-local Picture First document without saving it.
+Operators and owners MUST use the same drawing-aware controls, regardless of stored design. Section source, CSS and variant editors, unrestricted templates, the section builder and duplicate media editors MUST NOT be offered. Saving drawn fields MUST retain historical values that the editor does not offer. Login and signup MUST wear the FaberMax site's look (DES-APP-1, DES-APP-3), and authenticated Preview MUST use FaberMax's frame around the customer's own page. Preview embeds the complete request-local Picture First document without saving it.
 
 *Why:* a control that does nothing on the site is a promise the admin cannot keep (DES-SET-4).
 
@@ -1474,3 +1475,48 @@ and what calls what. READMEs MUST NOT hold test reports or build histories. A cl
 *Why:* the operator reads the READMEs to find their way, and today they read like build logs.
 
 Status: Current · Policy · Implemented by: the [frontend source maps](../README.md), including the [Picture First map](README.md), and the [grouped test map](../../tests/README.md) · Verified by: review
+
+## The FaberMax app's look
+
+### DES-APP-1
+
+**Login and signup wear the FaberMax site's header and footer.**
+The login page (`/admin/auth`, reached from `/login`) and the signup page (`/signup`) MUST be
+drawn inside the FaberMax site's own header and footer, with the same site drawing as its Home
+(`frontend/src/site/route.ts`), in that site's colours, fonts and logo, with the form between
+them. The FaberMax site is the default site (`CMS_DEFAULT_SITE`); its settings MUST be used
+whichever site's address a person signs in from, and no other site's settings MAY change these
+pages. A header link to the login page MUST show as the current page there. Signup is by invite,
+so the header MUST NOT gain a signup link from this rule.
+
+*Why:* the operator wants one look for FaberMax, changed in one place: the FaberMax site's own
+admin, which only the operator can edit.
+
+Status: Planned
+
+### DES-APP-2
+
+**The admin takes the FaberMax look and keeps its own bar.**
+Every admin screen MUST use the FaberMax site's colours, fonts and logo (its logo, or the word
+"FaberMax" when it has none) in place of the fixed default theme. The admin's working bar (the
+site being edited, the screens, Log out) MUST stay an admin bar and MUST NOT show the FaberMax
+site's menu. Preview of a customer's page MUST still show that customer's own header, footer and
+look.
+
+*Why:* the admin is FaberMax's app for every site, so it wears FaberMax's look, but its bar has
+work to do that a site menu would get in the way of.
+
+Status: Planned
+
+### DES-APP-3
+
+**Signing in never depends on the look.**
+If the FaberMax site's settings cannot be read, or its header or footer cannot be drawn, the login
+and signup pages MUST still work, shown in a plain frame (a thin bar with "FaberMax" and the form),
+and the admin MUST use the fixed default theme. The failure MUST be logged, and the next request
+MUST try the FaberMax look again.
+
+*Why:* a deploy, a database hiccup or a bad saved setting must never lock anyone, the operator
+included, out of signing in to fix it.
+
+Status: Planned
