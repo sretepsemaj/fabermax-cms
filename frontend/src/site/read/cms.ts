@@ -3,7 +3,7 @@ import type { CmsPage } from '../../admin/pages/core/types.ts';
 import type { MediaPublicItem } from '../../admin/media/core/types.ts';
 import { headerBrand } from '../parts/header/index.ts';
 import { usesOwnLook } from '../parts/look/index.ts';
-import { headerMenu } from '../parts/menu/header-menu.ts';
+import { headerExtraLink, headerMenu } from '../parts/menu/header-menu.ts';
 import { topLevelLinks } from '../parts/menu/index.ts';
 import type { SkinSite } from '../style/index.ts';
 import type { Library, LibraryImage } from './library.ts';
@@ -17,7 +17,7 @@ export const galleryPicture = (item: MediaPublicItem) => item.media_type === 'im
 
 /**
  * Translate public data without routing or mutating it.
- * @clause DES-CMS-1, DES-CMS-3, DES-ORG-2, DES-TPL-5
+ * @clause DES-CMS-1, DES-CMS-3, DES-HDR-3, DES-ORG-2, DES-TPL-5
  */
 export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicItem[], header?: SkinSite['header']): { site: SkinSite; library: Library; problems: string[] } {
   const problems: string[] = [];
@@ -36,9 +36,12 @@ export function fromCms(site: SiteConfig, pages: CmsPage[], media: MediaPublicIt
     images.push({ ...(categoryLabel !== undefined ? { categoryLabel } : {}), id: String(item.id), original: item.file_path, width, height, title: item.title, category: item.category!, alt: nonblank(item.alt_text) ? item.alt_text : item.title,
       piece: { ...(medium ? { medium } : {}), ...(nonblank(item.size) ? { size: item.size } : {}), ...(nonblank(item.price) ? { price: item.price } : {}), ...(nonblank(item.description) ? { description: item.description } : {}) } });
   }
+  // DES-HDR-3: the site's own extra link follows the menu's pages, drawn like them.
+  const extra = headerExtraLink(header);
   return {
-    site: { ...(usesOwnLook(site) ? { ownLook: true } : {}), ...(header && { header }), menu: headerMenu(pages), ...headerBrand(site), tagline: site.identity.tagline?.trim() || '',
-      nav: topLevelLinks(pages) },
+    site: { ...(usesOwnLook(site) ? { ownLook: true } : {}), ...(header && { header }),
+      menu: [...headerMenu(pages), ...(extra ? [{ ...extra, children: [] }] : [])], ...headerBrand(site), tagline: site.identity.tagline?.trim() || '',
+      nav: [...topLevelLinks(pages), ...(extra ? [extra] : [])] },
     library: { site: String(site.id), images }, problems,
   };
 }

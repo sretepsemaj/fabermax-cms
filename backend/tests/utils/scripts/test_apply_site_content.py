@@ -8,6 +8,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import CmsPage
+from app.services.footer.queries import get_footer
+from app.services.header_nav.queries import get_header_nav
 from app.services.site_config.queries import get_site_config
 from app.services.site_config.style_guide import get_style_guide
 from app.services.sites.context import use_site
@@ -117,6 +119,36 @@ def test_the_fabermax_content_file_applies_as_a_words_only_site(sites: TwoSiteOw
     assert {s["layout"] for s in sections} == {"slot_section.text", "slot_section.call_to_action"}
     actions = [s["content"]["values"]["action"]["href"] for s in sections if s["layout"] == "slot_section.call_to_action"]
     assert file["invite_href"] in actions and "$invite" not in json.dumps(list(contents.values()))
+
+    # DES-HDR-3: its own look, in the login's colours, with Log in in the header and the footer.
+    with use_site(sites.landing.site.id):
+        config, header, footer = get_site_config(db), get_header_nav(db), get_footer(db)
+    assert config.identity.look == "own"
+    palette = config.theme.colors.palette if config.theme.colors else None
+    assert palette is not None and (palette.background, palette.accent) == ("#fafaf7", "#1e40af")
+    assert (header.extra_link_label, header.extra_link_href) == ("Log in", "/login")
+    assert footer.show_custom_links and [(link.label, link.href) for link in footer.content.custom_links] == [("Log in", "/login")]
+
+
+def test_header_and_footer_choices_go_on_top_of_the_saved_ones(sites: TwoSiteOwners, db: Session, tmp_path: Path) -> None:
+    content = {**CONTENT, "header": {"extra_link_label": "Log in", "extra_link_href": "/login"},
+               "footer": {"show_custom_links": True}}
+    with use_site(sites.landing.site.id):
+        before_header, before_footer = get_header_nav(db), get_footer(db)
+
+    assert main([sites.landing.site.slug, "--file", str(_write(tmp_path, content))]) == 0
+
+    with use_site(sites.landing.site.id):
+        header, footer = get_header_nav(db), get_footer(db)
+    assert header.extra_link_href == "/login" and header.layout_preset == before_header.layout_preset
+    assert footer.show_custom_links and footer.content.copyright == before_footer.content.copyright
+
+
+def test_a_bad_header_choice_is_refused_before_any_change(sites: TwoSiteOwners, db: Session, tmp_path: Path) -> None:
+    content = {**CONTENT, "header": {"extra_link_label": "Log in"}}
+    before = _paths(db, sites.landing.site.id)
+    assert main([sites.landing.site.slug, "--file", str(_write(tmp_path, content))]) == 1
+    assert _paths(db, sites.landing.site.id) == before
 
 
 def test_apply_sets_the_style_guide_when_the_file_has_one(sites: TwoSiteOwners, db: Session, tmp_path: Path) -> None:

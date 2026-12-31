@@ -25,6 +25,9 @@ export const DEFAULT_HEADER_NAV_SETTINGS: HeaderNavSettings = {
 	show_bottom_border: false,
 	border_thickness: 'thin',
 
+	extra_link_label: '',
+	extra_link_href: '',
+
 	updated_at: undefined,
 };
 

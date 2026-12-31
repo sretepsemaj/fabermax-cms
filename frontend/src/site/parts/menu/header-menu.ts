@@ -5,6 +5,16 @@ import { menuLabel, menuOrder } from './index.ts';
 export interface MenuLink { label: string; path: string }
 export interface MenuGroup extends MenuLink { children: MenuLink[]; collapsedPaths?: string[] }
 
+/**
+ * The header's one link of the site's own, when both its words and address are set.
+ * @clause DES-HDR-3
+ */
+export function headerExtraLink(header?: { extra_link_label?: unknown; extra_link_href?: unknown }): MenuLink | undefined {
+  const label = typeof header?.extra_link_label === 'string' ? header.extra_link_label.trim() : '';
+  const path = typeof header?.extra_link_href === 'string' ? header.extra_link_href.trim() : '';
+  return label && path ? { label, path } : undefined;
+}
+
 export function menuCurrent(linkPath: string, currentPath?: string): boolean {
   return currentPath === linkPath || currentPath?.startsWith(linkPath + '/') === true;
 }

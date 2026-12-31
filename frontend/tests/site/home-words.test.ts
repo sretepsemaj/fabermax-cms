@@ -2,29 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { renderSitePage, wordsOnlyHome } from '../../src/site/route.ts';
+import { fabermaxPages } from './fabermax-fixture.ts';
 
 const mary = JSON.parse(readFileSync(new URL('./fixtures/mary/cms-live.json', import.meta.url), 'utf8'));
-const content = JSON.parse(readFileSync(new URL('../../../ops/sites/fabermax.json', import.meta.url), 'utf8'));
 const text = (html: string) => (html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '').replace(/<script[\s\S]*?<\/script>/g, '')
   .replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
-
-/** The pages as backend/app/utils/scripts/apply_site_content.py saves them. */
-function fabermaxPages() {
-  return content.pages.map((page: any, n: number) => {
-    const slug = page.path.replace(/^\/|\/$/g, '').replaceAll('-', '_') || 'home';
-    const sections = page.sections.map((section: any, i: number) => {
-      const values = { ...section.content.values };
-      for (const key of ['action', 'second_action']) if (values[key]) values[key] = {
-        label: values[key].label, target_type: 'external_url', page_id: null,
-        href: values[key].href === '$invite' ? content.invite_href : values[key].href,
-      };
-      return { id: `sec_${slug}_${i + 1}`, type: section.type, layout: section.layout, content: { values } };
-    });
-    return { id: 900 + n, title: page.title, path: page.path, template: page.template, published: true, show_in_nav: true,
-      nav_label: page.nav_label, nav_order: page.nav_order, nav_parent_id: null, seo_title: page.seo_title,
-      content: { schema: 'page.sections.v1', sections, ...('show_page_header' in page ? { show_page_header: page.show_page_header } : {}) } };
-  });
-}
 
 test('DES-HOM-4: every FaberMax page draws, words only, with every heading, paragraph and button', async () => {
   const pages = fabermaxPages();

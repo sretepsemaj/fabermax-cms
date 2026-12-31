@@ -71,3 +71,7 @@ class HeaderNavSettings(Base, SiteOwnedMixin, TimestampMixin):
     border_thickness: Mapped[str] = mapped_column(
         String(16), nullable=False, default="thin"
     )
+
+    # one extra link after the menu's pages (DES-HDR-3); both empty means none
+    extra_link_label: Mapped[str] = mapped_column(String(40), nullable=False, default="", server_default="")
+    extra_link_href: Mapped[str] = mapped_column(String(500), nullable=False, default="", server_default="")

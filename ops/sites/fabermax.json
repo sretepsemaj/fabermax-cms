@@ -2,7 +2,8 @@
   "site_slug": "fabermax",
   "settings": {
     "identity": {
-      "site_name": "FaberMax"
+      "site_name": "FaberMax",
+      "look": "own"
     },
     "seo_defaults": {
       "title": "FaberMax: a website you own, no monthly bill",
@@ -33,24 +34,51 @@
           "border": "#2a2d35"
         },
         "button": {
-          "bg": "#0f766e",
-          "bg_hover": "#115e59",
+          "bg": "#1e40af",
+          "bg_hover": "#1e3a8a",
           "text": "#ffffff",
           "text_hover": "#ffffff"
+        },
+        "palette": {
+          "background": "#fafaf7",
+          "surface": "#f1f0ea",
+          "text": "#16181d",
+          "soft_text": "#5b6170",
+          "brand": "#1e40af",
+          "accent": "#1e40af",
+          "dark": "#16181d",
+          "source": "human"
         }
       },
       "layout": {
         "container_width": "72rem",
-        "content_width": "44rem"
+        "content_width": "48rem"
       },
       "radius": {
-        "card": "0.875rem",
-        "button": "0.625rem",
-        "input": "0.5rem"
+        "card": "1rem",
+        "button": "0.5rem",
+        "input": "6px"
       }
     }
   },
-  "style_guide": "Calm and modern. Warm white pages, near-black text, one teal accent used only for buttons and links that matter, and a dark footer. Plenty of space around short sections; heroes centered, text sections left-aligned. Headings plain and short, no decoration or icons for their own sake. Voice: plain, direct and friendly, speaking to the reader as \"you\", in short sentences with concrete benefits (no monthly bill, your own account, your email keeps working). No hype, no jargon, no exclamation marks.",
+  "style_guide": "Calm and modern. Warm white pages, near-black text, one blue accent used only for buttons and links that matter, and a dark footer. Plenty of space around short sections; heroes centered, text sections left-aligned. Headings plain and short, no decoration or icons for their own sake. Voice: plain, direct and friendly, speaking to the reader as \"you\", in short sentences with concrete benefits (no monthly bill, your own account, your email keeps working). No hype, no jargon, no exclamation marks.",
+  "header": {
+    "extra_link_label": "Log in",
+    "extra_link_href": "/login"
+  },
+  "footer": {
+    "show_custom_links": true,
+    "content": {
+      "custom_links": [
+        {
+          "id": "login",
+          "label": "Log in",
+          "href": "/login",
+          "target": "self"
+        }
+      ]
+    }
+  },
   "invite_href": "mailto:aaron@fabermax.com?subject=FaberMax%20invite",
   "pages": [
     {

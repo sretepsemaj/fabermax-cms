@@ -5,7 +5,8 @@ Usage, from the repository root:
   ops/live.sh apply_site_content.py <site-slug> [--dry-run]
 
 The content file is ops/sites/<site-slug>.json (or --file). An optional
-"style_guide" text sets the site's style guide. Pages in it are
+"style_guide" text sets the site's style guide, and optional "header" and
+"footer" objects set those choices on top of the saved ones. Pages in it are
 created or updated by path; the site's other pages are removed. Everything
 goes through the CMS services and request schemas, so it is checked exactly
 like an edit in the admin. --dry-run validates the file and prints what
@@ -39,6 +40,8 @@ from sqlalchemy import select  # noqa: E402
 from app.db import SessionLocal, init_db  # noqa: E402
 from app.models import CmsPage, Site  # noqa: E402
 from app.schemas.cms_pages import CmsPageCreate, CmsPageUpdate  # noqa: E402
+from app.schemas.footer import FooterReplace  # noqa: E402
+from app.schemas.header_nav import HeaderNavReplace  # noqa: E402
 from app.schemas.site_config import SiteConfigUpdate  # noqa: E402
 from app.services.cms_pages.commands import (  # noqa: E402
     create_admin_page_db,
@@ -46,6 +49,10 @@ from app.services.cms_pages.commands import (  # noqa: E402
     update_admin_page_db,
 )
 from app.services.errors import DomainError  # noqa: E402
+from app.services.footer.commands import replace_footer  # noqa: E402
+from app.services.footer.queries import get_footer  # noqa: E402
+from app.services.header_nav.commands import replace_header_nav  # noqa: E402
+from app.services.header_nav.queries import get_header_nav  # noqa: E402
 from app.services.site_config.commands import update_site_config  # noqa: E402
 from app.services.site_config.style_guide import set_style_guide  # noqa: E402
 from app.services.sites.context import use_site  # noqa: E402
@@ -87,6 +94,14 @@ def _page_fields(page: dict[str, Any], invite: str) -> dict[str, Any]:
     }
 
 
+def _merged(current: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
+    """The saved settings with the file's choices on top; the footer's content merges one level down."""
+    merged = {key: value for key, value in current.items() if key not in {"id", "updated_at"}}
+    for key, value in changes.items():
+        merged[key] = {**merged.get(key, {}), **value} if key == "content" and isinstance(value, dict) else value
+    return merged
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Set a site's pages, theme and settings from a content file.")
     parser.add_argument("site", help="site slug, such as fabermax")
@@ -99,6 +114,12 @@ def main(argv: list[str] | None = None) -> int:
     invite = spec.get("invite_href", "")
     try:
         settings = SiteConfigUpdate.model_validate(spec["settings"])
+        # Header and footer choices are checked alone here, and on top of the saved ones when applied.
+        header, footer = spec.get("header"), spec.get("footer")
+        if header is not None:
+            HeaderNavReplace.model_validate(header)
+        if footer is not None:
+            FooterReplace.model_validate(footer)
         pages = [_page_fields(page, invite) for page in spec["pages"]]
         for fields in pages:
             CmsPageCreate.model_validate(fields)
@@ -120,6 +141,10 @@ def main(argv: list[str] | None = None) -> int:
         for change, page_path in plan:
             print(f"{prefix}{change} {page_path}")
         print(f"{prefix}set theme and settings")
+        if header is not None:
+            print(f"{prefix}set the header")
+        if footer is not None:
+            print(f"{prefix}set the footer")
         style_guide = spec.get("style_guide")
         if isinstance(style_guide, str):
             print(f"{prefix}set the style guide")
@@ -128,6 +153,12 @@ def main(argv: list[str] | None = None) -> int:
         try:
             with use_site(site.id):
                 update_site_config(db, settings)
+                if header is not None:
+                    current = get_header_nav(db).model_dump(mode="json")
+                    replace_header_nav(db, HeaderNavReplace.model_validate(_merged(current, header)))
+                if footer is not None:
+                    current = get_footer(db).model_dump(mode="json")
+                    replace_footer(db, FooterReplace.model_validate(_merged(current, footer)))
                 if isinstance(style_guide, str):
                     set_style_guide(db, style_guide)
                 for fields in pages:
