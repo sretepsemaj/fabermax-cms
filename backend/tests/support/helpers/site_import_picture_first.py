@@ -102,7 +102,7 @@ def run_picture_first_cli(db, tmp_path, monkeypatch, bodies, assets, *, source, 
         cfg = ensure_site_config_row(db)
         cfg.identity_json = {**cfg.identity_json, "page_design": "picture_first"}
         db.commit()
-    args = ["--site", site.slug, "--starter", "maker_studio", "--collection", "ignored",
+    args = ["--site", site.slug, "--collection", "ignored",
             "--contact-email", "owner@example.test"]
     folder = tmp_path / "source"
     before = None

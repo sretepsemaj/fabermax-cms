@@ -103,27 +103,19 @@ def test_import_apply_with_replace_imports_again(
     assert "images from the earlier import" in capsys.readouterr().out
 
 
-def test_import_needs_a_site_address_or_a_folder(db: Session) -> None:
+def test_import_needs_a_site_address(db: Session) -> None:
     with pytest.raises(SystemExit):
         main(["--site", "joyce-robins"])
 
 
-def test_import_from_a_folder_makes_a_series_page_per_folder(
-    db: Session, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    from PIL import Image
-
-    create_site(db, name="Wendy Foster")
-    series = tmp_path / "work" / "Unspoken_Series"
-    series.mkdir(parents=True)
-    Image.new("RGB", (40, 40), "gray").save(series / "Fate30x30_1780.jpeg")
-
-    assert main([
-        "--site", "wendy-foster", "--folder", str(tmp_path / "work"), "--starter", "maker_studio",
-        "--collection", "gallery", "--collection-label", "Series", "--apply",
-    ]) == 0
-
-    assert "Created /gallery/unspoken (Unspoken)" in capsys.readouterr().out
+@pytest.mark.parametrize("removed", [
+    ["--folder", "/files"], ["--starter", "maker_studio"], ["--orion"], ["--outline", "latest"],
+    ["--galleries-as-series"], ["--keep-design"], ["--family-colors"], ["--collection-label", "Series"],
+])
+def test_the_starter_and_folder_options_are_gone(db: Session, removed: list[str]) -> None:
+    # DES-ONE-6: every import makes Picture First pages from the old site's own pages.
+    with pytest.raises(SystemExit):
+        main(["--site", "joyce-robins", "--from", BASE, "--collection", "jewelry", *removed])
 
 
 def _header_layout(db: Session, site_name: str) -> str:
@@ -134,28 +126,18 @@ def _header_layout(db: Session, site_name: str) -> str:
     return header.layout_preset if header else "default"
 
 
-def test_source_look_precedes_starter_family(
+def test_the_old_sites_look_is_applied_with_the_import(
     db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
 ) -> None:
     create_site(db, name="Joyce Robins")
 
-    assert main(["--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry", "--apply"]) == 0
+    assert main(["--site", "joyce-robins", "--from", BASE, "--collection", "jewelry", "--apply"]) == 0
 
     out = capsys.readouterr().out
     assert 'Old site look applied' in out and 'Design:' not in out
     assert "Old links:" in out
     db.expire_all()
     assert _header_layout(db, 'Joyce Robins') == 'logo-site-inline-split'
-
-
-def test_keep_design_leaves_the_sites_look(db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]) -> None:
-    create_site(db, name="Joyce Robins")
-
-    main(["--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry", "--apply", "--keep-design"])
-
-    assert "Design:" not in capsys.readouterr().out
-    db.expire_all()
-    assert _header_layout(db, "Joyce Robins") != "logo-site-center-links-below-center"
 
 
 def _palette(db: Session, site_name: str) -> dict | None:
@@ -171,7 +153,7 @@ def test_one_command_dresses_the_site_in_the_old_sites_colors(
 ) -> None:
     create_site(db, name="Joyce Robins")
 
-    main(["--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry", "--apply"])
+    main(["--site", "joyce-robins", "--from", BASE, "--collection", "jewelry", "--apply"])
 
     assert 'Old site look applied' in capsys.readouterr().out
     db.expire_all()
@@ -180,28 +162,12 @@ def test_one_command_dresses_the_site_in_the_old_sites_colors(
     assert (palette["source"], palette["background"], palette["brand"]) == ("old_site", "#fffdf8", "#1f4e5f")
 
 
-def test_family_colors_flag_does_not_activate_a_legacy_starter_import(
-    db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
-) -> None:
-    create_site(db, name="Joyce Robins")
-
-    main([
-        "--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry",
-        "--apply", "--family-colors",
-    ])
-
-    assert 'Old site look applied' in capsys.readouterr().out
-    db.expire_all()
-    palette = _palette(db, 'Joyce Robins')
-    assert palette and palette['source'] == 'old_site'
-
-
 def test_the_preview_shows_the_old_sites_colors_and_their_palette(
     db: Session, fixture_site: None, capsys: pytest.CaptureFixture[str]
 ) -> None:
     create_site(db, name="Joyce Robins")
 
-    main(["--site", "joyce-robins", "--from", BASE, "--starter", "gallery_jeweler", "--collection", "jewelry"])
+    main(["--site", "joyce-robins", "--from", BASE, "--collection", "jewelry"])
 
     out = capsys.readouterr().out
     assert 'Old site look' in out

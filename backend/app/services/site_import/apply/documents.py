@@ -17,9 +17,6 @@ from app.services.media.documents import DOCUMENT_TYPES
 from app.services.site_import.apply.specs import ApplySpec, DocumentSpec
 from app.utils.slug import slugify
 
-# The longest a page's opening words may be to stand above the list as its introduction.
-_INTRO_LIMIT = 300
-
 
 def document_extension(href: str) -> str | None:
     """The extension of a link to a kind of document the site keeps, such as pdf; None for anything else."""
@@ -45,22 +42,6 @@ def page_documents(page: ImportPage, spec: ApplySpec) -> list[tuple[str, dict[st
         if all(placeholder["document"] != document.key for _, placeholder in found):
             found.append((link.text, {"document": document.key, "label": link.text}))
     return found
-
-
-def link_list(title: str, intro: str, documents: list[tuple[str, dict[str, Any]]]) -> tuple[str, str, dict[str, Any]]:
-    """A "List of links" section, as (template, look, values), opening each document."""
-    values: dict[str, Any] = {"title": title, "links": [{"link": placeholder} for _, placeholder in documents]}
-    if intro:
-        values["intro"] = intro
-    return ("link_list", "stacked", values)
-
-
-def as_intro(chunks: list[tuple[str, list[str]]]) -> str | None:
-    """A page's words, when they are no more than one short line before its documents."""
-    if len(chunks) != 1 or chunks[0][0]:
-        return None
-    words = " ".join(chunks[0][1])
-    return words if len(words) <= _INTRO_LIMIT else None
 
 
 def document_key(title: str, spec: ApplySpec) -> str:

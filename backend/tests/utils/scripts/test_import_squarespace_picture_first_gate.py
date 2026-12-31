@@ -101,7 +101,7 @@ def test_all_bad_pages_and_lost_paragraphs_refuse_before_apply_fresh_replace_and
         return spec
 
     monkeypatch.setattr(cli, "build_picture_first_spec", broken)
-    for name in ("clear_site_content_db", "apply_spec", "save_redirects", "stage_design_db"):
+    for name in ("clear_site_content_db", "apply_spec"):
         monkeypatch.setattr(cli, name, lambda *a, **kw: pytest.fail("destructive command ran before check"))
     actual = checker.subprocess.run
     calls = []

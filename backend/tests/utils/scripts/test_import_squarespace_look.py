@@ -115,7 +115,7 @@ def test_look_only_hand_edits_and_minimal_saved(db, tmp_path, monkeypatch, capsy
     db.commit()
     def forbidden(*a, **kw):
         pytest.fail("look-only entered content import")
-    for name in ("read_squarespace_site", "build_picture_first_spec", "apply_spec", "clear_site_content_db", "save_redirects", "check_import", "organize_import", "stage_design_db"):
+    for name in ("read_squarespace_site", "build_picture_first_spec", "apply_spec", "clear_site_content_db", "check_import"):
         monkeypatch.setattr(cli, name, forbidden)
     if mode == "saved":
         for file in (saved / "raw").iterdir():
@@ -234,9 +234,9 @@ def test_logo_ambiguity_and_category_fallback():
         assert key and family in reason
 
 
-@pytest.mark.parametrize("flag", ["--fresh", "--replace", "--orion", "--keep-design", "--family-colors", "--galleries-as-series", "--starter", "--collection", "--outline", "--contact-email"])
+@pytest.mark.parametrize("flag", ["--fresh", "--replace", "--collection", "--contact-email", "--copy-site"])
 def test_look_only_incompatible_flags(flag):
-    values = ["maker_studio"] if flag == "--starter" else ["x"] if flag in {"--collection", "--outline", "--contact-email"} else []
+    values = ["x"] if flag in {"--collection", "--contact-email", "--copy-site"} else []
     with pytest.raises(SystemExit):
         cli.parse_args(["--site", "x", "--from", BASE, "--look-only", "--apply", flag, *values])
 

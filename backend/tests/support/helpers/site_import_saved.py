@@ -19,7 +19,7 @@ from tests.support.helpers.site_import import (
     png_bytes,
 )
 
-FLAGS = ["--starter", "gallery_jeweler", "--collection", "jewelry", "--contact-email", "hello@studio.example"]
+FLAGS = ["--collection", "jewelry", "--contact-email", "hello@studio.example"]
 DOCUMENT_URL = BASE + "/s/press.pdf"
 
 

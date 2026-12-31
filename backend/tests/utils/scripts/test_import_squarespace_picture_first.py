@@ -34,9 +34,9 @@ def offline(monkeypatch):
     deny_network(monkeypatch)
 
 
-@pytest.mark.parametrize("source,starter,found_email", [("live", False, False), ("saved", False, False),
-                                                       ("live", True, False), ("saved", True, True)])
-def test_cli_preserves_source_pages_and_actual_stored_addresses(db, tmp_path, monkeypatch, capsys, source, starter, found_email):
+@pytest.mark.parametrize("source,collection,found_email", [("live", False, False), ("saved", False, False),
+                                                          ("live", True, False), ("saved", True, True)])
+def test_cli_preserves_source_pages_and_actual_stored_addresses(db, tmp_path, monkeypatch, capsys, source, collection, found_email):
     bodies, assets, definitions = picture_first_source(found_email=found_email)
     fetcher = PictureFirstFetcher(overrides=bodies)
     monkeypatch.setattr(cli, "HttpFetcher", lambda *a, **k: fetcher)
@@ -51,9 +51,9 @@ def test_cli_preserves_source_pages_and_actual_stored_addresses(db, tmp_path, mo
     args = ["--site", site.slug, "--apply"]
     if not found_email:
         args += ["--contact-email", "owner@studio.example"]
-    if starter:
-        # Without --keep-design too: source pages and identity must still win.
-        args += ["--starter", "maker_studio", "--collection", "ignored", "--outline", "does-not-exist"]
+    if collection:
+        # The source's own collection page wins over a named collection.
+        args += ["--collection", "ignored"]
     folder = tmp_path / "source"
     if source == "saved":
         save_picture_first_source(folder, bodies, assets)

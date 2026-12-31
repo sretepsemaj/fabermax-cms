@@ -52,7 +52,6 @@ def check(design, source):
         titles = {('/portfolios' + path if path in GALLERIES else path): d['title']
                   for path, d in definitions.items() if path != '/slideshow'}
         assert {p.path: p.title for p in spec.pages} == titles
-        assert all(p.recipe_source_url == '' for p in spec.pages)
         assert {m.image_url for m in spec.media} <= assets
         init_db()
         with SessionLocal() as db:

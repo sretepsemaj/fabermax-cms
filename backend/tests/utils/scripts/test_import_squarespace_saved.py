@@ -11,7 +11,6 @@ from app.core import config
 from app.db.base import Base
 from app.models import CmsPage, Media, SiteConfig, SiteRedirect
 from app.services.site_import import saved
-from app.services.site_import.apply.sources import source_catalog
 from app.services.site_import.fetch import ImportFetchError
 from app.services.sites.commands import create_site
 from app.utils.scripts import import_squarespace as cli
@@ -23,7 +22,6 @@ from tests.support.helpers.site_import_saved import (
     saved_run,
     snapshot,
 )
-from tests.support.payloads.site_outline import outline_section
 
 
 @pytest.fixture(autouse=True)
@@ -80,13 +78,13 @@ def site_content(db, site):
 
 
 @pytest.mark.parametrize("sources", [[], ["--saved", "/run", "--from", BASE],
-                                     ["--saved", "/run", "--folder", "/files"], ["--from", BASE, "--folder", "/files"]])
+                                     ["--saved", "/run", "--copy-site", "other"], ["--from", BASE, "--copy-site", "other"]])
 def test_source_options_require_exactly_one_and_name_all_three(sources, capsys):
     with pytest.raises(SystemExit) as exc:
         cli.parse_args(["--site", "test", *sources])
     assert exc.value.code == 2
     error = capsys.readouterr().err
-    assert all(flag in error for flag in ("--from", "--folder", "--saved"))
+    assert all(flag in error for flag in ("--from", "--saved", "--copy-site"))
 
 
 @pytest.mark.parametrize("source", ["plan", "sitemap"])
@@ -183,66 +181,12 @@ def test_preflight_reports_every_failure_and_preserves_populated_site(db, tmp_pa
     assert snapshot(config.MEDIA_DIR) == disk and snapshot(folder) == before
 
 
-@pytest.mark.parametrize("flag", ["--family-colors", "--keep-design"])
-def test_saved_design_flags_do_not_read_colors(db, tmp_path, monkeypatch, capsys, flag):
-    saved_run(tmp_path)
-    site = create_site(db, name="Studio")
-
-    def no_colors(*args, **kwargs):
-        raise AssertionError("Color reads must be disabled")
-
-    monkeypatch.setattr(cli, "read_old_site_colors", no_colors)
-    assert cli.main(["--site", site.slug, "--saved", str(tmp_path), "--apply", flag, *FLAGS]) == 0
-    output = capsys.readouterr().out
-    assert "Old site colors:" not in output
-    if flag == "--keep-design":
-        assert "Design:" not in output
-
-
 def test_missing_saved_stylesheet_never_uses_http(db, tmp_path, capsys):
     saved_run(tmp_path)
     raw_path(tmp_path, BASE + "/site.css").unlink()
     site = create_site(db, name="Studio")
     assert cli.main(["--site", site.slug, "--saved", str(tmp_path), *FLAGS]) == 0
     assert "saved copy" in capsys.readouterr().out
-
-
-@pytest.mark.parametrize("missing", [False, True])
-def test_saved_outline_rereads_raw_and_uses_the_same_asset_gate(db, tmp_path, capsys, missing):
-    folder = tmp_path / "old-run"
-    plan, _, _ = saved_run(folder)
-    catalog = source_catalog(plan)
-    outline = {
-        "pages": [
-            {"path": "/", "title": "Home", "from_pages": ["/"], "sections": [
-                outline_section("hero", "beside", {"title": "Studio"}),
-            ]},
-            {"path": "/about", "title": "Press", "from_pages": [p.path for p in catalog.pages if p.path != "/"],
-             "sections": [outline_section("link_list", "stacked", {"title": "Press", "links": [
-                 {"link": {"label": "Article", "document": key}} for key in catalog.documents
-             ]})]},
-        ],
-        "menu": ["/about"], "dropped": [],
-    }
-    (folder / "outline.json").write_text(json.dumps(outline))
-    # An outline is reused, but its old plan must not substitute for raw pages.
-    (folder / "plan.json").write_text(json.dumps({"source_url": BASE}))
-    if missing:
-        (folder / "documents/file-0.pdf").unlink()
-    site = create_site(db, name="Studio")
-    before, state = snapshot(folder), database_snapshot(db)
-    result = cli.main(["--site", site.slug, "--saved", str(folder), "--outline", str(folder),
-                       "--apply", "--fresh", *FLAGS])
-    assert result == (1 if missing else 0)
-    output = capsys.readouterr()
-    if missing:
-        assert "Document unavailable" in output.err
-        assert database_snapshot(db) == state
-    else:
-        assert "Stored 1 of 1 documents" in output.out
-        db.expire_all()
-        assert db.scalars(select(CmsPage).where(CmsPage.path == "/about")).one().title == 'About'  # The source, not an old outline, supplies the page.
-    assert snapshot(folder) == before
 
 
 def test_live_missing_image_and_document_stop_before_writes(db, tmp_path, monkeypatch, capsys):

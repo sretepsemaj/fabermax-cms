@@ -101,7 +101,7 @@ def test_code_refusal_precedes_fresh_mutations_and_preserves_state(db, tmp_path,
             page.content['sections'][0]['content']['values']['photos'][0]['label'] = '[Undrawn label](/about)'
         return spec
     monkeypatch.setattr(cli, 'build_picture_first_spec', poisoned)
-    for name in ['apply_spec','clear_site_content_db','save_redirects','stage_design_db']:
+    for name in ['apply_spec','clear_site_content_db']:
         monkeypatch.setattr(cli, name, lambda *a, **k: pytest.fail('mutation before gate'))
     assert cli.main(args + ['--apply','--fresh']) == 1
     issues = json.loads((runs[-1] / 'picture-first-check.json').read_text())['issues']
