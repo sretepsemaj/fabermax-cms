@@ -85,10 +85,15 @@ def test_session_only_routes_require_a_session(key: tuple[str, str]) -> None:
     assert require_admin_user in set(_dependency_calls(route.dependant))
 
 
+# Public routes that read the FaberMax site on every address instead of the
+# address's site: the look of login, signup and the admin (DES-APP-1).
+DEFAULT_SITE_ROUTES = {("GET", "/api/public/v1/app-look")}
+
 PUBLIC_ROUTES = [
     pytest.param(route, id=f"{','.join(sorted(route.methods))} {route.path}")
     for route in _routes()
     if route.path.startswith("/api/public/")
+    and not set(_route_keys(route)) & DEFAULT_SITE_ROUTES
 ]
 
 
@@ -97,6 +102,14 @@ def test_public_routes_work_on_the_site_their_address_names(route: APIRoute) -> 
     calls = set(_dependency_calls(route.dependant))
 
     assert bind_public_site in calls, f"{route.path} does not pick its site from the address"
+
+
+@pytest.mark.parametrize("key", sorted(DEFAULT_SITE_ROUTES))
+def test_default_site_routes_never_follow_the_address(key: tuple[str, str]) -> None:
+    route = next(route for route in _routes() if key in set(_route_keys(route)))
+
+    assert bind_public_site not in set(_dependency_calls(route.dependant))
+    assert route.methods == {"GET"}
 
 
 def test_public_route_list_is_not_empty() -> None:

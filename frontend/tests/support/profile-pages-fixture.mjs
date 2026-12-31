@@ -1,4 +1,4 @@
-import { cookie, footer, siteFor } from './admin-boundary-backend.mjs';
+import { cookie, footer, siteFor, faberMaxLook } from './admin-boundary-backend.mjs';
 
 const row = (id, path, title, order, parent = null) => ({
   id, title, path, nav_order: order, nav_parent_id: parent, nav_label: `Short ${id}`,
@@ -47,6 +47,8 @@ export function profileFixture() {
       case '/api/public/v1/media': return json({ items: [] });
       case '/api/public/v1/footer':
       case '/api/admin/v1/footer': return json(footer);
+      // DES-APP-2: the admin's look, FaberMax's own site.
+      case '/api/public/v1/app-look': return json(faberMaxLook);
       case '/api/admin/v1/site-config': return json(siteFor('a'));
       case '/api/admin/v1/i18n': {
         const messages = { 'admin.site_profile.starter_setup.pages.services': 'Our services', 'admin.site_profile.starter_setup.pages.services.slug': 'our-services' };

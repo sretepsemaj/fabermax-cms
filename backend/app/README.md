@@ -13,7 +13,7 @@ invoked by `utils/scripts/import_squarespace.py`.
 |---|---|
 | `__init__.py` | Package |
 | `main.py` | Application entry point; internal Picture First copy router mounted only under /internal |
-| `api/` | API endpoints; internal Picture First page projection returns published pages and an unpublished-requested-address boolean without draft content, using the copy boundary's tenant/host/path guards; the stored page design never selects a renderer |
+| `api/` | API endpoints; internal Picture First page projection returns published pages and an unpublished-requested-address boolean without draft content, using the copy boundary's tenant/host/path guards; the stored page design never selects a renderer; `GET /api/public/v1/app-look` gives the default (FaberMax) site's settings, header, footer and published pages on every address, for login, signup and the admin's look (DES-APP-1..3) |
 | [cms/](cms/README.md) | CMS definitions and starters; byte-mirrored Picture First drawing/write capabilities |
 | `core/` | Configuration |
 | `db/` | Database setup and migrations; 0018 adds durable Picture First copies and copy-only SQLite site-delete cascade; 0021 adds nullable recipe-gallery provenance with no ownership backfill |

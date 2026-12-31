@@ -4,18 +4,21 @@ import AdminMark from './admin/Mark.astro';
 import OrionAssistant from '../admin/orion/admin/components/OrionAssistant.astro';
 import { loadAdminLayoutConfig } from './admin/ssr';
 import { loadAdminContext } from '../lib/admin/context';
-import { DEFAULT_SITE_THEME, siteThemeStyleVars } from '../admin/site-settings/core/theme';
+import { siteThemeStyleVars } from '../admin/site-settings/core/theme';
+import { appAdminLook, loadAppLook } from '../admin/home/appLook';
 import { selectedWebFontStylesheets } from '../admin/site-settings/core/theme/webFonts';
 
 interface Props { title?: string; description?: string; canonical?: string }
 const { title, description, canonical } = Astro.props;
-// @clause DES-ADM-1 — saved metadata does not style the admin shell.
-const site = await loadAdminLayoutConfig(Astro);
+// @clause DES-ADM-1 — the edited site's saved settings do not style the admin shell.
+// @clause DES-APP-2, DES-APP-3 — FaberMax's own site's look, or the fixed default theme.
+const [site, look] = await Promise.all([loadAdminLayoutConfig(Astro), loadAppLook(Astro)]);
+const { theme, logo } = appAdminLook(look);
 const siteName = site?.identity.site_name || 'My Site';
 const pageTitle = title || site?.seo_defaults.title || siteName;
 const pageDescription = description || site?.seo_defaults.description || siteName;
 const canonicalUrl = canonical ?? Astro.url.href;
-const themeVars = siteThemeStyleVars(DEFAULT_SITE_THEME);
+const themeVars = siteThemeStyleVars(theme);
 // @clause DES-ADM-3 — translated, fixed admin mark.
 let adminMark = 'FaberMax';
 let orionMessages: Record<string, string> = {};
@@ -35,7 +38,7 @@ try {
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
-		{selectedWebFontStylesheets(DEFAULT_SITE_THEME.fonts).map((href) => <link rel="stylesheet" href={href} />)}
+		{selectedWebFontStylesheets(theme.fonts).map((href) => <link rel="stylesheet" href={href} />)}
 		<style is:global set:html={`:root { ${themeVars}; }`}></style>
 		<title>{pageTitle}</title>
 		<meta name="description" content={pageDescription} />
@@ -49,8 +52,8 @@ try {
 		<meta name="twitter:description" content={pageDescription} />
 		<slot name="head" />
 	</head>
-	<body data-site-surface="admin" data-site-motion={DEFAULT_SITE_THEME.scale.motion} data-site-pictures={DEFAULT_SITE_THEME.scale.pictures}>
-		<AdminMark label={adminMark} />
+	<body data-site-surface="admin" data-site-motion={theme.scale.motion} data-site-pictures={theme.scale.pictures}>
+		<AdminMark label={adminMark} logo={logo} />
 		<main id="main-content" tabindex="-1"><slot /></main>
 		<OrionAssistant pathname={Astro.url.pathname} messages={orionMessages} />
 	</body>

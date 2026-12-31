@@ -53,7 +53,7 @@ or an area to go to its rules below.
 |                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
 |                             | [Picture First only](#picture-first-only)                     | 7 | 4 | 3  | 0 |
 |                             | [Where things live](#where-things-live)                       | 6 | 6 | 0  | 0 |
-|                             | [The FaberMax app's look](#the-fabermax-apps-look)            | 3 | 0 | 3  | 0 |
+|                             | [The FaberMax app's look](#the-fabermax-apps-look)            | 3 | 3 | 0  | 0 |
 
 ## Every clause
 
@@ -697,7 +697,7 @@ Written in [designs.md, Header, footer and menu](frontend/src/site/designs.md#he
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-hdr-2"></a>[DES-HDR-2](frontend/src/site/designs.md#des-hdr-2) | `871f9d9e5f4d` | Current | The header follows every header setting. | [measuredHeader](frontend/src/site/parts/header/index.ts), [sharedHeader](frontend/src/site/parts/header/index.ts), [homeHeader](frontend/src/site/parts/header/index.ts), [applyHeaderStyles](frontend/src/site/parts/header/settings.ts) |
-| <a id="des-hdr-3"></a>[DES-HDR-3](frontend/src/site/designs.md#des-hdr-3) | `fce4eaf63ef7` | Current | The header can end with one link of the site's own. | [headerExtraLink](frontend/src/site/parts/menu/header-menu.ts), [fromCms](frontend/src/site/read/cms.ts) |
+| <a id="des-hdr-3"></a>[DES-HDR-3](frontend/src/site/designs.md#des-hdr-3) | `97bf52ac3bfe` | Current | The header can end with one link of the site's own. | [headerExtraLink](frontend/src/site/parts/menu/header-menu.ts), [fromCms](frontend/src/site/read/cms.ts) |
 | <a id="des-ftr-1"></a>[DES-FTR-1](frontend/src/site/designs.md#des-ftr-1) | `51ddaf1699e6` | Current | The footer follows every footer setting. | [sharedFooter](frontend/src/site/parts/footer/index.ts), [footerStyles](frontend/src/site/parts/footer/index.ts), [configuredStyles](frontend/src/site/parts/footer/configured-styles.ts) |
 | <a id="des-ftr-2"></a>[DES-FTR-2](frontend/src/site/designs.md#des-ftr-2) | `617c5646a8dd` | Superseded by DES-FTR-3 | — | — |
 | <a id="des-ftr-3"></a>[DES-FTR-3](frontend/src/site/designs.md#des-ftr-3) | `6d694f973160` | Current | Home has the same footer as every other page. | [sharedFooter](frontend/src/site/parts/footer/index.ts), [homeRowSpace](frontend/src/site/parts/footer/index.ts), [rowSpace](frontend/src/site/parts/footer/styles.ts), [renderHome](frontend/src/site/page-kinds/home/index.ts), [renderOwnHome](frontend/src/site/page-kinds/home/own.ts), [renderDoorways](frontend/src/site/page-kinds/home/doors.ts) |
@@ -734,9 +734,9 @@ Written in [designs.md, The admin](frontend/src/site/designs.md#the-admin).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-adm-1"></a>[DES-ADM-1](frontend/src/site/designs.md#des-adm-1) | `fc55b0fa491b` | Current | The admin is FaberMax's own, the same for every site. | — |
+| <a id="des-adm-1"></a>[DES-ADM-1](frontend/src/site/designs.md#des-adm-1) | `4b89aefd84fe` | Current | The admin is FaberMax's own, the same for every site. | — |
 | <a id="des-adm-2"></a>[DES-ADM-2](frontend/src/site/designs.md#des-adm-2) | `51d64b8f3127` | Current | Every admin screen has View site next to its heading. | — |
-| <a id="des-adm-3"></a>[DES-ADM-3](frontend/src/site/designs.md#des-adm-3) | `99da040eb2cd` | Current | A FaberMax mark tops every admin screen. | — |
+| <a id="des-adm-3"></a>[DES-ADM-3](frontend/src/site/designs.md#des-adm-3) | `f04a67c4629d` | Current | A FaberMax mark tops every admin screen. | — |
 | <a id="des-adm-4"></a>[DES-ADM-4](frontend/src/site/designs.md#des-adm-4) | `fb1a002abb71` | Current | Site Profile lists the same pages as Pages. | — |
 
 History, newest first:
@@ -827,6 +827,6 @@ Written in [designs.md, The FaberMax app's look](frontend/src/site/designs.md#th
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-app-1"></a>[DES-APP-1](frontend/src/site/designs.md#des-app-1) | `a1492a9f73b9` | Planned | Login and signup wear the FaberMax site's header and footer. | — |
-| <a id="des-app-2"></a>[DES-APP-2](frontend/src/site/designs.md#des-app-2) | `7b2d0cdf3f41` | Planned | The admin takes the FaberMax look and keeps its own bar. | — |
-| <a id="des-app-3"></a>[DES-APP-3](frontend/src/site/designs.md#des-app-3) | `aa5f4b66829e` | Planned | Signing in never depends on the look. | — |
+| <a id="des-app-1"></a>[DES-APP-1](frontend/src/site/designs.md#des-app-1) | `fcd1440e9c4f` | Current | Login and signup wear the FaberMax site's header and footer. | [renderAppFrame](frontend/src/site/app-frame.ts), [loadAppLook](frontend/src/admin/home/appLook.ts), [appSiteFrame](frontend/src/admin/home/appLook.ts) |
+| <a id="des-app-2"></a>[DES-APP-2](frontend/src/site/designs.md#des-app-2) | `1c052c5bb441` | Current | The admin takes the FaberMax look and keeps its own bar. | [appAdminLook](frontend/src/admin/home/appLook.ts) |
+| <a id="des-app-3"></a>[DES-APP-3](frontend/src/site/designs.md#des-app-3) | `a4dca1318d96` | Current | Signing in never depends on the look. | [readAppLook](frontend/src/admin/home/appLook.ts), [appAdminLook](frontend/src/admin/home/appLook.ts), [appSiteFrame](frontend/src/admin/home/appLook.ts) |

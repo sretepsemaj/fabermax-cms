@@ -46,7 +46,7 @@ every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 | [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
 | [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4, DES-ONE-5, DES-ONE-6, DES-ONE-7 | 4 Current, 3 Planned |
 | [Where things live](#where-things-live) | DES-ORG-1, DES-ORG-2, DES-ORG-3, DES-ORG-4, DES-ORG-5, DES-ORG-6 | 6 Current |
-| [The FaberMax app's look](#the-fabermax-apps-look) | DES-APP-1, DES-APP-2, DES-APP-3 | 3 Planned |
+| [The FaberMax app's look](#the-fabermax-apps-look) | DES-APP-1, DES-APP-2, DES-APP-3 | 3 Current |
 
 ## Screens
 
@@ -1038,7 +1038,8 @@ Status: Current · Implemented by: `frontend/src/site/parts/header/index.ts` `me
 A site's header settings MAY hold one extra link: a label of at most 40 characters and an address
 that is a site path (such as `/login`) or a full `https://`, `http://` or `mailto:` address. When
 both are set, every header that shows the menu MUST show it after the menu's pages, drawn and
-folded like a menu link (DES-HDR-1, DES-MNU-1), in published sites too. The admin's Header screen MUST
+folded like a menu link (DES-HDR-1, DES-MNU-1), in published sites too. The footer's page links MUST
+list it once, after the pages. The admin's Header screen MUST
 let the owner set and clear it, and saving the header MUST keep it. A site without one MUST draw
 exactly as before.
 
@@ -1148,17 +1149,18 @@ Status: Current · Implemented by: `frontend/src/site/parts/footer/index.ts` `sh
 ### DES-ADM-1
 
 **The admin is FaberMax's own, the same for every site.**
-The admin's screens MUST draw only themselves, in FaberMax's own fixed colours and fonts, the same
-on every site: no site header, no site footer, and none of the site's colours,
-fonts or other look settings. The settings screens stay as they are; what the owner changes is
-seen on the site itself. Login and signup use the fixed frame without admin tools. Preview isolates the site's complete drawing inside that frame.
+The admin's screens MUST draw only themselves, in FaberMax's own colours and fonts (the FaberMax
+site's look, DES-APP-2), the same on every site: no site header, no site footer, and none of the
+edited site's colours, fonts or other look settings. The settings screens stay as they are; what
+the owner changes is seen on the site itself. Login and signup wear the FaberMax site's header and
+footer without admin tools (DES-APP-1). Preview isolates the site's complete drawing inside the admin frame.
 
 *Why:* the admin once wrapped its screens in the visitor's header and footer and
 painted itself in the site's colours, so the operator saw one footer in the admin and another on
 the site and could not tell which was real. FaberMax is a system people move their sites into and
 own; its admin should look like one system for everyone, separate from the site being built.
 
-Status: Current · Implemented by: [frontend/src/layouts/BaseLayout.astro](../layouts/BaseLayout.astro) (fixed variables and fonts); frontend/src/layouts/AdminFrame.astro and admin/Mark.astro (minimal fixed frame and shared mark); [frontend/src/layouts/admin/ssr.ts](../layouts/admin/ssr.ts) (omit site chrome loads); `frontend/src/site/route.ts` (public side of the boundary: draw the site's own settings) · Spans: `frontend/src/layouts`, `frontend/src/admin` · Verified by: `frontend/tests/admin/pages/admin/admin-boundary.test.mjs` (compiled screens, unmasked Chromium Media pixels, real settings, isolated Preview and site-only public/export chrome).
+Status: Current · Implemented by: [frontend/src/layouts/BaseLayout.astro](../layouts/BaseLayout.astro) (FaberMax's variables and fonts, never the edited site's); frontend/src/layouts/AdminFrame.astro and admin/Mark.astro (minimal frame and shared mark); [frontend/src/layouts/admin/ssr.ts](../layouts/admin/ssr.ts) (omit site chrome loads); `frontend/src/site/route.ts` (public side of the boundary: draw the site's own settings) · Spans: `frontend/src/layouts`, `frontend/src/admin` · Verified by: `frontend/tests/admin/pages/admin/admin-boundary.test.mjs` (compiled screens, unmasked Chromium Media pixels, real settings, isolated Preview and site-only public/export chrome).
 
 ### DES-ADM-2
 
@@ -1177,8 +1179,9 @@ Status: Current · Implemented by: [frontend/src/components/admin/layout/PageHea
 ### DES-ADM-3
 
 **A FaberMax mark tops every admin screen.**
-Every admin screen MUST begin with a bar showing the word "FaberMax" as the mark, linking to the
-admin's front page, in the admin's own look (DES-ADM-1), the same on every site. The site's name
+Every admin screen MUST begin with a bar showing the word "FaberMax" as the mark (or the FaberMax
+site's logo, DES-APP-2), linking to the admin's front page, in the admin's own look (DES-ADM-1),
+the same on every site. Login and signup show the FaberMax site's own header instead (DES-APP-1). The site's name
 MUST NOT appear in that bar; it appears once, as the heading of the admin's front page. The mark
 MUST NOT appear inside the previewed document, on the public site or in exports.
 
@@ -1492,7 +1495,7 @@ so the header MUST NOT gain a signup link from this rule.
 *Why:* the operator wants one look for FaberMax, changed in one place: the FaberMax site's own
 admin, which only the operator can edit.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/site/app-frame.ts` `renderAppFrame` (the site's sharedHeader, sharedFooter and own look around the screen's main; a login link counts as current); `frontend/src/admin/home/appLook.ts` `loadAppLook` `appSiteFrame`; frontend/src/layouts/AdminFrame.astro (siteFrame, from LoginScreen and SignupScreen); backend/app/api/endpoints/public/app_look.py (get_app_look: the default site on every address, published pages only) · Spans: `frontend/src/site`, `frontend/src/layouts`, `frontend/src/admin/home`, `backend/app/api` · Verified by: `frontend/tests/site/app-frame.test.ts` (FaberMax's saved settings: the same header and footer as its Pricing page, Log in current in both menus, an `/admin/auth` link current, no signup link, prefixed addresses and logo); `frontend/tests/admin/pages/admin/admin-boundary.test.mjs` "login and signup wear the FaberMax site, the admin its look, and both fall back" (compiled app: one header on three site addresses, unchanged forms, none of the edited site's colours); `backend/tests/api/endpoints/public/test_app_look.py` (every address and the customer's own owner get FaberMax's look; drafts never; `CMS_DEFAULT_SITE` picks it); `backend/tests/api/test_routers.py` (the route never follows the address).
 
 ### DES-APP-2
 
@@ -1506,7 +1509,7 @@ look.
 *Why:* the admin is FaberMax's app for every site, so it wears FaberMax's look, but its bar has
 work to do that a site menu would get in the way of.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/admin/home/appLook.ts` `appAdminLook` (the FaberMax site's resolved theme and logo); frontend/src/layouts/BaseLayout.astro and frontend/src/layouts/AdminFrame.astro (theme variables, fonts, motion and pictures); frontend/src/layouts/admin/Mark.astro (logo or word) · Spans: `frontend/src/layouts`, `frontend/src/admin/home` · Verified by: `frontend/tests/admin/pages/admin/admin-boundary.test.mjs` (every authenticated screen on three differently themed sites carries FaberMax's colours, the logo as the mark on an admin screen and Preview's bar, Preview still the customer's own drawing); `frontend/tests/admin/pages/admin/profile-pages.test.mjs` (translated mark unchanged).
 
 ### DES-APP-3
 
@@ -1519,4 +1522,4 @@ MUST try the FaberMax look again.
 *Why:* a deploy, a database hiccup or a bad saved setting must never lock anyone, the operator
 included, out of signing in to fix it.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/admin/home/appLook.ts` `readAppLook` `appAdminLook` `appSiteFrame` (short timeout, checked answer, each failure logged as one [app look] line, nothing kept between requests); frontend/src/layouts/AdminFrame.astro (plain bar and fixed theme) · Spans: `frontend/src/layouts`, `frontend/src/admin/home`, `backend/app/api` · Verified by: `frontend/tests/admin/pages/admin/admin-boundary.test.mjs` (a missing, slow or undrawable look still gives working login and signup forms in the plain frame and the fixed theme, logs one line each, and the next request draws the look again); `frontend/tests/site/app-frame.test.ts` (undrawable settings throw for the caller); `backend/tests/api/endpoints/public/test_app_look.py` (no site, or a `CMS_DEFAULT_SITE` naming none, answers 404 and creates nothing).

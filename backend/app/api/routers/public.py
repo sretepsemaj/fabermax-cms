@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 
 from app.api.deps import bind_public_site
 from app.api.endpoints.public import (
+    app_look,
     cms_pages,
     # manifest,
     footer,
@@ -55,3 +56,13 @@ api_router_public.include_router(
 #     prefix="/manifest",
 #     tags=["public:manifest"],
 # )
+
+# The FaberMax site's look for login, signup and the admin. It reads the default
+# site on every address, so it does not bind the address's site. @clause DES-APP-1
+api_router_public_app = APIRouter(prefix="/public/v1")
+
+api_router_public_app.include_router(
+    app_look.router,
+    prefix="/app-look",
+    tags=["public:app_look"],
+)
