@@ -767,7 +767,7 @@ before.
 
 *Why:* FaberMax's own site, the default site at cms.fabermax.com, is words only: what FaberMax is,
 how it works and its pricing, with an email button to ask for an invite. A picture Home has no
-place for its words, so its Home answered 404 once Classic was removed.
+place for its words, so its Home answered 404 once every site was drawn by Picture First.
 
 Status: Current · Implemented by: `frontend/src/site/route.ts` `wordsOnlyHome`, `renderSitePage`; backend/app/services/cms_pages/_draw_policy.py (words_only_home, check_draw_policy_db); backend/app/schemas/page_content/home.py (HomePageContent.show_page_header); backend/app/utils/scripts/apply_site_content.py (slot section buttons, show_page_header); ops/sites/fabermax.json · Spans: `backend/app/services/cms_pages`, `backend/app/schemas/page_content`, `backend/app/utils/scripts`, `ops/sites` · Verified by: `frontend/tests/site/home-words.test.ts` (every page of ops/sites/fabermax.json drawn with every heading, paragraph, button and address; hidden and shown title; a Home without a words section is still a picture Home; no doors beside words); backend/tests/services/cms_pages/test_words_only_home.py (story sections, email button and hidden title saved; strip and doors refused beside words; picture Home rules unchanged); backend/tests/utils/scripts/test_apply_site_content.py (the live file saves for real, with the invite address filled in); backend/tests/services/cms_pages/test_draw_policy.py (a story picture still cannot become Home); `frontend/tests/site/mary-fingerprint.test.mjs` (Mary's Home unchanged).
 
