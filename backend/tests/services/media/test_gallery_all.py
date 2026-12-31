@@ -11,7 +11,7 @@ from app.services.site_import.apply.specs import ApplySpec, MediaSpec
 from app.services.sites.commands import create_site
 from app.services.sites.context import use_site
 from tests.support.helpers.site_import import FixtureFetcher, png_bytes
-from tests.support.payloads.section_builder import seed_piece
+from tests.support.payloads.pieces import seed_piece
 
 
 def upload(db, title):

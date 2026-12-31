@@ -1,4 +1,4 @@
-from app.cms.design_families import DESIGN_FAMILIES
+from app.cms.design_families import GALLERY_ATELIER
 from app.services.site_config.palette import palette_problems
 from app.services.site_config.palette.contrast import contrast
 from app.services.site_import.colors.palette import (
@@ -7,7 +7,7 @@ from app.services.site_import.colors.palette import (
     theme_colors,
 )
 
-FAMILY = DESIGN_FAMILIES["gallery_atelier"]
+FAMILY = GALLERY_ATELIER
 
 
 def test_an_old_sites_colors_become_the_seven() -> None:

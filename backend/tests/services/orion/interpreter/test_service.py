@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.services.orion.interpreter import PageRequest, ask_about_page
 from tests.support.payloads.interpreter import page_answer, page_sections
-from tests.support.payloads.section_builder import model_result
+from tests.support.payloads.orion_model import model_result
 
 CALL = "app.services.orion.interpreter.service.run_orion_json_model"
 

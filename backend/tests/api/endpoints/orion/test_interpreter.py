@@ -5,7 +5,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from tests.support.payloads.interpreter import page_answer, page_sections
-from tests.support.payloads.section_builder import model_result
+from tests.support.payloads.orion_model import model_result
 
 URL = "/api/orion/v1/ask/page"
 CALL = "app.services.orion.interpreter.service.run_orion_json_model"

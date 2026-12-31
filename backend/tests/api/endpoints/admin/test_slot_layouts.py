@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-from typing import get_args, get_type_hints
+from typing import get_args
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from app.cms.design_families import DESIGN_FAMILIES
 from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS
-from app.cms.starters import DEFAULT_STARTER, STARTERS, StyleLook
 from app.schemas.page_content import ContentPageContent, HomePageContent
 from app.schemas.page_content.media import MediaPageDisplay
 from app.schemas.page_content.slot_section import SlotLayoutKey, SlotSection
@@ -56,18 +54,11 @@ def test_des_old_1_removed_look_keeps_saved_sections_valid(admin_client: TestCli
     assert removed not in BUILTIN_LAYOUTS
     assert removed not in get_args(SlotLayoutKey)
     assert [item["key"] for item in items] == list(BUILTIN_LAYOUTS)
-    assert "picture_first" not in DESIGN_FAMILIES
-    assert "picture_first" not in STARTERS
-    assert DEFAULT_STARTER == "gallery_flow"
-    recipes = {page.path: page for page in STARTERS["gallery_flow"].pages}
-    assert recipes["/"].sections[0].layout == "slot_section.scroll_collection"
-    assert recipes["/about"].sections[0].layout == "slot_section.picture_scenes"
     with pytest.raises(ValidationError):
         SlotSection.model_validate({"id": "retired", "type": "slot_section", "layout": removed,
                                     "content": {"values": {}}})
     choices = ("grid", "drawer", "flow")
     assert get_args(MediaPageDisplay.model_fields["layout_variant"].annotation) == choices
-    assert get_args(get_type_hints(StyleLook)["store"]) == choices
     for choice in choices:
         assert MediaPageDisplay(layout_variant=choice).layout_variant == choice
     with pytest.raises(ValidationError):

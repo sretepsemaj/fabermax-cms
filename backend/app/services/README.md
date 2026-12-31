@@ -11,7 +11,7 @@ Saved-copy and Picture First page-fidelity import behavior is documented in
 [spec](site_import/site-import.md). The CLI lives at
 `backend/app/utils/scripts/import_squarespace.py`.
 
-Starters stage their coordinated family settings and draft pages in the tenant's transaction. `site_starters/picture_first.py` composes sample stories and Home pictures/links, not a translation of saved owner pages. If no published site photo exists, `site_starters/cover.py` creates an original replaceable content image. Profile setup uses the same Home composer when it creates a managed page. Blueprint's linked approach page holds its example story. Blueprint, roofing and migration demo builders supply their own snapshot media and use the strict local export pipeline.
+`site_starters/` keeps only what signup and the site profile use (DES-ONE-6): `picture_first.py` composes Home's pictures and link, and `cover.py` supplies a tenant cover picture when no published site photo exists.
 
 | Entry | Purpose |
 |---|---|
@@ -31,8 +31,7 @@ Starters stage their coordinated family settings and draft pages in the tenant's
 | `picture_first_copies.py` | DES-ALL-1 save_copy/read_copy: atomic tenant/path upsert, SHA-256 conditional non-rewrite, UTC draw time; caller commits |
 | `redirects/` | Old-address redirects |
 | [site_config/](site_config/README.md) | Site configuration, Look preservation and generated font catalogue resource |
-| [site_demos/](site_demos/README.md) | Blueprint's Picture First snapshot, original illustrations, loopback serving and private review |
-| [site_import/](site_import/README.md) | Live, artist-folder and saved-run import |
+| [site_import/](site_import/README.md) | Live, saved-run and in-FaberMax copy import into Picture First pages |
 | `site_profile/` | Site profiles |
-| `site_starters/` | Plan without writes; stage the family, tenant cover and drawable pages together. A standalone media landing starts as a content page until it has gallery categories. |
+| `site_starters/` | Signup's starting Home pictures and tenant cover (DES-ONE-6) |
 | `sites/` | Site context and lifecycle |

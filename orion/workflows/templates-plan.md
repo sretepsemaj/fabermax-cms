@@ -11,7 +11,7 @@ on the three built-in layouts). T2 done (eleven templates, three looks
 each, and the templates page). T3 done (the maker studio type, four maker
 templates, recipes and starter). T4 done (Joyce on the maker starter). T5 done
 (the import organizer, Ask Orion). Next: T6. Replaces the order of S5 and S6 in
-`agent-sections-plan.md`: hand-designed templates come first, and the
+the agent-sections plan (removed with the section builder, DES-ONE-6): hand-designed templates come first, and the
 agent's main job becomes choosing and filling them, not designing.
 
 ## Goal
@@ -310,7 +310,7 @@ request, as in S4.
 Split in two, as the first real import showed the larger need:
 
 - **T5a, the import organizer.** Done 2026-10-29
-  (`import-organizer.md`): `import_squarespace.py --orion` has Orion plan
+  (removed 2026-12-31, DES-ONE-6): `import_squarespace.py --orion` had Orion plan
   an imported site's pages from the starter's templates, merging, dropping
   (with reasons) and filling them with the old site's content by id; code
   checks every reference and section, and `--outline latest --apply`

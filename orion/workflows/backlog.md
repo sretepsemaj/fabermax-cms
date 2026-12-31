@@ -8,8 +8,7 @@ status: current
 
 Things to fix or build later, so they are not forgotten and do not pull
 work away from what is in progress. Add an item when it comes up; remove
-it in the PR that does it. Plans with milestones (agent-sections-plan.md,
-migration-plan.md) stay the place for big work; this is for the rest.
+it in the PR that does it. Plans with milestones (migration-plan.md) stay the place for big work; this is for the rest.
 
 Each item: what is wrong or wanted, then where it came from.
 

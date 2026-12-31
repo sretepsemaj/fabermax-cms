@@ -44,8 +44,6 @@ Normal schema/security, layout-ownership and DES-ORD-1 checks are not bypassed. 
 | `preview.py` | Existing previews |
 | `queries.py` | Page queries |
 | `rules.py` | Existing template rules |
-| `sections.py` | Section helpers |
-| `template_gallery.py` | Internal recipe catalog and public sample page: one example per drawable story layout, within the story picture limit |
 | `commands.py` | Shared build/create/update boundary, policy before mutation |
 | `_draw_policy.py` | Shared-description projection, raw refusals, exact-occurrence grandfathering and safe defaults |
 | `_picture_limit.py` | Existing tenant-scoped four-picture rule and non-increasing repair allowance |

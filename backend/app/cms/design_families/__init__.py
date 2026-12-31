@@ -1,9 +1,5 @@
-"""Reviewed, reusable header/footer/theme combinations; no customer content."""
-from .blueprint import BLUEPRINT
+"""The presentation the Picture First import look starts from (GALLERY_ATELIER); no customer content."""
 from .family import DesignFamily
 from .gallery_atelier import GALLERY_ATELIER
-from .trade_editorial import TRADE_EDITORIAL
 
-DESIGN_FAMILIES: dict[str, DesignFamily] = {family.key: family for family in (TRADE_EDITORIAL, BLUEPRINT, GALLERY_ATELIER)}
-
-__all__ = ["DESIGN_FAMILIES", "DesignFamily"]
+__all__ = ["GALLERY_ATELIER", "DesignFamily"]

@@ -8,7 +8,7 @@ from app.services.site_import.apply.fresh import clear_site_content_db
 from app.services.sites.context import use_site
 from app.services.sites.setup import create_new_site
 from tests.support.payloads.cms_pages import seed_page_row
-from tests.support.payloads.section_builder import seed_piece
+from tests.support.payloads.pieces import seed_piece
 from tests.support.payloads.site_config import seed_logo_media
 
 

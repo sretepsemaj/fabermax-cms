@@ -25,7 +25,6 @@ See [backend tests](../../README.md). Import CLI tests use fake fetchers and dis
 | `test_copy_to_postgres.py` | Database copy |
 | `test_create_admin_invite.py` | Admin invitations |
 | `test_create_admin_user.py` | Admin users |
-| `test_design_library.py` | Design library |
 | `test_keep_picture_first_look.py` | DES-KEEP-1 dry run, explicit apply, tenant isolation, blocker refusal and idempotence |
 | `test_env.py` | Environment setup |
 | `test_make_picture_sizes.py` | Picture derivatives |

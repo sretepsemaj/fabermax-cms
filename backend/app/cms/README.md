@@ -21,11 +21,9 @@ not additional editable choices. Doorways adds a Home-only built-in with strict 
 | Entry | Purpose |
 |---|---|
 | `__init__.py` | Package |
-| `demos/` | Content values for the private Blueprint demonstration |
-| `design_families/` | Existing design-family definitions |
+| `design_families/` | The Gallery & Jeweler family the Picture First import look starts from (DES-ONE-6) |
 | `scenes.py` | Existing scene registry |
 | `screens.py` | Existing five-screen vocabulary |
-| `starters/` | Existing starter definitions |
 | `picture_first_draws.json` | Shared nested drawing/write description and compatibility/default exceptions |
 | `picture_first_draws.py` | DRAWS loader naming the frontend original |
 | `slot_layouts/` | Retained slot definitions, compiler and security validation; not a visitor renderer |
